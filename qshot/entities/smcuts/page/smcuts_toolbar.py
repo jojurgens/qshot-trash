@@ -70,26 +70,24 @@ class ToolBar(tb3.ToolBar):
 		def callback(level, message, **kwargs):
 			if level != 'error':
 				callback_messages.append(message)
-
-		if self.__dict__.get('SEQNAME') in (None,''):
-			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
-			                          QtGui.QMessageBox.Ok)
-			return
-		if 1:
+		try:
 			drcommands.export_audio('solan2', self.SEQNAME,
 			                        callback=callback)
-			if callback_messages:
-				QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
-				                              QtGui.QMessageBox.Ok)
-			else:
-				QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
-				                              QtGui.QMessageBox.Ok)
-		#except Exception as err:
-		#	drcommands.export_audio_exception_message(self, err)
+		except Exception as err:
+			drcommands.export_audio_exception_message(self, err)
+
+		if callback_messages:
+			QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
+		                                  QtGui.QMessageBox.Ok)
+
 		self.setCursor(Qt.ArrowCursor)
 
 
 	def _create_xsheets(self, *x):
+		if self.__dict__.get('SEQNAME') in (None,''):
+			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
+			                          QtGui.QMessageBox.Ok)
+			return
 		import qshot.programs.dragon.commands
 		missing_audio = qshot.programs.dragon.commands.get_missing_audio('solan2', self.SEQNAME)
 		if missing_audio:
@@ -101,7 +99,20 @@ class ToolBar(tb3.ToolBar):
 				                       QtGui.QMessageBox.Ok)
 			return
 
-		drcommands.create_xsheets_command('solan2', self.SEQNAME, bat=True)
+		callback_messages = []
+		def callback(level, message, **kwargs):
+			if level != 'error':
+				callback_messages.append(message)
+
+		try:
+			drcommands.create_xsheets_command('solan2', self.SEQNAME, callback)
+		except Exception as err:
+			drcommands.export_audio_exception_message(self, err)
+
+		if callback_messages:
+			QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
+		                                  QtGui.QMessageBox.Ok)
+
 
 	def _open_audiodir(self, *x):
 		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()

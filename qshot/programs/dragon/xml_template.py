@@ -102,5 +102,5 @@ def take_xml(endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffs
     * clipLength
 
     """
-    
+    canon_700d = CANON_700D
     return XML.format(**locals())

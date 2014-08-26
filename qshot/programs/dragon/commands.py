@@ -57,14 +57,13 @@ def extract_sys_argv(lst, dct=None):
 			y = y+2
 	return dct
 
-def create_xsheets(projectname, seqname,
+def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False):
 	from qshot.sql.model import Shot
 	shots = Shot.find(Shot.projectname==projectname,
 	                  Shot.seqname==seqname,
 	                  joinedload=['tasks'])
 	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
-
 
 	cuts.print_table(cutlist)
 	if overwrite in ('0','False'):
@@ -76,7 +75,7 @@ def create_xsheets(projectname, seqname,
 		paths = take_paths.get_paths(projectname, seqname, **cut)
 		crt.create_xsheets(xsheet_path = paths['xsheet'],
 		                  overwrite = overwrite,
-		                  error_callback = error_callback,
+		                  callback = callback,
 		                  **cut)
 
 	import qshot.api.task as api_task
@@ -84,26 +83,34 @@ def create_xsheets(projectname, seqname,
 		xtask = [t for t in s.tasks if t.step=='xsheet']
 		if not xtask:
 			api_task.create(s, 'xsheet', 'rdy', commit=False)
+		else:
+			if not xtask[0].status:
+				xtask[0].status = 'rdy'
+
 	Shot.commit()
 	print 'Created %i xsheet takes' % len(cutlist)
 
 	return paths['xsheet']
 
 
-def create_xsheets_command(projectname, seqname, bat=False):
+def create_xsheets_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``create_xsheets``'''
 	dragondir = Path(__file__).parent
-	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
-        .format(pyfile=dragondir+'/commands.py',
-                projectname='solan2',
-                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-                seqname=seqname)
+	import qshot.programs.dragon.commands as dommand
+	create_xsheets(projectname, seqname, callback)
+##	#else:
+##		dommand.create_xsheets(projectname, seqname, callback)
+##	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
+##        .format(pyfile=dragondir+'/commands.py',
+##                projectname='solan2',
+##                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+##                seqname=seqname)
 
-	print command
-	if bat:
-		bat = Path().tempfile(suffix='.bat').write(command)
-		bat.startfile()
-	return command
+##	print command
+##	if bat:
+##		bat = Path().tempfile(suffix='.bat').write(command)
+##		bat.startfile()
+##	return command
 
 
 def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
@@ -165,8 +172,6 @@ def extract_args_from_shot(shot):
 		if light_task:
 			ARGS['lighting_camera'] = light_task[0]['usernames']
 	return ARGS
-
-
 
 
 def export_audio_exception_message(widget, x):
