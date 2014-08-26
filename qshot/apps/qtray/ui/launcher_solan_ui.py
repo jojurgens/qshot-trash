@@ -10,6 +10,7 @@ class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
 
+		MainWindow.setMaximumSize(QtCore.QSize(16777215, 266))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -225,6 +226,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.verticalLayout_11 = QtGui.QVBoxLayout()
+		self.verticalLayout_11.setSpacing(0)
 		self.verticalLayout_11.setObjectName(_fromUtf8("verticalLayout_11"))
 
 		self.b_qshot = QtGui.QPushButton(self.widget_2)
@@ -248,6 +250,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_11.addWidget(self.label_11)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_11)
 		self.verticalLayout_12 = QtGui.QVBoxLayout()
+		self.verticalLayout_12.setSpacing(0)
 		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
 		self.b_qtake = QtGui.QPushButton(self.widget_2)
@@ -268,6 +271,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_12.addWidget(self.label_12)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_12)
 		self.verticalLayout_13 = QtGui.QVBoxLayout()
+		self.verticalLayout_13.setSpacing(0)
 		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
 
 		self.b_moviedrop = QtGui.QPushButton(self.widget_2)
@@ -294,6 +298,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.verticalLayout_20 = QtGui.QVBoxLayout()
+		self.verticalLayout_20.setSpacing(0)
 		self.verticalLayout_20.setObjectName(_fromUtf8("verticalLayout_20"))
 
 		self.b_dragonframe = QtGui.QPushButton(self.widget_2)
@@ -314,6 +319,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_20.addWidget(self.label_18)
 		self.horizontalLayout_5.addLayout(self.verticalLayout_20)
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
+		self.verticalLayout_4.setSpacing(0)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
 		self.b_rv = QtGui.QPushButton(self.widget_2)

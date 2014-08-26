@@ -255,7 +255,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		doubleClick: 2
 		rightClick: 1
 		'''
-		print 'on_sysTray_activated', activationReason
+		#print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
 			if not self.launcher:
 				import qshot.apps.qtray.launcher_solan as launcher

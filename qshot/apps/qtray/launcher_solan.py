@@ -1,26 +1,27 @@
 import os, sys, time, subprocess
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.separator import Separator
 from qshot import Path
 import qshot.apps.qtray.ui.launcher_solan_ui as ui
 
-PYTHON = 'c:/python26/python.exe'
-PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
-if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
-	PY_QSHOT = 'c:/python26/qvisten_pythons/qshot.exe'
-if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
-	PY_QTAKE = 'c:/python26/qvisten_pythons/qtake.exe'
-
-QSHOT = 'C:/qvisten_pipeline/qshot-dev'
+QSHOT = qshot.ROOT
+#'C:/qvisten_pipeline/qshot-dev'
 
 def read_config():
 	tm = time.time()
-	import yaml
+	try:
+		import yaml
+	except:
+		import qshot
+		sys.path.append(qshot.ROOT_EXTERNAL)
+		import yaml
+	
 	try:
 		from yaml import CLoader as Loader, CDumper as Dumper
 	except ImportError:
 		from yaml import Loader, Dumper
-	pth = r'%s/qshot/apps/qtray/paths.yml' % QSHOT
+	pth = QSHOT+'/apps/qtray/paths.yml' 
 	data = [x for x in yaml.load_all(Path(pth).read())]
 	print yaml, round(time.time()-tm, 3)
 	app_paths = {}
@@ -52,7 +53,7 @@ class QLaunch(_base):
 		self.paths = read_config()
 		self.platform = 'win'
 		if not standalone:
-			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
 		self.current_entity = None
 
 		self.setupUi(self)
@@ -128,7 +129,7 @@ QPushButton::pressed {
 			if not OMNIBAR:
 				h = 10
 			self.resize(w,h)
-			self.move(availableGeometry.width()-w-5, availableGeometry.height()-330)
+			self.move(availableGeometry.width()-w-15, availableGeometry.height()-323)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		else:
 			w,h = 238, 400
@@ -167,19 +168,19 @@ QPushButton::pressed {
 
 
 	def _launch_qshot(self, *x):
-		process = subprocess.Popen(r'%s %s/qshot/main.pyw' % (PY_QSHOT, QSHOT))
+		os.startfile(QSHOT+'/MAIN.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_qtake(self, *x):
-		process = subprocess.Popen(r'%s %s/qshot/programs/dragon/create_take_gui.pyw' % (PY_QTAKE, QSHOT))
+		os.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_status(self, *x):
-		process = subprocess.Popen(r'%s %s/qshot/apps/task_status.pyw' % (PYTHONW, QSHOT))
+		os.startfile(QSHOT+'/apps/task_status.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_moviedrop(self, *x):
-		process = subprocess.Popen(r'%s %s/qshot/apps/export_movie/gui.pyw' % (PYTHONW, QSHOT))
+		os.startfile(QSHOT+'/apps/export_movie/gui.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_create_project(self, *x):
@@ -222,6 +223,9 @@ QPushButton::pressed {
 if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
+	#widget = QtGui.QWidget()
 	window = QLaunch()
+	#layout = QtGui.QHBoxLayout(widget)
+	#layout.addWidget(window)
 	window.show()
 	sys.exit(app.exec_())
