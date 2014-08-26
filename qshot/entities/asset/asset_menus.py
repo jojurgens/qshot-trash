@@ -6,7 +6,8 @@ import qshot.qt.qthelpers as qth
 import qshot.entities.asset.asset_actions as assact
 
 def taskmenu_asset_commands(self, parent_menu=None):
-	"""Shown in top of in Task summary menu"""
+	"""Shown in top of Task summary menu"""
+	# TODO: This menu is defined in several places
 
 	parent_menu = parent_menu or self
 

@@ -30,20 +30,24 @@ class _TaskSummaryMenu_base(object):
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
-		asset_menus.taskmenu_asset_commands(self, parent_menu)
-
-		self.addSeparator()
+		if self.first.sourcedata['entity_type'] == 'Asset'\
+		   or self.first.sourcedata['entity_type'] == 'Task'\
+		   and self.first.sourcedata['link_type'] == 'Asset':
+			asset_menus.taskmenu_asset_commands(self, parent_menu)
+			self.addSeparator()
 
 		step = self.columnConfig.step
 
-		if step!='breakdown':
+		if step not in ('breakdown', 'xsheet'):
 			self._build_datewidget()
 			self._add_statuses(False)
 			self._add_users(False)
 		else:
 			self._add_statuses(False)
-			import qshot.entities.task.page.scratch as scratch
-			scratch.add_BREAKDOWN_days_fucketi(self)
+			if step=='breakdown':
+				print 'DECREPATE breakdown hack'
+				import qshot.entities.task.page.scratch as scratch
+				scratch.add_BREAKDOWN_days_fucketi(self)
 
 		self.parent_menu.addSeparator()
 

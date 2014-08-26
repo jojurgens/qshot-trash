@@ -104,8 +104,8 @@ class ViewContextMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task'\
 		   and data['link_type']=='Asset':
-			import qshot.entities.task.page.task_menu as task_menu
-			task_menu.file_operations_menu(self)
+			import qshot.entities.asset.asset_menus as asset_menus
+			asset_menus.taskmenu_asset_commands(self)
 
 		if self.first.columnConfig['datatype'] == 'filmstrip':
 			self.setup_thumbnail_actions(submenu=False)
