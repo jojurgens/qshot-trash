@@ -348,6 +348,11 @@ class PathStr(_base):
 			return resultStr
 		return self.__class__(resultStr)
 
+# nah	
+##	def __getitem___(self, i):
+##		return self.__class__(unicode(self[i]))
+##	__getslice___ = __getitem___
+	
 	def __radd__(self, other): # orendorff
 		if isinstance(other, basestring):
 			return self.__class__(other.__add__(self))
@@ -945,6 +950,18 @@ class PathStr(_base):
 		second = [s for s in second.split('/') if s]
 
 		return first == second
+	
+	def contains(self, other):
+		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
+		
+		   >>> 'c:/program' in 'C:\\Program Files'
+		   False
+		   >>> Path('C:\\Program Files').contains('c:/program')
+		   True
+		"""
+		first = os.path.normpath(self).replace('\\','/').lower()
+		second = os.path.normpath(other).replace('\\','/').lower()
+		return second in first
 
 	def insert(self, string, first=False):
 		'''Inserts given text at beginning or end (default) of file name.
@@ -3336,7 +3353,11 @@ def test_mkfile():
 		raise Exception('This should have raised')
 	except:
 		pass
-
+	
+if __name__=='__main__':
+	p = Path(r'c:\program files')
+	print p.contains('C:/PRO')
+	p.contains('C:/PRO')
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
 def read_large_file(filename, mode = 'rs', size = '1024'):
