@@ -114,7 +114,7 @@ decrepated from __init__
 
 """
 
-PRINT = True
+PRINT = False
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
@@ -141,6 +141,20 @@ class QuerySet(object):
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
 		columns = columns or []
+		if text_search:
+			import fnmatch
+			if fnmatch.fnmatch(text_search.replace('\n',' ').replace('  ',' ').strip(), 'select * id from * where *'):
+				ids = sqh.execute(text_search)
+				ids = map(int, [x['id'] for x in ids])
+				if conditions:
+					conditions['conditions'].append(['id', 'is', ids])
+				else:
+					conditions = {'operator': 'and',
+						          'conditions': [['id', 'is', ids]]}
+				text_search = ''
+##				fancyfilters, expressions, linked, text_search, text_search, project, all_seqs, sequences\
+##				    = None, None, None, None, None, None, None, None
+
 		if columns and not isinstance(columns, (list, tuple)):
 			raise TypeError("'columns' must be list")
 
@@ -634,7 +648,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 	shot_query = shot_query.group_by(m.Shot.id)
-	sqh.print_query(shot_query)
+	#sqh.print_query(shot_query)
 	return shot_query
 
 
