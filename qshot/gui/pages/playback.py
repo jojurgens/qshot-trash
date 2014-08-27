@@ -388,13 +388,13 @@ class PlaybackButtons(object):
 		return self.play_selected_button
 
 
-	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
-		self.play_selected_button = tb3.make_iconbutton(
-		                                owner, layout, label,
-		                                qicons2.film.play_versions_darktheme_16,
-		                                self._emit_play_both_solan_hack,
-		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
-		return self.play_selected_button
+##	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
+##		self.play_selected_button = tb3.make_iconbutton(
+##		                                owner, layout, label,
+##		                                qicons2.film.play_versions_darktheme_16,
+##		                                self._emit_play_both_solan_hack,
+##		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+##		return self.play_selected_button
 
 	def _emit_play(self, *x):
 		self.__signal('emit play')

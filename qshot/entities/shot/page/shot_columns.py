@@ -1,4 +1,4 @@
-import sys, time
+import os, sys, time
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
@@ -11,6 +11,7 @@ import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
+HUGO = os.getenv('USERNAME', os.getenv('USER')) in ('carl','hugo')
 
 import qshot.icons2 as qicons
 
@@ -47,7 +48,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'delegate': 'shot',
 		                                                         'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     False,    {'hidden': not SOLAN2,
+			('old_name',     '',           'str',     False,    {'hidden': not HUGO,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Main'}),
 
@@ -73,18 +74,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
 ##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
 ##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
+			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not HUGO,'private': not SOLAN2,
 		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 ##		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
 ##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not HUGO,'private': not SOLAN2,
 		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
 
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
-		                                                         'hidden': not SOLAN,
+		                                                         'hidden': True,
 		                                                         'showTooltip': True,
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True}),
@@ -115,7 +116,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                 'cellDelegateClass': PriorityColorDelegate}),
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right',
+			('seconds',       'Seconds',   'str',      False,   {'hidden': not _MAYA,
+		                                                         'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
@@ -137,7 +139,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2,
+		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
 		                                                                 'private': not SOLAN2,
 		                                                                 'columnGroup': 'Editorial'}),
 
@@ -180,8 +182,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 				self._columns_config.append([code, name, type, True,
 				                             {'private': not SOLAN,
-				                              'hidden': not SOLAN,
-				                              'wordwrap': False,
+				                              'hidden': code not in ('sm_puppet',),
+				                              'wordwrap': code in ('sm_puppet',),
 				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
 				                              #'cellContextMenu': contextmenus.get(code),
 				                              'lineBreaks': code.startswith('sm_'),

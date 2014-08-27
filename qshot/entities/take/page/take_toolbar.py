@@ -39,23 +39,23 @@ class ToolBar(shot_toolbar.ToolBar):
 		                             icon=qicons2.actions.hammer_wrench_20x16.getQIcon())
 		butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 		self.mainLayout.addWidget(butt)
-		menu = MenuShitBang(self)
-		butt.setMenu(menu)
-		butt.setMaximumWidth(35)
-		butt.setIconSize(Qc.QSize(20,16))
+##		menu = MenuShitBang(self)
+##		butt.setMenu(menu)
+##		butt.setMaximumWidth(35)
+##		butt.setIconSize(Qc.QSize(20,16))
 
 		self._add_open_dir_button()
 
 
-class MenuShitBang(Qg.QMenu):
-	def __init__(self, parent):
-		super(MenuShitBang, self).__init__(parent)
-		import qshot.icons2 as qicons2
-
-		qth.makeAction(self, 'Refresh Take Data')
-		qth.makeAction(self, 'Search for Takes')
-		self.addSeparator()
-		qth.makeAction(self, 'Virtual Conform')
-		self.addSeparator()
-		qth.makeAction(self, 'Request Approval')
-		qth.makeAction(self, 'Publish')
+##class MenuShitBang(Qg.QMenu):
+##	def __init__(self, parent):
+##		super(MenuShitBang, self).__init__(parent)
+##		import qshot.icons2 as qicons2
+##
+##		qth.makeAction(self, 'Refresh Take Data')
+##		qth.makeAction(self, 'Search for Takes')
+##		self.addSeparator()
+##		qth.makeAction(self, 'Virtual Conform')
+##		self.addSeparator()
+##		qth.makeAction(self, 'Request Approval')
+##		qth.makeAction(self, 'Publish')

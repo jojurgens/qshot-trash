@@ -52,26 +52,28 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def setup_version_actions(self):
-		versions = [row['sourcedata']['version_latest'] \
-		            for row in self.selected if row['sourcedata']['version_latest']]
-		self.makeAction('Open Version Folder',
-		                lambda: self.open_version_folders(versions),
-	                    qicons2.filetype_folder_open,
-		                enabled=len(versions))
+		if 'solan' not in self.first.sourcedata['project']['code']:
+			versions = [row['sourcedata']['version_latest'] \
+			            for row in self.selected if row['sourcedata']['version_latest']]
+			self.makeAction('Open Version Folder',
+				            lambda: self.open_version_folders(versions),
+				            qicons2.filetype_folder_open,
+				            enabled=len(versions))
 
-		self.makeAction('Search for new versions',
-		                self.scan_versions,
-	                    qicons2.actions.search)
+			self.makeAction('Search for new versions',
+				            self.scan_versions,
+				            qicons2.actions.search)
 
 		if self.first.treeItemx._sourceData_['projectname'] == 'solan2':
 			self.makeAction('Search for takes on disk',
 				            self.search_for_takes_hacky,
 				            qicons2.actions.search)
-		self.addSeparator()
+		else:
+			self.addSeparator()
 
-		self.makeAction("Export Quicktime",
-		                self.export_quicktime,
-	                    icon = qicons2.apps.quicktime)
+			self.makeAction("Export Quicktime",
+				            self.export_quicktime,
+				            icon = qicons2.apps.quicktime)
 
 
 

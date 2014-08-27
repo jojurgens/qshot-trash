@@ -49,8 +49,8 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 
-		if projectname in ('solan2','solan2_animatic3') and self.page_type=='Shot':
-			self.add_play_both_button(None, self.mainLayout, label='')
+##		if projectname in ('solan2','solan2_animatic3') and self.page_type=='Shot':
+##			self.add_play_both_button(None, self.mainLayout, label='')
 
 		#self.add_play_options_button(None, self.mainLayout, label='')
 

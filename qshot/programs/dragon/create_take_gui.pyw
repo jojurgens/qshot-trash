@@ -166,6 +166,8 @@ if __name__=='__main__':
 		img = files[randint(0, len(files)-1)]
 		_splash_pix = QtGui.QPixmap(img)
 		SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
+		SPLASHSCREEN.showMessage('Qtake 1.0', QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
+		                         QtCore.Qt.black)
 		SPLASHSCREEN.show()
 ##	except:
 ##		pass
@@ -309,11 +311,30 @@ class CreateTakeGui(window2.MainWindow):
 
 	def open_dir(self):
 		self.__debug('')
+		path = self.form.gui.f_path.text()
+		if not path:
+			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
+			                              'Error', 'No take loaded',
+			                              QtGui.QMessageBox.Ok)
+			return
 		try:
 			Path(self.form.gui.f_path.text()).startfile()
 		except Exception as err:
 			err = AngryBobby(self, title=err.__class__.__name__,
 			                 message=str(err), showCancel=False)
+
+	def copy_path(self):
+		self.__debug('')
+		paths = self.get_paths()
+		root = Path(paths['root'])
+		if not root.exists():
+			reply = QtGui.QMessageBox.question(self,
+		                        'Missing Folder', '%s does not exist. Do you want to create it now?'%root,
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+		if reply==QtGui.QMessageBox.Yes
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(str(paths['root']).replace('/','\\'))
 
 
 	def create_take(self, create_db=True, create_files=True):
@@ -541,15 +562,20 @@ class Form(QtCore.QObject, details._FormBase):
 		if not dragon_config.SET_TAKE_LENGTH_IN_GUI:
 			self.gui.f_length.hide()
 			self.gui.button_length.hide()
+		self.gui.l_status.hide()
+		self.gui.f_status.hide()
+		self.gui.b_open_in_qshot.hide()
+		self.gui.b_play.hide()
 
 
 	def _connect_slots(self):
 		self.__debug('')
-		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
+		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
+		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
 		def daf(*x):
 			self.DADDY.create_take(create_db=True, create_files=True)
-		self.gui.button_create_take.clicked[bool].connect(daf)
-		self.gui.button_open_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
+		self.gui.b_create.clicked[bool].connect(daf)
+		self.gui.b_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
 
 		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
@@ -811,10 +837,10 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
-			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
-			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
-			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.b_copy_path.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			self.HACKFUCK = True
@@ -828,10 +854,10 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.mode_create.setChecked(True)
 			self.gui.mode_create.clicked.emit(True)
 			del(self.HACKFUCK)
-			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
-			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['blue'])
+			#self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 
@@ -1113,7 +1139,7 @@ if __name__=='__main__':
 
 	from qshot.qt.darkscheme import applyScheme
 
-	window = CreateTakeGui()
+	window = CreateTakeGui(**ARGS)
 	applyScheme(window)
 	window.show()
 	sys.exit(app.exec_())

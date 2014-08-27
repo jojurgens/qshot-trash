@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>779</width>
-    <height>586</height>
+    <height>539</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -231,7 +231,7 @@ QPushButton::hover {
       <property name="minimumSize">
        <size>
         <width>0</width>
-        <height>274</height>
+        <height>236</height>
        </size>
       </property>
       <property name="maximumSize">
@@ -440,20 +440,6 @@ QPushButton::hover {
                 <string>Knut</string>
                </property>
               </item>
-             </widget>
-            </item>
-            <item row="0" column="0">
-             <widget class="QLabel" name="statusLabel">
-              <property name="text">
-               <string>Status</string>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="1">
-             <widget class="StatusCombo" name="f_status">
-              <property name="focusPolicy">
-               <enum>Qt::NoFocus</enum>
-              </property>
              </widget>
             </item>
            </layout>
@@ -679,7 +665,7 @@ QPushButton::hover {
         <widget class="QGroupBox" name="groupBox_2">
          <property name="minimumSize">
           <size>
-           <width>192</width>
+           <width>0</width>
            <height>0</height>
           </size>
          </property>
@@ -941,11 +927,6 @@ QPushButton::hover {
               <item>
                <property name="text">
                 <string>9 - Canon 7d</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Canon 700d (jo test)</string>
                </property>
               </item>
              </widget>
@@ -1292,7 +1273,7 @@ QPushButton::hover {
        <item>
         <layout class="QVBoxLayout" name="verticalLayout_10">
          <item>
-          <widget class="QPushButton" name="button_create_take">
+          <widget class="QPushButton" name="b_create">
            <property name="minimumSize">
             <size>
              <width>100</width>
@@ -1328,7 +1309,7 @@ QPushButton::hover {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_finish_take">
+          <widget class="QPushButton" name="b_copy_path">
            <property name="minimumSize">
             <size>
              <width>100</width>
@@ -1339,32 +1320,36 @@ QPushButton::hover {
             <enum>Qt::NoFocus</enum>
            </property>
            <property name="toolTip">
-            <string>Conform and copy to server</string>
+            <string>Copy take folder path</string>
            </property>
            <property name="statusTip">
-            <string>Conform and copy to server</string>
+            <string>Copy take folder path</string>
            </property>
            <property name="styleSheet">
             <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: #4479BA;
-    color:  white;
+    background: rgb(100,100,100);
+    color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
     background: orange;
 	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
  }</string>
            </property>
            <property name="text">
-            <string>Publish</string>
+            <string>Copy Path</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_open_dir">
+          <widget class="QPushButton" name="b_open_dir">
            <property name="minimumSize">
             <size>
              <width>68</width>
@@ -1404,7 +1389,7 @@ QPushButton::checked {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_open_refresh_qshot">
+          <widget class="QPushButton" name="b_refresh_qshot">
            <property name="minimumSize">
             <size>
              <width>68</width>
@@ -1444,7 +1429,7 @@ QPushButton::checked {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_open_dir_2">
+          <widget class="QPushButton" name="b_open_in_qshot">
            <property name="enabled">
             <bool>false</bool>
            </property>
@@ -1487,7 +1472,7 @@ QPushButton::checked {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_open_virtual_conform">
+          <widget class="QPushButton" name="b_play">
            <property name="enabled">
             <bool>false</bool>
            </property>
@@ -1617,6 +1602,20 @@ background-color:   transparent;</string>
           </widget>
          </item>
          <item>
+          <widget class="QLabel" name="l_status">
+           <property name="text">
+            <string>Status</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="StatusCombo" name="f_status">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
           <layout class="QHBoxLayout" name="horizontalLayout_3">
            <property name="spacing">
             <number>0</number>
@@ -1647,7 +1646,7 @@ background-color:   transparent;</string>
              </property>
              <property name="minimumSize">
               <size>
-               <width>103</width>
+               <width>10</width>
                <height>0</height>
               </size>
              </property>
@@ -1891,7 +1890,6 @@ background-color:   transparent;</string>
   <tabstop>f_lens</tabstop>
   <tabstop>f_camera</tabstop>
   <tabstop>f_aperture</tabstop>
-  <tabstop>f_status</tabstop>
   <tabstop>shoot_frames_thumbnailCheckBox</tabstop>
  </tabstops>
  <resources>

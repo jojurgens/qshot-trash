@@ -1,6 +1,6 @@
 import os, sys, time, subprocess
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 from qshot import Path
 import qshot.apps.qtray.ui.launcher_solan_ui as ui
@@ -16,12 +16,12 @@ def read_config():
 		import qshot
 		sys.path.append(qshot.ROOT_EXTERNAL)
 		import yaml
-	
+
 	try:
 		from yaml import CLoader as Loader, CDumper as Dumper
 	except ImportError:
 		from yaml import Loader, Dumper
-	pth = QSHOT+'/apps/qtray/paths.yml' 
+	pth = QSHOT+'/apps/qtray/paths.yml'
 	data = [x for x in yaml.load_all(Path(pth).read())]
 	print yaml, round(time.time()-tm, 3)
 	app_paths = {}
@@ -34,8 +34,11 @@ def read_config():
 OMNIBAR = False
 POPUPWIDGET = True
 
+if __name__=='__main__':
+	POPUPWIDGET = False
+
 if POPUPWIDGET:
-	import qshot.qt.projexui.xpopupwidget as xpopupwidget 
+	import qshot.qt.projexui.xpopupwidget as xpopupwidget
 	class _base(xpopupwidget.XPopupWidget, ui.Ui_MainWindow):
 		pass
 else:
@@ -48,25 +51,24 @@ class QLaunch(_base):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
 		self._standalone = standalone
-		
 
 		self.paths = read_config()
 		self.platform = 'win'
-		if not standalone:
+		if POPUPWIDGET:
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
 		self.current_entity = None
 
 		self.setupUi(self)
 		self.layout().setMargin(0)
-		
+
 		"""
-		palette = self.centralWidget().palette()		
+		palette = self.centralWidget().palette()
 		brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)	
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Base, brush)
-		
+
 		brush = QtGui.QBrush(QtGui.QColor(255, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)			
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.WindowText, brush)
 		palette.setBrush(QtGui.QPalette.Text, brush)
 		self.centralWidget().setPalette(palette)
@@ -80,6 +82,10 @@ class QLaunch(_base):
 			self.centralwidget.setStyleSheet('')
 			self._dialogButton.hide()
 			self._closeButton.hide()
+		else:
+			self.b_tearoff.hide()
+			self.b_close.hide()
+			set_windows_app_id('QLaunch')
 
 		self.l_qlaunch.setToolTip('<font color=black><b>%s</b><br><br>%s' % (__file__, '<br>'.join(sys.path)))
 
@@ -91,6 +97,7 @@ class QLaunch(_base):
 		if OMNIBAR:
 			self._setup_omnibar()
 		self._setup_app_buttons()
+		self.b_tearoff.clicked.connect(self.tearoff)
 
 	def _setup_app_buttons(self):
 			for thing in ('qshot','qtake','status',
@@ -102,28 +109,34 @@ class QLaunch(_base):
 					button = getattr(self, 'b_'+thing)
 					func   = getattr(self, '_launch_'+thing)
 					print thing, button, func
-					button.clicked.connect(func)				
+					button.clicked.connect(func)
 					button.setStyleSheet("""
 QPushButton {
    padding: 5px;
 }
 QPushButton::hover {
-   border: 1px solid lightBlue; 
+   border: 1px solid lightBlue;
    background-color:rgb(76,76,76)
 }
 QPushButton::pressed {
-   border: 1px solid lightBlue; 
+   border: 1px solid lightBlue;
    background-color:rgb(90,90,90)
 }""")
 				except:
 					print 'Fail:', thing
 
+	def tearoff(self, *x):
+		#self.setWindowFlags(QtCore.Qt.Window)
+		#self.show()
+		os.startfile(__file__.replace('.pyc','.pyw'))
+		self.hide()
+
 	def show(self):
-			
+
 		desktop = QtGui.QApplication.desktop()
 		geometry = desktop.screenGeometry(self.widget)
 		availableGeometry = desktop.availableGeometry(self)
-		
+
 		if POPUPWIDGET:
 			w,h = 245, 2
 			if not OMNIBAR:
@@ -132,12 +145,12 @@ QPushButton::pressed {
 			self.move(availableGeometry.width()-w-15, availableGeometry.height()-323)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		else:
-			w,h = 238, 400
+			w,h = 245, 400
 			if not OMNIBAR:
 				h = 10
 			self.resize(w,h)
-			self.move(availableGeometry.width()-w ,
-					  availableGeometry.height()-249)
+			self.move(availableGeometry.width()-w -30 ,
+					  availableGeometry.height()-300)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
 
@@ -224,7 +237,7 @@ if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	#widget = QtGui.QWidget()
-	window = QLaunch()
+	window = QLaunch(standalone=True)
 	#layout = QtGui.QHBoxLayout(widget)
 	#layout.addWidget(window)
 	window.show()
