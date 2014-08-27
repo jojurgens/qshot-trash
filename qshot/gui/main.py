@@ -3,7 +3,6 @@
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
-import pprint
 
 NOTE_COUNT_THREAD = True
 

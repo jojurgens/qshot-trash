@@ -657,6 +657,7 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	sourcefile = sq.Column(sq.String(256))
 	#source_in  = sq.Column(sq.Integer)
 	#source_out = sq.Column(sq.Integer)
+	data       = sq.Column(sq.PickleType)
 	length     = sq.Column(sq.Integer)
 	head       = sq.Column(sq.Integer)
 	tail       = sq.Column(sq.Integer)

@@ -5,6 +5,7 @@ import qshot.config as CONFIG
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.programs.dragon.commands as drcommands
+import qshot.programs.dragon.paths as take_paths
 
 
 class ToolBar(tb3.ToolBar):
@@ -64,6 +65,10 @@ class ToolBar(tb3.ToolBar):
 		self.view_buttons.set_viewButtons_visibility(False)
 
 	def _export_audio(self, *x):
+		if self.__dict__.get('SEQNAME') in (None,''):
+			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
+			                          QtGui.QMessageBox.Ok)
+			return
 		#drcommands.export_audio_command('solan2', self.SEQNAME, bat=True)
 		self.setCursor(Qt.BusyCursor)
 		callback_messages = []
@@ -84,10 +89,6 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _create_xsheets(self, *x):
-		if self.__dict__.get('SEQNAME') in (None,''):
-			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
-			                          QtGui.QMessageBox.Ok)
-			return
 		import qshot.programs.dragon.commands
 		missing_audio = qshot.programs.dragon.commands.get_missing_audio('solan2', self.SEQNAME)
 		if missing_audio:
@@ -115,10 +116,12 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _open_audiodir(self, *x):
-		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()
+		paths = take_paths.get_paths('solan2', self.SEQNAME)
+		paths['audio_dir'].startfile()
 
 	def _open_xsheets_dir(self, *x):
-		xdir = Path(CONFIG.FEATURE+'solan2/footage/%s/xsheets' % self.SEQNAME)
+		paths = take_paths.get_paths('solan2', self.SEQNAME)
+		xdir = paths['xsheet_root']
 		if not xdir.exists():
 			QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
 			                           QtGui.QMessageBox.Ok)

@@ -296,10 +296,10 @@ class CreateTakeGui(window2.MainWindow):
 		                       self.form.gui.f_takenum.value())
 
 
-	def get_takedata(self):
-		self.__debug('')
-		takepaths = self.get_paths()
-		return paths.resolve_takedata_from_path(takepaths['take_dir'])
+##	def get_takedata(self):
+##		self.__debug('')
+##		takepaths = self.get_paths()
+##		return paths.resolve_takedata_from_path2(takepaths['take_dir'])
 
 
 	def load_take(self):
