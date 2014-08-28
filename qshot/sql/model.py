@@ -556,10 +556,24 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
-
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
 ##		self.seqname = value and value.code or None
+##		return value
+
+
+##	@sq.orm.validates('shortname')
+##	def _validate_shortname(self, key, value):
+##		tm = time.time()
+##		s2_names = [x[0] for x in
+##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2', Shot.retired!=1).all()]
+##		s3_names = [x[0] for x in
+##		            Shot.query(Shot.shortname).filter(Shot.projectname=='solan2_animatic35', Shot.retired!=1).all()]
+##		names = s2_names + s3_names
+##		print 'validate', round(time.time()-tm, 3)
+##		if value in names:
+##			print 'no no no'
+##			return None
 ##		return value
 
 	@sq.orm.validates('sequence')
@@ -1017,17 +1031,28 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return value.replace(',','.')
 		return value
 
+	@sq.orm.validates('')
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and ',' in value:
+			return value.replace(',','.')
+		return value
+
 ##	@sq.orm.validates('start_date', 'due_date')
 ##	def _validate_date(self, key, value):
 ##		if isinstance(value, dt.date) and not isinstance(value, dt.datetime):
 ##			return dt.datetime.combine(value, dt.datetime.min.time())
 ##		return value
 
-	@sq.orm.validates('usernames', 'status')
-	def _validate_notnull(self, key, value):
-		if value is None:
-			return ''
-		return value
+##	@sq.orm.validates('start_date','due_date')
+##	def _validate_dates_SOLAN_HACK(self, key, value):
+##		if self.projectname=='solan2':
+##			if key=='due_date' and not self.start_date:
+##				self.start_date = value
+##			elif key=='start_date' and not self.due_date:
+##				self.due_date = value
+##		if value is None:
+##			return ''
+##		return value
 
 	def get_linked(self, link_type=''):
 		if link_type:

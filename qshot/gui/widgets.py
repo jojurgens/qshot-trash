@@ -139,6 +139,12 @@ class EntityCombo(QtGui.QComboBox):
 		return data#
 
 	def set_value(self, value, blockSignals=True):
+		if not self.data:
+			return
+		if value in (None,''):
+			qth.setComboValue(self, '', blockSignals)
+			return
+			
 		data_by_code = dict((d['code'], d) for d in self.data)
 		if value in data_by_code:
 			qth.setComboValue(self, data_by_code[value]['name'], blockSignals)

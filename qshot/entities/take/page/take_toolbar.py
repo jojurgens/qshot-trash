@@ -27,7 +27,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		import qshot.icons2 as qicons2
 
 		butt = widgets.FlatHoverButt(self,
-		                             icon=qicons2.film.camera_negative.getQIcon(), # camera_red_circle_16
+		                             icon=qicons2.film.camera_red_circle_16.getQIcon(), # camera_red_circle_16
 		                             #icon=qicons2.film.camera_negative.getQIcon(),
 		                             tip = ("Open Qtake. If a take is selected below, "
 		                                    "Qtake will open in edit mode \n"
@@ -35,10 +35,10 @@ class ToolBar(shot_toolbar.ToolBar):
 		butt.clicked.connect(lambda *x: self.signal_command.emit('show_qtake', {}))
 		self.mainLayout.addWidget(butt)
 
-		butt = widgets.FlatHoverButt(self,
-		                             icon=qicons2.actions.hammer_wrench_20x16.getQIcon())
-		butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
-		self.mainLayout.addWidget(butt)
+##		butt = widgets.FlatHoverButt(self,
+##		                             icon=qicons2.actions.hammer_wrench_20x16.getQIcon())
+##		butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
+##		self.mainLayout.addWidget(butt)
 ##		menu = MenuShitBang(self)
 ##		butt.setMenu(menu)
 ##		butt.setMaximumWidth(35)

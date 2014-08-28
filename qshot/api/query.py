@@ -648,6 +648,11 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 	shot_query = shot_query.group_by(m.Shot.id)
+	
+	solan_task_hack = None
+	for c in task_filters['conditions'][0]['conditions']:
+		if c[0] == 'SOLAN_TASK_HACK':
+			solan_task_hack = c[0][2]
 	#sqh.print_query(shot_query)
 	return shot_query
 

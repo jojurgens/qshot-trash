@@ -205,7 +205,7 @@ def get_environment():
 	                env = env,
 	                syspath = syspath,
 	                mysql_host = database_config.mysql_hostname)
-	if qshot.qt.QtGui.PYSIDE:
+	if qshot.qt.QtCore.PYSIDE:
 		message = message % 'PySide'
 	else:
 		message = message % 'PyQt'
