@@ -31,6 +31,8 @@ class Grid(qshot.gui.pages.entity_grid.Grid):
 
 			if filters['active']:
 				query = query.filter(m.User.active==True)
+			if filters.get('location'):
+				query = query.filter(m.User.location==filters['location'])
 			if not filters['long_gone']:
 				query = query.filter(m.User.long_gone==False)
 

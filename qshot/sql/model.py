@@ -124,9 +124,10 @@ class User(_b.EntityBase, DeclarativeBase):
 	shotgun_status= sq.deferred(sq.Column(sq.String(16), nullable=True))
 	retired       = sq.Column(sq.Boolean, default=0)
 	info          = sq.Column(sq.String(256), nullable=True)
+	location      = sq.Column(sq.String(64), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
-	timetracker_id = sq.deferred(sq.Column(sq.Integer))
+	#timetracker_id = sq.deferred(sq.Column(sq.Integer))
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_read_notes     = sq.Column(sq.String(777), nullable=True)

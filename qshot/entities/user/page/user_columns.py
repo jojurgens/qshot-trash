@@ -29,9 +29,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('email_private', 'Email Private','str',  True,     None),
 			('phone',         '',             'str',  True,     None),
 			('shotgun_status','',             'str',  True,     {'hidden': not IS_DEV}),
-			('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
-			('active',        '',            'bool',  True,    None),
-		    ('long_gone',     '',            'bool',  True,    {}),
+			#('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
+			('active',        '',             'int',  True,    None),
+		    ('long_gone',     '',             'int',  True,    {}),
+		    ('location',      '',             'str',  True,    {}),
+		    ('updated_at',    'Updated on',   'str',  True,    {'hidden':True}),
+
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 

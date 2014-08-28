@@ -255,15 +255,38 @@ class LoginMenu(QtGui.QMenu):
 		if CONFIG.debug['print_query_timing']:
 			print '    query users 3829:', round(time.time()-tm, 4)
 
-		for usr in users.active:
-			ac = qth.makeAction(self, usr['name'],
-			                    lambda x, u=usr: self.signal_user_selected.emit(u),
-			                    qicons.shotgun.HumanUser,
-			                    checkable=False)
-			if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
-				#ac.setChecked(True)
-				self.user = usr
-				self.signal_user_selected.emit(usr)
+		grini = [usr for usr in users.active if usr['location'].lower() == 'grini']
+		external = [usr for usr in users.active if usr['location'].lower() == 'external']
+		oslo = [usr for usr in users.active if usr['location'].lower() not in ('grini','external')]
+		def make_menu(menu, users):
+			for usr in users:
+				ac = qth.makeAction(menu, usr['name'],
+					                lambda x, u=usr: self.signal_user_selected.emit(u),
+					                qicons.shotgun.HumanUser,
+					                checkable=False)
+				if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
+					#ac.setChecked(True)
+					self.user = usr
+					self.signal_user_selected.emit(usr)
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Oslo')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, oslo)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Grini')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, grini)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('External')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, external)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Inactive')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, users.inactive)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')

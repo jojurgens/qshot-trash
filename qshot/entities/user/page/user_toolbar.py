@@ -37,5 +37,16 @@ class ToolBar(tb3.ToolBar):
 		self.flt_long_gone.setText('Include Long Gone')
 		self.mainLayout.addWidget(self.flt_long_gone)
 
+		self.location_all = QtGui.QRadioButton('All')
+		self.location_oslo = QtGui.QRadioButton('Oslo')
+		self.location_grini = QtGui.QRadioButton('Grini')
+		self.location_all.setChecked(True)
+		l = QtGui.QLabel('    Location:  ')
+		l.setStyleSheet('color: rgb(200,200,200)')
+		self.mainLayout.addWidget(l)
+		self.mainLayout.addWidget(self.location_all)
+		self.mainLayout.addWidget(self.location_oslo)
+		self.mainLayout.addWidget(self.location_grini)
+
 		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		qth.createSpacer(self.mainLayout, 1, 1, True)
