@@ -18,17 +18,37 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 
 
 """
+Tasks/Notes (sto ikke i fjorårets søknad) 
+
+Database-baserte systemer for utdeling av arbeidsoppgaver - med automatisert
+oppfølging av status, deadlines og godkjenning. Integere dette med
+prosjektstyrings programmer (MsProject)
+
+Kommunikasjon om arbeidsoppgaver, med automatisk styring av hvem som
+skal få beskjedene, og hvem som skal godkjenne resultatet.
+
+qSubmit (sto ikke i forrige søknad)
+Automatiserte systemer for å distribuere tusenvis av render jobber til maskiner, 
+med automatisk generering av Quicktimes, logging i database
+
+Videreutvikle database systemer med API'er for registering og tracking av
+alle produksjonselementer og steg i prosessen.
+
+Videreutvikle grafiske brukergrensesnitt
+
+Web-basert system for godkjenning av arbeid gjort av eksterne studioer
+(Argentina etc - kommer sikkert til å bruke Shotgun, men ta det
+med)
+
 Mappestrukt
    Automatisert mappestruktur.
+   Støte for flere operativsystem 
+   Støtte for flere locations (synk mellom Oslo og Grini)
    Mappestruktur templates
    Registering av millioner av filer i database, med avanserte søkemuligheter
+   
+Registering av hvilke assets som er i bruk i hvilke shots - 3d modeller, teksturer, renders etc
 
-Filsøk
-   Mulighet for å søke etter filer på alle servere .
-
-Videreutvikle database system med API'er for registering og tracking av alle produksjonselementer.
-Videreutvikle grafiske brukergrensesnitt
-Utvikle systemer for databasestyring av arbeidsoppgaver, timeplan, etc
 
 
 """
@@ -326,13 +346,18 @@ class CreateTakeGui(window2.MainWindow):
 	def copy_path(self):
 		self.__debug('')
 		paths = self.get_paths()
-		root = Path(paths['root'])
+		root = paths['root']
 		if not root.exists():
-			reply = QtGui.QMessageBox.question(self,
-		                        'Missing Folder', '%s does not exist. Do you want to create it now?'%root,
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.Yes
+			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
+			                          'Missing Folder', '%s does not exist.' % root,
+			                          QtGui.QMessageBox.Ok)
+##		root = Path(paths['root'])
+##			return
+##			reply = QtGui.QMessageBox.question(self,
+##		                        'Missing Folder', '%s does not exist. Do you want to create it now?'%root,
+##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                        QtGui.QMessageBox.No)
+##		if reply==QtGui.QMessageBox.Yes
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(str(paths['root']).replace('/','\\'))
 

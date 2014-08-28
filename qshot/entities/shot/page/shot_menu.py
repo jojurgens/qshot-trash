@@ -64,10 +64,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            self.scan_versions,
 				            qicons2.actions.search)
 
-		if self.first.treeItemx._sourceData_['projectname'] == 'solan2':
-			self.makeAction('Search for takes on disk',
-				            self.search_for_takes_hacky,
-				            qicons2.actions.search)
+##		if self.first.treeItemx._sourceData_['projectname'] == 'solan2':
+##			self.makeAction('Search for takes on disk',
+##				            self.search_for_takes_hacky,
+##				            qicons2.actions.search)
 		else:
 			self.addSeparator()
 
