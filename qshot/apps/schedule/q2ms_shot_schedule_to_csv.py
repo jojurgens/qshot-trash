@@ -50,7 +50,11 @@ def qshot_2_ms():
 		if len(seqStepUsr_shots[key])==1:
 			# single entry for this seq
 			user = seqStepUsr_shots[key].keys()[0]
-			line = '5003s-{seqname}_{step}\t{user}\t{seqname}\t{step}'.format(**locals())
+
+			summed_status, all_statuses = _get_summed_status(shots, step)
+			if summed_status=='rdy':
+				summed_status, all_statuses = _get_summed_status(shots, step)
+			line = '5003s-{seqname}_{step}\t{user}\t{seqname}\t{step}\t{summed_status}\t{all_statuses}'.format(**locals())
 		else:
 			# separate entries per assigned user
 			for usernames, shots in seqStepUsr_shots[key].items():
@@ -75,22 +79,48 @@ def qshot_2_ms():
 					user = resolve_user(usernames, USERS).name
 				else:
 					user = ''
+				summed_status, all_statuses = _get_summed_status(shots, step)
 
-				line = '5003s-{seqname}({shot_ranges})_{step}\t{user}\t{seqname}\t{step}'.format(**locals())
+				line = '5003s-{seqname}({shot_ranges})_{step}\t{user}\t{seqname}\t{step}\t{summed_status}\t{all_statuses}'.format(**locals())
 				#print line
 
 		# put this into YET another dict, in order to sort by step
 		seq_steps_sorted.setdefault(seqname, {})
+		if not STEPS3['Shot'].get(step):
+			print 'Skip', step
+			continue
 		seq_steps_sorted[seqname].setdefault(STEPS3['Shot'][step], {})
 		if len(seqStepUsr_shots[key])==1:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][seqname] = line
 		else:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = line
 
+	lines = ['Name\tResource_Names\tSequence\tStep\Status\tAll Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
 		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
 			for num in sorted(seq_steps_sorted[seqname][step]):
 				print seq_steps_sorted[seqname][step][num]
+				lines.append(seq_steps_sorted[seqname][step][num])
+	from qshot import Path
+	Path(__file__.replace('.py','.csv')).append_date(now=True).write('\n'.join(lines))
+
+
+def _get_summed_status(shots, step):
+	step_tasks = []
+	all_statuses = ''
+	for s in shots:
+		step_task = [t for t in s.tasks if t.step==step]
+		if step_task:
+			step_tasks.append(step_task[0].status)
+	summed_status = list(set(step_tasks))
+	if not summed_status:
+		summed_status = 'n/a'
+	elif len(summed_status)==1:
+		summed_status = summed_status[0]
+	else:
+		summed_status = 'ip'
+		all_statuses = ' '.join(step_tasks)
+	return summed_status, all_statuses
 
 
 if __name__=='__main__':
