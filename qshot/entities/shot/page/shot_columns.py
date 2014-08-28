@@ -243,14 +243,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			task_column = task_cell.TaskSummaryColumn('task:'+step,
 						                    step.capitalize(),
 						                    editable = False,
-						                    width = [66,20][step=='xsheet'],
+						                    width = [66,24][step in ('xsheet','convert')],
 			                                columnGroup = 'Tasks',
 						                    step = step,
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('anim', 'light'):
-				task_column.hidden = True
+##			if self.projectname=='solan2' and step not in ('anim', 'light'):
+##				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)

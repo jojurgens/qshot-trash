@@ -403,7 +403,24 @@ if 1:
 					fontColor = QtGui.QColor(*COLORS['text'][1])
 				painter.setPen(fontColor.toRgb())
 
-			if r.height() < notes_new_line and data.value['note_count']:
+			has_notes = True if data.value['note_count'] else False
+			if data['value']['step'] == 'shoot'\
+				 and data['value']['usernames']\
+			     and r.height() > 30:
+				splat = data['value']['usernames'].split(', ')
+				painter.drawText(r.x() + name_offset,
+				                 r.y() + 2,
+				                 r.width() - [2,30][has_notes],
+				                 r.y() + 20,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 splat[0])
+				painter.drawText(r.x() + name_offset,
+				                 r.y() + 22,
+				                 r.width() - 2,
+				                 r.y() + 40,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 splat[1])			
+			elif r.height() < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
 				                 r.y() + 2,
 				                 r.width() - 30,

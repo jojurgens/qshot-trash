@@ -24,6 +24,10 @@ class _TaskSummaryMenu_base(object):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'._TaskSummaryMenu_base').debug
 
 	def setup_menu(self, parent_menu=None):
+		step = self.columnConfig.step
+		DATE = step not in ('breakdown', 'xsheet', 'convert')
+		USER = step not in ('breakdown', 'xsheet', 'shoot', 'convert')
+		
 		tm = time.time()
 		self.__debug('')
 		self.parent_menu = parent_menu or self
@@ -36,26 +40,22 @@ class _TaskSummaryMenu_base(object):
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
 
-		step = self.columnConfig.step
 
-		if step not in ('breakdown', 'xsheet'):
+		if DATE:
 			self._build_datewidget()
-			self._add_statuses(False)
+		
+		self._add_statuses(False)
+		
+		if USER:
 			self._add_users(False)
-		else:
-			self._add_statuses(False)
-			if step=='breakdown':
-				print 'DECREPATE breakdown hack'
-				import qshot.entities.task.page.scratch as scratch
-				scratch.add_BREAKDOWN_days_fucketi(self)
-
+			
 		self.parent_menu.addSeparator()
 
 		qth.makeAction(self.parent_menu,
 		               'Clear Status',
 		               lambda x: self.emit_signal('status', ''))
 
-		if step!='breakdown':
+		if USER:
 			qth.makeAction(self.parent_menu,
 				           'Clear User',
 				           lambda x: self.emit_signal('artist', []))
@@ -492,7 +492,6 @@ class Ui_Form(QtGui.QWidget):
 		self.f_due_date = DateEdit(Form, self.deadlineLabel)
 		self.deadlineLabel.clicked.connect(lambda x: self.f_due_date.setEnabled(x))
 		self.f_due_date.setEnabled(False)
-
 
 		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.startDateLabel)
 		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_start_date)
