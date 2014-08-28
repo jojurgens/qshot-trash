@@ -1,4 +1,13 @@
 import os, sys, time, subprocess
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
@@ -123,7 +132,8 @@ QPushButton::pressed {
    background-color:rgb(90,90,90)
 }""")
 				except:
-					print 'Fail:', thing
+					#print 'Fail:', thing
+					pass
 
 	def tearoff(self, *x):
 		#self.setWindowFlags(QtCore.Qt.Window)
