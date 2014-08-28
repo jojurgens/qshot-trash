@@ -295,6 +295,10 @@ if __name__=='__main__':
 		print seq
 		get_paths(seq)
 		#import_sequence(seq, overwrite_data=True)
+	if not new_seqs:
+		raw_input('Press any key to continue')
+		sys.exit(0)
+	raw_input('Press any key to continue')
 	seq
 
 	for seq in new_seqs:

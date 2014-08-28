@@ -50,31 +50,32 @@ def add_puppet_assets(projectname):
 	Shot.commit()
 
 
+def times_locations():
+	from qshot.sql.model import Shot, Sequence
 
-from qshot.sql.model import Shot, Sequence
+	db_shots = Shot.find(Shot.projectname=='solan2',
+		                 joinedload=['sequence'])
+	shots = {}
+	for s in db_shots:
+		shots.setdefault(s.seqname, [])
+		shots[s.seqname].append(s)
 
-##db_shots = Shot.find(Shot.projectname=='solan2_animatic35',
-##                  joinedload=['sequence'])
-##shots = {}
-##for s in db_shots:
-##	shots.setdefault(s.seqname, [])
-##	shots[s.seqname].append(s)
+	for seq, seqShots in shots.items():
+		locs = [s.location.replace('.','') for s in seqShots if s.location]
+		if locs:
+			locs = sorted(set(locs))
+			seq = seqShots[0].sequence
+			seq.location = ', '.join(locs)
+			print seq.code, seq.location
 
-##for seq, seqShots in shots.items():
-####	locs = [s.location.replace('.','') for s in seqShots if s.location]
-####	if locs:
-####		locs = sorted(set(locs))
-####		seq = seqShots[0].sequence
-####		seq.location = ', '.join(locs)
-####		print seq.code, seq.location
-##
-##
-##	times = [s.time_of_day for s in seqShots if s.time_of_day]
-##	if times:
-##		times = sorted(set(times))
-##		seq = seqShots[0].sequence
-##		seq.time_of_day = ', '.join(times)
-##		print seq.code, seq.time_of_day
+		times = [s.time_of_day for s in seqShots if s.time_of_day]
+		if times:
+			times = sorted(set(times))
+			seq = seqShots[0].sequence
+			seq.time_of_day = ', '.join(times)
+			print seq.code, seq.time_of_day
+	Shot.commit()
+times_locations()
 
 def sequence_puppetnames(projectname):
 	from qshot.lib.dicts import odict
@@ -130,8 +131,8 @@ def sequence_puppetnames(projectname):
 
 if __name__=='__main__':
 	#'solan2_animatic35'
-	add_puppet_assets('solan2')
-	sequence_puppetnames()
+	#add_puppet_assets('solan2')
+	sequence_puppetnames('solan2')
 
 
 

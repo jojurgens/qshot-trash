@@ -10,7 +10,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 
 import qshot.sql.events
-qshot.sql.events.NO_EVENTS = True
+#qshot.sql.events.NO_EVENTS = True
 from qshot.sql.model import Shot
 
 s2_names = [x[0] for x in
@@ -42,5 +42,9 @@ shots =  Shot.find(Shot.projectname=='solan2')
 
 for s in shots:
 	if not s.shortname:
-		print s.code, shortcodes.pop(0)
+		s.shortname = shortcodes.pop(0)
+		print s.code, s.shortname
 
+#shots_by_seq =
+
+s
