@@ -68,12 +68,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			self.makeAction('Search for takes on disk',
 ##				            self.search_for_takes_hacky,
 ##				            qicons2.actions.search)
-		else:
-			self.addSeparator()
+		self.addSeparator()
 
-			self.makeAction("Export Quicktime",
-				            self.export_quicktime,
-				            icon = qicons2.apps.quicktime)
+		self.makeAction("Export Quicktime",
+	                    self.export_quicktime,
+	                    icon = qicons2.apps.quicktime)
 
 
 

@@ -22,7 +22,7 @@ elif not 'nuke' in sys.executable.lower() and not 'hiero' in sys.executable.lowe
 
 ##from PyQt4 import QtGui
 ##from qshot.qt._qt_version import QT_VERSION
-##from PyQt4 import QtCore 
+##from PyQt4 import QtCore
 ####import QtGui
 ####import QtCore
 ##Qt = QtCore.Qt
@@ -41,7 +41,7 @@ elif not 'nuke' in sys.executable.lower() and not 'hiero' in sys.executable.lowe
 ####sip.setapi(u'QTime', 2)
 ####sip.setapi(u'QUrl', 2)
 ####sip.setapi(u'QVariant', 2)
-		
+
 import QtGui
 import QtCore
 Qt = QtCore.Qt
@@ -50,12 +50,12 @@ Qc = QtCore
 QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
 
-from PyQt4 import QtGui,QtCore
-QtCore.QString = unicode
-QtCore.Signal  = QtCore.pyqtSignal
-QtCore.Slot    = QtCore.pyqtSlot
-QtCore.Property = QtCore.pyqtProperty
-QtCore.PYSIDE = False
+##from PyQt4 import QtGui,QtCore
+##QtCore.QString = unicode
+##QtCore.Signal  = QtCore.pyqtSignal
+##QtCore.Slot    = QtCore.pyqtSlot
+##QtCore.Property = QtCore.pyqtProperty
+##QtCore.PYSIDE = False
 
 if QtCore.PYSIDE:
 	PYSIDE = True
@@ -69,7 +69,7 @@ else:
 def set_windows_app_id(name):
 	"""
 	Don't group windows under one Python icon in Windows Taskbar.
-	
+
 	http://stackoverflow.com/questions/1551605/how-to-set-applications-taskbar-icon-in-windows-7
 
 	In Windows 7, the taskbar is not for "Application Windows" per se, it's for

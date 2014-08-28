@@ -247,14 +247,15 @@ class QuerySet(object):
 
 		if conditions == -1: # no_value break
 			'no_value break'
-			
+
+		# SOLAN TASK HACK
 		if entity_type=='Shot' and conditions and conditions['conditions']:
 			for i, c in enumerate(conditions['conditions']):
-				if c[0] == 'SOLAN_QUCKLINK_HACK':
+				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
 					solan_cond = conditions['conditions'].pop(i)
 					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 					                                            None,SOLAN_TASK_HACK=c)
-		
+
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			self.query = self.query.filter(self.do_condition(self.table,
 			                                                 conditions))
@@ -618,12 +619,12 @@ def get_days_in_week(year=None, week=None, offset=0):
 
 
 MULTI_ALIAS = False
-def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters, 
+def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type]
-	
+
 	if SOLAN_TASK_HACK:
 		when = SOLAN_TASK_HACK[2]
 ##		if when=='shooting':
@@ -632,7 +633,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 ##			                                               ['projectname', 'is', u'solan2'],
 ##			                                               ['link_type', 'is', 'Shot']],
 ##			                                'operator': 'and'}],
-##			                            'operator': 'all'}	
+##			                            'operator': 'all'}
 ##		else:
 		alias = aliased(m.Task)
 		if when=='today':
@@ -656,7 +657,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			shot_query = shot_query.join(alias,m.Shot.tasks)\
 		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
 		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
-			
+
 		#sqh.print_query(shot_query)
 		return shot_query
 
@@ -693,7 +694,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 	shot_query = shot_query.group_by(m.Shot.id)
-	
+
 	solan_task_hack = None
 	for c in task_filters['conditions'][0]['conditions']:
 		if c[0] == 'SOLAN_QUCKLINK_HACK':

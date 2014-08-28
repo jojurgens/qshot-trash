@@ -16,7 +16,7 @@ del(imp, startup)
 
 
 from qshot.qt import QtGui, QtCore, Qt
-if 'qshot-dev' in __file__:from PyQt4 import QtGui,QtCore # wing code completion
+#if 'qshot-dev' in __file__:from PyQt4 import QtGui,QtCore # wing code completion
 
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
@@ -147,7 +147,6 @@ class SideBar(sidebar.SideBar):
 		self.quick_next_week = QtGui.QLabel('<a href="next_week" style="color:%s">Next Week</a>' % linkColor)
 		for b in (self.quick_today,self.quick_tomorrow,self.quick_this_week,self.quick_next_week):
 			shahha.addWidget(b)
-			b.hide()
 			b.linkActivated.connect(self.magickLINKSclickeddd)
 
 		shahha.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))

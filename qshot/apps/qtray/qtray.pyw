@@ -1,3 +1,7 @@
+"""
+http://qt-project.org/doc/qt-4.8/desktop-systray.html
+"""
+
 import os, sys
 # ------------------------------------------------------------------------------
 # set sys.path

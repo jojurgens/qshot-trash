@@ -9,7 +9,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
-                               'xsheet':  ['urg','omt','rej','fin'],
+                               'xsheet':  ['urg','omt','rev','rej','fin'],
                                'shoot':   ['wtg','rdy','ip','rev','apr','fin','omt','hld'],
                                'convert': ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
