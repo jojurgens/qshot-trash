@@ -178,7 +178,7 @@ LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 import qshot.config_tasks as config_tasks
 from qshot.ui.create_take_ui import Ui_MainWindow
 import qshot.programs.dragon.paths as paths
-import qshot.programs.dragon.commands as dragon_commands
+import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
@@ -233,7 +233,7 @@ class CreateTakeGui(window2.MainWindow):
 		    }
 		if not lazy:
 			self.build()
-		self.setWindowTitle('QTake #%s'%id(self))
+		self.setWindowTitle('QTake 1.0')
 
 		# a bit hacky, but hey
 		if load_take:

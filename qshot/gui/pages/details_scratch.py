@@ -309,18 +309,18 @@ def save(self, widget, key, value):
 	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
 		cnf.MATTEPAINT.append(value)
 
-	if key=='sm_schedule' and value not in cnf.SCHEDULE:
-		cnf.SCHEDULE.append(value)
-		cnf.SCHEDULE = sorted(cnf.SCHEDULE)
-		# refill sidebar combo
-		# of COURSE this needs to be moved and refactored
-		combo = self.DADDY.sidebar.boxes['sm_misc'].f_sm_schedule
-		combo.blockSignals(True)
-		combo.clear()
-		combo.addItem('')
-		for x in cnf.SCHEDULE:
-			combo.addItem(x)
-		combo.blockSignals(False)
+##	if key=='sm_schedule' and value not in cnf.SCHEDULE:
+##		cnf.SCHEDULE.append(value)
+##		cnf.SCHEDULE = sorted(cnf.SCHEDULE)
+##		# refill sidebar combo
+##		# of COURSE this needs to be moved and refactored
+##		combo = self.DADDY.sidebar.boxes['sm_misc'].f_sm_schedule
+##		combo.blockSignals(True)
+##		combo.clear()
+##		combo.addItem('')
+##		for x in cnf.SCHEDULE:
+##			combo.addItem(x)
+##		combo.blockSignals(False)
 
 
 	# update sidebar filters tag combo

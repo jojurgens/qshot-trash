@@ -39,7 +39,6 @@ except:
 
 
 class Menu(object):
-
 	def loadGui(self):
 		import qtools
 		self.gui = qtools.qTools.launch(None, self.app, childProcess=True)

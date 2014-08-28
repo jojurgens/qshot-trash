@@ -419,7 +419,7 @@ if 1:
 				                 r.width() - 2,
 				                 r.y() + 40,
 				                 Qt.AlignLeft | Qt.AlignTop,
-				                 splat[1])			
+				                 splat[1])
 			elif r.height() < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
 				                 r.y() + 2,
@@ -733,6 +733,13 @@ def _build_datewidget(self):
 		else:
 			self.form = Ui_Form(submenu)
 		# todo: assert that tasks exist, dim if not
+
+	if self.first.sourcedata['projectname'] == 'solan2':
+		self.form.startDateLabel.hide()
+		self.form.f_start_date.hide()
+		self.form.deadlineLabel.setText('Shoot Date')
+		self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
+
 
 	self.form.signal_set_task_multiple_values.connect(on_set_date)
 	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())

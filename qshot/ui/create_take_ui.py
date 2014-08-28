@@ -189,6 +189,14 @@ class Ui_MainWindow(object):
 		self.f_camera_assistant.addItem(_fromUtf8(""))
 		self.f_camera_assistant.addItem(_fromUtf8(""))
 		self.formLayout_4.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_camera_assistant)
+		self.shotStatusLabel = QtGui.QLabel(self.frame)
+		self.shotStatusLabel.setObjectName(_fromUtf8("shotStatusLabel"))
+
+		self.formLayout_4.setWidget(0, QtGui.QFormLayout.LabelRole, self.shotStatusLabel)
+		self.f_status = StatusCombo(self.frame)
+		self.f_status.setObjectName(_fromUtf8("f_status"))
+
+		self.formLayout_4.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)
 		self.verticalLayout.addLayout(self.formLayout_4)
 		spacerItem2 = QtGui.QSpacerItem(17, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout.addItem(spacerItem2)
@@ -602,15 +610,6 @@ class Ui_MainWindow(object):
 		self.f_path.setObjectName(_fromUtf8("f_path"))
 
 		self.horizontalLayout.addWidget(self.f_path)
-		self.l_status = QtGui.QLabel(self.groupBox_3)
-		self.l_status.setObjectName(_fromUtf8("l_status"))
-
-		self.horizontalLayout.addWidget(self.l_status)
-		self.f_status = StatusCombo(self.groupBox_3)
-		self.f_status.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_status.setObjectName(_fromUtf8("f_status"))
-
-		self.horizontalLayout.addWidget(self.f_status)
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
 		self.horizontalLayout_3.setSpacing(0)
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
@@ -677,17 +676,6 @@ class Ui_MainWindow(object):
 		self.verticalLayout_5.addLayout(self.horizontalLayout)
 		self.verticalLayout_3.addWidget(self.groupBox_3)
 		MainWindow.setCentralWidget(self.centralwidget)
-		self.menubar = QtGui.QMenuBar(MainWindow)
-		self.menubar.setGeometry(QtCore.QRect(0, 0, 779, 21))
-		self.menubar.setObjectName(_fromUtf8("menubar"))
-
-		self.menuDo_Shit = QtGui.QMenu(self.menubar)
-		self.menuDo_Shit.setObjectName(_fromUtf8("menuDo_Shit"))
-
-		self.menuDebug = QtGui.QMenu(self.menubar)
-		self.menuDebug.setObjectName(_fromUtf8("menuDebug"))
-
-		MainWindow.setMenuBar(self.menubar)
 		self.statusbar = QtGui.QStatusBar(MainWindow)
 		self.statusbar.setObjectName(_fromUtf8("statusbar"))
 
@@ -717,14 +705,15 @@ class Ui_MainWindow(object):
 		self.actionSync_Qshot = QtGui.QAction(MainWindow)
 		self.actionSync_Qshot.setObjectName(_fromUtf8("actionSync_Qshot"))
 
-		self.menuDo_Shit.addAction(self.actionExport_Audio)
-		self.menuDo_Shit.addAction(self.actionCreate_X_Sheets)
-		self.menuDo_Shit.addSeparator()
-		self.menuDo_Shit.addAction(self.actionPlay_Sequence_Animatic)
-		self.menuDo_Shit.addAction(self.actionShow_CutList)
-		self.menuDebug.addAction(self.actionShow_LogWindow)
-		self.menubar.addAction(self.menuDo_Shit.menuAction())
-		self.menubar.addAction(self.menuDebug.menuAction())
+		self.actionClear_Form = QtGui.QAction(MainWindow)
+		self.actionClear_Form.setObjectName(_fromUtf8("actionClear_Form"))
+
+		self.actionCopy_Data = QtGui.QAction(MainWindow)
+		self.actionCopy_Data.setObjectName(_fromUtf8("actionCopy_Data"))
+
+		self.actionPaste_Data = QtGui.QAction(MainWindow)
+		self.actionPaste_Data.setObjectName(_fromUtf8("actionPaste_Data"))
+
 
 		self.retranslateUi(MainWindow)
 		QtCore.QObject.connect(self.shoot_frames_refreshCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.shoot_frames_thumbnailCheckBox.setEnabled)
@@ -760,6 +749,7 @@ class Ui_MainWindow(object):
 		self.takeLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Cam Assistant", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(1, QtGui.QApplication.translate("MainWindow", "Baard", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("MainWindow", "Knut", None, QtGui.QApplication.UnicodeUTF8))
+		self.shotStatusLabel.setText(QtGui.QApplication.translate("MainWindow", "Shot Status", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox.setTitle(QtGui.QApplication.translate("MainWindow", "Take Settings", None, QtGui.QApplication.UnicodeUTF8))
 		self.mode_create.setText(QtGui.QApplication.translate("MainWindow", "Create", None, QtGui.QApplication.UnicodeUTF8))
 		self.mode_edit.setText(QtGui.QApplication.translate("MainWindow", "Edit", None, QtGui.QApplication.UnicodeUTF8))
@@ -875,7 +865,6 @@ class Ui_MainWindow(object):
 		self.b_play.setText(QtGui.QApplication.translate("MainWindow", "Play", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("MainWindow", "Take Folder:", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_status.setText(QtGui.QApplication.translate("MainWindow", "Status", None, QtGui.QApplication.UnicodeUTF8))
 		self.lengthLabel_2.setText(QtGui.QApplication.translate("MainWindow", "Length ", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_length.setToolTip(QtGui.QApplication.translate("MainWindow", "For anim takes, the total length of the shot - inclusing head and tail. For other layers, the default is a single frame.", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_length.setStatusTip(QtGui.QApplication.translate("MainWindow", "For anim takes, the total length of the shot - inclusing head and tail. For other layers, the default is a single frame.", None, QtGui.QApplication.UnicodeUTF8))
@@ -883,8 +872,6 @@ class Ui_MainWindow(object):
 		self.shoot_frames_thumbnailCheckBox.setText(QtGui.QApplication.translate("MainWindow", "thm", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_take_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "take id", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_shot_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "shot id", None, QtGui.QApplication.UnicodeUTF8))
-		self.menuDo_Shit.setTitle(QtGui.QApplication.translate("MainWindow", "Sequence", None, QtGui.QApplication.UnicodeUTF8))
-		self.menuDebug.setTitle(QtGui.QApplication.translate("MainWindow", "Debug", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionExport_Audio.setText(QtGui.QApplication.translate("MainWindow", "Export Audio", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionCreate_X_Sheets.setText(QtGui.QApplication.translate("MainWindow", "Create X-Sheets", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Sequence_Animatic.setText(QtGui.QApplication.translate("MainWindow", "Play Sequence", None, QtGui.QApplication.UnicodeUTF8))
@@ -892,6 +879,9 @@ class Ui_MainWindow(object):
 		self.actionShow_LogWindow.setText(QtGui.QApplication.translate("MainWindow", "Show LogWindow", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionSync_Files.setText(QtGui.QApplication.translate("MainWindow", "Sync Files", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionSync_Qshot.setText(QtGui.QApplication.translate("MainWindow", "Sync Qshot", None, QtGui.QApplication.UnicodeUTF8))
+		self.actionClear_Form.setText(QtGui.QApplication.translate("MainWindow", "Clear Form", None, QtGui.QApplication.UnicodeUTF8))
+		self.actionCopy_Data.setText(QtGui.QApplication.translate("MainWindow", "Copy Data", None, QtGui.QApplication.UnicodeUTF8))
+		self.actionPaste_Data.setText(QtGui.QApplication.translate("MainWindow", "Paste Data", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.gui.widgets import FlatHoverButt
 from qshot.qt.widgets.filmstrip import FilmStripButton

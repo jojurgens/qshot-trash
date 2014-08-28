@@ -631,6 +631,8 @@ class _FormBase(object):
 
 
 	def set_widget_value(self, name, widget, rows):
+		if name=='task_shoot_start':
+			return
 		try:
 			self.__debug('set_widget_value %s %s' % (name, widget))
 		except:
@@ -934,7 +936,7 @@ class Form(_FormBase):
 
 		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
-		self.gui.f_sm_schedule.fill(cnf.SCHEDULE, firstEmpty=True)
+		#self.gui.f_sm_schedule.fill(cnf.SCHEDULE, firstEmpty=True)
 
 
 	def create_take(self, *x):

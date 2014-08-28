@@ -7,6 +7,7 @@ else:
 	from PyQt4.QtTest import QTest
 
 import qshot.qt.qthelpers as qth
+from qshot.qt.darkscheme import applyScheme
 import qshot.sql.model_sqlite as m
 import qshot.api.project as api_project
 import qshot.api.user as api_user
@@ -74,7 +75,7 @@ def show_gui(layer='anim2', takenum=2):
 	print '    Starting window'
 	app = QtGui.QApplication([])
 	window = crui.CreateTakeGui(_show_messageboxes=False, **ARGS)
-	#applyScheme(window)
+	applyScheme(window)
 	window.show()
 	print '    Showed window'
 	form = window.form.gui
