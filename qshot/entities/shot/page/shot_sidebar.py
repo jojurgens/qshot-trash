@@ -43,7 +43,7 @@ class SideBar(sidebar.SideBar):
 	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
 	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
-	
+
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.SOLAN_QUCKLINK_HACK = None
@@ -119,10 +119,10 @@ class SideBar(sidebar.SideBar):
 		self.boxes['sm_misc'].clear_selection(blockSignals=True)
 		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].content.clear_selection(blockSignals=True)
-		
+
 		self.SOLAN_QUCKLINK_HACK = url
 		self._emit_filters_changed()
-		
+
 
 
 	def _setup_custom_search_widgets(self):
@@ -133,7 +133,7 @@ class SideBar(sidebar.SideBar):
 ##				self.linkActivated.connect(self.magickLINKSclickeddd)
 ##			def enterEvent(self,event):
 ##				super(LinkLabel, self).enterEvent(event)
-						
+
 		shahha = QtGui.QHBoxLayout()
 		shahha.addWidget(QtGui.QLabel('  '))
 		shahha.setSpacing(10)
@@ -147,8 +147,9 @@ class SideBar(sidebar.SideBar):
 		self.quick_next_week = QtGui.QLabel('<a href="next_week" style="color:%s">Next Week</a>' % linkColor)
 		for b in (self.quick_today,self.quick_tomorrow,self.quick_this_week,self.quick_next_week):
 			shahha.addWidget(b)
+			b.hide()
 			b.linkActivated.connect(self.magickLINKSclickeddd)
-			
+
 		shahha.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 ##			b.setFlat(True)
 ##			b.setStyleSheet("""QPushButton {
@@ -226,12 +227,12 @@ class SideBar(sidebar.SideBar):
 			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
-			
+
 		def solan_lalalalala():
 			if self.SOLAN_QUCKLINK_HACK:
 				filters['conditions']['conditions'].append(['SOLAN_QUCKLINK_HACK','is',self.SOLAN_QUCKLINK_HACK])
 				#self.SOLAN_QUCKLINK_HACK  = None
-				
+
 		if 'qshot-dev' in __file__:
 			solan_lalalalala()
 		else:
@@ -239,7 +240,7 @@ class SideBar(sidebar.SideBar):
 				solan_lalalalala()
 			except:
 				pass
-			
+
 		if not filters['conditions']['conditions']:
 			del(filters['conditions'])
 		return filters

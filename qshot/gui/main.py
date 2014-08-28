@@ -135,7 +135,7 @@ class QshotWindow(qtwindow.MainWindow):
 		sql_error = None#self._test_sql_connection() # empty if everything okay
 		self._unMaximisedSize = None
 		self._shown = False
-		
+
 		if load_entity:
 			from qshot.sql.helpers import execute
 			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % load_entity[1]

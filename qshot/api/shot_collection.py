@@ -68,6 +68,8 @@ def update_name(collection, commit=True):
 				seqname = k
 			entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
 			collection.name = ' / '.join(entries)
+	else:
+		collection.name = name
 	#for s in collection.shots:
 	#	s.shotgroup_name = collection.name
 	if commit:

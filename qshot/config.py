@@ -3,7 +3,7 @@ import socket as _socket
 from configg.gui import look
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
-SYMLINK = 'C:/qvisten/'
+SYMLINK = ''#'C:/qvisten/'
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'

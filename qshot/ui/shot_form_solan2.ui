@@ -1226,58 +1226,19 @@ p, li { white-space: pre-wrap; }
                            </widget>
                           </item>
                           <item>
-                           <widget class="ComboBox" name="f_sm_schedule">
-                            <property name="minimumSize">
-                             <size>
-                              <width>0</width>
-                              <height>0</height>
-                             </size>
+                           <widget class="QDateEdit" name="f_task_shoot_start">
+                            <property name="date">
+                             <date>
+                              <year>2014</year>
+                              <month>9</month>
+                              <day>1</day>
+                             </date>
                             </property>
-                            <property name="palette">
-                             <palette>
-                              <active>
-                               <colorrole role="Base">
-                                <brush brushstyle="SolidPattern">
-                                 <color alpha="255">
-                                  <red>65</red>
-                                  <green>65</green>
-                                  <blue>65</blue>
-                                 </color>
-                                </brush>
-                               </colorrole>
-                              </active>
-                              <inactive>
-                               <colorrole role="Base">
-                                <brush brushstyle="SolidPattern">
-                                 <color alpha="255">
-                                  <red>65</red>
-                                  <green>65</green>
-                                  <blue>65</blue>
-                                 </color>
-                                </brush>
-                               </colorrole>
-                              </inactive>
-                              <disabled>
-                               <colorrole role="Base">
-                                <brush brushstyle="SolidPattern">
-                                 <color alpha="255">
-                                  <red>240</red>
-                                  <green>240</green>
-                                  <blue>240</blue>
-                                 </color>
-                                </brush>
-                               </colorrole>
-                              </disabled>
-                             </palette>
+                            <property name="displayFormat">
+                             <string>dddd, MMM d</string>
                             </property>
-                            <property name="editable">
+                            <property name="calendarPopup">
                              <bool>true</bool>
-                            </property>
-                            <property name="maxVisibleItems">
-                             <number>25</number>
-                            </property>
-                            <property name="insertPolicy">
-                             <enum>QComboBox::InsertAlphabetically</enum>
                             </property>
                            </widget>
                           </item>
@@ -4380,14 +4341,14 @@ QPushButton::pressed {
    <header>QtWebKit/QWebView</header>
   </customwidget>
   <customwidget>
-   <class>ComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
    <header>qshot.qt.widgets.filmstrip</header>
+  </customwidget>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
   <customwidget>
    <class>CompletionTextEdit</class>
@@ -4420,7 +4381,6 @@ QPushButton::pressed {
   <tabstop>f_sm_passes</tabstop>
   <tabstop>f_sm_anim</tabstop>
   <tabstop>f_sm_notes</tabstop>
-  <tabstop>f_sm_schedule</tabstop>
   <tabstop>shot_group</tabstop>
   <tabstop>f_sm_set</tabstop>
   <tabstop>f_sm_prop_anim</tabstop>

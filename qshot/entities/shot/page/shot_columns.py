@@ -28,15 +28,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('id',            'Database Id',   'id',       False,   {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
-			#('shot_collection_id',            'idd',        'id',       False,   {'hidden': False}),
 
 
-##			('projectname',    'Project',   'str',     False,   {'hidden': True,
-##		                                                         'columnGroup': 'Main'}),
+			('projectname',    'Project',   'str',     False,   {'hidden': True,
+		                                                         'columnGroup': 'Main',
+		                                                         'private': 'qshot-dev' not in __file__}),
 			('seqname',        'Sequence',  'str',     SOLAN2,  {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
 			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
+		                                                         'private': 'qshot-dev' not in __file__,
 		                                                         'columnGroup': 'Main'}),
+		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
+		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
 		                                                         'wordwrap': True,
 		                                                         'private': SOLAN2,
@@ -90,13 +93,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True}),
 
-		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': not SOLAN2,
-		                                                        'private': not SOLAN2,
-		                                                        'cellDelegateClass': shot_cell.TagDelegate,
-		                                                        'lineBreaks': True,
-		                                                        'width':100,
-		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-		                                                        'showTooltip': True}),
+##		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': not SOLAN2,
+##		                                                        'private': not SOLAN2,
+##		                                                        'cellDelegateClass': shot_cell.TagDelegate,
+##		                                                        'lineBreaks': True,
+##		                                                        'width':100,
+##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+##		                                                        'showTooltip': True}),
 
 			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': not SOLAN2, 'wordwrap':True}),
 

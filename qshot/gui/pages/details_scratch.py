@@ -779,7 +779,7 @@ def Form__load_shotgroup(self):
 		self.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
 		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
 
-		current_entity__shotgroup_id = self.DADDY.current_entity['sm_schedule']
+		current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
 		if current_entity__shotgroup_id:
 			sidebar = self.DADDY.DADDY.sidebar
 			sidebar.custom_search_checkbox.setVisible(True)
