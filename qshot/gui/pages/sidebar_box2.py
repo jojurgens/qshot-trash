@@ -41,7 +41,8 @@ class Box(QtGui.QFrame):
 			else:
 				qth.setValue(widget, None, blockSignals=True)
 		self.set_dirty(False)
-		self.signal_box2_changed.emit(self)
+		if not blockSignals:
+			self.signal_box2_changed.emit(self)
 
 
 	def set_dirty(self, state=None):

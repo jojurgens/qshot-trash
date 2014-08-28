@@ -20,6 +20,28 @@ elif not 'nuke' in sys.executable.lower() and not 'hiero' in sys.executable.lowe
 	if os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4'):
 		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
 
+##from PyQt4 import QtGui
+##from qshot.qt._qt_version import QT_VERSION
+##from PyQt4 import QtCore 
+####import QtGui
+####import QtCore
+##Qt = QtCore.Qt
+##Qg = QtGui
+##Qc = QtCore
+##QT_VERSION = 'satn'
+##PYSIDE_QSETTINGS = True
+##QtCore.PYSIDE = False
+##PYSIDE = False
+##__version__ = ('PyQt4', QtCore.PYQT_VERSION_STR, QtCore.QT_VERSION_STR)
+####import sip
+####sip.setapi(u'QDate', 2)
+####sip.setapi(u'QDateTime', 2)
+####sip.setapi(u'QString', 2)
+####sip.setapi(u'QTextStream', 2)
+####sip.setapi(u'QTime', 2)
+####sip.setapi(u'QUrl', 2)
+####sip.setapi(u'QVariant', 2)
+		
 import QtGui
 import QtCore
 Qt = QtCore.Qt
@@ -27,6 +49,13 @@ Qg = QtGui
 Qc = QtCore
 QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
+
+from PyQt4 import QtGui,QtCore
+QtCore.QString = unicode
+QtCore.Signal  = QtCore.pyqtSignal
+QtCore.Slot    = QtCore.pyqtSlot
+QtCore.Property = QtCore.pyqtProperty
+QtCore.PYSIDE = False
 
 if QtCore.PYSIDE:
 	PYSIDE = True
@@ -36,7 +65,6 @@ else:
 	PYSIDE = False
 	import PyQt4 as PyQt_or_PySide
 	__version__ = ('PyQt4', QtCore.PYQT_VERSION_STR, QtCore.QT_VERSION_STR)
-
 
 def set_windows_app_id(name):
 	"""

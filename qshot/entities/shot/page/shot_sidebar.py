@@ -16,6 +16,8 @@ del(imp, startup)
 
 
 from qshot.qt import QtGui, QtCore, Qt
+if 'qshot-dev' in __file__:from PyQt4 import QtGui,QtCore # wing code completion
+
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
@@ -41,6 +43,10 @@ class SideBar(sidebar.SideBar):
 	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
 	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self.SOLAN_QUCKLINK_HACK = None
 
 	def add_items(self, seqlist_height=120):
 		self.__debug2('')
@@ -70,9 +76,7 @@ class SideBar(sidebar.SideBar):
 		self._setup_custom_search_widgets()
 
 
-
 	def _add_box(self, code, title):
-
 		collapsed = self._settings.get('collapse',{}).get(code, False)
 
 		if code == 'seqlist':
@@ -109,8 +113,66 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda: box.clear_selection())
 
+	def magickLINKSclickeddd(self, url):
+		print 'magickLINKSclickeddd',url
+		self.boxes['seqlist'].content.clearSelection()
+		self.boxes['sm_misc'].clear_selection(blockSignals=True)
+		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
+		self.boxes['tasks'].content.clear_selection(blockSignals=True)
+		
+		self.SOLAN_QUCKLINK_HACK = url
+		self._emit_filters_changed()
+		
+
 
 	def _setup_custom_search_widgets(self):
+##		class LinkLabel(QtGui.QLabel):
+##			def __init__(self, *x):
+##				super(LinkLabel, self).__init__(*x)
+##				self.setMouseTracking(True)
+##				self.linkActivated.connect(self.magickLINKSclickeddd)
+##			def enterEvent(self,event):
+##				super(LinkLabel, self).enterEvent(event)
+						
+		shahha = QtGui.QHBoxLayout()
+		shahha.addWidget(QtGui.QLabel('  '))
+		shahha.setSpacing(10)
+		shahha.setContentsMargins(0,0,0,10)
+		#shahha.addWidget(QtGui.QLabel(' '))
+		linkColor = 'rgb(200,200,200)'
+		#self.quick_shooting  = QtGui.QLabel('<a href="shooting"  style="color:%s">Shooting</a>' % linkColor)
+		self.quick_today     = QtGui.QLabel('<a href="today"     style="color:%s">Today</a>' % linkColor)
+		self.quick_tomorrow  = QtGui.QLabel('<a href="tomorrow"  style="color:%s">Tomorrow</a>' % linkColor)
+		self.quick_this_week = QtGui.QLabel('<a href="this_week" style="color:%s">This Week</a>' % linkColor)
+		self.quick_next_week = QtGui.QLabel('<a href="next_week" style="color:%s">Next Week</a>' % linkColor)
+		for b in (self.quick_today,self.quick_tomorrow,self.quick_this_week,self.quick_next_week):
+			shahha.addWidget(b)
+			b.linkActivated.connect(self.magickLINKSclickeddd)
+			
+		shahha.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+##			b.setFlat(True)
+##			b.setStyleSheet("""QPushButton {
+##			padding: 7px;
+##			font-weight: bold;
+##			background: rgb(60,60,60);
+##			color: #FFF;
+##			border: solid 1px #20538D;
+##			border-radius: 4px;
+##		 }
+##		QPushButton::hover {
+##			background: orange;
+##			color: black;
+##		 }
+##		QPushButton::checked {
+##			background: #4479BA;
+##			color: white;
+##		 }""")
+##		for butt in ('Today','Tomorrow','This Week',
+##		shahha.addWidget(QtGui
+##		self.quickLink = QtGui.QLabel('<a href="today">Today</a> | '
+##		                              '<a href="tomorrow">Tomorrow</a> | '
+##		                              '<a href="this_week">This Week</a> | '
+##		                              '<a href="next_week">Next Week</a>')
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
 		#self.custom_search_checkbox.setStyleSheet(CHECKBO_STYLESHEET)
 		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
@@ -129,8 +191,8 @@ class SideBar(sidebar.SideBar):
 
 		self.custom_search_checkbox.clicked.connect(onClicked)
 		self.custom_search_checkbox.hide()
-		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
-		self.mainLayout.insertWidget(1, self.custom_search)
+		self.mainLayout.insertLayout(0, shahha)
+		self.mainLayout.insertWidget(1, self.custom_search_checkbox)
 
 
 	def get_filters(self):
@@ -164,7 +226,20 @@ class SideBar(sidebar.SideBar):
 			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
-
+			
+		def solan_lalalalala():
+			if self.SOLAN_QUCKLINK_HACK:
+				filters['conditions']['conditions'].append(['SOLAN_QUCKLINK_HACK','is',self.SOLAN_QUCKLINK_HACK])
+				#self.SOLAN_QUCKLINK_HACK  = None
+				
+		if 'qshot-dev' in __file__:
+			solan_lalalalala()
+		else:
+			try:
+				solan_lalalalala()
+			except:
+				pass
+			
 		if not filters['conditions']['conditions']:
 			del(filters['conditions'])
 		return filters

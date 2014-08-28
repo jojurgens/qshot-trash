@@ -40,9 +40,13 @@ Web-basert system for godkjenning av arbeid gjort av eksterne studioer
 (Argentina etc - kommer sikkert til å bruke Shotgun, men ta det
 med)
 
-Web-baserte systemer for sending av filer til kunde, godkjenning fra kunde og eksterne regissører etc
+Web-baserte systemer for sending av filer til kunde, godkjenning fra kunde og
+eksterne regissører etc
 
-Mappestrukt
+Mappestruktur
+   Automatisering av oppretting og lagring av filer, med Events - når en ting skjer,
+   fyrer det et script som gjør noe annet - send til kunde, last opp på ftp, osv
+
    Automatisert mappestruktur.
    Støte for flere operativsystem 
    Støtte for flere locations (synk mellom Oslo og Grini, Argentina/where ever)
@@ -50,7 +54,6 @@ Mappestrukt
    Registering av millioner av filer i database, med avanserte søkemuligheter
    
 Tracking av hvilke assets som er i bruk i hvilke shots - 3d modeller, teksturer, renders etc
-
 
 
 

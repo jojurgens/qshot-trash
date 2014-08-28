@@ -247,6 +247,14 @@ class QuerySet(object):
 
 		if conditions == -1: # no_value break
 			'no_value break'
+			
+		if entity_type=='Shot' and conditions and conditions['conditions']:
+			for i, c in enumerate(conditions['conditions']):
+				if c[0] == 'SOLAN_QUCKLINK_HACK':
+					solan_cond = conditions['conditions'].pop(i)
+					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
+					                                            None,SOLAN_TASK_HACK=c)
+		
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			self.query = self.query.filter(self.do_condition(self.table,
 			                                                 conditions))
@@ -610,11 +618,48 @@ def get_days_in_week(year=None, week=None, offset=0):
 
 
 MULTI_ALIAS = False
-def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
+def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters, 
+                                   SOLAN_TASK_HACK=None):
 	#_LOG.debug(h.unicode_hack(task_filters))
-	table = m.TABLES[entity_type]
-
 	from sqlalchemy.orm import aliased
+	table = m.TABLES[entity_type]
+	
+	if SOLAN_TASK_HACK:
+		when = SOLAN_TASK_HACK[2]
+##		if when=='shooting':
+##			task_filters = {'conditions': [{'conditions': [['status', 'is', ['ip', 'rev', 'apr']],
+##			                                               ['step', 'is', 'shoot'],
+##			                                               ['projectname', 'is', u'solan2'],
+##			                                               ['link_type', 'is', 'Shot']],
+##			                                'operator': 'and'}],
+##			                            'operator': 'all'}	
+##		else:
+		alias = aliased(m.Task)
+		if when=='today':
+			today = dt.datetime.now().strftime('%Y-%m-%d')
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date == today)
+##			shot_query = shot_query.join(alias,m.Shot.tasks)\
+##				    .filter(alias.start_date == today,
+##				            alias.start_date >= today)
+		elif when=='this_week':
+			days = get_days_in_week()
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
+		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
+		elif when=='tomorrow':
+			tomorrow = dt.date.today() + dt.timedelta(days=1)
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date == tomorrow.strftime('%Y-%m-%d'))
+		elif when=='next_week':
+			days = get_days_in_week(offset=1)
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
+		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
+			
+		#sqh.print_query(shot_query)
+		return shot_query
+
 	none_user_clauses = []
 	if MULTI_ALIAS:
 		aliases = []
@@ -651,7 +696,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 	
 	solan_task_hack = None
 	for c in task_filters['conditions'][0]['conditions']:
-		if c[0] == 'SOLAN_TASK_HACK':
+		if c[0] == 'SOLAN_QUCKLINK_HACK':
 			solan_task_hack = c[0][2]
 	#sqh.print_query(shot_query)
 	return shot_query
