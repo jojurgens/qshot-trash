@@ -8,9 +8,11 @@ VFX = 'vfx'
 _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
-                               'xsheet': ['omt','rej','fin'][:],
-                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
+_t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
+                               'xsheet':  ['urg','omt','rej','fin'],
+                               'shoot':   ['wtg','rdy','ip','rev','apr','fin','omt','hld'],
+                               'convert': ['urg','ip','rej','fin','omt','hld'],
+                               'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
 
@@ -100,7 +102,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('xsheet',),
+                Shot = ('xsheet','shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -207,7 +209,8 @@ STATUS_CODES_NAMES = [
 		('omt',  'Omit'),
 		('Omit',  'Omit'),
 		('ign',  'Ignore'),
-		('vwd',  'Viewed')
+		('vwd',  'Viewed'),
+        ('urg',  'Urgent')
 	]
 
 #-------------------------------------------------------------------------------
@@ -220,6 +223,9 @@ def get_step_icon(step): # decrepate this
 	    'animatic2': qicons2.qshot.cut,
 	    'animatic3': qicons2.qshot.cut,
 
+	    'xsheet': qicons2.qshot.xsheet,
+	    'shoot':  qicons2.film.camera_white,
+	    'convert': qicons2.qshot.processing,
 	    'layout': qicons2.tasks.layout_12,
 	    'block':  qicons2.tasks.block_12,
 	    'anim':   qicons2.tasks.anim_12,

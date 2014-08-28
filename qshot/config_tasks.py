@@ -34,6 +34,8 @@ class Status(sdict):
 			self.icon = _qicons.qshot.techFix
 		elif code == 'ign':# ('ign', 'Omit'):
 			self.icon = _qicons.shotgun.omt
+		elif code == 'urg':# ('ign', 'Omit'):
+			self.icon = _qicons.qshot.urgent
 ##		elif code == 'Final':
 ##			self.icon = _qicons.shotgun.fin
 ##		elif code == 'On Hold':
@@ -351,7 +353,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 			codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes)
 		if step:
-			status = CONFIG.tasks.get(projectname, {}).get('status', {})
+			status = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
 			codes = status.get(step)
 			if not codes:
 				codes = CONFIG.tasks.default.status
