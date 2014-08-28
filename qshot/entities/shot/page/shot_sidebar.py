@@ -115,64 +115,22 @@ class SideBar(sidebar.SideBar):
 
 	def magickLINKSclickeddd(self, url):
 		print 'magickLINKSclickeddd',url
-		self.boxes['seqlist'].content.clearSelection()
-		self.boxes['sm_misc'].clear_selection(blockSignals=True)
-		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
-		self.boxes['tasks'].content.clear_selection(blockSignals=True)
+##		self.boxes['seqlist'].content.clearSelection()
+##		self.boxes['sm_misc'].clear_selection(blockSignals=True)
+##		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
+##		self.boxes['tasks'].content.clear_selection(blockSignals=True)
 
-		self.SOLAN_QUCKLINK_HACK = url
+		for acc in self.accordions.values():
+			acc.setEnabled(url == 'clear')
+
+		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
+
 		self._emit_filters_changed()
 
 
 
 	def _setup_custom_search_widgets(self):
-##		class LinkLabel(QtGui.QLabel):
-##			def __init__(self, *x):
-##				super(LinkLabel, self).__init__(*x)
-##				self.setMouseTracking(True)
-##				self.linkActivated.connect(self.magickLINKSclickeddd)
-##			def enterEvent(self,event):
-##				super(LinkLabel, self).enterEvent(event)
 
-		shahha = QtGui.QHBoxLayout()
-		shahha.addWidget(QtGui.QLabel('  '))
-		shahha.setSpacing(10)
-		shahha.setContentsMargins(0,0,0,10)
-		#shahha.addWidget(QtGui.QLabel(' '))
-		linkColor = 'rgb(200,200,200)'
-		#self.quick_shooting  = QtGui.QLabel('<a href="shooting"  style="color:%s">Shooting</a>' % linkColor)
-		self.quick_today     = QtGui.QLabel('<a href="today"     style="color:%s">Today</a>' % linkColor)
-		self.quick_tomorrow  = QtGui.QLabel('<a href="tomorrow"  style="color:%s">Tomorrow</a>' % linkColor)
-		self.quick_this_week = QtGui.QLabel('<a href="this_week" style="color:%s">This Week</a>' % linkColor)
-		self.quick_next_week = QtGui.QLabel('<a href="next_week" style="color:%s">Next Week</a>' % linkColor)
-		for b in (self.quick_today,self.quick_tomorrow,self.quick_this_week,self.quick_next_week):
-			shahha.addWidget(b)
-			b.linkActivated.connect(self.magickLINKSclickeddd)
-
-		shahha.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-##			b.setFlat(True)
-##			b.setStyleSheet("""QPushButton {
-##			padding: 7px;
-##			font-weight: bold;
-##			background: rgb(60,60,60);
-##			color: #FFF;
-##			border: solid 1px #20538D;
-##			border-radius: 4px;
-##		 }
-##		QPushButton::hover {
-##			background: orange;
-##			color: black;
-##		 }
-##		QPushButton::checked {
-##			background: #4479BA;
-##			color: white;
-##		 }""")
-##		for butt in ('Today','Tomorrow','This Week',
-##		shahha.addWidget(QtGui
-##		self.quickLink = QtGui.QLabel('<a href="today">Today</a> | '
-##		                              '<a href="tomorrow">Tomorrow</a> | '
-##		                              '<a href="this_week">This Week</a> | '
-##		                              '<a href="next_week">Next Week</a>')
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
 		#self.custom_search_checkbox.setStyleSheet(CHECKBO_STYLESHEET)
 		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
@@ -191,7 +149,10 @@ class SideBar(sidebar.SideBar):
 
 		self.custom_search_checkbox.clicked.connect(onClicked)
 		self.custom_search_checkbox.hide()
-		self.mainLayout.insertLayout(0, shahha)
+		self.solan_quickLinks = SolanQuickLinks(self)
+		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
+		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
+		self.mainLayout.insertWidget(0, self.solan_quickLinks)
 		self.mainLayout.insertWidget(1, self.custom_search_checkbox)
 
 
@@ -288,7 +249,7 @@ class Box_SeqList(sidebar.Box):
 			                             config_page=self.config_page, **self._kwargs)
 		self.mainLayout.addWidget(self.content)
 		self.mainLayout.setSpacing(0)
-		self.mainLayout.setContentsMargins(9,9,9,0)
+		self.mainLayout.setContentsMargins(9,9,9,0) # ltrb
 
 		buttLay = QtGui.QHBoxLayout()
 		buttLay.setMargin(0)
@@ -419,7 +380,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
 		    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)],
-		    'sm_schedule':  ['is', getValue(self.f_sm_schedule)],
+##		    'sm_schedule':  ['is', getValue(self.f_sm_schedule)],
 		    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
 		}
 
@@ -693,7 +654,120 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.blockSignals(False)
 
 
+class LinkLabel(QtGui.QLabel):
+	linkColor = 'rgb(200,200,200)'
+	def __init__(self, parent, url, text, width):
+		super(LinkLabel, self).__init__(parent)
+		self._selected = False
+		#self.setAttribute(Qt.WA_Hover)
+		self.setMouseTracking(True)
+		#self.linkActivated.connect(self.magickLINKSclickeddd)
+		self._url = url
+		self._text = text
+		self._currentColor = None
+		self.setText()
+		self.setMaximumWidth(width)
+		#self.setFlat(True)
+
+	def setText(self, color=None):
+		if self._url == 'clear':
+			color = 'yellow'
+		elif self._currentColor:
+			color = self._currentColor
+		else:
+			color = color or self.linkColor
+		#decoration = ('decoration:none','')[color=='lightBlue']
+		super(LinkLabel, self).setText('<a href="%s" style="color:%s;">%s</a>' \
+		                               % (self._url,color,self._text))# background-color:blue
+
+	def mousePressEvent(self,event):
+		super(LinkLabel, self).mousePressEvent(event)
+		self._currentColor = 'orange'
+		self.setText()
+
+	def enterEvent(self,event):
+		super(LinkLabel, self).enterEvent(event)
+		self.setText('lightBlue')
+
+	def leaveEvent(self,event):
+		super(LinkLabel, self).enterEvent(event)
+		self.setText()
+
+
+class SolanQuickLinks(QtGui.QWidget):
+	linkActivated = QtCore.Signal(str)
+	_entries = [('today','Today'),
+	            ('tomorrow','Tomorrow'),
+	            ('this_week','This Week'),
+	            ('next_week','Next Week'),
+	            ('clear','Clear')]
+
+	def __init__(self, parent):
+		super(SolanQuickLinks, self).__init__(parent)
+		vert = QtGui.QVBoxLayout(self)
+		vert.setContentsMargins(0,0,0,0) # ltrb
+
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		#self.horz2 = QtGui.QHBoxLayout()
+		#self.horizontalLayout.setSpacing(10)
+		self.horizontalLayout.setContentsMargins(0,0,0,0) # ltrb
+		#self.horz2.setContentsMargins(0,0,0,0) # ltrb
+
+		self._build_combo()
+		self._build_labels()
+		self.combo.hide()
+
+		vert.addWidget(self.combo)
+		vert.addLayout(self.horizontalLayout)
+
+	def _build_combo(self):
+		#shahha.addWidget(QtGui.QLabel(' '))
+
+		c = self.combo = QtGui.QComboBox(self)
+		for code, name in self._entries:
+			c.addItem(code)
+		c.setMinimumWidth(180)
+
+		def quickclcl(index):
+			if index == 0:
+				self.quciklink_label.setStyleSheet('')
+				self.qucklink_clearButton.setText('')
+			else:
+				self.quciklink_label.setStyleSheet('color:lightBlue')
+				self.qucklink_clearButton.setText('x')
+
+		c.currentIndexChanged.connect(self.on_combo_index_changed)
+
+	def on_combo_index_changed(self):
+		print 'on_combo_index_changed', self.combo.currentText()
+		url = self.combo.currentText()
+		for code, label in self.labels.items():
+			if code != url or url=='clear':
+				label._currentColor = None
+				label.setText()
+		self.labels['clear'].setVisible(url!='clear')
+		self.linkActivated.emit(url)
+
+	def _build_labels(self):
+		self.labels = {}
+		for code, name in self._entries:
+			#label = LinkLabel(self, code, name, [73,30][code in ('clear','today')])
+			label = LinkLabel(self, code, name, [73,73][code in ('clear','today')])
+			self.labels[code] = label
+			self.horizontalLayout.addWidget(label)
+			if code!='clear':
+				self.horizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+				                                                QtGui.QSizePolicy.Minimum))
+			label.linkActivated.connect(self.on_label_clicked)
+		self.labels['clear'].hide()
+
+	def on_label_clicked(self, url):
+		import qshot.qt.qthelpers as qth
+		qth.setValue(self.combo, url, blockSignals=False)
+
+
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
+	                        'project': {'code':'solan2','id':409},
 	                        'name':'solan2',
 	                        'page_type':'Shot'})
