@@ -117,11 +117,11 @@ def show_gui(layer='anim2', takenum=2):
 def create_take(values=None, shoot_frames=3):
 	values = values or show_gui()
 	gui = values['window'].form.gui
-	print '    Click button_create_take'
+	print '    Click b_create'
 	assert gui.mode_create.isChecked()
 
-	QTest.mouseClick(gui.button_create_take, Qt.LeftButton)
-	print '    Clicked button_create_take'
+	QTest.mouseClick(gui.b_create, Qt.LeftButton)
+	print '    Clicked b_create'
 	assert gui.mode_edit.isChecked()
 	#for i in range(shoot_frames):
 	#	QTest.mouseClick(form.button_shoot, Qt.LeftButton)
@@ -132,7 +132,7 @@ def edit_take(values=None):
 	values = values or create_take()
 	gui = values['window'].form.gui
 
-	for k in ('animator', 'lighting_camera', 'camera_assistant', 
+	for k in ('animator', 'lighting_camera', 'camera_assistant',
 		      'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
 		qth.setValue(getattr(gui, 'f_'+k), '-1', blockSignals=False)
 	QTest.keyClicks(gui.f_comment, 'hello world')
@@ -144,7 +144,7 @@ def edit_take(values=None):
 	gui.f_status.setValue('rev')
 
 	take = values['shot'].takes[0]
-	for k in ('animator', 'lighting_camera', 'camera_assistant', 
+	for k in ('animator', 'lighting_camera', 'camera_assistant',
 		      'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
 		assert take.DATA[k] == '-1', (k, take.DATA[k])
 	assert take.iso == '100' # iso not set
@@ -155,7 +155,7 @@ def edit_take(values=None):
 def scan_take(values=None, expect_take_values=None):
 	values = values or create_take()
 	form = values['window'].form.gui
-	QTest.mouseClick(form.button_open_refresh_qshot, Qt.LeftButton)
+	QTest.mouseClick(form.b_refresh_qshot, Qt.LeftButton)
 
 	TAKE = values['shot'].takes[-1].DATA
 	for k in ['comment', 'description', 'camera_assistant', 'finished', 'aspect', 'lens',
@@ -214,11 +214,23 @@ def assert_dicts_equal(first, second):
 			raise AssertionError("Different values for key '%s" % k)
 
 if __name__=='__main__':
-	# run chained tests (faster)	
+	# run chained tests (faster)
 	values = show_gui()
 	values = create_take(values)
-	values = scan_take(values)
+	#values = scan_take(values)
 	edit_take(values)
+
+	# create new take
+##	ui = values['window'].form.gui
+##	QTest.mouseClick(ui.mode_create, Qt.LeftButton)
+	values['app'].exec_()
+
+##	# just make sure these dont rais
+##	ui = values['window'].form.gui
+##	QTest.mouseClick(ui.b_copy_path, Qt.LeftButton)
+	#values['app'].exec_()
+
+	# create new take
 ##	a
 ##	# tests independent of each other
 ##	edit_take()

@@ -17,48 +17,6 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
 
-"""
-Tasks/Notes (sto ikke i fjorårets søknad) 
-
-Database-baserte systemer for utdeling av arbeidsoppgaver - med automatisert
-oppfølging av status, deadlines og godkjenning. Integere dette med
-prosjektstyrings programmer (MsProject)
-
-Kommunikasjon om arbeidsoppgaver, med automatisk styring av hvem som
-skal få beskjedene, og hvem som skal godkjenne resultatet.
-
-qSubmit (sto ikke i forrige søknad)
-Automatiserte systemer for å distribuere tusenvis av render jobber til maskiner, 
-med automatisk generering av Quicktimes, logging i database
-
-Videreutvikle database systemer med API'er for registering og tracking av
-alle produksjonselementer og steg i prosessen.
-
-Videreutvikle grafiske brukergrensesnitt
-
-Web-basert system for godkjenning av arbeid gjort av eksterne studioer
-(Argentina etc - kommer sikkert til å bruke Shotgun, men ta det
-med)
-
-Web-baserte systemer for sending av filer til kunde, godkjenning fra kunde og
-eksterne regissører etc
-
-Mappestruktur
-   Automatisering av oppretting og lagring av filer, med Events - når en ting skjer,
-   fyrer det et script som gjør noe annet - send til kunde, last opp på ftp, osv
-
-   Automatisert mappestruktur.
-   Støte for flere operativsystem 
-   Støtte for flere locations (synk mellom Oslo og Grini, Argentina/where ever)
-   Mappestruktur templates
-   Registering av millioner av filer i database, med avanserte søkemuligheter
-   
-Tracking av hvilke assets som er i bruk i hvilke shots - 3d modeller, teksturer, renders etc
-
-
-
-
-"""
 
 """
 FAEN TA DETTE ASS:
@@ -581,9 +539,10 @@ class Form(QtCore.QObject, details._FormBase):
 ##		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
 		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
+		statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
 		self.gui.f_status.addItems(statuses)
 
-		self.gui.f_status.view().setMinimumHeight(220)
+##		self.gui.f_status.view().setMinimumHeight(220)
 		self.gui.f_aperture.view().setMinimumHeight(320)
 		self.gui.f_shutter.view().setMinimumHeight(450)
 
@@ -594,11 +553,26 @@ class Form(QtCore.QObject, details._FormBase):
 		if not dragon_config.SET_TAKE_LENGTH_IN_GUI:
 			self.gui.f_length.hide()
 			self.gui.button_length.hide()
-		self.gui.l_status.hide()
-		self.gui.f_status.hide()
+##		self.gui.l_status.hide()
+##		self.gui.f_status.hide()
 		self.gui.b_open_in_qshot.hide()
 		self.gui.b_play.hide()
 
+	def clear(self, *x):
+		if self.gui.mode_edit.isChecked():
+			ask = QtGui.QMessageBox.question(self.gui.centralwidget, 'Are you sure?',
+			            ('This will remove all entered data from this take in Qshot.\n'
+			             'Are you sure you want to continue?'),
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.No)
+			if ask == QtGui.QMessageBox.No:
+				return
+
+		for k,w in self.gui.__dict__.items():
+			if k.startswith('f_') and isinstance(w, QtGui.QComboBox)\
+			   and k != 'f_layer':
+				w.setCurrentIndex(0)
+		self.gui.f_comment.setValue('')
 
 	def _connect_slots(self):
 		self.__debug('')
@@ -609,7 +583,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.b_create.clicked[bool].connect(daf)
 		self.gui.b_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
 
-		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
+##		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
 		    lambda x: show_cuts(self.gui.widget,
 		                        self.gui.label_shotname.text()))
@@ -1028,7 +1002,7 @@ class FrameLengthMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Set to shot length (without handles)',
 	           lambda *x: self.signal_command.emit('set_length_shot_no_handles'))
 
-
+"""
 def show_cuts(parent, shotname):
 	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
 	               'config_global': {},
@@ -1049,7 +1023,7 @@ def show_cuts(parent, shotname):
 	dialog.resize(1100, 500)
 	dialog.show()
 	widget.load(shotname.split('_')[0])
-"""
+
 
 def shoot_test_frame(paths):
 	files = paths['exposure_dir'].files('*.jpg')
