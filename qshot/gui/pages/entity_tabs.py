@@ -12,21 +12,37 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
+from qshot import Path
 from qshot.configg.gui import look
+from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
+import qshot.configg.gui as config_gui
+from qshot.configg.gui import scheme
 
 _LOGNAME = 'qgui.entity_tabs'
 
+
+##class _TearoffParentWidget(QtGui.QWidget):
+##	"""Widget that contains a QTabWidget, with a tearoff icon/button in
+##	the far right end of the tab bar area. The icon is implemented in the
+##	parent widget's paintEvent, rather than in the TabWidget itself,
+##	because mouseEvents won't work when TabWidget s set to documentMode"""
+##	def __init__(self, parent, *args, **kwargs):
+##		#self._default_parent = parent
+##		self._window = None
+##		self._is_torn_off = False
+##		self._icon = qicons.gui.open_in_new_window.getQPixmap()
+##		super(_TearoffParentWidget, self).__init__(parent)
+
+
+
+
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
-
-##	def __init__(self, parent):
-##		super(TornOffPanelWindow, self).__init__(parent)
-##		self.resize(800, 600)
 
 	def closeEvent(self, event):
 		self.hide()
@@ -43,14 +59,9 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._is_torn_off = False
 		self._icon = qicons.gui.open_in_new_window.getQPixmap()
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
-		#self.setDocumentMode(look['documentMode']) FAEN!
-		#self.setStyleSheet('border: 1px solid rgb(68,68,68);')
-##		self.setStyleSheet('border-top: 1px rgb(168,68,168);'
-##		                   'border-left: 1px rgb(168,68,68);'
-##		                   'border-right: 1px solid rgb(168,68,68);'
-##		                   'border-bottom: 1px solid transparent;')
-
 		self.setDocumentMode(False)
+		self.setMouseTracking(True)
+		#self.setContentsMargins(40,0,0,0)
 
 
 	def _clickAreaRect( self ):
@@ -69,12 +80,17 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		super(TearOffableTabWidget, self).paintEvent(event)
 
 	def mouseReleaseEvent(self, event):
+		print 'mouseReleaseEvent', event.pos()
 		if self._clickAreaRect().contains(event.pos()):
 			print 'mouseReleaseEvent', event.pos()
 			self.tearOff()#(event.pos())
 			event.accept()
 		else:
 			event.ignore()
+
+##	def mouseMoveEvent(self, event):
+##		print 'mouseMoveEvent', event.pos()
+##		super(TearOffableTabWidget, self).mouseMoveEvent(event)
 
 	def tearOff(self):
 		if not self._window:
@@ -108,6 +124,8 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 ##		if action == quitAction:
 ##			QtGui.QApplication.quit()
 
+
+
 class EntityTabWidget(TearOffableTabWidget):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
@@ -123,8 +141,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent)
 
-		if look['colors']['EntityTabWidget']:
-			self.setStyleSheet(look['colors']['EntityTabWidget'])
+##		if look['colors']['EntityTabWidget']:
+##			self.setStyleSheet(look['colors']['EntityTabWidget'])
+		self.tabBar().setObjectName('EntityTabs-tabBar')
+		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -146,52 +166,76 @@ class EntityTabWidget(TearOffableTabWidget):
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
 
+
+	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
+                      u'pombar_2010_watermonster', u'solan', u'solan2',
+                      u'solan2_animatic35', u'test_project']
+
 	def build_tabs(self, page_type):
+		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
-			            qicons.filetypes.folders.folder_grey.getQIcon(),
-			            "File Browser")
+						qicons.filetypes.folders.folder_grey.getQIcon(),
+						"File Browser")
 			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
 			self
 
-		# todo: only import/load entity tabs when tab first shown
+		# Shot/Asset
+		if page_type == 'Shot':
+			if self.config_page['projectname'] == 'knutsen':
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+			elif self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Shot', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+			if 'qshot-dev' in __file__ and 'Asset' in self.tabs:
+				self.tabs['Asset'].setToolTip('LinkedAssetsTab')
+
+		# Version
 		if page_type in ('Shot', 'Task', 'Take'):
 			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Version'],
-		            qicons.shotgun.Version.getQIcon(),
-		            "Versions")
+					qicons.shotgun.Version.getQIcon(),
+					"Versions")
 
-		#if page_type == 'Shot' and self.config_page['project']['technique'] == 'Stop Motion':
-		if page_type == 'Shot' and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
-			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+		# Shot > Take/Shotcards
+		if page_type == 'Shot':
+			if self.config_page['projectname'] in config_gui.projects['has_takes']:
+				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
+		# Sequence > Shot
+		# Sequence > Asset
 		if page_type == 'Sequence':
+			if self.config_page['projectname'] == 'knutsen':
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
+				if 'qshot-dev' in __file__:
+					self.tabs['Asset'].setToolTip('LinkedAssetsTab')
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+			elif self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Asset'] = SeqTab_Linked_Assets(self, self.config_page)
+				if 'qshot-dev' in __file__:
+					self.tabs['Asset'].setToolTip('SeqTab_Linked_Assets')
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
-
+		# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
-		                                          self.config_page,
-		                                          link_type=page_type)#, app_id, config_global)
+						                          self.config_page,
+						                          link_type=page_type)#, app_id, config_global)
 			ADD_TAB(self.tabs['Assetfile'],
-		                qicons.icons.gallery_grey.getQIcon(),
-		                'Gallery')
+					qicons.icons.gallery_grey.getQIcon(),
+					'Gallery')
 
-##		if page_type == 'Shot':
-##			self.tabs['Asset'] = LinkedAssetsTab(self,
-##			                                self.config_page,
-##			                                link_type=page_type)#, app_id, config_global)
-##			ADD_TAB(self.tabs['Asset'],
-##			            qicons.shotgun.Asset.getQIcon(),
-##			            'Assets')
-
+		# Project > Users/FileSizes
 		if page_type == 'Project':
 			try:
 				self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
@@ -201,13 +245,38 @@ class EntityTabWidget(TearOffableTabWidget):
 
 			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
 			ADD_TAB(self.tabs['filesizes'], "File Sizes")
+
+		# linked seqs/shots
+		if page_type == 'Asset':
+			if self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Linked_Asset_to_Seqs'] =  Linked_Asset_to_Seqs_Tab(self, self.config_page)
+				ADD_TAB(self.tabs['Linked_Asset_to_Seqs'], qicons2.shotgun.Shot.getQIcon(), 'Sequences')
+				if 'qshot-dev' in __file__:
+					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Seqs_Tab')
+
+				if self.config_page['projectname'] != 'knutsen':
+					self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
+					ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
+				if 'qshot-dev' in __file__:
+					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Shots_Tab')
+
+
+		# LinkedTasks
 		if page_type == 'Task':
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], 'Related Tasks')
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
+
 		elif page_type in ('Asset','Shot'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], 'Tasks')
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
+		# ShotCards
+		if page_type == 'Shot'\
+		   and  'solan' in self.config_page['projectname']:
+			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
+			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
+
+		# Sequence > SmCuts
 		if page_type == 'Sequence':
 			if self.config_page['projectname'] == 'solan2':
 				import qshot.entities.smcuts.page.smcuts_tab as tab
@@ -221,11 +290,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__debug(str(visibletab))
 		return visibletab
 
-##	def setEnabled(self, x):
-##		super(EntityTabWidget, self).setEnabled(x)
-##	def setDisabled(self, x):
-##		super(EntityTabWidget, self).setDisabled(x)
-
 
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
@@ -233,11 +297,13 @@ class EntityTabWidget(TearOffableTabWidget):
 			tab.clear()
 		self.__debug('EntityTabWidget.clear() done')
 
+
 	def _on_current_changed(self, *x):
 		if self._last_load_data:
 			self.load(**self._last_load_data)
 
-	def load(self, data, projectname='', seqname='', what=''):
+
+	def load(self, data, projectname='', seqname='', what='', LOAD_ID='', caller=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
 		self._last_load_data = {'data':data, 'projectname':projectname,
@@ -251,21 +317,25 @@ class EntityTabWidget(TearOffableTabWidget):
 		if not visible_tab or self.height()==0:
 			self.__debug('no entity_tabs visible')
 			return
+		tab_name = visible_tab._widget_namex
 
 		self.setEnabled(True)
 		page_type = self.SUBTAB_ARGS['page_type']
 
 		def _load_assetfile():
+			tm = time.time()
 			self.__info('Assetfile.load start')
 			self.tabs['Assetfile'].load(data)
 			self.__info('Assetfile.load done - %s seconds'%round(time.time()-tm, 4))
 
 		def _load_shots():
+			tm = time.time()
 			self.__info('LinkedShotsTab.load start')
 			self.tabs['Shot'].load(data)
 			self.__info('LinkedShotsTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 		def load_exploretab(page_type, dev=False):
+			tm = time.time()
 			self.__info('ExploreTab.load start')
 			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
@@ -273,36 +343,55 @@ class EntityTabWidget(TearOffableTabWidget):
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		if page_type in ('Asset','Shot','Task'):
-			if visible_tab._widget_namex=='Task':
+			if tab_name=='Task':
 				visible_tab.load(data)
 				return
 
-		tm = time.time()
 
+		if tab_name=='Linked_Asset_to_Seqs':
+			self.tabs['Linked_Asset_to_Seqs'].load(data)
+			return
+		elif tab_name=='Linked_Asset_to_Shots':
+			self.tabs['Linked_Asset_to_Shots'].load(data)
+			return
+		elif tab_name=='LinkedAssetsTab':
+			self.tabs['Asset'].load(data)
+			return
+		elif tab_name=='SeqTab_Linked_Assets':
+			self.tabs['Asset'].load(data)
+
+
+
+
+# Project > Explore/Users/FileSizes
 		if page_type=='Project':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				load_exploretab('Project')
-			elif visible_tab._widget_namex=='ProjectUsers':
+			elif tab_name=='ProjectUsers':
 				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
 				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
-			elif visible_tab._widget_namex == 'ProjectFileSizes':
+			elif tab_name == 'ProjectFileSizes':
 				self.tabs['filesizes'].load(data[0])
 			else:
 				_load_assetfile()
 
 			return
 
+# Asset > Explore/Gallery
 		elif page_type=='Asset':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				load_exploretab('Asset')
-			else:
+			elif tab_name=='Assetfile':
 				_load_assetfile()
+			else:
+				visible_tab.load(data)
 
 			return
 
+# Take
 		elif page_type=='Take':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				load_exploretab('Take')
 			else:
 				visible_tab.load(data)
@@ -310,13 +399,14 @@ class EntityTabWidget(TearOffableTabWidget):
 		elif page_type=='Task':
 			# just do this here for now, move to reader
 			# Tasks dont load shots by default, so get it now
-			if visible_tab._widget_namex=='Assetfile':
+			if tab_name=='Assetfile':
+# Task > Gallery
 				_load_assetfile()
-			elif visible_tab._widget_namex=='Version':
+			elif tab_name=='Version':
+# Task > Version
 				steps    = list(set([d['step'] for d in data]))
 				shot_ids = list(set([d['shot_id'] for d in data]))
 				# light and step not separate (yet)
-				# IF PELLE
 				for i,st in enumerate(steps):
 					if st=='render':
 						steps[i]='light'
@@ -329,7 +419,8 @@ class EntityTabWidget(TearOffableTabWidget):
 					'operator': 'and'}}
 				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 
-			elif visible_tab._widget_namex=='Explore':
+			elif tab_name=='Explore':
+# Task > Explorer
 				import qshot.sql.model as m
 				if data[0]['link_type']=='Shot':
 					if data[0]['shot_id']:
@@ -339,13 +430,13 @@ class EntityTabWidget(TearOffableTabWidget):
 						shotdata = shot.extract()
 					self.current_sequence = shot['seqname']
 					set_shitfucker('Shot',
-					               step = data[0]['step'],
-					               what = None,
-					               data = [shotdata],
-					               projectname = shotdata['projectname'],
-					               seqname     = shotdata['seqname'],
-					               shotname    = shotdata['code'],
-					               set_button = True)
+								   step = data[0]['step'],
+								   what = None,
+								   data = [shotdata],
+								   projectname = shotdata['projectname'],
+								   seqname     = shotdata['seqname'],
+								   shotname    = shotdata['code'],
+								   set_button = True)
 				elif data[0]['link_type']=='Asset':
 					if data[0]['asset_id']:
 						# so fokking ugly - query for every click
@@ -353,24 +444,24 @@ class EntityTabWidget(TearOffableTabWidget):
 						assetdata = asset.extract()
 						if asset.path_root:
 							set_shitfucker('Asset', None, assetdata,
-							               step=data[0]['step'])
+										   step=data[0]['step'])
 
 
+# Sequence
 		elif page_type=='Sequence':
-			if visible_tab._widget_namex=='Explore':
-				#set_shitfucker('Asset', 'root', data)
+			if tab_name=='Explore':
 				filters = {'conditions': {
 					'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 					'operator': 'and'}}
-				#visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
+##				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 				set_shitfucker('Sequence', what, data,
-					           projectname=self.SUBTAB_ARGS['projectname'],
-					           seqname=seqname)
-			elif visible_tab._widget_namex == 'Assetfile':
+							   projectname=self.SUBTAB_ARGS['projectname'],
+							   seqname=seqname)
+			elif tab_name == 'Assetfile':
 				_load_assetfile()
-			elif visible_tab._widget_namex == 'LinkedShotsTab':
+			elif tab_name == 'LinkedShotsTab':
 				_load_shots()
-			elif visible_tab._widget_namex == 'SmCutsTab':
+			elif tab_name == 'SmCutsTab':
 				seqname = data[-1]['code']
 				self.tabs['SmCuts'].load(seqname)
 
@@ -379,7 +470,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			if projectname=='':
 				raise ValueError('projectname')
 
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
+# Shot > Explorer
 				if not data:
 					# when a sequence is selected in gui, this is called from
 					# Page.set_sequence with just project and seq names
@@ -387,29 +479,22 @@ class EntityTabWidget(TearOffableTabWidget):
 					seqname = seqname or self.current_sequence
 					self.current_sequence = seqname
 					set_shitfucker('Shot', what, data,
-					             projectname=self.SUBTAB_ARGS['projectname'],
-					             seqname=seqname)
+								   projectname=self.SUBTAB_ARGS['projectname'],
+								   seqname=seqname)
 				else:
 					self.current_sequence  = data[0]['seqname']
 					set_shitfucker('Shot', what, data,
-					             projectname = data[0]['projectname'],
-					             seqname = data[0]['seqname'],
-					             shotname = data[0]['code'])
+								   projectname = data[0]['projectname'],
+								   seqname = data[0]['seqname'],
+								   shotname = data[0]['code'])
 			else:
-				visible_tab.load(data)
+# Shot > Take
+				if tab_name == 'LinkedTakesTab':
+					visible_tab.load(data, LOAD_ID=LOAD_ID)
+				else:
+# Shot > misc
+					visible_tab.load(data)
 
-##			elif visible_tab._widget_namex=='LinkedAssetsTab':
-##				# shaddap, need a load method on EntityTab.
-##				# EntityTab.content is actual page, such stupidity
-##				visible_tab.load([d['id'] for d in data])
-##
-##			else:
-##				#filters = ['id', 'is', [d['id'] for d in data]]
-##				# VERSION TAB REFACTOR THIS, MAN!
-##				filters = {'conditions': {
-##					'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
-##					'operator': 'and'}}
-##				visible_tab.load(filters, clear=False, _caller='EntityTabWidget')
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
@@ -420,64 +505,77 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTab').debug
 
 	def __init__(self,
-	             parent,
-	             page_type,
-	             parent_page_config,
-	             initialView = 'boxView',
-	             sortBy = '',
-	             groupBy = '',
-	             toolbar_module = None):
+		         parent,
+		         page_type,
+		         parent_page_config,
+		         initialView = 'boxView',
+		         sortBy = '',
+		         groupBy = '',
+		         toolbar_module = None):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
+		self._built = False
 
 		try:
 			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
 		except:
 			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
 		self.HACKSHIT_EntityTabWidget = parent
-		
 		self.parent_page_config = parent_page_config
+
 		self.page_module = qshot._get_page_module(page_type,
-		                                          parent_page_config['projectname'],
-		                                          'page')
+				                                  parent_page_config['projectname'],
+				                                  'page')
 		config_page = {
-		        'has_sidebar': False,
-		        'has_details': False,
-		        'has_subtabs': False,
-		        'has_notes': False,
-		        'main_area_tabs': False,
-		        'gridConfig':{
-		            'sortBy': sortBy,
-		            'groupBy': groupBy,
-		            'columnWidth_overrideShitbang': {
-		                'thumbnail': 50
-		            }}
-		    }
+			'has_sidebar': False,
+			'has_details': False,
+			'has_subtabs': False,
+			'has_notes': False,
+			'main_area_tabs': False,
+			'gridConfig':{
+				'sortBy': sortBy,
+				'groupBy': groupBy,
+				'columnWidth_overrideShitbang': {
+				    'thumbnail': 50
+				}}
+		}
 
 		if toolbar_module:
 			config_page['classes2'] = {'toolbar': toolbar_module}
 
 		self.args = dict(
-		    project     = parent_page_config['project'],
-		    projectname = parent_page_config['projectname'],
-		    app_id      = parent_page_config['app_id'],
-		    config_global = parent_page_config['config_global'],
-		    initialView = initialView,
-		    widget_name = self._WIDGETNAMEX + '/page',
-		    config_page = config_page,
-		    is_subtab = True
+			project     = parent_page_config['project'],
+			projectname = parent_page_config['projectname'],
+			app_id      = parent_page_config['app_id'],
+			config_global = parent_page_config['config_global'],
+			initialView = initialView,
+			widget_name = self._WIDGETNAMEX + '/page',
+			config_page = config_page,
+			is_subtab = True
 		)
 		self.build()
+
+	def showEvent(self, event):
+		super(EntityTab, self).showEvent(event)
+		if not self._built:
+			if hasattr(self.content, 'toolBar'):
+				tb = self.content.toolBar.view_buttons_controller.on_first_show()
+		self._built = True
 
 	def build(self):
 		self.__debug('')
 		self.content = self.page_module.Page(self, **self.args)
+
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
+
 		self.content.build()
-		self.setContentsMargins(0,0,0,0)
-		self.content.widget.setContentsMargins(0,0,0,0)
+##		self.setContentsMargins(0,0,0,0)
+##		self.content.widget.setContentsMargins(0,0,0,0)
+##		self.content.widget.layout().setContentsMargins(0,0,0,0)
+##		self.setStyleSheet('background-color:blue')
+##		self.content.widget.setStyleSheet('background-color:red')
 
 	def load(self, data):
 		#filters = ['id', 'is', [d['id'] for d in data]]
@@ -517,12 +615,123 @@ class LinkedShotsTab(EntityTab):
 
 
 	def load(self, data):
-		#filters = ['id', 'is', [d['id'] for d in data]]
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
-		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
-		    'operator': 'and'}}
+			'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
+			'operator': 'and'}}
 		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
+
+
+class Linked_Asset_to_Seqs_Tab(EntityTab):
+	_widget_namex = 'Linked_Asset_to_Seqs'
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Seqs_Tab').debug
+
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/Linked_Asset_to_Seqs_Tab'
+		super(Linked_Asset_to_Seqs_Tab, self).__init__(parent, 'Sequence', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		import qshot.sql.helpers as sqh
+		ids = map(str, [x['id'] for x in data])
+		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
+			SHITTY_HACK = """
+			    SELECT Asset.id AS asset_id,
+			           Asset.code AS asset_code,
+			           Sequence_1.code AS sequence_code,
+			           Sequence_1.id AS sequence_id
+			    FROM `Asset`
+			    LEFT OUTER JOIN `x_Sequence_Asset` AS `x_Sequence_Asset_1` ON `Asset`.id = `x_Sequence_Asset_1`.`Asset_id`
+			    LEFT OUTER JOIN `Sequence` AS `Sequence_1` ON `Sequence_1`.id = `x_Sequence_Asset_1`.`Sequence_id`
+			    WHERE `Asset`.retired != 1
+			      AND `Asset`.id IN (%s)""" % ', '.join(ids)
+		else:
+			SHITTY_HACK	= """
+				SELECT Asset.id AS asset_id,
+				       Asset.code AS asset_code,
+				       Shot_1.seqname AS seqname,
+				       Shot_1.sequence_id AS sequence_id
+				FROM `Asset`
+				LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+				LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
+				WHERE `Asset`.retired != 1
+				  AND `Asset`.project_id = %s
+				  AND `Asset`.id IN (%s)
+				GROUP BY Shot_1.sequence_id, `Asset`.id""" % (data[0]['project_id'], ', '.join(ids))
+
+		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		filters = {'conditions': {
+			'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
+			'operator': 'and'}}
+		#filters['IGNORE_PROJECT_YOU_FUCK'] = True
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+
+
+
+class SeqTab_Linked_Assets(EntityTab):
+	_widget_namex = 'SeqTab_Linked_Assets'
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
+
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/SeqTab_Linked_Assets'
+		super(SeqTab_Linked_Assets, self).__init__(parent, 'Asset', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		import qshot.sql.helpers as sqh
+		ids = map(str, [x['id'] for x in data])
+		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
+			raise Exception('not on knutsen')
+
+		SHITTY_HACK	= """
+	        SELECT Asset.id AS asset_id,
+	               Asset.code AS asset_code,
+	               Shot_1.seqname AS seqname,
+	               Shot_1.sequence_id AS sequence_id
+	        FROM Asset
+	        LEFT OUTER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Asset.id = x_Shot_Asset_1.Asset_id
+	        LEFT OUTER JOIN Shot AS Shot_1 ON Shot_1.id = x_Shot_Asset_1.Shot_id
+	        WHERE Asset.retired != 1
+	          AND Asset.project_id = %s
+	          AND Shot_1.sequence_id IN (%s)
+	        GROUP BY Shot_1.sequence_id, Asset.id""" % (data[0]['project_id'], ', '.join(ids))
+
+		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		filters = {'conditions': {
+		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
+		    'operator': 'and'}}
+		#filters['IGNORE_PROJECT_YOU_FUCK'] = True
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+
+class Linked_Asset_to_Shots_Tab(EntityTab):
+	_widget_namex = 'Linked_Asset_to_Shots'
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
+
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/Linked_Asset_to_Shots_Tab'
+		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		import qshot.sql.helpers as sqh
+		ids = map(str, [a['id'] for a in data])
+		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
+FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
+WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
+	AND `Asset`.id IN (%s)''' % ', '.join(ids)
+		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		filters = {'conditions': {
+			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
+			'operator': 'and'}}
+		filters['IGNORE_PROJECT_YOU_FUCK'] = True
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots')
 
 
 
@@ -559,7 +768,7 @@ class LinkedTasksTab(EntityTab):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
 		self.__debug(self._WIDGETNAMEX)
 		super(LinkedTasksTab, self).__init__(parent, 'Task', config_page,
-		                              initialView='gridView', sortBy='SORT_FIELD')
+				                             initialView='gridView', sortBy='SORT_FIELD')
 
 	def load(self, data):
 		self.__debug(self._WIDGETNAMEX)
@@ -570,34 +779,40 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		if page_type=='Asset':
-			entities = Task.find(Task.asset_id.in_(ids))
+			records = Task.find(Task.asset_id.in_(ids))
 		elif page_type=='Shot':
-			entities = Task.find(Task.shot_id.in_(ids))
+			records = Task.find(Task.shot_id.in_(ids))
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				entities = Task.find(or_(Task.asset_id.in_(asset_ids),
-					                     Task.shot_id.in_(shot_ids)))
+				records = Task.find(or_(Task.asset_id.in_(asset_ids),
+								         Task.shot_id.in_(shot_ids)))
 			elif asset_ids:
-				entities = Task.find(Task.asset_id.in_(asset_ids))
+				records = Task.find(Task.asset_id.in_(asset_ids))
 			elif shot_ids:
-				entities = Task.find(Task.shot_id.in_(shot_ids))
+				records = Task.find(Task.shot_id.in_(shot_ids))
 
-		if not entities:
+		if not records:
 			self.content.clear()
 			return
 
 		import qshot.config_tasks as config_tasks
-		entities = [e.extract() for e in entities]
-		entities = config_tasks.sort_tasks_by_step(entities)
-		for i, e in enumerate(entities):
+		extract = [e.extract() for e in records]
+		extract = config_tasks.sort_tasks_by_step(extract)
+		for i, e in enumerate(extract):
 			e['SORT_FIELD'] = i
-			#e['TEXT_COLOR'] = {'code': 'yellow'}
-			#e['code'] = '<font color=red>%s</font>'%e['code']
 
-		self.content.GRID._on_data_loaded(entities)
+		if CONFIG.TASK_TOTAL:
+			from qshot.reader2 import QueryResult
+			result = QueryResult({
+			    'records':    records,
+			    'data':       extract
+			})
+			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+		else:
+			self.content.GRID._on_data_loaded(extract, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):
@@ -619,23 +834,33 @@ class AssetfileTab(EntityTab):
 class LinkedAssetsTab(EntityTab):
 	_widget_namex = 'LinkedAssetsTab'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, linked_entity_type, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
 		import qshot.entities.asset.page.linked_assets_toolbar as module
+		self.linked_entity_type = linked_entity_type
 		super(LinkedAssetsTab, self).__init__(parent, 'Asset', config_page,
-		                                      initialView='gridView',
-		                                      toolbar_module = module)
+				                              initialView='gridView',
+				                              toolbar_module = module)
 
 	def load(self, data):
-		ids = [d['id'] for d in data]
-		from qshot.sql.model import Asset,Shot
+		from qshot.sql.model import Asset,Shot,Sequence
+		if self.linked_entity_type=='Sequence':
+			if data[0]['entity_type'] == 'Shot':
+				ids = [x['sequence_id'] for x in data]
+				ids = list(set(ids))
+			else:
+				ids = [x['id'] for x in data]
 
-		assets = Asset.query(joinedload=['tasks'])\
-		    .filter(Asset.shots.any(Shot.id.in_(ids))).all()
+			assets = Asset.query(joinedload=['tasks'])\
+				.filter(Asset.sequences.any(Sequence.id.in_(ids))).all()
+		else:
+			ids = [d['id'] for d in data]
+			assets = Asset.query(joinedload=['tasks'])\
+				.filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
-		self.content.GRID._on_data_loaded(assets)
+		self.content.GRID._on_data_loaded(assets, caller='LinkedAssetsTab.load')
 
 
 class LinkedTakesTab(EntityTab):
@@ -645,14 +870,126 @@ class LinkedTakesTab(EntityTab):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
 		#import qshot.entities.asset.page.linked_assets_toolbar as module
 		super(LinkedTakesTab, self).__init__(parent, 'Take', config_page,
-		                                      initialView='gridView',
-		                                      toolbar_module = None)
+				                             initialView='gridView',
+				                             toolbar_module = None)
 
-	def load(self, data):
-		import qshot.scratch as scratch
-		reload(scratch)
-		scratch.LinkedTakesTab__load(self, data)
+	def load(self, data, LOAD_ID):
+		fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
+		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
+	def reload(self):
+		self.content.GRID.reload()
+
+
+class ShotCardTab(EntityTab):
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotCardTab'
+		super(ShotCardTab, self).__init__(parent, 'ShotCard', config_page,
+				                          initialView = None,
+				                          toolbar_module = None)
+
+	def build(self):
+		class ShotcardToolbar(QtGui.QFrame):
+			signal_print = QtCore.pyqtSignal()
+			signal_tear_off = QtCore.pyqtSignal()
+			signal_open_in_browser = QtCore.pyqtSignal()
+
+			def __init__(self, parent):
+				super(ShotcardToolbar, self).__init__(parent)
+				lay = QtGui.QVBoxLayout(self)
+				self.setLayout(lay)
+				lay.setMargin(0)
+				self.setContentsMargins(0,0,0,0)
+				self.setMaximumWidth(30)
+
+
+##				butt1 = FlatHoverButt(self, width=25)
+##				butt1.clicked[bool].connect(lambda x: self.signal_print.emit())
+##				butt1.setIcon(qicons2.actions.printer.getQIcon())
+##				lay.addWidget(butt1)
+
+				butt3 = FlatHoverButt(self, width=25)
+				butt3.clicked[bool].connect(lambda x: self.signal_open_in_browser.emit())
+				butt3.setIcon(qicons2.apps.chrome.getQIcon())
+				lay.addWidget(butt3)
+
+				butt2 = FlatHoverButt(self, width=25)
+##				butt1.clicked[bool].connect(lambda x: self.signal_tear_off.emit())
+				butt2.setIcon(qicons2.gui.open_in_new_window.getQIcon())
+				lay.addWidget(butt2)
+				butt2.hide()
+
+				lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum,
+								              QtGui.QSizePolicy.Expanding))
+
+
+		mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(mainLayout)
+		widget = QtGui.QWidget(self)
+		mainLayout.addWidget(widget)
+		layout = QtGui.QHBoxLayout()
+		widget.setLayout(layout)
+		#layout.setMargin(0)
+		#self.setLayout(layout)
+		#self.setContentsMargins(0,0,0,0)
+
+		from qshot.qt.QtWebKit import QWebView
+		self.content = QWebView(self)
+		self.toolbar = ShotcardToolbar(self)
+		layout.addWidget(self.content)
+		layout.addWidget(self.toolbar)
+
+		self.toolbar.signal_print.connect(self.print_page)
+		self.toolbar.signal_tear_off.connect(self.tear_off)
+		self.toolbar.signal_open_in_browser.connect(self.open_in_browser)
+
+		#self.content.widget.setContentsMargins(0,0,0,0)
+
+	def load(self, data, dark_background=True):
+		self.data = data
+		html = self.get_html(self.data)
+		self.content.setHtml(html)
+		self.toolbar.show()
+
+	def get_html(self, data, dark_background=True):
+		import qshot.programs.dragon.shotcards.shotcard as shotcard
+		if 'qshot-dev' in __file__:
+			print 'reload shotcard'
+			reload(shotcard)
+		html = shotcard.write(data)
+
+		css_url = ('file:///' +  os.path.dirname(shotcard.__file__).replace('\\','/') +\
+				   '/shotcard.css')
+		html = html.replace('shotcard.css', css_url)
+
+		if dark_background:
+			html = html.replace(
+				'<body style="font-family: Arial, Verdana, sans-serif; background-color:white">',
+				'<body style="font-family: Arial, Verdana, sans-serif; background-color:rgb(88,88,88)">')
+		return html
+
+	def clear(self):
+		self.content.setHtml('')
+
+	def tear_off(self, *x):
+		pass
+
+	def print_page(self):
+		#html = self.content.html()
+		#page = Path().tempfile(suffix='.html')
+		#self.preview = QtGui.QPrintPreviewDialog(self.content)
+		#self.preview.exec_()
+		printer = QtGui.QPrinter(QtGui.QPrinter.HighResolution)
+		#printer.setOutputFormat(QtGui.QPrinter.PdfFormat)
+		#printer.setOutputFileName("out.pdf")
+		self.content.print_( printer )
+
+	def open_in_browser(self):
+		html = self.get_html(self.data, dark_background=False)
+		page = Path().tempfile(suffix='.html')
+		page.write(html)
+		import webbrowser
+		webbrowser.open_new_tab(page)
 
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
@@ -676,26 +1013,7 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 
 
 	def clear(self):
-		self.content.hide_treewidget()
-
-##		thread = ExploreTabThread()
-##		thread.sig_loaded_widget.connect(self._on_loaded_widget)
-##		thread.run()
-##
-##	def _on_loaded_widget(self, widget):
-##		self.mainLayout.addWidget(widget)
-##		self.content = widget
-##
-##
-##class ExploreTabThread(QtCore.QThread):
-##	sig_loaded_widget = QtCore.pyqtSignal(object)
-##	def run(self):
-##		time.sleep(15)
-##		tm = time.time()
-##		from qshot.gui.explorer_widget import ExplorerWidget
-##		widget = ExplorerWidget()
-##		prinxt '\n\nLOADED EXPLORERWIDGET', round(time.time()-tm, 4)
-##		self.sig_loaded_widget.emit(widget)
+		self.content.hide_widgets()
 
 class ProjectUsersTab(QtGui.QWidget):
 	_widget_namex = 'ProjectUsers'
@@ -726,7 +1044,7 @@ class ProjectUsersTab(QtGui.QWidget):
 		linked_entities = entity.users
 		linked_entities = [e.extract() \
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID._on_data_loaded(linked_entities)
+		self.content.GRID._on_data_loaded(linked_entities, caller='ProjectUsersTab.load')
 
 	def clear(self):
 		self.content.GRID.clear()
@@ -767,9 +1085,39 @@ class ProjectFileSizes(QtGui.QWidget):
 			self.clear()
 
 if __name__=='__main__':
+	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	gui = EntityTabWidget(None, None, ('x','y'), {'a':1})
-	from qshot.qgrid._dependencies.window2 import applyScheme
-	applyScheme(gui)
-	gui.show()
+
+	mainWidget = QtGui.QWidget(None)
+	layout = QtGui.QVBoxLayout(mainWidget)
+	widget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
+	widget.setContentsMargins(5,5,5,5)
+	tabBar = widget.tabBar()
+	tabBar.setExpanding(True)
+
+	#widget.setDocumentMode(True)
+	tab1 = QtGui.QWidget()
+	tab1Lay = QtGui.QVBoxLayout()
+	tab1.setLayout(tab1Lay)
+	tab1Lay.addWidget(QtGui.QPushButton('a'))
+	widget.addTab(tab1, 'Shots')
+	widget.addTab(QtGui.QPushButton('b'), 'Takes')
+	layout.addWidget(widget)
+	layout.setMargin(5)
+	mainWidget.show()
+	mainWidget.move(100,100)
+
+	mainWidget2 = QtGui.QWidget(None)
+	layout = QtGui.QVBoxLayout(mainWidget2)
+	widget = TearOffableTabWidget(mainWidget2, _WIDGETNAMEX='sdlsdkjsd')
+	widget.setDocumentMode(True)
+	widget.addTab(QtGui.QPushButton('a'), 'k')
+	widget.addTab(QtGui.QPushButton('b'), 'uk')
+	layout.addWidget(widget)
+	mainWidget2.show()
+	mainWidget2.move(300,100)
+
+	applyScheme(mainWidget)
+	applyScheme(mainWidget2)
+
 	app.exec_()

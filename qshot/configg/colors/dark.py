@@ -8,11 +8,14 @@ TRUE_IRIS_BLUE = (3,180,204)
 
 NOISY = False
 DARK_WINDOW = False
-#SCHEME = 'white'
 a,b, c = 220, 180, 240
+##a,b, c = 70, 60, 55
 
 fancy_tooltip = False
 fancy_tooltip2 = False
+
+_no_chrome_combo = False
+
 look = sdict(**{
     'documentMode': not NOISY,
     'stylesheets': {
@@ -20,7 +23,7 @@ look = sdict(**{
             background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
                                               stop:0 rgba({a}, {a}, {a}, 255),
                                               stop:1 rgba({b}, {b}, {b}, 255));
-        border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
+                                              border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
 
         'header_subBar': 'background-color: rgb(43,43,43);', # 185
 
@@ -39,6 +42,17 @@ look = sdict(**{
                 QPushButton:hover{color:orange}
                 QPushButton:checked{color: rgb(230,230,230);
                                     font-weight: bold}''',
+
+##        #'header':'background-color: rgb(62,62,62);',
+##        'header_subBar':'background-color: rgb(40,40,40);',
+##        'header_buttons':'''
+##                QPushButton{color: rgb(166,166,166);
+##                            background-color: transparent;
+##                            border-color: transparent;}
+##                QPushButton:hover{color: orange}
+##                QPushButton:checked{color: rgb(255,255,255);
+##                                    font-weight: bold}''',
+##        'subheader_buttons':'',
 
         'header_menu': """
                 QMenu {
@@ -89,7 +103,20 @@ look = sdict(**{
                 QPushButton:checked {
                     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
-                }"""
+                }""",
+
+        'noChromeCombo': ['', """
+                QComboBox {
+                   background-color: transparent;
+
+                }
+                QComboBox::hover {
+                    background: rgb(68,68,68);
+                 }
+
+                QAbstractItemView {
+                     border: 1px solid rgb(28,28,28);
+                 }"""][_no_chrome_combo]
     },
     'colors': {
         'fuckShot': '',#'background-color:rgb(38,38,38)',
@@ -125,6 +152,8 @@ look = sdict(**{
         }
     }
 })
+look['colors']['grid']['text'] = look['colors']['text']
+
 
 PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
@@ -167,3 +196,144 @@ def ding_dong_diddle(data):
 		elif isinstance(v, dict):
 			data[k] = ding_dong_diddle(v)
 	return data
+
+CHECKBOX = ("""
+		QCheckBox {
+		    spacing: 5px;
+	        margin-right: 3px;
+	        margin-bottom: 4px;
+	        text-ali
+		}
+	    /*QLabel { qproperty-alignment: AlignBottom; }*/
+
+		QCheckBox::indicator {
+		    width: 13px;
+		    height: 13px;
+		}
+		QCheckBox::indicator:unchecked {
+		    image: url(:/icons/checkBox/unchecked.png);
+		}
+		QCheckBox::indicator:unchecked:hover {
+		    image: url(:/icons/checkBox/unchecked_hover.png);
+		}
+		QCheckBox::indicator:unchecked:pressed {
+		    image: url(:/icons/checkBox/unchecked_hover.png);
+		}
+		QCheckBox::indicator:checked {
+		    image: url(:/icons/checkBox/checked.png);
+		}
+		QCheckBox::indicator:checked:hover {
+		    image: url(:/icons/checkBox/checked_hover.png);
+		}
+		QCheckBox::indicator:checked:pressed {
+		    image: url(:/icons/checkBox/checked_hover.png);
+		}
+		QCheckBox::indicator:indeterminate:hover {
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);
+		}
+		QCheckBox::indicator:indeterminate:pressed {
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);
+		}
+	""")
+
+# normal tabs, but only active one
+TABWIDGET_STYLESHIT_single_tab = """
+        QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */
+             border-top: 1px solid rgb(35,35,35);
+             margin: 0px,0px,0px,10px;
+             border: 3px;
+             background-color: pink;
+             border-top: 1px solid rgb(55,55,55);
+         }
+         QTabBar#EntityTabs-tabBar::tab {
+             background: transparent;
+             border: 1px solid transparent;
+             border-bottom: 1px solid rgb(55,55,55);
+             border-top-left-radius: 5px;
+             border-top-right-radius: 5px;
+             min-width: 8ex;
+             font-size: 11px;
+             color: rgb(200,200,200);
+
+             padding: 2px;
+             padding-left: 10px;
+             padding-right: 10px;
+             padding-top: 3px;
+             margin-top:10px;
+         }
+         QTabBar#EntityTabs-tabBar::tab:hover {
+             background: rgb(74,74,74);
+             /*border-top-left-radius: 0px;
+             border-top-right-radius: 0px;*/
+
+             border-top: 1px solid rgb(55,55,55);
+             border-left: 1px solid rgb(55,55,55);
+             border-right: 1px solid rgb(55,55,55);
+
+             /*border-bottom: 1px solid grey;*/
+        }
+         QTabBar#EntityTabs-tabBar::tab:!selected {
+             color:rgb(222,222,222);
+         }
+         QTabBar#EntityTabs-tabBar::tab:selected {
+
+             font-weight: bold;
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                         stop: 0 rgb(80,80,80),
+                                         stop: 1.0 rgb(72,72,72));
+             color: white;
+             border: 1px solid rgb(55,55,55);
+             border-bottom: transparent;
+             /*
+             font-weight: bold;
+             background: rgb(79,79,79);
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                         stop: 0 rgb(79,79,79),
+                                         stop: 1.0 rgb(69,69,69));
+             color: white;
+             border: 1px solid rgb(55,55,55);
+             border-bottom: 1px solid grey;
+            */
+         }"""
+
+# pretty link style
+TABWIDGET_STYLESHIT = """
+        QTabWidget::pane { /* The tab widget frame */
+             border-top: 1px solid rgb(35,35,35);
+             margin: 0px,0px,0px,10px;
+             border: 3px;
+             border-top: 1px solid rgb(55,55,55);
+         }
+         QTabBar::tab {
+             background: transparent;
+             border: 1px solid transparent;
+             border-bottom: 0px;
+             border-top-left-radius: 5px;
+             border-top-right-radius: 5px;
+             min-width: 8ex;
+             font-size: 11px;
+
+             padding: 2px;
+             padding-left: 10px;
+             padding-right: 10px;
+             padding-top: 2px;
+             margin-top: 1px;
+         }
+         QTabBar::tab:hover {background-color: rgb(55,55,55);}
+         QTabBar::tab:!selected {color:rgb(222,222,222);}
+         QTabBar::tab:selected {
+             font-weight: bold;
+             /*color:rgb(254,194,58);*/
+             color: white;
+             border-bottom: 2px solid grey;
+         }"""
+
+TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
+
+
+def default_stylesheet():
+	return ''
+	# note that this is defined in a function, not in main namespace, because we
+	# dont; want to import qt just yet
+	import qshot.ui.icons_gui.gui_qrc
+	return CHECKBOX #+ TABWIDGET

@@ -2,7 +2,7 @@ import sys, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
-import qshot.config as qshotConfig
+import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 import qshot.qgrid.config as qgrid_config
 import view as _view
@@ -19,22 +19,23 @@ HEADER_STATE = False
 
 class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
-##	__debug   = qshot.loggers.register_logger(__logname).debug
-##	__warn   = qshot.loggers.register_logger(__logname).warn
-##	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-##	__error   = qshot.loggers.register_logger(__logname).error
+	__debug   = qshot.loggers.register_logger(__logname).debug
+	__warn   = qshot.loggers.register_logger(__logname).warn
+	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
+	__error   = qshot.loggers.register_logger(__logname).error
 
 
-	__debug  = lambda *x: x
-	__warn   = lambda *x: x
-	__signal = lambda *x: x
-	__error  = lambda *x: x
+##	__debug  = lambda *x: x
+##	__warn   = lambda *x: x
+##	__signal = lambda *x: x
+##	__error  = lambda *x: x
 
 	signal_load_called = QtCore.pyqtSignal(object, dict)
+	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
-	semnd arbitrary signals from view contect menus to any parent gui widget.'''
+	semnd arbitrary signals from view context menus to any parent gui widget.'''
 
 	signal_dataLoaded = QtCore.pyqtSignal(list)
 	'''Emitted whenever new data has been loaded into the model'''
@@ -42,23 +43,23 @@ class Controller(QtCore.QObject):
 	signal_doubleClick = QtCore.pyqtSignal(object, object)
 	'''Emits view instance and row data after double click'''
 
-	if qshotConfig.EMIT_DATA:
+	if QCONFIG.EMIT_DATA:
 		signal_selectionChanged              = QtCore.pyqtSignal(object, list)
 		'''Emits view instance and data for seected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
-	if qshotConfig.EMIT_INDEXES:
+	if QCONFIG.EMIT_INDEXES:
 		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and row data when selection changes. During drag
 	operations, this is emitted for every row that is selected, while the mouse
 	is til down.'''
 
-	if qshotConfig.EMIT_DATA:
+	if QCONFIG.EMIT_DATA:
 		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
 		'''Emits view instance and row data *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
-	if qshotConfig.EMIT_INDEXES:
+	if QCONFIG.EMIT_INDEXES:
 		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and seected row indexes *after* selection has changed (when
 	mouse is released). During drag operations, this is only emitted once..'''
@@ -89,7 +90,8 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = qshotConfig.VIEW_GROUPING,
+	             enableGrouping = QCONFIG.VIEW_GROUPING,
+	             grouping_NEW_CONFIG = None,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -118,15 +120,14 @@ class Controller(QtCore.QObject):
 		         lazy = False,
 
 	             # SWALLOW
-	             columnWidth_overrideShitbang = -666,
-	             alwaysHideColumns = -666,
-		         fiskeFett = -666,
+	             columnWidth_overrideShitbang = qshot.NO_VALUE,
+	             alwaysHideColumns = qshot.NO_VALUE,
+		         fiskeFett = qshot.NO_VALUE,
 		         ):
 		"""
 		:param dict columnWidth_overrideShitbang: Override default column widths.
 		:param list alwaysHideColumns: Override column visibility.
 		                               This takes precedence over saved settings.
-
 
 		"""
 		self.__debug('')
@@ -145,9 +146,6 @@ class Controller(QtCore.QObject):
 		self._app_id = app_id
 		self._name = name
 
-		if data:
-			data
-
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
@@ -155,6 +153,7 @@ class Controller(QtCore.QObject):
 			'hasCards':   True,
 			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
+		    'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
 			'sortable':   False,
 			'editable':   None,
 
@@ -202,15 +201,22 @@ class Controller(QtCore.QObject):
 			'GridContextMenuX':        self._classes.get('GridContextMenuX',       menus.ViewContextMenu),
 			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',menus) # temp hack
 		})
-
-
+		self.__debug('> Controller._initColumns')
 		self._initColumns(columnConfig)
+		self.__debug('> Controller._setupData')
 		self.DATA = self._setupData(data)
+		self.__debug('> Controller>._setupModel')
 		self.MODEL = self._setupModel()
+		self.__debug('> Controller>._setupModel done')
 
 		if not lazy:
 			self.build(columnConfig, data)
 
+	def doGroupingShit(self):
+		if self.gridConfig['grouping_NEW_CONFIG']:
+			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
+		elif self.savedSettings.get('grouping_NEW_CONFIG'):
+			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
 
 	def build(self, columnConfig, data):
 		self.__debug('')
@@ -226,6 +232,11 @@ class Controller(QtCore.QObject):
 			import qshot.qgrid._dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
+
+		# todo: data is set in differnt ways when doing initial construction and
+		# updating later, so silly grouping shit has to happen in tow places
+		if QCONFIG.VIEW_GROUPING:
+			self.doGroupingShit()
 
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
 		# Todo: move to Columns?
@@ -262,6 +273,7 @@ class Controller(QtCore.QObject):
 
 
 	def _setupModel(self, sortBy='', groupBy=''):
+		self.__debug('')
 		if sortBy or groupBy:
 			print DeprecationWarning('sortBy, groupBy')
 
@@ -280,7 +292,7 @@ class Controller(QtCore.QObject):
 		model.DATA_SORTED.connect(lambda *x:
 		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
 		                        self.signal_modelSorted, *x))
-##		if qshotConfig.IS_DEV:
+##		if QCONFIG.IS_DEV:
 ##			print 'Install ModelTest'
 ##			tm = time.time()
 ##			import qshot.qgrid._ModelTest as m
@@ -312,7 +324,7 @@ class Controller(QtCore.QObject):
 			controller = self,
 			model = self.MODEL,
 			sortBy = self.getSort(),
-			groupBy = self.getGrouping(),
+			groupBy = self.grouping(),
 
 			initialView = self.args['initialView'],
 
@@ -322,12 +334,12 @@ class Controller(QtCore.QObject):
 
 
 		for view in self.viewManager.views():
-			if qshotConfig.EMIT_DATA:
+			if QCONFIG.EMIT_DATA:
 				view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
 					                                  self.signal_selectionChanged, *x))
 				view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
 					                                  self.signal_afterSelectionChanged, *x))
-			if qshotConfig.EMIT_INDEXES:
+			if QCONFIG.EMIT_INDEXES:
 				view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
 					                                  self.signal_selectionChanged_INDEXES, *x))
 				view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
@@ -337,7 +349,10 @@ class Controller(QtCore.QObject):
 		                                          self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
-		vm.gridView.restoreDefaults.connect(self.settingsRestore)
+		vm.gridView.restoreDefaults.connect(self.settingsRestore) # decrepate? - well, some guis may need it?
+		vm.gridView.signal_setGrouping.connect(self.setGroupingNEW)
+		vm.gridView.sig_setTaskGrouping.connect(
+		    lambda step,what: self.setGroupingNEW('task:%s/%s'%(step, what)))
 		vm.gridView.doubleClicked.connect(
 		    lambda x: self.emitSignal('0225 doubleClicked',
 		                              self.signal_doubleClick, vm.gridView, x))
@@ -352,6 +367,9 @@ class Controller(QtCore.QObject):
 
 		for view in self.viewManager.views():
 			view.signal_command.connect(self.signal_command)
+
+		if not self.grouping():
+			vm.gridView.hideColumn(' ')
 
 
 	def onSelectionChanged(self, which, indexes):
@@ -383,6 +401,9 @@ class Controller(QtCore.QObject):
 						           requestRefreshCallback = self.onCellRequestRefresh,
 			                       controller = self)
 
+		self.___DEBUG__Controller_setupData = 96989
+##		for r in self.DATA:
+##			r.___DEBUG__Controller_setupData = 96989
 		return self.DATA
 
 
@@ -409,32 +430,42 @@ class Controller(QtCore.QObject):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
-		#self.signal_dataLoaded.emit(data or [])
+		import qshot.scratch
+####	reload(qshot.scratch)
+##		if data:
+##			qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
+####	self.signal_dataLoaded.emit(data or [])
 
-		modelGroupBy = self.MODEL.modelGroupBy
-		if modelGroupBy:
-			# hacky schmacky: If model/view is grouped already, set grouping through
-			# view AFTER initing model for curent data
-			# This is dirt and should be cleaned up
-			self.gridView.setGrouping(modelGroupBy)
+		if QCONFIG.VIEW_GROUPING:
+			self.doGroupingShit()
 		else:
+##			modelGroupBy = self.MODEL.modelGroupBy
+##			if modelGroupBy:
+##				# hacky schmacky: If model/view is grouped already, set grouping through
+##				# view AFTER initing model for curent data
+##				# This is dirt and should be cleaned up
+##				self.gridView.setGrouping(modelGroupBy)
+##			else:
 			modelSorting = self.getSort()
-			# only call sort5 if not grouped; it's already called by
+			# only call sort if not grouped; it's already called by
 			# model.setGrouping() if the former is the case
 			self.MODEL.sort(modelSorting['num'],
-						    modelSorting['direction'],
-						    _initial_sort=True)
+		                    modelSorting['direction'],
+		                    _initial_sort=True)
 
 
 		#self.signal_dataLoaded.emit(data)
-		self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, data)
+		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
+			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData().data)
+		else:
+			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
 
 		if emit_layout_changed:
 			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
 	def emitSignal(self, name, signal, *args):
 		#print('emit %s)' % name)
-		self.__signal('emit %s' % name)
+		self.__signal('Controller emit %s' % name)
 		signal.emit(*args)
 
 	def clear(self):
@@ -484,21 +515,68 @@ class Controller(QtCore.QObject):
 
 		if button_grouping:
 			menu = menus.GroupingMenu(parent, self.COLUMNS, '', self.gridView)
-
-			menu.sig_setGrouping.connect(self.gridView.setGrouping)
-			menu.sig_setGroupingOff.connect(self.gridView.setGroupingOff)
-			menu.sig_expandGroups.connect(self.gridView.expandGroups)
-			menu.sig_collapseGroups.connect(self.gridView.collapseGroups)
+			menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
+			menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
+			menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
+			menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
 
 			button_grouping.setMenu(menu)
 
 		if thumbSlider:
 			if self.views.currentViewType != 'boxView':
 				thumbSlider.hide()
-			thumbSlider.valueChanged.connect(self.boxView.setThumbSize)
-			self.boxView.signal_requestResize.connect(
-			    lambda size: thumbSlider.setValue(size))
+			thumbSlider.valueChanged.connect(lambda *x: self.boxView.setThumbSize(*x))
+			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
 
+
+	def setupViewButtons2(self, viewButtonsController):
+		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
+		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
+
+##		menu = menus.ColumnsMenu(controller.buttonWidget, self.COLUMNS)
+##		def gagag(X):
+##			self.gridView.showHideColumn(X)
+##		menu.sig_showHideColumn.connect(gagag)
+##		controller.buttons['setColumnVisibility'].setMenu(menu)
+##		controller.visibilityMenu = menu
+
+##		menu = menus.Groupingmenu(controller.buttonWidget, self.COLUMNS, '', self.gridView)
+##		menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
+##		menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
+##		menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
+##		menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
+##		controller.buttons['setGrouping'].setmenu(menu)
+##		controller.groupingMenu = menu
+
+
+
+
+	def setGroupingNEW(self, grouping_NEW_CONFIG):
+		self.__debug(str(grouping_NEW_CONFIG))
+		if not hasattr(self, 'gridView'):
+			# 2014-08-16 grouping: This may be called by viewManager during build,
+			# at which point view doesnt exist yet
+			return
+
+		if not grouping_NEW_CONFIG and self.model().modelGroupBy:
+			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
+
+			self.model().setGrouping(None)
+			self.gridView.setGrouping(None)
+			self.updateView(self.sourceData(), emit_layout_changed=False)
+
+		elif grouping_NEW_CONFIG:
+			if isinstance(grouping_NEW_CONFIG, basestring):
+				grouping_NEW_CONFIG = {
+					'columns': [grouping_NEW_CONFIG],
+					'sortGroups': [['a','asc']],
+					'sortRows': [['a','asc'], ['b','desc']]
+				}
+				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
+
+			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self._grouping = grouping_NEW_CONFIG
 
 
 	def __settings(self):pass
@@ -512,17 +590,18 @@ class Controller(QtCore.QObject):
 
 	def getSavedSettings(self):
 		if 'rv' in sys.executable.lower():
-			return {'columnsHidden':[],'columnsVisible':[],'columnsWidth':{}}
+			return {'columnsHidden':[],'columnsVisible':[],'columnsWidth':{},
+			        'grouping_NEW_CONFIG':None}
 
 		tm = time.time()
 		qsettings = self._qsettings()
 		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		# set defaults if first load
-		settings['columnsHidden'] = settings.get('columnsHidden', [])
-		settings['columnsVisible'] = settings.get('columnsVisible', [])
-		settings['columnsWidth'] = settings.get('columnsWidth', {})
-
+		settings['columnsHidden']   = settings.get('columnsHidden', [])
+		settings['columnsVisible']  = settings.get('columnsVisible', [])
+		settings['columnsWidth']    = settings.get('columnsWidth', {})
+		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
@@ -543,16 +622,15 @@ class Controller(QtCore.QObject):
 		tm = time.time()
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
-			# The user has just restored defaults. don't save prefs if thats the case,
-			# so as not to write the current setting over again.
+			# The user has just restored defaults, so don't write the
+			# current settings over again.
 			self.__debug('Cancel settingsSave')
 			return
 
 		qsettings = self._qsettings()
 
 		if HEADER_STATE:
-			settings.setValue('headerState', self.gridView.header().saveState())
-			settings.endGroup()
+			qsettings.setValue('headerState', self.gridView.header().saveState())
 		else:
 			columnsWidth_current = dict((k,v) for k,v in self.gridView.getColumnWidths().items() if v>0)
 			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
@@ -565,12 +643,13 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
-			qsettings.endGroup()
 
+		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
+		qsettings.endGroup()
 		print 'Saved settings in %s seconds' % round(time.time()-tm, 3)
 
 
-	def settingsRestore(self): # move to qtlib_window
+	def settingsRestore(self): #  # decrepate? - well, some guis may need it?
 		'''Triggered by menus.MenuView.restoreDefaults'''
 		self.__debug('')
 		print 'settings keys:', map(str, self._qsettings().allKeys())
@@ -613,10 +692,14 @@ class Controller(QtCore.QObject):
 				'direction':Qt.AscendingOrder}
 
 
-	def getGrouping(self):
-		if hasattr(self, 'MODEL'):
-			return self.MODEL.modelGroupBy
-		return self.savedSettings.get('group', self.args.get('groupBy'))
+	def grouping(self):
+		# 2014-08-16 grouping
+		if not hasattr(self, '_grouping'):
+			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
+		return self._grouping
+##		if hasattr(self, 'MODEL'):
+##			return self.MODEL.modelGroupBy
+##		return self.savedSettings.get('group', self.args.get('groupBy'))
 
 	def getSourceData(self):
 		return self.DATA.sourceData
@@ -629,4 +712,3 @@ class Controller(QtCore.QObject):
 
 	def model(self):
 		return self.MODEL
-

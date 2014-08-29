@@ -1,10 +1,21 @@
+import time
 import qshot.sql.helpers as sqh
 
 CONFIG = {
+    'shot_group': {
+        'hotkey': 'Alt+G',
+        'name': 'Layers to shoot',
+        'help': u'Collection of shots with the same setup.',
+    },
+    'tagstr': {
+        'hotkey': 'Alt+T',
+        'name': 'Tags',
+        'help': u'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+    },
     'f_sm_passes':{
         'hotkey': 'Alt+S',
-        'name': 'Passes to shoot',
-        'help': u'Required passes - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
+        'name': 'Layers to shoot',
+        'help': u'Required layers - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
     },
     'f_sm_anim':{
         'hotkey': 'Alt+A',
@@ -130,18 +141,26 @@ TIME_OF_DAY = ['Dawn',
                'Sunset',
                'Evening',
                'Night']
-tits_of_day = sqh.execute("SELECT time_of_day FROM shot WHERE projectname='solan2'"
+_tits_of_day = sqh.execute("SELECT time_of_day FROM shot WHERE projectname='solan2'"
                           "AND time_of_day NOT IN %s GROUP BY time_of_day" % str(tuple(TIME_OF_DAY)))
-TIME_OF_DAY.extend([x['time_of_day'] for x in tits_of_day])
+TIME_OF_DAY.extend([x['time_of_day'] for x in _tits_of_day])
+
+# ------------------------------------------------------------------------------
 
 
+_schedule = sqh.execute(("SELECT sm_schedule FROM Shot "
+                         "WHERE projectname LIKE 'solan2%' AND retired!=1 "
+                         "GROUP BY sm_schedule  ORDER BY sm_schedule "))
+SCHEDULE = [x['sm_schedule'] for x in _schedule if x['sm_schedule']]
 
-assets = sqh.execute(("SELECT code, type FROM Asset "
+# ------------------------------------------------------------------------------
+
+
+_assets = sqh.execute(("SELECT code, type FROM Asset "
                      "WHERE projectname='solan2' AND retired!=1 ORDER BY code"))
-assets = [a for a in assets if a['type']]
+_assets = [x for x in _assets if x['type']]
 
-
-SETS = [a['code'] for a in assets if a and a['type'] and a['type'].lower()=='set']
+SETS = [x['code'] for x in _assets if x and x['type'] and x['type'].lower()=='set']
 
 PUPPET = '''
 Solan
@@ -181,15 +200,43 @@ smiling head
 BouncingBoots'''.split('\n')
 PUPPET = [w for w in PUPPET if w]
 
-for a in assets:
+for a in _assets:
 	if a['code'] not in PUPPET and a['type'].lower()=='char':
 		PUPPET.append(a['code'])
+
+
+PUPPETS_ONLY = '''
+Solan
+Ludvig
+Reodor Felgen
+Frimand Plosen
+Melvind Snerken
+Emanuel Desperados
+Olram Slaapen
+Olvar Kleppvold
+
+Builder
+coffeseller/shop lady
+cow
+
+Goat
+Lumberjack
+Old Man
+Oliana
+Postmann
+Vusvol'''.strip().split('\n')
+PUPPET = [w for w in PUPPET if w]
+
+for a in _assets:
+	if a['code'] not in PUPPET and a['type'].lower()=='char':
+		PUPPET.append(a['code'])
+
 
 CHEESE = '''
 None
 Solan
 Ludvig
-Reodor Felgen
+Reodor
 Frimand Plosen
 Melvind Snerken
 Emanuel Desperados
@@ -253,7 +300,7 @@ wine opener
 '''.split('\n')
 PROP = [w for w in PROP if w]
 
-for a in assets:
+for a in _assets:
 	if a['code'] not in PROP and a['type'].lower()=='prop':
 		PUPPET.append(a['code'])
 
@@ -312,3 +359,16 @@ zoom'''.split('\n')
 MOCO = [w for w in MOCO if w]
 
 PASSES = ['foreground', 'background', 'checkerboard']
+
+TEXTSEARCH_COLUMNS = [
+    ['Title',     'title'],
+    ['Notes',     'sm_notes'],
+    ['Animation', 'sm_anim'],
+    ['Layers',    'sm_passes'],
+    ['Set Notes', 'sm_set'],
+    ['Puppets',   'sm_puppet'],
+    ['Rig',       'sm_rig'],
+    ['Props',     'sm_prop_anim'],
+    ['Camera',    'sm_camera'],
+    ['Camera Move','sm_moco']
+]

@@ -6,7 +6,7 @@ import datetime
 import datetime as dt
 import qshot
 from qshot.qt import QtCore, QtGui,Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m

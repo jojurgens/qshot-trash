@@ -12,7 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, set_windows_app_id
 #import qlib.mail
 #from qshot import LoggedInUser
 import qshot.qt.window
@@ -36,6 +36,7 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 
 	def __init__(self, parent=None, qshot_instance=None):
 		super(MainWindow, self).__init__(parent)
+		set_windows_app_id('BugReport')
 		self.DICT = self.__dict__
 		self.qshot_instance = qshot_instance
 		self.previous = {'what':'','where':'', 'when':''}

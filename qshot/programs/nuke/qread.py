@@ -234,7 +234,6 @@ class Qread(object):
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
-
 		print '-'*80
 		print '8791: set_reader_paths()'
 		#V = self.version

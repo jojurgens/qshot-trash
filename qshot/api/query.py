@@ -2,6 +2,7 @@ import time
 import pprint
 import datetime as dt
 from datetime import date, timedelta
+import qshot
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
@@ -17,6 +18,7 @@ import qshot.sql.model as m
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
+import qshot.api.query_condition as query_condition
 #import qshot.sql._find.helpers as fh
 
 
@@ -139,6 +141,20 @@ class QuerySet(object):
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
 		columns = columns or []
+		if text_search:
+			import fnmatch
+			if fnmatch.fnmatch(text_search.replace('\n',' ').replace('  ',' ').strip(), 'select * id from * where *'):
+				ids = sqh.execute(text_search)
+				ids = map(int, [x['id'] for x in ids])
+				if conditions:
+					conditions['conditions'].append(['id', 'is', ids])
+				else:
+					conditions = {'operator': 'and',
+						          'conditions': [['id', 'is', ids]]}
+				text_search = ''
+##				fancyfilters, expressions, linked, text_search, text_search, project, all_seqs, sequences\
+##				    = None, None, None, None, None, None, None, None
+
 		if columns and not isinstance(columns, (list, tuple)):
 			raise TypeError("'columns' must be list")
 
@@ -158,13 +174,18 @@ class QuerySet(object):
 		if not isinstance(conditions, (list, tuple, dict)):
 			raise TypeError('conditions')
 
-		if fancyfilters==-1:
+		if fancyfilters == qshot.NO_VALUE:
 			fancyfilters = None
 		if fancyfilters and conditions:
 			raise Exception('Cannot pass both types of conditions')
 
 		joins = []
-		if isinstance(fancyfilters, list) and fancyfilters:
+		if fancyfilters==-1: # no_value break
+			fancyfilters = None
+			'no_value break'
+		elif fancyfilters==qshot.NO_VALUE:
+			fancyfilters = None
+		elif isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list):
 				# fancyfilters should always be passed as a list containing
 				# individual filter expressions - ie [[id,is,1].
@@ -224,7 +245,18 @@ class QuerySet(object):
 		if text_search:
 			self.add_text_search(entity_type, text_search)
 
-		if conditions not in (None, -666, {}, -1):
+		if conditions == -1: # no_value break
+			'no_value break'
+
+		# SOLAN TASK HACK
+		if entity_type=='Shot' and conditions and conditions['conditions']:
+			for i, c in enumerate(conditions['conditions']):
+				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
+					solan_cond = conditions['conditions'].pop(i)
+					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
+					                                            None,SOLAN_TASK_HACK=c)
+
+		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			self.query = self.query.filter(self.do_condition(self.table,
 			                                                 conditions))
 
@@ -329,12 +361,15 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-			import qshot.sql._find.find_tasks as f
-			self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-			                                            self.query, linked['Task'])
+			if CONFIG.MORE_TASKFILTERS_OPTIONS:
+				self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
+				                                            self.query, linked['Task'])
+			else:
+				import qshot.sql._find.find_tasks as f
+				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
+				                                            self.query, linked['Task'])
 		else:
-			# new style linked
-			linked
+			raise NotImplementedError('tasks only')
 
 	def add_joins(self, joins):
 		if len(joins)>1:
@@ -429,7 +464,6 @@ class QuerySet(object):
 		return result
 
 	def do_condition(self, E, condition):
-		import qshot.api.query_condition as query_condition
 		if CONFIG.debug['reload_query_condition']: reload(query_condition)
 		return query_condition.do_condition(E, condition)
 
@@ -583,6 +617,94 @@ def get_days_in_week(year=None, week=None, offset=0):
 ##	return query.filter(basj)
 
 
+
+MULTI_ALIAS = False
+def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
+                                   SOLAN_TASK_HACK=None):
+	#_LOG.debug(h.unicode_hack(task_filters))
+	from sqlalchemy.orm import aliased
+	table = m.TABLES[entity_type]
+
+	if SOLAN_TASK_HACK:
+		when = SOLAN_TASK_HACK[2]
+##		if when=='shooting':
+##			task_filters = {'conditions': [{'conditions': [['status', 'is', ['ip', 'rev', 'apr']],
+##			                                               ['step', 'is', 'shoot'],
+##			                                               ['projectname', 'is', u'solan2'],
+##			                                               ['link_type', 'is', 'Shot']],
+##			                                'operator': 'and'}],
+##			                            'operator': 'all'}
+##		else:
+		alias = aliased(m.Task)
+		if when=='today':
+			today = dt.datetime.now().strftime('%Y-%m-%d')
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date == today)
+##			shot_query = shot_query.join(alias,m.Shot.tasks)\
+##				    .filter(alias.start_date == today,
+##				            alias.start_date >= today)
+		elif when=='this_week':
+			days = get_days_in_week()
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
+		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
+		elif when=='tomorrow':
+			tomorrow = dt.date.today() + dt.timedelta(days=1)
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date == tomorrow.strftime('%Y-%m-%d'))
+		elif when=='next_week':
+			days = get_days_in_week(offset=1)
+			shot_query = shot_query.join(alias,m.Shot.tasks)\
+		            .filter(alias.due_date >= days[0].strftime('%Y-%m-%d'),
+		                    alias.due_date <= days[1].strftime('%Y-%m-%d'))
+
+		#sqh.print_query(shot_query)
+		return shot_query
+
+	none_user_clauses = []
+	if MULTI_ALIAS:
+		aliases = []
+	user_condition = []
+	for condition_group in task_filters['conditions']:
+		for condition in condition_group['conditions']:
+			if condition[0] == 'task_assignees':
+				condition[0] = 'usernames'
+				condition[2] = [condition[2][0]['shortname']]
+		if MULTI_ALIAS:
+			aliases.append(aliased(m.Task))
+			clause  = query_condition.do_condition(aliases[-1], condition_group)
+		else:
+			clause  = query_condition.do_condition(m.Task, condition_group)
+		none_user_clauses.append(clause)
+
+	if none_user_clauses:
+		if MULTI_ALIAS:
+			aliases.append(table.tasks)
+		if task_filters['operator']=='any':
+			if MULTI_ALIAS:
+				alias = aliased(m.Task)
+				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+			else:
+				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
+		else:
+			if MULTI_ALIAS:
+				alias = aliased(m.Task)
+				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
+			else:
+				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
+
+	shot_query = shot_query.group_by(m.Shot.id)
+
+	solan_task_hack = None
+	for c in task_filters['conditions'][0]['conditions']:
+		if c[0] == 'SOLAN_QUCKLINK_HACK':
+			solan_task_hack = c[0][2]
+	#sqh.print_query(shot_query)
+	return shot_query
+
+
+
 if __name__=='__main__':
 	api_query = QuerySet('Take',
 	            fancyfilters=['shots>Shot.id', 'is', [19011]])
+

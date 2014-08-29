@@ -11,19 +11,6 @@ import qshot.entities.shot.page.shot_menu as shot_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-
-def get_entities(filters=None, load_id=None, projectname=''):
-	#_debug('')
-	tm = time.time()
-	import qshot.sql.model as m
-	query = m.Shot.query().filter(m.Shot.projectname==projectname)\
-	    .order_by(m.Shot.projectname, m.Shot.type, m.Shot.subtype, m.Shot.code)
-	result = query.all()
-	print 'ASSET QUERY - %s items in %s seconds' % (len(result), round(time.time()-tm, 4))
-	result = [r.extract() for r in result]
-	return result, load_id
-
-
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Shot'
@@ -86,17 +73,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.__debug('')
 		self.get_sequences(self.projectname)
 
-		# set step (move this up)
-		#step = 'comp'
-		# Temp hack for Martin: setting default step to comp
-		#self.get_setting('step')
-		# temp hack: bad default
-		#if not step or step=='block':
-		#step = 'comp'
-
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
-
 		page_settings = self.config_global.pages['Shot']
 		page_settings = page_settings.get(self.projectname)
 		#
@@ -112,82 +88,28 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.set_step(steps[0])
 
 
-# DECREPATED
-##		# set the sequence if it has been stored in settings for current project.
-##		# before or after
-##		# todo: override by passing seqname (ie inside Maya)
-##		# todo: screw it sometimes?
-##		if self.projectname:
-##			seqname = self.get_setting('seqname')
-##			if seqname:
-##				self.__debug("Set seq to saved setting: '%s'" % seqname)
-##				self.set_sequence(seqname, update_combo=True)
-##			else:
-##				self.__debug('No seq saved; show nothing')
-
-
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
 		if self.toolBar:
-			# decrepated seqCombo
-##			self.widget.got_sequence_list.connect(
-##		    self.toolBar.fill_seqlist)
-##
-##			self.toolBar.toolbar_sequence_selected.connect(
-##			    lambda seqname: self.set_sequence(seqname, update_sidebar=True))
-
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
 
-##			if shot_toolbar.TASKFILTERS:
-##				self.toolBar.toolbar_filters_changed.connect(
-##					lambda: self.load('toolbar_filters_changed'))
 
-
-
-#		#self.sidebar.sidebar_filters_changed.connect(
-#	    #    lambda: self._on_sidebar_filters_changed())
-##
-##		self._mixin__init_slots_after_build()
-##		super(Page, self)._init_slots_after_build()
-
-##	def _on_show_contextmenu(self, menu):
-##		self.__signal('')
-##		super(Page, self)._on_show_contextmenu(menu)
-##		self._mixin__on_show_contextmenu(menu)
-
-##	def on_double_clicked(self, view, index):
-##		self.__signal('')
-##		super(Page, self).on_double_clicked(view, index)
-##		self._mixin__on_double_clicked(view, index)
-
-
-
-##	def add_sidebar_right(self):
-##		self.__debug('')
-##		toolbar_module = get_page_module(self.page_type, self.projectname, 'toolbar')
-##		return toolbar_module.ToolButtonBar(self.widget, DADDY=self)
-
-	def _auto0000_lo00000ad(self):
-		'''Load data unless we have *a lot* of sequences (feature film)'''
+	def _initial_load(self):
 		self.__debug('')
-		if not self.sidebar.boxes: # delayed load
-			self.sidebar.CALLBACK_WHEN_BUILT = self._auto0000_lo00000ad
-			return
+
+##		if not self.sidebar.boxes: # delayed load
+##			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
+##			return
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
 		if len(seqs) < 15:
-			box.select_all()
+			box.select_all(blockSignals=True)
 			self.load(_caller='_auto_load')
 		elif seqs:
 			if not hasattr(box.content, '_shit_has_been_selected_hack'):
 				box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
-##		if self.config_page['auto_load']:
-##			self.load(None, _caller='_after_page_selected()')
-##			self.config_page['auto_load'] = -1
 
-
-	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 	def __navigation():pass
@@ -204,18 +126,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		# which fills the toolbar Sequence combo
 		self.__debug('fill seq combo')
 		self.get_sequences(projectname)
-
-##		# clear self.seqname, so that we don't get the same sequence as whichever
-##		# was loaded in previous project
-##		# todo: remember this
-##		self.__debug('self.seqname = ""')
-##		self.seqname = ''
-
-##		# project hack
-##		if self._built:
-##			self.__debug('show stepCombo')
-##			self.toolBar.stepCombo.setVisible(projectname=='pelle2')
-
 		super(Page, self).set_projectname(projectname)
 
 	#---------------------------------------------------------------------------
@@ -240,24 +150,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if not isinstance(step, basestring):
 			print 'Step isnt string', step, type(step)
 			step = 'date'
-		#	try:
-		#		step = eval(step)['code']
-##		if isinstance(step, int):
-##			raise TypeError('passing step as int is decrepated')
-##			if self.projectname=='pelle2':
-##				step = {1: 'block', 2: 'light', 3: 'comp'}[step]
-##			else:
-##				if step==3:
-##					return
-##				step = {1: 'take', 2: 'comp'}[step]
-
 		step = str(step).lower().replace(' ','_')# just to be on the safe side
-
-##		if not step:# and self.projectname=='pelle2':
-##			# totally new bug, wtf
-##			# todo: Does this still apply?
-##			prinxt 'step not set'
-##			step = 'comp'
 
 		if self.toolBar:
 			self.toolBar.set_step(step, blockSignals=True)
@@ -276,6 +169,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def get_info(self):
 		tm = time.time()
+
+		# cheap Shot/Take page hack
+		length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 
 		if not self.ENTITY_LIST2:
 			return ''
@@ -307,8 +203,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			text = '%i/%s shots' % (count_selected, count_all)
 			frames = 0
 			for x in items:
-				if x['cut_duration']:
-					frames += x['cut_duration']
+				if x[length_key]:
+					frames += x[length_key]
 				else:
 					approx = 'At least '
 			if frames >  0:
@@ -318,8 +214,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		elif self.ENTITY_LIST2:
 			frames = 0
 			for x in self.ENTITY_LIST2:
-				if x['cut_duration']:
-					frames += x['cut_duration']
+				if x[length_key]:
+					frames += x[length_key]
 				else:
 					approx = 'At least '
 			if frames >  0:
@@ -329,10 +225,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			text = 'xxx'
 		self.__debug(text)
 
-		if CONFIG.IS_DEV:
-			return str(round(time.time()-tm,2)) + 's ' + text
-		else:
-			return text
+##		if CONFIG.IS_DEV:
+##			return str(round(time.time()-tm,2)) + 's ' + text
+		return text
 
 
 	def _on_hotkey_pressed(self, hotkey):
@@ -347,12 +242,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			thumb.SHOT_export_quciktime(self, self.ENTITY_LIST2)
 			print 'END thumb.SHOT_export_quciktime'
 
-
 	def cmd_create(self):
-		if self.page_type == 'Shot':# also used by Sequence page etc
+		if self.page_type == 'Shot': # also used by Sequence page etc
 			def after_save(records):
 				ids = [r.id for r in records]
-				self.GRID.reload(filters=-1, force_load=ids, select_rows=ids)
+				self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 			import qshot.gui.create_entities as cr
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
@@ -367,32 +261,3 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			gui.after_save.connect(after_save)
 		else:
 			super(Page, self).cmd_create()
-
-
-class DetailsPane(qshot.qt.widgets.stateful.StatefulTabWidget):
-	_name_ = 'DetailsPane'
-	_WIDGET_NAME = 'DetailsPane'
-
-	def __init__(self, parent):
-		super(DetailsPane, self).__init__(parent)
-		self.setTabPosition(QtGui.QTabWidget.East)
-		self.setDocumentMode(True)
-		self.setContentsMargins(10,7,0,0) # ltrb
-
-		from qshot.qt import QtWebKit
-		self.webview = QtWebKit.QWebView(self)
-##		self.webview.setUrl(QtCore.QUrl(
-##		        ('https://electricputty.shotgunstudio.com/page/4908')))
-
-		if Path('C:/Users/joju/SkyDrive/').exists():
-			self.webview.setUrl(QtCore.QUrl(
-		        ('file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/'
-			     'qscripts/packages/qshot/web/notes.html')))
-		else:
-			self.webview.setUrl(QtCore.QUrl(
-		        ('file:///C:/Users/joju/SkyDrive/pipeline/qscripts/'
-		         'qscripts_jj2/qscripts/packages/qshot/web/notes.html')))
-
-		self.addTab(self.webview, 'Notes')
-		self.addTab(QtGui.QWidget(), 'Version Info')
-		self.addTab(QtGui.QWidget(), 'File Info')

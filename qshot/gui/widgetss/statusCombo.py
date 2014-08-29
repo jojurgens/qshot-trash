@@ -21,6 +21,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		self.showText = False
 		self.WHY_DOESNT_FIRST_CLICK_WORK = ''
 		self.MOUSE_WAS_JUST_PRESSED = False
+		self.setFocusPolicy(Qt.NoFocus)
 
 
 	def setEditText(self, x):
@@ -42,7 +43,7 @@ class IconLineEdit(QtGui.QLineEdit):
 	def paintEvent(self, event=None):
 		#prinxt 'lineEdit paintEvent', self.text()
 		if self.showText:
-			# only call super if we want to show the text, NOT the icons
+			# only call super if we WANT to show the text, and NOT the icons
 			super(IconLineEdit, self).paintEvent(event)
 		else:
 			text = self.text()
@@ -59,12 +60,10 @@ class IconLineEdit(QtGui.QLineEdit):
 				if icon_width == 1:
 					break
 				icon_width -= 1
-			#prinxt 'draw', statuses, icon_width
 
 			for s in statuses:
 				status = dict((d.code, d) for d in self.values if d).get(s)
-				if status:
-					#pixmap = QtGui.QPixmap(s.icon)
+				if status and status.icon:
 					painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
 					i += 1
 
@@ -81,7 +80,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		# Qt.UI_AnimateCombo is False
 		self.timer = QtCore.QTimer()
 		def ShitBANG(*x):
-			print 'STOP MOUSE_WAS_JUST_PRESSED'
+			#print 'IconLineEdit - STOP MOUSE_WAS_JUST_PRESSED'
 			self.MOUSE_WAS_JUST_PRESSED = False
 		self.timer = QtCore.QTimer.singleShot(100, ShitBANG)
 		super(IconLineEdit, self).mousePressEvent(event)
@@ -97,8 +96,11 @@ class IconLineEdit(QtGui.QLineEdit):
 
 
 	def focusOutEvent(self,event):
+		# what the hell is this good for
 		self.__debug('')
 		self.showText = False # haahaha
+		print 'IconLineEdit -  ignore focusOutEvent'
+		return
 		super(IconLineEdit, self).focusOutEvent(event)
 
 
@@ -230,7 +232,7 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 
 
 def demo():
-	import qshot.qt.icons as qicons
+	import qshot.icons2 as qicons
 	['aiff', 'avi', 'csv', 'document', 'excel', 'exr', 'folder', 'folders',
 	 'jpg', 'ma', 'mb', 'mov', 'nk', 'png', 'psd', 'py', 'pyc', 'rar', 'tga',
 	 'tif', 'tree', 'wav', 'xls']

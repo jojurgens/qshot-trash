@@ -8,8 +8,12 @@ from qshot.sql import whore
 SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False, session=None, caller=''):
+            print_query=False, print_timing=False, session=None, caller='',
+            inject = None):
 	#print 'EXECUTE',locals()
+	if inject:
+		if not isinstance(inject[0], (list,tuple)):
+			raise TypeError('inject must be a list of lists')
 	tm = time.time()
 	from qshot.sql.session import SESSION, init
 	global SESSION_COUNT
@@ -18,7 +22,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		tm = time.time()
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
-		#print 'INIT SESSION:', SESSION_COUNT, session, round(time.time()-tm, 4)
+##		print 'INIT SESSION:', SESSION_COUNT, session, round(time.time()-tm, 4)
 	else:
 		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
 		# know about changes made in the database to already loaded records
@@ -33,7 +37,11 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		if as_dict:
 			data = []
 			for row in result.fetchall():
-				data.append(dict(zip(row.keys(), row.values())))
+				record = dict(zip(row.keys(), row.values()))
+				if inject:
+					for k,v in inject:
+						record[k] = v
+				data.append(record)
 			result = data
 
 	if print_query:
@@ -221,8 +229,17 @@ def setup_one_to_many(One, Many, print_=False):
 	many_name = Many.__tablename__
 	one_lower  = one_name.lower()
 	many_lower = many_name.lower()
-	one_plural  = '%ss' % one_lower
-	many_plural = '%ss' % many_name.lower()
+
+	if one_lower.endswith('y'):
+		one_plural  = '%sies' % one_lower[:-1]
+	else:
+		one_plural  = '%ss' % one_lower
+
+	if many_lower.endswith('y'):
+		many_plural  = '%sies' % many_lower[:-1]
+	else:
+		many_plural  = '%ss' % many_lower
+
 	x = locals()
 
 	if print_:
@@ -255,7 +272,8 @@ def setup_one_to_many(One, Many, print_=False):
 	                     extension = _events.ChildrenAttributeExtension(),
 	                     post_update = True,
 	                     uselist = False ,
-	                     backref = many_plural))
+	                     backref = many_plural,
+	                     order_by = 'desc(%s.code)' % many_name)) # @3922 order_by doesnt work
 	# --------------------------------------------------------------------------
 
 	doc = 'One to many: ``%s.%s`` / ``%s.%s``' \

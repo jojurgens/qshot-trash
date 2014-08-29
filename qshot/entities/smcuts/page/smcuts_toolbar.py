@@ -4,7 +4,8 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
-import qshot.gui.actions as actions
+import qshot.programs.dragon.commands as drcommands
+import qshot.programs.dragon.paths as take_paths
 
 
 class ToolBar(tb3.ToolBar):
@@ -64,13 +65,66 @@ class ToolBar(tb3.ToolBar):
 		self.view_buttons.set_viewButtons_visibility(False)
 
 	def _export_audio(self, *x):
-		actions.export_audio('solan2', self.SEQNAME)
+		if self.__dict__.get('SEQNAME') in (None,''):
+			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
+			                          QtGui.QMessageBox.Ok)
+			return
+		#drcommands.export_audio_command('solan2', self.SEQNAME, bat=True)
+		self.setCursor(Qt.BusyCursor)
+		callback_messages = []
+		def callback(level, message, **kwargs):
+			if level != 'error':
+				callback_messages.append(message)
+		try:
+			drcommands.export_audio('solan2', self.SEQNAME,
+			                        callback=callback)
+		except Exception as err:
+			drcommands.export_audio_exception_message(self, err)
+
+		if callback_messages:
+			QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
+		                                  QtGui.QMessageBox.Ok)
+
+		self.setCursor(Qt.ArrowCursor)
+
 
 	def _create_xsheets(self, *x):
-		actions.create_xsheets('solan2', self.SEQNAME)
+		import qshot.programs.dragon.commands
+		missing_audio = qshot.programs.dragon.commands.get_missing_audio('solan2', self.SEQNAME)
+		if missing_audio:
+			message = 'Missing %i audio file%s' \
+			    % (len(missing_audio), ['','s'][len(missing_audio)>1])
+			if len(missing_audio)<11:
+				message += ':\n' + '\n'.join(missing_audio)
+			QtGui.QMessageBox.critical(self, 'Error',  message,
+				                       QtGui.QMessageBox.Ok)
+			return
+
+		callback_messages = []
+		def callback(level, message, **kwargs):
+			if level != 'error':
+				callback_messages.append(message)
+
+		try:
+			drcommands.create_xsheets_command('solan2', self.SEQNAME, callback)
+		except Exception as err:
+			drcommands.export_audio_exception_message(self, err)
+
+		if callback_messages:
+			QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
+		                                  QtGui.QMessageBox.Ok)
+
 
 	def _open_audiodir(self, *x):
-		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()
+		paths = take_paths.get_paths('solan2', self.SEQNAME)
+		paths['audio_dir'].startfile()
 
 	def _open_xsheets_dir(self, *x):
-		Path(CONFIG.FEATURE+'solan2/footage/%s/xsheets' % self.SEQNAME).startfile()
+		paths = take_paths.get_paths('solan2', self.SEQNAME)
+		xdir = paths['xsheet_root']
+		if not xdir.exists():
+			QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
+			                           QtGui.QMessageBox.Ok)
+			return
+		xdir.startfile()
+

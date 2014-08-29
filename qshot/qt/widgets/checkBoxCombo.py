@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 
 import sys, random
+import qshot.config as CONFIG
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
@@ -27,8 +28,8 @@ ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 import qshot.loggers
-LOGGING = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
-
+NAG = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
+NAG = True
 
 class ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -41,16 +42,27 @@ class ComboModel(QStandardItemModel):
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		return len(self.childItems)
 
+class fck(QtGui.QStyledItemDelegate):
+	def paint(self, painter, option, index):
+		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
+		super(fck, self).paint(painter, option, index)
 
 class ComboView(QtGui.QListView):
 	tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 	hideView = QtCore.pyqtSignal()
-	if LOGGING:
-		__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
-	else:
-		__debug = lambda *x: x
 
+	__debug = qshot.loggers.register_logger('qtlib.widgets.ComboView').debug \
+		    if NAG else lambda *x: x
+
+	def __init__(self, parent):
+		super(ComboView, self).__init__(parent)
+		self.setFocusPolicy(Qt.NoFocus)
+		self.setMouseTracking(True)
+		self.setStyleSheet("""QListView::item:hover {
+		                          background: rgb(57, 102, 157)
+		                         }""")
+		self.setItemDelegate(fck(self))
 
 	def event(self, event):
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
@@ -80,13 +92,15 @@ class ComboView(QtGui.QListView):
 
 class CheckBoxCombo(QComboBox):
 	# changed signal is emitted by onClicked and onEditTextChanged
-	# This happens while combo view is still visiible or while editing the text
+	# This happens while combo view is still visible or while editing the text
 	checkStateChanged = QtCore.pyqtSignal(list)
 	finishedEditing = QtCore.pyqtSignal(list)
 	#tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 
 	__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
+	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
+		    if NAG else lambda *x: x
 	__critical = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').critical
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
@@ -109,11 +123,11 @@ class CheckBoxCombo(QComboBox):
 		self.completion = completion
 		self.completarooni = completarooni
 
-		self.CHECKED = []
+		self.setFocusPolicy(Qt.NoFocus)
+		self.setStyleSheet('QComboBox QAbstractItemView { outline: 0px;}')
 
-		#self.setFocusPolicy(Qt.StrongFocus)
-		self.setEditable(True)
-		#self.setMouseTracking(True)
+		self.CHECKED = []
+		self.setEditable(False)
 
 		if self.completion:
 			self.completer = QCompleter(self)
@@ -127,7 +141,7 @@ class CheckBoxCombo(QComboBox):
 
 			self.lineEdit().textEdited[unicode].connect(self.pFilterModel.setFilterFixedString)
 
-		self.setView(ComboView())
+		self.setView(ComboView(self))
 		#if self.completion:
 		view = self.view()
 		#else:
@@ -146,9 +160,11 @@ class CheckBoxCombo(QComboBox):
 			#self.connect(view, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
-####			def fisk(mid):
-####				prinxt 'currentIndexChanged',mid
-####			self.currentIndexChanged.connect(fisk)
+
+			def fisk(mid):
+				print 'CURRENT INDEX CHANGED', mid
+			self.currentIndexChanged.connect(fisk)
+
 ##			self.view().clicked.connect(
 ##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
@@ -181,18 +197,20 @@ class CheckBoxCombo(QComboBox):
 
 
 	def getCheckedItems(self):
-		self.__debug('')
+		self.__debug2('')
 		checked = [item for item in self.children if item.checkState()]
 		#self.__debug(','.join([it.code for it in checked]))
 		return checked
 
-	def getCheckedData(self):
-		self.__debug('')
+	def getCheckedData(self, key=''):
+		self.__debug2('')
+		if key:
+			return [item.DATA[key] for item in self.getCheckedItems()]
 		return [item.DATA for item in self.getCheckedItems()]
 
 
 	def addItems(self, data):
-		self.__debug('')
+		self.__debug2('')
 		#self.ModelChildren = self.model().childItems
 		if not self.orig_data:
 			self.orig_data = data
@@ -207,16 +225,37 @@ class CheckBoxCombo(QComboBox):
 		self.children.append(item)
 		self.model().appendRow(item)
 
-		for row in self.DATA[1:]:
-			item = QtGui.QStandardItem(row.name)
-			item.DATA = row
-			row.iten = item
-			if row.icon:
-				item.setIcon(row.icon.getQIcon())
-			item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-			item.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.children.append(item)
-			self.model().appendRow(item)
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			for row in self.DATA[1:]:
+				if not row:
+					item = QtGui.QStandardItem('')
+					self.children.append(item)
+					self.model().appendRow(item)
+				else:
+					item = QtGui.QStandardItem(row.name)
+					item.DATA = row
+					row.iten = item
+					if row.icon:
+						item.setIcon(row.icon.getQIcon())
+					if hasattr(row, 'checkBox') and not row.checkBox:
+						item.setFlags(Qt.ItemIsEnabled)
+					else:
+						item.setData(Qt.Unchecked, Qt.CheckStateRole)
+						item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+					self.children.append(item)
+					self.model().appendRow(item)
+		else:
+			for row in self.DATA[1:]:
+				item = QtGui.QStandardItem(row.name)
+				item.DATA = row
+				row.iten = item
+				if row.icon:
+					item.setIcon(row.icon.getQIcon())
+				item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+				item.setData(Qt.Unchecked, Qt.CheckStateRole)
+				self.children.append(item)
+				self.model().appendRow(item)
+
 		self.model().childItems = self.children
 		self.fitHeight()
 
@@ -226,9 +265,48 @@ class CheckBoxCombo(QComboBox):
 		#prinxt ['clicked (single line)', 'clicked (checkBox)'][checkBox]
 		#prinxt('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
 		self.__critical('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
+		#print('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
 
 		rowNum = index.row()
 		item = self.children[rowNum]
+
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			if item.text() == 'Not started':
+				for it in self.children:
+					if it.text() in ('Not Ready','Ready','On Hold'):
+						it.setData(Qt.Checked, Qt.CheckStateRole)
+					elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+						it.setData(Qt.Unchecked, Qt.CheckStateRole)
+				self.setValues(self.getCheckedItems(), False)
+				return
+			if item.text() == 'Working':
+				for it in self.children:
+					if it.text() in ('In Progress','View','Rejected','TechFix'):
+						it.setData(Qt.Checked, Qt.CheckStateRole)
+					elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+						it.setData(Qt.Unchecked, Qt.CheckStateRole)
+				self.setValues(self.getCheckedItems(), False)
+				return
+			if item.text() == 'Approval':
+				for it in self.children:
+					if it.text() in ('View', 'View', 'To Approval',
+						               'Approved', 'Rejected', 'TechCheck'):
+						it.setData(Qt.Checked, Qt.CheckStateRole)
+					elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+						it.setData(Qt.Unchecked, Qt.CheckStateRole)
+				self.setValues(self.getCheckedItems(), False)
+				return
+			if item.text() == 'Not Final':
+				for it in self.children:
+					if it.text() in ('',  'Not started','Working','Approval','Not Final'):
+						pass
+					elif it.text() not in ('Final', 'Omit'):
+						it.setData(Qt.Checked, Qt.CheckStateRole)
+					else:
+						it.setData(Qt.Unchecked, Qt.CheckStateRole)
+				self.setValues(self.getCheckedItems(), False)
+				return
+
 		if rowNum==0:
 			self.setValues([], True)
 			#return
@@ -310,6 +388,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def setValues(self, items, singleLine=-1, blockSignals=False):
+		self.__debug2('')
 		values = items and [it.DATA for it in items] or []
 
 		#prinxt '   setValues', values, singleLine
@@ -347,10 +426,12 @@ class CheckBoxCombo(QComboBox):
 
 
 	def onViewHide(self):
+		self.__debug2('')
 		self.finishedEditing.emit(self.getCheckedData())
 
 
 	def hidePopup(self):
+		self.__debug2('')
 		if self.lineEdit().MOUSE_WAS_JUST_PRESSED:
 			print 'MOUSE_WAS_JUST_PRESSED'
 			return
@@ -388,12 +469,12 @@ class CheckBoxCombo(QComboBox):
 
 	def setCheckStateFromText(self, text=''):
 		'''Set check state on items based on editText'''
-		self.__debug('')
+		self.__debug2('')
 		self.setCheckState(text.split(self.separator))
 
 
 	def setCheckState(self, checkedItems):
-		self.__debug('')
+		self.__debug2('')
 		self.blockSignals(True)
 		checkedItems = checkedItems or []
 
@@ -407,7 +488,7 @@ class CheckBoxCombo(QComboBox):
 
 	def keyPressEvent(self, event): # blahhrgh
 		'''Expands combo when alt is pressed. Extends ``QComboBox.event``.'''
-		self.__debug('')
+		self.__debug2('')
 		#if (event.type()==QEvent.KeyPress) and event.key()==16777237:
 		if (event.modifiers() & Qt.AltModifier):
 			print 'CheckBoxCombo.keyPressEvent'
@@ -415,10 +496,9 @@ class CheckBoxCombo(QComboBox):
 		return super(CheckBoxCombo, self).keyPressEvent(event)
 
 
-
 	def onTabKeyPressed(self, *args):
 		'''Hide combo popup.'''
-		self.__debug('')
+		self.__debug2('')
 		print 'CheckBoxCombo.onTabKeyPressed', args
 		self.hidePopup()
 		checked = self.getCheckedData()
@@ -437,7 +517,7 @@ class CheckBoxCombo(QComboBox):
 		'''THIS DOESNT BLOODY WORK!
 		Avoid having enter key make the active list item the ONLY checked
 		one; and to uncheck items when hitting enter over checked ones.'''
-		self.__debug('')
+		self.__debug2('')
 		self.setCurrentIndex(0)
 		self.setValues([], True)
 ####		self.changed.
@@ -503,7 +583,7 @@ class CheckBoxCombo(QComboBox):
 	'''
 
 	def setModel(self, model):
-		self.__debug('')
+		self.__debug2('')
 		super(CheckBoxCombo, self).setModel(model)
 		if self.completion:
 			self.pFilterModel.setSourceModel(model)
@@ -515,7 +595,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def setModelColumn(self, column):
-		self.__debug('')
+		self.__debug2('')
 		if self.completion:
 			self.completer.setCompletionColumn(column)
 			self.pFilterModel.setFilterKeyColumn(column)
@@ -523,7 +603,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def view(self):
-		self.__debug('')
+		self.__debug2('')
 		if self.completion:
 			view = self.completer.popup()
 			view.connect(view.selectionModel(),
@@ -547,7 +627,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def fitHeight(self, maxHeight=None):
-		self.__debug('')
+		self.__debug2('')
 		maxHeight = maxHeight or self.maxHeight
 		v=self.view()
 		h = len(self.children)*13

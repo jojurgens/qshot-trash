@@ -721,7 +721,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 
 def set_count_notes(target):
 	import qshot.sql.maintenance as maintenance # avoid circular import
-	maintenance.task_set_note_count(tasks=[target], commit=False)
+	maintenance.task_set_note_count(tasks=[target], commit=False, precommit=False)
 	del(target.__TASK__CHANGED_NOTES__)
 
 ##def set_note_thumbnail(target):

@@ -1,5 +1,10 @@
+import time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
+import qshot.icons2 as qicons2
+
+
+
 
 def Assetfile_build_query(self):
 	filters = self.get_filters()
@@ -56,37 +61,130 @@ def Assetfile_build_query(self):
 	    'show_latest_version': self.toolBar.show_latest_version.isChecked()
         }
 	return conditions
-	
-	
-	
-def groupingMenu_addItems(self):
-	def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
+
+
+
+def print_CKCOKFUCKSHITBLOOD(self):
+	"""Calculate the time it takes to execute the ``set_data`` method on each
+	``Cell``. Use this to identify bottlenecks"""
+	data = self.DATA.data
+	timing = dict((k, 0) for k in data[0].keys() if not k.startswith('_'))
+	for row in data:
+		for k, cell in row.items():
+			try:
+				timing[cell.colName] += cell._time
+			except:
+				pass
+	timing
+	#timing = sorted(timing, key=lambda x: x[')
+
+
+
+
+def load_takes(self, projectname, filters, step, load_id):
+	tm = time.time()
+	import qshot.api.find as api
+	SHIT = {}
+	if QCONFIG.debug['reload_take_find']:
+		reload(api)
+
+	result_takes = api.find('Take', filters,
+	                  load_id = load_id,
+	                  return_new = True)
+	data = result_takes['data']
+	for d in data:
+		d['_thumbnail'] = 'deferred'
+		d['version_latest'] = 'deferred_load'
+
+	__tm_load_shot = time.time()
+	self._on_data_loaded(result_takes['data'],
+	                     emit_selection_changed=False,
+	                     caller='TATATATTATATA.load_takes')
+	__tm_load_shot = time.time()-tm
+
+	from qshot.sql.model import Version
+	columns = [Version.id, Version.code, Version.projectname, Version.project_id,
+	           Version.step, Version.status, Version.newest, Version.take_id,
+	           Version.oldest, Version.days, Version.path_base, Version._thumbnail,
+	           Version.missing_frameranges, Version.size, Version.length]
+	result_versions = api.find('Version',
+	                             fancyfilters = ['take_id', 'is',  [x['id'] for x in data]],
+	                             load_id = load_id,
+	                             return_new = True,
+	                             columns = columns)
+
+	# inject versions
+	versions = dict((v['take_id'], v) for v in result_versions['data'])
+	self.inject_column('version_latest', versions, load_id=load_id)
+
+	# inject version thumbnails
+	__tm_inject = time.time()
+	thumbnails = []
+	for take_id, v in versions.items():
+		if v and v['_thumbnail']:
+			thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
+	self.inject2(thumbnails, load_id=load_id)
+	__tm_inject = time.time()-__tm_inject
+
+##	__tm_processEvents = time.time()
+##	QtGui.QApplication.processEvents()
+##	__tm_processEvents = time.time()-__tm_processEvents
+
+
+	SHIT = {
+	    'query take':      round(result_takes['time'],3),
+	    'query_versions':  round(result_versions['time'],3),
+	    'count versions':  result_versions['count'],
+	    'count takes':     result_takes['count'],
+	    'load_grid':       round(__tm_load_shot,3),
+	    'inject_versions': round(__tm_inject,3),
+##	    'process_events':  round(__tm_processEvents,3)
+	}
+
+
+##	# get versions
+##	result_versions_old = api.find('Version',
+##	                           fancyfilters = ['take_id', 'is',  [x['id'] for x in data]],
+##	                           load_id = load_id,
+##	                           order_by='newest',
+##	                           return_new = True)
+##	SHIT['query_versions_old'] = round(result_versions_old['time'],3)
+##	print '\n',load_id
+##	for k in sorted(SHIT.keys()):
+##		print k.ljust(20,'.')+str(SHIT[k])
+
+
+
+def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False):
-		action = QtGui.QAction(parent)
+	action = QtGui.QAction(parent)
 
-		action.setText(label)
+	action.setText(label)
 
-		if callback:
-			action.triggered[bool].connect(callback)
+	if callback:
+		action.triggered[bool].connect(callback)
 
-		if icon:
-			qicon = QtGui.QIcon()
-			qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-			action.setIcon(qicon)
+	if icon:
+		qicon = QtGui.QIcon()
+		qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		action.setIcon(qicon)
 
-		if tooltip:
-			action.setToolTip(tooltip)
-			action.setStatusTip(tooltip)
+	if tooltip:
+		action.setToolTip(tooltip)
+		action.setStatusTip(tooltip)
 
-		if not enabled:
-			action.setDisabled(True)
+	if not enabled:
+		action.setDisabled(True)
 
-		#if checkable or checked:
-		action.setCheckable(checkable)
-		if checked:
-			action.setChecked(True)
+	#if checkable or checked:
+	action.setCheckable(checkable)
+	if checked:
+		action.setChecked(True)
 
-		parent.addAction(action)
+	parent.addAction(action)
+
+
+def groupingMenu_addItems(self):
 
 	if not self.columnsOnly:
 		makeAction(self, 'Expand All', lambda x: self.sig_expandGroups.emit())
@@ -101,31 +199,50 @@ def groupingMenu_addItems(self):
 
 	for col in columns:
 		if col.get('private') or col['code'] == ' '\
-		   or col['code'] in ('id thumbnail code name title audio_offset description '
-		                      'version_latest movie_date sm_notes sm_anim').split(' '):
+		   or col['code'] in ('id thumbnail '
+		                      'version_latest movie_date').split(' '):
 			continue
 		if not col['grouping']:
 			continue
+
 		if col['datatype'] in ('task','task2'):
+			if 'Tasks' not in self.columnGroupMenus:
+				menu = QtGui.QMenu('Tasks')
+				menu.setTearOffEnabled(True)
+				menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+				self.addAction(menu.menuAction())
+				self.columnGroupMenus['Tasks'] = menu
 			taskColumns.append(col)
 			continue
 
-		action = QtGui.QAction(self)
+		if col.get('columnGroup') not in (None, 'Main'):
+			colgroup = col.columnGroup
+			if colgroup not in self.columnGroupMenus:
+				menu = QtGui.QMenu(colgroup)
+				menu.setTearOffEnabled(True)
+				menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+				self.addAction(menu.menuAction())
+				self.columnGroupMenus[colgroup] = menu
+			menu = self.columnGroupMenus[colgroup]
+		else:
+			menu = self
+
+		action = QtGui.QAction(menu)
 		action.triggered[bool].connect(
 	        lambda c, n=col['code']: self.sig_setGrouping.emit(str(n)))
 		action.setText(col['nicename'])
 		action.setCheckable(True)
 		#if col.get('headerIcon') is not None:
 		#	action.setIcon(QtGui.QIcon(col['headerIcon']))
-		self.addAction(action)
+		menu.addAction(action)
 		#self.actions[col['code']] = action
 
 	if taskColumns:
 		self.addSeparator()
-
+		taskMenu = self.columnGroupMenus['Tasks']
 		for col in taskColumns:
 			for x in ('Artist', 'Status'):
-				action = QtGui.QAction(self)
+				action = QtGui.QAction(taskMenu)
 				action.triggered[bool].connect(
 			        lambda c, s=col['step'], n=col['code']: \
 			        self.sig_setTaskGrouping.emit(s,n))
@@ -133,25 +250,12 @@ def groupingMenu_addItems(self):
 				action.setCheckable(True)
 				if col.get('headerIcon') is not None:
 					action.setIcon(QtGui.QIcon(col['headerIcon']))
-				self.addAction(action)
+				taskMenu.addAction(action)
 				self.actions[col['code']] = action
 			self.addSeparator()
 
 	if QCONFIG.debug['show_menu_labels']:
 		self.addAction('m-7132')
-
-
-def LinkedTakesTab__load(self, data):
-	import qshot.reader2 as r2
-	reload(r2)
-	import qshot.api.query as api_query
-	fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
-	takes = find_takes(fancyfilters)
-
-	self.content.GRID._on_data_loaded(takes)
-
-	# hacky banana
-	self.content.GRID._current_filters = {'fancyfilters': fancyfilters}
 
 
 def find_takes(fancyfilters, text_search='', joinedload=None):
@@ -168,3 +272,138 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 	#versions = add_master_version('Take', takes,
 	#                              kwargs.get('step', 'shoot'), inject=True)
 	return takes
+
+
+import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config_tasks
+COLORS = QGRID_CONFIG2.colors
+
+def StatusCell_set_data(self):
+	status_code = self._celldata
+	if not status_code:
+		self.value, self.value_display, self.value_sort = '','',''
+	self.pixmap = ''
+
+	entity_type = self._rowSourceData['entity_type']
+	projectname = self._rowSourceData['projectname']
+	project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
+	status = [st for st in project_statuses if st.code==status_code]
+	if not status:
+		self.value, self.value_display, self.value_sort = status_code,status_code,status_code
+		self.pixmap = ''
+	else:
+		self.value = status[0]
+		self.value_display = status[0].name
+		self.value_sort = status[0].weight
+		if status[0].icon:
+			self.pixmap = status[0].icon.getQPixmap()
+##			img = self._icons.get(status[0].code)
+##			if img:
+##				self.pixmap = self.PIXMAP(img)
+##			else:
+##				self._icons[status[0].code] = QtGui.QPixmap(img)
+##				self.pixmap = self._icons[status[0].code]
+
+RELOAD_STATUS_PAINT = False
+def StatusDelegate__paint(self, painter, option, index, data):
+	data = data or index.internalPointer().itemData[index.column()]
+
+	if data['isGroupingRow']:
+		return self.paintGroupRow(painter, option, index, data)
+
+	self.paintBackground(painter, option, index)
+	r = option.rect
+	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
+
+	DRAW_CENTERED = True
+
+	# todo; Statuses on  Solan1 takes
+	if data.value \
+	   and self.columnSingle.progressBar\
+	   and not isinstance(data.value, basestring)\
+	   and data.value.code not in ('rej', 'omt','hld'):
+		draw_progress_bar(painter, data, x, y+16, w, 2)
+
+	fontColor = QtGui.QColor(*COLORS['text'][1])
+	painter.setPen(fontColor.toRgb())
+
+	if data['pixmap']:
+		if w > 30:
+			painter.drawPixmap(x+3, y+2, data['pixmap'])
+			painter.drawText(x + 20,
+		                     y + 2,
+		                     w - 6,
+		                     h - 2,
+		                     Qt.AlignLeft | Qt.AlignTop,
+		                     data.value_display)
+		elif DRAW_CENTERED:
+			# narrow column; draw icon centered
+			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
+				               y + 3,
+			                   data['pixmap'])
+		else:
+			painter.drawPixmap(x+2, y+2, data['pixmap'])
+	else:
+		painter.drawText(x + 2,
+	                     y + 2,
+	                     w - 6,
+	                     h - 2,
+	                     Qt.AlignLeft | Qt.AlignTop,
+	                     data.value_display)
+
+def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
+	if data.value is None or isinstance(data.value, basestring): # u'default_shot_status_-_1408790068'
+		return
+	status = data.value.code
+	if FISTFUCK:
+		y = FISTFUCK.y() + FISTFUCK.height() - 19
+		h = 2
+	try:
+		progress = int((w/100.0) * (data.value.progress * 1))
+	except Exception as err:
+		progress = None
+		print 'paint error', status, repr(err)
+	if progress:
+		rect_dimensions = x, y, progress, h
+		rect = QtCore.QRect(*rect_dimensions)
+		if status in ('wtg', 'rdy'):
+			color = QtGui.QColor(105,105,105) # grey
+		elif status in ('layout', 'setup', 'block'):
+			color =QtGui.QColor(196,211,246)	 # blue
+			#color =QtGui.QColor(158,0,93)	 # lilla
+		elif status == 'anim':
+			color = QtGui.QColor(143,150,235)
+		elif status in ('sim', 'fx'):
+			color = QtGui.QColor(146,175,236)
+		elif status == 'light':
+			color =QtGui.QColor(255,235,159)
+		elif status in ('render', 'vfx'):
+			color =QtGui.QColor(255,178,106)
+		elif status=='comp':
+			color = QtGui.QColor(76,116,59) # green
+			color = QtGui.QColor(255,203,245) # light pink
+		elif status=='fin':
+			color = QtGui.QColor(95,160,95) # green
+		else:
+			color = QtGui.QColor(1,160,102) # green
+
+		#color = QtGui.QColor(76, 128, 191) # very blue
+		#color = QtGui.QColor(68, 121, 186)	 # blue
+
+		#pen = QtGui.QPen(color)
+		#pen.setColor(color)
+		#pen.setWidth(22)
+		painter.setPen(color.toRgb())
+		painter.drawRect(rect) # ltrb
+		painter.fillRect(rect, color)
+
+		if h<43:
+			pen = QtGui.QPen(QtGui.QColor(57,57,57))
+			pen.setWidth(1)
+			painter.setPen(pen)
+			painter.drawLine(x,y,w+1066,y)
+
+	#painter.drawLine(x, y, x+20, y)
+
+
+

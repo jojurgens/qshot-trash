@@ -38,13 +38,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: self.load(_caller='toolBar.flt_long_gone'))
 
+		for rb in (self.toolBar.location_all,self.toolBar.location_grini,self.toolBar.location_oslo):
+			rb.clicked.connect(
+		    lambda x: self.load(_caller='toolBar.location'))
+
 
 
 	def get_filters(self):
-		return {
+		filters = {
 		    'search_text': self.toolBar.flt_search_text.text(),
 		    'active': self.toolBar.flt_active_only.isChecked(),
 		    'long_gone': self.toolBar.flt_long_gone.isChecked()}
+		if self.toolBar.location_oslo.isChecked():
+			filters['location'] = 'oslo'
+		elif self.toolBar.location_grini.isChecked():
+			filters['location'] = 'grini'
+		return filters
 
 	def _on_selection_changed(self, rows):
 		if self.sub_tabs:

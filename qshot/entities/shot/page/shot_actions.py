@@ -5,73 +5,35 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
 
-##def create_xsheets(page, args):
-##	"""Creates a Dragon X-Sheet project. Called from ShotPage"""
-##	import qshot.programs.dragon.create_take as create_take
-##	if CONFIG.debug['reload_dragon_create']: reload(create_take)
-##
-##	created = []
-##	exists = []
-##	errors = []
-##	for s in args['shots']:
-##		s = s.sourcedata
-##		#try:
-##		xsheet = create_take.create_xsheet(s)
-##		created.append((xsheet, s))
-##		#except OSError:
-##		#	exists.append((None, s))
-##		#except Exception as err:
-##		#	errors.append((err, s))
-##
-##	shot_ids = [('Shot', s['id']) for x,s in created]
-##	page.set_task_value(shot_ids, 'xsheet', 'status', 'rdy')
-##
-##	s = ['s',''][len(created)==1]
-##	message = 'Created x-sheets for %i shots' % len(created)
-##	if exists:
-##		s = ['s',''][len(exists)==1]
-##		message += '\n%i sheets were not created because they already exist.'\
-##		    % len(exists)
-##
-##	QtGui.QMessageBox.information(page.widget, 'X-Sheets', message,
-##	                              QtGui.QMessageBox.Ok)
-##
-##def _create_xsheets_action(self):
-##	"""Called from ShotMenu"""
-##	qth.makeAction(self, 'Create X-Sheet',
-##	                lambda: self.signal_command.emit('create_xsheet',
-##	                                                {'shots': self.selected}),
-##	                qicons2.filetypes.csv)
-
-
-def create_take(page, shot):
-	def take_created_callback(take):
-		# cheap hack to send take_created signal upwards to anyone who needs to  know
-		page.GRID.CONTROLLER.signal_command.emit('take_created', {'take':take})
-
-	import qshot.programs.dragon.create_take_gui as create_take_gui
-	if CONFIG.debug['reload_dragon_create']: reload(create_take_gui)
-
-	t = create_take_gui.main(None, shot['projectname'], shot['seqname'], shot['code'])
-	t.take_created.connect(take_created_callback)
-	t.show()
-	page._gui_create_take = t
-	return t
-
-def on_take_created(parent, take_result):
-	subpage = parent.sub_tabs.tabs['Take'].content
-	new_take = take_result['take'].extract()#subpage.GRID.inject2(take_result['take'].extract())
-	#ids = [r.id for r in subpage.GRID.ENTITY_LIST2]
-	#ids.apppend(new_take['id'])
-	subpage.GRID.INJECT_NEW_PROJECT_LALALA([new_take])
-
+def open_takefolder(menu):
+	# equivalent action in take_menu
+	def get_paths():
+		take = menu.first.sourcedata
+		import qshot.programs.dragon.paths as dragpaths
+		reload(dragpaths)
+		return dragpaths.get_paths(**menu.first.sourcedata)
+	path = get_paths()['scene_dir']
+	if not path.exists():
+		QtGui.QMessageBox.warning(menu, 'Error', 
+		                              'Cannot find %s'%path,
+		                              QtGui.QMessageBox.Ok)
+	else:
+		path.startfile()
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
-	qth.makeAction(menu, 'Create Takes',
+	qth.makeAction(menu, 'Create/Edit Takes',
 	               lambda: menu.signal_command.emit('create_take',
 	                                                menu.first.sourcedata),
 	               qicons2.film.movie_camera)
+	
+	qth.makeAction(menu, 'Open Dragon Project Folder',
+	                lambda *x: open_takefolder(menu),
+	                qicons2.apps.dragon_scenefolder_16)
+	
+	qth.makeAction(menu, 'Search for Takes on Disk',
+	                menu.search_for_takes_hacky,
+	                qicons2.actions.search)
 
 
 def open_version_folders(parent, versions):

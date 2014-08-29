@@ -18,12 +18,12 @@ del(imp, startup)
 
 import qshot
 import qshot.config as CONFIG
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qgrid.delegates
 import qshot.qgrid.view
 import qshot.qgrid.model
@@ -148,6 +148,7 @@ class ExportMovieWindow(MainWindow):
 	             # override defaults/saved settings
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
+		set_windows_app_id('MovieDrop')
 		self.DICT = self.__dict__
 		self.config_global = config_global or {}
 		self.config_global['playback'] = {

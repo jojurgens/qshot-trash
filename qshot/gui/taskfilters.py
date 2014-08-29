@@ -1,4 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons2
+import qshot.config as CONFIG
 import qshot.loggers
 import qshot.config_tasks
 import qshot.gui.widgets as widgets
@@ -25,8 +27,8 @@ class TaskFilters(QtGui.QWidget):
 		self.useBoringCombo = useBoringCombo
 		self.rows = {}
 
-		self.layout = QtGui.QVBoxLayout(self)
-		self.layout.setMargin(5)
+		layout = QtGui.QVBoxLayout(self)
+		layout.setMargin(5)
 
 		if not lazy:
 			self.build()
@@ -42,23 +44,35 @@ class TaskFilters(QtGui.QWidget):
 	def build(self):
 		self.__debug('')
 		self.users_per_step = self._get_things_from_db()
-
+##		all_users = []
+##		for step_users in self.users_per_step.values():
+##			for usr in step_users:
+##				if usr['name'] not in [x['name'] for x in all_users]:
+##					all_users.append(usr)
+##		all_users = sorted(all_users, key=lambda x:x['name'])
+##		
+##		row = TaskFilterRow(self, 'All', '', self.projectname,
+##			                users = all_users,
+##			                useBoringCombo = self.useBoringCombo)
+##		self.layout().addWidget(row)
+##		self.rows['all'] = row
+			
 		for step in self.steps:
 			if self.projectname=='solan2' and step=='animatic2':
 				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 			                    users = self.users_per_step[step],
 			                    useBoringCombo = self.useBoringCombo)
-			self.layout.addWidget(row)
+			self.layout().addWidget(row)
 			self.rows[step] = row
 
 			row.task_filters_changed.connect(self._emit_changed)
 			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
-		kuk = QtGui.QHBoxLayout()
-		self.layout.addLayout(kuk)
-		kuk.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                              QtGui.QSizePolicy.Minimum))
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			self.matchOptions = MatchOptions(self)
+			self.layout().addWidget(self.matchOptions)
+			self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
 
 
 	def clear_selection(self, blockSignals=False):
@@ -74,6 +88,7 @@ class TaskFilters(QtGui.QWidget):
 		self.__debug('')
 		self.taskfilters_changed.emit()
 
+
 	def _emit_changed_with_args(self, what, step, data):
 		self.signal_something_changed2.emit(what, step, data)
 
@@ -82,17 +97,24 @@ class TaskFilters(QtGui.QWidget):
 		self.__debug('')
 		values = []
 
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
+			comparision = self.matchOptions.combo_comparison.currentText()
+			comparision = ['is_not','is'][comparision=='Status is']
+		else:
+			comparision = 'is'			
+
 		conditions = []
 		for step, row in self.rows.items():
 			condition = []
 			ass = row.artist_combo.get_value()
-			status = row.status_combo.getCheckedData()
+			status = row.status_combo.getCheckedData(key='code')			
 
 			if ass:
 				condition.append(['task_assignees', 'is', [ass]])
 
 			if status:
-				condition.append(['status', 'is', status])
+				condition.append(['status', comparision, status])
 
 			if condition:
 				condition.extend([
@@ -108,7 +130,7 @@ class TaskFilters(QtGui.QWidget):
 			# operator is OR, since we're looking for entities whose tasks
 			# have value A or B or C etc
 			return {
-			    'operator': 'or',
+			    'operator': operator,
 			    'conditions': conditions}
 		return {}
 
@@ -145,17 +167,22 @@ class TaskFilterRow(QtGui.QWidget):
 		self.projectname = projectname
 		self.users = users
 		self.useBoringCombo = useBoringCombo
+		self.current_status_values = None
 
 		self.layout = QtGui.QHBoxLayout(self)
 		self.layout.setMargin(0)
 
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(14, 14)
-		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
+##		if step:
+		img = qshot.config_tasks.get_step_icon(step).getQPixmap()		
 		self.icon.setPixmap(img)
 		self.layout.addWidget(self.icon)
 
+##		if step:
 		self.label = QtGui.QLabel('%s '%step.capitalize())
+##		else:
+##			self.label = QtGui.QLabel('All')
 		self.label.setFixedSize(41, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 		self.layout.addWidget(self.label)
@@ -176,8 +203,22 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def _add_status_combo(self, step):
-		statuses = qshot.config_tasks.get_statuses('Shot',
+		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
+		statuses = statuses[:]
+
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			class Bobby:
+				def __init__(self, name):
+					self.name = name
+					self.code = name
+					self.icon = qicons2.arrow.thin_right_8
+					self.checkBox = False
+			statuses.insert(0, Bobby('Not started'))
+			statuses.insert(1, Bobby('Working'))
+			statuses.insert(2, Bobby('Approval'))
+			statuses.insert(3, Bobby('Not Final'))
+			statuses.insert(4, '')
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -208,6 +249,7 @@ class TaskFilterRow(QtGui.QWidget):
 		combo.setEnabled(len(users)>0)
 		combo.setMinimumWidth(70)
 		combo.setMaxVisibleItems(40)
+		combo.setFocusPolicy(Qt.NoFocus)
 
 		combo.signal_combo_changed.connect(
 		    lambda *x: self.task_filters_changed.emit())
@@ -217,6 +259,50 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _on_something_selected(self, what, thing):
 		self.signal_something_changed2.emit(what, self.step, thing)
+
+
+
+class MatchOptions(QtGui.QWidget):
+	signal_matchOptionsChanged = QtCore.Signal()
+	def __init__(self, parent=None):
+		super(MatchOptions, self).__init__(parent)
+		self.verticalLayout = QtGui.QVBoxLayout(self)
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+
+		self.label_2 = QtGui.QLabel(self)
+		self.label_2.setText("Match:")
+		
+		self.verticalLayout.addWidget(self.label_2)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
+
+		self.rb_match_all = QtGui.QRadioButton(self)
+		self.rb_match_all.setChecked(True)
+
+		self.horizontalLayout_2.addWidget(self.rb_match_all)
+		self.rb_match_any = QtGui.QRadioButton(self)
+
+		self.horizontalLayout_2.addWidget(self.rb_match_any)
+		self.combo_comparison = QtGui.QComboBox(self)
+
+		self.combo_comparison.addItem('Status is')
+		self.combo_comparison.addItem('Status is not')
+		self.horizontalLayout_2.addWidget(self.combo_comparison)
+##		spacerItem = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+##		self.horizontalLayout_2.addItem(spacerItem)
+
+		self.rb_match_all.setToolTip("Find shots matching ALL the selected statuses")
+		self.rb_match_all.setStatusTip("Find shots matching ALL the selected statuses")
+		self.rb_match_all.setText("All")
+		self.rb_match_any.setToolTip("Find shots matching ANY of the selected statuses")
+		self.rb_match_any.setStatusTip("Find shots matching ANY of the selected statuses")
+		self.rb_match_any.setText("Any")
+		self.combo_comparison.setToolTip("<b>is:</b> Find shots matching the selected statuses. <br><b>is not:</b>  Find shots NOT matching selected boxes.")
+		self.combo_comparison.setStatusTip("IS: Find shots matching the selected statuses. IS NOT: Find shots NOT matching selected boxes.")
+
+		self.rb_match_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+		self.rb_match_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+		self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 
 if __name__ == '__main__':
 	from qshot.qgrid._dependencies.window2 import launch

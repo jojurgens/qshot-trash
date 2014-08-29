@@ -14,7 +14,7 @@ import tempfile
 import subprocess
 import datetime, socket
 
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id
 from qshot.qt.tank.ui.thumbnail_widget import Ui_ThumbnailWidget
 
 class ThumbnailWidget(QtGui.QWidget):
@@ -29,6 +29,7 @@ class ThumbnailWidget(QtGui.QWidget):
 		Construction
 		"""
 		QtGui.QWidget.__init__(self, parent)
+		set_windows_app_id('ThumbnailWidget')
 
 		self._ui = Ui_ThumbnailWidget()
 		self._ui.setupUi(self)

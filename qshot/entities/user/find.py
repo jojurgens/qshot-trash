@@ -15,7 +15,7 @@ class CachedQueries(object):
 
 	def get_users(self):
 		#tm = time.time()
-		query = "SELECT id, name, active, shortname FROM User ORDER BY code"
+		query = "SELECT id, name, active, location, shortname FROM User ORDER BY code"
 		users = sqh.execute(query, print_query=CONFIG2.print_calls['startup'],
 			                    caller='user.find.CachedQueries')
 
@@ -31,6 +31,7 @@ class CachedQueries(object):
 			if usr['active']:
 				self.active.append(usr)
 			else:
+				#elif 'Shooting Unit' in usr['name']:
 				self.inactive.append(usr)
 
 	def clear(self):

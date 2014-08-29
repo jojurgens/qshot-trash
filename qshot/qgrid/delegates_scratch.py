@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from qshot.qt import QtGui, QtCore
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.gui.datatypes.project as dt_project
 import qshot.config_tasks as config_tasks
 
@@ -338,9 +338,9 @@ def _paintCardText(self, img, index, doc):
 			if data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
 			if  data['entity_type']=='Shot':
-				if data['projectname']=='solan2':
+				if data['projectname']=='solan2': # decr
 					data['sm_notes'] = data['sm_notes'] or ''
-					data['solan'] = '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
+					data['solan'] = ''# '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
 				else:
 					data['solan'] = ''
 				if data['title']:

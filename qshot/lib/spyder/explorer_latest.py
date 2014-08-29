@@ -75,9 +75,15 @@ def has_subdirectories(path, include, exclude, show_all):
 		return False
 
 
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+
+
 class DirView(QTreeView):
+	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
 	"""Base file/directory tree view"""
 	def __init__(self, parent=None):
+		self.__debug('')
 		super(DirView, self).__init__(parent)
 		self.name_filters = None
 		self.parent_widget = parent
@@ -90,6 +96,7 @@ class DirView(QTreeView):
 		self.fsmodel = None
 		self.setup_fs_model()
 		self._scrollbar_positions = None
+		self.DICT = self.__dict__
 
 	#---- Model
 	def setup_fs_model(self):
@@ -362,6 +369,7 @@ class DirView(QTreeView):
 
 	def mouseDoubleClickEvent(self, event):
 		"""Reimplement Qt method"""
+		self.__debug('')
 		QTreeView.mouseDoubleClickEvent(self, event)
 		self.clicked()
 
@@ -373,9 +381,11 @@ class DirView(QTreeView):
 				self.directory_clicked(fname)
 			else:
 				self.open([fname])
+				self.__debug("open '%s'"%fname)
 
 	def directory_clicked(self, dirname):
 		"""Directory was just clicked"""
+		self.__debug('')
 		pass
 
 	#---- Drag
@@ -402,6 +412,8 @@ class DirView(QTreeView):
 	#---- File/Directory actions
 	def open(self, fnames=None):
 		"""Open files with the appropriate application"""
+		self.__debug('')
+		# OPEN FILE
 		if fnames is None:
 			fnames = self.get_selected_filenames()
 		for fname in fnames:

@@ -14,6 +14,7 @@ from qshot.qgrid._import_modules import *
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
+import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 from qshot.qgrid.config import colors as COLORS
 
@@ -49,6 +50,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self.editable = editable
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
+		self._transparent_png = qicons2.gui.transparent.getQPixmap()
 
 		self.setScheme(colors, dark, gradiated)
 

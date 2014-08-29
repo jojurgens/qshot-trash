@@ -52,7 +52,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
 		if len(seqs) < 15:
-			box.select_all()
+			box.select_all(blockSignals=True)
 			self.load(_caller='_auto_load')
 		elif seqs:
 			# remember EntityList selection hack 38k39x

@@ -2,8 +2,10 @@
 #from qshot.lib.qpath import Path
 #from qshot.gui.toolbar import *
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
+import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as entity_widgets
 import qshot.config as qshconfig
 import qshot.config_tasks as config_tasks
@@ -13,46 +15,7 @@ _LOGNAME = get_logname(__file__)
 
 PLAYBUTTONS = True
 
-class _ToolbarButtons(object):
-	__debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
-	__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
-
-	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
-		return tb3.make_iconbutton(owner, layout, label,
-		                           qicons.film.play_darktheme,
-		                           self._emit_play,
-		                           #iconWidth=18, iconHeight=18,
-		                           tooltip = 'Play Sequence in Rv (Control+Spacebar)')
-		return self.play_button
-
-
-	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
-		return tb3.make_iconbutton(owner, layout, label,
-		                           qicons.film.play_smallArrow_darktheme,
-		                           self._emit_play_selected,
-		                           tooltip = 'Play Selected Shots in Rv (Spacebar)')
-
-
-	def _emit_play(self, *x):
-		self.__signal('emit play')
-		self.play.emit()
-
-
-	def _emit_play_selected(self, *x):
-		self.__signal('emit play_selected')
-		self.play_selected.emit()
-
-
-	def add_export_button(self, owner, layout):
-		return tb3.make_iconbutton(owner, layout, '',
-		                       qicons.film.film_grey,
-		                       self.export,
-		                       tooltip = 'Export shots to Quicktime with Rvio')
-
-
-
-
-class ToolBar(tb3.ToolBar, _ToolbarButtons):
+class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
@@ -71,7 +34,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 	def add_items(self):
 		self.__debug('')
-		tb3.add_spacer(self.mainLayout, 10, 1, False)
+		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.add_playback_menu()
@@ -90,7 +53,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 ##			self.addWidget(QtGui.QLabel(' '))
 ##			self.addWidget(QtGui.QPushButton('Filter...'))
 
-		tb3.add_spacer(self.mainLayout, 10, 1, True)
+		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 
 	def add_step_buttons(self):

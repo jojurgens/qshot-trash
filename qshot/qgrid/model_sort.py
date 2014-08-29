@@ -19,59 +19,67 @@ if 1:
 
 		groupedRows = {}
 		SET_GROUP_VALUE = 0 # debug
+##		if self.modelGroupBy and self.modelGroupBy not in self.COLUMNS:
+##			# this may happen if a column has been removed or renamed sinece last time
+##			self.modelGroupBy = None
+
 		if self.modelGroupBy:
+			# 2014-08-16 grouping
+			if isinstance(self.modelGroupBy, basestring):
+				GROUP_COLNAME = self.modelGroupBy
+			else:
+				GROUP_COLNAME = self.modelGroupBy['columns'][0]
 ##			self.__debug('grouping by '+self.modelGroupBy)
 			for row in self.DATA:
 				#  TASK GROUPING
-				if 'task:' in self.modelGroupBy:
+				if 'task:' in GROUP_COLNAME:
 					# the step columns are keyed as task:step in the DisplayData
 					# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
-					step, what = self.modelGroupBy.split(':')[1].split('/')
+					step, what = GROUP_COLNAME.split(':')[1].split('/')
 					if 'task:'+step not in row.keys():
 						groupValue = 'No Task'
 						SET_GROUP_VALUE = 1
 						continue
 
-					step, what = self.modelGroupBy.split(':')[1].split('/')
+					#step, what = GROUP_COLNAME.split(':')[1].split('/')
 					task = row['task:'+step].value
 					if not task:
 						groupValue = 'No Task'
 						SET_GROUP_VALUE = 2
 					elif what=='artist':
-						#tasks_by_s
-						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
+##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task['usernames'].split(' ')[0]
 						SET_GROUP_VALUE = 3
 ##						if groupValue:
 ##							groupValue = groupValue[0]
-						#else:
-						#	groupValue = 'none'
+##						else:
+##							groupValue = 'none'
 					else:
-						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
+##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task[what]
 						SET_GROUP_VALUE = 4
+					#row[GROUP_COLNAME].get('value_sort') or groupValue
 
 				else:
 					# OTHER GROUPING
-					colConfig = self.COLUMNS[self.modelGroupBy]
+					colConfig = self.COLUMNS[GROUP_COLNAME]
 
 # some outdated delegates - Shot/Asset whatever
 ##					if colConfig['datatype'] == 'entitylist':
 ##						groupValue = sorted([e['name'] \
-##						                     for e in row[self.modelGroupBy]['value']])
+##						                     for e in row[GROUP_COLNAME]['value']])
 ##						groupValue = ', '.join(groupValue)
 ##
 ##					elif colConfig['datatype'] == 'entity':
 ##						groupValue = ', '.join([e['name'] for e in groupValue])
 ##
 ##					else:
-					groupValue = row[self.modelGroupBy].get('value_grouping')\
-					    or row[self.modelGroupBy]['value_display']
+					groupValue = row[GROUP_COLNAME].get('value_grouping')\
+					    or row[GROUP_COLNAME]['value_display']
 					SET_GROUP_VALUE = 5
-
-					groupSortValue = row[self.modelGroupBy].get('value_sort')\
-					    or groupValue
-					#print groupValue, groupSortValue
+					groupSortValue = row[GROUP_COLNAME].get('value_sort')\
+					    or  groupValue
+##					print groupValue, groupSortValue
 
 				if not groupValue:
 					groupValue = 'none'
@@ -99,21 +107,27 @@ if 1:
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count, columnNames, parents):
-		#self.log2()
-		#groupValue = entry[self.modelGroupBy].get('value_grouping',
-		#                                          entry[self.modelGroupBy].get('value_display'))
-		#self.__nag('')
-		#colConfig = self.COLUMNS[self.modelGroupBy]
+##		self.log2()
+##		groupValue = entry[self.modelGroupBy].get('value_grouping',
+##		                                          entry[self.modelGroupBy].get('value_display'))
+##		self.__nag('')
+##		colConfig = self.COLUMNS[self.modelGroupBy]
 ##		if 'type' in self.DATA.data[0]
 ##		itemType = self.DATA.data[0].get('type', 'item')
 ##		if not itemType:
 ##			itemType = self.DATA.data[0].get('entity_type', 'item')
 ##		itemType = str_plural(itemType)
+
+		if isinstance(self.modelGroupBy, basestring):
+			GROUP_COLNAME = self.modelGroupBy
+		else:
+			GROUP_COLNAME = self.modelGroupBy['columns'][0]
+
 		itemType = 'item'
 		if groupValue not in self.rows:
 			# create top level node (ie project, when showing project/seq/shot
-			if 'task:' in self.modelGroupBy:
-				step, what = self.modelGroupBy.split(':')[1].split('/')
+			if 'task:' in GROUP_COLNAME:
+				step, what = GROUP_COLNAME.split(':')[1].split('/')
 				icon = self.COLUMNS['task:'+step]['headerIcon'].path
 
 				status_icon = ''
@@ -133,9 +147,13 @@ if 1:
 				        'count': count,
 				        'type': itemType}
 			else:
-				groupByname = self.modelGroupBy.capitalize()
-				s = ['s',''][count==1]
-				groupText = '%s: <b>%s</b> %s (%s item%s)' % (groupByname, groupValue, groupSortValue, count, s)
+				groupByname = GROUP_COLNAME.capitalize()
+				colNiceName = self.COLUMNS.get(GROUP_COLNAME).niceName
+				if count==1:
+					groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
+				else:
+					s = ['s',''][count==1]
+					groupText = '%s: <b>%s</b> (%s item%s)' % (colNiceName, groupValue, count, s)
 
 			# add the row
 			groupCellData = {
@@ -147,10 +165,10 @@ if 1:
 		            'value': groupText,
 		            'value_display': groupText,
 		            'value_edit': groupText,
-			        #'value_sort': groupSortValue,
+##			        'value_sort': groupSortValue,
 		            'editable': False,
 		            'font': {'bold': True},
-		            #'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
+##		            'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
 		            'tooltip': groupText,
 ##		            'backgroundColor': [(QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray'])),
 ##		                                (QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray']))],
@@ -185,13 +203,13 @@ if 1:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
 
-		#len_rowData     = rowData and len(rowData) or 0
-		#len_columnNames = columnNames and len(columnNames) or 0
-		#self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
+##		len_rowData     = rowData and len(rowData) or 0
+##		len_columnNames = columnNames and len(columnNames) or 0
+##		self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
 
 		colConfig = None
-		#if key:
-		#	colConfig = self.COLUMNS[key]
+##		if key:
+##			colConfig = self.COLUMNS[key]
 		parent.insertChildren(position = parent.childCount(),
 				              count = 1,
 				              columnCount = self.rootItem.columnCount())
@@ -230,7 +248,7 @@ if 1:
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					value = ''
 
-				#data[numcol]['value'])
+##				data[numcol]['value'])
 
 			# todo: list of ok datatypes, html fields need datatype too
 			if isinstance(value, basestring):
@@ -239,7 +257,7 @@ if 1:
 			elif value in ([],{},()):
 				value = ''
 			elif isinstance(value, (list, dict, tuple)):
-				#value = str(value)  # nononono
+##				value = str(value)  # nononono
 				pass
 			elif isinstance(value, (int, float, long)):
 				pass
@@ -250,9 +268,9 @@ if 1:
 				pass
 			else:
 				value = str(value)
-				#raise TypeError('Cannot sort data of type %s' %str(type(value)).split("'")[1])
-			#if value in ('',None):
-			#	value = u'ååååååå'
+##				raise TypeError('Cannot sort data of type %s' %str(type(value)).split("'")[1])
+##			if value in ('',None):
+##				value = u'ååååååå'
 
 			sortedItems[value, i] = item
 
@@ -294,8 +312,8 @@ if 1:
 
 		sortedList.extend(sortedList_None)
 
-		# push empty values last
-		#for x in sortedList
+##		 push empty values last
+##		for x in sortedList
 
 		return sortedList
 

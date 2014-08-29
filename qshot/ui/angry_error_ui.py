@@ -15,27 +15,36 @@ class Ui_Form(object):
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.unicorn = QtGui.QLabel(Form)
 		self.unicorn.setText(_fromUtf8(""))
 		self.unicorn.setPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/rails_unicorn.png")))
 		self.unicorn.setObjectName(_fromUtf8("unicorn"))
 
-		self.horizontalLayout_2.addWidget(self.unicorn)
+		self.horizontalLayout_4.addWidget(self.unicorn)
+		self.verticalLayout_2 = QtGui.QVBoxLayout()
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
 		self.message = QtGui.QLabel(Form)
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.message.setFont(font)
-		self.message.setText(_fromUtf8(""))
 		self.message.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.message.setWordWrap(True)
 		self.message.setOpenExternalLinks(True)
 		self.message.setObjectName(_fromUtf8("message"))
 
-		self.horizontalLayout_2.addWidget(self.message)
-		self.verticalLayout.addLayout(self.horizontalLayout_2)
+		self.verticalLayout_2.addWidget(self.message)
+		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
+		self.plainTextEdit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.plainTextEdit.setReadOnly(True)
+		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
+
+		self.verticalLayout_2.addWidget(self.plainTextEdit)
+		self.horizontalLayout_4.addLayout(self.verticalLayout_2)
+		self.verticalLayout.addLayout(self.horizontalLayout_4)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -51,7 +60,7 @@ class Ui_Form(object):
 		self.horizontalLayout_3.addItem(spacerItem)
 		self.buttonBox = QtGui.QDialogButtonBox(self.buttonArea)
 		self.buttonBox.setMaximumSize(QtCore.QSize(156, 16777215))
-		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.NoButton)
 		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
 
 		self.horizontalLayout_3.addWidget(self.buttonBox)
@@ -63,6 +72,8 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "No no, Bobby", None, QtGui.QApplication.UnicodeUTF8))
+		self.message.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
+		self.plainTextEdit.setPlainText(QtGui.QApplication.translate("Form", "sdadfaf", None, QtGui.QApplication.UnicodeUTF8))
 
 
 if __name__ == "__main__":

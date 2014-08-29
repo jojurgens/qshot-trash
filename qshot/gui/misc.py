@@ -132,7 +132,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.add_project_actions(submenu_old_projects,
 		                         [p for p in projects2 if p and p['status'] != 'Test'])
 
-
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self.add_project_actions(self, [x])
 
@@ -162,7 +161,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 
 			ac._DATA = prj
-		#self.addSeparator()
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
@@ -180,12 +178,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			self.button.setIcon(icon.getQIcon())
 		self.project_menu_changed.emit(project)
 
-	def set_project(self, project,  blockSignals=True): # code='', id=None, name='',
-##		projects_by_code = dict((e['code'], e) for e in self.projects.values())
-##		if not name:
-##			#if code and code in projects_by_code:
-##			id = projects_by_code[code]['id']
-##			name = self.projects[id]['name']
+	def set_project(self, project,  blockSignals=True):
 		name = project['name']
 		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
@@ -233,10 +226,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 				print 'got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(loader, parent=self)
-
-		#omnibar.setMaximumSize(QtCore.QSize(100,20))
-		#omnibar.setMinimumSize(QtCore.QSize(100,20))
+		omnibar = omnibar.Omnibar(self, loader)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
@@ -265,29 +255,47 @@ class LoginMenu(QtGui.QMenu):
 		if CONFIG.debug['print_query_timing']:
 			print '    query users 3829:', round(time.time()-tm, 4)
 
-		for usr in users.active:
-			ac = qth.makeAction(self, usr['name'],
-			                    lambda x, u=usr: self.signal_user_selected.emit(u),
-			                    qicons.shotgun.HumanUser,
-			                    checkable=False)
-			if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
-				#ac.setChecked(True)
-				self.user = usr
-				self.signal_user_selected.emit(usr)
+		grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
+		external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
+		oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external')]
+		def make_menu(menu, users):
+			for usr in users:
+				ac = qth.makeAction(menu, usr['name'],
+					                lambda x, u=usr: self.signal_user_selected.emit(u),
+					                qicons.shotgun.HumanUser,
+					                checkable=False)
+				if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
+					#ac.setChecked(True)
+					self.user = usr
+					self.signal_user_selected.emit(usr)
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Oslo')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, oslo)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Grini')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, grini)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('External')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, external)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Inactive')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, users.inactive)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')
 
 
 class ConfigMenu(QtGui.QMenu):
-	#changed = QtCore.pyqtSignal(str)
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
-	#changed_beta_settings = QtCore.pyqtSignal(str, bool)
-	#export_csv = QtCore.pyqtSignal()
-	#set_shotpage_version = QtCore.pyqtSignal(str)
 	signal_show_database_queries = QtCore.pyqtSignal()
-	#signal_saved_bug_report = QtCore.pyqtSignal()
 	show_database_connections = QtCore.pyqtSignal()
 	signal_show_task_history = QtCore.pyqtSignal()
 	signal_show_editorial_history = QtCore.pyqtSignal()
@@ -336,15 +344,6 @@ class ConfigMenu(QtGui.QMenu):
 			bat = Path().tempfile(prefix='rulletrappen_export_%s'%step, suffix='.bat')
 			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
 			bat.startfile()
-
-
-##		qth.makeAction(self, 'Export Rulletrappen Anim',
-##		           lambda: export_rulletrappen('anim'),
-##		           icon=qicons.filetypes.mov)
-##		qth.makeAction(self, 'Export Rulletrappen Comp',
-##		           lambda: export_rulletrappen('comp'),
-##		           icon=qicons.filetypes.mov)
-##		self.addSeparator()
 
 		qth.makeAction(self, 'Show Knutsen Asset Status',
 		           lambda: show_tasks_status('Asset', 'knutsen'),
@@ -397,27 +396,7 @@ class ConfigMenu(QtGui.QMenu):
 		               _qshot_to_msproject,
 		               icon=qicons.apps.msproject)
 
-
-
-##		create = QtGui.QMenu(self)
-##		create.setTitle('Create')
-##		self.addMenu(create)
-##
-##		qth.makeAction(export, 'Export Data...', icon=qicons.filetypes.csv)
-
-
-##		for typ in 'Project User Asset Sequence Shot Element Take Task'.split(' '):
-##			qth.makeAction(create, 'Create '+typ, enabled=False)
 		self.addSeparator()
-
-##		export = QtGui.QMenu(self)
-##		export.setTitle('Import/Export Data')
-##		self.addMenu(export)
-##
-##		qth.makeAction(export, 'Export Data...', icon=qicons.filetypes.csv)
-##		qth.makeAction(export, 'Import entities from csv...', icon=qicons.filetypes.csv)
-##		qth.makeAction(export, 'Import Shots from edl/xml...', icon=qicons.filetypes.csv)
-##		self.addSeparator()
 
 		self.add_debug_menu()
 
@@ -440,13 +419,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
-		#qicons.actions.close_circle)
 
-
-##		qth.makeAction(self,
-##				    'Updates',
-##				    lambda x: show_updates(self.parent),
-##				    qicons.icons.info_12)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
@@ -502,18 +475,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.report_window.signal_saved_report.connect(
 		    lambda note_id: on_saved_bug_report(self.owner, note_id))
 
-##	import types
-##	window = parent_menu.parent.parent()
-##	def dump_obj(obj, dump, level=0):
-##		for key, value in obj.__dict__.items():
-##			if not isinstance(value, types.InstanceType):
-##				#print " " * level + "%s -> %s" % (key, value)
-##				dump[key] = value
-##			else:
-##				dump_obj(value, dump, level + 2)
-##		return dump
-##	dump = dump_obj(window, {})
-##	dump_obj(window.config_page)
 
 def show_tasks_status(entity_type, projectname):
 	import subprocess
@@ -769,6 +730,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 	if standalone:
 		app.exec_()
 
+
 class HelpPage(QtGui.QWidget):
 	project = None
 	def __init__(self, parent):
@@ -778,11 +740,7 @@ class HelpPage(QtGui.QWidget):
 
 		from qshot.qt import QtWebKit
 
-		#super(WEBTEST,self).__init__(parent)
-		#self.widget = self
-		#self.setUrl(QtCore.QUrl('http://www.mrdoob.com/#/137/voxels_liquid'))
 		layout = QtGui.QVBoxLayout(self)
-		#self.widget.setLayout(layout)
 		self.webview = QtWebKit.QWebView(self)
 		self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
 		layout.addWidget(self.webview)
@@ -793,104 +751,64 @@ class HelpPage(QtGui.QWidget):
 		url = qshot.shitdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	help = HelpPage(None)
-##	help.show()
-##	app.exec_()
-
-##def show_updates(parent=None, shitbanana=False):
-##	from qshot.qgrid._dependencies.window2 import Dialog
-##	from qshot.lib.qpath import Path
-##	import database_config as qsconfig
-##	reloax(qsconfig)
-##	changelog = Path(qsconfig.scriptdir_current, 'packages/qshot/changelog.txt')
-##	text = changelog.read()
-##
-##	win = Dialog(parent, title='Updates', text=text, buttons=False,
-##	             width=630, height=600, font='courier',
-##	             horizontalLayout=False)
-##
-##	if shitbanana:
-##		win.layout.insertWidget(0,
-##		        QtGui.QLabel('qShot has been updated to %s' % shitbanana))
-##	win.show()
-##
-##def show_pelle_status(parent):
-##	import os
-##	os.startfile(r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_2\qshot\gui\shot_status.pyw')
-##	#Path(Path(__file__).parent, 'shot_status.pyw').startfile()
-
-##class CoolShit(QtGui.QFrame):
-##	def __init__(self, parent):
-##		super(CoolShit, self).__init__(parent)
-##
-##		self.setMaximumHeight(20)
-##		self.setStyleSheet("background-color: rgb(255, 255, 0); color: rgb(0, 0, 0);")
-##		self.setFrameShape(QtGui.QFrame.NoFrame)
-##		#self.setFrameShadow(QtGui.QFrame.NoFrame)
-##
-##		self.horizontalLayout = QtGui.QHBoxLayout(self)
-##		self.horizontalLayout.setMargin(0)
-##
-##		self.label = QtGui.QLabel(self)
-##		font = QtGui.QFont()
-##		font.setPointSize(10)
-##		font.setWeight(75)
-##		font.setBold(True)
-##		self.label.setFont(font)
-##
-##		self.horizontalLayout.addWidget(self.label)
-##		spacerItem = QtGui.QSpacerItem(50, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-##		self.horizontalLayout.addItem(spacerItem)
-##		self.whatsNewButton = QtGui.QPushButton(self)
-##		font = QtGui.QFont()
-##		font.setPointSize(10)
-##		font.setWeight(75)
-##		font.setBold(True)
-##		self.whatsNewButton.setFont(font)
-##		self.whatsNewButton.setStyleSheet("color: rgb(255, 0, 0);")
-##		self.whatsNewButton.setFlat(True)
-##
-##		self.horizontalLayout.addWidget(self.whatsNewButton)
-##
-##		self.closeButton = QtGui.QPushButton(self)
-##		self.closeButton.setMaximumSize(QtCore.QSize(16, 16777215))
-##		self.closeButton.setText('')
-##		icon = QtGui.QIcon()
-##		icon.addPixmap(QtGui.QPixmap(r"C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\icons\gray-close-10.png"))
-##		self.closeButton.setIcon(icon)
-##		self.closeButton.setFlat(True)
-##		self.horizontalLayout.addWidget(self.closeButton)
-##
-##		import qshot
-##		self.label.setText("qShot has been updated to " + qshot.__version_string__)
-##		self.whatsNewButton.setText("What\'s New")
-##
-##		self.closeButton.clicked[bool].connect(lambda x: self.hide())
-##		self.whatsNewButton.clicked[bool].connect(lambda x: show_updates())
+	def _swallow(self, *args, **kwargs):
+		pass
+	hotkey_pressed = _swallow
 
 
-# doesnt work; gui freeze while running
-##class MemoryThread(QtCore.QThread):
-##	refresh = QtCore.pyqtSignal(str)
+
+
+"""
+##class __HistoryMenu(QtGui.QMenu):
+####	def __init__(self, parent):
+####		super(HistoryMenu, self).__init__(parent)
+####		#self.DADDY = daddy
 ##
-##	def run(self):
-##		try:
-##			from wmi import WMI
-##		except:
-##			return
-##		while 1:
-##			try:
-##				tm = time.time()
-##				w = WMI('.')
-##				query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-##				                  "WHERE IDProcess=%d" % os.getpid()))
-##				result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-##				result = str(round(result, 2))
-##				self.refresh.emit(result)
-##				prinxt 'wmi:', round(time.time()-tm, 4)
-##				time.sleep(1)
-##			except Exception as err:
-##				prinxt err
-##				return
+##	def showMenu(self, pos):
+##		misc.historyMenu__showMenu(self,pos)
+##
+##class BookmarkMenu(QtGui.QMenu):
+##	set_bookmarked_page = QtCore.pyqtSignal(str, str)
+##
+##	def __init__(self, parent, parent_window):
+##		super(BookmarkMenu, self).__init__(parent)
+##		self._inited = False
+##		self._parent_window = parent_window
+##
+##	def showEvent(self, x):
+##		misc._BookmarkMenu__showEvent(self)
+##		super(BookmarkMenu, self).showEvent(x)
+##
+##	def	setPage(self, project, page):
+##		self._parent_window.set_page2(project, page)
+##
+##	def addBookmark(self, *x):
+##		reload(misc)
+##		misc._BookmarkMenu__addBookmark(self)
+##
+##	def editBookmarks(self, *x):
+##		reload(misc)
+##		misc._BookmarkMenu__editBookmarks(self)
+##def _BookmarkMenu__showEvent(self):
+##
+##	if not self._inited:
+##		from qshot.qt.qthelpers import makeAction
+##		bookmarks = [
+##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
+##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
+##			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
+##
+##		for project, page in bookmarks:
+##			makeAction(self, '%s - %s' % (project['name'], page),
+##			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
+##		self.addSeparator()
+##		makeAction(self, 'Add bookmark')
+##		makeAction(self, 'Edit bokkmarks...')
+##		self._inited = True
+##
+##
+##def _BookmarkMenu__addBookmark(self):
+##	self
+##def _BookmarkMenu__editBookmarks(self):
+##	self
+"""

@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 from qshot.qt import Qt, QtCore, QtGui
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
@@ -23,7 +23,7 @@ _COLORS = {
 	'color_index': 0
 }
 _MAIN_AREA_TABS = False
-_MAINTAB_DOCUMENTMODE = True
+_MAINTAB_DOCUMENTMODE = False
 SPACE_ABOVE = 10
 if _LABELS:
 	from qshot.gui.widgets import RotatedLabel
@@ -50,11 +50,15 @@ class qVBoxLayout(_QtContext, QtGui.QVBoxLayout):
 	pass
 
 class qWidget(_QtContext, QtGui.QWidget):
+
 	def spacer(self, layout, width, height):
 		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
 	                                   QtGui.QSizePolicy.Minimum)
 		layout.addItem(spacerItem)
 		return spacerItem
+
+
+
 
 class qTabWidget(_QtContext, QtGui.QTabWidget):
 	pass
@@ -365,6 +369,8 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
+		import qshot.configg.gui as gucnf
+		self.setStyleSheet(gucnf.scheme.TABWIDGET_STYLESHIT2)
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):

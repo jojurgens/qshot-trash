@@ -68,7 +68,7 @@ except:
 
 import qshot
 from qshot.lib.qpath import Path
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.projectpaths.projectpaths as prp
 #import qshot.shotlist
 import qshot.programs.nuke.qread as qread

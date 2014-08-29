@@ -3,13 +3,13 @@ from qshot.qt import QtGui, QtCore, Qt
 
 from qshot.qt.qthelpers import makeAction
 from qshot.lib.qpath import Path
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 from qshot.qgrid.data import Cell
 from qshot.qgrid.columns import Column
 import qshot.loggers
 import qshot.qgrid.menus
 #import qshot.config_tasks
-#import qshot.qt.icons as qicons
+#import qshot.icons2 as qicons
 
 import qshot
 import qshot.qgrid.config as QGRID_CONFIG2

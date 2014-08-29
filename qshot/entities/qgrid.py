@@ -1,8 +1,11 @@
+import time
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config_tasks as config_tasks
+import qshot.gui.menus
 COLORS = QGRID_CONFIG2.colors
-import qshot.icons as qicons
 
 # merge w project.ProjectDelegate
 # decrepate identical class in task_cell
@@ -83,7 +86,6 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 class EntityCodeDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		import qshot.entities.qgrid
-		reload(qshot.entities.qgrid)
 		qshot.entities.qgrid.paint(self, painter, option, index)
 
 def paint(self, painter, option, index):
@@ -138,3 +140,113 @@ def paint(self, painter, option, index):
 
 	painter.restore()
 	self.drawGrid(painter, option, index)
+
+
+# ==============================================================================
+
+def __status(): pass
+
+class StatusColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'status',
+	    'name': 'status',
+	    'nicename': 'Status',
+	    'cellClass': 123, # defined below
+	    'cellDelegateClass': 123, # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'width': 25,
+	    'progressBar': True
+	}
+	def __init__(self, *args, **kwargs):
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+	def contextmenu(self):
+		return None
+
+	def save(self):
+		pass
+
+
+class StatusCell(qshot.qgrid.data.Cell):
+	_icons = qshot.config_tasks.STATUSES._icons
+	_lazy = True
+	#pixmaps = {}
+
+	def __init__(self, *args, **kwargs):
+		self.pixmap = ''
+		super(StatusCell, self).__init__(*args, **kwargs)
+		#import qshot.config_tasks
+		#st = qshot.config_tasks.STATUSES
+
+
+	def set_data(self):
+		tm = time.time()
+
+		import qshot.scratch
+		#reload(qshot.scratch)
+		qshot.scratch.StatusCell_set_data(self)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+	def PIXMAP(self, img):
+		if img not in self.pixmaps:
+			self.pixmaps[img] = QtGui.QPixmap(img)
+		return self.pixmaps[img]
+
+
+class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def paint(self, painter, option, index, data=None):
+		if qshot.scratch.RELOAD_STATUS_PAINT:
+			reload(qshot.scratch)
+		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
+
+
+
+class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
+	set_status = QtCore.pyqtSignal(unicode, list, unicode)
+	#column_config = StatusColumn()
+
+	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
+
+	def __init__(self, parent, position, selected, columnConfig):
+		self.__debug('')
+		super(StatusContextMenu, self).__init__(parent, position)
+
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
+
+	def add_items(self):
+		self.__debug('')
+		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		                                           self.data['projectname'])
+
+		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
+			self.makeAction(status.name,
+			                lambda x, status_code=status.code: self.emit_set_status(status_code),
+			                icon)
+	setup_menu = add_items
+
+	def emit_set_status(self, status_code):
+		self.__debug('emit_set_status %s' % (status_code))
+		#self.set_status.emit(ids, status_code)
+		ids = [e.sourcedata['id'] for e in self.selected]
+
+		self.signal_command.emit('save_multiple', {'colname': 'status',
+		                                           'ids': ids,
+		                                           'value':status_code})
+
+
+StatusColumn._defaults['cellClass'] = StatusCell
+StatusColumn._defaults['cellDelegateClass'] = StatusDelegate
+StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
+
+
+# ==============================================================================

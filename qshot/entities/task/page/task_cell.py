@@ -4,7 +4,7 @@ import pprint
 import datetime as dt
 
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
 import qshot.qgrid.columns

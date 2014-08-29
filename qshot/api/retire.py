@@ -313,25 +313,33 @@ def retire_take(rec, commit=True):
 
 def retire_message(entity_type, code, wrap_length=79):
 	from qshot.lib.helpers import wordwrap
+	if isinstance(code, basestring):
+		code = [code]
+	#s = ['','s'][len(code)>1]
+	#this_these = ['this','these'][len(code)>1]
+	#names = ', '.join(code)
 	message = (
-	    "Are you sure you want to delete the {type} '{code}'? "
-	    "\nThis can NOT be undone. "
-	    "\n\nAny {children} linked to this {type} will be deleted as well."
-	    "\n\nNo files will be deleted on disk; it is only the database entries that are removed.")
+	    "Are you sure you want to delete the {type}{s} <b>{names}</b>? "
+	    "<br>This can NOT be undone. "
+	    "<br><br>"
+	    "Any {children} linked to {this_these} {type} will be deleted as well."
+	    "<br><br>"
+	    "No files will be deleted on disk; it is only the database entries that are removed.")
 	if entity_type == 'Version':
 		message = (
-			"Are you sure you want to retire the {type} '{code}'? This can NOT be undone. "
-			"No files will be deleted on disk; it is only the database entries that are removed.\n\n"
+			"Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone. "
+			"<br><br>"
+		    "No files will be deleted on disk; it is only the database entries that are removed.<br><br>"
 		    "Note that if the files remain on disk, this Version may pop up again automatically at a later point."
 		)
 	if entity_type in ('User','Note'):
-		message = "Are you sure you want to retire the {type} '{code}'? This can NOT be undone."
+		message = "Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone."
 		if entity_type == 'Note':
-			entity_type += ("\n\nDoing this will remove the note for good. "
+			entity_type += ("<br><br>Doing this will remove the note for good. "
 				            "This is not the same as closing a note.")
 	if entity_type == 'Sequence':
-		message += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
-		            "sequence, and all tasks, notes and versions that are linked "
+		message += ("<br><br>Doing this will DELETE ALL SHOTS that are linked to {this_these} "
+		            "sequence{s}, and all tasks, notes and versions that are linked "
 		            "to those shots.")
 
 ## "The {type} will be unlinked from any {parents} it is currently linked to. "
@@ -344,6 +352,9 @@ def retire_message(entity_type, code, wrap_length=79):
 	           'Shot': 'versions, tasks and notes',
 	           'Take': 'versions',}
 	message = message.format(type = entity_type.lower(),
+	                         this_these = ['this','these'][len(code)>1],
+	                         s = ['','s'][len(code)>1],
+	                         names = ', '.join(code),
 	                         code = code,
 	                         children = children.get(entity_type,''))
 	return wordwrap(message, wrap_length)

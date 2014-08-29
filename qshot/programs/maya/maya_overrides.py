@@ -71,6 +71,11 @@ file -r -type "mayaBinary" -gl -loadReferenceDepth "all"
 """
 
 
+
+# file -import -type "OBJ" -rdn -mergeNamespacesOnClash false -rpr "amanda_model" -options "mo=1"  -pr -loadReferenceDepth "all" "N:/knutsen/asset/char/amanda/model/amanda_model.obj";
+"""
+asset actions refactor
+
 def get_assetpath(self): 	# same as task.scratch
 	import qshot.projectpaths.assetpath as assetpath
 	reload(assetpath)
@@ -325,6 +330,7 @@ def explorer_load(operation, files):
 			print '-' * 80
 
 exporer_load = explorer_load
+"""
 
 def qshotDrop(mimedata):
 	print 'DROP BUNNY'

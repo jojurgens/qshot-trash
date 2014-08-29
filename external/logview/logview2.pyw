@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 # Copyright © 2011 by Vinay Sajip. All rights reserved. See accompanying LICENSE.txt for details.
+# 'CLEAR_LOGVIEW!'
 """
 A program to view logs sent via TCP and UDP sockets.
 """

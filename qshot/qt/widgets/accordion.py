@@ -48,7 +48,7 @@ class AccordionItem(QGroupBox):
 	__debug = qshot.loggers.register_logger(LOGNAME+'.AccordionItem').debug
 
 	clear_selection = pyqtSignal()
-	def __init__( self, accordion, title, widget, icon=''):
+	def __init__( self, accordion, code, title, widget, icon=''):
 		self.__debug('')
 		QGroupBox.__init__( self, accordion )
 
@@ -65,6 +65,7 @@ class AccordionItem(QGroupBox):
 		self._rolloutStyle = 2
 		self._dragDropMode = 0
 		self._showClearButton = False
+		self._code = code
 
 		self.setAcceptDrops(True)
 		self.setLayout( layout )
@@ -724,9 +725,9 @@ class AccordionWidget( QScrollArea ):
 
 		self.setWidget( widget )
 
-	def addItem( self, title, widget, collapsed = False ):
+	def addItem( self, code, title, widget, collapsed = False ):
 		self.setUpdatesEnabled(False)
-		item 	= self._itemClass( self, title, widget )
+		item 	= self._itemClass( self, code, title, widget )
 		item.setRolloutStyle( self.rolloutStyle() )
 		item.setDragDropMode( self.dragDropMode() )
 		layout	= self.widget().layout()

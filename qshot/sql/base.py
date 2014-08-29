@@ -387,6 +387,13 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
+		"""
+		DEAL WITH THIS:
+		.. versionchanged:: 0.6
+            ``one()`` fully fetches all results instead of applying
+            any kind of limit, so that the "unique"-ing of entities does not
+            conceal multiple object identities.
+		"""
 		return cls.query_include_retired(**kwargs).filter(*filters).one()
 
 
@@ -466,6 +473,17 @@ class Base(object):
 		from sqlalchemy.orm import class_mapper
 		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
 		return columns
+
+
+	@classmethod
+	def instrumented_attributes(class_):
+		svette = {}
+		for k in dir(class_):
+			attr = getattr(class_, k)
+			if 'InstrumentedAttribute' in str(type(attr)):
+				svette[k] = attr
+		return svette
+
 
 	@classmethod
 	def get_column_info(cls, column=None, detailed=False, print_=False):

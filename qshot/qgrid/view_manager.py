@@ -45,7 +45,7 @@ class ViewManager(object):
 
 		self.gridConfig = gridConfig
 
-		self.model = model
+##		self.controller.MODEL = model
 		self.which = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
@@ -75,23 +75,23 @@ class ViewManager(object):
 			'parent': self._parent,
 			'controller': self.controller,
 			'classes': self.classes,
-			'model': self.model,
+			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
 			}
 		self.gridView = self.classes['View'](**args)
 
-		self.model.initialLoad = False
+		self.controller.MODEL.initialLoad = False
 		self.gridView._updateThumbnailSize()
 
-		#self.model().setHeaderData(1, Qt.Vertical, "Summe", Qt.DisplayRole)
-		#self.gridView.header().setModel(self.model) # not in use, i think
-		#self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
+##		self.controller.MODEL.setHeaderData(1, Qt.Vertical, "Summe", Qt.DisplayRole)
+##		self.gridView.header().setModel(self.controller.MODEL) # not in use, i think
+##		self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
 		self.boxView = qshot.qgrid.view.ListView(parent = self._parent,
 		                                         controller = self.controller,
 		                                         classes = self.classes,
 		                                         gridConfig = self.gridConfig)
-		self.boxView.setModel(self.model)
+		self.boxView.setModel(self.controller.MODEL)
 
 ##		self.gridView.signal_command.connect(lambda *x: self.signal_command.emit(*x))
 ##		self.boxView.signal_command.connect(lambda *x: self.signal_command.emit(*x))
@@ -178,6 +178,29 @@ class ViewManager(object):
 		self.verticalLayout.addWidget(self.boxView)
 		self.mainLayout.addLayout(self.verticalLayout)
 
+		# bottom limit warning label
+		self.bottomBar = QtGui.QWidget()
+		self.bottomBar.setMaximumHeight(25)
+
+		l = QtGui.QHBoxLayout(self.bottomBar)
+		l.setMargin(0)
+
+		l.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
+		                            QtGui.QSizePolicy.Minimum))
+
+		self.bottomLabel = QtGui.QLabel('satan pupp')
+		self.bottomLabel.setOpenExternalLinks(False)
+		self.bottomLabel.setStyleSheet('color: rgb(180,180,180);')
+		l.addWidget(self.bottomLabel)
+		self.bottomBar.setContentsMargins(0, 5, 20, 0)
+
+		def SATAN_I_HELVETE(*x):
+			self.controller.signal_reload_no_limit_for_fucks_sake.emit()
+		self.bottomLabel.linkActivated.connect(SATAN_I_HELVETE)
+
+		self.verticalLayout.addWidget(self.bottomBar)
+		self.bottomBar.hide()
+
 		return self.mainLayout
 
 
@@ -198,7 +221,7 @@ class ViewManager(object):
 		self.currentViewType = which
 
 		if which=='gridView':
-			self.model.groupable = True
+			self.controller.MODEL.groupable = True
 			self.gridView.show()
 			self.boxView.hide()
 			self.currentView = self.gridView
@@ -207,13 +230,20 @@ class ViewManager(object):
 				self.toolbar.columnVisButton.setEnabled(True)
 				self.toolbar.groupingButton.setEnabled(True)
 
-			if self.model.modelGroupBy and qsconfig.VIEW_GROUPING:
-				#self.model.clear(emitLayoutChanged=False)
-				#self.model.setupModelData()
-				self.gridView.setGrouping(self.model.modelGroupBy)
+			if qsconfig.VIEW_GROUPING\
+			   and self.controller.grouping()\
+			   and qsconfig.VIEW_GROUPING:
+				self.controller.setGroupingNEW(self.controller.grouping())
+##				self.controller.MODEL.setGrouping(self.controller.grouping())
+##				self.controller.MODEL.clear(emitLayoutChanged=False)
+##				self.controller.MODEL.modelGroupBy = self.controller.grouping()
+##				self.controller.MODEL.setupModelData()
+####				self.controller.MODEL.clear(emitLayoutChanged=False)
+####				self.controller.MODEL.setupModelData()
+####				self.gridView.setGrouping(self.controller.MODEL.modelGroupBy)
 
 		elif which in ('boxView', 'cardView'):
-			self.model.groupable = False
+			self.controller.MODEL.groupable = False
 
 			self.gridView.hide()
 			self.boxView.show()
@@ -227,14 +257,15 @@ class ViewManager(object):
 
 			if qsconfig.VIEW_GROUPING:
 				# TODO: update view totally, don't crash with persistsne model pain?
-				if self.model.modelGroupBy:
-					self.model.clear(emitLayoutChanged=False)
-					self.model.setupModelData()
+				if self.controller.grouping():
+					self.controller.MODEL.clear(emitLayoutChanged=False)
+					self.controller.MODEL.modelGroupBy = ''
+					self.controller.MODEL.setupModelData()
 		else:
 			raise ValueError("Must be 'gridView' or 'boxView'")
 
-		#if self.model.modelGroupBy:
-		#	self.model.layoutChanged.emit()
+		#if self.controller.MODEL.modelGroupBy:
+		#	self.controller.MODEL.layoutChanged.emit()
 		#self.switchViews.emit(which)
 
 ##	def onSwitchView(self, which):

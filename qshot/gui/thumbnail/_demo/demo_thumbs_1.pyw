@@ -2,7 +2,7 @@
 
 from random import randint
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 from qshot.qgrid.controller import Controller
 from qshot.qgrid.columns import Column
 from qshot.qgrid.data import Cell

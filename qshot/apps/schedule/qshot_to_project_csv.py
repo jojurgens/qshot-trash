@@ -15,11 +15,17 @@ STATUS = {
     'tchk':	'99%',
     'fin':	100}
 
-STEPS = {}
-for _i, _step in enumerate(('design', 'model', 'proxy', 'texture', 'shading',
-                            'shapes', 'rig', 'sim', 'setdress')):
-	STEPS[_step] = '%02d %s' % (_i, _step)
-
+def get_steps(entity_type):
+	STEPS = {}
+	if entity_type == 'Asset':
+		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
+				                    'shapes', 'rig', 'sim', 'setdress')
+	else:
+		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
+	for _i, _step in enumerate(step_codes):
+		STEPS[_step] = '%02d %s' % (_i, _step)
+	return STEPS
+STEPS = get_steps('Shot')
 PROJECTNAME = 'knutsen'
 CUSTOM_FIELDS = False
 OMNICODE = '666'
@@ -198,6 +204,8 @@ class TaskList(object):
 		task = []
 		if isinstance(args[-1], dict):
 			t = args[-1]
+			if self.entity_type == 'Shot':
+				t['asset_type'] = ''
 			step = t['step']
 			row = [t['task'],           # Name
 			       STEPS[t['step']],    # Text1
@@ -294,7 +302,7 @@ class TaskList(object):
 		return path
 
 if __name__=='__main__':
-	tasks = TaskList('Asset')
+	tasks = TaskList('Shot')
 	tasks.print_()
 	tasks.save()
 ##	try:

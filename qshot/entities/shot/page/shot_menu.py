@@ -11,7 +11,7 @@ from qshot.qt import Qt
 from qshot import Path
 QtCore, QtGui = Qc, Qu
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
@@ -52,46 +52,69 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def setup_version_actions(self):
-		versions = [row['sourcedata']['version_latest'] \
-		            for row in self.selected if row['sourcedata']['version_latest']]
+		if 'solan' not in self.first.sourcedata['project']['code']:
+			versions = [row['sourcedata']['version_latest'] \
+			            for row in self.selected if row['sourcedata']['version_latest']]
+			self.makeAction('Open Version Folder',
+				            lambda: self.open_version_folders(versions),
+				            qicons2.filetype_folder_open,
+				            enabled=len(versions))
 
-		def open_version_folders(versions):
-			if len(versions)>10:
-				self.signal_show_message.emit('warn', 'Too many folders selected',
-				                              'Can\'t open more than 10 folders at a time')
-				return
+			self.makeAction('Search for new versions',
+				            self.scan_versions,
+				            qicons2.actions.search)
 
-			for version in versions:
-				pth = Path(version['path_root'],
-					       version['path_base']).parent
-				if pth.exists():
-					pth.startfile()
-
-		def scan_versions():
-			import qshot.gui.misc
-			qshot.gui.misc.scan_versions(self.selected)
-			self.signal_show_message.emit('info', 'Searching',
-			                ('Searching for renders. \n'
-			                 'Refresh the shotlist when the command window closes'))
-
-		self.makeAction('Open Version Folder',
-		                lambda: open_version_folders(versions),
-	                    qicons2.filetype_folder_open,
-		                enabled=len(versions))
-
-		self.makeAction('Search for new versions',
-		                scan_versions,
-	                    qicons2.actions.search)
-		def export_quicktime(self):
-			import qshot.gui.thumbnail.thumbnail as thumb
-			reload(thumb)
-			thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
+##		if self.first.treeItemx._sourceData_['projectname'] == 'solan2':
+##			self.makeAction('Search for takes on disk',
+##				            self.search_for_takes_hacky,
+##				            qicons2.actions.search)
+		self.addSeparator()
 
 		self.makeAction("Export Quicktime",
-	                    lambda x: export_quicktime(self),
+	                    self.export_quicktime,
 	                    icon = qicons2.apps.quicktime)
 
 
+
+	def open_version_folders(self, versions):
+		# todo: move to cmd_open_dir?
+		if len(versions)>10:
+			self.signal_show_message.emit('warn', 'Too many folders selected',
+		                                  'Can\'t open more than 10 folders at a time')
+			return
+
+		for version in versions:
+			pth = Path(version['path_root'],
+		               version['path_base']).parent
+			if pth.exists():
+				pth.startfile()
+
+	def search_for_takes_hacky(self):
+		self.parent().setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
+
+		import qshot.programs.dragon.scan_scene as scan
+		reload(scan)
+		for sl in self.selected:
+			scan.find_takes([sl.sourcedata])
+		self.signal_command.emit('reload_subtab', {'tab': 'Take'})#, 'processEvents':True})
+		#QtGui.QApplication.processEvents()
+		#scan.find_takes([x.sourcedata for x in self.selected])
+		self.parent().setCursor(Qt.ArrowCursor)
+
+
+	def export_quicktime(self, *x):
+		import qshot.gui.thumbnail.thumbnail as thumb
+		reload(thumb)
+		thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
+
+	def scan_versions(self):
+		import qshot.gui.misc
+		qshot.gui.misc.scan_versions(self.selected)
+		self.signal_show_message.emit('info', 'Searching',
+	                    ('Searching for renders. \n'
+	                     'Refresh the shotlist when the command window closes'))
 
 	def setup_path_actions(self):
 		self.__debug('')

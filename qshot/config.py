@@ -1,7 +1,10 @@
 import time, os
 import socket as _socket
-IS_DEV = False#_socket.gethostname().lower() in ('knut', 'stasjon70')
-IS_MAYA = False
+from configg.gui import look
+#IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
+
+SYMLINK = 'C:/qvisten/'
+TAKES_IN_SHOTDIR = True
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
@@ -20,20 +23,55 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
 		raise Exception('must end with /')
 
+# ------------------------------------------------------------------------------
+
 class ArgumentError(Exception):
 	pass
-
 class UserError(Exception):
 	pass
-
 class ShotgunError(Exception):
 	pass
+class DatabaseError(BaseException):
+	pass
 
-from configg.gui import look
+# ------------------------------------------------------------------------------
+# debug and beta settings
 
+database = 'mysql'
+IS_DEV = False
+IS_MAYA = False
+
+DEMO = False
+GUI_DEBUG = False
+GUI_TIPS = False
+PRINT_TIMING = False
+LOCATE = False
+
+NEW_STYLE_STATUSES = True
+MORE_TASKFILTERS_OPTIONS = True
+TASK_TOTAL = [0,1000][True]
+
+VIEW_GROUPING = True
+EMIT_DATA = True
+EMIT_INDEXES = True
+INJECT = True
+INFINITE_TASK_LOAD_FIX = True
 process_events = False
 process_events_on_row_select = False
-SOLAN_NEW_LOAD = False
+
+SAVE_SIDEBAR_SETTINGS = True
+
+NEW_WIDGETNAME_HACKS = True
+
+LAZY_DATA_INIT = False
+BETA_DELAYED_BUILD = False
+BETA_DELAYED_THUMBNAIL_DECODE = False
+
+MULTI_EXPOSURE = False # Take paths
+tag_separator = '#'
+# ------------------------------------------------------------------------------
+
+# more debug and beta settings
 
 LOAD_SETTINGS = {
     'defer_thumbs': False,
@@ -45,29 +83,8 @@ LOAD_SETTINGS = {
         }
     }
 
-
-EMIT_DATA = True
-EMIT_INDEXES = True
-DEMO = False
-GUI_DEBUG = False
-GUI_TIPS = False
-LAZY_DATA_INIT     = False
-INJECT = True
-SPLIT_TAB_WIDGET = False
-
-SCHEME = 'dark'
-
-SHOT_TOOLBAR_SEQCOMBO = False
-
-BETA_DELAYED_BUILD = False
-BETA_DELAYED_THUMBNAIL_DECODE = False
-
-VIEW_GROUPING = IS_DEV
-
-PRINT_TIMING = IS_DEV
-LOCATE = True
 debug = {
-    'load_asset_sidebar': True,
+    'load_asset_sidebarWTF': True,
     'build_subtabs':      True,
     'hello':              39239309,
 
@@ -86,30 +103,29 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create': False,
+    'reload_dragon_create':   False,
+    'reload_dragon_gui': True,
+    'reload_grid_menus':   False,
+    'reload_take_find':    False,
+    'reload_paint_thumbnail': False,
 
     'load_time_total':     False,
-    'show_layout_labels':  False,
+    'show_layout_labels':  True,
     'show_menu_labels':    LOCATE,
-    'show_imseq_info_tooltip':   False,
     'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
 
     'show_request_as_tooltip': False
 }
-if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
-	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'
+reload_dragon = debug['reload_dragon_create']
 
 if not IS_DEV:
 	for k in debug.keys():
 		debug[k] = False
 
-class DatabaseError(BaseException):
-	pass
-class ShotgunError(BaseException):
-	pass
+# ------------------------------------------------------------------------------
 
-database = 'mysql'
+
 
 # prolly decrepate: projectnames = ['solan', 'pelle2']
 #default_project =  {'type': 'Project',
@@ -132,21 +148,21 @@ thumbnail_sizes = (64, 128, 240, 320, 512, 720)
 _username = os.environ.get('USERNAME', os.environ.get('USER'))
 cachedir = 'S:/pipeline/qscripts/db'
 
-default_project =  {'type': 'Project',
-                    'name': 'Knutsen & Ludvigsen',
-                    'code': 'knutsen',
-                    'project_type': 'Short Film',
-                    'status': 'ip',
-                    'id': 408}
+# ------------------------------------------------------------------------------
+
+# gui debug helper functions
 
 def _set_color(widget, r,g,b):
 	if GUI_DEBUG:
 		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
 
-def _set_tooltip(widget, text):
+def _set_tooltip(widgets, text):
 	if GUI_TIPS and text and IS_DEV:
-		widget.setToolTip(text)
-		widget.setStatusTip(text)
+		if not isinstance(widgets, (list, tuple)):
+			widgets = [widgets]
+		for wdg in widgets:
+			wdg.setToolTip(text)
+			wdg.setStatusTip(text)
 
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui

@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
 import qshot.api.project as api_project

@@ -125,13 +125,21 @@ def setTip(widget, tip):
 	widget.setStatusTip(tip)
 
 
-def getValue(widget):
+def getValue(widget):#, setGetHack=False):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
 	#combobox->itemData(combobox->currentIndex())
 	try:
 		QSTRING = QtCore.QString
 	except:
 		QSTRING = basestring # pyside
+
+
+	if hasattr(widget, 'setValue') and not isinstance(widget, QtGui.QSpinBox):
+		if 'details_widgets.CompletionTextEdit' in str(widget):
+			return widget.getValue()
+		print 'Warning: Widget %s already has a getValue method' % (str(widget))
+##		if setGetHack:
+##			return widget.getValue()
 
 	if isinstance(widget, QtGui.QLineEdit):
 		return unicode(widget.text())
@@ -165,14 +173,21 @@ def getValue(widget):
 		return widget.isChecked()
 	elif widget.__class__.__name__ == 'PathWidget': # qshot widgets
 		return widget.text()
+	elif hasattr(widget, 'getValue'):
+		return widget.getValue()
 	raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 
 
-def setValue(widget, value, blockSignals=False):#, errors='strict'):
+def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
-	if blockSignals:
-		widget.blockSignals(True)
+	widget.blockSignals(blockSignals)
+
+	if hasattr(widget, 'setValue') \
+	   and not isinstance(widget, QtGui.QSpinBox):
+##		if setGetHack:
+##			return widget.setValue(value, blockSignals=blockSignals)
+		print 'Warning: Widget %s already has a getValue method' % (str(widget))
 
 	def to_str(value):
 		if isinstance(value, (int, float, long)):
@@ -195,40 +210,7 @@ def setValue(widget, value, blockSignals=False):#, errors='strict'):
 		widget.setText(to_str(value))
 
 	elif isinstance(widget, QtGui.QComboBox):
-		if isinstance(value, int):
-			widget.setCurrentIndex(value)
-		else:
-			sat_value = False
-			comboItems = [widget.itemText(i) for i in range(widget.count())]
-			for i, itemText in enumerate(comboItems):
-				#if itemText in ('styggen','fisken','fjong bavian'):
-				#	print "'%s', '%s' - %s" % (itemText, value, itemText==value),
-				if itemText==value: # itemText in ('styggen','fisken','fjong bavian')
-					widget.setCurrentIndex(i)
-					sat_value = True
-					#if itemText in ('styggen','fisken','fjong bavian'):
-					#	print 'YEAH'
-					break
-				#if itemText in ('styggen','fisken','fjong bavian'):
-				#	print
-			if not sat_value:
-				# todo: fix setting none existing values, or raising
-				if not comboItems:
-					widget.insertItem(0, '')
-					widget.insertItem(1, value)
-					widget.setCurrentIndex(1)
-				else:
-					widget.insertItem(len(comboItems), value)
-					widget.setCurrentIndex(len(comboItems))
-##				# given value doesnt exist in combo. Set it in the lineEdit
-##				# if combo is editable
-##				if widget.isEditable():
-##					#widget.insert(value)
-##					#widget.lineEdit().setText(value)
-##					widget.insert(value)
-##				else:
-##					if errors=='ignore':
-##						raise ValueError("Cannot set value '%s' on combo"%value)
+		setComboValue(widget, value, blockSignals)
 
 	elif isinstance(widget, (QtGui.QCheckBox, QtGui.QRadioButton)):
 		if value is None:
@@ -254,7 +236,6 @@ def setValue(widget, value, blockSignals=False):#, errors='strict'):
 		#widget.setDate(QtCore.QDate(year, month, date))
 
 	else:
-
 		if blockSignals:
 			widget.blockSignals(False)
 		raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1].split("'")[0])
@@ -262,6 +243,41 @@ def setValue(widget, value, blockSignals=False):#, errors='strict'):
 	if blockSignals:
 		widget.blockSignals(False)
 
+def setComboValue(widget, value, blockSignals):
+	if isinstance(value, int):
+		widget.setCurrentIndex(value)
+	else:
+		sat_value = False
+		comboItems = [widget.itemText(i) for i in range(widget.count())]
+		for i, itemText in enumerate(comboItems):
+			#if itemText in ('styggen','fisken','fjong bavian'):
+			#	print "'%s', '%s' - %s" % (itemText, value, itemText==value),
+			if itemText==value: # itemText in ('styggen','fisken','fjong bavian')
+				widget.setCurrentIndex(i)
+				sat_value = True
+				#if itemText in ('styggen','fisken','fjong bavian'):
+				#	print 'YEAH'
+				break
+			#if itemText in ('styggen','fisken','fjong bavian'):
+			#	print
+		if not sat_value:
+			# todo: fix setting none existing values, or raising
+			if not comboItems:
+				widget.insertItem(0, '')
+				widget.insertItem(1, value)
+				widget.setCurrentIndex(1)
+			else:
+				widget.insertItem(len(comboItems), value)
+				widget.setCurrentIndex(len(comboItems))
+##				# given value doesnt exist in combo. Set it in the lineEdit
+##				# if combo is editable
+##				if widget.isEditable():
+##					#widget.insert(value)
+##					#widget.lineEdit().setText(value)
+##					widget.insert(value)
+##				else:
+##					if errors=='ignore':
+##						raise ValueError("Cannot set value '%s' on combo"%value)
 
 def findTopParent(widget):
 	'''Recurse up the widget hierarchy until we find the top widget - NOT WINDOW'''

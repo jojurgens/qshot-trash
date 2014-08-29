@@ -1,6 +1,9 @@
-"""Manages communication between the qShot gui and the api.
-All requests shhould go through here"""
+"""
+Manages communication between the qShot gui and the api.
+All requests should go through here
+"""
 import time
+import qshot
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -9,12 +12,20 @@ import qshot.entities.version.version as version
 import qshot.config as CONFIG
 from qshot.api.project import ProjectCache
 import qshot.sql.helpers as sqh
-
+NO_VALUE = qshot.NO_VALUE
 FLUSH = False
 if 1:
-	def GET_FUCKSHIT(entity_type, project, filters, joinedload=None, step=''):
+	def GET_FUCKSHIT(entity_type, project, filters,
+	                 joinedload=None,
+	                 step='',
+	                 LOAD_ID=None,
+	                 limit=CONFIG.TASK_TOTAL):
 		tm = time.time()
-		if filters == -666:
+		if filters == -1: # no_value break
+			print 'Warning: load filters not set'
+			'no_value break'
+			filters = {}
+		elif filters == NO_VALUE:
 			print 'Warning: load filters not set'
 			filters = {}
 		filters = filters or {}
@@ -24,17 +35,45 @@ if 1:
 		else:
 			projectname = project['code']
 
+		# SHOT
 		if entity_type=='Shot':
-			result = find_shots(project = projectname,
-			                    joinedload = joinedload,
-			                    step = step,
-			                    **filters)
-		
+			if 'IGNORE_PROJECT_YOU_FUCK' in filters:
+				filters.pop('IGNORE_PROJECT_YOU_FUCK')
+				result = find_shots(joinedload=joinedload, step = step, **filters)
+			else:
+				result = find_shots(project = projectname,
+					                joinedload = joinedload,
+					                step = step,
+					                **filters)
+		# TAKE
+		elif entity_type=='Take':
+			raise Exception('NEW STYLE FUCKMONKEY')
+
+		# VERSION
+		elif entity_type=='Version':
+			result = find_versions(project=projectname, **filters)
+
+		# PROJECT
+		elif entity_type=='Project':
+			import qshot.entities.project.find as f
+			result = f.find(filters)
+
+		# TASK
+		elif entity_type=='Task':
+
+				if CONFIG.LOAD_SETTINGS['tasks']:
+					result = find_tasks_new(filters, limit)
+				else:
+					result = find_tasks_old(filters)
+
+		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
 			reload(api_gallery)
 			result_api = api_gallery.find(**filters)
+			return result_api
 
+			"""
 			if 'qshot-dev' in __file__:
 				import qshot.api.query
 				queryset = qshot.api.query.QuerySet(entity_type,
@@ -59,79 +98,36 @@ if 1:
 
 			else:
 				print 'gallery same size'
-
-			return result_api
-			
-			
-		elif entity_type=='Take':
-			import qshot.scratch as skr
-			reload(skr)
-			result = skr.find_takes(**filters)
-
-		elif entity_type=='Version':
-			result = find_versions(project=projectname, **filters)
-
-		elif entity_type=='Project':
-			import qshot.entities.project.find as f
-			result = f.find(filters)
-
+			"""
+		# OTHERS
 		else:
-# TASKS ------------------------------------------------------------
-			if entity_type=='Task':
-
-				if CONFIG.LOAD_SETTINGS['tasks']:
-					result = find_tasks_new(filters)
-				else:
-					result = find_tasks_old(filters)
-
-			elif entity_type=='Assetfile':
-				import qshot.api.query
-				reload(qshot.api.query)
-				queryset = qshot.api.query.QuerySet(entity_type,
-				                                    project = projectname,
-				                                    joinedload = joinedload,
-				                                    **filters)
-				tm = time.time()
-				db_entities = queryset.query.all()
-				print 'DO NEW QUERY', round(time.time()-tm, 3)
-				result = [e.extract() for e in db_entities]
-
-				for i, e in enumerate(result):
-					for k, v in e.items():
-						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
-							e[k] = v.replace('\\','/')
-
-			else:
-# OTHERS ------------------------------------------------------------
-				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
-				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
-
-				if isinstance(filters, int):
-					print 'WARNING: filters is int'
-					filters = {}
-				if entity_type=='Scene':
-					joinedload = ['tasks']
-				queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
-				                                   project = projectname,
-				                                   joinedload = joinedload,
-				                                   **filters)
-				tm = time.time()
-				db_entities = queryset.query.all()
-				print 'DO OLD QUERY', round(time.time()-tm, 3)
+			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+			if isinstance(filters, int):
+				print 'WARNING: filters is int'
+				filters = {}
+			if entity_type=='Scene':
+				joinedload = ['tasks']
+			queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
+		                                       project = projectname,
+		                                       joinedload = joinedload,
+		                                       **filters)
+			tm = time.time()
+			db_entities = queryset.query.all()
+			print 'DO OLD QUERY', round(time.time()-tm, 3)
 ##					import qshot.sql.helpers as sqh
 ##					tm = time.time()
 ##					raw = sqh.execute(sqh.format_query(queryset.query))
 ##					print 'RAW QUERY  ', round(time.time()-tm, 3)
 
 ##				tm = time.time()
-				result = [e.extract() for e in db_entities]
+			result = [e.extract() for e in db_entities]
 ##				print 'SQA EXTRACT', round(time.time()-tm, 3)
 
-				# temp hack here, haha
-				for i, e in enumerate(result):
-					for k, v in e.items():
-						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
-							e[k] = v.replace('\\','/')
+			# temp hack here, haha
+			for i, e in enumerate(result):
+				for k, v in e.items():
+					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+						e[k] = v.replace('\\','/')
 
 		return result
 
@@ -144,7 +140,8 @@ def get_seqnames(projectname, title=False, status=False, caller=''):
 		fields.append(Q.title)
 	if status:
 		fields.append(Q.status)
-
+	if projectname=='solan2':
+		fields.append(Q.old_name)
 	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
 
 
@@ -400,7 +397,7 @@ def count_notes(task_ids): # not in use
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  joinedload=-1, conditions=None, step=''):
+                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
 	import qshot.api.version as version
 	import qshot.entities.version.summary as summary
 
@@ -420,18 +417,24 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 def find_takes(fancyfilters=None,
                text_search='', joinedload=-1):
-	import qshot.scratch as skr
-	reload(skr)
-	return skr.find_takes(fancyfilters, joinedload)
+	import qshot.scratch as scratch
+	return scratch.find_takes(fancyfilters, joinedload)
 
-def find_shots(conditions=None, project=None, sequences=None, linked=None,
-               text_search='', joinedload=-1, fancyfilters=-1, **kwargs):
+# todo: why joinedload, fancyfilters NO_VALUE
+def find_shots(conditions=None,
+               project=None,
+               sequences=None,
+               linked=None,
+               text_search='',
+               joinedload=qshot.NO_VALUE_WHY,
+               fancyfilters=qshot.NO_VALUE_WHY,
+               **kwargs):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
 	#import qshot.sql._find.find_shots as find_shots
 	import qshot.api.query as api_query
-	if not joinedload or joinedload==-1:
+	if not joinedload or joinedload==qshot.NO_VALUE:
 		joinedload = []
 
 	sequences = sequences or kwargs.pop('seqnames', [])
@@ -500,19 +503,28 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	return entities
 
 
-def find_tasks_new(filters):
+def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
 
-	if CONFIG.debug['reload_reader']: reload(api_task)
-
 	filters = {'conditions': filters['conditions'],
-	           'dates': filters.get('dates'),
+	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
-	query = api_task.find(caller='Main Grid.load', **filters)
+	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)
 
 	tm = time.time()
+	if CONFIG.TASK_TOTAL:
+		count = query.query.count()
+##		limit = 0
+##		print 'COUNT %i %s' % (count, round(time.time()-tm, 3))
+##		if count > CONFIG.TASK_TOTAL:
+##			limit = CONFIG.TASK_TOTAL
+##		if limit:
+		if limit:
+			query.query = query.query.limit(limit)
+
 	statement = query.format_query()
+
 	import qshot.sql.helpers as sqh
 	raw_result = sqh.execute(statement)
 	#print 'RAW QUERY', round(time.time()-tm, 3)
@@ -558,9 +570,8 @@ def find_tasks_new(filters):
 								record[kk] = None
 					else:
 						record[kk] = None
-	#print 'RAW extract', round(time.time()-tm, 3)
+	print 'RAW extract', round(time.time()-tm, 3)
 
-	result = raw_result
 	tm = time.time()
 
 	statement = statement.split('\nFROM ')[1]
@@ -570,7 +581,56 @@ def find_tasks_new(filters):
 ##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
 ##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
 
-	return result
+	if CONFIG.TASK_TOTAL:
+		result = QueryResult({
+		    'api_version': 1,
+		    'query':      query,
+		    'load_id':    None, #return_settings['load_id'],
+		    'datatype':   'dict',
+		    'records':    None,
+		    'data':       raw_result,
+		    'count':      len(raw_result),
+		    'total_count':count,
+		    'limit':      limit,
+		    'offset':     0,
+		    'args':       None,
+		    'time':       None,
+		    'start_date': None,#query_start_date,
+		    'end_date':   None,#_dt.datetime.now(),
+		    'statement': statement
+		})
+		return result
+	else:
+		return raw_result
+
+from UserList import UserList
+class QueryResult(UserList):
+	def __init__(self, result):
+
+		defaults = {'api_version': 1,
+		            'args': None,
+		            'count': None,
+		            'data': None,
+		            'datatype': 'dict',
+		            'limit': 0,
+		            'load_id': None,
+		            'offset': 0,
+		            'query': None,
+		            'records': None,
+		            'start_date': None,
+		            'end_date': None,
+		            'statement': '',
+		            'time': None,
+		            'total_count': None}
+		for k,v in defaults.items():
+			if k not in result:
+				result[k] = v
+		if not result['count'] and result['data']:
+			result['count'] = len(result['data'])
+			if not result['total_count']:
+				result['total_count'] = result['count']
+
+		self.__dict__ = result
 
 
 def find_tasks_old(filters):

@@ -18,14 +18,14 @@ class SideBar(shot_sidebar.SideBar):
 ##		                                       'knerten3','kurt','kutoppen','knutsen'):
 		seqlist_height = 250
 
-		add = self.accordion_widget.addItem
+		ADD = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
 
 		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
 		                                            self._projectname,
 		                                            config_page = self.config_page,
 		                                            height=seqlist_height)
-		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
+		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		accordions['seqlist'].clear_selection.connect(
 	            lambda: boxes[name].content.clear_selection())

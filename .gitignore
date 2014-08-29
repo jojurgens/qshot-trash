@@ -36,3 +36,5 @@ test_data
 *.ods
 *.7z
 /pyqt
+/qshot/apps/solan_flask/static/storage
+trash/

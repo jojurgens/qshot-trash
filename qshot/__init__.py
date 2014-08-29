@@ -7,6 +7,10 @@ HOSTNAME = _socket.gethostname()
 opd = _os.path.dirname
 from qshot.api import *
 
+# ==============================================================================
+
+def __QSHOT_VERSION(): pass
+
 _version = opd(opd(__file__)) + '/version.txt'
 try:
 	_FILE = open(_version, 'r')
@@ -14,24 +18,23 @@ try:
 	_FILE.close()
 	__version__	 = _text[0]
 except:
-	__version__ = '2.2.3x'
+	__version__ = '2.2.5x'
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2.2'
+__previous_version__ = '2.2.3'
 __version_string__ = '%s' % __version__
-__version_letter__ = '' # nuke render submit still using this
-__doc_version__ = '2.2.4'
+__doc_version__ = '2.2.7'
+__api_version__ = 2.27
 
 # used when saving qt settings
-__id__ = ('qshot', '2.2.3')
+__id__ = ('qshot', '2.2.5')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
 
-__window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
+#__window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-
 
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
@@ -41,40 +44,59 @@ if 'jj' in __file__ \
 	__qscripts_version__ = 'alpha'
 elif 'beta' in _pth:
 	__qscripts_version__ = 'beta'
-##else:
-##	if 'qvisten_pipeline' in _pth and 'qshot_dev' not in _pth:
-##		__qscripts_version__ += ' (local)'
-##	else:
-##		__qscripts_version__ += ' (server)'
 
+# ------------------------------------------------------------------------------
+def __SCRIPT_PATHS(): pass
 
 rootdir = opd(__file__).replace('\\','/')
 shitdir = opd(rootdir)
 testdir = shitdir + '/tests'
-rootdir_qshot_releases = opd(opd(rootdir))
-rootdir_qscripts = opd(opd(rootdir_qshot_releases))
+#rootdir_qshot_releases = opd(opd(rootdir))
+#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
+
 del(opd)
 
 # ------------------------------------------------------------------------------
+def __EXCEPTIONS(): pass
+
+# ------------------------------------------------------------------------------
+
+class ArgumentError(Exception):
+	pass
+class UserError(Exception):
+	pass
+class ShotgunError(Exception):
+	pass
+class DatabaseError(BaseException):
+	pass
+
+# ------------------------------------------------------------------------------
+
+def __GLOBALS(): pass
+
+NO_VALUE = -666.12345
+NO_VALUE_WHY = NO_VALUE
 
 # STARTUP PATHS
-try:
-	import qconfig.environment as qenv
-except:
-	_sys.path.append(rootdir_qscripts)
-	_sys.path.append(rootdir_qscripts+'/packages')
-	try:
-		# temp git hack
-		import qconfig.environment as qenv
-	except:
-		if _os.path.exists(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts'):
-			_sys.path.append(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts')
-		else:
-			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
-		import qconfig.environment as qenv
+##try:
+##	import qconfig.environment as qenv
+##except:
+##	_sys.path.append(rootdir_qscripts)
+##	_sys.path.append(rootdir_qscripts+'/packages')
+##	try:
+##		# temp git hack
+##		import qconfig.environment as qenv
+##	except:
+##		if _os.path.exists(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts'):
+##			_sys.path.append(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts')
+##		else:
+##			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
+##		import qconfig.environment as qenv
+
+def __IMPORTS_AND_FUNCTIONS(): pass
 
 try:
 	from qshot.lib.qpath import Path, PathStr
@@ -183,7 +205,7 @@ def get_environment():
 	                env = env,
 	                syspath = syspath,
 	                mysql_host = database_config.mysql_hostname)
-	if qshot.qt.QtGui.PYSIDE:
+	if qshot.qt.QtCore.PYSIDE:
 		message = message % 'PySide'
 	else:
 		message = message % 'PyQt'
@@ -229,7 +251,7 @@ class LoggedInUser(object):
 		elif isinstance(user, basestring):
 			cls._USERNAME = user
 			cls._USER = None
-		elif isinstance(user, dict)and user.get('shortname'):
+		elif isinstance(user, dict) and user.get('shortname'):
 				cls._USERNAME = user['shortname']
 				cls._USER = None
 		else:

@@ -1,7 +1,8 @@
 import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
 import qshot.loggers
 from qshot.lib.qpath import Path # blehrrrgggh
 import qshot.config as QCONFIG
@@ -34,6 +35,8 @@ class BaseMenu(QtGui.QMenu):
 	 not dark background'''
 	def __init__(self, parent, *args, **kwargs):
 		super(BaseMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.setSeparatorsCollapsible(True)
 		#palette = QtGui.QPalette()
 
 		# get current palette's background color
@@ -62,12 +65,12 @@ class ViewMenu(BaseMenu):
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
 	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
+
 	sig_setGrouping = QtCore.pyqtSignal(str)
 	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
-	sig_restoreDefaults = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ViewMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
@@ -77,7 +80,6 @@ class ViewMenu(BaseMenu):
 		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
 		self.setTitle('View')
-		self.setTearOffEnabled(tearOff)
 
 		self.actions = {'hideColumn': None, 'groupBy': None}
 		self.VIEW = view
@@ -96,10 +98,10 @@ class ViewMenu(BaseMenu):
 			self.sig_showHideColumn.emit(*args)
 		elif what=='setGrouping':
 			self.sig_setGrouping.emit(*args)
-		elif what=='setTaskGrouping':
-			self.sig_setTaskGrouping.emit(*args)
-		elif what=='sortTaskColumn':
-			self.sig_sortTaskColumn.emit(*args)
+##		elif what=='setTaskGrouping':
+##			self.sig_setTaskGrouping.emit(*args)
+##		elif what=='sortTaskColumn':
+##			self.sig_sortTaskColumn.emit(*args)
 		elif what=='setGroupingOff':
 			self.sig_setGroupingOff.emit(*args)
 		elif what=='expandGroups':
@@ -151,37 +153,20 @@ class ViewMenu(BaseMenu):
 		self.addSeparator()
 
 		# Task sorting
-
-##		if columnConfig.code == 'authpot' ('task','task2'):
-##			makeAction(self, 'Sort by Artist',
-##		               lambda x: self.emit_signal('sortTaskColumn',
-##		                                          columnConfig['step'],
-##			                                      'artist'),
-##		               icon = qicons.actions.sort_az)
-##			makeAction(self, 'Sort by Status',
-##		               lambda x: self.emit_signal('sortTaskColumn',
-##		                                          columnConfig['step'],
-##			                                      'status'),
-##		               icon = qicons.actions.sort_az)
-##			self.addSeparator()
-
 		if columnConfig.get('datatype') in ('task','task2'):
 			makeAction(self, 'Sort by Artist',
-		               lambda x: self.emit_signal('sortTaskColumn',
-		                                          columnConfig['step'],
-			                                      'artist'),
+		               lambda x: self.sig_sortTaskColumn.emit(
+			                                    columnConfig['step'], 'artist'),
 		               icon = qicons.actions.sort_az)
 			makeAction(self, 'Sort by Status',
-		               lambda x: self.emit_signal('sortTaskColumn',
-		                                          columnConfig['step'],
-			                                      'status'),
+		               lambda x: self.sig_sortTaskColumn.emit(
+			                                    columnConfig['step'], 'status'),
 		               icon = qicons.actions.sort_az)
 			self.addSeparator()
 
 		# Grouping
-		#if self.gridConfig['groupable'] or 1:
 		if self.gridConfig['enableGrouping']:
-			action = self.groupingMenu()
+			action = self.buildGroupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
 				lambda n: self.emit_signal('setGrouping', n))
@@ -189,17 +174,13 @@ class ViewMenu(BaseMenu):
 			if clicked_column_name:
 				if columnConfig['datatype'] in ('task','task2'):
 					makeAction(self, 'Group by Artist',
-						       lambda x: self.emit_signal('setTaskGrouping',
-						                                  columnConfig['step'],
-					                                      'artist'),
-						       icon = qicons.shotgun.HumanUser
-						       )
+						       lambda x: self.sig_setTaskGrouping.emit(
+					                             columnConfig['step'], 'artist'),
+						       icon = qicons.shotgun.HumanUser)
 					makeAction(self, 'Group by Status',
-						       lambda x: self.emit_signal('setTaskGrouping',
-						                                  columnConfig['step'],
-					                                      'status'),
-						       icon = qicons.shotgun.Task
-						       )
+						       lambda x: self.sig_setTaskGrouping.emit(
+					                             columnConfig['step'], 'status'),
+						       icon = qicons.shotgun.Task)
 
 				elif columnConfig['grouping']:
 					self.actions['groupBy'] = \
@@ -207,27 +188,15 @@ class ViewMenu(BaseMenu):
 						           lambda x: self.emit_signal('setGrouping',
 						                                      clicked_column_name))
 
+			if self.gridConfig['grouping_NEW_CONFIG']:
+				makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
+				makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
+				makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
+
 			self.addSeparator()
 
-##		# grouping commands
-##		makeAction(self, 'Turn off Grouping',
-##		           lambda x: self.emit_signal('setGroupingOff'),
-##		           enabled=is_grouped)#icon = icons['grouping'])
-##		makeAction(self, 'Expand Groups',
-##		           lambda x: self.emit_signal('expandGroups'),
-##		           enabled=is_grouped)#icon = icons['grouping'])
-##		makeAction(self, 'Collapse Groups',
-##		           lambda x: self.emit_signal('collapseGroups'),
-##		           enabled=is_grouped)#icon = icons['grouping'])
-
-##		# restore
-##		self.actions['restoreDefaults'] = makeAction(self, 'Restore Defaults',
-##		                                            lambda x: self.sig_restoreDefaults.emit(),
-##		                                            "S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qshot_1_5/qshot/qgrid/ui/icons/sanscons-undo.png")
-
-
 		self.addSeparator()
-		#if columnConfig.get('datatype') in ('task','task2'):
+
 		TASK_DISPLAY_MENU = False
 		if TASK_DISPLAY_MENU:
 			menu = QtGui.QMenu(self)
@@ -283,17 +252,23 @@ class ViewMenu(BaseMenu):
 		return menu
 
 
-	def groupingMenu(self):
-		menu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
-		self.addAction(menu.menuAction())
-		menu.sig_setGrouping.connect(lambda n: self.emit_signal('setGrouping', n))
-		menu.sig_setTaskGrouping.connect(lambda step, what: \
-		                    self.emit_signal('setTaskGrouping', step, what))
+	def buildGroupingMenu(self):
+		if not QCONFIG.VIEW_GROUPING:
+			return
+		gmenu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
+		self.addAction(gmenu.menuAction())
 
-		menu.setTitle("Grouping")
+		gmenu.sig_setGrouping.connect(    lambda x:  self.sig_setGrouping.emit(x))
+		gmenu.sig_setGroupingOff.connect( lambda:    self.sig_setGroupingOff.emit())
+		gmenu.sig_setTaskGrouping.connect(lambda *x: self.sig_setTaskGrouping.emit(*x))
+		gmenu.sig_expandGroups.connect(   lambda:    self.sig_expandGroups.emit())
+		gmenu.sig_collapseGroups.connect( lambda:    self.sig_collapseGroups.emit())
+
+		gmenu.setTitle("Grouping")
 		icon = qicons.icon(_icons+"grouping-dark.png")
-		menu.setIcon(icon)
-		return menu
+		gmenu.setIcon(icon)
+		self.groupingMenu = gmenu
+		return gmenu
 
 
 class ColumnsMenu(BaseMenu):
@@ -304,30 +279,41 @@ class ColumnsMenu(BaseMenu):
 
 	def __init__(self, parent, columns, title='', showRestoreAction=True):
 		super(ColumnsMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self.setSeparatorsCollapsible(True)
 		self.actions = {}
 		self.columns = columns
+		self.columnGroupMenus = {}
 
 		self.addItems()
 
 	def addItems(self):
+		# import qshot.qgrid.scratch as scratch  reload(scratch)  scratch.columnMenu_addItems(self)
 		self.aboutToShow.connect(self.onShow)
-
 		columns = self.columns.getColumns(hidden=True)
 
 		for col in columns:
 			if col.get('private') or col['code']==' ':
 				continue
 
-			action = QtGui.QAction(self)
+			if col.get('columnGroup') not in (None, 'Main'):
+				colgroup = col.columnGroup
+				if colgroup not in self.columnGroupMenus:
+					menu = QtGui.QMenu(colgroup)
+					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setTearOffEnabled(True)
+					self.addAction(menu.menuAction())
+					self.columnGroupMenus[colgroup] = menu
+				menu = self.columnGroupMenus[colgroup]
+			else:
+				menu = self
+
+			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
-			    lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
+		        lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
 			action.setText(col['nicename'])
 			action.setCheckable(True)
 			if col.get('headerIcon') is not None:
 				action.setIcon(QtGui.QIcon(col['headerIcon']))
-			self.addAction(action)
+			menu.addAction(action)
 			self.actions[col['code']] = action
 
 		if QCONFIG.debug['show_menu_labels']:
@@ -341,11 +327,11 @@ class ColumnsMenu(BaseMenu):
 
 
 class GroupingMenu(BaseMenu):
-	sig_expandGroups = QtCore.pyqtSignal()
-	sig_collapseGroups = QtCore.pyqtSignal()
+	sig_setGrouping     = QtCore.pyqtSignal(str)
+	sig_setGroupingOff  = QtCore.pyqtSignal()
 	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
-	sig_setGrouping = QtCore.pyqtSignal(str)
-	sig_setGroupingOff = QtCore.pyqtSignal()
+	sig_expandGroups    = QtCore.pyqtSignal()
+	sig_collapseGroups  = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ColumnsMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
@@ -356,15 +342,15 @@ class GroupingMenu(BaseMenu):
 		self.VIEW = view
 		self.columnsOnly = columnsOnly
 		self.columns = columns
+		self.columnGroupMenus = {}
 		self.actions = {}
 		self.addItems()
 
 	def addItems(self):
-		import qshot.scratch as scratc
-		#reload(scratc)
-		scratc.groupingMenu_addItems(self)
-
-
+		import qshot.scratch as scratch
+		if QCONFIG.debug['reload_grid_menus']:
+			reload(scratch)
+		scratch.groupingMenu_addItems(self)
 
 	def onShow(self):
 		self.__debug('')
@@ -372,8 +358,6 @@ class GroupingMenu(BaseMenu):
 			act.setChecked(False)
 		if self.VIEW.groupBy and self.VIEW.groupBy in self.actions:
 			self.actions[self.VIEW.groupBy].setChecked(True)
-
-
 
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,

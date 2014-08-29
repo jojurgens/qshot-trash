@@ -42,11 +42,15 @@ pages = {
     'has_retire': ['Asset', 'Shot','Version','Task','Take']
 }
 
+projects = {
+    'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'solan2_animatic35',
+                  'hakkebakke_pilot']
+}
+
 
 def get_gui_config(page_type, project, what, **kwargs):
 	if what=='solan_sidebar_hack'\
-		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3',
-	                                                  'solan2_animatic35','solan2_animatic4'):
+		and page_type=='Shot' and project['code'] in ('solan2_animatic35','solan2_animatic2','solan2_animatic4'):
 		return True
 	if what=='main_area_tabs_for_fucks_sake'\
 	   and 'solan' in project['code']\
@@ -71,7 +75,7 @@ permissions = sdict(
     }))
 
 # http://web.njit.edu/~kevin/rgb.txt.html
-SCHEME = 'darker'
+SCHEME = 'dark'
 
 if SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *

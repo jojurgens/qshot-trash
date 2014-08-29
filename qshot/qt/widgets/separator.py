@@ -1,4 +1,5 @@
 from qshot.qt import QtCore, QtGui
+import qshot.configg.gui
 
 class Separator(QtGui.QFrame):
 	def __init__(self, parent=None, dark=None):
@@ -11,7 +12,8 @@ class Separator(QtGui.QFrame):
 			else:
 				dark = True
 
-		if dark:
+		#if dark:
+		if 'dark' in qshot.configg.gui.SCHEME:
 			self.setPalette(self.getPalette())
 
 		self.setFrameShape(QtGui.QFrame.HLine)

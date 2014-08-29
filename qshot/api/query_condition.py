@@ -28,7 +28,7 @@ def do_condition(E, condition):
 
 	   ['usernames', 'is', [u'Jo']
 
-	The latter only happend when this function is called recursively by itself.
+	The latter only occurs when this function is called recursively by itself.
 
 	"""
 	if isinstance(condition, dict):

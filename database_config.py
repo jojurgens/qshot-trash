@@ -11,7 +11,6 @@ if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_password = 'a'
 	mysql_port = 3306
 	mysql_test_database = True
-
 elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
      or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
 	mysql_hostname = '80.241.87.189'
@@ -20,15 +19,13 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_port = 3307
 	mysql_test_database = False
 	print 'QVISTEN USER'
-
-elif os.getenv('USER', os.getenv('USERNAME'))=='jxo' \
+elif os.getenv('USER', os.getenv('USERNAME'))=='jos' \
      and socket.gethostname().lower()=='stasjon70':
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'
 	mysql_password = 'a'
 	mysql_port = 3307
 	mysql_test_database = True
-
 else:
 	mysql_hostname = 'qman.qvisten.no'
 	mysql_user = 'root'
@@ -39,3 +36,14 @@ mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
 
 # ------------------------------------------------------------------------------
+
+def force_qvisten():
+	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+	mysql_hostname = '80.241.87.189'
+	mysql_user = 'Qvisten'
+	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
+	mysql_port = 3307
+	mysql_test_database = False
+
+	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+	             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()

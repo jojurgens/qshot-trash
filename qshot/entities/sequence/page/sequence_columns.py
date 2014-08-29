@@ -1,12 +1,14 @@
 import sys
 EDIT = True
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
+import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
@@ -19,23 +21,34 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
+
+			('old_name',     '',           'str',  False, {'visible': projectname=='solan2',
+		                                                   'private': projectname!='solan2'}),
+
 		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
+		    qgrid.StatusColumn(gridConfig = gridConfig,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private = not CONFIG.NEW_STYLE_STATUSES),
+
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
-		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
+##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {}),
+		    ('char_names',    ['Chars','Puppets']['solan2' not in projectname],
+		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
-		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
-		                                                         'lineBreaks': True,
-		                                                         'showTooltip': True,
-				                                                 'hidden': not SOLAN}),
 
-		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
-		                                                         'lineBreaks': True,
-		                                                         'showTooltip': True,
-				                                                 'hidden': not SOLAN}),
+##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True,
+##				                                                 'hidden': not SOLAN}),
+##
+##		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True,
+##				                                                 'hidden': not SOLAN}),
 
 	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
@@ -51,7 +64,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('shot_count',     '',          'int',  False, {}),
 
 			('path_root',      '',          'str',  True,  {'wordwrap': True,
-		                                                    'hidden': True}),
+		                                                    'hidden': False}),
 			('screenplay',     '',          'str',  True,  {'hidden': False,
 		                                                    'showTooltip':True,
 		                                                    'lineBreaks': True}),

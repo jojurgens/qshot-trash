@@ -1,7 +1,7 @@
 import datetime as dt
 import os
-import qshot.icons as qicons
-##import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
+##import qshot.icons2 as qicons
 ##
 ##def set_date(self):
 ##	reloax(timedate)
@@ -37,9 +37,10 @@ THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 DURATION_STR = True
-
 DONT_CREATE_IF_NO_TASK = False
 
+"""
+asset actions refactor
 
 def _show_error(parent, text):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
@@ -229,9 +230,7 @@ def create_shitbang_validate(parent, asset, step, task, item):
 
 	return True
 
-
-
-
+"""
 def is_this_week(date):
 	if not date:
 		return False
@@ -348,8 +347,14 @@ if 1:
 					return
 
 		if data.get('pixmap'):
+##			if r.width() > 30:
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, data['pixmap'])
+		                       option.rect.y()+2, data['pixmap'])
+##			else:
+##				# draw icon centered
+##				painter.drawPixmap((option.rect.left() + 6),
+##					               option.rect.y()+2, data['pixmap'])
+
 
 		fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
@@ -373,7 +378,7 @@ if 1:
 		if data.highlighted:
 			grey = QtGui.QColor(66,66,66)
 
-		if r.width() > 27:
+		if r.width() > 30:
 			if status in ('fin','omt'):
 				fontColor = QtGui.QColor(*GREY[scheme])
 				painter.setPen(fontColor.toRgb())
@@ -398,7 +403,25 @@ if 1:
 					fontColor = QtGui.QColor(*COLORS['text'][1])
 				painter.setPen(fontColor.toRgb())
 
-			if r.height() < notes_new_line and data.value['note_count']:
+			has_notes = True if data.value['note_count'] else False
+			if data['value']['step'] == 'shoot'\
+				 and data['value']['usernames']\
+			     and r.height() > 30:
+				splat = data['value']['usernames'].split(', ')
+				painter.drawText(r.x() + name_offset,
+				                 r.y() + 2,
+				                 r.width() - [2,30][has_notes],
+				                 r.y() + 20,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 splat[0])
+				if len(splat)>1:
+					painter.drawText(r.x() + name_offset,
+				                 r.y() + 22,
+				                 r.width() - 2,
+				                 r.y() + 40,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 splat[1])
+			elif r.height() < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
 				                 r.y() + 2,
 				                 r.width() - 30,
@@ -419,7 +442,7 @@ if 1:
 
 		# draw the date, man
 		#if (due or duration) and status not in ('fin','omt'):
-		if show_time_range or not task_display_options['show_time_range']:
+		if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
 			_paint_dates(self, painter, option, index, r,
 			             data.value.get('step'), duration, status, due, data)
 
@@ -435,13 +458,13 @@ if 1:
 			#icon_yellow = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_yellow_10.png'
 			if data.value['note_count']['open']:
 				if data.value['note_count']['open_todo']:
-					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+					note_icon = qicons2.qshot.note_yellow_10.getQPixmap()
 				else:
-					note_icon = qicons.qshot.note_10.getQPixmap()
+					note_icon = qicons2.qshot.note_10.getQPixmap()
 
 
 				if r.height() < notes_new_line:
-					painter.drawPixmap((r.x()+option.rect.width() - 5),
+					painter.drawPixmap((r.x()+option.rect.width() - 9),
 						               option.rect.y()+3, note_icon)
 
 	##
@@ -664,7 +687,7 @@ def add_BREAKDOWN_days_fucketi(self):
 	self.parent_menu.addSeparator()
 	active_users_subMenu = QtGui.QMenu(self.parent_menu)
 	active_users_subMenu.setTitle('Breakdown Day')
-	active_users_subMenu.setIcon(qicons.view.calendar.getQIcon())
+	active_users_subMenu.setIcon(qicons2.view.calendar.getQIcon())
 	self.parent_menu.addMenu(active_users_subMenu)
 
 	for i in range(1,40):
@@ -681,7 +704,7 @@ def _build_datewidget(self):
 		self.emit_signal(None, None, x)
 	submenu = QtGui.QMenu(self)
 	submenu.setTitle("Dates")
-	submenu.setIcon(qicons.view.calendar.getQIcon())
+	submenu.setIcon(qicons2.view.calendar.getQIcon())
 	self.addMenu(submenu)
 
 	if self.data['entity_type']=='Task':
@@ -711,6 +734,13 @@ def _build_datewidget(self):
 		else:
 			self.form = Ui_Form(submenu)
 		# todo: assert that tasks exist, dim if not
+
+	if self.first.sourcedata['projectname'] == 'solan2':
+		self.form.startDateLabel.hide()
+		self.form.f_start_date.hide()
+		self.form.deadlineLabel.setText('Shoot Date')
+		self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
+
 
 	self.form.signal_set_task_multiple_values.connect(on_set_date)
 	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())

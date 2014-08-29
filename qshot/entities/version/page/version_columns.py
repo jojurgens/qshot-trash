@@ -1,8 +1,10 @@
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
+import qshot.config as CONFIG
 from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.column as version_cell
+import qshot.entities.qgrid as qgrid
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -26,12 +28,19 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        'offsetLeft': 2,
 		        'offsetTop': 5
 		        }),
+
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       progressBar=False,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private = not CONFIG.NEW_STYLE_STATUSES),
+
 		    ('shotname',      'Shot',          'str',  False,   {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
 		    ('step',          '',              'str',  True,    {'hidden': True, 'wordwrap': True}),
 		    ('layer',          '',             'str',  False,   {'hidden': True, 'wordwrap': True}),
 		    ('name',          'Name',          'str',  True,    {'hidden': True,'wordwrap': True}),
-		    ('status',        'Status',        'str',  False,   {'hidden': True}),
+		    #('status',        'Status',        'str',  False,   {'hidden': True}),
+
 
 		    ('code',          'Code',          'str',  True,    {
 		        'html': True,
@@ -65,10 +74,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('_render_passes', 'Render Passes','str',  False,   {'hidden': True}),
 		    #('equal_length',  'Equal Length', 'str',  False,   {'hidden': True}),
 		    #('overshoot',     'Overshoot',    'str',  False,   {'hidden': True}),
-		    ('audio_offset',   '',             'int',  False,   {'wordwrap': True, 'hidden': True}),
-		    ('audio',          '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
-		    ('path_root',      '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
-		    ('path_base',      '',             'str',  False,   {'wordwrap': True,
+		    ('audio_offset',   '',             'int',  True,   {'wordwrap': True, 'hidden': True}),
+		    ('audio',          '',             'str',  True,   {'wordwrap': True, 'hidden': True}),
+		    ('path_root',      '',             'str',  True,   {'wordwrap': True, 'hidden': True}),
+		    ('path_base',      '',             'str',  True,   {'wordwrap': True,
 		                                                         'showTooltip': True,
 		                                                         'hidden': False})
 		]
@@ -194,6 +203,18 @@ def FistFuck_setDATA(self):
 	        '{f}Qube id: {ff}{id}').format(**data)
 
 	self.value = data['id']
+	self.value_display = text
+	return text
+
+
+def TAKE_CODE_setDATA(self):
+	data = self._rowSourceData
+	code = data['code']
+	seq, shot, layer, take, exposure = code.split('_')
+	text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
+	        '<font color=#3c6>{layer}</font>_'
+	        '<font color=#cf6>{take}</font>_'
+	        '<font color=#e589ea>{exposure}</font>').format(**locals())
 	self.value_display = text
 	return text
 

@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-
 import os, sys, time
 
 # ------------------------------------------------------------------------------
@@ -10,6 +9,8 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
+
+
 import qshot
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
@@ -17,7 +18,7 @@ import qshot.lib.helpers as h
 import qshot
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.ui.create.create_user_ui as create_user_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
@@ -117,14 +118,6 @@ class CreateEntity(qtwindow.MainWindow):
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
 			self.setValue(lineEdit, '')
 
-##	def findEditableWidgets(self):
-##		widgets = []
-##		for widget in (QtGui.QLineEdit, QtGui.QPlainTextEdit,
-##		               QtGui.QSpinBox, QtGui.QDoubleSpinBox):
-##			widgets.extend(self.findChildren(textWidget)
-##		for widget in (QtGui.QSpinBox, QtGui.QDoubleSpinBox):
-##			widgets.extend(self.findChildren(textWidget)
-
 	def test(self):
 		from random import randint
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
@@ -213,11 +206,11 @@ class CreateUsers(CreateEntity):
 	ui_file = create_user_ui
 
 	def _create_entities(self, firstname, lastname, email, email_private, phone, working, **kwargs):
-		import qshot.sql.api as api
+		import qshot.api.user as api_user
 		try:
-			create = api.create_user(firstname, lastname, email=email, email_private=email_private,
-			                         phone=phone, working=working)
-		except api.UniqueNameError as err:
+			create = api_user.create(firstname, lastname, email=email, email_private=email_private,
+			                              phone=phone, working=working)
+		except api_user.UniqueNameError as err:
 			self.show_error('Duplicate name error', err)
 			return False
 		return [create]
@@ -238,7 +231,10 @@ class CreateAsset(CreateEntity):
 		# it may be none-default
 		self.something_dropped = False
 
+		# dont try to do anything smart if user has dropped a folder or file;
+		# it may be none-default
 		self.something_dropped = False
+
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
 		self.gui.f_code.textChanged.connect(self.update_paths)
@@ -602,6 +598,6 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 if __name__=='__main__':
 	shots = CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0')
-	cuts = CreateAsset.launch(dark=True, project='knutsen')
-	cuts = CreateUsers.launch(dark=True, project='knutsen')
+	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
+	cuts = CreateUsers.launch(dark=True, sysexit=False)
 	cuts = CreateSequence.launch(dark=True, project='knutsen')

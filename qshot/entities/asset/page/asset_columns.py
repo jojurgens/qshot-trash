@@ -180,7 +180,7 @@ class ColumnConfig(object):
 			task_column = TaskSummaryColumn('task:'+step.code,
 			                                step.name,
 			                                editable = False,
-			                                width = 70,
+			                                width = 30,
 			                                step = step.code,
 			                                gridConfig = gridConfig,
 			                                headerIcon = headerIcon)
@@ -254,7 +254,8 @@ class ColumnConfig(object):
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
-				entry.width = columns_width['code']
+				if code in columns_width:
+					entry.width = columns_width[code]
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 

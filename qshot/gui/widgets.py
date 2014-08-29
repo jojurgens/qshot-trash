@@ -1,5 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.loggers
@@ -139,6 +139,12 @@ class EntityCombo(QtGui.QComboBox):
 		return data#
 
 	def set_value(self, value, blockSignals=True):
+		if not self.data:
+			return
+		if value in (None,''):
+			qth.setComboValue(self, '', blockSignals)
+			return
+			
 		data_by_code = dict((d['code'], d) for d in self.data)
 		if value in data_by_code:
 			qth.setValue(self, data_by_code[value]['name'], blockSignals)

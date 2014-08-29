@@ -165,6 +165,29 @@ def reload_all(self, current_note_id=-1):
 	self.GRID.select_rows_by_id([current_note_id])
 
 
+"""
+bug report reload is broken
+	#note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
+	#linked_type, linked_id = None, None
+	#if self.linked_entity['entity_type'] in ('Task','Asset');:
+##	if self.config_page['page_type']=='Note':
+##		self.signal_note_closed.emit()
+##		return
+
+	#try:
+	if self.GRID.CONTROLLER.sourceData()[0]['type'] != 'bug':
+		notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
+	                                self.linked_entity['id'])
+	else:
+		#notes = self.GRID.CONTROLLER.sourceData()
+		#self.GRID.reload(force_load=[n['id'] for n in notes])
+		self.GRID.reload()
+		self.GRID.select_rows_by_id([current_note_id])
+		return
+##	except:
+##		notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
+##		                                    self.linked_entity['id'])
+"""
 ##def PANEL_set_button_visibility(self, what, creating=False, editing=False):
 ##	LOG('')
 ##	if not what or what=='close/reopen':

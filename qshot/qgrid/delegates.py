@@ -11,7 +11,7 @@ are not returning the editor to the view.
 from qshot.qgrid._import_modules import *
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 import qshot.config as CONFIG
@@ -405,7 +405,6 @@ class _FilmStripMixin(object):
 class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
-		self._transparent_png = qicons.gui.transparent.QPixmap
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]
