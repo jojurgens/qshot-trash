@@ -418,7 +418,7 @@ class PlayList(sdict):
 
 		cmd = RvioCommand(cmd, args)
 		#prinxt cmd
-		self.__debug("get_first_frame > '%s'" % cmd)
+		#self.__debug("get_first_frame > '%s'" % cmd)
 		return cmd
 
 	def set_maximum_size(self, args):
@@ -458,15 +458,15 @@ class PlayList(sdict):
 		return ''
 
 
-	def get_first_frame(self):
-		first_frame = self.args['INPUT']
-		if isinstance(first_frame, list):
-			result = Path(first_frame[0]['image_sequence'])
-		else:
-			result = Path(first_frame)
-
-		self.__debug("get_first_frame > '%s'" % result)
-		return result
+##	def get_first_frame(self):
+##		first_frame = self.args['INPUT']
+##		if isinstance(first_frame, list):
+##			result = Path(first_frame[0]['image_sequence'])
+##		else:
+##			result = Path(first_frame)
+##
+##		self.__debug("get_first_frame > '%s'" % result)
+##		return result
 
 	def save_session(self):
 		sessionfile = self.get_input()
@@ -493,6 +493,14 @@ class PlayList(sdict):
 			for shot in INPUT:
 				audio = {}
 				self.set_shot_audio(shot)
+
+				# RV SOLAN HACK
+				if shot['_entity']['entity_type']=='Shot' \
+				   and shot['_entity']['projectname']=='solan2'\
+				   and shot['_version']['take_id']:
+					shot['cut_in'] = shot['_version']['source_in']
+					shot['cut_out'] = shot['_version']['source_out']
+
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
 
@@ -522,7 +530,17 @@ class PlayList(sdict):
 
 		#if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
 		#	return '"%s"' % shot['source']
-
+##		SOLAN_SHOT_HACK = False
+##		if shot['_entity']['entity_type']=='Shot' \
+##		   and shot['_entity']['projectname']=='solan2'\
+##		   and shot['_version']['take_id']:
+##			if rvpush:
+##				framerange = '-in %i -out %i' % (shot['_version']['source_in'], shot['_version']['source_out'])
+##			else:
+##				framerange = '%s-%s' % (shot['_version']['source_in'], shot['_version']['source_out'])
+##			SOLAN_SHOT_HACK = True
+##
+##		if not SOLAN_SHOT_HACK:
 		if shot.get('cut_in') not in (None, ''):
 			if rvpush:
 				framerange = '-in %i -out %i' % (shot['cut_in']-head, shot['cut_out']+tail)
