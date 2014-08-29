@@ -93,8 +93,11 @@ def show_gui(layer='anim2', takenum=2):
 		path = qth.getValue(form.f_path)
 
 		scenename = values['shot'].code.replace('.','-')
-		assert path == ('{drive}{projectname}/footage/{seqname}/takes/{scenename}.dgn/'
-				        '{scenename}_Take_{layer}-t{takenum}').format(**values)
+		path_tpl = ('{drive}{projectname}/footage/{seqname}/shots/{shotname}/'
+		             'take/{scenename}.dgn/'
+		             '{scenename}_Take_{layer}-t{takenum}')
+		assert path == path_tpl.format(**values)
+		#print path,'\n', path_tpl.format(**values)
 
 		expect = {'animator': u'Bobby',
 				  'lighting_camera': u'Billy',
