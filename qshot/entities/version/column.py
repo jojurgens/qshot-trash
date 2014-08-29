@@ -1,3 +1,4 @@
+import time
 import datetime as dt
 from qshot.qt import QtCore, QtGui
 import qshot.lib.helpers as h
@@ -25,7 +26,7 @@ LAZY_ERRORS = False
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-LOGGING = qshot.loggers.annoying_logging['Version.column']
+NAG = qshot.loggers.annoying_logging['Version.column']
 
 
 class VersionColumn(qshot.qgrid.columns.Column):
@@ -43,7 +44,7 @@ class VersionColumn(qshot.qgrid.columns.Column):
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionColumn').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionColumn, self).__init__(*args, **kwargs)
 
@@ -57,21 +58,37 @@ class VersionCountColumn(qshot.qgrid.columns.Column):
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountColumn').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionCountColumn, self).__init__(*args, **kwargs)
 
-
-
 class VersionCodeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
+		tm = time.time()
 		import qshot.entities.version.page.version_columns as kuk
-		reload(kuk)
+		#reload(kuk)
 		try:
-			return kuk.CODE_setDATA(self)
+			kuk.CODE_setDATA(self)
 		except:
 			self.value_display = self._rowSourceData['code']
-			return self._rowSourceData['code'] # Version.take error
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+class TakeCodeCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		tm = time.time()
+		import qshot.entities.version.page.version_columns as kuk
+		#reload(kuk)
+		try:
+			kuk.TAKE_CODE_setDATA(self)
+		except:
+			self.value_display = self._rowSourceData['code']
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 class VersionErrorsColumn(qshot.qgrid.columns.Column):
@@ -88,7 +105,7 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionErrorsColumn').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionErrorsColumn, self).__init__(*args, **kwargs)
 
@@ -97,14 +114,16 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 class VersionSummaryCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
-
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
-##	def __init__(self, *args, **kwargs):
-##		if LOGGING:
-##			self.__debug('')
-##		super(VersionSummaryCell, self).__init__(*args, **kwargs)
+
+	def __init__(self, *args, **kwargs):
+		if NAG:
+			self.__debug('')
+		super(VersionSummaryCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
+		tm = time.time()
+
 		if 'version_latest' not in self._rowSourceData:
 			self.value_display = 'no version'
 			return self.value_display
@@ -115,6 +134,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		if VERSION in (None, []):
 			self.value, self.value_sort,  self.value_display = None, '',''
 			return
+		#print VERSION['code']
 
 		self.value = VERSION
 		self.value_sort,  self.value_display = '',''
@@ -126,9 +146,11 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		self.value_display = self.get_version_summary()
 
 		self.__debug(VERSION['code'])
-
 		self.set_color()
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 
 	def get_version_summary(self):
@@ -139,7 +161,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 			all_versions = self._rowSourceData['version_latest']
 
 		text = summary.get_version_summary(self.value, all_versions)
-		if LOGGING:
+		if NAG:
 			self.__debug('Summary length: %i' % len(text))
 		return text
 
@@ -167,11 +189,26 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 
 	def inject(self, value):
-		# todo 2013: inject source data elsewhere!
+		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
+		try:
+			self.__debug('inject version: %s %s' % (value['code'], value['id']))
+		except:
+			self.__debug('inject version')
+		self._rowSourceData['version_latest'] = value
+		#self.value = value
+		#self.set_data(value)
+
+	def inject_take_shitbang(self, value):
+		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
 		self.__debug(value)
 		self._rowSourceData['version_latest'] = value
 		self.value = value
-		self.set_data(value)
+		if self._lazy:
+			#if 'value_display' in self.__dict__:
+			#	del(self.value_display)
+			pass
+		else:
+			self.set_data()
 
 
 
@@ -180,6 +217,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
 	def set_data(self):
+		tm = time.time()
 		if self._rowSourceData['entity_type'] != 'Version':
 			VERSION = self._rowSourceData['version_latest']
 		else:
@@ -190,6 +228,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 
 		if VERSION in (None, []): # oh what the fuxk. Why suddenly [] - yeah cause of reader, shouyld never be none?
 			self.value, self.value_sort,  self.value_display = None, '',''
+			self._time = time.time()-tm
 			return
 
 		self.value_sort = self.value_display = ''
@@ -215,7 +254,10 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 					err.append(line[3:])
 			self.value_display = '<br>'.join(err)
 			self.value = VERSION
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 # todo: VersionCountCell shows TOTAL cvount.
 # todo: move version count to reader
@@ -225,24 +267,30 @@ class VersionCountCell(qshot.qgrid.data.Cell):
 
 ##	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountCell').debug
 ##	def __init__(self, *args, **kwargs):
-##		if LOGGING:
+##		if NAG:
 ##			self.__debug('')
 ##		super(VersionCountCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
+		tm = time.time()
 		versions = self._rowSourceData['versions']
 		if versions=='deferred_load':
 			return ''#<font color=darkGrey>Loading...</font>'
 		self.value_display = str(len(versions))
 		self.value_sort = len(versions)
 		self.value = versions
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 
 class EntityCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 
 	def set_data(self):
+		tm = time.time()
+
 		shot = self._rowSourceData['shot']
 		if shot:
 			self.value_display = shot['code']
@@ -253,7 +301,9 @@ class EntityCell(qshot.qgrid.data.Cell):
 			self.value_sort = 'Error: Not linked to shot'
 			self.value = 'Error: Not linked to shot'
 
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 
 def _get_master_icon(step):

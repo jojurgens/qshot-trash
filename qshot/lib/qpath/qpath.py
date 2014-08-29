@@ -1227,8 +1227,9 @@ class orendorff_path(PathStr):
 
 		TODO: Compare to renames
 		TODO: working dir
-		TODO: Try to detect error if use is only passing name?
+		TODO: Try to detect error if user is only passing name?
 		'''
+		#if '/' not in new and '/'
 		if remove_existing and os_path.exists(new):
 			os.remove(new)
 		self.mkdir(os_path.dirname(new))
@@ -1438,6 +1439,7 @@ class FileOperations(object):
 			if tail:
 				os.mkdir(newdir)
 				folderCreated=2
+		# TODODODODODODO: Return NEW PATH
 		return self
 
 
@@ -1630,7 +1632,9 @@ class FileOperations(object):
 				# source and dest are identical; nothing more to do.
 				if verbosity==2:
 					print '    destination exists / is same age; abort'
-				return self
+				#if errors=='strict'
+				# 2014-07-22 return destination even if it exists
+				return destination
 
 			if not overwrite and not overwrite_older:
 				raise OSError('Target exists')
@@ -2038,7 +2042,7 @@ class ReadWrite(object):
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
 		if self.isdir():
-			raise Exception, "'i%s' is a directory. Need a file." % self.str
+			raise Exception, "'%s' is a directory. Casnnot write." % self
 		if not os.path.exists(self):
 			self.mkfile()
 		return file(self, mode)
@@ -2576,8 +2580,6 @@ class WalkList(object):
 		   Yield files (default True)
 		:param dirs:
 		   Yield directories (default True)
-
-
 
 		The errors= keyword argument controls behavior when an error occurs.
 		The default is 'strict', which causes an exception. The other allowed

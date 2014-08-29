@@ -10,9 +10,10 @@ LOG_TO_STDOUT = False
 DEFAULT = False
 THREADS = True
 annoying_logging = {
-    'qgrid': False,
+    'qgrid': True,
     'Accordion.mouseMove': False,
     'view_mouseMoveEvent': DEFAULT,
+    'View.getSelected': DEFAULT,
     'Model.data': DEFAULT,
     'Model.flags': DEFAULT,
     'Model.headerData': DEFAULT,

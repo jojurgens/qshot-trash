@@ -5,6 +5,8 @@ from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 
 _ROOT = Path(__file__).up(2) + '/icons/'
+if 'library.zip' in _ROOT:
+	_ROOT = 'C:/qvisten_pipeline/qshot-dev/icons/' # py2exe
 
 class Icon(Path):
 	__cached_pixmaps__ = {}
@@ -79,9 +81,7 @@ class _Icons(_sdict):
 			_MISSING_ICONS.append(k)
 		return Icon(ICONS + 'gui/grey_16.png')
 
-
 ICONS = Icon(_ROOT)
-
 
 filetypes         = _Icons(ICONS + 'fileicons/ext/')
 filetypes.folder  = ICONS + 'fileicons/folder.gif'
@@ -169,8 +169,8 @@ folder_open   = ICONS + 'icons/actions/nounproject_folder_open.png'
 
 executable    = ICONS + 'applications/executable.png'
 
-film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'
-clapper = ICONS + 'icons/film/clapper.png'
+#film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'
+#clapper = ICONS + 'icons/film/clapper_blue.png'
 firebug = ICONS + 'icons/firebug_16.png'
 
 app_qube =         ICONS + 'applications/executable.png'
@@ -196,7 +196,7 @@ qvistenRed    = ICONS + 'icons/qvisten/qvistenRed.png'
 qvistenIcons   =_Icons(ICONS + 'icons/qvisten')
 
 # package logos
-qshot_logo =  clapper
+qshot_logo =  ICONS + 'icons/film/clapper_blue.png'
 qRender =     actions.render
 qrender =     actions.render
 healthCheck = ICONS + 'icons/medicine.png'
@@ -223,3 +223,5 @@ def get_qvisten_icon():
 	if 'jj' in pth or '_dev' in pth:
 		systray_icon = qvistenIcons.qvistenRed
 	return systray_icon
+
+

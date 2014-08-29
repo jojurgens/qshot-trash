@@ -5,6 +5,7 @@
 import os
 import datetime
 import datetime as dt
+import qshot
 from qshot.qt import QtCore, QtGui,Qt
 from qshot import Path
 import qshot.sql.helpers as sqh
@@ -141,7 +142,9 @@ def reload_all(self, current_note_id=-1):
 		return
 	# just fetch all notes again
 	# tightly coupled hackshit
-	if current_note_id==-1:
+	if current_note_id == -1: # no_value break
+		'no_value break'
+	if current_note_id in (-1, qshot.NO_VALUE):
 		current_selection = self.GRID.view2().getSelected()
 		if current_selection:
 			current_note_id = current_selection[0].sourcedata['id']
@@ -255,7 +258,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		self.GRID.load_notes(notes)
 	else:
 		self.box.clear(self.box)
-		self.GRID.load(notes)
+		self.GRID.load_notes(notes)
 		self.box.set_create_note_mode(False) # shows Add Note button
 		#NOTEEDIT_set_mode(self.box, 'view', True)
 		showhide_all(self)
@@ -330,7 +333,7 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 
 	self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
 	self.ENTITY_LIST2 = filtered_notes
-	self._on_data_loaded(filtered_notes)
+	self._on_data_loaded(filtered_notes, caller='NONONONONONO.grid_load')
 
 	view = self.view2()
 	rows = view.getRows(indexes=True)

@@ -255,8 +255,8 @@ def knutsen_descr2note():
 
 
 if __name__=='__main__':
-	task_set_thumbnail__shot()
-	#task_set_thumbnail__asset()
+	task_set_thumbnail_shot()
+	#task_set_thumbnail_asset()
 
 	#knutsen_asset_descr2note()
 	#shot_set_thumbnail(['pelle2'])

@@ -38,7 +38,7 @@ svn_paths = sdict(
     svnadmin = r'S:\pipeline\programfiles\svn\bin\svnadmin.exe',
     require_message = False
 )
-if os.getenv('USERDOMAIN').lower() != 'qvisten':
+if os.getenv('USERDOMAIN', '').lower() != 'qvisten':
 	svn_paths = sdict(
 	    #repositories_file = r'\\qweb\subversion_repositories\\',
 	    #repositories_file = r'\\qweb\subversion_repositories\\',

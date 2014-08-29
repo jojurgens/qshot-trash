@@ -54,7 +54,7 @@ class EventLog(DeclarativeBase):
 	_SESSION = None
 
 	id = sq.Column(sq.Integer, primary_key=True)
-	user       = sq.Column(sq.String(32), nullable=True)
+	user       = sq.Column(sq.String(128), nullable=True)
 	description = sq.Column(sq.VARCHAR(2048), nullable=True)
 
 	event_type     = sq.Column(sq.String(64), nullable=True)

@@ -71,14 +71,6 @@ class _StatefulSplitter(stateful.StatefulSplitter):
 def WITH(x):
 	return True
 
-##class TabWidgetWithMenu(stateful.StatefulTabWidget):
-##	_name_ = 'TabWidgetWithMenu'
-##	_WIDGET_NAME = 'TabWidgetWithMenu'
-##	def __init__(self, parent=None, layout=None):
-##		super(TabWidgetWithMenu, self).__init__(parent)
-##		self.setContentsMargins(0,0,0,0)
-##		#self.setSpacing(0)
-
 
 
 class PageLayout(qWidget):

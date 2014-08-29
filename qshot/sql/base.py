@@ -205,9 +205,19 @@ class Base(object):
 				data['note_count'] = {}
 			del(data['_note_count'])
 
+		# make sure all keys are strings (in case extracted data is used as **kwargs)
+		for k, v in data.items():
+			data[str(k)] = data.pop(k)
+
+		# make sure all keys are strings (in case extracted da6ta is used as **kwargs)
+		for k, v in data.items():
+			if isinstance(k, unicode):
+				raise TypeError('unicode: '+k)
+
 		if data.get('project_id') and self.__tablename__!='Project':
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
 			return data
+
 		return data
 
 	# ---------------------------------------------
@@ -351,7 +361,9 @@ class Base(object):
 				if isinstance(load_options, basestring):
 					load_options = [load_options]
 
-				if load_options != -1:
+				if load_options==-1: # no_value break
+					'no_value break'
+				elif load_options != qshot.NO_VALUE:
 					for name in load_options:
 						query = query.options(function(name))
 
@@ -595,22 +607,6 @@ class EntityBase(Base):
 	@property
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
-##		import datetime
-##		from qshot import Path # CLEN THIS!
-##		#if not hasattr(self, '_thumbnail_decoded'):
-##		if not self._thumbnail:
-##			return {}
-##			#self._thumbnail_decoded = None
-##		else:
-##			data = eval(self._thumbnail)
-##			if ',' in data.get('thumbnail_sizes', ''):
-##				data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-##
-##			data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##									 for k,v in data.items() if k.startswith('filmstrip_'))
-##			data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##									 for k,v in data.items() if k.startswith('thumbnail_'))
-##			return data
 
 import qshot.config as qconfig
 def extract_thumbnail(thumbnail_string, force=False):
@@ -621,7 +617,7 @@ def extract_thumbnail(thumbnail_string, force=False):
 	import datetime
 	from qshot import Path
 
-	if not thumbnail_string:
+	if not thumbnail_string or thumbnail_string=='deferred':
 		return {}
 	else:
 		try:

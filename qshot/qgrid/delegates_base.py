@@ -148,6 +148,7 @@ class EditDelegate_mixin(object):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
+		item = index.internalPointer()
 		if not self.columnSingle:
 			return
 		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
@@ -156,8 +157,11 @@ class EditDelegate_mixin(object):
 			return
 		if not self.editable and self.columnSingle.datatype == 'bool':
 			return
-		if index.internalPointer().isGroupingRow:
+		if item.isGroupingRow:
 			return
+
+##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
+##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
@@ -241,6 +245,8 @@ class EditDelegate_mixin(object):
 			print 'Cannot set code to nada'
 			return
 		model.setData(index, value, QtCore.Qt.EditRole)
+		if hasattr(self.eeditor, 'afterSetModelData'):
+			self.eeditor.afterSetModelData(index, value)
 		#self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 
@@ -260,6 +266,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				data = item.itemData[index.column()] = data[0](*data[1])
 		else:
 			data = data or index.internalPointer().itemData[index.column()]
+
+# 2014-07-12 grouping repair
+##		if isinstance(data,  dict):
+##			return None  # grouping trouble #4934
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, data)
@@ -406,7 +416,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+	def getColors(self, painter, option, index, data=None,
+	              alternatingRowColors = qshot.NO_VALUE_WHY,
+	              hover = qshot.NO_VALUE_WHY):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
@@ -520,7 +532,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# standard
 		else:
-			if alternatingRowColors==-1:
+			if alternatingRowColors == qshot.NO_VALUE_WHY: # breakpoint
 				alternatingRowColors = self.delegateConfig['alternatingRowColors']
 			if alternatingRowColors:
 				# alternating light/self.dark rows

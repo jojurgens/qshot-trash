@@ -77,6 +77,8 @@ class Page(EntityPage):
 
 
 	def load_image(self, cache=True):
+		if not Path('S:/pipeline/qshot_storage/project_banners').exists():
+			return
 		images = Path('S:/pipeline/qshot_storage/project_banners').files(types=['jpg','png','jpeg'])
 		images = dict((f.stem,f) for f in images)
 		code = self.project['code']

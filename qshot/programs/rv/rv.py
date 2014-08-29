@@ -103,7 +103,7 @@ def DO_SHOT_BANG(e, options):
 ##		               version['source_in'],version['source_out'])
 
 	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-		cut_in, cut_out = None, None
+		cut_in, cut_out = None, None # breakpoint
 
 	if audio_offset is None:
 		audio_offset = 0
@@ -240,7 +240,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 	##		               version['source_in'],version['source_out'])
 
 				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-					cut_in, cut_out = None, None
+					cut_in, cut_out = None, None # breakpoint
 
 				if audio_offset is None:
 					audio_offset = 0
@@ -795,7 +795,9 @@ class Rv(object):
 	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1):
 		'''Launch shot(s) in Rv'''
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
-		if input_string==-1:
+		if input_string ==-1: # no_value break
+			'no_value break'
+		if input_string in (-1, qshot.NO_VALUE):
 			return
 		if self.args['rvpush']:
 			return self._rvpush(input_string)

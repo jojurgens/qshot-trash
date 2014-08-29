@@ -2,6 +2,7 @@ import time
 import datetime as dt
 from _import_modules import *
 import _import_modules as QGRID_CONFIG
+import qshot
 import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.configg.gui as guiConfig
@@ -12,8 +13,6 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.qgrid.model_sort as model_sort
 
-RELOAD_SORT = False
-
 DEFAULT_COLNUM = 1
 
 def _assertModelIndex(func):
@@ -22,16 +21,6 @@ def _assertModelIndex(func):
 			raise TypeError('Argument must be instance of QModelIndex')
 		return func(slef, index)
 	return wrapper
-
-##def assert_type(*expected):
-##	def real_decorator(function):
-##		def wrapper(*args, **kwargs):
-##			funny_stuff()
-##			something_with_argument(argument)
-##			function(*args, **kwargs)
-##			more_funny_stuff()
-##		return wrapper
-##	return real_decorator
 
 
 class TreeItem(object):
@@ -64,6 +53,7 @@ class TreeItem(object):
 		elif isinstance(column, int):
 			#column = self.COLUMNS.getColName(column)
 			return self.itemData[column]
+
 		entry = [e for e in self.itemData if e._columnConfig.code == column]
 		return entry and entry[0] or {}
 
@@ -78,24 +68,23 @@ class TreeItem(object):
 		This does not work with sourcedata keys that are not defined as a column.'''
 		return self.get(key).get('value')
 
-	def getDisplayValue(self, key, default=-666):
+	def getDisplayValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is displayed in the gui.'''
 		if key not in self.toDict():
-			if default != -666:
+			if default != qshot.NO_VALUE:
 				return default
 			else:
 				raise KeyError(key)
 		return self.get(key).get('value_display')
 
-	def getSortValue(self, key, default=-666):
+	def getSortValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is used when sorting the column.'''
 		if key not in self.toDict():
-			if default != -666:
+			if default != qshot.NO_VALUE:
 				return default
 			else:
 				raise KeyError(key)
 		return self.get(key).get('value_sort')
-		#return self.get(key)['value_display']
 
 	def cell(self, what):
 		if isinstance(what, QtCore.QModelIndex):
@@ -113,7 +102,6 @@ class TreeItem(object):
 			return None
 		return self.cell(what)._columnConfig
 
-	#@_assertModelIndex
 	def value(self, modelIndex):
 		raise Exception('decrepated?')
 #		return self.itemData[modelIndex.column()].value
@@ -227,7 +215,7 @@ class TreeItem(object):
 		if isinstance(value, dict):
 			value
 
-		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
+		# grouping trouble #4934
 		if value['isGroupingRow']:
 			self._sourceData = None
 		else:
@@ -236,19 +224,10 @@ class TreeItem(object):
 		return True
 
 
-##import inspect
-##members = inspect.getmembers(TreeItem, predicate=inspect.ismethod)
-##for name, method in members:
-##	doc = method.__doc__
-##	if doc:
-##		print name, method, method.__doc__
-
-
 
 class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
-	#__info    = qshot.loggers.register_logger(__logname).info
 	__debug   = qshot.loggers.register_logger(__logname).debug
 	__nag     = qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
@@ -273,17 +252,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		colNum = index.column()
 
-
-##		if role not in (Qt.DisplayRole,
-##				        Qt.EditRole,
-##				        Qt.FontRole,
-##				        Qt.TextAlignmentRole,
-##				        Qt.BackgroundRole,
-##				        Qt.ForegroundRole,
-##				        Qt.ToolTipRole,
-##				        Qt.DecorationRole,
-##				        Qt.SizeHintRole,
-##				        Qt.CheckStateRole):
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
@@ -305,73 +273,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		data = item.data(colNum)
 
-		if not data or data=='[No data]': # probably new row
+		if not data:
 			if role == Qt.DisplayRole:
 				return '...'
 			if role == Qt.EditRole:
 				return ''
 			return None
-
-		# font
-##		if role == Qt.FontRole:
-##			return data['font']
-
-		"""
-		if role == Qt.TextAlignmentRole:
-			return data['align']
-
-		if role == Qt.DecorationRole:# and data['icon']:
-			# Load image. Note that this is never reached (model.data is never
-			# called with DecorationRole) if there's an image delegate for the
-			# column in question
-			return data['icon']
-
-		# thumbnail size
-		if role==Qt.SizeHintRole:
-			return QtCore.QSize(60, 20)
-		"""
-
-
-		"""
-		# Disable rows - VERY temp hack: if enableRow checkBox is off, disable row
-		# maybe: checkBox ALWAYS in first column
-		# use enableRow flag - maybe have list of rows, but prolly gotta update on sorting
-		rowEnabled = True
-		if role in (Qt.BackgroundRole, Qt.ForegroundRole):
-			if self.config['rowCheckBox'] and colNum != 0 \
-			   and index.internalPointer().itemData[0][TEXTKEY] is False:
-				rowEnabled = False
-			# do not disable enable checkbox column or thumbnail column
-		"""
-
-
-##		# text color
-##		if role == Qt.ForegroundRole:
-##			#if not rowEnabled:
-##			#	return (QGRID_CONFIG.namedColors['lightGray'],QGRID_CONFIG.namedColors['darkGray'])[dark]
-##
-##			if data['textColor']:
-##				return data['textColor'][dark]
-##			else:
-##				return None
-
-
-##		# cell color
-##		if role == Qt.BackgroundRole:
-##			# if standard theme, Qt figures out the colors on its own
-##			# If dark theme, return alternating dark and darker colors
-##			rowNum = index.row()
-##			if data['backgroundColor']:
-##				if rowNum%2==0:
-##					return data['backgroundColor'][0][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][0][dark]))
-##				else:
-##					return data['backgroundColor'][1][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][1][dark]))
-##
-##			elif dark:
-##				if rowNum%2==0:
-##					return QGRID_CONFIG2.colors['rowDark']
-##				else:
-##					return QGRID_CONFIG2.colors['rowLight']
 
 		# tooltip
 		if role == Qt.ToolTipRole:
@@ -384,15 +291,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				return data['tooltip']
 			else:
 				return ''
-##			if callable(data['tooltip']):
-##				# For time consuming operations, Data may simply set a fields's
-##				# config to a function, so that we delay it until it is actually
-##				# requested. This speeds up the initial load.
-##				value = data['tooltip'](data['value'])
-##				# The result of the function call is used from this point on,
-##				# until Data is refreshed.
-##				data['tooltip'] = value
-##			return data['tooltip']
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
@@ -402,7 +300,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# The data to show when editing the field
 			#return QtCore.QVariant(data['value_edit'])
 			return data.get('value_edit', data.get('value'))
-
 
 		return None
 
@@ -442,8 +339,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# qshot specific - extract
 
-		# Emit the data changed signal, which will be picked up by
-		# EntityPage._on_data_changed.
+		# Emit the data changed signal, which will be picked up by someone...?
 		self.__signal('emit DATA_EDITED')
 		self.DATA_EDITED.emit(cellData._columnConfig,  cellData._rowSourceData,
 				              newValue, int(time.time()))
@@ -459,12 +355,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# todo: Need setValue method on cell that can take value as argument
 			cell.value = newValue
 			cell.set_data()
-##			cellData.update({
-##				'value': newValue,
-##				'value_display': unicode(newValue), # setter!
-##				'value_edit': newValue,
-##				'value_sort': newValue
-##			})
 			self.dataChanged.emit(index, index)
 
 		return True
@@ -739,7 +629,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			childNumber = 0
 			if logging:
 				nag('childNumber b: 0')
-		#assert parentItem.childNumber() == childNumber
+##		assert parentItem.childNumber() == childNumber
 
 		if logging: nag('%i e1 - create index'%count)
 		index = self.createIndex(childNumber, 0, parentItem)
@@ -830,7 +720,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		``( const QModelIndex & parent = QModelIndex() )``.
 		Returns ``int``.
 		'''
-		# Wheres this comment from?>
+		# Where's this comment from?>
 		# When implementing a table based model, columnCount() should return 0
 		# when the parent is valid.
 
@@ -841,7 +731,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		parent = parent or QtCore.QModelIndex()
 		parentItem = self.getItem(parent)
 		count = parentItem.childCount()
-		#prinxt 'rowCount', count
 		return count
 
 
@@ -879,7 +768,6 @@ class TreeModel(TreeModelCore):
 	__nag     = qshot.loggers.register_logger(__logname).warn
 
 	counter_getItem = 0
-	#show_tooltip = QtCore.
 
 	def __init__(self,
 		         controller,
@@ -891,6 +779,7 @@ class TreeModel(TreeModelCore):
 		         parent=None,
 		         darkScheme = False):
 
+		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
 		self.DICT = self.__dict__
 		self._initial_sort_done = False
@@ -960,17 +849,21 @@ class TreeModel(TreeModelCore):
 		self.setupModelData()
 
 		sort = self.modelSortConfig
-		self.sort(sort['num'], sort['direction'])
+		try:
+			self.sort(sort['num'], sort['direction'])
+		except:
+			print 'Model.setGrouping() - sort error'
 
 
 	def setupModelData(self):#, data, parent):
 		'''Takes the original data in self.DATA and sets it up with the grouping it
 		will be shown with.
 
-		No, thats not quite true. This is called twice when using grouping. Or actually model is reset'''
+		No, thats not quite true. This is called twice when using grouping.
+		Or actually model is reset'''
 		self.__debug('')
 		import qshot.qgrid.model_sort as model_sort
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		model_sort.setupModelData(self)
 
 		if self.modelGroupBy:
@@ -979,23 +872,11 @@ class TreeModel(TreeModelCore):
 			self.rootItem.childItems = childItems
 			for x in self.rootItem.childItems:
 				print x.groupSortValue, x.itemData[0]['value']
-##			for child in self.rootItem.childItems:
-##				data = child.itemData[0]
-##				groupChildrenSorted
-##			self
-
-		model_sort
-
-
-
-
-##		self.beginInsertRows(self.index(0, 0), 0, 0)
-##		self.endInsertRows()
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
 	                               count, columnNames, parents):
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addGroupRow(self, groupValue, groupSortValue,
 		                                             count, columnNames, parents)
 
@@ -1004,7 +885,7 @@ class TreeModel(TreeModelCore):
 	def setupModelData_addRow(self, rowData, parent, columnNames,
 	                          isGroupingRow, groupSortValue=None):#, key):
 		import qshot.qgrid.model_sort as model_sort
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames,
 		                                        isGroupingRow, groupSortValue)
 
@@ -1030,7 +911,6 @@ class TreeModel(TreeModelCore):
 
 		self.layoutAboutToBeChanged.emit()
 
-		#is_summary_column = False
 		if len(self.COLUMNS) <= numcol:
 			print 'Cannot sort by column %i; column count is %s' % (numcol, len(self.COLUMNS))
 			numcol = 0
@@ -1051,10 +931,10 @@ class TreeModel(TreeModelCore):
 
 		self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
 		self.layoutChanged.emit()
-		#self.dataChanged.emit()
+##		self.dataChanged.emit()
 		self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
-		#self.DATA_EDITED.emit()
-		#self.modelSortBy = (numcol, order, key)
+##		self.DATA_EDITED.emit()
+##		self.modelSortBy = (numcol, order, key)
 
 		self.modelSortConfig.update({
 			'name': column['name'],
@@ -1064,7 +944,7 @@ class TreeModel(TreeModelCore):
 
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
 ##	def findRows(self, key, value):
@@ -1108,19 +988,37 @@ class TreeModel(TreeModelCore):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
+	import qshot.configg.gui
+	qshot.configg.gui.SCHEME = 'light'
 	from qshot.qgrid.controller import Controller
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
+	                  #grouping_NEW_CONFIG = 'a',
 		              app_id = ['asdfasd', 'asdfasdf'],
-		              columnConfig = [{'code': 'a'}, {'code': 'b'}],
+		              columnConfig = [{'code': 'a', 'nicename':'A'},
+	                                  {'code': 'b', 'nicename':'B'}],
 		              data = [{'a': 'a1', 'b': 'b1'},
 		                      {'a': 'a2', 'b': 'b2'},
 		                      {'a': 'a3', 'b': 'b3'},
-		                      {'a': 'a1', 'b': 'b1'}])
+		                      {'a': 'a1', 'b': 'c1'},
+		                      {'a': 'a2', 'b': 'c2'},
+		                      {'a': 'a3', 'b': 'c3'},
+	                          {'a': 'x1', 'b': 'b1'},
+		                      {'a': 'x2', 'b': 'b2'},
+		                      {'a': 'a3', 'b': 'b3'},
+		                      {'a': 'x1', 'b': 'c1'},
+		                      {'a': 'x2', 'b': 'c2'},
+		                      {'a': 'x3', 'b': 'c3'},
+		                      ])
 	import qshot.qgrid._ModelTest as m
-	m.ModelTest(grid.model())
+	# ModelTest doesnt work w grouping
+	#m.ModelTest(grid.model())
+	grid.gridView.move(1000,100)
+	grid.gridView.resize(200,500)
 	grid.gridView.show()
+	import qshot.qt.darkscheme
+	qshot.qt.darkscheme.applyScheme(grid.gridView)
 	app.exec_()
 
 
@@ -1131,7 +1029,8 @@ if __name__=='__main__':
 		              lazy = False,
 		              name = 'asdfasf',
 		              app_id = ['asdfasd', 'asdfasdf'],
-		              columnConfig = [{'code': 'a'}, {'code': 'b'}],
+		              columnConfig = [{'code': 'a', 'niceName':'A'},
+	                                  {'code': 'b', 'nicename':'B'}],
 		              data = [{'a': 'a1', 'b': 'b1'},
 		                      {'a': 'a2', 'b': 'b2'},
 		                      {'a': 'a3', 'b': 'b3'},

@@ -262,7 +262,7 @@ def demo():
 	    Entry('avi', 'Video (avi)', qicons.filetypes.avi),
 		Entry('mov', 'Quicktime Movie', qicons.filetypes.mov)]
 
-	from qshot.qgrid._dependencies.window3 import MainWindow
+	from qshot.qt.window import MainWindow
 ##	import qshot.config_tasks
 ##	steps = qshot.config_tasks.get_steps('Shot', 'solan')
 ##	statuses = qshot.config_tasks.get_statuses('Shot', 'solan', 'comp')

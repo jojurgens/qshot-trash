@@ -1,3 +1,4 @@
+import time
 from qshot.qt import QtGui, QtCore
 
 import qshot.loggers
@@ -40,6 +41,8 @@ class StatusCell(Cell):
 
 
 	def set_data(self):
+		tm = time.time()
+
 		data = self._celldata
 		self.value = data
 		if isinstance(data, basestring):
@@ -50,6 +53,10 @@ class StatusCell(Cell):
 		status_icon, status_text = self.get_icon(status)
 		self.value = data
 		self.value_display = status_icon and status_icon or status_text
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 	def get_icon(self, status):

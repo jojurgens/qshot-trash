@@ -77,7 +77,9 @@ def set_values(self, rows):
 	# Refresh gui and end busyCursor before loading webView.
 	# It feels faster
 	self.setCursor(Qt.ArrowCursor)
+	print 'processEvents 83092'
 	QtGui.QApplication.processEvents() # hm, messes w notes?
+	print 'processEvents done'
 
 def set_webviewBABY(self, rows):
 	change_movie = False
@@ -475,7 +477,7 @@ def get_values(self):
 			continue
 
 		if v==-1:
-			v = None
+			v = None # no_value break
 		elif v == '':
 			v = None
 
@@ -563,7 +565,7 @@ def save(self, values):
 			original_value = getattr(ENTITY, k, None)
 
 			if v==-1:
-				v = None
+				v = None # no_value break
 			if v in ('',None) and original_value in ('',None):
 				continue
 			elif v != original_value:
@@ -635,7 +637,7 @@ def save_shot(self, values): # entity_type
 			original_value = getattr(ENTITY, k, None)
 
 			if v==-1:
-				v = None
+				v = None # no_value break
 			if v in ('',None) and original_value in ('',None):
 				continue
 			elif v != original_value:

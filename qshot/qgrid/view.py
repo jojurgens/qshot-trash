@@ -30,6 +30,7 @@ import menus
 CHECKBOX_BETA = False
 KEYPRESS = True
 import qshot.loggers
+NAG = qshot.loggers.annoying_logging
 
 EMIT_DATA = qshotConfig.EMIT_DATA
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
@@ -41,7 +42,7 @@ class GroupingMixin(object):
 	__logname = 'qgrid.view.GroupingMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	def setGrouping(self, columnName=None, refreshModel=True):
+	def setGrouping(self, columnName=None):#, refreshModel=True):
 		'''Set grouping to given column. Remove all grouping if columnName is None'''
 		self.__debug('')
 		#if columnName:
@@ -54,12 +55,12 @@ class GroupingMixin(object):
 		self.setIndentation(12)
 		#self.CONTROLLER.updateView(groupBy=columnName)
 
-		if refreshModel:
-			# only if called explicitely; otherwise, model already knows
-			self.model().setGrouping(columnName)
-
+##		if refreshModel:
+##			# only if called explicitely; otherwise, model already knows
+##			self.model().setGrouping(columnName)
+####			self.signal_setGrouping.emit(columnName)
 		self.expandAll()
-		self.spanAll()
+		self.spanAll(True)
 
 
 	def setTaskGrouping(self, step, what):
@@ -67,27 +68,24 @@ class GroupingMixin(object):
 		self.setGrouping('task:%s/%s'%(step, what))
 
 
-	def setGroupingOff(self, groupingHACK=False):
+	def setGroupingOff(self, groupingHACK=False, setModelShit=True):
 		self.__debug('')
 		self.groupBy = ''
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
+		self.spanAll(False)
 
 		if self.columns()._columns_[0]['name']==' ':
-			self.showColumn(' ')
-
-		self.model().setGrouping('')
-		if not groupingHACK:
-			self.CONTROLLER.updateView()
+			self.hideColumn(' ')
 
 
-	def spanAll(self):
+	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
 		self.__debug('')
 		row_count = self.model().rowCount(QtCore.QModelIndex())
 		for row in range(row_count):
-			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), True)
+			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), state)
 
 
 	def expandGroups(self, matchText=''):
@@ -404,7 +402,8 @@ class DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
-			if itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
+			if itemAt.isGroupingRow\
+			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
 				return False
 
 		if not indexAt:
@@ -584,6 +583,7 @@ class ResizeImage_mixin(object):
 
 	def printColumnWidths(self):
 		import pprint
+		#xx = dict((x,v) for x,v in self.getColumnWidths().items() if v!=0)
 		print pprint.pformat(self.getColumnWidths())
 
 	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()
@@ -977,12 +977,14 @@ class ViewBase(DragDropMixin):
 
 
 	def getSelectedIndexes(self, caller=''): # rename
-		self.__debug(caller)
+		if NAG['View.getSelected']:
+			self.__debug('')
 		return self.selectionModel().selectedRows()
 
 
 	def getSelectedItems(self): # rename
-		self.__debug('')
+		if qshot.loggers.annoying_logging['View.getSelected']:
+			self.__debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
 
@@ -1095,20 +1097,15 @@ class ViewBase(DragDropMixin):
 	    )
 		menu.setupMenu(colname)
 
-		def emit():
-			self.__signal('')
-			self.restoreDefaults.emit()
+		menu.sig_showHideColumn.connect(self.showHideColumn)
+		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
-		menu.sig_restoreDefaults.connect(emit)
-		if hasattr(menu, 'sig_showHideColumn') and  isinstance(self, TreeView):
-			menu.sig_showHideColumn.connect(self.showHideColumn)
-			menu.sig_setGrouping.connect(self.setGrouping)
-			menu.sig_setTaskGrouping.connect(self.setTaskGrouping)
-			menu.sig_sortTaskColumn.connect(self.sortTaskColumn)
-			menu.sig_setGroupingOff.connect(self.setGroupingOff)
-			menu.sig_expandGroups.connect(self.expandGroups)
-			menu.sig_collapseGroups.connect(self.collapseGroups)
-		#menu.sig_hoverCells.connect(self.setHoverCells)
+		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
+			menu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
+			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit(None))
+			menu.sig_setTaskGrouping.connect(lambda *x:self.sig_setTaskGrouping.emit(*x))
+			menu.sig_expandGroups.connect(   lambda:   self.expandGroups())
+			menu.sig_collapseGroups.connect( lambda:   self.collapseGroups())
 
 		menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
 		menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))
@@ -1176,6 +1173,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
+	signal_setGrouping = QtCore.pyqtSignal(str)
+	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	restoreDefaults = QtCore.pyqtSignal()
@@ -1405,12 +1404,15 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def onDoubleClicked(self, index):
 		# show contextMenu if required
-		columnConfig = index.internalPointer().cell(index)._columnConfig
-		if columnConfig.get('showMenuOnDoubleClick'):
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
+			return
+		if item.cell(index)._columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
 	def _onHeaderClicked(self, col, text):
-		print 'header clicked', col,  QtGui.QApplication.keyboardModifiers(), QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+		#print 'header clicked', col,  QtGui.QApplication.keyboardModifiers(), QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
 
 		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
 			code = self.columns().get(col).code

@@ -19,8 +19,9 @@ class Page(shot_page.Page):
 	    }
 	}
 
-	def _auto0000_lo00000ad(self):
-		self.load(_caller='_auto_load')
+	def _initial_load(self):
+		self.load(_caller='Sequence._initial_load')
+		self.config_page['auto_load'] = -1 # decrepate?
 
 
 

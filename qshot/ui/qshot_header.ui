@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1001</width>
-    <height>418</height>
+    <width>1150</width>
+    <height>363</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -71,13 +71,10 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
 border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="styleSheet">
-          <string notr="true">/*background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(200, 200, 200, 255), stop:1 rgba(112, 112, 112, 255));
-*/
-background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(211, 211, 211, 255), stop:1 rgba(115, 115, 115, 255));
-border-bottom-color: rgb(0, 0, 0);
-/*
-background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(88, 88,88, 255), stop:1 rgba(38, 38, 38, 255));
-*/</string>
+          <string notr="true">background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
+                                                               stop:0 rgba(220, 220, 220, 255),
+                                                               stop:1 rgba(180, 180, 180, 255));
+ border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -96,7 +93,7 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1001</width>
+            <width>1150</width>
             <height>62</height>
            </rect>
           </property>
@@ -263,16 +260,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -346,16 +343,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -366,16 +363,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -433,16 +430,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -516,16 +513,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -536,16 +533,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -603,16 +600,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -686,16 +683,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -706,16 +703,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -3364,6 +3361,9 @@ QPushButton:focus:pressed {
              </property>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_3">
+               <property name="spacing">
+                <number>0</number>
+               </property>
                <item>
                 <spacer name="spacer_windowButtons">
                  <property name="orientation">
@@ -3391,12 +3391,15 @@ QPushButton:focus:pressed {
                    <height>20</height>
                   </size>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string/>
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/gui/windows7_minimize.png</normaloff>../../../../../gui/resources/gui/windows7_minimize.png</iconset>
+                   <normaloff>../../icons/gui/windows7_minimize.png</normaloff>../../icons/gui/windows7_minimize.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -3423,12 +3426,15 @@ QPushButton:focus:pressed {
                    <height>20</height>
                   </size>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string/>
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/gui/windows7_maximize.png</normaloff>../../../../../gui/resources/gui/windows7_maximize.png</iconset>
+                   <normaloff>../../icons/gui/windows7_maximize.png</normaloff>../../icons/gui/windows7_maximize.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -3455,12 +3461,15 @@ QPushButton:focus:pressed {
                    <height>20</height>
                   </size>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string/>
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/gui/windows7_close.png</normaloff>../../../../../gui/resources/gui/windows7_close.png</iconset>
+                   <normaloff>../../icons/gui/windows7_close.png</normaloff>../../icons/gui/windows7_close.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -3486,7 +3495,7 @@ QPushButton:focus:pressed {
                <property name="sizeHint" stdset="0">
                 <size>
                  <width>22</width>
-                 <height>1</height>
+                 <height>29</height>
                 </size>
                </property>
               </spacer>
@@ -3510,19 +3519,6 @@ QPushButton:focus:pressed {
                 </spacer>
                </item>
                <item>
-                <widget class="QCheckBox" name="live_dangerously">
-                 <property name="styleSheet">
-                  <string notr="true">background-color:transparent</string>
-                 </property>
-                 <property name="text">
-                  <string>Live Dangerously</string>
-                 </property>
-                 <property name="checked">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
                 <widget class="QPushButton" name="test_db_warning">
                  <property name="font">
                   <font>
@@ -3530,6 +3526,9 @@ QPushButton:focus:pressed {
                    <weight>50</weight>
                    <bold>false</bold>
                   </font>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">color:red</string>
@@ -3688,7 +3687,7 @@ QPushButton:hover{color:orange;}</string>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>:/gui/icons/previous.png</normaloff>:/gui/icons/previous.png</iconset>
+              <normaloff>../../icons/icons/arrow/chrome_left.png</normaloff>../../icons/icons/arrow/chrome_left.png</iconset>
             </property>
             <property name="flat">
              <bool>true</bool>
@@ -3717,7 +3716,7 @@ QPushButton:hover{color:orange;}</string>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>:/gui/icons/next.png</normaloff>:/gui/icons/next.png</iconset>
+              <normaloff>../../icons/icons/arrow/chrome_right.png</normaloff>../../icons/icons/arrow/chrome_right.png</iconset>
             </property>
             <property name="flat">
              <bool>true</bool>
@@ -8690,30 +8689,6 @@ QPushButton:focus:pressed {
            </spacer>
           </item>
           <item>
-           <widget class="QPushButton" name="pushButton">
-            <property name="maximumSize">
-             <size>
-              <width>20</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
-}
-QPushButton:hover{color:orange;}</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-            <property name="icon">
-             <iconset>
-              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QPushButton" name="projectButton">
             <property name="font">
              <font>
@@ -8741,6 +8716,9 @@ QPushButton:hover{color:orange;}</string>
               <height>16777215</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -8753,6 +8731,33 @@ QPushButton:hover{color:orange;}</string>
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QPushButton" name="pushButton">
+            <property name="maximumSize">
+             <size>
+              <width>20</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton{
+               color:rgb(64,64,64);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -8760,9 +8765,9 @@ QPushButton:hover{color:orange;}</string>
      </widget>
     </item>
     <item>
-     <widget class="QFrame" name="frame_2">
+     <widget class="QFrame" name="url_frame">
       <property name="frameShape">
-       <enum>QFrame::StyledPanel</enum>
+       <enum>QFrame::NoFrame</enum>
       </property>
       <property name="frameShadow">
        <enum>QFrame::Raised</enum>
@@ -9026,7 +9031,9 @@ QPushButton:hover{color:orange;}</string>
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="icons_gui/gui.qrc"/>
+ </resources>
  <connections>
   <connection>
    <sender>window_closeButton</sender>

@@ -1033,4 +1033,155 @@ class Controller(object):
 
 
 class Model:
-	def data():
+	def data(self, index, role):
+		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
+		``Cell`` referred to by the ``index`` (*QModelIndex*).
+
+		This only implements ``Qt.DisplayRole`` and ``Qt.EditRole``. All other
+		functionality (colors, fonts, aligment, etc) that is usually handled by
+		this method are implemented in the delegates.
+		'''
+		if qshot.loggers.annoying_logging['Model.data']:
+			self.__nag(self._call_counter['data'])
+			self._call_counter['data'] += 1
+
+		if not index.isValid(): # qt
+			return None
+
+		colNum = index.column()
+
+
+##		if role not in (Qt.DisplayRole,
+##				        Qt.EditRole,
+##				        Qt.FontRole,
+##				        Qt.TextAlignmentRole,
+##				        Qt.BackgroundRole,
+##				        Qt.ForegroundRole,
+##				        Qt.ToolTipRole,
+##				        Qt.DecorationRole,
+##				        Qt.SizeHintRole,
+##				        Qt.CheckStateRole):
+		if role not in (Qt.DisplayRole,
+				        Qt.EditRole,
+				        Qt.ToolTipRole,
+				        Qt.DecorationRole):
+			return None
+
+		dark = self.dark
+
+		#-----------------------------------------------------------------------
+		# avoid thousands of calls to self.getItem
+		## item = self.getItem(index) # qt
+		if index.isValid():
+			item = index.internalPointer()
+			if not item:
+				item = self.rootItem
+		else:
+			item = self.rootItem
+		#-----------------------------------------------------------------------
+
+		data = item.data(colNum)
+# 2014-07-12 grouping repair
+##		if isinstance(data,  dict):
+##			return None  # grouping trouble #4934
+
+		if not data or data=='[No data]': # probably new row
+			if role == Qt.DisplayRole:
+				return '...'
+			if role == Qt.EditRole:
+				return ''
+			return None
+
+		# font
+##		if role == Qt.FontRole:
+##			return data['font']
+
+		"""
+		if role == Qt.TextAlignmentRole:
+			return data['align']
+
+		if role == Qt.DecorationRole:# and data['icon']:
+			# Load image. Note that this is never reached (model.data is never
+			# called with DecorationRole) if there's an image delegate for the
+			# column in question
+			return data['icon']
+
+		# thumbnail size
+		if role==Qt.SizeHintRole:
+			return QtCore.QSize(60, 20)
+		"""
+
+
+		"""
+		# Disable rows - VERY temp hack: if enableRow checkBox is off, disable row
+		# maybe: checkBox ALWAYS in first column
+		# use enableRow flag - maybe have list of rows, but prolly gotta update on sorting
+		rowEnabled = True
+		if role in (Qt.BackgroundRole, Qt.ForegroundRole):
+			if self.config['rowCheckBox'] and colNum != 0 \
+			   and index.internalPointer().itemData[0][TEXTKEY] is False:
+				rowEnabled = False
+			# do not disable enable checkbox column or thumbnail column
+		"""
+
+
+##		# text color
+##		if role == Qt.ForegroundRole:
+##			#if not rowEnabled:
+##			#	return (QGRID_CONFIG.namedColors['lightGray'],QGRID_CONFIG.namedColors['darkGray'])[dark]
+##
+##			if data['textColor']:
+##				return data['textColor'][dark]
+##			else:
+##				return None
+
+
+##		# cell color
+##		if role == Qt.BackgroundRole:
+##			# if standard theme, Qt figures out the colors on its own
+##			# If dark theme, return alternating dark and darker colors
+##			rowNum = index.row()
+##			if data['backgroundColor']:
+##				if rowNum%2==0:
+##					return data['backgroundColor'][0][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][0][dark]))
+##				else:
+##					return data['backgroundColor'][1][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][1][dark]))
+##
+##			elif dark:
+##				if rowNum%2==0:
+##					return QGRID_CONFIG2.colors['rowDark']
+##				else:
+##					return QGRID_CONFIG2.colors['rowLight']
+
+		# tooltip
+		if role == Qt.ToolTipRole:
+			if guiConfig.fancy_tooltip2:
+				self.areaTip.showItemTip(self.VIEW, index)
+			elif guiConfig.fancy_tooltip2:
+				if data['_columnConfig']['showTooltip']:
+					return data['tooltip']
+			elif data['tooltip']:
+				return data['tooltip']
+			else:
+				return ''
+##			if callable(data['tooltip']):
+##				# For time consuming operations, Data may simply set a fields's
+##				# config to a function, so that we delay it until it is actually
+##				# requested. This speeds up the initial load.
+##				value = data['tooltip'](data['value'])
+##				# The result of the function call is used from this point on,
+##				# until Data is refreshed.
+##				data['tooltip'] = value
+##			return data['tooltip']
+
+		if role == Qt.DisplayRole:
+			# The actual text that will be shown in the field
+			return data['value_display']
+
+		if role == Qt.EditRole:
+			# The data to show when editing the field
+			#return QtCore.QVariant(data['value_edit'])
+			return data.get('value_edit', data.get('value'))
+
+
+		return None

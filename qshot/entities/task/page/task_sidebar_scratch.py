@@ -28,7 +28,7 @@ def add_BREAKDOWN_days_fucketi(self):
 ##			task = [t for t in row['sourcedata']['tasks'] if t['step'] == 'breakdown']
 ##			if task:
 ##		ids = [row['sourcedata']['id'] for row in self.selected]
-##		reload(save)
+##		re load(save)
 ##		#save.set_multi_value('Task', ids, key, value)
 
 	#  lambda x, y=i: save_day(y),
@@ -54,7 +54,6 @@ def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button
 	if text:
 		if set_clear_filters_button:
 			set_clear_filters(sidebar, force_on=True)
-
 	else:
 		if set_clear_filters_button:
 			set_clear_filters(sidebar)
@@ -263,25 +262,15 @@ class BuildBoxQuery(object):
 		            exclude_omitted = False)
 
 		#self.query_old = find_shots.find_tasks(**args)
-		self.query_new = api_task.find(**args)
+		query_result = api_task.find(api_version=1, **args)
 
 		if self._debug_printing:# or self.what == 'users':
-			self.query_new.print_(separator=None)
+			query_result.print_(separator=None)
 
-		self.records = self.query_new.extract()
-		#records2 = API_QUERY.extract()
-
-##		if len(self.records) != len(records2):
-##			prinxt '^'*80
-##			prinxt 'QUERY MISMATCH'
-##			prinxt 'OLD:'
-##			self.query.print_(separator=None)
-##			prinxt '\nNEW:'
-##			API_QUERY.print_(separator=None)
-##			prinxt len(self.records), len(records2)
-##			prinxt u'~'*80
-
-#		return self.records
+		if isinstance(query_result, dict) and query_result.get('api_version'):
+			self.records = query_result['data']
+		else:
+			self.records = query_result.extract()
 
 		result = self._cleanup_results(self.records)
 		return result

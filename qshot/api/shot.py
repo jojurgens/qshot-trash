@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
@@ -26,11 +27,13 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 def find(*args, **kwargs):
-	if CONFIG.IS_DEV:
-		import qshot.api.find as api_find
-		return api_find.find('Shot', *args, **kwargs)
-	else:
-		return _find(*args, **kwargs)
+	import qshot.api.find as api_find
+	return api_find.find('Shot', *args, **kwargs)
+##	if kwargs.get('api2'):
+##		import qshot.api.find as api_find
+##		return api_find.find('Shot', *args, **kwargs)
+##	else:
+##		return _find(*args, **kwargs)
 
 
 def create(
@@ -76,8 +79,8 @@ def create(
 
 	return ENTITY
 
-if __name__=='__main__':
-	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
+##if __name__=='__main__':
+##	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
 
 def _find(conditions = None,  # args to queryset
          #dates      = None,
@@ -116,7 +119,10 @@ def _find(conditions = None,  # args to queryset
 	for k, v in initial_args.items():
 		if k == 'kwargs':
 			continue
-		elif v == -1: # 2014-06-22 exclude -1 args immediately
+		elif v == -1: # no_value break
+			'no_value break'
+			continue
+		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
@@ -153,7 +159,7 @@ def _find(conditions = None,  # args to queryset
 			QUERY_ARGS['expressions'].append(
 				    TABLE.shot_id == ARGS['shot'])
 
-##	if ARGS['project']  == -1:
+##	if ARGS['project']  == ----1:
 ##		ARGS['project'] = None
 ##	if ARGS['project']:
 ##		ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
@@ -214,7 +220,6 @@ def _find(conditions = None,  # args to queryset
 	# --------------------------------------------------------------------------
 	if ENTITY_TYPE == 'Task' and ARGS['dates']:
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		#reload(query)
 		date_query = query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query.query
@@ -281,9 +286,3 @@ def _check_records(records):
 		return records
 	else:
 		raise TypeError("'records' must be dict or list")
-
-if __name__=='__main__':
-	# todo: move version_latest to queryset
-	shots = find(project='rulletrappen', master_versions='render')
-	for s in shots:
-		print s, s.edit_in, s.edit_out, s.version_latest

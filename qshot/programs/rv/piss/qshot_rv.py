@@ -1,194 +1,208 @@
-import sip
-sip.setapi(u'QDate', 2)
-sip.setapi(u'QDateTime', 2)
-sip.setapi(u'QString', 2)
-sip.setapi(u'QTextStream', 2)
-sip.setapi(u'QTime', 2)
-sip.setapi(u'QUrl', 2)
-sip.setapi(u'QVariant', 2)
+from rv import rvtypes, extra_commands, commands
+import sys, pprint
+import __main__
 
-import PyQt4
+"""
+Rv uses Qt 4.8.5, but there appears to be no installers anywhere for that version of PyQt.
+
+We have a very advanced QTreeView as part of our inhouse toolset. Loading
+this in Rv - with PySide or PyQt, crashes Rv almost immediately. This works
+fine inside Maya, Nuke and Hiero.
+
+There appars to be no way of getting hold of the QMainWindow in PySide
+(at least on Windows), so can't dock widgets. See
+https://bugreports.qt-project.org/browse/PYSIDE-28
+
+The most obvious use to us would be to be able to load combine our PyQt based Rv inside our PyQt based
+asset management system, for viewing renders, playblasts etc (of course we would actually load our sys.
+My general impression is that whereas getting ourPyQt guis to work in Hiero
+
+I personally dislike the glossy black palette and/or stylesheet that Rv uses.
+Ive been tying to get rid of it, but is so oggly
+
+"""
+import os, sys # sys.version
+import __main__
+##if os.path.exists(r'D:\sync\S\python_modules'):
+##	sys.path.insert(0, r'D:\sync\S\python_modules\PyQt_4.8.3-Qt_4.7.1_Maya')
+##	sys.path.insert(1, r'D:\sync\S\python_modules')
+##else:
+##	sys.path.insert(0, r'S:\python_modules\PyQt_4.8.3-Qt_4.7.1_Maya')
+##	sys.path.insert(1, r'S:\python_modules')
+
+sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\python_more_shit')
+sys.path.insert(1, r'D:\sync\S\python_modules')
+
+sys.path.insert(2, 'C:\qvisten_pipeline\qshot-dev')
+print 'Added that shit'
+print 'Added that shit'
+
 import MySQLdb
-from PyQt4 import QtGui, QtCore
 
-try:
-	from rv.rvtypes import MinorMode
-except:
-	class MinorMode(QtGui.QMainWindow):
-		def init(self, *args):
-			pass
-		def toggleWidget(self):
-			pass
+if 0:
+	import sip
+	sip.setapi(u'QDate', 2)
+	sip.setapi(u'QDateTime', 2)
+	sip.setapi(u'QString', 2)
+	sip.setapi(u'QTextStream', 2)
+	sip.setapi(u'QTime', 2)
+	sip.setapi(u'QUrl', 2)
+	sip.setapi(u'QVariant', 2)
+	from PyQt4 import QtGui, QtCore
+	__main__.QT_VERSION = 'PyQt4'
+else:
+	from PySide import QtGui, QtCore
+	__main__.QT_VERSION = 'PySide'
 
-#import qshot.entities.task.page.task_sidebar as task_sidebar
-import qshot.gui.main as gui
+import qshot.qt
+print qshot.qt.__version__
 
-class HelloRV(MinorMode):
-##	        self.init("py-mystuff-mode",
-##                  [ ("key-down-->", self.faster, "speed up fps"),
-##                    ("key-down--<", self.slower, "slow down fps") ],
-##                  None,
-##                  [ ("MyStuff",
-##                     [ ("Increase FPS", self.faster, "=", None),
-##                       ("Decrease FPS", self.slower, "-", None)] )] )
+if 1:
+	try:
+		import wing
+	except:
+		pass
+
+class ExportGui(QtGui.QDockWidget):
+	def __init__(self):
+		QtGui.QDockWidget.__init__(self, None)
+		import qshot.apps.export_movie.gui as gui
+		self.window = gui.ExportMovieWindow()
+		self.setWidget(self.window)#.gui.scrollAreaWidgetContents)
+
+class QshotPanel(QtGui.QDockWidget):
+	def __init__(self):
+		import MySQLdb
+		import qshot.loggers
+		qshot.loggers.start()
+		QtGui.QDockWidget.__init__(self, None)
+		import qshot.gui.main as gui
+		self.window = gui.QshotWindow()
+		self.setWidget(self.window)#.gui.scrollAreaWidgetContents)
+
+
+class QgridGui(QtGui.QDockWidget):
+	def __init__(self):
+		QtGui.QDockWidget.__init__(self, None)
+		from qshot.qgrid.controller import Controller
+		grid = Controller(None,
+				          lazy = False,
+				          name = 'asdfasf',
+				          app_id = ['asdfasd', 'asdfasdf'],
+				          columnConfig = [{'code': 'a'}, {'code': 'b'}],
+				          data = [{'a': 'a1', 'b': 'b1'},
+				                  {'a': 'a2', 'b': 'b2'},
+				                  {'a': 'a3', 'b': 'b3'},
+				                  {'a': 'a1', 'b': 'b1'}])
+		self.setWidget(grid.gridView)
+
+
+class QtRv(rvtypes.MinorMode):
 
 	def __init__(self):
-		MinorMode.__init__(self)
-		#QtGui.QApplication.instance().dark = True
+		rvtypes.MinorMode.__init__(self)
+		self._exportGui = None
+		self._qgridGui = None
+		self._qshotPanel = None
+		self.window = None
 
-		self.init("HelloRV", None, [("key-down--X", self.toggleWidget, "X Key")])
-		print("HelloRV", None, [("key-down--X", self.toggleWidget, "X Key")])
+		# get the top level window, in order to dock things
+		# this doesnt seem to work in PySide
+		for w in QtGui.QApplication.topLevelWidgets():
+			if "QMainWindow" in str(w):
+				self.window = w
+##		# seriously, there doesnt apppear to be any way
+##		if not self.window:
+##			widgets =  [w for w in QtGui.QApplication.topLevelWidgets()
+##			            if "QWidget" in str(w)]
+##			self.window = widgets[0]
 
-##		top_level_widgets = QtGui.QApplication.topLevelWidgets()
-##		self.main_window = None
-##		for widget in top_level_widgets:
-##			if isinstance(widget, QtGui.QMainWindow):
-##				self.main_window = widget
-##
-##
-##		self.dock_left = QtGui.QDockWidget(self.main_window)
-##		self.main_window.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.dock_left)
-##		self.dock_left.show()
-##
-##		layout = QtGui.QVBoxLayout(self.dock_left)
-##		self.dock_left.setLayout(layout)
-##		label = QtGui.QLabel("Fitte")
-##		layout.addWidget(label)
-##
-##		#QSHOT.set_page(QSHOT.config_global.initial_project,'Task')
+		self.init(name="QtRv",
+				  globalBindings = None,
+				  #overrideBindings=[("key-down--F", self.toggleDialog, "F"),
+				  #                  ("before-session-deletion", self.shutdown, "")],
+				  overrideBindings = None,
+				  menu = [
+				      ("Qvisten", [("Always on Top", setAlwaysOnTop, "", None)]),
+				      ("Qvisten", [("Qshot", self.toggleQshot, "", None)]),
+				      ("Qvisten", [("Export Movies", self.toggleExportGui, "f", None)]),
+				      ("Qvisten", [("QGrid Demo", self.toggleQgridGui, "", None)])
+				      ],
+				  sortKey = None,
+				  ordering = 0)
 
+	def shutdown(self, event):
+		self.deactivate()
 
-		##	def show(self):
-##		self.RV_WIDGET = QtGui.QWidget()
-##		layout = QtGui.QVBoxLayout()
-##		self.RV_WIDGET.setLayout(layout)
-##		page = self.current_page()
-##		#page.tear_off_grid(layout)
-##		layout.addWidget(page.view().parent())
-##		layout.addWidget(page.sidebar)
-##		layout.addWidget(page.sidebar)
-##		self.RV_WIDGET.show()
-##		QtGui.QApplication.processEvents()
-##		super(RvQshot, self).show()
+	def setAlwaysOnTop(self):
+		self.a = 1
+		print 239393
+		self.window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowStaysOnTopHint)
 
-##		#widget = QtGui.QWidget()
-##		#self.setCentralWidget(widget)
-##		self.sidebar = task_sidebar.SideBar(self.main_window,
-##			                        config_page={'projectname':
-##			                                     'test', 'name':'kkdkdk',
-##			                                     'page_type':'dkdkdkd'})
-##		#layout.addWidget(self.sidebar)
+	def toggleExportGui(self, event):
+		if not self._exportGui:
+			self._exportGui = ExportGui()
+			if self.window:
+				self.window.addDockWidget(QtCore.Qt.RightDockWidgetArea, self._exportGui)
+			else:
+				self._exportGui.window.show()
 
-	def toggleWidget(self, event):
-		return
-		if self.dock_left.isHidden():
-			print 'SHOW'
-			self.QSHOT = gui.QshotWindow()
-			self.PAGE = self.QSHOT.current_page()
-			self.dock_left.setWidget(PAGE)
-			self.dock_left.show()
+		if self._exportGui.isVisible():
+			self._exportGui.hide()
 		else:
-			print 'HIDE'
-			self.dock_left.close()
+			self._exportGui.show()
+
+	def toggleQgridGui(self, event):
+		if not self._qgridGui:
+			self._qgridGui = QgridGui()
+			if self.window:
+				self.window.addDockWidget(QtCore.Qt.RightDockWidgetArea, self._qgridGui)
+			else:
+				self._qgridGui.show()
+
+		if self._qgridGui.isVisible():
+			self._qgridGui.hide()
+		else:
+			self._qgridGui.show()
+
+	def toggleQshot(self, event):
+		if not self._qshotPanel:
+			self._qshotPanel = QshotPanel()
+			if self.window:
+				self.window.addDockWidget(QtCore.Qt.RightDockWidgetArea, self._qshotPanel)
+			else:
+				self._qshotPanel.show()
+
+		if self._qshotPanel.isVisible():
+			self._qshotPanel.hide()
+		else:
+			self._qshotPanel.show()
 
 
+def createMode():
+	return QtRv()
 
-##class RvQshot(main.QshotWindow):
-##	def show(self):
-##		self.RV_WIDGET = QtGui.QWidget()
-##		layout = QtGui.QVBoxLayout()
-##		self.RV_WIDGET.setLayout(layout)
-##		page = self.current_page()
-##		#page.tear_off_grid(layout)
-##		layout.addWidget(page.view().parent())
-##		layout.addWidget(page.sidebar)
-##		layout.addWidget(page.sidebar)
-##		self.RV_WIDGET.show()
-##		QtGui.QApplication.processEvents()
-##		super(RvQshot, self).show()
+def setAlwaysOnTop(*x):
+	for w in QtGui.QApplication.topLevelWidgets():
+		if "QMainWindow" in str(w):
+			w.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowStaysOnTopHint)
 
-if __name__=='__main__':
-	#from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication([])
-	#QtGui.QApplication.instance().dark = True
-	#applyScheme(app)
-	gui = HelloRV()
-	#gui.set_project('rulletrappen')
-	#gui.pages.set_page('rulletrappen', 'Shot')
-	gui.show()
-	app.exec_()
 
+##
+##	def addDockWidget(self, dockWidget):
+##		for w in QtGui.QApplication.topLevelWidgets():
+##			if "QMainWindow" in str(w):
+##				self.window.addDockWidget(QtCore.Qt.RightDockWidgetArea, dockWidget)
+##
+####				w.setPalette(QtGui.QPalette())
+####				try:
+####					import qshot.qt.darkscheme as dark
+####					dark.applyScheme(w)
+####				except:
+####					pass
 
 
 """
-import os, sys, time
-from socket import gethostname
-print sys.api_version
-
-class SwallowStdOut:
-	def write(self, string):
-		pass
-	def close(self):
-		pass
-	def flush(self):
-		pass
-logdir = os.path.dirname(__file__)
-
-logdir = os.path.dirname(__file__) # qshot.__version__
-fname =  '%s/qshot_rv_XXX_%s.txt' %\
-    (logdir, time.strftime("%Y-%m-%d %I-%M%p"))
-sys.stdout = open(fname.replace('XXX', 'stdout'), 'w')
-sys.stderr = open(fname.replace('XXX', 'stderr'), 'w')
-
-#import wing
-
-sys.path.append(r'C:\Program Files\Tweak\RV-4.0.9-64')
-sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0')
-import struct
-print 'strict', struct.calcsize("P") * 8
-
-print 'fisse'
-print '\n'.join(sys.path)
-import PyQt4
-print 'PyQt4', PyQt4
-import MySQLdb
-print MySQLdb
-from PyQt4 import QtGui, QtCore, Qt
-print QtGui
-from rv import rvtypes
-
-import qshot.gui.qshot_rv as qshot_rv
-
-####class HelloRV(rvtypes.MinorMode):
-####    def __init__(self):
-####        rvtypes.MinorMode.__init__(self)
-####        self.init("HelloRV", None, [("key-down--X", self.toggleWidget, "X Key")])
-####        top_level_widgets = QtGui.QApplication.topLevelWidgets()
-####        self.main_window = None
-####        for widget in top_level_widgets:
-####            if isinstance(widget, QtGui.QMainWindow):
-####                self.main_window = widget
-####        self.dock_left = QtGui.QWidget(self.main_window)
-####        layout = QtGui.QVBoxLayout(self.dock_left)
-####        self.dock_left.setLayout(layout)
-####        label = QtGui.QLabel(" ")
-####        layout.addWidget(label)
-####        #self.main_window.addDockWidget(QtCore.Qt.RightDockWidgetArea, self.dock_left)
-####        #self.dock_left.close()
-####        self.dock_left.show()
-####    def toggleWidget(self, event):
-####        if self.dock_left.isHidden():
-####            print 'SHOW'
-####            self.dock_left.show()
-####        else:
-####            print 'HIDE'
-####            self.dock_left.close()
-
-def createMode():
-	return qshot_rv.HelloRV()
-
-
-'''
 Create the package.
 
 The RvPckg is simply a zip file with the extension rvpck. Why not call it zip then?
@@ -205,10 +219,4 @@ standard Python install, that folder is not part of the sys.path,. So you
 need to add it manually if you want to put PyQt/PySide there, like youre
 supposed to do.
 
-'''
-
-
-if __name__=='__main__':
-	import os
-	os.startfile(r"C:\Program Files\Tweak\RV-4.0.9-64\bin\rv.exe")
 """

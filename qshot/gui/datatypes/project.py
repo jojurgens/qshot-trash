@@ -99,6 +99,7 @@ class ProjectTypeCell(Cell):
 	pixmaps = {}
 
 	def set_data(self):
+		tm = time.time()
 		data = self._celldata
 		self.value = data and data or ''
 		self.value_sort = self.value
@@ -110,6 +111,10 @@ class ProjectTypeCell(Cell):
 			self.pixmap = self.PIXMAP(img)
 		else:
 			self.pixmap = ''
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 	def PIXMAP(self, img):
 		if img not in self.pixmaps:
@@ -168,6 +173,7 @@ class ProjectFileCountCell(Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 
 def get_icon(type, what):

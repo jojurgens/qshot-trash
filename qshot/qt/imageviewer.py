@@ -798,9 +798,11 @@ class MainWindow(QtGui.QWidget):
 
 	def __init__(self, parent, images, startAt=0,
 	             closeOnEscapePressed=False,
-	             launchNewOnDoubleClick=False):
+	             launchNewOnDoubleClick=False,
+	             app_id=None):
 		""":param QPixmap pixmap: |QPixmap| to display"""
 		self.images = images
+		self._app_id = app_id
 		self.currentImage = startAt
 		self.closeOnEscapePressed = closeOnEscapePressed
 
@@ -814,7 +816,6 @@ class MainWindow(QtGui.QWidget):
 
 		self._imageViewer = ImageViewer(self, self.images[startAt], "View 1")
 		self.toolbar = ToolBar(self, self._imageViewer)
-
 
 		self.setWindowTitle(os.path.basename(self.images[startAt]))
 		layout.addWidget(self.toolbar)
@@ -961,27 +962,35 @@ class MainWindow(QtGui.QWidget):
 
 	def writeSettings(self):
 		"""Write application settings."""
-		settings = QtCore.QSettings('qshot','imageViewer')
-		#settings.beginGroup('imageViewer')
-		settings.setValue('imageViewer_pos', self.pos())
-		settings.setValue('imageViewer_size', self.size())
-		#settings.setValue('windowgeometry', self.saveGeometry())
-		#settings.setValue('windowstate', self.saveState())
-		#settings.endGroup()
+		if self._app_id:
+			settings = QtCore.QSettings(*self._app_id)
+			settings.beginGroup('imageViewer')
+			settings.setValue('imageViewer_pos', self.pos())
+			settings.setValue('imageViewer_size', self.size())
+			#settings.setValue('windowgeometry', self.saveGeometry())
+			#settings.setValue('windowstate', self.saveState())
+			settings.endGroup()
 
 	def readSettings(self):
 		"""Read application settings."""
-		settings = QtCore.QSettings('qshot','imageViewer')
-		#settings.beginGroup('imageViewer')
-		pos = settings.value('imageViewer_pos', QtCore.QPoint(200, 200))
-		size = settings.value('imageViewer_size', QtCore.QSize(800, 800))
-		self.move(pos)
-		self.resize(size)
-##        if settings.contains('windowgeometry'):
-##            self.restoreGeometry(settings.value('windowgeometry'))
-##        if settings.contains('windowstate'):
-##            self.restoreState(settings.value('windowstate'))
-		#settings.endGroup()
+		return
+##		if self._app_id:
+##			settings = QtCore.QSettings(*self._app_id)
+##			settings.beginGroup('imageViewer')
+##			pos  = settings.value('imageViewer_pos',  QtCore.QPoint(200, 200))
+##			size = settings.value('imageViewer_size', QtCore.QSize(800, 800))
+##			try:
+##				self.move(pos)
+##				self.resize(size)
+##			except:
+##				print 'Applying saved settings failed:'
+##				print repr(err)
+##			settings.endGroup()
+####        if settings.contains('windowgeometry'):
+####            self.restoreGeometry(settings.value('windowgeometry'))
+####        if settings.contains('windowstate'):
+####            self.restoreState(settings.value('windowstate'))
+##		#settings.endGroup()
 
 ##def main():
 ##    """Test app to run from command line.

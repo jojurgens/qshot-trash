@@ -1,4 +1,3 @@
-# git merge what the fuck
 from qshot.sql.model import sq, Shot,Playlist,Playlistentry
 
 

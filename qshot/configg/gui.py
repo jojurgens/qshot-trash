@@ -5,6 +5,9 @@ class UserError(Exception):
 class DatabaseError(BaseException):
 	pass
 
+
+CUSTOM_STYLESHEETS = True
+
 print_calls = {
     'startup': False,
     'api.query/args': False,
@@ -12,9 +15,7 @@ print_calls = {
 }
 sql_echo = False
 sql_echo_updates = False
-
 note_space = True
-
 
 default_page_config = {
     'auto_load': False,
@@ -52,6 +53,8 @@ def get_gui_config(page_type, project, what, **kwargs):
 	if what=='solan_sidebar_hack'\
 		and page_type=='Shot' and project['code'] in ('solan2_animatic35','solan2_animatic2','solan2_animatic4'):
 		return True
+	if what=='main_area_tabs_for_fucks_sake':
+		what
 	if what=='main_area_tabs_for_fucks_sake'\
 	   and 'solan' in project['code']\
 	   and page_type=='Shot':

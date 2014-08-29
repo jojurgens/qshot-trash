@@ -59,7 +59,6 @@ class SideBar(sidebar.SideBar):
 		acc['asset_subtype'] = ADD('asset_subtype', 'SubType',   box['asset_subtype'], False)#settings['collapse_state'][boxname])
 		acc['taskfilters']   = ADD('taskfilters', 'Task Filters',box['taskfilters'], False)#settings['collapse_state'][boxname])
 
-
 		# hide if not using subtype with this project
 		prj_w_subtypes = api_asset.AssetCache().get_projects_with_subtypes()
 		if self._projectname and self._projectname not in prj_w_subtypes:
@@ -210,7 +209,7 @@ class Box_FilterColumn(sidebar.Box):
 			label = QtGui.QLabel(self)
 			self.all_shit.append((lay, cb, spacer, label))
 
-			cb.setText(entry['value'])
+			cb.setText(entry['value'] or '')
 			cb.clicked[bool].connect(self.changed)
 
 			self.checkboxes[entry['value']] = cb

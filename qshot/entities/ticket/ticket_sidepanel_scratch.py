@@ -12,7 +12,7 @@ def reload_all(self, current_note_id=-1):
 		return
 	# just fetch all notes again
 	# tightly copupled hackshit
-	if current_note_id==-1:
+	if current_note_id==-1: # no_value break
 		current_selection = self.GRID.view2().getSelected()
 		if current_selection:
 			current_note_id = current_selection[0].sourcedata['id']

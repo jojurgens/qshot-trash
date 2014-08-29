@@ -35,7 +35,7 @@ import qshot.loggers
 
 import qshot.config
 import qshot.configg.gui as config_gui
-WHITE = config_gui.SCHEME=='white'
+WHITE = config_gui.SCHEME=='light'
 from qshot.configg.gui import look
 COLORS = look['colors']['accordion']
 
@@ -610,8 +610,11 @@ class AccordionItem(QGroupBox):
 	def showClearButton(self):
 		return self._showClearButton
 
-	def setShowClearButton(self, state):
+	def setShowClearButton(self, state, repaint=False):
 		self._showClearButton = state
+		if repaint:
+			self.repaint()
+
 
 	def setCollapsed( self, state = True ):
 		self.__debug(str(state))

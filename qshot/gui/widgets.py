@@ -132,7 +132,7 @@ class EntityCombo(QtGui.QComboBox):
 		idx = self.currentIndex()
 		if self.first_empty:
 			idx -= 1
-		if idx == -1:
+		if idx == -1:#ok
 			return None
 		data = self.data[idx]
 		#if 'ID' in data:
@@ -147,12 +147,12 @@ class EntityCombo(QtGui.QComboBox):
 			
 		data_by_code = dict((d['code'], d) for d in self.data)
 		if value in data_by_code:
-			qth.setValue(self, data_by_code[value]['name'], blockSignals)
+			qth.setComboValue(self, data_by_code[value]['name'], blockSignals)
 			return
 		elif 'name' in self.data[0].keys():
 			data_by_name = dict((d['name'], d) for d in self.data)
 			if value in data_by_name:
-				qth.setValue(self, data_by_name[value], blockSignals)
+				qth.setComboValue(self, data_by_name[value], blockSignals)
 				return
 		print ValueError(value)
 
@@ -415,6 +415,7 @@ class StepCombo(QtGui.QComboBox):
 		self.__debug('')
 		self.page_type = page_type
 
+		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(78)
@@ -427,18 +428,6 @@ class StepCombo(QtGui.QComboBox):
 			layout.addWidget(self)
 
 		self.fill(steps)
-		self.setStyleSheet("""
-				        QComboBox {
-				           background-color: transparent;
-
-				        }
-		                QComboBox::hover {
-		                    background: rgb(68,68,68);
-		                 }
-
-		                QAbstractItemView {
-		                     border: 1px solid rgb(28,28,28);
-		                 }""")
 
 	def fill(self, steps):
 		self.steps = steps
@@ -448,9 +437,18 @@ class StepCombo(QtGui.QComboBox):
 			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
 			self.addItem('')
 		#self.addSe
-		for step in steps:
+		for i, step in enumerate(steps):
 			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
+			if step.code=='date':
+				self.setItemData(i, ("Always play the newest version. If an anim blast "
+				                     "is newer than a render, for example, the anim "
+				                     "blast will be played."), Qt.ToolTipRole)
+			if step.code=='step':
+				self.setItemData(i, ("Always play the version that exists for the highest step. "
+				                     "If there's a new, approved Anim blast, and an old, "
+				                     "rejected render, the render will still be played."), Qt.ToolTipRole)
+
 
 	tooltips = {
 	    'date': ("Always play the newest version. If an Anim blast "
@@ -471,7 +469,7 @@ class StepCombo(QtGui.QComboBox):
 		self.setStatusTip(tip)
 
 		if step.lower() in ('date','status', 'step'):
-			qth.setValue(self, step.capitalize(), True)
+			qth.setComboValue(self, step.capitalize(), True)
 			return
 
 		if isinstance(step, basestring):

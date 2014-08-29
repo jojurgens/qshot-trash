@@ -34,7 +34,6 @@ NUM_FRAMES = 0
 
 #import qshot.programs.loggers as loggers
 import qshot.loggers as loggers
-reload(loggers)
 _LOGNAME = loggers.get_logname(__file__)
 LOG = loggers.register_logger(_LOGNAME).debug
 

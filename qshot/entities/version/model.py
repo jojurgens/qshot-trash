@@ -3,6 +3,7 @@
 import os
 import sqlalchemy
 from sqlalchemy import not_, or_, and_
+import qshot
 from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
@@ -108,11 +109,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		super(Version, self).__init__(_dont_set_code=True, **kwargs)
 
 
-	def get(self, key, default=-666666666):
+	def get(self, key, default=qshot.NO_VALUE):
 		if key=='missing':
 			# temp hack for backwards compatibility
 			return self._missing_frames in (None, '')
-		if default==-666666666:
+		if default==qshot.NO_VALUE:
 			return self.__dict__[key]
 		return self.__dict__.get(key, default)
 
@@ -154,11 +155,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		return value
 
 	@classmethod
-	def find(cls, *filters):
+	def find(cls, *filters, **kwargs):
 		import sqlalchemy.sql.expression
 		if not all([isinstance(f, sqlalchemy.sql.expression._BinaryExpression) for f in filters]):
 			raise TypeError('expected sqlalchemy sql expression')
-		return super(Version, cls).find(*filters)
+		return super(Version, cls).find(*filters, **kwargs)
 
 
 	@classmethod

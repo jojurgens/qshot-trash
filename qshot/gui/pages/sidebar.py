@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-from qshot.qt import QtGui, QtCore, Qt
+import qshot
+from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
@@ -12,6 +13,7 @@ import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
+NAG = qshot.loggers.annoying_logging['Version.column']
 
 # page
 class SideBar(stateful.StatefulScrollArea):
@@ -19,10 +21,13 @@ class SideBar(stateful.StatefulScrollArea):
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
+	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug \
+	    if NAG else lambda *x: x
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
 		self.DICT = self.__dict__
+		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
 		if CONFIG.BETA_DELAYED_BUILD:
 			self.CALLBACK_WHEN_BUILT = None
@@ -40,12 +45,12 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def leaveEvent(self, event):
-		self.__debug('')
+		self.__debug2('')
 		self._set_box_height()
 
 
 	def build(self):
-		self.__debug('')
+		self.__debug2('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -64,7 +69,7 @@ class SideBar(stateful.StatefulScrollArea):
 			self.build_widgets()
 
 	def build_widgets(self):
-
+		self.__debug2('')
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
 		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
@@ -87,13 +92,13 @@ class SideBar(stateful.StatefulScrollArea):
 		return self.get_filters('SideBar.has_filters') != {}
 
 
-	def _emit_filters_changed(self):
-		self.__debug2('')
+	def _emit_filters_changed(self, *x):
+		self.__debug('')
 		self.sidebar_filters_changed.emit()
 
 
 	def _set_box_height(self, caller=None):
-		self.__debug('_set_box_height start - called from %s'%caller)
+		self.__debug2('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
 			self.__debug(str(box))
 			if isinstance(box, FilterBox2):
@@ -185,7 +190,8 @@ class EntityListWidget(QtGui.QListWidget):
 
 	def get_previously_selected(self):
 		# remember EntityList selection hack 38k39x
-		import qshot
+		if PYSIDE and not PYSIDE_QSETTINGS:
+			return
 		cnf = self.config_page
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		previously_selected = qsettings.value('entitylist_selections')
@@ -321,7 +327,53 @@ class FilterBox(Box):
 
 
 
-class FilterBox2(QtGui.QFrame):
+class FilterBox2_base(QtGui.QFrame):
+	# This was SUPPOSED to be the start of a FilterBox refactor, but we're
+	# making an entirely new one instead. This one will be decrepated.
+	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+
+
+	def __init__(self, parent, what, values=None, height=None, show_count=False):
+		assert isinstance(what, basestring)
+		self.DATA = self.__dict__
+		self.values = values
+		self.dirty = False
+		self.what = what
+		self.show_count = show_count
+		#self.content = self
+		#self.checkboxes = {}
+		#self.all_shit = []
+		super(FilterBox2_base, self).__init__(parent)
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+
+
+	def build(self):
+		#super(FilterBox, self).build()
+		#self.grid = FAEN_I_HELVETE(self.values)
+		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
+		self.listWidget.signal_selection_changed.connect(
+		    lambda: self.signal_boxfilters_changed.emit())
+
+		self.mainLayout.addWidget(self.listWidget)
+		self.mainLayout.setContentsMargins(5,15,5,5)
+
+
+	def load(self, gui_values):
+		pass
+
+	def clear_selection(self, blockSignals=False):
+		pass
+
+	def set_box_dirty(self, x=None, y=None, selection=None):
+		pass
+
+
+
+
+class FilterBox2(FilterBox2_base):
 	#__debug = lambda *x: x
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox2').debug
@@ -353,8 +405,6 @@ class FilterBox2(QtGui.QFrame):
 		        'width': 22
 		    }]
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
-	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
-	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 
 	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False):
 		#self._column = column
@@ -364,7 +414,7 @@ class FilterBox2(QtGui.QFrame):
 		self.what = what
 		self._debug_printing = _debug_printing
 
-		super(FilterBox2, self).__init__(parent)
+		super(FilterBox2, self).__init__(parent, what)
 
 		if height:
 			self.setMinimumHeight(height)
@@ -433,9 +483,9 @@ class FilterBox2(QtGui.QFrame):
 				self.records.append(x)
 
 		self._load_data_in_grid()
-		q = self.querybuilder.query_new
-		if CONFIG.debug['show_request_as_tooltip']:
-			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
+##		q = self.querybuilder.query_new
+##		if CONFIG.debug['show_request_as_tooltip']:
+##			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
 	def _load_data_in_grid(self):
@@ -443,7 +493,7 @@ class FilterBox2(QtGui.QFrame):
 		#self.set_height()
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
-			self.select_rows(self.previous_selection_by_id)
+			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 
 	def get_selected(self): # move to daddy
@@ -497,7 +547,7 @@ class FilterBox2(QtGui.QFrame):
 			if id in ids:
 				select_indexes.append(index)
 
-		view.selectRows(select_indexes)
+		view.selectRows(select_indexes, blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
 
 
 	def set_box_dirty(self, x=None, y=None, selection=None):
@@ -640,9 +690,10 @@ class ListWidget(QtGui.QListWidget):
 
 
 
-def _demo(sidebar_class, **kwargs):
+def _demo(sidebar_class, config_page, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot
+	import pprint
 
 
 	class Demo(MainWindow):
@@ -655,14 +706,19 @@ def _demo(sidebar_class, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                        config_page={'projectname':
-			                                     'test', 'name':'kkdkdk',
-			                                     'page_type':'dkdkdkd'})
+			                        config_page=config_page)
+			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
+			self.sidebar.sidebar_filters_changed.connect(self.on_changed_filters)
 			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton(''))
+			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
+
+		def on_changed_filters(self, *x):
+			print '-'*80
+			filters = self.sidebar.get_filters()
+			print pprint.pformat(filters)
 
 
 	Demo.launch(dark=True)

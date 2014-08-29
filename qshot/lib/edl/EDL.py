@@ -759,7 +759,7 @@ class Parser(object):
 		# Set total group indexes
 		for item in reversed(edits_m2):
 			if isinstance(item, _M2):
-				if tot_m2 == -1:
+				if tot_m2 == -1:#ok
 					tot_m2 = item.index + 1
 
 				item.tot = tot_m2

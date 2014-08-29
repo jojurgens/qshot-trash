@@ -476,7 +476,7 @@ def save_versions(projectdir,
 				if value:
 					if db_version[key] != ','.join(value):
 						db_version[key] = value
-				elif db_version[key] is not None: # in None, ''
+				elif db_version[key] is not None:
 					db_version[key] = None
 			else:
 				value_db = db_version[key]

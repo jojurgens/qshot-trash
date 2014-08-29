@@ -8,6 +8,13 @@ _LOGNAME = get_logname(__file__)
 DEBUG = register_logger(_LOGNAME).debug
 
 if 1:
+	def fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
+		if not what:
+			what = self.what
+			if not what:
+				what='shot_dir'
+		self.toolbar.buttons[what].setChecked(True)
+
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		#prinxt 'set_shitfucker', (entity_type, what, len(data), kwargs)
 		DEBUG (str([entity_type, what]))
@@ -95,23 +102,12 @@ if 1:
 		else:
 			return self.chdir(root+'/'+what+dev)
 
-##		what = what or 'root'
-##		if not data[0]['path_root']:
-##			#if data['project']
-##			self.show_message('Project root folder not defined', timeout=2000)
-##			self.treewidget.hide()
-##			self.spacer.show()
-##			return
-##
-##
-##		#path = qshot.projectpaths.projectpaths.assetdir(data[0])
-##		set_dir = self.chdir(data[0]['path_root'])
-##		return (False, True)[set_dir]
-
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
 		d = data[0]
+		if d['path_root']:
+			return self.chdir(d['path_root'])
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
 		return self.chdir(path)
 
@@ -122,20 +118,23 @@ if 1:
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):
+		if not projectname:
+			projectname = data[0]['projectname']
+		if projectname=='solan2':
+			if not seqname:
+				# oh but what the fuck
+				seqname = data[0]['seqname']
+			if not shotname:
+				# oh but what the fuck
+				shotname = data[0]['code']
+##			if not what:
+##				what = self.WHAT_HACK
+##				if not what or what=='shotdir':
+##					what = 'shot_dir'
+			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
+	             projectpaths, change_shot, step, called_from)
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
-		if projectname=='solan2':
-			result = self.chdir(FEATURE+'solan2/editorial/sequences/%s'%seqname)
-##			if self.toolbar.buttons['editorial'].isChecked():
-##				result = self.chdir(FEATURE+'solan2_animatic/editorial/sequences/%s'%shotname)
-##				#setCheckState(self.toolbar, self.toolbar.buttons['editorial'], True)
-##
-##			else:
-##				result = self.chdir(FEATURE+'solan2_animatic/footage/%s/anim'%shotname)
-##				#setCheckState(self.toolbar, self.toolbar.buttons['anim'], True)
-##				#setCheckState(self.toolbar, 'anim', True)
-			return result
-
 
 		debug_message = (
 		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
@@ -200,27 +199,6 @@ if 1:
 		else:
 			self.what = what
 
-
-##		if not self.shotname:
-##			if self.seqname:
-##				self.what =
-##				if not what and not self.what:
-##			if self.shotname:
-##				self.what = 'shotdir'
-##			elif seqname:
-##				self.what = 'seqdir'
-##			else:
-##				raise ValueError('what')
-##		#else:
-		#	what = self.what
-		#	self.what = what
-		#if not shotname and seqname:
-		#	what = 'seqdir'
-##		elif not what:
-##			what = self.what or ('shotdir', 'seqdir')[not self.shotname]
-##		else:
-##			self.what = what
-
 		if projectpaths:
 			self.projectpaths = projectpaths
 		elif not same or not self.projectpaths:
@@ -233,7 +211,7 @@ if 1:
 			    'shotdir': data[0]['path_root']
 			}
 			if CONFIG.debug['reload_projectpaths']:
-				reload(qshot.projectpaths) #r
+				reload(qshot.projectpaths)#
 			self.projectpaths = qshot.projectpaths.ProjectPaths(**args)
 
 		if self.popup:
@@ -265,10 +243,6 @@ if 1:
 				path = Path(FEATURE+'solan2_animatic2/footage/%s'%shotname)
 
 
-##		except Exception as err:
-##			self.show_message('Python projectpaths error:<br>'+unicode(err))
-##			self.treewidget.hide()
-##			return
 
 		tm2 = time.time()-tm
 		tm = time.time()
@@ -296,7 +270,22 @@ if 1:
 		return True
 
 
-def set_button_visibility(self, entity_type, what):
+	def set_shot_solan2(self, what, data, projectname='', seqname='', shotname='',
+	                    projectpaths=None, change_shot=True, step='', called_from=''):
+		import qshot.programs.dragon.paths
+		reload(qshot.programs.dragon.paths)
+		what = what or self.what
+		self.what = what or 'shot_dir'
+		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
+		                                              seqname=seqname,
+		                                              shotname=shotname)
+		#if what=='editorial':
+		return self.chdir(paths[self.what])
+
+		return False
+
+
+def set_button_visibility(self, entity_type):
 	for k, thing in self.buttons.items():
 		thing.setVisible(thing.entity_type==entity_type)
 

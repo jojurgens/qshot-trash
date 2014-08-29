@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -46,7 +47,9 @@ def find(conditions = None,  # args to queryset
 	for k, v in initial_args.items():
 		if k == 'ARGS':
 			continue
-		elif v == -1: # 2014-06-22 exclude -1 args immediately
+		elif v == -1: # no_value break
+			'no_value break'
+		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
@@ -82,7 +85,7 @@ def find(conditions = None,  # args to queryset
 			QUERY_ARGS['expressions'].append(
 				    TABLE.shot_id == ARGS['shot'])
 
-##	if ARGS['project']  == -1:
+##	if ARGS['project']  == -----1:
 ##		ARGS['project'] = None
 ##	if ARGS['project']:
 ##		ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
@@ -227,22 +230,3 @@ def _mysql_test_assets_w_same_code():
 		return
 	raise Exception('Shoulda raised')
 
-
-def _test_SequenceCache():
-	c = SequenceCache()
-	get_projects_with_subtypes = c.get_projects_with_subtypes()
-	get_projects_with_descriptions = c.get_projects_with_descriptions()
-	get_subtypes = c.get_subtypes()
-	get_techniques = c.get_techniques()
-	try:
-		get_assets = c.get_assets('big_buck_bunny')
-	except:
-		print 'get_assets still rasing'
-
-def _run_tests(mysql=False):
-	if mysql:
-		_mysql_test_assets_w_same_code()
-	_test_SequenceCache()
-
-if __name__=='__main__':
-	_run_tests()

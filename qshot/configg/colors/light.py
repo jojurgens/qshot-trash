@@ -29,7 +29,6 @@ look['stylesheets'].update({
                                     font-weight: bold}''',
 
 
-
             'header_menu': """
                     QMenu {
                        color: black;
@@ -67,11 +66,12 @@ look['colors'].update({
             'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
             'MainWindow': '',#'background-color:rgb(38,38,38)',
 
-            'base': 245,
+            'base': 250,
             'text': (22,22,22),
             'view_background': 250, # QTreeView, part with no rows
 
             'grid': {
+                'text':   (22,22,22),
                 'gridLines':   (200,200,200),
                 'rowDark':     (244,244,244),
                 'rowLight':    (250,250,250),

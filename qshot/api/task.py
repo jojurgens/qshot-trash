@@ -1,5 +1,6 @@
 import time
 import datetime as dt
+import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
@@ -20,7 +21,9 @@ __critical = register_logger(get_logname(__file__)).critical
 
 
 def find(*args, **kwargs):
-	if CONFIG.IS_DEV:
+	# Api 2.5 find() not used on tasks yet - Task Sidebar are using COUNT, and Task page
+	# load executes the sql statement. Leave it til after release
+	if CONFIG.IS_DEV and not kwargs.get('api_version')==1:
 		import qshot.api.find as api_find
 		return api_find.find('Task', *args, **kwargs)
 	else:
@@ -37,22 +40,22 @@ def _find(conditions = None,  # args to queryset
          joinedload = None,
          exclude_omitted = True,
          # simple clauses
-         id         = -1,
-         code       = -1,
-         project    = -1,
-         #project_id = -1,
-         #projectname= -1,
-         asset      = -1,
-         #asset_id   = -1,
-         shot       = -1,
-         #shot_id    = -1,
-         step       = -1,
-         status     = -1,
-         usernames  = -1,
-         start_date = -1,
-         due_date   = -1,
-         duration   = -1,
-         link_type  = -1,
+         id         = qshot.NO_VALUE,
+         code       = qshot.NO_VALUE,
+         project    = qshot.NO_VALUE,
+         #project_id = qshot.NO_VALUE,
+         #projectname= qshot.NO_VALUE,
+         asset      = qshot.NO_VALUE,
+         #asset_id   = qshot.NO_VALUE,
+         shot       = qshot.NO_VALUE,
+         #shot_id    = qshot.NO_VALUE,
+         step       = qshot.NO_VALUE,
+         status     = qshot.NO_VALUE,
+         usernames  = qshot.NO_VALUE,
+         start_date = qshot.NO_VALUE,
+         due_date   = qshot.NO_VALUE,
+         duration   = qshot.NO_VALUE,
+         link_type  = qshot.NO_VALUE,
 
          #caller = '',
 
@@ -79,7 +82,10 @@ def _find(conditions = None,  # args to queryset
 	for k, v in locals().copy().items():
 		if k == 'ARGS':
 			continue
-		elif v == -1:
+		elif v == -1: # no_value break
+			ARGS[k] = None
+			'no_value break'
+		elif v == qshot.NO_VALUE:
 			ARGS[k] = None
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
@@ -112,7 +118,10 @@ def _find(conditions = None,  # args to queryset
 		QUERY_ARGS['expressions'].append(
 		        TABLE.shot_id == ARGS['shot'])
 	else:
-		if ARGS['project']  == -1:
+		if ARGS['project']  == -1: # no_value break
+			ARGS['project'] = None
+			'no_value break'
+		if ARGS['project']  == qshot.NO_VALUE:
 			ARGS['project'] = None
 		if ARGS['project']:
 			ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
@@ -214,12 +223,12 @@ def create(entity,
            code = -1,
            commit =  True,
            **kwargs):
-	if not isinstance(entity, (m.Base, dict)):
+	if not isinstance(entity, (m.DeclarativeBase, dict)):
 		raise TypeError('yeah, i know. improve this')
 	entity = base.resolve_entity(entity['entity_type'], entity)
 ##	elif len(args)==2:
 ##		assert isinstance(args[0], (basestring))
-##		assert isinstance(args[0], (basestring, int, long, dict, m.Base))
+##		assert isinstance(args[0], (basestring, int, long, dict, m.DeclarativeBase))
 ##		entity = base.resolve_entity(*args)
 ##	else:
 ##		raise ArithmeticError('Must pass entity_type and identifier, or entity')
@@ -234,7 +243,7 @@ def create(entity,
 	#status = status or 'wtg'
 	#artist = artist or []
 
-	if not isinstance(entity, m.Base): # msut improve
+	if not isinstance(entity, m.DeclarativeBase): # msut improve
 		raise TypeError("'entity' must be an SqlAlchemy instance")
 
 	if code in ('',None):

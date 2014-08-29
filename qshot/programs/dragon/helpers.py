@@ -3,10 +3,11 @@ import traceback
 def _log(prefix, level, text, verbosity, start_time=0):
 	tb = traceback.extract_stack()
 	line = tb[-2][1]
+	prefix = ('[%s] ' % prefix) if prefix else ''
 
 	if level <= verbosity:
 		if start_time:
-			print '[{0}] {1:>3}  {2:>5}: {3}'\
+			print '{0}{1:>3}  {2:>5}: {3}'\
 			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text)
 		else:
 			print '[%s] %s' % (prefix, text)

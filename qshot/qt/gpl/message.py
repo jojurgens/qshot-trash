@@ -39,13 +39,14 @@ class PopupMessageWidget(QtGui.QLabel):
     # Padding
     paddingBottom = 10
 
-    def __init__(self, parent, animationIn = False, offsetY=0):
+    def __init__(self, parent, animationIn = False, offsetY=0, underMouse=False):
         '''
         This label is managed from PMXMessageOverlay mixin, should not be
         used outside this module
         '''
         QtGui.QLabel.__init__(self, parent)
         self.offsetY = offsetY
+        self.showUnderMouse = underMouse
 
         self.setStyleSheet(self.STYLESHEET)
         self.linkActivated.connect(self.linkHandler)
@@ -108,15 +109,19 @@ class PopupMessageWidget(QtGui.QLabel):
 ##        self.logger.debug( "Running callback: %s %s" % (link, callback))
 ##        callback()
 
-    def updatePosition(self, point = None):
-        if point is not None:
-            x, y = point.x(), point.y()
+    def updatePosition(self, point=None, underMouse=False):
+        if underMouse:
+            point = self.parent().mapFromGlobal(QtGui.QCursor.pos())
+            x,y = point.x() + 10, point.y() + 10
+
+        elif point is not None:
+            x, y = point.x(), point.y()+self.offsetY
         else:
             rect = self.parent().geometry()
             x = rect.width() - self.width() - self.paddingLeft
-            y = rect.height() - self.height() - self.paddingBottom
+            y = rect.height() - self.height() - self.paddingBottom + self.offsetY
 
-        self.setGeometry(x, y+self.offsetY, self.width(), self.height())
+        self.setGeometry(x, y, self.width(), self.height())
 
     def enterEvent(self, event):
         if self.timeoutTimer.isActive():

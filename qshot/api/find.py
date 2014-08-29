@@ -1,17 +1,14 @@
 import time
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-import qshot.api._base as base
+import datetime as _dt
+import qshot
+import qshot.api._base as _base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.sql.helpers as sqh
-import qshot.api.query as query
-import qshot.config_tasks as config_tasks
+import qshot.api.query as _api_query
 
-
-from qshot.loggers import register_logger, get_logname
-__debug = register_logger(get_logname(__file__)).debug
-__critical = register_logger(get_logname(__file__)).critical
+import qshot.loggers as _loggers
+__debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
+__critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
 
 
 
@@ -23,9 +20,14 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
+NO_VALUE = qshot.NO_VALUE
+
 def find(entity_type,
-         conditions = None,  # args to queryset
+         magic = None,
+         fancyfilters = None,
+         conditions = None,
          text_search = '',
+
          columns    = None,
          group_by   = None,
          order_by   = None,
@@ -33,54 +35,81 @@ def find(entity_type,
          exclude_omitted = True,
 
          # simple clauses
-         id         = -1,
-         code       = -1,
-         project    = -1,
+         id         = NO_VALUE,
+         code       = NO_VALUE,
+         project    = NO_VALUE,
 
          # relational clauses
-         asset      = -1, # Task, Shot
-         shot       = -1, # Task
+         asset      = NO_VALUE, # Task, Shot
+         shot       = NO_VALUE, # Task
 
          # shot specific clauses
          master_versions = '',
 
          # task specific clauses
-         step       = -1,
-         status     = -1,
-         usernames  = -1,
-         start_date = -1,
-         due_date   = -1,
-         duration   = -1,
-         link_type  = -1,
+         step       = NO_VALUE,
+         status     = NO_VALUE,
+         usernames  = NO_VALUE,
+         start_date = NO_VALUE,
+         due_date   = NO_VALUE,
+         duration   = NO_VALUE,
+         link_type  = NO_VALUE,
 
          # what to return
-         return_query = True,
-         extract = False,
-         return2 = False,
+         load_id        = None,
+         return_old      = None,
+         return_new      = True,
+         return_query    = None,
+         extract_results = None,
+         extract_thumbnails = None,
 
          *expressions,
          **kwargs
     ):
+	# RESOLVE FANCYFILTERS
+	if magic:
+		fancyfilters, conditions, text_search = \
+		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
+
+	return_settings = {}
+	for k in ('load_id','return_old','return_new','return_query',
+	          'extract_results','extract_thumbnails'):
+		return_settings[k] = locals().pop(k)
+
+	total_time = time.time()
+	query_start_date = _dt.datetime.now()
+	if (return_old,return_new,return_query,extract_results) == (None,None,None):
+		raise ArithmeticError('Must specify return2,return_query,extract')
 	expressions = list(expressions)
 	initial_args = locals().copy()
+
+	for k,v in initial_args.items():
+		if v == -1: # no_value break
+			'no_value break'
+			v = NO_VALUE
+		if v==NO_VALUE:
+			initial_args.pop(k)
+		if k in ('load_id', 'return_old', 'return_new',
+		         'return_query', 'extract_results'):
+			initial_args.pop(k)
+
 	TABLE = m.TABLES[entity_type]
 
 	ARGS = {}
 	for k, v in initial_args.items():
 		if k in ('entity_type', 'kwargs'):
 			continue
-		elif v == -1: # 2014-06-22 exclude -1 args immediately
+		elif v == NO_VALUE: # 2014-06-22 exclude NO_VALUE args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
-				#ARGS[k] = -1
 		else:
 			ARGS[k] = v
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
-	          'exclude_omitted', 'joinedload', 'expressions'):
+	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'group_by',
+	          'order_by', 'exclude_omitted', 'joinedload', 'expressions'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -93,6 +122,7 @@ def find(entity_type,
 
 		# Resolve links. This may fire off separate queries, so lots of optimisation
 		# to do here. We should cache the entities, and use id if that is whats passed.
+		# This ONLY works for one2many, eg tasks
 		if isinstance(ARGS.get('asset'), (int,long)):
 			QUERY_ARGS['expressions'].append(
 				    TABLE.asset_id == ARGS['asset'])
@@ -109,7 +139,7 @@ def find(entity_type,
 		for k, v in ARGS.items():
 			if v != -1:
 				if k == 'project':
-					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 					"""
 					something really isnt working here:
 					DOESNT WORK:
@@ -119,21 +149,40 @@ def find(entity_type,
 					"""
 					QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
 
-					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 
 				elif k in TABLE.columns()\
 				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 
+	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
+
+	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
+
+
+def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
+	if isinstance(magic, dict):
+		text_search = magic.pop('text_search', None)
+		conditions   = magic.pop('conditions', None)
+		fancyfilters = magic.pop('fancyfilters', None)
+		if magic:
+			raise ValueError('magic')
+	elif isinstance(magic, list):
+		fancyfilters = magic
+	del(magic)
+	return fancyfilters, conditions, text_search
+
+
+def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 	# --------------------------------------------------------------------------
-	queryset = query.QuerySet(entity_type, **QUERY_ARGS)
+	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		date_query = query.DateQuery(q, ARGS['dates'])
+		date_query = _api_query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
-		q = date_query.query
+		q = date_query._api_query
 
 	queryset.query = q
 
@@ -145,21 +194,51 @@ def find(entity_type,
 		if extract:
 			return [s.extract() for s in shots]
 		return shots
+	return queryset
 
-	if return2:
-		records = queryset.all()
-		result = {
-		    'query': queryset,
-		    'records': records,
-		    'data': [r.extract() for r in records],
-		    'args': initial_args
-		}
-		return result
 
-	if query:
-		return queryset
-	elif extract:
-		return [rec.extract() for rec in query]
-	else:
-		return queryset.all()
+def _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args):
+		if return_settings['return_old']:
+			return queryset.all()
 
+		elif return_settings['return_new']:
+			records = queryset.all()
+			if columns:
+				# When ``columns`` are specified, result is a named tuple; not a
+				# DeclarativeBase instance with Columns. This is much faster, but we loose
+				# any relational magic and loose all the functionality for setting values
+				# on and committing database records
+
+				# todo: implement deferred loading, load_only etc
+				# http://docs.sqlalchemy.org/en/latest/orm/mapper_config.html#load-only-cols
+				data = []
+				for rec in records:
+					data.append(rec.__dict__)
+					del(data[-1]['_labels'])
+				timed = time.time()-total_time
+			else:
+				data = [r.extract(extract_thumbnails=return_settings['extract_thumbnails'])\
+			            for r in records]
+				timed = time.time()-total_time
+				for d in data:
+					d['load_id'] = '%s\n%s' % (round(timed,3), return_settings['load_id'])
+			result = {
+			    'api_version': qshot.__api_version__,
+		        'query':      queryset,
+		        'load_id':    return_settings['load_id'],
+		        'datatype':   'dict',
+		        'records':    records,
+		        'data':       data,
+		        'count':      len(data),
+		        'args':       initial_args,
+		        'time':       timed,
+		        'start_date': query_start_date,
+		        'end_date':   _dt.datetime.now()
+		    }
+			return result
+
+		elif return_settings['return_query']:
+			return queryset
+
+		elif return_settings['extract_results']:
+			return [rec.extract() for rec in _api_query]

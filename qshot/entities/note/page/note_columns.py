@@ -1,4 +1,4 @@
-import os, sys
+import time, os, sys
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data
@@ -50,18 +50,21 @@ import qshot.lib.helpers as h
 class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
+		tm = time.time()
 		self.value_display = ''
 		if self.value:
 			d = self.value
-			#try:
 			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
-			#except:
-			#	pass
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 class AuthorDateSummary(qshot.qgrid.data.Cell):
 	_lazy = True
 	def set_data(self):
+		tm = time.time()
+
 		author = self._rowSourceData['author'] or ''
 		datestr = ''
 		d = self._rowSourceData['created_at']
@@ -74,17 +77,26 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		#self.value = d.strftime('%b %d')
 		self.value_display = '%s<br>%s' % (author, datestr.replace('\n','<br>'))
 		self.value_sort = datestr
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
 	def set_data(self):
+		tm = time.time()
 		self.value_display = ['',str(self.value)+' '][self.value not in (None,0)]
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 
 class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	def set_data(self):
+		tm = time.time()
+
 		code = self._columnConfig.code
 		data = self._rowSourceData.get(code)
 		self.value =  self.value_sort = self.value_display = data or ''
@@ -97,6 +109,10 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 			img = _ICONS[code].get(self.value)
 		if img:
 			self.pixmap = self.PIXMAP(img)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 	def PIXMAP(self, icon):
@@ -117,6 +133,8 @@ class EntityCell(qshot.qgrid.data.Cell):
     }
 
 	def set_data(self):
+		tm = time.time()
+
 		link_code, link_type =  self._rowSourceData['link_code'], self._rowSourceData['linked_entity_type']
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = '%s/%s' % (link_code, link_type)
@@ -128,6 +146,10 @@ class EntityCell(qshot.qgrid.data.Cell):
 			self.pixmap = self.PIXMAP(img)
 		else:
 			self.pixmap = ''
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 	def PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:

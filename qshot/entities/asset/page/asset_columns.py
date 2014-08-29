@@ -1,4 +1,4 @@
-import sys
+import time, sys
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
@@ -61,10 +61,15 @@ from qshot.qt.color import Color2
 class PathCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
+		tm = time.time()
 		import qshot.entities.asset.page.asset_columns as ass
 		super(PathCell, self).set_data()
 		#re load(ass)
 		ass.fitteflesk(self)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 ##		data = self._rowSourceData.get(self._columnConfig.code)
@@ -102,6 +107,7 @@ class ColumnConfig(object):
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True,  {}),
+			('shortname',     'Short Name',      'str',      True,  {'hidden':True}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    ('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
 		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2', 'private': projectname!='solan2'}),

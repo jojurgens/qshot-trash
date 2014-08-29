@@ -27,32 +27,3 @@ def _show_task_status_action(parent, qtype, entity_type, projectname, text=''):
 	b.setIcon(qicons2.view.bar_chart_grey.getQIcon())
 	b.setText(text or 'Task Status')
 	return b
-
-
-def __take(): pass
-
-def export_audio(projectname, seqname, callback=None):
-	import qshot.programs.dragon
-	dragondir = Path(qshot.programs.dragon.__file__).parent
-
-	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
-	    .format(pyfile=dragondir+'/commands.py',
-	            projectname='solan2',
-	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-	            seqname=seqname)
-	print command
-	bat = Path().tempfile(suffix='.bat').write(command)
-	bat.startfile()
-
-def create_xsheets(projectname, seqname):
-	import qshot.programs.dragon
-	dragondir = Path(qshot.programs.dragon.__file__).parent
-	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
-        .format(pyfile=dragondir+'/commands.py',
-                projectname='solan2',
-                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-                seqname=seqname)
-
-	print command
-	bat = Path().tempfile(suffix='.bat').write(command)
-	bat.startfile()

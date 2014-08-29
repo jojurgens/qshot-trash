@@ -2,7 +2,7 @@ import os, sys
 import __main__
 
 if not hasattr(__main__, 'QSCRIPTS_LOADED'):
-    if not os.getenv('USERDOMAIN')=='QVISTEN':
+    if not os.getenv('USERDOMAIN', os.getenv('DOMAIN', ''))=='QVISTEN':
         sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts')
     else:
         sys.path.append(r'S:\pipeline\qscripts\qscripts_jj2\qscripts')
@@ -10,7 +10,7 @@ if not hasattr(__main__, 'QSCRIPTS_LOADED'):
     install.set_paths.main()
 
     if 'hiero' in sys.executable.lower():
-        if not os.getenv('USERDOMAIN')=='QVISTEN':
+        if not os.getenv('USERDOMAIN', os.getenv('DOMAIN', ''))=='QVISTEN':
             sys.path.insert(0, r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\external\MySQLdb_64_py26')
         else:
             sys.path.insert(0, r'S:\pipeline\external\python\site-packages-64')

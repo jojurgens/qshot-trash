@@ -4,10 +4,6 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
-#from qshot import Path
-
-
-
 if 1:
 	def contextMenu(self, position):
 

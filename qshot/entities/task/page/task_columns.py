@@ -23,6 +23,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		                    'created_at', 'updated_by_str', 'updated_at', 'sg'],
 		    'defaultColumnWidths': {'SORT_FIELD': 0,
 		                            'code': 153,
+		                            'link': 140,
 		                            'created_at': 50,
 		                            'created_by_str': 50,
 		                            'due_date': 115,
@@ -51,6 +52,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('id',            '',          'id',       False,   {'hidden': True}),
 
 		    ('projectname',   'Project',   'str',      False  , {}),
+
+		    ('link',    'Link',          'str',        False,
+		            {'cellClass':task_cell.TaskLinkCell,
+		             'cellDelegateClass': task_cell.TaskLinkDelegate
+		             }),
+
+		    ('seq_asstype',    'Sequence',          'str',        False,
+		            {'cellClass':task_cell.TaskLinkSeqAssTypeCell, 'hidden':True}),
+
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
@@ -115,6 +125,7 @@ class TaskCodeColumn(qshot.qgrid.columns.Column):
         'datatype': 'str',
         'name': 'code',
         'editable': QCONFIG2.permissions.edit['Task.code'],
+	    'hidden': True,
         'nicename': 'Name',
         'cellClass': task_cell.TaskCodeCell,
         'cellDelegateClass': task_cell.TaskCodeDelegate,
@@ -149,7 +160,7 @@ class TaskThumbnailColumn(qshot.qgrid.columns.Column):
 
 # merge this w ProjectStatus and shit
 class TaskStepColumn(qshot.qgrid.columns.Column):
-	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
         'code': 'step',
@@ -168,7 +179,7 @@ class TaskStepColumn(qshot.qgrid.columns.Column):
 
 # merge this w ProjectStatus and shit
 class TaskStatusColumn(qshot.qgrid.columns.Column):
-	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
         'code': 'status',

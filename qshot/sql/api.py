@@ -34,7 +34,6 @@ something with the session, like querying or committing."""
 
 import qshot.sql.config as config
 import qshot.sql.session
-import qshot.sql.base as b
 import qshot.sql.model as m
 
 from qshot.loggers import get_logname, register_logger
@@ -325,7 +324,7 @@ def resolve_entity(entity_type, things):
 
 	# todo: do one query to get everything, not for each thing
 	for thing in things:
-		if isinstance(things, m.Base):
+		if isinstance(things, m.DeclarativeBase):
 			resolved.append(thing)
 
 		elif isinstance(thing, (int, long)):

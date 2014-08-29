@@ -143,10 +143,12 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 class StatusCell(qshot.qgrid.data.Cell):
 	_lazy = True
 	_listOfShit = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_statuses('', '',  ''))
+	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
 	_pixmaps = {}
 
 	def set_data(self):
+		tm = time.time()
+
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = data and data or ''
 		if self.value in self._listOfShit:
@@ -161,6 +163,10 @@ class StatusCell(qshot.qgrid.data.Cell):
 			self.pixmap = self.PIXMAP(entity['icon'])
 		else:
 			self.pixmap = ''
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 	def PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:
@@ -177,6 +183,7 @@ class StepCell(StatusCell):
 
 
 
+
 class TaskCodeCell(StatusCell):
 	_pixmaps = {}
 	_icons = {
@@ -186,10 +193,10 @@ class TaskCodeCell(StatusCell):
     }
 
 	def set_data(self):
+		tm = time.time()
+
 		data = self._rowSourceData.get(self._columnConfig.code)
-		self.value = data and data or ''
-		self.value_sort = self.value
-		self.value_display = self.value
+		self.value = self.value_sort = self.value_display = data or ''
 
 		img = self._icons.get(self._rowSourceData['link_type'])
 		if img:
@@ -198,16 +205,54 @@ class TaskCodeCell(StatusCell):
 			self.pixmap = ''
 
 
+class TaskLinkCell(TaskCodeCell):
+	_lazy = False
+	def set_data(self):
+		tm = time.time()
+
+		code = self._rowSourceData['code'].split('_')
+		code = '_'.join(code[:-1])
+		self.value = self.value_sort = self.value_display = code
+
+		img = self._icons.get(self._rowSourceData['link_type'])
+		if img:
+			self.pixmap = self.PIXMAP(img)
+		else:
+			self.pixmap = ''
+
+		return self.value_display
+
+
+class TaskLinkSeqAssTypeCell(TaskCodeCell):
+	_lazy = True
+	def set_data(self):
+		tm = time.time()
+
+		sourcedata = self._rowSourceData
+		if sourcedata['link_type']=='Shot':
+			self.value = self.value_sort = self.value_display = \
+			    self._rowSourceData['code'].split('_')[0]
+		else:
+			self.value = self.value_sort = self.value_display = ''
+		return self.value_display
+
+
 class TaskDateCell(qshot.qgrid.data.Cell):
 	_lazy = True
 
 	def set_data(self):
+		tm = time.time()
+
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		self.value_display, icon = pretty_date(self.value)
+		self.value_grouping = self.value_display.split('\n')[0]
 		if icon:
 			self.pixmap = icon.getQPixmap()
+
+		self._time = time.time()-tm
 		return self.value_display
+	setGridDatax = set_data
 
 def pretty_date(date, date_format='%B %d'):
 	if not date:
@@ -233,6 +278,22 @@ def pretty_date(date, date_format='%B %d'):
 			icon = qicons.arrow.thin_right_8
 
 	return date_display, icon
+
+
+class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
+	def paint(self, painter, option, index):
+		super(TaskLinkDelegate, self).paint(painter, option, index)
+		data = index.internalPointer().itemData[index.column()]
+		note_count = data._rowSourceData['note_count']
+		if note_count:
+			if note_count['open']:
+				if note_count['open_todo']:
+					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+				else:
+					note_icon = qicons.qshot.note_10.getQPixmap()
+
+				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
+				                   option.rect.y()+3,  note_icon)
 
 
 class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
