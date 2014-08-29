@@ -1,5 +1,5 @@
 # orm/events.py
-# Copyright (C) 2005-2012 the SQLAlchemy authors and contributors <see AUTHORS file>
+# Copyright (C) 2005-2014 the SQLAlchemy authors and contributors <see AUTHORS file>
 #
 # This module is part of SQLAlchemy and is released under
 # the MIT License: http://www.opensource.org/licenses/mit-license.php
@@ -7,9 +7,15 @@
 """ORM event interfaces.
 
 """
-from sqlalchemy import event, exc, util
-orm = util.importlater("sqlalchemy", "orm")
+from .. import event, exc, util
+from .base import _mapper_or_none
 import inspect
+import weakref
+from . import interfaces
+from . import mapperlib, instrumentation
+from .session import Session, sessionmaker
+from .scoping import scoped_session
+from .attributes import QueryableAttribute
 
 class InstrumentationEvents(event.Events):
     """Events related to class instrumentation events.
@@ -17,26 +23,68 @@ class InstrumentationEvents(event.Events):
     The listeners here support being established against
     any new style class, that is any object that is a subclass
     of 'type'.  Events will then be fired off for events
-    against that class as well as all subclasses.
-    'type' itself is also accepted as a target
-    in which case the events fire for all classes.
+    against that class.  If the "propagate=True" flag is passed
+    to event.listen(), the event will fire off for subclasses
+    of that class as well.
+
+    The Python ``type`` builtin is also accepted as a target,
+    which when used has the effect of events being emitted
+    for all classes.
+
+    Note the "propagate" flag here is defaulted to ``True``,
+    unlike the other class level events where it defaults
+    to ``False``.  This means that new subclasses will also
+    be the subject of these events, when a listener
+    is established on a superclass.
+
+    .. versionchanged:: 0.8 - events here will emit based
+       on comparing the incoming class to the type of class
+       passed to :func:`.event.listen`.  Previously, the
+       event would fire for any class unconditionally regardless
+       of what class was sent for listening, despite
+       documentation which stated the contrary.
 
     """
+
+    _target_class_doc = "SomeBaseClass"
+    _dispatch_target = instrumentation.InstrumentationFactory
+
 
     @classmethod
     def _accept_with(cls, target):
         if isinstance(target, type):
-            return orm.instrumentation.instrumentation_registry
+            return _InstrumentationEventsHold(target)
         else:
             return None
 
     @classmethod
-    def _listen(cls, target, identifier, fn, propagate=False):
-        event.Events._listen(target, identifier, fn, propagate=propagate)
+    def _listen(cls, event_key, propagate=True, **kw):
+        target, identifier, fn = \
+            event_key.dispatch_target, event_key.identifier, event_key.fn
+
+        def listen(target_cls, *arg):
+            listen_cls = target()
+            if propagate and issubclass(target_cls, listen_cls):
+                return fn(target_cls, *arg)
+            elif not propagate and target_cls is listen_cls:
+                return fn(target_cls, *arg)
+
+        def remove(ref):
+            key = event.registry._EventKey(None, identifier, listen,
+                        instrumentation._instrumentation_factory)
+            getattr(instrumentation._instrumentation_factory.dispatch,
+                        identifier).remove(key)
+
+        target = weakref.ref(target.class_, remove)
+
+        event_key.\
+            with_dispatch_target(instrumentation._instrumentation_factory).\
+            with_wrapper(listen).base_listen(**kw)
 
     @classmethod
-    def _remove(cls, identifier, target, fn):
-        raise NotImplementedError("Removal of instrumentation events not yet implemented")
+    def _clear(cls):
+        super(InstrumentationEvents, cls)._clear()
+        instrumentation._instrumentation_factory.dispatch._clear()
 
     def class_instrument(self, cls):
         """Called after the given class is instrumented.
@@ -54,9 +102,20 @@ class InstrumentationEvents(event.Events):
 
         """
 
-
     def attribute_instrument(self, cls, key, inst):
         """Called when an attribute is instrumented."""
+
+
+
+class _InstrumentationEventsHold(object):
+    """temporary marker object used to transfer from _accept_with() to
+    _listen() on the InstrumentationEvents class.
+
+    """
+    def __init__(self, class_):
+        self.class_ = class_
+
+    dispatch = event.dispatcher(InstrumentationEvents)
 
 class InstanceEvents(event.Events):
     """Define events specific to object lifecycle.
@@ -68,21 +127,19 @@ class InstanceEvents(event.Events):
         def my_load_listener(target, context):
             print "on load!"
 
-        event.listen(SomeMappedClass, 'load', my_load_listener)
+        event.listen(SomeClass, 'load', my_load_listener)
 
-    Available targets include mapped classes, instances of
-    :class:`.Mapper` (i.e. returned by :func:`.mapper`,
-    :func:`.class_mapper` and similar), as well as the
-    :class:`.Mapper` class and :func:`.mapper` function itself
-    for global event reception::
+    Available targets include:
 
-        from sqlalchemy.orm import mapper
+    * mapped classes
+    * unmapped superclasses of mapped or to-be-mapped classes
+      (using the ``propagate=True`` flag)
+    * :class:`.Mapper` objects
+    * the :class:`.Mapper` class itself and the :func:`.mapper`
+      function indicate listening for all mappers.
 
-        def some_listener(target, context):
-            log.debug("Instance %s being loaded" % target)
-
-        # attach to all mappers
-        event.listen(mapper, 'load', some_listener)
+    .. versionchanged:: 0.8.0 instance events can be associated with
+       unmapped superclasses of mapped classes.
 
     Instance events are closely related to mapper events, but
     are more specific to the instance and its instrumentation,
@@ -91,48 +148,64 @@ class InstanceEvents(event.Events):
     When using :class:`.InstanceEvents`, several modifiers are
     available to the :func:`.event.listen` function.
 
-    :param propagate=False: When True, the event listener should 
-       be applied to all inheriting mappers as well as the 
-       mapper which is the target of this listener.
+    :param propagate=False: When True, the event listener should
+       be applied to all inheriting classes as well as the
+       class which is the target of this listener.
     :param raw=False: When True, the "target" argument passed
-       to applicable event listener functions will be the 
+       to applicable event listener functions will be the
        instance's :class:`.InstanceState` management
        object, rather than the mapped instance itself.
 
     """
+
+    _target_class_doc = "SomeClass"
+
+    _dispatch_target = instrumentation.ClassManager
+
     @classmethod
-    def _accept_with(cls, target):
-        if isinstance(target, orm.instrumentation.ClassManager):
+    def _new_classmanager_instance(cls, class_, classmanager):
+        _InstanceEventsHold.populate(class_, classmanager)
+
+    @classmethod
+    @util.dependencies("sqlalchemy.orm")
+    def _accept_with(cls, orm, target):
+        if isinstance(target, instrumentation.ClassManager):
             return target
-        elif isinstance(target, orm.Mapper):
+        elif isinstance(target, mapperlib.Mapper):
             return target.class_manager
         elif target is orm.mapper:
-            return orm.instrumentation.ClassManager
+            return instrumentation.ClassManager
         elif isinstance(target, type):
-            if issubclass(target, orm.Mapper):
-                return orm.instrumentation.ClassManager
+            if issubclass(target, mapperlib.Mapper):
+                return instrumentation.ClassManager
             else:
-                manager = orm.instrumentation.manager_of_class(target)
+                manager = instrumentation.manager_of_class(target)
                 if manager:
                     return manager
+                else:
+                    return _InstanceEventsHold(target)
         return None
 
     @classmethod
-    def _listen(cls, target, identifier, fn, raw=False, propagate=False):
-        if not raw:
-            orig_fn = fn
-            def wrap(state, *arg, **kw):
-                return orig_fn(state.obj(), *arg, **kw)
-            fn = wrap
+    def _listen(cls, event_key, raw=False, propagate=False, **kw):
+        target, identifier, fn = \
+            event_key.dispatch_target, event_key.identifier, event_key.fn
 
-        event.Events._listen(target, identifier, fn, propagate=propagate)
+        if not raw:
+            def wrap(state, *arg, **kw):
+                return fn(state.obj(), *arg, **kw)
+            event_key = event_key.with_wrapper(wrap)
+
+        event_key.base_listen(propagate=propagate, **kw)
+
         if propagate:
             for mgr in target.subclass_managers(True):
-                event.Events._listen(mgr, identifier, fn, True)
+                event_key.with_dispatch_target(mgr).base_listen(propagate=True)
 
     @classmethod
-    def _remove(cls, identifier, target, fn):
-        raise NotImplementedError("Removal of instance events not yet implemented")
+    def _clear(cls):
+        super(InstanceEvents, cls)._clear()
+        _InstanceEventsHold._clear()
 
     def first_init(self, manager, cls):
         """Called when the first instance of a particular mapping is called.
@@ -140,19 +213,19 @@ class InstanceEvents(event.Events):
         """
 
     def init(self, target, args, kwargs):
-        """Receive an instance when it's constructor is called.
+        """Receive an instance when its constructor is called.
 
-        This method is only called during a userland construction of 
+        This method is only called during a userland construction of
         an object.  It is not called when an object is loaded from the
         database.
 
         """
 
     def init_failure(self, target, args, kwargs):
-        """Receive an instance when it's constructor has been called, 
+        """Receive an instance when its constructor has been called,
         and raised an exception.
 
-        This method is only called during a userland construction of 
+        This method is only called during a userland construction of
         an object.  It is not called when an object is loaded from the
         database.
 
@@ -168,12 +241,12 @@ class InstanceEvents(event.Events):
         instance's lifetime.
 
         Note that during a result-row load, this method is called upon
-        the first row received for this instance.  Note that some 
-        attributes and collections may or may not be loaded or even 
+        the first row received for this instance.  Note that some
+        attributes and collections may or may not be loaded or even
         initialized, depending on what's present in the result rows.
 
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :param context: the :class:`.QueryContext` corresponding to the
@@ -184,16 +257,16 @@ class InstanceEvents(event.Events):
         """
 
     def refresh(self, target, context, attrs):
-        """Receive an object instance after one or more attributes have 
+        """Receive an object instance after one or more attributes have
         been refreshed from a query.
 
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :param context: the :class:`.QueryContext` corresponding to the
          current :class:`.Query` in progress.
-        :param attrs: iterable collection of attribute names which 
+        :param attrs: iterable collection of attribute names which
          were populated, or None if all column-mapped, non-deferred
          attributes were populated.
 
@@ -206,23 +279,23 @@ class InstanceEvents(event.Events):
         'keys' is a list of attribute names.  If None, the entire
         state was expired.
 
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :param attrs: iterable collection of attribute
-         names which were expired, or None if all attributes were 
+         names which were expired, or None if all attributes were
          expired.
 
         """
 
     def resurrect(self, target):
-        """Receive an object instance as it is 'resurrected' from 
+        """Receive an object instance as it is 'resurrected' from
         garbage collection, which occurs when a "dirty" state falls
         out of scope.
 
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
 
@@ -232,29 +305,107 @@ class InstanceEvents(event.Events):
         """Receive an object instance when its associated state is
         being pickled.
 
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
-        :param state_dict: the dictionary returned by 
+        :param state_dict: the dictionary returned by
          :class:`.InstanceState.__getstate__`, containing the state
          to be pickled.
-         
+
         """
 
     def unpickle(self, target, state_dict):
-        """Receive an object instance after it's associated state has
+        """Receive an object instance after its associated state has
         been unpickled.
 
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :param state_dict: the dictionary sent to
          :class:`.InstanceState.__setstate__`, containing the state
          dictionary which was pickled.
-        
+
         """
+
+class _EventsHold(event.RefCollection):
+    """Hold onto listeners against unmapped, uninstrumented classes.
+
+    Establish _listen() for that class' mapper/instrumentation when
+    those objects are created for that class.
+
+    """
+    def __init__(self, class_):
+        self.class_ = class_
+
+    @classmethod
+    def _clear(cls):
+        cls.all_holds.clear()
+
+    class HoldEvents(object):
+        _dispatch_target = None
+
+        @classmethod
+        def _listen(cls, event_key, raw=False, propagate=False, **kw):
+            target, identifier, fn = \
+                event_key.dispatch_target, event_key.identifier, event_key.fn
+
+            if target.class_ in target.all_holds:
+                collection = target.all_holds[target.class_]
+            else:
+                collection = target.all_holds[target.class_] = {}
+
+            event.registry._stored_in_collection(event_key, target)
+            collection[event_key._key] = (event_key, raw, propagate)
+
+            if propagate:
+                stack = list(target.class_.__subclasses__())
+                while stack:
+                    subclass = stack.pop(0)
+                    stack.extend(subclass.__subclasses__())
+                    subject = target.resolve(subclass)
+                    if subject is not None:
+                        # we are already going through __subclasses__()
+                        # so leave generic propagate flag False
+                        event_key.with_dispatch_target(subject).\
+                            listen(raw=raw, propagate=False, **kw)
+
+    def remove(self, event_key):
+        target, identifier, fn = \
+            event_key.dispatch_target, event_key.identifier, event_key.fn
+
+        if isinstance(target, _EventsHold):
+            collection = target.all_holds[target.class_]
+            del collection[event_key._key]
+
+    @classmethod
+    def populate(cls, class_, subject):
+        for subclass in class_.__mro__:
+            if subclass in cls.all_holds:
+                collection = cls.all_holds[subclass]
+                for event_key, raw, propagate in collection.values():
+                    if propagate or subclass is class_:
+                        # since we can't be sure in what order different classes
+                        # in a hierarchy are triggered with populate(),
+                        # we rely upon _EventsHold for all event
+                        # assignment, instead of using the generic propagate
+                        # flag.
+                        event_key.with_dispatch_target(subject).\
+                            listen(raw=raw, propagate=False)
+
+
+class _InstanceEventsHold(_EventsHold):
+    all_holds = weakref.WeakKeyDictionary()
+
+    def resolve(self, class_):
+        return instrumentation.manager_of_class(class_)
+
+    class HoldInstanceEvents(_EventsHold.HoldEvents, InstanceEvents):
+        pass
+
+    dispatch = event.dispatcher(HoldInstanceEvents)
+
 
 class MapperEvents(event.Events):
     """Define events specific to mappings.
@@ -267,26 +418,25 @@ class MapperEvents(event.Events):
             # execute a stored procedure upon INSERT,
             # apply the value to the row to be inserted
             target.calculated_value = connection.scalar(
-                                        "select my_special_function(%d)" 
+                                        "select my_special_function(%d)"
                                         % target.special_number)
 
-        # associate the listener function with SomeMappedClass,
+        # associate the listener function with SomeClass,
         # to execute during the "before_insert" hook
-        event.listen(SomeMappedClass, 'before_insert', my_before_insert_listener)
+        event.listen(
+            SomeClass, 'before_insert', my_before_insert_listener)
 
-    Available targets include mapped classes, instances of
-    :class:`.Mapper` (i.e. returned by :func:`.mapper`,
-    :func:`.class_mapper` and similar), as well as the
-    :class:`.Mapper` class and :func:`.mapper` function itself
-    for global event reception::
+    Available targets include:
 
-        from sqlalchemy.orm import mapper
+    * mapped classes
+    * unmapped superclasses of mapped or to-be-mapped classes
+      (using the ``propagate=True`` flag)
+    * :class:`.Mapper` objects
+    * the :class:`.Mapper` class itself and the :func:`.mapper`
+      function indicate listening for all mappers.
 
-        def some_listener(mapper, connection, target):
-            log.debug("Instance %s being inserted" % target)
-
-        # attach to all mappers
-        event.listen(mapper, 'before_insert', some_listener)
+    .. versionchanged:: 0.8.0 mapper events can be associated with
+       unmapped superclasses of mapped classes.
 
     Mapper events provide hooks into critical sections of the
     mapper, including those related to object instrumentation,
@@ -304,16 +454,17 @@ class MapperEvents(event.Events):
     When using :class:`.MapperEvents`, several modifiers are
     available to the :func:`.event.listen` function.
 
-    :param propagate=False: When True, the event listener should 
-       be applied to all inheriting mappers as well as the 
+    :param propagate=False: When True, the event listener should
+       be applied to all inheriting mappers and/or the mappers of
+       inheriting classes, as well as any
        mapper which is the target of this listener.
     :param raw=False: When True, the "target" argument passed
-       to applicable event listener functions will be the 
+       to applicable event listener functions will be the
        instance's :class:`.InstanceState` management
        object, rather than the mapped instance itself.
     :param retval=False: when True, the user-defined event function
        must have a return value, the purpose of which is either to
-       control subsequent event propagation, or to otherwise alter 
+       control subsequent event propagation, or to otherwise alter
        the operation in progress by the mapper.   Possible return
        values are:
 
@@ -321,63 +472,94 @@ class MapperEvents(event.Events):
          processing normally.
        * ``sqlalchemy.orm.interfaces.EXT_STOP`` - cancel all subsequent
          event handlers in the chain.
-       * other values - the return value specified by specific listeners,
-         such as :meth:`~.MapperEvents.translate_row` or 
-         :meth:`~.MapperEvents.create_instance`.
+       * other values - the return value specified by specific listeners.
 
     """
 
+    _target_class_doc = "SomeClass"
+    _dispatch_target = mapperlib.Mapper
+
     @classmethod
-    def _accept_with(cls, target):
+    def _new_mapper_instance(cls, class_, mapper):
+        _MapperEventsHold.populate(class_, mapper)
+
+    @classmethod
+    @util.dependencies("sqlalchemy.orm")
+    def _accept_with(cls, orm, target):
         if target is orm.mapper:
-            return orm.Mapper
+            return mapperlib.Mapper
         elif isinstance(target, type):
-            if issubclass(target, orm.Mapper):
+            if issubclass(target, mapperlib.Mapper):
                 return target
             else:
-                return orm.class_mapper(target, compile=False)
+                mapper = _mapper_or_none(target)
+                if mapper is not None:
+                    return mapper
+                else:
+                    return _MapperEventsHold(target)
         else:
             return target
 
     @classmethod
-    def _listen(cls, target, identifier, fn, 
-                            raw=False, retval=False, propagate=False):
+    def _listen(cls, event_key, raw=False, retval=False, propagate=False, **kw):
+        target, identifier, fn = \
+            event_key.dispatch_target, event_key.identifier, event_key.fn
+
+        if identifier in ("before_configured", "after_configured") and \
+            target is not mapperlib.Mapper:
+            util.warn(
+                    "'before_configured' and 'after_configured' ORM events "
+                    "only invoke with the mapper() function or Mapper class "
+                    "as the target.")
 
         if not raw or not retval:
             if not raw:
                 meth = getattr(cls, identifier)
                 try:
-                    target_index = inspect.getargspec(meth)[0].index('target') - 1
+                    target_index = \
+                        inspect.getargspec(meth)[0].index('target') - 1
                 except ValueError:
                     target_index = None
 
-            wrapped_fn = fn
             def wrap(*arg, **kw):
                 if not raw and target_index is not None:
                     arg = list(arg)
                     arg[target_index] = arg[target_index].obj()
                 if not retval:
-                    wrapped_fn(*arg, **kw)
-                    return orm.interfaces.EXT_CONTINUE
+                    fn(*arg, **kw)
+                    return interfaces.EXT_CONTINUE
                 else:
-                    return wrapped_fn(*arg, **kw)
-            fn = wrap
+                    return fn(*arg, **kw)
+            event_key = event_key.with_wrapper(wrap)
 
         if propagate:
             for mapper in target.self_and_descendants:
-                event.Events._listen(mapper, identifier, fn, propagate=True)
+                event_key.with_dispatch_target(mapper).base_listen(
+                                                propagate=True, **kw)
         else:
-            event.Events._listen(target, identifier, fn)
+            event_key.base_listen(**kw)
+
+    @classmethod
+    def _clear(cls):
+        super(MapperEvents, cls)._clear()
+        _MapperEventsHold._clear()
 
     def instrument_class(self, mapper, class_):
-        """Receive a class when the mapper is first constructed, 
+        """Receive a class when the mapper is first constructed,
         before instrumentation is applied to the mapped class.
 
         This event is the earliest phase of mapper construction.
         Most attributes of the mapper are not yet initialized.
 
-        This listener can generally only be applied to the :class:`.Mapper`
-        class overall.
+        This listener can either be applied to the :class:`.Mapper`
+        class overall, or to any un-mapped class which serves as a base
+        for classes that will be mapped (using the ``propagate=True`` flag)::
+
+            Base = declarative_base()
+
+            @event.listens_for(Base, "instrument_class", propagate=True)
+            def on_new_class(mapper, cls_):
+                " ... "
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
@@ -388,8 +570,16 @@ class MapperEvents(event.Events):
     def mapper_configured(self, mapper, class_):
         """Called when the mapper for the class is fully configured.
 
-        This event is the latest phase of mapper construction.
-        The mapper should be in its final state.
+        This event is the latest phase of mapper construction, and
+        is invoked when the mapped classes are first used, so that
+        relationships between mappers can be resolved.   When the event is
+        called, the mapper should be in its final state.
+
+        While the configuration event normally occurs automatically,
+        it can be forced to occur ahead of time, in the case where the event
+        is needed before any actual mapper usage,  by using the
+        :func:`.configure_mappers` function.
+
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
@@ -398,18 +588,72 @@ class MapperEvents(event.Events):
         """
         # TODO: need coverage for this event
 
+    def before_configured(self):
+        """Called before a series of mappers have been configured.
+
+        This corresponds to the :func:`.orm.configure_mappers` call, which
+        note is usually called automatically as mappings are first
+        used.
+
+        This event can **only** be applied to the :class:`.Mapper` class
+        or :func:`.mapper` function, and not to individual mappings or
+        mapped classes.  It is only invoked for all mappings as a whole::
+
+            from sqlalchemy.orm import mapper
+
+            @event.listens_for(mapper, "before_configured")
+            def go():
+                # ...
+
+        Theoretically this event is called once per
+        application, but is actually called any time new mappers
+        are to be affected by a :func:`.orm.configure_mappers`
+        call.   If new mappings are constructed after existing ones have
+        already been used, this event can be called again.  To ensure
+        that a particular event is only called once and no further, the
+        ``once=True`` argument (new in 0.9.4) can be applied::
+
+            from sqlalchemy.orm import mapper
+
+            @event.listens_for(mapper, "before_configured", once=True)
+            def go():
+                # ...
+
+
+        .. versionadded:: 0.9.3
+
+        """
+
     def after_configured(self):
         """Called after a series of mappers have been configured.
 
         This corresponds to the :func:`.orm.configure_mappers` call, which
         note is usually called automatically as mappings are first
         used.
-        
+
+        This event can **only** be applied to the :class:`.Mapper` class
+        or :func:`.mapper` function, and not to individual mappings or
+        mapped classes.  It is only invoked for all mappings as a whole::
+
+            from sqlalchemy.orm import mapper
+
+            @event.listens_for(mapper, "after_configured")
+            def go():
+                # ...
+
         Theoretically this event is called once per
         application, but is actually called any time new mappers
-        have been affected by a :func:`.orm.configure_mappers` call.   If new mappings
-        are constructed after existing ones have already been used, 
-        this event can be called again.
+        have been affected by a :func:`.orm.configure_mappers`
+        call.   If new mappings are constructed after existing ones have
+        already been used, this event can be called again.  To ensure
+        that a particular event is only called once and no further, the
+        ``once=True`` argument (new in 0.9.4) can be applied::
+
+            from sqlalchemy.orm import mapper
+
+            @event.listens_for(mapper, "after_configured", once=True)
+            def go():
+                # ...
 
         """
 
@@ -417,12 +661,19 @@ class MapperEvents(event.Events):
         """Perform pre-processing on the given result row and return a
         new row instance.
 
+        .. deprecated:: 0.9 the :meth:`.translate_row` event should
+           be considered as legacy.  The row as delivered in a mapper
+           load operation typically requires that highly technical
+           details be accommodated in order to identity the correct
+           column keys are present in the row, rendering this particular
+           event hook as difficult to use and unreliable.
+
         This listener is typically registered with ``retval=True``.
         It is called when the mapper first receives a row, before
         the object identity or the instance itself has been derived
-        from that row.   The given row may or may not be a 
+        from that row.   The given row may or may not be a
         :class:`.RowProxy` object - it will always be a dictionary-like
-        object which contains mapped columns as keys.  The 
+        object which contains mapped columns as keys.  The
         returned object should also be a dictionary-like object
         which recognizes mapped columns as keys.
 
@@ -431,7 +682,7 @@ class MapperEvents(event.Events):
         :param context: the :class:`.QueryContext`, which includes
          a handle to the current :class:`.Query` in progress as well
          as additional state information.
-        :param row: the result row being handled.  This may be 
+        :param row: the result row being handled.  This may be
          an actual :class:`.RowProxy` or may be a dictionary containing
          :class:`.Column` objects as keys.
         :return: When configured with ``retval=True``, the function
@@ -445,6 +696,10 @@ class MapperEvents(event.Events):
         """Receive a row when a new object instance is about to be
         created from that row.
 
+        .. deprecated:: 0.9 the :meth:`.create_instance` event should
+           be considered as legacy.  Manipulation of the object construction
+           mechanics during a load should not be necessary.
+
         The method can choose to create the instance itself, or it can return
         EXT_CONTINUE to indicate normal object creation should take place.
         This listener is typically registered with ``retval=True``.
@@ -454,21 +709,26 @@ class MapperEvents(event.Events):
         :param context: the :class:`.QueryContext`, which includes
          a handle to the current :class:`.Query` in progress as well
          as additional state information.
-        :param row: the result row being handled.  This may be 
+        :param row: the result row being handled.  This may be
          an actual :class:`.RowProxy` or may be a dictionary containing
          :class:`.Column` objects as keys.
         :param class\_: the mapped class.
         :return: When configured with ``retval=True``, the return value
-         should be a newly created instance of the mapped class, 
+         should be a newly created instance of the mapped class,
          or ``EXT_CONTINUE`` indicating that default object construction
          should take place.
 
         """
 
-    def append_result(self, mapper, context, row, target, 
+    def append_result(self, mapper, context, row, target,
                         result, **flags):
         """Receive an object instance before that instance is appended
         to a result list.
+
+        .. deprecated:: 0.9 the :meth:`.append_result` event should
+           be considered as legacy.  It is a difficult to use method
+           whose original purpose is better suited by custom collection
+           classes.
 
         This is a rarely used hook which can be used to alter
         the construction of a result list returned by :class:`.Query`.
@@ -478,30 +738,34 @@ class MapperEvents(event.Events):
         :param context: the :class:`.QueryContext`, which includes
          a handle to the current :class:`.Query` in progress as well
          as additional state information.
-        :param row: the result row being handled.  This may be 
+        :param row: the result row being handled.  This may be
          an actual :class:`.RowProxy` or may be a dictionary containing
          :class:`.Column` objects as keys.
-        :param target: the mapped instance being populated.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being populated.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :param result: a list-like object where results are being
          appended.
-        :param \**flags: Additional state information about the 
+        :param \**flags: Additional state information about the
          current handling of the row.
         :return: If this method is registered with ``retval=True``,
          a return value of ``EXT_STOP`` will prevent the instance
-         from being appended to the given result list, whereas a 
+         from being appended to the given result list, whereas a
          return value of ``EXT_CONTINUE`` will result in the default
          behavior of appending the value to the result list.
 
         """
 
-
-    def populate_instance(self, mapper, context, row, 
+    def populate_instance(self, mapper, context, row,
                             target, **flags):
         """Receive an instance before that instance has
         its attributes populated.
+
+        .. deprecated:: 0.9 the :meth:`.populate_instance` event should
+           be considered as legacy.  The mechanics of instance population
+           should not need modification; special "on load" rules can as always
+           be accommodated by the :class:`.InstanceEvents.load` event.
 
         This usually corresponds to a newly loaded instance but may
         also correspond to an already-loaded instance which has
@@ -518,11 +782,11 @@ class MapperEvents(event.Events):
         :param context: the :class:`.QueryContext`, which includes
          a handle to the current :class:`.Query` in progress as well
          as additional state information.
-        :param row: the result row being handled.  This may be 
+        :param row: the result row being handled.  This may be
          an actual :class:`.RowProxy` or may be a dictionary containing
          :class:`.Column` objects as keys.
-        :param target: the mapped instance.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: When configured with ``retval=True``, a return
@@ -536,9 +800,9 @@ class MapperEvents(event.Events):
         """Receive an object instance before an INSERT statement
         is emitted corresponding to that instance.
 
-        This event is used to modify local, non-object related 
+        This event is used to modify local, non-object related
         attributes on the instance before an INSERT occurs, as well
-        as to emit additional SQL statements on the given 
+        as to emit additional SQL statements on the given
         connection.
 
         The event is often called for a batch of objects of the
@@ -552,36 +816,38 @@ class MapperEvents(event.Events):
 
         .. warning::
             Mapper-level flush events are designed to operate **on attributes
-            local to the immediate object being handled  
-            and via SQL operations with the given** :class:`.Connection` **only.**
-            Handlers here should **not** make alterations to the state of 
-            the :class:`.Session` overall, and in general should not
-            affect any :func:`.relationship` -mapped attributes, as 
-            session cascade rules will not function properly, nor is it
-            always known if the related class has already been handled.  
-            Operations that **are not supported in mapper events** include:
-        
+            local to the immediate object being handled
+            and via SQL operations with the given**
+            :class:`.Connection` **only.** Handlers here should **not** make
+            alterations to the state of the :class:`.Session` overall, and
+            in general should not affect any :func:`.relationship` -mapped
+            attributes, as session cascade rules will not function properly,
+            nor is it always known if the related class has already been
+            handled. Operations that **are not supported in mapper
+            events** include:
+
             * :meth:`.Session.add`
             * :meth:`.Session.delete`
             * Mapped collection append, add, remove, delete, discard, etc.
-            * Mapped relationship attribute set/del events, i.e. ``someobject.related = someotherobject``
-        
+            * Mapped relationship attribute set/del events,
+              i.e. ``someobject.related = someotherobject``
+
             Operations which manipulate the state of the object
             relative to other objects are better handled:
-        
-            * In the ``__init__()`` method of the mapped object itself, or another method
-              designed to establish some particular state.
+
+            * In the ``__init__()`` method of the mapped object itself, or
+              another method designed to establish some particular state.
             * In a ``@validates`` handler, see :ref:`simple_validators`
             * Within the  :meth:`.SessionEvents.before_flush` event.
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
-        :param connection: the :class:`.Connection` being used to 
+        :param connection: the :class:`.Connection` being used to
          emit INSERT statements for this instance.  This
-         provides a handle into the current transaction on the 
+         provides a handle into the current transaction on the
          target database specific to this instance.
-        :param target: the mapped instance being persisted.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being persisted.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: No return value is supported by this event.
@@ -594,7 +860,7 @@ class MapperEvents(event.Events):
 
         This event is used to modify in-Python-only
         state on the instance after an INSERT occurs, as well
-        as to emit additional SQL statements on the given 
+        as to emit additional SQL statements on the given
         connection.
 
         The event is often called for a batch of objects of the
@@ -608,36 +874,38 @@ class MapperEvents(event.Events):
 
         .. warning::
             Mapper-level flush events are designed to operate **on attributes
-            local to the immediate object being handled  
-            and via SQL operations with the given** :class:`.Connection` **only.**
-            Handlers here should **not** make alterations to the state of 
-            the :class:`.Session` overall, and in general should not
-            affect any :func:`.relationship` -mapped attributes, as 
-            session cascade rules will not function properly, nor is it
-            always known if the related class has already been handled.  
-            Operations that **are not supported in mapper events** include:
-        
+            local to the immediate object being handled
+            and via SQL operations with the given**
+            :class:`.Connection` **only.** Handlers here should **not** make
+            alterations to the state of the :class:`.Session` overall, and in
+            general should not affect any :func:`.relationship` -mapped
+            attributes, as session cascade rules will not function properly,
+            nor is it always known if the related class has already been
+            handled. Operations that **are not supported in mapper
+            events** include:
+
             * :meth:`.Session.add`
             * :meth:`.Session.delete`
             * Mapped collection append, add, remove, delete, discard, etc.
-            * Mapped relationship attribute set/del events, i.e. ``someobject.related = someotherobject``
-        
+            * Mapped relationship attribute set/del events,
+              i.e. ``someobject.related = someotherobject``
+
             Operations which manipulate the state of the object
             relative to other objects are better handled:
-        
-            * In the ``__init__()`` method of the mapped object itself, or another method
-              designed to establish some particular state.
+
+            * In the ``__init__()`` method of the mapped object itself,
+              or another method designed to establish some particular state.
             * In a ``@validates`` handler, see :ref:`simple_validators`
             * Within the  :meth:`.SessionEvents.before_flush` event.
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
-        :param connection: the :class:`.Connection` being used to 
+        :param connection: the :class:`.Connection` being used to
          emit INSERT statements for this instance.  This
-         provides a handle into the current transaction on the 
+         provides a handle into the current transaction on the
          target database specific to this instance.
-        :param target: the mapped instance being persisted.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being persisted.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: No return value is supported by this event.
@@ -648,9 +916,9 @@ class MapperEvents(event.Events):
         """Receive an object instance before an UPDATE statement
         is emitted corresponding to that instance.
 
-        This event is used to modify local, non-object related 
+        This event is used to modify local, non-object related
         attributes on the instance before an UPDATE occurs, as well
-        as to emit additional SQL statements on the given 
+        as to emit additional SQL statements on the given
         connection.
 
         This method is called for all instances that are
@@ -683,36 +951,37 @@ class MapperEvents(event.Events):
 
         .. warning::
             Mapper-level flush events are designed to operate **on attributes
-            local to the immediate object being handled  
-            and via SQL operations with the given** :class:`.Connection` **only.**
-            Handlers here should **not** make alterations to the state of 
-            the :class:`.Session` overall, and in general should not
-            affect any :func:`.relationship` -mapped attributes, as 
+            local to the immediate object being handled
+            and via SQL operations with the given** :class:`.Connection`
+            **only.** Handlers here should **not** make alterations to the
+            state of the :class:`.Session` overall, and in general should not
+            affect any :func:`.relationship` -mapped attributes, as
             session cascade rules will not function properly, nor is it
-            always known if the related class has already been handled.  
+            always known if the related class has already been handled.
             Operations that **are not supported in mapper events** include:
-        
+
             * :meth:`.Session.add`
             * :meth:`.Session.delete`
             * Mapped collection append, add, remove, delete, discard, etc.
-            * Mapped relationship attribute set/del events, i.e. ``someobject.related = someotherobject``
-        
+            * Mapped relationship attribute set/del events,
+              i.e. ``someobject.related = someotherobject``
+
             Operations which manipulate the state of the object
             relative to other objects are better handled:
-        
-            * In the ``__init__()`` method of the mapped object itself, or another method
-              designed to establish some particular state.
+
+            * In the ``__init__()`` method of the mapped object itself,
+              or another method designed to establish some particular state.
             * In a ``@validates`` handler, see :ref:`simple_validators`
             * Within the  :meth:`.SessionEvents.before_flush` event.
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
-        :param connection: the :class:`.Connection` being used to 
+        :param connection: the :class:`.Connection` being used to
          emit UPDATE statements for this instance.  This
-         provides a handle into the current transaction on the 
+         provides a handle into the current transaction on the
          target database specific to this instance.
-        :param target: the mapped instance being persisted.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being persisted.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: No return value is supported by this event.
@@ -724,12 +993,12 @@ class MapperEvents(event.Events):
 
         This event is used to modify in-Python-only
         state on the instance after an UPDATE occurs, as well
-        as to emit additional SQL statements on the given 
+        as to emit additional SQL statements on the given
         connection.
 
         This method is called for all instances that are
         marked as "dirty", *even those which have no net changes
-        to their column-based attributes*, and for which 
+        to their column-based attributes*, and for which
         no UPDATE statement has proceeded. An object is marked
         as dirty when any of its column-based attributes have a
         "set attribute" operation called or when any of its
@@ -756,36 +1025,37 @@ class MapperEvents(event.Events):
 
         .. warning::
             Mapper-level flush events are designed to operate **on attributes
-            local to the immediate object being handled  
-            and via SQL operations with the given** :class:`.Connection` **only.**
-            Handlers here should **not** make alterations to the state of 
-            the :class:`.Session` overall, and in general should not
-            affect any :func:`.relationship` -mapped attributes, as 
+            local to the immediate object being handled
+            and via SQL operations with the given** :class:`.Connection`
+            **only.** Handlers here should **not** make alterations to the
+            state of the :class:`.Session` overall, and in general should not
+            affect any :func:`.relationship` -mapped attributes, as
             session cascade rules will not function properly, nor is it
-            always known if the related class has already been handled.  
+            always known if the related class has already been handled.
             Operations that **are not supported in mapper events** include:
-        
+
             * :meth:`.Session.add`
             * :meth:`.Session.delete`
             * Mapped collection append, add, remove, delete, discard, etc.
-            * Mapped relationship attribute set/del events, i.e. ``someobject.related = someotherobject``
-        
+            * Mapped relationship attribute set/del events,
+              i.e. ``someobject.related = someotherobject``
+
             Operations which manipulate the state of the object
             relative to other objects are better handled:
-        
-            * In the ``__init__()`` method of the mapped object itself, or another method
-              designed to establish some particular state.
+
+            * In the ``__init__()`` method of the mapped object itself,
+              or another method designed to establish some particular state.
             * In a ``@validates`` handler, see :ref:`simple_validators`
             * Within the  :meth:`.SessionEvents.before_flush` event.
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
-        :param connection: the :class:`.Connection` being used to 
+        :param connection: the :class:`.Connection` being used to
          emit UPDATE statements for this instance.  This
-         provides a handle into the current transaction on the 
+         provides a handle into the current transaction on the
          target database specific to this instance.
-        :param target: the mapped instance being persisted.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being persisted.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: No return value is supported by this event.
@@ -796,46 +1066,47 @@ class MapperEvents(event.Events):
         """Receive an object instance before a DELETE statement
         is emitted corresponding to that instance.
 
-        This event is used to emit additional SQL statements on 
+        This event is used to emit additional SQL statements on
         the given connection as well as to perform application
         specific bookkeeping related to a deletion event.
 
         The event is often called for a batch of objects of the
         same class before their DELETE statements are emitted at
-        once in a later step. 
+        once in a later step.
 
         .. warning::
             Mapper-level flush events are designed to operate **on attributes
-            local to the immediate object being handled  
-            and via SQL operations with the given** :class:`.Connection` **only.**
-            Handlers here should **not** make alterations to the state of 
-            the :class:`.Session` overall, and in general should not
-            affect any :func:`.relationship` -mapped attributes, as 
+            local to the immediate object being handled
+            and via SQL operations with the given** :class:`.Connection`
+            **only.** Handlers here should **not** make alterations to the
+            state of the :class:`.Session` overall, and in general should not
+            affect any :func:`.relationship` -mapped attributes, as
             session cascade rules will not function properly, nor is it
-            always known if the related class has already been handled.  
+            always known if the related class has already been handled.
             Operations that **are not supported in mapper events** include:
-        
+
             * :meth:`.Session.add`
             * :meth:`.Session.delete`
             * Mapped collection append, add, remove, delete, discard, etc.
-            * Mapped relationship attribute set/del events, i.e. ``someobject.related = someotherobject``
-        
+            * Mapped relationship attribute set/del events,
+              i.e. ``someobject.related = someotherobject``
+
             Operations which manipulate the state of the object
             relative to other objects are better handled:
-        
-            * In the ``__init__()`` method of the mapped object itself, or another method
-              designed to establish some particular state.
+
+            * In the ``__init__()`` method of the mapped object itself,
+              or another method designed to establish some particular state.
             * In a ``@validates`` handler, see :ref:`simple_validators`
             * Within the  :meth:`.SessionEvents.before_flush` event.
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
-        :param connection: the :class:`.Connection` being used to 
+        :param connection: the :class:`.Connection` being used to
          emit DELETE statements for this instance.  This
-         provides a handle into the current transaction on the 
+         provides a handle into the current transaction on the
          target database specific to this instance.
-        :param target: the mapped instance being deleted.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being deleted.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: No return value is supported by this event.
@@ -846,55 +1117,64 @@ class MapperEvents(event.Events):
         """Receive an object instance after a DELETE statement
         has been emitted corresponding to that instance.
 
-        This event is used to emit additional SQL statements on 
+        This event is used to emit additional SQL statements on
         the given connection as well as to perform application
         specific bookkeeping related to a deletion event.
 
         The event is often called for a batch of objects of the
         same class after their DELETE statements have been emitted at
-        once in a previous step. 
+        once in a previous step.
 
         .. warning::
             Mapper-level flush events are designed to operate **on attributes
-            local to the immediate object being handled  
-            and via SQL operations with the given** :class:`.Connection` **only.**
-            Handlers here should **not** make alterations to the state of 
-            the :class:`.Session` overall, and in general should not
-            affect any :func:`.relationship` -mapped attributes, as 
+            local to the immediate object being handled
+            and via SQL operations with the given** :class:`.Connection`
+            **only.** Handlers here should **not** make alterations to the
+            state of the :class:`.Session` overall, and in general should not
+            affect any :func:`.relationship` -mapped attributes, as
             session cascade rules will not function properly, nor is it
-            always known if the related class has already been handled.  
+            always known if the related class has already been handled.
             Operations that **are not supported in mapper events** include:
-        
+
             * :meth:`.Session.add`
             * :meth:`.Session.delete`
             * Mapped collection append, add, remove, delete, discard, etc.
-            * Mapped relationship attribute set/del events, i.e. ``someobject.related = someotherobject``
-        
+            * Mapped relationship attribute set/del events,
+              i.e. ``someobject.related = someotherobject``
+
             Operations which manipulate the state of the object
             relative to other objects are better handled:
-        
-            * In the ``__init__()`` method of the mapped object itself, or another method
-              designed to establish some particular state.
+
+            * In the ``__init__()`` method of the mapped object itself,
+              or another method designed to establish some particular state.
             * In a ``@validates`` handler, see :ref:`simple_validators`
             * Within the  :meth:`.SessionEvents.before_flush` event.
 
         :param mapper: the :class:`.Mapper` which is the target
          of this event.
-        :param connection: the :class:`.Connection` being used to 
+        :param connection: the :class:`.Connection` being used to
          emit DELETE statements for this instance.  This
-         provides a handle into the current transaction on the 
+         provides a handle into the current transaction on the
          target database specific to this instance.
-        :param target: the mapped instance being deleted.  If 
-         the event is configured with ``raw=True``, this will 
+        :param target: the mapped instance being deleted.  If
+         the event is configured with ``raw=True``, this will
          instead be the :class:`.InstanceState` state-management
          object associated with the instance.
         :return: No return value is supported by this event.
 
         """
 
-    @classmethod
-    def _remove(cls, identifier, target, fn):
-        raise NotImplementedError("Removal of mapper events not yet implemented")
+class _MapperEventsHold(_EventsHold):
+    all_holds = weakref.WeakKeyDictionary()
+
+    def resolve(self, class_):
+        return _mapper_or_none(class_)
+
+    class HoldMapperEvents(_EventsHold.HoldEvents, MapperEvents):
+        pass
+
+    dispatch = event.dispatcher(HoldMapperEvents)
+
 
 class SessionEvents(event.Events):
     """Define events specific to :class:`.Session` lifecycle.
@@ -913,7 +1193,7 @@ class SessionEvents(event.Events):
 
     The :func:`~.event.listen` function will accept
     :class:`.Session` objects as well as the return result
-    of :func:`.sessionmaker` and :func:`.scoped_session`.
+    of :class:`~.sessionmaker()` and :class:`~.scoped_session()`.
 
     Additionally, it accepts the :class:`.Session` class which
     will apply listeners to all :class:`.Session` instances
@@ -921,58 +1201,147 @@ class SessionEvents(event.Events):
 
     """
 
+    _target_class_doc = "SomeSessionOrFactory"
+
+    _dispatch_target = Session
+
     @classmethod
     def _accept_with(cls, target):
-        if isinstance(target, orm.ScopedSession):
-            if not isinstance(target.session_factory, type) or \
-                not issubclass(target.session_factory, orm.Session):
+        if isinstance(target, scoped_session):
+
+            target = target.session_factory
+            if not isinstance(target, sessionmaker) and \
+                (
+                    not isinstance(target, type) or
+                    not issubclass(target, Session)
+                ):
                 raise exc.ArgumentError(
-                            "Session event listen on a ScopedSession "
+                            "Session event listen on a scoped_session "
                             "requires that its creation callable "
-                            "is a Session subclass.")
-            return target.session_factory
+                            "is associated with the Session class.")
+
+        if isinstance(target, sessionmaker):
+            return target.class_
         elif isinstance(target, type):
-            if issubclass(target, orm.ScopedSession):
-                return orm.Session
-            elif issubclass(target, orm.Session):
+            if issubclass(target, scoped_session):
+                return Session
+            elif issubclass(target, Session):
                 return target
-        elif isinstance(target, orm.Session):
+        elif isinstance(target, Session):
             return target
         else:
             return None
 
-    @classmethod
-    def _remove(cls, identifier, target, fn):
-        raise NotImplementedError("Removal of session events not yet implemented")
+    def after_transaction_create(self, session, transaction):
+        """Execute when a new :class:`.SessionTransaction` is created.
+
+        This event differs from :meth:`~.SessionEvents.after_begin`
+        in that it occurs for each :class:`.SessionTransaction`
+        overall, as opposed to when transactions are begun
+        on individual database connections.  It is also invoked
+        for nested transactions and subtransactions, and is always
+        matched by a corresponding
+        :meth:`~.SessionEvents.after_transaction_end` event
+        (assuming normal operation of the :class:`.Session`).
+
+        :param session: the target :class:`.Session`.
+        :param transaction: the target :class:`.SessionTransaction`.
+
+        .. versionadded:: 0.8
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.after_transaction_end`
+
+        """
+
+    def after_transaction_end(self, session, transaction):
+        """Execute when the span of a :class:`.SessionTransaction` ends.
+
+        This event differs from :meth:`~.SessionEvents.after_commit`
+        in that it corresponds to all :class:`.SessionTransaction`
+        objects in use, including those for nested transactions
+        and subtransactions, and is always matched by a corresponding
+        :meth:`~.SessionEvents.after_transaction_create` event.
+
+        :param session: the target :class:`.Session`.
+        :param transaction: the target :class:`.SessionTransaction`.
+
+        .. versionadded:: 0.8
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.after_transaction_create`
+
+        """
 
     def before_commit(self, session):
         """Execute before commit is called.
 
-        Note that this may not be per-flush if a longer running
-        transaction is ongoing.
+        .. note::
+
+            The :meth:`~.SessionEvents.before_commit` hook is *not* per-flush,
+            that is, the :class:`.Session` can emit SQL to the database
+            many times within the scope of a transaction.
+            For interception of these events, use the :meth:`~.SessionEvents.before_flush`,
+            :meth:`~.SessionEvents.after_flush`, or :meth:`~.SessionEvents.after_flush_postexec`
+            events.
 
         :param session: The target :class:`.Session`.
-        
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.after_commit`
+
+            :meth:`~.SessionEvents.after_begin`
+
+            :meth:`~.SessionEvents.after_transaction_create`
+
+            :meth:`~.SessionEvents.after_transaction_end`
+
         """
 
     def after_commit(self, session):
         """Execute after a commit has occurred.
 
-        Note that this may not be per-flush if a longer running
-        transaction is ongoing.
-        
+        .. note::
+
+            The :meth:`~.SessionEvents.after_commit` hook is *not* per-flush,
+            that is, the :class:`.Session` can emit SQL to the database
+            many times within the scope of a transaction.
+            For interception of these events, use the :meth:`~.SessionEvents.before_flush`,
+            :meth:`~.SessionEvents.after_flush`, or :meth:`~.SessionEvents.after_flush_postexec`
+            events.
+
+        .. note::
+
+            The :class:`.Session` is not in an active tranasction
+            when the :meth:`~.SessionEvents.after_commit` event is invoked, and therefore
+            can not emit SQL.  To emit SQL corresponding to every transaction,
+            use the :meth:`~.SessionEvents.before_commit` event.
+
         :param session: The target :class:`.Session`.
-        
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.before_commit`
+
+            :meth:`~.SessionEvents.after_begin`
+
+            :meth:`~.SessionEvents.after_transaction_create`
+
+            :meth:`~.SessionEvents.after_transaction_end`
+
         """
 
     def after_rollback(self, session):
         """Execute after a real DBAPI rollback has occurred.
-        
+
         Note that this event only fires when the *actual* rollback against
-        the database occurs - it does *not* fire each time the 
-        :meth:`.Session.rollback` method is called, if the underlying 
+        the database occurs - it does *not* fire each time the
+        :meth:`.Session.rollback` method is called, if the underlying
         DBAPI transaction has already been rolled back.  In many
-        cases, the :class:`.Session` will not be in 
+        cases, the :class:`.Session` will not be in
         an "active" state during this event, as the current
         transaction is not valid.   To acquire a :class:`.Session`
         which is active after the outermost rollback has proceeded,
@@ -984,34 +1353,34 @@ class SessionEvents(event.Events):
         """
 
     def after_soft_rollback(self, session, previous_transaction):
-        """Execute after any rollback has occurred, including "soft" 
+        """Execute after any rollback has occurred, including "soft"
         rollbacks that don't actually emit at the DBAPI level.
-        
+
         This corresponds to both nested and outer rollbacks, i.e.
-        the innermost rollback that calls the DBAPI's 
-        rollback() method, as well as the enclosing rollback 
+        the innermost rollback that calls the DBAPI's
+        rollback() method, as well as the enclosing rollback
         calls that only pop themselves from the transaction stack.
-        
-        The given :class:`.Session` can be used to invoke SQL and 
-        :meth:`.Session.query` operations after an outermost rollback 
+
+        The given :class:`.Session` can be used to invoke SQL and
+        :meth:`.Session.query` operations after an outermost rollback
         by first checking the :attr:`.Session.is_active` flag::
 
             @event.listens_for(Session, "after_soft_rollback")
             def do_something(session, previous_transaction):
                 if session.is_active:
                     session.execute("select * from some_table")
-        
-        :param session: The target :class:`.Session`.
-        :param previous_transaction: The :class:`.SessionTransaction` transactional
-         marker object which was just closed.   The current :class:`.SessionTransaction`
-         for the given :class:`.Session` is available via the
-         :attr:`.Session.transaction` attribute.
 
-        New in 0.7.3.
+        :param session: The target :class:`.Session`.
+        :param previous_transaction: The :class:`.SessionTransaction`
+         transactional marker object which was just closed.   The current
+         :class:`.SessionTransaction` for the given :class:`.Session` is
+         available via the :attr:`.Session.transaction` attribute.
+
+        .. versionadded:: 0.7.3
 
         """
 
-    def before_flush( self, session, flush_context, instances):
+    def before_flush(self, session, flush_context, instances):
         """Execute before flush process has started.
 
         :param session: The target :class:`.Session`.
@@ -1020,6 +1389,12 @@ class SessionEvents(event.Events):
         :param instances: Usually ``None``, this is the collection of
          objects which can be passed to the :meth:`.Session.flush` method
          (note this usage is deprecated).
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.after_flush`
+
+            :meth:`~.SessionEvents.after_flush_postexec`
 
         """
 
@@ -1030,10 +1405,16 @@ class SessionEvents(event.Events):
         Note that the session's state is still in pre-flush, i.e. 'new',
         'dirty', and 'deleted' lists still show pre-flush state as well
         as the history settings on instance attributes.
-        
+
         :param session: The target :class:`.Session`.
         :param flush_context: Internal :class:`.UOWTransaction` object
          which handles the details of the flush.
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.before_flush`
+
+            :meth:`~.SessionEvents.after_flush_postexec`
 
         """
 
@@ -1044,53 +1425,129 @@ class SessionEvents(event.Events):
         This will be when the 'new', 'dirty', and 'deleted' lists are in
         their final state.  An actual commit() may or may not have
         occurred, depending on whether or not the flush started its own
-        transaction or participated in a larger transaction. 
-        
+        transaction or participated in a larger transaction.
+
         :param session: The target :class:`.Session`.
         :param flush_context: Internal :class:`.UOWTransaction` object
          which handles the details of the flush.
+
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.before_flush`
+
+            :meth:`~.SessionEvents.after_flush`
+
         """
 
-    def after_begin( self, session, transaction, connection):
+    def after_begin(self, session, transaction, connection):
         """Execute after a transaction is begun on a connection
 
         :param session: The target :class:`.Session`.
         :param transaction: The :class:`.SessionTransaction`.
-        :param connection: The :class:`~.engine.base.Connection` object 
+        :param connection: The :class:`~.engine.Connection` object
          which will be used for SQL statements.
-        
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.before_commit`
+
+            :meth:`~.SessionEvents.after_commit`
+
+            :meth:`~.SessionEvents.after_transaction_create`
+
+            :meth:`~.SessionEvents.after_transaction_end`
+
+        """
+
+    def before_attach(self, session, instance):
+        """Execute before an instance is attached to a session.
+
+        This is called before an add, delete or merge causes
+        the object to be part of the session.
+
+        .. versionadded:: 0.8.  Note that :meth:`~.SessionEvents.after_attach` now
+           fires off after the item is part of the session.
+           :meth:`.before_attach` is provided for those cases where
+           the item should not yet be part of the session state.
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.after_attach`
+
         """
 
     def after_attach(self, session, instance):
         """Execute after an instance is attached to a session.
 
-        This is called after an add, delete or merge. """
+        This is called after an add, delete or merge.
 
-    def after_bulk_update( self, session, query, query_context, result):
+        .. note::
+
+           As of 0.8, this event fires off *after* the item
+           has been fully associated with the session, which is
+           different than previous releases.  For event
+           handlers that require the object not yet
+           be part of session state (such as handlers which
+           may autoflush while the target object is not
+           yet complete) consider the
+           new :meth:`.before_attach` event.
+
+        .. seealso::
+
+            :meth:`~.SessionEvents.before_attach`
+
+        """
+
+    @event._legacy_signature("0.9",
+                    ["session", "query", "query_context", "result"],
+                    lambda update_context: (
+                            update_context.session,
+                            update_context.query,
+                            update_context.context,
+                            update_context.result))
+    def after_bulk_update(self, update_context):
         """Execute after a bulk update operation to the session.
 
         This is called as a result of the :meth:`.Query.update` method.
 
-        :param query: the :class:`.Query` object that this update operation was
-         called upon. 
-        :param query_context: The :class:`.QueryContext` object, corresponding
-         to the invocation of an ORM query.
-        :param result: the :class:`.ResultProxy` returned as a result of the
-         bulk UPDATE operation.
+        :param update_context: an "update context" object which contains
+         details about the update, including these attributes:
+
+            * ``session`` - the :class:`.Session` involved
+            * ``query`` -the :class:`.Query` object that this update operation was
+              called upon.
+            * ``context`` The :class:`.QueryContext` object, corresponding
+              to the invocation of an ORM query.
+            * ``result`` the :class:`.ResultProxy` returned as a result of the
+              bulk UPDATE operation.
+
 
         """
 
-    def after_bulk_delete( self, session, query, query_context, result):
+    @event._legacy_signature("0.9",
+                    ["session", "query", "query_context", "result"],
+                    lambda delete_context: (
+                            delete_context.session,
+                            delete_context.query,
+                            delete_context.context,
+                            delete_context.result))
+    def after_bulk_delete(self, delete_context):
         """Execute after a bulk delete operation to the session.
 
         This is called as a result of the :meth:`.Query.delete` method.
 
-        :param query: the :class:`.Query` object that this update operation was
-         called upon. 
-        :param query_context: The :class:`.QueryContext` object, corresponding
-         to the invocation of an ORM query.
-        :param result: the :class:`.ResultProxy` returned as a result of the
-         bulk DELETE operation.
+        :param delete_context: a "delete context" object which contains
+         details about the update, including these attributes:
+
+            * ``session`` - the :class:`.Session` involved
+            * ``query`` -the :class:`.Query` object that this update operation was
+              called upon.
+            * ``context`` The :class:`.QueryContext` object, corresponding
+              to the invocation of an ORM query.
+            * ``result`` the :class:`.ResultProxy` returned as a result of the
+              bulk DELETE operation.
+
 
         """
 
@@ -1124,7 +1581,7 @@ class AttributeEvents(event.Events):
         listen(UserContact.phone, 'set', validate_phone, retval=True)
 
     A validation function like the above can also raise an exception
-    such as :class:`.ValueError` to halt the operation.
+    such as :exc:`ValueError` to halt the operation.
 
     Several modifiers are available to the :func:`~.event.listen` function.
 
@@ -1137,62 +1594,66 @@ class AttributeEvents(event.Events):
 
     :param propagate=False: When True, the listener function will
       be established not just for the class attribute given, but
-      for attributes of the same name on all current subclasses 
-      of that class, as well as all future subclasses of that 
-      class, using an additional listener that listens for 
+      for attributes of the same name on all current subclasses
+      of that class, as well as all future subclasses of that
+      class, using an additional listener that listens for
       instrumentation events.
     :param raw=False: When True, the "target" argument to the
       event will be the :class:`.InstanceState` management
       object, rather than the mapped instance itself.
-    :param retval=False: when True, the user-defined event 
-      listening must return the "value" argument from the 
+    :param retval=False: when True, the user-defined event
+      listening must return the "value" argument from the
       function.  This gives the listening function the opportunity
       to change the value that is ultimately used for a "set"
       or "append" event.
 
     """
 
+    _target_class_doc = "SomeClass.some_attribute"
+    _dispatch_target = QueryableAttribute
+
+    @staticmethod
+    def _set_dispatch(cls, dispatch_cls):
+        event.Events._set_dispatch(cls, dispatch_cls)
+        dispatch_cls._active_history = False
+
     @classmethod
     def _accept_with(cls, target):
         # TODO: coverage
-        if isinstance(target, orm.interfaces.MapperProperty):
+        if isinstance(target, interfaces.MapperProperty):
             return getattr(target.parent.class_, target.key)
         else:
             return target
 
     @classmethod
-    def _listen(cls, target, identifier, fn, active_history=False, 
+    def _listen(cls, event_key, active_history=False,
                                         raw=False, retval=False,
                                         propagate=False):
+
+        target, identifier, fn = \
+            event_key.dispatch_target, event_key.identifier, event_key.fn
+
         if active_history:
             target.dispatch._active_history = True
 
-        # TODO: for removal, need to package the identity
-        # of the wrapper with the original function.
-
         if not raw or not retval:
-            orig_fn = fn
             def wrap(target, value, *arg):
                 if not raw:
                     target = target.obj()
                 if not retval:
-                    orig_fn(target, value, *arg)
+                    fn(target, value, *arg)
                     return value
                 else:
-                    return orig_fn(target, value, *arg)
-            fn = wrap
+                    return fn(target, value, *arg)
+            event_key = event_key.with_wrapper(wrap)
 
-        event.Events._listen(target, identifier, fn, propagate)
+        event_key.base_listen(propagate=propagate)
 
         if propagate:
-            manager = orm.instrumentation.manager_of_class(target.class_)
+            manager = instrumentation.manager_of_class(target.class_)
 
             for mgr in manager.subclass_managers(True):
-                event.Events._listen(mgr[target.key], identifier, fn, True)
-
-    @classmethod
-    def _remove(cls, identifier, target, fn):
-        raise NotImplementedError("Removal of attribute events not yet implemented")
+                event_key.with_dispatch_target(mgr[target.key]).base_listen(propagate=True)
 
     def append(self, target, value, initiator):
         """Receive a collection append event.
@@ -1202,10 +1663,17 @@ class AttributeEvents(event.Events):
           be the :class:`.InstanceState` object.
         :param value: the value being appended.  If this listener
           is registered with ``retval=True``, the listener
-          function must return this value, or a new value which 
+          function must return this value, or a new value which
           replaces it.
-        :param initiator: the attribute implementation object 
-          which initiated this event.
+        :param initiator: An instance of :class:`.attributes.Event`
+          representing the initiation of the event.  May be modified
+          from its original value by backref handlers in order to control
+          chained event propagation.
+
+          .. versionchanged:: 0.9.0 the ``initiator`` argument is now
+             passed as a :class:`.attributes.Event` object, and may be modified
+             by backref handlers within a chain of backref-linked events.
+
         :return: if the event was registered with ``retval=True``,
          the given value, or a new effective value, should be returned.
 
@@ -1218,8 +1686,15 @@ class AttributeEvents(event.Events):
           If the listener is registered with ``raw=True``, this will
           be the :class:`.InstanceState` object.
         :param value: the value being removed.
-        :param initiator: the attribute implementation object 
-          which initiated this event.
+        :param initiator: An instance of :class:`.attributes.Event`
+          representing the initiation of the event.  May be modified
+          from its original value by backref handlers in order to control
+          chained event propagation.
+
+          .. versionchanged:: 0.9.0 the ``initiator`` argument is now
+             passed as a :class:`.attributes.Event` object, and may be modified
+             by backref handlers within a chain of backref-linked events.
+
         :return: No return value is defined for this event.
         """
 
@@ -1231,16 +1706,23 @@ class AttributeEvents(event.Events):
           be the :class:`.InstanceState` object.
         :param value: the value being set.  If this listener
           is registered with ``retval=True``, the listener
-          function must return this value, or a new value which 
+          function must return this value, or a new value which
           replaces it.
         :param oldvalue: the previous value being replaced.  This
           may also be the symbol ``NEVER_SET`` or ``NO_VALUE``.
           If the listener is registered with ``active_history=True``,
           the previous value of the attribute will be loaded from
-          the database if the existing value is currently unloaded 
+          the database if the existing value is currently unloaded
           or expired.
-        :param initiator: the attribute implementation object 
-          which initiated this event.
+        :param initiator: An instance of :class:`.attributes.Event`
+          representing the initiation of the event.  May be modified
+          from its original value by backref handlers in order to control
+          chained event propagation.
+
+          .. versionchanged:: 0.9.0 the ``initiator`` argument is now
+             passed as a :class:`.attributes.Event` object, and may be modified
+             by backref handlers within a chain of backref-linked events.
+
         :return: if the event was registered with ``retval=True``,
          the given value, or a new effective value, should be returned.
 
