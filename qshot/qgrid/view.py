@@ -1046,11 +1046,15 @@ class ViewBase(DragDropMixin):
 					menu = first.columnConfig.cellContextMenu(self, position,
 					                        selected, columnConfig=first.columnConfig)
 				else:
-					try:
+					if 'qshot-dev' in __file__:
 						menu = first.columnConfig.cellContextMenu(self, position,
 					                        selected, columnConfig=first.columnConfig)
-					except TypeError:
-						menu = first.columnConfig.cellContextMenu(self)
+					else:
+						try:
+							menu = first.columnConfig.cellContextMenu(self, position,
+								                selected, columnConfig=first.columnConfig)
+						except TypeError:
+							menu = first.columnConfig.cellContextMenu(self)
 
 
 		elif self.classes.get('GridContextMenuX'):

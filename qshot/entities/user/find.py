@@ -30,7 +30,8 @@ class CachedQueries(object):
 			self.users.append(usr)
 			if usr['active']:
 				self.active.append(usr)
-			elif 'Shooting Unit' not in usr['name']:
+			else:
+				#elif 'Shooting Unit' in usr['name']:
 				self.inactive.append(usr)
 
 	def clear(self):

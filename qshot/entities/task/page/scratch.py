@@ -414,7 +414,8 @@ if 1:
 				                 r.y() + 20,
 				                 Qt.AlignLeft | Qt.AlignTop,
 				                 splat[0])
-				painter.drawText(r.x() + name_offset,
+				if len(splat)>1:
+					painter.drawText(r.x() + name_offset,
 				                 r.y() + 22,
 				                 r.width() - 2,
 				                 r.y() + 40,

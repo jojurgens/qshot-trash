@@ -26,8 +26,8 @@ class _TaskSummaryMenu_base(object):
 	def setup_menu(self, parent_menu=None):
 		step = self.columnConfig.step
 		DATE = step not in ('breakdown', 'xsheet', 'convert')
-		USER = step not in ('breakdown', 'xsheet', 'shoot', 'convert')
-		
+		USER = step not in ('breakdown', 'xsheet',  'convert')
+
 		tm = time.time()
 		self.__debug('')
 		self.parent_menu = parent_menu or self
@@ -43,12 +43,12 @@ class _TaskSummaryMenu_base(object):
 
 		if DATE:
 			self._build_datewidget()
-		
+
 		self._add_statuses(False)
-		
+
 		if USER:
 			self._add_users(False)
-			
+
 		self.parent_menu.addSeparator()
 
 		qth.makeAction(self.parent_menu,

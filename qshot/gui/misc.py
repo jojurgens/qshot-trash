@@ -255,9 +255,9 @@ class LoginMenu(QtGui.QMenu):
 		if CONFIG.debug['print_query_timing']:
 			print '    query users 3829:', round(time.time()-tm, 4)
 
-		grini = [usr for usr in users.active if usr['location'].lower() == 'grini']
-		external = [usr for usr in users.active if usr['location'].lower() == 'external']
-		oslo = [usr for usr in users.active if usr['location'].lower() not in ('grini','external')]
+		grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
+		external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
+		oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external')]
 		def make_menu(menu, users):
 			for usr in users:
 				ac = qth.makeAction(menu, usr['name'],
