@@ -1,5 +1,5 @@
 from qshot import Path, ArgumentError
-from qshot.config import FEATURE, COMMERCIAL, SYMLINK
+from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 if SYMLINK:
 	DRIVE = SYMLINK
 else:
@@ -31,11 +31,10 @@ def get_paths(projectname='', seqname='', shotname='',
 		args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
 		args['scene_name']     = '{seq-name}_{shot_shortname}'.format(**args)
 	else:
-		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'		
+		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
 	# qvisten root dir
 	args['project_root']   = DRIVE+'{projectname}'.format(**args)
-	args['root']           = '{project_root}/footage/{seqname}/takes'.format(**args)
 
 # qvisten pipeline specific
 # seq/shot
@@ -48,6 +47,11 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['output_comp_root'] = '{shot_dir}/output_comp'.format(**args)
 	args['output_comp']   = '{output_comp_root}/v%03d'.format(**args)
 	args['plate_root']    = '{shot_dir}/plate'.format(**args)
+
+	if TAKES_IN_SHOTDIR:
+		args['root']      = '{shot_dir}/take'.format(**args)
+	else:
+		args['root']      = '{seq_dir}/takes'.format(**args)
 
 # qvisten pipeline specific
 # editorial/audio
@@ -164,18 +168,18 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	This *only* works with Qvisten naming conventions."""
 	if 'qshot_unittests' in takedir:
 		takedir = takedir.splitroot()[1]
-	
+
 	takedir = Path(takedir)
 	if takedir.contains('c:/qvisten'): # symlink hack
 		takedir = Path(takedir[2:])
-		               
+
 ##	if exposure_dir and takedir[-2] != 'X':
 ##		raise ArgumentError('resolve_takedata_from_path() only accepts the exposure folder as argument')
 ##	elif not exposure_dir and takedir[-2] == 'X':
 ##		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 	if takedir[-3:-1] == '_X' and takedir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
-	
+
 	projectname = takedir.splitall()[1] # ugly hack
 	seqname      = takedir.name[:6].replace('-','.')
 	shotname     = takedir.name[:13].replace('-','.')
@@ -214,7 +218,7 @@ if __name__=='__main__':
 ##		if k in p1b:
 ##			if p1b[k] != v:
 ##				print 'FAIL', k,  p1b[k], v
-##	
+##
 ##	p2a = resolve_takedata_from_path2(takepath)
 ##	p2b = resolve_takedata_from_path3(takepath, False)
 ##	for k,v in p2a.items():
@@ -222,7 +226,7 @@ if __name__=='__main__':
 ##			if p2b[k] != v:
 ##				print 'FAIL', k,  p2b[k], v
 	p1a = resolve_takedata_from_path('C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1')
-	
+
 	expect = {'code': u'q002-0_s001-0_anim1-t1',
 	          'layer': u'anim1',
 	          'name': u'anim1-t1',
@@ -231,10 +235,10 @@ if __name__=='__main__':
 	          'shotname': u'q002.0_s001.0',
 	          'takedir': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1'),
 	          'takenum': 1,
-	          'xml': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1/take.xml')}	
+	          'xml': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1/take.xml')}
 	for k, v in expect.items():
-		assert p1a[k] == v, (k, p1a[k], v) 
-			
+		assert p1a[k] == v, (k, p1a[k], v)
+
 	paths = get_paths('solan2', 'q004.0')
 	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
 	takedata = resolve_takedata_from_path(pth)
