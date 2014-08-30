@@ -25,13 +25,14 @@ class CachedQueries(object):
 		for usr in users:
 			usr['entity_type'] = 'User'
 
-		self.users, self.active, self.inactive = [],[],[]
+		self.users, self.active, self.inactive, self.shooting_units = [],[],[],[]
 		for usr in users:
 			self.users.append(usr)
 			if usr['active']:
 				self.active.append(usr)
+			elif 'Shooting Unit' in usr['name']:
+				self.shooting_units.append(usr)
 			else:
-				#elif 'Shooting Unit' in usr['name']:
 				self.inactive.append(usr)
 
 	def clear(self):

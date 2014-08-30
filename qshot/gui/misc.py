@@ -258,6 +258,7 @@ class LoginMenu(QtGui.QMenu):
 		grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
 		external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
 		oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external')]
+		units    = [usr for usr in users.shooting_units]
 		def make_menu(menu, users):
 			for usr in users:
 				ac = qth.makeAction(menu, usr['name'],
@@ -287,6 +288,11 @@ class LoginMenu(QtGui.QMenu):
 		submenu.setTitle('Inactive')
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, users.inactive)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Shooting Unit')
+		self.addAction(submenu.menuAction())
+		make_menu(submenu, units)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')
