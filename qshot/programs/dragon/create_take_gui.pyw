@@ -138,6 +138,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+DEMO = False
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
@@ -145,7 +146,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 SPLASHSCREEN = None
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	if 1:
+	try:
 		from random import randint
 		files = Path(Path(__file__).parent, 'resources').files('*.jpg')
 		img = files[randint(0, len(files)-1)]
@@ -154,8 +155,8 @@ if __name__=='__main__':
 		SPLASHSCREEN.showMessage('Qtake 1.0', QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
 		                         QtCore.Qt.black)
 		SPLASHSCREEN.show()
-##	except:
-##		pass
+	except:
+		pass
 import time
 tm = time.time()
 
@@ -182,7 +183,6 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
-FAKE_TAKE = CONFIG.IS_DEV or 'qshot-dev' in __file__
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -338,8 +338,6 @@ class CreateTakeGui(window2.MainWindow):
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		if dragon_config.SET_TAKE_LENGTH_IN_GUI and not self._validate_length():
-			return
 		if not self._validate_xsheet(paths['xsheet']):
 			return
 		if not self.form.gui.f_layer.currentText():
@@ -427,23 +425,6 @@ class CreateTakeGui(window2.MainWindow):
 		return True
 
 
-	if dragon_config.SET_TAKE_LENGTH_IN_GUI:
-		def _validate_length(self):
-			return
-			self.__debug('')
-			if 'anim' in self.form.get('layer'):
-				if self.form.get('length') != self.lengths['length_with_handles']:
-					msg = QtGui.QMessageBox
-					ask = msg.question(self,
-						    'Not default length',
-						    ('The correct length for this shot is %i (including handles).\n'
-						    'Are you sure you want to create a take with different length') \
-						    % self.lengths['length_with_handles'],
-						    msg.Yes | msg.No, msg.Yes)
-					return ask == msg.Yes
-			return True
-
-
 	def shoot(self):
 		self.__debug('')
 		import qshot.lib.qpath.qpath as qpath
@@ -529,20 +510,15 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self.DADDY)
 
-		if not FAKE_TAKE:
+		if not DEMO:
 			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
-
-##		self.gui.frameLengthMenu = FrameLengthMenu(self.DADDY)
-##		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
-##		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
 		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
 		statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
 		self.gui.f_status.addItems(statuses)
 
-##		self.gui.f_status.view().setMinimumHeight(220)
 		self.gui.f_aperture.view().setMinimumHeight(320)
 		self.gui.f_shutter.view().setMinimumHeight(450)
 
@@ -550,13 +526,18 @@ class Form(QtCore.QObject, details._FormBase):
 		for x in dragon_config.SHUTTER:
 			self.gui.f_shutter.addItem(x)
 
-		if not dragon_config.SET_TAKE_LENGTH_IN_GUI:
-			self.gui.f_length.hide()
-			self.gui.button_length.hide()
 ##		self.gui.l_status.hide()
 ##		self.gui.f_status.hide()
 		self.gui.b_open_in_qshot.hide()
 		self.gui.b_play.hide()
+
+		# hide decrepated/demo stuff
+		if not DEMO:
+			for k in ('b_open_in_qshot', 'b_play', 'shoot_frames_refreshCheckBox',
+			          'shoot_frames_thumbnailCheckBox',
+			          'f_take_id','f_shot_id', 'shoot_frames_spinBox'):
+				if hasattr(self.gui, k):
+					getattr(self.gui, k).hide()
 
 	def clear(self, *x):
 		if self.gui.mode_edit.isChecked():
@@ -573,6 +554,7 @@ class Form(QtCore.QObject, details._FormBase):
 			   and k != 'f_layer':
 				w.setCurrentIndex(0)
 		self.gui.f_comment.setValue('')
+
 
 	def _connect_slots(self):
 		self.__debug('')
@@ -599,10 +581,8 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
 		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
-		self.gui.f_takenum.valueChanged.connect(self.set_path)
-
-		self.gui.f_length.valueChanged.connect(self._on_set_length)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
+		self.gui.f_takenum.valueChanged.connect(self.set_path)
 
 		self.gui.mode_create.clicked.connect(
 		    lambda x: self.set_edit_mode('create'))
@@ -616,7 +596,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.button_select_shot.clicked.connect(
 		    lambda *x: self.show_shot_completer())
 
-		if FAKE_TAKE:
+		if DEMO:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
 			self.gui.button_shoot.clicked[bool].connect(
@@ -661,9 +641,6 @@ class Form(QtCore.QObject, details._FormBase):
 		self.shotCompleter.raise_()
 		self.shotCompleter.setFocus()
 		self.shotCompleter.somethingSelected.connect(self._omnibar_shot_selected)
-		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-		#self.shotCompleter.move(10,10)
 		point = QtGui.QCursor.pos()
 		self.shotCompleter.move(point.x()-10, point.y()+10)
 
@@ -713,7 +690,6 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_shoot.setIcon(
 			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
 
-		self.set_layer('')
 		self.set_dirty(False)
 		self.gui.label_layer_take.setText('No Take Loaded')
 		self.gui.label_layer_take.setStyleSheet('color:grey')
@@ -780,22 +756,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def set_layer(self, what):
-		self.__debug('')
-		if 'anim' in what:
-			length = self.DADDY.lengths.get(what,
-			                                self.DADDY.lengths['length_with_handles'])
-			#.lengths.get(what, self.DADDY.args['total_length'])
-			#self.gui.f_length.setValue(length)
-		else:
-			length = self.DADDY.lengths.get(what, 1)
-		if length:
-			self.gui.f_length.setValue(length)
-		else:
-			print 'ERROR: Missing length'
-
-	def _on_set_length(self, value):
-		self.__debug('')
-		self.DADDY.lengths[self.get('layer')] = value
+		pass
 
 
 	def _on_widget_lost_focus(self, widget, value):
@@ -832,6 +793,7 @@ class Form(QtCore.QObject, details._FormBase):
 				self.gui.f_path.setText(paths['take_dir'])
 			except Exception as err:
 				self.gui.f_path.setText(repr(err))
+
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
 		self.__debug(str(mode))
@@ -885,6 +847,7 @@ class Form(QtCore.QObject, details._FormBase):
 			qth.setValue(self.gui.f_take_id, select_take['id'])
 
 		self.set_path()
+
 
 	def scan_scene(self, refresh_thumbnail=None):
 		self.__debug('')
@@ -988,21 +951,7 @@ class AngryBobby(QtGui.QDialog):
 		self.resultText = what
 		self.close()
 
-"""
-class FrameLengthMenu(QtGui.QMenu):
-	signal_command = QtCore.pyqtSignal(str)
-	def __init__(self, parent, take=None):
-		super(FrameLengthMenu, self).__init__(parent)
 
-		qth.makeAction(self, 'Set default',
-		               lambda *x: self.signal_command.emit('set_length_default'))
-		#qth.makeAction(self, 'Set length to same as Anim take', lambda *x: self.signal_command.emit('set_length_default'))
-		qth.makeAction(self, 'Set shot length (with handles)',
-		               lambda *x: self.signal_command.emit('set_length_shot'))
-		qth.makeAction(self, 'Set to shot length (without handles)',
-	           lambda *x: self.signal_command.emit('set_length_shot_no_handles'))
-
-"""
 def show_cuts(parent, shotname):
 	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
 	               'config_global': {},
