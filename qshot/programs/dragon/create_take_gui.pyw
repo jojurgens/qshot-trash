@@ -522,14 +522,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_aperture.view().setMinimumHeight(320)
 		self.gui.f_shutter.view().setMinimumHeight(450)
 
-		self.gui.f_shutter.addItem('')
-		for x in dragon_config.SHUTTER:
-			self.gui.f_shutter.addItem(x)
-
-##		self.gui.l_status.hide()
-##		self.gui.f_status.hide()
-		self.gui.b_open_in_qshot.hide()
-		self.gui.b_play.hide()
+		self._fill_combos()
 
 		# hide decrepated/demo stuff
 		if not DEMO:
@@ -538,6 +531,25 @@ class Form(QtCore.QObject, details._FormBase):
 			          'f_take_id','f_shot_id', 'shoot_frames_spinBox'):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
+
+	def _fill_combos(self):
+		cameras = dragon_config.get_cameras()
+		lenses = dragon_config.get_lenses()
+
+		self.gui.f_shutter.addItem('')
+		for x in dragon_config.SHUTTER:
+			self.gui.f_shutter.addItem(x)
+
+		self.gui.f_camera.addItem('')
+		self.gui.f_camera.view().setMinimumHeight(280)
+		for x in cameras:
+			self.gui.f_camera.addItem(x)
+		self.gui.f_lens.addItem('')
+		self.gui.f_lens.view().setMinimumHeight(250)
+		for x in lenses:
+			self.gui.f_lens.addItem(x)
+
+
 
 	def clear(self, *x):
 		if self.gui.mode_edit.isChecked():

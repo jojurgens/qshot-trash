@@ -27,8 +27,23 @@ aperture is disabled in gui.
 
 If ``False``, setting aperture is enabled in gui not extracted from take.xml. """
 
+def get_cameras():
+	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
+	from qshot.sql.helpers import execute
+	cameras2 = execute(("SELECT camera FROM take where projectname='solan2' "
+	                    "and camera is not NULL and retired!=1 "
+	                    "GROUP BY camera"), as_dict=False)
+	cameras = sorted(set(cameras + [c[0] for c in cameras2]))
+	return cameras
 
-SET_TAKE_LENGTH_IN_GUI = False
+def get_lenses():
+	lenses = '14 CM,18 CM,18 LT,20 TM,24 LT,24 CM,28 CM,28 TM,35 CM,35 LT,35 TM,50 CM,50 LT,55 CM,55 LT,55 TM,85 CM,85 LT,75 TM'.split(',')
+	from qshot.sql.helpers import execute
+	lenses2= execute(("SELECT lens FROM take where projectname='solan2' "
+	                  "and lens is not NULL and retired!=1 "
+	                  "GROUP BY lens"), as_dict=False)
+	cameras = sorted(set(lenses + [c[0] for c in lenses2]))
+	return cameras
 
 PROJECT_CONFIG = {
   'hakkebakke_pilot': {
