@@ -162,11 +162,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		return super(Version, cls).find(*filters, **kwargs)
 
 
-	@classmethod
-	def fancy_find(cls, shots=None, step='', status='', return_query=False, key=''):
-		import qshot.sql.find as find
-		return find.find_versions(shots=shots, step=step, status=status,
-		                          return_query=return_query, key=key)
+##	@classmethod
+##	def fancy_find(cls, shots=None, step='', status='', return_query=False, key=''):
+##		import qshot.sql.find as find
+##		return find.find_versions(shots=shots, step=step, status=status,
+##		                          return_query=return_query, key=key)
 
 
 	#@property

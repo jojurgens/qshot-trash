@@ -19,7 +19,6 @@ import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
-#import qshot.sql._find.helpers as fh
 
 
 '''
@@ -690,7 +689,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
-	shot_query = shot_query.group_by(m.Shot.id)
+	shot_query = shot_query.group_by(table.id)
 
 	solan_task_hack = None
 	for c in task_filters['conditions'][0]['conditions']:
@@ -702,6 +701,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 
 
 if __name__=='__main__':
-	api_query = QuerySet('Take',
+	api_query = QuerySet('Shot',
 	            fancyfilters=['shots>Shot.id', 'is', [19011]])
 

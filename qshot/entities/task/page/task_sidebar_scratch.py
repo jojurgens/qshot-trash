@@ -251,7 +251,6 @@ class BuildBoxQuery(object):
 				self.filters['conditions']['conditions'].append(
 				    ['link_type', 'is', 'Shot'])
 
-		import qshot.sql._find.find_shots as find_shots
 		import qshot.api.task as api_task
 
 		args = dict(conditions = self.filters['conditions'],
@@ -261,7 +260,6 @@ class BuildBoxQuery(object):
 		            text_search = self.filters['text_search'],
 		            exclude_omitted = False)
 
-		#self.query_old = find_shots.find_tasks(**args)
 		query_result = api_task.find(api_version=1, **args)
 
 		if self._debug_printing:# or self.what == 'users':

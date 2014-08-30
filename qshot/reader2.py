@@ -2,6 +2,21 @@
 Manages communication between the qShot gui and the api.
 All requests should go through here
 """
+
+"""
+SELECT Shot.id AS shot_id,
+       COUNT(Asset_1.id) AS asset_count,
+       Asset_1.id AS Asset_1_id,
+       Asset_1.code AS Asset_1_code
+FROM Shot
+LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+                 JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
+WHERE Shot.retired != 1
+  AND Shot.id IN (22003, 22002)
+  AND Asset_1.type = 'char'
+GROUP BY Shot.id
+"""
+
 import time
 import qshot
 import qshot.lib.helpers as h
@@ -37,10 +52,10 @@ if 1:
 
 		# SHOT
 		if entity_type=='Shot':
-				result = find_shots(project = projectname,
-					                joinedload = joinedload,
-					                step = step,
-					                **filters)
+			result = find_shots(project = projectname,
+			                    joinedload = joinedload,
+			                    step = step,
+			                    **filters)
 		# TAKE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
@@ -56,11 +71,10 @@ if 1:
 
 		# TASK
 		elif entity_type=='Task':
-
-				if CONFIG.LOAD_SETTINGS['tasks']:
-					result = find_tasks_new(filters, limit)
-				else:
-					result = find_tasks_old(filters)
+			if CONFIG.LOAD_SETTINGS['tasks']:
+				result = find_tasks_new(filters, limit)
+			else:
+				result = find_tasks_old(filters)
 
 		# ASSETFILE
 		elif entity_type=='Assetfile':
@@ -97,16 +111,24 @@ if 1:
 			"""
 		# OTHERS
 		else:
-			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
 			if isinstance(filters, int):
 				print 'WARNING: filters is int'
 				filters = {}
 			if entity_type=='Scene':
 				joinedload = ['tasks']
-			queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
-		                                       project = projectname,
-		                                       joinedload = joinedload,
-		                                       **filters)
+
+			if CONFIG.DECREPATE_OLD_FIND:
+				import qshot.api.query as api_query
+				queryset = api_query.QuerySet(entity_type,
+				                              project = projectname,
+				                              joinedload = joinedload,
+				                              **filters)
+			else:
+				import qshot.sql._find.find_shots as OLD_FIND
+				queryset = OLD_FIND.QuerySet(entity_type,
+					                         project = projectname,
+					                        joinedload = joinedload,
+					                        **filters)
 			tm = time.time()
 			db_entities = queryset.query.all()
 			print 'DO OLD QUERY', round(time.time()-tm, 3)
@@ -125,6 +147,18 @@ if 1:
 					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 						e[k] = v.replace('\\','/')
 
+##			if CONFIG.DECREPATE_OLD_FIND:
+##				import qshot.api.query as api_query
+##				new_query = api_query.QuerySet(entity_type,
+##				                               project = projectname,
+##				                              joinedload = joinedload,
+##				                              **filters)
+##				new_result = new_query.all()
+##				if new_query.query.count() != len(result):
+##					raise ArithmeticError('query kuk')
+##				if len(new_result) != len(result):
+##					raise ArithmeticError('query kuk')
+##				print 'NEW QUERY SSAME'
 		return result
 
 
@@ -153,7 +187,8 @@ def find_seqs(*args, **kwargs):
 
 
 def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
-	# quick and ugly and hacky. used by Sequence>Rv
+	# quick and ugly and hacky.
+	# Only used by Sequence>Rv
 	seq_ids = [e['id'] for e in sequences]
 	seqnames = [e['code'] for e in sequences]
 
@@ -428,7 +463,6 @@ def find_shots(conditions=None,
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
-	#import qshot.sql._find.find_shots as find_shots
 	import qshot.api.query as api_query
 	if not joinedload or joinedload==qshot.NO_VALUE:
 		joinedload = []

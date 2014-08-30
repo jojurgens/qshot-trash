@@ -168,6 +168,10 @@ def do_condition(E, condition):
 
 		return clause
 
+
+
+
+# ONLY used by note_page_scratch.load (i think)
 def fancy_find(entity_class, filters):
 	ffilters = do_condition(entity_class, filters)
 	return entity_class._query_include_retired().filter(ffilters)

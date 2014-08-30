@@ -60,9 +60,12 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 ##		query += "AND Project_1.status = 'active'\n"
 
 	if filters['text_search']:
-		import qshot.sql._find.fancy_find as fancy_find
+		import qshot.api.scratch as api_scratch
 		text = filters['text_search'].replace('*','%')
-		text = fancy_find.expand_shotname(text)
+		try:
+			text = api_scratch.expand_shotname(text)
+		except:
+			pass
 
 		query += ("AND (Note.subject LIKE '%{text}%' "
 		          "OR Note.content LIKE '%{text}%' "
