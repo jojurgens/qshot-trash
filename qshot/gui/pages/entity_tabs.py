@@ -665,7 +665,6 @@ class Linked_Asset_to_Seqs_Tab(EntityTab):
 		filters = {'conditions': {
 			'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}
-		#filters['IGNORE_PROJECT_YOU_FUCK'] = True
 		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
 
 
@@ -704,7 +703,6 @@ class SeqTab_Linked_Assets(EntityTab):
 		filters = {'conditions': {
 		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		    'operator': 'and'}}
-		#filters['IGNORE_PROJECT_YOU_FUCK'] = True
 		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
 
 class Linked_Asset_to_Shots_Tab(EntityTab):
@@ -730,7 +728,6 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 		filters = {'conditions': {
 			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}
-		filters['IGNORE_PROJECT_YOU_FUCK'] = True
 		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots')
 
 

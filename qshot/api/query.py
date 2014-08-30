@@ -217,10 +217,7 @@ class QuerySet(object):
 			self.add_project(project)
 
 		if project=='All':
-			"""SELECT id, projectname, TYPE, subtype, CODE, project_id, path_master, path_ref FROM Asset
-			WHERE path_root IS NULL AND projectname NOT IN ('assetlib', 'kutoppen', 'assetlib', 'pelle2_animatic1', 'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
-			ORDER BY id, TYPE, subtype, CODE"""
-			ignore = ('assetlib', 'kutoppen', 'assetlib', 'pelle2_animatic1', 'solan',
+			ignore = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
 			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
 			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
 

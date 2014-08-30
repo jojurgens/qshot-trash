@@ -66,6 +66,14 @@ em.clearly_highlight_element a.clearly_highlight_delete_element {
 <body bgcolor="#494949" text="#CCCCCC" style="font-family: Arial; width: 850px; margin-left: 150px;">
 
 <div id="wrapper">
+<h3>Delete entities</h3>
+<p><img src="images/retire_entity.png" alt="" width="215" height="92" style="padding-right:15px"  align=left>You can delete assets, shots, tasks, versions and takes. Please be very careful when doing this. If you delete a shot or asset, the tasks, takes and notes that have been assigned to that item will also be deleted. If you delete an asset, tasks, notes and gallery items will also be deleted, and so on</p>
+<p>Deleting means that the entities removed from qShot's database. Any existing files on the server are left untouched, so it may be necessary to dos ome cleanup pon disk after deleting.</p>
+<p>&nbsp;</p>
+<p>Finding shots</p>
+<p>The search box in the top left corner on the shot page is usually the fastest way to locate a shot. You can of course type out the full shot name, but that gets boring pretty fast. So Qshot allows you to type a concdensed version of the name, leaving out the leading zeroes and decimal numbers. So if you're looking for q001.0_s003.0, you can simply write q1s3, and Qshot will figure out what you're looking for. </p>
+<p>On Solan, you can also type the shortcode that are used on the ShotCards (one character and two digits - a57, e31, k10 and so on), and Qshot will load the corresponding shot</p>
+<p>&nbsp;</p>
 <ul id="toc">
 
 </ul>
@@ -100,8 +108,7 @@ FISK FJERT KUK
 <p>You can write comments on Gallery items. 
   This should mainly be used to write down things quickly during dailes; you shoud write proper notes ifyou want to make sure that they get read.<br>
 </p>
-<p>Gallery Filters</p>
-<p><br>
+<p>Gallery Filters<br>
   The Gallery must be set to grid view to do this. In order to see the comment column, click the <img src="../qshot/qgrid/icons/10/columns-darkbg.png" alt="" width="10" height="10"> button to the right in the Gallery toolbar, or right click an empty area of the Gallery to switch.  <br>
   <br>
 </p>
@@ -119,7 +126,6 @@ FISK FJERT KUK
     <td width="205" valign="top"></p>
       <img src="images/export_quicktime_gui.png" width="200" height="415"></td>
     <td width="533" valign="top"><p>Added Quicktime export of shots from the Shot page. Right click any shot and select <em>Export Quicktime</em>.</p>
-      <p>DO NOT use this on Rulletrappen, as there are some differences in how files are saved. Go to <em>qTray/Qvisten Tools</em> and launch qShot 2.0 if you need to do Quicktime exports of Rulletrappen.</p>
       <p>When exporting Knutsen shots, the default settings should work fine. Set it to <em>Individual Files</em> to export one Quicktime per shot, and set output paths to <em>Project Default</em>. You can also set it to export directly to the dailes folder.</p>
       <p>Unfortunately, there is no Export Sequence functionality yet. To do this, the best way is currently to load a single sequence in the shot page and then run Export Quicktime. Set it to <em>Single File</em>. (You can load shots for multiple sequences, but qShot won't be able to figure out the default export path then)</p>
     <p>You can run the exports locally, but it's better to let it run through Qube. If you notice any machines that are constantly failing at running the Quicktime conversion jobs, tell Jo and Alexander.</p></td>

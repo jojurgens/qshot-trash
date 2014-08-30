@@ -245,7 +245,7 @@ def demo(sidebar_class):
 		def setupUi(self, parent):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
-			self.sidebar = sidebar_class(self, 'assetlib')
+			self.sidebar = sidebar_class(self, 'assetlib_demo')
 			widget.setLayout(self.sidebar.mainLayout)
 
 		def sequence_selected(self, selected):

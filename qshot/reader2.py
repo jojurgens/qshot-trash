@@ -37,10 +37,6 @@ if 1:
 
 		# SHOT
 		if entity_type=='Shot':
-			if 'IGNORE_PROJECT_YOU_FUCK' in filters:
-				filters.pop('IGNORE_PROJECT_YOU_FUCK')
-				result = find_shots(joinedload=joinedload, step = step, **filters)
-			else:
 				result = find_shots(project = projectname,
 					                joinedload = joinedload,
 					                step = step,

@@ -292,7 +292,8 @@ class PageManager(QtGui.QWidget):
 			else:
 				self.__debug('Previous page is emptyWidget')
 
-		if project and project['code'] in ('All', 'assetlib') and page_type not in ('Project','User','MyTasks', 'Note'):
+		if project and project['code'] in ('All', 'assetlib', 'assetlib_demo')\
+		   and page_type not in ('Project','User','MyTasks', 'Note'):
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
