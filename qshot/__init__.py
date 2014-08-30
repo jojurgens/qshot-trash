@@ -4,6 +4,12 @@ import sys as _sys
 import socket as _socket
 HOSTNAME = _socket.gethostname()
 
+# Qvisten specific - are we in Oslo or at the stop motion studio
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
+	LOCATION = 'grini'
+else:
+	LOCATION = 'oslo'
+
 opd = _os.path.dirname
 from qshot.api import *
 
