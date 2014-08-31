@@ -115,13 +115,13 @@ class SideBar(sidebar.SideBar):
 
 	def magickLINKSclickeddd(self, url):
 		print 'magickLINKSclickeddd',url
-##		self.boxes['seqlist'].content.clearSelection()
-##		self.boxes['sm_misc'].clear_selection(blockSignals=True)
-##		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
-##		self.boxes['tasks'].content.clear_selection(blockSignals=True)
+		self.boxes['seqlist'].content.clearSelection()
+		self.boxes['sm_misc'].clear_selection(blockSignals=True)
+		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
+		self.boxes['tasks'].content.clear_selection(blockSignals=True)
 
-		for acc in self.accordions.values():
-			acc.setEnabled(url == 'clear')
+##		for acc in self.accordions.values():
+##			acc.setEnabled(url == 'clear')
 
 		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
 
@@ -184,6 +184,7 @@ class SideBar(sidebar.SideBar):
 			if vfx_conditions:
 				filters['conditions']['conditions'].append(vfx_conditions)
 
+			# SOLAN MISC SHOT SEARCHES
 			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
@@ -350,6 +351,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		for code, label, data in [
 		    ('location',     'Set',         dconfig.SETS),
 		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
+		    ('NOT_PUPPET',   'Not Puppet',      dconfig.PUPPETS_ONLY),
 		    ('sm_puppet_count', 'Pup. Count',map(str, range(1,15))),
 		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
 		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
@@ -371,13 +373,13 @@ class Box_SolanMisc(sidebar_box2.Box):
 			self._add_label_widget_pair(label, combo)
 
 
-
 	def get_filters(self, ID=None):
 		from qshot.qt.qthelpers import getValue
 		values = {
 		    'location':     ['is',       getValue(self.f_location)],
 		    'sm_puppet':    ['contains', getValue(self.f_sm_puppet)],
 		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
+		    'sm_puppet_count':['is',     getValue(self.f_sm_puppet_count)],
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
 		    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)],
@@ -403,6 +405,8 @@ class Box_SolanMisc(sidebar_box2.Box):
 		if dialogue=='No':
 			entries.append(['has_dialogue', 'is', False])
 			# url.append('has_dialogue:is:False')
+		if getValue(self.f_NOT_PUPPET):
+			entries.append(['sm_puppet', 'not_contains', getValue(self.f_NOT_PUPPET)])
 
 		import qshot.gui.pages.details_config as dconfig
 
