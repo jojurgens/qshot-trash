@@ -157,12 +157,15 @@ SCHEDULE = [x['sm_schedule'] for x in _schedule if x['sm_schedule']]
 
 
 _assets = sqh.execute(("SELECT code, type FROM Asset "
-                     "WHERE projectname='solan2' AND retired!=1 ORDER BY code"))
+                       "WHERE projectname='solan2' AND retired!=1 ORDER BY code"))
 _assets = [x for x in _assets if x['type']]
 
 SETS = [x['code'] for x in _assets if x and x['type'] and x['type'].lower()=='set']
 
-PUPPET = '''
+
+
+
+_PUPPETS_ONLY = '''
 Solan
 Ludvig
 Reodor Felgen
@@ -171,65 +174,58 @@ Melvind Snerken
 Emanuel Desperados
 Olram Slaapen
 Olvar Kleppvold
+Robot
 
+Boy
 Builder
 coffeseller/shop lady
-cow
-
+Extra woman
+Felleskjop mann
 Goat
+Junkie
 Lumberjack
 Old Man
-Oliana
 Postmann
 Vusvol
 
+crowd3 Olve
+crowd4 Hugo
+crowd5 Petter
+crowd6 Synnove
+crowd7 Cornelia
+crowd8 Blom
+crowd9 Liliana
+'''
+PUPPETS_ONLY = _PUPPETS_ONLY.strip().split('\n')
 
-no backpack
-no hat
-backpack on
-backpack off
-hat on
-hat off
-jacket on
-jacket off
-bouncingboots
-skates
-cheeseharness
-neutral head
-smiling head
-BouncingBoots'''.split('\n')
-PUPPET = [w for w in PUPPET if w]
-
-for a in _assets:
-	if a['code'] not in PUPPET and a['type'].lower()=='char':
-		PUPPET.append(a['code'])
-
-
-PUPPETS_ONLY = '''
-Solan
-Ludvig
-Reodor Felgen
-Frimand Plosen
-Melvind Snerken
-Emanuel Desperados
-Olram Slaapen
-Olvar Kleppvold
-
-Builder
-coffeseller/shop lady
-cow
-
-Goat
-Lumberjack
-Old Man
-Oliana
-Postmann
-Vusvol'''.strip().split('\n')
-PUPPET = [w for w in PUPPET if w]
+#PUPPETS_ONLY = [w for w in PUPPET if w]
+assnames = [a['code'] for a in _assets]
+##for p in PUPPETS_ONLY:
+##	if p not in assnames:
+##		print 'NO', p
 
 for a in _assets:
-	if a['code'] not in PUPPET and a['type'].lower()=='char':
-		PUPPET.append(a['code'])
+	if a['code'] not in PUPPETS_ONLY and a['type'].lower()=='char':
+		try:
+			print 'MISSING', a['code']
+		except:
+			print 'UNICODE'
+		PUPPETS_ONLY.append(a['code'])
+
+PUPPET = PUPPETS_ONLY + ['no backpack',
+                         'no hat',
+                         'backpack on',
+                         'backpack off',
+                         'hat on',
+                         'hat off',
+                         'jacket on',
+                         'jacket off',
+                         'bouncingboots',
+                         'skates',
+                         'cheeseharness',
+                         'neutral head',
+                         'smiling head',
+                         'BouncingBoots']
 
 
 CHEESE = '''
@@ -302,7 +298,7 @@ PROP = [w for w in PROP if w]
 
 for a in _assets:
 	if a['code'] not in PROP and a['type'].lower()=='prop':
-		PUPPET.append(a['code'])
+		PROP.append(a['code'])
 
 NOTE = '''Dept: Anim
 Dept: Art
