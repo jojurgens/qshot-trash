@@ -396,7 +396,7 @@ QPushButton::hover {
               </item>
               <item>
                <property name="text">
-                <string>Morten.s</string>
+                <string>Morten.S</string>
                </property>
               </item>
              </widget>

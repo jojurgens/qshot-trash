@@ -1288,7 +1288,8 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_5.addWidget(self.test_db_warning)
 		self.login_button = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.login_button.setMinimumSize(QtCore.QSize(0, 0))
+		self.login_button.setMinimumSize(QtCore.QSize(60, 0))
+		self.login_button.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.login_button.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.login_button.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(240,0,0);\n"
@@ -3342,7 +3343,7 @@ class Ui_MainWindow(object):
 		self.noteCountLabel.setText(QtGui.QApplication.translate("MainWindow", "1", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLinkSep_Pages.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Pages.setText(QtGui.QApplication.translate("MainWindow", "Pages", None, QtGui.QApplication.UnicodeUTF8))
-		self.login_button.setText(QtGui.QApplication.translate("MainWindow", "Not Logged in", None, QtGui.QApplication.UnicodeUTF8))
+		self.login_button.setText(QtGui.QApplication.translate("MainWindow", "Not Logged In", None, QtGui.QApplication.UnicodeUTF8))
 		self.toolButton.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Overview.setText(QtGui.QApplication.translate("MainWindow", "Overview", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLinkSep_Overview.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
@@ -3403,6 +3404,7 @@ class Ui_MainWindow(object):
 		self.actionQubeLocker.setText(QtGui.QApplication.translate("MainWindow", "QubeLocker", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
+
 
 if __name__ == "__main__":
 	import sys

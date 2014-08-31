@@ -334,10 +334,10 @@ def get_artists(entity_type, projectname, step=None):
 
 
 import time
-STATUS_TOTAL_TIME = 0
+##STATUS_TOTAL_TIME = 0
 # todo: gettings task statuses over and over again. Need to chache it
 def get_statuses(entity_type, projectname, step='', caller=''):
-	global STATUS_TOTAL_TIME
+##	global STATUS_TOTAL_TIME
 	tm = time.time()
 	#print 'get_statuses', caller
 	if not entity_type:
@@ -383,8 +383,8 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	# do some standard cleanup (hacky)
 	if step=='design':
 		status_list = [st for st in status_list if st.code not in ['tchk','tfix']]
-	STATUS_TOTAL_TIME += round(time.time()-tm, 3)
-	print 'STATUS_TOTAL_TIME', STATUS_TOTAL_TIME, '%s %s %s - caller: %s' % (entity_type, projectname, step, caller)
+##	STATUS_TOTAL_TIME += round(time.time()-tm, 3)
+##	print 'STATUS_TOTAL_TIME', STATUS_TOTAL_TIME, '%s %s %s - caller: %s' % (entity_type, projectname, step, caller)
 	return status_list
 
 

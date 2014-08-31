@@ -131,7 +131,6 @@ def before_update(mapper, connection, target):
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
-		#set_note_thumbnail(target.notes)
 
 	if COUNT_NOTES:
 		if hasattr(target, '__BEFORE_UPDATE__'):
@@ -202,7 +201,6 @@ def before_insert(mapper, connection, target):
 		if target.status is None:
 			target.status = ''
 
-
 	if not NO_EVENTS:
 		event = eventlog_entry(target, None, 'create', None, None)
 
@@ -262,7 +260,7 @@ def set(target, new_value, old_value, initiator):
 ##		if target.tasks:
 ##			#maintenance.task_set_note_count(target.tasks, commit=False)
 
-	if old_value == new_value: # todo: possile mismatches with datetime ma register a new event even if that is not the case
+	if old_value == new_value: # todo: possible mismatches with datetime ma register a new event even if that is not the case
 		# dont generate event when value hasnt changed
 		# todo: set obj.changed
 		return new_value

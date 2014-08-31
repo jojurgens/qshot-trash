@@ -51,7 +51,7 @@ CONFIG = _(
              Take = ['rdy', 'ip', 'rev', 'rej', 'apr',
                      'processing', 'converted', 'denoised', 'cleanup',
                      'fin', 'omt', 'hld'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'Purge', 'Purged'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
         ),
         solan2 = _(

@@ -402,7 +402,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 	def paintBackground(self, painter, option, index, data=None,
-	                    alternatingRowColors=-1, drawTopGridLine=False, hover=True):
+	                    alternatingRowColors=qshot.NO_VALUE_WHY, drawTopGridLine=False, hover=True):
 		#painter.save()
 		data = data or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = self.getColors(painter, option, index, data,
@@ -532,8 +532,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# standard
 		else:
-			if alternatingRowColors == qshot.NO_VALUE_WHY: # breakpoint
+			if alternatingRowColors == qshot.NO_VALUE_WHY:
 				alternatingRowColors = self.delegateConfig['alternatingRowColors']
+
 			if alternatingRowColors:
 				# alternating light/self.dark rows
 				if index.row()%2==0:

@@ -89,8 +89,8 @@ def load_takes(self, projectname, filters, step, load_id):
 		reload(api)
 
 	result_takes = api.find('Take', filters,
-	                  load_id = load_id,
-	                  return_new = True)
+	                        load_id = load_id,
+	                        return_new = True)
 	data = result_takes['data']
 	for d in data:
 		d['_thumbnail'] = 'deferred'

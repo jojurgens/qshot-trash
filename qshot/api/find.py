@@ -66,6 +66,7 @@ def find(entity_type,
          *expressions,
          **kwargs
     ):
+	# USED BY Take, Version
 	# RESOLVE FANCYFILTERS
 	if magic:
 		fancyfilters, conditions, text_search = \

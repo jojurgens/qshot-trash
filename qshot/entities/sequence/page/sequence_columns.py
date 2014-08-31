@@ -29,14 +29,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig,
-		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
-		                       private = not CONFIG.NEW_STYLE_STATUSES),
+		#    qgrid.StatusColumn(gridConfig = gridConfig,
+		#                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
+		#                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {}),
-		    ('char_names',    ['Chars','Puppets']['solan2' not in projectname],
+		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
 

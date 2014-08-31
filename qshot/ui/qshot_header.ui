@@ -3545,8 +3545,14 @@ QPushButton:focus:pressed {
                 <widget class="QPushButton" name="login_button">
                  <property name="minimumSize">
                   <size>
-                   <width>0</width>
+                   <width>60</width>
                    <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>16777215</height>
                   </size>
                  </property>
                  <property name="focusPolicy">
@@ -3561,7 +3567,7 @@ QPushButton:focus:pressed {
 QPushButton:hover{color:orange;}</string>
                  </property>
                  <property name="text">
-                  <string>Not Logged in</string>
+                  <string>Not Logged In</string>
                  </property>
                  <property name="icon">
                   <iconset>

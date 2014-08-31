@@ -682,7 +682,7 @@ class Ui_MainWindow(object):
 		self.f_animator.setItemText(6, QtGui.QApplication.translate("MainWindow", "Todor", None, QtGui.QApplication.UnicodeUTF8))
 		self.layerLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Cinematography", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_lighting_camera.setItemText(1, QtGui.QApplication.translate("MainWindow", "Janne", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_lighting_camera.setItemText(2, QtGui.QApplication.translate("MainWindow", "Morten.s", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_lighting_camera.setItemText(2, QtGui.QApplication.translate("MainWindow", "Morten.S", None, QtGui.QApplication.UnicodeUTF8))
 		self.takeLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Cam Assistant", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(1, QtGui.QApplication.translate("MainWindow", "Baard", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("MainWindow", "Knut", None, QtGui.QApplication.UnicodeUTF8))

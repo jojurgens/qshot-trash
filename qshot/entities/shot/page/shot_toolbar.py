@@ -68,7 +68,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			    self, 'button', 'Shot', projectname)
 			self.addWidget(self.status_gui_button)
 
-		if projectname=='solan2' and self.page_type=='Shot':
+		if projectname=='solan2' and self.page_type=='Shot' and os.getenv('USERNAME') in ('jo','joju'):
 			self.rename_button = QtGui.QPushButton(' Rename Shots ')
 			self.addWidget(self.rename_button)
 			self.rename_button.clicked.connect(lambda *x: self.signal_command.emit('rename_shots', {}))
