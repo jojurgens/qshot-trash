@@ -540,7 +540,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_vfx            = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_cheese         = sq.Column(sq.Unicode(256), nullable=True)
 	sm_mattepaint     = sq.Column(sq.Unicode(256), nullable=True)
-	sm_schedule       = sq.Column(sq.Unicode(64), nullable=True)
 	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
 	vfx_mattepainting = sq.Column(sq.Boolean, nullable=True)
 	vfx_setextension  = sq.Column(sq.Boolean, nullable=True)
@@ -1063,6 +1062,48 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+"""
+from qshot.sql.model import Shot, Task, sqh, func
+from sqlalchemy.orm import aliased
+a_task = aliased(Task)
+shots = Shot.query(Task.step, Task.status,
+                   func.count(Task.step),
+                   func.count(Task.status),
+                   func.sum(Shot.cut_duration))\
+    .join(Task, Shot.tasks)\
+    .filter(Shot.projectname=='knutsen')\
+    .group_by(Task.step, Task.status)
+sqh.print_query(shots)
+query_result = shots.all()
+result = [dict(zip(['step','status','count_step','count_status','frames'], x)) \
+          for x in query_result]
+
+for row in result:
+	print row
+result
+"""
+##class TaskStatistics(_b.Base):
+##
+##	link_type   = sq.Column(sq.String(32))
+##	step        = sq.Column(sq.String(32), nullable=False)
+##	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
+##	date        = sq.Column(sq.DateTime, nullable=True)
+##	week_day    = sq.Column(sq.Integer, nullable=True)
+##	count_step  = sq.Column(sq.Integer)
+##	count_status= sq.Column(sq.Integer)
+##	change_week = sq.Column(sq.Integer)
+##	change_month = sq.Column(sq.Integer)
+##	frames      = sq.Column(sq.Integer)
+##	snapshot    = sq.Column(sq.String(32))
+##
+##	@sq.orm.validates('link_type','step','status','date')
+##	def _validate_asset(self, key, value):
+##		link_type = key=='link_type' and value or self.link_type
+##		step      = key=='step'      and value or self.step
+##		status    = key=='status'    and value or self.status
+##		date      = key=='date'      and value or self.date
+##		self.code = '%s/%s/%s/%s' (link_type,step,status,date)
+##		return value
 
 
 # ==============================================================================

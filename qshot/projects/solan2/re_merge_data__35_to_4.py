@@ -49,7 +49,6 @@ for s4 in A4_SHOTS:
 		    'sm_prop_special',
 		    'sm_puppet',
 		    'sm_rig',
-		    'sm_schedule',
 		    'sm_set',
 		    'sm_vfx',
 		    'status',

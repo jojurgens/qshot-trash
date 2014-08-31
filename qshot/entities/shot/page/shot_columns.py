@@ -14,6 +14,7 @@ from qshot.gui.datatypes.thumbnail import FilmStripColumn
 HUGO = os.getenv('USERNAME', os.getenv('USER')) in ('carl','hugo')
 
 import qshot.icons2 as qicons
+#from qshot.sql.model import Shot
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
@@ -68,9 +69,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': 1,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig,
-		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
-		                       private = not CONFIG.NEW_STYLE_STATUSES),
+##		    qgrid.StatusColumn(gridConfig = gridConfig,
+##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
+##		                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
 
 
 
@@ -172,7 +173,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
-		if SOLAN: # decrepate sm_schedule
+		if SOLAN:
 			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
@@ -235,6 +236,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				if not self.columns_by_name[code].get('cellContextMenu')\
 				   and contextmenus.get(code):
 					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+		self
 
 
 	def insert_task_columns(self, insert_after):

@@ -309,19 +309,6 @@ def save(self, widget, key, value):
 	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
 		cnf.MATTEPAINT.append(value)
 
-##	if key=='sm_schedule' and value not in cnf.SCHEDULE:
-##		cnf.SCHEDULE.append(value)
-##		cnf.SCHEDULE = sorted(cnf.SCHEDULE)
-##		# refill sidebar combo
-##		# of COURSE this needs to be moved and refactored
-##		combo = self.DADDY.sidebar.boxes['sm_misc'].f_sm_schedule
-##		combo.blockSignals(True)
-##		combo.clear()
-##		combo.addItem('')
-##		for x in cnf.SCHEDULE:
-##			combo.addItem(x)
-##		combo.blockSignals(False)
-
 
 	# update sidebar filters tag combo
 	if key=='tagstr':
@@ -791,38 +778,6 @@ def Form__load_shotgroup(self):
 			#self.show_message(['Selected shot dfoes not belong to any groups'])
 			self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
 				                {'message':  'Current shot does not belong to any ShotGroup',
-				                 'timeout': 800,
-				                 'underMouse':True})
-
-
-def Form__load_schedule(self): # decrepatish
-	if getattr(self.gui.button_loadSchedule, 'CLEAR_SEARCH_hackhackhack', False):
-		self.gui.button_loadSchedule.setIcon(qicons2.arrow.thin_right_8.getQIcon())
-		self.gui.button_loadSchedule.CLEAR_SEARCH_hackhackhack = False
-
-		sidebar = self.DADDY.DADDY.sidebar
-		sidebar.custom_search_checkbox.setVisible(False)
-		sidebar.custom_search.setText('')
-		sidebar.custom_search_checkbox.setChecked(False)
-		sidebar.accordion_widget.setEnabled(True)
-		sidebar._emit_filters_changed()
-
-	else:
-		self.gui.button_loadSchedule.setIcon(qicons2.actions.clear_small.getQIcon())
-		self.gui.button_loadSchedule.CLEAR_SEARCH_hackhackhack = True
-
-		current_entity__shotgroup_id = self.DADDY.current_entity['sm_schedule']
-		if current_entity__shotgroup_id:
-			sidebar = self.DADDY.DADDY.sidebar
-			sidebar.custom_search_checkbox.setVisible(True)
-			sidebar.custom_search.setText('sm_schedule:%s' % current_entity__shotgroup_id)
-			sidebar.custom_search_checkbox.setChecked(True)
-			sidebar.accordion_widget.setEnabled(False)
-			sidebar._emit_filters_changed()
-		else:
-			#self.show_message(['Selected shot dfoes not belong to any groups'])
-			self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
-				                {'message': 'Current shot has not been scheduled',
 				                 'timeout': 800,
 				                 'underMouse':True})
 

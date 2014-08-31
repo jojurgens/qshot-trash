@@ -323,7 +323,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 744))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 718))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -465,38 +465,6 @@ class Ui_Form(object):
 		self.verticalLayout_17.addWidget(self.f_sm_anim)
 		spacerItem5 = QtGui.QSpacerItem(1, 6, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout_17.addItem(spacerItem5)
-		self.horizontalLayout_24 = QtGui.QHBoxLayout()
-		self.horizontalLayout_24.setSpacing(0)
-		self.horizontalLayout_24.setObjectName(_fromUtf8("horizontalLayout_24"))
-
-		self.label_17 = QtGui.QLabel(self.solan_demoFrame)
-		self.label_17.setMinimumSize(QtCore.QSize(0, 0))
-		self.label_17.setMaximumSize(QtCore.QSize(57, 16777215))
-		font = QtGui.QFont()
-		font.setWeight(75)
-		font.setBold(True)
-		self.label_17.setFont(font)
-		self.label_17.setObjectName(_fromUtf8("label_17"))
-
-		self.horizontalLayout_24.addWidget(self.label_17)
-		self.f_task_shoot_start = QtGui.QDateEdit(self.solan_demoFrame)
-		self.f_task_shoot_start.setDate(QtCore.QDate(2014, 9, 1))
-		self.f_task_shoot_start.setCalendarPopup(True)
-		self.f_task_shoot_start.setObjectName(_fromUtf8("f_task_shoot_start"))
-
-		self.horizontalLayout_24.addWidget(self.f_task_shoot_start)
-		self.button_loadSchedule = QtGui.QPushButton(self.solan_demoFrame)
-		self.button_loadSchedule.setMaximumSize(QtCore.QSize(20, 16777215))
-		self.button_loadSchedule.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_loadSchedule.setText(_fromUtf8(""))
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_loadSchedule.setIcon(icon)
-		self.button_loadSchedule.setFlat(True)
-		self.button_loadSchedule.setObjectName(_fromUtf8("button_loadSchedule"))
-
-		self.horizontalLayout_24.addWidget(self.button_loadSchedule)
-		self.verticalLayout_17.addLayout(self.horizontalLayout_24)
 		self.verticalLayout_18.addLayout(self.verticalLayout_17)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_18)
 		self.frame_2 = QtGui.QFrame(self.solan_demoFrame)
@@ -635,6 +603,8 @@ class Ui_Form(object):
 		self.button_loadShotGroup.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.button_loadShotGroup.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_loadShotGroup.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_loadShotGroup.setIcon(icon)
 		self.button_loadShotGroup.setFlat(True)
 		self.button_loadShotGroup.setObjectName(_fromUtf8("button_loadShotGroup"))
@@ -1727,10 +1697,6 @@ class Ui_Form(object):
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_anim (Alt+A)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_17.setText(QtGui.QApplication.translate("Form", "Schedule", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_task_shoot_start.setDisplayFormat(QtGui.QApplication.translate("Form", "dddd, MMM d", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_loadSchedule.setToolTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_loadSchedule.setStatusTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_8.setText(QtGui.QApplication.translate("Form", "Notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_notes.setStatusTip(QtGui.QApplication.translate("Form", "Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_notes.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
