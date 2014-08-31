@@ -26,7 +26,7 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
-def find(*args, **kwargs):
+def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
 	import qshot.api.find as api_find
 	return api_find.find('Shot', *args, **kwargs)
 ##	if kwargs.get('api2'):
@@ -234,7 +234,7 @@ def _find(conditions = None,  # args to queryset
 			return [s.extract() for s in shots]
 		return shots
 
-	if query:
+	if return_query:
 		return queryset
 	elif extract:
 		return [rec.extract() for rec in query]

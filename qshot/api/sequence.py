@@ -33,9 +33,9 @@ def find(conditions = None,  # args to queryset
 
          #caller = '',
 
-##         # what to return
-##         query = True,
-##         extract = False,
+         # what to return
+         return_query = True,
+         extract = False,
 
          *expressions,
          **kwargs
@@ -45,10 +45,11 @@ def find(conditions = None,  # args to queryset
 	id
 	ARGS = {}
 	for k, v in initial_args.items():
-		if k == 'ARGS':
+		if k == 'kwargs':
 			continue
 		elif v == -1: # no_value break
 			'no_value break'
+			continue
 		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
@@ -85,7 +86,7 @@ def find(conditions = None,  # args to queryset
 			QUERY_ARGS['expressions'].append(
 				    TABLE.shot_id == ARGS['shot'])
 
-##	if ARGS['project']  == -----1:
+##	if ARGS['project']  == ----1:
 ##		ARGS['project'] = None
 ##	if ARGS['project']:
 ##		ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
@@ -107,6 +108,10 @@ def find(conditions = None,  # args to queryset
 ##				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
 ##				QUERY_ARGS['expressions'].append(getattr(TABLE, k+'_id') == ARGS[k].id)
 
+#!!! this is already implemented on queryset
+##def add_project(self, project):
+##	import qshot.api.scratch
+##	clause = qshot.api.scratch.make_project_clause(self.table, project)
 
 	if 1:# ENTITY_TYPE == 'Task':
 		for k, v in ARGS.items():
@@ -149,20 +154,20 @@ def find(conditions = None,  # args to queryset
 
 	queryset.query = q
 
-	if ENTITY_TYPE=='Shot':
-		if master_versions:
-			assert isinstance(master_versions, basestring)
-			shots = q.all()
-			add_master_version_to_shot(shots, master_versions, inject=True)
-			return shots
+	if ENTITY_TYPE=='Shot' and master_versions:
+		assert isinstance(master_versions, basestring)
+		shots = q.all()
+		add_master_version_to_shot(shots, master_versions, inject=True)
+		if extract:
+			return [s.extract() for s in shots]
+		return shots
 
-	return queryset
-##	if query:
-##		return queryset
-##	elif extract:
-##		return [e.extract() for e in query]
-##	else:
-##		return queryset.all()
+	if return_query:
+		return queryset
+	elif extract:
+		return [rec.extract() for rec in query]
+	else:
+		return queryset.all()
 
 def create(
        project     = '',
