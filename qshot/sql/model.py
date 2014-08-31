@@ -533,6 +533,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_prop_anim      = sq.Column(sq.Unicode(256), nullable=True)
 	sm_prop_special   = sq.Column(sq.Unicode(256), nullable=True)
 	sm_puppet         = sq.Column(sq.Unicode(256), nullable=True)
+	sm_puppet_count   = sq.Column(sq.Integer)
 	sm_rig            = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_camera         = sq.Column(sq.Unicode(256), nullable=True)
 	sm_moco           = sq.Column(sq.Unicode(1111), nullable=True)

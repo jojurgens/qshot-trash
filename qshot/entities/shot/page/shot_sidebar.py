@@ -348,9 +348,10 @@ class Box_SolanMisc(sidebar_box2.Box):
 		self.mainLayout.addWidget(Separator())
 
 		for code, label, data in [
-		    ('location',     'Sets',        dconfig.SETS),
-		    ('sm_puppet',    'Puppets',     dconfig.PUPPETS_ONLY),
-		    ('sm_prop_anim', 'Props',       dconfig.PROP),
+		    ('location',     'Set',         dconfig.SETS),
+		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
+		    ('sm_puppet_count', 'Pup. Count',map(str, range(1,15))),
+		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
 		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
 		    ('has_dialogue', 'Dialogue',    ['?', 'Yes', 'No'])]:
 			combo = self._build_comboBox(data)

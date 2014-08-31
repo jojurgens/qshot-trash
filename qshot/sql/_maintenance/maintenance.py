@@ -535,6 +535,34 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 	_commit()
 	qshot.sql.events.NO_EVENTS = False
 
+def solan_puppet_count():
+	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired!=1')
+	all_shots = [x['id'] for x in all_shots]
+	puppet_count = sqh.execute(
+	    """SELECT Shot.id AS shot_id, COUNT(Asset_1.id) AS puppet_count
+	       FROM Shot
+	       LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+	                        JOIN Asset AS Asset_1 ON Asset_1.id = x_Shot_Asset_1.Asset_id) ON Shot.id = x_Shot_Asset_1.Shot_id
+	       WHERE Shot.project_id = 409
+	         AND Shot.retired != 1
+	         AND Asset_1.retired != 1
+	         AND Asset_1.type = 'char'
+	       GROUP BY Shot.id""")
+	shots_w_puppets = {}
+	for pupp in puppet_count:
+		shots_w_puppets[pupp['shot_id']] = \
+		    ('UPDATE Shot SET sm_puppet_count={puppet_count} '
+		     'WHERE id={shot_id}').format(**pupp)
+	no_pupp_for_you = []
+	for shot_id in all_shots:
+		if shot_id not in shots_w_puppets:
+			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
+			                       'WHERE id=%i' % shot_id)
+
+	sqh.execute(';\n'.join(shots_w_puppets.values()))
+	sqh.execute(';\n'.join(no_pupp_for_you))
+solan_puppet_count()
+
 def _commit():
 	m.Project.commit()
 

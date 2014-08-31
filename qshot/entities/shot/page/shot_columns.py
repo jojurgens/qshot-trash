@@ -172,8 +172,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
-		if SOLAN:
-			for code in ('sm_schedule sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
+		if SOLAN: # decrepate sm_schedule
+			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
@@ -185,6 +185,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 				self._columns_config.append([code, name, type, True,
 				                             {'private': not SOLAN,
+				                              'datatype': ['str','int'][code=='sm_puppet_count'],
 				                              'hidden': code not in ('sm_puppet',),
 				                              'wordwrap': code in ('sm_puppet',),
 				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
