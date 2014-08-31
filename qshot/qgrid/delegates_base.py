@@ -21,6 +21,7 @@ from qshot.qgrid.config import colors as COLORS
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
+COLOR_REFACTOR = True
 
 class GridDelegate(QtGui.QStyledItemDelegate):
 	'''
@@ -416,139 +417,297 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 
-	def getColors(self, painter, option, index, data=None,
-	              alternatingRowColors = qshot.NO_VALUE_WHY,
-	              hover = qshot.NO_VALUE_WHY):
-		'''Get background color and text color.
+	if COLOR_REFACTOR:
+		def getColors(self, painter, option, index, data=None,
+		              alternatingRowColors = qshot.NO_VALUE_WHY,
+		              hover = qshot.NO_VALUE_WHY):
+			'''Get background color and text color.
 
-		Returns the appropiate row colors for alternating, selected and hovered
-		rows automatically.
+			Returns the appropiate row colors for alternating, selected and hovered
+			rows automatically.
 
-		Custom colors are specified as instances of ``qgrid.color.Color``. This handles
-		alternating row colors and hover colors automatically. Custom colors can be set in two places:
+			Custom colors are specified as instances of ``qgrid.color.Color``. This handles
+			alternating row colors and hover colors automatically. Custom colors can be set in two places:
 
-		 * In the column config (``qgrid.columns.Column`` or subclasses), using
-		   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
-		   when setting defaults for the whole column.
+			 * In the column config (``qgrid.columns.Column`` or subclasses), using
+			   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
+			   when setting defaults for the whole column.
 
-		 * In the data cell (``qgrid.data.Cell`` or subclasses), using
-		   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
-		   when setting colors on a cell by cell basis.
+			 * In the data cell (``qgrid.data.Cell`` or subclasses), using
+			   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
+			   when setting colors on a cell by cell basis.
 
-		TODO: Callables, rules
-		'''
+			TODO: Callables, rules
+			'''
 
-		self.__colorWhere = 0
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
+			self.__colorWhere = 0
+			data = data or index.internalPointer().itemData[index.column()]
+			columnCode = data._columnConfig['code']
+			SOLAN_HACK = columnCode.startswith('sched_')
+			solancolor = Color2((166, 94, 63))
+			solancolor = Color2((200, 183, 154))
+			solancolor = Color2((194, 208, 167))
+			solancolor = Color2((173, 189, 156))
 
-		if data.get('textColor'):
-			fontColor = data['textColor'].qcolor
-		else:
-			fontColor = QtGui.QColor(*self.colors['text'].rgb)
+			KOLORS = {
+			  'rowVerticalSelect': Color2(COLORS['rowSelected']).hsvChange(0, 20, 0),
+			  'rowVerticalSelectDark': Color2(COLORS['rowSelected']).hsvChange(0, 20, 10),
+			  'rowSelected':     Color2(COLORS['rowSelected']),
+			  'rowSelectedDark': Color2(COLORS['rowSelected']).hsvChange(200, 0, 10),
+			  'rowHover':        self.colors['rowHover'],
+			  'rowDark':         self.colors['rowLight'],
+			  'rowLight':        self.colors['rowDark']
 
-		if data._rowSourceData.get('entity_type')=='Note'\
-		   and 'new_value' not in data._rowSourceData: # EventLog
-			if data._rowSourceData['closed']:
-				# closed notes textColor hack
-				fontColor = QtGui.QColor(133,133,133)
-			elif data._columnConfig['code']=='subject':
-				fontColor = QtGui.QColor(240,240,240)
+			}
+			if SOLAN_HACK:
+				_solan = Color2((69, 67, 100))
+				KOLORS.update({
+					'rowLight':        _solan,
+					'rowDark':         _solan.hsvChange(0, 0, -5),
+					'rowSelected':     Color2(_solan).hsvChange(0, 30, 0),
+					'rowSelectedDark': _solan.hsvChange(0, 30, 10),
+					'rowHover':        _solan.hsvChange(0, 10, 10)
+				})
+			elif data._columnConfig.columnGroup == 'Editorial':
+				color = Color2((72,63,77))
+				KOLORS.update({
+					'rowLight':        color,
+					'rowSelected':     color.hsvChange(0, 15, 0),
+					'rowSelectedDark': color.hsvChange(0, 15, 10),
+					'rowHover':        color.hsvChange(0, 15, 10),
+					'rowDark':         color.hsvChange(0, 0, -5)
+				})
+##			elif data._columnConfig.datatype == 'task':
+##				color = Color2((69,92,67))
+##				color = Color2((54,64,53))
+##
+##				KOLORS.update({
+##					'rowLight':        color,
+##					'rowSelected':     color.hsvChange(0, 15, 0),
+##					'rowSelectedDark': color.hsvChange(0, 15, 10),
+##					'rowHover':        color.hsvChange(0, 15, 10),
+##					'rowDark':         color.hsvChange(0, 0, -5)
+##				})
 
-		if isinstance(data, dict):
-			# version_latest error wtf
-			return fontColor, QtGui.QBrush(QtGui.QColor('red'))
 
-		HOVER = self.delegateConfig['hoverRows']\
-			 and hover is not False\
-		     and (option.state & QtGui.QStyle.State_MouseOver)\
-		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
-
-		if data.foregroundColor:
-			return fontColor, data.foregroundColor.qbrush
-
-##		if self.delegateConfig['gridDefaults']['hoverCells'] \
-##		   and (data is self.underCursor['data']) \
-##		   and data._columnSingle.datatype!='image' \
-##		   and not self.columnSingle['hoverImage']:
-##			# data for current row is same as what's under cursor (captured by TreeView.mouseMoveEvent)
-##			backgroundColor =  self.colors['hoverCells'].qcolor
-##			self.__colorWhere = 1
-
-		# selected
-		elif self.delegateConfig.get('verticalHighlight') == columnCode:
-			color = COLORS['rowSelected']
-			if self.delegateConfig['prettyBlue']:
-				color =  (57, 102, 157)
-			backgroundColor = QtGui.QBrush(QtGui.QColor(*color))
-
-			if index.row()%2==0:
-				backgroundColor = Color2(color).hsvChange(0, 10, 10)
-				backgroundColor = backgroundColor.qbrush
-			self.__colorWhere = 1
-
-		elif self.delegateConfig['highlightSelectedRow']\
-		     and (option.state & QtGui.QStyle.State_Selected):
-
-			color = COLORS['rowSelected']
-			if self.delegateConfig['prettyBlue']:
-				color =  (57, 102, 157)
-
-			if index.row() % 2==0:
-				if HOVER:
-					backgroundColor = Color2(color).hsvChange(0, 0, 23)
-				else:
-					backgroundColor = Color2(color).hsvChange(0, 0, 10)
+			if data.get('textColor'):
+				fontColor = data['textColor'].qcolor
 			else:
-				backgroundColor = Color2(color)
-				if HOVER:
-					backgroundColor = backgroundColor.hsvChange(0, 0, 23)
+				fontColor = QtGui.QColor(*self.colors['text'].rgb)
 
-			backgroundColor = backgroundColor.qbrush
-			self.__colorWhere = 2
 
-		# hover
-		elif HOVER:
-			# show row hover color. Requires TreeView.setMouseTracking(True) to be set
-			backgroundColor = self.colors['rowHover'].qbrush
-			self.__colorWhere = 8
+			if data._rowSourceData.get('entity_type')=='Note'\
+			   and 'new_value' not in data._rowSourceData: # EventLog
+				if data._rowSourceData['closed']:
+					# closed notes textColor hack
+					fontColor = QtGui.QColor(133,133,133)
+				elif data._columnConfig['code']=='subject':
+					fontColor = QtGui.QColor(240,240,240)
 
-		# user specified color
-		elif data['backgroundColor']:
-			color = data['backgroundColor']
-			self.__colorWhere = 4
+			if isinstance(data, dict):
+				# version_latest error wtf
+				return fontColor, QtGui.QBrush(QtGui.QColor('red'))
 
-			if (option.state & QtGui.QStyle.State_MouseOver):
-				# mouseover; increase saturation and brightness
-				color = color.mouseOver
-				self.__colorWhere = 5
+			HOVER = self.delegateConfig['hoverRows']\
+				 and hover is not False\
+				 and (option.state & QtGui.QStyle.State_MouseOver)\
+				 and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
 
-			elif index.row()%2==0:
-				# odd row; increase brightness
-				color = color.alternateRow
-				self.__colorWhere = 6
+			if data.foregroundColor:
+				return fontColor, data.foregroundColor.qbrush
 
-			backgroundColor = color.qbrush
+			# selected
+			elif self.delegateConfig.get('verticalHighlight') == columnCode:
+				backgroundColor = KOLORS['rowVerticalSelect']#.qbrush
 
-		# standard
-		else:
-			if alternatingRowColors == qshot.NO_VALUE_WHY:
-				alternatingRowColors = self.delegateConfig['alternatingRowColors']
-
-			if alternatingRowColors:
-				# alternating light/self.dark rows
 				if index.row()%2==0:
-					# dark/light are wromng!
-					backgroundColor = self.colors['rowDark'].qbrush
-					self.__colorWhere = 9
-				else:
-					backgroundColor = self.colors['rowLight'].qbrush
-					self.__colorWhere = 10
-			else:
-				backgroundColor = self.colors['rowDark'].qbrush
-				self.__colorWhere = 11
+					backgroundColor = KOLORS['rowVerticalSelectDark']
+				self.__colorWhere = 1
 
-		return fontColor, backgroundColor
+			elif self.delegateConfig['highlightSelectedRow']\
+				 and (option.state & QtGui.QStyle.State_Selected):
+				if index.row() % 2==0:
+					backgroundColor = KOLORS['rowSelectedDark']
+					if HOVER:
+						backgroundColor = KOLORS['rowSelectedDark'].hsvChange(0, 0, 23)
+				else:
+					backgroundColor = KOLORS['rowSelected']
+					if HOVER:
+						backgroundColor = KOLORS['rowSelected'].hsvChange(0, 0, 23)
+
+				backgroundColor = backgroundColor
+				self.__colorWhere = 2
+
+			# hover
+			elif HOVER:
+				backgroundColor = KOLORS['rowHover']
+				self.__colorWhere = 8
+
+			# user specified color
+			elif data['backgroundColor']:
+				color = data['backgroundColor']
+				self.__colorWhere = 4
+
+				if (option.state & QtGui.QStyle.State_MouseOver):
+					# mouseover; increase saturation and brightness
+					color = color.mouseOver
+					self.__colorWhere = 5
+
+				elif index.row()%2==0:
+					# odd row; increase brightness
+					color = color.alternateRow
+					self.__colorWhere = 6
+
+			# standard
+			else:
+				if alternatingRowColors:
+					# alternating light/self.dark rows
+					if index.row()%2==0:
+						# dark/light are wrong!
+						backgroundColor = KOLORS['rowLight']
+						self.__colorWhere = 9
+					else:
+						backgroundColor = KOLORS['rowDark']
+						self.__colorWhere = 10
+				else:
+					backgroundColor = KOLORS['rowLight']
+					self.__colorWhere = 11
+
+			return fontColor, backgroundColor.qbrush
+	else:
+		def getColors(self, painter, option, index, data=None,
+			          alternatingRowColors = qshot.NO_VALUE_WHY,
+			          hover = qshot.NO_VALUE_WHY):
+			'''Get background color and text color.
+
+			Returns the appropiate row colors for alternating, selected and hovered
+			rows automatically.
+
+			Custom colors are specified as instances of ``qgrid.color.Color``. This handles
+			alternating row colors and hover colors automatically. Custom colors can be set in two places:
+
+			 * In the column config (``qgrid.columns.Column`` or subclasses), using
+			   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
+			   when setting defaults for the whole column.
+
+			 * In the data cell (``qgrid.data.Cell`` or subclasses), using
+			   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
+			   when setting colors on a cell by cell basis.
+
+			TODO: Callables, rules
+			'''
+
+			self.__colorWhere = 0
+			data = data or index.internalPointer().itemData[index.column()]
+			columnCode = data._columnConfig['code']
+
+			if data.get('textColor'):
+				fontColor = data['textColor'].qcolor
+			else:
+				fontColor = QtGui.QColor(*self.colors['text'].rgb)
+
+			if data._rowSourceData.get('entity_type')=='Note'\
+			   and 'new_value' not in data._rowSourceData: # EventLog
+				if data._rowSourceData['closed']:
+					# closed notes textColor hack
+					fontColor = QtGui.QColor(133,133,133)
+				elif data._columnConfig['code']=='subject':
+					fontColor = QtGui.QColor(240,240,240)
+
+			if isinstance(data, dict):
+				# version_latest error wtf
+				return fontColor, QtGui.QBrush(QtGui.QColor('red'))
+
+			HOVER = self.delegateConfig['hoverRows']\
+				 and hover is not False\
+				 and (option.state & QtGui.QStyle.State_MouseOver)\
+				 and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
+
+			if data.foregroundColor:
+				return fontColor, data.foregroundColor.qbrush
+
+	##		if self.delegateConfig['gridDefaults']['hoverCells'] \
+	##		   and (data is self.underCursor['data']) \
+	##		   and data._columnSingle.datatype!='image' \
+	##		   and not self.columnSingle['hoverImage']:
+	##			# data for current row is same as what's under cursor (captured by TreeView.mouseMoveEvent)
+	##			backgroundColor =  self.colors['hoverCells'].qcolor
+	##			self.__colorWhere = 1
+
+			# selected
+			elif self.delegateConfig.get('verticalHighlight') == columnCode:
+				color = COLORS['rowSelected']
+				if self.delegateConfig['prettyBlue']:
+					color =  (57, 102, 157)
+				backgroundColor = QtGui.QBrush(QtGui.QColor(*color))
+
+				if index.row()%2==0:
+					backgroundColor = Color2(color).hsvChange(0, 10, 10)
+					backgroundColor = backgroundColor.qbrush
+				self.__colorWhere = 1
+
+			elif self.delegateConfig['highlightSelectedRow']\
+				 and (option.state & QtGui.QStyle.State_Selected):
+
+				color = COLORS['rowSelected']
+				if self.delegateConfig['prettyBlue']:
+					color =  (57, 102, 157)
+
+				if index.row() % 2==0:
+					if HOVER:
+						backgroundColor = Color2(color).hsvChange(0, 0, 23)
+					else:
+						backgroundColor = Color2(color).hsvChange(0, 0, 10)
+				else:
+					backgroundColor = Color2(color)
+					if HOVER:
+						backgroundColor = backgroundColor.hsvChange(0, 0, 23)
+
+				backgroundColor = backgroundColor.qbrush
+				self.__colorWhere = 2
+
+			# hover
+			elif HOVER:
+				# show row hover color. Requires TreeView.setMouseTracking(True) to be set
+				backgroundColor = self.colors['rowHover'].qbrush
+				self.__colorWhere = 8
+
+			# user specified color
+			elif data['backgroundColor']:
+				color = data['backgroundColor']
+				self.__colorWhere = 4
+
+				if (option.state & QtGui.QStyle.State_MouseOver):
+					# mouseover; increase saturation and brightness
+					color = color.mouseOver
+					self.__colorWhere = 5
+
+				elif index.row()%2==0:
+					# odd row; increase brightness
+					color = color.alternateRow
+					self.__colorWhere = 6
+
+				backgroundColor = color.qbrush
+
+			# standard
+			else:
+				if alternatingRowColors == qshot.NO_VALUE_WHY:
+					alternatingRowColors = self.delegateConfig['alternatingRowColors']
+
+				if alternatingRowColors:
+					# alternating light/self.dark rows
+					if index.row()%2==0:
+						# dark/light are wromng!
+						backgroundColor = self.colors['rowDark'].qbrush
+						self.__colorWhere = 9
+					else:
+						backgroundColor = self.colors['rowLight'].qbrush
+						self.__colorWhere = 10
+				else:
+					backgroundColor = self.colors['rowDark'].qbrush
+					self.__colorWhere = 11
+
+			return fontColor, backgroundColor
 
 # not in use yet
 ##	def isHovered(self, option, data):
