@@ -65,9 +65,9 @@ class SideBar(sidebar.SideBar):
 		boxes.tasks = ('tasks', 'Tasks')
 
 		box_order = self._settings.get('box_order') or boxes.keys()
-##		for box in boxes.keys():
-##			if box not in box_order:
-##				box_order.insert(1, box)
+		for box in boxes.keys():
+			if box not in box_order:
+				box_order.insert(1, box)
 
 		for code in box_order:
 			code, title = boxes[code]
