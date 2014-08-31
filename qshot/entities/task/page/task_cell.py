@@ -279,6 +279,77 @@ def pretty_date(date, date_format='%B %d'):
 
 	return date_display, icon
 
+class TaskDateCell2(qshot.qgrid.data.Cell):
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		self.value_sort = str(self.value)
+		if self.value:
+			self.value_display = '%s\n%s' % (self.value.strftime('%b %d'), pretty_date2(self.value))
+			self.value_grouping = str(self.value.date())
+
+##			if self.value.date() == dt.datetime.today().date():
+##				self.pixmap = qicons.icons.calendar12.getQPixmap()
+##			elif self.value.date() < dt.datetime.today().date():
+##				self.pixmap = qicons.arrow.thin_left_8.getQPixmap()
+##			else:
+##				self.pixmap = qicons.arrow.thin_right_8.getQPixmap()
+		else:
+			self.value_display = ''
+			self.value_grouping
+##			self.pixmap = None
+
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+def pretty_date2(date, date_format='%b %d'):
+	if not date:
+		return ''
+	pretty = ''
+	datestr = date.strftime('%b %d')
+	if date.date() == dt.datetime.now().date(): # ha ha cheap
+		return 'Today'
+	elif date.date() == date.today() - dt.timedelta(1):
+		return 'Yesterday'
+	elif date.date() == date.today() + dt.timedelta(1):
+		return 'Tomorrow'
+	if timedate.is_this_week(date):
+		return date.strftime('%A')+ ' this week'
+	elif timedate.is_last_week(date):
+		return date.strftime('%A') + ' previous week'
+	elif timedate.is_next_week(date):
+		return date.strftime('%A') + ' next week'
+	else:
+		return timedate.time_ago(date, h=False)
+
+	# TASK DATETIME SCHEMA
+##	try:
+	pretty = timedate.pretty_day(date)
+	date_display = '%s\n%s' %\
+            (date.strftime('%a, %b %d'), timedate.pretty_day(date))
+##		if date == dt.date.today():
+##			icon = qicons.icons.calendar12
+##		elif date < dt.date.today():
+##			icon = qicons.arrow.thin_left_8
+##		elif date:
+##			icon = qicons.arrow.thin_right_8
+##	except:
+##		date_display = '%s\n%s' %\
+##			    (date.strftime(date_format), timedate.pretty_day(date))
+##		if date == dt.datetime.today():
+##			icon = qicons.icons.calendar12
+##		elif date < dt.datetime.today():
+##			icon = qicons.arrow.thin_left_8
+##		elif date:
+##			icon = qicons.arrow.thin_right_8
+
+	return date_display
+
 
 class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):

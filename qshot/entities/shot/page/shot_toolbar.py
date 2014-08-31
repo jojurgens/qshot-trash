@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons2

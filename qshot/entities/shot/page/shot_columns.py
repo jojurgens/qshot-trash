@@ -69,6 +69,27 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': 1,
 		                                                         'columnGroup': 'Main'}),
 
+		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN, 'private': not SOLAN,
+		                                                         'columnGroup': 'Solan Schedule'}),
+
+			('sched_date',      'Shoot Date', 'str',    True,    {'hidden': not SOLAN, 'private': not SOLAN,
+		                                                         'columnGroup': 'Solan Schedule'}),
+		    ('sched_date',    'Shoot Date',   'str',    True,
+		            {'wordwrap': True,
+		             'cellClass':task_cell.TaskDateCell2,
+		             'hidden': not SOLAN, 'private': not SOLAN,
+		             'columnGroup': 'Solan Schedule',
+		             #'hidden': True,
+		             #'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		             #'cellContextMenu': task_menu.TaskDateMenu,
+		             #'showMenuOnDoubleClick': True
+		             }),
+			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SOLAN, 'private': not SOLAN,
+		                                                         'columnGroup': 'Solan Schedule'}),
+
+			('sched_dop',       'Dop',       'str',    True,    {'hidden': not SOLAN, 'private': not SOLAN,
+		                                                        'columnGroup': 'Solan Schedule'}),
+
 ##		    qgrid.StatusColumn(gridConfig = gridConfig,
 ##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
 ##		                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),

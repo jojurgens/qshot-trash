@@ -526,6 +526,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail = sq.Column(sq.VARCHAR(2048))
 
+##	sm_unit           = sq.Column(sq.Unicode(1111), nullable=True)
+##	sm_shoot_date     = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_passes         = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_notes          = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_anim           = sq.Column(sq.Unicode(1111), nullable=True)
@@ -554,6 +556,11 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
 	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
 	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
+
+	sched_unit        = sq.Column(sq.Integer)
+	sched_date        = sq.Column(sq.DateTime)
+	sched_anim        = sq.Column(sq.String(32))
+	sched_anim        = sq.Column(sq.String(32))
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -607,6 +614,12 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				self.cut_duration = duration
 		else:
 			self.cut_duration = None
+
+	@sq.orm.validates('sched_unit')
+	def _validate_sched_unit(self, key, value):
+		if isinstance(value, (int,long)) and value < 0:
+			value = None
+		return value
 
 ##	@sq.orm.validates('shotgroup_id')
 ##	def _validate_shots(self, key, value):
