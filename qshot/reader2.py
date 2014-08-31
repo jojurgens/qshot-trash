@@ -131,7 +131,6 @@ if 1:
 					                        **filters)
 			tm = time.time()
 			db_entities = queryset.query.all()
-			print 'DO OLD QUERY', round(time.time()-tm, 3)
 ##					import qshot.sql.helpers as sqh
 ##					tm = time.time()
 ##					raw = sqh.execute(sqh.format_query(queryset.query))
@@ -147,23 +146,24 @@ if 1:
 					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 						e[k] = v.replace('\\','/')
 
-##			if CONFIG.DECREPATE_OLD_FIND:
-##				import qshot.api.query as api_query
-##				new_query = api_query.QuerySet(entity_type,
-##				                               project = projectname,
-##				                              joinedload = joinedload,
-##				                              **filters)
-##				new_result = new_query.all()
-##				if new_query.query.count() != len(result):
-##					raise ArithmeticError('query kuk')
-##				if len(new_result) != len(result):
-##					raise ArithmeticError('query kuk')
-##				print 'NEW QUERY SSAME'
+			if CONFIG.DECREPATE_OLD_FIND___ensure_it_works:
+				import qshot.api.query as api_query
+				new_query = api_query.QuerySet(entity_type,
+				                               project = projectname,
+				                              joinedload = joinedload,
+				                              **filters)
+				new_result = new_query.all()
+				if new_query.query.count() != len(result):
+					raise ArithmeticError('query kuk')
+				if len(new_result) != len(result):
+					raise ArithmeticError('query kuk')
+				print 'NEW QUERY SSAME'
 		return result
 
 
 
 def get_seqnames(projectname, title=False, status=False, caller=''):
+	# onl used by EntityPage.get_sequences()
 	Q = m.Sequence
 	fields = [Q.id, Q.code]
 	if title:
@@ -175,20 +175,11 @@ def get_seqnames(projectname, title=False, status=False, caller=''):
 	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
 
 
-def find_seqs(*args, **kwargs):
-	return _find_seqshot('Shot', *args, **kwargs)
-
-def find_shots(*args, **kwargs):
-	return _find_seqshot('Shot', *args, **kwargs)
-
-def find_seqs(*args, **kwargs):
-	db_entities = find._find_seqshot('Shot', *args, **kwargs)
-
-
 
 def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
-	# quick and ugly and hacky.
 	# Only used by Sequence>Rv
+	# quick and ugly and hacky.
+
 	seq_ids = [e['id'] for e in sequences]
 	seqnames = [e['code'] for e in sequences]
 
@@ -380,6 +371,7 @@ def add_master_version(entity_type, shots, step, inject=False):
 
 
 def _fetch_linked_tasks(entity_type, entity_list):
+	# used by EntityGrid._load_progressively()
 	if not entity_list:
 		return []
 	tm = time.time()

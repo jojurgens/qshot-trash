@@ -37,7 +37,7 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 # debug and beta settings
 
-database = 'mysql'
+database = 'mysql' # decrepate
 IS_DEV = False
 IS_MAYA = False
 
@@ -48,6 +48,8 @@ PRINT_TIMING = False
 LOCATE = False
 
 DECREPATE_OLD_FIND = True
+DECREPATE_OLD_FIND___ensure_it_works = True
+
 NEW_STYLE_STATUSES = True
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,1000][True]
