@@ -145,6 +145,15 @@ def do_condition(E, condition):
 				if not value.endswith('%'):
 					value += '%'
 				clause = field.like(value)
+
+			elif comparison == 'not_contains':
+				if '*' in value:
+					value = value.replace('*','%')
+				if not value.startswith('%'):
+					value = '%'+value
+				if not value.endswith('%'):
+					value += '%'
+				clause = ~field.like(value)
 			else:
 				raise Exception("Unsupported comparison operator: '%s'"%comparison)
 
