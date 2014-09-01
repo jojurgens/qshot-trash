@@ -16,7 +16,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-
+VERSION = '1.0.1'
 
 """
 FAEN TA DETTE ASS:
@@ -152,7 +152,7 @@ if __name__=='__main__':
 		img = files[randint(0, len(files)-1)]
 		_splash_pix = QtGui.QPixmap(img)
 		SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
-		SPLASHSCREEN.showMessage('Qtake 1.0', QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
+		SPLASHSCREEN.showMessage('Qtake %s'%VERSION, QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
 		                         QtCore.Qt.black)
 		SPLASHSCREEN.show()
 	except:
@@ -233,7 +233,7 @@ class CreateTakeGui(window2.MainWindow):
 		    }
 		if not lazy:
 			self.build()
-		self.setWindowTitle('QTake 1.0')
+		self.setWindowTitle('Qtake %s'%VERSION)
 
 		# a bit hacky, but hey
 		if load_take:
