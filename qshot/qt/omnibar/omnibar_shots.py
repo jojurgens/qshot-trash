@@ -52,12 +52,15 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		editortext = self._editor.text()
 		resulttext = srcindex.data(constants.FILTER_ROLE)
 
-		if data['thumbnail']:
+		# todo: what if no thumbnail
+		if data.get('thumbnail'):
 			url = data['url'] = 'file:///'+data['thumbnail']
 			if url not in self.pixmaps:
 				self.pixmaps[url] = QtGui.QPixmap(data['thumbnail'])
 			doc.addResource(QtGui.QTextDocument.ImageResource,
 			                QtCore.QUrl(url), self.pixmaps[url])
+		else:
+			data['url'] = ''
 
 ##		if not isinstance(option, QtGui.QStyleOptionViewItemV4):
 ##			option = QtGui.QStyleOptionViewItemV4(option)
