@@ -206,7 +206,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				self._columns_config.append([code, name, type, True,
 				                             {'private': not SOLAN,
 				                              'datatype': ['str','int'][code=='sm_puppet_count'],
-				                              'hidden': code not in ('sm_puppet',),
+				                              'hidden': code not in ('sm_puppet','sm_puppet_count',),
 				                              'wordwrap': code in ('sm_puppet',),
 				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
 				                              #'cellContextMenu': contextmenus.get(code),
