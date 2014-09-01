@@ -86,7 +86,6 @@ class PlaybackMixin(object):
 			        menu, 'export', self, 'cmd_export'))
 
 
-
 	def _mixin__on_double_clicked(self, view, index):
 		self.__signal('')
 		item = index.internalPointer()
@@ -132,10 +131,13 @@ class PlaybackMixin(object):
 		import qshot.programs.rv.rv as rv
 		if self.projectname == 'solan2'\
 		   and self.config_global['playback'].get('play_with') == 'quicktime'\
-		   and self.config_page['page_type'] == 'Shot':
+		   and self.config_page['page_type'] in ('Shot','Sequence'):
 			if not slected:
 				slected = self.ENTITY_LIST2
-			seqname = slected[0]['seqname']
+			if self.config_page['page_type'] == 'Sequence':
+				seqname = slected[0]['code']
+			else:
+				seqname = slected[0]['seqname']
 			quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\%s_animatic.mov" % (seqname,seqname)
 			import os
 			if os.path.exists(quicktime):
@@ -292,7 +294,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addSeparator()
 		
 		if parent.project['code']=="solan2"\
-		   and parent.config_page['page_type']=='Shot':
+		   and parent.config_page['page_type'] in ('Shot','Sequence'):
 			#if 'play_with' not in self.config_global['playback']:
 			self.config_global['playback']['play_with'] = 'quicktime'
 			quicktime = add_action('Play with Quicktime', 'play_quicktime', 

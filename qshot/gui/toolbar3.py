@@ -113,7 +113,8 @@ class ToolBar(QtGui.QToolBar):
 		self.mainLayout.addWidget(self.playback_menu_button)
 		#butt.setFlat(True)
 		def set_solanhack_icon(*x):
-			if self.config_page['page_type']=='Shot' and self.config_page['projectname']=='solan2':
+			if self.config_page['page_type'] in ('Shot','Sequence')\
+			   and self.config_page['projectname']=='solan2':
 				if self.config_global['playback'].get('play_with') != 'rv':
 					b.setIcon(qicons2.apps.quicktime.getQIcon())
 				else:		
