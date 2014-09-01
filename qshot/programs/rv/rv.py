@@ -669,6 +669,13 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
+		
+		if 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
+			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
+		if not Path(cut['audio']).exists():
+			cut['audio_string'] = ''
+			return ''
+			
 
 		if cut.get('audio'):
 			if cut.get('audio_offset_frames'):

@@ -757,7 +757,7 @@ class SolanQuickLinks(QtGui.QWidget):
 
 		self._build_combo()
 		self._build_labels()
-		self.combo.hide()
+		#self.combo.hide()
 
 		secondRow = QtGui.QHBoxLayout()
 		secondRow.addWidget(QtGui.QLabel('Unit'))
@@ -786,6 +786,7 @@ class SolanQuickLinks(QtGui.QWidget):
 		#shahha.addWidget(QtGui.QLabel(' '))
 
 		c = self.combo = QtGui.QComboBox(self)
+		c.addItem('')
 		for code, name in self._entries:
 			c.addItem(code)
 		c.addItem('date_search')
