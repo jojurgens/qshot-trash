@@ -100,7 +100,7 @@
         </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
-    color:  grey;
+    color:  lightBlue;
 	text-align:right;
  }
 QPushButton::hover {
@@ -140,7 +140,7 @@ QPushButton::hover {
          </font>
         </property>
         <property name="text">
-         <string>anim 1 - take 1</string>
+         <string/>
         </property>
         <property name="alignment">
          <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
@@ -176,7 +176,7 @@ QPushButton::hover {
          <string notr="true">color: orange;</string>
         </property>
         <property name="text">
-         <string>m88</string>
+         <string/>
         </property>
         <property name="alignment">
          <set>Qt::AlignRight|Qt::AlignTop|Qt::AlignTrailing</set>
@@ -210,7 +210,7 @@ QPushButton::hover {
          </font>
         </property>
         <property name="text">
-         <string>241 frames/5.9 sec</string>
+         <string/>
         </property>
         <property name="alignment">
          <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>

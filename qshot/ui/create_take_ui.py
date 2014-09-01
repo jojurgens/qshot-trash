@@ -13,7 +13,7 @@ class Ui_MainWindow(object):
 		MainWindow.setMinimumSize(QtCore.QSize(779, 0))
 		MainWindow.setMaximumSize(QtCore.QSize(779, 16777215))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/film/camera_red_circle.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/icons/film/camera_red_circle.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))
@@ -45,7 +45,7 @@ class Ui_MainWindow(object):
 		self.button_select_shot.setMaximumSize(QtCore.QSize(65, 16777215))
 		self.button_select_shot.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_select_shot.setStyleSheet(_fromUtf8("QPushButton {\n"
-"    color:  grey;\n"
+"    color:  lightBlue;\n"
 "	text-align:right;\n"
 " }\n"
 "QPushButton::hover {\n"
@@ -66,6 +66,7 @@ class Ui_MainWindow(object):
 		font = QtGui.QFont()
 		font.setPointSize(11)
 		self.label_layer_take.setFont(font)
+		self.label_layer_take.setText(_fromUtf8(""))
 		self.label_layer_take.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.label_layer_take.setObjectName(_fromUtf8("label_layer_take"))
 
@@ -81,6 +82,7 @@ class Ui_MainWindow(object):
 		self.f_shortname.setFont(font)
 		self.f_shortname.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_shortname.setStyleSheet(_fromUtf8("color: orange;"))
+		self.f_shortname.setText(_fromUtf8(""))
 		self.f_shortname.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		self.f_shortname.setObjectName(_fromUtf8("f_shortname"))
 
@@ -92,6 +94,7 @@ class Ui_MainWindow(object):
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		self.label_length.setFont(font)
+		self.label_length.setText(_fromUtf8(""))
 		self.label_length.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.label_length.setObjectName(_fromUtf8("label_length"))
 
@@ -670,9 +673,6 @@ class Ui_MainWindow(object):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "QTake beta 1", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_shotname.setText(QtGui.QApplication.translate("MainWindow", "q888.8_s888.8", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_select_shot.setText(QtGui.QApplication.translate("MainWindow", "Select Shot", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_layer_take.setText(QtGui.QApplication.translate("MainWindow", "anim 1 - take 1", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_shortname.setText(QtGui.QApplication.translate("MainWindow", "m88", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_length.setText(QtGui.QApplication.translate("MainWindow", "241 frames/5.9 sec", None, QtGui.QApplication.UnicodeUTF8))
 		self.shotLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Animator", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_animator.setItemText(1, QtGui.QApplication.translate("MainWindow", "Danail", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_animator.setItemText(2, QtGui.QApplication.translate("MainWindow", "Elodie", None, QtGui.QApplication.UnicodeUTF8))
