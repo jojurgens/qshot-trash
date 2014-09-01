@@ -120,12 +120,9 @@ class SideBar(sidebar.SideBar):
 		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].content.clear_selection(blockSignals=True)
 
-##		for acc in self.accordions.values():
-##			acc.setEnabled(url == 'clear')
-
 		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
-
-		self._emit_filters_changed()
+		if url!='date_search':
+			self._emit_filters_changed()
 
 
 
@@ -152,6 +149,8 @@ class SideBar(sidebar.SideBar):
 		self.solan_quickLinks = SolanQuickLinks(self)
 		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
 		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
+		self.solan_quickLinks.dateChanged.connect(lambda x: self._emit_filters_changed())
+
 		self.mainLayout.insertWidget(0, self.solan_quickLinks)
 		self.mainLayout.insertWidget(1, self.custom_search_checkbox)
 
@@ -190,9 +189,18 @@ class SideBar(sidebar.SideBar):
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
 		def solan_lalalalala():
-			if self.SOLAN_QUCKLINK_HACK:
-				filters['conditions']['conditions'].append(['SOLAN_QUCKLINK_HACK','is',self.SOLAN_QUCKLINK_HACK])
+			if self.SOLAN_QUCKLINK_HACK=='date_search':
+				filters['conditions']['conditions'].append(
+				    ['sched_date','is',self.solan_quickLinks.dateEdit.date().toPyDate()])
+			elif self.SOLAN_QUCKLINK_HACK:
+				filters['conditions']['conditions'].append(
+				    ['SOLAN_QUCKLINK_HACK','is',self.SOLAN_QUCKLINK_HACK])
 				#self.SOLAN_QUCKLINK_HACK  = None
+			unit = self.solan_quickLinks.unitCombo.currentIndex()
+			if unit:
+				filters['conditions']['conditions'].append(
+				    ['sched_unit','is',unit])
+
 
 		if 'qshot-dev' in __file__:
 			solan_lalalalala()
@@ -697,8 +705,42 @@ class LinkLabel(QtGui.QLabel):
 		self.setText()
 
 
+class DateEdit(QtGui.QDateEdit):
+	clicked = QtCore.pyqtSignal()
+	def __init__(self, parent):
+		super(DateEdit, self).__init__(parent)
+		self.setMinimumSize(QtCore.QSize(88, 0))
+		self.setMaximumSize(QtCore.QSize(88, 16777215))
+		self.setCalendarPopup(True)
+		import datetime as dt
+		self.setDate(dt.datetime.now())
+		self.setDisplayFormat('MMM d')
+		self._isEnabled = False
+		#self.lineEdit.mousePressEvent = lambda
+
+		class LineEdit(QtGui.QLineEdit):
+			clicked = QtCore.Signal()
+			def mousePressEvent(self, event):
+				super(LineEdit, self).mousePressEvent(event)
+				self.clicked.emit()
+		self.setLineEdit(LineEdit())
+
+		self.lineEdit().clicked.connect(lambda: self.setEnabled(True))
+
+	def mousePressEvent(self, event):
+		super(DateEdit, self).mousePressEvent(event)
+		self.setEnabled(True)
+
+
+	def setEnabled(self, state):
+		self.setStyleSheet(['color:grey',''][state])
+		self._isEnabled = state
+
+
+import qshot.qt.qthelpers as qth
 class SolanQuickLinks(QtGui.QWidget):
 	linkActivated = QtCore.Signal(str)
+	dateChanged = QtCore.Signal(object)
 	_entries = [('today','Today'),
 	            ('tomorrow','Tomorrow'),
 	            ('this_week','This Week'),
@@ -711,15 +753,32 @@ class SolanQuickLinks(QtGui.QWidget):
 		vert.setContentsMargins(0,0,0,0) # ltrb
 
 		self.horizontalLayout = QtGui.QHBoxLayout()
-		#self.horz2 = QtGui.QHBoxLayout()
-		#self.horizontalLayout.setSpacing(10)
 		self.horizontalLayout.setContentsMargins(0,0,0,0) # ltrb
-		#self.horz2.setContentsMargins(0,0,0,0) # ltrb
 
 		self._build_combo()
 		self._build_labels()
 		self.combo.hide()
 
+		secondRow = QtGui.QHBoxLayout()
+		secondRow.addWidget(QtGui.QLabel('Unit'))
+		self.unitCombo = QtGui.QComboBox()
+		self.unitCombo.addItem('')
+		for i in range(1,14):
+			self.unitCombo.addItem(str(i))
+		self.unitCombo.view().setMinimumHeight(190)
+		self.unitCombo.setMinimumWidth(70)
+		self.unitCombo.currentIndexChanged.connect(lambda x:self.dateChanged.emit(object))
+		secondRow.addWidget(self.unitCombo)
+		secondRow.addWidget(QtGui.QLabel('    Date:'))
+##		dateChecBox = QtGui.QCheckBox('Date:')
+		self.dateEdit = DateEdit(self)
+		self.dateEdit.setEnabled(False)
+		self.dateEdit.dateChanged.connect(self.on_date_changed)
+		self.hiddenPuppy = QtGui.QLineEdit()
+##		secondRow.addWidget(dateChecBox)
+		secondRow.addWidget(self.dateEdit)
+
+		vert.addLayout(secondRow)
 		vert.addWidget(self.combo)
 		vert.addLayout(self.horizontalLayout)
 
@@ -729,13 +788,14 @@ class SolanQuickLinks(QtGui.QWidget):
 		c = self.combo = QtGui.QComboBox(self)
 		for code, name in self._entries:
 			c.addItem(code)
+		c.addItem('date_search')
 		c.setMinimumWidth(180)
 
 		def quickclcl(index):
 			if index == 0:
 				self.quciklink_label.setStyleSheet('')
 				self.qucklink_clearButton.setText('')
-			else:
+			else:#if c.currentText()=='date_search':
 				self.quciklink_label.setStyleSheet('color:lightBlue')
 				self.qucklink_clearButton.setText('x')
 
@@ -750,6 +810,7 @@ class SolanQuickLinks(QtGui.QWidget):
 				label.setText()
 		self.labels['clear'].setVisible(url!='clear')
 		self.linkActivated.emit(url)
+		print 'linkActivated', url
 
 	def _build_labels(self):
 		self.labels = {}
@@ -765,8 +826,16 @@ class SolanQuickLinks(QtGui.QWidget):
 		self.labels['clear'].hide()
 
 	def on_label_clicked(self, url):
-		import qshot.qt.qthelpers as qth
+		self.dateEdit.setEnabled(False)
+		self.hiddenPuppy.setFocus(True)
 		qth.setValue(self.combo, url, blockSignals=False)
+
+	def on_date_changed(self, qdate):
+		#self.labels['clear'].show()
+		qth.setValue(self.combo, 'date_search', blockSignals=False)
+		self.dateChanged.emit(qdate.toPyDate)
+
+
 
 
 if __name__ == '__main__':
