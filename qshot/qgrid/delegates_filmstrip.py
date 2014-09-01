@@ -225,7 +225,8 @@ if 1:
 
 		if index:
 			rowdata = data._rowSourceData
-			if VIEW_TYPE=='boxView' and rowdata['entity_type'] == 'Shot':
+			if VIEW_TYPE=='boxView' and rowdata['entity_type'] == 'Shot'\
+			   and QCONFIG.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
 				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, rect)
