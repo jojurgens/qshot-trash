@@ -81,11 +81,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		             #'cellContextMenu': task_menu.TaskDateMenu,
 		             #'showMenuOnDoubleClick': True
 		             }),
-			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
-		                                                         'columnGroup': 'Solan Schedule'}),
-
-			('sched_dop',       'Dop',       'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
-		                                                        'columnGroup': 'Solan Schedule'}),
+##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
+##		                                                         'columnGroup': 'Solan Schedule'}),
+##
+##			('sched_dop',       'Dop',       'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
+##		                                                        'columnGroup': 'Solan Schedule'}),
 
 ##		    qgrid.StatusColumn(gridConfig = gridConfig,
 ##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
