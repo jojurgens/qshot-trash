@@ -166,7 +166,10 @@ def _cleanup(item):
         elif v and isinstance(v, basestring):
             if all([x.isdigit() for x in v])\
                or v[0]=='-' and all([x.isdigit() for x in v[1:]]):
-                item[k] = int(v)
+                try:
+                    item[k] = int(v)
+                except Exception as err:
+                    print 'xml decode error (xsheet data?)', repr(err)
             else:
                 try:
                     item[k] = unicode(v)
