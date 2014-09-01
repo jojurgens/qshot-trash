@@ -1115,11 +1115,11 @@ if __name__=='__main__':
 	                                    'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_thumbnail_%i.jpg',
 	                                    'sizes': [64, 128, 240, 320, 512, 720]}}}
 	import qshot.programs.dragon.commands as take_commands
-	ARGS = take_commands.extract_args_from_shot(SHOT)
+	#ARGS = take_commands.extract_args_from_shot(SHOT)
 
 	from qshot.qt.darkscheme import applyScheme
 
-	window = CreateTakeGui(**ARGS)
+	window = CreateTakeGui()
 	applyScheme(window)
 	window.show()
 	sys.exit(app.exec_())
