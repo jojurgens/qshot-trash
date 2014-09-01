@@ -108,10 +108,20 @@ class ToolBar(QtGui.QToolBar):
 		b.setText('Playback')
 		b.setToolTip('Rv playback settings')
 		b.setStatusTip('Rv playback settings')
-		self.playback_menu_button.setMenu(
-		        PlaybackOptionsMenu(self, self.config_global, self.config_page))
+		self.playbackMenu = PlaybackOptionsMenu(self, self.config_global, self.config_page)
+		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
 		#butt.setFlat(True)
+		def set_solanhack_icon(*x):
+			if self.config_page['page_type']=='Shot' and self.config_page['projectname']=='solan2':
+				if self.config_global['playback'].get('play_with') != 'rv':
+					b.setIcon(qicons2.apps.quicktime.getQIcon())
+				else:		
+					b.setIcon(qicons2.apps.rv.getQIcon())
+				b.setMinimumWidth(90)	
+		set_solanhack_icon()
+		self.playbackMenu.playbackMenuChanged.connect(set_solanhack_icon)
+				
 		return self.playback_menu_button
 
 
