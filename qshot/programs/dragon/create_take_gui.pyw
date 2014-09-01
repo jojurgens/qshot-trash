@@ -480,7 +480,7 @@ class CreateTakeGui(window2.MainWindow):
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
 		                #return_changes = True,
 		                commit=True)
-		self.take_saved.emit(take)
+		#self.take_saved.emit(take)
 
 
 import qshot.gui.pages.details as details
@@ -582,12 +582,23 @@ class Form(QtCore.QObject, details._FormBase):
 		    lambda x: show_cuts(self.gui.widget,
 		                        self.gui.label_shotname.text()))
 
+		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
 		              'f_lens', 'f_camera', 'f_aperture'):
 			widget = getattr(self.gui, combo)
 			# todo: Handle currentIndexChanged and textChanged signals together
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
-			widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
+			def oh_but_for_fucks_sake(*x):
+				self.signal_save.emit()
+			import qshot.qt.delayedSignalProxy
+			delayedSignal = qshot.qt.delayedSignalProxy.SignalProxy(
+			                                        widget.lineEdit().textEdited,
+			                                        delay=0.9,
+			                                        slot=oh_but_for_fucks_sake)	
+			self._signalProxies.append(delayedSignal)
+			
+			#import qshot.qt.delayedSignalProxy
+			#widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
 
 		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())
 
@@ -608,7 +619,8 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.button_select_shot.clicked.connect(
 		    lambda *x: self.show_shot_completer())
 
-		if DEMO:
+		#if DEMO:
+		if 'qshot-dev' in __file__:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
 			self.gui.button_shoot.clicked[bool].connect(
