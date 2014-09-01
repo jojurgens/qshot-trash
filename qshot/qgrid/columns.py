@@ -146,6 +146,7 @@ class Column(DictMixin):
 	    'cellClass': None,
 	    'editable': False,
 	    'grouping': True,
+	    'columnGroup': None,
 	    'hidden': False,
 	    'width': 50,
 	    'datatype': 'text',

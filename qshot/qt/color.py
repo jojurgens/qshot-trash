@@ -82,6 +82,7 @@ SHITCOLORS = False
 class Color2(object):
 
 	def __init__(self, color, dark=True, rgb=None, hsv=None, **_internal):
+		#if isinstance(color,int) and isinstance(dark,int) and isinstance(rgb
 		initialColor = color
 		if dark is None:
 			dark = False

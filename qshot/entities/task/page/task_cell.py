@@ -319,7 +319,7 @@ def pretty_date2(date, date_format='%b %d'):
 	elif date.date() == date.today() + dt.timedelta(1):
 		return 'Tomorrow'
 	if timedate.is_this_week(date):
-		return date.strftime('%A')+ ' this week'
+		return date.strftime('%A')
 	elif timedate.is_last_week(date):
 		return date.strftime('%A') + ' previous week'
 	elif timedate.is_next_week(date):

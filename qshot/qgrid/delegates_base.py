@@ -21,7 +21,7 @@ from qshot.qgrid.config import colors as COLORS
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-COLOR_REFACTOR = True
+COLOR_REFACTOR = qsconfig.DELEGATE_COLOR_REFACTOR
 
 class GridDelegate(QtGui.QStyledItemDelegate):
 	'''

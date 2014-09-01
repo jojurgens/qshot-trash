@@ -369,6 +369,14 @@ if 1:
 			'blue': (99,99,99),
 			'blueSelected':  (155,155,155),
 		}
+		"""
+		if data._rowSourceData['projectname'] == 'solan2':
+			GREY = {
+			    'default': (188,188,188),
+			    'blue': (200,200,200),
+			    'blueSelected': (200,200,200)
+			}
+		"""
 		scheme = 'default'
 		if CONFIG2.PRETTY_BLUE:
 			scheme = 'blue'
