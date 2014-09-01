@@ -757,7 +757,7 @@ class SolanQuickLinks(QtGui.QWidget):
 
 		self._build_combo()
 		self._build_labels()
-		#self.combo.hide()
+		self.combo.hide()
 
 		secondRow = QtGui.QHBoxLayout()
 		secondRow.addWidget(QtGui.QLabel('Unit'))

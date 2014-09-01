@@ -495,11 +495,14 @@ class PlayList(sdict):
 				self.set_shot_audio(shot)
 
 				# RV SOLAN HACK
-				if shot['_entity']['entity_type']=='Shot' \
-				   and shot['_entity']['projectname']=='solan2'\
-				   and shot['_version']['take_id']:
-					shot['cut_in'] = shot['_version']['source_in']
-					shot['cut_out'] = shot['_version']['source_out']
+				try:
+					if shot['_entity']['entity_type']=='Shot' \
+					   and shot['_entity']['projectname']=='solan2'\
+					   and shot['_version']['take_id']:
+						shot['cut_in'] = shot['_version']['source_in']
+						shot['cut_out'] = shot['_version']['source_out']
+				except:
+					print 'solan franenum hack failed'
 
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)

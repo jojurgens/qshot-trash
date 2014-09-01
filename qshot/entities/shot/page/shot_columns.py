@@ -76,6 +76,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		             'cellClass':task_cell.TaskDateCell2,
 		             'hidden': not SOLAN2, 'private': not SOLAN2,
 		             'columnGroup': 'Solan Schedule',
+		             'width':80,
 		             #'hidden': True,
 		             #'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
 		             #'cellContextMenu': task_menu.TaskDateMenu,

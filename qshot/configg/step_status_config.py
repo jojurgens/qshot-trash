@@ -102,7 +102,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('xsheet','shoot','convert'),
+                Shot = ('animatic','xsheet'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
