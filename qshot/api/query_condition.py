@@ -75,6 +75,8 @@ def do_condition(E, condition):
 			if comparison in ('>=', 'larger_or_equal'):
 				clause =  field >= (date+a)
 				return clause
+			elif comparison == 'is':
+				clause =  field == date
 			else:
 				raise NotImplementedError('fancy date find')
 
