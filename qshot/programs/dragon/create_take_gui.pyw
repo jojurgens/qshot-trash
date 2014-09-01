@@ -624,16 +624,17 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def _handle_commands(self, what):
 		self.__debug('')
-		lengths = self.DADDY.lengths
-		if what=='set_length_default':
-			if 'anim' in self.get('layer'):
-				self.gui.f_length.setValue(lengths['length_with_handles'])
-			else:
-				self.gui.f_length.setValue(1)
-		elif what=='set_length_shot_no_handles':
-			self.gui.f_length.setValue(lengths['shot_no_handles'])
-		elif what=='set_length_shot':
-			self.gui.f_length.setValue(lengths['length_with_handles'])
+		print 'LENGTH IS DECREPATED'
+##		lengths = self.DADDY.lengths
+##		if what=='set_length_default':
+##			if 'anim' in self.get('layer'):
+##				self.gui.f_length.setValue(lengths['length_with_handles'])
+##			else:
+##				self.gui.f_length.setValue(1)
+##		elif what=='set_length_shot_no_handles':
+##			self.gui.f_length.setValue(lengths['shot_no_handles'])
+##		elif what=='set_length_shot':
+##			self.gui.f_length.setValue(lengths['length_with_handles'])
 
 
 	def show_shot_completer(self):
@@ -733,7 +734,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_widget_value2('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
-		self.set_widget_value2('length', longest_length)
+##		self.set_widget_value2('length', longest_length)
 		self.gui.f_status.setValue(take['status'])
 
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
@@ -844,7 +845,7 @@ class Form(QtCore.QObject, details._FormBase):
 		if dragon_config.DRAGON_SET_APERTURE:
 			self.gui.f_aperture.setDisabled(mode=='edit')
 
-		for k in 'f_layer f_takenum f_shutter f_iso f_length'.split(' '):
+		for k in 'f_layer f_takenum f_shutter f_iso'.split(' '):
 			widget = getattr(self.gui, k)
 			widget.setDisabled(mode=='edit')
 
