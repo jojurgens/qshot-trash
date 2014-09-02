@@ -22,7 +22,7 @@ CANON_700D = ''
 # maskPushIn="0.0125" > 0.0125
 
 XML = u"""\
-<scen:scene tvOverlayHD="true" tvOverlayTitleSafe="false" aspectMaskOpacity="0.25" gridVerticalSections="5" maskPushInEnabled="true" gridHorizontalSections="5" cameraOperator="" endFrame="{endFrame}" aspectMaskText="false" maskPushIn="0.0125" xmlns:scen="http://caliri.com/motion/scene" stereoExposureL="1" aspectMaskShow="true" stereoExposureR="1" aspectMask="1.85" aspectMaskCrosshairs="false" videoCompressionLevel="100" tvOverlayActionSafe="false">
+<scen:scene aspectMaskText="false" aspectMaskSafeVertical="3.200000000000003" aspectMaskOpacity="0.25" maskPushInEnabled="true" endFrame="-1" aspectMaskShow="true" tvOverlayHD="true" stereoExposureL="1" gridHorizontalSections="5" aspectMaskSafeShowing="true" maskPushIn="0.025" gridVerticalSections="5" stereoExposureR="1" tvOverlayTitleSafe="false" videoCompressionLevel="100" maskPushInSliderEnabled="false" xmlns:scen="http://caliri.com/motion/scene" tvOverlayActionSafe="false" cameraOperator="" aspectMask="1.85">
   <scen:pass automatic="true" dmx="" name="X1" color="-13092808">
     <scen:cameraSettings camera="UScreenCapture">
       <scen:setting property="Output Format" value="TIFF"/>
