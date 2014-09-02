@@ -672,13 +672,26 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
-		
+		# todo: Why is tyhis called when using sessions?
 		if 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
+		
+		# solan audio hack
+		try:
+			take = cut['_entity']
+			if take['entity_type']=='Take' and 'anim' not in take['layer']:
+				cut['audio'] = ''
+			if not cut['audio']:
+				cut['audio_string'] = ''
+				return
+		except:
+			pass
+
 		if not Path(cut['audio']).exists():
 			cut['audio_string'] = ''
-			return ''
-			
+			# sessions DONT use audio_string, so also cear audio entry here
+			cut['audio'] = ''
+			return ''			
 
 		if cut.get('audio'):
 			if cut.get('audio_offset_frames'):
