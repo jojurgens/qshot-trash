@@ -14,6 +14,9 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 '''
+Lost connection to MySQL server during query
+Can't reconnect until invalid transaction is rolled back
+
 This Session's transaction has been rolled back due to a previous exception
 during flush. To begin a new transaction with this Session, first issue
 Session.rollback(). Original exception was: (OperationalError) (1205, 'Lock

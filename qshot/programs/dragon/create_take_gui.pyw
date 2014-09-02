@@ -234,6 +234,7 @@ class CreateTakeGui(window2.MainWindow):
 		if not lazy:
 			self.build()
 		self.setWindowTitle('Qtake %s'%VERSION)
+		self.setWindowIcon(qicons2.film.camera_negative.getQIcon())
 
 		# a bit hacky, but hey
 		if load_take:
@@ -594,9 +595,9 @@ class Form(QtCore.QObject, details._FormBase):
 			delayedSignal = qshot.qt.delayedSignalProxy.SignalProxy(
 			                                        widget.lineEdit().textEdited,
 			                                        delay=0.9,
-			                                        slot=oh_but_for_fucks_sake)	
+			                                        slot=oh_but_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
-			
+
 			#import qshot.qt.delayedSignalProxy
 			#widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
 

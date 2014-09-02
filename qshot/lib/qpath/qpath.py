@@ -348,11 +348,11 @@ class PathStr(_base):
 			return resultStr
 		return self.__class__(resultStr)
 
-# nah	
+# nah
 ##	def __getitem___(self, i):
 ##		return self.__class__(unicode(self[i]))
 ##	__getslice___ = __getitem___
-	
+
 	def __radd__(self, other): # orendorff
 		if isinstance(other, basestring):
 			return self.__class__(other.__add__(self))
@@ -950,10 +950,10 @@ class PathStr(_base):
 		second = [s for s in second.split('/') if s]
 
 		return first == second
-	
+
 	def contains(self, other):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
-		
+
 		   >>> 'c:/program' in 'C:\\Program Files'
 		   False
 		   >>> Path('C:\\Program Files').contains('c:/program')
@@ -2140,7 +2140,7 @@ class ReadWrite(object):
 				    .replace(u'\r', u'\n')
 				    .replace(u'\x85', u'\n')
 				    .replace(u'\u2028', u'\n'))
-	#text = read
+	text = read
 
 	def write_text(self, text, encoding=None, errors='strict', linesep=os.linesep, append=False):
 		r""" Write the given text to this file.
@@ -2256,7 +2256,7 @@ class ReadWrite(object):
 			finally:
 				f.close()
 		else:
-			return self.text(encoding, errors).splitlines(retain)
+			return self.read(encoding, errors).splitlines(retain)
 
 	def write_lines(self, lines, encoding=None, errors='strict',
 		                linesep=os.linesep, append=False):
@@ -2292,6 +2292,7 @@ class ReadWrite(object):
 		   with the encoding= parameter, the result is mixed-encoding data,
 		   which can really confuse someone trying to read the file later.
 		"""
+		import sys
 		if append:
 			mode = 'ab'
 		else:
@@ -2299,7 +2300,7 @@ class ReadWrite(object):
 		f = self.open(mode)
 		try:
 			for line in lines:
-				isUnicode = isinstance(line, basestring)
+				isUnicode = isinstance(line, basestring) # what?
 				if linesep is not None:
 					# Strip off any existing line-end and add the
 					# specified linesep string.
@@ -3353,7 +3354,7 @@ def test_mkfile():
 		raise Exception('This should have raised')
 	except:
 		pass
-	
+
 if __name__=='__main__':
 	p = Path(r'c:\program files')
 	print p.contains('C:/PRO')

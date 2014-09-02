@@ -14,7 +14,7 @@ def open_takefolder(menu):
 		return dragpaths.get_paths(**menu.first.sourcedata)
 	path = get_paths()['scene_dir']
 	if not path.exists():
-		QtGui.QMessageBox.warning(menu, 'Error', 
+		QtGui.QMessageBox.warning(menu, 'Error',
 		                              'Cannot find %s'%path,
 		                              QtGui.QMessageBox.Ok)
 	else:
@@ -25,12 +25,12 @@ def _create_take_action(menu):
 	qth.makeAction(menu, 'Create/Edit Takes',
 	               lambda: menu.signal_command.emit('create_take',
 	                                                menu.first.sourcedata),
-	               qicons2.film.movie_camera)
-	
+	               qicons2.film.camera_negative)
+
 	qth.makeAction(menu, 'Open Dragon Project Folder',
 	                lambda *x: open_takefolder(menu),
 	                qicons2.apps.dragon_scenefolder_16)
-	
+
 	qth.makeAction(menu, 'Search for Takes on Disk',
 	                menu.search_for_takes_hacky,
 	                qicons2.actions.search)

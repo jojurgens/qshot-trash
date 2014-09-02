@@ -147,7 +147,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 
-			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA and not SOLAN2,
+			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
