@@ -94,6 +94,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.add_items_first()
 		self.add_items()
 		self.add_items_last()
+##		self.add_view_menus()
 
 		self.__debug('start showing menu')
 
@@ -108,7 +109,7 @@ class ViewContextMenu(QtGui.QMenu):
 			asset_menus.taskmenu_asset_commands(self)
 
 		if self.first.columnConfig['datatype'] == 'filmstrip':
-			self.setup_thumbnail_actions(submenu=False)
+			self.setup_thumbnail_actions(submenu=CONFIG2.thumbnails_always_submenu)
 			self.addSeparator()
 		elif 'ListView' in str(self.parent()):
 			self.setup_thumbnail_actions(submenu=True)
@@ -166,6 +167,10 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
+
+##	def add_view_menus(self):
+##		import qshot.qgrid.menus as qgrid_menus
+##		qgrid_menus
 
 	def load_url(self, url):
 		import webbrowser

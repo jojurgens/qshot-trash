@@ -77,6 +77,9 @@ permissions = sdict(
         'Task.code': _USR in ('jo','joju','sylvia','georg','hege')
     }))
 
+# a lot of misc whatever
+thumbnails_always_submenu = True
+
 # http://web.njit.edu/~kevin/rgb.txt.html
 SCHEME = 'dark'
 
