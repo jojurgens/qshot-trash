@@ -209,11 +209,11 @@ class ExplorerWidget(QtGui.QWidget):
 		self.tab_fileinfo = FileInfoTab(self.sub_panel,
 		                                SUBTAB_ARGS['app_id'])
 		self.tab_svn = SvnTab(self.sub_panel)
-		self.tab_debug = DebugTab(self.sub_panel)
-		self.tab_debug.hide()
+##		self.tab_debug = DebugTab(self.sub_panel)
+##		self.tab_debug.hide()
 		self.sub_panel.addTab(self.tab_fileinfo, 'File Info')
 		self.sub_panel.addTab(self.tab_svn, 'Svn')
-		self.sub_panel.addTab(self.tab_debug, 'Debug')
+##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
 		hlayout.addWidget(self.sub_panel)
 
@@ -239,7 +239,8 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.setText(path)
 
 	def load_debug_tab(self, text):
-		self.tab_debug.load(text)
+		pass
+##		self.tab_debug.load(text)
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
@@ -896,16 +897,16 @@ class FileInfoTab(QtGui.QWidget):
 			self.movie.player.play()
 
 
-class DebugTab(QtGui.QWidget):
-	def __init__(self, parent):
-		super(DebugTab, self).__init__(parent)
-		layout = QtGui.QVBoxLayout(self)
-		self.label = QtGui.QPlainTextEdit('Hi there, Martin')
-		self.label.setReadOnly(True)
-		layout.addWidget(self.label)
-
-	def load(self, text):
-		self.label.setPlainText(text)
+##class DebugTab(QtGui.QWidget):
+##	def __init__(self, parent):
+##		super(DebugTab, self).__init__(parent)
+##		layout = QtGui.QVBoxLayout(self)
+##		self.label = QtGui.QPlainTextEdit('Hi there, Martin')
+##		self.label.setReadOnly(True)
+##		layout.addWidget(self.label)
+##
+##	def load(self, text):
+##		self.label.setPlainText(text)
 
 
 ROTFYLLING = 0
