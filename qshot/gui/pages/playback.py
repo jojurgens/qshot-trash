@@ -144,9 +144,9 @@ class PlaybackMixin(object):
 				os.startfile(quicktime)
 			else:
 				self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
-				
+
 			return
-		
+
 		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 		   and not self.config_global['playback'].get('quicktime_in_rv'):
 			# QVISTEN HACK 2014-04
@@ -292,12 +292,13 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##		                      "rejected render, the render will still be played."))
 
 		self.addSeparator()
-		
+
 		if parent.project['code']=="solan2"\
 		   and parent.config_page['page_type'] in ('Shot','Sequence'):
 			#if 'play_with' not in self.config_global['playback']:
-			self.config_global['playback']['play_with'] = 'quicktime'
-			quicktime = add_action('Play with Quicktime', 'play_quicktime', 
+			if self.config_global['playback'].get('play_with') is None:
+				self.config_global['playback']['play_with'] = 'quicktime'
+			quicktime = add_action('Play with Quicktime', 'play_quicktime',
 			           actionGroup_proxy_quicktime_rv,
 				       lambda x: self.set_rv_option('play_with', 'quicktime'),
 			           checked=self.config_global['playback']['play_with'] == 'quicktime')
@@ -307,7 +308,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			self.addSeparator()
 		else:
 			self.config_global['playback']['play_with'] = 'rv'
-				
+
 
 		# audio
 		add_action('Load Audio', 'play_audio', None,

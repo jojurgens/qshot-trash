@@ -38,3 +38,4 @@ test_data
 /pyqt
 /qshot/apps/solan_flask/static/storage
 trash/
+*.mpp

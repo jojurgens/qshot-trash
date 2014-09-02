@@ -790,13 +790,13 @@ class Config(DictMixin):
             'state': None
         },
         'playback': {
-            'fullscreen': False,
+            'fullscreen':      False,
 	        'quicktime_in_rv': True,
-	        'session_beta': True,
-            'format':    'proxy',
+	        'session_beta':    True,
+            'format':          'proxy',
             'play_audio':      True,
-            'rvpush':     'set',
-	        'audio_offset': 0
+            'rvpush':          'set',
+	        'audio_offset':     0
         },
 	    'task_display': {
 	        'show_assigned_waiting': False,
