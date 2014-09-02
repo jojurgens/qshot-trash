@@ -37,8 +37,40 @@ def get_cameras():
 	return cameras
 
 def get_lenses():
-	lenses = ('14 CM,18 CM,18 LT,20 TM,24 LT,24 CM,28 CM,28 TM,35 CM,35 LT,35 TM,50 CM,50 LT,55 CM,55 LT,55 TM,85 CM,85 LT,'
-	          '24 TM, 28 JH, 35 BG, 35 SY, 45 TM, 55 JH, 60 JH, 85 JH').split(',')
+	#lenses = ('14 CM,18 CM,18 LT,20 TM,24 LT,24 CM,28 CM,28 TM,35 CM,35 LT,35 TM,50 CM,50 LT,55 CM,55 LT,55 TM,85 CM,85 LT,'
+	#'24 TM, 28 JH, 35 BG, 35 SY, 45 TM, 55 JH, 60 JH, 85 JH').split(',')
+	lenses = """
+14 CM
+18 CM
+18 LT
+20 TM
+24 TM
+24 LT
+28 TM
+28 CM
+28 JH
+35 TM
+35 S11
+35 S14
+35 S15
+35 CM
+35 BG
+35 SY
+45 TM
+50 TM
+50 CM
+55 TM
+55 S25
+55 S27
+55 CM
+55 LT
+60 JH
+85 TM
+85 CM
+85 LT
+85 JH
+105 TM
+135 CM""".strip().split('\n')
 	from qshot.sql.helpers import execute
 	lenses2= execute(("SELECT lens FROM take where projectname='solan2' "
 	                  "and lens is not NULL and retired!=1 "
