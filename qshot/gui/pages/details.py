@@ -32,6 +32,9 @@ DETAILS_CONFIG_DEFAULTS = {
 }
 COPY_SOLAN_DATA_BUTTON = False
 
+UI2 = not CONFIG.SOLAN_REDESIGN
+UI3 = CONFIG.SOLAN_REDESIGN
+
 class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
@@ -81,7 +84,10 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = True
 
 		# build gui stuff on form. This all should  probably be moved down to form class
-		import qshot.ui.shot_form_solan2_ui as ui
+		if UI2:
+			import qshot.ui.shot_form_solan2_ui as ui
+		else:
+			import qshot.ui.shot_form_solan3_ui as ui
 
 		# Note: Details.gui and Form.gui are the same (hacky)
 		self.gui = self._setupUi(ui)
@@ -202,8 +208,16 @@ class Details(QtGui.QWidget):
 		self.gui.debugLabel.hide()
 
 		self.gui.grid_mainLayout = self.GRID.views().setupLayout(self)
-		layout.addWidget(self.entity_page.toolBar)
-		layout.addLayout(self.gui.grid_mainLayout)
+		if UI2:
+			layout.addWidget(self.entity_page.toolBar)
+			layout.addLayout(self.gui.grid_mainLayout)
+		else:
+			#self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
+			self.DADDY.sidebar.mainLayout.insertWidget(1, self.entity_page.GRID.CONTROLLER.VIEW)
+			self.DADDY.sidebar.mainLayout.setContentsMargins(20,10,0,0)# ltrb
+			self.DADDY.sidebar.mainLayout.setSpacing(10)
+			self.DADDY.sidebar.accordion_widget.hide()
+			self.entity_page.GRID.CONTROLLER.VIEW.header().hide()
 
 		tb = self.entity_page.toolBar
 		tb.playback_menu_button.setText('Rv Settings')
@@ -235,12 +249,13 @@ class Details(QtGui.QWidget):
 
 	def showEvent(self, event):
 		super(Details, self).showEvent(event)
-		if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-			self._resize_thumb_webview(self,
-			                           self.get_preview_area_size())
-		else:
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea,
-			                        self.get_preview_area_size())
+		if UI2:
+			if self.DADDY.config_global['playback']['quicktime']['auto_load']:
+				self._resize_thumb_webview(self,
+					                       self.get_preview_area_size())
+			else:
+				scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea,
+					                    self.get_preview_area_size())
 
 	def __load(): pass
 
@@ -257,7 +272,7 @@ class Details(QtGui.QWidget):
 		if not force:
 			if self.current_entity and self.current_entity['id'] == entity['id']:
 				return
-			if not self.gui.widget.isVisible():
+			if UI2 and not self.gui.widget.isVisible():
 				return
 		self.__debug('SET ENTITY')
 		self.current_entity = entity
@@ -267,7 +282,7 @@ class Details(QtGui.QWidget):
 		self.__critical('set_entity: '+entity['code'])
 
 		# Todo: Some loads go directly to self.form.load, not through here
-		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
+		if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
 			self._set_filmstrip(entity)
 			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
@@ -276,26 +291,27 @@ class Details(QtGui.QWidget):
 		#self._load_shot_grid([entity], 'set_entity', force=False)
 		self.form.load([entity])
 
-		if hasattr(self.gui, 'gridCombo') and not self._standalone:
+		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
 
 	def show_webview(self, rows):
-		self.__debug('DetailsTab.show_webview')
-##		w = self.gui.webView.width()
-##		h = self.gui.thumbSucker23.height()
-##		self.gui.webView.resize(QtCore.QSize(w,h))
-##		self.gui.webView.setMinimumHeight(h)
-##		self.gui.webView.setMaximumHeight(h)
-##		self.gui.thumbSucker23.hide()
-##		self.gui.webView.setHtml('')
-##		self.gui.webView.show()
-##		QtGui.QApplication.processEvents()
+		if UI2:
+			self.__debug('DetailsTab.show_webview')
+	##		w = self.gui.webView.width()
+	##		h = self.gui.thumbSucker23.height()
+	##		self.gui.webView.resize(QtCore.QSize(w,h))
+	##		self.gui.webView.setMinimumHeight(h)
+	##		self.gui.webView.setMaximumHeight(h)
+	##		self.gui.thumbSucker23.hide()
+	##		self.gui.webView.setHtml('')
+	##		self.gui.webView.show()
+	##		QtGui.QApplication.processEvents()
 
-		import qshot.gui.pages.details_scratch as scratch
-		if RELOAD: reload(scratch)
-		scratch.set_webviewBABY(self, rows or self.initial_values)
+			import qshot.gui.pages.details_scratch as scratch
+			if RELOAD: reload(scratch)
+			scratch.set_webviewBABY(self, rows or self.initial_values)
 
 
 ##	def _set_title(self, rows):
@@ -306,40 +322,42 @@ class Details(QtGui.QWidget):
 
 
 	def _show_filmstrip(self):
-		self.__debug('DetailsTab.show_webview')
-		h = self.gui.webView.height()
-		self.gui.webView.hide()
-		#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
-		#                                           self.gui.webView.height()))
-		#self.gui.thumbSucker23.setMinimumHeight(h)
-		#if self.initial_values:
-		#	self._set_filmstrip(self.initial_values[0])
-		#if hasattr(self.gui, 'thumbSucker23'):
-		self.gui.thumbnailContainer.show()
-		self.gui.thumbSucker23.fitHeight()
-##		if self.initial_values:
-##			self._set_filmstrip(self.initial_values[0])
-##		else:
-##			print 'no filmstrip'
-		self.gui.webView.setHtml('')
+		if UI2:
+			self.__debug('DetailsTab.show_webview')
+			h = self.gui.webView.height()
+			self.gui.webView.hide()
+			#self.gui.thumbSucker23.resize(QtCore.QSize(self.gui.thumbSucker23.width(),
+			#                                           self.gui.webView.height()))
+			#self.gui.thumbSucker23.setMinimumHeight(h)
+			#if self.initial_values:
+			#	self._set_filmstrip(self.initial_values[0])
+			#if hasattr(self.gui, 'thumbSucker23'):
+			self.gui.thumbnailContainer.show()
+			self.gui.thumbSucker23.fitHeight()
+	##		if self.initial_values:
+	##			self._set_filmstrip(self.initial_values[0])
+	##		else:
+	##			print 'no filmstrip'
+			self.gui.webView.setHtml('')
 
 
 
 	def _set_filmstrip(self, entity):
-		self.__debug('')
-		#if hasattr(self.gui, 'thumbSucker'):
-		if entity['thumbnail']:
-			#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
-			#                               entity['thumbnail']['filmstrip'])
-			if entity['thumbnail'] == 'deferred':
-				# this shouldnt happen here, thats a bug, sir
-				import qshot.sql.base as sql
-				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+		if UI2:
+			self.__debug('')
+			#if hasattr(self.gui, 'thumbSucker'):
+			if entity['thumbnail']:
+				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
+				#                               entity['thumbnail']['filmstrip'])
+				if entity['thumbnail'] == 'deferred':
+					# this shouldnt happen here, thats a bug, sir
+					import qshot.sql.base as sql
+					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
 
-			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
-				self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-		                                    entity['thumbnail']['filmstrip'],
-		                                    entity['thumbnail'].get('movie'))
+				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
+			                                    entity['thumbnail']['filmstrip'],
+			                                    entity['thumbnail'].get('movie'))
 
 
 	def load_shotgroup(self):
@@ -509,15 +527,16 @@ class Details(QtGui.QWidget):
 
 	def resizeEvent(self, event):
 		super(Details, self).resizeEvent(event)
-		self._resized.emit()
-		#self._is_showing_webview = self.gui.webView.isVisible()
-		#self.gui.webView.hide()
-		if hasattr(self.gui, 'thumbSucker23'):
-			#if RELOAD: relo ad(scratch)
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
-			                        self.gui.scrollArea,
-			                        self.get_preview_area_size())
-			#self.gui.thumbSucker23.fitHeight()
+		if UI2:
+			self._resized.emit()
+			#self._is_showing_webview = self.gui.webView.isVisible()
+			#self.gui.webView.hide()
+			if hasattr(self.gui, 'thumbSucker23'):
+				#if RELOAD: relo ad(scratch)
+				scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+					                    self.gui.scrollArea,
+					                    self.get_preview_area_size())
+				#self.gui.thumbSucker23.fitHeight()
 
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
@@ -896,7 +915,8 @@ class Form(_FormBase):
 			if event.modifiers() == Qt.ControlModifier:
 				return
 			QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
-		self.gui.left_scrollArea.wheelEvent = override_wheelEvent
+		if UI2:
+			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
 		font = self.gui.f_shortname.font()
 		font.setLetterSpacing(font.AbsoluteSpacing, 2.0)
@@ -916,8 +936,12 @@ class Form(_FormBase):
 
 		self.gui.layers_to_shoot.build(self.DADDY)
 		self.gui.layers_to_shoot.setMaximumHeight(90)
-		self.gui.solan_2_warning.hide()
+		if hasattr(self.gui, 'solan_2_warning'):
+			self.gui.solan_2_warning.hide()
 		self.gui.f_sm_passes.hide()
+
+		if UI3:
+			self.gui.shitScroll.hide()
 
 
 	def _fill_combos(self):
@@ -1163,7 +1187,8 @@ class Form(_FormBase):
 		brk = sourcedata[0]['sm_breakdown_status']
 		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
-		self.gui.solan_2_warning.setVisible('x' in ent['seqname'])
+		if hasattr(self.gui, 'solan_2_warning'):
+			self.gui.solan_2_warning.setVisible('x' in ent['seqname'])
 
 
 	def _set_shortname_label(self, ent):
