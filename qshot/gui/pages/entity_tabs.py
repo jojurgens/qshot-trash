@@ -174,6 +174,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
+		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take'):
 			tm = time.time()
@@ -198,10 +199,13 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Version
 		if page_type in ('Shot', 'Task', 'Take'):
-			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
-			ADD_TAB(self.tabs['Version'],
-					qicons.shotgun.Version.getQIcon(),
-					"Versions")
+			if page_type=='Shot' and SOLAN:
+				pass
+			else:
+				self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
+				ADD_TAB(self.tabs['Version'],
+					    qicons.shotgun.Version.getQIcon(),
+					    "Versions")
 
 		# Shot > Take/Shotcards
 		if page_type == 'Shot':
@@ -228,12 +232,15 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
-			self.tabs['Assetfile'] = AssetfileTab(self,
-						                          self.config_page,
-						                          link_type=page_type)#, app_id, config_global)
-			ADD_TAB(self.tabs['Assetfile'],
-					qicons.icons.gallery_grey.getQIcon(),
-					'Gallery')
+			if page_type=='Shot' and SOLAN:
+				pass
+			else:
+				self.tabs['Assetfile'] = AssetfileTab(self,
+					                                  self.config_page,
+					                                  link_type=page_type)#, app_id, config_global)
+				ADD_TAB(self.tabs['Assetfile'],
+					    qicons.icons.gallery_grey.getQIcon(),
+					    'Gallery')
 
 		# Project > Users/FileSizes
 		if page_type == 'Project':
@@ -266,7 +273,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
 
-		elif page_type in ('Asset','Shot'):
+		elif page_type in ('Asset','Shot') and not SOLAN:
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
@@ -282,6 +289,11 @@ class EntityTabWidget(TearOffableTabWidget):
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
+
+##		if self.config_page['projectname'] == 'solan2':
+##			self.tabs['Task'].hide()
+##			self.tabs['Version'].hide()
+##			self.tabs['Assetfile'].hide()
 
 
 	def get_visible_tab(self):
@@ -1008,9 +1020,10 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS)
 		layout.addWidget(self.content)
 
-
 	def clear(self):
 		self.content.hide_widgets()
+
+
 
 class ProjectUsersTab(QtGui.QWidget):
 	_widget_namex = 'ProjectUsers'
@@ -1023,7 +1036,7 @@ class ProjectUsersTab(QtGui.QWidget):
 
 		from qshot.entities.user.page.user_page import Page
 
-		# build the BASIC version of the user page. This is so hacky scmacky that it hurts
+		# build the BASIC version of the user page. This is so hacky that it hurts
 		self.content = ProjectUserTabGui(self, **kwargs)
 		self.content.build()
 
