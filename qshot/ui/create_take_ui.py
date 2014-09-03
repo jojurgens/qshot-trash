@@ -107,23 +107,23 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_6.addWidget(self.label_length)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_6)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_3)
-		self.b_create_2 = QtGui.QPushButton(self.centralwidget)
-		self.b_create_2.setMinimumSize(QtCore.QSize(40, 40))
-		self.b_create_2.setMaximumSize(QtCore.QSize(40, 40))
-		self.b_create_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_create_2.setToolTip(_fromUtf8(""))
-		self.b_create_2.setStatusTip(_fromUtf8(""))
-		self.b_create_2.setLayoutDirection(QtCore.Qt.LeftToRight)
-		self.b_create_2.setStyleSheet(_fromUtf8(""))
-		self.b_create_2.setText(_fromUtf8(""))
+		self.b_dragon = QtGui.QPushButton(self.centralwidget)
+		self.b_dragon.setMinimumSize(QtCore.QSize(40, 45))
+		self.b_dragon.setMaximumSize(QtCore.QSize(40, 40))
+		self.b_dragon.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_dragon.setToolTip(_fromUtf8(""))
+		self.b_dragon.setStatusTip(_fromUtf8(""))
+		self.b_dragon.setLayoutDirection(QtCore.Qt.LeftToRight)
+		self.b_dragon.setStyleSheet(_fromUtf8(""))
+		self.b_dragon.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/logos/dragonframe.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_create_2.setIcon(icon1)
-		self.b_create_2.setIconSize(QtCore.QSize(40, 40))
-		self.b_create_2.setFlat(True)
-		self.b_create_2.setObjectName(_fromUtf8("b_create_2"))
+		self.b_dragon.setIcon(icon1)
+		self.b_dragon.setIconSize(QtCore.QSize(50, 45))
+		self.b_dragon.setFlat(True)
+		self.b_dragon.setObjectName(_fromUtf8("b_dragon"))
 
-		self.horizontalLayout_3.addWidget(self.b_create_2)
+		self.horizontalLayout_3.addWidget(self.b_dragon)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_3)
 		self.line = QtGui.QFrame(self.centralwidget)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -521,28 +521,6 @@ class Ui_MainWindow(object):
 		self.b_refresh_qshot.setObjectName(_fromUtf8("b_refresh_qshot"))
 
 		self.verticalLayout_10.addWidget(self.b_refresh_qshot)
-		self.button_publish_take = QtGui.QPushButton(self.widget)
-		self.button_publish_take.setMinimumSize(QtCore.QSize(80, 30))
-		self.button_publish_take.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_publish_take.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.button_publish_take.setObjectName(_fromUtf8("button_publish_take"))
-
-		self.verticalLayout_10.addWidget(self.button_publish_take)
 		self.button_finish_shot = QtGui.QPushButton(self.widget)
 		self.button_finish_shot.setMinimumSize(QtCore.QSize(80, 30))
 		self.button_finish_shot.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -709,7 +687,7 @@ class Ui_MainWindow(object):
 		self.takeLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Cam Assistant", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(1, QtGui.QApplication.translate("MainWindow", "Baard", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("MainWindow", "Knut", None, QtGui.QApplication.UnicodeUTF8))
-		self.shotStatusLabel.setText(QtGui.QApplication.translate("MainWindow", "Shot Status", None, QtGui.QApplication.UnicodeUTF8))
+		self.shotStatusLabel.setText(QtGui.QApplication.translate("MainWindow", "Take Status", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox.setTitle(QtGui.QApplication.translate("MainWindow", "Take Settings", None, QtGui.QApplication.UnicodeUTF8))
 		self.mode_create.setText(QtGui.QApplication.translate("MainWindow", "Create", None, QtGui.QApplication.UnicodeUTF8))
 		self.mode_edit.setText(QtGui.QApplication.translate("MainWindow", "Edit", None, QtGui.QApplication.UnicodeUTF8))
@@ -789,8 +767,7 @@ class Ui_MainWindow(object):
 		self.b_refresh_qshot.setToolTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_refresh_qshot.setStatusTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_refresh_qshot.setText(QtGui.QApplication.translate("MainWindow", "Refresh Qshot", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_publish_take.setText(QtGui.QApplication.translate("MainWindow", "Publish Take", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_finish_shot.setText(QtGui.QApplication.translate("MainWindow", "Finish Shot", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_finish_shot.setText(QtGui.QApplication.translate("MainWindow", "Finish", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("MainWindow", "Take Folder:", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_refreshCheckBox.setText(QtGui.QApplication.translate("MainWindow", "rfr", None, QtGui.QApplication.UnicodeUTF8))

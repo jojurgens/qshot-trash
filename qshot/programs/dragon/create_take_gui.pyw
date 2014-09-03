@@ -5,9 +5,7 @@
 resolve_takedata_from_path Fails when more than 10 takes
 folder takename: q121.0_s349.0_anim2-t2
     db takename: q121.0_s349.0_anim2_t2
-"""
 
-"""
 http://en.wikipedia.org/wiki/Kernel_panic
 http://en.wikipedia.org/wiki/Sleeping_barber_problem
 http://en.wikipedia.org/wiki/Cigarette_smokers_problem
@@ -18,111 +16,6 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 
 VERSION = '1.0.2'
 
-"""
-FAEN TA DETTE ASS:
-
-SELECT * FROM eventlog
-WHERE (projectname='solan2' AND entity_name='q016.0_s001.0' AND created_at>'2014-08-03')
-OR (projectname='solan2_animatic35' AND entity_name='q019.0_s001.0')
-
-
-På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
-sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
-og langfilmen Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
-
-I likhet med mange andre, beyhnte Qvisten såvidt å eksperimentere med data
-animasjon rundt tusenårskiftet. Etter en sped begynnelse med noen Bad-Bulls
-tester, og en reklame for Ballerina kjeks i 2003, begynte Qvisten for fullt
-med 3d i 2004 - med filmer for Elkjøp, Solidox og Tine Meierier, og den
-første av det som skulle bli mange reklamefilmer med den ekle tyske bjørnen
-PomBar og hans irriterende venner, krokodillen CrissCross og reven Lily the
-Fox.
-
-Mens de tidligste 3d-produksjonene ble gjort med 3dStudio Max, gikk Qvisten
-snart over til Maya, som har vært hovedprogram siden den gang. De første
-årene ble ting rendret med V-Ray iDe første årene ble filmene animert i
-Maya, og så rendret i 3ds Max med V-Ray.
-
-Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
-MentalRay er no drit, så gleden var stor da Qvisten som første studio i Norge fikk
-bli med i beta-programmet tilgang på en beta av rnder-programmet Arnold.
-Alle Qvisten produksjoner siden det har blitrt gjort i Arnold
-
-Qvisten første større 3d-produksjon var TV serien Kutoppen. Selv om det
-ferdige resultatet så ut som flat tegnefilm, ble den faktisk animert og
-rendret i Maya. Opprinnelig var det meningen å animere den i Flash, men Maya
-ville gi mye bedre karakter-animasjons muligheter, og ville gi Qvisten
-mulighet til å utvikle seg på data animasjon før man gikk gang med mer
-ambisiøse prosjekter.
-
-Ettersom Kutoppen kun besto av flate polygonkarakterer uten skygge, gikk
-rendringen på noen få sekunder pr frame. Det skulle bli siste gang.
-
---------------------------------------------------------------------------------
-
-Render 1
-De tre Rema Lompelurt filmene fra 2006 var de mest ambisøse
-3d produksjonene Qvisten hadde laget opp til det tidspukt. Men det var
-såvidt de ble levert - rett før deadline gikk rendertiden i taket.
-Rendermaskinene sto og kokte i over 9 timer på hver eneste bilderute og det
-ville ta over en måned å rendre alt som skulle leveres om tre dager.
-
-Mens 3d-teamet jobbet i 24-timers økter, ble renderjobben sendt til et
-datasenter i Alabama, som klarte å rendre filmen ferdig med et nødsskrik. I
-ettertid viste det se ut at vår alltid like ambisiøse renderansvarlig hadde
-skrudd opp refleksjonene i pølsepakke-plastikken til et nivå som tok
-knekken på alle datamaskinene i huset.
-
---------------------------------------------------------------------------------
-
-Kurt blir Grusom var Qvistens første 3d langfilm. Arbeidet ble delt mellom
-Qvisten og det som på den tiden var Skandinavias største animasjonsstudio -
-A-Film i København. Karakter-modellering, rigging og animasjon ble gjort i
-Oslo, mens set-modellering og all teksturering ble gjort av A-Film. Filmen
-ble lyssatt og rendret i Danmark.
-
-Animasjon: Maya
-Modellering: Maya, MudBox, ZBrush
-Render: Arnold
-Comp: Nuke
-
-
-
-Render 2
-Den sommeren vi rendra Pelle (klassisk oppvekstsroman fra 70-tallet) var det
-ekstremt varmt - faktisk så varmt at folk gikk inn på serverrommet for å
-kjøle seg med i ny og ne. Svetten fra de hardt arbeidende artistene førte
-imidlertid til at det oppsto kondens i kjøleanlegget, og en natt kortslutta
-hele herligheten, mens renderfarmen pumpa videre. Da folk kom på jobb dagen
-etter merket man raskt at YouTube var nede, og at døra til serverrommet var
-glovarm. Det var nok flere som så for seg scener fra Backdraft og lignende
-filmer, men en modig teksturør (nå produsent) gikk inn og fikk slått av
-sikringen til maskinene - med en trepinne. Det var ca 90 grader der inne, og
-endel maskiner hadde bokstavelig talt smelta fast til gulvet.
-
---------------------------------------------------------------------------------
-
-Render 3
-Qvisten har kommet langt siden Ove og Fredrik filmet sine første
-plastelina-animasjons forsøk opp på loftet med et gammelt Bolex 16mm kamera.
-Programmene kræsjer omtrent like ofte som før, men ting går jo etterhvert raskere.
-
-På Pelle2 leide vi en gigantmaskin med 300 prosessorkjerner og 500 gigabyte
-ram. Etter mange lange diskusjoner endte vi opp med å kalle den BoneCrusher
-(alle nerder vet at navn på maskiner er viktig). Riktignok fikk den
-strømmen til å gå en gang i blant, og Ove måtte opp om natta og slå den
-av en gang eller to når de ringte fra Securitas og sa det var for varmt på
-serverrommet - men den rendret store deler av Pelle 2 på egen hånd, mens
-de andre rendermaskinene satt i hjørnet og furtet.
-
-
-
-
-Qvisten har pipeline
-Qvisten brukte tidligere Shotgun, men har nå gått over til det egenutviklede pipeline systemet Qshot.
-Dette består av over 100 000 linjer Python kode, og et tilsvarende antall bugs
-
-"""
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
 # ╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└
@@ -492,9 +385,9 @@ class CreateTakeGui(window2.MainWindow):
 				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 				QtGui.QMessageBox.No)
 		if reply == QtGui.QMessageBox.Yes:
-		import qshot.programs.dragon.commands as drcommands
-		reload(drcommands)
-		drcommands.finish_shoot(self.args['shot_id'], self)
+			import qshot.programs.dragon.commands as drcommands
+			reload(drcommands)
+			drcommands.finish_shoot(self.args['shot_id'], self)
 
 
 
@@ -504,7 +397,6 @@ class Form(QtCore.QObject, details._FormBase):
 	signal_save = QtCore.pyqtSignal()
 	signal_finish_shot = QtCore.pyqtSignal()
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
-
 
 	def __init__(self, daddy):
 		self.__debug('')
@@ -547,6 +439,9 @@ class Form(QtCore.QObject, details._FormBase):
 			          'f_take_id','f_shot_id', 'shoot_frames_spinBox'):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
+
+		self.gui.b_copy_path.hide()
+
 
 	def _fill_combos(self):
 		cameras = dragon_config.get_cameras()
@@ -1123,7 +1018,7 @@ BUTTON_STYLESHEET = {
 
 
 if __name__=='__main__':
-	SHOT = {'code': u'q349.9_s001.0',
+	SHOT = {'code': u'q666.6_s666.6',
 	        'entity_type': 'Shot',
 	        'cut_duration': 24,
 	        'cut_in': 0,
@@ -1132,7 +1027,7 @@ if __name__=='__main__':
 	        'edit_in': 0,
 	        'edit_out': 23,
 	        'has_dialogue': True,
-	        'id': 20145,
+	        'id': 22128,
 	        'project': {'code': u'solan2',
 	                    'id': 409,
 	                    'name': u'Solan og Ludvig 2',
@@ -1156,11 +1051,13 @@ if __name__=='__main__':
 	                                    'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_thumbnail_%i.jpg',
 	                                    'sizes': [64, 128, 240, 320, 512, 720]}}}
 	import qshot.programs.dragon.commands as take_commands
-	#ARGS = take_commands.extract_args_from_shot(SHOT)
+	ARGS = {}
+	if 'qshot-dev' in __file__:
+		ARGS = take_commands.extract_args_from_shot(SHOT)
 
 	from qshot.qt.darkscheme import applyScheme
 
-	window = CreateTakeGui()
+	window = CreateTakeGui(**ARGS)
 	applyScheme(window)
 	window.show()
 	sys.exit(app.exec_())

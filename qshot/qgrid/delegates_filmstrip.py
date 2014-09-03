@@ -65,7 +65,7 @@ if 1:
 			if scaleFactor is None:
 				# appearantly no filmstrip of given size exists?
 				is_thumbnail = True
-				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, option, filmstrip, pixmap,
+				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
 			                                                       stupidArgumentWeDontNeed=index is not None)
 			else:
 				imageHeight = filmstrip['imageHeight'] / scaleFactor

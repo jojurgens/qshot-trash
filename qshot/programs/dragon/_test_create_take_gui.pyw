@@ -246,11 +246,11 @@ if __name__=='__main__':
 	# create new take
 ##	ui = values['window'].form.gui
 ##	QTest.mouseClick(ui.mode_create, Qt.LeftButton)
-	values['app'].exec_()
+	#values['app'].exec_()
 
-##	# just make sure these dont rais
-##	ui = values['window'].form.gui
-##	QTest.mouseClick(ui.b_copy_path, Qt.LeftButton)
+	# just make sure these dont rais
+	ui = values['window'].form.gui
+	QTest.mouseClick(ui.b_copy_path, Qt.LeftButton)
 	#values['app'].exec_()
 
 	# create new take

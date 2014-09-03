@@ -226,7 +226,7 @@ QPushButton::hover {
        </layout>
       </item>
       <item>
-       <widget class="QPushButton" name="b_create_2">
+       <widget class="QPushButton" name="b_dragon">
         <property name="minimumSize">
          <size>
           <width>40</width>
@@ -499,13 +499,20 @@ QPushButton::hover {
             </item>
             <item row="0" column="0">
              <widget class="QLabel" name="shotStatusLabel">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="text">
                <string>Take Status</string>
               </property>
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="StatusCombo" name="f_status"/>
+             <widget class="StatusCombo" name="f_status">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+             </widget>
             </item>
            </layout>
           </item>
