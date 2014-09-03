@@ -236,7 +236,11 @@ class DragDropMixin(QtCore.QObject):
 			mimeData.setData('entity_type', sourcedata['entity_type'])
 			#mimeData.setData('sourcedata', sourcedata)
 
-			if sourcedata['entity_type'] == 'Version':
+			if sourcedata['entity_type'] == 'Note':
+				mimeData.setData('note_id', sourcedata['id'])
+				mimeData.setText("  ### Please drop this note on a shot ###")
+
+			elif sourcedata['entity_type'] == 'Version':
 				i = 0
 				nuke_readNode_text = []
 				passes = []
@@ -453,7 +457,8 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def dragEnterEvent(self, event):
-		if event.mimeData().hasUrls():
+		if event.mimeData().hasUrls()\
+		   or str(event.mimeData().data('entity_type'))=='Note':
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
 			self.__debug('dragEnterEvent accept')
@@ -468,7 +473,8 @@ class DragDropMixin(QtCore.QObject):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
 			event.ignore()
 			return
-		if event.mimeData().hasUrls():
+		if event.mimeData().hasUrls()\
+		   or str(event.mimeData().data('entity_type'))=='Note':
 			event.accept()
 		else:
 			event.ignore()
@@ -484,6 +490,28 @@ class DragDropMixin(QtCore.QObject):
 
 	def dropEvent(self, event):
 		self.__signal('')
+		if str(event.mimeData().data('entity_type'))=='Note':
+			# cheap Note drag hack
+			index = self.indexAt(event.pos())
+			internalPointer = index.internalPointer()
+			dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
+			sourcedata = dataAtPointer._rowSourceData
+			if sourcedata['entity_type'] == 'Shot':
+				note_id = int(event.mimeData().data('note_id'))
+				import qshot.sql.model as m
+				note = m.Note.find_one(m.Note.id==note_id)
+				shot = m.Shot.find_one(m.Shot.id==sourcedata['id'])
+				note.linked_entity_type = 'Shot'
+				note.shots = [shot]
+				note.link_code = shot.code
+				if 'solan2' in shot.projectname:
+					note.set_task_step('shoot')
+				note.project = shot.project
+				note.commit()
+				self.showPopupMessage('  Assigned Note to %s  '%shot.code,
+				                      styleSheet='background-color: rgb(255,255,204); color:black')
+				return
+
 
 		url_strings = [url.toString() for url in event.mimeData().urls()]
 		print 'DragDropListWidget.QDropEvent: %s items' % len(url_strings)
@@ -501,7 +529,7 @@ class DragDropMixin(QtCore.QObject):
 					return
 
 		for url in event.mimeData().urls():
-			if isinstance(url, QtCore.QUrl): # probably dont nbeed this
+			if isinstance(url, QtCore.QUrl): # probably dont need this
 				url_str = url.toString()
 				if 'http:' in url_str.lower():
 					filename = self._downloadImage(url_str)
@@ -1123,16 +1151,18 @@ class ViewBase(DragDropMixin):
 
 		signal.emit(*args)
 
-	def showPopupMessage(self, text, timeout=1000, showWhileMouseDown=False, pos=None):
+	def showPopupMessage(self, text, timeout=1000, showWhileMouseDown=False, pos=None,
+	                     styleSheet=''):
 		self.__debug('')
 		from qshot.qt.gpl.message import PopupMessageWidget
 
 		if not self._popupMessage:
 			self._popupMessage = PopupMessageWidget(self)
-		if showWhileMouseDown:
-			self._popupMessage.showWhileMouseDown = True
-			#timeout = 99999999
-		self._popupMessage.setStyleSheet('background-color: rgb(248,203,244); color:black')
+		#if showWhileMouseDown:
+		self._popupMessage.showWhileMouseDown = showWhileMouseDown
+		#timeout = 99999999
+		styleSheet = styleSheet or 'background-color: rgb(248,203,244); color:black'
+		self._popupMessage.setStyleSheet(styleSheet)
 		self._popupMessage.showMessage(' '+text+' ', timeout=timeout)
 
 		if not pos:
