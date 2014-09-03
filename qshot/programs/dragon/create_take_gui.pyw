@@ -653,6 +653,28 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
 
 
+
+		def dragon_launch(*x):
+			path = self.DADDY.get_paths()['scene_dir']
+			if not path.exists():
+				QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
+						                  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
+						                  QtGui.QMessageBox.Ok)
+			else:
+				import subprocess
+				subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
+		self.gui.b_dragon.clicked.connect(dragon_launch)
+
+		import qshot.entities.shot.page.shot_actions as shtac
+		def contextMenuEvent(event):
+			import qshot.qt.qthelpers as qth
+			menu = QtGui.QMenu(self.gui.b_dragon)
+			action = qth.makeAction(menu, u'Dragon InstaKill ™',
+			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
+			menu.exec_(event.globalPos())
+		self.gui.b_dragon.contextMenuEvent = contextMenuEvent
+
 	def _handle_commands(self, what):
 		self.__debug('')
 		print 'LENGTH IS DECREPATED'
