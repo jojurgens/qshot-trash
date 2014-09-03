@@ -1160,7 +1160,7 @@ class ToolBar(tb2.ToolBar):
 	def add_items(self):
 		self.play_button = QtGui.QPushButton('Play')
 		self.play_selected_button = QtGui.QPushButton('Play Selected')
-		self.play_options_button = QtGui.QPushButton('Playback')
+		self.play_options_button = QtGui.QPushButton(' Playback')
 		self.open_sourcedir = QtGui.QPushButton('Open Source')
 		self.open_outputdir = QtGui.QPushButton('Open Output')
 		self.open_movie = QtGui.QPushButton('Open Movie')

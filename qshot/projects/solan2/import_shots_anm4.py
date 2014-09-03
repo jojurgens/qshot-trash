@@ -291,6 +291,7 @@ if __name__=='__main__':
 	new_seqs = [q for q in all_seqs if q not in existing_seqs]
 	print new_seqs
 
+
 	for seq in new_seqs:
 		print seq
 		get_paths(seq)
@@ -298,7 +299,7 @@ if __name__=='__main__':
 	if not new_seqs:
 		raw_input('Press any key to continue')
 		sys.exit(0)
-	raw_input('Press any key to continue')
+	#raw_input('Press any key to continue')
 	seq
 
 	for seq in new_seqs:

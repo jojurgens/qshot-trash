@@ -190,6 +190,7 @@ def export_audio_exception_message(widget, x):
 
 
 def finish_shoot(shot, widget=None):
+	from qshot.qt import QtGui
 	import qshot.api._base as api
 	shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
 	takes = shot.takes
@@ -202,7 +203,6 @@ def finish_shoot(shot, widget=None):
 		if needs_conform(t):
 			not_conformed.append(t.code)
 	if not_conformed and widget:
-		from qshot.qt import QtGui
 		message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
 		           'You can ignore this message if you know for a fact that everything\n'
 		           'is conformed, and you\'re certain that Qshot is wrong about this.\n\n'

@@ -53,5 +53,28 @@ for e in A4_VERS:
 	e.project = PROJECT_s2
 ##for e in A4_VERS:
 ##	e.project = PROJECT_s2
+"""
+
+old name      new name
+35            29
+39            32
+40            33
+92            72
+93            73
+94            74
+95            75
+96.5          76
+163          128
+
+
+new name      old name
+29            35
+39            32
+33            40
+72            92
+73            93
+74            94
+128           163
+"""
 
 Shot.commit()

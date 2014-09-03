@@ -44,6 +44,7 @@ for s in shots:
 	if not s.shortname:
 		s.shortname = shortcodes.pop(0)
 		print s.code, s.shortname
+Shot.commit()
 
 #shots_by_seq =
 

@@ -47,9 +47,11 @@ def _create_take_action(menu):
 				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 				QtGui.QMessageBox.No)
 		if reply == QtGui.QMessageBox.Yes:
-			menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+			#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+			import qshot.programs.dragon.commands as dragon_commands
+			dragon_commands.finish_shoot(menu.first.sourcedata)
 
-	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.icons.very_happy)
+	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.qshot.sg_task)
 
 
 def open_version_folders(parent, versions):
