@@ -485,15 +485,18 @@ class CreateTakeGui(window2.MainWindow):
 		#self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
-##		if not self.form.current_take:
-##			QtGui.QMessageBox.warning(self, 'Error', 'No shot loaded',
-##							  QtGui.QMessageBox.Ok)
+		reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
+				('Do you want to finish shooting %s?\n'
+				 'This will set the Shoot task to final on the shot, \n'
+				 'and set all takes (except omitted ones) to Final.') % self.args['shotname'],
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.No)
+		if reply == QtGui.QMessageBox.Yes:
 		import qshot.programs.dragon.commands as drcommands
 		reload(drcommands)
-
-##		shots_fuck_me = [s for s in self.takes[0].shots if s.projectname=='solan2']
-		# raise if more than one shot
 		drcommands.finish_shoot(self.args['shot_id'], self)
+
+
 
 import qshot.gui.pages.details as details
 class Form(QtCore.QObject, details._FormBase):
