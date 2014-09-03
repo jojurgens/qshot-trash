@@ -1393,10 +1393,11 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
 
 		if code=='location':
-			for entry in [x for x in cnf.assets if x['type'].lower()=='set']:
-				callback = lambda x, value=entry['code']:\
+			#for entry in [x for x in cnf.assets if x['type'].lower()=='set']:
+			for entry in cnf.SETS:
+				callback = lambda x, value=entry:\
 			        self.save_MULTI_SHITBANG('location', value)
-				self.makeAction(entry['code'], callback)
+				self.makeAction(entry, callback)
 
 		cheese = cnf.CHEESE[:]
 		cheese.insert(0,'')
