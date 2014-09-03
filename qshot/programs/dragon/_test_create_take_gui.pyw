@@ -231,8 +231,16 @@ def assert_dicts_equal(first, second):
 if __name__=='__main__':
 	# run chained tests (faster)
 	values = show_gui()
+	ui = values['window'].form.gui
+
 	values = create_take(values)
-	#values = scan_take(values)
+##	QTest.mouseClick(ui.mode_create, Qt.LeftButton)
+##	values = create_take(values)
+##	QTest.mouseClick(ui.mode_create, Qt.LeftButton)
+##	values = create_take(values)
+##	QTest.mouseClick(ui.mode_create, Qt.LeftButton)
+##	values['app'].exec_()
+	values = scan_take(values)
 	edit_take(values)
 
 	# create new take

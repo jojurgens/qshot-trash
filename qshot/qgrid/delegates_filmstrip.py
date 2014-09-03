@@ -322,7 +322,7 @@ if 1:
 		# i think locals() is for debug. Decrepate
 		loc = locals().copy()
 		for k in ('self', 'crop', 'scaleFactor', 'decrepated_pixmap_arg',
-		          'filmstrip', 'option', 'frameWidth'):
+		          'filmstrip', 'rect', 'frameWidth'):
 			del(loc[k])
 		return crop, scaleFactor, loc
 
