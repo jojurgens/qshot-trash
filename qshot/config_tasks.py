@@ -26,6 +26,9 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.sg_ip
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
+		elif code=='shoot_done':
+			self.icon = _qicons.qshot.shoot_done
+			self.icon = _qicons.icons.very_happy
 		#if code=='xsheet':
 		#	self.icon = _qicons.filetypes.xml
 		elif code=='view':

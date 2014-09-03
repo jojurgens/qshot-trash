@@ -48,7 +48,7 @@ CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rev', 'rej', 'apr',
+             Take = ['rdy', 'ip', 'rev', 'rej', 'apr', 'Shoot Done',
                      'processing', 'converted', 'denoised', 'cleanup',
                      'fin', 'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
@@ -210,7 +210,8 @@ STATUS_CODES_NAMES = [
 		('Omit',  'Omit'),
 		('ign',  'Ignore'),
 		('vwd',  'Viewed'),
-        ('urg',  'Urgent')
+        ('urg',  'Urgent'),
+        ('shoot_done', 'Shoot Done')
 	]
 
 #-------------------------------------------------------------------------------
