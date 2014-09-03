@@ -12,13 +12,38 @@ def open_takefolder(menu):
 		import qshot.programs.dragon.paths as dragpaths
 		reload(dragpaths)
 		return dragpaths.get_paths(**menu.first.sourcedata)
-	path = get_paths()['scene_dir']
+	path = get_paths()['scene_dir'].replace('//','/')
 	if not path.exists():
 		QtGui.QMessageBox.warning(menu, 'Error',
 		                              'Cannot find %s'%path,
 		                              QtGui.QMessageBox.Ok)
 	else:
 		path.startfile()
+
+def launch_dragonframe(menu):
+	# equivalent action in take_menu
+	def get_paths():
+		take = menu.first.sourcedata
+		import qshot.programs.dragon.paths as dragpaths
+		reload(dragpaths)
+		return dragpaths.get_paths(**menu.first.sourcedata)
+	path = get_paths()['scene_dir'].replace('//','/')
+	if not path.exists():
+		QtGui.QMessageBox.warning(menu, 'Error',
+		                          'Cannot find %s'%path,
+		                          QtGui.QMessageBox.Ok)
+	else:
+		import subprocess
+		subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
+def kill_dragonframe(widget):
+	import os
+	reply = QtGui.QMessageBox.question(widget,
+	                            'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+	if reply==QtGui.QMessageBox.Yes:
+		os.system("taskkill /im dragonframe.exe /f")
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
@@ -27,9 +52,13 @@ def _create_take_action(menu):
 	                                                menu.first.sourcedata),
 	               qicons2.film.camera_negative)
 
-	#qth.makeAction(menu, 'Copy Dragon Path',
-	#                lambda *x: open_takefolder(menu),
-	#                qicons2.apps.dragon_scenefolder_16)
+	qth.makeAction(menu, 'Open Shot in DragonFrame',
+	               lambda *x: launch_dragonframe(menu),
+	               qicons2.apps.dragon_head16)
+
+	qth.makeAction(menu, u'Dragon InstaKill ™',
+	               lambda *x: kill_dragonframe(menu),
+	               qicons2.actions.kill)
 
 	qth.makeAction(menu, 'Open Dragon Project Folder',
 	                lambda *x: open_takefolder(menu),
