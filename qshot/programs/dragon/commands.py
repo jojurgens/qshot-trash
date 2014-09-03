@@ -189,6 +189,52 @@ def export_audio_exception_message(widget, x):
 	crui.AngryBobby(widget, 'Fail fail fail', message, more_text='\n'.join(stack))
 
 
+def finish_shoot(shot, widget=None):
+	import qshot.api._base as api
+	shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
+	takes = shot.takes
+	shoot_tasks = [t for t in shot.tasks if t.step=='shoot']
+
+	not_conformed = []
+	for t in takes:
+		if not t.layer and not t.takenum:
+			continue
+		if needs_conform(t):
+			not_conformed.append(t.code)
+	if not_conformed and widget:
+		from qshot.qt import QtGui
+		message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
+		           'You can ignore this message if you know for a fact that everything\n'
+		           'is conformed, and you\'re certain that Qshot is wrong about this.\n\n'
+		           'Do you want to finish the take, and hope it all turns out okay in the end?') % (len(not_conformed),
+		                                                 ['','s'][len(not_conformed)>1],
+		                                                 ['has','have'][len(not_conformed)>1])
+		ask = QtGui.QMessageBox.question(widget, 'Conform', message,
+							   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                       QtGui.QMessageBox.No)
+		if ask == QtGui.QMessageBox.No:
+			return
+
+	for t in takes:
+		if not t.layer and not t.takenum: # planned takes hack
+			continue
+		if t.status != 'omt':
+			t.status = 'Shoot Done'
+	if shoot_tasks:
+		shoot_tasks[0].status = 'fin'
+	# do qube
+	QtGui.QMessageBox.information(widget, 'Happy', 'Done', QtGui.QMessageBox.Ok)
+
+
+def needs_conform(take):
+	paths = take_paths.get_paths(take['projectname'], take['seqname'],take['shotname'],
+	                             take['layer'], take['takenum'])
+	import qshot.programs.dragon.xml_read as xml_read
+	data = xml_read.read(paths['xml'])
+	return not all([x==y for x,y in data['edl']])
+
+
+
 if __name__=='__main__':
 	print ' '.join(sys.argv)
 	# export_audio -projectname solan2 -seqname q349.8 -overwrite True -skip_existing False

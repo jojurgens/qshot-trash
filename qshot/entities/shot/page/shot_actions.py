@@ -27,6 +27,10 @@ def _create_take_action(menu):
 	                                                menu.first.sourcedata),
 	               qicons2.film.camera_negative)
 
+	#qth.makeAction(menu, 'Copy Dragon Path',
+	#                lambda *x: open_takefolder(menu),
+	#                qicons2.apps.dragon_scenefolder_16)
+
 	qth.makeAction(menu, 'Open Dragon Project Folder',
 	                lambda *x: open_takefolder(menu),
 	                qicons2.apps.dragon_scenefolder_16)
@@ -34,6 +38,18 @@ def _create_take_action(menu):
 	qth.makeAction(menu, 'Search for Takes on Disk',
 	                menu.search_for_takes_hacky,
 	                qicons2.actions.search)
+
+	def finish_shoot(*x):
+		reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
+				('Do you want to finish shooting q001.0_s001.0?\n'
+				 'This will set the Shoot task to final on the shot, \n'
+				 'and set all takes (exept omitted ones) to Final.'),
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.No)
+		if reply == QtGui.QMessageBox.Yes:
+			menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+
+	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.icons.very_happy)
 
 
 def open_version_folders(parent, versions):

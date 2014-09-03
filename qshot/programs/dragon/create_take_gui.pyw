@@ -16,7 +16,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.0.1'
+VERSION = '1.0.2'
 
 """
 FAEN TA DETTE ASS:
@@ -234,7 +234,7 @@ class CreateTakeGui(window2.MainWindow):
 		if not lazy:
 			self.build()
 		self.setWindowTitle('Qtake %s'%VERSION)
-		self.setWindowIcon(qicons2.film.camera_negative.getQIcon())
+		self.setWindowIcon(qicons2.film.camera.getQIcon())
 
 		# a bit hacky, but hey
 		if load_take:
@@ -249,6 +249,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.__debug('')
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
+		self.form.signal_finish_shot.connect(self.finish_shoot)
 		self.form.signal_shoot_frame.connect(self.shoot)
 		self.form.set_values_from_shot(**self.args)
 
@@ -343,7 +344,7 @@ class CreateTakeGui(window2.MainWindow):
 			return
 		if not self.form.gui.f_layer.currentText():
 			message = AngryBobby(self, message = 'Please select layer',
-				                 buttons = [' Create take anyway '],
+				                 #buttons = [' Create take anyway '],
 				                 showOk = False,
 				                 #showYes = True,
 				                 showCancel = True)
@@ -483,11 +484,22 @@ class CreateTakeGui(window2.MainWindow):
 		                commit=True)
 		#self.take_saved.emit(take)
 
+	def finish_shoot(self, *x):
+##		if not self.form.current_take:
+##			QtGui.QMessageBox.warning(self, 'Error', 'No shot loaded',
+##							  QtGui.QMessageBox.Ok)
+		import qshot.programs.dragon.commands as drcommands
+		reload(drcommands)
+
+##		shots_fuck_me = [s for s in self.takes[0].shots if s.projectname=='solan2']
+		# raise if more than one shot
+		drcommands.finish_shoot(self.args['shot_id'], self)
 
 import qshot.gui.pages.details as details
 class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
+	signal_finish_shot = QtCore.pyqtSignal()
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 
@@ -573,6 +585,9 @@ class Form(QtCore.QObject, details._FormBase):
 		self.__debug('')
 		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
+		#self.gui.button_publish_take.connect(self.publish_take)
+		self.gui.button_finish_shot.clicked.connect(lambda *x: self.signal_finish_shot.emit())
+
 		def daf(*x):
 			self.DADDY.create_take(create_db=True, create_files=True)
 		self.gui.b_create.clicked[bool].connect(daf)
