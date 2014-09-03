@@ -12,7 +12,7 @@ def get_solan_audio(projectname, seqname, shotname):
 	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
 	       % (projectname, seqname, shotname)
 
-
+# todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
 NEW_NAMES = True
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1, dragon_only=False, **swallow):
