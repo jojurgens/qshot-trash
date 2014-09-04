@@ -757,6 +757,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
+		if what == 'shoot_finished':
+			import qshot.scratch
+			reload(qshot.scratch)
+			qshot.scratch.finish_shoot(self, args)
 		if what == 'jump_to':
 			page = self.set_page(self.project, 'Shot',
 				                 set_project=True,
