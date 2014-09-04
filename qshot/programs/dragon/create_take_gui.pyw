@@ -392,7 +392,7 @@ class CreateTakeGui(window2.MainWindow):
 		#self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
-		reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
+		reply = QtGui.QMessageBox.question(self, 'Finish Shoot',
 				('Do you want to finish shooting %s?\n'
 				 'This will set the Shoot task to final on the shot, \n'
 				 'and set all takes (except omitted ones) to Final.') % self.args['shotname'],
@@ -475,8 +475,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_lens.addItem(x)
 
 
-
-	def clear(self, *x):
+	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():
 			ask = QtGui.QMessageBox.question(self.gui.centralwidget, 'Are you sure?',
 			            ('This will remove all entered data from this take in Qshot.\n'
@@ -569,7 +568,7 @@ class Form(QtCore.QObject, details._FormBase):
 					what = 'Shot'
 
 			if what=='Shot':
-			path = self.DADDY.get_paths()['scene_dir']
+				path = self.DADDY.get_paths()['scene_dir']
 			else:
 				path = self.DADDY.get_paths()['take_dir']
 
@@ -585,9 +584,15 @@ class Form(QtCore.QObject, details._FormBase):
 
 		import qshot.entities.shot.page.shot_actions as shtac
 		def kill_and_load(*x):
-			#import os
-			#os.system("taskkill /im dragonframe.exe /f")
-			shtac.kill_dragonframe(self.gui.centralwidget)
+			#shtac.kill_dragonframe(self.gui.centralwidget)
+			reply = QtGui.QMessageBox.question(widget,
+	                            'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				return
+			os.system("taskkill /im dragonframe.exe /f")
+			dragon_launch('')
 			time.sleep(0.1)
 			# what a joke
 			try:
@@ -601,7 +606,7 @@ class Form(QtCore.QObject, details._FormBase):
 			menu = QtGui.QMenu(self.gui.b_dragon)
 ##			action = qth.makeAction(menu, u'Kill Dragon',
 ##			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
-			action = qth.makeAction(menu, u"Dragon InstaKill ™",kill_and_load)
+			action = qth.makeAction(menu, u"Force Load",kill_and_load)
 			menu.exec_(event.globalPos())
 		self.gui.b_dragon.contextMenuEvent = contextMenuEvent
 
@@ -658,6 +663,9 @@ class Form(QtCore.QObject, details._FormBase):
 		# todo: Move all of this up and just use signals
 		# there are lots of other places where we may load the takes from
 		self.takes = self.DADDY.fetch_takes()
+		if not self.takes:
+			# force set to create mode if currently in edit mode
+			self.set_edit_mode('create')
 
 		self.gui.take_combo.blockSignals(True)
 		self.gui.take_combo.clear()
@@ -682,6 +690,7 @@ class Form(QtCore.QObject, details._FormBase):
 		qth.setValue(self.gui.f_animator, animator, True)
 		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
 		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
+		qth.setValue(self.gui.f_layer, '', True)
 
 		if thumbnail:
 			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
@@ -696,14 +705,19 @@ class Form(QtCore.QObject, details._FormBase):
 
 		if shot_length and shot_seconds:
 			self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
+
+		self.set_path()
+		self.load_takes_in_combo()
 		self._setting_initial_values = False
+
 
 
 	def _set_take_from_combo(self, num):
 		self.__debug('')
 		self._setting_initial_values = True
 		if num==0:
-			self.clear()
+			qth.setValue(self.gui.f_layer, '', True)
+			#self.clear()
 			return
 		take = self.takes[num-1]
 		self.current_take = take
@@ -818,7 +832,6 @@ class Form(QtCore.QObject, details._FormBase):
 			else:
 				qth.setValue(self.gui.f_take_id, None)
 
-
 			self.gui.mode_create.setChecked(True)
 			self.gui.mode_create.clicked.emit(True)
 			del(self.HACKFUCK)
@@ -838,7 +851,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.take_combo.setEnabled(mode=='edit')
 
-		if reload_takes:
+		if reload_takes and mode=='edit':
 			self.load_takes_in_combo()
 		if select_take:
 			#if isinstance(select_take, dict):
