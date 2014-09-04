@@ -44,6 +44,7 @@ def kill_dragonframe(widget):
 		                        QtGui.QMessageBox.No)
 	if reply==QtGui.QMessageBox.Yes:
 		os.system("taskkill /im dragonframe.exe /f")
+		launch_dragonframe(widget)
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
@@ -56,7 +57,7 @@ def _create_take_action(menu):
 	               lambda *x: launch_dragonframe(menu),
 	               qicons2.apps.dragon_head16)
 
-	qth.makeAction(menu, u'Dragon InstaKill ™',
+	qth.makeAction(menu, u'Force Open Shot in DragonFrame',
 	               lambda *x: kill_dragonframe(menu),
 	               qicons2.actions.kill)
 
@@ -79,6 +80,7 @@ def _create_take_action(menu):
 			#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
 			import qshot.programs.dragon.commands as dragon_commands
 			dragon_commands.finish_shoot(menu.first.sourcedata)
+			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.qshot.sg_task)
 

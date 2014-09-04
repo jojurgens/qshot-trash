@@ -549,8 +549,16 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 
-		def dragon_launch(*x):
+		def dragon_launch(what):
+			if not what:
+				if not self.current_take:
+					what = 'Shot'
+
+			if what=='Shot':
 			path = self.DADDY.get_paths()['scene_dir']
+			else:
+				path = self.DADDY.get_paths()['take_dir']
+
 			if not path.exists():
 				QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
 						                  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
@@ -562,11 +570,24 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.b_dragon.clicked.connect(dragon_launch)
 
 		import qshot.entities.shot.page.shot_actions as shtac
+		def kill_and_load(*x):
+			#import os
+			#os.system("taskkill /im dragonframe.exe /f")
+			shtac.kill_dragonframe(self.gui.centralwidget)
+			time.sleep(0.1)
+			# what a joke
+			try:
+				Path(r'C:\Users\joju\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').remove()
+			except Exception as err:
+				print repr(err)
+			dragon_launch('')
+
 		def contextMenuEvent(event):
 			import qshot.qt.qthelpers as qth
 			menu = QtGui.QMenu(self.gui.b_dragon)
-			action = qth.makeAction(menu, u'Dragon InstaKill ™',
-			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
+##			action = qth.makeAction(menu, u'Kill Dragon',
+##			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
+			action = qth.makeAction(menu, u"Dragon InstaKill ™",kill_and_load)
 			menu.exec_(event.globalPos())
 		self.gui.b_dragon.contextMenuEvent = contextMenuEvent
 
