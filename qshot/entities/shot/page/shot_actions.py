@@ -48,7 +48,7 @@ def kill_dragonframe(widget):
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
-	qth.makeAction(menu, 'Create/Edit Takes',
+	qth.makeAction(menu, 'QTake',
 	               lambda: menu.signal_command.emit('create_take',
 	                                                menu.first.sourcedata),
 	               qicons2.film.camera_negative)
