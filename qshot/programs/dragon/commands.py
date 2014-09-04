@@ -164,13 +164,18 @@ def extract_args_from_shot(shot):
                 shot_seconds= shot['seconds'],
                 #thumbnail   = shot['thumbnail']
                 )
-	if shot['tasks']:
-		anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
-		light_task = [t for t in shot['tasks'] if t['step']=='light']
-		if anim_task:
-			ARGS['animator'] = anim_task[0]['usernames']
-		if light_task:
-			ARGS['lighting_camera'] = light_task[0]['usernames']
+	try:
+		ARGS['thumbnail'] = shot['thumbnail']
+	except:
+		pass
+
+##	if shot['tasks']:
+##		anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
+##		light_task = [t for t in shot['tasks'] if t['step']=='light']
+##		if anim_task:
+##			ARGS['animator'] = anim_task[0]['usernames']
+##		if light_task:
+##			ARGS['lighting_camera'] = light_task[0]['usernames']
 	return ARGS
 
 

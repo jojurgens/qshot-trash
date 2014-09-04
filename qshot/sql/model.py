@@ -773,6 +773,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.set_thumbnail()
 		return True
 
+
 	def set_task_step(self, step, auto_create_tasks=False):
 		self.DONT_SET_THUMBNAIL =  True
 		if not step:
@@ -799,6 +800,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		del(self.DONT_SET_THUMBNAIL)
 		self.set_thumbnail()
 		return tasks
+
 
 	def set_thumbnail(self, attachment=None):
 		import qshot.sql.maintenance as maint
@@ -948,6 +950,13 @@ class Take(_b.EntityBase, DeclarativeBase,
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
 	#xml          = sq.Column(sq.VARCHAR(256))
+
+
+##	@sq.orm.validates('animator', 'lighting_camera')
+##	def _validate_anm_dop(self, key, value):
+##		shot = self.shots[0]
+##		tasks = [t for t in self.shots[0].tasks
+
 
 ##	#@property
 ##	def xml(self, path_root=''):
