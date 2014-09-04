@@ -161,19 +161,33 @@ class CreateTakeGui(window2.MainWindow):
 
 	def __load():pass
 
+	def GET_SHOTSHIT(self):
+		try:
+			projectname = self.CURRENT_SHOT['projectname']
+			seqname     = self.CURRENT_SHOT['seqname']
+			shotname    = self.CURRENT_SHOT['shotname']
+		except:
+			projectname = self.args['projectname']
+			seqname     = self.args['seqname']
+			shotname    = self.args['shotname']
+		return projectname, seqname, shotname
+
+
 
 	def fetch_takes(self):
 		self.__debug('')
 		from qshot.sql.model import Take
-		self.takes = Take.find(Take.projectname==self.args['projectname'],
-		                       Take.shotname==self.args['shotname'])
+		projectname, seqname, shotname = self.GET_SHOTSHIT()
+
+		self.takes = Take.find(Take.projectname==projectname,
+		                       Take.shotname==shotname)
 		return self.takes
 
 
 	def get_paths(self):
 		self.__debug('')
-		return paths.get_paths(self.args['projectname'], self.args['seqname'],
-		                       self.args['shotname'],
+		projectname, seqname, shotname = self.GET_SHOTSHIT()
+		return paths.get_paths(projectname, seqname, shotname,
 		                       self.form.gui.f_layer.currentText(),
 		                       self.form.gui.f_takenum.value())
 
@@ -656,6 +670,10 @@ class Form(QtCore.QObject, details._FormBase):
 	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
 	                         camera_assistant='', status='', thumbnail='',
 	                         shot_length=0, shot_seconds='', **kwargs):
+		self.DADDY.CURRENT_SHOT = locals().copy()
+		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
+		self.DADDY.CURRENT_SHOT.update(kwargs)
+
 		self.__debug('')
 		self._setting_initial_values = True
 		self.gui.label_shotname.setText(shotname)
