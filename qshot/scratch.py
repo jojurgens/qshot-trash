@@ -105,9 +105,9 @@ def load_takes(self, projectname, filters, step, load_id):
 	                        load_id = load_id,
 	                        return_new = True)
 	data = result_takes['data']
-	for d in data:
-		d['_thumbnail'] = 'deferred'
-		d['version_latest'] = 'deferred_load'
+##	for d in data:
+##		d['_thumbnail'] = 'deferred'
+##		d['version_latest'] = 'deferred_load'
 
 	__tm_load_shot = time.time()
 	self._on_data_loaded(result_takes['data'],
