@@ -1,4 +1,6 @@
 from qshot.sql.model import Shot, Asset
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS = True
 import time
 
 def add_puppet_assets(projectname):
@@ -50,10 +52,11 @@ def add_puppet_assets(projectname):
 	Shot.commit()
 
 
-def times_locations():
+
+def times_locations(projectname):
 	from qshot.sql.model import Shot, Sequence
 
-	db_shots = Shot.find(Shot.projectname=='solan2',
+	db_shots = Shot.find(Shot.projectname==projectname,
 		                 joinedload=['sequence'])
 	shots = {}
 	for s in db_shots:
@@ -75,7 +78,8 @@ def times_locations():
 			seq.time_of_day = ', '.join(times)
 			print seq.code, seq.time_of_day
 	Shot.commit()
-times_locations()
+
+
 
 def sequence_puppetnames(projectname):
 	from qshot.lib.dicts import odict
@@ -131,7 +135,8 @@ def sequence_puppetnames(projectname):
 
 if __name__=='__main__':
 	#'solan2_animatic35'
-	#add_puppet_assets('solan2')
+	add_puppet_assets('solan2')
+	times_locations('solan2')
 	sequence_puppetnames('solan2')
 
 
