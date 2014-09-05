@@ -608,7 +608,7 @@ class Form(QtCore.QObject, details._FormBase):
 			menu = QtGui.QMenu(self.gui.b_dragon)
 ##			action = qth.makeAction(menu, u'Kill Dragon',
 ##			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
-			action = qth.makeAction(menu, u"Force Load",kill_and_load)
+			action = qth.makeAction(menu, u"Force Open in Dragonframe",kill_and_load)
 			menu.exec_(event.globalPos())
 		self.gui.b_dragon.contextMenuEvent = contextMenuEvent
 

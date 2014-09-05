@@ -3405,7 +3405,6 @@ class Ui_MainWindow(object):
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
 
-import gui_rc
 
 if __name__ == "__main__":
 	import sys
