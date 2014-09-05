@@ -222,6 +222,12 @@ def add_master_version_to_shot(entities, step, inject=False):
 
 	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
                                                     m.Version.master==True)
+	try:
+		if entities[0]['projectname']=='kongsberg_uae':
+			query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids))
+	except:
+		pass
+
 	if step not in ('date','status','step'):
 		query = query.filter(m.Version.step==step)
 ##	raw = sqh.execute(sqh.format_query(versions))
