@@ -711,7 +711,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/Martz90-Circle-Camera.ico</normaloff>../../../../icons/launcher/Martz90-Circle-Camera.ico</iconset>
+               <normaloff>../../../../icons/launcher/camera.png</normaloff>../../../../icons/launcher/camera.png</iconset>
              </property>
              <property name="iconSize">
               <size>

@@ -68,7 +68,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setStyleSheet(_fromUtf8("background-color: transparent"))
 		self.logoButton.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1232,7 +1232,7 @@ class Ui_MainWindow(object):
 		self.window_minimizeButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.window_minimizeButton.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_minimizeButton.setIcon(icon2)
 		self.window_minimizeButton.setIconSize(QtCore.QSize(29, 20))
 		self.window_minimizeButton.setFlat(True)
@@ -1245,7 +1245,7 @@ class Ui_MainWindow(object):
 		self.window_maximizeButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.window_maximizeButton.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_maximizeButton.setIcon(icon3)
 		self.window_maximizeButton.setIconSize(QtCore.QSize(27, 20))
 		self.window_maximizeButton.setFlat(True)
@@ -1258,7 +1258,7 @@ class Ui_MainWindow(object):
 		self.window_closeButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.window_closeButton.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_closeButton.setIcon(icon4)
 		self.window_closeButton.setIconSize(QtCore.QSize(49, 20))
 		self.window_closeButton.setFlat(True)
@@ -1298,7 +1298,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon5)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1314,7 +1314,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon6)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -1344,7 +1344,7 @@ class Ui_MainWindow(object):
 		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.previousButton.setIcon(icon7)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
@@ -1356,7 +1356,7 @@ class Ui_MainWindow(object):
 		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.nextButton.setIcon(icon8)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
@@ -3143,7 +3143,7 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_open_projectdir.setText(_fromUtf8(""))
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_open_projectdir.setIcon(icon9)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
@@ -3159,7 +3159,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 		self.pushButton.setText(_fromUtf8(""))
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/view/bookmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/view/bookmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton.setIcon(icon10)
 		self.pushButton.setObjectName(_fromUtf8("pushButton"))
 
@@ -3246,7 +3246,7 @@ class Ui_MainWindow(object):
 
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon11)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -3264,7 +3264,7 @@ class Ui_MainWindow(object):
 
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon13.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon13)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 
@@ -3405,6 +3405,7 @@ class Ui_MainWindow(object):
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
 
+import gui_rc
 
 if __name__ == "__main__":
 	import sys
