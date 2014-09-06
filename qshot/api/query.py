@@ -249,8 +249,11 @@ class QuerySet(object):
 			for i, c in enumerate(conditions['conditions']):
 				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
 					solan_cond = conditions['conditions'].pop(i)
-					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
-					                                            None,SOLAN_TASK_HACK=c)
+					import qshot.api.scratch as scratch
+					reload(scratch)
+					self.query = scratch.solan_quicklink(self.query, c)
+##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
+##					                                            None,SOLAN_TASK_HACK=c)
 
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			self.query = self.query.filter(self.do_condition(self.table,
@@ -620,7 +623,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type]
-
+	"""
 	if SOLAN_TASK_HACK:
 		when = SOLAN_TASK_HACK[2]
 ##		if when=='shooting':
@@ -656,6 +659,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 
 		#sqh.print_query(shot_query)
 		return shot_query
+	"""
 
 	none_user_clauses = []
 	if MULTI_ALIAS:

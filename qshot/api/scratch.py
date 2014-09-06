@@ -2,6 +2,31 @@ import re
 import qshot.sql.model as m
 
 
+
+def solan_quicklink(shot_query, condition):
+	import datetime as dt
+	from qshot.api.query import get_days_in_week
+
+	when = condition[2]
+	if when=='today':
+		today = dt.datetime.now().strftime('%Y-%m-%d')
+		shot_query = shot_query.filter(m.Shot.sched_date== today)
+	elif when=='this_week':
+		days = get_days_in_week()
+		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+	elif when=='tomorrow':
+		tomorrow = dt.date.today() + dt.timedelta(days=1)
+		shot_query = shot_query.filter(m.Shot.sched_date == tomorrow.strftime('%Y-%m-%d'))
+	elif when=='next_week':
+		days = get_days_in_week(offset=1)
+		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+	return shot_query
+
+
+
+
 def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1
