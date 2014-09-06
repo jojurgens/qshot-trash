@@ -105,6 +105,7 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self.__debug('_set_box_height end')
 
+
 	if CONFIG.SAVE_SIDEBAR_SETTINGS:
 		def save_settings(self):
 			def d0o_it(collapse_state, box_order):
@@ -167,6 +168,9 @@ class Box_TaskFilters(Box):
 		self.content = taskfilters.TaskFilters(self, self._entity_type, None,
 		                                       self._projectname)
 		self.mainLayout.addWidget(self.content)
+
+	def has_filters(self):
+		return self.content.has_filters()
 
 
 class EntityListWidget(QtGui.QListWidget):
@@ -690,10 +694,51 @@ class ListWidget(QtGui.QListWidget):
 
 
 
-def _demo(sidebar_class, config_page, **kwargs):
+def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot
 	import pprint
+
+	SEQS = [
+	    {'title': u'Reodors house', 'code': u'q002.0', 'id': 2347L, 'old_name': u'q002.0'},
+	    {'title': u'Lu jogs So watches ', 'code': u'q009.0', 'id': 2352L, 'old_name': u'q009.0'},
+	    {'title': u'LU learns about breath', 'code': u'q011.0', 'id': 2335L, 'old_name': u'q010.5'},
+	    {'title': u'Re preparing backpack', 'code': u'q012.0', 'id': 2336L, 'old_name': u'q011.0'},
+	    {'title': u'Slidre before race', 'code': u'q013.0', 'id': 2332L, 'old_name': u'q012.0'},
+	    {'title': u'Plo only one rule', 'code': u'q016.0', 'id': 2319L, 'old_name': u'q019.0'},
+	    {'title': u'Melvin interview Solan', 'code': u'q017.0', 'id': 2356L, 'old_name': None},
+	    {'title': u'Plosen explanation', 'code': u'q018.0', 'id': 2357L, 'old_name': None},
+	    {'title': u'Flaaklypa crowd cheer 1', 'code': u'q019.0', 'id': 2358L, 'old_name': None},
+	    {'title': u'Slidre crowd cheer', 'code': u'q020.0', 'id': 2353L, 'old_name': u'q020.0'},
+	    {'title': None, 'code': u'q020.0', 'id': 2372L, 'old_name': u'q021.0'},
+	    {'title': u'Plo illustrates route', 'code': u'q021.0', 'id': 2320L, 'old_name': u'q027.0'},
+	    {'title': u'Em is revealed', 'code': u'q022.0', 'id': 2321L, 'old_name': u'q028.0'},
+	    {'title': u'Plo talks about Em', 'code': u'q023.0', 'id': 2322L, 'old_name': u'q029.0'},
+	    {'title': u'Em passes Flaaklypa team', 'code': u'q024.0', 'id': 2323L, 'old_name': u'q030.0'},
+	    {'title': u'Flaaklypa watches Em', 'code': u'q025.0', 'id': 2324L, 'old_name': u'q031.0'},
+	    {'title': u'Plo reports whats happening', 'code': u'q029.0', 'id': 2363L, 'old_name': u'q035.0'},
+	    {'title': None, 'code': u'q032.0', 'id': 2364L, 'old_name': u'q039.0'},
+	    {'title': u'Tree in Road', 'code': u'q033.0', 'id': 2365L, 'old_name': u'q040.0'},
+	    {'title': u'So falls in gorge', 'code': u'q036.0', 'id': 2328L, 'old_name': u'q042.0'},
+	    {'title': u'Flaaklypa watch Re building', 'code': u'q039.0', 'id': 2325L, 'old_name': u'q046.0'},
+	    {'title': u'Plo sausage commercial', 'code': u'q040.0', 'id': 2326L, 'old_name': u'q047.0'},
+	    {'title': u'Mel is awakened', 'code': u'q041.0', 'id': 2327L, 'old_name': u'q048.0'},
+	    {'title': u'Crowds react to crossing', 'code': u'q043.0', 'id': 2350L, 'old_name': u'q052.0'},
+	    {'title': u'bridge down, So thrown out', 'code': u'q044.0', 'id': 2351L, 'old_name': u'q053.0'},
+	    {'title': u'Re So Lu cross Bridge', 'code': u'q045.0', 'id': 2354L, 'old_name': u'q056.0'},
+	    {'title': u'Plo sees what Flaa team does', 'code': u'q051.0', 'id': 2355L, 'old_name': u'q062.0'},
+	    {'title': u'Plo ends first day coverage', 'code': u'q063.0', 'id': 2329L, 'old_name': u'q081.0'},
+	    {'title': None, 'code': u'q064.0', 'id': 2373L, 'old_name': u'q084.0'},
+	    {'title': u'Slidre crowd is annoyed', 'code': u'q072.0', 'id': 2366L, 'old_name': u'q092.0'},
+	    {'title': u'Plo second day first report', 'code': u'q073.0', 'id': 2367L, 'old_name': u'q093.0'},
+	    {'title': u'Mel sleeps by robot', 'code': u'q074.0', 'id': 2368L, 'old_name': u'q094.0'},
+	    {'title': u'Plo watches Mel', 'code': u'q075.0', 'id': 2369L, 'old_name': u'q095.0'},
+	    {'title': u'Mel interview So', 'code': u'q076.0', 'id': 2370L, 'old_name': u'q096.5'},
+	    {'title': u'Abandoned', 'code': u'q082.0', 'id': 2348L, 'old_name': u'q082.0'},
+	    {'title': u'Abandoned', 'code': u'q083.0', 'id': 2349L, 'old_name': u'q083.0'},
+	    {'title': u'Plo Old man report', 'code': u'q111.0', 'id': 2333L, 'old_name': u'q111.0'},
+	    {'title': u'Fixing house', 'code': u'q128.0', 'id': 2371L, 'old_name': u'q163.0'},
+	    {'title': u'test', 'code': u'q666.6', 'id': 2360L, 'old_name': None}]
 
 
 	class Demo(MainWindow):
@@ -712,6 +757,9 @@ def _demo(sidebar_class, config_page, **kwargs):
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
+			if config_page['page_type'] == 'Shot':
+				self.sidebar.boxes['seqlist'].content.fill(SEQS)
+
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
 
@@ -721,4 +769,6 @@ def _demo(sidebar_class, config_page, **kwargs):
 			print pprint.pformat(filters)
 
 
+	if not launch:
+		return Demo
 	Demo.launch(dark=True)

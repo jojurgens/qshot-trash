@@ -50,13 +50,13 @@ class TaskFilters(QtGui.QWidget):
 ##				if usr['name'] not in [x['name'] for x in all_users]:
 ##					all_users.append(usr)
 ##		all_users = sorted(all_users, key=lambda x:x['name'])
-##		
+##
 ##		row = TaskFilterRow(self, 'All', '', self.projectname,
 ##			                users = all_users,
 ##			                useBoringCombo = self.useBoringCombo)
 ##		self.layout().addWidget(row)
 ##		self.rows['all'] = row
-			
+
 		for step in self.steps:
 			if self.projectname=='solan2' and step=='animatic2':
 				continue
@@ -102,13 +102,13 @@ class TaskFilters(QtGui.QWidget):
 			comparision = self.matchOptions.combo_comparison.currentText()
 			comparision = ['is_not','is'][comparision=='Status is']
 		else:
-			comparision = 'is'			
+			comparision = 'is'
 
 		conditions = []
 		for step, row in self.rows.items():
 			condition = []
 			ass = row.artist_combo.get_value()
-			status = row.status_combo.getCheckedData(key='code')			
+			status = row.status_combo.getCheckedData(key='code')
 
 			if ass:
 				condition.append(['task_assignees', 'is', [ass]])
@@ -133,6 +133,9 @@ class TaskFilters(QtGui.QWidget):
 			    'operator': operator,
 			    'conditions': conditions}
 		return {}
+
+	def has_filters(self):
+		return len(self.get_filters())>0
 
 
 	def get_values(self):
@@ -175,7 +178,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(14, 14)
 ##		if step:
-		img = qshot.config_tasks.get_step_icon(step).getQPixmap()		
+		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
 		self.icon.setPixmap(img)
 		self.layout.addWidget(self.icon)
 
@@ -272,7 +275,7 @@ class MatchOptions(QtGui.QWidget):
 
 		self.label_2 = QtGui.QLabel(self)
 		self.label_2.setText("Match:")
-		
+
 		self.verticalLayout.addWidget(self.label_2)
 		self.verticalLayout.addLayout(self.horizontalLayout_2)
 
