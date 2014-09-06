@@ -24,9 +24,15 @@ for i in range(44):
 	for d in days_in_week:
 		DAYS[d] = {'week_real': weeknum,
 	               'week_schedule': weeknum-35,
-	               'name': d.strftime('%A')}
+		           'days_in_week': days_in_week,
+		           'name': d.strftime('%A'),
+	               'date': d}
 	monday = days_in_week[-1] + dt.timedelta(days=1)
 
+days_by_week = {}
+for d in DAYS.values():
+	days_by_week.setdefault(d['week_schedule'],{})
+	days_by_week[d['week_schedule']][d['name']] = d
 
 def nada(*things):
 	for thing in things:
@@ -46,12 +52,13 @@ class ScheduleBoard(QWidget):
 		layout = QHBoxLayout(self)
 		nada(self, layout)
 
-		faen_da = UnitColumn(self)
-		faen_da.weekCombo.currentIndexChanged[str].connect(self.setWeek)
-		layout.addWidget(faen_da)
+		self.unitColumn = UnitColumn(self)
+		self.unitColumn.weekCombo.currentIndexChanged[str].connect(self.setWeek)
+		layout.addWidget(self.unitColumn)
 		layout.addWidget(Separator())
 
 		self.days = {}
+
 		for day in WEEKDAYS:
 			dayColumn = DayColumn(self, day)
 			layout.addWidget(dayColumn)
@@ -74,28 +81,31 @@ class ScheduleBoard(QWidget):
 
 	def setWeek(self, week):
 		tm = time.time()
-		self.currentWeek = week
 		if isinstance(week, basestring) and 'Week' in week:
 			week = int(week.split(' ')[1])
+		self.currentWeek = week
 		shots = shitabangafucker()
 		self.setValues(shots[week])
 		print 'LOAD', round(time.time()-tm, 3)
 
 
 	def setValues(self, data):
-		for day, units in data.items():
-			self.days[day].setValues(units)
+		for date, units in data.items():
+			if date.strftime('%A')=='Sunday':
+				continue
+			self.days[date.strftime('%A')].setValues(units)
 
 
 	def reload(self):
 		self.setWeek(self.currentWeek)
 
 
-	def addShot(self, day, unit, shot_id):
+	def addShot(self, day_name, unit, shot_id):
 		#print 'addShot', day, unit, shot
 		from qshot.sql.model import Shot
 		shot = Shot.find_one(Shot.id==shot_id)
-		shot.sched_date = dt.datetime(2014, 9, 1, 0, 0)
+		date = days_by_week[self.currentWeek][day_name]
+		shot.sched_date = date['date']
 		shot.sched_unit = unit
 		shot.commit()
 		self.reload()
@@ -312,6 +322,28 @@ class ShotBox(QWidget):
 	def _emit_remove_shot(self):
 		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
 
+	def mousePressEvent(self, event):
+		if event.button() == Qt.MiddleButton and self.shot:
+			r = self.rect()
+			pixmap = QtGui.QPixmap.grabWidget(self, QtCore.QRect(r.x()+5,r.y(),r.width(),24))
+
+			# create the mimedata
+			mimeData = QtCore.QMimeData()
+			mimeData.setText(self.shot['code'])
+			mimeData.setData('entity_type', 'Shot')
+			mimeData.setData('shot_id', str(self.shot['id']))
+
+			# create the drag
+			drag = QtGui.QDrag(self)
+			drag.setMimeData(mimeData)
+			drag.setPixmap(pixmap)
+			drag.setHotSpot(event.pos())
+
+			if not drag.exec_():
+				pass#self._accordionWidget.emitItemDragFailed(self)
+
+		event.accept()
+
 	CALLED = 0
 	def paintEvent( self, event ):
 		if not self.shot:
@@ -412,26 +444,28 @@ def shitabangafucker():
 	from qshot.sql.model import Shot
 	SHOTS = Shot.find(Shot.sched_unit!=None, Shot.sched_date!=None)
 	shots = {}
-	for i in range(1,7):
-		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},
-				    'Friday':{},'Saturday':{}}
+##	for i in range(1,7):
+##		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},
+##				    'Friday':{},'Saturday':{}}
+
+	for entry in DAYS.values():
+		week, date = entry['week_schedule'],  entry['date']
+		for unit in UNITS:
+			shots.setdefault(week, {})
+			shots[week].setdefault(date, {})
+			shots[week][date].setdefault(unit, [])
+
 
 	for s in SHOTS:
 		if not s.sched_date:
 			continue
 		x = DAYS[s.sched_date]
-		week,day = x['week_schedule'], x['name']
-
+		week,day = x['week_schedule'], x['date']
+		shots.setdefault(week, {})
+		shots[week].setdefault(day, {})
 		shots[week][day].setdefault(s.sched_unit,[])
 		shots[week][day][s.sched_unit].append(s)
 
-	# fill empty
-	for week in WEEKS:
-		for day in WEEKDAYS:
-			for unit in UNITS:
-				shots.setdefault(week, {})
-				shots[week].setdefault(day, {})
-				shots[week][day].setdefault(unit, [])
 	return shots
 
 import qshot.qt.qthelpers as qth
