@@ -153,6 +153,8 @@ class SideBar(sidebar.SideBar):
 
 		self.mainLayout.insertWidget(0, self.solan_quickLinks)
 		self.mainLayout.insertWidget(1, self.custom_search_checkbox)
+		#self.mainLayout.insertWidget(2, Separator())
+		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
 
 	def get_filters(self):
@@ -759,28 +761,74 @@ class SolanQuickLinks(QtGui.QWidget):
 		self._build_labels()
 		self.combo.hide()
 
-		secondRow = QtGui.QHBoxLayout()
-		secondRow.addWidget(QtGui.QLabel('Unit'))
+		firstRow = QtGui.QHBoxLayout()
+
+		# Unit
+		firstRow.addWidget(QtGui.QLabel('Unit'))
 		self.unitCombo = QtGui.QComboBox()
 		self.unitCombo.addItem('')
-		for i in range(1,14):
+		for i in range(1,12):
 			self.unitCombo.addItem(str(i))
-		self.unitCombo.view().setMinimumHeight(190)
-		self.unitCombo.setMinimumWidth(70)
+		self.unitCombo.view().setMinimumHeight(170)
+		self.unitCombo.setMinimumWidth(40)
+		self.unitCombo.setMaximumWidth(40)
 		self.unitCombo.currentIndexChanged.connect(lambda x:self.dateChanged.emit(object))
-		secondRow.addWidget(self.unitCombo)
-		secondRow.addWidget(QtGui.QLabel('    Date:'))
-##		dateChecBox = QtGui.QCheckBox('Date:')
+		firstRow.addWidget(self.unitCombo)
+
+		firstRow.addWidget(QtGui.QLabel('  Date:'))
 		self.dateEdit = DateEdit(self)
 		self.dateEdit.setEnabled(False)
 		self.dateEdit.dateChanged.connect(self.on_date_changed)
 		self.hiddenPuppy = QtGui.QLineEdit()
-##		secondRow.addWidget(dateChecBox)
-		secondRow.addWidget(self.dateEdit)
+		firstRow.addWidget(self.dateEdit)
 
-		vert.addLayout(secondRow)
+
+		# status checkboxes
+##		firstRow.addWidget(QtGui.QLabel('  Date:'))
+####		dateChecBox = QtGui.QCheckBox('Date:')
+##		self.dateEdit = DateEdit(self)
+##		self.dateEdit.setEnabled(False)
+##		self.dateEdit.dateChanged.connect(self.on_date_changed)
+##		self.hiddenPuppy = QtGui.QLineEdit()
+####		firstRow.addWidget(dateChecBox)
+##		firstRow.addWidget(self.dateEdit)
+
+		vert.addLayout(firstRow)
 		vert.addWidget(self.combo)
 		vert.addLayout(self.horizontalLayout)
+
+		secondRow = QtGui.QHBoxLayout()
+		vert.addWidget(Separator())
+		vert.addLayout(secondRow)
+
+		BUTTON = True
+		if BUTTON:
+			cb = QtGui.QPushButton('Shooting')
+			cb.setCheckable(True)
+			cb.setIcon(qicons2.shotgun.ip.getQIcon())
+			secondRow.addWidget(cb)
+
+			cb = QtGui.QPushButton('Apr/Final')
+			cb.setCheckable(True)
+			cb.setIcon(qicons2.qshot.sg_task.getQIcon())
+			secondRow.addWidget(cb)
+
+		else:
+			from qshot.configg.colors.dark import CHECKBOX
+			cb = QtGui.QCheckBox('Shooting')
+			cb.setIcon(qicons2.shotgun.ip.getQIcon())
+			secondRow.addWidget(cb)
+			cb.setStyleSheet(CHECKBOX)
+
+			cb = QtGui.QCheckBox('Apr/Final')
+			cb.setIcon(qicons2.qshot.sg_task.getQIcon())
+			secondRow.addWidget(cb)
+			cb.setStyleSheet(CHECKBOX)
+
+		l = QtGui.QLabel('Clear filters below')
+		l.setStyleSheet('color:rgb(200,200,200)')
+		secondRow.addWidget(l)
+		vert.addWidget(Separator())
 
 	def _build_combo(self):
 		#shahha.addWidget(QtGui.QLabel(' '))
@@ -790,7 +838,6 @@ class SolanQuickLinks(QtGui.QWidget):
 		for code, name in self._entries:
 			c.addItem(code)
 		c.addItem('date_search')
-		c.setMinimumWidth(180)
 
 		def quickclcl(index):
 			if index == 0:
