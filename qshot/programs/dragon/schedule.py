@@ -7,11 +7,26 @@ from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QC
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
 
-WEEKS = [1,2,3,4,5]
+WEEKS = range(1,45)
 UNITS = range(1,12)
 DAY_LABEL_HEIGHT = 30
-BOX_HEIGHT = 60
+BOX_HEIGHT = 65
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')
+
+
+
+DAYS = {}
+monday = dt.datetime(2014, 9, 1, 0, 0)
+for i in range(44):
+	weeknum = monday.isocalendar()[1]
+	days_in_week = [monday + dt.timedelta(days=i) for i in range(7)]
+
+	for d in days_in_week:
+		DAYS[d] = {'week_real': weeknum,
+	               'week_schedule': weeknum-35,
+	               'name': d.strftime('%A')}
+	monday = days_in_week[-1] + dt.timedelta(days=1)
+
 
 def nada(*things):
 	for thing in things:
@@ -21,9 +36,13 @@ def nada(*things):
 		except:
 			pass
 
+
 class ScheduleBoard(QWidget):
 	def __init__(self, parent=None):
 		super(ScheduleBoard, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.currentWeek = None
+
 		layout = QHBoxLayout(self)
 		nada(self, layout)
 
@@ -32,28 +51,70 @@ class ScheduleBoard(QWidget):
 		layout.addWidget(faen_da)
 		layout.addWidget(Separator())
 
-		self._days = {}
+		self.days = {}
 		for day in WEEKDAYS:
 			dayColumn = DayColumn(self, day)
 			layout.addWidget(dayColumn)
 			layout.addWidget(Separator())
-			self._days[day] = dayColumn
+			self.days[day] = dayColumn
+
+		def dragEntered():
+			for dayColumn in self.days.values():
+				for unitBox in dayColumn.units.values():
+					unitBox.setStyleSheet('')
+
+		for dayColumn in self.days.values():
+			for unitBox in dayColumn.units.values():
+				unitBox.dragEntered.connect(dragEntered)
+				unitBox.signal_add_shot.connect(self.addShot)
+				for shotEntry in unitBox._boxes:
+					shotEntry.signal_add_shot.connect(self.addShot)
+					shotEntry.signal_remove_shot.connect(self.removeShot)
+
 
 	def setWeek(self, week):
 		tm = time.time()
+		self.currentWeek = week
 		if isinstance(week, basestring) and 'Week' in week:
 			week = int(week.split(' ')[1])
 		shots = shitabangafucker()
 		self.setValues(shots[week])
 		print 'LOAD', round(time.time()-tm, 3)
 
+
 	def setValues(self, data):
 		for day, units in data.items():
-			self._days[day].setValues(units)
+			self.days[day].setValues(units)
+
+
+	def reload(self):
+		self.setWeek(self.currentWeek)
+
+
+	def addShot(self, day, unit, shot_id):
+		#print 'addShot', day, unit, shot
+		from qshot.sql.model import Shot
+		shot = Shot.find_one(Shot.id==shot_id)
+		shot.sched_date = dt.datetime(2014, 9, 1, 0, 0)
+		shot.sched_unit = unit
+		shot.commit()
+		self.reload()
+
+	def removeShot(self, day, unit, shot):
+		print 'removeShot', day, unit, shot
+		shot.sched_date = None
+		shot.sched_unit = None
+		shot.commit()
+		self.reload()
+
+
+
 
 class UnitColumn(QWidget):
 	def __init__(self, parent=None):
 		super(UnitColumn, self).__init__(parent)
+		self.DICT = self.__dict__
+
 		layout = QVBoxLayout(self)
 		nada(self, layout)
 		layout.setContentsMargins(0,10,0,0)
@@ -72,6 +133,8 @@ class UnitColumn(QWidget):
 class UnitLabel(QWidget):
 	def __init__(self, parent, unit):
 		super(UnitLabel, self).__init__(parent)
+		self.DICT = self.__dict__
+
 		layout = QVBoxLayout(self)
 		nada(self, layout)
 		self.setLayout(layout)
@@ -98,7 +161,9 @@ class UnitLabel(QWidget):
 class DayColumn(QWidget):
 	def __init__(self, parent, day):
 		super(DayColumn, self).__init__(parent)
-		self._day = day
+		self.DICT = self.__dict__
+
+		self.day = day
 		layout = QVBoxLayout(self)
 		nada(self, layout)
 		self.setLayout(layout)
@@ -113,72 +178,143 @@ class DayColumn(QWidget):
 		label.setMaximumHeight(DAY_LABEL_HEIGHT)
 
 		layout.addWidget(label)
-		self._units = {}
+		self.units = {}
 
 		for unit in UNITS:
-			box = EntryBox(self, day, unit)
+			box = UnitBox(self, day, unit)
 			layout.addWidget(box)
 			layout.addWidget(Separator())
-			self._units[unit] = box
+			self.units[unit] = box
 
 	def setValues(self, units):
 		for unit, shots in units.items():
-			self._units[unit].setValues(shots)
+			self.units[unit].setValues(shots)
 
 #from qshot.qt.widgets.accordion import AccordionItem
 
 from qshot.configg.gui import look
 COLORS = look['colors']['accordion']
 
-class EntryBox(QWidget):
+class UnitBox(QtGui.QFrame):
+	dragEntered = QtCore.Signal()
+	signal_add_shot = QtCore.Signal(str, int, int)
+
 	def __init__(self, parent, day, unit):
-		super(EntryBox, self).__init__(parent)
+		super(UnitBox, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.setAcceptDrops(True)
+		self._isDragging = False
+
 		layout = QVBoxLayout(self)
 		nada(self, layout)
 		layout.setSpacing(5)
-		self._day, self._unit = day, unit
+		self.setContentsMargins(2,2,2,2)
+		self.day, self.unit = day, unit
 
 		self.setLayout(layout)
 		self.setMinimumWidth(130)
 		self.setMinimumHeight(BOX_HEIGHT)
 		self.setMaximumHeight(BOX_HEIGHT)
-		self._shots = []
+		self.shots = []
 
-		self.boxes = []
+		self._boxes = []
 		for i in range(3):
-			box = ShotBox(self, self._day, self._unit)
+			box = ShotBox(self, self.day, self.unit)
 			self.layout().addWidget(box)#
-			self.boxes.append(box)
+			self._boxes.append(box)
 
 	#def __init__(self,
 	#super(Box, self).__init__(parent)
 	def setValues(self, shots):
-		for box in self.boxes:
-			box._shot = None
+		for box in self._boxes:
+			box.shot = None
 
 		for i,s in enumerate(shots):
-			self.boxes[i]._shot = {'code':s}
+			if i >2:
+				print 'not enough'
+				continue
+			self._boxes[i].shot = s
 
-		for box in self.boxes:
+		for box in self._boxes:
 			box.repaint()
 
 
+	def dragEnterEvent(self, event):
+		if str(event.mimeData().data('entity_type'))=='Shot':
+			event.acceptProposedAction()
+			self.dragEntered.emit()
+			self.setStyleSheet('background-color: rgb(76,76,76)')
+			self.repaint()
+			QtGui.QApplication.processEvents()
+		else:
+			event.ignore()
+
+
+	def dropEvent( self, event ):
+		self.setStyleSheet('')
+		if str(event.mimeData().data('entity_type'))=='Shot':
+			shot_id = int(event.mimeData().data('shot_id'))
+			self.signal_add_shot.emit(self.day, self.unit, shot_id)
+
+##	def paintEvent(self, event):
+##		super(UnitBox, self).paintEvent(event)
+##		painter = QtGui.QPainter()
+##		painter.begin( self )
+##		RECT = self.rect()
+##		pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
+##		painter.setPen(pen)
+##		painter.drawText(RECT.x(), RECT.y(), RECT.width(), 20, Qt.AlignCenter | Qt.AlignTop,
+##		                 '%s - %s' % (self.unit, self.day))
+
+
 class ShotBox(QWidget):
+	signal_add_shot = QtCore.Signal(str, int, dict)
+	signal_remove_shot = QtCore.Signal(str, int, object)
+
 	def __init__(self, parent, day, unit):
 		super(ShotBox, self).__init__(parent)
+		self.DICT = self.__dict__
+
+		self.setMouseTracking(True)
 		self.setMinimumHeight(BOX_HEIGHT)
 		self.setMaximumHeight(BOX_HEIGHT)
-		self._day = day
-		self._unit = unit
-		self._shot =  None
-		self._collapsed = 1
-		self.custom_icon = False
-		self._showClearButton = True
 
+		self.day = day
+		self.unit = unit
+		self.shot =  None
+
+		self._collapsed = 1
+		self._custom_icon = False
+		self._showClearButton = True
+		self._underMouse = False
+
+		self._menu1 = ShotMenu1(self)
+		self._menu2 = ShotMenu2(self)
+
+
+	def contextMenuEvent(self, event):
+		if self.shot:
+			self._menu1.exec_(event.globalPos())
+		else:
+			self._menu2.exec_(event.globalPos())
+
+	def isCollapsed(self):
+		return False
+
+	def title(self):
+		if self.shot:
+			return self.shot['code']
+		return ''
+
+	def _emit_add_shot(self):
+		self.signal_add_shot.emit(self.day, self.unit)
+
+	def _emit_remove_shot(self):
+		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
 
 	CALLED = 0
 	def paintEvent( self, event ):
-		if not self._shot:
+		if not self.shot:
 			return
 		self.CALLED += 1
 		#if self.CALLED % 10 == 0:
@@ -210,7 +346,7 @@ class ShotBox(QWidget):
 		painter.end()
 
 	def _paintHeader(self, y, w, x, painter, height_offset, h, roundness):
-		ic_offset = (25, 30)[self.custom_icon]
+		ic_offset = (25, 30)[self._custom_icon]
 
 		# eithr paint header blue or just blue text
 		color_whole_header = False
@@ -254,7 +390,8 @@ class ShotBox(QWidget):
 		font.setBold(True)
 		painter.setFont(font)
 		ic_offset = 6
-		painter.drawText( x + ic_offset, y + 6, w, 16, Qt.AlignLeft | Qt.AlignTop, self.title() )
+		painter.drawText(x + ic_offset,  y + 6, w,  16,
+		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
 
 
 	def _paintBorder(self, painter, w, y, x):
@@ -269,13 +406,7 @@ class ShotBox(QWidget):
 			painter.drawLine(x+1, y, x+1, y+25) # left
 			painter.drawLine(w-1, y, w-1, y+25) # right
 
-	def isCollapsed(self):
-		return False
 
-	def title(self):
-		if self._shot:
-			return self._shot['code']
-		return ''
 
 def shitabangafucker():
 	from qshot.sql.model import Shot
@@ -285,79 +416,14 @@ def shitabangafucker():
 		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},
 				    'Friday':{},'Saturday':{}}
 
-##	for day in ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'):
-##		#shots[day] = {}
-##		for i in range(1,12):
-##			shots[day][i] = []
-
-
 	for s in SHOTS:
-		if s.sched_date==dt.datetime(2014,   9, 1, 0, 0):
-			week,day = 1,'Monday'
-		elif s.sched_date==dt.datetime(2014, 9, 2, 0, 0):
-			week,day = 1,'Tuesday'
-		elif s.sched_date==dt.datetime(2014, 9, 3, 0, 0):
-			week,day = 1,'Wednesday'
-		elif s.sched_date==dt.datetime(2014, 9, 4, 0, 0):
-			week,day = 1,'Thursday'
-		elif s.sched_date==dt.datetime(2014, 9, 5, 0, 0):
-			week,day = 1,'Friday'
-		elif s.sched_date==dt.datetime(2014, 9, 6, 0, 0):
-			week,day = 1,'Saturday'
-		elif s.sched_date==dt.datetime(2014, 9, 7, 0, 0):
-			week,day = 1,'Sunday'
-
-		elif s.sched_date==dt.datetime(2014, 9,  8, 0, 0):
-			week,day = 2,'Monday'
-		elif s.sched_date==dt.datetime(2014, 9,  9, 0, 0):
-			week,day = 2,'Tuesday'
-		elif s.sched_date==dt.datetime(2014, 9, 10, 0, 0):
-			week,day = 2,'Wednesday'
-		elif s.sched_date==dt.datetime(2014, 9, 11, 0, 0):
-			week,day = 2,'Thursday'
-		elif s.sched_date==dt.datetime(2014, 9, 12, 0, 0):
-			week,day = 2,'Friday'
-		elif s.sched_date==dt.datetime(2014, 9, 13, 0, 0):
-			week,day = 2,'Saturday'
-		elif s.sched_date==dt.datetime(2014, 9, 14, 0, 0):
-			week,day = 2,'Sunday'
-
-
-		elif s.sched_date==dt.datetime(2014, 9, 15, 0, 0):
-			week,day = 3,'Monday'
-		elif s.sched_date==dt.datetime(2014, 9, 16, 0, 0):
-			week,day = 3,'Tuesday'
-		elif s.sched_date==dt.datetime(2014, 9, 17, 0, 0):
-			week,day = 3,'Wednesday'
-		elif s.sched_date==dt.datetime(2014, 9, 18, 0, 0):
-			week,day = 3,'Thursday'
-		elif s.sched_date==dt.datetime(2014, 9, 19, 0, 0):
-			week,day = 3,'Friday'
-		elif s.sched_date==dt.datetime(2014, 9, 20, 0, 0):
-			week,day = 3,'Saturday'
-		elif s.sched_date==dt.datetime(2014, 9, 21, 0, 0):
-			week,day = 3,'Sunday'
-
-
-		elif s.sched_date==dt.datetime(2014, 9, 22, 0, 0):
-			week,day = 4,'Monday'
-		elif s.sched_date==dt.datetime(2014, 9, 23, 0, 0):
-			week,day = 4,'Tuesday'
-		elif s.sched_date==dt.datetime(2014, 9, 24, 0, 0):
-			week,day = 4,'Wednesday'
-		elif s.sched_date==dt.datetime(2014, 9, 25, 0, 0):
-			week,day = 4,'Thursday'
-		elif s.sched_date==dt.datetime(2014, 9, 26, 0, 0):
-			week,day = 4,'Friday'
-		elif s.sched_date==dt.datetime(2014, 9, 27, 0, 0):
-			week,day = 4,'Saturday'
-		elif s.sched_date==dt.datetime(2014, 9, 28, 0, 0):
-			week,day = 4,'Sunday'
-
-		else:
+		if not s.sched_date:
 			continue
+		x = DAYS[s.sched_date]
+		week,day = x['week_schedule'], x['name']
+
 		shots[week][day].setdefault(s.sched_unit,[])
-		shots[week][day][s.sched_unit].append(s.code)
+		shots[week][day][s.sched_unit].append(s)
 
 	# fill empty
 	for week in WEEKS:
@@ -368,9 +434,20 @@ def shitabangafucker():
 				shots[week][day].setdefault(unit, [])
 	return shots
 
+import qshot.qt.qthelpers as qth
+class ShotMenu1(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ShotMenu1, self).__init__(parent)
+		#box = self.parent()
+		action = qth.makeAction(self, u"Add shot",
+		                        lambda *x: self.parent()._emit_add_shot())
+		action = qth.makeAction(self, u"Remove shot",
+		                        lambda *x: self.parent()._emit_remove_shot())
 
-#class ShotMenu(QtGui.QMenu):
-
+class ShotMenu2(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ShotMenu2, self).__init__(parent)
+		action = qth.makeAction(self, u"Add shot", lambda *x: self.parent()._emit_add_shot())
 
 if __name__=='__main__':
 	shot = shitabangafucker()
