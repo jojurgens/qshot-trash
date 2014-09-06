@@ -219,6 +219,11 @@ class EntityPage(object):
 			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
 			                                             self.config_page['project'], k)
 
+		try:
+			if project['code']=='solan2' and self.page_type == 'Shot':
+				self.config_page['gridConfig']['enableDragXXX'] = True
+		except:
+			pass
 		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
 		self._is_loading = False
