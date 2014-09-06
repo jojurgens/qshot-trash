@@ -75,6 +75,10 @@ class SideBar(sidebar.SideBar):
 
 		self._setup_custom_search_widgets()
 
+		for code, box in self.boxes.items():
+			self.accordions[code].clear_selection.connect(
+				lambda b=box: b.clear_selection())
+
 
 	def _add_box(self, code, title):
 		collapsed = self._settings.get('collapse',{}).get(code, False)
@@ -94,24 +98,27 @@ class SideBar(sidebar.SideBar):
 		self.boxes[code] = box
 		acc = self.accordions[code] = self.accordion_widget.addItem(code, title, box, collapsed)
 
-		if code in ('seqlist', 'tasks'):
-			acc.clear_selection.connect(
-			        lambda: boxes[name].content.clear_selection())
-
 		if code=='seqlist':
 			box.content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		if code=='tasks':
 			box.content.taskfilters_changed.connect(self._emit_filters_changed)
 
-		if code in ('sm_misc', 'sm_vfx'):
-			box.signal_box2_is_dirty.connect(
-				lambda state, c=code: acc.setShowClearButton(state, repaint=True))
+##		if code in ('seqlist', 'sm_misc', 'sm_vfx'):
+##			box.signal_box2_is_dirty.connect(
+##				lambda state, c=code: acc.setShowClearButton(state, repaint=True))
 
+		if code in ('sm_misc', 'sm_vfx'):
 			box.signal_box2_changed.connect(
 				lambda x: self._emit_filters_changed())
 
-			self.accordions[code].clear_selection.connect(
-				lambda: box.clear_selection())
+	def _emit_filters_changed(self, *x):
+		self.__debug('')
+		self.sidebar_filters_changed.emit()
+
+		for code, box in self.boxes.items():
+			state = box.has_filters()
+			self.accordions[code].setShowClearButton(state, repaint=True)
+
 
 	def magickLINKSclickeddd(self, url):
 		print 'magickLINKSclickeddd',url
@@ -123,8 +130,6 @@ class SideBar(sidebar.SideBar):
 		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
 		if url!='date_search':
 			self._emit_filters_changed()
-
-
 
 	def _setup_custom_search_widgets(self):
 
@@ -155,6 +160,9 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.insertWidget(1, self.custom_search_checkbox)
 		#self.mainLayout.insertWidget(2, Separator())
 		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
+
+	def has_filters(self):
+		return any([box.has_filters() for box in self.boxes.values()])
 
 
 	def get_filters(self):
@@ -250,6 +258,8 @@ class SideBar(sidebar.SideBar):
 
 class Box_SeqList(sidebar.Box):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	#signal_box2_is_dirty = QtCore.Signal(bool)
+
 	def build(self):
 		self.__debug('')
 		super(Box_SeqList, self).build()
@@ -258,6 +268,7 @@ class Box_SeqList(sidebar.Box):
 		else:
 			self.content = SeqListWidget(self, self._projectname,
 			                             config_page=self.config_page, **self._kwargs)
+##		self.content.signal_box2_is_dirty.connect(lambda x: self.signal_box2_is_dirty.emit(x))
 		self.mainLayout.addWidget(self.content)
 		self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(9,9,9,0) # ltrb
@@ -295,12 +306,16 @@ class Box_SeqList(sidebar.Box):
 		self.content.selectAll()
 		if not blockSignals:
 			self.content.entitylist_selection_changed.emit([])
+##		self.signal_box2_is_dirty.emit(True)
 
 	def clear_selection(self, *x):
 		self.__debug('')
 		self.content.clearSelection()
 		self.content.entitylist_selection_changed.emit([])
+##		self.signal_box2_is_dirty.emit(False)
 
+	def has_filters(self):
+		return len(self.content.selectedItems())>0
 
 
 class Box_SolanMisc(sidebar_box2.Box):
@@ -444,9 +459,15 @@ class Box_SolanMisc(sidebar_box2.Box):
 			self.current_filters = filters
 		return filters
 
+	def has_filters(self):
+		filters = self.get_filters()
+		return not all([f[2] == '' for f in filters])
+
 
 	def _build_comboBox(self, values):
-##			class COBBO(QtGui.QComboBox):
+		class COBBO(QtGui.QComboBox):
+			def addItem(self, *args):
+				super(COBBO, self).addItem(*args)
 ##				def paintEvent(self, event):
 ##					super(COBBO, self).paintEvent(event)\
 ##
@@ -457,7 +478,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 ##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
 ##					painter.end()
 
-		combo = QtGui.QComboBox(self)
+		combo = COBBO(self)
 		combo.setFocusPolicy(Qt.NoFocus)
 		combo.addItem('')
 		for v in values:
@@ -553,6 +574,10 @@ class Box_SolanVfx(sidebar_box2.Box):
 	get_values = get_filters
 
 
+	def has_filters(self):
+		return len(self.get_filters()) > 0
+
+
 
 class Box_VersionFilters(sidebar.Box):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
@@ -614,11 +639,17 @@ def setupView(parent):
 
 
 class SeqListWidget(sidebar.EntityListWidget):
+##	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
+
 	def __init__(self, *args, **kwargs):
 		super(SeqListWidget, self).__init__(*args, **kwargs)
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
+##		self.entitylist_selection_changed.connect(self._on_selection_changed)
+
+##	def _on_selection_changed(self, selection):
+##		self.signal_box2_is_dirty.emit(len(selection)>0)
 
 	def fill(self, sequences):
 		self.clear()
@@ -885,9 +916,9 @@ class SolanQuickLinks(QtGui.QWidget):
 
 
 
-
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
 	                        'project': {'code':'solan2','id':409},
 	                        'name':'solan2',
-	                        'page_type':'Shot'})
+	                        'page_type':'Shot'},
+	              )
