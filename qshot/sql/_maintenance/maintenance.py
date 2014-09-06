@@ -565,25 +565,25 @@ solan_puppet_count()
 
 def _commit():
 	m.Project.commit()
-
-if __name__=='__main__':
-	task_set_thumbnail_asset()
-	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
-	note_set_thumbnail()
-	cleanup_task_users()
-	cleanup_projectname()
-	task_set_note_count()
-	for prj in ('solan2', 'knutsen',
-	            'solan2_animatic35', 'solan2_animatic4'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
-		update_sequence_summaries(prj)
-
-	note_set_links()
-	cleanup_files('knutsen')
-	cleanup_files('rulletrappen')
-
-	print '-'*80
-	for k, v in TIMING.items():
-		print v, k
-	print '-'*80
-	#raw_input('Done')
-
+##
+##if __name__=='__main__':
+##	task_set_thumbnail_asset()
+##	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+##	note_set_thumbnail()
+##	cleanup_task_users()
+##	cleanup_projectname()
+##	task_set_note_count()
+##	for prj in ('solan2', 'knutsen',
+##	            'solan2_animatic35', 'solan2_animatic4'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+##		update_sequence_summaries(prj)
+##
+##	note_set_links()
+##	cleanup_files('knutsen')
+##	cleanup_files('rulletrappen')
+##
+##	print '-'*80
+##	for k, v in TIMING.items():
+##		print v, k
+##	print '-'*80
+##	#raw_input('Done')
+##
