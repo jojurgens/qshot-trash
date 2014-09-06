@@ -218,12 +218,12 @@ class Ui_MainWindow(object):
 		self.f_camera_assistant.addItem(_fromUtf8(""))
 		self.formLayout_4.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_camera_assistant)
 		self.shotStatusLabel = QtGui.QLabel(self.frame)
-		self.shotStatusLabel.setEnabled(False)
+		self.shotStatusLabel.setEnabled(True)
 		self.shotStatusLabel.setObjectName(_fromUtf8("shotStatusLabel"))
 
 		self.formLayout_4.setWidget(0, QtGui.QFormLayout.LabelRole, self.shotStatusLabel)
 		self.f_status = StatusCombo(self.frame)
-		self.f_status.setEnabled(False)
+		self.f_status.setEnabled(True)
 		self.f_status.setObjectName(_fromUtf8("f_status"))
 
 		self.formLayout_4.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)

@@ -455,8 +455,6 @@ class Form(QtCore.QObject, details._FormBase):
 					getattr(self.gui, k).hide()
 
 		self.gui.b_copy_path.hide()
-		self.gui.f_status.setDisabled(True)
-		self.gui.shotStatusLabel.setDisabled(True)
 
 
 	def _fill_combos(self):
