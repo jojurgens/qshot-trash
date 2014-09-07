@@ -70,8 +70,9 @@ class SideBar(sidebar.SideBar):
 				box_order.insert(1, box)
 
 		for code in box_order:
-			code, title = boxes[code]
-			self._add_box(code, title)
+			if code in boxes:
+				code, title = boxes[code]
+				self._add_box(code, title)
 
 		self._setup_custom_search_widgets()
 

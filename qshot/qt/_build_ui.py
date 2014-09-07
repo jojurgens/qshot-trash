@@ -32,6 +32,7 @@ def doIt(ui, py):
 	parentdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))).replace('\\','/')
 	icondir = parentdir + '/icons/'
 	icondir = icondir.replace('\\','/')
+	icondir = icondir.replace('qshot-dev','qshot')
 
 	os.system('%s "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
 

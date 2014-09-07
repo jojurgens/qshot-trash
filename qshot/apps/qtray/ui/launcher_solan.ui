@@ -668,7 +668,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/film_clapper-256.png</normaloff>../../../../icons/launcher/film_clapper-256.png</iconset>
+               <normaloff>../../../../icons/launcher/film_clapper_black.png</normaloff>../../../../icons/launcher/film_clapper_black.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -737,12 +737,12 @@
           </layout>
          </item>
          <item>
-          <layout class="QVBoxLayout" name="verticalLayout_13">
+          <layout class="QVBoxLayout" name="verticalLayout_15">
            <property name="spacing">
             <number>0</number>
            </property>
            <item>
-            <widget class="QPushButton" name="b_moviedrop">
+            <widget class="QPushButton" name="b_schedule">
              <property name="maximumSize">
               <size>
                <width>72</width>
@@ -754,11 +754,11 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/QuickTime.png</normaloff>../../../../icons/launcher/QuickTime.png</iconset>
+               <normaloff>../../../../icons/launcher/calendar.png</normaloff>../../../../icons/launcher/calendar.png</iconset>
              </property>
              <property name="iconSize">
               <size>
-               <width>60</width>
+               <width>64</width>
                <height>64</height>
               </size>
              </property>
@@ -768,9 +768,9 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_13">
+            <widget class="QLabel" name="label_14">
              <property name="text">
-              <string>MovieDrop</string>
+              <string>Schedule</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -874,6 +874,49 @@
             <widget class="QLabel" name="label_4">
              <property name="text">
               <string>Rv</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_13">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QPushButton" name="b_moviedrop">
+             <property name="maximumSize">
+              <size>
+               <width>72</width>
+               <height>72</height>
+              </size>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/launcher/QuickTime.png</normaloff>../../../../icons/launcher/QuickTime.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>60</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_13">
+             <property name="text">
+              <string>MovieDrop</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>

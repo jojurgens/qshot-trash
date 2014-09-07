@@ -61,15 +61,16 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				qth.makeAction(self, 'Create Shots',
 				               lambda *x: parent.signal_create.emit(),
 				               qicons2.actions.new.getQIcon())
-				qth.makeAction(self, 'Rename Shots',
-				               lambda *x: parent.signal_command.emit('rename_shots', {}),
-				               qicons2.view.stack_123.getQIcon())
+##				if os.getenv('USERNAME') in ('jo','joju','carl','hugo'):
+##					qth.makeAction(self, 'Rename Shots',
+##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
+##							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
 				qth.makeAction(self, 'Schedule...', self.show_scedule, qicons2.view.calendar.getQIcon())
 
 			def show_scedule(self):
-				import qshot.programs.dragon.schedule as schedule
-				schedule = schedule.__file__.replace('.pyc','.pyw')
+				import qshot.programs.dragon._launch_schedule as _launch_schedule
+				schedule = _launch_schedule.__file__.replace('.pyc','.pyw')
 				os.startfile(schedule)
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
@@ -107,10 +108,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			    self, 'button', 'Shot', projectname)
 			self.addWidget(self.status_gui_button)
 
-		if projectname=='solan2' and self.page_type=='Shot' and os.getenv('USERNAME') in ('jo','joju'):
-			self.rename_button = QtGui.QPushButton(' Rename Shots ')
-			self.addWidget(self.rename_button)
-			self.rename_button.clicked.connect(lambda *x: self.signal_command.emit('rename_shots', {}))
+##		if projectname=='solan2' and self.page_type=='Shot' and os.getenv('USERNAME') in ('jo','joju'):
+##			self.rename_button = QtGui.QPushButton(' Rename Shots ')
+##			self.addWidget(self.rename_button)
+##			self.rename_button.clicked.connect(lambda *x: self.signal_command.emit('rename_shots', {}))
 
 		super(ToolBar, self).add_items()
 
