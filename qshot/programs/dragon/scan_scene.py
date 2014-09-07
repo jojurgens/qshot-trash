@@ -36,6 +36,8 @@ def _log1(level, text, verbosity, start_time=0):
 
 def find_takes(shots):
 	for shot in shots: # shot = shits[0]
+		#shot = shot.copy()
+		#shot['shotname'] = shot.pop('code') # code/shotname is handled by get_paths()
 		paths = take_paths.get_paths(**shot)
 		if paths['scene_dir'].exists():
 			takedirs = paths['scene_dir'].dirs()

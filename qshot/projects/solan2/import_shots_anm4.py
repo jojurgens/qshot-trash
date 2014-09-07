@@ -291,6 +291,7 @@ if __name__=='__main__':
 	new_seqs = [q for q in all_seqs if q not in existing_seqs]
 	print new_seqs
 
+
 	for seq in new_seqs:
 		print seq
 		get_paths(seq)

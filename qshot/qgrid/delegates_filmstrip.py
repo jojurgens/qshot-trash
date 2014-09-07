@@ -5,7 +5,7 @@ import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
-
+SOLAN = False
 if 1:
 	def _paintFilmStrip(self, painter, option, index,
 	                    rect=None,
@@ -15,6 +15,10 @@ if 1:
 	                    isLabel=False,
 	                    showQuicktimeIcon=False):
 		self.CALLS += 1
+		RECT = option.rect
+		if SOLAN:
+			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
+			                    RECT.width()-20, RECT.height()-20)
 		if index:
 			item = index.internalPointer()
 			data = item.getCell('thumbnail')#_rowSourceData['thumbnail']
@@ -32,7 +36,6 @@ if 1:
 			thumbnail = data.value.get('thumbnail', {})
 
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
-			rect = option.rect
 			entity_type = data._rowSourceData.get('entity_type')
 		else:
 			VIEW_TYPE = None
@@ -44,7 +47,7 @@ if 1:
 		else:
 			borderX1,borderX2,borderY  = 0,0,0
 
-		rectWidth = rect.width() - borderX1#-borderX2
+		rectWidth = RECT.width() - borderX1#-borderX2
 
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
@@ -57,12 +60,12 @@ if 1:
 
 			'''Figure out scale and offset amount in order to show the correct
 			filmstrip frame. Note that we *first* crop the image, *then* scale it'''
-			crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, option, filmstrip, pixmap,
+			crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
 			                                                       stupidArgumentWeDontNeed=index is not None)
 			if scaleFactor is None:
 				# appearantly no filmstrip of given size exists?
 				is_thumbnail = True
-				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, option, filmstrip, pixmap,
+				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
 			                                                       stupidArgumentWeDontNeed=index is not None)
 			else:
 				imageHeight = filmstrip['imageHeight'] / scaleFactor
@@ -75,7 +78,7 @@ if 1:
 
 		# else
 		if is_thumbnail and thumbnail:
-			currentWidth = rect.width() # - offset if thumbbox
+			currentWidth = RECT.width() # - offset if thumbbox
 			thumbOrigWidth, thumbOrigHeight = None, None
 			if len(thumbnail['sizes'])==1:
 				# OLD STYLE
@@ -114,7 +117,7 @@ if 1:
 				thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
 				if thumbnail['imageHeight']==0:
 					return
-				scaleFactor = float(thumbnail['imageHeight']) / float(rect.height())
+				scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
 			else:
 				# HACK! ugly temp if missing thumb
 				pixmap = self._transparent_png
@@ -166,7 +169,7 @@ if 1:
 
 		painter.save()
 
-		x,y,w,h = rect.x(), rect.y(), rect.width(), rect.height()
+		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 		if pixmap:
 			pixmap_width = pixmap.width()
 
@@ -229,7 +232,7 @@ if 1:
 			   and QCONFIG.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
-				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, rect)
+				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, RECT)
 		painter.restore()
 		if index:
 			self.drawGrid(painter, option, index)
@@ -284,12 +287,12 @@ if 1:
 	                            12, 12)
 		painter.drawPixmap(iconRect, pixmap)
 
-	def _getFilmstripCropScale(self, option, filmstrip, decrepated_pixmap_arg, stupidArgumentWeDontNeed=True):
+	def _getFilmstripCropScale(self, rect, filmstrip, decrepated_pixmap_arg, stupidArgumentWeDontNeed=True):
 
 		# Get mouse position. This is relative to the TreeView, NOT the hovered
 		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
-		mouseLocalX -= option.rect.x()
+		mouseLocalX -= rect.x()
 
 		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
 		if 'imageWidth' not in filmstrip:
@@ -301,7 +304,7 @@ if 1:
 			return None, None, None
 
 		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
-		scaleFactor = float(filmstrip['imageHeight']) / float(option.rect.height())
+		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
 		if mouseLocalX_scaled == 0:
@@ -316,9 +319,10 @@ if 1:
 			offset = 0
 
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
+		# i think locals() is for debug. Decrepate
 		loc = locals().copy()
 		for k in ('self', 'crop', 'scaleFactor', 'decrepated_pixmap_arg',
-		          'filmstrip', 'option', 'frameWidth'):
+		          'filmstrip', 'rect', 'frameWidth'):
 			del(loc[k])
 		return crop, scaleFactor, loc
 
@@ -428,7 +432,6 @@ if 1:
 			text = item.getValue('code')
 		else:
 			text = 'bug #3831'
-
 
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,

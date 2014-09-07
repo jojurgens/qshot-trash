@@ -48,9 +48,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',           'str',         True,  {}),
-		    qgrid.StatusColumn(gridConfig=gridConfig,
-		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
-		                       private = not CONFIG.NEW_STYLE_STATUSES),
+		    qgrid.StatusColumn(gridConfig=gridConfig),
 		    # ('status',        '',         'str',         False, {}),
 
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,
@@ -105,7 +103,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                    'edit_out'],
 		    'defaultColumnWidths': {'comment': 306, 'layer': 50, 'code': 158, 'updated_at': 50, 'length_xsheet': 50, 'version_latest': 230, 'load_id': 50, 'load_id:version': 32,
 		                            'aspect': 31, 'image_quality': 81, 'id': 31, 'exposure_num': 27, ' ': 0, 'length_full': 69, 'updated_by_str': 50, 'length_real': 70, 'camera': 36,
-		                            'aperture': 28, 'thumbnail': 50, 'status': 0, 'description': 167, 'lens': 42, 'camera_assistant': 57, 'created_by_str': 50, 'name': 50,
+		                            'aperture': 28, 'thumbnail': 50, 'status': 0, 'description': 167, 'lens': 42, 'camera_assistant': 57, 'created_by_str': 50, 'name': 130,
 		                            'shotname': 86, 'created_at': 50, 'takenum': 35, 'shutter': 50, 'lighting_camera': 67, 'iso': 30, 'path_root': 175, 'audio': 181, 'animator': 59},
 		    'columns_hide': {},
 		    'tooltips': {

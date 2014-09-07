@@ -14,6 +14,14 @@ from qshot.qt.widgets.separator import Separator
 from qshot import Path
 import qshot.apps.qtray.ui.launcher_solan_ui as ui
 
+PYTHON = 'c:/python26/python.exe'
+PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
+if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
+	PY_QSHOT = 'c:/python26/qvisten_pythons/qshot.exe'
+if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
+	PY_QTAKE = 'c:/python26/qvisten_pythons/qtake.exe'
+
+QSHOT = 'C:/qvisten_pipeline/qshot'
 QSHOT = qshot.ROOT
 #'C:/qvisten_pipeline/qshot-dev'
 

@@ -48,7 +48,7 @@ CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rev', 'rej', 'apr',
+             Take = ['rdy', 'ip', 'rev', 'rej', 'apr', 'Shoot Done',
                      'processing', 'converted', 'denoised', 'cleanup',
                      'fin', 'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
@@ -102,7 +102,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet'),#,'shoot','convert'),
+                Shot = ('animatic','xsheet', 'shoot'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -125,18 +125,18 @@ CONFIG = _(
             status = _solan_task_statuses_2
         ),
 
-        solan2_animatic2 = _(
-            steps = _(Shot = ('anim',)),
-            status = _solan_task_statuses_2
-        ),
+##        solan2_animatic2 = _(
+##            steps = _(Shot = ('anim',)),
+##            status = _solan_task_statuses_2
+##        ),
+##
+##        solan2_animatic3 = _(
+##            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
+##            status = _solan_task_statuses_2
+##        ),
 
-        solan2_animatic3 = _(
-            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
-            status = _solan_task_statuses_2
-        ),
-
-        solan2_animatic = _(
-            steps = _(Shot = ('anim',)),
+        solan2_animatic35 = _(
+            steps = _(Shot = ('shoot',)),
             status = _solan_task_statuses_2
         ),
 
@@ -181,7 +181,7 @@ CONFIG = _(
 )
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic',
-            'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic35', 'solan2_animatic4',]
+            'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',]
 for prj in NO_TASKS:
 	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
 del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
@@ -210,7 +210,8 @@ STATUS_CODES_NAMES = [
 		('Omit',  'Omit'),
 		('ign',  'Ignore'),
 		('vwd',  'Viewed'),
-        ('urg',  'Urgent')
+        ('urg',  'Urgent'),
+        ('shoot_done', 'Shoot Done')
 	]
 
 #-------------------------------------------------------------------------------

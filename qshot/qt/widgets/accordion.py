@@ -132,8 +132,12 @@ class AccordionItem(QGroupBox):
 			return
 
 		source = event.source()
-		if ( source != self and source.parent() == self.parent() and isinstance( source, AccordionItem ) ):
-			event.acceptProposedAction()
+		try:
+			if ( source != self and source.parent() == self.parent() and isinstance( source, AccordionItem ) ):
+				event.acceptProposedAction()
+		except:
+			# probably some other kind of data that appened to be dragged across widget
+			pass
 
 
 	dragArea_start = 30

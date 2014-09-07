@@ -36,9 +36,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': 'qshot-dev' not in __file__}),
 			('seqname',        'Sequence',  'str',     SOLAN2,  {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
-			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
-		                                                         'private': 'qshot-dev' not in __file__,
-		                                                         'columnGroup': 'Main'}),
+##			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
+##		                                                         'private': 'qshot-dev' not in __file__,
+##		                                                         'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
@@ -147,7 +147,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 
-			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA and not SOLAN2,
+			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
@@ -274,8 +274,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-##			if self.projectname=='solan2' and step not in ('anim', 'light'):
-##				task_column.hidden = True
+			if self.projectname=='solan2' and step not in ('xsheet', 'shoot'):
+				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)

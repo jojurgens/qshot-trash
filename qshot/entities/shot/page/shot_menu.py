@@ -68,6 +68,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			self.makeAction('Search for takes on disk',
 ##				            self.search_for_takes_hacky,
 ##				            qicons2.actions.search)
+		if 'solan' in self.first.sourcedata['project']['code']:
+			return
 		self.addSeparator()
 
 		self.makeAction("Export Quicktime",
@@ -121,11 +123,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.projectpaths.projectpaths as prp
 
 		d = self.first['sourcedata']
+		if d['projectname']=='solan2':
+			return
 		self.projectpaths = prp.ProjectPaths(d['projectname'], d['seqname'], d['code'],
 		                                     shotdir=d['path_root'])
 		self.imseqpaths = prp.GetImageSequence(d['projectname'], d['seqname'], d['code'])
 
-		#if d['projectname']=='pelle2':
 		self.addSeparator()
 		self.setup_folder_actions()
 ##		self.setup_quicktime_actions()

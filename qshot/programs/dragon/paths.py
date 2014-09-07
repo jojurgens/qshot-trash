@@ -12,14 +12,14 @@ def get_solan_audio(projectname, seqname, shotname):
 	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
 	       % (projectname, seqname, shotname)
 
-
+# todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
 NEW_NAMES = True
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1, dragon_only=False, **swallow):
-	args = locals().copy()
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
+	args = locals().copy()
 
 	_orig_names = seqname, shotname
 
@@ -240,7 +240,7 @@ if __name__=='__main__':
 		assert p1a[k] == v, (k, p1a[k], v)
 
 	paths = get_paths('solan2', 'q004.0')
-	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
+	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1'
 	takedata = resolve_takedata_from_path(pth)
 	#takedata_hakke = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_02\HBS_001_02_X1')
 	paths = get_paths(**takedata)

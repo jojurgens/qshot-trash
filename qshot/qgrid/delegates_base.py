@@ -104,6 +104,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		lines = []
 		rect = option.rect
 
+		SOLAN = False
+		if SOLAN:
+			rect = QtCore.QRect(rect.x(), rect.y()+2,
+			                    rect.width()-2, rect.height()-4)
 		# add the column line
 		if self.delegateConfig['showColumnBorders']:
 			lines.append(QtCore.QLine(rect.right(), rect.y(), rect.right(), rect.bottom()))
@@ -117,10 +121,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			lines.append(QtCore.QLine(x, rect.y(), x, rect.bottom()))
 
 		# add the bottom line
-		self.delegateConfig['showBottomBorder'] = False
+		self.delegateConfig['showBottomBorder'] = SOLAN
 		if (self.delegateConfig['showBottomBorder']):
 			lines.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
-		if drawTopGridLine:
+		if drawTopGridLine or SOLAN:
 			lines.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
 
 		painter.drawLines(lines)

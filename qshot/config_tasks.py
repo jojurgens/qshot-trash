@@ -26,6 +26,10 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.sg_ip
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
+		elif code=='shoot_done':
+			self.icon = _qicons.qshot.shoot_done
+			self.icon = _qicons.icons.very_happy
+			self.icon = _qicons.qshot.sg_task
 		#if code=='xsheet':
 		#	self.icon = _qicons.filetypes.xml
 		elif code=='view':
@@ -36,10 +40,6 @@ class Status(sdict):
 			self.icon = _qicons.shotgun.omt
 		elif code == 'urg':# ('ign', 'Omit'):
 			self.icon = _qicons.qshot.urgent
-##		elif code == 'Final':
-##			self.icon = _qicons.shotgun.fin
-##		elif code == 'On Hold':
-##			self.icon = _qicons.shotgun.hld
 		elif code=='vwd':
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':

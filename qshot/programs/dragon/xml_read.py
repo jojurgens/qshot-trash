@@ -169,7 +169,7 @@ def _cleanup(item):
                 try:
                     item[k] = int(v)
                 except Exception as err:
-                    print 'xml decode error (xsheet data?)', repr(err)
+                    'xml decode error (xsheet data?)', repr(err)
             else:
                 try:
                     item[k] = unicode(v)

@@ -53,6 +53,7 @@ else:
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint( painter.Antialiasing )
 			pen = QtGui.QPen(QtGui.QColor(240,240,240))
+			#pen = QtGui.QPen(QtGui.QColor(40,40,40))
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')

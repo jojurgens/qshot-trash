@@ -25,11 +25,16 @@ s2_shot_records = Shot.find(Shot.projectname=='solan2')
 ##for s in in s2
 S2_SHOTS = dict((s.old_name, s) for s in s2_shot_records)
 
+done = []
 match = []
 new = []
 missing = []
 for oldname, shot in S2_SHOTS.items():
-	if oldname in A3_SHOTS:
+	if shot.shortname:
+		done.append((oldname, shot.code, shot.shortname))
+	elif oldname in A3_SHOTS:
+		#if shot.shortname:
+		#	done.append((oldname, shot.code, shot.shortname))
 		if shot.shortname != A3_SHOTS[oldname].shortname and A3_SHOTS[oldname].shortname:
 			shot.shortname = A3_SHOTS[oldname].shortname
 			shot._color = A3_SHOTS[oldname]._color

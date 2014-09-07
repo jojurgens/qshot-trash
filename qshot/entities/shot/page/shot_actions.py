@@ -12,28 +12,77 @@ def open_takefolder(menu):
 		import qshot.programs.dragon.paths as dragpaths
 		reload(dragpaths)
 		return dragpaths.get_paths(**menu.first.sourcedata)
-	path = get_paths()['scene_dir']
+	path = get_paths()['scene_dir'].replace('//','/')
 	if not path.exists():
-		QtGui.QMessageBox.warning(menu, 'Error', 
+		QtGui.QMessageBox.warning(menu, 'Error',
 		                              'Cannot find %s'%path,
 		                              QtGui.QMessageBox.Ok)
 	else:
 		path.startfile()
 
+def launch_dragonframe(menu):
+	# equivalent action in take_menu
+	def get_paths():
+		take = menu.first.sourcedata
+		import qshot.programs.dragon.paths as dragpaths
+		reload(dragpaths)
+		return dragpaths.get_paths(**menu.first.sourcedata)
+	path = get_paths()['scene_dir'].replace('//','/')
+	if not path.exists():
+		QtGui.QMessageBox.warning(menu, 'Error',
+		                          'Cannot find %s'%path,
+		                          QtGui.QMessageBox.Ok)
+	else:
+		import subprocess
+		subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
+def kill_dragonframe(widget):
+	import os
+	reply = QtGui.QMessageBox.question(widget,
+	                            'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+	if reply==QtGui.QMessageBox.Yes:
+		os.system("taskkill /im dragonframe.exe /f")
+		launch_dragonframe(widget)
+
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
-	qth.makeAction(menu, 'Create/Edit Takes',
+	qth.makeAction(menu, 'QTake',
 	               lambda: menu.signal_command.emit('create_take',
 	                                                menu.first.sourcedata),
-	               qicons2.film.movie_camera)
-	
+	               qicons2.film.camera_negative)
+
+	qth.makeAction(menu, 'Open Shot in DragonFrame',
+	               lambda *x: launch_dragonframe(menu),
+	               qicons2.apps.dragon_head16)
+
+	qth.makeAction(menu, u'Force Open Shot in DragonFrame',
+	               lambda *x: kill_dragonframe(menu),
+	               qicons2.actions.kill)
+
 	qth.makeAction(menu, 'Open Dragon Project Folder',
 	                lambda *x: open_takefolder(menu),
 	                qicons2.apps.dragon_scenefolder_16)
-	
+
 	qth.makeAction(menu, 'Search for Takes on Disk',
 	                menu.search_for_takes_hacky,
 	                qicons2.actions.search)
+
+	def finish_shoot(*x):
+		reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
+				('Do you want to finish shooting q001.0_s001.0?\n'
+				 'This will set the Shoot task to final on the shot, \n'
+				 'and set all takes (exept omitted ones) to Final.'),
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.No)
+		if reply == QtGui.QMessageBox.Yes:
+			#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+			import qshot.programs.dragon.commands as dragon_commands
+			dragon_commands.finish_shoot(menu.first.sourcedata)
+			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
+
+	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.qshot.sg_task)
 
 
 def open_version_folders(parent, versions):

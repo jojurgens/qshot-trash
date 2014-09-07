@@ -4,6 +4,19 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def finish_shoot(self, args):
+	if 'qshot-dev' in __file__:
+		page = self.current_page()
+		page.GRID.reload()
+		page.sub_tabs.tabs['Take'].content.GRID.reload()
+	else:
+		try:
+			page = self.current_page()
+			page.GRID.reload()
+			page.sub_tabs.tabs['Take'].content.GRID.reload()
+		except:
+			pass
+
 
 
 def Assetfile_build_query(self):
@@ -92,9 +105,9 @@ def load_takes(self, projectname, filters, step, load_id):
 	                        load_id = load_id,
 	                        return_new = True)
 	data = result_takes['data']
-	for d in data:
-		d['_thumbnail'] = 'deferred'
-		d['version_latest'] = 'deferred_load'
+##	for d in data:
+##		d['_thumbnail'] = 'deferred'
+##		d['version_latest'] = 'deferred_load'
 
 	__tm_load_shot = time.time()
 	self._on_data_loaded(result_takes['data'],
@@ -318,7 +331,8 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	DRAW_CENTERED = True
 
 	# todo; Statuses on  Solan1 takes
-	if data.value \
+	if QCONFIG.NEW_STYLE_STATUSES\
+	   and data.value \
 	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\
 	   and data.value.code not in ('rej', 'omt','hld'):

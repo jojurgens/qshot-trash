@@ -5,9 +5,7 @@
 resolve_takedata_from_path Fails when more than 10 takes
 folder takename: q121.0_s349.0_anim2-t2
     db takename: q121.0_s349.0_anim2_t2
-"""
 
-"""
 http://en.wikipedia.org/wiki/Kernel_panic
 http://en.wikipedia.org/wiki/Sleeping_barber_problem
 http://en.wikipedia.org/wiki/Cigarette_smokers_problem
@@ -16,113 +14,8 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.0.1'
+VERSION = '1.0.2'
 
-"""
-FAEN TA DETTE ASS:
-
-SELECT * FROM eventlog
-WHERE (projectname='solan2' AND entity_name='q016.0_s001.0' AND created_at>'2014-08-03')
-OR (projectname='solan2_animatic35' AND entity_name='q019.0_s001.0')
-
-
-På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
-sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
-og langfilmen Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
-
-I likhet med mange andre, beyhnte Qvisten såvidt å eksperimentere med data
-animasjon rundt tusenårskiftet. Etter en sped begynnelse med noen Bad-Bulls
-tester, og en reklame for Ballerina kjeks i 2003, begynte Qvisten for fullt
-med 3d i 2004 - med filmer for Elkjøp, Solidox og Tine Meierier, og den
-første av det som skulle bli mange reklamefilmer med den ekle tyske bjørnen
-PomBar og hans irriterende venner, krokodillen CrissCross og reven Lily the
-Fox.
-
-Mens de tidligste 3d-produksjonene ble gjort med 3dStudio Max, gikk Qvisten
-snart over til Maya, som har vært hovedprogram siden den gang. De første
-årene ble ting rendret med V-Ray iDe første årene ble filmene animert i
-Maya, og så rendret i 3ds Max med V-Ray.
-
-Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
-MentalRay er no drit, så gleden var stor da Qvisten som første studio i Norge fikk
-bli med i beta-programmet tilgang på en beta av rnder-programmet Arnold.
-Alle Qvisten produksjoner siden det har blitrt gjort i Arnold
-
-Qvisten første større 3d-produksjon var TV serien Kutoppen. Selv om det
-ferdige resultatet så ut som flat tegnefilm, ble den faktisk animert og
-rendret i Maya. Opprinnelig var det meningen å animere den i Flash, men Maya
-ville gi mye bedre karakter-animasjons muligheter, og ville gi Qvisten
-mulighet til å utvikle seg på data animasjon før man gikk gang med mer
-ambisiøse prosjekter.
-
-Ettersom Kutoppen kun besto av flate polygonkarakterer uten skygge, gikk
-rendringen på noen få sekunder pr frame. Det skulle bli siste gang.
-
---------------------------------------------------------------------------------
-
-Render 1
-De tre Rema Lompelurt filmene fra 2006 var de mest ambisøse
-3d produksjonene Qvisten hadde laget opp til det tidspukt. Men det var
-såvidt de ble levert - rett før deadline gikk rendertiden i taket.
-Rendermaskinene sto og kokte i over 9 timer på hver eneste bilderute og det
-ville ta over en måned å rendre alt som skulle leveres om tre dager.
-
-Mens 3d-teamet jobbet i 24-timers økter, ble renderjobben sendt til et
-datasenter i Alabama, som klarte å rendre filmen ferdig med et nødsskrik. I
-ettertid viste det se ut at vår alltid like ambisiøse renderansvarlig hadde
-skrudd opp refleksjonene i pølsepakke-plastikken til et nivå som tok
-knekken på alle datamaskinene i huset.
-
---------------------------------------------------------------------------------
-
-Kurt blir Grusom var Qvistens første 3d langfilm. Arbeidet ble delt mellom
-Qvisten og det som på den tiden var Skandinavias største animasjonsstudio -
-A-Film i København. Karakter-modellering, rigging og animasjon ble gjort i
-Oslo, mens set-modellering og all teksturering ble gjort av A-Film. Filmen
-ble lyssatt og rendret i Danmark.
-
-Animasjon: Maya
-Modellering: Maya, MudBox, ZBrush
-Render: Arnold
-Comp: Nuke
-
-
-
-Render 2
-Den sommeren vi rendra Pelle (klassisk oppvekstsroman fra 70-tallet) var det
-ekstremt varmt - faktisk så varmt at folk gikk inn på serverrommet for å
-kjøle seg med i ny og ne. Svetten fra de hardt arbeidende artistene førte
-imidlertid til at det oppsto kondens i kjøleanlegget, og en natt kortslutta
-hele herligheten, mens renderfarmen pumpa videre. Da folk kom på jobb dagen
-etter merket man raskt at YouTube var nede, og at døra til serverrommet var
-glovarm. Det var nok flere som så for seg scener fra Backdraft og lignende
-filmer, men en modig teksturør (nå produsent) gikk inn og fikk slått av
-sikringen til maskinene - med en trepinne. Det var ca 90 grader der inne, og
-endel maskiner hadde bokstavelig talt smelta fast til gulvet.
-
---------------------------------------------------------------------------------
-
-Render 3
-Qvisten har kommet langt siden Ove og Fredrik filmet sine første
-plastelina-animasjons forsøk opp på loftet med et gammelt Bolex 16mm kamera.
-Programmene kræsjer omtrent like ofte som før, men ting går jo etterhvert raskere.
-
-På Pelle2 leide vi en gigantmaskin med 300 prosessorkjerner og 500 gigabyte
-ram. Etter mange lange diskusjoner endte vi opp med å kalle den BoneCrusher
-(alle nerder vet at navn på maskiner er viktig). Riktignok fikk den
-strømmen til å gå en gang i blant, og Ove måtte opp om natta og slå den
-av en gang eller to når de ringte fra Securitas og sa det var for varmt på
-serverrommet - men den rendret store deler av Pelle 2 på egen hånd, mens
-de andre rendermaskinene satt i hjørnet og furtet.
-
-
-
-
-Qvisten har pipeline
-Qvisten brukte tidligere Shotgun, men har nå gått over til det egenutviklede pipeline systemet Qshot.
-Dette består av over 100 000 linjer Python kode, og et tilsvarende antall bugs
-
-"""
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
 # ╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└
@@ -234,6 +127,7 @@ class CreateTakeGui(window2.MainWindow):
 		if not lazy:
 			self.build()
 		self.setWindowTitle('Qtake %s'%VERSION)
+		self.setWindowIcon(qicons2.film.camera.getQIcon())
 
 		# a bit hacky, but hey
 		if load_take:
@@ -248,6 +142,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.__debug('')
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
+		self.form.signal_finish_shot.connect(self.finish_shoot)
 		self.form.signal_shoot_frame.connect(self.shoot)
 		self.form.set_values_from_shot(**self.args)
 
@@ -266,19 +161,33 @@ class CreateTakeGui(window2.MainWindow):
 
 	def __load():pass
 
+	def GET_SHOTSHIT(self):
+		try:
+			projectname = self.CURRENT_SHOT['projectname']
+			seqname     = self.CURRENT_SHOT['seqname']
+			shotname    = self.CURRENT_SHOT['shotname']
+		except:
+			projectname = self.args['projectname']
+			seqname     = self.args['seqname']
+			shotname    = self.args['shotname']
+		return projectname, seqname, shotname
+
+
 
 	def fetch_takes(self):
 		self.__debug('')
 		from qshot.sql.model import Take
-		self.takes = Take.find(Take.projectname==self.args['projectname'],
-		                       Take.shotname==self.args['shotname'])
+		projectname, seqname, shotname = self.GET_SHOTSHIT()
+
+		self.takes = Take.find(Take.projectname==projectname,
+		                       Take.shotname==shotname)
 		return self.takes
 
 
 	def get_paths(self):
 		self.__debug('')
-		return paths.get_paths(self.args['projectname'], self.args['seqname'],
-		                       self.args['shotname'],
+		projectname, seqname, shotname = self.GET_SHOTSHIT()
+		return paths.get_paths(projectname, seqname, shotname,
 		                       self.form.gui.f_layer.currentText(),
 		                       self.form.gui.f_takenum.value())
 
@@ -342,7 +251,7 @@ class CreateTakeGui(window2.MainWindow):
 			return
 		if not self.form.gui.f_layer.currentText():
 			message = AngryBobby(self, message = 'Please select layer',
-				                 buttons = [' Create take anyway '],
+				                 #buttons = [' Create take anyway '],
 				                 showOk = False,
 				                 #showYes = True,
 				                 showCancel = True)
@@ -482,13 +391,26 @@ class CreateTakeGui(window2.MainWindow):
 		                commit=True)
 		#self.take_saved.emit(take)
 
+	def finish_shoot(self, *x):
+		reply = QtGui.QMessageBox.question(self, 'Finish Shoot',
+				('Do you want to finish shooting %s?\n'
+				 'This will set the Shoot task to final on the shot, \n'
+				 'and set all takes (except omitted ones) to Final.') % self.args['shotname'],
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.No)
+		if reply == QtGui.QMessageBox.Yes:
+			import qshot.programs.dragon.commands as drcommands
+			reload(drcommands)
+			drcommands.finish_shoot(self.args['shot_id'], self)
+
+
 
 import qshot.gui.pages.details as details
 class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
+	signal_finish_shot = QtCore.pyqtSignal()
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
-
 
 	def __init__(self, daddy):
 		self.__debug('')
@@ -532,6 +454,11 @@ class Form(QtCore.QObject, details._FormBase):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
 
+		self.gui.b_copy_path.hide()
+		self.gui.f_status.setDisabled(True)
+		self.gui.shotStatusLabel.setDisabled(True)
+
+
 	def _fill_combos(self):
 		cameras = dragon_config.get_cameras()
 		lenses = dragon_config.get_lenses()
@@ -550,8 +477,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_lens.addItem(x)
 
 
-
-	def clear(self, *x):
+	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():
 			ask = QtGui.QMessageBox.question(self.gui.centralwidget, 'Are you sure?',
 			            ('This will remove all entered data from this take in Qshot.\n'
@@ -572,6 +498,9 @@ class Form(QtCore.QObject, details._FormBase):
 		self.__debug('')
 		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
+		#self.gui.button_publish_take.connect(self.publish_take)
+		self.gui.button_finish_shot.clicked.connect(lambda *x: self.signal_finish_shot.emit())
+
 		def daf(*x):
 			self.DADDY.create_take(create_db=True, create_files=True)
 		self.gui.b_create.clicked[bool].connect(daf)
@@ -594,9 +523,9 @@ class Form(QtCore.QObject, details._FormBase):
 			delayedSignal = qshot.qt.delayedSignalProxy.SignalProxy(
 			                                        widget.lineEdit().textEdited,
 			                                        delay=0.9,
-			                                        slot=oh_but_for_fucks_sake)	
+			                                        slot=oh_but_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
-			
+
 			#import qshot.qt.delayedSignalProxy
 			#widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
 
@@ -633,6 +562,55 @@ class Form(QtCore.QObject, details._FormBase):
 				self.signal_save.emit()
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
 
+
+
+		def dragon_launch(what):
+			if not what:
+				if not self.current_take:
+					what = 'Shot'
+
+			if what=='Shot':
+				path = self.DADDY.get_paths()['scene_dir']
+			else:
+				path = self.DADDY.get_paths()['take_dir']
+
+			if not path.exists():
+				QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
+						                  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
+						                  QtGui.QMessageBox.Ok)
+			else:
+				import subprocess
+				subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
+		self.gui.b_dragon.clicked.connect(dragon_launch)
+
+		import qshot.entities.shot.page.shot_actions as shtac
+		def kill_and_load(*x):
+			#shtac.kill_dragonframe(self.gui.centralwidget)
+			reply = QtGui.QMessageBox.question(widget,
+	                            'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				return
+			os.system("taskkill /im dragonframe.exe /f")
+			dragon_launch('')
+			time.sleep(0.1)
+			# what a joke
+			try:
+				Path(r'C:\Users\joju\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').remove()
+			except Exception as err:
+				print repr(err)
+			dragon_launch('')
+
+		def contextMenuEvent(event):
+			import qshot.qt.qthelpers as qth
+			menu = QtGui.QMenu(self.gui.b_dragon)
+##			action = qth.makeAction(menu, u'Kill Dragon',
+##			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
+			action = qth.makeAction(menu, u"Force Open in Dragonframe",kill_and_load)
+			menu.exec_(event.globalPos())
+		self.gui.b_dragon.contextMenuEvent = contextMenuEvent
 
 	def _handle_commands(self, what):
 		self.__debug('')
@@ -687,6 +665,9 @@ class Form(QtCore.QObject, details._FormBase):
 		# todo: Move all of this up and just use signals
 		# there are lots of other places where we may load the takes from
 		self.takes = self.DADDY.fetch_takes()
+		if not self.takes:
+			# force set to create mode if currently in edit mode
+			self.set_edit_mode('create')
 
 		self.gui.take_combo.blockSignals(True)
 		self.gui.take_combo.clear()
@@ -699,6 +680,10 @@ class Form(QtCore.QObject, details._FormBase):
 	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
 	                         camera_assistant='', status='', thumbnail='',
 	                         shot_length=0, shot_seconds='', **kwargs):
+		self.DADDY.CURRENT_SHOT = locals().copy()
+		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
+		self.DADDY.CURRENT_SHOT.update(kwargs)
+
 		self.__debug('')
 		self._setting_initial_values = True
 		self.gui.label_shotname.setText(shotname)
@@ -707,6 +692,7 @@ class Form(QtCore.QObject, details._FormBase):
 		qth.setValue(self.gui.f_animator, animator, True)
 		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
 		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
+		qth.setValue(self.gui.f_layer, '', True)
 
 		if thumbnail:
 			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
@@ -721,14 +707,19 @@ class Form(QtCore.QObject, details._FormBase):
 
 		if shot_length and shot_seconds:
 			self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
+
+		self.set_path()
+		self.load_takes_in_combo()
 		self._setting_initial_values = False
+
 
 
 	def _set_take_from_combo(self, num):
 		self.__debug('')
 		self._setting_initial_values = True
 		if num==0:
-			self.clear()
+			qth.setValue(self.gui.f_layer, '', True)
+			#self.clear()
 			return
 		take = self.takes[num-1]
 		self.current_take = take
@@ -843,7 +834,6 @@ class Form(QtCore.QObject, details._FormBase):
 			else:
 				qth.setValue(self.gui.f_take_id, None)
 
-
 			self.gui.mode_create.setChecked(True)
 			self.gui.mode_create.clicked.emit(True)
 			del(self.HACKFUCK)
@@ -863,7 +853,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.take_combo.setEnabled(mode=='edit')
 
-		if reload_takes:
+		if reload_takes and mode=='edit':
 			self.load_takes_in_combo()
 		if select_take:
 			#if isinstance(select_take, dict):
@@ -1082,7 +1072,7 @@ BUTTON_STYLESHEET = {
 
 
 if __name__=='__main__':
-	SHOT = {'code': u'q349.9_s001.0',
+	SHOT = {'code': u'q666.6_s666.6',
 	        'entity_type': 'Shot',
 	        'cut_duration': 24,
 	        'cut_in': 0,
@@ -1091,7 +1081,7 @@ if __name__=='__main__':
 	        'edit_in': 0,
 	        'edit_out': 23,
 	        'has_dialogue': True,
-	        'id': 20145,
+	        'id': 22128,
 	        'project': {'code': u'solan2',
 	                    'id': 409,
 	                    'name': u'Solan og Ludvig 2',
@@ -1115,11 +1105,13 @@ if __name__=='__main__':
 	                                    'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_thumbnail_%i.jpg',
 	                                    'sizes': [64, 128, 240, 320, 512, 720]}}}
 	import qshot.programs.dragon.commands as take_commands
-	#ARGS = take_commands.extract_args_from_shot(SHOT)
+	ARGS = {}
+	if 'qshot-dev' in __file__:
+		ARGS = take_commands.extract_args_from_shot(SHOT)
 
 	from qshot.qt.darkscheme import applyScheme
 
-	window = CreateTakeGui()
+	window = CreateTakeGui(**ARGS)
 	applyScheme(window)
 	window.show()
 	sys.exit(app.exec_())

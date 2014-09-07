@@ -200,7 +200,7 @@
                   <widget class="QPushButton" name="button_create_take">
                    <property name="minimumSize">
                     <size>
-                     <width>80</width>
+                     <width>60</width>
                      <height>30</height>
                     </size>
                    </property>
@@ -226,7 +226,11 @@ QPushButton::pressed {
  }</string>
                    </property>
                    <property name="text">
-                    <string>Create Takes</string>
+                    <string>QTake</string>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>../../icons/icons/film/camera_negative.png</normaloff>../../icons/icons/film/camera_negative.png</iconset>
                    </property>
                   </widget>
                  </item>
