@@ -229,14 +229,14 @@ class SideBar(sidebar.SideBar):
 				filters['conditions']['conditions'].extend(quick_conditions)
 			return filters
 
-
-		if 'qshot-dev' in __file__ and self.config_page['page_type']=='Shot':
-			filters = solan_lalala(filters)
-		elif self.config_page['page_type']=='Shot':
-			try:
+		if self.config_page['page_type']=='Shot' and self.config_page['project']['code']=='solan2':
+			if 'qshot-dev' in __file__:
 				filters = solan_lalala(filters)
-			except:
-				pass
+			elif self.config_page['page_type']=='Shot':
+				try:
+					filters = solan_lalala(filters)
+				except:
+					pass
 
 		if not filters['conditions']['conditions']:
 			del(filters['conditions'])

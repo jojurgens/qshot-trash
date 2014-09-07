@@ -1587,12 +1587,31 @@ class EntityPage(object):
 
 
 	def cmd_thumbnail_command(self, what):
-		if what=='clear':
+		if what in ('clear', 'clear_thumbnail'):
 			entities = self.get_selected_entities()
 			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
 			print 'RELOAD thumbnail_scratch'
 			reload(thumbnail_scratch)
 			thumbnail_scratch.clear_thumbnails(self, entities)
+
+		if what=='clear_filmstrip':
+			entities = self.get_selected_entities()
+			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+			print 'RELOAD thumbnail_scratch'
+			reload(thumbnail_scratch)
+			thumbnail_scratch.clear_filmstrip(self, entities)
+
+##		if 'rotate' in what:
+##			degrees = 90
+##			if what=='rotate_minus_90':
+##				degrees = -90
+##			if what=='rotate_180':
+##				degrees = -90
+##			entities = self.get_selected_entities()
+##			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+##			print 'RELOAD thumbnail_scratch'
+##			reload(thumbnail_scratch)
+##			thumbnail_scratch.refresh_thumbnails(self, entities, fit, rotate=-90)
 
 		elif what=='refresh':
 			self.cmd_refresh_thumbnails()
