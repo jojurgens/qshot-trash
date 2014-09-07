@@ -1,10 +1,11 @@
+from socket import gethostname
 from qshot import Path, ArgumentError
 from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 if SYMLINK:
 	DRIVE = SYMLINK
 else:
 	DRIVE = FEATURE
-LOCALDIR = 'c:/QVISTEN/solan2/shooting'
+LOCALDIR = 'c:/solan2/footage/shooting/%s' % gethostname()
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -17,7 +18,7 @@ def get_solan_audio(projectname, seqname, shotname):
 
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1,
-              dragon_only=False, local=False, **swallow):
+              dragon_only=False, local_shoot=False, **swallow):
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
@@ -50,11 +51,6 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['output_comp']   = '{output_comp_root}/v%03d'.format(**args)
 	args['plate_root']    = '{shot_dir}/plate'.format(**args)
 
-	if TAKES_IN_SHOTDIR:
-		args['root']      = '{shot_dir}/take'.format(**args)
-	else:
-		args['root']      = '{seq_dir}/takes'.format(**args)
-
 # qvisten pipeline specific
 # editorial/audio
 	args['editorial_root'] = '{project_root}/editorial'.format(**args)
@@ -64,10 +60,16 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
+	# dragom scenefolder root
+	if local_shoot:
+		args['root'] = LOCALDIR
+	elif TAKES_IN_SHOTDIR:
+		args['root']      = '{shot_dir}/take'.format(**args)
+	else:
+		args['root']      = '{seq_dir}/takes'.format(**args)
 
 	# general dragon stuff
 	args['scene_dir']      = '{root}/{scene_name}.dgn'.format(**args)
-
 
 	if layer:
 		args['take_name']  = '{layer}-t{takenum:01d}'.format(**args)
@@ -222,44 +224,76 @@ if __name__=='__main__':
 	paths = get_paths('solan2', 'q004.0', 'q004.0_s001.0')
 	for k in sorted(paths.keys()):
 		print k.ljust(15),paths[k]
-	EXPECT = {'audio_dir': u'C:/qvisten/solan2/editorial/sequences/q004.0/audio',
-	          'audio_seq': u'C:/qvisten/solan2/editorial/sequences/q004.0/audio/q004.0_v001.wav',
-	          'audio_shot': u'C:/qvisten/solan2/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav',
-	          'backup_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_backup',
-	          'comp_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/comp',
-	          'editorial_dir': u'C:/qvisten/solan2/editorial/sequences/q004.0/',
-	          'editorial_root': u'C:/qvisten/solan2/editorial',
-	          'exposure_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1',
-	          'exposure_name': 'q004-0_s001-0_1_X1',
-	          'exposure_num': 1,
-	          'feed_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed',
-	          'footage_dir': u'C:/qvisten/solan2/footage',
-	          'frame': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1/q004-0_s001-0_1_X1_%04d.%s',
-	          'frame_feed': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/feed_s001-0_1_X1_%04d.%s',
-	          'frame_feed_name': 'feed_s001-0_1_X1_%04d.%s',
-	          'frame_hq': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq/q004-0_s001-0_1_X1_%04d.%s',
-	          'frame_name': 'q004-0_s001-0_1_X1_%04d.%s',
-	          'hq_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq',
-	          'output_comp': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d',
-	          'output_comp_root': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/output_comp',
-	          'plate_root': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/plate',
-	          'project_root': u'C:/qvisten/solan2',
-	          'projectname': 'solan2',
-	          'root': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take',
-	          'scene_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn',
-	          'scene_name': 'q004-0_s001-0',
-	          'seq_dir': u'C:/qvisten/solan2/footage/q004.0',
-	          'seqname': 'q004.0',
-	          'shot_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0',
-	          'shot_shortname': 's001-0',
-	          'take_dir': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1',
-	          'take_name': '1',
-	          'xml': u'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/take.xml',
-	          'xsheet': u'C:/qvisten/solan2/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml',
-	          'xsheet_dir': u'C:/qvisten/solan2/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0',
-	          'xsheet_root': u'C:/qvisten/solan2/footage/q004.0/xsheets',
-	          'local': False}
+	EXPECT = {
+	          'exposure_num':     1,
+	          'projectname':      'solan2',
+	          'scene_name':       'q004-0_s001-0',
+	          'seqname':          'q004.0',
+	          'shot_shortname':   's001-0',
+	          'take_name':        '1',
+	          'audio_dir':        'C:/qvisten/solan2/editorial/sequences/q004.0/audio',
+	          'audio_seq':        'C:/qvisten/solan2/editorial/sequences/q004.0/audio/q004.0_v001.wav',
+	          'audio_shot':       'C:/qvisten/solan2/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav',
+	          'comp_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/comp',
+	          'editorial_dir':    'C:/qvisten/solan2/editorial/sequences/q004.0/',
+	          'editorial_root':   'C:/qvisten/solan2/editorial',
+	          'exposure_name':    'q004-0_s001-0_1_X1',
+	          'footage_dir':      'C:/qvisten/solan2/footage',
+	          'frame_feed_name':  'feed_s001-0_1_X1_%04d.%s',
+	          'frame_name':       'q004-0_s001-0_1_X1_%04d.%s',
+	          'output_comp':      'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d',
+	          'output_comp_root': 'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/output_comp',
+	          'plate_root':       'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/plate',
+	          'project_root':     'C:/qvisten/solan2',
+	          'seq_dir':          'C:/qvisten/solan2/footage/q004.0',
+	          'shot_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0',
+	          'xsheet':           'C:/qvisten/solan2/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml',
+	          'xsheet_dir':       'C:/qvisten/solan2/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0',
+	          'xsheet_root':      'C:/qvisten/solan2/footage/q004.0/xsheets'}
+	EXPECT_GLOBAL = {
+	          'root':             'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take',
+	          'scene_dir':        'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn',
+	          'take_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1',
+	          'backup_dir':       'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_backup',
+	          'exposure_dir':     'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1',
+	          'feed_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed',
+	          'frame':            'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1/q004-0_s001-0_1_X1_%04d.%s',
+	          'frame_feed':       'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/feed_s001-0_1_X1_%04d.%s',
+	          'frame_hq':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq/q004-0_s001-0_1_X1_%04d.%s',
+	          'hq_dir':           'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq',
+	          'xml':              'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/take.xml',
+	          'local_shoot':      False
+	}
+	EXPECT_LOCAL = {
+	          'root':             LOCALDIR,
+	          'scene_dir':        LOCALDIR+'/q004-0_s001-0.dgn',
+	          'take_dir':         LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1',
+	          'backup_dir':       LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_backup',
+	          'exposure_dir':     LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1',
+	          'feed_dir':         LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed',
+	          'frame':            LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1/q004-0_s001-0_1_X1_%04d.%s',
+	          'frame_feed':       LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/feed_s001-0_1_X1_%04d.%s',
+	          'frame_hq':         LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq/q004-0_s001-0_1_X1_%04d.%s',
+	          'hq_dir':           LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq',
+	          'xml':              LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/take.xml',
+	          'local_shoot':      True
+	}
 
 	for k,v in paths.items():
-		assert v == EXPECT[k], k
-	k
+		if k in EXPECT:
+			assert v == EXPECT[k], k
+		elif k in EXPECT_GLOBAL:
+			assert v == EXPECT_GLOBAL[k], k
+		else:
+			raise Exception('you whore')
+
+	paths = get_paths('solan2', 'q004.0', 'q004.0_s001.0', local_shoot=True)
+	for k in sorted(paths.keys()):
+		print k.ljust(15),paths[k]
+	for k,v in paths.items():
+		if k in EXPECT:
+			assert v == EXPECT[k], k
+		elif k in EXPECT_LOCAL:
+			assert v == EXPECT_LOCAL[k], k
+		else:
+			raise Exception('you whore')
