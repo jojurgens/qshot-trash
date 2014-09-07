@@ -6,7 +6,8 @@ class Box(QtGui.QFrame):
 	signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
 
-	def __init__(self, parent, what, values=None, height=None, show_count=False, lazy=False):
+	def __init__(self, parent, what, values=None, height=None,
+	             show_count=False, lazy=False):
 		super(Box, self).__init__(parent)
 		assert isinstance(what, basestring)
 		self.DATA = self.__dict__
@@ -70,6 +71,7 @@ class Box(QtGui.QFrame):
 
 
 	def has_filters(self):
+		raise Exception('The has_filters method must be implemented on the subclass')
 		filters = filters or self.get_filters()
 
 

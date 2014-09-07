@@ -55,7 +55,7 @@ class Page(EntityPage):
 		self.load_image()
 
 		self.gui.button_change_picture.clicked[bool].connect(
-		    lambda *x: self.set_picture(*x))
+		    lambda *x: self.set_picture())
 		self.gui.pushButton.clicked[bool].connect(
 		    lambda *x: self.cmd_open_dir(*x))
 

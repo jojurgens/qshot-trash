@@ -127,23 +127,24 @@ CONFIG = {
 }
 
 
-TIME_OF_DAY = ['Dawn',
-               'Soft Sunrise',
-               'Sunrise',
-               'Morning',
-               'Noon',
-               'Day',
-               'Day, sunshine',
-               'Day, cloudy',
-               'Day, dark',
-               'Low Sun',
-               'Afternoon',
-               'Sunset',
-               'Evening',
-               'Night']
-_tits_of_day = sqh.execute("SELECT time_of_day FROM shot WHERE projectname='solan2'"
-                          "AND time_of_day NOT IN %s GROUP BY time_of_day" % str(tuple(TIME_OF_DAY)))
-TIME_OF_DAY.extend([x['time_of_day'] for x in _tits_of_day])
+##TIME_OF_DAY = ['Dawn',
+##               'Soft Sunrise',
+##               'Sunrise',
+##               'Morning',
+##               'Noon',
+##               'Day',
+##               'Day, sunshine',
+##               'Day, cloudy',
+##               'Day, dark',
+##               'Low Sun',
+##               'Afternoon',
+##               'Sunset',
+##               'Evening',
+##               'Night']
+_tits_of_day = sqh.execute("SELECT time_of_day FROM shot "
+                           "WHERE projectname='solan2' "
+                           "GROUP BY time_of_day")
+TIME_OF_DAY = [x['time_of_day'] for x in _tits_of_day]
 
 # ------------------------------------------------------------------------------
 
