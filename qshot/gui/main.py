@@ -1537,6 +1537,17 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
+		if qshot.LOCATION == 'grini':
+			self.pageLink_Overview.hide()
+			self.pageLinkSep_Overview.hide()
+			self.pageLink_MyTasks.hide()
+			self.pageLinkSep_Task_2.hide()
+			self.pageLinkSep_Pages.hide()
+			self.pageLink_Pages.hide()
+			self.pageLink_Version.hide()
+			self.pageLinkSep_Version.hide()
+
+
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
