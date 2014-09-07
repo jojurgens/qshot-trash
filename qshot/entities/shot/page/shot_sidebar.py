@@ -194,6 +194,8 @@ class SideBar(sidebar.SideBar):
 			filters['sequences'] = sequences
 		if linked_tasks:
 			filters['linked'] = {'Task': linked_tasks}
+		del(linked_tasks)
+
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		filters['conditions'] = {'operator': 'all', 'conditions': []}
@@ -207,32 +209,32 @@ class SideBar(sidebar.SideBar):
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
-##		def solan_lalalalala():
-##			ff = self.boxes['quickfilters'].get_filters()
-##			if ff:
-##				filters['conditions']['conditions'].extend(ff)
-##			if self.SOLAN_QUCKLINK_HACK=='date_search':
-##				filters['conditions']['conditions'].append(
-##				    ['sched_date','is',self.solan_quickLinks.dateEdit.date().toPyDate()])
-##			elif self.SOLAN_QUCKLINK_HACK:
-##				filters['conditions']['conditions'].append(
-##				    ['SOLAN_QUCKLINK_HACK','is',self.SOLAN_QUCKLINK_HACK])
-##				#self.SOLAN_QUCKLINK_HACK  = None
-##			unit = self.solan_quickLinks.unitCombo.currentIndex()
-##			if unit:
-##				filters['conditions']['conditions'].append(
-##				    ['sched_unit','is',unit])
+
+		def solan_lalala(filters):
+			ff = self.boxes['quickfilters'].get_filters()
+			quick_conditions = []
+			for c in ff:
+				if c[0] == 'SOLAN_STATUS_HACK':
+					status = c
+					filters['linked'] = {'Task': {
+					    'conditions': [{'conditions': [['status', 'is', status[2]],
+					                                   ['step', 'is', 'shoot'],
+					                                   ['projectname', 'is', u'solan2'],
+					                                   ['link_type', 'is', 'Shot']],
+					                    'operator': 'and'}],
+					    'operator': 'all'}}
+				else:
+					quick_conditions.append(c)
+			if quick_conditions:
+				filters['conditions']['conditions'].extend(quick_conditions)
+			return filters
 
 
 		if 'qshot-dev' in __file__ and self.config_page['page_type']=='Shot':
-			ff = self.boxes['quickfilters'].get_filters()
-			if ff:
-				filters['conditions']['conditions'].extend(ff)
+			filters = solan_lalala(filters)
 		elif self.config_page['page_type']=='Shot':
 			try:
-				ff = self.boxes['quickfilters'].get_filters()
-				if ff:
-					filters['conditions']['conditions'].extend(ff)
+				filters = solan_lalala(filters)
 			except:
 				pass
 
@@ -797,9 +799,11 @@ class DateEdit(QtGui.QDateEdit):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
+	#signal_change_task_status = QtCore.Signal(str)
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
 		self.date_filter = None
+		self.status = []
 
 
 	def build(self):
@@ -825,15 +829,17 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 		BUTTON = True
 		if BUTTON:
-			cb = QtGui.QPushButton('Shooting')
-			cb.setCheckable(True)
-			cb.setIcon(qicons2.shotgun.ip.getQIcon())
-			firstRow.addWidget(cb)
+			b = self.status_ip = QtGui.QPushButton('Shooting')
+			b.setCheckable(True)
+			b.clicked.connect(lambda *x: self._on_status_changed('ip'))
+			b.setIcon(qicons2.shotgun.ip.getQIcon())
+			firstRow.addWidget(b)
 
-			cb = QtGui.QPushButton('Apr/Final')
-			cb.setCheckable(True)
-			cb.setIcon(qicons2.qshot.sg_task.getQIcon())
-			firstRow.addWidget(cb)
+			b = self.status_apr_fin = QtGui.QPushButton('Apr/Final')
+			b.setCheckable(True)
+			b.clicked.connect(lambda *x: self._on_status_changed('apr/final'))
+			b.setIcon(qicons2.qshot.sg_task.getQIcon())
+			firstRow.addWidget(b)
 
 		else:
 			from qshot.configg.colors.dark import CHECKBOX
@@ -846,6 +852,14 @@ class SolanQuickLinks(sidebar_box2.Box):
 			cb.setIcon(qicons2.qshot.sg_task.getQIcon())
 			firstRow.addWidget(cb)
 			cb.setStyleSheet(CHECKBOX)
+
+	def _on_status_changed(self, *x):
+		self.status = []
+		if self.status_ip.isChecked():
+			self.status = ['ip']
+		if self.status_apr_fin.isChecked():
+			self.status.extend(['apr','fin'])
+		self.signal_box2_changed.emit(object)
 
 
 	def _biild_unit_combo(self):
@@ -924,7 +938,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 			else:
 				label._currentColor = None
 			label.setText()
-		self.signal_box2_changed.emit(self)
+		self.signal_box2_changed.emit(object)
 
 	def get_filters(self):
 		filters = []
@@ -932,10 +946,29 @@ class SolanQuickLinks(sidebar_box2.Box):
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
 		if self.unitCombo.currentIndex():
 			filters.append(['sched_unit', 'is', self.unitCombo.currentIndex()])
+		if self.status:
+			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
 		return filters
 
 	def has_filters(self):
 		return len(self.get_filters()) > 0
+
+	def clear_selection(self, blockSignals=False):
+		self.status = []
+		self.date_filter = None
+		self.status_ip.blockSignals(True)
+		self.status_ip.setChecked(False)
+		self.status_ip.blockSignals(False)
+		self.status_apr_fin.blockSignals(True)
+		self.status_apr_fin.setChecked(False)
+		self.status_apr_fin.blockSignals(False)
+
+		qth.setValue(self.unitCombo, '', True)
+		for l in self.labels.values():
+			l._currentColor = None
+			l.setText()
+		if not blockSignals:
+			self.signal_box2_changed.emit(object)
 
 
 
