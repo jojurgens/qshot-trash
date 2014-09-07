@@ -7,18 +7,36 @@ def solan_quicklink(shot_query, condition):
 	import datetime as dt
 	from qshot.api.query import get_days_in_week
 
-	when = condition[2]
-	if when=='today':
+	what = condition[2]
+	if what in ('monday','tuesday','wed','wednesday','thursday','friday','saturday','sunday'):
+		monday = get_days_in_week()[0]
+		days_in_week = {}
+		for i in range(7):
+			d = monday + dt.timedelta(i)
+			days_in_week[d.strftime('%A').lower()] = d
+			days_in_week[d.strftime('%a').lower()] = d
+		shot_query = shot_query.filter(m.Shot.sched_date == days_in_week[what].strftime('%Y-%m-%d'))
+		return shot_query
+
+	if what=='today':
 		today = dt.datetime.now().strftime('%Y-%m-%d')
 		shot_query = shot_query.filter(m.Shot.sched_date== today)
-	elif when=='this_week':
+
+	elif what=='tomorrow':
+		tomorrow = dt.date.today() + dt.timedelta(days=1)
+		shot_query = shot_query.filter(m.Shot.sched_date == tomorrow.strftime('%Y-%m-%d'))
+
+	elif what in ('prev_week','previous_week'):
+		days = get_days_in_week(offset=-1)
+		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+
+	elif what=='this_week':
 		days = get_days_in_week()
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
 		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
-	elif when=='tomorrow':
-		tomorrow = dt.date.today() + dt.timedelta(days=1)
-		shot_query = shot_query.filter(m.Shot.sched_date == tomorrow.strftime('%Y-%m-%d'))
-	elif when=='next_week':
+
+	elif what=='next_week':
 		days = get_days_in_week(offset=1)
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
 		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
