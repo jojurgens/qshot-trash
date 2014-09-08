@@ -97,6 +97,9 @@ class Page(shot_page.Page):
 	def show_create_gui2(self, shot): # decrepate
 		if CONFIG.reload_dragon:
 			reload(take_actions)
+		if shot == {}:
+			shots = self.get_selected_entities(quiet=True)
+			shot = shots[0] if shots else None
 		gui = take_actions.show_create_gui__receive_shot_arg(self.widget, self, shot)
 
 		#self.DADDY._take_guis.append(weakref.pro	xy(gui))

@@ -66,7 +66,12 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
 ##							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
-				qth.makeAction(self, 'Schedule...', self.show_scedule, qicons2.view.calendar.getQIcon())
+				qth.makeAction(self, 'Qtake... DOESNT WORK!',
+				               lambda *x: parent.signal_command.emit('create_take', {}),
+				               qicons2.film.camera_negative)
+				qth.makeAction(self, 'Schedule...',
+				               self.show_scedule,
+				               qicons2.view.calendar.getQIcon())
 
 			def show_scedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule
