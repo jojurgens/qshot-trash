@@ -16,6 +16,7 @@ from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
+import qshot.icons2 as qicons2
 
 WEEKS = range(1,45)
 UNITS = range(1,12)
@@ -57,6 +58,8 @@ class ScheduleBoard(QWidget):
 		super(ScheduleBoard, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.currentWeek = None
+		self.setWindowTitle('TinyBoard')
+		self.setWindowIcon(qicons2.view.calendar_color.getQIcon())
 
 		layout = QHBoxLayout(self)
 		nada(self, layout)
@@ -141,6 +144,7 @@ class UnitColumn(QWidget):
 		self.weekCombo = QtGui.QComboBox()
 		for week in WEEKS:
 			self.weekCombo.addItem('Week %i'%week)
+		#self.weekCombo.setCurrentIndex(1)
 		layout.addWidget(self.weekCombo)
 
 		for unit in UNITS:

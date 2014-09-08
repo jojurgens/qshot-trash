@@ -194,8 +194,13 @@ QPushButton::pressed {
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
-			self.hide()
-		super(QLaunch, self).keyPressEvent(event)
+			if self._standalone:
+				pass
+				#sys.exit(0)
+			else:
+				self.hide()
+		else:
+			super(QLaunch, self).keyPressEvent(event)
 
 
 	def _launch_qshot(self, *x):
