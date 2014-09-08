@@ -1016,7 +1016,7 @@ class EntityPage(object):
 					self.clear_subtabs()
 				except Exception as err:
 					print 'ERROR: self.clear_subtabs', err
-			self.widget.signal_set_window_title.emit('') # todo: not if subtab
+			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			if CONFIG.process_events:
 				self.__debug('EntityPage.clear > processEvents start')
