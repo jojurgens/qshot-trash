@@ -152,7 +152,7 @@ class Grid(object):
 				#self.CONTROLLER.clear()
 				return
 			self._load_progressively(self.page_type, filters)
-		if self.page_type == 'Asset':
+		elif self.page_type == 'Asset':
 			self._load_progressively(self.page_type, filters)
 
 		else:
