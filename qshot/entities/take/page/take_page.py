@@ -65,8 +65,8 @@ class Page(shot_page.Page):
 		pass
 
 	def _command_delegator(self, what, args):
-		if what=='show_qtake':
-			self.show_qtake()
+##		if what=='show_qtake':
+##			self.show_qtake()
 		if what=='edit':
 			self.show_edit_gui()
 		elif what=='quick_create_take':
@@ -111,10 +111,10 @@ class Page(shot_page.Page):
 		gui = take_actions.show_edit_gui(self)
 
 	def show_qtake(self):
-		gui = take_actions.show_QTAKE___edit_or_create(self, noisy=True)
-		self._create_take_guis.append(object)
-		import weakref
-		self._create_take_guis.append(weakref.proxy(gui))
-		if gui is False:
-			self.cmd_create()
+		take_actions.show_qtake__called_from_takepage(self, noisy=True)
+##		self._create_take_guis.append(object)
+##		import weakref
+##		self._create_take_guis.append(weakref.proxy(gui))
+##		if gui is False:
+##			self.cmd_create()
 

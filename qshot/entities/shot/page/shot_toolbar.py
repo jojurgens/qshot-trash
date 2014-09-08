@@ -67,7 +67,8 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
 				qth.makeAction(self, 'Qtake... DOESNT WORK!',
-				               lambda *x: parent.signal_command.emit('create_take', {}),
+				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
+				                                                     {'called_from': 'shot toolbar'}),
 				               qicons2.film.camera_negative)
 				qth.makeAction(self, 'Schedule...',
 				               self.show_scedule,
