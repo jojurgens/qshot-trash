@@ -117,7 +117,7 @@ class QLaunch(_base):
 		self.b_tearoff.clicked.connect(self.tearoff)
 
 	def _setup_app_buttons(self):
-			for thing in ('qshot','qtake','status',
+			for thing in ('qshot','qtake','status', 'schedule',
 					      'moviedrop', 'create_project', 'qsubmit',
 					      'maya', 'maya_knutsen',
 					      'rv','hiero', 'dragonframe',
@@ -194,8 +194,13 @@ QPushButton::pressed {
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
-			self.hide()
-		super(QLaunch, self).keyPressEvent(event)
+			if self._standalone:
+				pass
+				#sys.exit(0)
+			else:
+				self.hide()
+		else:
+			super(QLaunch, self).keyPressEvent(event)
 
 
 	def _launch_qshot(self, *x):
@@ -204,6 +209,10 @@ QPushButton::pressed {
 
 	def _launch_qtake(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
+		if not self._standalone: self.hide()
+
+	def _launch_schedule(self, *x):
+		os.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_status(self, *x):

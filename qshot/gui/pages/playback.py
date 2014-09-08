@@ -180,8 +180,7 @@ class PlaybackMixin(object):
 
 			if self.projectname in ('solan2_animatic','solan2_animatic2'): # solan quicktime hack
 				options, playlist =\
-				    rv.get_playlist_from_shotlist(self, entities,
-				                                  quicktime_TEMP_HACK=True)
+				    rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
 				playlist
 
 			elif self.page_type=='Task':
@@ -208,7 +207,11 @@ class PlaybackMixin(object):
 					else:
 						message = 'None of the current shots have associated image sequences. '
 
-					message += '\nChanging to a different pipeline step may help'
+					message += '\nChanging to a different pipeline step may help.'
+
+					if options['format'] == 'fullres':
+						message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
+						            'dpx/exr footage exists for this shot. Try switching to Proxy.')
 					self.show_error(message, 'No footage found')
 					return
 

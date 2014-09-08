@@ -2,7 +2,7 @@ import re
 import qshot.sql.model as m
 
 
-
+# 2.2.7-hotfix
 def solan_quicklink(shot_query, condition):
 	import datetime as dt
 	from qshot.api.query import get_days_in_week

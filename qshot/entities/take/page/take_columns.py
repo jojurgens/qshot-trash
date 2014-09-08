@@ -84,6 +84,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('aspect',          '',         'str',         True,  {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
 		    ('image_quality',   '',         'str',         True,  {'columnGroup': 'Camera', 'hidden':True}),
 
+		    ('local_shoot',     '',         'bool',         False,  {'hidden':True}),
+		    ('moved',           '',         'bool',         False,  {'hidden':True}),
+		    ('machine',         '',         'str',          False,  {'hidden':True}),
+
 		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,
 		                                                         'lineBreaks': True}),

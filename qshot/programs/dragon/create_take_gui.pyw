@@ -14,7 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.0.2'
+VERSION = '1.0.3'
 
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
@@ -189,7 +189,8 @@ class CreateTakeGui(window2.MainWindow):
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 		return paths.get_paths(projectname, seqname, shotname,
 		                       self.form.gui.f_layer.currentText(),
-		                       self.form.gui.f_takenum.value())
+		                       self.form.gui.f_takenum.value(),
+		                       local_shoot=dragon_config.LOCAL_SHOOT)
 
 
 ##	def get_takedata(self):

@@ -38,15 +38,16 @@ def find_takes(shots):
 	for shot in shots: # shot = shits[0]
 		#shot = shot.copy()
 		#shot['shotname'] = shot.pop('code') # code/shotname is handled by get_paths()
-		paths = take_paths.get_paths(**shot)
-		if paths['scene_dir'].exists():
-			takedirs = paths['scene_dir'].dirs()
-			for takedir in takedirs: # takedir = takedirs[0]
-				try:
-					takedata = take_paths.resolve_takedata_from_path(takedir)
-				except:
-					continue
-				scan_takedir(takedata)
+		for local_shoot in (True,False):
+			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
+			if paths['scene_dir'].exists():
+				takedirs = paths['scene_dir'].dirs()
+				for takedir in takedirs: # takedir = takedirs[0]
+					try:
+						takedata = take_paths.resolve_takedata_from_path(takedir)
+					except:
+						continue
+					scan_takedir(takedata)
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
@@ -79,6 +80,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
 	            created = True,
+	            local_shoot = takedata['local_shoot']
 	            #exposure_num = takedata['exposure_num']
 	            )
 
