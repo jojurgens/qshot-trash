@@ -19,6 +19,8 @@ def get_solan_audio(projectname, seqname, shotname):
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1,
               dragon_only=False, local_shoot=False, **swallow):
+	if not local_shoot:
+		local_shoot
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
@@ -60,7 +62,7 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
-	# dragom scenefolder root
+	# dragon scenefolder root
 	if local_shoot:
 		args['root'] = LOCALDIR
 	elif TAKES_IN_SHOTDIR:
@@ -182,6 +184,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 		takenum = 0
 		code = shotname + '_xsheet'
 		name = code
+	local_shoot = 'shooting' in takedir
 	return locals()
 
 
