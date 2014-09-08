@@ -64,6 +64,8 @@ def update(take,
 ##           path_root    = qshot.NO_VALUE,
            audio        = qshot.NO_VALUE,
            audio_offset = qshot.NO_VALUE,
+           local_shoot  = qshot.NO_VALUE,
+           moved        = qshot.NO_VALUE,
            _thumbnail   = qshot.NO_VALUE,
 ##           xml          = qshot.NO_VALUE,
            commit = True):
@@ -84,7 +86,7 @@ def update(take,
 ##			print "    %s = '%s' (was '%s')" % (k, v, getattr(take, k))
 			changed.append([take, k, v])
 			setattr(take, k, v)
-			
+
 	if commit:
 		take.commit()
 	return take

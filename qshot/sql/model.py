@@ -949,6 +949,8 @@ class Take(_b.EntityBase, DeclarativeBase,
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
+	local_shoot   = sq.Column(sq.Boolean)
+	moved         = sq.Column(sq.Boolean)
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 
