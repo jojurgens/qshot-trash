@@ -107,7 +107,8 @@ def show_gui(layer='anim2', takenum=2):
 		path_tpl = ('{drive}{projectname}/footage/{seqname}/shots/{shotname}/'
 		             'take/{scenename}.dgn/'
 		             '{scenename}_Take_{layer}-t{takenum}')
-		assert path == path_tpl.format(**values)
+		if path != path_tpl.format(**values):
+			print 'LOCAL SHOOT?'
 		#print path,'\n', path_tpl.format(**values)
 
 		expect = {'animator': u'Bobby',
@@ -214,7 +215,7 @@ def scan_take(values=None, expect_take_values=None):
 
 def assert_gui_value(gui, code, value):
 	widget = getattr(gui, code)
-	assert qth.getValue(widget) == value
+	assert qth.getValue(widget) == value, code
 
 
 def assert_dicts_equal(first, second):
