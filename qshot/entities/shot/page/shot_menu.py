@@ -77,7 +77,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    icon = qicons2.apps.quicktime)
 
 
-
 	def open_version_folders(self, versions):
 		# todo: move to cmd_open_dir?
 		if len(versions)>10:
@@ -111,12 +110,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		reload(thumb)
 		thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
 
+
 	def scan_versions(self):
 		import qshot.gui.misc
 		qshot.gui.misc.scan_versions(self.selected)
 		self.signal_show_message.emit('info', 'Searching',
 	                    ('Searching for renders. \n'
 	                     'Refresh the shotlist when the command window closes'))
+
 
 	def setup_path_actions(self):
 		self.__debug('')

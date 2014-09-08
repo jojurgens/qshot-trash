@@ -49,7 +49,8 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			return
 
 		self.toolbutton = butt = qwidgets.FlatHoverButt(self,
-		                                                icon=qicons2.actions.hammer_wrench_20x16.getQIcon())
+		                        #icon=qicons2.icons.tango_preferences_system.getQIcon())
+		                        icon=qicons2.actions.config.getQIcon())
 		self.mainLayout.addWidget(self.toolbutton)
 
 		class Menu(QtGui.QMenu):
@@ -66,7 +67,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
 ##							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
-				qth.makeAction(self, 'Qtake... DOESNT WORK!',
+				qth.makeAction(self, 'Qtake...',
 				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
 				                                                     {'called_from': 'shot toolbar'}),
 				               qicons2.film.camera_negative)

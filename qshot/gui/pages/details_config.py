@@ -144,7 +144,7 @@ CONFIG = {
 _tits_of_day = sqh.execute("SELECT time_of_day FROM shot "
                            "WHERE projectname='solan2' "
                            "GROUP BY time_of_day")
-TIME_OF_DAY = [x['time_of_day'] for x in _tits_of_day]
+TIME_OF_DAY = [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
 # ------------------------------------------------------------------------------
 

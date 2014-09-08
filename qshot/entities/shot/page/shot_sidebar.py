@@ -889,7 +889,6 @@ class SolanQuickLinks(sidebar_box2.Box):
 		self.labels = {}
 		import datetime as dt
 		today = dt.datetime.now().strftime('%A').lower()
-		today = 'friday'
 
 		for code, name in [('monday','Monday'),
 		                   ('tuesday','Tuesday'),

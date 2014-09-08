@@ -231,14 +231,14 @@ class CompletionTextEdit(Qg.QTextEdit):
 		else:
 			self.setStyleSheet('')
 		self.dirty = state
-		
+
 	def hasChanged(self):
 		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
 		if self.getValue() in ('',None) and self._defaultValue in ('',None):
 			return False
 		return self.getValue() != self._defaultValue
-		
-		
+
+
 	def afterSave(self, value):
 		self._defaultValue = value
 		self.setDirty(False)

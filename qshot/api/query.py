@@ -113,7 +113,7 @@ decrepated from __init__
 
 """
 
-PRINT = True
+PRINT = False
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
