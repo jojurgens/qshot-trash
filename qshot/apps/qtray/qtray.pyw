@@ -246,7 +246,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
-		systray_icon = qicons.qvistenIcons.qvistenGreen
+		#systray_icon = qicons.qvistenIcons.qvistenGreen
 		return systray_icon
 
 

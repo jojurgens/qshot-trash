@@ -673,7 +673,7 @@ class PlayList(sdict):
 	def set_shot_audio(self, cut):
 		self.__debug('')
 		# todo: Why is tyhis called when using sessions?
-		if 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
+		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 		
 		# solan audio hack
