@@ -199,13 +199,13 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Version
 		if page_type in ('Shot', 'Task', 'Take'):
-			if page_type=='Shot' and SOLAN:
-				pass
-			else:
-				self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
-				ADD_TAB(self.tabs['Version'],
-					    qicons.shotgun.Version.getQIcon(),
-					    "Versions")
+			#if page_type=='Shot' and SOLAN:
+			#	pass
+			#else:
+			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
+			ADD_TAB(self.tabs['Version'],
+		            qicons.shotgun.Version.getQIcon(),
+		            "Versions")
 
 		# Shot > Take/Shotcards
 		if page_type == 'Shot':
