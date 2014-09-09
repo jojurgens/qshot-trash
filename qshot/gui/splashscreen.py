@@ -35,7 +35,7 @@ else:
 		def showMessage(self, message, really_show=False):
 
 			if really_show:
-				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.white)
+				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.gray)
 
 			# add time passed since LAST record was added
 			tm = time.time()
