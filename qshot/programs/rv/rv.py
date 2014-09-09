@@ -180,7 +180,10 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			v = take.versions[-1]#.extract()
 			# silly billy 2014-06-13: normally offset is negative, but on takes
 			# it is positive. This needs mega improve, man
-			audio_offset_hack = take.audio_offset * -1
+			if take.audio_offset:
+				audio_offset_hack = take.audio_offset * -1
+			else:
+				audio_offset_hack = 0
 			playback_shots.append({
 			    '_entity': take,
 			    '_version':v,
