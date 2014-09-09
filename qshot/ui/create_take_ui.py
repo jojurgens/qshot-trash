@@ -390,7 +390,7 @@ class Ui_MainWindow(object):
 		self.f_aperture.addItem(_fromUtf8(""))
 		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_aperture)
 		self.shutterLabel_2 = QtGui.QLabel(self.groupBox_2)
-		self.shutterLabel_2.setEnabled(False)
+		self.shutterLabel_2.setEnabled(True)
 		self.shutterLabel_2.setMinimumSize(QtCore.QSize(57, 0))
 		self.shutterLabel_2.setMaximumSize(QtCore.QSize(50, 16777215))
 		self.shutterLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -398,14 +398,14 @@ class Ui_MainWindow(object):
 
 		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.shutterLabel_2)
 		self.f_shutter = QtGui.QComboBox(self.groupBox_2)
-		self.f_shutter.setEnabled(False)
+		self.f_shutter.setEnabled(True)
 		self.f_shutter.setEditable(True)
 		self.f_shutter.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
 		self.f_shutter.setObjectName(_fromUtf8("f_shutter"))
 
 		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_shutter)
 		self.iSOLabel_2 = QtGui.QLabel(self.groupBox_2)
-		self.iSOLabel_2.setEnabled(False)
+		self.iSOLabel_2.setEnabled(True)
 		self.iSOLabel_2.setMinimumSize(QtCore.QSize(57, 0))
 		self.iSOLabel_2.setMaximumSize(QtCore.QSize(50, 16777215))
 		self.iSOLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -413,7 +413,7 @@ class Ui_MainWindow(object):
 
 		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.iSOLabel_2)
 		self.f_iso = QtGui.QComboBox(self.groupBox_2)
-		self.f_iso.setEnabled(False)
+		self.f_iso.setEnabled(True)
 		self.f_iso.setEditable(True)
 		self.f_iso.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
 		self.f_iso.setObjectName(_fromUtf8("f_iso"))
@@ -547,6 +547,31 @@ class Ui_MainWindow(object):
 		self.verticalLayout_10.addWidget(self.button_finish_shot)
 		spacerItem7 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_10.addItem(spacerItem7)
+		self.b_local_shoot = QtGui.QPushButton(self.widget)
+		self.b_local_shoot.setEnabled(True)
+		self.b_local_shoot.setMinimumSize(QtCore.QSize(80, 30))
+		self.b_local_shoot.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_local_shoot.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: red;\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"    color: #FFF;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background: gray;\n"
+"    color: darkGray;\n"
+" }"))
+		self.b_local_shoot.setCheckable(True)
+		self.b_local_shoot.setChecked(True)
+		self.b_local_shoot.setObjectName(_fromUtf8("b_local_shoot"))
+
+		self.verticalLayout_10.addWidget(self.b_local_shoot)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_10)
 		self.verticalLayout_7.addWidget(self.widget)
 		self.groupBox_3 = QtGui.QGroupBox(self.centralwidget)
@@ -660,6 +685,7 @@ class Ui_MainWindow(object):
 
 
 		self.retranslateUi(MainWindow)
+		self.f_iso.setCurrentIndex(3)
 		QtCore.QObject.connect(self.shoot_frames_refreshCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.shoot_frames_thumbnailCheckBox.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.f_comment, self.f_animator)
@@ -770,6 +796,7 @@ class Ui_MainWindow(object):
 		self.b_refresh_qshot.setStatusTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_refresh_qshot.setText(QtGui.QApplication.translate("MainWindow", "Refresh Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_finish_shot.setText(QtGui.QApplication.translate("MainWindow", "Finish Shoot", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_local_shoot.setText(QtGui.QApplication.translate("MainWindow", "Local Shoot", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("MainWindow", "Take Folder:", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_refreshCheckBox.setText(QtGui.QApplication.translate("MainWindow", "rfr", None, QtGui.QApplication.UnicodeUTF8))

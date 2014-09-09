@@ -32,6 +32,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 DEMO = False
+from socket import gethostname
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
@@ -184,13 +185,19 @@ class CreateTakeGui(window2.MainWindow):
 		return self.takes
 
 
-	def get_paths(self):
+	def get_paths(self, local_shoot=True):
 		self.__debug('')
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 		return paths.get_paths(projectname, seqname, shotname,
 		                       self.form.gui.f_layer.currentText(),
 		                       self.form.gui.f_takenum.value(),
-		                       local_shoot=dragon_config.LOCAL_SHOOT)
+		                       local_shoot=self.is_local_shoot())
+
+	def is_local_shoot(self):
+		if self.form.current_take:
+			return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
+		else:
+			return self.form.gui.b_local_shoot.isChecked()
 
 
 ##	def get_takedata(self):
@@ -534,6 +541,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
+		self.gui.b_local_shoot.clicked.connect(self.set_path)
 
 		self.gui.mode_create.clicked.connect(
 		    lambda x: self.set_edit_mode('create'))
@@ -546,6 +554,9 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.button_select_shot.clicked.connect(
 		    lambda *x: self.show_shot_completer())
+
+		self.gui.b_local_shoot.clicked[bool].connect(
+		    self._on_localshoot_button_clicked)
 
 		#if DEMO:
 		if 'qshot-dev' in __file__:
@@ -560,7 +571,6 @@ class Form(QtCore.QObject, details._FormBase):
 			if self.gui.f_comment.hasChanged():
 				self.signal_save.emit()
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
-
 
 
 		def dragon_launch(what):
@@ -749,6 +759,9 @@ class Form(QtCore.QObject, details._FormBase):
 							  QtGui.QMessageBox.Ok)
 		self.set_path()
 
+		self.set_local_shoot(take['local_shoot'])
+
+
 
 	def get_values(self):
 		self.__debug('')
@@ -810,12 +823,35 @@ class Form(QtCore.QObject, details._FormBase):
 				self.gui.f_path.setText(repr(err))
 
 
+	def set_local_shoot(self, state):
+		self.gui.b_local_shoot.setEnabled(True)
+		if not state:
+			self.gui.b_local_shoot.setChecked(False)
+			self.gui.b_local_shoot.setText('Server Shoot')
+		else:
+			self.gui.b_local_shoot.setChecked(True)
+			self.gui.b_local_shoot.setText('Local Shoot')
+		self._on_localshoot_button_clicked(state)
+
+	def _on_localshoot_button_clicked(self, state, force=False):
+##		if self.current_take and not False:
+##			QtGui.QMessageBox.critical(self.gui.centralwidget,
+##			                           'Sorry, too late for that',
+##			                           'Cannot change this after a take has been created',
+##			                           QtGui.QMessageBox.Ok)
+		if not state:
+			self.gui.b_local_shoot.setText('Server Shoot')
+		else:
+			self.gui.b_local_shoot.setText('Local Shoot')
+
+
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
 		self.__debug(str(mode))
 		if hasattr(self, 'HACKFUCK'):
 			return
 		gui = self.gui
 		if mode=='edit':
+			self.gui.b_local_shoot.setEnabled(False)
 			self.HACKFUCK = True
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
@@ -826,6 +862,8 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
+			self.gui.b_local_shoot.setEnabled(True)
+			self.set_local_shoot(True)
 			self.HACKFUCK = True
 			self.current_take = None # oh dagg
 			if select_take:

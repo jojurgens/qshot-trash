@@ -951,6 +951,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean)
 	moved         = sq.Column(sq.Boolean)
+	machine       = sq.Column(sq.VARCHAR(32))
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 

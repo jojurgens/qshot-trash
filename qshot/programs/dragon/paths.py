@@ -5,7 +5,8 @@ if SYMLINK:
 	DRIVE = SYMLINK
 else:
 	DRIVE = FEATURE
-LOCALDIR = 'c:/solan2/footage/shooting/%s' % gethostname()
+#LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
+LOCALDIR = 'C:/solan2/shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -18,7 +19,9 @@ def get_solan_audio(projectname, seqname, shotname):
 
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1,
-              dragon_only=False, local_shoot=False, **swallow):
+              dragon_only=False, local_shoot=False,
+
+              **swallow):
 	if not local_shoot:
 		local_shoot
 	if not shotname:
