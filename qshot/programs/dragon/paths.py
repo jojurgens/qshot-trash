@@ -6,7 +6,8 @@ if SYMLINK:
 else:
 	DRIVE = FEATURE
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
-LOCALDIR = 'C:/solan2/shooting'
+LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
+LOCAL_ROOT_UNC = '\\%s\qvisten\solan2\SHootING'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -17,13 +18,16 @@ def get_solan_audio(projectname, seqname, shotname):
 
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
 
-def get_paths(projectname='', seqname='', shotname='',
-              layer='', takenum=1, exposure_num=1,
-              dragon_only=False, local_shoot=False,
-
+def get_paths(projectname = '',
+              seqname = '',
+              shotname = '',
+              layer = '',
+              takenum = 1,
+              exposure_num = 1,
+              dragon_only = False,
+              local_shoot = False,
+              hostname = False,
               **swallow):
-	if not local_shoot:
-		local_shoot
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
@@ -66,7 +70,9 @@ def get_paths(projectname='', seqname='', shotname='',
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder root
-	if local_shoot:
+	if local_shoot and hostname:
+			args['root'] = LOCAL_ROOT_UNC % hostname
+	elif local_shoot:
 		args['root'] = LOCALDIR
 	elif TAKES_IN_SHOTDIR:
 		args['root']      = '{shot_dir}/take'.format(**args)
@@ -115,7 +121,7 @@ def get_paths(projectname='', seqname='', shotname='',
 			args[k] = Path(v)
 
 	for k in ('seq-name', 'swallow', 'dragon_only', 'layer',
-	          'shotname', 'takenum'):
+	          'shotname', 'takenum', 'local_shoot', 'hostname'):
 		del(args[k])
 
 	if dragon_only:
@@ -147,159 +153,41 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
 	if 'qshot_unittests' in takedir:
-		takedir = takedir.splitroot()[1]
+		titsdir = takedir.splitroot()[1]
 
-	takedir = Path(takedir)
-	if takedir.contains('c:/qvisten'): # symlink hack
-		takedir = Path(takedir[2:])
+	if takedir.lower().startswith('c:/qvisten'): # symlink hack
+		titsdir = Path(takedir[2:])
+# local shooting - too much magic
+##		local_shoot = 'shooting' in takedir.lower()
+##		shoot_hostname = None
+##	elif takedir[:2] in ('\\\\','//'):
+##
+##		local_shoot = True
+##		shoot_hostname = [x for x in str(titsdir).replace('\\','/').split('/') if x and x!='/'][0]
+	else:
+		titsdir = Path(takedir)
 
-##	if exposure_dir and takedir[-2] != 'X':
-##		raise ArgumentError('resolve_takedata_from_path() only accepts the exposure folder as argument')
-##	elif not exposure_dir and takedir[-2] == 'X':
-##		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
-	if takedir[-3:-1] == '_X' and takedir[-1].isdigit():
+	local_shoot = '/shooting/' in titsdir.fslash.lower()
+
+	if titsdir[-3:-1] == '_X' and titsdir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 
-	projectname = takedir.splitall()[1] # ugly hack
-	seqname      = takedir.name[:6].replace('-','.')
-	shotname     = takedir.name[:13].replace('-','.')
-##	if exposure_dir:
-##		layer        = takedir.name[14:-6]
-##		exposure_num = int(takedir[-1])
-##		# BUG: This fails with more than 10 takes!
-##		takenum      = int(takedir[-4])
-##		code         = takedir.name[:-3]
-##		name         = takedir.name[14:].lower()
-##		xml          = takedir.parent / 'take.xml'
-##
-##	else:
-	layer        = takedir.split('Take_')[-1].split('-')[0]
-	takenum      = int(takedir[-1])
-	code         = takedir.name.replace('_Take_', '_')
+	projectname  = titsdir.splitall()[1] # ugly hack
+	seqname      = titsdir.name[:6].replace('-','.')
+	shotname     = titsdir.name[:13].replace('-','.')
+	layer        = titsdir.split('Take_')[-1].split('-')[0]
+	takenum      = int(titsdir[-1])
+	code         = titsdir.name.replace('_Take_', '_')
 	name         = code[14:].lower()
-	xml          = takedir / 'take.xml'
+	xml          = Path(takedir, 'take.xml')
 
-	if 'xsheet' in takedir:
-		seqname = takedir.name[7:13].replace('-','.')
-		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
+	if 'xsheet' in titsdir:
+		seqname = titsdir.name[7:13].replace('-','.')
+		shotname = seqname + '_' + titsdir.name[14:20].replace('-','.')
 		layer = 'xsheet'
 		exposure_num = 0
 		takenum = 0
 		code = shotname + '_xsheet'
 		name = code
-	local_shoot = 'shooting' in takedir
+
 	return locals()
-
-
-##if __name__=='__main__':
-##	takepath = 'C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1'
-####	p1a = resolve_takedata_from_path(takepath+'/q002-0_s001-0_anim1-t1_X1')
-####	p1b = resolve_takedata_from_path3(takepath+'/q002-0_s001-0_anim1-t1_X1',True)
-####	for k,v in p1a.items():
-####		if k in p1b:
-####			if p1b[k] != v:
-####				print 'FAIL', k,  p1b[k], v
-####
-####	p2a = resolve_takedata_from_path2(takepath)
-####	p2b = resolve_takedata_from_path3(takepath, False)
-####	for k,v in p2a.items():
-####		if k in p2b:
-####			if p2b[k] != v:
-####				print 'FAIL', k,  p2b[k], v
-##	p1a = resolve_takedata_from_path('C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1')
-##
-##	expect = {'code': u'q002-0_s001-0_anim1-t1',
-##	          'layer': u'anim1',
-##	          'name': u'anim1-t1',
-##	          'projectname': u'solan2',
-##	          'seqname': u'q002.0',
-##	          'shotname': u'q002.0_s001.0',
-##	          'takedir': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1'),
-##	          'takenum': 1,
-##	          'xml': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1/take.xml')}
-##	for k, v in expect.items():
-##		assert p1a[k] == v, (k, p1a[k], v)
-##
-##	paths = get_paths('solan2', 'q004.0')
-##	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1'
-##	takedata = resolve_takedata_from_path(pth)
-##	#takedata_hakke = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_02\HBS_001_02_X1')
-##	paths = get_paths(**takedata)
-##	paths
-if __name__=='__main__':
-	paths = get_paths('solan2', 'q004.0', 'q004.0_s001.0')
-	for k in sorted(paths.keys()):
-		print k.ljust(15),paths[k]
-	EXPECT = {
-	          'exposure_num':     1,
-	          'projectname':      'solan2',
-	          'scene_name':       'q004-0_s001-0',
-	          'seqname':          'q004.0',
-	          'shot_shortname':   's001-0',
-	          'take_name':        '1',
-	          'audio_dir':        'C:/qvisten/solan2/editorial/sequences/q004.0/audio',
-	          'audio_seq':        'C:/qvisten/solan2/editorial/sequences/q004.0/audio/q004.0_v001.wav',
-	          'audio_shot':       'C:/qvisten/solan2/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav',
-	          'comp_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/comp',
-	          'editorial_dir':    'C:/qvisten/solan2/editorial/sequences/q004.0/',
-	          'editorial_root':   'C:/qvisten/solan2/editorial',
-	          'exposure_name':    'q004-0_s001-0_1_X1',
-	          'footage_dir':      'C:/qvisten/solan2/footage',
-	          'frame_feed_name':  'feed_s001-0_1_X1_%04d.%s',
-	          'frame_name':       'q004-0_s001-0_1_X1_%04d.%s',
-	          'output_comp':      'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d',
-	          'output_comp_root': 'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/output_comp',
-	          'plate_root':       'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/plate',
-	          'project_root':     'C:/qvisten/solan2',
-	          'seq_dir':          'C:/qvisten/solan2/footage/q004.0',
-	          'shot_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0',
-	          'xsheet':           'C:/qvisten/solan2/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml',
-	          'xsheet_dir':       'C:/qvisten/solan2/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0',
-	          'xsheet_root':      'C:/qvisten/solan2/footage/q004.0/xsheets'}
-	EXPECT_GLOBAL = {
-	          'root':             'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take',
-	          'scene_dir':        'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn',
-	          'take_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1',
-	          'backup_dir':       'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_backup',
-	          'exposure_dir':     'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1',
-	          'feed_dir':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed',
-	          'frame':            'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1/q004-0_s001-0_1_X1_%04d.%s',
-	          'frame_feed':       'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/feed_s001-0_1_X1_%04d.%s',
-	          'frame_hq':         'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq/q004-0_s001-0_1_X1_%04d.%s',
-	          'hq_dir':           'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq',
-	          'xml':              'C:/qvisten/solan2/footage/q004.0/shots/q004.0_s001.0/take/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/take.xml',
-	          'local_shoot':      False
-	}
-	EXPECT_LOCAL = {
-	          'root':             LOCALDIR,
-	          'scene_dir':        LOCALDIR+'/q004-0_s001-0.dgn',
-	          'take_dir':         LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1',
-	          'backup_dir':       LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_backup',
-	          'exposure_dir':     LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1',
-	          'feed_dir':         LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed',
-	          'frame':            LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_X1/q004-0_s001-0_1_X1_%04d.%s',
-	          'frame_feed':       LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/feed_s001-0_1_X1_%04d.%s',
-	          'frame_hq':         LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq/q004-0_s001-0_1_X1_%04d.%s',
-	          'hq_dir':           LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/q004-0_s001-0_1_feed/hq',
-	          'xml':              LOCALDIR+'/q004-0_s001-0.dgn/q004-0_s001-0_Take_1/take.xml',
-	          'local_shoot':      True
-	}
-
-	for k,v in paths.items():
-		if k in EXPECT:
-			assert v == EXPECT[k], k
-		elif k in EXPECT_GLOBAL:
-			assert v == EXPECT_GLOBAL[k], k
-		else:
-			raise Exception('you whore')
-
-	paths = get_paths('solan2', 'q004.0', 'q004.0_s001.0', local_shoot=True)
-	for k in sorted(paths.keys()):
-		print k.ljust(15),paths[k]
-	for k,v in paths.items():
-		if k in EXPECT:
-			assert v == EXPECT[k], k
-		elif k in EXPECT_LOCAL:
-			assert v == EXPECT_LOCAL[k], k
-		else:
-			raise Exception('you whore')

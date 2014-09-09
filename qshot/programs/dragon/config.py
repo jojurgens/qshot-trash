@@ -7,7 +7,6 @@ CAMERA = 'Canon EOS 7D'
 
 # dragon starts on frame 1, premiere/qshot on 0, what to do
 OFFSET = 1
-LOCAL_SHOOT = False
 OVERWRITE = False
 
 ISO = 100, 125, 160, 200, 250, 320, 400, 800, 1600

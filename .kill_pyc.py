@@ -1,6 +1,6 @@
 import time
 tm = time.time()
-from qpath import Path
+from qshot import Path
 print 'import path in', round(time.time()-tm, 5), 'seconds'
 
 def main():

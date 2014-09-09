@@ -51,16 +51,22 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3):
+                 start_time=0, verbosity=3, local_shoot=None):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
+	# CREATE TAKE if needed
 	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not EVENTLOG and not TAKE.id:
 		_log1(1, 'Created new take: '%TAKE, vrb, st)
 		# Always use EventLog when new take is created
 		qshot.sql.events.NO_EVENTS = False
+
+	if not TAKE.id:
+		import socket
+		TAKE.local_shoot = local_shoot
+		TAKE.machine = socket.gethostname()
 
 ##	if not TAKE.id:
 ##		if CONFIG.MULTI_EXPOSURE:
@@ -72,6 +78,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	# Add more data to the take
 	# todo: maybe put update function on model
+	#if takedata['hostname'] and not hostname
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
@@ -79,13 +86,12 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            sequence = shot.sequence,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
-	            created = True,
-	            local_shoot = takedata['local_shoot']
+	            created = True, # decrepate
 	            #exposure_num = takedata['exposure_num']
 	            )
 
 	# read various camera related data from the take.xml file
-	_read_xml_data(st, vrb, TAKE, takedata, DATA)
+	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 
 	# TEMP X1 - refactor
 	# use actual exposure dir for now?
@@ -162,7 +168,7 @@ def _resolve_things(takedata, vrb, st):
 ##		print 'x1 error 3939'
 
 
-def _read_xml_data(st, vrb, TAKE, takedata, DATA):
+def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 	# todo: Which camera to read
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
 

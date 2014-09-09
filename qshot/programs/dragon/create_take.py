@@ -99,6 +99,8 @@ def create_take_db(arg1, seqname='', shotname='',
                    copy_xsheet = None,
                    #require_xsheet = None,
                    require_audio = False,
+                   local_shoot = False,
+                   hostname = None,
                    #error_callback = None,
                    #IGNORE_AUDIO_DEBUG_HACKALOOBA = False,
                    **swallow):
@@ -120,7 +122,8 @@ def create_take_db(arg1, seqname='', shotname='',
 	                          **swallow)
 
 	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname, shot.code,
-		                                  layer, takenum)
+		                                  layer, takenum, local_shoot=local_shoot,
+	                                      hostname=hostname)
 
 	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
@@ -166,6 +169,13 @@ def create_take_db(arg1, seqname='', shotname='',
 		source = paths['xsheet']
 		dest = paths['xml']
 		source.copy(dest, overwrite=dconfig.OVERWRITE)
+		if paths['audio_shot'].exists():
+			# save a backup of the audio to the scene dir. This is mainly useful when
+			# doing local shooting and the network goes down
+			try:
+				paths['audio_shot'].copy_to(paths['scene_dir'])
+			except:
+				pass
 		assert(source.isfile())
 	else:
 		result = write_take_xml(paths['xml'], **args)
@@ -181,8 +191,8 @@ def create_take_db(arg1, seqname='', shotname='',
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
 
-	# scan the take in order to craete actual Take databse record. This is kinda ugly
-	take = scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
+	# scan the take in order to create actual Take databse record. This is kinda ugly
+	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
 	return take
 
