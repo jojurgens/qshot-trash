@@ -1,6 +1,6 @@
 HEAD = 10
 TAIL = 10
-DESKTOP_INI = True
+DESKTOP_INI = False
 FPS = 24
 RAW_EXT = 'cr2'
 CAMERA = 'Canon EOS 7D'
