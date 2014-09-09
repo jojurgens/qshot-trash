@@ -1536,6 +1536,19 @@ class EntityPage(object):
 			reload(ac)
 			ac.create_xsheets(self, args)
 
+		elif what == 'show_qtake__called_from_takepage':
+			# BUG 3920: signal isnt passed upstairs when called from subtab
+			self.show_qtake()
+
+##			from qshot.entities.take.page.take_actions import resolve_args_when_called_from_takepage_hack
+##			shot, take = resolve_args_when_called_from_takepage_hack(self)
+##			if (shot,take) == (None,None):
+##				return
+##			self.widget.signal_command.emit('show_qtake',
+##			                                {'shot_record': shot,
+##			                                 'load_take': take,
+##			                                 'hello': 'w30iwp'})
+
 		elif what == 'show_qtake__selected_shot':
 			slected = self.get_selected_entities()
 			if slected:
