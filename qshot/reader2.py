@@ -300,7 +300,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		if inject:
 			s['version_latest'] = versions[s['id']]
 			#s['_thumbnail'] = versions[s['id']]['_thumbnail']
-			if 'thumbnail' in versions[s['id']]:
+			if s['version_latest'] and 'thumbnail' in versions[s['id']]:
 				s['thumbnail'] = versions[s['id']]['thumbnail']
 			else:
 				s['thumbnail'] = {}

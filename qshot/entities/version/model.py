@@ -172,10 +172,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#@property
 	def pathXX(self, fullres=False):
 		# todo: misc overriding project root location though env vars
-		if not self.project:
+ 		if not self.project:
 			return ''
 		project_root = self.project.path_root
-		if self.path_root and self.projectname=='solan2' and 'solan2_animatic4' in self.path_root:
+		if self.path_root and self.projectname=='solan2' \
+		   and 'animatic' in self.path_root:
 			#2014-08-20 solan hack
 			project_root = self.path_root
 

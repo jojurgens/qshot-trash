@@ -129,16 +129,31 @@ class PlaybackMixin(object):
 		self.__debug('PLAY')
 		slected = self.get_selected_entities()
 		import qshot.programs.rv.rv as rv
+
+		# solan quicktime playback
 		if self.projectname == 'solan2'\
 		   and self.config_global['playback'].get('play_with') == 'quicktime'\
 		   and self.config_page['page_type'] in ('Shot','Sequence'):
-			if not slected:
-				slected = self.ENTITY_LIST2
-			if self.config_page['page_type'] == 'Sequence':
-				seqname = slected[0]['code']
+
+			if self.config_page['page_type'] == 'Sequence'\
+			   or not slectedOnly:
+				# play sequence quicktime
+				if self.config_page['page_type'] == 'Sequence':
+					if not slected:
+						return self.show_error("Nothing selected")
+					else:
+						seqname = slected[0]['code']
+				else:
+					if not slected:
+						slected = self.ENTITY_LIST2
+					seqname = slected[0]['seqname']
+				quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\%s_animatic.mov" % (seqname,seqname)
 			else:
-				seqname = slected[0]['seqname']
-			quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\%s_animatic.mov" % (seqname,seqname)
+				if not slected:
+					slected = self.ENTITY_LIST2
+				seqname, shotname = slected[0]['code'].split('_')[0], slected[0]['code']
+				quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\shots\animatic\%s_animatic_v001.mov" % (seqname,shotname)
+
 			import os
 			if os.path.exists(quicktime):
 				os.startfile(quicktime)
@@ -149,7 +164,7 @@ class PlaybackMixin(object):
 
 		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 		   and not self.config_global['playback'].get('quicktime_in_rv'):
-			# QVISTEN HACK 2014-04
+			# QVISTEN HACK 2014-04 --- DECREPATE
 			print 'SOLAN HACK: Playing Quicktimes'
 			entities = self.get_selected_entities()
 			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)

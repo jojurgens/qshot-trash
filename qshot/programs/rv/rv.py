@@ -150,7 +150,7 @@ def DO_VERSION_BANG(e, proxy=True):
 ##	    step = 'FISTFUK'
 
 def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None):
+                               PAGE_TYPE=None, STEP=None, OPTIONS=None, STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
 		OPTIONS = self.config_global['playback'].copy()
@@ -159,7 +159,10 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 	#step = step or STEP
 	if PAGE_TYPE == 'Sequence':
 		import qshot.reader2
-		STEP = self.step
+		if STEP_when_called_from_another_script:
+			STEP = STEP_when_called_from_another_script
+		else:
+			STEP = self.step
 
 		entities = qshot.reader2.get_shots_in_sequences(
 		    entities, versions=True, step=STEP)

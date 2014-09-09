@@ -57,16 +57,16 @@ def export_sequence_quicktimes():
 			output = Path(('N:/knutsen/editorial/sequences/{seqname}/'
 			              '{seqname}_{step}.mov').format(**locals()))
 
-			try:
-				options, playlist = qrv.get_playlist_from_shotlist(None, [seq],
-				                                               PAGE_TYPE='Sequence',
-				                                               STEP=step, OPTIONS=_OPTIONS)
-			except:
-				LOG.append('Skip %s %s' % (seqname, step))
-				print 'SKIP', seqname, step
-				continue
+			#try:
+			options, playlist = qrv.get_playlist_from_shotlist(None, [seq],
+		                                                   PAGE_TYPE='Sequence',
+		                                                   STEP_when_called_from_another_script=step, OPTIONS=_OPTIONS)
+##			except Exception as :
+##				LOG.append('Skip %s %s' % (seqname, step))
+##				print 'SKIP', seqname, step
+##				continue
 			playlists.append(playlist)
-			version_dates = sorted([x['_version']['newest'] for x in playlist])
+			version_dates = sorted([x['_version']['newest'] for x in playlist if x['_version']])
 			if not version_dates:
 				LOG.append('No versions: %s %s' % (seqname, step))
 				print 'No versions on', seqname
