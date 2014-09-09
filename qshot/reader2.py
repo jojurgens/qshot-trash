@@ -387,8 +387,10 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
 	tm = time.time()
+	# /*updated_by_str, updated_at */
 	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
-	         'start_date, due_date, duration_str, duration, bid_days, _note_count FROM `Task` '
+	         'start_date, due_date, duration_str, duration, bid_days, _note_count '
+	         'FROM `Task` '
 	         'WHERE (retired != 1 OR retired IS NULL) '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	                                            link_id_column = link_id_column,
