@@ -37,6 +37,7 @@ exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 sqlalchemy.exc.InvalidRequestError: This transaction is inactive
 '''
 
+sys.path.append(r"C:\qvisten_pipeline\qshot\external\sqlalchemy")
 import sqlalchemy
 import sqlalchemy.orm
 import qshot.sql.config as config
