@@ -102,13 +102,17 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# inside Dragon with virtual, held and hidden frames
 	#of 'takedir' in takedata
 	files_fullres = []
-	if paths['exposure_dir'].exists():
-		files_fullres = paths['exposure_dir'].files('*.jpg')
+	exposure_dir = paths['exposure_dir']
+	if TAKE.local_shoot and not TAKE.moved:
+		# SOLAN LOCAL_SHOOTING GENIUS HACK
+		exposure_dir = Path(r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\')))
+		
+	if exposure_dir.exists():
+		files_fullres = exposure_dir.files('*.jpg')
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres    = paths['exposure_dir'].files('*.'+dconfig.RAW_EXT)
-
+			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -130,7 +134,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
 	if len(files_fullres):
-		db_versions = _create_version(project, shot, TAKE, takedata, paths['exposure_dir'], vrb, st)
+		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir, vrb, st)
 		TAKE.commit()
 
 		if db_versions:
@@ -170,6 +174,7 @@ def _resolve_things(takedata, vrb, st):
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 	# todo: Which camera to read
+	# this is getting both take record and take dict
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
 
 	def read():
@@ -177,12 +182,17 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			reload(xml_read)
 
 		paths = take_paths.get_paths(**takedata)
-		xmldata = xml_read.read(paths['xml'])
+		xml_path = paths['xml']
+		if TAKE.local_shoot and not TAKE.moved:
+			# SOLAN LOCAL_SHOOTING GENIUS HACK
+			xml_path = r'\\%s%s' % (TAKE.machine, xml_path[2:].replace('/', '\\'))	
+		xmldata = xml_read.read(xml_path)
 		cam = xmldata['camera']
 
-		DATA.update({'iso':      cam['ISO'],
-			         'shutter':  cam['Shutter Speed'],
-			         'image_quality': cam['Image Quality']})
+##		DATA.update({'iso':      cam['ISO'],
+##			         'shutter':  cam['Shutter Speed'],
+##			         'image_quality': cam['Image Quality']})
+		DATA['image_quality'] = cam['Image Quality']
 
 		if dconfig.DRAGON_SET_APERTURE:
 			# When shooting with completely manual lenses, the aperture value in
@@ -233,6 +243,10 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 	#exposure_dir = DIRHACK('exposure', takedata)
 
+##	if TAKE.local_shoot and not TAKE.moved:
+##		# SOLAN LOCAL_SHOOTING GENIUS HACK
+##		# dont need this, it's done above, ut maybe someone else is calling this? Dont think so
+##		exposure_dir = r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\'))	
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = 'shoot',
 	            render_subdirs = exposure_dir,

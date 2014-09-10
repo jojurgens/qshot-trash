@@ -184,13 +184,22 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio_offset_hack = take.audio_offset * -1
 			else:
 				audio_offset_hack = 0
+				
+				
+			# SOLAN LOCAL_SHOOTING GENIUS HACK
+			# God, Im such a genius. This was so easy it HAS to fail at some point though
+			takepath = v.pathXX()
+			if take['local_shoot'] and not take['moved']:
+				if takepath.lower().startswith('c:'):
+					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))	
+				
 			playback_shots.append({
 			    '_entity': take,
 			    '_version':v,
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
-				'source':  v.pathXX(),
+				'source':  takepath,
 			    'audio':   take.audio,
 			    # todo 2014-06-13: cleanup audio_offset
 			    'audio_offset_frames': audio_offset_hack,
