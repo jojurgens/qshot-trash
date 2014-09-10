@@ -52,10 +52,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
-			('description',   '',          'str',  EDIT,   {'wordwrap': True,
-		                                                    'lineBreaks': True,
-		                                                    'showTooltip': True}),
-
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
 			('movie_date',     '',          'int',  False, {'wordwrap': True,
@@ -63,11 +59,15 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
-			('path_root',      '',          'str',  True,  {'wordwrap': True,
-		                                                    'hidden': False}),
-			('screenplay',     '',          'str',  True,  {'hidden': False,
-		                                                    'showTooltip':True,
-		                                                    'lineBreaks': True}),
+			('description',   '',          'str',  EDIT,   {'wordwrap': True,
+		                                                    'lineBreaks': True,
+		                                                    'showTooltip': True}),
+
+##			('path_root',      '',          'str',  True,  {'wordwrap': True,
+##		                                                    'hidden': False}),
+##			('screenplay',     '',          'str',  True,  {'hidden': False,
+##		                                                    'showTooltip':True,
+##		                                                    'lineBreaks': True}),
 			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]

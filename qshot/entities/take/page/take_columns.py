@@ -38,7 +38,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
-		    ('shotname',      'Shot',       'str',         False, {'hidden': False,
+		    ('shotname',      'Shot',       'str',         False, {'hidden': True,
 		                                                           'wordwrap': 1}),
 
 		    ('code',          '',           'str',         False,
@@ -54,7 +54,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
 
-		    ('description',   '',           'str',         True,  {'hidden': False,
+		    ('description',   '',           'str',         True,  {'hidden': True,
 		                                                           'wordwrap': 1}),
 		    ('takenum',       'Take num',   'str',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
@@ -102,13 +102,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 		self.args = {
 		    'gridConfig': gridConfig or {},
-		    'no_grouping': ['projectname', 'seqname', 'scenename',
-		                    'cut_in', 'cut_out', 'edit_in',
-		                    'edit_out'],
-		    'defaultColumnWidths': {'comment': 306, 'layer': 50, 'code': 158, 'updated_at': 50, 'length_xsheet': 50, 'version_latest': 230, 'load_id': 50, 'load_id:version': 32,
-		                            'aspect': 31, 'image_quality': 81, 'id': 31, 'exposure_num': 27, ' ': 0, 'length_full': 69, 'updated_by_str': 50, 'length_real': 70, 'camera': 36,
-		                            'aperture': 28, 'thumbnail': 50, 'status': 0, 'description': 167, 'lens': 42, 'camera_assistant': 57, 'created_by_str': 50, 'name': 130,
-		                            'shotname': 86, 'created_at': 50, 'takenum': 35, 'shutter': 50, 'lighting_camera': 67, 'iso': 30, 'path_root': 175, 'audio': 181, 'animator': 59},
+		    'no_grouping': ['projectname', 'seqname', 'scenename', 'id', 'name', 'code',
+		                    'cut_in', 'cut_out', 'edit_in', 'edit_out', 'audio'],
+		    'defaultColumnWidths': {'comment': 200, 'layer': 50, 'code': 153, 'moved': 48, 'updated_at': 50, 'length_xsheet': 46, 'version_latest': 230,
+		                            'load_id': 50, 'load_id:version': 32, 'aspect': 31, 'image_quality': 81, 'id': 31, 'audio_offset': 27, 'machine': 56,
+		                            'updated_by_str': 52, 'length_real': 77, 'tail': 27, 'camera': 36, 'aperture': 28, 'thumbnail': 50, 'exposures': 27,
+		                            'status': 27, 'head': 36, 'description': 166, 'camera_assistant': 57, 'cut_in': 50, 'lens': 42, 'created_by_str': 50,
+		                            'name': 139, 'shotname': 86, 'created_at': 50, 'takenum': 35, 'shutter': 50, 'lighting_camera': 67, 'local_shoot': 36,
+		                            'iso': 30, 'path_root': 175, 'cut_out': 50, 'audio': 181, 'animator': 59}
+,
 		    'columns_hide': {},
 		    'tooltips': {
 		        'length_real': 'Actual number of frames found on disk . This may differ from x-sheet length on takes that have not been conformed yet',
