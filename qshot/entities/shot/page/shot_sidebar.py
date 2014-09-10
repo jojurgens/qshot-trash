@@ -212,20 +212,20 @@ class SideBar(sidebar.SideBar):
 
 
 		def solan_lalala(filters):
-			ff = self.boxes['quickfilters'].get_filters()
-			quick_conditions = []
-			for c in ff:
-				if c[0] == 'SOLAN_STATUS_HACK':
-					status = c
-					filters['linked'] = {'Task': {
-					    'conditions': [{'conditions': [['status', 'is', status[2]],
-					                                   ['step', 'is', 'shoot'],
-					                                   ['projectname', 'is', u'solan2'],
-					                                   ['link_type', 'is', 'Shot']],
-					                    'operator': 'and'}],
-					    'operator': 'all'}}
-				else:
-					quick_conditions.append(c)
+			quick_conditions = self.boxes['quickfilters'].get_filters()
+##			quick_conditions = []
+##			for c in ff:
+##				if c[0] == 'SOLAN_STATUS_HACK':
+##					status = c
+##					filters['linked'] = {'Task': {
+##					    'conditions': [{'conditions': [['status', 'is', status[2]],
+##					                                   ['step', 'is', 'shoot'],
+##					                                   ['projectname', 'is', u'solan2'],
+##					                                   ['link_type', 'is', 'Shot']],
+##					                    'operator': 'and'}],
+##					    'operator': 'all'}}
+##				else:
+##					quick_conditions.append(c)
 			if quick_conditions:
 				filters['conditions']['conditions'].extend(quick_conditions)
 			return filters
@@ -831,12 +831,14 @@ class SolanQuickLinks(sidebar_box2.Box):
 		BUTTON = True
 		if BUTTON:
 			b = self.status_ip = QtGui.QPushButton('Shooting')
+			b.setEnabled(False)
 			b.setCheckable(True)
 			b.clicked.connect(lambda *x: self._on_status_changed('ip'))
 			b.setIcon(qicons2.shotgun.ip.getQIcon())
 			firstRow.addWidget(b)
 
 			b = self.status_apr_fin = QtGui.QPushButton('Apr/Final')
+			b.setEnabled(False)
 			b.setCheckable(True)
 			b.clicked.connect(lambda *x: self._on_status_changed('apr/final'))
 			b.setIcon(qicons2.qshot.sg_task.getQIcon())
