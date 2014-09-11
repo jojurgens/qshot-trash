@@ -20,98 +20,7 @@ import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
 
-
-'''
-
-You can subclass the base Query class to add your own methods:
-
-from sqlalchemy.orm import Query
-
-class MyQuery(Query):
-
-  def all_active(self):
-    return self.filter(User.is_active == True)
-
-You then tell SQLAlchemy to use this new query class when you create the
-session (docs here). From your code it looks like you might be using
-Flask-SQLAlchemy, so you would do it as follows:
-
-db = SQLAlchemy(session_options={'query_cls': MyQuery})
-Otherwise you would pass the argument directly to the sessionmaker:
-
-sessionmaker(bind=engine, query_cls=MyQuery)
-
-As of right now, this new query object isn't that interesting because we
-hardcoded the User class in the method, so it won't work for anything else. A
-better implementation would use the query's underlying class to determine
-which filter to apply. This is slightly tricky but can be done as well:
-
-class MyOtherQuery(Query):
-
-  def _get_models(self):
-    """Returns the query's underlying model classes."""
-    if hasattr(query, 'attr'):
-      # we are dealing with a subquery
-      return [query.attr.target_mapper]
-    else:
-      return [
-        d['expr'].class_
-        for d in query.column_descriptions
-        if isinstance(d['expr'], Mapper)
-      ]
-
-  def all_active(self):
-    model_class = self._get_models()[0]
-    return self.filter(model_class.is_active == True)
-
-Finally, this new query class won't be used by dynamic relationships (if you
-have any). To let those also use it, you can pass it as argument when you\
-  create the relationship:
-
-users = relationship(..., query_class=MyOtherQuery)
-
-'''
-
-"""
-decrepated from __init__
-
-
-
-# count notes fail
-##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
-##			columns = [m.Asset, m.func.count(m.Note.id)]
-####			columns.extend(m.Asset.__table__._columns)
-####			#session.query(Location, func.count(Work.id)).outerjoin(Work).group_by(Location)
-####			columns = [Location, func.count(m.Note.id)]
-
-##		if entity_type=='Asset':
-##			# ASSET SPECIFIC
-##			#if linked # clean up that shat
-##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
-##				import qshot.sql._find.find_shots_scratch as scratch
-##				#re load(scratch)
-##				self.query = scratch._add_filters(self.table, self.query, filters['filters'])
-
-##		if text_search:
-##			if entity_type=='Asset':
-##				clauses, text = [], text_search.replace('*', '%')
-##				if all([x.isdigit() for x in text]):
-##					self.query = self.query.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
-##				elif len(text) < 3:
-##					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
-##				else:
-##					self.query = self.query.filter(m.Asset.code.like('%{0}%'.format(text)))
-
-
-# count notes fail
-##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
-##			self.query = self.query.outerjoin(m.Note).group_by(m.Asset)
-
-		#else:
-		#	self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
-
-
-"""
+# see bottom of file: count notes fail, subclassing query
 
 PRINT = False
 class QuerySet(object):
@@ -703,8 +612,103 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	return shot_query
 
 
+'''
+
+You can subclass the base Query class to add your own methods:
+
+from sqlalchemy.orm import Query
+
+class MyQuery(Query):
+
+  def all_active(self):
+    return self.filter(User.is_active == True)
+
+You then tell SQLAlchemy to use this new query class when you create the
+session (docs here). From your code it looks like you might be using
+Flask-SQLAlchemy, so you would do it as follows:
+
+db = SQLAlchemy(session_options={'query_cls': MyQuery})
+Otherwise you would pass the argument directly to the sessionmaker:
+
+sessionmaker(bind=engine, query_cls=MyQuery)
+
+As of right now, this new query object isn't that interesting because we
+hardcoded the User class in the method, so it won't work for anything else. A
+better implementation would use the query's underlying class to determine
+which filter to apply. This is slightly tricky but can be done as well:
+
+class MyOtherQuery(Query):
+
+  def _get_models(self):
+    """Returns the query's underlying model classes."""
+    if hasattr(query, 'attr'):
+      # we are dealing with a subquery
+      return [query.attr.target_mapper]
+    else:
+      return [
+        d['expr'].class_
+        for d in query.column_descriptions
+        if isinstance(d['expr'], Mapper)
+      ]
+
+  def all_active(self):
+    model_class = self._get_models()[0]
+    return self.filter(model_class.is_active == True)
+
+Finally, this new query class won't be used by dynamic relationships (if you
+have any). To let those also use it, you can pass it as argument when you\
+  create the relationship:
+
+users = relationship(..., query_class=MyOtherQuery)
+
+'''
+
+"""
+decrepated from __init__
+
+
+
+# count notes fail
+##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
+##			columns = [m.Asset, m.func.count(m.Note.id)]
+####			columns.extend(m.Asset.__table__._columns)
+####			#session.query(Location, func.count(Work.id)).outerjoin(Work).group_by(Location)
+####			columns = [Location, func.count(m.Note.id)]
+
+##		if entity_type=='Asset':
+##			# ASSET SPECIFIC
+##			#if linked # clean up that shat
+##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
+##				import qshot.sql._find.find_shots_scratch as scratch
+##				#re load(scratch)
+##				self.query = scratch._add_filters(self.table, self.query, filters['filters'])
+
+##		if text_search:
+##			if entity_type=='Asset':
+##				clauses, text = [], text_search.replace('*', '%')
+##				if all([x.isdigit() for x in text]):
+##					self.query = self.query.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+##				elif len(text) < 3:
+##					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
+##				else:
+##					self.query = self.query.filter(m.Asset.code.like('%{0}%'.format(text)))
+
+
+# count notes fail
+##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
+##			self.query = self.query.outerjoin(m.Note).group_by(m.Asset)
+
+		#else:
+		#	self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
+
+
+"""
+
 
 if __name__=='__main__':
 	api_query = QuerySet('Shot',
 	            fancyfilters=['shots>Shot.id', 'is', [19011]])
+
+
+
 

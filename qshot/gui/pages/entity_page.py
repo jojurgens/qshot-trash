@@ -1728,7 +1728,7 @@ class EntityPage(object):
 				missing.append(path)
 
 		if missing:
-			QtGui.QMessageBox.critical(self, u'Error',
+			QtGui.QMessageBox.critical(self.widget, u'Error',
 						               ('Could not find\n.%s') % '\n'.join(missing),
 						               QtGui.QMessageBox.Ok)
 

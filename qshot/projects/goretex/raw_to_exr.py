@@ -1,73 +1,6 @@
-"""
-Hey,
-
-Ok, process is:
-
-Convert to DNG using Adobe DNG Convertor, then convert to EXR using image magick.
-
-Here's the python code that does it:
-
-================
-
-    if common.isRawFileExtension( os.path.splitext( imageFilePath )[1] ):
-        # convert image to dng
-        dngFilePath = os.path.join( outDir, "TEMP.dng" )
-        if os.name == 'nt':
-            cmd = "\"%s\" -u -l -d \"%s\" -o \"%s\" \"%s\"" % ( raw2dngCmd, outDir, "TEMP.dng", imageFilePath )
-        else:
-            cmd = "\"%s\" -u -l -d \"%s\" -o \"%s\" \"%s\"" % ( raw2dngCmd, outDir, "TEMP.dng", imageFilePath )
-        p = subprocess.Popen( cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE )
-        out, err = p.communicate()
-        if p.returncode:
-            raise IOError( err )
-        if out:
-            logging.info( out )
-        workFilePath = dngFilePath
-    else:
-        workFilePath = imageFilePath
-
-    if imageInfo['pushIn'] == None:
-        imageInfo['pushIn'] = 0
-    if not imageInfo['aspect']:
-        imageInfo['aspect'] = 16.0 / 9.0
-
-    # transform options
-    transformOptions = ""
-    if imageInfo['transformPortrait']:
-        transformOptions += " -rotate 90 "
-    if imageInfo['transformMirror']:
-        transformOptions += " -flop "
-    if imageInfo['transformRotate']:
-        transformOptions += " -flip -flop "
-
-    # convert and crop image to float 16bit-per-channel EXR
-    cmd = "\"%s\" \"%s\" -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -resize %d %s \"%s\"" % (
-        convertCmd
-        ,workFilePath
-        ,round(2048 / (1 - 2 * imageInfo['pushIn']))
-        ,transformOptions
-        ,outFileExr2k
-    )
-    p = subprocess.Popen( cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE )
-    out, err = p.communicate()
-    if p.returncode:
-        raise IOError( err )
-    if out:
-        logging.info( out )
-
-================
-
-So DNG Converter params are:
-Adobe DNG Converter.exe -u -l -d <out dir> -o <out filename> <raw file>
-And image magick params are:
-convert <dng file> -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -resize <2048 / (1 - 2 * pushIn)> <any of -rotate 90 -flip -flop> <exr file>
-
-Hope that helps!,
-Jon
-"""
 import time
 import subprocess
-from qshot.lib.qpath import Path
+from qshot import Path
 
 def batch_cr2_to_dng(sourcedir, overwrite=False):
 	files_raw = Path(sourcedir).files('*.cr2') # get cr2 files in source folder
@@ -93,7 +26,7 @@ def batch_cr2_to_dng(sourcedir, overwrite=False):
 			process.communicate()
 
 			# move to destination folder
-			output_dng.rename(dest_dng)
+			output_dng.rename(dest_dng, remove_existing=True)
 			files_dng.append(dest_dng)
 			print round(time.time()-tm, 3)
 	return files_dng
@@ -105,7 +38,7 @@ def batch_dng_to_exr(sourcedir, destdir='', imageInfo=None, transformOptions='',
 		tm = time.time()
 		dest = source.replace('takes_dng', 'takes_exr').replace('.dng', '.exr')
 		skip = False
-		if not dest.exists() or overwrite:
+		if not dest.exists() and not overwrite:
 			print '    dng>exr:  %i of %i' % (i+1, len(files)),
 			dng_to_exr(source, dest)
 		else:
@@ -113,12 +46,12 @@ def batch_dng_to_exr(sourcedir, destdir='', imageInfo=None, transformOptions='',
 
 		# downres camera jpg (gotta figure out how to just convert exr wihout getting too dark)
 		jpg_dest = dest.replace('.exr','.jpeg')
-		if not jpg_dest.exists():
+		if not jpg_dest.exists() or overwrite:
 			imagemagick = "C:\qvisten_pipeline\programfiles\graphics\ImageMagick-6.7.6-OpenEXR-1.6.1\convert.exe"
 			jpg_source = source.replace('takes_dng','takes_raw').replace('.dng','.jpg')
 			cmd = '{imagemagick}  {jpg_source} -resize 2103 {jpg_dest}'.format(**locals())
 			pr = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
+			pr.communicate()
 		print ' -',round(time.time()-tm, 3),'seconds'
 
 
@@ -152,18 +85,27 @@ def dng_to_exr(source, dest, imageInfo=None, transformOptions=''):
 	return dest
 
 
-if __name__=='__main__':
-	total_time = time.time()
-	cr2_dirs = Path(r'P:\GoreTex\goretex_lucywalker\footage\raw\takes_raw').dirs()
-	for i, d in enumerate(cr2_dirs):
-		print '\n\n',('-'*150)
-		print 'CONVERT %i OF %i' % (i+1, len(cr2_dirs))
-		files_dng = batch_cr2_to_dng(d, overwrite=False)
-		if files_dng:
-			dng_dir = files_dng[0].parent
-			batch_dng_to_exr(dng_dir, overwrite=False)
-	print 'DONE', round(time.time()-total_time, 3)
-	total_time
+def do_folder(d):
+	print '\n\n',('-'*150)
+	#print 'CONVERT %i OF %i' % (i+1, len(cr2_dirs))
+	files_dng = batch_cr2_to_dng(d, overwrite=False)
+	if files_dng:
+		dng_dir = files_dng[0].parent
+		batch_dng_to_exr(dng_dir, overwrite=False)
 
-	#batch_cr2_to_dng(r'N:\hakkebakke_pilot\transfer\fromPedri\shot_100', overwrite=False)
-	#batch_dng_to_exr(r'N:\hakkebakke_pilot\transfer\fromPedri\shot_100', overwrite=False)
+if __name__=='__main__':
+	#do_folder(Path(__file__.parent))
+	do_folder(r'P:\GoreTex\goretex_lucywalker\footage\raw\takes_raw\sc03_ANIMpass2_01_X1')
+
+##if __name__=='__main__':
+##	total_time = time.time()
+##	cr2_dirs = Path(r'P:\GoreTex\goretex_lucywalker\footage\raw\takes_raw').dirs()
+##	for i, d in enumerate(cr2_dirs):
+##		print '\n\n',('-'*150)
+##		print 'CONVERT %i OF %i' % (i+1, len(cr2_dirs))
+##		do_folder(d)
+##	print 'DONE', round(time.time()-total_time, 3)
+##	total_time
+##
+##	#batch_cr2_to_dng(r'N:\hakkebakke_pilot\transfer\fromPedri\shot_100', overwrite=False)
+##	#batch_dng_to_exr(r'N:\hakkebakke_pilot\transfer\fromPedri\shot_100', overwrite=False)

@@ -303,6 +303,8 @@ if __name__=='__main__':
 	seq
 
 	for seq in new_seqs:
+		if seq == 'q020.0':
+			continue
 		print seq
 		import_sequence(seq, overwrite_data=True)
 
