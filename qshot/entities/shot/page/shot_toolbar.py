@@ -62,10 +62,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				qth.makeAction(self, 'Create Shots',
 				               lambda *x: parent.signal_create.emit(),
 				               qicons2.actions.new.getQIcon())
-##				if os.getenv('USERNAME') in ('jo','joju','carl','hugo'):
-##					qth.makeAction(self, 'Rename Shots',
-##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
-##							       qicons2.view.stack_123.getQIcon())
+				if os.getenv('USERNAME') in ('jo','joju','carl','hugo'):
+					qth.makeAction(self, 'Rename Shots',
+							       lambda *x: parent.signal_command.emit('rename_shots', {}),
+							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
 				qth.makeAction(self, 'Qtake...',
 				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',

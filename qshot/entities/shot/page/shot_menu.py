@@ -68,8 +68,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			self.makeAction('Search for takes on disk',
 ##				            self.search_for_takes_hacky,
 ##				            qicons2.actions.search)
-		if 'solan' in self.first.sourcedata['project']['code']:
-			return
 		self.addSeparator()
 
 		self.makeAction("Export Quicktime",

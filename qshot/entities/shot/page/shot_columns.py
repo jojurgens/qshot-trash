@@ -61,9 +61,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
-		                                                       'hidden': True,
-		                                                       'private': True,
-		                                                       'columnGroup': 'Main'}),
+		                                                      'hidden': True,
+		                                                      'private': 'qshot-dev' not in __file__,
+		                                                      'columnGroup': 'Main'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
 		                                                         'wordwrap': 1,

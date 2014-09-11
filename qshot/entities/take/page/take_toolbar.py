@@ -15,6 +15,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		self.quick_add_take_lineEdit.setPlaceholderText('Quick Add...')
 		self.quick_add_take_lineEdit.pressedEnter.connect(lambda txt: self.quick_add_take(txt))
 		self.mainLayout.addWidget(self.quick_add_take_lineEdit)
+		self.quick_add_take_lineEdit.hide()
 
 
 	def quick_add_take(self, text):

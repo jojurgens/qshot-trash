@@ -299,7 +299,7 @@ if __name__=='__main__':
 	if not new_seqs:
 		raw_input('Press any key to continue')
 		sys.exit(0)
-	raw_input('Press any key to continue')
+
 	seq
 
 	for seq in new_seqs:

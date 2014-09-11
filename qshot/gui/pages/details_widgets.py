@@ -605,9 +605,10 @@ class LayersToShoot(Qg.QWidget):
 
 		grid_layout = self.GRID.views().setupLayout(self)
 		layout.addWidget(self.entity_page.toolBar.quick_add_take_lineEdit)
+		self.entity_page.toolBar.quick_add_take_lineEdit.setVisible(True)
 		self.entity_page.toolBar.quick_add_take_lineEdit.show()
 		self.entity_page.toolBar.quick_add_take_lineEdit.setPlaceholderText(
-		    'Add Layer (take)')
+		    'Add Layer to Shoot')
 		self.entity_page.toolBar.hide()
 		layout.addLayout(grid_layout)
 		self.GRID.CONTROLLER.VIEW.header().hide()
