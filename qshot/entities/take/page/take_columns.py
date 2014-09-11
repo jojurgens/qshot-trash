@@ -102,9 +102,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 		self.args = {
 		    'gridConfig': gridConfig or {},
-		    'no_grouping': ['projectname', 'seqname', 'scenename',
-		                    'cut_in', 'cut_out', 'edit_in',
-		                    'edit_out'],
+		    'no_grouping': ['projectname', 'seqname', 'scenename','code','name',
+		                    'cut_in', 'cut_out', 'edit_in', 'edit_out'],
 		    'defaultColumnWidths': {'comment': 306, 'layer': 50, 'code': 158, 'updated_at': 50, 'length_xsheet': 50, 'version_latest': 230, 'load_id': 50, 'load_id:version': 32,
 		                            'aspect': 31, 'image_quality': 81, 'id': 31, 'exposure_num': 27, ' ': 0, 'length_full': 69, 'updated_by_str': 50, 'length_real': 70, 'camera': 36,
 		                            'aperture': 28, 'thumbnail': 50, 'status': 0, 'description': 167, 'lens': 42, 'camera_assistant': 57, 'created_by_str': 50, 'name': 130,

@@ -21,7 +21,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('id',            'id',           'id',    False,   {'hidden': True}),
 
 
-		    ('master',        '',             'bool',  False,   {
+		    ('master',        '',             'int',  True,   {
 		        'cellDelegateClass':  VersionMasterDelegate,
 		        'width': 22,
 		        'valign': 'top',
