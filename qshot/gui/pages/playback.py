@@ -337,6 +337,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		               tooltip='Set audio offset in frames')
 		self.addSeparator()
 
+		#SOLAN_BETA = True
+		#if SOLAN_BETA and parent.project['code']=="solan2"
 		label_proxy   = 'Use Proxy (jpg/png)'
 		label_fullres = 'Use Fullres (exr/dpx)'
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'

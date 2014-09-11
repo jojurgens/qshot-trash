@@ -184,15 +184,21 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio_offset_hack = take.audio_offset * -1
 			else:
 				audio_offset_hack = 0
-				
-				
+
+
 			# SOLAN LOCAL_SHOOTING GENIUS HACK
 			# God, Im such a genius. This was so easy it HAS to fail at some point though
 			takepath = v.pathXX()
 			if take['local_shoot'] and not take['moved']:
 				if takepath.lower().startswith('c:'):
-					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))	
-				
+					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
+			if 'dgn' in takepath:
+				takepath
+				import qshot.programs.dragon.paths as tpaths
+				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
+				paths = tpaths.get_paths(**takedata)
+				takepath = paths['frame_hq'].replace('.%s', '.jpg')
+
 			playback_shots.append({
 			    '_entity': take,
 			    '_version':v,
@@ -200,6 +206,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
 				'source':  takepath,
+			    # 2014-09-11 dont play aduio
 			    'audio':   take.audio,
 			    # todo 2014-06-13: cleanup audio_offset
 			    'audio_offset_frames': audio_offset_hack,
@@ -235,7 +242,16 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 				if version:
-					if OPTIONS['format']=='fullres':
+
+
+					if version['step'] == 'shoot':
+						# another filthy solan hack
+						import qshot.programs.dragon.paths as tpaths
+						takepath = Path(version['path_proxy']).parent.parent
+						takedata = tpaths.resolve_takedata_from_path(takepath)
+						paths = tpaths.get_paths(**takedata)
+						source = paths['frame_hq'].replace('.%s', '.jpg')
+					elif OPTIONS['format']=='fullres':
 						source = version['path_fullres']
 					else:
 						source = version['path_proxy']

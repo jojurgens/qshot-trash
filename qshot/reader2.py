@@ -220,8 +220,22 @@ def add_master_version_to_shot(entities, step, inject=False):
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
 
+
+##	solan_versions = None
+##	if entities[0]['projectname']=='solan2' and step!='animatic':
+##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids)).all()
+##		shoot_version = [v for v in query if v.step=='shoot' and 'anim' in v.layer]
+##		if shoot_version:
+##			solan_versions = shoot_version
+##		else:
+##
+##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
+##		                                                m.Version.master==True)
+
+##	if not solan_versions:
 	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
                                                     m.Version.master==True)
+
 	try:
 		if entities[0]['projectname']=='kongsberg_uae':
 			query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids))

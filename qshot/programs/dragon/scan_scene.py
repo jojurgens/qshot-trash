@@ -106,7 +106,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	if TAKE.local_shoot and not TAKE.moved:
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
 		exposure_dir = Path(r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\')))
-		
+
 	if exposure_dir.exists():
 		files_fullres = exposure_dir.files('*.jpg')
 
@@ -140,6 +140,12 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		if db_versions:
 			_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail, vrb, st)
 
+	try:
+		import qshot.sql.helpers as sqh
+		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
+		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
+	except:
+		pass
 	return TAKE
 
 def _resolve_things(takedata, vrb, st):
@@ -185,7 +191,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 		xml_path = paths['xml']
 		if TAKE.local_shoot and not TAKE.moved:
 			# SOLAN LOCAL_SHOOTING GENIUS HACK
-			xml_path = r'\\%s%s' % (TAKE.machine, xml_path[2:].replace('/', '\\'))	
+			xml_path = r'\\%s%s' % (TAKE.machine, xml_path[2:].replace('/', '\\'))
 		xmldata = xml_read.read(xml_path)
 		cam = xmldata['camera']
 
@@ -246,7 +252,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 ##	if TAKE.local_shoot and not TAKE.moved:
 ##		# SOLAN LOCAL_SHOOTING GENIUS HACK
 ##		# dont need this, it's done above, ut maybe someone else is calling this? Dont think so
-##		exposure_dir = r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\'))	
+##		exposure_dir = r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\'))
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = 'shoot',
 	            render_subdirs = exposure_dir,
