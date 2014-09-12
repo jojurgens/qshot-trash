@@ -81,7 +81,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />Qshot </font><font size="+1"> 2.2.3</font></strong>
+<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />Qshot </font><font size="+1"> 2.2.8</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -119,16 +119,60 @@ FISK FJERT KUK
 </p>
 </p>
 
+
+<h2><strong>September 9</strong><strong></strong></h2>
+<p> <img src="../icons/fileicons/quicktime_mov_16.png" width="16" height="16"> Qshot can now play both shots and sequences in Quicktime Player rather than Rv. To do so, select Quicktime from the playback menu.</p>
+<p><img src="../icons/applications/rv.png" width="16" height="16"> Qshot can play animation takes mixed in with animatic shots (very beta)</p>
+<p><img src="../icons/icons/actions/search.png" width="16" height="16"> Improved the functionality for quickly filtering shots by shoot start date, units and status.</p>
+<p><img src="../icons/icons/view/calendar_color.png" width="16" height="16"> Added a digital representation of the shoot schedule, with a layout similar to the BigBoard upstairs. </p>
+<p><img src="../icons/icons/firebug_16.png" width="16" height="16">Fixed a few bugs in Qtray and QLaunch.</p>
+<p>Read all about it:</p>
+<h3>Solan Quicktime Playback</h3>
+<p><img src="images/playbackMenu_quicktime.PNG" alt="" width="94" height="30"  align=left style="padding-right:15px">Qshot can now play both shots and sequences in Quicktime Player rather than Rv. To do so, select Quicktime from the playback menu.</p>
+<p> To play individual shots, double click the thumbnails in the shot list, press spacebar, or use the <img src="../icons/icons/film/play_smallArrow_darktheme.png" alt=" " width="19" height="19"> Play Shots button in the toolbar. </p>
+<p> To play sequences when you're on the shot page, press control-spacebar or use the <img src="../icons/icons/film/play_darktheme.png" alt="" width="19" height="19"> Play Sequence button in the toolbar. On the Sequence page, press spacebar, double click the thumbnail or use the playback button.</p>
+<p>Aditionally, Rv loading speed of the animatic has been improved a lot. On the other hand, loading takes is still painfully slow, since it's loading the original 5k footage from the camera This will be improved upon very soon.
+</p>
+<h3>Takes playback</h3>
+<p>Qshot will <em>attempt</em> to play the correct animation takes interleaved with animatic shots when you press play in the shotlist. This is an Rv only feature for now, so set playback to use Rv (see above).</p>
+<p><img src="images/playback_step_solan.png" width="126" height="109"  align=left style="padding-right:15px"  >The Playback Step menu in the shotlist toolbar decides which pipeline step (animatic, shoot, and then comp in a little while) Qshot should play for each shot. Just set it to date, which makes Qshot  always play the latest version. Set it to animatic when you want to force Qshot to only play the animatic, which is usefuil when the animation take is still so short that there's no point watching it. </p>
+<p>This is still in the early testing stages, so I make no guarantee that it will work all the time. For example, Qshot gets confused when there are multiple takes of the animation layer.</p>
+<h3>Faster takes playback</h3>
+<p>Qshot now plays the footage in the feed/hq instead of the 5k jpgs. This will make takes load a lot faster. </p>
+<h3>Solan Shot Filters</h3>
+<p><img src="images/shotfilters.png" alt="" width="259" height="201" style="padding-right:15px"  align=left >Improved the functionality for quickly filtering shots by shoot start date and units. </p>
+<p>You can filter by shoot status as well, so to quickly see everything that's been approved this week, for example, just click the <em>This Week</em> date filter and the <em>Apr/Final</em> button</p>
+<p>Please note that shots are only filtered by their start date for now. So if a shoot starts on Friday and finishes on Tuesday, it won't show up when Monday and Tuesday is selected.</p>
+<p>Aditionally, the text in the filter box headers turn blue when they're active, and there's a tiny button in the top right of each box to clear all active filters.<div style="clear:both"></p>
+<div style="clear:both">
+</p>
+<h3>Solan Schedule</h3>
+<p><img src="images/tinyboard.png" alt="" width="237" height="147" style="padding-right:15px"  align=left >Added a digital representation of the shot schedule, with a layout similar to the BigBoard upstairs. </p>
+<p>The dates that are set in this window be searched in Qshot. Changes are saved immediately, so please <strong>do not move things around in this window</strong> - leave that to Hugo. </p>
+<p>You can launch it from the tools menu in the shot page's toolbar (see below), or from Qtray.</p>
+<h3>Shot Tools Button</h3>
+
+<p><img src="images/shot_tools_menu.png" alt="" width="187" height="112" style="padding-right:15px"  align=left >Added a Tools button to the shotlist's toolbar and moved a few commands into it, to make the toolbar itself a bit cleaner. You can access the above mentioned Scedule board from this menu.</p>
+
+<div style="clear:both"></p>
+
+<p>
+<h3>Solan QTray</h3>
+<p><img src="images/solan_launcher.jpg" width="150" height="201"  style="padding-right:15px"  align=left  >Fixed a few bugs in Qtray and QLaunch. The pretty icons should show up, and you can show it as a separate window by clicking the <img src="../icons/gui/open_in_new_window.png" width="10" height="10"> button.
+<p>If your QLaunch doesn't look like the image on the left, right click the Qtray icon and select <em>Restart/Switch &gt; Restart</em>.
+
+<div style="clear:both"></p>
+
+<h2>&nbsp;</h2>
 <h2><strong>September 4</strong><strong></strong></h2>
-<p>Added a button to QTake, and a right click menu command to the shotlist, to launch DragonFrame with a specific shots. This feature is not quite stable (Dragon's fault, not Jo's!) - please talk to Jo before using it.</p>
-<p>Added a Finish Shoot Command. This sets all takes to <em>Shoot Done</em>, and the shoot task to Final. It also ayto-generates Quicktime movies of each take.</p>
-<p>&nbsp;</p>
+<p>Added a button to QTake, and a right click menu command to the shotlist, to launch DragonFrame with a specific shots. </p>
+<p>Added a Finish Shoot Command. This sets all takes to <em>Shoot Done</em>, and the shoot task to Final. It also ayto-generates Quicktime movies of each take</p>
 <p><img src="images/playbackMenu_quicktime.PNG" width="94" height="30"  align=left style="padding-right:15px">Added the ability to play Quicktime sequences instead of playing shots in Rv. Select <em>Play with Quicktime</em> from the Playback menu to use Quicktime Player. </p>
 <p>Added puppet count on each shot.</p>
 <p><img src="images/solan_quicklinks.jpg" alt="" width="278" height="100" align=left style="padding-right:15px" >Made it possible to search for units, as well as specific dates, in the QuickLink box. <br>
 </p>
 <h3>&nbsp;</h3>
-<p>&nbsp;</p>
+<p></p>
 
 
 <h2><strong>September 2</strong><strong></strong></h2>

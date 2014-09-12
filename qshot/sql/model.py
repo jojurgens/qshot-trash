@@ -903,6 +903,9 @@ class Take(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin, _b.SequenceLink_mixin):
 	__tablename__ =  cap('Take')
 
+	def __init__(self, *args, **kwargs):
+		super(Take, self).__init__(*args, **kwargs)
+
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64)) # name
 	description   = sq.Column(sq.Unicode(256)) # name
@@ -949,6 +952,9 @@ class Take(_b.EntityBase, DeclarativeBase,
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
+	local_shoot   = sq.Column(sq.Boolean)
+	moved         = sq.Column(sq.Boolean)
+	machine       = sq.Column(sq.VARCHAR(32))
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 

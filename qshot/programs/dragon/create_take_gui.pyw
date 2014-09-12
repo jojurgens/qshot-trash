@@ -14,7 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.0.2'
+VERSION = '1.0.3'
 
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
@@ -32,11 +32,13 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 DEMO = False
+from socket import gethostname
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
 SPLASHSCREEN = None
+LOCALSHOOT_BUTTON = False
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	try:
@@ -184,12 +186,21 @@ class CreateTakeGui(window2.MainWindow):
 		return self.takes
 
 
-	def get_paths(self):
+	def get_paths(self, local_shoot=None):
 		self.__debug('')
+		if local_shoot is None:
+			local_shoot = self.is_local_shoot()
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 		return paths.get_paths(projectname, seqname, shotname,
 		                       self.form.gui.f_layer.currentText(),
-		                       self.form.gui.f_takenum.value())
+		                       self.form.gui.f_takenum.value(),
+		                       local_shoot=local_shoot)
+
+	def is_local_shoot(self):
+		if self.form.current_take:
+			return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
+		else:
+			return self.form.gui.b_local_shoot.isChecked()
 
 
 ##	def get_takedata(self):
@@ -205,17 +216,18 @@ class CreateTakeGui(window2.MainWindow):
 
 	def open_dir(self):
 		self.__debug('')
-		path = self.form.gui.f_path.text()
-		if not path:
+		if not self.form.current_take:
 			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
-			                              'Error', 'No take loaded',
-			                              QtGui.QMessageBox.Ok)
+			                          'Error', 'No take loaded',
+			                          QtGui.QMessageBox.Ok)
 			return
 		try:
-			Path(self.form.gui.f_path.text()).startfile()
+			paths = self.get_paths()#form.gui.f_path.text()
+			paths['take_dir'].startfile()
 		except Exception as err:
-			err = AngryBobby(self, title=err.__class__.__name__,
-			                 message=str(err), showCancel=False)
+			err = QtGui.QMessageBox.warning(self.form.gui.centralwidget,
+			                                'Error', str(err),
+			                                QtGui.QMessageBox.Ok)
 
 	def copy_path(self):
 		self.__debug('')
@@ -238,6 +250,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def create_take(self, create_db=True, create_files=True):
 		self.__debug('')
+		#if gethostname() not in ['smunit%02d' for i in range(1,12)]
 		import qshot.programs.dragon.create_take as create
 		reload(create)
 		paths = self.get_paths()
@@ -246,6 +259,14 @@ class CreateTakeGui(window2.MainWindow):
 			AngryBobby(self, message='Take already exists', showCancel=False)
 			# todo: Maybe we should still make sure it's registered in database
 			return
+
+		if not self.is_local_shoot():
+			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
+				('Are you sure you want to create a take on the server?'),
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.No)
+			if reply == QtGui.QMessageBox.No:
+				return
 
 		if not self._validate_xsheet(paths['xsheet']):
 			return
@@ -270,6 +291,7 @@ class CreateTakeGui(window2.MainWindow):
 			                                 create_files = create_files,
 			                                 paths        = paths,
 			                                 copy_xsheet  = paths['xsheet'].exists(),
+			                                 local_shoot  = self.is_local_shoot(),
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
@@ -410,6 +432,7 @@ class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
 	signal_finish_shot = QtCore.pyqtSignal()
+	#signal_toggle_local_shooting = QtCore.pyqtSignal()
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self, daddy):
@@ -455,8 +478,6 @@ class Form(QtCore.QObject, details._FormBase):
 					getattr(self.gui, k).hide()
 
 		self.gui.b_copy_path.hide()
-		self.gui.f_status.setDisabled(True)
-		self.gui.shotStatusLabel.setDisabled(True)
 
 
 	def _fill_combos(self):
@@ -535,6 +556,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
+		self.gui.b_local_shoot.clicked.connect(self.set_path)
 
 		self.gui.mode_create.clicked.connect(
 		    lambda x: self.set_edit_mode('create'))
@@ -547,6 +569,9 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.button_select_shot.clicked.connect(
 		    lambda *x: self.show_shot_completer())
+
+		self.gui.b_local_shoot.clicked[bool].connect(
+		    self._on_localshoot_button_clicked)
 
 		#if DEMO:
 		if 'qshot-dev' in __file__:
@@ -561,7 +586,6 @@ class Form(QtCore.QObject, details._FormBase):
 			if self.gui.f_comment.hasChanged():
 				self.signal_save.emit()
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
-
 
 
 		def dragon_launch(what):
@@ -750,6 +774,9 @@ class Form(QtCore.QObject, details._FormBase):
 							  QtGui.QMessageBox.Ok)
 		self.set_path()
 
+		self.set_local_shoot(take['local_shoot'])
+
+
 
 	def get_values(self):
 		self.__debug('')
@@ -800,15 +827,51 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def set_path(self, *x):
 		self.__debug('')
+		def papapapa():
+			paths_local  = self.DADDY.get_paths(local_shoot=True)
+			paths_server = self.DADDY.get_paths(local_shoot=False)
+			self.gui.f_path.setText(paths_local['take_dir'])
+			self.gui.f_path_server.setText(paths_server['take_dir'])
+
 		if CONFIG.IS_DEV:
-			paths = self.DADDY.get_paths()
-			self.gui.f_path.setText(paths['take_dir'])
+			papapapa()
 		else:
 			try:
-				paths = self.DADDY.get_paths()
-				self.gui.f_path.setText(paths['take_dir'])
+				papapapa()
 			except Exception as err:
 				self.gui.f_path.setText(repr(err))
+
+
+	def set_local_shoot(self, state):
+		self.gui.b_local_shoot.setEnabled(True)
+		if not state:
+			self.gui.b_local_shoot.setChecked(False)
+			self.gui.b_local_shoot.setText('Server Shoot')
+		else:
+			self.gui.b_local_shoot.setChecked(True)
+			self.gui.b_local_shoot.setText('Local Shoot')
+		self._on_localshoot_button_clicked(state)
+
+	def _on_localshoot_button_clicked(self, state, force=False):
+##		if self.current_take and not False:
+##			QtGui.QMessageBox.critical(self.gui.centralwidget,
+##			                           'Sorry, too late for that',
+##			                           'Cannot change this after a take has been created',
+##			                           QtGui.QMessageBox.Ok)
+		if not state:
+			if LOCALSHOOT_BUTTON:
+				self.gui.b_local_shoot.setText('Server Shoot')
+			#else:
+			#	self.gui.localShootLabel.setStyleSheet('color:red')
+			self.gui.b_sync_server.hide()
+		else:
+			if LOCALSHOOT_BUTTON:
+				self.gui.b_local_shoot.setText('Local Shoot')
+			#else:
+			#	self.gui.localShootLabel.setStyleSheet('')
+			self.gui.b_sync_server.show()
+		#self.gui.b_local_shoot.repaint()
+		QtGui.QApplication.processEvents()
 
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
@@ -817,6 +880,7 @@ class Form(QtCore.QObject, details._FormBase):
 			return
 		gui = self.gui
 		if mode=='edit':
+			self.gui.b_local_shoot.setEnabled(False)
 			self.HACKFUCK = True
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
@@ -827,6 +891,8 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
+			self.gui.b_local_shoot.setEnabled(True)
+			self.set_local_shoot(True)
 			self.HACKFUCK = True
 			self.current_take = None # oh dagg
 			if select_take:

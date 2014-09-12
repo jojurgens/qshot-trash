@@ -23,6 +23,8 @@ def add_puppet_assets(projectname):
 	for s in SHOTS:
 		shot_assets = []
 		if s.sm_puppet:
+			if not s.sm_puppet_count:
+				s.sm_puppet_count
 			pupp1 = s.sm_puppet.split('\n')
 			pupp2 = [p.split(' - ')[0]\
 				                .split(' no ')[0]\
@@ -131,7 +133,7 @@ def sequence_puppetnames(projectname):
 
 if __name__=='__main__':
 	#'solan2_animatic35'
-	#add_puppet_assets('solan2')
+	add_puppet_assets('solan2')
 	sequence_puppetnames('solan2')
 
 

@@ -641,6 +641,7 @@ def task_summary_tooltip(self, task):
 	from qshot.config_tasks import STATUSES
 	data['status_icon'] = '<img src=":/status/%s">' % data['status']
 	data['status_name'] = STATUSES.get(data['status']).name
+	#data['updated_by_str'] = data['updated_by_str'].capitalize()
 	html = u'''
         <table border="0">
                 {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status_icon} {status_name} {/td}{/tr}
@@ -652,6 +653,7 @@ def task_summary_tooltip(self, task):
                 {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
         </table>
     '''
+	#  {tr}{tdr}{f}Last Update: </strong>{/f}{/td}{td} {updated_by_str} / {updated_at}{/td}{/tr}
 	#from qshot.lib.helpers import str_plural
 	if CONFIG.IS_DEV:
 		html = html.split('</table>')

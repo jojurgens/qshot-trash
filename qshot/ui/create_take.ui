@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>779</width>
-    <height>499</height>
+    <height>515</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -500,7 +500,7 @@ QPushButton::hover {
             <item row="0" column="0">
              <widget class="QLabel" name="shotStatusLabel">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="text">
                <string>Take Status</string>
@@ -510,7 +510,10 @@ QPushButton::hover {
             <item row="0" column="1">
              <widget class="StatusCombo" name="f_status">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
               </property>
              </widget>
             </item>
@@ -715,6 +718,20 @@ QPushButton::hover {
               </property>
              </widget>
             </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="localShootLabel">
+              <property name="text">
+               <string>Local Shoot</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QCheckBox" name="b_local_shoot">
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
            </layout>
           </item>
           <item>
@@ -729,6 +746,9 @@ QPushButton::hover {
              </size>
             </property>
            </spacer>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_7"/>
           </item>
          </layout>
         </widget>
@@ -1032,7 +1052,7 @@ QPushButton::hover {
             <item row="4" column="0">
              <widget class="QLabel" name="shutterLabel_2">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -1063,7 +1083,7 @@ QPushButton::hover {
             <item row="4" column="1">
              <widget class="QComboBox" name="f_shutter">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="editable">
                <bool>true</bool>
@@ -1076,7 +1096,7 @@ QPushButton::hover {
             <item row="5" column="0">
              <widget class="QLabel" name="iSOLabel_2">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="minimumSize">
                <size>
@@ -1107,10 +1127,13 @@ QPushButton::hover {
             <item row="5" column="1">
              <widget class="QComboBox" name="f_iso">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="editable">
                <bool>true</bool>
+              </property>
+              <property name="currentIndex">
+               <number>3</number>
               </property>
               <property name="insertPolicy">
                <enum>QComboBox::InsertAlphabetically</enum>
@@ -1237,50 +1260,10 @@ QPushButton::hover {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="b_copy_path">
-           <property name="minimumSize">
-            <size>
-             <width>100</width>
-             <height>30</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Copy take folder path</string>
-           </property>
-           <property name="statusTip">
-            <string>Copy take folder path</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-           </property>
-           <property name="text">
-            <string>Copy Path</string>
-           </property>
-          </widget>
-         </item>
-         <item>
           <widget class="QPushButton" name="b_open_dir">
            <property name="minimumSize">
             <size>
-             <width>68</width>
+             <width>100</width>
              <height>30</height>
             </size>
            </property>
@@ -1313,6 +1296,40 @@ QPushButton::checked {
            </property>
            <property name="text">
             <string>Open Folder</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="b_sync_server">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>30</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+           </property>
+           <property name="text">
+            <string>Sync to Server</string>
            </property>
           </widget>
          </item>
@@ -1420,14 +1437,11 @@ QPushButton::checked {
       <property name="flat">
        <bool>true</bool>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout_5">
+      <layout class="QVBoxLayout" name="verticalLayout_9">
        <property name="leftMargin">
         <number>0</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
-       </property>
-       <property name="bottomMargin">
         <number>0</number>
        </property>
        <item>
@@ -1443,39 +1457,105 @@ QPushButton::checked {
         </widget>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout">
+        <layout class="QHBoxLayout" name="horizontalLayout_10">
          <item>
-          <widget class="QLabel" name="label">
-           <property name="font">
-            <font>
-             <weight>75</weight>
-             <bold>true</bold>
-            </font>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">color: rgb(153, 153, 153)</string>
-           </property>
-           <property name="text">
-            <string>Take Folder:</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLineEdit" name="f_path">
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">color: rgb(173, 173, 173);
+          <layout class="QVBoxLayout" name="verticalLayout_5">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout">
+             <item>
+              <widget class="QLabel" name="label">
+               <property name="minimumSize">
+                <size>
+                 <width>75</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <weight>75</weight>
+                 <bold>true</bold>
+                </font>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">color: rgb(153, 153, 153)</string>
+               </property>
+               <property name="text">
+                <string>Local Path:</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLineEdit" name="f_path">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">color: rgb(173, 173, 173);
 background-color:   transparent;</string>
-           </property>
-           <property name="frame">
-            <bool>false</bool>
-           </property>
-           <property name="readOnly">
-            <bool>true</bool>
-           </property>
-          </widget>
+               </property>
+               <property name="frame">
+                <bool>false</bool>
+               </property>
+               <property name="readOnly">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_8">
+             <item>
+              <widget class="QLabel" name="label_2">
+               <property name="minimumSize">
+                <size>
+                 <width>75</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <weight>75</weight>
+                 <bold>true</bold>
+                </font>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">color: rgb(153, 153, 153)</string>
+               </property>
+               <property name="text">
+                <string>Server Path:</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLineEdit" name="f_path_server">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">color: rgb(173, 173, 173);
+background-color:   transparent;</string>
+               </property>
+               <property name="text">
+                <string>N/solan/2isk/eoeksd;</string>
+               </property>
+               <property name="frame">
+                <bool>false</bool>
+               </property>
+               <property name="readOnly">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
          </item>
          <item>
           <widget class="QCheckBox" name="shoot_frames_refreshCheckBox">
@@ -1547,6 +1627,67 @@ background-color:   transparent;</string>
             <number>1</number>
            </property>
           </widget>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_8">
+           <item>
+            <spacer name="verticalSpacer_2">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_9">
+             <item>
+              <widget class="QPushButton" name="b_copy_path">
+               <property name="minimumSize">
+                <size>
+                 <width>100</width>
+                 <height>30</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Copy take folder path</string>
+               </property>
+               <property name="statusTip">
+                <string>Copy take folder path</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+               </property>
+               <property name="text">
+                <string>Copy Path</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
          </item>
         </layout>
        </item>

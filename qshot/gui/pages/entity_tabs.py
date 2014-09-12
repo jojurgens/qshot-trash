@@ -165,6 +165,18 @@ class EntityTabWidget(TearOffableTabWidget):
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
+		if page_type == 'Project':
+			self.setCurrentIndex(1)
+		try:
+			if SUBTAB_ARGS['projectname'] in ('solan','solan2'):
+				if page_type == 'Asset':
+					self.setCurrentIndex(3)
+				elif page_type == 'Shot':
+					self.setCurrentIndex(4)
+				else:
+					self.setCurrentIndex(2)
+		except:
+			pass
 
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
@@ -199,19 +211,13 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Version
 		if page_type in ('Shot', 'Task', 'Take'):
-			if page_type=='Shot' and SOLAN:
-				pass
-			else:
-				self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
-				ADD_TAB(self.tabs['Version'],
-					    qicons.shotgun.Version.getQIcon(),
-					    "Versions")
-
-		# Shot > Take/Shotcards
-		if page_type == 'Shot':
-			if self.config_page['projectname'] in config_gui.projects['has_takes']:
-				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+			#if page_type=='Shot' and SOLAN:
+			#	pass
+			#else:
+			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
+			ADD_TAB(self.tabs['Version'],
+		            qicons.shotgun.Version.getQIcon(),
+		            "Versions")
 
 		# Sequence > Shot
 		# Sequence > Asset
@@ -290,10 +296,14 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
-##		if self.config_page['projectname'] == 'solan2':
-##			self.tabs['Task'].hide()
-##			self.tabs['Version'].hide()
-##			self.tabs['Assetfile'].hide()
+
+
+		# Shot > Take/Shotcards
+		# add takes last, easy to confuse with versions
+		if page_type == 'Shot'\
+		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
+				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 
 	def get_visible_tab(self):

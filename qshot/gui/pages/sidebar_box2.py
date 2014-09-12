@@ -6,7 +6,8 @@ class Box(QtGui.QFrame):
 	signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
 
-	def __init__(self, parent, what, values=None, height=None, show_count=False, lazy=False):
+	def __init__(self, parent, what, values=None, height=None,
+	             show_count=False, lazy=False):
 		super(Box, self).__init__(parent)
 		assert isinstance(what, basestring)
 		self.DATA = self.__dict__
@@ -29,15 +30,23 @@ class Box(QtGui.QFrame):
 
 
 	def build(self):
+		#raise Exception('The build method must be implemented on the subclass')
 		pass
+
 
 	def load(self, gui_values):
-		pass
+		raise Exception('The load method must be implemented on the subclass')
+
 
 	def clear_selection(self, blockSignals=False):
+		#print 'clear_selection', self
 		for widget in self.widgets:
 			if isinstance(widget, qtline.ClearableLineEdit):
 				widget.clear(blockSignals=True)
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.blockSignals(True)
+				widget.setCurrentIndex(0)
+				widget.blockSignals(False)
 			else:
 				qth.setValue(widget, None, blockSignals=True)
 		self.set_dirty(False)
@@ -51,14 +60,18 @@ class Box(QtGui.QFrame):
 			state = filters != {}
 		self.signal_box2_is_dirty.emit(state)
 
+
 	def on_changed(self, *x):
 		self.set_dirty()
 		self.signal_box2_changed.emit(self)
 
-	def get_filters(self):
-		pass
 
-	def has_filters(self, filters=None):
+	def get_filters(self):
+		raise Exception('The get_filters method must be implemented on the subclass')
+
+
+	def has_filters(self):
+		raise Exception('The has_filters method must be implemented on the subclass')
 		filters = filters or self.get_filters()
 
 

@@ -240,6 +240,10 @@ class DragDropMixin(QtCore.QObject):
 				mimeData.setData('note_id', sourcedata['id'])
 				mimeData.setText("  ### Please drop this note on a shot ###")
 
+			if sourcedata['entity_type'] == 'Shot' and sourcedata['projectname']=='solan2':
+				mimeData.setData('shot_id', str(sourcedata['id']))
+				mimeData.setText("  ### Please drop this shot into the schedule view ###")
+
 			elif sourcedata['entity_type'] == 'Version':
 				i = 0
 				nuke_readNode_text = []

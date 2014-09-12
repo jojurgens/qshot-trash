@@ -1,13 +1,12 @@
 HEAD = 10
 TAIL = 10
-DESKTOP_INI = True
+DESKTOP_INI = False
 FPS = 24
 RAW_EXT = 'cr2'
 CAMERA = 'Canon EOS 7D'
 
 # dragon starts on frame 1, premiere/qshot on 0, what to do
 OFFSET = 1
-
 OVERWRITE = False
 
 ISO = 100, 125, 160, 200, 250, 320, 400, 800, 1600

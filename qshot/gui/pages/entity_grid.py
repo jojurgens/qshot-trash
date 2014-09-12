@@ -146,7 +146,13 @@ class Grid(object):
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()
 
-		if self.page_type in ('Shot', 'Asset'):
+		if self.page_type == 'Shot':
+			if sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search']\
+			   or filters.keys() == ['uid']:
+				#self.CONTROLLER.clear()
+				return
+			self._load_progressively(self.page_type, filters)
+		elif self.page_type == 'Asset':
 			self._load_progressively(self.page_type, filters)
 
 		else:

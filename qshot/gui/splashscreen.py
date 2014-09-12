@@ -35,7 +35,7 @@ else:
 		def showMessage(self, message, really_show=False):
 
 			if really_show:
-				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.white)
+				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.gray)
 
 			# add time passed since LAST record was added
 			tm = time.time()
@@ -53,7 +53,7 @@ else:
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint( painter.Antialiasing )
 			pen = QtGui.QPen(QtGui.QColor(240,240,240))
-			#pen = QtGui.QPen(QtGui.QColor(40,40,40))
+			pen = QtGui.QPen(QtGui.QColor(40,40,40))
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
@@ -70,14 +70,14 @@ else:
 			self.__class__.VISIBLE = False
 
 
-##	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg"):
-##		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg")
-##	elif os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg"):
-##		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg")
-##	else:
-	_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2x.jpg")
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.jpg"):
-		_splash_pix = QtGui.QPixmap("C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.jpg")
+	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.8.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.8.jpg")
+	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2x.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2x.jpg")
+	else:
+		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2x.jpg")
+##	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.jpg"):
+##		_splash_pix = QtGui.QPixmap("C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

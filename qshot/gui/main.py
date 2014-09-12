@@ -136,6 +136,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self._unMaximisedSize = None
 		self._shown = False
 
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
+
 		if load_entity:
 			from qshot.sql.helpers import execute
 			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % load_entity[1]
@@ -256,7 +258,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pages.signal_view_selection_changed.connect(self.on_view_selection_changed)
 			self.pages.signal_after_view_selection_changed.connect(self.on_after_selection_changed)
 
-##		self.pages.signal_data_loaded.connect(self.on_after_view_selection_changedXXX)
+		self.pages.signal_data_loaded.connect(self._on_data_loaded)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
@@ -757,10 +759,18 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
+		if what == 'show_qtake':
+			import qshot.entities.take.page.take_actions as take_actions
+			reload(take_actions)
+			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
+			import weakref
+			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH.append(weakref.proxy(gui))
+
 		if what == 'shoot_finished':
 			import qshot.scratch
 			reload(qshot.scratch)
 			qshot.scratch.finish_shoot(self, args)
+
 		if what == 'jump_to':
 			page = self.set_page(self.project, 'Shot',
 				                 set_project=True,
@@ -1537,6 +1547,17 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
+		if qshot.LOCATION == 'grini':
+			self.pageLink_Overview.hide()
+			self.pageLinkSep_Overview.hide()
+			self.pageLink_MyTasks.hide()
+			self.pageLinkSep_Task_2.hide()
+			self.pageLinkSep_Pages.hide()
+			self.pageLink_Pages.hide()
+			self.pageLink_Version.hide()
+			self.pageLinkSep_Version.hide()
+
+
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
@@ -1683,6 +1704,10 @@ class StatusBarContents(object):
 		tm = time.time()
 		if self.memory_thingy.isVisible():
 			self._set_memory_info(tm)
+		if info == 'CLEAR':
+			# bug ENTITY_LIST2 isntcleared when grid is cleared
+			self.info_thingy.setText('')
+			return
 
 		if not info:
 			page = page or self.daddy.current_page() # calling owner class is for cowards

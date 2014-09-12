@@ -220,8 +220,22 @@ def add_master_version_to_shot(entities, step, inject=False):
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
 
+
+##	solan_versions = None
+##	if entities[0]['projectname']=='solan2' and step!='animatic':
+##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids)).all()
+##		shoot_version = [v for v in query if v.step=='shoot' and 'anim' in v.layer]
+##		if shoot_version:
+##			solan_versions = shoot_version
+##		else:
+##
+##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
+##		                                                m.Version.master==True)
+
+##	if not solan_versions:
 	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
                                                     m.Version.master==True)
+
 	try:
 		if entities[0]['projectname']=='kongsberg_uae':
 			query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids))
@@ -300,7 +314,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		if inject:
 			s['version_latest'] = versions[s['id']]
 			#s['_thumbnail'] = versions[s['id']]['_thumbnail']
-			if 'thumbnail' in versions[s['id']]:
+			if s['version_latest'] and 'thumbnail' in versions[s['id']]:
 				s['thumbnail'] = versions[s['id']]['thumbnail']
 			else:
 				s['thumbnail'] = {}
@@ -387,8 +401,10 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
 	tm = time.time()
+	# /*updated_by_str, updated_at */
 	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
-	         'start_date, due_date, duration_str, duration, bid_days, _note_count FROM `Task` '
+	         'start_date, due_date, duration_str, duration, bid_days, _note_count '
+	         'FROM `Task` '
 	         'WHERE (retired != 1 OR retired IS NULL) '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	                                            link_id_column = link_id_column,

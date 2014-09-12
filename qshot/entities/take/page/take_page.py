@@ -65,11 +65,11 @@ class Page(shot_page.Page):
 		pass
 
 	def _command_delegator(self, what, args):
-		if what=='show_qtake':
-			self.show_qtake()
-		if what=='edit':
-			self.show_edit_gui()
-		elif what=='quick_create_take':
+##		if what=='show_qtake':
+##			self.show_qtake()
+		#if what=='edit':
+		#	self.show_edit_gui()
+		if what=='quick_create_take':
 			self.cmd_quick_create(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
@@ -97,6 +97,9 @@ class Page(shot_page.Page):
 	def show_create_gui2(self, shot): # decrepate
 		if CONFIG.reload_dragon:
 			reload(take_actions)
+		if shot == {}:
+			shots = self.get_selected_entities(quiet=True)
+			shot = shots[0] if shots else None
 		gui = take_actions.show_create_gui__receive_shot_arg(self.widget, self, shot)
 
 		#self.DADDY._take_guis.append(weakref.pro	xy(gui))
@@ -107,11 +110,11 @@ class Page(shot_page.Page):
 			reload(take_actions)
 		gui = take_actions.show_edit_gui(self)
 
-	def show_qtake(self):
-		gui = take_actions.show_QTAKE___edit_or_create(self, noisy=True)
-		self._create_take_guis.append(object)
-		import weakref
-		self._create_take_guis.append(weakref.proxy(gui))
-		if gui is False:
-			self.cmd_create()
+	def show_qtake(self): # ok 2014-09-09
+		take_actions.show_qtake__called_from_takepage(self, noisy=True)
+##		self._create_take_guis.append(object)
+##		import weakref
+##		self._create_take_guis.append(weakref.proxy(gui))
+##		if gui is False:
+##			self.cmd_create()
 

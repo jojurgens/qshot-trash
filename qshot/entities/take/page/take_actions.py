@@ -1,6 +1,28 @@
 import time
 import qshot.config as CONFIG
 
+def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
+	tm = time.time()
+	import qshot.programs.dragon.commands as dragon_commands
+
+	if shot_record:
+		args = dragon_commands.extract_args_from_shot(shot_record)
+		print 'resolved shot', round(time.time()-tm, 3)
+	else:
+		args = {}
+
+	tm = time.time()
+	import qshot.programs.dragon.create_take_gui as cr
+	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
+
+##	gui.take_created.connect(lambda t: on_take_edited(daddy, t))
+##	gui.take_saved.connect(  lambda t: on_take_edited(daddy, t))
+
+	gui.show()
+	print 'built gui', round(time.time()-tm, 3)
+	return gui
+
+
 def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None):
 	import qshot.programs.dragon.create_take_gui as cr
 	if CONFIG.reload_dragon:
@@ -12,8 +34,11 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 	If this is called from main take page, that is the parent."""
 	tm = time.time()
 	import qshot.programs.dragon.commands as dragon_commands
-	args = dragon_commands.extract_args_from_shot(shot_record)
-	print 'resolved shot', round(time.time()-tm, 3)
+	if shot_record:
+		args = dragon_commands.extract_args_from_shot(shot_record)
+		print 'resolved shot', round(time.time()-tm, 3)
+	else:
+		args = {}
 
 	tm = time.time()
 	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
@@ -25,10 +50,12 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 	print 'built gui', round(time.time()-tm, 3)
 	return gui
 
+
 def quick_create(shot, text, error_callback=None):
 	import qshot.programs.dragon.create_take as cr
 	reload(cr)
 	cr.quick_create(shot, text=text)
+
 
 def show_edit_gui(page, noisy=True):
 	import qshot.programs.dragon.create_take_gui as cr
@@ -72,14 +99,9 @@ def show_edit_gui(page, noisy=True):
 	return gui
 
 
-
-def show_QTAKE___edit_or_create(page, noisy=True):
+def show_qtake__called_from_takepage(page, noisy=True):
 	from qshot.qt import QtGui
-	import qshot.programs.dragon.create_take_gui as cr
-	import qshot.api.shot as api_shot
-	if CONFIG.debug['reload_dragon_gui']:
-		reload(cr)
-
+	
 	# get selected take to edit - or just the take if it's only one
 	slected = page.get_selected_entities(quiet=True)
 	shot, take = None, None
@@ -92,7 +114,7 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 			if not shots:
 				QtGui.QMessageBox.critical(page.widget, 'Error',
 				                           'No shot selected', QtGui.QMessageBox.Ok)
-				# todo: shoud we just open empty Qtake?
+				# todo: should we just open empty Qtake?
 				return
 			shot = shots[0]
 		else:
@@ -107,20 +129,30 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 				return
 	# fetch the shot from database
 	if not shot:
+		import qshot.api.shot as api_shot
 		shot = api_shot.find(projectname = take['projectname'],
 		                     code = take['shotname'],
 		                     api2 = True,
 		                     return_new=True)
 		shot = shot['data'][0]
+	if getattr(page, 'HACKSHIT_EntityTab'):
+		page.HACKSHIT_EntityTabWidget_Page.widget.signal_command\
+		    .emit('show_qtake',
+		          {'shot_record': shot, 'load_take': take,
+		           'called_from': 'take_page', 'hello': '23349'})
+	else:
+		page.widget.signal_command.emit('show_qtake',
+			            {'shot_record': shot, 'load_take': take,
+			             'called_from': 'take_page', 'hello': '30eje0'})
 
-	# launch the gui
-	#gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
-	gui = show_create_gui__receive_shot_arg(None, page, 
-	                                        shot_record=shot, 
-	                                        load_take = take)
-	#gui.take_saved.connect(lambda r: on_take_edited(page, r))
-	#gui.show()
-	return gui
+##	# launch the gui
+##	#gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
+##	gui = show_create_gui__receive_shot_arg(None, page,
+##	                                        shot_record=shot,
+##	                                        load_take = take)
+##	#gui.take_saved.connect(lambda r: on_take_edited(page, r))
+##	#gui.show()
+##	return gui
 
 
 def on_take_edited(page, takes):

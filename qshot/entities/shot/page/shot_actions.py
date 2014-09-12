@@ -48,10 +48,9 @@ def kill_dragonframe(widget):
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
-	qth.makeAction(menu, 'QTake',
-	               lambda: menu.signal_command.emit('create_take',
-	                                                menu.first.sourcedata),
-	               qicons2.film.camera_negative)
+	def open_qtake(*x):
+		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
+	qth.makeAction(menu, 'QTake', open_qtake, qicons2.film.camera_negative)
 
 	qth.makeAction(menu, 'Open Shot in DragonFrame',
 	               lambda *x: launch_dragonframe(menu),
@@ -71,16 +70,17 @@ def _create_take_action(menu):
 
 	def finish_shoot(*x):
 		reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
-				('Do you want to finish shooting q001.0_s001.0?\n'
+				('Do you want to finish shooting %s?\n'
 				 'This will set the Shoot task to final on the shot, \n'
-				 'and set all takes (exept omitted ones) to Final.'),
+				 'and set all takes (exept omitted ones) to Final.') % menu.first.sourcedata['code'],
 				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 				QtGui.QMessageBox.No)
 		if reply == QtGui.QMessageBox.Yes:
 			#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
 			import qshot.programs.dragon.commands as dragon_commands
-			dragon_commands.finish_shoot(menu.first.sourcedata)
-			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
+			finish = dragon_commands.finish_shoot(menu.first.sourcedata)
+			if finish:
+				menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.qshot.sg_task)
 

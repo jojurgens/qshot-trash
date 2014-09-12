@@ -57,12 +57,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
-		                                                       'hidden': not SOLAN2,
+		                                                       'hidden': True,
 		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,
-		                                                       'private': not SOLAN2,
+		                                                       'private': True,
 		                                                       'columnGroup': 'Main'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
@@ -121,7 +121,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
 ##		                                                        'showTooltip': True}),
 
-			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': not SOLAN2, 'wordwrap':True}),
+			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': True}),
 
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
@@ -130,7 +130,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'showTooltip': True}),
 
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
-		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
+##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
 ##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
 ##		                                                         'private': projectname!='solan2_animatic2',
@@ -189,15 +189,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
 		    version_columns.VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
-		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
+##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
 		if SOLAN:
-			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
-						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
+			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet  '
+						 'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				#sm_prop_special
+				# sm_prop_special sm_passes sm_cheese
 				type = ['str','bool'][code.startswith('vfx_')]
 
 				cellClass = [None, ListOfThings][code in
@@ -225,12 +225,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
 
-	                'defaultColumnWidths': {'sm_prop_special': 71, 'code': 85, 'sm_anm_cuts': 50, 'sm_prop_anim': 81, 'shotgroup_name': 50, 'has_dialogue': 31,
-		                                    'sm_passes': 50, 'sm_moco': 50, 'sm_notes': 138, 'vfx_cg': 41, 'sm_anm_source': 50, 'sm_cheese': 50, 'title': 155,
-		                                    'sm_rig': 103, 'sm_anim': 147, 'sm_match': 50, 'sm_camera': 103, 'vfx_chromakey': 67, 'location': 93, 'shortname': 50,
-		                                    'thumbnail': 95, 'status': 50,  'vfx_tracking': 67, 'sm_set': 102, 'seconds': 53, 'sm_puppet': 91, 'sm_mattepaint': 68,
-		                                    'sm_breakdown_status': 50, 'vfx_rigremoval': 58, 'vfx_roto': 44, 'sm_vfx': 50, 'time_of_day': 58, 'vfx_mattepainting': 65,
-		                                    'vfx_setextension': 62, 'cut_duration': 48},
+	                'defaultColumnWidths': {'edit_in': 42, 'code': 85, 'sm_prop_anim': 117, 'has_dialogue': 27, 'version_latest': 230, 'edit_out': 50,
+		                    'sm_moco': 50, 'sm_notes': 138, 'id': 50, 'vfx_cg': 50, 'audio_offset': 27, 'seqname': 50, 'sm_anm_source': 27, 'sm_cheese': 50,
+		                    'title': 155, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 50, 'sm_camera': 50, 'vfx_chromakey': 52, 'location': 93, 'fps': 27,
+		                    'shortname': 50, 'thumbnail': 95, 'vfx_tracking': 35, 'description': 71, 'seconds': 51, 'task:xsheet': 24, 'sm_mattepaint': 50, 'updated_at': 65,
+		                   'sm_puppet': 138, 'vfx_mattepainting': 50, 'sched_unit': 32, 'sm_breakdown_status': 50, 'old_name': 50, 'sched_date': 63, 'int_ext': 45, 'created_by_str': 45,
+		                   'cut_duration': 48, 'sm_passes': 63, 'created_at': 66, 'vfx_rigremoval': 45, 'vfx_roto': 39, 'sm_vfx': 50, 'version_errors': 184, 'time_of_day': 58, 'task:shoot': 66,
+		                   'sm_set': 50, 'sm_rig': 50, 'vfx_setextension': 39, 'cut_in': 41, 'cut_out': 50, 'audio': 250}
+,
 	            'columns_hide': {},
 		        'tooltips': {
 		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',

@@ -5,7 +5,7 @@ import socket as _socket
 HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':#or 'qshot-dev' in __file__:
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
@@ -29,7 +29,7 @@ except:
 __packagename__ = 'qShot'
 __previous_version__ = '2.2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.2.7'
+__doc_version__ = '2.2.8'
 __api_version__ = 2.27
 
 # used when saving qt settings

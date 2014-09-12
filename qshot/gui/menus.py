@@ -285,9 +285,15 @@ class ViewContextMenu(QtGui.QMenu):
 		                enabled=True)
 
 		makeAction(submenu, 'Clear Thumbnail',
-		                lambda x: self.signal_thumbnail_command.emit('clear'),
+		                lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
 		                qicons2.actions.kill,
 		                enabled=True)
+
+		if self.entity_type == 'Version':
+			makeAction(submenu, 'Clear Filmstrip',
+			           lambda x: self.signal_thumbnail_command.emit('clear_filmstrip'),
+			           qicons2.actions.kill,
+			           enabled=True)
 
 		makeAction(submenu, 'Open Thumbnail Folder',
 	                    open_thumbnail_parent,
@@ -311,11 +317,23 @@ class ViewContextMenu(QtGui.QMenu):
 		                lambda x: self.signal_refresh_thumbnails.emit('height'),
 				        qicons.gui.thumbnail_fit_height,
 		                enabled=1)
+		self.addSeparator()
 
 		makeAction(submenu, 'Screengrab to Thumbnail',
 		           lambda x: self.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
 		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 		self.addSeparator()
+
+##		if self.entity_type == 'Version':
+##			makeAction(submenu, u'Rotate -90°',
+##			           lambda x: self.signal_thumbnail_command.emit('rotate_minus_90'),
+##			           qicons.gui.thumbnail_refresh, enabled=True)
+##			makeAction(submenu, u'Rotate +90°',
+##			           lambda x: self.signal_thumbnail_command.emit('rotate_plus_90'),
+##			           qicons.gui.thumbnail_refresh, enabled=True)
+##			makeAction(submenu, u'Rotate 180°',
+##			           lambda x: self.signal_thumbnail_command.emit('rotate_180'),
+##			           qicons.gui.thumbnail_refresh, enabled=True)
 
 
 	def use_as_seqthumb(self, treeItem):

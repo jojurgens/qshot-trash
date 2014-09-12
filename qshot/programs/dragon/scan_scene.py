@@ -38,28 +38,35 @@ def find_takes(shots):
 	for shot in shots: # shot = shits[0]
 		#shot = shot.copy()
 		#shot['shotname'] = shot.pop('code') # code/shotname is handled by get_paths()
-		paths = take_paths.get_paths(**shot)
-		if paths['scene_dir'].exists():
-			takedirs = paths['scene_dir'].dirs()
-			for takedir in takedirs: # takedir = takedirs[0]
-				try:
-					takedata = take_paths.resolve_takedata_from_path(takedir)
-				except:
-					continue
-				scan_takedir(takedata)
+		for local_shoot in (True,False):
+			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
+			if paths['scene_dir'].exists():
+				takedirs = paths['scene_dir'].dirs()
+				for takedir in takedirs: # takedir = takedirs[0]
+					try:
+						takedata = take_paths.resolve_takedata_from_path(takedir)
+					except:
+						continue
+					scan_takedir(takedata)
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3):
+                 start_time=0, verbosity=3, local_shoot=None):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
+	# CREATE TAKE if needed
 	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not EVENTLOG and not TAKE.id:
 		_log1(1, 'Created new take: '%TAKE, vrb, st)
 		# Always use EventLog when new take is created
 		qshot.sql.events.NO_EVENTS = False
+
+	if not TAKE.id:
+		import socket
+		TAKE.local_shoot = local_shoot
+		TAKE.machine = socket.gethostname()
 
 ##	if not TAKE.id:
 ##		if CONFIG.MULTI_EXPOSURE:
@@ -71,6 +78,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	# Add more data to the take
 	# todo: maybe put update function on model
+	#if takedata['hostname'] and not hostname
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
@@ -78,12 +86,12 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            sequence = shot.sequence,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
-	            created = True,
+	            created = True, # decrepate
 	            #exposure_num = takedata['exposure_num']
 	            )
 
 	# read various camera related data from the take.xml file
-	_read_xml_data(st, vrb, TAKE, takedata, DATA)
+	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 
 	# TEMP X1 - refactor
 	# use actual exposure dir for now?
@@ -94,13 +102,17 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# inside Dragon with virtual, held and hidden frames
 	#of 'takedir' in takedata
 	files_fullres = []
-	if paths['exposure_dir'].exists():
-		files_fullres = paths['exposure_dir'].files('*.jpg')
+	exposure_dir = paths['exposure_dir']
+	if TAKE.local_shoot and not TAKE.moved:
+		# SOLAN LOCAL_SHOOTING GENIUS HACK
+		exposure_dir = Path(r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\')))
+
+	if exposure_dir.exists():
+		files_fullres = exposure_dir.files('*.jpg')
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres    = paths['exposure_dir'].files('*.'+dconfig.RAW_EXT)
-
+			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -122,12 +134,18 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
 	if len(files_fullres):
-		db_versions = _create_version(project, shot, TAKE, takedata, paths['exposure_dir'], vrb, st)
+		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir, vrb, st)
 		TAKE.commit()
 
 		if db_versions:
 			_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail, vrb, st)
 
+	try:
+		import qshot.sql.helpers as sqh
+		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
+		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
+	except:
+		pass
 	return TAKE
 
 def _resolve_things(takedata, vrb, st):
@@ -160,8 +178,9 @@ def _resolve_things(takedata, vrb, st):
 ##		print 'x1 error 3939'
 
 
-def _read_xml_data(st, vrb, TAKE, takedata, DATA):
+def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 	# todo: Which camera to read
+	# this is getting both take record and take dict
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
 
 	def read():
@@ -169,12 +188,17 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 			reload(xml_read)
 
 		paths = take_paths.get_paths(**takedata)
-		xmldata = xml_read.read(paths['xml'])
+		xml_path = paths['xml']
+		if TAKE.local_shoot and not TAKE.moved:
+			# SOLAN LOCAL_SHOOTING GENIUS HACK
+			xml_path = r'\\%s%s' % (TAKE.machine, xml_path[2:].replace('/', '\\'))
+		xmldata = xml_read.read(xml_path)
 		cam = xmldata['camera']
 
-		DATA.update({'iso':      cam['ISO'],
-			         'shutter':  cam['Shutter Speed'],
-			         'image_quality': cam['Image Quality']})
+##		DATA.update({'iso':      cam['ISO'],
+##			         'shutter':  cam['Shutter Speed'],
+##			         'image_quality': cam['Image Quality']})
+		DATA['image_quality'] = cam['Image Quality']
 
 		if dconfig.DRAGON_SET_APERTURE:
 			# When shooting with completely manual lenses, the aperture value in
@@ -225,6 +249,10 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 	#exposure_dir = DIRHACK('exposure', takedata)
 
+##	if TAKE.local_shoot and not TAKE.moved:
+##		# SOLAN LOCAL_SHOOTING GENIUS HACK
+##		# dont need this, it's done above, ut maybe someone else is calling this? Dont think so
+##		exposure_dir = r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\'))
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = 'shoot',
 	            render_subdirs = exposure_dir,

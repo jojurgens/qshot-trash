@@ -4,6 +4,9 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+
+
+
 def finish_shoot(self, args):
 	if 'qshot-dev' in __file__:
 		page = self.current_page()

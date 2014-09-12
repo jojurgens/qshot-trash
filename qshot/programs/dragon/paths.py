@@ -1,9 +1,13 @@
+from socket import gethostname
 from qshot import Path, ArgumentError
 from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 if SYMLINK:
 	DRIVE = SYMLINK
 else:
 	DRIVE = FEATURE
+#LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
+LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
+LOCAL_ROOT_UNC = '\\%s\qvisten\solan2\SHootING'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -13,9 +17,17 @@ def get_solan_audio(projectname, seqname, shotname):
 	       % (projectname, seqname, shotname)
 
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
-NEW_NAMES = True
-def get_paths(projectname='', seqname='', shotname='',
-              layer='', takenum=1, exposure_num=1, dragon_only=False, **swallow):
+
+def get_paths(projectname = '',
+              seqname = '',
+              shotname = '',
+              layer = '',
+              takenum = 1,
+              exposure_num = 1,
+              dragon_only = False,
+              local_shoot = False,
+              hostname = False,
+              **swallow):
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
@@ -48,11 +60,6 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['output_comp']   = '{output_comp_root}/v%03d'.format(**args)
 	args['plate_root']    = '{shot_dir}/plate'.format(**args)
 
-	if TAKES_IN_SHOTDIR:
-		args['root']      = '{shot_dir}/take'.format(**args)
-	else:
-		args['root']      = '{seq_dir}/takes'.format(**args)
-
 # qvisten pipeline specific
 # editorial/audio
 	args['editorial_root'] = '{project_root}/editorial'.format(**args)
@@ -62,71 +69,50 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
+	# dragon scenefolder root
+	if local_shoot and hostname:
+			args['root'] = LOCAL_ROOT_UNC % hostname
+	elif local_shoot:
+		args['root'] = LOCALDIR
+	elif TAKES_IN_SHOTDIR:
+		args['root']      = '{shot_dir}/take'.format(**args)
+	else:
+		args['root']      = '{seq_dir}/takes'.format(**args)
 
 	# general dragon stuff
-	if NEW_NAMES:
-		args['scene_dir']      = '{root}/{scene_name}.dgn'.format(**args)
-	else:
-		args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
-		args['scene_dir']      = args['scene']
-
+	args['scene_dir']      = '{root}/{scene_name}.dgn'.format(**args)
 
 	if layer:
 		args['take_name']  = '{layer}-t{takenum:01d}'.format(**args)
 	else:
 		args['take_name']  = '{takenum:01d}'.format(**args)
 
-	if NEW_NAMES:
-		args['take_dir']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
-	else:
-		args['take']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
-		args['take_dir']   = args['take']
-
-	args['exposure_name']  = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
+	args['take_dir']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
 
 	# exposure
-	if NEW_NAMES:
-		args['exposure_dir']   = '{take_dir}/{exposure_name}'.format(**args)
-	else:
-		args['exposure']       = '{take_dir}/{exposure_name}'.format(**args)
-		args['exposure_dir']   = args['exposure']
+	args['exposure_name']  = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
+	args['exposure_dir']   = '{take_dir}/{exposure_name}'.format(**args)
 
 	# backup
-	if NEW_NAMES:
-		args['backup_dir']     = '{take_dir}/{scene_name}_{take_name}_backup'.format(**args)
-	else:
-		args['backup']         = '{take_dir}/{scene_name}_{take_name}_backup'.format(**args)
-		args['backup_dir']     = args['backup']
+	args['backup_dir']     = '{take_dir}/{scene_name}_{take_name}_backup'.format(**args)
 
 	# feed
-	if NEW_NAMES:
-		args['feed_dir']       = '{take_dir}/{scene_name}_{take_name}_feed'.format(**args)
-	else:
-		args['feed']           = '{take_dir}/{scene_name}_{take_name}_feed'.format(**args)
-		args['feed_dir']       = args['feed']
+	args['feed_dir']       = '{take_dir}/{scene_name}_{take_name}_feed'.format(**args)
 
 	# hq
-	if NEW_NAMES:
-		args['hq_dir']         = '{take_dir}/{scene_name}_{take_name}_feed/hq'.format(**args)
-	else:
-		args['hq']             = '{take_dir}/{scene_name}_{take_name}_feed/hq'.format(**args)
-		args['hq_dir']         = args['hq']
+	args['hq_dir']         = '{take_dir}/{scene_name}_{take_name}_feed/hq'.format(**args)
 
+	# filenames
 	args['frame_name']     = '{exposure_name}_%04d.%s'.format(**args)
 	args['frame']          = '{exposure_dir}/{frame_name}'.format(**args)
-
 	args['frame_feed_name']= 'feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_feed']     = '{feed_dir}/{frame_feed_name}'.format(**args)
 	args['frame_hq']       = '{hq_dir}/{exposure_name}_%04d.%s'.format(**args)
 
 	# xsheet
 	args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
-	if NEW_NAMES:
-		args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
-		args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
-	else:
-		args['xsheet']         = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
-		args['xsheet_dir']     = args['xsheet']
+	args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+	args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
 
 	args['xml']            = args['take_dir'] + '/take.xml'
 
@@ -135,7 +121,7 @@ def get_paths(projectname='', seqname='', shotname='',
 			args[k] = Path(v)
 
 	for k in ('seq-name', 'swallow', 'dragon_only', 'layer',
-	          'shotname', 'takenum'):
+	          'shotname', 'takenum', 'local_shoot', 'hostname'):
 		del(args[k])
 
 	if dragon_only:
@@ -167,81 +153,41 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
 	if 'qshot_unittests' in takedir:
-		takedir = takedir.splitroot()[1]
+		titsdir = takedir.splitroot()[1]
 
-	takedir = Path(takedir)
-	if takedir.contains('c:/qvisten'): # symlink hack
-		takedir = Path(takedir[2:])
+	if str(takedir).lower().replace('\\','/').startswith('c:/qvisten'): # symlink hack
+		titsdir = Path(takedir[2:])
+# local shooting - too much magic
+##		local_shoot = 'shooting' in takedir.lower()
+##		shoot_hostname = None
+##	elif takedir[:2] in ('\\\\','//'):
+##
+##		local_shoot = True
+##		shoot_hostname = [x for x in str(titsdir).replace('\\','/').split('/') if x and x!='/'][0]
+	else:
+		titsdir = Path(takedir)
 
-##	if exposure_dir and takedir[-2] != 'X':
-##		raise ArgumentError('resolve_takedata_from_path() only accepts the exposure folder as argument')
-##	elif not exposure_dir and takedir[-2] == 'X':
-##		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
-	if takedir[-3:-1] == '_X' and takedir[-1].isdigit():
+	local_shoot = '/shooting/' in titsdir.fslash.lower()
+
+	if titsdir[-3:-1] == '_X' and titsdir[-1].isdigit():
 		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
 
-	projectname = takedir.splitall()[1] # ugly hack
-	seqname      = takedir.name[:6].replace('-','.')
-	shotname     = takedir.name[:13].replace('-','.')
-##	if exposure_dir:
-##		layer        = takedir.name[14:-6]
-##		exposure_num = int(takedir[-1])
-##		# BUG: This fails with more than 10 takes!
-##		takenum      = int(takedir[-4])
-##		code         = takedir.name[:-3]
-##		name         = takedir.name[14:].lower()
-##		xml          = takedir.parent / 'take.xml'
-##
-##	else:
-	layer        = takedir.split('Take_')[-1].split('-')[0]
-	takenum      = int(takedir[-1])
-	code         = takedir.name.replace('_Take_', '_')
+	projectname  = titsdir.splitall()[1] # ugly hack
+	seqname      = titsdir.name[:6].replace('-','.')
+	shotname     = titsdir.name[:13].replace('-','.')
+	layer        = titsdir.split('Take_')[-1].split('-')[0]
+	takenum      = int(titsdir[-1])
+	code         = titsdir.name.replace('_Take_', '_')
 	name         = code[14:].lower()
-	xml          = takedir / 'take.xml'
+	xml          = Path(takedir, 'take.xml')
 
-	if 'xsheet' in takedir:
-		seqname = takedir.name[7:13].replace('-','.')
-		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
+	if 'xsheet' in titsdir:
+		seqname = titsdir.name[7:13].replace('-','.')
+		shotname = seqname + '_' + titsdir.name[14:20].replace('-','.')
 		layer = 'xsheet'
 		exposure_num = 0
 		takenum = 0
 		code = shotname + '_xsheet'
 		name = code
+
 	return locals()
-
-
-if __name__=='__main__':
-	takepath = 'C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1'
-##	p1a = resolve_takedata_from_path(takepath+'/q002-0_s001-0_anim1-t1_X1')
-##	p1b = resolve_takedata_from_path3(takepath+'/q002-0_s001-0_anim1-t1_X1',True)
-##	for k,v in p1a.items():
-##		if k in p1b:
-##			if p1b[k] != v:
-##				print 'FAIL', k,  p1b[k], v
-##
-##	p2a = resolve_takedata_from_path2(takepath)
-##	p2b = resolve_takedata_from_path3(takepath, False)
-##	for k,v in p2a.items():
-##		if k in p2b:
-##			if p2b[k] != v:
-##				print 'FAIL', k,  p2b[k], v
-	p1a = resolve_takedata_from_path('C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1')
-
-	expect = {'code': u'q002-0_s001-0_anim1-t1',
-	          'layer': u'anim1',
-	          'name': u'anim1-t1',
-	          'projectname': u'solan2',
-	          'seqname': u'q002.0',
-	          'shotname': u'q002.0_s001.0',
-	          'takedir': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1'),
-	          'takenum': 1,
-	          'xml': (u'/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1/take.xml')}
-	for k, v in expect.items():
-		assert p1a[k] == v, (k, p1a[k], v)
-
-	paths = get_paths('solan2', 'q004.0')
-	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1'
-	takedata = resolve_takedata_from_path(pth)
-	#takedata_hakke = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_02\HBS_001_02_X1')
-	paths = get_paths(**takedata)
-	paths

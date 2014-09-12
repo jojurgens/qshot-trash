@@ -211,7 +211,7 @@ def finish_shoot(shot, widget=None):
 		message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
 		           'You can ignore this message if you know for a fact that everything\n'
 		           'is conformed, and you\'re certain that Qshot is wrong about this.\n\n'
-		           'Do you want to finish the take, and hope it all turns out okay in the end?') % (len(not_conformed),
+		           'Do you want to finish the shoot without conforming?') % (len(not_conformed),
 		                                                 ['','s'][len(not_conformed)>1],
 		                                                 ['has','have'][len(not_conformed)>1])
 		ask = QtGui.QMessageBox.question(widget, 'Conform', message,
@@ -223,12 +223,38 @@ def finish_shoot(shot, widget=None):
 	for t in takes:
 		if not t.layer and not t.takenum: # planned takes hack
 			continue
-		if t.status != 'omt':
+		if t.status in (None,'','wtg','rdy'):
+			message = ('At least one take has no status or is  currently set to Ready. \n'
+			           'Please make sure all takes are set to In Progress, Approved, \n'
+			           'Rejected or Omit before continuing')
+			QtGui.QMessageBox.critical(widget, 'Status Error', message,
+			                           QtGui.QMessageBox.Ok)
+			return
+
+		if t.status not in ('omt','rej'):
 			t.status = 'Shoot Done'
 	if shoot_tasks:
 		shoot_tasks[0].status = 'fin'
 	# do qube
 	QtGui.QMessageBox.information(widget, 'Happy', 'Done', QtGui.QMessageBox.Ok)
+
+
+def approve_take(take, widget=None):
+	from qshot.qt import QtGui
+	import qshot.api._base as api
+	#shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
+	take = api.resolve('Take', take)
+	if 'anim' in take.layer:
+		QtGui.QMessageBox.question(widget, 'Approving take',
+		                           "Do you want to set the shot's Shoot task to approved as well?",
+				                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                   QtGui.QMessageBox.Yes)
+	shoot_tasks = [t for t in shot.tasks if t.step=='shoot']
+
+	take.status = 'apr'
+	if shoot_tasks:
+		shoot_tasks[0].status = 'apr'
+
 
 
 def needs_conform(take):

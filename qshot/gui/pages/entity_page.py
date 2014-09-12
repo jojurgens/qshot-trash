@@ -219,6 +219,11 @@ class EntityPage(object):
 			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
 			                                             self.config_page['project'], k)
 
+		try:
+			if project['code']=='solan2' and self.page_type == 'Shot':
+				self.config_page['gridConfig']['enableDragXXX'] = True
+		except:
+			pass
 		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
 		self._is_loading = False
@@ -1011,7 +1016,7 @@ class EntityPage(object):
 					self.clear_subtabs()
 				except Exception as err:
 					print 'ERROR: self.clear_subtabs', err
-			self.widget.signal_set_window_title.emit('') # todo: not if subtab
+			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			if CONFIG.process_events:
 				self.__debug('EntityPage.clear > processEvents start')
@@ -1531,22 +1536,49 @@ class EntityPage(object):
 			reload(ac)
 			ac.create_xsheets(self, args)
 
-		elif what == 'create_take':
-			import qshot.entities.take.page.take_actions as take_actions
-			# The take page is child of the Shot > Take subtab page, so it's the same
-			# when CreateTake is launched from Details form, from the Take subtab or when
-			# right clicking a shot
-			if self.page_type == 'Shot':
-				if self.sub_tabs:
-					take_subtab_page = self.sub_tabs.tabs['Take'].content
-				else:
-					# If this is called from a Shot right click menu, BUT it's in the
-					# Details tab shot list grid, then go fuck a silly duck
-					take_subtab_page = self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
-			else:
-				take_subtab_page = self
+		elif what == 'show_qtake__called_from_takepage':
+			# BUG 3920: signal isnt passed upstairs when called from subtab
+			self.show_qtake()
 
-			take_subtab_page.show_create_gui2(args)
+##			from qshot.entities.take.page.take_actions import resolve_args_when_called_from_takepage_hack
+##			shot, take = resolve_args_when_called_from_takepage_hack(self)
+##			if (shot,take) == (None,None):
+##				return
+##			self.widget.signal_command.emit('show_qtake',
+##			                                {'shot_record': shot,
+##			                                 'load_take': take,
+##			                                 'hello': 'w30iwp'})
+
+		elif what == 'show_qtake__selected_shot':
+			slected = self.get_selected_entities()
+			if slected:
+				shot = slected[0]
+				what_was_passed = 'selected shot'
+			elif self.ENTITY_LIST2:
+				shot = self.ENTITY_LIST2[0]
+				what_was_passed = 'first in list'
+			else:
+				shot = None
+				what_was_passed = 'nada'
+			args.update({'shot_record': shot, 'hello': 'sd203',
+			             'what_was_passed':what_was_passed})
+			self.widget.signal_command.emit('show_qtake', args)
+			return
+##			import qshot.entities.take.page.take_actions as take_actions
+##			# The take page is child of the Shot > Take subtab page, so it's the same
+##			# when CreateTake is launched from Details form, from the Take subtab or when
+##			# right clicking a shot
+##			if self.page_type == 'Shot':
+##				if self.sub_tabs:
+##					take_subtab_page = self.sub_tabs.tabs['Take'].content
+##				else:
+##					# If this is called from a Shot right click menu, BUT it's in the
+##					# Details tab shot list grid, then go fuck a silly duck
+##					take_subtab_page = self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
+##			else:
+##				take_subtab_page = self
+##
+##			take_subtab_page.show_create_gui2(args)
 
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1582,12 +1614,31 @@ class EntityPage(object):
 
 
 	def cmd_thumbnail_command(self, what):
-		if what=='clear':
+		if what in ('clear', 'clear_thumbnail'):
 			entities = self.get_selected_entities()
 			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
 			print 'RELOAD thumbnail_scratch'
 			reload(thumbnail_scratch)
 			thumbnail_scratch.clear_thumbnails(self, entities)
+
+		if what=='clear_filmstrip':
+			entities = self.get_selected_entities()
+			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+			print 'RELOAD thumbnail_scratch'
+			reload(thumbnail_scratch)
+			thumbnail_scratch.clear_filmstrip(self, entities)
+
+##		if 'rotate' in what:
+##			degrees = 90
+##			if what=='rotate_minus_90':
+##				degrees = -90
+##			if what=='rotate_180':
+##				degrees = -90
+##			entities = self.get_selected_entities()
+##			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+##			print 'RELOAD thumbnail_scratch'
+##			reload(thumbnail_scratch)
+##			thumbnail_scratch.refresh_thumbnails(self, entities, fit, rotate=-90)
 
 		elif what=='refresh':
 			self.cmd_refresh_thumbnails()
@@ -1642,11 +1693,20 @@ class EntityPage(object):
 			for r in rows:
 				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
 				                                r.sourcedata['code']))
+		
 		elif self.page_type == 'Take':
 			import qshot.programs.dragon.paths as dragon_paths
-			paths = [dragon_paths.get_paths(**r.sourcedata) for r in rows]
-			paths = [p['take_dir'] for p in paths]
-
+			paths = []
+			for r in rows:
+				takedata = r.sourcedata
+				takedir = dragon_paths.get_paths(**takedata)['take_dir']
+				if takedata['local_shoot'] and not takedata['moved']:
+					# SOLAN LOCAL_SHOOTING GENIUS HACK					
+					from socket import gethostname
+					if gethostname().lower() != takedata['machine'].lower():
+						takedir = r'\\%s%s' % (takedata['machine'], takedir[2:].replace('/', '\\'))
+				paths.append(takedir)
+				
 		else:
 			paths = [r.sourcedata['path_root'] for r in rows]
 			paths = [p for p in paths if p]
@@ -1668,7 +1728,7 @@ class EntityPage(object):
 				missing.append(path)
 
 		if missing:
-			QtGui.QMessageBox.critical(self, u'Error',
+			QtGui.QMessageBox.critical(self.widget, u'Error',
 						               ('Could not find\n.%s') % '\n'.join(missing),
 						               QtGui.QMessageBox.Ok)
 

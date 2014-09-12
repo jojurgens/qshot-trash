@@ -38,6 +38,52 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
+
+
+	def add_items_first(self):
+		if self.config_page['projectname'] != 'solan2'\
+		   and self.config_page['page_type'] != 'Shot':
+			super(ToolBar, self).add_items_first()
+			return
+		if self.config_page['name'] == 'MovieDrop':
+			return
+
+		self.toolbutton = butt = qwidgets.FlatHoverButt(self,
+		                        #icon=qicons2.icons.tango_preferences_system.getQIcon())
+		                        icon=qicons2.actions.config.getQIcon())
+		self.mainLayout.addWidget(self.toolbutton)
+
+		class Menu(QtGui.QMenu):
+			def __init__(self, parent):
+				super(Menu, self).__init__(parent)
+				qth.makeAction(self, 'Open Shot Folder',
+				               lambda *x: parent.signal_open_dir.emit(),
+				               qicons2.actions.nounproject_folder_open.getQIcon())
+				qth.makeAction(self, 'Create Shots',
+				               lambda *x: parent.signal_create.emit(),
+				               qicons2.actions.new.getQIcon())
+##				if os.getenv('USERNAME') in ('jo','joju','carl','hugo'):
+##					qth.makeAction(self, 'Rename Shots',
+##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
+##							       qicons2.view.stack_123.getQIcon())
+				self.addSeparator()
+				qth.makeAction(self, 'Qtake...',
+				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
+				                                                     {'called_from': 'shot toolbar'}),
+				               qicons2.film.camera_negative)
+				qth.makeAction(self, 'Schedule...',
+				               self.show_scedule,
+				               qicons2.view.calendar.getQIcon())
+
+			def show_scedule(self):
+				import qshot.programs.dragon._launch_schedule as _launch_schedule
+				schedule = _launch_schedule.__file__.replace('.pyc','.pyw')
+				os.startfile(schedule)
+		self.toolbutton.setMenu(Menu(self))
+##		self._add_create_button()
+##		self._add_edit_button()
+##		self._add_open_dir_button()
+
 	def add_items(self):
 		self.__debug('')
 		super(ToolBar, self).add_items()
@@ -68,11 +114,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			self.status_gui_button = actions._show_task_status_action(
 			    self, 'button', 'Shot', projectname)
 			self.addWidget(self.status_gui_button)
-
-		if projectname=='solan2' and self.page_type=='Shot' and os.getenv('USERNAME') in ('jo','joju'):
-			self.rename_button = QtGui.QPushButton(' Rename Shots ')
-			self.addWidget(self.rename_button)
-			self.rename_button.clicked.connect(lambda *x: self.signal_command.emit('rename_shots', {}))
 
 		super(ToolBar, self).add_items()
 

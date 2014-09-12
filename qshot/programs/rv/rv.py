@@ -150,7 +150,7 @@ def DO_VERSION_BANG(e, proxy=True):
 ##	    step = 'FISTFUK'
 
 def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None):
+                               PAGE_TYPE=None, STEP=None, OPTIONS=None, STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
 		OPTIONS = self.config_global['playback'].copy()
@@ -159,7 +159,10 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 	#step = step or STEP
 	if PAGE_TYPE == 'Sequence':
 		import qshot.reader2
-		STEP = self.step
+		if STEP_when_called_from_another_script:
+			STEP = STEP_when_called_from_another_script
+		else:
+			STEP = self.step
 
 		entities = qshot.reader2.get_shots_in_sequences(
 		    entities, versions=True, step=STEP)
@@ -177,14 +180,33 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			v = take.versions[-1]#.extract()
 			# silly billy 2014-06-13: normally offset is negative, but on takes
 			# it is positive. This needs mega improve, man
-			audio_offset_hack = take.audio_offset * -1
+			if take.audio_offset:
+				audio_offset_hack = take.audio_offset * -1
+			else:
+				audio_offset_hack = 0
+
+
+			# SOLAN LOCAL_SHOOTING GENIUS HACK
+			# God, Im such a genius. This was so easy it HAS to fail at some point though
+			takepath = v.pathXX()
+			if take['local_shoot'] and not take['moved']:
+				if takepath.lower().startswith('c:'):
+					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
+			if 'dgn' in takepath:
+				takepath
+				import qshot.programs.dragon.paths as tpaths
+				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
+				paths = tpaths.get_paths(**takedata)
+				takepath = paths['frame_hq'].replace('.%s', '.jpg')
+
 			playback_shots.append({
 			    '_entity': take,
 			    '_version':v,
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
-				'source':  v.pathXX(),
+				'source':  takepath,
+			    # 2014-09-11 dont play aduio
 			    'audio':   take.audio,
 			    # todo 2014-06-13: cleanup audio_offset
 			    'audio_offset_frames': audio_offset_hack,
@@ -220,7 +242,16 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 				if version:
-					if OPTIONS['format']=='fullres':
+
+
+					if version['step'] == 'shoot':
+						# another filthy solan hack
+						import qshot.programs.dragon.paths as tpaths
+						takepath = Path(version['path_proxy']).parent.parent
+						takedata = tpaths.resolve_takedata_from_path(takepath)
+						paths = tpaths.get_paths(**takedata)
+						source = paths['frame_hq'].replace('.%s', '.jpg')
+					elif OPTIONS['format']=='fullres':
 						source = version['path_fullres']
 					else:
 						source = version['path_proxy']
@@ -673,9 +704,9 @@ class PlayList(sdict):
 	def set_shot_audio(self, cut):
 		self.__debug('')
 		# todo: Why is tyhis called when using sessions?
-		if 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
+		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
-		
+
 		# solan audio hack
 		try:
 			take = cut['_entity']
@@ -691,7 +722,7 @@ class PlayList(sdict):
 			cut['audio_string'] = ''
 			# sessions DONT use audio_string, so also cear audio entry here
 			cut['audio'] = ''
-			return ''			
+			return ''
 
 		if cut.get('audio'):
 			if cut.get('audio_offset_frames'):

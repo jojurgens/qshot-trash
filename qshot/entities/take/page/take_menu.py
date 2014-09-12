@@ -68,6 +68,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
 		for t in self.selected:
+##			d = t.sourcedata
+##			if d['local_shoot'] and d['machine'] != gethostname():
+##				QtGui.QMessageBox.critical(self, 'Local shoot',  
+##				                           'Cannott refresh blablabla\,
+##		                           QtGui.QMessageBox.Ok)
 			scan.scan_takedir(t.sourcedata,
 			                  refresh_thumbnail=True)
 			self.signal__reload_data.emit()

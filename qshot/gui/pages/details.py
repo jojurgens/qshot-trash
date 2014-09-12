@@ -508,6 +508,10 @@ class Details(QtGui.QWidget):
 		if what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **kwargs)
+		elif what=='show_qtake':
+			self.DADDY.widget.signal_command.emit('show_qtake', kwargs)
+		else:
+			self
 
 
 	def wheelEvent(self, event):
@@ -960,9 +964,12 @@ class Form(_FormBase):
 		# The take page is child of the Shot > Take subtab page, so it's the same
 		# when CreateTake is launched from Details ta, from the Take subtab or when
 		# right clicking a shot
-		take_subtab_page = self.DADDY.DADDY.sub_tabs.tabs['Take'].content
-		take_subtab_page.show_create_gui2(self.DADDY.current_entity)
-
+		#take_subtab_page = self.DADDY.DADDY.sub_tabs.tabs['Take'].content
+		#take_subtab_page.show_create_gui2(self.DADDY.current_entity)
+		self.DADDY.DADDY.widget.signal_command.emit('show_qtake',
+		                            {'shot_record': self.DADDY.current_entity,
+		                             'hello': '2303je309',
+		                             'called_from': 'details.Form'})
 
 	def __events(): pass
 

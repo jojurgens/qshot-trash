@@ -640,7 +640,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 		                                        'cut_out':       shot['cut_out'],
 		                                        'path_template': '',
 		                                        'step':          'unknown'},
-		                              minimum_length = 6, # project config
+		                              minimum_length = 1,
 		                              get_dates=True,
 		                              get_size=True,
 		                              prnt=True)

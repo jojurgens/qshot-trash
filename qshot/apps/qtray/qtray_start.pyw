@@ -7,7 +7,7 @@ if os.path.exists(r"C:\Python26\qtray.exe"):
 def run():
 	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\qtray.pyw"):
 		subprocess.Popen('%s %s' % (PYTHON, r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\qtray.pyw"))
-	if os.path.exists(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\qtray.pyw"):
+	elif os.path.exists(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\qtray.pyw"):
 		subprocess.Popen('%s %s' % (PYTHON, r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\qtray.pyw"))
 
 

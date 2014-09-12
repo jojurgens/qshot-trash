@@ -192,6 +192,29 @@ def clear_thumbnails(SELF, entities):
 	table.commit()
 	SELF.GRID.reload(_caller='clear_thumbnails')
 
+def clear_filmstrip(SELF, entities):
+	entity_type = list(set([e['entity_type'] for e in entities]))
+	if len(entity_type) != 1:
+		raise Exception(str(entity_type))
+	ids = [e['id'] for e in entities]
+
+	import qshot.sql.model as m
+	import datetime
+	from qshot import Path
+	table = m.TABLES[entity_type[0]]
+	records = table.find(table.id.in_(ids))
+	for rec in records:
+		try:
+			thumbnail = eval(rec._thumbnail)
+			for k in thumbnail.keys():
+				if k.startswith('filmstrip'):
+					del(thumbnail[k])
+			rec._thumbnail = str(thumbnail)
+		except:
+			pass
+	table.commit()
+	SELF.GRID.reload(_caller='clear_thumbnails')
+
 
 def refresh_thumbnails(SELF, entities, fit=None):
 	die = False
