@@ -255,7 +255,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 			self.mainMenu = mainMenu
 
 			for signal in ('signal_play','signal_play_selected','signal__reload_data',
-			               'signal_command','signal_set_task_value','show_error',
+			               'signal_set_task_value','show_error',
 			               'signal_set_task_multiple_values','signal_refresh_thumbnails',
 			               'signal_thumbnail_command','signal_set_dirty'):
 				if hasattr(mainMenu, signal) and hasattr(self, signal):
@@ -263,6 +263,9 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 					signalThere.connect(lambda *x: signalHere.emit(*x))
 				else:
 					print 'no match', signal
+			def reroute_signal_command(*x):
+				self.signal_command.emit(*x)
+			mainMenu.signal_command.connect(lambda *x: reroute_signal_command(*x))
 
 		self.setup_menu()
 		self.addSeparator()
