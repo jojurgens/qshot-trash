@@ -40,7 +40,19 @@ Example script showing input arguments arguments should be obvious:
 """
 
 
-import sys, time
+
+import os, sys
+
+if __name__=='__main__':
+	if sys.argv[4] not in ('CC', 'DELETE', 'EDIT'):
+		sys.exit(0)
+import subprocess
+command = (r'"C:/python26/python.exe" "C:\qvisten_pipeline\qshot\qshot\programs\dragon'
+           r'\dragon_callback_worker.py" '+' '.join(sys.argv[1:]))
+print command
+pr = subprocess.Popen(command)
+sys.exit(0)
+
 import pprint
 import datetime as dt
 
@@ -56,7 +68,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-
+time.sleep(1)
 import qshot.loggers as loggers
 loggers.start()
 logname = loggers.get_logname(__file__)
@@ -120,7 +132,7 @@ Image Path    : {8}'''.format(*sys.argv))
 if __name__=='__main__':
 	if sys.argv[4] not in ('CC', 'DELETE'):
 		log(sys.argv[4] +' ' + ', '.join(sys.argv[1:]))
-		sys.exit(0)
+		#sys.exit(0)
 
 	critical(' '.join(sys.argv[1:]))
 	handle_things()
