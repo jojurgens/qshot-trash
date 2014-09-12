@@ -558,6 +558,8 @@ class Details(QtGui.QWidget):
 		if what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
+		else:
+			self.DADDY.widget.signal_command.emit(what, args)
 
 DetailsTab = Details
 
