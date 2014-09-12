@@ -2,7 +2,8 @@ from qshot.sql.model import Shot, Asset
 import time
 
 def add_puppet_assets(projectname):
-	SHOTS = Shot.find(Shot.projectname==projectname)
+	SHOTS = Shot.find(Shot.projectname==projectname,
+	                  joinedload=['assets'])
 	ASSETS = Asset.find(Asset.projectname==projectname)
 
 
@@ -18,8 +19,11 @@ def add_puppet_assets(projectname):
 	ASSETS['reodor']      = ASSETS['reodor felgen']
 	ASSETS['post man']    = ASSETS['postmann']
 	ASSETS['melvin']      = ASSETS['melvind snerken']
+	ASSETS[u'crowd6 Synnøve'] = ASSETS['crowd6 synnove']
 
 	PIPS = []
+	CHANGED = []
+	NEW = []
 	for s in SHOTS:
 		shot_assets = []
 		if s.sm_puppet:
@@ -39,6 +43,8 @@ def add_puppet_assets(projectname):
 				                .split(' skates')[0]\
 				                .strip() for p in pupp1 if p]
 			for p in sorted(pupp2):
+				if 'crowd6' in p.lower():
+					p = 'crowd6 synnove'
 				if p.lower() not in ASSETS:
 					print 'missing:', s.code, p
 				else:
@@ -47,6 +53,18 @@ def add_puppet_assets(projectname):
 ##					if asset not in s.assets:
 ##						s.assets.append(asset)
 		shot_assets = sorted(shot_assets, key=lambda s: (s.type, s.code))
+		if sorted([a.code for a in s.assets]) == sorted([a.code for a in shot_assets]):
+			#print 'same', s.code, sorted([a.code for a in s.assets])
+			pass
+		else:
+			if s.assets:
+				print 'new', s.code, '\n', sorted([a.code for a in s.assets]) , '\n',  sorted([a.code for a in shot_assets])
+				CHANGED.append(s.code)
+			else:
+				print 'new', s.code, sorted([a.code for a in s.assets]) , '///', sorted([a.code for a in shot_assets])
+				NEW.append(s.code)
+			'new'
+
 		s.assets = shot_assets
 
 	Shot.commit()
