@@ -172,6 +172,9 @@ class Box_TaskFilters(Box):
 	def has_filters(self):
 		return self.content.has_filters()
 
+	def clear_selection(self, blockSignals=False):
+		self.content.clear_selection(blockSignals)
+
 
 class EntityListWidget(QtGui.QListWidget):
 	entitylist_selection_changed = QtCore.pyqtSignal(list)

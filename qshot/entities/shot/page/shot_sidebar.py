@@ -327,10 +327,13 @@ class Box_SeqList(sidebar.Box):
 			self.content.entitylist_selection_changed.emit([])
 ##		self.signal_box2_is_dirty.emit(True)
 
-	def clear_selection(self, *x):
+	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
 		self.__debug('')
+		if whateverArgumentTestThis is not None:
+			whateverArgumentTestThis
 		self.content.clearSelection()
-		self.content.entitylist_selection_changed.emit([])
+		if not blockSignals:
+			self.content.entitylist_selection_changed.emit([])
 ##		self.signal_box2_is_dirty.emit(False)
 
 	def has_filters(self):
@@ -395,7 +398,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		for code, label, data in [
 		    ('location',     'Set',         dconfig.SETS),
 		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
-		    #('NOT_PUPPET',   'Not Puppet',      dconfig.PUPPETS_ONLY),
+		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
 		    ('sm_puppet_count', 'Pup. Count',map(str, range(1,15))),
 		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
 		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
