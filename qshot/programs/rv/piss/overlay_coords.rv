@@ -4,7 +4,7 @@ sourceGroup1_source : RVFileSource (1)
 {
     media
     {
-        string movie = "solid,red=1.0,green=1.0,blue=1.0,start=1,end=1,width=720,height=480.movieproc"
+        string movie = "solid,red=1.0,green=1.0,blue=1.0,start=1,end=1,width=1720,height=480.movieproc"
     }
 }
 
@@ -12,23 +12,23 @@ sourceGroup1_overlay : RVOverlay (1)
 {
     overlay
     {
-        int show = 1 
+        int show = 1
     }
     "text:tl"
     {
-        float[2] position = [ [ -0.75 0.5 ] ]
-        float[4] color = [ [ 0 0 0 1 ] ]
+        float[2] position = [ [ -0.74 0.47 ] ]
+        float[4] color = [ [ 1 0 0 1 ] ]
         float spacing = 0.8
-        float size = 0.005
+        float size = 0.0022
         float scale = 1
         float rotation = 0
         string font = ""
-        string text = "top_left"
+        string text = "q009.0_s006.0 anim1 t1"
         int debug = 0
     }
     "text:tr"
     {
-        float[2] position = [ [ 0.75 0.5 ] ]
+        float[2] position = [ [ 0.2 0.2 ] ]
         float[4] color = [ [ 0 0 0 1 ] ]
         float spacing = 0.8
         float size = 0.005

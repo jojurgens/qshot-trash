@@ -30,6 +30,12 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
     {{
         string movie = [ "{source}" "{audio}" ]
     }}
+
+    site_annotation
+    {{
+        string metadata = "here is the same text as metadata=foo"
+    }}
+
     {cut_in_out}
     group
     {{
