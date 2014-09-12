@@ -772,13 +772,22 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot.scratch.finish_shoot(self, args)
 
 		if what == 'jump_to':
-			page = self.set_page(self.project, 'Shot',
-				                 set_project=True,
-				                 processEvents=False,
-				                 clear=True)
+			if self.current_page().page_type == 'Shot':
+				page = self.current_page()
+			else:
+				page = self.set_page(self.project, 'Shot',
+					                 set_project=True,
+					                 processEvents=False,
+					                 clear=True)
 			#page.set_sequence(args)
 			# dirty hack, make this a proper method on shotpage
 			seqs = [q for q in args['sequences']]
+			for code, box in page.sidebar.boxes.items():
+				box.clear_selection(blockSignals=True)
+				#if code != 'seqlist':
+				# haha,shouldnt happen here
+				page.sidebar.accordions[code].setShowClearButton(code == 'seqlist', repaint=True)
+
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
 			QtGui.QApplication.processEvents()

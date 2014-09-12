@@ -74,6 +74,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    self.export_quicktime,
 	                    icon = qicons2.apps.quicktime)
 
+		self.makeAction("Load Shots in Same Sequence",
+	                    self.load_siblings,
+	                    icon = qicons2.arrow.thin_right_12)
+
+	def load_siblings(self, *x):
+		seqs = [s.sourcedata['seqname'] for s in self.selected]
+		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
 	def open_version_folders(self, versions):
 		# todo: move to cmd_open_dir?
