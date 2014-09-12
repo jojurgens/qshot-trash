@@ -1074,9 +1074,13 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-				if qshotConfig.IS_DEV:
+
+				if 'qshot-dev' in __file__:
+					if self.classes.get('GridContextMenuX'):
+						mainMenu = self.classes['GridContextMenuX'](self, position)
 					menu = first.columnConfig.cellContextMenu(self, position,
-					                        selected, columnConfig=first.columnConfig)
+					                        selected, columnConfig=first.columnConfig,
+					                        mainMenu = mainMenu)
 				else:
 					if 'qshot-dev' in __file__:
 						menu = first.columnConfig.cellContextMenu(self, position,

@@ -23,11 +23,11 @@ if CONFIG.debug['reload_menu']:
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	export = QtCore.pyqtSignal()
-	export_data = QtCore.pyqtSignal(str)
-	send_mail = QtCore.pyqtSignal(unicode)
-	show_panel = QtCore.pyqtSignal(unicode)
-	switch_to = QtCore.pyqtSignal(unicode)
+	#export = QtCore.pyqtSignal()
+	#export_data = QtCore.pyqtSignal(str)
+	#send_mail = QtCore.pyqtSignal(unicode)
+	#show_panel = QtCore.pyqtSignal(unicode)
+	#switch_to = QtCore.pyqtSignal(unicode)
 
 
 	__logname = 'qgui.menus.ViewContextMenu'
@@ -74,7 +74,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                    self.export_quicktime,
 	                    icon = qicons2.apps.quicktime)
 
-		self.makeAction("Load Shots in Same Sequence",
+		self.makeAction("Load All Shots in Same Sequence",
 	                    self.load_siblings,
 	                    icon = qicons2.arrow.thin_right_12)
 

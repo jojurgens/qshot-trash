@@ -213,14 +213,15 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self, 'm-9718')
 
 
-class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
+#class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
+class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
 	def __init__(self, parent, position_DECREPATED, selected, columnConfig,
-	             show_task_history=True):
+	             show_task_history=True, mainMenu=None):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
 		self.parent_menu = self
@@ -246,6 +247,22 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
 		else:
 			self.link_type = self.data['entity_type']
 			self.step = self.columnConfig['step']
+
+		if CONFIG.MAIN_MENU_IN_TASKMENU and mainMenu:
+			#mainMenu = mainMenu(self)
+			mainMenu.setTitle('Main Menu')
+			self.addMenu(mainMenu)
+			self.mainMenu = mainMenu
+
+			for signal in ('signal_play','signal_play_selected','signal__reload_data',
+			               'signal_command','signal_set_task_value','show_error',
+			               'signal_set_task_multiple_values','signal_refresh_thumbnails',
+			               'signal_thumbnail_command','signal_set_dirty'):
+				if hasattr(mainMenu, signal) and hasattr(self, signal):
+					signalHere, signalThere = getattr(mainMenu, signal, None), getattr(self, signal, None)
+					signalThere.connect(lambda *x: signalHere.emit(*x))
+				else:
+					print 'no match', signal
 
 		self.setup_menu()
 		self.addSeparator()

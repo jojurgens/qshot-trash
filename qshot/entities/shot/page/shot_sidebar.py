@@ -70,7 +70,7 @@ class SideBar(sidebar.SideBar):
 		box_order = self._settings.get('box_order') or boxes.keys()
 		for box in boxes.keys():
 			if box not in box_order:
-				box_order.insert(1, box)
+				box_order.insert(0, box)
 
 		for code in box_order:
 			if code in boxes:
