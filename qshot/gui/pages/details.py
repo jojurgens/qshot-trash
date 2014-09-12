@@ -942,7 +942,8 @@ class Form(_FormBase):
 		self.gui.layers_to_shoot.setMaximumHeight(90)
 		if hasattr(self.gui, 'solan_2_warning'):
 			self.gui.solan_2_warning.hide()
-		self.gui.f_sm_passes.hide()
+		if 'qshot-dev' not in __file__:
+			self.gui.f_sm_passes.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()
