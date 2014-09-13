@@ -1,7 +1,7 @@
 import sys
 edit = True
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.columns
+import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid
 import qshot.qgrid.data
 import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCodeColumn, task_cell.TaskStatusColumn, task_cell.TaskStepColumn, task_cell.TaskUserColumn
@@ -13,7 +13,7 @@ import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
 IS_DEV = False
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 
@@ -107,10 +107,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 
-			('created_by_str','Created By',  'entitylist', False, {'wordwrap': True, 'hidden': not IS_DEV}),
-			('created_at',    'Created On',            'entitylist', False, {'wordwrap': True, 'hidden': not IS_DEV}),
-			('updated_by_str','Updated By',  'str',        False, {'wordwrap': True, 'hidden': True}),
-			('updated_at',    'Updated On',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 			('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
 			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
@@ -120,7 +116,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 
 
-class TaskCodeColumn(qshot.qgrid.columns.Column):
+class TaskCodeColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
         'name': 'code',
@@ -133,7 +129,7 @@ class TaskCodeColumn(qshot.qgrid.columns.Column):
     }
 
 
-class TaskSummaryColumn(qshot.qgrid.columns.Column):
+class TaskSummaryColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'task',
         'name': 'task',
@@ -145,7 +141,7 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
         'showMenuOnDoubleClick': True
     }
 
-class TaskThumbnailColumn(qshot.qgrid.columns.Column):
+class TaskThumbnailColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'filmstrip',
         'name': 'thumbnail',
@@ -159,7 +155,7 @@ class TaskThumbnailColumn(qshot.qgrid.columns.Column):
 
 
 # merge this w ProjectStatus and shit
-class TaskStepColumn(qshot.qgrid.columns.Column):
+class TaskStepColumn(qgrid_columns.Column):
 	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
@@ -178,7 +174,7 @@ class TaskStepColumn(qshot.qgrid.columns.Column):
 
 
 # merge this w ProjectStatus and shit
-class TaskStatusColumn(qshot.qgrid.columns.Column):
+class TaskStatusColumn(qgrid_columns.Column):
 	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
@@ -200,7 +196,7 @@ class TaskStatusColumn(qshot.qgrid.columns.Column):
 
 
 # merge this w ProjectStatus and shit
-class TaskUserColumn(qshot.qgrid.columns.Column):
+class TaskUserColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
         'code': 'usernames',

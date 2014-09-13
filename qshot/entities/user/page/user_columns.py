@@ -1,5 +1,6 @@
 
 from qshot.qgrid.columns import Column
+import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
@@ -7,10 +8,11 @@ _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 IS_DEV = False
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, gridConfig=None, **swallow):
 		self.__debug('')
+
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
@@ -19,22 +21,20 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('sg',            'Shotgun id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
 			('timetracker_id','Harvest id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
 
-			('firstname',     'First Name',   'str',  True,     {'hidden': True}),
-			('lastname',      'Last Name',    'str',  True,     {'hidden': True}),
+			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
+			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
-		    ('code',          '',             'str',  True,     {'hidden': not IS_DEV}),
-		    ('shortname',     'Short Name',   'str',  True,     {'hidden': not IS_DEV}),
-			('login',         'Windows Login','str',  True,     None),
-			('email',         '',            'str',   True,     None),
-			('email_private', 'Email Private','str',  True,     None),
-			('phone',         '',             'str',  True,     None),
+		    ('code',          '',             'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
+		    ('shortname',     'Short Name',   'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
+			('login',         'Windows Login','str',  True,     {'multiEdit':False}),
+			('email',         '',            'str',   True,     {'multiEdit':False}),
+			('email_private', 'Email Private','str',  True,     {'multiEdit':False}),
+			('phone',         '',             'str',  True,     {'multiEdit':False}),
 			('shotgun_status','',             'str',  True,     {'hidden': not IS_DEV}),
 			#('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
 			('active',        '',             'int',  True,    None),
 		    ('long_gone',     '',             'int',  True,    {}),
 		    ('location',      '',             'str',  True,    {}),
-		    ('updated_at',    'Updated on',   'str',  True,    {'hidden':True}),
-
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 
@@ -83,45 +83,15 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
-					raise TypeError(str(entry))
+				#if not isinstance(entry, qgrid_columns.ColumnConfig):
+				#	raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]
 				self.columns.append(entry)
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		#self.set_colors()
-		#self.set_tool_tip()
-		1
+		self._add_auditing_columns()
+
+
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
-
-##		self.columns = []
-##		columnconfig = []
-##		#steps = config_tasks.get_steps('Shot', projectname)
-##		i = [i for i,x in enumerate(_columns_config) \
-##			 if isinstance(x, (list, tuple)) and x[0]=='scene'][0]
-##		for y, step in enumerate(steps):
-##			task_column = TaskSummaryColumn('task:'+step,
-##			                         step.capitalize(),
-##			                         editable = False,
-##			                         width = 66,
-##			                         step = step,
-##			                         hidden = step in ('block','layout'),
-##			                         headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-##			_columns_config.insert(i+y, task_column)
-##
-####		for code, name, datatype, editable, config in _columns_config:
-####				col = {
-####					'code':     code,
-####					'name':     code,
-####					'nicename': name or ' '.join([x.capitalize() for x in name.split('_')]),
-####				    'width':    _columnWidths.get(code, 50),
-####					'datatype': datatype,
-####					'editable': editable
-####				}
-####				if config:
-####					col.update(config)
-####				self.columns.append(Column(**col))
-##
-##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])

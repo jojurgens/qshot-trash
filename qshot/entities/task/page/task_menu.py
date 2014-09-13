@@ -221,7 +221,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
 	def __init__(self, parent, position_DECREPATED, selected, columnConfig,
-	             show_task_history=True, mainMenu=None):
+	             show_task_history=True):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
 		self.parent_menu = self
@@ -247,25 +247,6 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 		else:
 			self.link_type = self.data['entity_type']
 			self.step = self.columnConfig['step']
-
-		if CONFIG.MAIN_MENU_IN_TASKMENU and mainMenu:
-			#mainMenu = mainMenu(self)
-			mainMenu.setTitle('Main Menu')
-			self.addMenu(mainMenu)
-			self.mainMenu = mainMenu
-
-			for signal in ('signal_play','signal_play_selected','signal__reload_data',
-			               'signal_set_task_value','show_error',
-			               'signal_set_task_multiple_values','signal_refresh_thumbnails',
-			               'signal_thumbnail_command','signal_set_dirty'):
-				if hasattr(mainMenu, signal) and hasattr(self, signal):
-					signalHere, signalThere = getattr(mainMenu, signal, None), getattr(self, signal, None)
-					signalThere.connect(lambda *x: signalHere.emit(*x))
-				else:
-					print 'no match', signal
-			def reroute_signal_command(*x):
-				self.signal_command.emit(*x)
-			mainMenu.signal_command.connect(lambda *x: reroute_signal_command(*x))
 
 		self.setup_menu()
 		self.addSeparator()
