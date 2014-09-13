@@ -47,11 +47,8 @@ class ViewContextMenu(QtGui.QMenu):
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
 
-		# THIS BELONGS TO BASEMENU BUT WE WANT TO RELOAD SO CLASSY HACKSHIT
-		#super(BaseMenu, self).__init__(parent)
+		# make disabled actions less dark
 		palette = QtGui.QPalette()
-
-		# get current palette's background color
 		try:
 			bg = self.palette().background().color()
 			brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))

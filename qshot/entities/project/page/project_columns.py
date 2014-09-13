@@ -30,7 +30,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('code',              'Code',        'str',      True,   None),
 			ProjectTechniqueColumn(gridConfig=gridConfig), # technique
 			ProjectStatusColumn(gridConfig=gridConfig),    # status
-			('year',              '',            'str',      True,   None),
+			('year',              '',            'int',      True,   None),
 
 			('pitch',             '',            'bool',     False, {'hidden': True, 'private':not IS_DEV}),
 

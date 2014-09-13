@@ -359,6 +359,14 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
+		"""
+		if config_page['projectname'] == 'solan2':
+			add_action('Play Raw', 'fullres', actionGroup_proxy_fullres,
+		           lambda x: self.set_rv_option('format', 'fullres'),
+		           checked=self.config_global['playback']['format']=='fullres')
+		"""
+
+
 		# rvpush_new
 		add_action('Play in New Player', 'rvpush_new', actionGroup_rvpush,
 		           lambda x: self.set_rv_option('rvpush', ''),
@@ -375,12 +383,12 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		           tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
 		self.addSeparator()
 
-		# quicktime_in_rv
-		if parent.project['code']!="solan2":
-			quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
-				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
-				                   tooltip='Quicktime sucks')
-			quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
+##		# quicktime_in_rv
+##		if parent.project['code']!="solan2":
+##			quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
+##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
+##				                   tooltip='Quicktime sucks')
+##			quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')

@@ -204,14 +204,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 				# sm_prop_special sm_passes sm_cheese
-				type = ['str','bool'][code.startswith('vfx_')]
+				datatype = ['str','bool'][code.startswith('vfx_')]
+				if code=='sm_puppet_count':
+					datatype = 'int'
 
 				cellClass = [None, ListOfThings][code in
 				                ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
 
-				self._columns_config.append([code, name, type, True,
+				self._columns_config.append([code, name, datatype, True,
 				                             {'private': not SOLAN,
-				                              'datatype': ['str','int'][code=='sm_puppet_count'],
 				                              'hidden': code not in ('sm_puppet','sm_puppet_count',),
 				                              'wordwrap': code in ('sm_puppet',),
 				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],

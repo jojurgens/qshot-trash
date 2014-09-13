@@ -1534,7 +1534,6 @@ class EntityPage(object):
 		elif what=='save_multiple_sep2014':
 			import qshot.scratch
 			reload(qshot.scratch)
-			args['value'] = args['value']['value']
 			qshot.scratch.save_multiple_sep2014(self, **args)
 
 		elif what == 'create_xsheet':

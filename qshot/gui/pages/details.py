@@ -559,6 +559,9 @@ class Details(QtGui.QWidget):
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
 		else:
+			#def pass_on_command(what, args):
+			#	print 'gloriously hacky'
+			# kick all signals upstairs, except qtake, which somehow goes another way
 			self.DADDY.widget.signal_command.emit(what, args)
 
 DetailsTab = Details

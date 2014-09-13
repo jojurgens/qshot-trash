@@ -108,16 +108,14 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create':   False,
-    'reload_dragon_gui': True,
+    'reload_dragon_create': False,
     'reload_grid_menus':   False,
     'reload_take_find':    False,
     'reload_paint_thumbnail': False,
 
     'load_time_total':     False,
-    'show_layout_labels':  True,
+    'show_layout_labels':  False,
     'show_menu_labels':    LOCATE,
-    'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
 
     'show_request_as_tooltip': False
@@ -132,13 +130,12 @@ if not IS_DEV:
 
 
 
-# prolly decrepate: projectnames = ['solan', 'pelle2']
-#default_project =  {'type': 'Project',
-			#'name': 'Knutsen & Ludvigsen',
-			#'code': 'knutsen',
-			#'project_type': 'Feature',
-			#'status': 'ip',
-			#'id': 408}
+##default_project =  {'type': 'Project',
+##                    'name': 'Knutsen & Ludvigsen',
+##                    'code': 'knutsen',
+##                    'project_type': 'Feature',
+##                    'status': 'ip',
+##                    'id': 408}
 default_project =  {'type': 'Project',
                     'name': 'Solan og Ludvig 2',
                     'code': 'solan2',
