@@ -276,10 +276,7 @@ class ImageDelegate(BaseDelegate):
 			return self.paintGroupRow(painter, option, index, data)
 
 		pth = pth or data['value']
-
 		if not pth:
-			#pth = r"S:\pipeline\qshot_storage\placeholders\drop_image_square_163.png"
-			#return super(ImageDelegate, self).paint(painter, option, index, data)
 			pth = self._transparent_png
 
 		self.paintBackground(painter, option, index)
@@ -304,19 +301,20 @@ class ImageDelegate(BaseDelegate):
 		pixmap = QtGui.QPixmap(pth)
 		# TODO: icon rezize
 
-		# align middle
-		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
-		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-		if self.columnSingle.get('valign')=='top':
-			offsetTop = self.columnSingle.get('offsetTop', 3)
-			offsetLeft = self.columnSingle.get('offsetLeft', 3)
-			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
-			top = option.rect.y() + offsetTop
+# JUST ALIGN TOP AND BE DONE WITH IT 2014-09-13
+##		# align middle
+##		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
+##		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
+##		if self.columnSingle.get('valign') in ('top',None):
+		offsetTop = self.columnSingle.get('offsetTop', 3)
+		offsetLeft = self.columnSingle.get('offsetLeft', 3)
+		left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
+		top = option.rect.y() + offsetTop
 
-		else:
-			# valign center
-			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
-			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+##		else:
+##			# valign center
+##			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+##			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
 		painter.drawPixmap(left, top, pixmap)
 
 
