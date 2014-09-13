@@ -1029,31 +1029,32 @@ class ViewBase(DragDropMixin):
 		else:
 			globalPosition = self.viewport().mapToGlobal(position)
 
-		# -----------------------------------------------------
-		def emit_signal(signal, *args):
-			name = str(signal).split(' ')[2]
-			try:
-				self.__signal(u'emit %s(*%s)' % (name, args))
-			except:
-				self.__signal(u'emit %s(...)' % name)
-
-			signal.emit(*args)
-		# -----------------------------------------------------
+##		# -----------------------------------------------------
+##		def emit_signal(signal, *args):
+##			name = str(signal).split(' ')[2]
+##			try:
+##				self.__signal(u'emit %s(*%s)' % (name, args))
+##			except:
+##				self.__signal(u'emit %s(...)' % name)
+##
+##			signal.emit(*args)
+##		# -----------------------------------------------------
 
 		selected = self.getSelected()
 		if not selected:
 			menu = self._setupViewContextMenu(self, 'thumbnail')
 			menu.exec_(globalPosition)
-
 			return
 		first = selected[0]
+
+		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		if first.treeItemx.isGroupingRow:
 			# Show default qGrid menu on grouping rows.
 			# isGroupingRow is set by model on each TreeItem
 			menu = self._setupViewContextMenu(self, '')
 
-		elif first.columnConfig.cellContextMenu:
+		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
 			if qshotConfig.debug['reload_menu'] \
 			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
@@ -1074,23 +1075,16 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-
 				if 'qshot-dev' in __file__:
-					if self.classes.get('GridContextMenuX'):
-						mainMenu = self.classes['GridContextMenuX'](self, position)
-					menu = first.columnConfig.cellContextMenu(self, position,
-					                        selected, columnConfig=first.columnConfig,
-					                        mainMenu = mainMenu)
+					menu = menu = first.columnConfig.cellContextMenu(self, position,
+							                    selected, columnConfig=first.columnConfig)
 				else:
-					if 'qshot-dev' in __file__:
-						menu = first.columnConfig.cellContextMenu(self, position,
-					                        selected, columnConfig=first.columnConfig)
-					else:
-						try:
-							menu = first.columnConfig.cellContextMenu(self, position,
-								                selected, columnConfig=first.columnConfig)
-						except TypeError:
-							menu = first.columnConfig.cellContextMenu(self)
+					try:
+						menu = menu = first.columnConfig.cellContextMenu(self, position,
+							                    selected, columnConfig=first.columnConfig)
+					except TypeError:
+						# dont think this ever happens, actually
+						menu = first.columnConfig.cellContextMenu(self)
 
 
 		elif self.classes.get('GridContextMenuX'):
