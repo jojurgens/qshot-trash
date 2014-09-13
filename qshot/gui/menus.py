@@ -42,7 +42,7 @@ class ViewContextMenu(QtGui.QMenu):
 	#signal__reload_data
 	def __init__(self, parent, mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
-		self.__debug('start showing menu')
+		self.__debug('menu init start')
 		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
@@ -96,17 +96,40 @@ class ViewContextMenu(QtGui.QMenu):
 		self.add_items_last()
 ##		self.add_view_menus()
 
-		self.__debug('start showing menu')
+		self.__debug('menu init done: %s s' % round(time.time()-tm, 3))
+
+	def emit_save(self, code, value, first_only=False):
+		if first_only:
+			entities = [(self.first.sourcedata['entity_type'],
+			             self.first.sourcedata['id'])]
+		else:
+			entities = [(e.sourcedata['entity_type'],
+			             e.sourcedata['id'])\
+			            for e in self.selected]
+		self.signal_command.emit('save_multiple_sep2014',
+		                                {'entities':entities,
+		                                 'key':code,
+		                                 'value':value})
 
 	def add_items_first(self):
+		self.__debug('')
 		if not self.first:
 			return
-		if len(self.selected)>1:
-			conf = self.first.columnConfig
-			#if conf.datatype=='str' and conf.editable and conf.multiEdit:
-			self.makeAction('Edit %s...' % conf.nicename,
-		                    lambda *x: self.show_multi_edit_gui(),
-		                    icon=qicons.actions.pencil_outline)
+		conf = self.first.columnConfig
+		if conf.datatype == 'bool' and conf.editable:
+			import qshot.ui.icons_gui.gui_qrc
+			self.makeAction('Check',# % conf.nicename,
+		                    lambda *x: self.emit_save(conf.code, True),
+		                    icon = QtGui.QIcon(':/icons/checkBox/checked.png'))
+			self.makeAction('Uncheck',# % conf.nicename,
+		                    lambda *x: self.emit_save(conf.code, False),
+		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
+		elif len(self.selected)>1:
+			if conf.datatype in ('str','int','float') and conf.editable and conf.multiEdit:
+				self.makeAction('Edit %s...' % conf.nicename,
+				                lambda *x: self.show_multi_edit_gui(),
+				                icon=qicons.actions.pencil_outline)
+
 
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task'\
@@ -128,6 +151,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addSeparator()
 
 	def add_items(self):
+		self.__debug('')
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Asset':
 			"""
@@ -140,6 +164,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def add_items_last(self):
+		self.__debug('')
 		if self.first.sourcedata['entity_type'] in CONFIG2.pages['has_retire']:
 			entity_type = self.first.sourcedata['entity_type']
 			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
@@ -179,16 +204,19 @@ class ViewContextMenu(QtGui.QMenu):
 ##		qgrid_menus
 
 	def load_url(self, url):
+		self.__debug('')
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
 	def show_multi_edit_gui(self):
+		self.__debug('')
 		import qshot.scratch
 		reload(qshot.scratch)
 		qshot.scratch.show_multi_edit_gui(self)
 
 
 	def retire(self, *x):
+		self.__debug('')
 		entity_type = self.first.sourcedata['entity_type']
 		import qshot.api.retire as retire
 		message = retire.retire_message(entity_type,
@@ -226,6 +254,7 @@ class ViewContextMenu(QtGui.QMenu):
 			print 'FOCK YWAH'
 
 	def SHOW_HISTORY_FUCK_YEAH(self):
+		self.__debug('')
 		import qshot.gui.misc as misc
 		misc.SHOW_HISTORY_FUCK_YEAH(
 			    self.first.sourcedata['entity_type'],
@@ -233,6 +262,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def setup_rv_actions(self):
+		self.__debug('')
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.columnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
@@ -347,6 +377,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def use_as_seqthumb(self, treeItem):
+		self.__debug('')
 		# MOVE THIS DAMN SHIT SOMEWEHERE!
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
