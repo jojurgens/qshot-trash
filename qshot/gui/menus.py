@@ -101,6 +101,12 @@ class ViewContextMenu(QtGui.QMenu):
 	def add_items_first(self):
 		if not self.first:
 			return
+		if len(self.selected)>1:
+			conf = self.first.columnConfig
+			#if conf.datatype=='str' and conf.editable and conf.multiEdit:
+			self.makeAction('Edit %s...' % conf.nicename,
+		                    lambda *x: self.show_multi_edit_gui(),
+		                    icon=qicons.actions.pencil_outline)
 
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task'\
@@ -176,6 +182,10 @@ class ViewContextMenu(QtGui.QMenu):
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
+	def show_multi_edit_gui(self):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.show_multi_edit_gui(self)
 
 
 	def retire(self, *x):

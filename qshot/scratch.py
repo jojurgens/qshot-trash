@@ -5,6 +5,78 @@ import qshot.icons2 as qicons2
 
 
 
+def show_multi_edit_gui(parent_menu):
+	columnConfig = parent_menu.first.columnConfig
+
+	class Dialog(QtGui.QDialog):
+		goBaby = QtCore.Signal(dict)
+
+		def __init__(self, parent):
+			super(Dialog, self).__init__(parent)
+			layout = QtGui.QVBoxLayout(self)
+			self.setLayout(layout)
+
+			if columnConfig.datatype=='int':
+				self.inputField = QtGui.QSpinBox()
+			elif columnConfig.datatype=='float':
+				self.inputField = QtGui.QDoubleSpinBox()
+			elif columnConfig.datatype=='str':
+				if columnConfig.lineBreaks:
+					self.inputField = QtGui.QPlainTextEdit()
+					self.inputField.setMaximumHeight(50)
+				else:
+					self.inputField = QtGui.QLineEdit()
+			elif columnConfig.datatype == 'date':
+				self.inputField = QtGui.QDateEdit()
+
+
+			self.butt = QtGui.QPushButton('Save')
+			self.butt.clicked.connect(self.save)
+
+			layout.addWidget(QtGui.QLabel('Edit selected            '))
+			layout.addWidget(self.inputField)
+			layout.addWidget(self.butt)
+
+		def save(self, *x):
+			import qshot.qt.qthelpers as qth
+			self.goBaby.emit({'value': qth.getValue(self.inputField)})
+			self.close()
+
+	dialog = Dialog(parent_menu.parent())
+	pos = QtGui.QCursor.pos()
+	dialog.move(pos)
+	dialog.setModal(True)
+	dialog.show()
+
+	def save(value):
+		print 'SAVE', value
+		entity_type = parent_menu.first.sourcedata['entity_type']
+		entities = [(entity_type,x.sourcedata['id']) \
+		            for x in parent_menu.selected]
+		parent_menu.signal_command.emit('save_multiple_sep2014',
+		                                {'entities':entities,
+		                                 'key':columnConfig.code,
+		                                 'value':value})
+	dialog.goBaby.connect(save)
+
+
+def save_multiple_sep2014(page, entities, key, value):
+	if not all([e[0]==entities[0][0] for e in entities]):
+		raise Exception('only one entity type at a time')
+	from qshot.sql.save import set_multi_value
+	changed_records = set_multi_value(entities[0][0],
+	                                  [e[1] for e in entities], key, value)
+	page.GRID.inject_update_records(key, changed_records)
+# dont pass entity dict yet
+##	if not len(set([e['entity_type'] for e in entities]))==1:
+##		raise Exception('only one entity type at a time')
+##	from qshot.sql.save import set_multi_value
+##	changed_records = set_multi_value(entities[0]['entity_type'],
+##	                                  [e['id'] for e in entities],
+##	                                  key, value)
+##	page.GRID.inject_update_records(key, changed_records)
+
+
 
 
 def finish_shoot(self, args):

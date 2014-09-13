@@ -80,9 +80,10 @@ class Grid(object):
 		)
 		self._views = self.CONTROLLER.viewManager
 
-		self.CONTROLLER.signal_modelDataEdited.connect(self._on_data_edited)
+		self.CONTROLLER.signal_modelDataEdited.connect(
+		    lambda *x: self._on_data_edited(*x))
 		def modelSorted(*x):
-			# not sure what this does
+			# not sure what this does, something that happens after grouping
 			try:
 				self.DADDY.widget.model_sorted.emit(*x)
 			except:
@@ -496,7 +497,7 @@ class Grid(object):
 		if self.page_type=='Asset' and column.code=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
 			           'If any work has been done on it, or it exists in any of\n'
-			           'Georg or Hege\'s schedules, this may cause a lot of problems.\n\n'
+			           'Georg\'s schedules, this may cause a lot of problems.\n\n'
 			           'If you\'re currently setting up a new project, or are simply \n'
 			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
 			           'probably be fine. Otherwise, talk to Jo first.')
@@ -592,6 +593,10 @@ class Grid(object):
 
 
 	def inject2(self, changed, load_id=None):
+		'''load_progressively inject thumbnail'''
+		if changed and changed[0][1] not in ('thumbnail',):
+			changed # breakpoint
+
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
 
@@ -656,7 +661,10 @@ class Grid(object):
 
 	def inject_update_records(self, colname, records, update_others=True):
 		'''Applies updated data from list of records to corresponding rows.
-		Records that aren't already displayed are ignored.'''
+		Records that aren't already displayed are ignored.
+
+		used by right click solan shot menus
+		'''
 		# TODO: Move to Controller
 		#self.__debug('inject data; %s %s' % (id, value))
 		sourceData = self.CONTROLLER.sourceData()
@@ -672,12 +680,12 @@ class Grid(object):
 			entity[colname] = record[colname]
 			cell = row.get(colname) # cell data
 			if cell:
-				cell.inject(record[colname], self.model(), highlight=False)
+				cell.inject(record[colname], self.model(), highlight=True)
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
-				# This may happen if the record has changed in the database since it was
-				# loaded in current grid, or with asuto calculated fileds (eg
+				# This may happen if the record has changed in the database since
+				# it was loaded in current grid, or with auto calculated fields (eg
 				# cut_in/out>cut_length)
 				# Note that we're only highlighting the cell that was explictely
 				# altered; not those that may be updated automatically.
@@ -693,7 +701,14 @@ class Grid(object):
 
 	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
-		columns in shotlist.'''
+		columns in shotlist.
+
+		Used all the time by
+		  * Shot.version_latest
+		  tasks
+		'''
+		if key not in ('version_latest','tasks'):
+			key # breakpoint
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		#id = entities_by_id.keys()[0]
 		#assert entities_by_id[id]
@@ -747,6 +762,7 @@ class Grid(object):
 		for record in changed_records:
 			self.inject_update_records(colname, changed_records)
 		self._emit_layoutChanged()
+
 
 	def __qgrid(): pass
 

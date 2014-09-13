@@ -1531,6 +1531,12 @@ class EntityPage(object):
 							              bugfixwhore = None,
 							              MULTI_SAVE = True)
 
+		elif what=='save_multiple_sep2014':
+			import qshot.scratch
+			reload(qshot.scratch)
+			args['value'] = args['value']['value']
+			qshot.scratch.save_multiple_sep2014(self, **args)
+
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
@@ -1539,15 +1545,6 @@ class EntityPage(object):
 		elif what == 'show_qtake__called_from_takepage':
 			# BUG 3920: signal isnt passed upstairs when called from subtab
 			self.show_qtake()
-
-##			from qshot.entities.take.page.take_actions import resolve_args_when_called_from_takepage_hack
-##			shot, take = resolve_args_when_called_from_takepage_hack(self)
-##			if (shot,take) == (None,None):
-##				return
-##			self.widget.signal_command.emit('show_qtake',
-##			                                {'shot_record': shot,
-##			                                 'load_take': take,
-##			                                 'hello': 'w30iwp'})
 
 		elif what == 'show_qtake__selected_shot':
 			slected = self.get_selected_entities()
@@ -1693,7 +1690,7 @@ class EntityPage(object):
 			for r in rows:
 				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
 				                                r.sourcedata['code']))
-		
+
 		elif self.page_type == 'Take':
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
@@ -1701,12 +1698,12 @@ class EntityPage(object):
 				takedata = r.sourcedata
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				if takedata['local_shoot'] and not takedata['moved']:
-					# SOLAN LOCAL_SHOOTING GENIUS HACK					
+					# SOLAN LOCAL_SHOOTING GENIUS HACK
 					from socket import gethostname
 					if gethostname().lower() != takedata['machine'].lower():
 						takedir = r'\\%s%s' % (takedata['machine'], takedir[2:].replace('/', '\\'))
 				paths.append(takedir)
-				
+
 		else:
 			paths = [r.sourcedata['path_root'] for r in rows]
 			paths = [p for p in paths if p]

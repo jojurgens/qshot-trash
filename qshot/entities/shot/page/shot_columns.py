@@ -28,7 +28,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 
 			('id',            'Database Id',   'id',       False,   {'hidden': True,
-		                                                         'columnGroup': 'Main'}),
+		                                                             'columnGroup': 'Main'}),
 
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True,
@@ -47,17 +47,19 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      SOLAN2,
-		                                                        {'wordwrap': True,
+			('code',          'Name',      'str',      SOLAN2,  {'wordwrap': True,
 		                                                         'delegate': 'shot',
+		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
 			('old_name',     '',           'str',     False,    {'hidden': not HUGO,
 		                                                         'private': not SOLAN2,
+		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,
+		                                                       'multiEdit': False,
 		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
@@ -67,10 +69,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
 		                                                         'wordwrap': 1,
+		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
 		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
-		                                                         'columnGroup': 'Solan Schedule'}),
+		                                                          'columnGroup': 'Solan Schedule'}),
 		    ('sched_date',    'Shoot Date',   'str',    True,
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell2,
@@ -98,6 +101,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
 ##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not HUGO,'private': not SOLAN2,
+		                                                                 'multiEdit': False,
 		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 ##		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
@@ -129,9 +133,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
 
-			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
+			('location',       '',         'str',      True,    {'hidden': not SOLAN,
+		                                                         'multiEdit': False}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN,
+		                                                         'multiEdit': False}),
 ##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
 ##		                                                         'private': projectname!='solan2_animatic2',
 ##				                                                 'width':50,
@@ -173,18 +179,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'showTooltip': True}),
 
 
-		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-			('created_at',     'Created on',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-			('updated_at',     'Updated on',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
+##		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True,
+##		                                                           'columnGroup': 'Auditing',
+##		                                                           'auditing':True}),
+##			('created_at',     'Created on',   'date',     False, {'hidden': True,
+##		                                                           'columnGroup': 'Auditing',
+##		                                                           'auditing':True}),
+##			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True,
+##		                                                           'columnGroup': 'Auditing',
+##		                                                           'auditing':True}),
+##			('updated_at',     'Updated on',   'date',     False, {'hidden': True,
+##		                                                           'columnGroup': 'Auditing',
+##		                                                           'auditing':True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
