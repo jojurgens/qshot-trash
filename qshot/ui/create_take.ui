@@ -720,6 +720,9 @@ QPushButton::hover {
             </item>
             <item row="3" column="0">
              <widget class="QLabel" name="localShootLabel">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="text">
                <string>Local Shoot</string>
               </property>
@@ -727,8 +730,11 @@ QPushButton::hover {
             </item>
             <item row="3" column="1">
              <widget class="QCheckBox" name="b_local_shoot">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="checked">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
              </widget>
             </item>
@@ -1463,7 +1469,7 @@ QPushButton::checked {
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout">
              <item>
-              <widget class="QLabel" name="label">
+              <widget class="QLabel" name="label_local_shoot">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -1509,7 +1515,7 @@ background-color:   transparent;</string>
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_8">
              <item>
-              <widget class="QLabel" name="label_2">
+              <widget class="QLabel" name="label_server_shoot">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -1543,7 +1549,7 @@ background-color:   transparent;</string>
 background-color:   transparent;</string>
                </property>
                <property name="text">
-                <string>N/solan/2isk/eoeksd;</string>
+                <string/>
                </property>
                <property name="frame">
                 <bool>false</bool>

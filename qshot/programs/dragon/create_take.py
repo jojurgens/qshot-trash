@@ -191,7 +191,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
 
-	# scan the take in order to create actual Take databse record. This is kinda ugly
+	# scan the take in order to create actual Take database record. This is kinda ugly
 	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
 	return take

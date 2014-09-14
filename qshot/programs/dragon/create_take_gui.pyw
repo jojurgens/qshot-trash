@@ -14,7 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.0.3'
+VERSION = '1.0.4'
 
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
@@ -38,7 +38,8 @@ from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
 SPLASHSCREEN = None
-LOCALSHOOT_BUTTON = False
+LOCAL_SHOOT = False # 1.0.4
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	try:
@@ -161,6 +162,7 @@ class CreateTakeGui(window2.MainWindow):
 		settings.beginGroup('guiValues')
 		settings.endGroup()
 
+
 	def __load():pass
 
 	def GET_SHOTSHIT(self):
@@ -188,15 +190,20 @@ class CreateTakeGui(window2.MainWindow):
 
 	def get_paths(self, local_shoot=None):
 		self.__debug('')
-		if local_shoot is None:
+		if not LOCAL_SHOOT: # 1.0.4
+			local_shoot = False
+		elif local_shoot is None:
 			local_shoot = self.is_local_shoot()
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 		return paths.get_paths(projectname, seqname, shotname,
 		                       self.form.gui.f_layer.currentText(),
 		                       self.form.gui.f_takenum.value(),
-		                       local_shoot=local_shoot)
+		                       local_shoot=local_shoot)# 1.0.3
 
+	# 1.0.3
 	def is_local_shoot(self):
+		if not LOCAL_SHOOT: # 1.0.4
+			print 'Warning: Local shoot is disabled'
 		if self.form.current_take:
 			return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
 		else:
@@ -216,7 +223,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def open_dir(self):
 		self.__debug('')
-		if not self.form.current_take:
+		if not self.form.current_take:# 1.0.3 - use current_take, not path field
 			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
 			                          'Error', 'No take loaded',
 			                          QtGui.QMessageBox.Ok)
@@ -250,17 +257,17 @@ class CreateTakeGui(window2.MainWindow):
 
 	def create_take(self, create_db=True, create_files=True):
 		self.__debug('')
-		#if gethostname() not in ['smunit%02d' for i in range(1,12)]
 		import qshot.programs.dragon.create_take as create
 		reload(create)
 		paths = self.get_paths()
 
 		if paths['xml'].exists():
+			# 1.0.4 DANGER: Test both local and server, or database
 			AngryBobby(self, message='Take already exists', showCancel=False)
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		if not self.is_local_shoot():
+		if not self.is_local_shoot() and LOCAL_SHOOT: # 1.0.3
 			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
 				('Are you sure you want to create a take on the server?'),
 				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -271,18 +278,13 @@ class CreateTakeGui(window2.MainWindow):
 		if not self._validate_xsheet(paths['xsheet']):
 			return
 		if not self.form.gui.f_layer.currentText():
-			message = AngryBobby(self, message = 'Please select layer',
-				                 #buttons = [' Create take anyway '],
-				                 showOk = False,
-				                 #showYes = True,
-				                 showCancel = True)
-			message.exec_()
+			QtGui.QMessageBox.warning(self, 'Error', 'Please select layer',
+			                              QtGui.QMessageBox.Ok)
 			return
 
 		if 1: # try except
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
-
 			new_take = create.create_take_db(self.args['projectname'],
 			                                 self.args['seqname'],
 			                                 self.args['shotname'],
@@ -291,7 +293,7 @@ class CreateTakeGui(window2.MainWindow):
 			                                 create_files = create_files,
 			                                 paths        = paths,
 			                                 copy_xsheet  = paths['xsheet'].exists(),
-			                                 local_shoot  = self.is_local_shoot(),
+			                                 local_shoot  = self.is_local_shoot(),# 1.0.3
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
@@ -432,7 +434,7 @@ class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
 	signal_finish_shot = QtCore.pyqtSignal()
-	#signal_toggle_local_shooting = QtCore.pyqtSignal()
+
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self, daddy):
@@ -478,6 +480,16 @@ class Form(QtCore.QObject, details._FormBase):
 					getattr(self.gui, k).hide()
 
 		self.gui.b_copy_path.hide()
+		self.gui.b_sync_server.hide()
+		if not LOCAL_SHOOT:
+			self.gui.label_local_shoot.setText('Path')
+			self.gui.label_local_shoot.setMinimumWidth(35)
+			self.gui.label_server_shoot.hide()
+			self.gui.f_path_server.hide()
+			self.gui.localShootLabel.hide()
+			self.gui.b_local_shoot.hide()
+
+
 
 
 	def _fill_combos(self):
@@ -556,7 +568,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
-		self.gui.b_local_shoot.clicked.connect(self.set_path)
+		self.gui.b_local_shoot.clicked.connect(self.set_path) # 1.0.3
 
 		self.gui.mode_create.clicked.connect(
 		    lambda x: self.set_edit_mode('create'))
@@ -571,7 +583,7 @@ class Form(QtCore.QObject, details._FormBase):
 		    lambda *x: self.show_shot_completer())
 
 		self.gui.b_local_shoot.clicked[bool].connect(
-		    self._on_localshoot_button_clicked)
+		    self._on_localshoot_button_clicked) # 1.0.3
 
 		#if DEMO:
 		if 'qshot-dev' in __file__:
@@ -774,7 +786,7 @@ class Form(QtCore.QObject, details._FormBase):
 							  QtGui.QMessageBox.Ok)
 		self.set_path()
 
-		self.set_local_shoot(take['local_shoot'])
+		self.set_local_shoot(take['local_shoot']) # 1.0.3
 
 
 
@@ -828,6 +840,7 @@ class Form(QtCore.QObject, details._FormBase):
 	def set_path(self, *x):
 		self.__debug('')
 		def papapapa():
+			# 1.0.3
 			paths_local  = self.DADDY.get_paths(local_shoot=True)
 			paths_server = self.DADDY.get_paths(local_shoot=False)
 			self.gui.f_path.setText(paths_local['take_dir'])
@@ -841,36 +854,28 @@ class Form(QtCore.QObject, details._FormBase):
 			except Exception as err:
 				self.gui.f_path.setText(repr(err))
 
-
+	# 1.0.3
 	def set_local_shoot(self, state):
 		self.gui.b_local_shoot.setEnabled(True)
 		if not state:
 			self.gui.b_local_shoot.setChecked(False)
-			self.gui.b_local_shoot.setText('Server Shoot')
 		else:
 			self.gui.b_local_shoot.setChecked(True)
-			self.gui.b_local_shoot.setText('Local Shoot')
 		self._on_localshoot_button_clicked(state)
 
+	# 1.0.3
 	def _on_localshoot_button_clicked(self, state, force=False):
+		if not LOCAL_SHOOT:
+			return
 ##		if self.current_take and not False:
 ##			QtGui.QMessageBox.critical(self.gui.centralwidget,
 ##			                           'Sorry, too late for that',
 ##			                           'Cannot change this after a take has been created',
 ##			                           QtGui.QMessageBox.Ok)
 		if not state:
-			if LOCALSHOOT_BUTTON:
-				self.gui.b_local_shoot.setText('Server Shoot')
-			#else:
-			#	self.gui.localShootLabel.setStyleSheet('color:red')
 			self.gui.b_sync_server.hide()
 		else:
-			if LOCALSHOOT_BUTTON:
-				self.gui.b_local_shoot.setText('Local Shoot')
-			#else:
-			#	self.gui.localShootLabel.setStyleSheet('')
 			self.gui.b_sync_server.show()
-		#self.gui.b_local_shoot.repaint()
 		QtGui.QApplication.processEvents()
 
 
@@ -880,7 +885,7 @@ class Form(QtCore.QObject, details._FormBase):
 			return
 		gui = self.gui
 		if mode=='edit':
-			self.gui.b_local_shoot.setEnabled(False)
+			self.gui.b_local_shoot.setEnabled(False) # 1.0.3
 			self.HACKFUCK = True
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
@@ -891,8 +896,8 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
-			self.gui.b_local_shoot.setEnabled(True)
-			self.set_local_shoot(True)
+			self.gui.b_local_shoot.setEnabled(True) # 1.0.3
+			self.set_local_shoot(True) # 1.0.3
 			self.HACKFUCK = True
 			self.current_take = None # oh dagg
 			if select_take:
