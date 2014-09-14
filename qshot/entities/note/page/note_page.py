@@ -88,11 +88,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			self.note_widget.GRID.load_notes([])
 
-##	def _after_grid_selection_changed(self, view, rows):
-##		'''Swallow default _after_grid_selection_changed signal. We want to load
-##		notes in sidePanel for each riow selected'''
-##		pass
-
 
 	def _build_note_panel(self):
 		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown
