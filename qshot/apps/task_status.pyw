@@ -400,7 +400,7 @@ class StatusWindow(MainWindow):
 
 
 	def initSlots(self):
-		self.grid.VIEW.signal_selectionChanged.connect(self.selectionChanged)
+		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
 
 
 	def selectionChanged(self, view, rows):

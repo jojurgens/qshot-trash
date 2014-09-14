@@ -94,10 +94,12 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_go_to_project = pyqtSignal(object, bool)
 	signal_command = pyqtSignal(str, dict)
 
-	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_DATA          = QtCore.pyqtSignal(object, object, list)
+	signal_after_view_selection_changed_DATA    = QtCore.pyqtSignal(object, object, list)
 	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
+	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
 	signal_data_loaded = pyqtSignal(list)
 
@@ -746,13 +748,13 @@ class EntityPage(object):
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
-			self.CONTROLLER.signal_selectionChanged.connect(
-			    self._on_grid_selection_changed)
 			if CONFIG.EMIT_DATA:
-				self.CONTROLLER.signal_selectionChanged.connect(
-				    lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
-				self.CONTROLLER.signal_afterSelectionChanged.connect(
-				    lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
+				self.CONTROLLER.signal_selectionChanged_DATA.connect(
+				    self._on_grid_selection_changed_DATA)
+				self.CONTROLLER.signal_selectionChanged_DATA.connect(
+				    lambda *x: self.widget.signal_view_selection_changed_DATA.emit(self, *x))
+				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+				    lambda *x: self.widget.signal_after_view_selection_changed_DATA.emit(self, *x))
 			if CONFIG.EMIT_INDEXES:
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
@@ -764,11 +766,11 @@ class EntityPage(object):
 
 			# selection changed slots in this class
 			if CONFIG.EMIT_DATA:
-				self.CONTROLLER.signal_afterSelectionChanged.connect(
-				    self._after_grid_selection_changed)
+				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+				    self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
-				self._after_grid_selection_changed)
+				self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
@@ -1144,13 +1146,13 @@ class EntityPage(object):
 		return
 
 
-	def _on_grid_selection_changed(self, view, rows):
-		self.__debug('_on_grid_selection_changed start')
+	def _on_grid_selection_changed_DATA(self, view, rows):
+		self.__debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible():
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
-		self.__debug('_on_grid_selection_changed done')
+		self.__debug('_on_grid_selection_changed_DATA done')
 
 
 	def set_load_id(self):
@@ -1167,8 +1169,8 @@ class EntityPage(object):
 		                                       time.time())
 
 
-	def _after_grid_selection_changed(self, view, rows):
-		self.__debug('_after_grid_selection_changed start')
+	def _after_grid_selection_changed_DATA(self, view, rows):
+		self.__debug('_after_grid_selection_changed_DATA start')
 		self.set_load_id()
 
 		if self.sub_tabs:
@@ -1192,7 +1194,7 @@ class EntityPage(object):
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
 			                                        self.page_type,
 			                                        sourcedata)
-		self.__debug('_after_grid_selection_changed done')
+		self.__debug('_after_grid_selection_changed_DATA done')
 
 		if hasattr(self, 'PARENT_DETAILS_PAGE') \
 		   and not self.config_page['main_area_tabs_for_fucks_sake']:

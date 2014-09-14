@@ -57,8 +57,9 @@ TASK_TOTAL = [0,1000][True]
 
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
-EMIT_DATA = True
-EMIT_INDEXES = True
+EMIT_DATA    = True
+EMIT_INDEXES = False
+EMIT_VIEW    = False
 INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 process_events = False

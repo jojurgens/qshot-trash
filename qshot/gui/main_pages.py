@@ -68,11 +68,14 @@ class PageManager(QtGui.QWidget):
 	signal_data_loaded                          = QtCore.pyqtSignal(list)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
 	if CONFIG.EMIT_INDEXES:
-		signal_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+		signal_view_selection_changed_INDEXES    = QtCore.pyqtSignal(object, object, list)
 		signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
 	if CONFIG.EMIT_DATA:
-		signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
-		signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
+		signal_view_selection_changed_DATA       = QtCore.pyqtSignal(object, object, list)
+		signal_after_view_selection_changed_DATA = QtCore.pyqtSignal(object, object, list)
+	if CONFIG.EMIT_VIEW:
+		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
+		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent,
 	             config_global=None,
@@ -155,32 +158,22 @@ class PageManager(QtGui.QWidget):
 		w = page.widget
 
 		if CONFIG.EMIT_INDEXES:
-			def emit_view_selection_changed_INDEXES(*x):
-				self.signal_view_selection_changed_INDEXES.emit(*x)
-			w.signal_view_selection_changed_INDEXES.connect(emit_view_selection_changed_INDEXES)
-	##	        lambda *x: EMIT('signal_view_selection_changed_INDEXES',
-	##		                    self.signal_view_selection_changed_INDEXES, *x))
-			#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
-
-			def emit_after_view_selection_changed_INDEXES(*x):
-				self.signal_after_view_selection_changed_INDEXES.emit(*x)
-			w.signal_after_view_selection_changed_INDEXES.connect(emit_after_view_selection_changed_INDEXES)
-	##		    lambda *x: EMIT('signal_after_view_selection_changed_INDEXES',
-	##		                    self.signal_after_view_selection_changed_INDEXES, *x))
+			w.signal_view_selection_changed_INDEXES.connect(
+			    lambda *x:self.signal_view_selection_changed_INDEXES.emit(*x))
+			w.signal_after_view_selection_changed_INDEXES.connect(
+			    lambda *x:self.signal_after_view_selection_changed_INDEXES.emit(*x))
 
 		if CONFIG.EMIT_DATA:
-			def emit_view_selection_changed(*x):
-				self.signal_view_selection_changed.emit(*x)
-			w.signal_view_selection_changed.connect(emit_view_selection_changed)
-	##	        lambda *x: EMIT('signal_view_selection_changed',
-	##		                    self.signal_view_selection_changed, *x))
-			#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
+			w.signal_view_selection_changed_DATA.connect(
+			    lambda *x:self.signal_view_selection_changed_DATA.emit(*x))
+			w.signal_after_view_selection_changed_DATA.connect(
+			    lambda *x:self.signal_after_view_selection_changed_DATA.emit(*x))
 
-			def emit_after_view_selection_changed(*x):
-				self.signal_after_view_selection_changed.emit(*x)
-			w.signal_after_view_selection_changed.connect(emit_after_view_selection_changed)
-	##		    lambda *x: EMIT('signal_after_view_selection_changed',
-	##		                    self.signal_after_view_selection_changed, *x))
+		if CONFIG.EMIT_VIEW:
+			w.signal_view_selection_changed_VIEW.connect(
+			    lambda *x:self.signal_view_selection_changed_VIEW.emit(*x))
+			w.signal_after_view_selection_changed_VIEW.connect(
+			    lambda *x:self.signal_after_view_selection_changed_VIEW.emit(*x))
 
 		w.signal_data_loaded.connect(
 		    lambda *x: EMIT('signal_data_loaded',

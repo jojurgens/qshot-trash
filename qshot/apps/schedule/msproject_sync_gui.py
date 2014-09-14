@@ -84,7 +84,7 @@ class ChangeList(QtGui.QMainWindow):
 		mainArea.addWidget(tabsRight)
 		mainArea.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 
-		self.grid.signal_afterSelectionChanged.connect(self.update_taskhistory)
+		self.grid.signal_afterSelectionChanged_DATA.connect(self.update_taskhistory)
 
 		lay.addWidget(mainArea)
 		lay.addWidget(self.go_button)

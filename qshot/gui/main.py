@@ -254,9 +254,12 @@ class QshotWindow(qtwindow.MainWindow):
 		if CONFIG.EMIT_INDEXES:
 			self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changed_INDEXES)
 			self.pages.signal_after_view_selection_changed_INDEXES.connect(self.on_after_selection_changed_INDEXES)
-		else:
-			self.pages.signal_view_selection_changed.connect(self.on_view_selection_changed)
-			self.pages.signal_after_view_selection_changed.connect(self.on_after_selection_changed)
+		if CONFIG.EMIT_DATA:
+			self.pages.signal_view_selection_changed_DATA.connect(self.on_view_selection_changed_DATA)
+			self.pages.signal_after_view_selection_changed_DATA.connect(self.on_after_selection_changed_DATA)
+		if CONFIG.EMIT_VIEW:
+			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
+			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
 
 		self.pages.signal_data_loaded.connect(self._on_data_loaded)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
@@ -723,21 +726,26 @@ class QshotWindow(qtwindow.MainWindow):
 		html += '</table>'
 		self.textWindow('Help', html, font='')
 
+	def on_view_selection_changed_VIEW(self, page, view, selected):
+		self.__debug('on_view_selection_changed_VIEW()')
+		self.statusbar_contents.set_info('', page) #
 
-	if CONFIG.EMIT_INDEXES:
-		def on_view_selection_changed_INDEXES(self, page, view, selected):
-			self.__debug('on_view_selection_changed_INDEXES()')
-			self.statusbar_contents.set_info('', page) #
+	def on_after_selection_changed_VIEW(self, page, view, selected):
+		self
 
-		def on_after_selection_changed_INDEXES(self, page, view, selected):
-			self
-	else:
-		def on_view_selection_changed(self, page, view, selected):
-			self.__debug('on_view_selection_changed()')
-			self.statusbar_contents.set_info('', page) #
+	def on_view_selection_changed_DATA(self, page, view, selected):
+		self.__debug('on_view_selection_changed()')
+		self.statusbar_contents.set_info('', page) #
 
-		def on_after_selection_changed(self, page, view, selected):
-			self
+	def on_after_selection_changed_DATA(self, page, view, selected):
+		self
+
+	def on_view_selection_changed_INDEXES(self, page, view, selected):
+		self.__debug('on_view_selection_changed_INDEXES()')
+		self.statusbar_contents.set_info('', page) #
+
+	def on_after_selection_changed_INDEXES(self, page, view, selected):
+		self
 
 	#---------------------------------------------------------------------------
 

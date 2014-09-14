@@ -165,12 +165,9 @@ class NoteWidget(QtGui.QWidget):
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 
-		#if CONFIG.EMIT_DATA:
-		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
-			self._after_parent_grid_selection_changed)
-		#else:
-		#self.GRID.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
-		#                                self._after_parent_grid_selection_changed)
+		if CONFIG.EMIT_DATA:
+			self.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+			    self._after_parent_grid_selection_changed_DATA)
 
 
 	def _build_open_close_buttons(self):
@@ -234,7 +231,12 @@ class NoteWidget(QtGui.QWidget):
 		sidepanel_scratch.PANEL_on_hotkey_pressed(self, hotkey)
 
 
-	def _after_parent_grid_selection_changed(self, view, rows):
+	def _after_parent_grid_selection_changed_DATA(self, view, rows):
+		self.__debug('')
+		if RELOAD: reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
+
+	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
 		self.__debug('')
 		if RELOAD: reload(sidepanel_scratch)
 		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)

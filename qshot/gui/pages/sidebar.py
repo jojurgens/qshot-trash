@@ -447,10 +447,19 @@ class FilterBox2(FilterBox2_base):
 		                       alternatingRowColors = False)
 
 		self.grid.VIEW.header().hide()
-		self.grid.signal_afterSelectionChanged.connect(
-		    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 
-		self.grid.signal_afterSelectionChanged.connect(self.set_box_dirty)
+		if CONFIG.EMIT_DATA:
+			self.grid.signal_afterSelectionChanged_DATA.connect(
+				lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_DATA.connect(self.set_box_dirty)
+		elif CONFIG.EMIT_INDEXES:
+			self.grid.signal_afterSelectionChanged_INDEXES.connect(
+			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_INDEXES.connect(self.set_box_dirty)
+		elif CONFIG.EMIT_VIEW:
+			self.grid.signal_afterSelectionChanged_VIEW.connect(
+			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_VIEW.connect(self.set_box_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)

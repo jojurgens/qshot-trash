@@ -900,29 +900,28 @@ class ViewBase(DragDropMixin):
 		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ON_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
-			self.signal_selectionChanged.emit(self, selected)
+			self.signal_selectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_AFTER_selectionChanged(self):
 		self.__debug('')
-		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
-
 		if qshotConfig.EMIT_DATA:
-			self.signal_afterSelectionChanged.emit(self, selected)
+			selected = self.getSelected()
+			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
+			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_ALL_selectionChanged(self):
 		self.__debug('')
-		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
-			self.signal_selectionChanged.emit(self, selected)
-			self.signal_afterSelectionChanged.emit(self, selected)
+			selected = self.getSelected()
+			self.signal_selectionChanged_DATA.emit(self, selected)
+			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
+			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
@@ -1194,12 +1193,16 @@ class TreeViewHeader(QtGui.QHeaderView):
 
 class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	if qshotConfig.EMIT_DATA:
-		signal_selectionChanged              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
-		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
+		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
 
 	if qshotConfig.EMIT_INDEXES:
 		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+
+	if qshotConfig.EMIT_VIEW:
+		signal_selectionChanged_VIEW      = QtCore.pyqtSignal(object)
+		signal_afterSelectionChanged_VIEW = QtCore.pyqtSignal(object)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
@@ -1790,10 +1793,15 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 class ListView(QtGui.QListView, ViewBase):
-	signal_selectionChanged              = QtCore.pyqtSignal(object, list)
-	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
-	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_DATA:
+		signal_selectionChanged_DATA         = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_INDEXES:
+		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_VIEW:
+		signal_selectionChanged_VIEW         = QtCore.pyqtSignal(object)
+		signal_afterSelectionChanged_VIEW    = QtCore.pyqtSignal(object)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)
