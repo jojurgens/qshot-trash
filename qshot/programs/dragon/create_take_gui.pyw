@@ -267,7 +267,11 @@ class CreateTakeGui(window2.MainWindow):
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		if not self.is_local_shoot() and LOCAL_SHOOT: # 1.0.3
+		local_shoot = False # 1.0.4
+		if LOCAL_SHOOT:
+			local_shoot = self.is_local_shoot()# 1.0.4
+
+		if not local_shoot and LOCAL_SHOOT: # 1.0.3
 			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
 				('Are you sure you want to create a take on the server?'),
 				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -285,32 +289,49 @@ class CreateTakeGui(window2.MainWindow):
 		if 1: # try except
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
+
+			status = self.form.get('status') or None
 			new_take = create.create_take_db(self.args['projectname'],
 			                                 self.args['seqname'],
 			                                 self.args['shotname'],
 			                                 layer        = self.form.gui.f_layer.currentText(),
 			                                 takenum      = self.form.gui.f_takenum.value(),
+
+			                                 # 1.3.4
+			                                 animator         = self.form.get('animator'),
+			                                 lighting_camera  = self.form.get('lighting_camera'),
+			                                 camera_assistant = self.form.get('camera_assistant'),
+
+			                                 lens             = self.form.get('lens'),
+			                                 camera           = self.form.get('camera'),
+			                                 comment          = self.form.get('comment'),
+			                                 aperture         = self.form.get('aperture'),
+			                                 shutter          = self.form.get('shutter'),
+			                                 iso              = self.form.get('iso'),
+
 			                                 create_files = create_files,
 			                                 paths        = paths,
 			                                 copy_xsheet  = paths['xsheet'].exists(),
-			                                 local_shoot  = self.is_local_shoot(),# 1.0.3
+			                                 local_shoot  = local_shoot,# 1.0.3
+
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
 
-			if self.form.get('status'):
-				new_take.status = self.form.get('status').code
-			new_take.animator         = self.form.get('animator')
-			new_take.lighting_camera  = self.form.get('lighting_camera')
-			new_take.camera_assistant = self.form.get('camera_assistant')
-
-			new_take.lens             = self.form.get('lens')
-			new_take.camera           = self.form.get('camera')
-			new_take.comment          = self.form.get('comment')
-			if not dragon_config.DRAGON_SET_APERTURE:
-				new_take.camera       = self.form.get('aperture')
-
-			new_take.commit()
+##			if self.form.get('status'):
+##				new_take.status = self.form.get('status').code
+##				new_take.commit()
+##			new_take.animator         = self.form.get('animator')
+##			new_take.lighting_camera  = self.form.get('lighting_camera')
+##			new_take.camera_assistant = self.form.get('camera_assistant')
+##
+##			new_take.lens             = self.form.get('lens')
+##			new_take.camera           = self.form.get('camera')
+##			new_take.comment          = self.form.get('comment')
+##			if not dragon_config.DRAGON_SET_APERTURE:
+##				new_take.camera       = self.form.get('aperture')
+##
+##			new_take.commit()
 
 			self.take_created.emit(new_take)
 

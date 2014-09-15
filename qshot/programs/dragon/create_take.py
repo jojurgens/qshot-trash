@@ -93,6 +93,8 @@ def quick_create(shot, text):
 #  TODO: Pass length
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
+                   animator='', lighting_camera='', camera_assistant='',
+                   lens='', camera='', comment='', aperture='', shutter='', 'iso'='',
                    paths = None,
                    overwrite=False,
                    include_audio = None,
@@ -121,9 +123,9 @@ def create_take_db(arg1, seqname='', shotname='',
 	                          joinedload=['audio_file', 'tasks', 'takes'],
 	                          **swallow)
 
-	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname, shot.code,
-		                                  layer, takenum, local_shoot=local_shoot,
-	                                      hostname=hostname)
+	paths = paths or \
+	    take_paths.get_paths(shot.projectname, shot.seqname, shot.code, layer, takenum,
+	                         local_shoot=local_shoot,  hostname=hostname)
 
 	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
@@ -194,7 +196,25 @@ def create_take_db(arg1, seqname='', shotname='',
 	# scan the take in order to create actual Take database record. This is kinda ugly
 	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
+	# set shot's shoot status to Ready if its not set
+
+	if take.status not in ('',None,'rdy'):
+		take.status = status
+		if not dragon_config.DRAGON_SET_APERTURE and aperture:
+			take.aperture = aperture
+
+	for key, value in (('animator',animator),('lighting_camera',lighting_camera),
+	                   ('camera_assistant',camera_assistant), ('lens',lens), ('iso',iso),
+	                   ('shutter', shutter), ('camera',camera),  ('comment',comment)):
+		if value:
+			setattr(take, key, value)
+	shoot_task = [t for t in take.shots[0].tasks if t.step=='shoot']
+	if shoot_task and shoot_task[0].status in (None,'','wtg'):
+		shoot_task[0].status = 'rdy'
 	return take
+
+
+#def _create_shoot_task(shot,
 
 #def _verify_audio_xsheet(
 
