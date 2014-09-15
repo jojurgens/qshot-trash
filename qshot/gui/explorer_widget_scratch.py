@@ -13,6 +13,8 @@ if 1:
 			what = self.what
 			if not what:
 				what='shot_dir'
+		if what=='shot_dir' and what not in self.toolbar.buttons and 'shotdir' in self.toolbar.buttons:
+			what = 'shotdir'
 		self.toolbar.buttons[what].setChecked(True)
 
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):

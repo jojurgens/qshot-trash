@@ -330,7 +330,7 @@ class Box_SeqList(sidebar.Box):
 	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
 		self.__debug('')
 		if whateverArgumentTestThis is not None:
-			whateverArgumentTestThis
+			whateverArgumentTestThis # breakpoint
 		self.content.clearSelection()
 		if not blockSignals:
 			self.content.entitylist_selection_changed.emit([])

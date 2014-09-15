@@ -100,7 +100,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
 	# inside Dragon with virtual, held and hidden frames
-	#of 'takedir' in takedata
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
 	if TAKE.local_shoot and not TAKE.moved:
@@ -147,6 +146,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	except:
 		pass
 	return TAKE
+
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database

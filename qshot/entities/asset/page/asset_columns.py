@@ -161,16 +161,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),
-		    ##			('parents',       'Parent Asset','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('sub_assets',    'Child Assets','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('created_by_str','Created By',  'str',        True,  {'wordwrap': True,
-##		                                                           'hidden': not IS_DEV}),
-##			('created_at',    'Created Date','date',        True,  {'wordwrap': True,
-##		                                                           'hidden': not IS_DEV}),
-##			('updated_by_str','Updated By',  'str',        True,  {'wordwrap': True,
-##		                                                           'hidden': not IS_DEV}),
-##			('updated_at',    'Updated Date','date',        True,  {'wordwrap': True,
-##		                                                           'hidden': not IS_DEV}),
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]

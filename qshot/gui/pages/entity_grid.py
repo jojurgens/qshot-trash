@@ -81,7 +81,7 @@ class Grid(object):
 		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(
-		    lambda *x: self._on_data_edited(*x))
+		                                        lambda *x: self._on_data_edited(*x))
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			try:
@@ -663,7 +663,7 @@ class Grid(object):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.
 
-		used by right click solan shot menus
+		Used by right click solan shot menus
 		'''
 		# TODO: Move to Controller
 		#self.__debug('inject data; %s %s' % (id, value))

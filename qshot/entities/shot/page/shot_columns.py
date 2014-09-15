@@ -178,20 +178,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'lineBreaks': True,
 ##		                                                         'showTooltip': True}),
 
-
-##		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True,
-##		                                                           'columnGroup': 'Auditing',
-##		                                                           'auditing':True}),
-##			('created_at',     'Created on',   'date',     False, {'hidden': True,
-##		                                                           'columnGroup': 'Auditing',
-##		                                                           'auditing':True}),
-##			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True,
-##		                                                           'columnGroup': 'Auditing',
-##		                                                           'auditing':True}),
-##			('updated_at',     'Updated on',   'date',     False, {'hidden': True,
-##		                                                           'columnGroup': 'Auditing',
-##		                                                           'auditing':True}),
-
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
 		    version_columns.VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
