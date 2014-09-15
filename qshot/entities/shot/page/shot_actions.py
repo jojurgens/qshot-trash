@@ -68,21 +68,41 @@ def _create_take_action(menu):
 	                menu.search_for_takes_hacky,
 	                qicons2.actions.search)
 
-	def finish_shoot(*x):
-		reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
-				('Do you want to finish shooting %s?\n'
-				 'This will set the Shoot task to final on the shot, \n'
-				 'and set all takes (exept omitted ones) to Final.') % menu.first.sourcedata['code'],
-				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				QtGui.QMessageBox.No)
-		if reply == QtGui.QMessageBox.Yes:
-			#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
-			import qshot.programs.dragon.commands as dragon_commands
-			finish = dragon_commands.finish_shoot(menu.first.sourcedata)
-			if finish:
-				menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
+	qth.makeAction(menu, 'Approve Shoot',
+	               lambda *x: finish_shoot(menu),
+	               qicons2.qshot.sg_task)
 
-	qth.makeAction(menu, 'Finish Shoot', finish_shoot, qicons2.qshot.sg_task)
+	qth.makeAction(menu, 'Finish Shoot',
+	               lambda *x: finish_shoot(menu),
+	               qicons2.qshot.sg_task)
+
+def approve_shoot(menu):
+	reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
+            ('Do you want to finish shooting %s?\n'
+             'This will set the Shoot task to final on the shot, \n'
+             'and set all takes (exept omitted ones) to Final.') % menu.first.sourcedata['code'],
+            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+            QtGui.QMessageBox.No)
+	if reply == QtGui.QMessageBox.Yes:
+		#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+		import qshot.programs.dragon.commands as dragon_commands
+		finish = dragon_commands.finish_shoot(menu.first.sourcedata)
+		if finish:
+			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
+
+def finish_shoot(menu):
+	reply = QtGui.QMessageBox.question(menu, 'Finish Shoot',
+            ('Do you want to finish shooting %s?\n'
+             'This will set the Shoot task to final on the shot, \n'
+             'and set all takes (exept omitted ones) to Final.') % menu.first.sourcedata['code'],
+            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+            QtGui.QMessageBox.No)
+	if reply == QtGui.QMessageBox.Yes:
+		#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+		import qshot.programs.dragon.commands as dragon_commands
+		finish = dragon_commands.finish_shoot(menu.first.sourcedata)
+		if finish:
+			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
 
 def open_version_folders(parent, versions):

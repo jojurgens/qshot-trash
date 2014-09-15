@@ -421,6 +421,8 @@ class CreateTakeGui(window2.MainWindow):
 
 		status = gui.f_status.getValue()
 		if status:
+			verify = take_commands.verify_take_status(self.form.current_take,
+			                                          self.form.current_take, status)
 			status = status.code
 
 		api_take.update(take,
@@ -484,7 +486,7 @@ class Form(QtCore.QObject, details._FormBase):
 					getattr(self.gui, k).hide()
 
 		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
-		statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
+		#statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
 		self.gui.f_status.addItems(statuses)
 
 		self.gui.f_aperture.view().setMinimumHeight(320)
@@ -509,7 +511,6 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_path_server.hide()
 			self.gui.localShootLabel.hide()
 			self.gui.b_local_shoot.hide()
-
 
 
 

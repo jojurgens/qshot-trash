@@ -1,7 +1,7 @@
 import sys, time
 import datetime as dt
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.user.find as find
@@ -40,6 +40,21 @@ class _TaskSummaryMenu_base(object):
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
 
+		if self.first.sourcedata['entity_type'] == 'Shot'\
+		   and self.first.columnConfig.step == 'shoot':
+
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			qth.makeAction(self, 'Approve Shoot',
+			               lambda *x: shot_actions.approve_shoot(self),
+			               qicons2.shotgun.apr,
+			               enabled=len(self.selected)==1)
+
+			qth.makeAction(self, 'Finish Shoot',
+			               lambda *x: shot_actions.finish_shoot(self),
+			               qicons2.qshot.sg_task,
+			               enabled=len(self.selected)==1)
+			return
+
 
 		if DATE:
 			self._build_datewidget()
@@ -69,7 +84,7 @@ class _TaskSummaryMenu_base(object):
 ##			qth.makeAction(self,
 ##	                       'Set breakdown date to today',
 ##	                       set_breakdown_date,
-##	                       qicons.view.calendar)
+##	                       qicons2.view.calendar)
 
 
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
@@ -88,7 +103,7 @@ class _TaskSummaryMenu_base(object):
 ##			self.emit_signal(None, None, x)
 ##		submenu = QtGui.QMenu(self)
 ##		submenu.setTitle("Dates")
-##		submenu.setIcon(qicons.view.calendar.getQIcon())
+##		submenu.setIcon(qicons2.view.calendar.getQIcon())
 ##		self.addMenu(submenu)
 ##
 ##		if self.data['entity_type']=='Task':
@@ -178,7 +193,7 @@ class _TaskSummaryMenu_base(object):
 			action = qth.makeAction(self.parent_menu,
 			             usr['shortname'],
 			             lambda x, id=usr['id']: self.emit_signal('artist', id),
-			             qicons.shotgun.HumanUser)
+			             qicons2.shotgun.HumanUser)
 
 		self.parent_menu.addSeparator()
 		active_users_subMenu = QtGui.QMenu(self.parent_menu)
@@ -196,7 +211,7 @@ class _TaskSummaryMenu_base(object):
 				qth.makeAction(active_users_subMenu,
 				               usr['shortname'],
 				               lambda x, id=usr['id']: self.emit_signal('artist', id),
-				               qicons.shotgun.HumanUser)
+				               qicons2.shotgun.HumanUser)
 
 		for usr in users.inactive:
 			if usr['id'] not in task_user_ids:
