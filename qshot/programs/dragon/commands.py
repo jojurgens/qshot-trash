@@ -29,11 +29,12 @@ def _too_bool(x):
 	return x
 
 def extract_sys_argv(lst, dct=None):
-	'''Ugly hack to extract keyword arguments from commandline call. ::
+	"""
+	Ugly hack to extract keyword arguments from commandline call. ::
 
 	  >> $ hello.py -arg1 val1 -arg2 val2
 	  {'arg1': 'val1', 'arg2': 'val2'}
-	'''
+	"""
 	dct = dct or {}
 	if len(lst)>1:
 		y = 0
@@ -194,49 +195,106 @@ def export_audio_exception_message(widget, x):
 	crui.AngryBobby(widget, 'Fail fail fail', message, more_text='\n'.join(stack))
 
 
-def finish_shoot(shot, widget=None):
-	from qshot.qt import QtGui
-	import qshot.api._base as api
-	shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
-	takes = shot.takes
-	shoot_tasks = [t for t in shot.tasks if t.step=='shoot']
+class FinishShoot(object):
+	def __init__(self, shot, callback=None, widget=None):
+		#def finish_shoot(shot, widget=None):
+		from qshot.qt import QtGui
+		import qshot.api._base as api
+		from qshot.configg.step_status_config import STATUS_CODES_NAMES
+		self.status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
+		self.callback = callback
+		self.widget = widget
+		self.message = ''
+		self.saved = None
 
-	not_conformed = []
-	for t in takes:
-		if not t.layer and not t.takenum:
-			continue
-		if needs_conform(t):
-			not_conformed.append(t.code)
-	if not_conformed and widget:
-		message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
-		           'You can ignore this message if you know for a fact that everything\n'
-		           'is conformed, and you\'re certain that Qshot is wrong about this.\n\n'
-		           'Do you want to finish the shoot without conforming?') % (len(not_conformed),
-		                                                 ['','s'][len(not_conformed)>1],
-		                                                 ['has','have'][len(not_conformed)>1])
-		ask = QtGui.QMessageBox.question(widget, 'Conform', message,
-							   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                       QtGui.QMessageBox.No)
-		if ask == QtGui.QMessageBox.No:
+		self.shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
+		self.takes = self.shot.takes
+		shoot_tasks = [t for t in self.shot.tasks if t.step=='shoot']
+
+		if not self.takes:
+			QtGui.QMessageBox.critical(self.widget, 'Error',
+			        ('%s has no takes.\n'
+			         'If this is correct, set the Shoot task to Omit' % self.shot.code),
+			         QtGui.QMessageBox.Ok)
+			self.saved = False
 			return
 
-	for t in takes:
-		if not t.layer and not t.takenum: # planned takes hack
-			continue
-		if t.status in (None,'','wtg','rdy'):
-			message = ('At least one take has no status or is  currently set to Ready. \n'
-			           'Please make sure all takes are set to In Progress, Approved, \n'
-			           'Rejected or Omit before continuing')
-			QtGui.QMessageBox.critical(widget, 'Status Error', message,
-			                           QtGui.QMessageBox.Ok)
+		if not self._validate_conform()\
+		   or not self._validate_take_status():
+			self.saved = False
 			return
 
-		if t.status not in ('omt','rej'):
-			t.status = 'Shoot Done'
-	if shoot_tasks:
-		shoot_tasks[0].status = 'fin'
-	# do qube
-	QtGui.QMessageBox.information(widget, 'Happy', 'Done', QtGui.QMessageBox.Ok)
+		if shoot_tasks:
+			shoot_tasks[0].status = 'fin'
+
+		# do qube
+		# ...
+
+		if self.widget:
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.information(self.widget, 'Done',
+			                              'Finished shoot on '+self.shot.code,
+			                              QtGui.QMessageBox.Ok)
+		elif callback:
+			callback('info', 'Finished shoot on '+self.shot)
+		self.saved = True
+
+
+	def _validate_take_status(self):
+		# check statuses on takes
+		other_statuses = []
+		for t in self.takes:
+			if t.retired or (not t.layer and not t.takenum):
+				continue
+			if t.status not in ('apr','rej','omt','Shoot Done','processing',
+			                    'converted', 'denoised', 'cleanup', 'fin',):
+				status_name = self.status_codes.get(t.status, t.status)
+				other_statuses.append((t.code, status_name))
+
+		if other_statuses:
+			# strict take status checking failed
+			if len(other_statuses)==1:
+				message = '<b>{0}</b> has status <i>{1}</i><br>'.format(*other_statuses[0])
+			else:
+				message = ''
+				for code, status in other_statuses:
+					message += '<b>{0}</b> has status <i>{1}</i><br>'.format(code, status)
+			message += ('<br>The shoot can\'t be finished unless all takes <br>'
+				        'have status <i>Shoot Done, Rejected</i> or <i>Omit</i>')
+			if self.widget:
+				from qshot.qt import QtGui
+				QtGui.QMessageBox.information(self.widget, 'Error', message,
+				                              QtGui.QMessageBox.Ok)
+			elif callback:
+				self.callback('error', message)
+			else:
+				raise Exception(message)
+			return False
+		return True
+
+
+	def _validate_conform(self):
+		not_conformed = []
+		for t in self.takes:
+			if t.retired or (not t.layer and not t.takenum):
+				continue
+			if needs_conform(t):
+				not_conformed.append(t.code)
+		if not_conformed and widget:
+			message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
+				       'You can ignore this message if you know for a fact that everything\n'
+				       'is conformed, and you\'re certain that Qshot is wrong about this.\n\n'
+				       'Do you want to finish the shoot without conforming?') % (len(not_conformed),
+				                                             ['','s'][len(not_conformed)>1],
+				                                             ['has','have'][len(not_conformed)>1])
+			from qshot.qt import QtGui
+			ask = QtGui.QMessageBox.question(self.widget, 'Conform', message,
+				                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                   QtGui.QMessageBox.No)
+			if ask == QtGui.QMessageBox.No:
+				return False
+		return True
+
 
 
 def approve_take(take, widget=None):
