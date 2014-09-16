@@ -346,10 +346,10 @@ class ConfigMenu(QtGui.QMenu):
 		MainWindow = self.parent
 		settings = self.get_settings()
 
-		def export_rulletrappen(step):
-			bat = Path().tempfile(prefix='rulletrappen_export_%s'%step, suffix='.bat')
-			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
-			bat.startfile()
+##		def export_rulletrappen(step):
+##			bat = Path().tempfile(prefix='rulletrappen_export_%s'%step, suffix='.bat')
+##			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
+##			bat.startfile()
 
 		qth.makeAction(self, 'Show Knutsen Asset Status',
 		           lambda: show_tasks_status('Asset', 'knutsen'),
@@ -357,7 +357,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Show Knutsen Shot Status',
 		           lambda: show_tasks_status('Shot', 'knutsen'),
 		           icon=qicons2.view.bar_chart_grey)
-		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
+##		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()
 

@@ -568,7 +568,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
-		              'f_lens', 'f_camera', 'f_aperture'):
+		              'f_lens', 'f_camera', 'f_aperture', 'f_shutter', 'f_iso'):
 			widget = getattr(self.gui, combo)
 			# todo: Handle currentIndexChanged and textChanged signals together
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
