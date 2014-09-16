@@ -197,7 +197,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 ##		DATA.update({'iso':      cam['ISO'],
 ##			         'shutter':  cam['Shutter Speed'],
-##			         'image_quality': cam['Image Quality']})
+##			         'image_quality': cam['Image Quality']}) # push down
 		DATA['image_quality'] = cam['Image Quality']
 
 		if dconfig.DRAGON_SET_APERTURE:

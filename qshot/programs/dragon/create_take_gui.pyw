@@ -439,16 +439,17 @@ class CreateTakeGui(window2.MainWindow):
 		#self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
-		reply = QtGui.QMessageBox.question(self, 'Finish Shoot',
-				('Do you want to finish shooting %s?\n'
-				 'This will set the Shoot task to final on the shot, \n'
-				 'and set all takes (except omitted ones) to Final.') % self.args['shotname'],
-				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				QtGui.QMessageBox.No)
-		if reply == QtGui.QMessageBox.Yes:
-			import qshot.programs.dragon.commands as drcommands
-			reload(drcommands)
-			drcommands.finish_shoot(self.args['shot_id'], self)
+		take_commands.FinishShoot(self.args['shot_id'], widget=self)
+##		reply = QtGui.QMessageBox.question(self, 'Finish Shoot',
+##				('Do you want to finish shooting %s?\n'
+##				 'This will set the Shoot task to final on the shot, \n'
+##				 'and set all takes (except omitted ones) to Final.') % self.args['shotname'],
+##				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##				QtGui.QMessageBox.No)
+##		if reply == QtGui.QMessageBox.Yes:
+##			import qshot.programs.dragon.commands as drcommands
+##			reload(drcommands)
+##			drcommands.finish_shoot(self.args['shot_id'], self)
 
 
 
@@ -940,7 +941,7 @@ class Form(QtCore.QObject, details._FormBase):
 		if dragon_config.DRAGON_SET_APERTURE:
 			self.gui.f_aperture.setDisabled(mode=='edit')
 
-		for k in 'f_layer f_takenum f_shutter f_iso'.split(' '):
+		for k in 'f_layer f_takenum'.split(' '): #  f_shutter f_iso # PUSH DOWN
 			widget = getattr(self.gui, k)
 			widget.setDisabled(mode=='edit')
 

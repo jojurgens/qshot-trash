@@ -964,6 +964,16 @@ class EntityPage(object):
 
 		import qshot.api.task as task
 		kwargs = {str(key): value}
+
+		if self.page_type=='Shot' and step=='shoot'\
+		   and value == 'fin':
+			import qshot.programs.dragon.commands as take_commands
+			finish = take_commands.FinishShoot(self.get_selected_entities()[0],
+			                                   widget=self.widget)
+			if finish.saved:
+				self.GRID.reload('after shoot fin', busyCursor=False)
+			return
+
 		tasks = task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 

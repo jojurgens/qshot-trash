@@ -40,26 +40,29 @@ class _TaskSummaryMenu_base(object):
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
 
-		if self.first.sourcedata['entity_type'] == 'Shot'\
-		   and self.first.columnConfig.step == 'shoot':
-
-			import qshot.entities.shot.page.shot_actions as shot_actions
-			qth.makeAction(self, 'Approve Shoot',
-			               lambda *x: shot_actions.approve_shoot(self),
-			               qicons2.shotgun.apr,
-			               enabled=len(self.selected)==1)
-
-			qth.makeAction(self, 'Finish Shoot',
-			               lambda *x: shot_actions.finish_shoot(self),
-			               qicons2.qshot.sg_task,
-			               enabled=len(self.selected)==1)
-			return
+##		if self.first.sourcedata['entity_type'] == 'Shot'\
+##		   and self.first.columnConfig.step == 'shoot':
+##
+##			import qshot.entities.shot.page.shot_actions as shot_actions
+##			qth.makeAction(self, 'Approve Shoot',
+##			               lambda *x: shot_actions.approve_shoot(self),
+##			               qicons2.shotgun.apr,
+##			               enabled=len(self.selected)==1)
+##
+##			qth.makeAction(self, 'Finish Shoot',
+##			               lambda *x: shot_actions.finish_shoot(self),
+##			               qicons2.qshot.sg_task,
+##			               enabled=len(self.selected)==1)
+##			return
 
 
 		if DATE:
 			self._build_datewidget()
 
 		self._add_statuses(False)
+		if self.first.sourcedata['entity_type'] == 'Shot'\
+		   and self.first.columnConfig.step == 'shoot':
+			return
 
 		if USER:
 			self._add_users(False)
