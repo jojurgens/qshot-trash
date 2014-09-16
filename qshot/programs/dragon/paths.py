@@ -155,7 +155,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if 'qshot_unittests' in takedir:
 		titsdir = takedir.splitroot()[1]
 
-	if str(takedir).lower().replace('\\','/').startswith('c:/qvisten'): # symlink hack
+	elif str(takedir).lower().replace('\\','/').startswith('c:/qvisten'): # symlink hack
 		titsdir = Path(takedir[2:])
 # local shooting - too much magic
 ##		local_shoot = 'shooting' in takedir.lower()

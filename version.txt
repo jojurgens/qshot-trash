@@ -1,2 +1,25 @@
 2.2.8
 x
+
+2.2.8 b
+FEATURES
+* Added Jump to Seqs/Shots to shotlist menu
+* Better deploy system (version based)
+* Hold down the control key to show default menu
+* Multiedit cells (str int float)
+* Show check/uncheck actions on checkBox (bool) cells
+* Disable local shooting (for a few days)
+
+
+
+BUGFIXES
+* Totally disable desktop.ini/system folder
+* Solan Shot Details subpage grid pass on signal_command
+* Cleaning columnConfigs, auditing, inject
+* Rename selectionChanged signals to selectionChanged_DATA. Waste of time.
+  Adding selectionChanged_VIEW; only passes view
+* Refactoring getColors, using cached colors
+* Timing main delegates methods
+* Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
+
+
