@@ -23,7 +23,7 @@ import qshot.apps.schedule.msproject_sync as msproject_sync
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
 class ChangeList(QtGui.QMainWindow):
-	def __init__(self, parent=None, standalone=True, lazy=False):
+	def __init__(self, parent=None, standalone=True, lazy=True):
 		super(ChangeList, self).__init__(parent)
 		set_windows_app_id('MsProjectSync')
 
@@ -38,8 +38,9 @@ class ChangeList(QtGui.QMainWindow):
 			import qshot.qt.darkscheme
 			qshot.qt.darkscheme.applyScheme(self)
 
+		self.show()
+
 		if not lazy:
-			self.show()
 			self.setCursor(Qt.BusyCursor)
 			self.load()
 			self.setCursor(Qt.ArrowCursor)
@@ -114,6 +115,7 @@ class ChangeList(QtGui.QMainWindow):
 		layout = QtGui.QHBoxLayout(groupBox)
 
 		self.whatCombo = QtGui.QComboBox(groupBox)
+		self.whatCombo.addItem('')
 		self.whatCombo.addItem('knutsen Shot')
 		self.whatCombo.addItem('knutsen Asset')
 		self.whatCombo.addItem('aukrust_maaneferd Asset')
