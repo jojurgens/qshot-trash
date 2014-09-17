@@ -234,60 +234,6 @@ QPushButton::pressed {
                    </property>
                   </widget>
                  </item>
-                 <item>
-                  <spacer name="horizontalSpacer_13">
-                   <property name="orientation">
-                    <enum>Qt::Horizontal</enum>
-                   </property>
-                   <property name="sizeType">
-                    <enum>QSizePolicy::Fixed</enum>
-                   </property>
-                   <property name="sizeHint" stdset="0">
-                    <size>
-                     <width>13</width>
-                     <height>20</height>
-                    </size>
-                   </property>
-                  </spacer>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="button_tools">
-                   <property name="minimumSize">
-                    <size>
-                     <width>75</width>
-                     <height>30</height>
-                    </size>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="styleSheet">
-                    <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: #4479BA;
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::pressed {
-    background: yellow;
-	color: black;
- }</string>
-                   </property>
-                   <property name="text">
-                    <string>Tools</string>
-                   </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>../../icons/icons/actions/hammer_wrench.png</normaloff>../../icons/icons/actions/hammer_wrench.png</iconset>
-                   </property>
-                  </widget>
-                 </item>
                 </layout>
                </widget>
               </item>
