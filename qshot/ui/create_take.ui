@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>779</width>
-    <height>515</height>
+    <height>509</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -354,7 +354,7 @@ QPushButton::hover {
             <property name="fieldGrowthPolicy">
              <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
             </property>
-            <item row="1" column="0">
+            <item row="0" column="0">
              <widget class="QLabel" name="shotLabel_3">
               <property name="minimumSize">
                <size>
@@ -370,7 +370,7 @@ QPushButton::hover {
               </property>
              </widget>
             </item>
-            <item row="1" column="1">
+            <item row="0" column="1">
              <widget class="ComboBox" name="f_animator">
               <property name="editable">
                <bool>true</bool>
@@ -415,7 +415,7 @@ QPushButton::hover {
               </item>
              </widget>
             </item>
-            <item row="2" column="0">
+            <item row="1" column="0">
              <widget class="QLabel" name="layerLabel_3">
               <property name="minimumSize">
                <size>
@@ -431,7 +431,7 @@ QPushButton::hover {
               </property>
              </widget>
             </item>
-            <item row="2" column="1">
+            <item row="1" column="1">
              <widget class="ComboBox" name="f_lighting_camera">
               <property name="editable">
                <bool>true</bool>
@@ -456,7 +456,7 @@ QPushButton::hover {
               </item>
              </widget>
             </item>
-            <item row="3" column="0">
+            <item row="2" column="0">
              <widget class="QLabel" name="takeLabel_3">
               <property name="minimumSize">
                <size>
@@ -472,7 +472,7 @@ QPushButton::hover {
               </property>
              </widget>
             </item>
-            <item row="3" column="1">
+            <item row="2" column="1">
              <widget class="ComboBox" name="f_camera_assistant">
               <property name="editable">
                <bool>true</bool>
@@ -495,26 +495,6 @@ QPushButton::hover {
                 <string>Knut</string>
                </property>
               </item>
-             </widget>
-            </item>
-            <item row="0" column="0">
-             <widget class="QLabel" name="shotStatusLabel">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="text">
-               <string>Take Status</string>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="1">
-             <widget class="StatusCombo" name="f_status">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::NoFocus</enum>
-              </property>
              </widget>
             </item>
            </layout>
@@ -1266,24 +1246,20 @@ QPushButton::hover {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="b_open_dir">
-           <property name="minimumSize">
-            <size>
-             <width>100</width>
-             <height>30</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Open the main scene folder</string>
-           </property>
-           <property name="statusTip">
-            <string>Open the main scene folder</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
+          <layout class="QHBoxLayout" name="horizontalLayout_11">
+           <item>
+            <widget class="QPushButton" name="button_finish_shot_3">
+             <property name="minimumSize">
+              <size>
+               <width>80</width>
+               <height>30</height>
+              </size>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
     background: rgb(100,100,100);
@@ -1299,17 +1275,53 @@ QPushButton::checked {
     background: #4479BA;
 	color: white;
  }</string>
-           </property>
-           <property name="text">
-            <string>Open Folder</string>
-           </property>
-          </widget>
+             </property>
+             <property name="text">
+              <string>Reject</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="button_finish_shot_4">
+             <property name="minimumSize">
+              <size>
+               <width>80</width>
+               <height>30</height>
+              </size>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+             </property>
+             <property name="text">
+              <string>Omit</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </item>
          <item>
-          <widget class="QPushButton" name="b_sync_server">
+          <widget class="QPushButton" name="button_finish_shot_2">
            <property name="minimumSize">
             <size>
-             <width>60</width>
+             <width>80</width>
              <height>30</height>
             </size>
            </property>
@@ -1335,47 +1347,7 @@ QPushButton::checked {
  }</string>
            </property>
            <property name="text">
-            <string>Sync to Server</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="b_refresh_qshot">
-           <property name="minimumSize">
-            <size>
-             <width>68</width>
-             <height>30</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Extract frame and take info, and regenerate thumbnails</string>
-           </property>
-           <property name="statusTip">
-            <string>Extract frame and take info, and regenerate thumbnails</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-           </property>
-           <property name="text">
-            <string>Refresh Qshot</string>
+            <string>Approve Anim</string>
            </property>
           </widget>
          </item>
@@ -1781,11 +1753,6 @@ QPushButton::checked {
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
    <header location="global">qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
-   <class>StatusCombo</class>
-   <extends>QComboBox</extends>
-   <header>qshot.gui.widgetss.statusWidgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>
