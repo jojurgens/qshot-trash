@@ -494,6 +494,9 @@ class Grid(object):
 	def __save(): pass
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
 		if self.page_type=='Asset' and column.code=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
 			           'If any work has been done on it, or it exists in any of\n'
@@ -530,6 +533,23 @@ class Grid(object):
 		except:
 			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
 
+		#228b status
+		if isinstance(column, basestring):
+			column # breakpoint
+
+		#if CONFIG.TAKE_STATUS_SAVE:
+		reload_parent_grid = False
+		try:
+			if rowdata[0]['entity_type'] == 'Take'\
+			   and (column=='status'\
+			        or isinstance(column, dict) and column.get('code')=='status'):
+				import qshot.programs.dragon.commands as take_commands
+				for row in rowdata:
+					take_commands.set_take_status(row, value, widget=self.view2())
+				reload_parent_grid = True
+		except Exception as err:
+			print repr(err) # breakpoint
+
 		if MULTI_SAVE:
 			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
 			                                                 [d['id'] for d in rowdata],
@@ -550,6 +570,13 @@ class Grid(object):
 			self.DADDY.widget.setCursor(Qt.ArrowCursor)
 		except:
 			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
+
+		#228b status
+		if reload_parent_grid:
+			try:
+				self.DADDY.HACKSHIT_EntityTabWidget_Page.GRID.reload()
+			except:
+				print 'error d02307'
 
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):

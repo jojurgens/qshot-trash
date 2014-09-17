@@ -1,6 +1,6 @@
 import time
 import qshot.config as CONFIG
-
+"""Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""
 def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
 	tm = time.time()
 	import qshot.programs.dragon.commands as dragon_commands
@@ -14,9 +14,10 @@ def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow)
 	tm = time.time()
 	import qshot.programs.dragon.create_take_gui as cr
 	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
-
-##	gui.take_created.connect(lambda t: on_take_edited(daddy, t))
-##	gui.take_saved.connect(  lambda t: on_take_edited(daddy, t))
+	
+	#228b sync grids
+	gui.take_created.connect(lambda t: on_take_edited(parent, t))
+	gui.take_saved.connect(  lambda t: on_take_edited(parent, t))
 
 	gui.show()
 	print 'built gui', round(time.time()-tm, 3)
@@ -94,14 +95,17 @@ def show_edit_gui(page, noisy=True):
 	                       shot_length = shot['cut_duration'],
 	                       shot_seconds= shot['seconds'],
                            load_take = take)
-	gui.take_saved.connect(lambda r: on_take_edited(page, r))
+
+	#228b sync grids
+	gui.take_created.connect(lambda t: on_take_edited(page, t))
+	gui.take_saved.connect(  lambda t: on_take_edited(page, t))
 	gui.show()
 	return gui
 
-
 def show_qtake__called_from_takepage(page, noisy=True):
+	"""Called by take page toolbar button"""
 	from qshot.qt import QtGui
-	
+
 	# get selected take to edit - or just the take if it's only one
 	slected = page.get_selected_entities(quiet=True)
 	shot, take = None, None

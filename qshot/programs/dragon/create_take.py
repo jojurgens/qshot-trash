@@ -89,12 +89,12 @@ def quick_create(shot, text):
 	return take
 
 
-
+#228b save animator etc
 #  TODO: Pass length
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
-                   #animator='', lighting_camera='', camera_assistant='',
-                   #lens='', camera='', comment='', aperture='', shutter='', 'iso'='',
+                   animator='', lighting_camera='', camera_assistant='',
+                   lens='', camera='', comment='', aperture='', shutter='', iso='',
                    paths = None,
                    overwrite=False,
                    include_audio = None,
@@ -202,12 +202,12 @@ def create_take_db(arg1, seqname='', shotname='',
 		take.status = status
 		if not dragon_config.DRAGON_SET_APERTURE and aperture:
 			take.aperture = aperture
-
-##	for key, value in (('animator',animator),('lighting_camera',lighting_camera),
-##	                   ('camera_assistant',camera_assistant), ('lens',lens), ('iso',iso),
-##	                   ('shutter', shutter), ('camera',camera),  ('comment',comment)):
-##		if value:
-##			setattr(take, key, value)
+	#228b save animator etc
+	for key, value in (('animator',animator),('lighting_camera',lighting_camera),
+	                   ('camera_assistant',camera_assistant), ('lens',lens), ('iso',iso),
+	                   ('shutter', shutter), ('camera',camera),  ('comment',comment)):
+		if value:
+			setattr(take, key, value)
 ##	shoot_task = [t for t in take.shots[0].tasks if t.step=='shoot']
 ##	if shoot_task and shoot_task[0].status in (None,'','wtg'):
 ##		shoot_task[0].status = 'rdy'

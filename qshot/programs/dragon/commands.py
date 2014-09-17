@@ -294,6 +294,53 @@ class FinishShoot(object):
 			if ask == QtGui.QMessageBox.No:
 				return False
 		return True
+		
+#228b status
+def set_take_status(take, status, shot=None, widget=None):
+	import qshot.api._base as api
+	take = api.resolve('Take', take)
+	if not isinstance(status, basestring):
+		try:
+			# maybe status class hould inherit unicode?
+			status = status.get('code')
+		except:
+			pass
+
+	if status in ('rdy','ip'):
+		if not shot:
+			shot = take.shots
+			if shot:
+				shot = shot[0]
+		if shot:
+			# This commits everything
+			shoot_task = [t for t in shot.tasks if t.step=='shoot']
+	# todo: Create missing task
+	##		if not shoot_task:
+	##			import qshot.api.task as api_task
+			if shoot_task and shoot_task[0].status in (None,'','wtg','rdy'):
+				# todo: warn if hold or omit
+				shoot_task[0].status = status
+
+	take.status = status
+
+	if widget and status=='apr' and take.layer.startswith('anim'):
+		from qshot.qt import QtGui
+		message = 'Do you want to set the shoot task on the shot to approved as well?'
+		reply = QtGui.QMessageBox.information(widget, 'Animation approved', message,
+		                              QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                              QtGui.QMessageBox.Yes)
+		if reply == QtGui.QMessageBox.Yes:
+			if not shot:
+				shot = take.shots
+				if shot:
+					shot = shot[0]
+			if shot:
+				# This commits everything
+				shoot_task = [t for t in shot.tasks if t.step=='shoot']
+				if shoot_task:# and shoot_task[0].status in (None,'','wtg','rdy'):
+					# todo: warn if hold or omit
+					shoot_task[0].status = status
+	return take
 
 
 
@@ -313,6 +360,8 @@ def approve_take(take, widget=None):
 	if shoot_tasks:
 		shoot_tasks[0].status = 'apr'
 
+def verify_take_status(take, new_status):
+	pass
 
 
 def needs_conform(take):

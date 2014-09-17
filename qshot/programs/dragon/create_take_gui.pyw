@@ -139,6 +139,8 @@ class CreateTakeGui(window2.MainWindow):
 ##			load_take = Take.find_one(Take.id==load_take['id'])
 ##			print 'FIND TAKE', load_take, load_take.comment
 			self.form.set_edit_mode('edit', reload_takes=True, select_take=load_take)
+		else:
+			self.form.set_edit_mode('create')
 
 
 	def build(self):
@@ -155,11 +157,26 @@ class CreateTakeGui(window2.MainWindow):
 			SPLASHSCREEN.deleteLater()
 		super(CreateTakeGui, self).showEvent(event)
 
+	def restoreWindowSettings(self): #228b save restore settings
+		settings = super(CreateTakeGui, self).restoreWindowSettings()
+		settings.beginGroup('guiValues')
+		for k in ('animator', 'aperture', 'camera', 'camera_assistant',
+		          'iso', 'lens', 'lighting_camera', 'shutter'):
+			value = settings.value(k, None)
+			if value:
+				widget = getattr(self.form.gui, 'f_'+k)
+				qth.setValue(widget, value, True)
+
 
 	def settingsWrite(self):
 		self.__debug('')
 		settings = super(CreateTakeGui, self).settingsWrite()
 		settings.beginGroup('guiValues')
+		#228b save restore settings
+		values = self.form.get_values()
+		for k in ('animator', 'aperture', 'camera', 'camera_assistant',
+		          'iso', 'lens', 'lighting_camera', 'shutter'):
+			settings.setValue(k, values[k])
 		settings.endGroup()
 
 
@@ -312,7 +329,7 @@ class CreateTakeGui(window2.MainWindow):
 			                                 create_files = create_files,
 			                                 paths        = paths,
 			                                 copy_xsheet  = paths['xsheet'].exists(),
-			                                 local_shoot  = local_shoot,# 1.0.3
+			                                 local_shoot  = False,# 1.0.3
 
 			                                 error_callback=_on_error)
 			if not new_take:
@@ -343,10 +360,15 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def keyPressEvent(self, event):
+		try:
+			takename = self.form.current_take.code
+		except:
+			takename = ''
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
 		   and event.key() == Qt.Key_Enter\
-		   and 'qshot-dev' in __file__:
+		   and ('qshot-dev' in __file__\
+		        or 'q666.6' in takename):
 				self.shoot()
 		elif event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_W:
@@ -421,12 +443,11 @@ class CreateTakeGui(window2.MainWindow):
 
 		status = gui.f_status.getValue()
 		if status:
-			verify = take_commands.verify_take_status(self.form.current_take,
-			                                          self.form.current_take, status)
+			take_commands.set_take_status(take, status, widget=self)
 			status = status.code
 
 		api_take.update(take,
-		                status   = status,
+		                #status   = status,
 		                lens     = qth.getValue(gui.f_lens),
 		                camera   = qth.getValue(gui.f_camera),
 		                aperture = qth.getValue(gui.f_aperture),
@@ -436,7 +457,7 @@ class CreateTakeGui(window2.MainWindow):
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
 		                #return_changes = True,
 		                commit=True)
-		#self.take_saved.emit(take)
+		self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
 		take_commands.FinishShoot(self.args['shot_id'], widget=self)
@@ -907,7 +928,19 @@ class Form(QtCore.QObject, details._FormBase):
 		if hasattr(self, 'HACKFUCK'):
 			return
 		gui = self.gui
+##		if mode=='edit' and not select_take:
+##			gui.form.setDisabled(True)
+##			gui.groupBox_2.setDisabled(True)
+##		else:
+##			gui.form.setEnabled(True)
+##			gui.groupBox_2.setEnabled  (True)
+
 		if mode=='edit':
+			#228b
+			self.gui.shotStatusLabel.setEnabled(True)
+			self.gui.f_status.setEnabled(True)
+
+
 			self.gui.b_local_shoot.setEnabled(False) # 1.0.3
 			self.HACKFUCK = True
 			self.gui.mode_edit.setChecked(True)
@@ -919,6 +952,12 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
+			#228b
+			self.gui.shotStatusLabel.setEnabled(False)
+			self.gui.f_status.setEnabled(False)
+			qth.setValue(self.gui.f_status, 0, True)
+
+
 			self.gui.b_local_shoot.setEnabled(True) # 1.0.3
 			self.set_local_shoot(True) # 1.0.3
 			self.HACKFUCK = True
@@ -967,6 +1006,14 @@ class Form(QtCore.QObject, details._FormBase):
 		scan.scan_takedir(self.current_take,
 		                  refresh_thumbnail=True)
 		self.DADDY.take_saved.emit(self.current_take)
+		# just do it, blah blah blah
+		from qshot.sql.model import Take
+		take = Take.find_one(Take.id==self.current_take['id'])
+		status = {
+		    'ip': 'In Progress',
+		    'rdy': 'Ready'
+		}.get(take.status, take.status)
+		qth.setValue(self.gui.f_status, status, True)
 
 
 

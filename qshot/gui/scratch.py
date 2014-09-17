@@ -108,9 +108,14 @@ def ShortNameDelegate__paintText(self,
 
 
 
-
+#228b sync grids
 def on_take_edited(parent, takes):
-	parent.GRID.reload('on_take_edited')
+	if 'QshotWindow' in str(parent):
+		page = parent.current_page()
+		page.GRID.reload('on_take_edited')
+		page.sub_tabs.tabs['Take'].content.GRID.reload('on_take_edited')
+	else:
+		parent # breakpoint
 	# insert take in Take tab. This has lots of isssues: What if tab isnt built,
 	# what if its showing a different shot
 ##		current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
