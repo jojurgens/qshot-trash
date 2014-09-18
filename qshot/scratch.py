@@ -179,7 +179,22 @@ def load_takes(self, projectname, filters, step, load_id):
 	result_takes = api.find('Take', filters,
 	                        load_id = load_id,
 	                        return_new = True)
+
 	data = result_takes['data']
+	for take in data:
+		#for s in t['shots']:
+		if take.get('shots'):
+			shoot_task = [t for t in take['shots'][0]['tasks'] \
+			              if t['step'] == 'shoot']
+			if shoot_task:
+				take['Shoot Status'] = shoot_task[0]['status']
+				for k in ('seqname old_name title sched_unit sched_date location '
+				          'time_of_day sm_camera sm_moco sm_mattepaint sm_vfx '
+				          'vfx_chromakey vfx_mattepainting vfx_setextension '
+				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
+					take['Shot>'+k] = take['shots'][0][k]
+
+
 ##	for d in data:
 ##		d['_thumbnail'] = 'deferred'
 ##		d['version_latest'] = 'deferred_load'
@@ -200,6 +215,11 @@ def load_takes(self, projectname, filters, step, load_id):
 	                             load_id = load_id,
 	                             return_new = True,
 	                             columns = columns)
+
+##	shots_ids = []
+##	for take in data:
+##take['shots']data
+##	result_tasks
 
 	# inject versions
 	versions = dict((v['take_id'], v) for v in result_versions['data'])

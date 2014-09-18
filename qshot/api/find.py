@@ -187,6 +187,15 @@ def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 
 	queryset.query = q
 
+	if entity_type=='Take':# and ARGS.get('master_versions'):
+		from sqlalchemy.orm import joinedload
+		try:
+			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
+		except:
+			print 'SQLALCHEMY ERROR',
+			import sqlalchemy
+			print sqlalchemy.__version__
+
 	if entity_type=='Shot' and ARGS.get('master_versions'):
 		assert isinstance(master_versions, basestring)
 		shots = q.all()
