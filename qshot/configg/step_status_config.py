@@ -31,7 +31,7 @@ del(_t)
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
+                      'layout','block','anim','sim','light','render',CLEAN, 'denoise','fx', VFX,'comp',
                       'shoot', 'conform','convert','clean','slap',],
 
     playable_steps_2 = _(
@@ -96,7 +96,7 @@ CONFIG = _(
 
         solan = _(
             steps = _(
-                Shot = ('anim', 'light', CLEAN, 'comp')),
+                Shot = ('anim', 'light', 'denoise', 'cleanup', 'comp')),
             status = _solan_task_statuses_2
         ),
 

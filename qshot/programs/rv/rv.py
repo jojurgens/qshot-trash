@@ -165,7 +165,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			STEP = self.step
 
 		entities = qshot.reader2.get_shots_in_sequences(
-		    entities, versions=True, step=STEP)
+		                                     entities, versions=True, step=STEP)
 
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
@@ -184,7 +184,6 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio_offset_hack = take.audio_offset * -1
 			else:
 				audio_offset_hack = 0
-
 
 			# SOLAN LOCAL_SHOOTING GENIUS HACK
 			# God, Im such a genius. This was so easy it HAS to fail at some point though
@@ -242,8 +241,6 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 				if version:
-
-
 					if version['step'] == 'shoot':
 						# another filthy solan hack
 						import qshot.programs.dragon.paths as tpaths

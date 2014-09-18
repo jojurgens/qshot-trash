@@ -52,7 +52,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     False,    {'hidden': not HUGO,
+			('old_name',     '',           'str',     True,    {'hidden': not HUGO,
 		                                                         'private': not SOLAN2,
 		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),

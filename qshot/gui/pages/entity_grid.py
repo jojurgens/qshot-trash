@@ -227,14 +227,14 @@ class Grid(object):
 			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
 ##		if len(skrekk)==1:
-##			skrekk
-##		tm, time_build = skrekk
+##			skrekk ## tm, time_build = skrekk
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
 		if entity_list:
 			if entity_type=='Shot':
+				# add versions
 				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
 
 				if LOAD_LOGGING:

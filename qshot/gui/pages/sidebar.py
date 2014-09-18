@@ -318,6 +318,8 @@ class FilterBox(Box):
 	def set_box_dirty(self):
 		self.dirty = len(self.listWidget.selectedItems())>0
 
+	def has_filters(self):
+		return len(self.listWidget.selectedItems())>0
 
 	def build(self):
 		super(FilterBox, self).build()

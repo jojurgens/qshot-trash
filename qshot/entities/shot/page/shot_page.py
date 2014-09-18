@@ -146,8 +146,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			except:
 				step = 'date'
 
-		if self.projectname in ('solan', 'hakkebakke_pilot'):
+		if self.projectname == 'hakkebakke_pilot':
 			step = 'comp'
+
 		if not isinstance(step, basestring):
 			print 'Step isnt string', step, type(step)
 			step = 'date'
