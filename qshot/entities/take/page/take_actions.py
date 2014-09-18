@@ -1,6 +1,30 @@
 import time
 import qshot.config as CONFIG
 """Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""
+def show_gui(parent, **args):
+	tm = time.time()
+	import qshot.programs.dragon.create_take_gui as cr
+	if 'qshot-dev' in __file__:
+		reload(cr)
+	gui = cr.CreateTakeGui(parent, **args)
+
+	#228b sync grids
+	gui.take_created.connect(lambda t: on_take_edited(parent, t, 'created'))
+	gui.take_saved.connect(  lambda t: on_take_edited(parent, t, 'saved'))
+	gui.take_apr_fin.connect(lambda t: on_take_edited(parent, t, 'apr_fin'))
+
+	gui.show()
+	print 'built gui', round(time.time()-tm, 3)
+	return gui
+
+
+def on_take_edited(page, takes, what):
+	import qshot.gui.scratch as scr
+	reload(scr)
+	print 'reload #9302', scr
+	scr.on_take_edited(page, takes, what)
+
+
 def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
 	tm = time.time()
 	import qshot.programs.dragon.commands as dragon_commands
@@ -11,17 +35,9 @@ def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow)
 	else:
 		args = {}
 
-	tm = time.time()
-	import qshot.programs.dragon.create_take_gui as cr
-	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
-	
-	#228b sync grids
-	gui.take_created.connect(lambda t: on_take_edited(parent, t))
-	gui.take_saved.connect(  lambda t: on_take_edited(parent, t))
+	return show_gui(parent, **args)
 
-	gui.show()
-	print 'built gui', round(time.time()-tm, 3)
-	return gui
+
 
 
 def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None):
@@ -41,15 +57,18 @@ def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None
 	else:
 		args = {}
 
-	tm = time.time()
-	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
+	show_gui(parent, load_take=load_take,**args)
 
-	gui.take_created.connect(lambda t: on_take_edited(daddy, t))
-	gui.take_saved.connect(  lambda t: on_take_edited(daddy, t))
-
-	gui.show()
-	print 'built gui', round(time.time()-tm, 3)
-	return gui
+##	tm = time.time()
+##	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
+##
+##	gui.take_created.connect(lambda t: on_take_edited(daddy, t, 'created'))
+##	gui.take_saved.connect(  lambda t: on_take_edited(daddy, t, 'saved'))
+##	gui.take_apr_fin.connect(lambda t: on_take_edited(daddy, t, 'apr_fin'))
+##
+##	gui.show()
+##	print 'built gui', round(time.time()-tm, 3)
+##	return gui
 
 
 def quick_create(shot, text, error_callback=None):
@@ -88,19 +107,21 @@ def show_edit_gui(page, noisy=True):
 	shot = shot['data'][0]
 
 	# launch the gui
-	gui = cr.CreateTakeGui(projectname = shot['projectname'],
-	                       seqname     = shot['seqname'],
-	                       shotname    = shot['code'],
-	                       shot_id     = shot['id'],
-	                       shot_length = shot['cut_duration'],
-	                       shot_seconds= shot['seconds'],
-                           load_take = take)
+	return show_gui(page,
+	                projectname = shot['projectname'],
+	                seqname     = shot['seqname'],
+	                shotname    = shot['code'],
+	                shot_id     = shot['id'],
+	                shot_length = shot['cut_duration'],
+	                shot_seconds= shot['seconds'],
+	                load_take = take)
 
-	#228b sync grids
-	gui.take_created.connect(lambda t: on_take_edited(page, t))
-	gui.take_saved.connect(  lambda t: on_take_edited(page, t))
-	gui.show()
-	return gui
+##	#228b sync grids
+##	gui.take_created.connect(lambda t: on_take_edited(page, t, 'created'))
+##	gui.take_saved.connect(  lambda t: on_take_edited(page, t, 'saved'))
+##	gui.take_apr_fin.connect(lambda t: on_take_edited(page, t, 'apr_fin'))
+##	gui.show()
+##	return gui
 
 def show_qtake__called_from_takepage(page, noisy=True):
 	"""Called by take page toolbar button"""
@@ -158,9 +179,3 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	#gui.show()
 ##	return gui
 
-
-def on_take_edited(page, takes):
-	import qshot.gui.scratch as scr
-	reload(scr)
-	print 'reload #9302', scr
-	scr.on_take_edited(page, takes)
