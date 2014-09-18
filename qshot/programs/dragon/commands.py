@@ -219,7 +219,7 @@ class FinishShoot(object):
 			self.saved = False
 			return
 
-		if not self._validate_conform():
+		if not self._validate_conform(widget):
 			self.saved = False
 			return
 
@@ -311,7 +311,7 @@ class FinishShoot(object):
 		return True
 
 	"""
-	def _validate_conform(self):
+	def _validate_conform(self, widget):
 		not_conformed = []
 		for t in self.takes:
 			if t.retired or (not t.layer and not t.takenum):

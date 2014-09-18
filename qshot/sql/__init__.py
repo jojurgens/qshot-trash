@@ -13,6 +13,8 @@ else:
 		else:
 			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy'))
 
+#import qshot
+import sqlalchemy
 
 def whore(x):
 	return x.capitalize()

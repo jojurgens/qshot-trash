@@ -275,8 +275,8 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		                                    'NoteWidget.load_notes')
 	else:
 		notes = find_notes_by_linked_entity(self.config_page['page_type'],
-	                                    self.linked_entity, True,
-	                                    'NoteWidget.load_notes')
+		                                    self.linked_entity, True,
+		                                    'NoteWidget.load_notes')
 	#assert len(notes_old)==len(notes)
 
 	if notes:
