@@ -1251,7 +1251,7 @@ QPushButton::hover {
             <widget class="QPushButton" name="button_finish_shot_3">
              <property name="minimumSize">
               <size>
-               <width>80</width>
+               <width>57</width>
                <height>30</height>
               </size>
              </property>
@@ -1285,7 +1285,7 @@ QPushButton::checked {
             <widget class="QPushButton" name="button_finish_shot_4">
              <property name="minimumSize">
               <size>
-               <width>80</width>
+               <width>57</width>
                <height>30</height>
               </size>
              </property>
@@ -1536,6 +1536,140 @@ background-color:   transparent;</string>
           </layout>
          </item>
          <item>
+          <widget class="QLabel" name="shotStatusLabel">
+           <property name="enabled">
+            <bool>true</bool>
+           </property>
+           <property name="text">
+            <string>Take Status</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="b_sync_server">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+           </property>
+           <property name="text">
+            <string>Sync to Server</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="b_open_dir">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="toolTip">
+            <string>Open the main scene folder</string>
+           </property>
+           <property name="statusTip">
+            <string>Open the main scene folder</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+           </property>
+           <property name="text">
+            <string>Open Folder</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="b_refresh_qshot">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="toolTip">
+            <string>Extract frame and take info, and regenerate thumbnails</string>
+           </property>
+           <property name="statusTip">
+            <string>Extract frame and take info, and regenerate thumbnails</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+           </property>
+           <property name="text">
+            <string>Refresh Qshot</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="StatusCombo" name="f_status">
+           <property name="enabled">
+            <bool>true</bool>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
           <widget class="QCheckBox" name="shoot_frames_refreshCheckBox">
            <property name="focusPolicy">
             <enum>Qt::NoFocus</enum>
@@ -1627,8 +1761,8 @@ background-color:   transparent;</string>
               <widget class="QPushButton" name="b_copy_path">
                <property name="minimumSize">
                 <size>
-                 <width>100</width>
-                 <height>30</height>
+                 <width>0</width>
+                 <height>0</height>
                 </size>
                </property>
                <property name="focusPolicy">
@@ -1753,6 +1887,11 @@ QPushButton::checked {
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
    <header location="global">qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>StatusCombo</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.widgetss.statusWidgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>

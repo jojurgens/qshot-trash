@@ -537,16 +537,21 @@ class Grid(object):
 		if isinstance(column, basestring):
 			column # breakpoint
 
-		#if CONFIG.TAKE_STATUS_SAVE:
+		# TAKE HACK
 		reload_parent_grid = False
 		try:
 			if rowdata[0]['entity_type'] == 'Take'\
 			   and (column=='status'\
 			        or isinstance(column, dict) and column.get('code')=='status'):
+				#228b status
 				import qshot.programs.dragon.commands as take_commands
+				changed = []
 				for row in rowdata:
-					take_commands.set_take_status(row, value, widget=self.view2())
-				reload_parent_grid = True
+					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
+					if changed_status:
+						reload_parent_grid = True
+					elif changed_status is False:
+						return
 		except Exception as err:
 			print repr(err) # breakpoint
 
@@ -561,6 +566,7 @@ class Grid(object):
 				                                       column['code'],
 				                                       value)
 			changed_records = [changed_records]
+
 		if CONFIG.INJECT:
 			self._after_data_changed(column['code'], value, changed_records)
 		else:
@@ -707,7 +713,7 @@ class Grid(object):
 			entity[colname] = record[colname]
 			cell = row.get(colname) # cell data
 			if cell:
-				cell.inject(record[colname], self.model(), highlight=True)
+				cell.inject(record[colname], self.model(), highlight=False)
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
