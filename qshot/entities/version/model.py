@@ -172,7 +172,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#@property
 	def pathXX(self, fullres=False):
 		# todo: misc overriding project root location though env vars
- 		if not self.project:
+		if not self.project:
 			return ''
 		project_root = self.project.path_root
 		if self.path_root and self.projectname=='solan2' \
@@ -186,7 +186,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		if not self.path_base:
 			return ''
 
-		path = os.path.normpath(os.path.join(project_root, self.path_base))
+		if ':' in self.path_base:
+			path = self.path_base
+		else:
+			path = os.path.normpath(os.path.join(project_root, self.path_base))
+
 		if fullres:
 			if 'dpx' in self._filetypes:
 				return path[:-2]+'dpx'
@@ -243,14 +247,14 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	def extract(self, extract_thumbnails=True):
 		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
-		    'path_fullres': self.pathXX(True), # hmm
-		    'path_proxy':   self.pathXX(False),
-		    #'parent':       self.parent,
-		    'filetypes':    self._filetypes and self._filetypes.split(',') or [],
-		    'errors':       self.errors,
-		    'id_passes':    self._id_passes and self._id_passes.split(',') or [],
-		    '__i3oi230j':   '2jseikwj',
-		    'render_passes':self._render_passes and self._render_passes.split(',') or []})
+			'path_fullres': self.pathXX(True), # hmm
+			'path_proxy':   self.pathXX(False),
+			#'parent':       self.parent,
+			'filetypes':    self._filetypes and self._filetypes.split(',') or [],
+			'errors':       self.errors,
+			'id_passes':    self._id_passes and self._id_passes.split(',') or [],
+			'__i3oi230j':   '2jseikwj',
+			'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data
 
 ##		data['filetypes'] = data.pop('filetypes')

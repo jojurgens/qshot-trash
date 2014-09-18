@@ -135,100 +135,76 @@ class PlaybackMixin(object):
 		   and self.config_global['playback'].get('play_with') == 'quicktime'\
 		   and self.config_page['page_type'] in ('Shot','Sequence'):
 
-			if self.config_page['page_type'] == 'Sequence'\
-			   or not slectedOnly:
-				# play sequence quicktime
-				if self.config_page['page_type'] == 'Sequence':
-					if not slected:
-						return self.show_error("Nothing selected")
-					else:
-						seqname = slected[0]['code']
-				else:
-					if not slected:
-						slected = self.ENTITY_LIST2
-					seqname = slected[0]['seqname']
-				quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\%s_animatic.mov" % (seqname,seqname)
-			else:
-				if not slected:
-					slected = self.ENTITY_LIST2
-				seqname, shotname = slected[0]['code'].split('_')[0], slected[0]['code']
-				quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\shots\animatic\%s_animatic_v001.mov" % (seqname,shotname)
-
-			import os
-			if os.path.exists(quicktime):
-				os.startfile(quicktime)
-			else:
-				self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
-
+			self._solan_play_qucikckc(slected, slectedOnly)
 			return
 
-		if self.projectname in ('solan2_animatic','solan2_animatic2')\
-		   and not self.config_global['playback'].get('quicktime_in_rv'):
-			# QVISTEN HACK 2014-04 --- DECREPATE
-			print 'SOLAN HACK: Playing Quicktimes'
-			entities = self.get_selected_entities()
-			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
-
-			#if options.get('quicktime_in_rv'):
-			if len(playlist)>10:
-				self.show_error("You can have a good time or a Quicktime.\n"
-				                "But you CAN'T open more than 10 movies simultaneously",
-				                'Way too much, man')
-				return
-			import os
-			for clip in playlist:
-				os.startfile(clip['source'])
+##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
+##		   and not self.config_global['playback'].get('quicktime_in_rv'):
+##			# QVISTEN HACK 2014-04 --- DECREPATE
+##			print 'SOLAN HACK: Playing Quicktimes'
+##			entities = self.get_selected_entities()
+##			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
+##
+##			#if options.get('quicktime_in_rv'):
+##			if len(playlist)>10:
+##				self.show_error("You can have a good time or a Quicktime.\n"
+##				                "But you CAN'T open more than 10 movies simultaneously",
+##				                'Way too much, man')
+##				return
+##			import os
+##			for clip in playlist:
+##				os.startfile(clip['source'])
+##			return
+##		else:
+		if not self.ENTITY_LIST2:
+			self.show_error('No shots loaded')
 			return
+
+		if slectedOnly and not self.get_selected_entities():
+			self.show_error('Nothing selected')
+			return
+
+		slected_entities = self.get_selected_entities()
+		#get_enabled_entities =self.get_enabled_entities()
+
+		entities = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
+
+##		if self.projectname in ('solan2_animatic','solan2_animatic2'): # solan quicktime hack
+##			options, playlist =\
+##		        rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
+##			playlist
+
+		if self.page_type=='Task':
+			options = self.config_global['playback'].copy()
+			options.pop('playback_format', None)
+			options = dict((str(k), v) for k,v in options.items())
+
+			playlist = rv.get_playlist_from_tasks(entities,
+		                                          options['format']=='proxy')
 		else:
-			if not self.ENTITY_LIST2:
-				self.show_error('No shots loaded')
+			options, playlist = rv.get_playlist_from_shotlist(self, entities)
+
+		if self.projectname not in ('solan2_animatic','solan2_animatic2'):
+			if not playlist and self.page_type == 'Sequence':
+				self.show_error('None of the selected sequences appear to have any shots.')
 				return
 
-			if slectedOnly and not self.get_selected_entities():
-				self.show_error('Nothing selected')
+			elif not any([e['source'] for e in playlist]):
+				if self.page_type == 'Sequence':
+					message = ('None of the shots belonging to the selected sequences have\n'
+				               'associated image sequences. ')
+				elif slectedOnly:
+					message = 'None of the selected shots have associated image sequences. '
+				else:
+					message = 'None of the current shots have associated image sequences. '
+
+				message += '\nChanging to a different pipeline step may help.'
+
+				if options['format'] == 'fullres':
+					message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
+				                'dpx/exr footage exists for this shot. Try switching to Proxy.')
+				self.show_error(message, 'No footage found')
 				return
-
-			slected_entities = self.get_selected_entities()
-			#get_enabled_entities =self.get_enabled_entities()
-
-			entities = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
-
-			if self.projectname in ('solan2_animatic','solan2_animatic2'): # solan quicktime hack
-				options, playlist =\
-				    rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
-				playlist
-
-			elif self.page_type=='Task':
-				options = self.config_global['playback'].copy()
-				options.pop('playback_format', None)
-				options = dict((str(k), v) for k,v in options.items())
-
-				playlist = rv.get_playlist_from_tasks(entities,
-					                                  options['format']=='proxy')
-			else:
-				options, playlist = rv.get_playlist_from_shotlist(self, entities)
-
-			if self.projectname not in ('solan2_animatic','solan2_animatic2'):
-				if not playlist and self.page_type == 'Sequence':
-					self.show_error('None of the selected sequences appear to have any shots.')
-					return
-
-				elif not any([e['source'] for e in playlist]):
-					if self.page_type == 'Sequence':
-						message = ('None of the shots belonging to the selected sequences have\n'
-						           'associated image sequences. ')
-					elif slectedOnly:
-						message = 'None of the selected shots have associated image sequences. '
-					else:
-						message = 'None of the current shots have associated image sequences. '
-
-					message += '\nChanging to a different pipeline step may help.'
-
-					if options['format'] == 'fullres':
-						message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
-						            'dpx/exr footage exists for this shot. Try switching to Proxy.')
-					self.show_error(message, 'No footage found')
-					return
 
 
 		rvpush_operation = options.pop('rvpush')
@@ -245,6 +221,32 @@ class PlaybackMixin(object):
 		             **options)
 		rrvv.play()
 
+
+	def _solan_play_qucikckc(self, slected, slectedOnly):
+		if self.config_page['page_type'] == 'Sequence'\
+	       or not slectedOnly:
+			# play sequence quicktime
+			if self.config_page['page_type'] == 'Sequence':
+				if not slected:
+					return self.show_error("Nothing selected")
+				else:
+					seqname = slected[0]['code']
+			else:
+				if not slected:
+					slected = self.ENTITY_LIST2
+				seqname = slected[0]['seqname']
+			quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\%s_animatic.mov" % (seqname,seqname)
+		else:
+			if not slected:
+				slected = self.ENTITY_LIST2
+			seqname, shotname = slected[0]['code'].split('_')[0], slected[0]['code']
+			quicktime = r"C:\QVISTEN\solan2\editorial\sequences\%s\shots\animatic\%s_animatic_v001.mov" % (seqname,shotname)
+
+		import os
+		if os.path.exists(quicktime):
+			os.startfile(quicktime)
+		else:
+			self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
 
 	def cmd_export(self, *x): # decrepated
 		self.__debug('')
