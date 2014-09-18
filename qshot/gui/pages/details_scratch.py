@@ -125,7 +125,8 @@ def _after_grid_selection_changed(self, view, rows):
 
 	if self._parentPage:
 		# row was clicked on ShotDetails subpage
-		self._parentPage.GRID.select_rows_by_id(selection_ids, emit_selection_changed=True)
+		self._parentPage.GRID.select_rows_by_id(selection_ids,
+		                                        emit_selection_changed=True)
 		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
 	else:
 		#elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'GRID'):

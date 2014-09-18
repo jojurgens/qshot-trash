@@ -109,7 +109,7 @@ def ShortNameDelegate__paintText(self,
 
 
 #228b sync grids
-def on_take_edited(parent, takes):
+def on_take_edited(parent, takes, what):
 	if 'QshotWindow' in str(parent):
 		page = parent.current_page()
 		page.GRID.reload('on_take_edited')

@@ -5,7 +5,8 @@ import socket as _socket
 HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':#or 'qshot-dev' in __file__:
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
+   and HOSTNAME.lower() != 'sm05':
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
@@ -27,7 +28,7 @@ except:
 	__version__ = '2.2.5x'
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2.3'
+__previous_version__ = '2.2.8'
 __version_string__ = '%s' % __version__
 __doc_version__ = '2.2.8'
 __api_version__ = 2.27
@@ -38,7 +39,6 @@ __id__ = ('qshot', '2.2.5')
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
 
-#__window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 

@@ -37,6 +37,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		self.setup_rv_actions()
 		self.addSeparator()
+
 		self.makeAction('Refresh Take Data',
 		                self.scan_scene)
 		self.setup_folder_actions()
@@ -70,7 +71,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 ##			d = t.sourcedata
 ##			if d['local_shoot'] and d['machine'] != gethostname():
-##				QtGui.QMessageBox.critical(self, 'Local shoot',  
+##				QtGui.QMessageBox.critical(self, 'Local shoot',
 ##				                           'Cannott refresh blablabla\,
 ##		                           QtGui.QMessageBox.Ok)
 			scan.scan_takedir(t.sourcedata,
