@@ -88,6 +88,7 @@ print 'IMPORTS', round(time.time()-tm, 3)
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
+	take_apr_fin = QtCore.pyqtSignal(object)
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self,
@@ -107,6 +108,8 @@ class CreateTakeGui(window2.MainWindow):
 
 	             # unittest hacks
 	             _show_messageboxes = True):
+		if 'QshotWindow' not in str(parent):
+			parent
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		set_windows_app_id('Qtake')
 		self.__debug('CLEAR_LOGVIEW!')
@@ -159,6 +162,8 @@ class CreateTakeGui(window2.MainWindow):
 
 	def restoreWindowSettings(self): #228b save restore settings
 		settings = super(CreateTakeGui, self).restoreWindowSettings()
+		if self.form.current_take:
+			return
 		settings.beginGroup('guiValues')
 		for k in ('animator', 'aperture', 'camera', 'camera_assistant',
 		          'iso', 'lens', 'lighting_camera', 'shutter'):
@@ -524,8 +529,11 @@ class Form(QtCore.QObject, details._FormBase):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
 
-		self.gui.b_copy_path.hide()
-		self.gui.b_sync_server.hide()
+		for k in ('b_copy_path', 'b_sync_server', 'shotStatusLabel', 'b_open_dir',
+		          'b_refresh_qshot', 'f_status'):
+			if hasattr(self.gui, k):
+				getattr(self.gui, k).hide()
+
 		if not LOCAL_SHOOT:
 			self.gui.label_local_shoot.setText('Path')
 			self.gui.label_local_shoot.setMinimumWidth(35)
