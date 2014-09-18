@@ -21,22 +21,34 @@ LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
 
-def find_notes_by_linked_entity(link_type, linked_id, extract=False,
+def find_notes_by_linked_entity(link_type, NOTE_PARENT_ENTITY, extract=False,
                                 called_from='', return_query=False):
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	LOG(str(locals()))
 	if link_type=='Note':
 		return
+	if isinstance(NOTE_PARENT_ENTITY, (int,long)):
+		raise TypeError('NOTE_PARENT_ENTITY is int')
+
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		link_type = NOTE_PARENT_ENTITY['linked_entity']['entity_type']
+		linked_id = NOTE_PARENT_ENTITY['linked_entity']['id']
+	else:
+		linked_id = NOTE_PARENT_ENTITY['id']
+
+
+
 	table = TABLES[link_type]
 
-	if CONFIG.debug['joinload_entities_with_notes']:
-		query = Note.query(joinedload=('assets','shots','tasks'))\
-		                .join(table.notes)\
-		                .filter(table.id==linked_id)
-	else:
-		query = Note.query()\
-		                .join(table.notes)\
-		                .filter(table.id==linked_id)
+##	if CONFIG.debug['joinload_entities_with_notes']:
+##		query = Note.query(joinedload=('assets','shots','tasks'))\
+##		                .join(table.notes)\
+##		                .filter(table.id==linked_id)
+##	else:
+	query = Note.query()\
+                    .join(table.notes)\
+                    .filter(table.id==linked_id)
 
 	result = query.all()
 	if return_query:
@@ -158,7 +170,7 @@ def reload_all(self, current_note_id=-1):
 ##		self.signal_note_closed.emit()
 ##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
-	                                    self.linked_entity['id'])
+	                                    self.linked_entity)
 	#Note.find(Note.task_id2==self.linked_entity['id'])
 	#else:
 	#	raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
@@ -234,9 +246,15 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		#self.box.clear()
 		#return
 
-	self.title_label.setText(
-	    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
-	                            linked_entity['code']))
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		name = '_'.join(linked_entity['code'].split('_')[:-1])
+		self.title_label.setText("Notes on %s \n'%s'" \
+		            % (linked_entity['linked_entity']['entity_type'], name))
+	else:
+		self.title_label.setText(
+		    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
+		                            linked_entity['code']))
 	if self.DEMO:
 		return
 
@@ -249,8 +267,15 @@ def PANEL_load_notes(self, link_type, linked_entity):
 ##	import qshot.sql.helpers as sqh
 ##	sqh.print_query(joinedquery)
 
-	notes = find_notes_by_linked_entity(self.config_page['page_type'],
-	                                    self.linked_entity['id'], True,
+	if link_type=='Task':
+		# fottland request 2014-09-18
+		# show ALL notes when selecting a task
+		notes = find_notes_by_linked_entity(linked_entity['link_type'],
+		                                    linked_entity['linked_entity'], True,
+		                                    'NoteWidget.load_notes')
+	else:
+		notes = find_notes_by_linked_entity(self.config_page['page_type'],
+	                                    self.linked_entity, True,
 	                                    'NoteWidget.load_notes')
 	#assert len(notes_old)==len(notes)
 
