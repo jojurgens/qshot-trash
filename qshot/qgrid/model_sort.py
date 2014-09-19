@@ -76,7 +76,10 @@ if 1:
 ##					else:
 					groupValue = row[GROUP_COLNAME].get('value_grouping')\
 					    or row[GROUP_COLNAME]['value_display']
-					SET_GROUP_VALUE = 5
+					if colConfig.datatype == 'datetime':
+						groupValue = groupValue.split(' ')[0]
+						SET_GROUP_VALUE = 5.1
+					SET_GROUP_VALUE = 5.2
 					groupSortValue = row[GROUP_COLNAME].get('value_sort')\
 					    or  groupValue
 ##					print groupValue, groupSortValue
