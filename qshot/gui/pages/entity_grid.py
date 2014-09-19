@@ -152,9 +152,11 @@ class Grid(object):
 			   or filters.keys() == ['uid']:
 				#self.CONTROLLER.clear()
 				return
-			self._load_progressively(self.page_type, filters)
+			self._load_progressively(self.page_type, filters,
+			                         emit_selection_changed=emit_selection_changed)
 		elif self.page_type == 'Asset':
-			self._load_progressively(self.page_type, filters)
+			self._load_progressively(self.page_type, filters,
+			                         emit_selection_changed=emit_selection_changed)
 
 		else:
 			tm = time.time()
@@ -185,7 +187,7 @@ class Grid(object):
 			                       % (len(entity_list2), self.page_type.lower()), tm)
 
 
-	def _load_progressively(self, entity_type, filters):
+	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
@@ -220,7 +222,8 @@ class Grid(object):
 			self.DADDY.clear()
 			return
 
-		self._on_data_loaded(entity_list, caller='Grid._load_progressively')
+		self._on_data_loaded(entity_list, caller='Grid._load_progressively',
+		                     emit_selection_changed=emit_selection_changed)
 
 		if LOAD_LOGGING:
 			tm, time_build, message = self._print_timing2(
