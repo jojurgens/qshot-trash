@@ -422,6 +422,34 @@ class CheckBoxCombo(QComboBox):
 ##		for i, value in enumerate(values):
 ##			self.setCheckState(values)
 
+	def setValues2(self, items, singleLine=-1, blockSignals=False):
+		""" Accepts code string"""
+		self.__debug2('')
+		values = []
+		for it in items:
+			if isinstance(it, basestring):
+				entries = [e for e in self.DATA if e and e.code==it]
+				values.append(entries[0])
+			else:
+				values.append(it.DATA)
+
+		if not values or singleLine:
+			if values:
+				self.lineEdit().setText(values[0].code)
+			else:
+				self.lineEdit().setText('')
+
+			self.setCheckState2(values)
+			self.hidePopup()
+
+		else:
+			sep = [self.separator+' ', self.separator][self.separator==' ']
+			text = sep.join([v.code.strip() for v in values])
+			self.lineEdit().setText(text)
+
+		if not blockSignals:
+			self.checkStateChanged.emit(values)
+
 
 
 
@@ -480,6 +508,20 @@ class CheckBoxCombo(QComboBox):
 
 		for item in self.children[1:]:
 			if item in checkedItems:
+				item.setData(Qt.Checked, Qt.CheckStateRole)
+			else:
+				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
+		self.blockSignals(False)
+
+
+	def setCheckState2(self, checkedItems):
+		"""Takes code strings"""
+		self.__debug2('')
+		self.blockSignals(True)
+		checkedItems = [c.code for c in checkedItems]
+
+		for item in self.children[1:]:
+			if hasattr(item, 'DATA') and item.DATA.code in checkedItems:
 				item.setData(Qt.Checked, Qt.CheckStateRole)
 			else:
 				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
