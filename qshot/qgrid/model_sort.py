@@ -238,10 +238,10 @@ if 1:
 			# todo: sort value getter function
 			if is_summary_column:
 				# task sort TODO: improve this
-				if self.modelSortConfig.get('taskSort') in (None, 'artist', 'assignees'):
-					value = data[numcol].get_sort_value('assignees', '')
-				else:
+				if self.modelSortConfig.get('taskSort') in (None, 'status'):
 					value = data[numcol].get_sort_value('status', '')
+				else:
+					value = data[numcol].get_sort_value('assignees', '')
 			else:
 				value = data[numcol].get('value_sort', data[numcol]['value'])
 
