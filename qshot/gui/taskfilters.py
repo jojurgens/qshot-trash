@@ -74,6 +74,9 @@ class TaskFilters(QtGui.QWidget):
 			self.layout().addWidget(self.matchOptions)
 			self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
 
+	def set_values(self, step, user, status):
+		row = self.rows[step]
+		row.status_combo.setValues2(status)
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')

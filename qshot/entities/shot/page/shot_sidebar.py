@@ -93,6 +93,7 @@ class SideBar(sidebar.SideBar):
 
 		if code == 'quickfilters':
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
+			box.signal_change_task_status.connect(self._change_task_status)
 		if code == 'seqlist':
 			box = Box_SeqList(self, self.page_type,
 			                  self._projectname,
@@ -140,6 +141,10 @@ class SideBar(sidebar.SideBar):
 		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
 		if url!='date_search':
 			self._emit_filters_changed()
+
+	def _change_task_status(self, status):
+		self.boxes['tasks'].set_values('shoot', None, status)
+		self._emit_filters_changed()
 
 	def _setup_custom_search_widgets(self):
 
@@ -803,7 +808,7 @@ class DateEdit(QtGui.QDateEdit):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
-	#signal_change_task_status = QtCore.Signal(str)
+	signal_change_task_status = QtCore.Signal(list)
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
 		self.date_filter = None
@@ -834,16 +839,16 @@ class SolanQuickLinks(sidebar_box2.Box):
 		BUTTON = True
 		if BUTTON:
 			b = self.status_ip = QtGui.QPushButton('Shooting')
-			b.setEnabled(False)
+			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(lambda *x: self._on_status_changed('ip'))
+			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
 			b.setIcon(qicons2.shotgun.ip.getQIcon())
 			firstRow.addWidget(b)
 
 			b = self.status_apr_fin = QtGui.QPushButton('Apr/Final')
-			b.setEnabled(False)
+			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(lambda *x: self._on_status_changed('apr/final'))
+			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
 			b.setIcon(qicons2.qshot.sg_task.getQIcon())
 			firstRow.addWidget(b)
 
@@ -859,13 +864,24 @@ class SolanQuickLinks(sidebar_box2.Box):
 			firstRow.addWidget(cb)
 			cb.setStyleSheet(CHECKBOX)
 
-	def _on_status_changed(self, *x):
-		self.status = []
+	def _on_status_buttons_clicked(self, *x):
+		statuses = []
 		if self.status_ip.isChecked():
-			self.status = ['ip']
+			statuses.extend(['ip','hld'])
 		if self.status_apr_fin.isChecked():
-			self.status.extend(['apr','fin'])
-		self.signal_box2_changed.emit(object)
+			statuses.extend(['apr','fin'])
+		self.signal_change_task_status.emit(statuses)
+
+	#def _set_taskfilters(self, what):
+
+
+##	def _on_status_changed(self, *x):
+##		self.status = []
+##		if self.status_ip.isChecked():
+##			self.status = ['ip']
+##		if self.status_apr_fin.isChecked():
+##			self.status.extend(['apr','fin'])
+##		self.signal_box2_changed.emit(object)
 
 
 	def _biild_unit_combo(self):

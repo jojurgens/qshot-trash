@@ -172,6 +172,9 @@ class Box_TaskFilters(Box):
 	def has_filters(self):
 		return self.content.has_filters()
 
+	def set_values(self, step, user, status):
+		self.content.set_values(step, user, status)
+
 	def clear_selection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
 
