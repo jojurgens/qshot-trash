@@ -74,7 +74,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule'}),
-		    ('sched_date',    'Shoot Date',   'str',    True,
+		    ('sched_date',    'Shoot Date',   'datetime',    True,
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell2,
 		             'hidden': not SOLAN2, 'private': not SOLAN2,
@@ -85,6 +85,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		             #'cellContextMenu': task_menu.TaskDateMenu,
 		             #'showMenuOnDoubleClick': True
 		             }),
+
+		    ('shoot_started',  '',  'datetime',  True,    {'hidden':True,
+		                                              'private': not SOLAN2,
+		                                              'columnGroup': 'Solan Schedule'}),
+		    ('shoot_approved',  '',  'datetime',  True,    {'hidden':True,
+		                                               'private': not SOLAN2,
+		                                               'columnGroup': 'Solan Schedule'}),
+		    ('shoot_finished',  '',  'datetime',  True,    {'hidden':True,
+		                                               'private': not SOLAN2,
+		                                               'columnGroup': 'Solan Schedule'}),
+
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
 ##		                                                         'columnGroup': 'Solan Schedule'}),
 ##

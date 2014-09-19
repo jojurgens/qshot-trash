@@ -562,6 +562,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sched_anim        = sq.Column(sq.String(32))
 	sched_anim        = sq.Column(sq.String(32))
 
+	shoot_started      = sq.Column(sq.DateTime)
+	shoot_approved     = sq.Column(sq.DateTime)
+	shoot_finished     = sq.Column(sq.DateTime)
+
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
 ##	@sq.orm.validates('project')
