@@ -157,7 +157,7 @@ class QuerySet(object):
 		if entity_type=='Shot' and conditions and conditions['conditions']:
 			for i, c in enumerate(conditions['conditions']):
 				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
-					solan_cond = conditions['conditions'].pop(i)
+					solan_cond = conditions['conditions']#.pop(i)
 					import qshot.api.scratch as scratch
 					reload(scratch)
 					self.query = scratch.solan_quicklink(self.query, c)

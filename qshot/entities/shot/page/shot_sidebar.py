@@ -951,6 +951,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 	def on_label_clicked(self, url):
 		if self.date_filter == url:
+			# disable filter when user clicks same label second time
 			url = None
 		self.date_filter = url
 		for code, label in self.labels.items():

@@ -36,6 +36,8 @@ def do_condition(E, condition):
 		more_conditions = []
 		for cond in condition['conditions']:
 			# recurse each entry
+			if isinstance(cond, list) and cond[0]=='SOLAN_QUCKLINK_HACK':
+				continue
 			more_conditions.append(do_condition(E, cond))
 
 		if len(more_conditions)==1:
