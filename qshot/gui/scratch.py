@@ -112,8 +112,8 @@ def ShortNameDelegate__paintText(self,
 def on_take_edited(parent, takes, what):
 	if 'QshotWindow' in str(parent):
 		page = parent.current_page()
-		page.GRID.reload('on_take_edited')
-		page.sub_tabs.tabs['Take'].content.GRID.reload('on_take_edited')
+		page.GRID.reload('on_take_edited', emit_selection_changed=True)
+		#page.sub_tabs.tabs['Take'].content.GRID.reload('on_take_edited')
 	else:
 		parent # breakpoint
 	# insert take in Take tab. This has lots of isssues: What if tab isnt built,

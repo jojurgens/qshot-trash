@@ -51,6 +51,16 @@ def _create_take_action(menu):
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 	qth.makeAction(menu, 'QTake', open_qtake, qicons2.film.camera_negative)
+	menu.addSeparator()
+
+	qth.makeAction(menu, 'Open Dragon Project Folder',
+	                lambda *x: open_takefolder(menu),
+	                qicons2.apps.dragon_framefolder_16)
+
+##	qth.makeAction(menu, 'Search for Takes on Disk',
+##	                menu.search_for_takes_hacky,
+##	                qicons2.actions.search)
+	menu.addSeparator()
 
 	qth.makeAction(menu, 'Open Shot in DragonFrame',
 	               lambda *x: launch_dragonframe(menu),
@@ -59,18 +69,11 @@ def _create_take_action(menu):
 	qth.makeAction(menu, u'Force Open Shot in DragonFrame',
 	               lambda *x: kill_dragonframe(menu),
 	               qicons2.actions.kill)
-
-	qth.makeAction(menu, 'Open Dragon Project Folder',
-	                lambda *x: open_takefolder(menu),
-	                qicons2.apps.dragon_scenefolder_16)
-
-	qth.makeAction(menu, 'Search for Takes on Disk',
-	                menu.search_for_takes_hacky,
-	                qicons2.actions.search)
+	menu.addSeparator()
 
 	qth.makeAction(menu, 'Approve Shoot',
 	               lambda *x: finish_shoot(menu),
-	               qicons2.qshot.sg_task)
+	               qicons2.shotgun.apr)
 
 	qth.makeAction(menu, 'Finish Shoot',
 	               lambda *x: finish_shoot(menu),

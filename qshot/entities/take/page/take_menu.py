@@ -63,7 +63,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		ff(self, 'Open Main Take Folder', takedir,
 		   single_selection_only = False,
-		   icon = qicons2.apps.dragon_scenefolder_16)
+		   icon = qicons2.apps.dragon_framefolder_16)
 
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
