@@ -3,6 +3,7 @@
 import time
 import datetime as dt
 from qshot.qt import QtGui,QtCore,Qt
+import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
@@ -14,25 +15,67 @@ BOX_HEIGHT = 65
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')
 
 
+HTML_DAY = """
+<div id="day"
+    style="background-color: darkGreen;
+           padding:0px;
+           margin:0px;
+           color:white;
+           font-size:16px;
+           font-family: Arial, Geneva, sans-serif;
+           float: left">%s"""
 
-DAYS = {}
-monday = dt.datetime(2014, 9, 1, 0, 0)
-for i in range(44):
-	weeknum = monday.isocalendar()[1]
-	days_in_week = [monday + dt.timedelta(days=i) for i in range(7)]
+HTML_UNIT = """
+<div id="unit/day" '
+    style="background-color:white;
+           padding:5px;
+           margin:1px;
+           font-size:14px;
+           color:black;
+           line-height:20px;
+           font-family: Arial, Geneva, sans-serif;
+           width:110;
+           height:60">"""
 
-	for d in days_in_week:
-		DAYS[d] = {'week_real': weeknum,
-	               'week_schedule': weeknum-35,
-		           'days_in_week': days_in_week,
-		           'name': d.strftime('%A'),
-	               'date': d}
-	monday = days_in_week[-1] + dt.timedelta(days=1)
+##HTML_SHOT = """
+##<div id="shot"
+##     style="padding:2px;
+##            margin:0px;
+##            font-size:15px;
+##            font-family: Arial, Geneva, sans-serif;
+##            color:black;
+##            background-color:lightBlue">%s</div>'"""
+HTML_SHOT = ' %s'
 
-days_by_week = {}
-for d in DAYS.values():
-	days_by_week.setdefault(d['week_schedule'],{})
-	days_by_week[d['week_schedule']][d['name']] = d
+
+def get_weeks():
+	DAYS = {}
+	CURRENT_WEEK = None
+	now = dt.datetime.now()
+
+	monday = dt.datetime(2014, 9, 1, 0, 0)
+	for i in range(44):
+		weeknum = monday.isocalendar()[1]
+		days_in_week = [monday + dt.timedelta(days=i) for i in range(7)]
+
+		for d in days_in_week:
+			DAYS[d.strftime('%Y-%m-%d')] = {
+				'week_real': weeknum,
+				'week_schedule': weeknum-35,
+				'days_in_week': days_in_week,
+				'name': d.strftime('%A'),
+				'date': d}
+		monday = days_in_week[-1] + dt.timedelta(days=1)
+		if now >= days_in_week[0] and now <= days_in_week[-1]:
+			CURRENT_WEEK = weeknum-35
+
+	days_by_week = {}
+	for d in DAYS.values():
+		days_by_week.setdefault(d['week_schedule'],{})
+		days_by_week[d['week_schedule']][d['name']] = d
+	return DAYS, CURRENT_WEEK
+DAYS, CURRENT_WEEK = get_weeks()
+
 
 def nada(*things):
 	for thing in things:
@@ -47,22 +90,42 @@ class ScheduleBoard(QWidget):
 	def __init__(self, parent=None):
 		super(ScheduleBoard, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.html = ['']
 		self.currentWeek = None
 
-		layout = QHBoxLayout(self)
-		nada(self, layout)
+		self.unitColumn = UnitColumn(self, self.html)
 
-		self.unitColumn = UnitColumn(self)
-		self.unitColumn.weekCombo.currentIndexChanged[str].connect(self.setWeek)
-		layout.addWidget(self.unitColumn)
-		layout.addWidget(Separator())
+		self.weekCombo = QtGui.QComboBox()
+		for week in WEEKS:
+			self.weekCombo.addItem('Week %i'%week)
+		self.weekCombo.currentIndexChanged[str].connect(self.setWeek)
+
+		self.chromeButton = QtGui.QPushButton()
+		import qshot.icons2 as qicons2
+		self.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
+		self.chromeButton.clicked.connect(self.showWebpage)
+
+		layout1 = QtGui.QVBoxLayout(self)
+		toolbar = QtGui.QHBoxLayout()
+		toolbar.addWidget(self.weekCombo)
+		toolbar.addWidget(self.chromeButton)
+		toolbar.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
+		                                  QtGui.QSizePolicy.Minimum))
+		if layout1 is not None:
+			layout1.addLayout(toolbar)
+			layout1.addWidget(Separator())
+			layout2 = QHBoxLayout()
+			if layout2  is not None:
+				layout1.addLayout(layout2)
+				layout2.setSpacing(0)
+				layout2.addWidget(self.unitColumn)
 
 		self.days = {}
 
 		for day in WEEKDAYS:
-			dayColumn = DayColumn(self, day)
-			layout.addWidget(dayColumn)
-			layout.addWidget(Separator())
+			dayColumn = DayColumn(self, day, self.html)
+			layout2.addWidget(dayColumn)
+			layout2.addWidget(Separator())
 			self.days[day] = dayColumn
 
 		def dragEntered():
@@ -78,9 +141,25 @@ class ScheduleBoard(QWidget):
 					shotEntry.signal_add_shot.connect(self.addShot)
 					shotEntry.signal_remove_shot.connect(self.removeShot)
 
+		self.boxes = {}
+		self.boxes_by_day = {}
+		self.boxes_by_unit = {}
+		for day, dayColumn in self.days.items():
+			for unit, unitBox in dayColumn.units.items():
+				day, unit = unitBox.day, unitBox.unit
+				self.boxes_by_day.setdefault(day,[])
+				self.boxes_by_unit.setdefault(unit,[])
+				self.boxes_by_day[day].append(unitBox)
+				self.boxes_by_unit[unit].append(unitBox)
+
+				unitBox.boxes_by_day = self.boxes_by_day
+				unitBox.boxes_by_unit = self.boxes_by_unit
+
 
 	def setWeek(self, week):
 		tm = time.time()
+		qth.setValue(self.weekCombo, week, True)
+		self.html[0] = '<h3>%s</h3>'%week
 		if isinstance(week, basestring) and 'Week' in week:
 			week = int(week.split(' ')[1])
 		self.currentWeek = week
@@ -117,31 +196,47 @@ class ScheduleBoard(QWidget):
 		shot.commit()
 		self.reload()
 
+	def showWebpage(self, *x):
+		text = []
+		for line1 in self.html:
+			if isinstance(line1, basestring):
+				text.append(line1)
+			else:
+				for line2 in line1:
+					if isinstance(line2, basestring):
+						text.append(line2)
+					else:
+						for line3 in line2:
+							text.append(line3)
+
+		from qshot import Path
+		htm = Path().tempfile(suffix='.html').write('\n'.join(text))
+		htm.startfile()
 
 
 
 class UnitColumn(QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, html=None):
 		super(UnitColumn, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.html = html
 
 		layout = QVBoxLayout(self)
 		nada(self, layout)
-		layout.setContentsMargins(0,10,0,0)
+		layout.setContentsMargins(0,30,0,0)
 		self.setMaximumWidth(100)
-		self.weekCombo = QtGui.QComboBox()
-		for week in WEEKS:
-			self.weekCombo.addItem('Week %i'%week)
-		layout.addWidget(self.weekCombo)
 
+		self.html.append(HTML_DAY % 'Units')
 		for unit in UNITS:
-			sak = UnitLabel(self, unit)
+			self.html.append([])
+			sak = UnitLabel(self, unit, self.html[-1])
 			layout.addWidget(sak)
 			layout.addWidget(Separator())
+		self.html.append('</div>')
 
 
 class UnitLabel(QWidget):
-	def __init__(self, parent, unit):
+	def __init__(self, parent, unit, html):
 		super(UnitLabel, self).__init__(parent)
 		self.DICT = self.__dict__
 
@@ -166,12 +261,26 @@ class UnitLabel(QWidget):
 		spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                       QtGui.QSizePolicy.Expanding)
 		layout.addItem(spacerItem)
+		html.append("""
+<div id="unit_label" '
+	style="background-color:white;
+		   padding:5px;
+		   margin:1px;
+		   font-size:16px;
+		   font-weight:bold;
+		   color:black;
+		   text-align:center;
+		   line-height:20px;
+		   font-family: Arial, Geneva, sans-serif;
+		   width:40;
+		   height:60">%s</div>"""%unit)
 
 
 class DayColumn(QWidget):
-	def __init__(self, parent, day):
+	def __init__(self, parent, day, html):
 		super(DayColumn, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.html = html
 
 		self.day = day
 		layout = QVBoxLayout(self)
@@ -190,11 +299,14 @@ class DayColumn(QWidget):
 		layout.addWidget(label)
 		self.units = {}
 
+		self.html.append(HTML_DAY % day)
 		for unit in UNITS:
-			box = UnitBox(self, day, unit)
+			self.html.append([])
+			box = UnitBox(self, day, unit, self.html[-1])
 			layout.addWidget(box)
 			layout.addWidget(Separator())
 			self.units[unit] = box
+		self.html.append('</div>')
 
 	def setValues(self, units):
 		for unit, shots in units.items():
@@ -209,11 +321,12 @@ class UnitBox(QtGui.QFrame):
 	dragEntered = QtCore.Signal()
 	signal_add_shot = QtCore.Signal(str, int, int)
 
-	def __init__(self, parent, day, unit):
+	def __init__(self, parent, day, unit, html):
 		super(UnitBox, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setAcceptDrops(True)
 		self._isDragging = False
+		self.html = html
 
 		layout = QVBoxLayout(self)
 		nada(self, layout)
@@ -228,22 +341,29 @@ class UnitBox(QtGui.QFrame):
 		self.shots = []
 
 		self._boxes = []
+		self.html.append(HTML_UNIT)
 		for i in range(3):
-			box = ShotBox(self, self.day, self.unit)
+			self.html.append(['x'])
+			box = ShotBox(self, self.day, self.unit, self.html[-1])
 			self.layout().addWidget(box)#
 			self._boxes.append(box)
+		self.html.append('</div>')
 
 	#def __init__(self,
 	#super(Box, self).__init__(parent)
 	def setValues(self, shots):
 		for box in self._boxes:
 			box.shot = None
+			del(box.html[:])
 
 		for i,s in enumerate(shots):
 			if i >2:
 				print 'not enough'
 				continue
+			self._boxes
 			self._boxes[i].shot = s
+			self._boxes[i].html.append(HTML_SHOT% s.code)
+
 
 		for box in self._boxes:
 			box.repaint()
@@ -281,9 +401,10 @@ class ShotBox(QWidget):
 	signal_add_shot = QtCore.Signal(str, int, dict)
 	signal_remove_shot = QtCore.Signal(str, int, object)
 
-	def __init__(self, parent, day, unit):
+	def __init__(self, parent, day, unit, html):
 		super(ShotBox, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.html = html
 
 		self.setMouseTracking(True)
 		self.setMinimumHeight(BOX_HEIGHT)
@@ -459,7 +580,8 @@ def shitabangafucker():
 	for s in SHOTS:
 		if not s.sched_date:
 			continue
-		x = DAYS[s.sched_date]
+		scheduled_date = s.sched_date.strftime('%Y-%m-%d')
+		x = DAYS[scheduled_date]
 		week,day = x['week_schedule'], x['date']
 		shots.setdefault(week, {})
 		shots[week].setdefault(day, {})
@@ -489,7 +611,6 @@ if __name__=='__main__':
 	widget = ScheduleBoard()
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
-	#widget.setValues(shots)
-	widget.setWeek(1)
+	widget.setWeek('Week %i' % CURRENT_WEEK)
 	widget.show()
 	app.exec_()
