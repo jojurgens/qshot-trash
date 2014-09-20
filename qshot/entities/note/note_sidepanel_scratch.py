@@ -273,6 +273,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		notes = find_notes_by_linked_entity(linked_entity['link_type'],
 		                                    linked_entity['linked_entity'], True,
 		                                    'NoteWidget.load_notes')
+	elif self.linked_entity['entity_type'] == 'Note':
+			# hacky. Suppose we're on the note page
+			notes = [self.linked_entity]
 	else:
 		notes = find_notes_by_linked_entity(self.config_page['page_type'],
 		                                    self.linked_entity, True,
