@@ -50,8 +50,14 @@ def _create_take_action(menu):
 	"""Called from ShotMenu"""
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
+
+	def open_shotfolder(*x):
+		menu.signal_command.emit('open_dir',  {})
+
 	qth.makeAction(menu, 'QTake', open_qtake, qicons2.film.camera_negative)
 	menu.addSeparator()
+	qth.makeAction(menu, 'Open Shot Folder', open_shotfolder,
+                   qicons2.actions.nounproject_folder_open.getQIcon())
 
 	qth.makeAction(menu, 'Open Dragon Project Folder',
 	                lambda *x: open_takefolder(menu),
