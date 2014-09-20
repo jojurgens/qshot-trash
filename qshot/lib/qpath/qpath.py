@@ -2102,7 +2102,6 @@ class ReadWrite(object):
 				data = cPickle.load(FILE)
 			except Exception as err:
 				FILE.close()
-				print 'Unpickling %s failed.'
 				raise err
 
 			FILE.close()

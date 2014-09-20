@@ -50,7 +50,7 @@ class _TaskSummaryMenu_base(object):
 ##			               enabled=len(self.selected)==1)
 ##
 ##			qth.makeAction(self, 'Finish Shoot',
-##			               lambda *x: shot_actions.finish_shoot(self),
+##			               lambda *x: shot_actions.finish__shoot(self),
 ##			               qicons2.qshot.sg_task,
 ##			               enabled=len(self.selected)==1)
 ##			return

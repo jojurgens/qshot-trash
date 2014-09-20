@@ -48,6 +48,12 @@ def find_note(*args, **kwargs):
 
 def DATA_save_dropped_attachment(self, path):
 	LOG('')
+	if not self._note_values or not self._note_values['id']:
+		QtGui.QMessageBox.information(self, 'Note not saved',
+		                              'Notes must be saved before images can be added to them',
+		                              QtGui.QMessageBox.Ok)
+		return
+
 	note_id = self._note_values['id']
 	if not filepath_unicode_check(self, path):
 		return
