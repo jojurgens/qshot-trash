@@ -962,31 +962,6 @@ class EntityPage(object):
 		self.__debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 
-		import qshot.api.task as task
-		kwargs = {str(key): value}
-
-		if self.page_type=='Shot' and step=='shoot'\
-		   and value == 'fin':
-			slected = self.get_selected_entities()
-			if len(slected)>1:
-				QtGui.QMessageBox.warning(self.widget, 'Easy there, tiger',
-				                          'Can only set one shoot to finished at a time',
-				                          QtGui.QMessageBox.Ok)
-			import qshot.programs.dragon.commands as take_commands
-			finish = take_commands.FinishShoot(slected[0],
-			                                   widget=self.widget)
-			if finish.saved:
-				try:
-					# need to clear saved filters on Take tab in order to force reload to happen
-					self.sub_tabs.tabs['Take'].content.GRID._current_filters = None
-				except:
-					print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
-				self.GRID.reload('after shoot fin',
-				                 busyCursor=False,
-				                 include_ids = [slected[0]['id']],
-				                 emit_selection_changed=True)
-			return
-
 		tasks = task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 

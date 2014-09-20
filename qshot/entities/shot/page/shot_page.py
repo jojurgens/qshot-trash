@@ -1,7 +1,7 @@
 import time
 import imp
 import pprint
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QtGui
 import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
@@ -263,3 +263,44 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			gui.after_save.connect(after_save)
 		else:
 			super(Page, self).cmd_create()
+
+
+	def set_task_value(self, entities, step, key, value):
+
+		import qshot.api.task as task
+		kwargs = {str(key): value}
+
+		if self.page_type=='Shot' and step=='shoot'\
+		   and value == 'fin':
+			self._set_shoot_finished(value)
+			return
+		super(Page, self).set_task_value(entities, step, key, value)
+
+	def __commands(): pass
+
+	def _command_delegator(self, what, args):
+		if what=='finish_shoot':
+			self._set_shoot_finished('fin')
+		else:
+			super(Page, self)._command_delegator(what, args)
+
+	def _set_shoot_finished(self, value):
+		slected = self.get_selected_entities()
+		if len(slected)>1:
+
+			QtGui.QMessageBox.warning(self.widget, 'Easy there, tiger',
+		                              'Can only set one shoot to finished at a time',
+		                              QtGui.QMessageBox.Ok)
+		import qshot.programs.dragon.commands as take_commands
+		finish = take_commands.FinishShoot(slected[0],
+	                                       widget=self.widget)
+		if finish.saved:
+			try:
+				# need to clear saved filters on Take tab in order to force reload to happen
+				self.sub_tabs.tabs['Take'].content.GRID._current_filters = None
+			except:
+				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
+			self.GRID.reload('after shoot fin',
+		                     busyCursor=False,
+		                     include_ids = [slected[0]['id']],
+		                     emit_selection_changed=True)
