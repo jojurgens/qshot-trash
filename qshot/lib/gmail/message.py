@@ -27,7 +27,7 @@ class Message(object):
 	"""
 
 	def __init__(self,subject,to,cc=None,bcc=None,text=None,html=None,
-		         attachments=None, sender=None, reply_to=None):
+	             attachments=None, sender=None, reply_to=None):
 		"""
 		    Create message object
 
@@ -99,11 +99,19 @@ class Message(object):
 			return a
 		else:
 			# Assume filename - guess mime-type from extension and return MIME object
+			# jj: didnt work with jpg
 			main,sub = (guess_type(a)[0] or 'application/octet-stream').split('/',1)
-			attachment = MIMEBase(main,sub)
-			attachment.set_payload(file(a).read())
-			attachment.add_header('Content-Disposition','attachment',filename=os.path.basename(a))
-			encode_base64(attachment)
+			if sub in ('jpeg','png'):
+				from email.mime.image import MIMEImage
+				fp = open(a, 'rb')
+				attachment = MIMEImage(fp.read())
+				fp.close()
+				attachment.add_header('Content-Disposition','attachment',filename=os.path.basename(a))
+			else:
+				attachment = MIMEBase(main,sub)
+				attachment.set_payload(file(a).read())
+				attachment.add_header('Content-Disposition','attachment',filename=os.path.basename(a))
+				encode_base64(attachment)
 			return attachment
 
 	# Delegate to root MIME object (allows object to be treated as MIMEBase)
