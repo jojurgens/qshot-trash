@@ -196,6 +196,94 @@ def set_step(note, step, commit=True):
 	return note
 
 
+def attach_image(note, path):
+	#if not filepath_unicode_check(self, path):
+	#	return
+	attachment = note.attachment or []
+	if attachment:
+		if isinstance(attachment, basestring):
+			attachment = eval(attachment)
+
+	for i, attach in enumerate(attachment):
+		if Path(attach[0]['thumbnail_origin']).exists():
+			if Path(path).same(attach[0]['thumbnail_origin']):
+				print 'Image already added:',path
+
+	thumb = _save_thumbnail(note.id, path)
+
+	attachment.append([thumb])
+	note.attachment = str(attachment)
+	note.commit()
+	return thumb
+
+
+def _save_thumbnail(note_id, path):
+	from qshot import Path
+	import qshot.gui.thumbnail.thumbnail as thumbnail
+	if not note_id:
+		import uuid
+		note_id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
+	thumb = thumbnail.save_thumbnail(None, 'Note', note_id, path,
+	                                 fit='none', fancy_return=True,
+	                                 save_to_database = False)
+
+	# copy sourcefile
+	# todo: handle cases where sourcefiles have same stem
+	source_copy = thumbnail.copy_source_image('Note', note_id,
+	                                          thumb['thumbnail_origin'])
+	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
+
+	# hacky rename thumbnail - fix in thumbnail function
+	thumbfile = Path(thumb['thumbnail_path'])
+	sourcename = Path(thumb['thumbnail_source']).stem
+
+	thumbfile_modified = thumbfile.modified()
+	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))
+	import qshot.lib.helpers as h
+	new_name = h.str_safe(new_name)
+	thumbfile_new_name = thumbfile.parent / new_name
+
+	if thumbfile_new_name.exists():
+		try:
+			thumbfile_new_name.delete()
+		except Exception as err:
+			print err
+	try:
+		thumbfile.rename(thumbfile_new_name)
+		thumb['thumbnail_path'] = thumbfile_new_name
+	except Exception as err:
+		print err
+	return thumb
+
+##def filepath_unicode_check(widget, path):
+##	#LOG('')
+##	try:
+##		str(path)
+##	except:
+##		if any([x in path.lower() for x in (u'æ',u'ø',u'å')]):
+##			message =  u'The imågæ ør følder påth cøntåins illægål chåråctærs'
+##		else:
+##			message =  (u'The image or folder path contains illegal characters.<br>'
+##			            'Only use A to Z, underscore, hyphen and numbers')
+##
+##		try:
+##			chars = []
+##			for x in path:
+##				try:
+##					str(x)
+##					chars.append(x)
+##				except:
+##					chars.append(u'<font color=orange>%s</font>'%x)
+##			message += '<br><br>' + ''.join(chars)
+##		except:
+##			pass
+##
+##		QtGui.QMessageBox.critical(widget, "You KNOW that's not allowed!",
+##		                           message, QtGui.QMessageBox.Ok)
+##		return False
+##	return True
+
+
 if __name__=='__main__':
 	import imp, sys
 	import qshot
