@@ -25,7 +25,7 @@ _LOG = qshot.loggers.register_logger(qshot.loggers.get_logname(__file__))
 def find_tasks(entity_type, project, task_filters,
                comments='',  # assignee=None, status='', start_date, due_date
                fields=None, return_query=False):
-	_LOG.debug(h.unicode_hack(filters))
+	_LOG.debug(h.unicode_hack(filters)) # breakpoint
 
 	if not any([(t.get('status') or t.get('assignee')) for t in task_filters]):
 		return []
@@ -89,7 +89,7 @@ def cleanup_task_filters(task_filters):
 	'''Checks given filters to check if there' actually anything in each entry.
 	This is mainly for use when queries are sent from guis, where filter
 	values may actually be empty.'''
-	return task_filters
+	return task_filters  # breakpoint
 ##	clean = []
 ##	for entry in task_filters:
 ##		entry2 = {}
@@ -109,7 +109,7 @@ def cleanup_task_filters(task_filters):
 
 
 def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
-	_LOG.debug(h.unicode_hack(task_filters))
+	_LOG.debug(h.unicode_hack(task_filters))  # breakpoint
 ##	import qshot.sql._find.find_tasks as f
 ##	#prinxt 'reload qshot.sql._find.find_tasks'
 ##	#re load(f)
@@ -184,7 +184,7 @@ def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
 	return shot_query
 
 def find_shots_by_task(project, task_filters, query=None, return_query=False):
-	_LOG.debug(h.unicode_hack(task_filters))
+	_LOG.debug(h.unicode_hack(task_filters)) # breakpoint
 
 	task_filters = cleanup_task_filters(task_filters)
 	if not task_filters:
@@ -249,7 +249,7 @@ def find_shots_by_task(project, task_filters, query=None, return_query=False):
 	return sqa_clauses
 
 def dilldall(attrs):
-	_LOG.debug(h.unicode_hack(attrs))
+	_LOG.debug(h.unicode_hack(attrs))  # breakpoint
 	KLAUS_KNEGG = None
 	#prinxt '   b', condition
 	for	field, fucktwad, value in attrs:
@@ -283,7 +283,7 @@ def dilldall(attrs):
 
 
 def do_condition(E, condition):
-	_LOG.debug(h.unicode_hack(condition))
+	_LOG.debug(h.unicode_hack(condition)) # breakpoint
 	sqa_clauses = []
 
 	if isinstance(condition, dict):

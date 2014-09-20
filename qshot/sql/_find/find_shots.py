@@ -35,7 +35,7 @@ def find_tasks(conditions=None,
 ##		if len(conditions['conditions'])==2\
 ##		   and sorted([conditions['conditions'][0][0],conditions['conditions'][1][0]]):
 ##			conditions['conditions'].append(['status', 'is', ['ip','rev','apr','rej']])
-
+# breakpoint
 	queryset = QuerySet('Task', conditions,
 	                    text_search = text_search,
 	                    columns = columns,
@@ -486,7 +486,7 @@ class QuerySet(object):
 
 class ShotQuery(QuerySet):
 	def shot_add_sequences(self, all_seqs, seqnames):
-		if not all_seqs:
+		if not all_seqs: # breakpoint
 			seqnames = seqnames or []
 			if len(seqnames)==1:
 				self.query = self.query.filter(m.Shot.seqname==seqnames[0])
@@ -503,7 +503,7 @@ def _add_filters(entity_class, query, filters):
 def get_days_in_week(year=None, week=None, offset=0):
 	'''Returns the first and last date in week. Use ``offset`` to get week
 	relative to the current one. Default is current week.'''
-	def get_week_days(year, week):
+	def get_week_days(year, week): # breakpoint
 		d = date(year,1,1)
 		if(d.weekday()>3):
 			d = d+timedelta(7-d.weekday())
@@ -523,7 +523,7 @@ def get_days_in_week(year=None, week=None, offset=0):
 
 
 def get_days_in_month(year=None, month=None, offset=None):
-	import calendar
+	import calendar # breakpoint
 	year = year or date.today().year
 	month = month or date.today().month
 	if offset>0 and month==12:

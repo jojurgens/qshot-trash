@@ -85,7 +85,7 @@ def find(entity_type,
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
-		if v == -1: # no_value break
+		if v == -1:
 			'no_value break'
 			v = NO_VALUE
 		if v==NO_VALUE:

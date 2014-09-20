@@ -592,6 +592,12 @@ QPushButton::hover {
               <property name="focusPolicy">
                <enum>Qt::NoFocus</enum>
               </property>
+              <property name="toolTip">
+               <string>Select an existing take to edit</string>
+              </property>
+              <property name="statusTip">
+               <string>Select an existing take to edit</string>
+              </property>
              </widget>
             </item>
            </layout>
@@ -698,7 +704,7 @@ QPushButton::hover {
               </property>
              </widget>
             </item>
-            <item row="3" column="0">
+            <item row="4" column="0">
              <widget class="QLabel" name="localShootLabel">
               <property name="enabled">
                <bool>false</bool>
@@ -708,13 +714,42 @@ QPushButton::hover {
               </property>
              </widget>
             </item>
-            <item row="3" column="1">
+            <item row="4" column="1">
              <widget class="QCheckBox" name="b_local_shoot">
               <property name="enabled">
                <bool>false</bool>
               </property>
               <property name="checked">
                <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="mainLayerLabel">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+              <property name="statusTip">
+               <string>When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial</string>
+              </property>
+              <property name="whatsThis">
+               <string>When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial</string>
+              </property>
+              <property name="text">
+               <string>Main Layer</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QCheckBox" name="f_main">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+              <property name="statusTip">
+               <string>When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial</string>
+              </property>
+              <property name="whatsThis">
+               <string>When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial</string>
               </property>
              </widget>
             </item>

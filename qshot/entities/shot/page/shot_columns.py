@@ -79,22 +79,25 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		             'cellClass':task_cell.TaskDateCell2,
 		             'hidden': not SOLAN2, 'private': not SOLAN2,
 		             'columnGroup': 'Solan Schedule',
-		             'width':80,
-		             #'hidden': True,
-		             #'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
-		             #'cellContextMenu': task_menu.TaskDateMenu,
-		             #'showMenuOnDoubleClick': True
-		             }),
+		             'width':80}),
 
-		    ('shoot_started',  '',  'datetime',  True,    {'hidden':True,
-		                                              'private': not SOLAN2,
-		                                              'columnGroup': 'Solan Schedule'}),
-		    ('shoot_approved',  '',  'datetime',  True,    {'hidden':True,
-		                                               'private': not SOLAN2,
-		                                               'columnGroup': 'Solan Schedule'}),
-		    ('shoot_finished',  '',  'datetime',  True,    {'hidden':True,
-		                                               'private': not SOLAN2,
-		                                               'columnGroup': 'Solan Schedule'}),
+		    ('shoot_started',  '',  'datetime',  True,    {'wordwrap': True,
+		                                                   'cellClass':task_cell.TaskDateCell2,
+		                                                   'hidden': True, 'private': not SOLAN2,
+		                                                   'columnGroup': 'Solan Schedule',
+		                                                   'width':80}),
+		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
+		                                                    'cellClass':task_cell.TaskDateCell2,
+		                                                    'hidden': True, 'private': not SOLAN2,
+		                                                    'columnGroup': 'Solan Schedule',
+		                                                    'width':80}),
+		    ('shoot_finished',  '',  'datetime',  True,    {'wordwrap': True,
+		                                                    'cellClass':task_cell.TaskDateCell2,
+		                                                    'hidden': True, 'private': not SOLAN2,
+		                                                    'columnGroup': 'Solan Schedule',
+		                                                    'width':80}),
+			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Solan Schedule',
+		                                                                            'hidden': True,'private': not SOLAN2}),
 
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
 ##		                                                         'columnGroup': 'Solan Schedule'}),
@@ -136,7 +139,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
 ##		                                                        'showTooltip': True}),
 
-			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': True}),
 
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
@@ -280,7 +282,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('xsheet', 'shoot'):
+			if self.projectname=='solan2' and step not in ('shoot','convert'):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True

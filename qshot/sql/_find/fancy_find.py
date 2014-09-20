@@ -15,7 +15,7 @@ import qshot.sql.helpers as sqh
 
 
 def expand_shotname(text):
-	chunks = text.split('%')
+	chunks = text.split('%') # breakpoint
 	import re
 	for i, chunk in enumerate(chunks): # chunk = chunks[0] # and ('q' in chunk or 's' in chunk)\
 		if all([x in 'qs.0123456789' for x in chunk])\
@@ -37,7 +37,7 @@ def expand_shotname(text):
 
 
 def TEXT_SEARCH(self, entity_type, text):
-	q = self.query
+	q = self.query # breakpoint
 	text = text.replace('*', '%').replace(' ', '%')
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
@@ -85,7 +85,7 @@ def TEXT_SEARCH(self, entity_type, text):
 
 def do_condition(E, condition):
 	#{'operator': 'and', 'conditions': [['projectname', 'is', [u'knutsen']], ['status', 'is_not', ['wtg', 'rdy', 'omt', 'fin']], ['status', 'is', ['ip', 'rev', 'apr', 'rej']]]}
-	sqa_clauses = []
+	sqa_clauses = []# breakpoint
 
 	if isinstance(condition, dict):
 #		prinxt '\nCONDITION:', condition
@@ -173,7 +173,7 @@ def do_condition(E, condition):
 
 # ONLY used by note_page_scratch.load (i think)
 def fancy_find(entity_class, filters):
-	ffilters = do_condition(entity_class, filters)
+	ffilters = do_condition(entity_class, filters)# breakpoint
 	return entity_class._query_include_retired().filter(ffilters)
 
 if __name__=='__main__':

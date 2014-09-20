@@ -88,7 +88,7 @@ class QuerySet(object):
 			raise Exception('Cannot pass both types of conditions')
 
 		joins = []
-		if fancyfilters==-1: # no_value break
+		if fancyfilters==-1:
 			fancyfilters = None
 			'no_value break'
 		elif fancyfilters==qshot.NO_VALUE:
@@ -150,7 +150,10 @@ class QuerySet(object):
 		if text_search:
 			self.add_text_search(entity_type, text_search)
 
-		if conditions == -1: # no_value break
+		if include_ids:
+			self.include_ids(include_ids)
+
+		if conditions == -1:
 			'no_value break'
 
 		# SOLAN TASK HACK
@@ -269,13 +272,13 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-			if CONFIG.MORE_TASKFILTERS_OPTIONS:
+##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
 				self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 				                                            self.query, linked['Task'])
-			else:
-				import qshot.sql._find.find_tasks as f
-				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-				                                            self.query, linked['Task'])
+##			else:
+##				import qshot.sql.DECREPATED_find.find_tasks as f
+##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
+##				                                            self.query, linked['Task'])
 		else:
 			raise NotImplementedError('tasks only')
 
@@ -518,11 +521,6 @@ def get_days_in_week(year=None, week=None, offset=0):
 	year = year or date.today().isocalendar()[0]
 	week = week or date.today().isocalendar()[1]
 	return get_week_days(year, week+offset)
-
-##def _add_filters(entity_class, query, filters):
-##	from qshot.sql._find.fancy_find import do_condition
-##	basj = entity_class.do_condition(entity_class, filters)
-##	return query.filter(basj)
 
 
 

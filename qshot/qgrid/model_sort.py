@@ -237,7 +237,7 @@ if 1:
 		column = self.COLUMNS.get(numcol)
 
 		for i, item in enumerate(items):
-			data = item.itemData
+			data = item.itemData # list of row's Cell instances
 			# todo: sort value getter function
 			if is_summary_column:
 				# task sort TODO: improve this
@@ -247,6 +247,7 @@ if 1:
 					value = data[numcol].get_sort_value('assignees', '')
 			else:
 				value = data[numcol].get('value_sort', data[numcol]['value'])
+				#print value, data[numcol]['value'], data[numcol]['value_display']
 
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					value = ''

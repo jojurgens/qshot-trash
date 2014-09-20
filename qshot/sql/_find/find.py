@@ -44,7 +44,7 @@ def find_takes(
 	MEGA GLITCH: Takes must have corresponding Imseq row! Should merge data, not do join query"""
 
 
-	if shotname:
+	if shotname: # breakpoint
 		if shotnames:
 			raise ValueError('shotnames and shotnames')
 			pass
@@ -111,7 +111,7 @@ def find_takes(
 
 
 def _find_takes__build_filters(class_, query, _dates_as_str=False, **filters):
-	f = filters
+	f = filters # breakpoint
 
 	today, yesterday, monday, sunday = _dates()
 	if _dates_as_str:
@@ -151,7 +151,7 @@ def _find_takes__build_filters(class_, query, _dates_as_str=False, **filters):
 
 def _find_takes__build_imseq_filters(query, imseq_status):
 
-	if isinstance(imseq_status, basestring):
+	if isinstance(imseq_status, basestring): # breakpoint
 		imseq_status = imseq_status,
 
 	if imseq_status is None:

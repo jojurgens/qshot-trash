@@ -154,7 +154,7 @@ def reload_all(self, current_note_id=-1):
 		return
 	# just fetch all notes again
 	# tightly coupled hackshit
-	if current_note_id == -1: # no_value break
+	if current_note_id == -1:
 		'no_value break'
 	if current_note_id in (-1, qshot.NO_VALUE):
 		current_selection = self.GRID.view2().getSelected()

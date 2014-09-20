@@ -2,7 +2,7 @@ import qshot.sql.model as m
 
 
 def filter_project(cls, project):
-	condition = None
+	condition = None # breakpoint
 	cls__project_id = getattr(cls, 'project_id')
 
 	if isinstance(project, (int,long)):
@@ -20,7 +20,7 @@ def filter_project(cls, project):
 
 
 def get_query_fields(entity_class, fields):
-	from sqlalchemy.orm.attributes import InstrumentedAttribute
+	from sqlalchemy.orm.attributes import InstrumentedAttribute # breakpoint
 	c = entity_class
 	def get_field(f):
 		if isinstance(f, InstrumentedAttribute):
