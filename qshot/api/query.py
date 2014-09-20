@@ -31,6 +31,7 @@ class QuerySet(object):
 	             conditions = None,
 	             fancyfilters = None,
 	             expressions = None,
+	             include_ids = None,
 	             joinedload = None,
 	             lazyload = None,
 	             columns = None,
@@ -67,6 +68,7 @@ class QuerySet(object):
 			raise TypeError("'columns' must be list")
 
 		self.args = locals().copy()
+		self.args['include_ids'] = []
 		self.entity_type = entity_type
 		del(self.args['self'])
 		self.__debug(str(self.args))
@@ -216,6 +218,12 @@ class QuerySet(object):
 	def add_project(self, project):
 		import qshot.api.scratch
 		clause = qshot.api.scratch.make_project_clause(self.table, project)
+
+	def include_ids(self, ids):
+		self.args['include_ids'].append(ids)
+		query_ids = self.table.query().filter(self.table.id.in_(ids))
+		self.query = self.query.union(query_ids)
+		return self.query
 ##		condition = None
 ##		cls__project_id = getattr(self.table, 'project_id')
 ##
@@ -273,8 +281,8 @@ class QuerySet(object):
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
 ##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
-				self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
-				                                            self.query, linked['Task'])
+			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
+		                                                self.query, linked['Task'])
 ##			else:
 ##				import qshot.sql.DECREPATED_find.find_tasks as f
 ##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
@@ -677,7 +685,7 @@ decrepated from __init__
 ##			# ASSET SPECIFIC
 ##			#if linked # clean up that shat
 ##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
-##				import qshot.sql._find.find_shots_scratch as scratch
+##				import qshot.s ql._find.find_shots_scratch as scratch
 ##				#re load(scratch)
 ##				self.query = scratch._add_filters(self.table, self.query, filters['filters'])
 

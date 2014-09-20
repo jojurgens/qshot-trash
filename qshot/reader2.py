@@ -466,13 +466,14 @@ def find_takes(fancyfilters=None,
 	return scratch.find_takes(fancyfilters, joinedload)
 
 # todo: why joinedload, fancyfilters NO_VALUE
-def find_shots(conditions=None,
-               project=None,
-               sequences=None,
-               linked=None,
-               text_search='',
-               joinedload=qshot.NO_VALUE_WHY,
-               fancyfilters=qshot.NO_VALUE_WHY,
+def find_shots(conditions = None,
+               project = None,
+               sequences = None,
+               linked = None,
+               text_search = '',
+               joinedload = qshot.NO_VALUE_WHY,
+               fancyfilters = qshot.NO_VALUE_WHY,
+               include_ids = None,
                **kwargs):
 	tm = time.time()
 	if FLUSH:
@@ -486,6 +487,7 @@ def find_shots(conditions=None,
 	query2 = api_query.QuerySet('Shot',
 	                            conditions = conditions,
 	                            fancyfilters = fancyfilters,
+	                            include_ids = include_ids,
 	                            project = project,
 	                            sequences = sequences,
 	                            linked = linked,

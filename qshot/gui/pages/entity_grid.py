@@ -318,15 +318,24 @@ class Grid(object):
 		                                  limit = limit)
 
 
-	"""Dont make new load_id when just reloading"""
+	"""Dont make new load_id when just reloading""" # ???
 	def reload(self, _caller='',
 	           clear = False,
 	           filters = None,
-	           force_load = None,
+	           force_load = None, # decrepating
+	           include_ids = None,
 	           select_rows = None,
 	           busyCursor = True,
 	           emit_selection_changed = False,
 	           limit = CONFIG.TASK_TOTAL):
+		"""
+		:param bool clear: Clear grid before reloading. Default ``False``.
+		:param list dict: Usually none, the we use current_filters.
+		:param list force_load: Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param list include_ids: List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
+		:param bool emit_selection_changed: Force updating subtabs and such
+		"""
 		self.__debug('')
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
@@ -336,8 +345,9 @@ class Grid(object):
 			filters
 		# _current_filters isnt set on Note page
 
-		ids = []
+
 		if not filters or filters==qshot.NO_VALUE and self.ENTITY_LIST2:
+			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.ENTITY_LIST2]
 			if force_load:
 				ids.extend(force_load)
@@ -345,9 +355,8 @@ class Grid(object):
 			filters = {'conditions': {
 			    'operator': 'and',
 			    'conditions': [['id', 'is', ids]]}}
-		elif force_load:
-			ids.extend(force_load)
-			ids = list(set(ids))
+		elif include_ids:
+			filters['include_ids'] = include_ids
 
 		self.load(filters, _caller=_caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
