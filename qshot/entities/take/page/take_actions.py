@@ -4,25 +4,31 @@ import qshot.config as CONFIG
 def show_gui(parent, **args):
 	tm = time.time()
 	import qshot.programs.dragon.create_take_gui as cr
-	if 'qshot-dev' in __file__:
+
+	if CONFIG.reload_dragon:
 		reload(cr)
+
 	gui = cr.CreateTakeGui(parent, **args)
 
-	#228b sync grids
-	gui.take_created.connect(lambda t: on_take_edited(parent, t, 'created'))
-	gui.take_saved.connect(  lambda t: on_take_edited(parent, t, 'saved'))
-	gui.take_apr_fin.connect(lambda t: on_take_edited(parent, t, 'apr_fin'))
+	gui.take_created.connect(
+	    lambda: parent._command_delegator('after_take_edited',{}))
+	gui.take_saved.connect(
+	    lambda: parent._command_delegator('after_take_edited',{}))
+	gui.shoot_approved.connect(
+	    lambda: parent._command_delegator('after_shoot_approved',{}))
+	gui.shoot_finished.connect(
+	    lambda: parent._command_delegator('after_shoot_finished',{}))
 
 	gui.show()
 	print 'built gui', round(time.time()-tm, 3)
 	return gui
 
 
-def on_take_edited(page, takes, what):
-	import qshot.gui.scratch as scr
-	reload(scr)
-	print 'reload #9302', scr
-	scr.on_take_edited(page, takes, what)
+##def on_take_edited(page, takes, what):
+##	import qshot.scratch as scr
+##	reload(scr)
+##	print 'reload #9302', scr
+##	scr.after_shoot_finished(page)
 
 
 def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
@@ -39,11 +45,8 @@ def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow)
 
 
 
-
 def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None):
 	import qshot.programs.dragon.create_take_gui as cr
-	if CONFIG.reload_dragon:
-		reload(cr)
 	"""
 	Note: When called from Shot page, the CreateTake gui is child of the take
 	subtab page, so that it's the same when CreateTake is launched from Details tab
@@ -80,9 +83,6 @@ def quick_create(shot, text, error_callback=None):
 def show_edit_gui(page, noisy=True):
 	import qshot.programs.dragon.create_take_gui as cr
 	import qshot.api.shot as api_shot
-	if CONFIG.reload_dragon:
-		reload(cr)
-		reload(api_shot)
 
 	# get selected take to edit - or just the take if it's only one
 	slected = page.get_selected_entities(quiet=True)

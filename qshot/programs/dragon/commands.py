@@ -28,36 +28,6 @@ def _too_bool(x):
 		return True
 	return x
 
-def extract_sys_argv(lst, dct=None):
-	"""
-	Ugly hack to extract keyword arguments from commandline call. ::
-
-	  >> $ hello.py -arg1 val1 -arg2 val2
-	  {'arg1': 'val1', 'arg2': 'val2'}
-	"""
-	dct = dct or {}
-	if len(lst)>1:
-		y = 0
-		for i in lst:
-			if y>len(lst)-1:
-				break
-			key, value = lst[y], lst[y+1].strip()
-			if key.startswith('-'):
-				key = key[1:]
-			if value.startswith('"'):
-				value = value[1:-1]
-			if value[0] in ('{', '[', '('):
-				value = eval(value)
-			elif value == 'True':
-				value = True
-			elif value == 'False':
-				value = False
-			elif all([x.isdigit() for x in value]):
-				value = int(value)
-			dct[key] = value
-			y = y+2
-	return dct
-
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False):
 	from qshot.sql.model import Shot
@@ -196,8 +166,9 @@ def export_audio_exception_message(widget, x):
 
 
 class FinishShoot(object):
-	def __init__(self, shot, callback=None, widget=None):
-		#def finish_shoot(shot, widget=None):
+	_SHOW_MESSAGES = True#'qshot-dev' not in __file__
+
+	def __init__(self, shot, callback=None, widget=None, lazy=False):
 		from qshot.qt import QtGui
 		import qshot.api._base as api
 		from qshot.configg.step_status_config import STATUS_CODES_NAMES
@@ -209,22 +180,50 @@ class FinishShoot(object):
 
 		self.shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
 		self.takes = self.shot.takes
-		shoot_tasks = [t for t in self.shot.tasks if t.step=='shoot']
+		self.shoot_tasks = [t for t in self.shot.tasks if t.step=='shoot']
 
+		if not self.validate_has_takes():
+			self.saved = False
+			return
+
+		if not lazy:
+			self.main()
+
+	def create_task(self):
+		import qshot.api.task as api_task
+		self.shoot_tasks = [api_task.create(self.shot, 'shoot')]
+
+	def validate_has_takes(self):
 		if not self.takes:
+			from qshot.qt import QtGui
 			QtGui.QMessageBox.critical(self.widget, 'Error',
 			        ('%s has no takes.\n'
 			         'If this is correct, set the Shoot task to Omit.' % self.shot.code),
 			         QtGui.QMessageBox.Ok)
+			return False
+		return True
+
+	def main(self):
+		if self._SHOW_MESSAGES:
+			from qshot.qt import QtGui
+			reply = QtGui.QMessageBox.question(self.widget, 'Finish Shoot',
+			            ('Do you want to finish shooting %s?\n'
+			             'This will set the Shoot task to final on the shot, \n'
+			             'and set all takes (except omitted ones) to Final.') % self.shot.code,
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.Yes)
+			if reply == QtGui.QMessageBox.No:
+				self.saved = False
+				return
+
+		if self._SHOW_MESSAGES and not self._validate_conform(self.widget):
 			self.saved = False
 			return
 
-		if not self._validate_conform(widget):
-			self.saved = False
-			return
+		if not self.shoot_tasks:
+			self.create_task()
 
-		if shoot_tasks:
-			shoot_tasks[0].status = 'fin'
+		self.shoot_tasks[0].status = 'fin'
 
 		for take in self.takes:
 			if take.status not in ('rej','omt'):
@@ -233,13 +232,13 @@ class FinishShoot(object):
 		# do qube
 		# ...
 
-		if self.widget:
+		if self.widget and self._SHOW_MESSAGES:
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.information(self.widget, 'Done',
 			                              'Finished shoot on '+self.shot.code,
 			                              QtGui.QMessageBox.Ok)
-		elif callback:
-			callback('info', 'Finished shoot on '+self.shot)
+		elif self.callback:
+			self.callback('info', 'Finished shoot on '+self.shot)
 		self.saved = True
 
 	"""
@@ -332,6 +331,17 @@ class FinishShoot(object):
 			if ask == QtGui.QMessageBox.No:
 				return False
 		return True
+
+
+class ApproveShoot(FinishShoot):
+	_SHOW_MESSAGES = 'qshot-dev' not in __file__
+
+
+	def main(self):
+		if not self.shoot_tasks:
+			self.create_task()
+		self.shoot_tasks[0].status = 'apr'
+		self.saved = True
 
 #228b status
 def set_take_status(take, status, shot=None, widget=None):
@@ -445,11 +455,12 @@ def needs_conform(take):
 
 
 if __name__=='__main__':
+	import qshot.lib.helpers as h
 	print ' '.join(sys.argv)
 	# export_audio -projectname solan2 -seqname q349.8 -overwrite True -skip_existing False
 	# create_xsheets -projectname solan2 -seqname q002.0 -overwrite True
 	what = sys.argv[1]
-	kwargs = extract_sys_argv(sys.argv[2:])
+	kwargs = h.extract_sys_argv(sys.argv[2:])
 
 	if what == 'export_audio':
 		export_audio(**kwargs)

@@ -271,7 +271,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		kwargs = {str(key): value}
 
 		if self.page_type=='Shot' and step=='shoot'\
-		   and value == 'fin':
+		   and value in ('apr','fin'):
 			self._set_shoot_finished(value)
 			return
 		super(Page, self).set_task_value(entities, step, key, value)
@@ -279,28 +279,36 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __commands(): pass
 
 	def _command_delegator(self, what, args):
-		if what=='finish_shoot':
+		if what=='finish_shoot_command':
 			self._set_shoot_finished('fin')
+		elif what=='approve_shoot_command':
+			self._set_shoot_finished('apr')
 		else:
 			super(Page, self)._command_delegator(what, args)
 
 	def _set_shoot_finished(self, value):
-		slected = self.get_selected_entities()
+		slected = self.get_selected_entities() # if not slected
 		if len(slected)>1:
-
+			what = ['approved','finished'][value=='fin']
 			QtGui.QMessageBox.warning(self.widget, 'Easy there, tiger',
-		                              'Can only set one shoot to finished at a time',
+		                              'Can only set one shoot to %s at a time' % what,
 		                              QtGui.QMessageBox.Ok)
 		import qshot.programs.dragon.commands as take_commands
-		finish = take_commands.FinishShoot(slected[0],
-	                                       widget=self.widget)
-		if finish.saved:
-			try:
-				# need to clear saved filters on Take tab in order to force reload to happen
-				self.sub_tabs.tabs['Take'].content.GRID._current_filters = None
-			except:
-				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
-			self.GRID.reload('after shoot fin',
-		                     busyCursor=False,
-		                     include_ids = [slected[0]['id']],
-		                     emit_selection_changed=True)
+		if value=='apr':
+			save = take_commands.ApproveShoot(slected[0],
+			                                  widget=self.widget)
+		elif value=='fin':
+			save = take_commands.FinishShoot(slected[0],
+			                                 widget=self.widget)
+
+		if save.saved:
+			self.widget.signal_command.emit('after_shoot_finished',{})
+##			try:
+##				# need to clear saved filters on Take tab in order to force reload to happen
+##				self.sub_tabs.tabs['Take'].content.GRID._current_filters = None
+##			except:
+##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
+##			self.GRID.reload('after shoot fin',
+##		                     busyCursor=False,
+##		                     include_ids = [slected[0]['id']],
+##		                     emit_selection_changed=True)

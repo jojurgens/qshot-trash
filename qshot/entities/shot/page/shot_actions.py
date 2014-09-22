@@ -51,12 +51,14 @@ def _create_take_action(menu):
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
-	def open_shotfolder(*x):
-		menu.signal_command.emit('open_dir',  {})
+	def emit_command(what):
+		menu.signal_command.emit(what, {})
+
 
 	qth.makeAction(menu, 'QTake', open_qtake, qicons2.film.camera_negative)
 	menu.addSeparator()
-	qth.makeAction(menu, 'Open Shot Folder', open_shotfolder,
+	qth.makeAction(menu, 'Open Shot Folder',
+	               lambda *x: emit_command('open_dir'),
                    qicons2.actions.nounproject_folder_open.getQIcon())
 
 	qth.makeAction(menu, 'Open Dragon Project Folder',
@@ -78,14 +80,14 @@ def _create_take_action(menu):
 	menu.addSeparator()
 
 	qth.makeAction(menu, 'Approve Shoot',
-	               lambda *x: finish_shoot(menu),
+	               lambda *x: emit_command('approve_shoot_command'),
 	               qicons2.shotgun.apr)
 
 	qth.makeAction(menu, 'Finish Shoot',
-	               lambda *x: finish_shoot(menu),
+	               lambda *x: emit_command('finish_shoot_command'),
 	               qicons2.qshot.sg_task)
 
-##def approve_shoot(menu):
+##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
 ##	take = resolve('Take', menu.first.sourcedata, joinedload=['shots'])
 ##	shot = take.shots[0]
@@ -99,15 +101,15 @@ def _create_take_action(menu):
 ##            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 ##            QtGui.QMessageBox.No)
 ##	if reply == QtGui.QMessageBox.Yes:
-##		#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+##		#menu.signal_command.emit('finish__shoot', menu.first.sourcedata)
 ##		import qshot.programs.dragon.commands as dragon_commands
-##		finish = dragon_commands.finish_shoot(menu.first.sourcedata)
+##		finish = dragon_commands.finish__shoot(menu.first.sourcedata)
 ##		if finish:
 ##			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 
-def finish_shoot(menu):
-	import qshot.programs.dragon.commands as take_commands
-	return take_commands.FinishShoot(shot=menu.first.sourcedata, widget=menu)
+##def finish__shoot(menu):
+##	import qshot.programs.dragon.commands as take_commands
+##	return take_commands.FinishShoot(shot=menu.first.sourcedata, widget=menu)
 ##	from qshot.api._base import resolve
 ##	from qshot.configg.step_status_config import STATUS_CODES_NAMES
 ##	status_codes = dict((st[0],st[1]) for st in STATUS_CODES_NAMES)
@@ -138,9 +140,9 @@ def finish_shoot(menu):
 ##            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 ##            QtGui.QMessageBox.No)
 ##	if reply == QtGui.QMessageBox.Yes:
-##		#menu.signal_command.emit('finish_shoot', menu.first.sourcedata)
+##		#menu.signal_command.emit('finish__shoot', menu.first.sourcedata)
 ##		import qshot.programs.dragon.commands as dragon_commands
-##		finish = dragon_commands.finish_shoot(menu.first.sourcedata)
+##		finish = dragon_commands.finish__shoot(menu.first.sourcedata)
 ##		if finish:
 ##			menu.signal_command.emit('shoot_finished', menu.first.sourcedata)
 

@@ -1283,7 +1283,7 @@ QPushButton::hover {
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_11">
            <item>
-            <widget class="QPushButton" name="button_finish_shot_3">
+            <widget class="QPushButton" name="b_reject">
              <property name="minimumSize">
               <size>
                <width>57</width>
@@ -1317,7 +1317,7 @@ QPushButton::checked {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="button_finish_shot_4">
+            <widget class="QPushButton" name="b_omit">
              <property name="minimumSize">
               <size>
                <width>57</width>
@@ -1353,7 +1353,7 @@ QPushButton::checked {
           </layout>
          </item>
          <item>
-          <widget class="QPushButton" name="button_finish_shot_2">
+          <widget class="QPushButton" name="b_approve">
            <property name="minimumSize">
             <size>
              <width>80</width>
@@ -1382,12 +1382,12 @@ QPushButton::checked {
  }</string>
            </property>
            <property name="text">
-            <string>Approve Anim</string>
+            <string>Approve</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_finish_shot">
+          <widget class="QPushButton" name="b_finish_shot">
            <property name="minimumSize">
             <size>
              <width>80</width>

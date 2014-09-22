@@ -774,12 +774,18 @@ class QshotWindow(qtwindow.MainWindow):
 			import weakref
 			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH.append(weakref.proxy(gui))
 
-		if what == 'shoot_finished':
+		elif what in ('after_take_edited',
+		              'after_shoot_finished','after_shoot_approved'):
 			import qshot.scratch
 			reload(qshot.scratch)
-			qshot.scratch.finish_shoot(self, args)
+			qshot.scratch.after_shoot_finished(self)
 
-		if what == 'jump_to':
+##		elif what == 'after_shoot_approved':
+##			import qshot.scratch
+##			reload(qshot.scratch)
+##			qshot.scratch.approve_shoot(self, args)
+
+		elif what == 'jump_to':
 			if self.current_page().page_type == 'Shot':
 				page = self.current_page()
 			else:

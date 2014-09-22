@@ -17,8 +17,8 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 VERSION = '1.0.4'
 
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
-# '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
-# ╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└
+# '╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└£'▒░
+# '╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -88,7 +88,8 @@ print 'IMPORTS', round(time.time()-tm, 3)
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
-	take_apr_fin = QtCore.pyqtSignal(object)
+	shoot_approved = QtCore.pyqtSignal()
+	shoot_finished = QtCore.pyqtSignal()
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self,
@@ -150,8 +151,8 @@ class CreateTakeGui(window2.MainWindow):
 		self.__debug('')
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
-		self.form.signal_finish_shot.connect(self.finish_shoot)
 		self.form.signal_shoot_frame.connect(self.shoot)
+		self.form.signal_set_status.connect(self.set_status)
 		self.form.set_values_from_shot(**self.args)
 
 	def showEvent(self, event):
@@ -431,6 +432,23 @@ class CreateTakeGui(window2.MainWindow):
 
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
+	def set_status(self, status):
+		if status in ('omt','rej'):
+			import qshot.api.take as api_take
+			take = self.form.current_take
+			if not take:
+				QtGui.QMessageBox.information(self, 'Error',
+				                              'Please select a take first',
+				                              QtGui.QMessageBox.Ok)
+				return
+			api_take.update(take, status = status)
+			self.take_saved.emit(take)
+		elif status=='apr':
+			take_commands.ApproveShoot(self.CURRENT_SHOT, widget=self)
+			self.shoot_approved.emit()
+		elif status=='fin':
+			take_commands.FinishShoot(self.CURRENT_SHOT, widget=self)
+			self.shoot_finished.emit()
 
 	def save(self):
 		if self.form._setting_initial_values:
@@ -440,8 +458,6 @@ class CreateTakeGui(window2.MainWindow):
 		self.__debug('')
 ##			AngryBobby(self, message=("Something isn't working.\n"
 ##			                          "Please tell Jo that error 82912 ocurred"))
-		import qshot.api.take as api_take
-		reload(api_take)
 
 		take = self.form.current_take
 		gui = self.form.gui
@@ -451,6 +467,7 @@ class CreateTakeGui(window2.MainWindow):
 			take_commands.set_take_status(take, status, widget=self)
 			status = status.code
 
+		import qshot.api.take as api_take
 		api_take.update(take,
 		                #status   = status,
 		                lens     = qth.getValue(gui.f_lens),
@@ -465,17 +482,9 @@ class CreateTakeGui(window2.MainWindow):
 		self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
+		reload(take_commands)
 		take_commands.FinishShoot(self.args['shot_id'], widget=self)
-##		reply = QtGui.QMessageBox.question(self, 'Finish Shoot',
-##				('Do you want to finish shooting %s?\n'
-##				 'This will set the Shoot task to final on the shot, \n'
-##				 'and set all takes (except omitted ones) to Final.') % self.args['shotname'],
-##				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##				QtGui.QMessageBox.No)
-##		if reply == QtGui.QMessageBox.Yes:
-##			import qshot.programs.dragon.commands as drcommands
-##			reload(drcommands)
-##			drcommands.finish_shoot(self.args['shot_id'], self)
+		self.take_apr_fin.emit('apr/fin')
 
 
 
@@ -483,7 +492,7 @@ import qshot.gui.pages.details as details
 class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
-	signal_finish_shot = QtCore.pyqtSignal()
+	signal_set_status = QtCore.pyqtSignal(str)
 
 	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
@@ -584,7 +593,10 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
 		#self.gui.button_publish_take.connect(self.publish_take)
-		self.gui.button_finish_shot.clicked.connect(lambda *x: self.signal_finish_shot.emit())
+		self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
+		self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
+		self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
+		self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 
 		def daf(*x):
 			self.DADDY.create_take(create_db=True, create_files=True)
@@ -767,8 +779,14 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
 	                         camera_assistant='', status='', thumbnail='',
-	                         shot_length=0, shot_seconds='', **kwargs):
+	                         shot_length=0, shot_seconds='', shot_id=None,
+	                         **kwargs):
 		self.DADDY.CURRENT_SHOT = locals().copy()
+		self.DADDY.CURRENT_SHOT['code'] = shotname # hacky ugly shit
+		self.DADDY.CURRENT_SHOT['projectname'] = 'solan2'
+		if not shot_id:
+			shot_id
+		self.DADDY.CURRENT_SHOT['id'] = shot_id
 		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
 		self.DADDY.CURRENT_SHOT.update(kwargs)
 

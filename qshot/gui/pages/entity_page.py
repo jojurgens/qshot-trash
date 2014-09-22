@@ -962,7 +962,9 @@ class EntityPage(object):
 		self.__debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 
-		tasks = task.create_or_update(step, entities, **kwargs)
+		import qshot.api.task as api_task
+		kwargs = {str(key): value}
+		tasks = api_task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 
 		if CONFIG.INJECT:
@@ -976,10 +978,10 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.BusyCursor)
 		assert isinstance(values, dict)
 
-		import qshot.api.task as task
+		import qshot.api.task as api_task
 		for k, v in values.items():
 			values[str(k)] = v
-		task.create_or_update(step, entities, **values)
+		api_task.create_or_update(step, entities, **values)
 
 		self.GRID.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)

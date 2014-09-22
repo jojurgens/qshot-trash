@@ -108,18 +108,18 @@ def ShortNameDelegate__paintText(self,
 
 
 
-#228b sync grids
-def on_take_edited(parent, takes, what):
-	if 'QshotWindow' in str(parent):
-		page = parent.current_page()
-		page.GRID.reload('on_take_edited', emit_selection_changed=True)
-		#page.sub_tabs.tabs['Take'].content.GRID.reload('on_take_edited')
-	else:
-		parent # breakpoint
-	# insert take in Take tab. This has lots of isssues: What if tab isnt built,
-	# what if its showing a different shot
-##		current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
-##		if take.id not in current_takes:
-##			subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
-##	except Exception as err:
-##		print 'Insert take in tab failed:', repr(err)
+###228b sync grids
+##def on_take_edited(parent, takes, what):
+##	if 'QshotWindow' in str(parent):
+##		page = parent.current_page()
+##		page.GRID.reload('on_take_edited', emit_selection_changed=True)
+##		#page.sub_tabs.tabs['Take'].content.GRID.reload('on_take_edited')
+##	else:
+##		parent # breakpoint
+##	# insert take in Take tab. This has lots of isssues: What if tab isnt built,
+##	# what if its showing a different shot
+####		current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
+####		if take.id not in current_takes:
+####			subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
+####	except Exception as err:
+####		print 'Insert take in tab failed:', repr(err)
