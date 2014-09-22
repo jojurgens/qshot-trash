@@ -24,6 +24,7 @@ def commit():
 	_b.EntityBase.commit()
 
 def _local_paths_hack(key, data):
+	return data	 # oh man
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
 		from qshot.config import FEATURE, COMMERCIAL
 		if data[key]:

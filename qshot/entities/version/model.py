@@ -180,8 +180,13 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			#2014-08-20 solan hack
 			project_root = self.path_root
 
-		from qshot.sql.model import _local_paths_hack
-		project_root = _local_paths_hack('x', {'x': project_root})['x']
+		if self.path_root and self.projectname=='solan2' \
+		   and self.path_base.startswith('//') or self.path_base.startswith('\\\\'):
+			# local_shooting HACK - oh man, how ugly
+			project_root = ''
+		#from qshot.sql.model import _local_paths_hack
+		#project_root = _local_paths_hack('x', {'x': project_root})['x']
+		#project_root = ''
 
 		if not self.path_base:
 			return ''

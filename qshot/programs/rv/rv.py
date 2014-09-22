@@ -185,19 +185,19 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			else:
 				audio_offset_hack = 0
 
-			# SOLAN LOCAL_SHOOTING GENIUS HACK
-			# God, Im such a genius. This was so easy it HAS to fail at some point though
-			# -- and yes, it did when playing takes directly 2014-09-22
-			takepath = v.pathXX()
-			if take['local_shoot'] and not take['moved']:
-				if takepath.lower().startswith('c:'):
-					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
-			if 'dgn' in takepath:
-				takepath
-				import qshot.programs.dragon.paths as tpaths
-				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
-				paths = tpaths.get_paths(**takedata)
-				takepath = paths['frame_hq'].replace('.%s', '.jpg')
+##			# SOLAN LOCAL_SHOOTING GENIUS HACK
+##			# God, Im such a genius. This was so easy it HAS to fail at some point though
+##			# -- and yes, it did when playing takes directly 2014-09-22
+##			takepath = v.pathXX()
+##			if take['local_shoot'] and not take['moved']:
+##				if takepath.lower().startswith('c:'):
+##					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
+##			if 'dgn' in takepath:
+##				takepath
+##				import qshot.programs.dragon.paths as tpaths
+##				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
+##				paths = tpaths.get_paths(**takedata)
+##				takepath = paths['frame_hq'].replace('.%s', '.jpg')
 
 			playback_shots.append({
 			    '_entity': take,
@@ -205,7 +205,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
-				'source':  takepath,
+				'source':  v.pathXX(),
 			    # 2014-09-11 dont play aduio
 			    'audio':   take.audio,
 			    # todo 2014-06-13: cleanup audio_offset
@@ -515,6 +515,9 @@ class PlayList(sdict):
 		except:
 			is_quicktime = False
 
+		if any([c['_entity']['entity_type']=='Take' for c in INPUT]):
+			INPUT = self._take_hack(INPUT)
+
 		if self.use_session():
 			import qshot.programs.rv.session as session
 			#sessionfile = session.session
@@ -553,6 +556,28 @@ class PlayList(sdict):
 
 			self.__debug("get_input > '%s'" % result)
 			return unicode(result)
+
+	def _take_hack(self, INPUT):
+		# SOLAN LOCAL_SHOOTING GENIUS HACK
+		# God, Im such a genius. This was so easy it HAS to fail at some point though
+		# -- and yes, it did when playing takes directly 2014-09-22
+		for entry in INPUT:
+			entity = entry['_entity']
+			if entity['entity_type'] != 'Take':
+				continue
+			takepath = entry['source']
+			continue
+##			if entity['local_shoot'] and not entity['moved']:
+##				if takepath.lower().startswith('c:'):
+##					takepath
+##					takepath = r'\\%s%s' % (entity['machine'], takepath[2:].replace('/', '\\'))
+##			if 'dgn' in takepath:
+##				takepath
+##				import qshot.programs.dragon.paths as tpaths
+##				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
+##				paths = tpaths.get_paths(**takedata)
+##				takepath = paths['frame_hq'].replace('.%s', '.jpg')
+			return INPUT
 
 
 	def get_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):

@@ -890,6 +890,7 @@ class Config(DictMixin):
 					figure_out_goddamn_crash(k, v, depth+4)
 		figure_out_goddamn_crash(None, settings)
 		"""
+		settings = {}
 		if not settings:
 			self._copy_settings_from_previous(settings)
 
@@ -930,6 +931,7 @@ class Config(DictMixin):
 	                             for k in previous_qsettings.allKeys()):
 			if not k.startswith('views:'):
 				settings[k] = previous_qsettings.value(k)
+		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 
 	# GODAMN gui crashes in WingIde, and NOT standalone.
 	# Something to do with QSettings. Leave it for another day/

@@ -271,6 +271,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_proxy_quicktime_rv.setExclusive(True)
 		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_proxy_fullres.setExclusive(True)
+		actionGroup_1k_5k_raw = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_1k_5k_raw.setExclusive(True)
 		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_rvpush.setExclusive(True)
 
@@ -339,15 +341,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		               tooltip='Set audio offset in frames')
 		self.addSeparator()
 
-		#SOLAN_BETA = True
-		#if SOLAN_BETA and parent.project['code']=="solan2"
 		label_proxy   = 'Use Proxy (jpg/png)'
 		label_fullres = 'Use Fullres (exr/dpx/raw)'
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
-
-		if config_page['page_type'] == 'Take':
-			label_proxy   = 'Use Proxy'
-			label_fullres = 'Use Fullres'
 
 		# proxy
 		add_action(label_proxy,   'proxy', actionGroup_proxy_fullres,
@@ -358,9 +354,20 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		add_action(label_fullres, 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
 		           checked=self.config_global['playback']['format']=='fullres')
-##		add_action('Dragon Takes: 5k jpg', '5k',None,
-##		           lambda x: self.set_rv_option('5k', not self.config_global['playback']['5k']),
-##		           checked=self.config_global['playback']['5k']==True)
+
+		if parent.project['code']=="solan2":
+			self.addSeparator()
+			add_action('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
+				       lambda x: self.set_rv_option('1k', not self.config_global['playback'].get('1k')),
+				       checked=self.config_global['playback'].get('1k')==True)
+
+			add_action('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
+				       lambda x: self.set_rv_option('5k', not self.config_global['playback'].get('5k')),
+				       checked=self.config_global['playback'].get('5k')==True)
+
+			add_action('Dragon Takes: Play Raw', 'raw', actionGroup_1k_5k_raw,
+		           lambda x: self.set_rv_option('raw', not self.config_global['playback'].get('raw')),
+		           checked=self.config_global['playback'].get('raw')==True)
 
 		self.addSeparator()
 
