@@ -43,18 +43,18 @@ LOCAL_SHOOT = True # 1.1
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 
-if not SPLASHSCREEN:
-	try:
-		from random import randint
-		files = Path(Path(__file__).parent, 'resources').files('*.jpg')
-		img = files[randint(0, len(files)-1)]
-		_splash_pix = QtGui.QPixmap(img)
-		SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
-		SPLASHSCREEN.showMessage('Qtake %s'%VERSION, QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
-			                     QtCore.Qt.black)
-		SPLASHSCREEN.show()
-	except:
-		pass
+	if not SPLASHSCREEN:
+		try:
+			from random import randint
+			files = Path(Path(__file__).parent, 'resources').files('*.jpg')
+			img = files[randint(0, len(files)-1)]
+			_splash_pix = QtGui.QPixmap(img)
+			SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
+			SPLASHSCREEN.showMessage('Qtake %s'%VERSION, QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
+				                     QtCore.Qt.black)
+			SPLASHSCREEN.show()
+		except:
+			pass
 import time
 tm = time.time()
 

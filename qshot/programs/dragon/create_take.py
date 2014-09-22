@@ -198,10 +198,10 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	# set shot's shoot status to Ready if its not set
 
-	if take.status not in ('',None,'rdy'):
-		take.status = status
-		if not dragon_config.DRAGON_SET_APERTURE and aperture:
-			take.aperture = aperture
+##	if take.status not in ('',None,'rdy'):
+##		take.status = status
+##		if not dragon_config.DRAGON_SET_APERTURE and aperture:
+##			take.aperture = aperture
 	#228b save animator etc
 	for key, value in (('animator',animator),('lighting_camera',lighting_camera),
 	                   ('camera_assistant',camera_assistant), ('lens',lens), ('iso',iso),

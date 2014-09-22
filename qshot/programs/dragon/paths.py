@@ -7,7 +7,7 @@ else:
 	DRIVE = FEATURE
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
-LOCAL_ROOT_UNC = '\\%s\qvisten\solan2\SHootING'
+LOCAL_ROOT_UNC = '\\\\%s\qvisten\solan2\SHootING'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -152,11 +152,17 @@ def get_paths(projectname = '',
 def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
+	local_shoot, hostname = False, ''
 	if 'qshot_unittests' in takedir:
 		titsdir = takedir.splitroot()[1]
 
 	elif str(takedir).lower().replace('\\','/').startswith('c:/qvisten'): # symlink hack
 		titsdir = Path(takedir[2:])
+
+	elif str(takedir).lower().replace('\\','/').startswith('//'):
+		titsdir = Path('/qvisten' + takedir.splitroot()[1])	
+		hostname = takedir.splitroot()[0].parent.str.replace('\\','').replace('/','')
+
 # local shooting - too much magic
 ##		local_shoot = 'shooting' in takedir.lower()
 ##		shoot_hostname = None
