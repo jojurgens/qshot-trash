@@ -101,6 +101,10 @@ def session(cutlist, write=True, path='', options=None):
 
 			if not cut['source']:
 				continue
+			if cut['source'].startswith('\\\\'):
+				# session files handle double backward slashes incorrectly
+				cut = cut.copy()
+				cut['source'] = str(cut['source'].replace('\\','/'))
 
 			if cut['cut_in'] not in (None,'') and cut['cut_out'] not in (None,''):
 				cut['cut_in_out'] = CUT_IN_OUT_TEMPLATE.format(**cut)
