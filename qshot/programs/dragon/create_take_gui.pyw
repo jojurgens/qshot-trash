@@ -38,7 +38,7 @@ from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
 SPLASHSCREEN = None
-LOCAL_SHOOT = False # 1.0.4
+LOCAL_SHOOT = True # 1.1
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
@@ -227,12 +227,13 @@ class CreateTakeGui(window2.MainWindow):
 
 	# 1.0.3
 	def is_local_shoot(self):
-		if not LOCAL_SHOOT: # 1.0.4
-			print 'Warning: Local shoot is disabled'
 		if self.form.current_take:
 			return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
 		else:
-			return self.form.gui.b_local_shoot.isChecked()
+			if not LOCAL_SHOOT: # 1.1
+				print 'Warning: Local shoot is disabled'
+				return False
+			return self.form.gui.cb_local_shoot.isChecked()
 
 
 ##	def get_takedata(self):
@@ -263,6 +264,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def copy_path(self):
 		self.__debug('')
+		self.__debug(self, x)
 		paths = self.get_paths()
 		root = paths['root']
 		if not root.exists():
@@ -292,7 +294,6 @@ class CreateTakeGui(window2.MainWindow):
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		local_shoot = False # 1.0.4
 		if LOCAL_SHOOT:
 			local_shoot = self.is_local_shoot()# 1.0.4
 
@@ -304,7 +305,7 @@ class CreateTakeGui(window2.MainWindow):
 			if reply == QtGui.QMessageBox.No:
 				return
 
-		if not self._validate_xsheet(paths['xsheet']):
+		if not self._validate_xsheet(paths['xsheet']) and self.args['seqname'] != 'q666.6':
 			return
 		if not self.form.gui.f_layer.currentText():
 			QtGui.QMessageBox.warning(self, 'Error', 'Please select layer',
@@ -315,7 +316,6 @@ class CreateTakeGui(window2.MainWindow):
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
-			status = self.form.get('status') or None
 			new_take = create.create_take_db(self.args['projectname'],
 			                                 self.args['seqname'],
 			                                 self.args['shotname'],
@@ -337,26 +337,11 @@ class CreateTakeGui(window2.MainWindow):
 			                                 create_files = create_files,
 			                                 paths        = paths,
 			                                 copy_xsheet  = paths['xsheet'].exists(),
-			                                 local_shoot  = False,# 1.0.3
+			                                 local_shoot  = local_shoot, # 1.1
 
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
-
-##			if self.form.get('status'):
-##				new_take.status = self.form.get('status').code
-##				new_take.commit()
-##			new_take.animator         = self.form.get('animator')
-##			new_take.lighting_camera  = self.form.get('lighting_camera')
-##			new_take.camera_assistant = self.form.get('camera_assistant')
-##
-##			new_take.lens             = self.form.get('lens')
-##			new_take.camera           = self.form.get('camera')
-##			new_take.comment          = self.form.get('comment')
-##			if not dragon_config.DRAGON_SET_APERTURE:
-##				new_take.camera       = self.form.get('aperture')
-##
-##			new_take.commit()
 
 			self.take_created.emit(new_take)
 
@@ -550,8 +535,8 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.label_local_shoot.setMinimumWidth(35)
 			self.gui.label_server_shoot.hide()
 			self.gui.f_path_server.hide()
-			self.gui.localShootLabel.hide()
-			self.gui.b_local_shoot.hide()
+			self.gui.l_main_layer.hide() # 1.1
+			self.gui.f_main_layer.hide()
 
 
 
@@ -928,11 +913,11 @@ class Form(QtCore.QObject, details._FormBase):
 
 	# 1.0.3
 	def set_local_shoot(self, state):
-		self.gui.b_local_shoot.setEnabled(True)
+		self.gui.cb_local_shoot.setEnabled(True)
 		if not state:
-			self.gui.b_local_shoot.setChecked(False)
+			self.gui.cb_local_shoot.setChecked(False)
 		else:
-			self.gui.b_local_shoot.setChecked(True)
+			self.gui.cb_local_shoot.setChecked(True)
 		self._on_localshoot_button_clicked(state)
 
 	# 1.0.3

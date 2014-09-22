@@ -705,9 +705,9 @@ QPushButton::hover {
              </widget>
             </item>
             <item row="4" column="0">
-             <widget class="QLabel" name="localShootLabel">
+             <widget class="QLabel" name="l_local_shoot">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="text">
                <string>Local Shoot</string>
@@ -715,9 +715,9 @@ QPushButton::hover {
              </widget>
             </item>
             <item row="4" column="1">
-             <widget class="QCheckBox" name="b_local_shoot">
+             <widget class="QCheckBox" name="cb_local_shoot">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="checked">
                <bool>false</bool>
@@ -725,9 +725,9 @@ QPushButton::hover {
              </widget>
             </item>
             <item row="3" column="0">
-             <widget class="QLabel" name="mainLayerLabel">
+             <widget class="QLabel" name="l_main_layer">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="statusTip">
                <string>When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial</string>
@@ -741,9 +741,9 @@ QPushButton::hover {
              </widget>
             </item>
             <item row="3" column="1">
-             <widget class="QCheckBox" name="f_main">
+             <widget class="QCheckBox" name="f_main_layer">
               <property name="enabled">
-               <bool>false</bool>
+               <bool>true</bool>
               </property>
               <property name="statusTip">
                <string>When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial</string>
@@ -1577,40 +1577,6 @@ background-color:   transparent;</string>
            </property>
            <property name="text">
             <string>Take Status</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="b_sync_server">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>0</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-           </property>
-           <property name="text">
-            <string>Sync to Server</string>
            </property>
           </widget>
          </item>
