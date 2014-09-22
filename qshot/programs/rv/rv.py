@@ -187,6 +187,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 
 			# SOLAN LOCAL_SHOOTING GENIUS HACK
 			# God, Im such a genius. This was so easy it HAS to fail at some point though
+			# -- and yes, it did when playing takes directly 2014-09-22
 			takepath = v.pathXX()
 			if take['local_shoot'] and not take['moved']:
 				if takepath.lower().startswith('c:'):
@@ -377,14 +378,14 @@ class PlayList(sdict):
 	             frameburn = True,
 
 	             UGLY = 9898,
-	             audio_only = False,
+	             audio_only_DECREPATED = False,
 
 	             #overlay_framenumber = True,
 	             **kwargs):
 		self.__debug('')
 
-		if 'fps' in kwargs:
-			raise Exception("The fps argument is not allowed. Use 'outfps'")
+##		if 'fps' in kwargs:
+##			raise Exception("The fps argument is not allowed. Use 'outfps'")
 
 		self.args = locals().copy()
 		del(self.args['self'], self.args['kwargs'])
@@ -396,7 +397,7 @@ class PlayList(sdict):
 
 # 2014-06-13 dont think this is in use
 ##		 self.outres = self.get_outres()
-		self.audio_only = audio_only
+		self.audio_only_DECREPATED = audio_only_DECREPATED
 
 
 	def __setitem__(self, key, value):#x
@@ -836,11 +837,11 @@ class Rv(object):
 		self.rv_options['fullscreen'] = fullscreen
 		self.args.pop('fullscreen')
 
-		piss_punk = self.args.copy()
-		piss_punk.update(self.rv_options)
-		#self.old_audio = UGLY
-		#del(self.args['self'])
-		self.playlist = PlayList(**piss_punk)
+		args = self.args.copy()
+		args.update(self.rv_options)
+##		self.old_audio = UGLY
+##		del(self.args['self'])
+		self.playlist = PlayList(**args)
 
 
 	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1):

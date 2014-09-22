@@ -295,15 +295,6 @@ def _verify_audio(path, error_callback):
 def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
 	scenedir = Path(scenedir).mkdir()
-	"""
-	NO WAY, YOU COCK SUCKER
-	if folder_icon:
-		try:
-			Path(scenedir, 'Desktop.ini').write(xml_template.DESKTOP_INI_SCENE)
-			os.system('attrib +s "%s"' % scenedir)
-		except Exception as err:
-			print repr(err)
-	"""
 	return scenedir
 
 # todo: Should this be called w specific paths, or just path dict?

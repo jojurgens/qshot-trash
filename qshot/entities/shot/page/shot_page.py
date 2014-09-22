@@ -171,7 +171,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def get_info(self):
 		tm = time.time()
-
+		what = self.page_type.lower() + 's'
 		# cheap Shot/Take page hack
 		length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 
@@ -199,10 +199,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 					return '%i min, %i sec' % (d.minute, d.second)
 				return '%i sec' % seconds
 
-		text = '%i shots' % count_all
+		text = '%i %s' % (count_all, what)
 		approx = ''
 		if items and count_all!=count_selected:
-			text = '%i/%s shots' % (count_selected, count_all)
+			text = '%i/%s %s' % (count_selected, count_all, what)
 			frames = 0
 			for x in items:
 				if x[length_key]:

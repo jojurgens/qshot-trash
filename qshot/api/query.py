@@ -218,6 +218,8 @@ class QuerySet(object):
 	def add_project(self, project):
 		import qshot.api.scratch
 		clause = qshot.api.scratch.make_project_clause(self.table, project)
+		self.query = self.query.filter(clause)
+		return self
 
 	def include_ids(self, ids):
 		self.args['include_ids'].append(ids)

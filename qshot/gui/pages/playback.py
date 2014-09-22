@@ -447,7 +447,7 @@ class PlaybackButtons(object):
 		                                       qicons2.film.play_darktheme,
 		                                       self._emit_play,
 		                                       #iconWidth=18, iconHeight=18,
-		                                       tooltip = 'Play Sequence in Rv (Control+Spacebar)')
+		                                       tooltip = 'Play All in Rv (Control+Spacebar)')
 		return self.play_button
 
 
@@ -456,7 +456,7 @@ class PlaybackButtons(object):
 		                                owner, layout, label,
 		                                qicons2.film.play_smallArrow_darktheme,
 		                                self._emit_play_selected,
-		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
 
 

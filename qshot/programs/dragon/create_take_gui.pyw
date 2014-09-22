@@ -84,7 +84,9 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 loggers.start()
 
-print 'IMPORTS', round(time.time()-tm, 3)
+print 'imported modules: ', round(time.time()-tm, 3)
+
+
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
@@ -632,7 +634,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
-		self.gui.b_local_shoot.clicked.connect(self.set_path) # 1.0.3
+		self.gui.cb_local_shoot.clicked.connect(self.set_path) # 1.0.3
 
 		self.gui.mode_create.clicked.connect(
 		    lambda x: self.set_edit_mode('create'))
@@ -646,7 +648,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.button_select_shot.clicked.connect(
 		    lambda *x: self.show_shot_completer())
 
-		self.gui.b_local_shoot.clicked[bool].connect(
+		self.gui.cb_local_shoot.clicked[bool].connect(
 		    self._on_localshoot_button_clicked) # 1.0.3
 
 		#if DEMO:
@@ -966,8 +968,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.shotStatusLabel.setEnabled(True)
 			self.gui.f_status.setEnabled(True)
 
-
-			self.gui.b_local_shoot.setEnabled(False) # 1.0.3
+			self.gui.cb_local_shoot.setEnabled(False) # 1.0.3
 			self.HACKFUCK = True
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
@@ -983,8 +984,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_status.setEnabled(False)
 			qth.setValue(self.gui.f_status, 0, True)
 
-
-			self.gui.b_local_shoot.setEnabled(True) # 1.0.3
+			self.gui.cb_local_shoot.setEnabled(True) # 1.0.3
 			self.set_local_shoot(True) # 1.0.3
 			self.HACKFUCK = True
 			self.current_take = None # oh dagg
