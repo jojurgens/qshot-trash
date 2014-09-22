@@ -42,6 +42,8 @@ LOCAL_SHOOT = True # 1.1
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
+
+if not SPLASHSCREEN:
 	try:
 		from random import randint
 		files = Path(Path(__file__).parent, 'resources').files('*.jpg')
@@ -49,7 +51,7 @@ if __name__=='__main__':
 		_splash_pix = QtGui.QPixmap(img)
 		SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
 		SPLASHSCREEN.showMessage('Qtake %s'%VERSION, QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
-		                         QtCore.Qt.black)
+			                     QtCore.Qt.black)
 		SPLASHSCREEN.show()
 	except:
 		pass
@@ -65,9 +67,9 @@ RESOURCES = os.path.dirname(__file__) + '/resources/'
 
 import qconfig.environment as qenv
 IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
-COMMAND = IMGCK + (' -background lightblue -fill blue -font Arial'
+COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
                    ' -size 1056x704  -pointsize 120 -gravity center'
-                   r' label:{0}  {1}')
+                   r' label:{1}  {2}')
 here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
@@ -1042,6 +1044,7 @@ class Click(QtCore.QObject):
 		self.mediaObject.setCurrentSource(self.mediaSource)
 
 	def play(self):
+		return
 		self.mediaObject.stop()
 		self.mediaObject.seek(0)
 		self.mediaObject.play()
@@ -1146,14 +1149,21 @@ def shoot_test_frame(paths):
 	i = len(files)+1
 	jpg = Path(paths['frame'] % (i, 'jpg'))
 	cr2 = Path(paths['frame'] % (i, 'cr2'))
+	hq  = Path(paths['frame'] % (i, 'cr2'))
 
-	imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
-	import subprocess
-	process = subprocess.Popen(imagemagick)
-	# wait for ImageMagick process to finish before calling copy operations
-	process.communicate()
-
-	jpg.copy(Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
+	for color, type, path in [('lightblue','jpg', paths['frame'] % (i, 'jpg')),
+		                      ('yellow',    'hq',  paths['frame_hq'] % (i, 'jpg'))]:
+		path = Path(path)
+		path.parent.mkdir()
+		text = '"%s - %s"' % (i, paths['take_name']+' '+type)
+		imagemagick = COMMAND.format(color, text, path)
+		import subprocess
+		process = subprocess.Popen(imagemagick)
+		# wait for ImageMagick process to finish before calling copy operations
+		process.communicate()
+		#if 'JPEG' in path:
+		#	path.rename(path.replace('.JPEG','.cr2'))
+	Path(paths['frame'] % (i, 'cr2')).write('')
 	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
 	cr2.write('')
 	_write_xml(paths, i)
