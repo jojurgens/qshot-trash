@@ -342,7 +342,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		#SOLAN_BETA = True
 		#if SOLAN_BETA and parent.project['code']=="solan2"
 		label_proxy   = 'Use Proxy (jpg/png)'
-		label_fullres = 'Use Fullres (exr/dpx)'
+		label_fullres = 'Use Fullres (exr/dpx/raw)'
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 
 		if config_page['page_type'] == 'Take':
@@ -358,6 +358,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		add_action(label_fullres, 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
 		           checked=self.config_global['playback']['format']=='fullres')
+##		add_action('Dragon Takes: 5k jpg', '5k',None,
+##		           lambda x: self.set_rv_option('5k', not self.config_global['playback']['5k']),
+##		           checked=self.config_global['playback']['5k']==True)
 
 		self.addSeparator()
 

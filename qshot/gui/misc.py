@@ -484,7 +484,11 @@ class ConfigMenu(QtGui.QMenu):
 
 def show_tasks_status(entity_type, projectname):
 	import subprocess
-	pyfile = qshot.rootdir + '/apps/task_status.pyw'
+	if entity_type=='Asset':
+		pyfile = r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\qshot\apps\task_status_ASSET.pyw"
+	else:
+		pyfile = r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\qshot\apps\task_status_SHOT.pyw"
+	#pyfile = qshot.rootdir + '/apps/task_status.pyw'
 	subprocess.Popen('%s %s %s' % (pyfile, entity_type, projectname),shell=True)
 
 

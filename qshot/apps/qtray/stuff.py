@@ -227,7 +227,7 @@ QVISTEN_TOOLS =  {
         'children': [
                 {'label': 'Qshot',
                  'icon': qicons.film.clapper_blue,
-                 'start': r'C:\qvisten_pipeline\qshot\qshot\gui\main.pyw',
+                 'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw',
                  #'func': lambda x: launch_qshot_NEW('2.2')
                  #'visible': USERNAME in ('jo','jo','sylvia','carl','hugo','angela','liliana','alexander','steven')
                 },

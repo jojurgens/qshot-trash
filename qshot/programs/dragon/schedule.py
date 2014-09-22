@@ -73,8 +73,8 @@ def get_weeks():
 	for d in DAYS.values():
 		days_by_week.setdefault(d['week_schedule'],{})
 		days_by_week[d['week_schedule']][d['name']] = d
-	return DAYS, CURRENT_WEEK
-DAYS, CURRENT_WEEK = get_weeks()
+	return DAYS, CURRENT_WEEK, days_by_week
+DAYS, CURRENT_WEEK, days_by_week = get_weeks()
 
 
 def nada(*things):
@@ -605,7 +605,7 @@ class ShotMenu2(QtGui.QMenu):
 		super(ShotMenu2, self).__init__(parent)
 		action = qth.makeAction(self, u"Add shot", lambda *x: self.parent()._emit_add_shot())
 
-if __name__=='__main__':
+def main():
 	shot = shitabangafucker()
 	app = QtGui.QApplication([])
 	widget = ScheduleBoard()
@@ -614,3 +614,6 @@ if __name__=='__main__':
 	widget.setWeek('Week %i' % CURRENT_WEEK)
 	widget.show()
 	app.exec_()
+
+if __name__=='__main__':
+	main()
