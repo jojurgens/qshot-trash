@@ -14,7 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.0.4'
+VERSION = '1.1'
 
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└£'▒░
