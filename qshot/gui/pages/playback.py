@@ -357,17 +357,16 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		if parent.project['code']=="solan2":
 			self.addSeparator()
+			take_version = self.config_global['playback']['take_version']
 			add_action('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
-				       lambda x: self.set_rv_option('1k', not self.config_global['playback'].get('1k')),
-				       checked=self.config_global['playback'].get('1k')==True)
-
+				       lambda x: self.set_rv_option('take_version', '1k'),
+				       checked=take_version=='1k')
 			add_action('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
-				       lambda x: self.set_rv_option('5k', not self.config_global['playback'].get('5k')),
-				       checked=self.config_global['playback'].get('5k')==True)
-
-			add_action('Dragon Takes: Play Raw', 'raw', actionGroup_1k_5k_raw,
-		           lambda x: self.set_rv_option('raw', not self.config_global['playback'].get('raw')),
-		           checked=self.config_global['playback'].get('raw')==True)
+				       lambda x: self.set_rv_option('take_version', '5k'),
+				       checked=take_version=='5k')
+			add_action('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
+				       lambda x: self.set_rv_option('take_version', 'raw'),
+				       checked=take_version=='raw')
 
 		self.addSeparator()
 

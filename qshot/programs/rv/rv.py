@@ -110,13 +110,13 @@ def DO_SHOT_BANG(e, options):
 	audio_offset += options['audio_offset']
 
 	return {
-        'code': e['code'],
-        'cut_in': cut_in,
-        'cut_out': cut_out,
-        'source': source,
-        'audio': audio,
-        'audio_offset_frames': audio_offset,
-        'hello-get_playlist_from_shotlist': 'ddje9ejk'
+	    'code': e['code'],
+	    'cut_in': cut_in,
+	    'cut_out': cut_out,
+	    'source': source,
+	    'audio': audio,
+	    'audio_offset_frames': audio_offset,
+	    'hello-get_playlist_from_shotlist': 'ddje9ejk'
     }
 
 
@@ -515,8 +515,13 @@ class PlayList(sdict):
 		except:
 			is_quicktime = False
 
-		if any([c['_entity']['entity_type']=='Take' for c in INPUT]):
-			INPUT = self._take_hack(INPUT)
+
+		# solan take hack
+		for i, entry in enumerate(INPUT):
+			step = entry.get('_version',{}).get('step')
+			if step == 'shoot':
+				INPUT[i]= self._take_hack(entry)
+			#elif e
 
 		if self.use_session():
 			import qshot.programs.rv.session as session
@@ -557,27 +562,30 @@ class PlayList(sdict):
 			self.__debug("get_input > '%s'" % result)
 			return unicode(result)
 
-	def _take_hack(self, INPUT):
+	def _take_hack(self, entry):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
 		# -- and yes, it did when playing takes directly 2014-09-22
-		for entry in INPUT:
-			entity = entry['_entity']
-			if entity['entity_type'] != 'Take':
-				continue
-			takepath = entry['source']
-			continue
-##			if entity['local_shoot'] and not entity['moved']:
-##				if takepath.lower().startswith('c:'):
-##					takepath
-##					takepath = r'\\%s%s' % (entity['machine'], takepath[2:].replace('/', '\\'))
-##			if 'dgn' in takepath:
-##				takepath
-##				import qshot.programs.dragon.paths as tpaths
-##				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
-##				paths = tpaths.get_paths(**takedata)
-##				takepath = paths['frame_hq'].replace('.%s', '.jpg')
-			return INPUT
+		import qshot.programs.dragon.paths as tpaths
+		#for entry in INPUT:
+		#entity = entry['_entity']
+		takepath = entry['source']
+		if entry['_entity']['entity_type'] == 'Shot':
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
+		else:
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
+
+		paths = tpaths.get_paths(**takedata)
+		take_version = self.rv_options['take_version']
+		if take_version == '5k':
+			takepath = paths['frame'].replace('.%s', '.jpg')
+		elif take_version == 'raw':
+			takepath = paths['frame'].replace('.%s', '.cr2')
+		else:
+			takepath = paths['frame_hq'].replace('.%s', '.jpg')
+
+		entry['source'] = takepath
+		return entry
 
 
 	def get_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
