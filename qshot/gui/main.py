@@ -870,8 +870,15 @@ class Config(DictMixin):
 			self._saved_settings = {}
 			return
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
 		settings = {}
+		qsettings = QtCore.QSettings(*qshot.__id__)
+# why dosnt this work
+##		if not qsettings.allKeys():
+##			try:
+##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
+##				settings['_settings_copied_from'] = qshot.__id_previous__
+##			except:
+##				print 'Failed to copy old settings'
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
@@ -890,9 +897,8 @@ class Config(DictMixin):
 					figure_out_goddamn_crash(k, v, depth+4)
 		figure_out_goddamn_crash(None, settings)
 		"""
-		settings = {}
-		if not settings:
-			self._copy_settings_from_previous(settings)
+##		if not settings:
+##			settings = self._copy_settings_from_previous(settings)
 
 		try:
 			if settings.get('last_version_used').split(' ')[0] != qshot.__doc_version__:
@@ -919,19 +925,21 @@ class Config(DictMixin):
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
-	def _copy_settings_from_previous(self, settings):
-		'''When launching a new version for the first time, copy over settings
-		from previously used one (if any). Do not copy grid settings, since
-		that just lead to a world of pain if columns have been added or removed.
-
-		TODO: Some way of counting columns, to detect if columms have changed.
-		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
-		previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
-		for k in dict((k, previous_qsettings.value(k)) \
-	                             for k in previous_qsettings.allKeys()):
-			if not k.startswith('views:'):
-				settings[k] = previous_qsettings.value(k)
-		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
+##	def _copy_settings_from_previous(self, settings):
+##		'''When launching a new version for the first time, copy over settings
+##		from previously used one (if any). Do not copy grid settings, since
+##		that just lead to a world of pain if columns have been added or removed.
+##
+##		TODO: Some way of counting columns, to detect if columms have changed.
+##		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
+##		previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
+##		for k in dict((k, previous_qsettings.value(k)) \
+##	                             for k in previous_qsettings.allKeys()):
+##			settings[k] = previous_qsettings.value(k)
+##			#if not k.startswith('views:'):
+##			#	settings[k] = previous_qsettings.value(k)
+##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
+##		return settings
 
 	# GODAMN gui crashes in WingIde, and NOT standalone.
 	# Something to do with QSettings. Leave it for another day/
@@ -1018,10 +1026,13 @@ class Config(DictMixin):
 		import qshot.gui.main_pages as main_pages
 		for page_type in main_pages.PageManager.pages:
 			self.pages.setdefault(page_type, {})
+
 		if 'quicktime_in_rv' not in self.playback:
 			self.playback['quicktime_in_rv'] = True
 		if 'session_beta' not in self.playback:
 			self.playback['session_beta'] = True
+		if 'take_version' not in self.playback:
+			self.playback['take_version'] = '1k'
 
 		if 'quicktime' not in self.playback:
 			self.playback['quicktime'] = {
