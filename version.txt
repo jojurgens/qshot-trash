@@ -1,4 +1,4 @@
-2.2.9
+2.2.96585
 x
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
@@ -11,16 +11,15 @@ FEATURES
 * Hold down the control key to show default menu
 * Multiedit cells (str int float)
 * Show check/uncheck actions on checkBox (bool) cells
-* Disable local shooting (for a few days)
 * Show ALL notes on task
 * Show related shot data in Take grid (join along path)
 * Added shoot_started, shoot_approved, shoot_finished
-* very basic weekly reports on Solan
-* Cleaning Open SHot folder command	
-* API: Query.include_ids - add union to query to force loading specified ids. 
+* Very basic weekly reports on Solan
+* Cleaning Open Shot folder command
+* API: Query.include_ids - add union to query to force loading specified ids.
   Passed down from EntityGrid.load/reload - needs to be implemented on all reader functions
 * Bug reports with email and screengrabs
-* New gmail mmodule. 
+* New gmail mmodule.
 * API: note attach_image()
 
 BUGFIXES
@@ -30,7 +29,6 @@ BUGFIXES
 * Timing main delegates methods
 * Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
 * Calls from qshot to open qtake all go to one place
-* Fixed goddamn statusbar info delay bug.
 * Solan1 play takes fix
 * Rv play takes fixes, play hq
 * Details subpage pass on signal_command
@@ -56,3 +54,4 @@ BUGFIXES
 * Solan quicktime playback (including shots)
 * Better deploy system (version based)
 * Totally disable desktop.ini/system folder
+* Fixed goddamn statusbar info delay bug.

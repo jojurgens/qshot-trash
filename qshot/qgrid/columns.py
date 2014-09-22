@@ -275,6 +275,7 @@ class ColumnList(DictMixin):
 
 		self.__dict__.update(
 		    dict([(c['name'], c) for c in self._columns_]))
+		self
 
 
 	def __getattr__(self, key):
