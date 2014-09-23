@@ -53,7 +53,8 @@ def add_puppet_assets(projectname):
 ##					if asset not in s.assets:
 ##						s.assets.append(asset)
 		shot_assets = sorted(shot_assets, key=lambda s: (s.type, s.code))
-		if sorted([a.code for a in s.assets]) == sorted([a.code for a in shot_assets]):
+		if sorted([a.code for a in s.assets if a.type=='Char'])\
+		   == sorted([a.code for a in shot_assets]):
 			#print 'same', s.code, sorted([a.code for a in s.assets])
 			pass
 		else:
@@ -61,7 +62,7 @@ def add_puppet_assets(projectname):
 				print 'new', s.code, '\n', sorted([a.code for a in s.assets]) , '\n',  sorted([a.code for a in shot_assets])
 				CHANGED.append(s.code)
 			else:
-				print 'new', s.code, sorted([a.code for a in s.assets]) , '///', sorted([a.code for a in shot_assets])
+				print 'new', s.code, sorted([a.code for a in s.assets if a.type=='Char']) , '///', sorted([a.code for a in shot_assets])
 				NEW.append(s.code)
 			'new'
 
@@ -69,6 +70,29 @@ def add_puppet_assets(projectname):
 
 	Shot.commit()
 
+def add_location_assets(projectname):
+	SHOTS = Shot.find(Shot.projectname==projectname,
+	                  #Shot.seqname=='q002.0',
+	                  joinedload=['assets'])
+	ASSETS = Asset.find(Asset.projectname==projectname, Asset.type=='set')
+
+
+	ASSETS = dict((a.code.lower(), a) for a in ASSETS)
+
+	PIPS = []
+	CHANGED = []
+	NEW = []
+	for s in SHOTS:
+		shot_assets = []
+		if s.location:
+			#print s.location.lower().strip()
+			location = ASSETS[s.location.strip().lower()]
+			shot_assets = [a.code.lower() for a in s.assets]
+			if location.code.lower() not in shot_assets:
+				print s.code, '>', location.code
+				s.assets.append(location)
+
+	Shot.commit()
 
 def times_locations():
 	from qshot.sql.model import Shot, Sequence
@@ -151,7 +175,8 @@ def sequence_puppetnames(projectname):
 
 if __name__=='__main__':
 	#'solan2_animatic35'
-	add_puppet_assets('solan2')
+	#add_puppet_assets('solan2')
+	add_location_assets('solan2')
 	sequence_puppetnames('solan2')
 
 

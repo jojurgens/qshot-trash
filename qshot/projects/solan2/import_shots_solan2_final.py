@@ -53,7 +53,7 @@ for e in A4_SHOTS:
 for e in A4_VERS:
 	e.project = PROJECT_s2
 
-Shot.commit()
+aShot.commit()
 
 """
 OLD    NEW
