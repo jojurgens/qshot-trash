@@ -262,6 +262,9 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 					if e['projectname']=='solan':
 						cut_in, cut_out = version['source_in'],version['source_out']
 						#audio, audio_offset = None, None
+						source = str(source).replace('\\','/')\
+						    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
+						    .replace('n:/solan', 'C:/QvisTEN/SOlAn')
 
 	##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
 	##			# OR Version.source_in/out
