@@ -285,7 +285,7 @@ def convert_image(source, target, fit='16:9',
 
 
 """
-FUCK THIS GODDAMN SHITBANG COCK
+FUCK THIS
 		else: # square asset
 			if source_width==source_height:
 				size = '{width}x{height}'

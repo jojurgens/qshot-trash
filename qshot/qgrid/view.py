@@ -1443,7 +1443,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if item.isGroupingRow:
 			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
 			return
-		if item.cell(index)._columnConfig.get('showMenuOnDoubleClick'):
+		columnConfig = item.cell(index)._columnConfig
+		if columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
 	def _onHeaderClicked(self, col, text):

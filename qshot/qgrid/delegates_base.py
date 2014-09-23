@@ -204,6 +204,9 @@ class EditDelegate_mixin(object):
 		if item.isGroupingRow:
 			return
 
+		if getattr(self.columnSingle, 'copyable', True) is False:
+			# not documented; dont allow copting text (when filed is entity hash)
+			return
 ##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
 ##		return self.eeditor
 
