@@ -579,8 +579,8 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def _connect_slots(self):
 		self.__debug('')
-		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
-		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
+##		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
+##		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
 		#self.gui.button_publish_take.connect(self.publish_take)
 		self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
 		self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
@@ -590,12 +590,12 @@ class Form(QtCore.QObject, details._FormBase):
 		def daf(*x):
 			self.DADDY.create_take(create_db=True, create_files=True)
 		self.gui.b_create.clicked[bool].connect(daf)
-		self.gui.b_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
+##		self.gui.b_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
 
 ##		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
-		self.gui.actionShow_CutList.triggered[bool].connect(
-		    lambda x: show_cuts(self.gui.widget,
-		                        self.gui.label_shotname.text()))
+##		self.gui.actionShow_CutList.triggered[bool].connect(
+##		    lambda x: show_cuts(self.gui.widget,
+##		                        self.gui.label_shotname.text()))
 
 		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
@@ -931,10 +931,10 @@ class Form(QtCore.QObject, details._FormBase):
 ##			                           'Sorry, too late for that',
 ##			                           'Cannot change this after a take has been created',
 ##			                           QtGui.QMessageBox.Ok)
-		if not state:
-			self.gui.b_sync_server.hide()
-		else:
-			self.gui.b_sync_server.show()
+##		if not state:
+##			self.gui.b_sync_server.hide()
+##		else:
+##			self.gui.b_sync_server.show()
 		QtGui.QApplication.processEvents()
 
 
@@ -961,15 +961,15 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
 			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.b_copy_path.setStyleSheet(BUTTON_STYLESHEET['grey'])
-			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
-			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+##			self.gui.b_copy_path.setStyleSheet(BUTTON_STYLESHEET['grey'])
+##			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
+##			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			#228b
-			self.gui.shotStatusLabel.setEnabled(False)
-			self.gui.f_status.setEnabled(False)
-			qth.setValue(self.gui.f_status, 0, True)
+##			self.gui.shotStatusLabel.setEnabled(False)
+##			self.gui.f_status.setEnabled(False)
+##			qth.setValue(self.gui.f_status, 0, True)
 
 			self.gui.cb_local_shoot.setEnabled(True) # 1.0.3
 			self.set_local_shoot(True) # 1.0.3
@@ -984,9 +984,9 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.mode_create.clicked.emit(True)
 			del(self.HACKFUCK)
 			self.gui.b_create.setStyleSheet(BUTTON_STYLESHEET['blue'])
-			#self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+##			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+##			self.gui.b_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+##			self.gui.b_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 

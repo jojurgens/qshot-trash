@@ -1571,96 +1571,6 @@ background-color:   transparent;</string>
           </layout>
          </item>
          <item>
-          <widget class="QLabel" name="shotStatusLabel">
-           <property name="enabled">
-            <bool>true</bool>
-           </property>
-           <property name="text">
-            <string>Take Status</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="b_open_dir">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>0</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Open the main scene folder</string>
-           </property>
-           <property name="statusTip">
-            <string>Open the main scene folder</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-           </property>
-           <property name="text">
-            <string>Open Folder</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="b_refresh_qshot">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>0</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Extract frame and take info, and regenerate thumbnails</string>
-           </property>
-           <property name="statusTip">
-            <string>Extract frame and take info, and regenerate thumbnails</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-           </property>
-           <property name="text">
-            <string>Refresh Qshot</string>
-           </property>
-          </widget>
-         </item>
-         <item>
           <widget class="StatusCombo" name="f_status">
            <property name="enabled">
             <bool>true</bool>
@@ -1757,48 +1667,7 @@ QPushButton::checked {
             </spacer>
            </item>
            <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_9">
-             <item>
-              <widget class="QPushButton" name="b_copy_path">
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>Copy take folder path</string>
-               </property>
-               <property name="statusTip">
-                <string>Copy take folder path</string>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-               </property>
-               <property name="text">
-                <string>Copy Path</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
+            <layout class="QHBoxLayout" name="horizontalLayout_9"/>
            </item>
           </layout>
          </item>

@@ -7,7 +7,7 @@ else:
 	DRIVE = FEATURE
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
 LOCALDIR = 'C:/QvISteN/solan2/SHOOTING'
-LOCAL_ROOT_UNC = '\\\\%s\qvisten\solan2\SHootING'
+LOCAL_ROOT_UNC = '\\\\%s\qvisten\solan2\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1

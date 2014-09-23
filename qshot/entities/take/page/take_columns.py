@@ -43,6 +43,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                       nicename='Shoot Status',
 		                       editable = False,
 		                       columnGroup = 'Shot',
+		                       cellContextMenu = False,
+		                       showMenuOnDoubleClick = False,
 		                       gridConfig=gridConfig),
 		    ('Shot>seqname',     'Sequence Name',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
 		    ('shotname',         'Shot Name',   'str',         False, {'hidden': False,

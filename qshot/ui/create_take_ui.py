@@ -640,77 +640,6 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8.addWidget(self.f_path_server)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_8)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_5)
-		self.shotStatusLabel = QtGui.QLabel(self.groupBox_3)
-		self.shotStatusLabel.setEnabled(True)
-		self.shotStatusLabel.setObjectName(_fromUtf8("shotStatusLabel"))
-
-		self.horizontalLayout_10.addWidget(self.shotStatusLabel)
-		self.b_sync_server = QtGui.QPushButton(self.groupBox_3)
-		self.b_sync_server.setMinimumSize(QtCore.QSize(0, 0))
-		self.b_sync_server.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_sync_server.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.b_sync_server.setObjectName(_fromUtf8("b_sync_server"))
-
-		self.horizontalLayout_10.addWidget(self.b_sync_server)
-		self.b_open_dir = QtGui.QPushButton(self.groupBox_3)
-		self.b_open_dir.setMinimumSize(QtCore.QSize(0, 0))
-		self.b_open_dir.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_open_dir.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.b_open_dir.setObjectName(_fromUtf8("b_open_dir"))
-
-		self.horizontalLayout_10.addWidget(self.b_open_dir)
-		self.b_refresh_qshot = QtGui.QPushButton(self.groupBox_3)
-		self.b_refresh_qshot.setMinimumSize(QtCore.QSize(0, 0))
-		self.b_refresh_qshot.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_refresh_qshot.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.b_refresh_qshot.setObjectName(_fromUtf8("b_refresh_qshot"))
-
-		self.horizontalLayout_10.addWidget(self.b_refresh_qshot)
 		self.f_status = StatusCombo(self.groupBox_3)
 		self.f_status.setEnabled(True)
 		self.f_status.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -756,28 +685,6 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_9 = QtGui.QHBoxLayout()
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
-		self.b_copy_path = QtGui.QPushButton(self.groupBox_3)
-		self.b_copy_path.setMinimumSize(QtCore.QSize(0, 0))
-		self.b_copy_path.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_copy_path.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.b_copy_path.setObjectName(_fromUtf8("b_copy_path"))
-
-		self.horizontalLayout_9.addWidget(self.b_copy_path)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_9)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_8)
 		self.verticalLayout_9.addLayout(self.horizontalLayout_10)
@@ -938,21 +845,10 @@ class Ui_MainWindow(object):
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_local_shoot.setText(QtGui.QApplication.translate("MainWindow", "Local Path:", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_server_shoot.setText(QtGui.QApplication.translate("MainWindow", "Server Path:", None, QtGui.QApplication.UnicodeUTF8))
-		self.shotStatusLabel.setText(QtGui.QApplication.translate("MainWindow", "Take Status", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_sync_server.setText(QtGui.QApplication.translate("MainWindow", "Sync to Server", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_open_dir.setToolTip(QtGui.QApplication.translate("MainWindow", "Open the main scene folder", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_open_dir.setStatusTip(QtGui.QApplication.translate("MainWindow", "Open the main scene folder", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_open_dir.setText(QtGui.QApplication.translate("MainWindow", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_refresh_qshot.setToolTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_refresh_qshot.setStatusTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_refresh_qshot.setText(QtGui.QApplication.translate("MainWindow", "Refresh Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_refreshCheckBox.setText(QtGui.QApplication.translate("MainWindow", "rfr", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_thumbnailCheckBox.setText(QtGui.QApplication.translate("MainWindow", "thm", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_take_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "take id", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_shot_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "shot id", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_copy_path.setToolTip(QtGui.QApplication.translate("MainWindow", "Copy take folder path", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_copy_path.setStatusTip(QtGui.QApplication.translate("MainWindow", "Copy take folder path", None, QtGui.QApplication.UnicodeUTF8))
-		self.b_copy_path.setText(QtGui.QApplication.translate("MainWindow", "Copy Path", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionExport_Audio.setText(QtGui.QApplication.translate("MainWindow", "Export Audio", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionCreate_X_Sheets.setText(QtGui.QApplication.translate("MainWindow", "Create X-Sheets", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Sequence_Animatic.setText(QtGui.QApplication.translate("MainWindow", "Play Sequence", None, QtGui.QApplication.UnicodeUTF8))
