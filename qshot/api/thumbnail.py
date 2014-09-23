@@ -491,11 +491,16 @@ def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 	die = False
 	#if entities[0]['entity_type'] == 'Shot':
 	#	entities
-	if SELF and SELF.config_page['page_type'] == 'Version': # haha, incompetent
+	if not len(set([e['entity_type'] for e in entities])) == 1:
+		entities
+	if not len(set([e['projectname'] for e in entities])) == 1:
+		entities
+	if entities[0]['entity_type'] == 'Version': # haha, incompetent
 		import qshot.gui.thumbnail.filmstrip as filmstrip
 		reload(filmstrip)
-		filmstrip.do_filmstrip_lalala(SELF.config_page['projectname'],
+		filmstrip.do_filmstrip_lalala(entities[0]['entity_type'],
 		                              refresh = True,
+		                              rotate = rotate,
 		                              versions = entities)
 		return
 
