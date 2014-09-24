@@ -275,6 +275,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_1k_5k_raw.setExclusive(True)
 		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_rvpush.setExclusive(True)
+		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_matte.setExclusive(True)
 
 		def add_action(label, rv_options_key, action_group, callback, enabled=True,
 		               checked=False, tooltip=''):
@@ -367,6 +369,18 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			add_action('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
 				       lambda x: self.set_rv_option('take_version', 'raw'),
 				       checked=take_version=='raw')
+			self.addSeparator()
+
+			matte = self.config_global['playback']['matte']
+			add_action('No Matte', 'matte', actionGroup_matte,
+				       lambda x: self.set_rv_option('matte', 'none'),
+				       checked=matte=='none')
+			add_action('66% Matte', 'matte_185_66', actionGroup_matte,
+				       lambda x: self.set_rv_option('matte', 'matte_185_66'),
+				       checked=matte=='matte_185_66')
+			add_action('100% Matte', 'matte_185_100', actionGroup_matte,
+				       lambda x: self.set_rv_option('matte', 'matte_185_100'),
+				       checked=matte=='matte_185_100')
 
 		self.addSeparator()
 

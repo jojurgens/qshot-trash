@@ -3,6 +3,32 @@ from qshot import Path
 from random import randint
 
 HEADER = 'GTOa (4)'
+MATTE = """
+rv : RVSession (4)
+{{
+    matte
+    {{
+        int show = 1
+        float aspect = {aspect}
+        float opacity = {opacity}
+        float heightVisible = -1
+        float[2] centerPoint = [ [ 0 0 ] ]
+    }}
+}}
+"""
+
+##    session
+##    {{
+##        string viewNode = "defaultSequence"
+##        int[2] range = [ [ 1 140 ] ]
+##        int[2] region = [ [ 1 140 ] ]
+##        float fps = 24
+##        int realtime = 1
+##        int inc = 1
+##        int currentFrame = 1
+##        int marks = [ ]
+##        int version = 2
+##    }}
 
 CUT_TEMPLATE__MOVIE = """
 sourceGroup{i:>06d}_source : RVFileSource (1)
@@ -44,6 +70,15 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
     }}
 }}
 
+
+sourceGroup{i:>06d}_transform2D : RVTransform2D (1)
+{{
+    transform
+    {{
+        float rotate = {rotate}
+    }}
+}}
+
 sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
 {{
     color
@@ -51,7 +86,6 @@ sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
         int sRGB2linear = 1
     }}
 }}
-
 """
 
 CUT_IN_OUT_TEMPLATE = '''
@@ -79,7 +113,7 @@ CUT_IN_OUT_TEMPLATE = '''
 # proxy_cut_out + 1
 
 
-def session(cutlist, write=True, path='', options=None):
+def session(cutlist, write=True, path='', options=None, matte=None):
 	options = options or {}
 	session_cuts = []
 
@@ -101,9 +135,12 @@ def session(cutlist, write=True, path='', options=None):
 
 			if not cut['source']:
 				continue
+
+			if cut.get('rotate') is None:
+				cut['rotate'] = 0
+
 			if cut['source'].startswith('\\\\'):
 				# session files handle double backward slashes incorrectly
-				cut = cut.copy()
 				cut['source'] = str(cut['source'].replace('\\','/'))
 
 			if cut['cut_in'] not in (None,'') and cut['cut_out'] not in (None,''):
@@ -125,9 +162,17 @@ def session(cutlist, write=True, path='', options=None):
 
 		filename = str(uuid.uuid1()) + '.rv'
 		path = '%s/%s' % (tempdirpath, filename)
+
 	sessionfile = Path(path)
 	#print sessionfile.str.replace('/','\\')
-	text = ('%s%s' % (HEADER, '\n'.join(session_cuts)))
+	header = HEADER
+	if options['matte'] not in (None,''):
+		if options['matte']  == 'matte_185_66':
+			header += MATTE.format(aspect='1.85', opacity='0.66')
+		else:
+			header += MATTE.format(aspect='1.85', opacity='1')
+
+	text = ('%s%s' % (header, '\n'.join(session_cuts)))
 	#if CONFIG.IS_DEV:
 	#	print text
 	sessionfile.write(text)
