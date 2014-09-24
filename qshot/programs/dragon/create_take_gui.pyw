@@ -39,6 +39,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 
 SPLASHSCREEN = None
 LOCAL_SHOOT = True # 1.1
+STATUS_REFACTOR = False
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
@@ -511,9 +512,9 @@ class Form(QtCore.QObject, details._FormBase):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
 
-		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
-		#statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
-		self.gui.f_status.addItems(statuses)
+##		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
+##		#statuses = config_tasks.get_statuses('Task', self.DADDY.args['projectname'], 'shoot')
+##		self.gui.f_status.addItems(statuses)
 
 		self.gui.f_aperture.view().setMinimumHeight(320)
 		self.gui.f_shutter.view().setMinimumHeight(450)
@@ -543,6 +544,16 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.cb_local_shoot.setDisabled(True)
 			self.gui.l_local_shoot.setDisabled(True)
 
+		
+		self.statusButtons = {
+	        'rej': self.gui.b_reject,
+	        'omt': self.gui.b_omit,
+	        'apr': self.gui.b_approve,
+	        'fin': self.gui.b_finish_shot
+	    }
+		if not STATUS_REFACTOR:
+			for b in self.statusButtons.values():
+				b.setCheckable(False)
 
 
 	def _fill_combos(self):
@@ -579,16 +590,48 @@ class Form(QtCore.QObject, details._FormBase):
 				w.setCurrentIndex(0)
 		self.gui.f_comment.setValue('')
 
+	if STATUS_REFACTOR:
+		def _statusButton_setChecked(self, what, state):
+			self.statusButtons[what].blockSignals(True)
+			self.statusButtons[what].setChecked(state)
+			self.statusButtons[what].blockSignals(False)
+
+		def _on_statusButton_clicked(self, what):
+			if not self.current_take and what in ('apr','rej'):
+				self._statusButton_setChecked(what, False)
+				QtGui.QMessageBox.information(self.gui.centralwidget, 'Error',
+					                          'Please select a take first',
+					                          QtGui.QMessageBox.Ok)
+				return
+			self._on_statusButton_clicked.emit(what)
+
+		def set_status_buttons(self, what):
+			shot, take, shoot_task = self.DADDY.CURRENT_SHOT, self.current_take
+			shoot_task = [t for t in shot.tasks if t.step=='shoot']
+
+			self._statusButton_setChecked('omt', take and take.status=='omt')
+			self._statusButton_setChecked('rej', take and take.status=='rej')
+			self._statusButton_setChecked('apr', shoot_task and shoot_task[0].status=='apr')
+			self._statusButton_setChecked('fin', shoot_task and shoot_task[0].status=='fin')
+
+
+
 
 	def _connect_slots(self):
 		self.__debug('')
 ##		self.gui.b_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 ##		self.gui.b_copy_path.clicked[bool].connect(self.DADDY.copy_path)
 		#self.gui.button_publish_take.connect(self.publish_take)
-		self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
-		self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
-		self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
-		self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
+		if STATUS_REFACTOR:
+			self.gui.b_reject.clicked.connect(     lambda *x: self._on_statusButton_clicked('rej'))
+			self.gui.b_omit.clicked.connect(       lambda *x: self._on_statusButton_clicked('omt'))
+			self.gui.b_approve.clicked.connect(    lambda *x: self._on_statusButton_clicked('apr'))
+			self.gui.b_finish_shot.clicked.connect(lambda *x: self._on_statusButton_clicked('fin'))
+		else:
+			self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
+			self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
+			self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
+			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 
 		def daf(*x):
 			self.DADDY.create_take(create_db=True, create_files=True)
@@ -810,6 +853,12 @@ class Form(QtCore.QObject, details._FormBase):
 		self.load_takes_in_combo()
 		self._setting_initial_values = False
 
+		if STATUS_REFACTOR:
+			self.set_status_buttons('omt')
+			self.set_status_buttons('rej')
+			self.set_status_buttons('apr')
+			self.set_status_buttons('fin')
+
 
 
 	def _set_take_from_combo(self, num):
@@ -849,6 +898,10 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_path()
 
 		self.set_local_shoot(take['local_shoot']) # 1.0.3
+
+		if STATUS_REFACTOR:
+			self.set_status_buttons('omt')
+			self.set_status_buttons('rej')
 
 
 

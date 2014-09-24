@@ -299,23 +299,13 @@ class Ui_MainWindow(object):
 		self.l_local_shoot.setEnabled(True)
 		self.l_local_shoot.setObjectName(_fromUtf8("l_local_shoot"))
 
-		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.l_local_shoot)
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.l_local_shoot)
 		self.cb_local_shoot = QtGui.QCheckBox(self.groupBox)
 		self.cb_local_shoot.setEnabled(True)
 		self.cb_local_shoot.setChecked(False)
 		self.cb_local_shoot.setObjectName(_fromUtf8("cb_local_shoot"))
 
-		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.cb_local_shoot)
-		self.l_main_layer = QtGui.QLabel(self.groupBox)
-		self.l_main_layer.setEnabled(True)
-		self.l_main_layer.setObjectName(_fromUtf8("l_main_layer"))
-
-		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.l_main_layer)
-		self.f_main_layer = QtGui.QCheckBox(self.groupBox)
-		self.f_main_layer.setEnabled(True)
-		self.f_main_layer.setObjectName(_fromUtf8("f_main_layer"))
-
-		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_main_layer)
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.cb_local_shoot)
 		self.verticalLayout_6.addLayout(self.formLayout)
 		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_6.addItem(spacerItem4)
@@ -468,6 +458,10 @@ class Ui_MainWindow(object):
 "QPushButton::hover {\n"
 "    background: orange;\n"
 "	color: black;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
 " }"))
 		self.b_create.setObjectName(_fromUtf8("b_create"))
 
@@ -476,6 +470,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
 
 		self.b_reject = QtGui.QPushButton(self.widget)
+		self.b_reject.setEnabled(True)
 		self.b_reject.setMinimumSize(QtCore.QSize(57, 30))
 		self.b_reject.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_reject.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -491,9 +486,14 @@ class Ui_MainWindow(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::checked {\n"
-"    background: #4479BA;\n"
+"    background: red;\n"
 "	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
 " }"))
+		self.b_reject.setCheckable(True)
 		self.b_reject.setObjectName(_fromUtf8("b_reject"))
 
 		self.horizontalLayout_11.addWidget(self.b_reject)
@@ -513,9 +513,14 @@ class Ui_MainWindow(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::checked {\n"
-"    background: #4479BA;\n"
+"    background: red;\n"
 "	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
 " }"))
+		self.b_omit.setCheckable(True)
 		self.b_omit.setObjectName(_fromUtf8("b_omit"))
 
 		self.horizontalLayout_11.addWidget(self.b_omit)
@@ -536,9 +541,14 @@ class Ui_MainWindow(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::checked {\n"
-"    background: #4479BA;\n"
+"    background: green;\n"
 "	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
 " }"))
+		self.b_approve.setCheckable(True)
 		self.b_approve.setObjectName(_fromUtf8("b_approve"))
 
 		self.verticalLayout_10.addWidget(self.b_approve)
@@ -558,9 +568,14 @@ class Ui_MainWindow(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::checked {\n"
-"    background: #4479BA;\n"
+"    background: green;\n"
 "	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
 " }"))
+		self.b_finish_shot.setCheckable(True)
 		self.b_finish_shot.setObjectName(_fromUtf8("b_finish_shot"))
 
 		self.verticalLayout_10.addWidget(self.b_finish_shot)
@@ -646,17 +661,6 @@ class Ui_MainWindow(object):
 		self.f_status.setObjectName(_fromUtf8("f_status"))
 
 		self.horizontalLayout_10.addWidget(self.f_status)
-		self.shoot_frames_refreshCheckBox = QtGui.QCheckBox(self.groupBox_3)
-		self.shoot_frames_refreshCheckBox.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.shoot_frames_refreshCheckBox.setChecked(False)
-		self.shoot_frames_refreshCheckBox.setObjectName(_fromUtf8("shoot_frames_refreshCheckBox"))
-
-		self.horizontalLayout_10.addWidget(self.shoot_frames_refreshCheckBox)
-		self.shoot_frames_thumbnailCheckBox = QtGui.QCheckBox(self.groupBox_3)
-		self.shoot_frames_thumbnailCheckBox.setEnabled(False)
-		self.shoot_frames_thumbnailCheckBox.setObjectName(_fromUtf8("shoot_frames_thumbnailCheckBox"))
-
-		self.horizontalLayout_10.addWidget(self.shoot_frames_thumbnailCheckBox)
 		self.f_take_id = QtGui.QLineEdit(self.groupBox_3)
 		self.f_take_id.setEnabled(False)
 		self.f_take_id.setMaximumSize(QtCore.QSize(40, 16777215))
@@ -671,12 +675,6 @@ class Ui_MainWindow(object):
 		self.f_shot_id.setObjectName(_fromUtf8("f_shot_id"))
 
 		self.horizontalLayout_10.addWidget(self.f_shot_id)
-		self.shoot_frames_spinBox = QtGui.QSpinBox(self.groupBox_3)
-		self.shoot_frames_spinBox.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.shoot_frames_spinBox.setProperty(_fromUtf8("value"), 1)
-		self.shoot_frames_spinBox.setObjectName(_fromUtf8("shoot_frames_spinBox"))
-
-		self.horizontalLayout_10.addWidget(self.shoot_frames_spinBox)
 		self.verticalLayout_8 = QtGui.QVBoxLayout()
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
 
@@ -731,7 +729,6 @@ class Ui_MainWindow(object):
 
 		self.retranslateUi(MainWindow)
 		self.f_iso.setCurrentIndex(3)
-		QtCore.QObject.connect(self.shoot_frames_refreshCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.shoot_frames_thumbnailCheckBox.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.f_comment, self.f_animator)
 		MainWindow.setTabOrder(self.f_animator, self.f_lighting_camera)
@@ -741,7 +738,6 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.f_takenum, self.f_lens)
 		MainWindow.setTabOrder(self.f_lens, self.f_camera)
 		MainWindow.setTabOrder(self.f_camera, self.f_aperture)
-		MainWindow.setTabOrder(self.f_aperture, self.shoot_frames_thumbnailCheckBox)
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "QTake beta 1", None, QtGui.QApplication.UnicodeUTF8))
@@ -776,11 +772,6 @@ class Ui_MainWindow(object):
 		self.f_layer.setItemText(8, QtGui.QApplication.translate("MainWindow", "chkb", None, QtGui.QApplication.UnicodeUTF8))
 		self.takeLabel.setText(QtGui.QApplication.translate("MainWindow", "Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.l_local_shoot.setText(QtGui.QApplication.translate("MainWindow", "Local Shoot", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_main_layer.setStatusTip(QtGui.QApplication.translate("MainWindow", "When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_main_layer.setWhatsThis(QtGui.QApplication.translate("MainWindow", "When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial", None, QtGui.QApplication.UnicodeUTF8))
-		self.l_main_layer.setText(QtGui.QApplication.translate("MainWindow", "Main Layer", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_main_layer.setStatusTip(QtGui.QApplication.translate("MainWindow", "When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_main_layer.setWhatsThis(QtGui.QApplication.translate("MainWindow", "When shooting multiple animation takes, use this to specify which is the main one for use in Rv playback and editorial", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_2.setTitle(QtGui.QApplication.translate("MainWindow", "Camera", None, QtGui.QApplication.UnicodeUTF8))
 		self.lensLabel.setToolTip(QtGui.QApplication.translate("MainWindow", "Select the lens that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
 		self.lensLabel.setStatusTip(QtGui.QApplication.translate("MainWindow", "Select the lens that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
@@ -838,15 +829,21 @@ class Ui_MainWindow(object):
 		self.b_create.setToolTip(QtGui.QApplication.translate("MainWindow", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_create.setStatusTip(QtGui.QApplication.translate("MainWindow", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_create.setText(QtGui.QApplication.translate("MainWindow", "Create", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_reject.setToolTip(QtGui.QApplication.translate("MainWindow", "Set the current take to Rejected", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_reject.setStatusTip(QtGui.QApplication.translate("MainWindow", "Set the current take to Rejected", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_reject.setText(QtGui.QApplication.translate("MainWindow", "Reject", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_omit.setToolTip(QtGui.QApplication.translate("MainWindow", "Set the current take to Omit", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_omit.setStatusTip(QtGui.QApplication.translate("MainWindow", "Set the current take to Omit", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_omit.setText(QtGui.QApplication.translate("MainWindow", "Omit", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_approve.setToolTip(QtGui.QApplication.translate("MainWindow", "Set the shoot task to Approved", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_approve.setStatusTip(QtGui.QApplication.translate("MainWindow", "Set the shoot task to Approved", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_approve.setText(QtGui.QApplication.translate("MainWindow", "Approve", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_finish_shot.setToolTip(QtGui.QApplication.translate("MainWindow", "Set the shoot task to Final, and all takes to Shoot Done", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_finish_shot.setStatusTip(QtGui.QApplication.translate("MainWindow", "Set the shoot task to Final, and all takes to Shoot Done", None, QtGui.QApplication.UnicodeUTF8))
 		self.b_finish_shot.setText(QtGui.QApplication.translate("MainWindow", "Finish Shoot", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_local_shoot.setText(QtGui.QApplication.translate("MainWindow", "Local Path:", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_server_shoot.setText(QtGui.QApplication.translate("MainWindow", "Server Path:", None, QtGui.QApplication.UnicodeUTF8))
-		self.shoot_frames_refreshCheckBox.setText(QtGui.QApplication.translate("MainWindow", "rfr", None, QtGui.QApplication.UnicodeUTF8))
-		self.shoot_frames_thumbnailCheckBox.setText(QtGui.QApplication.translate("MainWindow", "thm", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_take_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "take id", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_shot_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "shot id", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionExport_Audio.setText(QtGui.QApplication.translate("MainWindow", "Export Audio", None, QtGui.QApplication.UnicodeUTF8))
