@@ -229,6 +229,8 @@ class CreateTakeGui(window2.MainWindow):
 
 	# 1.0.3
 	def is_local_shoot(self):
+		if not LOCAL_SHOOT:
+			return False
 		if self.form.current_take:
 			return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
 		else:
@@ -296,8 +298,7 @@ class CreateTakeGui(window2.MainWindow):
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		if LOCAL_SHOOT:
-			local_shoot = self.is_local_shoot()# 1.0.4
+		local_shoot = self.is_local_shoot()# 1.0.4
 
 		if not local_shoot and LOCAL_SHOOT: # 1.0.3
 			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
@@ -539,6 +540,8 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_path_server.hide()
 			self.gui.l_main_layer.hide() # 1.1
 			self.gui.f_main_layer.hide()
+			self.gui.cb_local_shoot.setDisabled(True)
+			self.gui.l_local_shoot.setDisabled(True)
 
 
 
@@ -913,9 +916,10 @@ class Form(QtCore.QObject, details._FormBase):
 			except Exception as err:
 				self.gui.f_path.setText(repr(err))
 
-	# 1.0.3
+	# 1.1
 	def set_local_shoot(self, state):
-		self.gui.cb_local_shoot.setEnabled(True)
+		if not LOCAL_SHOOT:
+			return
 		if not state:
 			self.gui.cb_local_shoot.setChecked(False)
 		else:

@@ -166,7 +166,7 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 	sessionfile = Path(path)
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER
-	if options['matte'] not in (None,''):
+	if options.get('matte') not in (None,''):
 		if options['matte']  == 'matte_185_66':
 			header += MATTE.format(aspect='1.85', opacity='0.66')
 		else:

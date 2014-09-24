@@ -8,6 +8,11 @@ FEATURES
 * Mega overhaul of gui for setting take/shoot status
 * Solan weekly schedule web page
 * Added Jump to Seqs/Shots to shotlist menu
+* Rotate thumbnails
+* Rv:
+   * Rotate playback
+   * Rv switch 1k/5k/raw
+   * Play with 1.85 matte
 * Hold down the control key to show default menu
 * Multiedit cells (str int float)
 * Show check/uncheck actions on checkBox (bool) cells
@@ -44,6 +49,8 @@ BUGFIXES
 * ProjectPaths: Hack fix solan2 rootdir
 * Fixed reload when solan quickfilters are active
 * Reload shot grid AND take subtab after finishing shoot
+* Thumbnails/filmstrip rotate
+* Make cells NOT copyable option (not tested much)
 
 
 

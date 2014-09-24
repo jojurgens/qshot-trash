@@ -38,13 +38,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_rv_actions()
 		self.addSeparator()
 
-		self.makeAction('Refresh Take Data',
-		                self.scan_scene)
 		self.setup_folder_actions()
 		self.addSeparator()
 		self.makeAction("Rotate",
 	                lambda *x: self.signal_command.emit('ROTATE:180', {}),
 	                icon = qicons2.actions.undo_grey_16)
+		self.makeAction('Refresh Take Data',
+		                self.scan_scene,
+		                icon = qicons2.actions.search)
+		self.addSeparator()
 
 	def get_paths(self):
 		take = self.first.sourcedata
