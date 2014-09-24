@@ -40,6 +40,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	source_in = sq.Column(sq.Integer)
 	source_out= sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
+	rotate    = sq.Column(sq.Integer)
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))

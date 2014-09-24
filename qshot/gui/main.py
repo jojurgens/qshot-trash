@@ -1033,6 +1033,9 @@ class Config(DictMixin):
 			self.playback['session_beta'] = True
 		if 'take_version' not in self.playback:
 			self.playback['take_version'] = '1k'
+		if 'matte' not in self.playback:
+			self.playback['matte'] = (None,None)
+			#self.playback['matte_opacity'] = 1
 
 		if 'quicktime' not in self.playback:
 			self.playback['quicktime'] = {

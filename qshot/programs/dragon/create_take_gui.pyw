@@ -952,8 +952,8 @@ class Form(QtCore.QObject, details._FormBase):
 
 		if mode=='edit':
 			#228b
-			self.gui.shotStatusLabel.setEnabled(True)
-			self.gui.f_status.setEnabled(True)
+			#self.gui.shotStatusLabel.setEnabled(True)
+			#self.gui.f_status.setEnabled(True)
 
 			self.gui.cb_local_shoot.setEnabled(False) # 1.0.3
 			self.HACKFUCK = True

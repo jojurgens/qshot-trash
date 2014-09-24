@@ -39,6 +39,7 @@ class DatabaseError(BaseException):
 
 database = 'mysql' # decrepate
 IS_DEV = False
+IS_DEV2 = True
 IS_MAYA = False
 
 DEMO = False

@@ -155,7 +155,9 @@ class StatusColumn(qshot.qgrid.columns.Column):
 	    'cellClass': 123, # defined below
 	    'cellDelegateClass': 123, # defined below
 	    'cellContextMenu': 123, # defined below,
+	    'showMenuOnDoubleClick': True,
 	    'width': 25,
+	    'copyable': False,
 	    'progressBar': True
 	}
 	def __init__(self, *args, **kwargs):

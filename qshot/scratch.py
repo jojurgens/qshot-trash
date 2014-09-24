@@ -4,6 +4,26 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def rotate_shots(takes):
+	import qshot.api._base as api
+	import qshot.api.thumbnail as api_thumbnail
+	reload(api_thumbnail)
+	takes = api.resolve('Take', takes, joinedload=['versions'])
+
+	versions = []
+	rotate = 180
+	if takes[0].rotate not in (0, None):
+		rotate = 0
+	for t in takes:
+		t.rotate = rotate
+		for v in t.versions:
+			if v.step == 'shoot':
+				v.rotate = rotate
+				versions.append(v)
+
+	api_thumbnail.refresh_thumbnails(None, versions, rotate=rotate)
+	takes[0].commit()
+
 
 def show_multi_edit_gui(parent_menu):
 	columnConfig = parent_menu.first.columnConfig

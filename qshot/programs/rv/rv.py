@@ -149,8 +149,10 @@ def DO_VERSION_BANG(e, proxy=True):
 ##	    page_type = 'Sequence'
 ##	    step = 'FISTFUK'
 
-def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None, STEP_when_called_from_another_script=None):
+def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
+                               quicktime_TEMP_HACK=False,
+                               PAGE_TYPE=None, STEP=None, OPTIONS=None,
+                               STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
 		OPTIONS = self.config_global['playback'].copy()
@@ -205,6 +207,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
+				'rotate':  v['rotate'],
 				'source':  v.pathXX(),
 			    # 2014-09-11 dont play aduio
 			    'audio':   take.audio,
@@ -278,6 +281,9 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
+				rotate = 0
+				if version:
+					rotate = version.get('rotate')
 				playback_shots.append({
 				    '_entity': e,
 				    '_version':version,
@@ -285,6 +291,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				    'format':  'imseq',
 					'cut_in':  cut_in,
 					'cut_out': cut_out,
+				    'rotate':  rotate,
 					'source':  source,
 					'audio':   audio,
 					'audio_offset_frames': audio_offset,
@@ -521,7 +528,11 @@ class PlayList(sdict):
 
 		# solan take hack
 		for i, entry in enumerate(INPUT):
-			step = entry.get('_version',{}).get('step')
+			version = entry.get('_version',{})
+			if not version:
+				'movieproc'
+				continue
+			step = version.get('step')
 			if step == 'shoot':
 				INPUT[i]= self._take_hack(entry)
 			#elif e
