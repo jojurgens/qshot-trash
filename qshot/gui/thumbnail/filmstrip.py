@@ -30,6 +30,7 @@ V = m.Version
 
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
+                                            rotate = 0,
                                             #create_thumbnail=True,
                                             #create_filmstrip=True,
                                             commit=True):
@@ -62,7 +63,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					print 'Thumbnail up to date', version
 				return
 	"""
-	if v.thumbnail:
+	if v.thumbnail and not refresh:
 		# ugly fix for iconsistent saving of thumbnail dates
 		thumb_created = v.thumbnail['created_at']
 		if isinstance(thumb_created, datetime.datetime):
@@ -152,7 +153,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		MAKE FILMSTRIP		"""
 		if len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
-				montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
+				montageSHIT = _filmstrip_montage(entry, w,h, frames,
+				                                 path_filmstrip, rotate=rotate)
 				if not montageSHIT.exists():
 					time.sleep(1)
 					LOG('filmstrip - try again')
@@ -168,18 +170,18 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					source = Path(frames[0])
 				else:
 					source = Path(frames[int(len(frames)/2)])
-				if CONFIG.IS_DEV:
+
+				def do():
 					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
 										            source_width=1280, source_height=720,
-										            target_width=w, target_height=h)
+										            target_width=w, target_height=h,
+					                                rotate=rotate)
 					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
+				if CONFIG.IS_DEV2:
+					do()
 				else:
 					try:
-						thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-												        source_width=1280, source_height=720,
-												        target_width=w, target_height=h)
-						entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
-
+						do()
 					except Exception as err:
 						# frame probably didnt exist. Strip existing thumbnail
 						# todo: maybe convert the old ones to bw?
@@ -215,7 +217,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			#RESULT.append(entry)
 	return entry
 
-def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
+def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	if not frames:
 		return
 	frames = frames[:]
@@ -229,8 +231,22 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
 				frames[i] = f+'[1056x594+0+55]'
 ##	elif 'knerten_02' in frames[0]: for i,f in enumerate(frames): frames[i] = f+'[1920x1080+64+28]'
 
-	cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
-		   % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
+##	rotate = ['','-rotate %s '%rotate][rotate>0]
+##	frame_string = ' '.join(frames)
+##	out_path = path_filmstrip % w
+	cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
+	                   '-background rgb(57,57,57) '
+	                   '-tile x1 '
+	                   '-quality 80 '
+	                   '{rotate}'
+	                   '{frame_string}  {out_path}')\
+	    .format(imagemagick=IMAGEMAGICK,
+	            w=w, h=h,
+	            rotate=['','-rotate %s '%rotate][rotate>0],
+	            frame_string = ' '.join(frames),
+	            out_path = path_filmstrip % w)
+
+	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
 	LOG(cmd.strip())
 	tm = time.time()
 	import subprocess
@@ -251,7 +267,8 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
 
 
 
-def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
+def do_filmstrip_lalala(projectname, refresh=False, versions=None,
+                        print_=False, rotate=0,
                         create_thumbnail=True, create_filmstrip=True):
 	if versions:
 		from qshot.api._base import resolve
@@ -273,11 +290,14 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 		# wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
 		#if ' ' in v.path_base:
 		#	continue
-		if CONFIG.IS_DEV:
-			Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+		if CONFIG.IS_DEV2:
+			Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
+			                                        print_=print_, rotate=rotate)
 		else:
 			try:
-				Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+				Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
+				                                        print_=print_, rotate=rotate,
+				                                        force=force)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
 
