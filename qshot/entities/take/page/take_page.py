@@ -65,12 +65,7 @@ class Page(shot_page.Page):
 		pass
 
 	def _command_delegator(self, what, args):
-		if what == 'ROTATE:180':
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.rotate_shots(self.get_selected_entities())
-			self.GRID.reload(emit_selection_changed=True)
-		elif what=='quick_create_take':
+		if what=='quick_create_take':
 			self.cmd_quick_create(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)

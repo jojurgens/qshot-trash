@@ -78,6 +78,10 @@ def _create_take_action(menu):
 	               lambda *x: kill_dragonframe(menu),
 	               qicons2.actions.kill)
 	menu.addSeparator()
+	menu.makeAction("Rotate",
+                lambda *x: menu.signal_command.emit('ROTATE:180', {}),
+                icon = qicons2.actions.undo_grey_16)
+	menu.addSeparator()
 
 	qth.makeAction(menu, 'Approve Shoot',
 	               lambda *x: emit_command('approve_shoot_command'),

@@ -87,6 +87,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            sequence = shot.sequence,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
+	            rotate = shot.rotate,
 	            created = True, # decrepate
 	            #exposure_num = takedata['exposure_num']
 	            )
@@ -147,7 +148,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		TAKE.commit()
 
 		if db_versions:
-			_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail, vrb, st)
+			_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+			                  vrb, st, shot.rotate)
 
 	try:
 		import qshot.sql.helpers as sqh
@@ -311,7 +313,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 
 
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-                      start_time=0, verbosity=3):
+                      start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
 
 	#thumbnail = db_versions[0].thumbnail

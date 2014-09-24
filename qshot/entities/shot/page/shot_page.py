@@ -279,7 +279,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __commands(): pass
 
 	def _command_delegator(self, what, args):
-		if what=='finish_shoot_command':
+		if what == 'ROTATE:180':
+			import qshot.scratch
+			reload(qshot.scratch)
+			qshot.scratch.rotate_shots(self.get_selected_entities())
+			self.GRID.reload(emit_selection_changed=True)
+		elif what=='finish_shoot_command':
 			self._set_shoot_finished('fin')
 		elif what=='approve_shoot_command':
 			self._set_shoot_finished('apr')
