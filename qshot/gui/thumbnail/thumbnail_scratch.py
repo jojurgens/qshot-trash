@@ -1,3 +1,5 @@
+import datetime
+import datetime as dt
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
@@ -23,6 +25,7 @@ LOG = _logger.debug
 def convert_thumbnail(self, source, target, fit='16:9',
                       source_width=0, source_height=0,
                       target_width=0, target_height=0,
+                      rotate=0,
                       fill=None, crop=False, errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_thumbnail(**%s)' % locals()
@@ -70,6 +73,9 @@ def convert_thumbnail(self, source, target, fit='16:9',
 			                  ' -clone 0 -resize x{h} '
 			                  ' -delete 0 -gravity center -compose over -composite ')\
 			        .format(**locals())
+
+			if rotate:
+				flagstring += ' -rotate 180'
 
 			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
 			return target
@@ -216,7 +222,7 @@ def clear_filmstrip(SELF, entities):
 	SELF.GRID.reload(_caller='clear_thumbnails')
 
 
-def refresh_thumbnails(SELF, entities, fit=None):
+def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 	die = False
 	#if entities[0]['entity_type'] == 'Shot':
 	#	entities
@@ -288,6 +294,7 @@ def refresh_thumbnails(SELF, entities, fit=None):
 		                         id = ent['id'],
 		                         source = source,
 		                         fit = fit,
+		                         rotate = rotate,
 		                         thumbnail_data = thumbnail)
 ##		except OSError as err:
 ##			prinxt err
