@@ -22,8 +22,15 @@ def rotate_shots(shots):
 				if v.step == 'shoot':
 					v.rotate = rotate
 					versions.append(v)
+					try:
+						from qshot import Path
+						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
+						for f in thumbfiles:
+							f.remove(errors='warn')
+					except:
+						pass
 
-	api_thumbnail.refresh_thumbnails(None, versions, rotate=rotate)
+	api_thumbnail.refresh_thumbnails_command('Version', versions, rotate=rotate)
 	shots[0].commit()
 
 

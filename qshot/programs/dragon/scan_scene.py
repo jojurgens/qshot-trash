@@ -25,7 +25,6 @@ import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 # THINK: Do we want to log all events? If so, this will be done for every frame shot.
-
 EVENTLOG = True
 if not EVENTLOG:
 	import qshot.sql.events
@@ -326,10 +325,11 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	if not db_versions[0]._thumbnail or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		filmstrip.do_filmstrip_lalala(project,
-			                          print_= False,
-			                          refresh = True,
-			                          versions = db_versions)
+		filmstrip.filmstrip_command(project,
+		                            print_= False,
+		                            refresh = True,
+		                            rotate = rotate,
+		                            versions = db_versions)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 	TAKE._thumbnail = db_versions[0]._thumbnail

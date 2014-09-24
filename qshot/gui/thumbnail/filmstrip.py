@@ -1,4 +1,12 @@
-import os, subprocess, time, datetime
+import os, sys, subprocess, time, datetime
+
+if __name__=='__main__':
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
 from qshot import Path
 import qshot.config as CONFIG
 import qconfig.environment as qenv
@@ -306,6 +314,20 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None,
 	if print_:
 		print 'Thumbnails total time:', TM
 
+def filmstrip_command(projectname, refresh=False, versions=None,
+                      print_=False, rotate=0,
+                      create_thumbnail=True, create_filmstrip=True):
+	args = locals().copy()
+	args['versions'] = [v['id'] for v in versions]
+	if not isinstance(projectname, basestring):
+		args['projectname'] = projectname['code']
+	this = __file__.replace('.pyc','.py')
+	cmd = 'c:/python26/python.exe %s "%s"' % (this, args)
+	print cmd
+	import subprocess
+	process = subprocess.Popen(cmd, shell=True)
+	#print process.communicate()
+
 if __name__=='__main__':
 ##	if 'qshot-dev' in __file__:
 ##		versions = m.Version.find(m.Version.projectname=='solan',
@@ -316,8 +338,6 @@ if __name__=='__main__':
 ##				Version__create_thumbnail_and_filmstrip(v, refresh=True)
 ##			except Exception as err:
 ##				print 'ERRRRRRORO',repr(err)
-
-	import sys
 	args = eval(sys.argv[1])
 	do_filmstrip_lalala(**args)
 
