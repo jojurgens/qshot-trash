@@ -4,7 +4,7 @@ import qshot.qt.widgets.lineEdit as qtline
 
 class Box(QtGui.QFrame):
 	signal_box2_changed = QtCore.pyqtSignal(object)
-	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
+##	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
 
 	def __init__(self, parent, what, values=None, height=None,
 	             show_count=False, lazy=False):
@@ -54,7 +54,7 @@ class Box(QtGui.QFrame):
 			self.signal_box2_changed.emit(self)
 
 
-	def set_dirty(self, state=None):
+	def set_dirty(self, state=None): # not called?
 		if state is None:
 			filters = self.get_filters()
 			state = filters != {}

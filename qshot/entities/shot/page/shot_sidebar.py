@@ -83,6 +83,14 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 
+		if self.config_page['project']['code'] == 'solan2':
+			quickfilters = self.boxes['quickfilters'].get_saved_settings()
+			quickfilters
+
+##	def get_saved_settings(self):
+##		settings = super(SideBar, self).get_saved_settings()
+##		return settings
+
 
 	def _add_box(self, code, title):
 		collapsed = self._settings.get('collapse',{}).get(code, False)
@@ -132,7 +140,6 @@ class SideBar(sidebar.SideBar):
 
 
 	def magickLINKSclickeddd(self, url):
-		print 'magickLINKSclickeddd',url
 		self.boxes['seqlist'].content.clearSelection()
 		self.boxes['sm_misc'].clear_selection(blockSignals=True)
 		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
@@ -147,7 +154,6 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 	def _setup_custom_search_widgets(self):
-
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
 		#self.custom_search_checkbox.setStyleSheet(CHECKBO_STYLESHEET)
 		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
@@ -813,6 +819,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
 		self.date_filter = None
 		self.status = []
+		self._WIDGETNAMEX = 'solan_quickfilters'
 
 
 	def build(self):
@@ -838,7 +845,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 		BUTTON = True
 		if BUTTON:
-			b = self.status_ip = QtGui.QPushButton('Shooting')
+			b = self.status_ip = QtGui.QPushButton(' Shooting ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
 			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
@@ -856,7 +863,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				                    padding: 4px;
 				                    padding-left: 7px;
 				                    padding-right: 7px;
-				                    background: rgb(90,90,90);
+				                    background: rgb(85,85,85);
 				                    color: #FFF;
 				                    border: solid 1px #20538D;
 				                    border-radius: 4px;
@@ -1009,6 +1016,43 @@ class SolanQuickLinks(sidebar_box2.Box):
 		if not blockSignals:
 			self.signal_box2_changed.emit(object)
 
+	def save_settings(self):
+		def do_it():
+			filters = {}
+			if self.date_filter:
+				filters['date'] = self.date_filter
+			if self.unitCombo.currentIndex():
+				filters['unit'] = self.unitCombo.currentIndex()
+			if self.status:
+				filters['status'] = self.status
+
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///'+self._WIDGETNAMEX, filters)
+
+		if 'qshot-dev' in __file__:
+			do_it(collapse, box_order)
+		else:
+			try:
+				d0o_it(collapse, box_order)
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
+
+	def get_saved_settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+
+	def apply_settings(self):
+		def do_it():
+			settings = self.get_saved_settings()
+			settings
+
+		if 'qshot-dev' in __file__:
+			d0o_it(collapse, box_order)
+		else:
+			try:
+				d0o_it(collapse, box_order)
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
 
 
 

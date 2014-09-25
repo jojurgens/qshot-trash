@@ -129,8 +129,10 @@ class SideBar(stateful.StatefulScrollArea):
 			if 'qshot-dev' in __file__:
 				d0o_it(collapse, box_order)
 			else:
-				try: d0o_it(collapse, box_order)
-				except Exception as err: print 'Failed to save sidebar settings:', repr(err)
+				try:
+					d0o_it(collapse, box_order)
+				except Exception as err:
+					print 'Failed to save sidebar settings:', repr(err)
 
 	def get_saved_settings(self):
 		if not CONFIG.SAVE_SIDEBAR_SETTINGS:
