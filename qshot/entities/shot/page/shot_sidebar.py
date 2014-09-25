@@ -882,12 +882,12 @@ class SolanQuickLinks(sidebar_box2.Box):
 			cb.setStyleSheet(CHECKBOX)
 
 	def _on_status_buttons_clicked(self, *x):
-		statuses = []
+		self.status = []
 		if self.status_ip.isChecked():
-			statuses.extend(['ip','hld'])
+			self.status.extend(['ip','hld'])
 		if self.status_apr_fin.isChecked():
-			statuses.extend(['apr','fin'])
-		self.signal_change_task_status.emit(statuses)
+			self.status.extend(['apr','fin'])
+		self.signal_change_task_status.emit(self.status)
 
 	#def _set_taskfilters(self, what):
 
@@ -985,12 +985,12 @@ class SolanQuickLinks(sidebar_box2.Box):
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
 		if self.unitCombo.currentIndex():
 			filters.append(['sched_unit', 'is', self.unitCombo.currentIndex()])
-		if self.status:
-			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
+##		if self.status:
+##			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
 		return filters
 
 	def has_filters(self):
-		return len(self.get_filters()) > 0
+		return len(self.get_filters()) > 0 or len(self.status) > 0
 
 	def clear_selection(self, blockSignals=False):
 		self.status = []
