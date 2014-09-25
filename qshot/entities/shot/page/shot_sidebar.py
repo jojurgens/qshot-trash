@@ -845,12 +845,29 @@ class SolanQuickLinks(sidebar_box2.Box):
 			b.setIcon(qicons2.shotgun.ip.getQIcon())
 			firstRow.addWidget(b)
 
-			b = self.status_apr_fin = QtGui.QPushButton('Apr/Final')
+			b = self.status_apr_fin = QtGui.QPushButton(' Apr/Fin ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
 			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
 			b.setIcon(qicons2.qshot.sg_task.getQIcon())
 			firstRow.addWidget(b)
+			for b in (self.status_ip, self.status_apr_fin):
+				b.setStyleSheet("""QPushButton {
+				                    padding: 4px;
+				                    padding-left: 7px;
+				                    padding-right: 7px;
+				                    background: rgb(90,90,90);
+				                    color: #FFF;
+				                    border: solid 1px #20538D;
+				                    border-radius: 4px;
+				                 }
+				                QPushButton::hover {
+				                    background: rgb(99,99,99);
+				                 }
+				                QPushButton::checked {
+				                    background: green;
+				                    color: white;
+				                 }""")
 
 		else:
 			from qshot.configg.colors.dark import CHECKBOX
