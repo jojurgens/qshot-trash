@@ -149,9 +149,10 @@ class SideBar(sidebar.SideBar):
 		if url!='date_search':
 			self._emit_filters_changed()
 
-	def _change_task_status(self, status):
+	def _change_task_status(self, status, blockSignals=False):
 		self.boxes['tasks'].set_values('shoot', None, status)
-		self._emit_filters_changed()
+		if not blockSignals:
+			self._emit_filters_changed()
 
 	def _setup_custom_search_widgets(self):
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
@@ -814,7 +815,8 @@ class DateEdit(QtGui.QDateEdit):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
-	signal_change_task_status = QtCore.Signal(list)
+	signal_change_task_status = QtCore.Signal(list, bool)
+
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
 		self.date_filter = None
@@ -894,7 +896,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 			self.status.extend(['ip','hld'])
 		if self.status_apr_fin.isChecked():
 			self.status.extend(['apr','fin'])
-		self.signal_change_task_status.emit(self.status)
+		self.signal_change_task_status.emit(self.status, False)
 
 	#def _set_taskfilters(self, what):
 
@@ -973,6 +975,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 		return vertLayout
 
+
 	def on_label_clicked(self, url):
 		if self.date_filter == url:
 			# disable filter when user clicks same label second time
@@ -986,6 +989,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 			label.setText()
 		self.signal_box2_changed.emit(object)
 
+
 	def get_filters(self):
 		filters = []
 		if self.date_filter:
@@ -996,11 +1000,12 @@ class SolanQuickLinks(sidebar_box2.Box):
 ##			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
 		return filters
 
+
 	def has_filters(self):
 		return len(self.get_filters()) > 0 or len(self.status) > 0
 
+
 	def clear_selection(self, blockSignals=False):
-		self.status = []
 		self.date_filter = None
 		self.status_ip.blockSignals(True)
 		self.status_ip.setChecked(False)
@@ -1013,8 +1018,11 @@ class SolanQuickLinks(sidebar_box2.Box):
 		for l in self.labels.values():
 			l._currentColor = None
 			l.setText()
+		if self.status:
+			self.signal_change_task_status.emit([], False)
 		if not blockSignals:
 			self.signal_box2_changed.emit(object)
+
 
 	def save_settings(self):
 		def do_it():
@@ -1037,9 +1045,11 @@ class SolanQuickLinks(sidebar_box2.Box):
 			except Exception as err:
 				print 'Failed to save sidebar settings:', repr(err)
 
+
 	def get_saved_settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+
 
 	def apply_settings(self):
 		def do_it():
