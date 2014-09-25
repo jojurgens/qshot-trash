@@ -10,13 +10,13 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import datetime
-from qshot.config_tasks import STEPS3
+from qshot.config_tasks import STEPS3, STATUSES
 import qshot.lib.helpers as h
 from qconfig.naming import shotnum
 from qshot.api._base import resolve_user
 from qshot.sql.model import Shot, User
 
-IGNORE_STEPS = ('vfx','fx','render') # set to () if ignore nothing
+IGNORE_STEPS = ('render','sim') # set to () if ignore nothing
 """
 this no good rtight now
 UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
@@ -138,7 +138,10 @@ def _get_summed_status(shots, step):
 	else:
 		summed_status = 'ip'
 		all_statuses = ' '.join(step_tasks)
-	return summed_status, all_statuses
+	if summed_status:
+		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses
+	else:
+		return '', all_statuses
 
 
 if __name__=='__main__':
