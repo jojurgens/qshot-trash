@@ -11,6 +11,9 @@ if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
 else:
 	LOCATION = 'oslo'
 
+# wifi
+# 10.3.1
+# 10.4.1
 opd = _os.path.dirname
 from qshot.api import *
 

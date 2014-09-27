@@ -332,10 +332,10 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		                            versions = db_versions)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
-	TAKE._thumbnail = db_versions[0]._thumbnail
-	log('commit TAKE: %s' % (TAKE))
-	TAKE.commit()
-	_log1(1, 'Thumbnail done', verbosity, start_time)
+		TAKE._thumbnail = db_versions[0]._thumbnail
+		log('commit TAKE: %s' % (TAKE))
+		TAKE.commit()
+		_log1(1, 'Thumbnail done', verbosity, start_time)
 
 
 

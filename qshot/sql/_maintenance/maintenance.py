@@ -565,8 +565,21 @@ def solan_puppet_count():
 def _commit():
 	m.Project.commit()
 
-if __name__=='__main__':
 
+def solan_klalal():
+	import qshot.api.take as api_take
+	import qshot.api.find as api_find
+	takes_api = api_find.find('Take',
+	                          m.Take.status!='planned',
+	                          project='solan2',
+	                          joinedload=['shots'])
+	takes = m.Take.find(m.Take.projectname=='solan2',
+	                    m.Take.status!='planned', joinedload=['shots'])
+	takes
+
+
+if __name__=='__main__':
+	solan_klalal()
 	solan_puppet_count()
 	task_set_thumbnail_asset()
 	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']

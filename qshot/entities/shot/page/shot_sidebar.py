@@ -1038,10 +1038,10 @@ class SolanQuickLinks(sidebar_box2.Box):
 			qsettings.setValue('widgets///'+self._WIDGETNAMEX, filters)
 
 		if 'qshot-dev' in __file__:
-			do_it(collapse, box_order)
+			do_it()
 		else:
 			try:
-				d0o_it(collapse, box_order)
+				d0o_it()
 			except Exception as err:
 				print 'Failed to save sidebar settings:', repr(err)
 
@@ -1057,10 +1057,10 @@ class SolanQuickLinks(sidebar_box2.Box):
 			settings
 
 		if 'qshot-dev' in __file__:
-			d0o_it(collapse, box_order)
+			d0o_it()
 		else:
 			try:
-				d0o_it(collapse, box_order)
+				d0o_it()
 			except Exception as err:
 				print 'Failed to save sidebar settings:', repr(err)
 

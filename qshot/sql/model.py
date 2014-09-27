@@ -562,8 +562,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	sched_unit        = sq.Column(sq.Integer)
 	sched_date        = sq.Column(sq.DateTime)
+	#sched_start       = sq.Column(sq.DateTime)
+	#sched_end         = sq.Column(sq.DateTime)
 	sched_anim        = sq.Column(sq.String(32))
-	sched_anim        = sq.Column(sq.String(32))
+	sched_dop         = sq.Column(sq.String(32))
 
 	shoot_started      = sq.Column(sq.DateTime)
 	shoot_approved     = sq.Column(sq.DateTime)

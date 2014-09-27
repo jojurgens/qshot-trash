@@ -544,7 +544,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.cb_local_shoot.setDisabled(True)
 			self.gui.l_local_shoot.setDisabled(True)
 
-		
+
 		self.statusButtons = {
 	        'rej': self.gui.b_reject,
 	        'omt': self.gui.b_omit,
@@ -878,7 +878,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_shoot.setIcon(icon)
 
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
-		          'camera_assistant', 'status', 'lens', 'camera', 'aperture',
+		          'camera_assistant', 'lens', 'camera', 'aperture',
 		          'shutter', 'iso', 'comment'):
 			self.set_widget_value2(k, take[k])
 		self.set_widget_value2('take_id', take['id'])
