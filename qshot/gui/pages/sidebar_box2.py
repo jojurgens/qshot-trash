@@ -4,7 +4,7 @@ import qshot.qt.widgets.lineEdit as qtline
 
 class Box(QtGui.QFrame):
 	signal_box2_changed = QtCore.pyqtSignal(object)
-	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
+	signal_box2_is_dirty = QtCore.pyqtSignal(bool) # DECREPATE
 
 	def __init__(self, parent, what, values=None, height=None,
 	             show_count=False, lazy=False):
