@@ -47,7 +47,7 @@ def get_playlist_from_tasks(tasks, proxy):
 
 	return get_playlist(versions, proxy)
 
-
+# used by task playback - BROKEN
 def get_playlist(entities, proxy):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	#options = self.config_global['playback'].copy()
@@ -76,6 +76,7 @@ def get_playlist(entities, proxy):
 	return playlist
 
 
+# used by task playback - BROKEN
 def DO_SHOT_BANG(e, options):
 	source = ''
 	version = e.get('version_latest', {})
@@ -120,6 +121,7 @@ def DO_SHOT_BANG(e, options):
     }
 
 
+# used by task playback - BROKEN
 def DO_VERSION_BANG(e, proxy=True):
 	return {
 	    'code': e['shot']['code'],
@@ -148,6 +150,12 @@ def DO_VERSION_BANG(e, proxy=True):
 ##	                 u'session_beta': True}}
 ##	    page_type = 'Sequence'
 ##	    step = 'FISTFUK'
+
+
+# ------------------------------------------------------------------------------
+
+
+
 
 def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
                                quicktime_TEMP_HACK=False,
@@ -280,6 +288,15 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 				if audio_offset is None:
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
+
+				handles = 0
+				if OPTIONS['play_handles']:
+					# assert that we actually have enough frames for playing handles
+					handles = OPTIONS['handle_length'].get(version['projectname'],
+					                                    OPTIONS['handle_length']['default'])
+					cut_in -= handles
+					cut_out += handles
+					audio_offset -= handles
 
 				rotate = 0
 				if version:

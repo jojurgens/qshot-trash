@@ -265,6 +265,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		super(PlaybackOptionsMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.config_global = config_global
+		PLAYBACK = self.config_global['playback']
 
 		self.actions = {}
 		actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
@@ -319,19 +320,19 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		if parent.project['code']=="solan2"\
 		   and parent.config_page['page_type'] in ('Shot','Sequence'):
-			#if 'play_with' not in self.config_global['playback']:
-			if self.config_global['playback'].get('play_with') is None:
-				self.config_global['playback']['play_with'] = 'quicktime'
+			#if 'play_with' not in PLAYBACK:
+			if PLAYBACK.get('play_with') is None:
+				PLAYBACK['play_with'] = 'quicktime'
 			quicktime = add_action('Play with Quicktime', 'play_quicktime',
 			           actionGroup_proxy_quicktime_rv,
 				       lambda x: self.set_rv_option('play_with', 'quicktime'),
-			           checked=self.config_global['playback']['play_with'] == 'quicktime')
+			           checked=PLAYBACK['play_with'] == 'quicktime')
 			rv = add_action('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
 				       lambda x: self.set_rv_option('play_with', 'rv'),
-			           checked=self.config_global['playback']['play_with'] == 'rv')
+			           checked=PLAYBACK['play_with'] == 'rv')
 			self.addSeparator()
 		else:
-			self.config_global['playback']['play_with'] = 'rv'
+			PLAYBACK['play_with'] = 'rv'
 
 
 		# audio
@@ -350,16 +351,16 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		# proxy
 		add_action(label_proxy,   'proxy', actionGroup_proxy_fullres,
 	               lambda x: self.set_rv_option('format', 'proxy'),
-	               checked=self.config_global['playback']['format']!='fullres')
+	               checked=PLAYBACK['format']!='fullres')
 
 		# fullres
 		add_action(label_fullres, 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
-		           checked=self.config_global['playback']['format']=='fullres')
+		           checked=PLAYBACK['format']=='fullres')
 
 		if parent.project['code']=="solan2":
 			self.addSeparator()
-			take_version = self.config_global['playback']['take_version']
+			take_version = PLAYBACK['take_version']
 			add_action('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
 				       lambda x: self.set_rv_option('take_version', '1k'),
 				       checked=take_version=='1k')
@@ -371,7 +372,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 				       checked=take_version=='raw')
 			self.addSeparator()
 
-			matte = self.config_global['playback']['matte']
+			matte = PLAYBACK['matte']
 			add_action('No Matte', 'matte', actionGroup_matte,
 				       lambda x: self.set_rv_option('matte', 'none'),
 				       checked=matte=='none')
@@ -384,11 +385,24 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
+		if parent.project['code']=="knutsen":
+			qth.makeAction(self, 'Play with Handles',
+			               lambda *x: self.set_rv_option('play_handles',
+			                                  not PLAYBACK.get('play_handles',False)),
+			               checkable = True,
+			               checked = PLAYBACK.get('play_handles',0),
+				           tooltip='Play frames outside the shot\'s in/out point')
+			qth.makeAction(self, 'Set Handle Length...',
+			               self.set_handles,
+				           tooltip='Set number of handle frames to play')
+			self.addSeparator()
+
+
 		"""
 		if config_page['projectname'] == 'solan2':
 			add_action('Play Raw', 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
-		           checked=self.config_global['playback']['format']=='fullres')
+		           checked=PLAYBACK['format']=='fullres')
 		"""
 
 
@@ -413,7 +427,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##			quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
 ##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
-##			quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
+##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
@@ -421,6 +435,12 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def set_audio_offset(self, *x):
 		import qshot.gui.misc as misc
 		misc.audioPrompt(self)
+
+	def set_handles(self):
+		import qshot.gui.misc as misc
+		reload(misc)
+		misc.handlesPrompt(self)
+
 
 	def set_rv_option(self, what, value, blockSignals=False):
 		self.config_global['playback'][what] = value
