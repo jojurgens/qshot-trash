@@ -23,12 +23,6 @@ if CONFIG.debug['reload_menu']:
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	export = QtCore.pyqtSignal()
-	export_data = QtCore.pyqtSignal(str)
-	send_mail = QtCore.pyqtSignal(unicode)
-	show_panel = QtCore.pyqtSignal(unicode)
-	switch_to = QtCore.pyqtSignal(unicode)
-
 
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
@@ -40,10 +34,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
+
 		if self.first.sourcedata['project']['technique'].lower()=='stop motion':
+			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
 			self.addSeparator()
+
+		self.makeAction("Load All Shots in Sequence",
+	                    self.load_siblings,
+	                    icon = qicons2.arrow.thin_right_12)
+
 		self.setup_version_actions()
 		self.addSeparator()
 
@@ -68,14 +69,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			self.makeAction('Search for takes on disk',
 ##				            self.search_for_takes_hacky,
 ##				            qicons2.actions.search)
-		if 'solan' in self.first.sourcedata['project']['code']:
-			return
 		self.addSeparator()
 
 		self.makeAction("Export Quicktime",
 	                    self.export_quicktime,
 	                    icon = qicons2.apps.quicktime)
 
+	def load_siblings(self, *x):
+		seqs = [s.sourcedata['seqname'] for s in self.selected]
+		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
 	def open_version_folders(self, versions):
 		# todo: move to cmd_open_dir?

@@ -26,7 +26,7 @@ def reload_all(self, current_note_id=-1):
 ##		self.signal_note_closed.emit()
 ##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
-	                                    self.linked_entity['id'])
+	                                    self.linked_entity)
 	#Note.find(Note.task_id2==self.linked_entity['id'])
 	#else:
 	#	raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])

@@ -40,6 +40,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	source_in = sq.Column(sq.Integer)
 	source_out= sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
+	rotate    = sq.Column(sq.Integer)
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
@@ -172,7 +173,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#@property
 	def pathXX(self, fullres=False):
 		# todo: misc overriding project root location though env vars
- 		if not self.project:
+		if not self.project:
 			return ''
 		project_root = self.project.path_root
 		if self.path_root and self.projectname=='solan2' \
@@ -180,13 +181,22 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			#2014-08-20 solan hack
 			project_root = self.path_root
 
-		from qshot.sql.model import _local_paths_hack
-		project_root = _local_paths_hack('x', {'x': project_root})['x']
+		if self.path_root and self.projectname=='solan2' \
+		   and self.path_base.startswith('//') or self.path_base.startswith('\\\\'):
+			# local_shooting HACK - oh man, how ugly
+			project_root = ''
+		#from qshot.sql.model import _local_paths_hack
+		#project_root = _local_paths_hack('x', {'x': project_root})['x']
+		#project_root = ''
 
 		if not self.path_base:
 			return ''
 
-		path = os.path.normpath(os.path.join(project_root, self.path_base))
+		if ':' in self.path_base:
+			path = self.path_base
+		else:
+			path = os.path.normpath(os.path.join(project_root, self.path_base))
+
 		if fullres:
 			if 'dpx' in self._filetypes:
 				return path[:-2]+'dpx'
@@ -243,14 +253,14 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	def extract(self, extract_thumbnails=True):
 		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
-		    'path_fullres': self.pathXX(True), # hmm
-		    'path_proxy':   self.pathXX(False),
-		    #'parent':       self.parent,
-		    'filetypes':    self._filetypes and self._filetypes.split(',') or [],
-		    'errors':       self.errors,
-		    'id_passes':    self._id_passes and self._id_passes.split(',') or [],
-		    '__i3oi230j':   '2jseikwj',
-		    'render_passes':self._render_passes and self._render_passes.split(',') or []})
+			'path_fullres': self.pathXX(True), # hmm
+			'path_proxy':   self.pathXX(False),
+			#'parent':       self.parent,
+			'filetypes':    self._filetypes and self._filetypes.split(',') or [],
+			'errors':       self.errors,
+			'id_passes':    self._id_passes and self._id_passes.split(',') or [],
+			'__i3oi230j':   '2jseikwj',
+			'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data
 
 ##		data['filetypes'] = data.pop('filetypes')

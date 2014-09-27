@@ -768,14 +768,14 @@ class FileInfoTab(QtGui.QWidget):
 		if os.path.isdir(path):
 			return True
 		if path.endswith('take.xml'):
-			import qshot.programs.dragon.xml_read as untangle
-			data = untangle.read(path)
+			import qshot.programs.dragon.xml_read as xml_read
+			data = xml_read.read(path)
 			import pprint
 			text = pprint.pformat(data)
 			self.text.setText(text)
 			self.showWidget('text')
 
-		elif any ([path.lower().endswith(x) for x in TEXTFILES]):
+		elif any([path.lower().endswith(x) for x in TEXTFILES]):
 			self.text.setText(Path(path).read())
 			self.showWidget('text')
 

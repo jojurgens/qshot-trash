@@ -44,25 +44,36 @@ class Controller(QtCore.QObject):
 	'''Emits view instance and row data after double click'''
 
 	if QCONFIG.EMIT_DATA:
-		signal_selectionChanged              = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list)
 		'''Emits view instance and data for seected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
-	if QCONFIG.EMIT_INDEXES:
-		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-	'''Emits view instance and row data when selection changes. During drag
-	operations, this is emitted for every row that is selected, while the mouse
-	is til down.'''
-
-	if QCONFIG.EMIT_DATA:
-		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
 		'''Emits view instance and row data *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
+
 	if QCONFIG.EMIT_INDEXES:
+		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+		'''Emits view instance and row data when selection changes. During drag
+		operations, this is emitted for every row that is selected, while the mouse
+		is til down.'''
+
 		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
-	'''Emits view instance and seected row indexes *after* selection has changed (when
-	mouse is released). During drag operations, this is only emitted once..'''
+		'''Emits view instance and selected row indexes *after* selection has changed (when
+		mouse is released). During drag operations, this is only emitted once..'''
+
+
+	if QCONFIG.EMIT_VIEW:
+		signal_selectionChanged_VIEW      = QtCore.pyqtSignal(object)
+		'''Emits view instance ONLY when selection changes. During drag
+		operations, this is emitted for every row that is selected, while the mouse
+		is til down.'''
+
+		signal_afterSelectionChanged_VIEW = QtCore.pyqtSignal(object)
+		'''Emits view instance ONLY *after* selection has changed (when
+		mouse is released). During drag operations, this is only emitted once..'''
+
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 
@@ -335,18 +346,30 @@ class Controller(QtCore.QObject):
 
 		for view in self.viewManager.views():
 			if QCONFIG.EMIT_DATA:
-				view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
-					                                  self.signal_selectionChanged, *x))
-				view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
-					                                  self.signal_afterSelectionChanged, *x))
+				view.signal_selectionChanged_DATA.connect(
+				    lambda *x: self.emitSignal('1250 selectionChanged',
+				                               self.signal_selectionChanged_DATA, *x))
+				view.signal_afterSelectionChanged_DATA.connect(
+				    lambda *x: self.emitSignal('1251 afterSelectionChanged',
+				                               self.signal_afterSelectionChanged_DATA, *x))
 			if QCONFIG.EMIT_INDEXES:
-				view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
-					                                  self.signal_selectionChanged_INDEXES, *x))
-				view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
-					                                  self.signal_selectionChanged_INDEXES, *x))
+				view.signal_selectionChanged_INDEXES.connect(
+				    lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
+				                               self.signal_selectionChanged_INDEXES, *x))
+				view.signal_afterSelectionChanged_INDEXES.connect(
+				    lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
+				                               self.signal_selectionChanged_INDEXES, *x))
+			if QCONFIG.EMIT_VIEW:
+				view.signal_selectionChanged_VIEW.connect(
+				    lambda *x: self.emitSignal('1254 selectionChanged_VIEW',
+				                               self.signal_selectionChanged_VIEW, *x))
+				view.signal_afterSelectionChanged_VIEW.connect(
+				    lambda *x: self.emitSignal('1255 afterSelectionChanged_VIEW',
+				                               self.signal_selectionChanged_VIEW, *x))
 
-			view.signal_afterSelectionChanged_delayed.connect(lambda *x: self.emitSignal('1254 afterSelectionChanged_delayed',
-		                                          self.signal_afterSelectionChanged_delayed, *x))
+			view.signal_afterSelectionChanged_delayed.connect(
+			    lambda *x: self.emitSignal('1256 afterSelectionChanged_delayed',
+			                               self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(self.settingsRestore) # decrepate? - well, some guis may need it?

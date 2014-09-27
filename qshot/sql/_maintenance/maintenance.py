@@ -561,12 +561,13 @@ def solan_puppet_count():
 
 	sqh.execute(';\n'.join(shots_w_puppets.values()))
 	sqh.execute(';\n'.join(no_pupp_for_you))
-solan_puppet_count()
 
 def _commit():
 	m.Project.commit()
 
 if __name__=='__main__':
+
+	solan_puppet_count()
 	task_set_thumbnail_asset()
 	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 	note_set_thumbnail()

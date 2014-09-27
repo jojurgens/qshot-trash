@@ -86,7 +86,11 @@ class ProjectPaths(sdict):
 		self.template = template_module.Template(shotdir=shotdir)
 
 		if not projectdir:
-			projectdir = template_module.get_projectdir(self.projectname, '', unc=unc)
+			if projectname == 'solan2':
+				# symlink hack
+				projectdir = Path('c:/qvisten/solan2')
+			else:
+				projectdir = template_module.get_projectdir(self.projectname, '', unc=unc)
 		self._projectdir = projectdir
 
 ##

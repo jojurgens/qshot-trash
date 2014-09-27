@@ -10,7 +10,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
                                'xsheet':  ['urg','rdy','rev','rej','fin','omt','hld',],
-                               'shoot':   ['wtg','rdy','ip','rev','apr','fin','omt','hld'],
+                               'shoot':   ['wtg','rdy','ip','apr','fin','omt','hld'],
                                'convert': ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
@@ -31,7 +31,7 @@ del(_t)
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
+                      'layout','block','anim','sim','light','render',CLEAN, 'denoise','fx', VFX,'comp',
                       'shoot', 'conform','convert','clean','slap',],
 
     playable_steps_2 = _(
@@ -96,13 +96,13 @@ CONFIG = _(
 
         solan = _(
             steps = _(
-                Shot = ('anim', 'light', CLEAN, 'comp')),
+                Shot = ('anim', 'light', 'denoise', 'cleanup', 'comp')),
             status = _solan_task_statuses_2
         ),
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet', 'shoot'),#,'shoot','convert'),
+                Shot = ('animatic','xsheet', 'shoot', 'convert', 'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')

@@ -47,27 +47,12 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.built = False
 		self.raise_()
 
+
 	def setupUi(self, parent):
 		#if self.built:
 		#	return
 		self.built = True
 		bug_report_ui.Ui_MainWindow.setupUi(self, parent)
-
-		#self.setValue(self.f_who, LoggedInUser.name.capitalize())
-##		self.field_to.addItem('')
-##		self.field_from.addItem('')
-##		for i, user in enumerate(USERS):
-##			self.field_to.addItem(user)
-##			self.field_from.addItem(user)
-##
-##		try:
-##			sender = self.getSetting('from')
-##			sender = QtCore.toString(sender)
-##			if sender:
-##				self.setValue(self.field_from, sender)
-##		except:
-##			pass
-
 		self.sendButton.clicked.connect(self.send)
 		#self.setWindowSize(300, 350)
 
@@ -77,6 +62,7 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 
 	def send(self):
 		import qshot.apps.bug_report.bug_report_scratch as bug_report_scratch
+		reload(bug_report_scratch)
 		bug_report_scratch.send(self)
 
 
@@ -88,11 +74,6 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 ##		settings.beginGroup("MainWindow")
 ##		settings.setValue("from", self.getValue(self.field_from))
 ##		settings.endGroup()
-
-
-
-##class PickerMail(MailWindow):
-##	_app_id = ('qScripts','MailWindow_picker_%s' % qshot.__version__)
 
 
 

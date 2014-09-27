@@ -348,7 +348,7 @@ class ExportMovieWindow(MainWindow):
 		#self.views().gridView.signal_selectionChanged.connect(self.on_selectionChanged)
 		#self.views().boxView.signal_selectionChanged.connect(self.on_selectionChanged)
 		self.CONTROLLER.signal_doubleClick.connect(self.on_doubleclicked)
-		self.CONTROLLER.signal_selectionChanged.connect(self.on_selectionChanged)
+		self.CONTROLLER.signal_selectionChanged_DATA.connect(self.on_selectionChanged)
 
 		self.initHotkeys()
 

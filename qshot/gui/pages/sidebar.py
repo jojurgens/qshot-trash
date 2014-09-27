@@ -172,6 +172,12 @@ class Box_TaskFilters(Box):
 	def has_filters(self):
 		return self.content.has_filters()
 
+	def set_values(self, step, user, status):
+		self.content.set_values(step, user, status)
+
+	def clear_selection(self, blockSignals=False):
+		self.content.clear_selection(blockSignals)
+
 
 class EntityListWidget(QtGui.QListWidget):
 	entitylist_selection_changed = QtCore.pyqtSignal(list)
@@ -315,6 +321,8 @@ class FilterBox(Box):
 	def set_box_dirty(self):
 		self.dirty = len(self.listWidget.selectedItems())>0
 
+	def has_filters(self):
+		return len(self.listWidget.selectedItems())>0
 
 	def build(self):
 		super(FilterBox, self).build()
@@ -444,10 +452,19 @@ class FilterBox2(FilterBox2_base):
 		                       alternatingRowColors = False)
 
 		self.grid.VIEW.header().hide()
-		self.grid.signal_afterSelectionChanged.connect(
-		    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 
-		self.grid.signal_afterSelectionChanged.connect(self.set_box_dirty)
+		if CONFIG.EMIT_DATA:
+			self.grid.signal_afterSelectionChanged_DATA.connect(
+				lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_DATA.connect(self.set_box_dirty)
+		elif CONFIG.EMIT_INDEXES:
+			self.grid.signal_afterSelectionChanged_INDEXES.connect(
+			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_INDEXES.connect(self.set_box_dirty)
+		elif CONFIG.EMIT_VIEW:
+			self.grid.signal_afterSelectionChanged_VIEW.connect(
+			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_VIEW.connect(self.set_box_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)

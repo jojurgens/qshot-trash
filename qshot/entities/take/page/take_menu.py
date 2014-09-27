@@ -37,9 +37,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		self.setup_rv_actions()
 		self.addSeparator()
-		self.makeAction('Refresh Take Data',
-		                self.scan_scene)
+
 		self.setup_folder_actions()
+		self.addSeparator()
+		self.makeAction("Rotate",
+	                lambda *x: self.signal_command.emit('ROTATE:180', {}),
+	                icon = qicons2.actions.undo_grey_16)
+		self.makeAction('Refresh Take Data',
+		                self.scan_scene,
+		                icon = qicons2.actions.search)
 		self.addSeparator()
 
 	def get_paths(self):
@@ -62,7 +68,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		ff(self, 'Open Main Take Folder', takedir,
 		   single_selection_only = False,
-		   icon = qicons2.apps.dragon_scenefolder_16)
+		   icon = qicons2.apps.dragon_framefolder_16)
 
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
@@ -70,7 +76,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 ##			d = t.sourcedata
 ##			if d['local_shoot'] and d['machine'] != gethostname():
-##				QtGui.QMessageBox.critical(self, 'Local shoot',  
+##				QtGui.QMessageBox.critical(self, 'Local shoot',
 ##				                           'Cannott refresh blablabla\,
 ##		                           QtGui.QMessageBox.Ok)
 			scan.scan_takedir(t.sourcedata,

@@ -110,13 +110,13 @@ def DO_SHOT_BANG(e, options):
 	audio_offset += options['audio_offset']
 
 	return {
-        'code': e['code'],
-        'cut_in': cut_in,
-        'cut_out': cut_out,
-        'source': source,
-        'audio': audio,
-        'audio_offset_frames': audio_offset,
-        'hello-get_playlist_from_shotlist': 'ddje9ejk'
+	    'code': e['code'],
+	    'cut_in': cut_in,
+	    'cut_out': cut_out,
+	    'source': source,
+	    'audio': audio,
+	    'audio_offset_frames': audio_offset,
+	    'hello-get_playlist_from_shotlist': 'ddje9ejk'
     }
 
 
@@ -149,8 +149,10 @@ def DO_VERSION_BANG(e, proxy=True):
 ##	    page_type = 'Sequence'
 ##	    step = 'FISTFUK'
 
-def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None, STEP_when_called_from_another_script=None):
+def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
+                               quicktime_TEMP_HACK=False,
+                               PAGE_TYPE=None, STEP=None, OPTIONS=None,
+                               STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
 		OPTIONS = self.config_global['playback'].copy()
@@ -165,7 +167,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			STEP = self.step
 
 		entities = qshot.reader2.get_shots_in_sequences(
-		    entities, versions=True, step=STEP)
+		                                     entities, versions=True, step=STEP)
 
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
@@ -185,19 +187,19 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			else:
 				audio_offset_hack = 0
 
-
-			# SOLAN LOCAL_SHOOTING GENIUS HACK
-			# God, Im such a genius. This was so easy it HAS to fail at some point though
-			takepath = v.pathXX()
-			if take['local_shoot'] and not take['moved']:
-				if takepath.lower().startswith('c:'):
-					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
-			if 'dgn' in takepath:
-				takepath
-				import qshot.programs.dragon.paths as tpaths
-				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
-				paths = tpaths.get_paths(**takedata)
-				takepath = paths['frame_hq'].replace('.%s', '.jpg')
+##			# SOLAN LOCAL_SHOOTING GENIUS HACK
+##			# God, Im such a genius. This was so easy it HAS to fail at some point though
+##			# -- and yes, it did when playing takes directly 2014-09-22
+##			takepath = v.pathXX()
+##			if take['local_shoot'] and not take['moved']:
+##				if takepath.lower().startswith('c:'):
+##					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
+##			if 'dgn' in takepath:
+##				takepath
+##				import qshot.programs.dragon.paths as tpaths
+##				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
+##				paths = tpaths.get_paths(**takedata)
+##				takepath = paths['frame_hq'].replace('.%s', '.jpg')
 
 			playback_shots.append({
 			    '_entity': take,
@@ -205,7 +207,8 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
-				'source':  takepath,
+				'rotate':  v['rotate'],
+				'source':  v.pathXX(),
 			    # 2014-09-11 dont play aduio
 			    'audio':   take.audio,
 			    # todo 2014-06-13: cleanup audio_offset
@@ -242,8 +245,6 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 				if version:
-
-
 					if version['step'] == 'shoot':
 						# another filthy solan hack
 						import qshot.programs.dragon.paths as tpaths
@@ -264,6 +265,9 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 					if e['projectname']=='solan':
 						cut_in, cut_out = version['source_in'],version['source_out']
 						#audio, audio_offset = None, None
+						source = str(source).replace('\\','/')\
+						    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
+						    .replace('n:/solan', 'C:/QvisTEN/SOlAn')
 
 	##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
 	##			# OR Version.source_in/out
@@ -277,6 +281,9 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
+				rotate = 0
+				if version:
+					rotate = version.get('rotate')
 				playback_shots.append({
 				    '_entity': e,
 				    '_version':version,
@@ -284,6 +291,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				    'format':  'imseq',
 					'cut_in':  cut_in,
 					'cut_out': cut_out,
+				    'rotate':  rotate,
 					'source':  source,
 					'audio':   audio,
 					'audio_offset_frames': audio_offset,
@@ -380,14 +388,14 @@ class PlayList(sdict):
 	             frameburn = True,
 
 	             UGLY = 9898,
-	             audio_only = False,
+	             audio_only_DECREPATED = False,
 
 	             #overlay_framenumber = True,
 	             **kwargs):
 		self.__debug('')
 
-		if 'fps' in kwargs:
-			raise Exception("The fps argument is not allowed. Use 'outfps'")
+##		if 'fps' in kwargs:
+##			raise Exception("The fps argument is not allowed. Use 'outfps'")
 
 		self.args = locals().copy()
 		del(self.args['self'], self.args['kwargs'])
@@ -399,7 +407,7 @@ class PlayList(sdict):
 
 # 2014-06-13 dont think this is in use
 ##		 self.outres = self.get_outres()
-		self.audio_only = audio_only
+		self.audio_only_DECREPATED = audio_only_DECREPATED
 
 
 	def __setitem__(self, key, value):#x
@@ -517,6 +525,18 @@ class PlayList(sdict):
 		except:
 			is_quicktime = False
 
+
+		# solan take hack
+		for i, entry in enumerate(INPUT):
+			version = entry.get('_version',{})
+			if not version:
+				'movieproc'
+				continue
+			step = version.get('step')
+			if step == 'shoot':
+				INPUT[i]= self._take_hack(entry)
+			#elif e
+
 		if self.use_session():
 			import qshot.programs.rv.session as session
 			#sessionfile = session.session
@@ -555,6 +575,31 @@ class PlayList(sdict):
 
 			self.__debug("get_input > '%s'" % result)
 			return unicode(result)
+
+	def _take_hack(self, entry):
+		# SOLAN LOCAL_SHOOTING GENIUS HACK
+		# God, Im such a genius. This was so easy it HAS to fail at some point though
+		# -- and yes, it did when playing takes directly 2014-09-22
+		import qshot.programs.dragon.paths as tpaths
+		#for entry in INPUT:
+		#entity = entry['_entity']
+		takepath = entry['source']
+		if entry['_entity']['entity_type'] == 'Shot':
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
+		else:
+			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
+
+		paths = tpaths.get_paths(**takedata)
+		take_version = self.rv_options['take_version']
+		if take_version == '5k':
+			takepath = paths['frame'].replace('.%s', '.jpg')
+		elif take_version == 'raw':
+			takepath = paths['frame'].replace('.%s', '.cr2')
+		else:
+			takepath = paths['frame_hq'].replace('.%s', '.jpg')
+
+		entry['source'] = takepath
+		return entry
 
 
 	def get_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
@@ -839,11 +884,11 @@ class Rv(object):
 		self.rv_options['fullscreen'] = fullscreen
 		self.args.pop('fullscreen')
 
-		piss_punk = self.args.copy()
-		piss_punk.update(self.rv_options)
-		#self.old_audio = UGLY
-		#del(self.args['self'])
-		self.playlist = PlayList(**piss_punk)
+		args = self.args.copy()
+		args.update(self.rv_options)
+##		self.old_audio = UGLY
+##		del(self.args['self'])
+		self.playlist = PlayList(**args)
 
 
 	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1):

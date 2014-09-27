@@ -79,8 +79,8 @@ Yes, yes, I'm sure there's a better way
 ##from sqlalchemy.engine.default import DefaultDialect
 ##_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 ##_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
-
-##ECHO = False
+##
+##ECHO = True
 ##QUERIES = (None, [])['qshot-dev' in __file__]
 ##QUERY_CALLBACK = None
 ##
@@ -124,7 +124,7 @@ Yes, yes, I'm sure there's a better way
 ##	else:
 ##		DefaultDialect.do_execute = _DO_EXECUTE_ORIG
 ##		DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
-
+##
 ##if 'qshot-dev' in __file__:
 ##	override_queries(True)
 

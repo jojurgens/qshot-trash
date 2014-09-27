@@ -93,7 +93,7 @@ class Ui_Form(object):
 		spacerItem1 = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem1)
 		self.button_create_take = QtGui.QPushButton(self.titleHeader_frame)
-		self.button_create_take.setMinimumSize(QtCore.QSize(60, 30))
+		self.button_create_take.setMinimumSize(QtCore.QSize(75, 30))
 		self.button_create_take.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_create_take.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"

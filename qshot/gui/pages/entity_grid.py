@@ -80,9 +80,10 @@ class Grid(object):
 		)
 		self._views = self.CONTROLLER.viewManager
 
-		self.CONTROLLER.signal_modelDataEdited.connect(self._on_data_edited)
+		self.CONTROLLER.signal_modelDataEdited.connect(
+		                                        lambda *x: self._on_data_edited(*x))
 		def modelSorted(*x):
-			# not sure what this does
+			# not sure what this does, something that happens after grouping
 			try:
 				self.DADDY.widget.model_sorted.emit(*x)
 			except:
@@ -151,9 +152,11 @@ class Grid(object):
 			   or filters.keys() == ['uid']:
 				#self.CONTROLLER.clear()
 				return
-			self._load_progressively(self.page_type, filters)
+			self._load_progressively(self.page_type, filters,
+			                         emit_selection_changed=emit_selection_changed)
 		elif self.page_type == 'Asset':
-			self._load_progressively(self.page_type, filters)
+			self._load_progressively(self.page_type, filters,
+			                         emit_selection_changed=emit_selection_changed)
 
 		else:
 			tm = time.time()
@@ -184,7 +187,7 @@ class Grid(object):
 			                       % (len(entity_list2), self.page_type.lower()), tm)
 
 
-	def _load_progressively(self, entity_type, filters):
+	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
@@ -219,21 +222,22 @@ class Grid(object):
 			self.DADDY.clear()
 			return
 
-		self._on_data_loaded(entity_list, caller='Grid._load_progressively')
+		self._on_data_loaded(entity_list, caller='Grid._load_progressively',
+		                     emit_selection_changed=emit_selection_changed)
 
 		if LOAD_LOGGING:
 			tm, time_build, message = self._print_timing2(
 			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
 ##		if len(skrekk)==1:
-##			skrekk
-##		tm, time_build = skrekk
+##			skrekk ## tm, time_build = skrekk
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
 		if entity_list:
 			if entity_type=='Shot':
+				# add versions
 				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
 
 				if LOAD_LOGGING:
@@ -314,15 +318,24 @@ class Grid(object):
 		                                  limit = limit)
 
 
-	"""Dont make new load_id when just reloading"""
+	"""Dont make new load_id when just reloading""" # ???
 	def reload(self, _caller='',
 	           clear = False,
 	           filters = None,
-	           force_load = None,
+	           force_load = None, # decrepating
+	           include_ids = None,
 	           select_rows = None,
 	           busyCursor = True,
 	           emit_selection_changed = False,
 	           limit = CONFIG.TASK_TOTAL):
+		"""
+		:param bool clear: Clear grid before reloading. Default ``False``.
+		:param list dict: Usually none, the we use current_filters.
+		:param list force_load: Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param list include_ids: List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
+		:param bool emit_selection_changed: Force updating subtabs and such
+		"""
 		self.__debug('')
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
@@ -332,8 +345,9 @@ class Grid(object):
 			filters
 		# _current_filters isnt set on Note page
 
-		ids = []
+
 		if not filters or filters==qshot.NO_VALUE and self.ENTITY_LIST2:
+			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.ENTITY_LIST2]
 			if force_load:
 				ids.extend(force_load)
@@ -341,9 +355,8 @@ class Grid(object):
 			filters = {'conditions': {
 			    'operator': 'and',
 			    'conditions': [['id', 'is', ids]]}}
-		elif force_load:
-			ids.extend(force_load)
-			ids = list(set(ids))
+		elif include_ids:
+			filters['include_ids'] = include_ids
 
 		self.load(filters, _caller=_caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
@@ -493,10 +506,13 @@ class Grid(object):
 	def __save(): pass
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
 		if self.page_type=='Asset' and column.code=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
 			           'If any work has been done on it, or it exists in any of\n'
-			           'Georg or Hege\'s schedules, this may cause a lot of problems.\n\n'
+			           'Georg\'s schedules, this may cause a lot of problems.\n\n'
 			           'If you\'re currently setting up a new project, or are simply \n'
 			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
 			           'probably be fine. Otherwise, talk to Jo first.')
@@ -529,6 +545,28 @@ class Grid(object):
 		except:
 			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
 
+		#228b status
+		if isinstance(column, basestring):
+			column # breakpoint
+
+		# TAKE HACK
+		reload_parent_grid = False
+		try:
+			if rowdata[0]['entity_type'] == 'Take'\
+			   and (column=='status'\
+			        or isinstance(column, dict) and column.get('code')=='status'):
+				#228b status
+				import qshot.programs.dragon.commands as take_commands
+				changed = []
+				for row in rowdata:
+					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
+					if changed_status:
+						reload_parent_grid = True
+					elif changed_status is False:
+						return
+		except Exception as err:
+			print repr(err) # breakpoint
+
 		if MULTI_SAVE:
 			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
 			                                                 [d['id'] for d in rowdata],
@@ -540,6 +578,7 @@ class Grid(object):
 				                                       column['code'],
 				                                       value)
 			changed_records = [changed_records]
+
 		if CONFIG.INJECT:
 			self._after_data_changed(column['code'], value, changed_records)
 		else:
@@ -549,6 +588,13 @@ class Grid(object):
 			self.DADDY.widget.setCursor(Qt.ArrowCursor)
 		except:
 			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
+
+		#228b status
+		if reload_parent_grid:
+			try:
+				self.DADDY.HACKSHIT_EntityTabWidget_Page.GRID.reload()
+			except:
+				print 'error d02307'
 
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
@@ -592,6 +638,10 @@ class Grid(object):
 
 
 	def inject2(self, changed, load_id=None):
+		'''load_progressively inject thumbnail'''
+		if changed and changed[0][1] not in ('thumbnail',):
+			changed # breakpoint
+
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
 
@@ -656,7 +706,10 @@ class Grid(object):
 
 	def inject_update_records(self, colname, records, update_others=True):
 		'''Applies updated data from list of records to corresponding rows.
-		Records that aren't already displayed are ignored.'''
+		Records that aren't already displayed are ignored.
+
+		Used by right click solan shot menus
+		'''
 		# TODO: Move to Controller
 		#self.__debug('inject data; %s %s' % (id, value))
 		sourceData = self.CONTROLLER.sourceData()
@@ -676,8 +729,8 @@ class Grid(object):
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
-				# This may happen if the record has changed in the database since it was
-				# loaded in current grid, or with asuto calculated fileds (eg
+				# This may happen if the record has changed in the database since
+				# it was loaded in current grid, or with auto calculated fields (eg
 				# cut_in/out>cut_length)
 				# Note that we're only highlighting the cell that was explictely
 				# altered; not those that may be updated automatically.
@@ -693,7 +746,14 @@ class Grid(object):
 
 	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
-		columns in shotlist.'''
+		columns in shotlist.
+
+		Used all the time by
+		  * Shot.version_latest
+		  tasks
+		'''
+		if key not in ('version_latest','tasks'):
+			key # breakpoint
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		#id = entities_by_id.keys()[0]
 		#assert entities_by_id[id]
@@ -747,6 +807,7 @@ class Grid(object):
 		for record in changed_records:
 			self.inject_update_records(colname, changed_records)
 		self._emit_layoutChanged()
+
 
 	def __qgrid(): pass
 

@@ -1,7 +1,11 @@
 # set sys.path
+print 923829278
 import os, sys, imp
 x = os.path.dirname(__file__)
+print __file__
+print 8938
 while os.path.basename(x) != 'qshot':
+	print x
 	x = os.path.dirname(x)
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
@@ -23,8 +27,10 @@ def do_it(source, dest):
 	print
 
 if __name__=='__main__':
-	for seqname in ('q029.5', 'q053.0'):
+	print 'fuck yeah'
+	for seqname in ('q029.5', 'q053.0','q067.0'):
 		local  = r'D:\sync\tangseth\N\knutsen\footage\%s' % seqname
 		server = r'\\qfile01\feature\knutsen\footage\%s' % seqname
 		do_it(local, server)
 		do_it(server, local)
+	print 'DONE'

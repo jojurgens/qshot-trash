@@ -13,11 +13,8 @@ else:
 		else:
 			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy'))
 
-try:
-	import sqlalchemy
-except:
-	sys.path.append(r"C:\qvisten_pipeline\qshot\external\sqlalchemy")
-	import sqlalchemy
+#import qshot
+import sqlalchemy
 
 def whore(x):
 	return x.capitalize()

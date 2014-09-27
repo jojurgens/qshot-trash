@@ -18,7 +18,7 @@ class ColumnConfig(object):
 				code, name, datatype, editable, config = entry
 				config = config or {}
 				col = self._create_column_entry(code, name, datatype, defaultWidths,
-								                editable, widthOverrides, config)
+								                editable, widthOverrides, **config)
 				if config:
 					col.update(config)
 
@@ -53,7 +53,7 @@ class ColumnConfig(object):
 
 
 		if 'created_by_str' not in [c['code'] for c in self.columns]:
-			self._add_auditing_columns(datatype, defaultWidths, widthOverrides)
+			self._add_auditing_columns(None, defaultWidths, widthOverrides)
 
 
 		for col in self.columns:
@@ -65,33 +65,41 @@ class ColumnConfig(object):
 		self.set_colors()
 		self.set_tooltip()
 
-	def _add_auditing_columns(self, datatype, defaultWidths, widthOverrides):#, insertAfter=None):
-		for code, name, datetype in [
-	        ('created_by_str',    'Created by',  'str'),
-	        ('created_at',        'Created on',  'str'),
-	        ('updated_by_str',    'Updated by',  'str'),
-	        ('updated_at',        'Updated on',  'str')]:
+	def _add_auditing_columns(self, DECREPATE_datatype=None, defaultWidths=None,
+	                          widthOverrides=None):#, insertAfter=None):
+		for code, name, datatype in [
+	        ('created_by_str',    '-Created by',  'userlist'),
+	        ('created_at',        '-Created on',  'date'),
+	        ('updated_by_str',    '-Updated by',  'userlist'),
+	        ('updated_at',        '-Updated on',  'date')]:
 
 			entry = self._create_column_entry(code, name, datatype, defaultWidths,
-		                                False, widthOverrides,
-		                                {'hidden': True, 'auditing':True,
-		                                 'columnGroup': 'Auditing'})
+			                                  False, widthOverrides,
+			                                  hidden=True,
+			                                  auditing=True,
+			                                  columnGroup='Auditing')
 			self.columns.append(entry)
 
+
 	def _create_column_entry(self, code, name, datatype, defaultWidths, editable,
-	                         widthOverrides, config):
-			col = {
-		        'code':     code,
-		        'name':     code,
-		        'grouping': code not in self.args['no_grouping'],
-		        'nicename': name or self.get_nicename(code),
-		        'datatype': datatype,
-		        'editable': editable,
-		        'hidden':   config.get('hidden', False),
-		        'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
-		        #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
-		    }
-			return col
+	                         widthOverrides, **kwargs):
+		if 'args' not in vars(self):
+			self.args = {'no_grouping': []}
+		defaultWidths = defaultWidths or {}
+		widthOverrides = widthOverrides or {}
+		col = {
+		    'code':     code,
+		    'name':     code,
+		    'grouping': code not in self.args['no_grouping'],
+		    'nicename': name or self.get_nicename(code),
+		    'datatype': datatype,
+		    'editable': editable,
+		    #'hidden':   config.get('hidden', False),
+		    'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
+		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+		}
+		col.update(kwargs)
+		return col
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
@@ -126,6 +134,7 @@ class Column(DictMixin):
 	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
 	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
 	**singleClick**            bool       False      Edit on single mouse click
+	**multiEdit**              bool       True       Allow setting value for cells in multiple rows (str, int, float, or custom implementation)
 	**align**                  str        left       Horizontal text alignment.
 	**html**                   bool       False      Use a html delegate for painting the cells.
 	**image_ratio**            float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
@@ -155,6 +164,7 @@ class Column(DictMixin):
 	    'backgroundColor': None,
 	    'textColor': None,
 	    'singleClick': False,
+	    'multiEdit': True,
 	    'align': 'left',
 	    'html': False,
 
@@ -194,6 +204,7 @@ class Column(DictMixin):
 
 		self.__dict__ = self._global_defaults.copy()
 		self.__dict__.update(self._defaults.copy())
+		self._CODE = code
 		for k, v in kwargs.items():
 			# cant do self.__dict__.update(kwargs), because passed callables
 			# aren't included for some reason
@@ -264,6 +275,7 @@ class ColumnList(DictMixin):
 
 		self.__dict__.update(
 		    dict([(c['name'], c) for c in self._columns_]))
+		self
 
 
 	def __getattr__(self, key):

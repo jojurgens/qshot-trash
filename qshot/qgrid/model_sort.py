@@ -76,7 +76,10 @@ if 1:
 ##					else:
 					groupValue = row[GROUP_COLNAME].get('value_grouping')\
 					    or row[GROUP_COLNAME]['value_display']
-					SET_GROUP_VALUE = 5
+					if colConfig.datatype == 'datetime':
+						groupValue = groupValue.split(' ')[0]
+						SET_GROUP_VALUE = 5.1
+					SET_GROUP_VALUE = 5.2
 					groupSortValue = row[GROUP_COLNAME].get('value_sort')\
 					    or  groupValue
 ##					print groupValue, groupSortValue
@@ -234,16 +237,17 @@ if 1:
 		column = self.COLUMNS.get(numcol)
 
 		for i, item in enumerate(items):
-			data = item.itemData
+			data = item.itemData # list of row's Cell instances
 			# todo: sort value getter function
 			if is_summary_column:
 				# task sort TODO: improve this
-				if self.modelSortConfig.get('taskSort') in (None, 'artist', 'assignees'):
-					value = data[numcol].get_sort_value('assignees', '')
-				else:
+				if self.modelSortConfig.get('taskSort') in (None, 'status'):
 					value = data[numcol].get_sort_value('status', '')
+				else:
+					value = data[numcol].get_sort_value('assignees', '')
 			else:
 				value = data[numcol].get('value_sort', data[numcol]['value'])
+				#print value, data[numcol]['value'], data[numcol]['value_display']
 
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					value = ''

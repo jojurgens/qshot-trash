@@ -22,6 +22,7 @@ def create(entity=None, entity_type='', entity_id=None,
            source='',
            target = '',
            fit='width',
+           rotate = 0,
            source_width=None,
            source_height=None,
            target_width=320,
@@ -80,6 +81,7 @@ def create(entity=None, entity_type='', entity_id=None,
 	convert = convert_image(source, target, fit,
 	                        source_width, source_height,
 	                        fill=entity_type=='User',
+	                        rotate=rotate,
 	                        target_width=target_width,
 	                        target_height=target_height)
 
@@ -163,7 +165,8 @@ def create(entity=None, entity_type='', entity_id=None,
 def convert_image(source, target, fit='16:9',
                   source_width=0, source_height=0,
                   target_width=0, target_height=0,
-                  fill=None, crop=False, errors='strict'):
+                  fill=None, crop=False, rotate=0,
+                  errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_image(**%s)' % locals()
 
@@ -180,6 +183,10 @@ def convert_image(source, target, fit='16:9',
 	    'h': target_height
 	}
 	w, h = target_width, target_height
+	if rotate:
+		rotate = '-rotate %i' % rotate
+	else:
+		rotate = ''
 	if 1:
 		flagstring = ''
 		#fit = fit or 'width'
@@ -190,7 +197,7 @@ def convert_image(source, target, fit='16:9',
 			else:
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
-						          '-crop 320x320+0+0 ').format(**locals())
+						          '-crop 320x320+0+0 {rotate} ').format(**locals())
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
 						          flagstring = flagstring, overwrite = True, errors=errors)
@@ -201,15 +208,17 @@ def convert_image(source, target, fit='16:9',
 			w2, h2 = w*2, h*2
 			if h < w:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize {w}x '
+			                  ' -clone 0 -resize {w}x {rotate} '
 			                  ' -delete 0 -gravity center -compose over -composite ')\
 			        .format(**locals())
 			else:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize x{h} '
+			                  ' -clone 0 -resize x{h} {rotate} '
 			                  ' -delete 0 -gravity center -compose over -composite ')\
 			        .format(**locals())
 
+			#if rotate:
+			#	flagstring += ' -rotate %i' % rotate
 			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
@@ -276,7 +285,7 @@ def convert_image(source, target, fit='16:9',
 
 
 """
-FUCK THIS GODDAMN SHITBANG COCK
+FUCK THIS
 		else: # square asset
 			if source_width==source_height:
 				size = '{width}x{height}'
@@ -478,15 +487,20 @@ def clear_thumbnails(SELF, entities):
 	SELF.GRID.reload(_caller='clear_thumbnails')
 
 
-def refresh_thumbnails(SELF, entities, fit=None):
+def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 	die = False
 	#if entities[0]['entity_type'] == 'Shot':
 	#	entities
-	if SELF.config_page['page_type'] == 'Version':
+	if not len(set([e['entity_type'] for e in entities])) == 1:
+		entities
+	if not len(set([e['projectname'] for e in entities])) == 1:
+		entities
+	if entities[0]['entity_type'] == 'Version': # haha, incompetent
 		import qshot.gui.thumbnail.filmstrip as filmstrip
 		reload(filmstrip)
-		filmstrip.do_filmstrip_lalala(SELF.config_page['projectname'],
+		filmstrip.do_filmstrip_lalala(entities[0]['entity_type'],
 		                              refresh = True,
+		                              rotate = rotate,
 		                              versions = entities)
 		return
 
@@ -534,21 +548,22 @@ def refresh_thumbnails(SELF, entities, fit=None):
 		if not fit:
 			if 'thumbnail_fit' in thumbnail:
 				fit = thumbnail['thumbnail_fit']
-			else:
+			elif SELF:
 				fit = ('','square')[SELF.page_type in ('Asset','User')]# move to config
 				if SELF.page_type=='Project':
 					fit = '16:9'
 			#source = thumbnail
 
-		import qshot.gui.thumbnail.thumbnail as qthumb
-		reload(qthumb)
+		#import qshot.gui.thumbnail.thumbnail as qthumb
+		#reload(qthumb)
 
-		qthumb.create(SELF,
-		                         entity_type = ent['entity_type'],
-		                         id = ent['id'],
-		                         source = source,
-		                         fit = fit,
-		                         thumbnail_data = thumbnail)
+		create(SELF,
+		       entity_type = ent['entity_type'],
+		       entity_id = ent['id'],
+		       source = source,
+		       fit = fit,
+		       rotate = rotate,
+		       thumbnail_data = thumbnail)
 ##		except OSError as err:
 ##			prinxt err
 		if die:

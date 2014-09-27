@@ -26,6 +26,9 @@ if __name__=='__main__':
 	if 'task_set_note_count' in what:
 		maint.task_set_note_count(events=True)
 
+	if 'solan_puppet_count' in what:
+		maint.solan_puppet_count()
+
 	if 'update_sequence_summaries' in what:
 		for prj in ('solan2', 'knutsen',
 		            'solan2_animatic35', 'solan2_animatic4'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'

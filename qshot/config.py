@@ -39,6 +39,7 @@ class DatabaseError(BaseException):
 
 database = 'mysql' # decrepate
 IS_DEV = False
+IS_DEV2 = True
 IS_MAYA = False
 
 DEMO = False
@@ -50,15 +51,17 @@ LOCATE = False
 DECREPATE_OLD_FIND = True
 DECREPATE_OLD_FIND___ensure_it_works = True
 
-DELEGATE_COLOR_REFACTOR = False
+TAKE_STATUS_SAVE = True
+DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,1000][True]
 
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
-EMIT_DATA = True
-EMIT_INDEXES = True
+EMIT_DATA    = True
+EMIT_INDEXES = False
+EMIT_VIEW    = False
 INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 process_events = False
@@ -108,16 +111,14 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create':   False,
-    'reload_dragon_gui': True,
+    'reload_dragon_create': False,
     'reload_grid_menus':   False,
     'reload_take_find':    False,
     'reload_paint_thumbnail': False,
 
     'load_time_total':     False,
-    'show_layout_labels':  True,
+    'show_layout_labels':  False,
     'show_menu_labels':    LOCATE,
-    'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
 
     'show_request_as_tooltip': False
@@ -132,13 +133,12 @@ if not IS_DEV:
 
 
 
-# prolly decrepate: projectnames = ['solan', 'pelle2']
-#default_project =  {'type': 'Project',
-			#'name': 'Knutsen & Ludvigsen',
-			#'code': 'knutsen',
-			#'project_type': 'Feature',
-			#'status': 'ip',
-			#'id': 408}
+##default_project =  {'type': 'Project',
+##                    'name': 'Knutsen & Ludvigsen',
+##                    'code': 'knutsen',
+##                    'project_type': 'Feature',
+##                    'status': 'ip',
+##                    'id': 408}
 default_project =  {'type': 'Project',
                     'name': 'Solan og Ludvig 2',
                     'code': 'solan2',

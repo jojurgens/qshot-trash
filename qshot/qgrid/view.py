@@ -900,29 +900,28 @@ class ViewBase(DragDropMixin):
 		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ON_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
-			self.signal_selectionChanged.emit(self, selected)
+			self.signal_selectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_AFTER_selectionChanged(self):
 		self.__debug('')
-		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
-
 		if qshotConfig.EMIT_DATA:
-			self.signal_afterSelectionChanged.emit(self, selected)
+			selected = self.getSelected()
+			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
+			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_ALL_selectionChanged(self):
 		self.__debug('')
-		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
-			self.signal_selectionChanged.emit(self, selected)
-			self.signal_afterSelectionChanged.emit(self, selected)
+			selected = self.getSelected()
+			self.signal_selectionChanged_DATA.emit(self, selected)
+			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
+			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
@@ -1029,31 +1028,32 @@ class ViewBase(DragDropMixin):
 		else:
 			globalPosition = self.viewport().mapToGlobal(position)
 
-		# -----------------------------------------------------
-		def emit_signal(signal, *args):
-			name = str(signal).split(' ')[2]
-			try:
-				self.__signal(u'emit %s(*%s)' % (name, args))
-			except:
-				self.__signal(u'emit %s(...)' % name)
-
-			signal.emit(*args)
-		# -----------------------------------------------------
+##		# -----------------------------------------------------
+##		def emit_signal(signal, *args):
+##			name = str(signal).split(' ')[2]
+##			try:
+##				self.__signal(u'emit %s(*%s)' % (name, args))
+##			except:
+##				self.__signal(u'emit %s(...)' % name)
+##
+##			signal.emit(*args)
+##		# -----------------------------------------------------
 
 		selected = self.getSelected()
 		if not selected:
 			menu = self._setupViewContextMenu(self, 'thumbnail')
 			menu.exec_(globalPosition)
-
 			return
 		first = selected[0]
+
+		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		if first.treeItemx.isGroupingRow:
 			# Show default qGrid menu on grouping rows.
 			# isGroupingRow is set by model on each TreeItem
 			menu = self._setupViewContextMenu(self, '')
 
-		elif first.columnConfig.cellContextMenu:
+		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
 			if qshotConfig.debug['reload_menu'] \
 			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
@@ -1074,19 +1074,16 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-				if qshotConfig.IS_DEV:
-					menu = first.columnConfig.cellContextMenu(self, position,
-					                        selected, columnConfig=first.columnConfig)
+				if 'qshot-dev' in __file__:
+					menu = menu = first.columnConfig.cellContextMenu(self, position,
+							                    selected, columnConfig=first.columnConfig)
 				else:
-					if 'qshot-dev' in __file__:
-						menu = first.columnConfig.cellContextMenu(self, position,
-					                        selected, columnConfig=first.columnConfig)
-					else:
-						try:
-							menu = first.columnConfig.cellContextMenu(self, position,
-								                selected, columnConfig=first.columnConfig)
-						except TypeError:
-							menu = first.columnConfig.cellContextMenu(self)
+					try:
+						menu = menu = first.columnConfig.cellContextMenu(self, position,
+							                    selected, columnConfig=first.columnConfig)
+					except TypeError:
+						# dont think this ever happens, actually
+						menu = first.columnConfig.cellContextMenu(self)
 
 
 		elif self.classes.get('GridContextMenuX'):
@@ -1196,12 +1193,16 @@ class TreeViewHeader(QtGui.QHeaderView):
 
 class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	if qshotConfig.EMIT_DATA:
-		signal_selectionChanged              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
-		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
+		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
 
 	if qshotConfig.EMIT_INDEXES:
 		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+
+	if qshotConfig.EMIT_VIEW:
+		signal_selectionChanged_VIEW      = QtCore.pyqtSignal(object)
+		signal_afterSelectionChanged_VIEW = QtCore.pyqtSignal(object)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
@@ -1442,7 +1443,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if item.isGroupingRow:
 			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
 			return
-		if item.cell(index)._columnConfig.get('showMenuOnDoubleClick'):
+		columnConfig = item.cell(index)._columnConfig
+		if columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
 	def _onHeaderClicked(self, col, text):
@@ -1792,10 +1794,15 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 class ListView(QtGui.QListView, ViewBase):
-	signal_selectionChanged              = QtCore.pyqtSignal(object, list)
-	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
-	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_DATA:
+		signal_selectionChanged_DATA         = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_INDEXES:
+		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_VIEW:
+		signal_selectionChanged_VIEW         = QtCore.pyqtSignal(object)
+		signal_afterSelectionChanged_VIEW    = QtCore.pyqtSignal(object)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(object)

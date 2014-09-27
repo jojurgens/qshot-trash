@@ -4,7 +4,7 @@ from qpath import Path
 
 def main():
 	tm = time.time()
-	files = Path(Path(__file__).parent).walk(pattern=['*.py','*.txt','*.png'], dirs=False)
+	files = Path(Path(__file__).parent).walk(pattern=['*.py','*.txt','*.png', '*.jpg', '*.jpeg'], dirs=False)
 	count = 0
 	errors = 0
 	for f in files:

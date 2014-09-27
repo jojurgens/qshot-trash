@@ -200,7 +200,7 @@
                   <widget class="QPushButton" name="button_create_take">
                    <property name="minimumSize">
                     <size>
-                     <width>60</width>
+                     <width>75</width>
                      <height>30</height>
                     </size>
                    </property>

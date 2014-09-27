@@ -6,7 +6,7 @@ import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
-import qshot.api.query as query
+import qshot.api.query as api_query
 import qshot.config_tasks as config_tasks
 
 ENTITY_TYPE = 'Shot'
@@ -119,7 +119,7 @@ def _find(conditions = None,  # args to queryset
 	for k, v in initial_args.items():
 		if k == 'kwargs':
 			continue
-		elif v == -1: # no_value break
+		elif v == -1:
 			'no_value break'
 			continue
 		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
@@ -215,12 +215,12 @@ def _find(conditions = None,  # args to queryset
 ##				kwargs[k] = v
 
 	# --------------------------------------------------------------------------
-	queryset = query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
+	queryset = api_query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 	if ENTITY_TYPE == 'Task' and ARGS['dates']:
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		date_query = query.DateQuery(q, ARGS['dates'])
+		date_query = api_query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query.query
 

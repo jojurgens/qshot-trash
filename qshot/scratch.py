@@ -4,21 +4,113 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def rotate_shots(takes):
+	import qshot.api._base as api
+	import qshot.api.thumbnail as api_thumbnail
+	reload(api_thumbnail)
+	takes = api.resolve('Take', takes, joinedload=['versions'])
+
+	versions = []
+	rotate = 180
+	if takes[0].rotate not in (0, None):
+		rotate = 0
+	for t in takes:
+		t.rotate = rotate
+		for v in t.versions:
+			if v.step == 'shoot':
+				v.rotate = rotate
+				versions.append(v)
+
+	api_thumbnail.refresh_thumbnails(None, versions, rotate=rotate)
+	takes[0].commit()
+
+
+def show_multi_edit_gui(parent_menu):
+	columnConfig = parent_menu.first.columnConfig
+
+	class Dialog(QtGui.QDialog):
+		goBaby = QtCore.Signal(dict)
+
+		def __init__(self, parent):
+			super(Dialog, self).__init__(parent)
+			layout = QtGui.QVBoxLayout(self)
+			self.setLayout(layout)
+
+			if columnConfig.datatype=='int':
+				self.inputField = QtGui.QSpinBox()
+			elif columnConfig.datatype=='float':
+				self.inputField = QtGui.QDoubleSpinBox()
+			elif columnConfig.datatype=='str':
+				if columnConfig.lineBreaks:
+					self.inputField = QtGui.QPlainTextEdit()
+					self.inputField.setMaximumHeight(50)
+				else:
+					self.inputField = QtGui.QLineEdit()
+			elif columnConfig.datatype == 'date':
+				self.inputField = QtGui.QDateEdit()
+
+
+			self.butt = QtGui.QPushButton('Save')
+			self.butt.clicked.connect(self.save)
+
+			layout.addWidget(QtGui.QLabel('Edit selected            '))
+			layout.addWidget(self.inputField)
+			layout.addWidget(self.butt)
+
+		def save(self, *x):
+			import qshot.qt.qthelpers as qth
+			self.goBaby.emit({'value': qth.getValue(self.inputField)})
+			self.close()
+
+	dialog = Dialog(parent_menu.parent())
+	pos = QtGui.QCursor.pos()
+	dialog.move(pos)
+	dialog.setModal(True)
+	dialog.show()
+
+	def save(value):
+		print 'SAVE', value
+		entity_type = parent_menu.first.sourcedata['entity_type']
+		entities = [(entity_type,x.sourcedata['id']) \
+		            for x in parent_menu.selected]
+		parent_menu.signal_command.emit('save_multiple_sep2014',
+		                                {'entities':entities,
+		                                 'key':columnConfig.code,
+		                                 'value':value['value']})
+	dialog.goBaby.connect(save)
+
+
+def save_multiple_sep2014(page, entities, key, value):
+	if not all([e[0]==entities[0][0] for e in entities]):
+		raise Exception('only one entity type at a time')
+	from qshot.sql.save import set_multi_value
+	changed_records = set_multi_value(entities[0][0],
+	                                  [e[1] for e in entities], key, value)
+	page.GRID.inject_update_records(key, changed_records)
+# dont pass entity dict yet
+##	if not len(set([e['entity_type'] for e in entities]))==1:
+##		raise Exception('only one entity type at a time')
+##	from qshot.sql.save import set_multi_value
+##	changed_records = set_multi_value(entities[0]['entity_type'],
+##	                                  [e['id'] for e in entities],
+##	                                  key, value)
+##	page.GRID.inject_update_records(key, changed_records)
 
 
 
-def finish_shoot(self, args):
-	if 'qshot-dev' in __file__:
-		page = self.current_page()
-		page.GRID.reload()
-		page.sub_tabs.tabs['Take'].content.GRID.reload()
-	else:
-		try:
-			page = self.current_page()
-			page.GRID.reload()
-			page.sub_tabs.tabs['Take'].content.GRID.reload()
-		except:
-			pass
+
+def after_shoot_finished(self):
+	#def do_it():
+	page = self.current_page()
+	slected = page.get_selected_entities()
+	page.GRID.reload('after_shoot_finished',
+                     busyCursor=False,
+                     include_ids = [slected[0]['id']],
+                     emit_selection_changed=True)
+	take_subtab_grid = page.sub_tabs.tabs['Take'].content.GRID
+	# need to clear saved filters on Take tab in order to force reload to happen
+	take_subtab_grid._current_filters = None
+	take_subtab_grid.reload()
 
 
 
@@ -107,7 +199,22 @@ def load_takes(self, projectname, filters, step, load_id):
 	result_takes = api.find('Take', filters,
 	                        load_id = load_id,
 	                        return_new = True)
+
 	data = result_takes['data']
+	for take in data:
+		#for s in t['shots']:
+		if take.get('shots'):
+			shoot_task = [t for t in take['shots'][0]['tasks'] \
+			              if t['step'] == 'shoot']
+			if shoot_task:
+				take['Shoot Status'] = shoot_task[0]['status']
+				for k in ('seqname old_name title sched_unit sched_date location '
+				          'time_of_day sm_camera sm_moco sm_mattepaint sm_vfx '
+				          'vfx_chromakey vfx_mattepainting vfx_setextension '
+				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
+					take['Shot>'+k] = take['shots'][0][k]
+
+
 ##	for d in data:
 ##		d['_thumbnail'] = 'deferred'
 ##		d['version_latest'] = 'deferred_load'
@@ -128,6 +235,11 @@ def load_takes(self, projectname, filters, step, load_id):
 	                             load_id = load_id,
 	                             return_new = True,
 	                             columns = columns)
+
+##	shots_ids = []
+##	for take in data:
+##take['shots']data
+##	result_tasks
 
 	# inject versions
 	versions = dict((v['take_id'], v) for v in result_versions['data'])

@@ -1,2 +1,64 @@
-2.2.8
+2.2.9
 x
+https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+
+2.2.9
+FEATURES
+* Local shooting
+* Mega overhaul of gui for setting take/shoot status
+* Solan weekly schedule web page
+* Added Jump to Seqs/Shots to shotlist menu
+* Rotate thumbnails
+* Rv:
+   * Rotate playback
+   * Rv switch 1k/5k/raw
+   * Play with 1.85 matte
+* Hold down the control key to show default menu
+* Multiedit cells (str int float)
+* Show check/uncheck actions on checkBox (bool) cells
+* Show ALL notes on task
+* Show related shot data in Take grid (join along path)
+* Added shoot_started, shoot_approved, shoot_finished
+* Very basic weekly reports on Solan
+* Cleaning Open Shot folder command
+* API: Query.include_ids - add union to query to force loading specified ids.
+  Passed down from EntityGrid.load/reload - needs to be implemented on all reader functions
+* Bug reports with email and screengrabs
+* New gmail mmodule.
+* API: note attach_image()
+
+BUGFIXES
+* Rename selectionChanged signals to selectionChanged_DATA. Waste of time.
+  Adding selectionChanged_VIEW; only passes view
+* Refactoring getColors, using cached colors
+* Timing main delegates methods
+* Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
+* Calls from qshot to open qtake all go to one place
+* Solan1 play takes fix
+* Rv play takes fixes, play hq
+* Details subpage pass on signal_command
+* Solan Shot Details subpage grid pass on signal_command
+* Cleaning columnConfigs, auditing, inject
+* Api Task create_if()
+* API: note attach_image()
+* Version master, show checkbox
+* Use status as default task sort
+* Solan: Status Buttons set taskfilters (hacky)
+* Grid.load_progressively > emit_data_changed
+* Loading in Note page sidepanel had dies. Hacky fix
+* ProjectPaths: Hack fix solan2 rootdir
+* Fixed reload when solan quickfilters are active
+* Reload shot grid AND take subtab after finishing shoot
+* Thumbnails/filmstrip rotate
+* Make cells NOT copyable option (not tested much)
+
+
+
+2.2.8b
+
+* Qtake remember settings
+* Lots of QuickLink fixes
+* Solan quicktime playback (including shots)
+* Better deploy system (version based)
+* Totally disable desktop.ini/system folder
+* Fixed goddamn statusbar info delay bug.

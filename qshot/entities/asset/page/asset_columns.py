@@ -4,7 +4,7 @@ import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
 import qshot.qgrid.delegates
 import qshot.qgrid.data
-from qshot.qgrid.columns import Column
+import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
@@ -96,7 +96,7 @@ class PathCell(qshot.qgrid.data.Cell):
 
 
 
-class ColumnConfig(object):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 
@@ -161,16 +161,6 @@ class ColumnConfig(object):
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),
-		    ##			('parents',       'Parent Asset','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('sub_assets',    'Child Assets','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-			('created_by_str','Created By',  'str',        True,  {'wordwrap': True,
-		                                                           'hidden': not IS_DEV}),
-			('created_at',    'Created Date','str',        True,  {'wordwrap': True,
-		                                                           'hidden': not IS_DEV}),
-			('updated_by_str','Updated By',  'str',        True,  {'wordwrap': True,
-		                                                           'hidden': not IS_DEV}),
-			('updated_at',    'Updated Date','str',        True,  {'wordwrap': True,
-		                                                           'hidden': not IS_DEV}),
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
@@ -257,13 +247,14 @@ class ColumnConfig(object):
 					col.update(config)
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				if code in columns_width:
 					entry.width = columns_width[code]
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		self._add_auditing_columns()
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])

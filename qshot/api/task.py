@@ -7,7 +7,7 @@ import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
-import qshot.api.query as query
+import qshot.api.query as api_query
 import qshot.config_tasks as config_tasks
 Task = m.Task
 
@@ -82,7 +82,7 @@ def _find(conditions = None,  # args to queryset
 	for k, v in locals().copy().items():
 		if k == 'ARGS':
 			continue
-		elif v == -1: # no_value break
+		elif v == -1:
 			ARGS[k] = None
 			'no_value break'
 		elif v == qshot.NO_VALUE:
@@ -118,7 +118,7 @@ def _find(conditions = None,  # args to queryset
 		QUERY_ARGS['expressions'].append(
 		        TABLE.shot_id == ARGS['shot'])
 	else:
-		if ARGS['project']  == -1: # no_value break
+		if ARGS['project']  == -1:
 			ARGS['project'] = None
 			'no_value break'
 		if ARGS['project']  == qshot.NO_VALUE:
@@ -154,12 +154,12 @@ def _find(conditions = None,  # args to queryset
 ##				kwargs[k] = v
 
 	# --------------------------------------------------------------------------
-	queryset = query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
+	queryset = api_query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 
 	if ARGS['dates']: # TASK SPECIFIC, though not really
-		date_query = query.DateQuery(q, ARGS['dates'])
+		date_query = api_query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query.query
 
@@ -405,15 +405,20 @@ if SET_TASK_DURATION:
 #def create(link, step, status='wtg'
 
 def create_or_update(step, entities, **kwargs):
-	'''Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
+	'''
+	Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
 	updates those that are tasks with given values. For those entities that are
 	*not* tasks, creates NEW tasks with given values.
 
 	This does not check if entities already have tasks of given step; it
-	assumes that the caller has figured that out already.'''
+	assumes that the caller has figured that out already.
+
+	This function is SUPER LAME, it only accepts arguments as ('Shot',id) etc. That gonna change.'''
 
 	# separate the tasks from assets/shots
 	# todo: check that production entities are of same type, or handle both
+	if not isinstance(entities, (list, tuple)):
+		entities = [entities]
 	task_ids = [e[1] for e in entities if e[0]=='Task']
 	linked_entity_types = [e[0] for e in entities if e[0]!='Task']
 	linked_entity_ids = [e[1] for e in entities if e[0]!='Task']
@@ -461,6 +466,28 @@ def create_or_update(step, entities, **kwargs):
 	#del(e, new_task, task_ids, linked_entity_ids)
 
 	return update(TASKS, **kwargs)
+
+
+def create_if(entity, step, **kwargs):
+	'''refactored create_or_update(). Less lame'''
+	entity = base.resolve(entity['entity_type'], entity)
+	existing_tasks = [t for t in entity.tasks if t.step==step]
+	if existing_tasks:
+		task = existing_tasks[0]
+	else:
+		task = Task(code = entity.code+'_'+step.lower(),
+		            project = entity.project,
+		            step = step)
+		setattr(task, entity.entity_type.lower(), entity)
+		Task.session.add(task)
+
+	return update(task, **kwargs)[0]
+
+
+##	if not isinstance(entities, (list, tuple)):
+##		entities = [entities]
+##	elif not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
+##		raise ArithmeticError('More than one entity type')
 
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,

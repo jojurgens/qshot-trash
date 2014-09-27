@@ -85,7 +85,7 @@ def find(entity_type,
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
-		if v == -1: # no_value break
+		if v == -1:
 			'no_value break'
 			v = NO_VALUE
 		if v==NO_VALUE:
@@ -186,6 +186,15 @@ def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 		q = date_query._api_query
 
 	queryset.query = q
+
+	if entity_type=='Take':# and ARGS.get('master_versions'):
+		from sqlalchemy.orm import joinedload
+		try:
+			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
+		except:
+			print 'SQLALCHEMY ERROR',
+			import sqlalchemy
+			print sqlalchemy.__version__
 
 	if entity_type=='Shot' and ARGS.get('master_versions'):
 		assert isinstance(master_versions, basestring)

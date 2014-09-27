@@ -740,6 +740,39 @@ def days_in_week(year=None, week=None, offset=0):
 	return get_week_days(year, week+offset)
 
 
+def __misc():pass
+
+
+def extract_sys_argv(lst, dct=None):
+	"""
+	Ugly hack to extract keyword arguments from commandline call. ::
+
+	  >> $ hello.py -arg1 val1 -arg2 val2
+	  {'arg1': 'val1', 'arg2': 'val2'}
+	"""
+	dct = dct or {}
+	if len(lst)>1:
+		y = 0
+		for i in lst:
+			if y>len(lst)-1:
+				break
+			key, value = lst[y], lst[y+1].strip()
+			if key.startswith('-'):
+				key = key[1:]
+			if value.startswith('"'):
+				value = value[1:-1]
+			if value[0] in ('{', '[', '('):
+				value = eval(value)
+			elif value == 'True':
+				value = True
+			elif value == 'False':
+				value = False
+			elif all([x.isdigit() for x in value]):
+				value = int(value)
+			dct[key] = value
+			y = y+2
+	return dct
+
 if __name__=='__main__':
 	for val in (0.000019, 0.00019, 3653.516):
 		print '\nvalue:',val

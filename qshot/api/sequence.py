@@ -47,7 +47,7 @@ def find(conditions = None,  # args to queryset
 	for k, v in initial_args.items():
 		if k == 'kwargs':
 			continue
-		elif v == -1: # no_value break
+		elif v == -1:
 			'no_value break'
 			continue
 		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately

@@ -346,10 +346,10 @@ class ConfigMenu(QtGui.QMenu):
 		MainWindow = self.parent
 		settings = self.get_settings()
 
-		def export_rulletrappen(step):
-			bat = Path().tempfile(prefix='rulletrappen_export_%s'%step, suffix='.bat')
-			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
-			bat.startfile()
+##		def export_rulletrappen(step):
+##			bat = Path().tempfile(prefix='rulletrappen_export_%s'%step, suffix='.bat')
+##			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
+##			bat.startfile()
 
 		qth.makeAction(self, 'Show Knutsen Asset Status',
 		           lambda: show_tasks_status('Asset', 'knutsen'),
@@ -357,7 +357,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Show Knutsen Shot Status',
 		           lambda: show_tasks_status('Shot', 'knutsen'),
 		           icon=qicons2.view.bar_chart_grey)
-		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
+##		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()
 
@@ -484,7 +484,11 @@ class ConfigMenu(QtGui.QMenu):
 
 def show_tasks_status(entity_type, projectname):
 	import subprocess
-	pyfile = qshot.rootdir + '/apps/task_status.pyw'
+	if entity_type=='Asset':
+		pyfile = r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\qshot\apps\task_status_ASSET.pyw"
+	else:
+		pyfile = r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\qshot\apps\task_status_SHOT.pyw"
+	#pyfile = qshot.rootdir + '/apps/task_status.pyw'
 	subprocess.Popen('%s %s %s' % (pyfile, entity_type, projectname),shell=True)
 
 

@@ -40,6 +40,7 @@ A4_VERS  = Version.find(Version.projectname=='solan2_animatic4', precommit=False
 for e in A4_SEQS:
 	if e.code in A3_SEQS:
 		A3_SEQS[e.code].code = 'x'+e.code[1:]
+		print  e.code
 		for s in A3_SEQS[e.code].shots:
 			s.seqname = s.seqname.replace('q','x')
 	e.project = PROJECT_s2
@@ -51,32 +52,29 @@ for e in A4_SHOTS:
 		e.old_name = e.code
 for e in A4_VERS:
 	e.project = PROJECT_s2
-##for e in A4_VERS:
-##	e.project = PROJECT_s2
+
+aShot.commit()
+
+"""
+OLD    NEW
+q85    q65
+q86    q66
+q87    q67
+q88    q68
+q89    q69
+q91    q71
+q112   q88
+q112.2 q89
 """
 
-old name      new name
-35            29
-39            32
-40            33
-92            72
-93            73
-94            74
-95            75
-96.5          76
-163          128
 
 
-new name      old name
-29            35
-39            32
-33            40
-72            92
-73            93
-74            94
-128           163
-
-Sequence
 """
-
-Shot.commit()
+OLD NAME   NEW NAME
+q03        q03
+q04        q04
+q41        q35
+q113       q91
+q114       q92
+q121       q99
+"""

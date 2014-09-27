@@ -15,7 +15,7 @@ if __name__=='__main__':
 import time
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
-import qshot.api.thumbnail as thumbnail
+import qshot.api.thumbnail as api_thumbnail
 from qshot import Path
 
 def _log(level, text, verbosity, start_time=0):
@@ -218,11 +218,11 @@ def create(entity, dropped,
 
 				if errors=='strict':
 					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
-					thumb = thumbnail.create(**args)
+					thumb = api_thumbnail.create(**args)
 				else:
 					try:
 						_log(1, '\nthumbnail.create(**(%s))\n'%str(args), verbosity, start_time)
-						thumb = thumbnail.create(**args)
+						thumb = api_thumbnail.create(**args)
 					except Exception as err:
 						print 'THUMBNAIL ERROR 9895:', err
 						thumb = None

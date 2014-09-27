@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 """
+georg 42
 Sync Qshot data with csv's from OmniPlan. This package is decrepated and
 unsupported. Only MsProject is supported these days.
 
@@ -93,7 +94,7 @@ def _log_dict(level, data, verbosity):
 			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
 		print '-'*100
 
-def connect(verbosity=1, start_time=None):
+def connect(verbosity=3, start_time=None):
 	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
 	import win32com.client
 	import pythoncom
@@ -163,7 +164,7 @@ class TaskList(object):
 		self.entity_type = entity_type
 		self.projectname = projectname
 		self.date_format = date_format
-		self.verbosity = verbosity
+		self.verbosity = 5
 		self.start_time = start_time
 		if not lazy:
 			self.connect()
@@ -200,7 +201,7 @@ class TaskList(object):
 
 	def get_ms_tasks(self, skip_inactive=SKIP_INACTIVE):
 		tm = time.time()
-		self.log(1, 'Fetch Ms tasks')
+		self.log(1, 'Find Ms tasks')
 		ms_tasks = sdict()
 		tasks = self.PROJECT.Tasks
 		for t in tasks:
@@ -222,7 +223,7 @@ class TaskList(object):
 			mstask.entity = '_'.join(code.split('_')[:-1])
 			mstask.step = mstask.code.split('_')[-1]
 
-		message = 'Fetched %i Ms tasks in %s seconds' % (len(tasks), round(time.time()-tm, 1))
+		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
 		return ms_tasks
 
@@ -230,10 +231,9 @@ class TaskList(object):
 		_log('', 1, message, self.verbosity, self.start_time, -4)
 
 
-
 	def get_db_records(self, entity_type, projectname):
 		tm = time.time()
-		self.log(1, 'Fetch Qshot tasks')
+		self.log(1, 'Find Qshot tasks')
 		db_tasks = Task.find(Task.projectname==projectname,
 		                     Task.link_type==entity_type,
 		                     joinedload = ['users'],#,'asset'],
@@ -241,7 +241,7 @@ class TaskList(object):
 		db_tasks = dict((t.code, t) for t in db_tasks)
 		db_tasks = sdict(db_tasks)
 		db_users = dict((usr.name, usr) for usr in User.find(precommit=False))
-		message = 'Fetched %i qShot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
+		message = 'Found %i qShot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
 		self.log(1, message)
 		return db_users, db_tasks
 
@@ -252,15 +252,27 @@ class TaskList(object):
 		orphans_ms = {}
 		orphans_db = {}
 		matches = {}
+		tm = time.time()
 
-		for code, ms_task in self.ms_tasks.items():
+		i = 0
+
+		for i, (code, ms_task) in enumerate(self.ms_tasks.items()):
+			if '5003' not in ms_task.Name:
+				self.log(5, 'Skip '+ms_task.Name)
+				continue
 			if self.entity_type=='Shot':
+				if '5003s' not in ms_task.Name:
+					print '    skip asset', ms_task.Name
+					continue
 				# do the sequence dance
 				# QVISTEN SPECIFIC HACKADOODLE
+
 				if '(' in ms_task.entity:
-					first, last = map(int, ms_task.entity.split('(')[1].split(')')[0].split('-'))
-					seqname = ms_task.entity.split('(')[0]
-					shotnames = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]
+					shotnames = []
+##					print id(shotnames)
+					shotnames = resolve_shot_range(ms_task.entity, None, shotnames)
+##					print id(shotnames)
+
 					db_tasks = []
 					ms_task.SEQUENCE_SHOT_TASKS = []
 					for t in self.db_tasks.values():
@@ -269,6 +281,9 @@ class TaskList(object):
 							#print '#', ms_task.entity,  t.code
 							db_tasks.append(t)
 					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
+					for db_task in db_tasks:
+						db_task.ms_tasks = ms_task
+						matches[db_task.code] = (ms_task, db_task)
 
 				else:
 					# get all shot tasks for current sequence
@@ -277,7 +292,13 @@ class TaskList(object):
 						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
 							db_tasks.append(t)
 					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
+					for db_task in db_tasks:
+						db_task.ms_tasks = ms_task
+						matches[db_task.code] = (ms_task, db_task)
 			else:
+				if '5003s' in ms_task.Name:
+					print '    skip shot', ms_task.Name
+					continue
 				db_task = self.db_tasks.get(code.lower())
 
 				if db_task:
@@ -292,6 +313,13 @@ class TaskList(object):
 				if not hasattr(t, 'ms_task'):
 					orphans_db[t.code] = t
 
+			if i%10 == 0:
+				self.log(3, 'Extracted %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+
+		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds'\
+		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
+
+		self.log(2, message)
 		return matches, orphans_ms, orphans_db
 
 
@@ -314,6 +342,8 @@ class MsToQshot(TaskList):
 
 		if self.entity_type == 'Shot':
 			for ms_task in self.ms_tasks.values():
+				if not hasattr(ms_task, 'SEQUENCE_SHOT_TASKS'):
+					continue
 				for db_task in ms_task.SEQUENCE_SHOT_TASKS:
 					#print ms_task.code, ms_task.ResourceNames, '---', db_task.code, db_task.usernames, db_task.step
 
@@ -705,6 +735,24 @@ class QshotToMs(TaskList):
 
 		#self.save_csv()
 """
+
+def resolve_shot_range(text, seqname=None, shotnames=None):
+	seqname = seqname or text.split('(')[0]
+	if '(' in text:
+		shotstring = text.split('(')[1].split(')')[0].strip()
+	else:
+		shotstring = text
+	if ',' in shotstring:
+		chunks = shotstring.split(',')
+		for x in chunks:
+			shotnames = resolve_shot_range(x, seqname, shotnames)
+	elif '-' in shotstring:
+		first, last = map(int, shotstring.split('-'))
+		names = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]
+		shotnames.extend(names)
+	else:
+		shotnames.append('%s_s%03d.0' % (seqname, int(shotstring)))
+	return shotnames
 
 ##from qshot.sql.model import Task
 ##tasks = Task.find(Task.projectname=='knutsen')

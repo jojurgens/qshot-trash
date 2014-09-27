@@ -31,6 +31,7 @@ class QuerySet(object):
 	             conditions = None,
 	             fancyfilters = None,
 	             expressions = None,
+	             include_ids = None,
 	             joinedload = None,
 	             lazyload = None,
 	             columns = None,
@@ -67,6 +68,7 @@ class QuerySet(object):
 			raise TypeError("'columns' must be list")
 
 		self.args = locals().copy()
+		self.args['include_ids'] = []
 		self.entity_type = entity_type
 		del(self.args['self'])
 		self.__debug(str(self.args))
@@ -88,7 +90,7 @@ class QuerySet(object):
 			raise Exception('Cannot pass both types of conditions')
 
 		joins = []
-		if fancyfilters==-1: # no_value break
+		if fancyfilters==-1:
 			fancyfilters = None
 			'no_value break'
 		elif fancyfilters==qshot.NO_VALUE:
@@ -150,14 +152,17 @@ class QuerySet(object):
 		if text_search:
 			self.add_text_search(entity_type, text_search)
 
-		if conditions == -1: # no_value break
+		if include_ids:
+			self.include_ids(include_ids)
+
+		if conditions == -1:
 			'no_value break'
 
 		# SOLAN TASK HACK
 		if entity_type=='Shot' and conditions and conditions['conditions']:
 			for i, c in enumerate(conditions['conditions']):
 				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
-					solan_cond = conditions['conditions'].pop(i)
+					solan_cond = conditions['conditions']#.pop(i)
 					import qshot.api.scratch as scratch
 					reload(scratch)
 					self.query = scratch.solan_quicklink(self.query, c)
@@ -213,6 +218,14 @@ class QuerySet(object):
 	def add_project(self, project):
 		import qshot.api.scratch
 		clause = qshot.api.scratch.make_project_clause(self.table, project)
+		self.query = self.query.filter(clause)
+		return self
+
+	def include_ids(self, ids):
+		self.args['include_ids'].append(ids)
+		query_ids = self.table.query().filter(self.table.id.in_(ids))
+		self.query = self.query.union(query_ids)
+		return self.query
 ##		condition = None
 ##		cls__project_id = getattr(self.table, 'project_id')
 ##
@@ -269,13 +282,13 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-			if CONFIG.MORE_TASKFILTERS_OPTIONS:
-				self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
-				                                            self.query, linked['Task'])
-			else:
-				import qshot.sql._find.find_tasks as f
-				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-				                                            self.query, linked['Task'])
+##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
+		                                                self.query, linked['Task'])
+##			else:
+##				import qshot.sql.DECREPATED_find.find_tasks as f
+##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
+##				                                            self.query, linked['Task'])
 		else:
 			raise NotImplementedError('tasks only')
 
@@ -519,11 +532,6 @@ def get_days_in_week(year=None, week=None, offset=0):
 	week = week or date.today().isocalendar()[1]
 	return get_week_days(year, week+offset)
 
-##def _add_filters(entity_class, query, filters):
-##	from qshot.sql._find.fancy_find import do_condition
-##	basj = entity_class.do_condition(entity_class, filters)
-##	return query.filter(basj)
-
 
 
 MULTI_ALIAS = False
@@ -679,7 +687,7 @@ decrepated from __init__
 ##			# ASSET SPECIFIC
 ##			#if linked # clean up that shat
 ##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
-##				import qshot.sql._find.find_shots_scratch as scratch
+##				import qshot.s ql._find.find_shots_scratch as scratch
 ##				#re load(scratch)
 ##				self.query = scratch._add_filters(self.table, self.query, filters['filters'])
 

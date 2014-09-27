@@ -152,7 +152,7 @@ def _set_step_button_icon(self, steps, current_step):
 
 def droppableFrame_dropEvent(self, e):
 	LOG('')
-	print 'DROPEVENT',
+
 	mime = e.mimeData()
 	if mime.hasUrls():
 		urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
@@ -162,6 +162,7 @@ def droppableFrame_dropEvent(self, e):
 	elif mime.hasFormat('application/qgrid_dragdrop'):
 		import cPickle
 		sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
+		print 'DROPEVENT application/qgrid_dragdrop'
 		import pprint
 		print pprint.pformat(sourcedata)
 

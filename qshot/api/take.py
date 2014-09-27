@@ -70,6 +70,8 @@ def update(take,
 ##           xml          = qshot.NO_VALUE,
            commit = True):
 	take = api_base.resolve('Take', take)
+	if status != qshot.NO_VALUE:
+		status
 	#print '\n\nUPDATE TAKE', take
 	#print "old ap, new ap: '%s' / '%s'" % (take.aperture, aperture)
 	#if shots!=-1 and not isinstance(shots, )

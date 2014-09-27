@@ -34,7 +34,7 @@ class test_Api_Note(unittest.TestCase):
 
 
 		assert_raises('ValueError', api_note.create, subject='laidi dai',
-		            error_message='Note must be linked to an entity')
+		            error_message='Note must be linked to an asset or a shot')
 
 		assert note1.code == 'laidi_dai', "note1.code"
 		assert note1.tasks == [], "note1.tasks"
@@ -55,7 +55,18 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.project            == note2.project            == project, "note.project == project"
 		note1
 
-##	def test_only_one_sticky():
+"""
+	def test_attach_image(self):
+		project = m.Project('prj')
+		ass = m.Asset('ass', project=project)
+		note = api_note.create(subject='laidi dai',
+		                        assets=ass,
+		                        commit=False)
+		from qshot.qt import QtGui
+		app = QtGui.QApplication([])
+		api_note.attach_image(note, r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2x.jpg")
+
+##	def test_only_one_sticky(self):
 ##		print 'test_only_one_sticky not implemented'
 ##		project = m.Project('prj')
 ##		ass = m.Asset('ass', project=project)
@@ -63,8 +74,8 @@ class test_Api_Note(unittest.TestCase):
 ##		              usernames='bolla boing',
 ##		              asset=ass, project=project)
 ##
-##		note1 = create(subject='note1', type='sticky',
-##		               assets=ass, commit=False)
+##		note1 = api_note.create(subject='note1', type='sticky',
+##		                        assets=ass, commit=False)
 ##		note1.commit()
 ##		try:
 ##			note2 = create(subject='note1', type='sticky',
@@ -77,13 +88,14 @@ class test_Api_Note(unittest.TestCase):
 ##		              usernames='bolla boing',
 ##		              asset=ass, project=project)
 ##		assert any([n.type=='sticky' for n in ass.notes])
-##		note_1 = create(subject='note1', type='sticky',
-##		                assets=ass, tasks=task2, commit=False)
+##		note_1 = api_note.create(subject='note1', type='sticky',
+##		                         assets=ass, tasks=task2, commit=False)
 ##
-##		note_2 = create(subject='note2', type='sticky',
-##		                assets=ass, tasks=taskscommit=False)
+##		note_2 = api_note.create(subject='note2', type='sticky',
+##		                         assets=ass, tasks=task2, commit=False)
 ##
 ##		note2
+"""
 
 def _run():
 	run_test(test_Api_Note)

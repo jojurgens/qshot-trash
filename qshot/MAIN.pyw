@@ -44,23 +44,23 @@ def main(no_chrome=True, dark=True):
 		except:
 			pass
 
+	error_log = ''
 	if os.path.exists(logdir):
 		try:
-			fname =  '%s/qshot_%s_%s_%s_%s.txt' %\
+			error_log =  '%s/qshot_%s_%s_%s_%s.txt' %\
 				(logdir, qshot.__version__, gethostname(),
 				 os.environ.get('USER', os.environ.get('USERNAME')),
 				 time.strftime("%Y-%m-%d %I-%M%p"))
 
 			sys.stdout = SwallowStdOut()
-			sys.stderr = open(fname, 'a')
+			sys.stderr = open(error_log, 'a')
 		except:
 			pass
 
 	qshot.gui.main.QshotWindow.launch(step = 'block',
 	                                  dark = dark,
 	                                  no_chrome = no_chrome,
-	                                  #error_log = fname
-	                                  )
+	                                  error_log = error_log)
 
 
 if __name__=='__main__':

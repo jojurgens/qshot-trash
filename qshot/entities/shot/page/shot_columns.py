@@ -28,7 +28,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 
 			('id',            'Database Id',   'id',       False,   {'hidden': True,
-		                                                         'columnGroup': 'Main'}),
+		                                                             'columnGroup': 'Main'}),
 
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True,
@@ -47,41 +47,58 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      SOLAN2,
-		                                                        {'wordwrap': True,
+			('code',          'Name',      'str',      SOLAN2,  {'wordwrap': True,
 		                                                         'delegate': 'shot',
+		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     False,    {'hidden': not HUGO,
+			('old_name',     '',           'str',     True,    {'hidden': not HUGO,
 		                                                         'private': not SOLAN2,
+		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,
+		                                                       'multiEdit': False,
 		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
-		                                                       'hidden': True,
-		                                                       'private': True,
-		                                                       'columnGroup': 'Main'}),
+		                                                      'hidden': True,
+		                                                      'private': 'qshot-dev' not in __file__,
+		                                                      'columnGroup': 'Main'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
 		                                                         'wordwrap': 1,
+		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
 		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
-		                                                         'columnGroup': 'Solan Schedule'}),
-		    ('sched_date',    'Shoot Date',   'str',    True,
+		                                                          'columnGroup': 'Solan Schedule'}),
+		    ('sched_date',    'Shoot Date',   'datetime',    True,
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell2,
 		             'hidden': not SOLAN2, 'private': not SOLAN2,
 		             'columnGroup': 'Solan Schedule',
-		             'width':80,
-		             #'hidden': True,
-		             #'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
-		             #'cellContextMenu': task_menu.TaskDateMenu,
-		             #'showMenuOnDoubleClick': True
-		             }),
+		             'width':80}),
+
+		    ('shoot_started',  '',  'datetime',  True,    {'wordwrap': True,
+		                                                   'cellClass':task_cell.TaskDateCell2,
+		                                                   'hidden': True, 'private': not SOLAN2,
+		                                                   'columnGroup': 'Solan Schedule',
+		                                                   'width':80}),
+		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
+		                                                    'cellClass':task_cell.TaskDateCell2,
+		                                                    'hidden': True, 'private': not SOLAN2,
+		                                                    'columnGroup': 'Solan Schedule',
+		                                                    'width':80}),
+		    ('shoot_finished',  '',  'datetime',  True,    {'wordwrap': True,
+		                                                    'cellClass':task_cell.TaskDateCell2,
+		                                                    'hidden': True, 'private': not SOLAN2,
+		                                                    'columnGroup': 'Solan Schedule',
+		                                                    'width':80}),
+			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Solan Schedule',
+		                                                                            'hidden': True,'private': not SOLAN2}),
+
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
 ##		                                                         'columnGroup': 'Solan Schedule'}),
 ##
@@ -98,6 +115,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
 ##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not HUGO,'private': not SOLAN2,
+		                                                                 'multiEdit': False,
 		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 ##		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
@@ -121,7 +139,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
 ##		                                                        'showTooltip': True}),
 
-			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': True}),
 
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
@@ -129,9 +146,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
 
-			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
+			('location',       '',         'str',      True,    {'hidden': not SOLAN,
+		                                                         'multiEdit': False}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN,
+		                                                         'multiEdit': False}),
 ##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
 ##		                                                         'private': projectname!='solan2_animatic2',
 ##				                                                 'width':50,
@@ -172,20 +191,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'lineBreaks': True,
 ##		                                                         'showTooltip': True}),
 
-
-		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-			('created_at',     'Created on',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-			('updated_at',     'Updated on',   'str',      False, {'hidden': True,
-		                                                           'columnGroup': 'Auditing',
-		                                                           'auditing':True}),
-
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
 		    version_columns.VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
@@ -198,14 +203,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 				# sm_prop_special sm_passes sm_cheese
-				type = ['str','bool'][code.startswith('vfx_')]
+				datatype = ['str','bool'][code.startswith('vfx_')]
+				if code=='sm_puppet_count':
+					datatype = 'int'
 
 				cellClass = [None, ListOfThings][code in
 				                ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
 
-				self._columns_config.append([code, name, type, True,
+				self._columns_config.append([code, name, datatype, True,
 				                             {'private': not SOLAN,
-				                              'datatype': ['str','int'][code=='sm_puppet_count'],
 				                              'hidden': code not in ('sm_puppet','sm_puppet_count',),
 				                              'wordwrap': code in ('sm_puppet',),
 				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
@@ -220,7 +226,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                'audio_offset', 'description', 'screenplay', 'shortname', 'title',
+		                'screenplay', 'shortname',
 		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
 		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
@@ -276,7 +282,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('xsheet', 'shoot'):
+			if self.projectname=='solan2' and step not in ('shoot','convert'):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True

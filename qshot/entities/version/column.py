@@ -307,15 +307,18 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 
 def _get_master_icon(step):
-	if step in ('layout','block','anim'):
-		icon = qicons.gui.checkbox_12_grey
+	#if step in ('layout','block','anim'):
+	#	icon = qicons.gui.checkbox_12_grey
+	if step in ('','none',None):
+		icon = qicons.gui.transparent
 	elif step in ('light','render'):
 		icon = qicons.gui.checkbox_12_blue
 	elif step == 'comp':
 		icon = qicons.gui.checkbox_12_green
 	else:
-		icon = qicons.gui.transparent
+		icon = qicons.gui.checkbox_12_grey
 	return icon
+
 
 class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 	_icons = {}

@@ -94,10 +94,12 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_go_to_project = pyqtSignal(object, bool)
 	signal_command = pyqtSignal(str, dict)
 
-	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_DATA          = QtCore.pyqtSignal(object, object, list)
+	signal_after_view_selection_changed_DATA    = QtCore.pyqtSignal(object, object, list)
 	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_VIEW          = QtCore.pyqtSignal(object)
+	signal_after_view_selection_changed_VIEW    = QtCore.pyqtSignal(object)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
 	signal_data_loaded = pyqtSignal(list)
 
@@ -746,13 +748,13 @@ class EntityPage(object):
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
-			self.CONTROLLER.signal_selectionChanged.connect(
-			    self._on_grid_selection_changed)
 			if CONFIG.EMIT_DATA:
-				self.CONTROLLER.signal_selectionChanged.connect(
-				    lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
-				self.CONTROLLER.signal_afterSelectionChanged.connect(
-				    lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
+				self.CONTROLLER.signal_selectionChanged_DATA.connect(
+				    self._on_grid_selection_changed_DATA)
+				self.CONTROLLER.signal_selectionChanged_DATA.connect(
+				    lambda *x: self.widget.signal_view_selection_changed_DATA.emit(self, *x))
+				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+				    lambda *x: self.widget.signal_after_view_selection_changed_DATA.emit(self, *x))
 			if CONFIG.EMIT_INDEXES:
 				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
 				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
@@ -764,11 +766,11 @@ class EntityPage(object):
 
 			# selection changed slots in this class
 			if CONFIG.EMIT_DATA:
-				self.CONTROLLER.signal_afterSelectionChanged.connect(
-				    self._after_grid_selection_changed)
+				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+				    self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
-				self._after_grid_selection_changed)
+				self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
@@ -960,9 +962,9 @@ class EntityPage(object):
 		self.__debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 
-		import qshot.api.task as task
+		import qshot.api.task as api_task
 		kwargs = {str(key): value}
-		tasks = task.create_or_update(step, entities, **kwargs)
+		tasks = api_task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 
 		if CONFIG.INJECT:
@@ -976,10 +978,10 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.BusyCursor)
 		assert isinstance(values, dict)
 
-		import qshot.api.task as task
+		import qshot.api.task as api_task
 		for k, v in values.items():
 			values[str(k)] = v
-		task.create_or_update(step, entities, **values)
+		api_task.create_or_update(step, entities, **values)
 
 		self.GRID.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -1144,13 +1146,13 @@ class EntityPage(object):
 		return
 
 
-	def _on_grid_selection_changed(self, view, rows):
-		self.__debug('_on_grid_selection_changed start')
+	def _on_grid_selection_changed_DATA(self, view, rows):
+		self.__debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible():
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__debug('call self.details.set_values')
 			self.details.set_values([r.sourcedata for r in rows])
-		self.__debug('_on_grid_selection_changed done')
+		self.__debug('_on_grid_selection_changed_DATA done')
 
 
 	def set_load_id(self):
@@ -1167,8 +1169,8 @@ class EntityPage(object):
 		                                       time.time())
 
 
-	def _after_grid_selection_changed(self, view, rows):
-		self.__debug('_after_grid_selection_changed start')
+	def _after_grid_selection_changed_DATA(self, view, rows):
+		self.__debug('_after_grid_selection_changed_DATA start')
 		self.set_load_id()
 
 		if self.sub_tabs:
@@ -1192,7 +1194,7 @@ class EntityPage(object):
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
 			                                        self.page_type,
 			                                        sourcedata)
-		self.__debug('_after_grid_selection_changed done')
+		self.__debug('_after_grid_selection_changed_DATA done')
 
 		if hasattr(self, 'PARENT_DETAILS_PAGE') \
 		   and not self.config_page['main_area_tabs_for_fucks_sake']:
@@ -1531,6 +1533,11 @@ class EntityPage(object):
 							              bugfixwhore = None,
 							              MULTI_SAVE = True)
 
+		elif what=='save_multiple_sep2014':
+			import qshot.scratch
+			reload(qshot.scratch)
+			qshot.scratch.save_multiple_sep2014(self, **args)
+
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
@@ -1539,15 +1546,6 @@ class EntityPage(object):
 		elif what == 'show_qtake__called_from_takepage':
 			# BUG 3920: signal isnt passed upstairs when called from subtab
 			self.show_qtake()
-
-##			from qshot.entities.take.page.take_actions import resolve_args_when_called_from_takepage_hack
-##			shot, take = resolve_args_when_called_from_takepage_hack(self)
-##			if (shot,take) == (None,None):
-##				return
-##			self.widget.signal_command.emit('show_qtake',
-##			                                {'shot_record': shot,
-##			                                 'load_take': take,
-##			                                 'hello': 'w30iwp'})
 
 		elif what == 'show_qtake__selected_shot':
 			slected = self.get_selected_entities()
@@ -1628,18 +1626,6 @@ class EntityPage(object):
 			reload(thumbnail_scratch)
 			thumbnail_scratch.clear_filmstrip(self, entities)
 
-##		if 'rotate' in what:
-##			degrees = 90
-##			if what=='rotate_minus_90':
-##				degrees = -90
-##			if what=='rotate_180':
-##				degrees = -90
-##			entities = self.get_selected_entities()
-##			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-##			print 'RELOAD thumbnail_scratch'
-##			reload(thumbnail_scratch)
-##			thumbnail_scratch.refresh_thumbnails(self, entities, fit, rotate=-90)
-
 		elif what=='refresh':
 			self.cmd_refresh_thumbnails()
 
@@ -1693,7 +1679,7 @@ class EntityPage(object):
 			for r in rows:
 				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
 				                                r.sourcedata['code']))
-		
+
 		elif self.page_type == 'Take':
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
@@ -1701,12 +1687,12 @@ class EntityPage(object):
 				takedata = r.sourcedata
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
 				if takedata['local_shoot'] and not takedata['moved']:
-					# SOLAN LOCAL_SHOOTING GENIUS HACK					
+					# SOLAN LOCAL_SHOOTING GENIUS HACK
 					from socket import gethostname
 					if gethostname().lower() != takedata['machine'].lower():
 						takedir = r'\\%s%s' % (takedata['machine'], takedir[2:].replace('/', '\\'))
 				paths.append(takedir)
-				
+
 		else:
 			paths = [r.sourcedata['path_root'] for r in rows]
 			paths = [p for p in paths if p]

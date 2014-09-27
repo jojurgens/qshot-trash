@@ -2,7 +2,7 @@
 # -*- coding: utf-8-*-
 
 from qshot import Path, odict
-text = Path(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\projects\solan\data\filmtracker_animatable_props.csv").read()
+text = Path(r"C:\qvisten_pipeline\qshot-dev\qshot\projects\solan\filmtracker\data\filmtracker_animatable_props.csv").read()
 lines = text.strip().split('\n')
 data = []
 
@@ -22,7 +22,10 @@ for n, line in enumerate(lines):
 		props = ', '.join(props.split('@'))
 		SHOT = shots.get(code)
 		if SHOT:
-			SHOT.sm_prop_anim = props
+			if SHOT.sm_prop_anim != props:
+				SHOT.sm_prop_anim = props
+				print SHOT, props
+
 ##			print SHOT, props
 ##			api_note.create(
 ##				subject = 'Animatable Props',

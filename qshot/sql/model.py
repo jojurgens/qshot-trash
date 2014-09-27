@@ -24,6 +24,7 @@ def commit():
 	_b.EntityBase.commit()
 
 def _local_paths_hack(key, data):
+	return data	 # oh man
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
 		from qshot.config import FEATURE, COMMERCIAL
 		if data[key]:
@@ -514,6 +515,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	edit_out  = sq.Column(sq.Integer, nullable=True)
 	fps       = sq.Column(sq.Integer, nullable=True)
 
+
 	aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	#scale        = sq.Column(sq.Float, nullable=True)
 	#published    = sq.Column(sq.String(128), nullable=True)
@@ -561,6 +563,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sched_date        = sq.Column(sq.DateTime)
 	sched_anim        = sq.Column(sq.String(32))
 	sched_anim        = sq.Column(sq.String(32))
+
+	shoot_started      = sq.Column(sq.DateTime)
+	shoot_approved     = sq.Column(sq.DateTime)
+	shoot_finished     = sq.Column(sq.DateTime)
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -944,6 +950,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	shutter       = sq.Column(sq.String(32)) # 'shutterSpeed',
 	camera_motion = sq.Column(sq.String(32)) # 'cameraMotion',
 	aspect        = sq.Column(sq.Float)
+	rotate        = sq.Column(sq.Integer)
 	#pushin       = sq.Column(sq.Float) # 'pushIn',
 	#fps          = sq.Column(sq.Integer)
 	#omit         = sq.Column(sq.Integer)

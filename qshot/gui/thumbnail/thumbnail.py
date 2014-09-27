@@ -633,7 +633,7 @@ if __name__=='__main__':
 	m.Shot.commit()
 """
 
-def save_thumbnail(self, entity_type, id=None, source='', fit='width',
+def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
                    widget=None, target_width=320, target_height=320,
                    ENTITY=None, format='',
                    thumbnail_data=None, save_to_database=True,
@@ -647,7 +647,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 		                             entity_type=entity_type,
 		                             entity_id=id,
 		                             source=source,
-		                             fit=fit,
+		                             fit=fit, rotate=rotate,
 		                             target_width=target_width,
 		                             target_height=target_height,
 		                             format=format,
@@ -707,7 +707,9 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 	# HANDLE FFMPEG CRASH HERE?
 	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
                                                   width, height, fill=entity_type=='User',
-                                                  target_width=target_width, target_height=target_height)
+                                                  target_width=target_width,
+	                                              target_height=target_height,
+	                                              rotate=rotate)
 
 	if not convert:
 		return

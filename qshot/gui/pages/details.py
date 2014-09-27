@@ -558,6 +558,11 @@ class Details(QtGui.QWidget):
 		if what=='save_multiple':
 			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
+		else:
+			#def pass_on_command(what, args):
+			#	print 'gloriously hacky'
+			# kick all signals upstairs, except qtake, which somehow goes another way
+			self.DADDY.widget.signal_command.emit(what, args)
 
 DetailsTab = Details
 
@@ -907,11 +912,12 @@ class Form(_FormBase):
 		self.clear()
 
 		if self.DADDY.config_page['projectname'] in ('solan2_animatic2',
-		                                'solan2_animatic3','solan2_animatic35'):
+		                                'solan2_animatic3','solan2_animatic35')\
+		   or 'qshot-dev' in  __file__:
 			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
 			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
 			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
-		elif self.DADDY.config_page['projectname']=='solan2_animatic4':
+		if self.DADDY.config_page['projectname']=='solan2_animatic4':
 			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
 			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
@@ -942,7 +948,8 @@ class Form(_FormBase):
 		self.gui.layers_to_shoot.setMaximumHeight(90)
 		if hasattr(self.gui, 'solan_2_warning'):
 			self.gui.solan_2_warning.hide()
-		self.gui.f_sm_passes.hide()
+		if 'qshot-dev' not in __file__:
+			self.gui.f_sm_passes.hide()
 
 		if UI3:
 			self.gui.shitScroll.hide()

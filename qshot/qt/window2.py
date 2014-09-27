@@ -139,6 +139,8 @@ class MainWindow(QtGui.QMainWindow):
 		settings.endGroup()
 		return settings
 
+
+
 	def showInformation(self, title, message):
 		QtGui.QMessageBox.information(self, title,  message,
 		                              QtGui.QMessageBox.Ok)

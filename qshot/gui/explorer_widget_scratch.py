@@ -13,6 +13,8 @@ if 1:
 			what = self.what
 			if not what:
 				what='shot_dir'
+		if what=='shot_dir' and what not in self.toolbar.buttons and 'shotdir' in self.toolbar.buttons:
+			what = 'shotdir'
 		self.toolbar.buttons[what].setChecked(True)
 
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
@@ -112,9 +114,9 @@ if 1:
 		return self.chdir(path)
 
 	def set_take(self, what, data, step=''):
-		#path = data[0]['path_root']
-		path = 'N:/solan2/' + data[0]['path_base']
-		return self.chdir(path)
+		import qshot.programs.dragon.paths as take_paths
+		paths = take_paths.get_paths(**data[0])
+		return self.chdir(paths['take_dir'])
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):

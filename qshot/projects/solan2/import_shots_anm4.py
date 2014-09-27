@@ -299,11 +299,11 @@ if __name__=='__main__':
 	if not new_seqs:
 		raw_input('Press any key to continue')
 		sys.exit(0)
-	raw_input('Press any key to continue')
+
 	seq
 
 	for seq in new_seqs:
-		if seq == 'q020.0':
+		if seq in ('q020.0','q082.0','q083.0'):
 			continue
 		print seq
 		import_sequence(seq, overwrite_data=True)

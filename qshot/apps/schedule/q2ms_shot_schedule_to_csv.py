@@ -9,13 +9,20 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+import datetime
 from qshot.config_tasks import STEPS3
 import qshot.lib.helpers as h
 from qconfig.naming import shotnum
 from qshot.api._base import resolve_user
 from qshot.sql.model import Shot, User
 
+IGNORE_STEPS = ('vfx','fx','render') # set to () if ignore nothing
+"""
+this no good rtight now
+UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
+## uncomment the next line if you DONt want to limit by date
+#UPDATED_AFTER = None
+"""
 def qshot_2_ms():
 	##steps = ['layout','block','anim','light']
 	##Stepss = map(Step, steps)
@@ -49,7 +56,7 @@ def qshot_2_ms():
 	for key in sorted(seqStepUsr_shots.keys()):
 		lines = []
 		(seqname, step) = key
-		if step in ('vfx','fx','render'):
+		if step in IGNORE_STEPS:
 			continue
 		if len(seqStepUsr_shots[key])==1:
 			# single entry for this seq
@@ -106,7 +113,7 @@ def qshot_2_ms():
 		else:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 
-	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\Status\tAll Statuses']
+	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\tStatus\tAll Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
 		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
 			for num in sorted(seq_steps_sorted[seqname][step]):

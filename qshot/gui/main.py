@@ -254,9 +254,12 @@ class QshotWindow(qtwindow.MainWindow):
 		if CONFIG.EMIT_INDEXES:
 			self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changed_INDEXES)
 			self.pages.signal_after_view_selection_changed_INDEXES.connect(self.on_after_selection_changed_INDEXES)
-		else:
-			self.pages.signal_view_selection_changed.connect(self.on_view_selection_changed)
-			self.pages.signal_after_view_selection_changed.connect(self.on_after_selection_changed)
+		if CONFIG.EMIT_DATA:
+			self.pages.signal_view_selection_changed_DATA.connect(self.on_view_selection_changed_DATA)
+			self.pages.signal_after_view_selection_changed_DATA.connect(self.on_after_selection_changed_DATA)
+		if CONFIG.EMIT_VIEW:
+			self.pages.signal_view_selection_changed_VIEW.connect(self.on_view_selection_changed_VIEW)
+			self.pages.signal_after_view_selection_changed_VIEW.connect(self.on_after_selection_changed_VIEW)
 
 		self.pages.signal_data_loaded.connect(self._on_data_loaded)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
@@ -723,21 +726,26 @@ class QshotWindow(qtwindow.MainWindow):
 		html += '</table>'
 		self.textWindow('Help', html, font='')
 
+	def on_view_selection_changed_VIEW(self, page, view, selected):
+		self.__debug('on_view_selection_changed_VIEW()')
+		self.statusbar_contents.set_info('', page) #
 
-	if CONFIG.EMIT_INDEXES:
-		def on_view_selection_changed_INDEXES(self, page, view, selected):
-			self.__debug('on_view_selection_changed_INDEXES()')
-			self.statusbar_contents.set_info('', page) #
+	def on_after_selection_changed_VIEW(self, page, view, selected):
+		self
 
-		def on_after_selection_changed_INDEXES(self, page, view, selected):
-			self
-	else:
-		def on_view_selection_changed(self, page, view, selected):
-			self.__debug('on_view_selection_changed()')
-			self.statusbar_contents.set_info('', page) #
+	def on_view_selection_changed_DATA(self, page, view, selected):
+		self.__debug('on_view_selection_changed()')
+		self.statusbar_contents.set_info('', page) #
 
-		def on_after_selection_changed(self, page, view, selected):
-			self
+	def on_after_selection_changed_DATA(self, page, view, selected):
+		self
+
+	def on_view_selection_changed_INDEXES(self, page, view, selected):
+		self.__debug('on_view_selection_changed_INDEXES()')
+		self.statusbar_contents.set_info('', page) #
+
+	def on_after_selection_changed_INDEXES(self, page, view, selected):
+		self
 
 	#---------------------------------------------------------------------------
 
@@ -766,19 +774,34 @@ class QshotWindow(qtwindow.MainWindow):
 			import weakref
 			self.CHILD_WINDOWS_this_is_it_FUCK_YEAH.append(weakref.proxy(gui))
 
-		if what == 'shoot_finished':
+		elif what in ('after_take_edited',
+		              'after_shoot_finished','after_shoot_approved'):
 			import qshot.scratch
 			reload(qshot.scratch)
-			qshot.scratch.finish_shoot(self, args)
+			qshot.scratch.after_shoot_finished(self)
 
-		if what == 'jump_to':
-			page = self.set_page(self.project, 'Shot',
-				                 set_project=True,
-				                 processEvents=False,
-				                 clear=True)
+##		elif what == 'after_shoot_approved':
+##			import qshot.scratch
+##			reload(qshot.scratch)
+##			qshot.scratch.approve_shoot(self, args)
+
+		elif what == 'jump_to':
+			if self.current_page().page_type == 'Shot':
+				page = self.current_page()
+			else:
+				page = self.set_page(self.project, 'Shot',
+					                 set_project=True,
+					                 processEvents=False,
+					                 clear=True)
 			#page.set_sequence(args)
 			# dirty hack, make this a proper method on shotpage
 			seqs = [q for q in args['sequences']]
+			for code, box in page.sidebar.boxes.items():
+				box.clear_selection(blockSignals=True)
+				#if code != 'seqlist':
+				# haha,shouldnt happen here
+				page.sidebar.accordions[code].setShowClearButton(code == 'seqlist', repaint=True)
+
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
 			QtGui.QApplication.processEvents()
@@ -847,8 +870,15 @@ class Config(DictMixin):
 			self._saved_settings = {}
 			return
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
 		settings = {}
+		qsettings = QtCore.QSettings(*qshot.__id__)
+# why dosnt this work
+##		if not qsettings.allKeys():
+##			try:
+##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
+##				settings['_settings_copied_from'] = qshot.__id_previous__
+##			except:
+##				print 'Failed to copy old settings'
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
@@ -867,8 +897,8 @@ class Config(DictMixin):
 					figure_out_goddamn_crash(k, v, depth+4)
 		figure_out_goddamn_crash(None, settings)
 		"""
-		if not settings:
-			self._copy_settings_from_previous(settings)
+##		if not settings:
+##			settings = self._copy_settings_from_previous(settings)
 
 		try:
 			if settings.get('last_version_used').split(' ')[0] != qshot.__doc_version__:
@@ -895,18 +925,21 @@ class Config(DictMixin):
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
-	def _copy_settings_from_previous(self, settings):
-		'''When launching a new version for the first time, copy over settings
-		from previously used one (if any). Do not copy grid settings, since
-		that just lead to a world of pain if columns have been added or removed.
-
-		TODO: Some way of counting columns, to detect if columms have changed.
-		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
-		previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
-		for k in dict((k, previous_qsettings.value(k)) \
-	                             for k in previous_qsettings.allKeys()):
-			if not k.startswith('views:'):
-				settings[k] = previous_qsettings.value(k)
+##	def _copy_settings_from_previous(self, settings):
+##		'''When launching a new version for the first time, copy over settings
+##		from previously used one (if any). Do not copy grid settings, since
+##		that just lead to a world of pain if columns have been added or removed.
+##
+##		TODO: Some way of counting columns, to detect if columms have changed.
+##		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
+##		previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
+##		for k in dict((k, previous_qsettings.value(k)) \
+##	                             for k in previous_qsettings.allKeys()):
+##			settings[k] = previous_qsettings.value(k)
+##			#if not k.startswith('views:'):
+##			#	settings[k] = previous_qsettings.value(k)
+##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
+##		return settings
 
 	# GODAMN gui crashes in WingIde, and NOT standalone.
 	# Something to do with QSettings. Leave it for another day/
@@ -993,10 +1026,16 @@ class Config(DictMixin):
 		import qshot.gui.main_pages as main_pages
 		for page_type in main_pages.PageManager.pages:
 			self.pages.setdefault(page_type, {})
+
 		if 'quicktime_in_rv' not in self.playback:
 			self.playback['quicktime_in_rv'] = True
 		if 'session_beta' not in self.playback:
 			self.playback['session_beta'] = True
+		if 'take_version' not in self.playback:
+			self.playback['take_version'] = '1k'
+		if 'matte' not in self.playback:
+			self.playback['matte'] = (None,None)
+			#self.playback['matte_opacity'] = 1
 
 		if 'quicktime' not in self.playback:
 			self.playback['quicktime'] = {

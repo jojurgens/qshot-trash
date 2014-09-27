@@ -20,6 +20,7 @@ import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
+import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
@@ -100,7 +101,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
 	# inside Dragon with virtual, held and hidden frames
-	#of 'takedir' in takedata
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
 	if TAKE.local_shoot and not TAKE.moved:
@@ -119,8 +119,17 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# todo: Just get the version first, then use that count
 	DATA['length_real'] = len(files_fullres)
 
-	if not TAKE.status or TAKE.status in ('wtg','rdy','Planned'): # set status if it isnt set
-		DATA['status']  = ['rdy','ip'][TAKE.length_real > 0]
+	#228b status
+	if TAKE.status in (None,'','wtg','rdy','Planned'): # set status if it isnt set
+		status = ['rdy','ip'][DATA['length_real'] > 0]
+		# this ALWAYS commits!
+		if 'qshot-dev' in __file__:
+			take_commands.set_take_status(TAKE, status, shot=shot)
+		else:
+			try:
+				take_commands.set_take_status(TAKE, status, shot=shot)
+			except:
+				DATA['status'] = status
 
 	_log_dict(2, DATA, vrb)
 
@@ -147,6 +156,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	except:
 		pass
 	return TAKE
+
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
@@ -197,7 +207,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 ##		DATA.update({'iso':      cam['ISO'],
 ##			         'shutter':  cam['Shutter Speed'],
-##			         'image_quality': cam['Image Quality']})
+##			         'image_quality': cam['Image Quality']}) # push down
 		DATA['image_quality'] = cam['Image Quality']
 
 		if dconfig.DRAGON_SET_APERTURE:

@@ -52,9 +52,9 @@ class ColumnConfig(ColumnConfig):
 ##		    ('has_dialogue',  '',              'bool',  True,   {'hidden': not SOLAN2}),
 
 		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
-			('created_at',     'Created on',   'str',      False, {'hidden': True, 'auditing':True}),
+			('created_at',     'Created on',   'date',     False, {'hidden': True, 'auditing':True}),
 			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True, 'auditing':True}),
-			('updated_at',     'Updated on',   'str',      False, {'hidden': True, 'auditing':True}),
+			('updated_at',     'Updated on',   'date',     False, {'hidden': True, 'auditing':True}),
 
 		    ('path_root',      'Root Folder',   'str',      False, {}),
 		    ('path_base',      'Maya File',     'str',      False, {})

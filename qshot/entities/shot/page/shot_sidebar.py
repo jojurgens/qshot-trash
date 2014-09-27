@@ -70,7 +70,7 @@ class SideBar(sidebar.SideBar):
 		box_order = self._settings.get('box_order') or boxes.keys()
 		for box in boxes.keys():
 			if box not in box_order:
-				box_order.insert(1, box)
+				box_order.insert(0, box)
 
 		for code in box_order:
 			if code in boxes:
@@ -93,6 +93,7 @@ class SideBar(sidebar.SideBar):
 
 		if code == 'quickfilters':
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
+			box.signal_change_task_status.connect(self._change_task_status)
 		if code == 'seqlist':
 			box = Box_SeqList(self, self.page_type,
 			                  self._projectname,
@@ -140,6 +141,10 @@ class SideBar(sidebar.SideBar):
 		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
 		if url!='date_search':
 			self._emit_filters_changed()
+
+	def _change_task_status(self, status):
+		self.boxes['tasks'].set_values('shoot', None, status)
+		self._emit_filters_changed()
 
 	def _setup_custom_search_widgets(self):
 
@@ -327,10 +332,13 @@ class Box_SeqList(sidebar.Box):
 			self.content.entitylist_selection_changed.emit([])
 ##		self.signal_box2_is_dirty.emit(True)
 
-	def clear_selection(self, *x):
+	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
 		self.__debug('')
+		if whateverArgumentTestThis is not None:
+			whateverArgumentTestThis # breakpoint
 		self.content.clearSelection()
-		self.content.entitylist_selection_changed.emit([])
+		if not blockSignals:
+			self.content.entitylist_selection_changed.emit([])
 ##		self.signal_box2_is_dirty.emit(False)
 
 	def has_filters(self):
@@ -395,7 +403,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		for code, label, data in [
 		    ('location',     'Set',         dconfig.SETS),
 		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
-		    #('NOT_PUPPET',   'Not Puppet',      dconfig.PUPPETS_ONLY),
+		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
 		    ('sm_puppet_count', 'Pup. Count',map(str, range(1,15))),
 		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
 		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
@@ -800,7 +808,7 @@ class DateEdit(QtGui.QDateEdit):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
-	#signal_change_task_status = QtCore.Signal(str)
+	signal_change_task_status = QtCore.Signal(list)
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
 		self.date_filter = None
@@ -831,16 +839,16 @@ class SolanQuickLinks(sidebar_box2.Box):
 		BUTTON = True
 		if BUTTON:
 			b = self.status_ip = QtGui.QPushButton('Shooting')
-			b.setEnabled(False)
+			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(lambda *x: self._on_status_changed('ip'))
+			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
 			b.setIcon(qicons2.shotgun.ip.getQIcon())
 			firstRow.addWidget(b)
 
 			b = self.status_apr_fin = QtGui.QPushButton('Apr/Final')
-			b.setEnabled(False)
+			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(lambda *x: self._on_status_changed('apr/final'))
+			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
 			b.setIcon(qicons2.qshot.sg_task.getQIcon())
 			firstRow.addWidget(b)
 
@@ -856,13 +864,24 @@ class SolanQuickLinks(sidebar_box2.Box):
 			firstRow.addWidget(cb)
 			cb.setStyleSheet(CHECKBOX)
 
-	def _on_status_changed(self, *x):
-		self.status = []
+	def _on_status_buttons_clicked(self, *x):
+		statuses = []
 		if self.status_ip.isChecked():
-			self.status = ['ip']
+			statuses.extend(['ip','hld'])
 		if self.status_apr_fin.isChecked():
-			self.status.extend(['apr','fin'])
-		self.signal_box2_changed.emit(object)
+			statuses.extend(['apr','fin'])
+		self.signal_change_task_status.emit(statuses)
+
+	#def _set_taskfilters(self, what):
+
+
+##	def _on_status_changed(self, *x):
+##		self.status = []
+##		if self.status_ip.isChecked():
+##			self.status = ['ip']
+##		if self.status_apr_fin.isChecked():
+##			self.status.extend(['apr','fin'])
+##		self.signal_box2_changed.emit(object)
 
 
 	def _biild_unit_combo(self):
@@ -932,6 +951,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 	def on_label_clicked(self, url):
 		if self.date_filter == url:
+			# disable filter when user clicks same label second time
 			url = None
 		self.date_filter = url
 		for code, label in self.labels.items():
