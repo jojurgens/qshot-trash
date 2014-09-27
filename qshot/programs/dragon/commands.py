@@ -223,13 +223,13 @@ def finish_shoot(shot, widget=None):
 	for t in takes:
 		if not t.layer and not t.takenum: # planned takes hack
 			continue
-		if t.status in (None,'','wtg','rdy'):
-			message = ('At least one take has no status or is  currently set to Ready. \n'
-			           'Please make sure all takes are set to In Progress, Approved, \n'
-			           'Rejected or Omit before continuing')
-			QtGui.QMessageBox.critical(widget, 'Status Error', message,
-			                           QtGui.QMessageBox.Ok)
-			return
+##		if t.status in (None,'','wtg','rdy'):
+##			message = ('At least one take has no status or is  currently set to Ready. \n'
+##			           'Please make sure all takes are set to In Progress, Approved, \n'
+##			           'Rejected or Omit before continuing')
+##			QtGui.QMessageBox.critical(widget, 'Status Error', message,
+##			                           QtGui.QMessageBox.Ok)
+##			return
 
 		if t.status not in ('omt','rej'):
 			t.status = 'Shoot Done'

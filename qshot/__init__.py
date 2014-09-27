@@ -5,7 +5,8 @@ import socket as _socket
 HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':#or 'qshot-dev' in __file__:
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2' \
+   and HOSTNAME!='sm05':#or 'qshot-dev' in __file__:
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'

@@ -428,7 +428,7 @@ def set_webviewBABY(self, rows):
 			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
 
 		elif rows and self.projectname=='solan2':
-			movie_path = FEATURE+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' % (rows[0]['seqname'], rows[0]['code'])
+			movie_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 		elif rows and self.projectname=='solan2_animatic35':
 			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"

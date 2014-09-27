@@ -137,8 +137,7 @@ class MainWindow(QtGui.QMainWindow):
 			self.restoreGeometry(settings.value('geometry', None))
 			self.restoreState(settings.value('state', 1))
 		settings.endGroup()
-
-
+		return settings
 
 	def showInformation(self, title, message):
 		QtGui.QMessageBox.information(self, title,  message,
