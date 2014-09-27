@@ -1,3 +1,6 @@
+from socket import gethostname
+HOSTNAME = gethostname().lower()
+
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.config as QCONFIG
@@ -56,7 +59,15 @@ if 1:
 		pixmap, clipRect = None, None
 		if is_filmstrip:
 			frameWidth = 320
-			pixmap = QtGui.QPixmap(filmstrip['path']%frameWidth)
+			filmstrip_path = filmstrip['path']
+			if HOSTNAME == 'stasjson70':
+				filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
+				                                        'D:/sync/S/pipeline/qshot_storage')
+			elif HOSTNAME == 'qlap01':
+				filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
+				                                        'C:/qvisten_pipeline/qshot_storage')
+
+			pixmap = QtGui.QPixmap(filmstrip_path % frameWidth)
 
 			'''Figure out scale and offset amount in order to show the correct
 			filmstrip frame. Note that we *first* crop the image, *then* scale it'''
@@ -108,12 +119,19 @@ if 1:
 				else:
 					thumbOrigHeight = 111
 			# end of thumbnail size getting
+			thumbnail_path = thumbnail['path']
+			if HOSTNAME == 'stasjson70':
+				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+				                                        'D:/sync/S/pipeline/qshot_storage')
+			elif HOSTNAME == 'qlap01':
+				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+				                                        'C:/qvisten_pipeline/qshot_storage')
 
-			if thumbnail['path']:
-				if '%' in thumbnail['path']:
-					pixmap = QtGui.QPixmap(thumbnail['path'] % thumbOrigWidth)
+			if thumbnail_path:
+				if '%' in thumbnail_path:
+					pixmap = QtGui.QPixmap(thumbnail_path % thumbOrigWidth)
 				else:
-					pixmap = QtGui.QPixmap(thumbnail['path'])
+					pixmap = QtGui.QPixmap(thumbnail_path)
 				thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
 				if thumbnail['imageHeight']==0:
 					return
