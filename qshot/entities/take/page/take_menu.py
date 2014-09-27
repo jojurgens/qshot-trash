@@ -42,6 +42,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Refresh Take Data',
 		                self.scan_scene,
 		                icon = qicons2.actions.search)
+		self.makeAction('Refresh Thumbnail',
+		                self.refresh_thumbnails,
+		                icon = qicons.gui.thumbnail_refresh)
 		self.addSeparator()
 
 	def get_paths(self):
@@ -70,11 +73,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
 		for t in self.selected:
-##			d = t.sourcedata
-##			if d['local_shoot'] and d['machine'] != gethostname():
-##				QtGui.QMessageBox.critical(self, 'Local shoot',
-##				                           'Cannott refresh blablabla\,
-##		                           QtGui.QMessageBox.Ok)
+			scan.scan_takedir(t.sourcedata,
+			                  refresh_thumbnail=False)
+			self.signal__reload_data.emit()
+
+	def refresh_thumbnails(self, *x):
+		import qshot.programs.dragon.scan_scene as scan
+		reload(scan)
+		for t in self.selected:
 			scan.scan_takedir(t.sourcedata,
 			                  refresh_thumbnail=True)
 			self.signal__reload_data.emit()
