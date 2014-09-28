@@ -579,8 +579,8 @@ def solan_klalal():
 
 
 if __name__=='__main__':
-	solan_klalal()
-	solan_puppet_count()
+	#solan_klalal()
+	#solan_puppet_count()
 	task_set_thumbnail_asset()
 	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 	note_set_thumbnail()

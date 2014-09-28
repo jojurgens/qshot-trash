@@ -257,7 +257,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 
 def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False):
+                 start_time=0, verbosity=3, local_shoot=None):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -265,8 +265,8 @@ def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
 	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 	paths = take_paths.get_paths(**takedata)
 	exposure_dir = paths['exposure_dir']
-	if '/qvisten' in exposure_dir.lower():
-		exposure_dir = 'N:/' + exposure_dir[10:]
+	#if '/qvisten' in exposure_dir.lower():
+	#	exposure_dir = 'N:/' + exposure_dir[10:]
 	db_versions = _create_version(project, shot, TAKE, takedata,
 	                              paths['exposure_dir'].replace('C:/qvisten/','N:/').replace('C:/qvisten/','N:/')+'_exr',
 	                              'resize',vrb, st)
@@ -368,6 +368,9 @@ logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
 if __name__=='__main__':
+	print sys.argv
 	from qshot.sql.model import Take
-	take = Take.find_one(Take.projectname=='solan2', Take.code=='q009.0_s020.0_anim1_t1')
-	scan_convertdir(take, GET_RESIZED=True)
+	projectname, takename, x = sys.argv[1:]
+	take = Take.find_one(Take.projectname==projectname,
+	                     Take.code==takename)
+	scan_convertdir(take)

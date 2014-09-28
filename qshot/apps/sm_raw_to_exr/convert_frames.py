@@ -24,8 +24,8 @@ def submit_exr_job(take, frame_path):
 		    'priority':      20,
 		    'prod_show':     'solan2',
 		    'label':         UUID,
-		    #'omithosts':     OMIT_HOSTS,
-	        'hosts': 'rb25,Stasjon78',
+		    'omithosts':     OMIT_HOSTS,
+	        #'hosts': 'rb25,Stasjon78',
 		    'reservations':  'host.processors=1+',
 		    'package' : {
 		        'cmdline':        str(CONVERT_FRAME_SCRIPT + ' ' + frame_path),
@@ -119,24 +119,47 @@ def submmit_jpeg(take_name, exr_path, jpeg_path, dependency=None):
 	job_mov = qb.submit(args)[0]
 	return job_mov
 
+def submit_qshot(projectname, shotname, step='resize', dependency=None):
+	cmdline = (r'"s:\pipeline\qscripts\qshot\qshot_2_2_9_b\qshot\programs\dragon\scan_scene.py" '
+	           '{projectname} {shotname}').format(**locals())
 
+	args = {
+		'name': str('solan2: convert '+shotname+' qshot'),
+		'cpus': 1,
+	    'agenda_timeout': 60,
+	    'retrysubjob':    5,
+	    'retrywork':      5,
+		'prototype': 'cmdline',
+		'priority': 25,
+	    'omithosts': OMIT_HOSTS,
+		'package': { 'cmdline': str(cmdline),
+	                '-v': 1,  # verbose
+		            'rangeExecution': 'individual'
+		        }}
+	if dependency:
+		args['dependency'] =  'link-complete-job-%s' % dependency
+	job_mov = qb.submit(args)[0]
+	return job_mov
 if __name__=='__main__':
 	from qshot.sql.model import Take
 	from qshot import Path
 	import qshot.programs.dragon.paths as take_paths
 
-	take = Take.find_one(Take.id==2739).extract()
+	take = Take.find_one(Take.id==sys.argv[1]).extract()
 	paths = take_paths.get_paths(**take)
 	raw_frame = paths['frame'].replace('%04d', 'QB_FRAME_NUMBER') % 'cr2'
 	raw_frame = Path(raw_frame.replace('C:/qvisten/','N:/'))
-	exr_job = submit_exr_job(take, raw_frame)
 
 	exr_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.exr'))
-	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
-	submit_movie(take['code'], exr_frame, movie_path, exr_job['id'])
 
 
 	jpeg_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
-	submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
+	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
+	exr_job = submit_exr_job(take, raw_frame)
+	mov_job = submit_movie(take['code'], exr_frame, movie_path, exr_job['id'])
+	jpg_job = submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
+	qsh_job = submit_qshot(take['projectname'], take['code'])
+	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']
+	time.sleep(1)

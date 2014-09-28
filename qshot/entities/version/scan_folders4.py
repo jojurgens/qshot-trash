@@ -686,7 +686,6 @@ def _VERSION_DROP_HACK_(shot, dropped):
 
 if __name__=='__main__':
 	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
-	#scan_shot(project, shot, step, create_thumbnails=False,
-	#         refresh_thumbnail=False, callback_before=None,
-	#         callback_after=None)
-	scan_shot('solan2', 'q009.0_s020.0', 'resize')
+	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
+	print 'scan_shot start'
+	scan_shot(*sys.argv[1:])
