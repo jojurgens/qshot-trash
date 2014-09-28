@@ -203,7 +203,6 @@ def	find_versions_on_disk(step,
 		if not render_subdirs:
 			return []
 
-
 		if isinstance(render_subdirs, basestring):
 			render_subdirs = [render_subdirs]
 		render_subdirs = map(Path, render_subdirs)
@@ -564,7 +563,7 @@ def scan_shot(project,
 
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
-	shot = api.resolve('Shot', shot, project=project)
+	shot = api.resolve('Shot', shot, project=project, joinedload=['versions'])
 	if not project:
 		project = shot.project
 
@@ -686,4 +685,8 @@ def _VERSION_DROP_HACK_(shot, dropped):
 
 
 if __name__=='__main__':
-	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
+	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
+	#scan_shot(project, shot, step, create_thumbnails=False,
+	#         refresh_thumbnail=False, callback_before=None,
+	#         callback_after=None)
+	scan_shot('solan2', 'q009.0_s020.0', 'resize')

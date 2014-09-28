@@ -230,11 +230,12 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 		return
 	frames = frames[:]
 	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-		if '/solan/' in frames[0]:
+		if '/solan/' in frames[0] or '_exr' in frames[0]:
 			for i,f in enumerate(frames):
 				# from 2103x1401
 				frames[i] = f+'[2103x1183+0+109]'
 		else:
+			# only if dragon ugly jpg
 			for i,f in enumerate(frames):
 				frames[i] = f+'[1056x594+0+55]'
 ##	elif 'knerten_02' in frames[0]: for i,f in enumerate(frames): frames[i] = f+'[1920x1080+64+28]'

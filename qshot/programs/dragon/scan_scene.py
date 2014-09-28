@@ -51,7 +51,7 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None):
+                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -92,6 +92,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            )
 
 	# read various camera related data from the take.xml file
+
 	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 
 	# TEMP X1 - refactor
@@ -255,8 +256,30 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			print 'xml decode error: %s' % repr(err)
 
 
+def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
+                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False):
+	vrb, st = verbosity, start_time
+	del(verbosity, start_time)
+
+	# CREATE TAKE if needed
+	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+	paths = take_paths.get_paths(**takedata)
+	exposure_dir = paths['exposure_dir']
+	if '/qvisten' in exposure_dir.lower():
+		exposure_dir = 'N:/' + exposure_dir[10:]
+	db_versions = _create_version(project, shot, TAKE, takedata,
+	                              paths['exposure_dir'].replace('C:/qvisten/','N:/').replace('C:/qvisten/','N:/')+'_exr',
+	                              'resize',vrb, st)
+
+	if db_versions:
+		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+	                      vrb, st, shot.rotate)
+	return TAKE
+
+
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
-                   verbosity=3, start_time=0):
+                    step='shoot',
+                    verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 	#exposure_dir = DIRHACK('exposure', takedata)
 
@@ -265,7 +288,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 ##		# dont need this, it's done above, ut maybe someone else is calling this? Dont think so
 ##		exposure_dir = r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\'))
 	import qshot.entities.version.scan_folders4 as scan
-	args = dict(step = 'shoot',
+	args = dict(step = step,
 	            render_subdirs = exposure_dir,
 	            metadata       = None,
 	            cut_in         = 1,
@@ -286,10 +309,10 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	# save versions on current shot
 	args = dict(projectdir = FEATURE+'solan2',
 	            versions_on_disk = versions_on_disk,
-	            name = TAKE.code+'_shoot',
-	            code = TAKE.code+'_shoot',
+	            name = TAKE.code+'_'+step,
+	            code = TAKE.code+'_'+step,
 	            layer = TAKE.layer,
-	            step = 'shoot',
+	            step = step,
 	            db_versions = TAKE.versions,
 	            project = project,
 	            shot = shot,
@@ -307,6 +330,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	if db_versions_new:
 		for v in db_versions_new:
 			v.add_to_session()
+		db_versions_new[0].commit()
 
 	return db_versions
 
@@ -343,38 +367,7 @@ import qshot.loggers as loggers
 logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
-
-
-
-##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
-##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s002-0\xsheet_q349.8_s002-0_X1',
-##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s003-0\xsheet_q349.8_s003-0_X1',
-##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
-##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
-##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
-##		takedata.update({
-##		    'layer': 'xsheet',
-##		    'takenum': 1,
-##		    'projectname': 'solan2',
-##		    'seqname': 'q349.8',
-##		    'shotname': takedata['name'][:13]
-##		})
 if __name__=='__main__':
-	start_time = time.time()
-
-	TM = time.time()
-	# r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
-
-	for pth in [r'N:\solan2\footage\q349.7\takes\q349-7_s001-0.dgn\q349-7_s001-0_Take_fitteTEST-t2\q349-7_s001-0_fitteTEST-t2_X1']:
-		start_time = time.time()
-		takedata = take_paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
-
-		scan_takedir(takedata, start_time=start_time)
-		print '\nDID TAKE in ',round(time.time()-start_time, 3)
-		takedata
-
-##if __name__=='__main__':
-##	start_time = time.time()
-##	from qshot.sql.model import Take
-##	take = Take.find_one(Take.code=='q002.0_s001.0_anim1_t5_x1')
-##	scan_takedir(take, start_time=start_time)
+	from qshot.sql.model import Take
+	take = Take.find_one(Take.projectname=='solan2', Take.code=='q009.0_s020.0_anim1_t1')
+	scan_convertdir(take, GET_RESIZED=True)
