@@ -49,7 +49,7 @@ CONFIG = _(
     status = _(
          default = _(
              Take = ['rdy', 'ip', 'rev', 'rej', 'apr', 'Shoot Done',
-                     'processing', 'converted', 'denoised', 'cleanup',
+                     'Resized', 'Denoised', 'cleanup',
                      'fin', 'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
@@ -211,7 +211,9 @@ STATUS_CODES_NAMES = [
 		('ign',  'Ignore'),
 		('vwd',  'Viewed'),
         ('urg',  'Urgent'),
-        ('shoot_done', 'Shoot Done')
+        ('shoot_done', 'Shoot Done'),
+        ('resized', 'Resized'),
+        ('denoised', 'Denoised')
 	]
 
 #-------------------------------------------------------------------------------

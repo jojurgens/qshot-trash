@@ -39,6 +39,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.setup_folder_actions()
+		self.makeAction('Convert',
+		                self.convert_take,
+		                icon = qicons2.qshot.processing)
+		self.addSeparator()
 		self.makeAction('Refresh Take Data',
 		                self.scan_scene,
 		                icon = qicons2.actions.search)
@@ -68,6 +72,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		ff(self, 'Open Main Take Folder', takedir,
 		   single_selection_only = False,
 		   icon = qicons2.apps.dragon_framefolder_16)
+		
+	def convert_take(self, *x):
+		self.parent().setCursor(Qt.BusyCursor)
+		self._singleShotTimer = QtCore.QTimer.singleShot(5000, 
+		                        lambda: self.parent().setCursor(Qt.ArrowCursor))
+		import qshot.apps.sm_raw_to_exr.convert_frames as conv
+		for sel in self.selected:
+			conv.main(sel.sourcedata['id'])
+		self.parent().setCursor(Qt.ArrowCursor)	
+		self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan

@@ -26,7 +26,7 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.sg_ip
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
-		elif code=='shoot_done':
+		elif code in ('shoot_done','denoised','resized'):
 			self.icon = _qicons.qshot.shoot_done
 			self.icon = _qicons.icons.very_happy
 			self.icon = _qicons.qshot.sg_task
@@ -44,7 +44,7 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':
 			self.icon = _qicons2.actions.kill
-		elif code in ('processing', 'converted', 'denoised', 'cleanup'):
+		elif code in ('cleanup',):
 			self.icon = _qicons2.qshot.processing
 		else:
 			self.icon = icon or _status_icons(code)

@@ -3,12 +3,26 @@ convert <dng-file> -define quantum:format=floating-point -define quantum:polarit
 convert <dng-file> -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -filter Lanczos2 -define filter:lobes=2 -define filter:blur=0.75 -filter Gaussian -distort resize 2103 >output.exr>
 """
 import sys, time, subprocess, uuid
+sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
 import apps.qube as qb
-from qrender import config as rconfig
+sys.path.pop(0)
+try:
+	from qrender import config as rconfig
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	from qrender import config as rconfig
+	
+if __name__=='__main__':
+	import os, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()	
 
 UUID = str(uuid.uuid1())
 CONVERT_FRAME_SCRIPT = "S:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/apps/sm_raw_to_exr/convert_frame.py "
-OMIT_HOSTS = 'rb25,Stasjon78,SM01,SM02,SM03,SM04,SM05,SM06,SMROOM,SMUNIT01,SMUNIT02,SMUNIT03,SMUNIT04,SMUNIT05,SMUNIT06,SMUNIT07,SMUNIT08,SMUNIT09,SMUNIT10,SMUNIT11,SMUNIT12,SMUNIT13,SMUNIT14'
+OMIT_HOSTS = 'rb25,Stasjon78,'
+HOSTS = 'SM01,SM02,SM03,SM04,SM05,SM06,SMROOM,SMUNIT01,SMUNIT02,SMUNIT03,SMUNIT04,SMUNIT05,SMUNIT06,SMUNIT07,SMUNIT08,SMUNIT09,SMUNIT10,SMUNIT11,SMUNIT12,SMUNIT13,SMUNIT14'
 
 
 def submit_exr_job(take, frame_path):
@@ -24,17 +38,12 @@ def submit_exr_job(take, frame_path):
 		    'priority':      20,
 		    'prod_show':     'solan2',
 		    'label':         UUID,
-		    'omithosts':     OMIT_HOSTS,
+		    'hosts':         HOSTS,
 	        #'hosts': 'rb25,Stasjon78',
 		    'reservations':  'host.processors=1+',
 		    'package' : {
 		        'cmdline':        str(CONVERT_FRAME_SCRIPT + ' ' + frame_path),
-		        #'simpleCmdType':  'Nuke (cmdline)',
 		        'prototype':     'cmdrange',
-		        #'script':         source,
-		        #'rangeChunkSize': 5,
-		        #'rangeExecution': 'chunks:5',
-		        #'frameCount': 	  (framerange[1]-framerange[0]+1),
 		        'instances':       36,
 		        'priority':        30,
 		        'padding':         4,
@@ -68,14 +77,15 @@ def submit_movie(take_name, exr_path, movie_path, dependency=None):
 	    'agenda_timeout': 60,
 	    'retrysubjob':    5,
 	    'retrywork':      5,
-		'groups': 'rvio', # yeah yeah watev
+		#'groups': 'rvio', # yeah yeah watev
 		'prototype': 'cmdline',
 		'priority': 25,
 		'reservations': 'host.processors=1+,global.rvio=1',
-	    'omithosts': OMIT_HOSTS,
-		'package': { 'cmdline': str(RVIO_MOV),
-
-	                '-v': 1,  # verbose
+	    'prod_show':     'solan2',
+	    'label':         UUID,
+	    'hosts':         HOSTS,		
+	    'package': { 'cmdline': str(RVIO_MOV),
+	                 '-v': 1,  # verbose
 		            'executable':        'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe',
 		            'rangeExecution':    'individual',
 		            'simpleCmdType':     'RV (rvio)',
@@ -97,11 +107,13 @@ def submmit_jpeg(take_name, exr_path, jpeg_path, dependency=None):
 	args = {
 		'name': str('solan2: convert '+take_name+' rvio jpg'),
 		'cpus': 1,
-		'groups': 'rvio',
+		#'groups': 'rvio',
 		'prototype': 'cmdline',
 		'priority': 30,
 		'reservations': 'host.processors=1+,global.rvio=1',
-	    'omithosts': OMIT_HOSTS,
+	    'prod_show':     'solan2',
+	    'label':         UUID,
+	    'hosts':         HOSTS,		
 		'package': {
 		            'cmdline': str(cmdline),
 		            '-rthreads':  8,
@@ -119,7 +131,8 @@ def submmit_jpeg(take_name, exr_path, jpeg_path, dependency=None):
 	job_mov = qb.submit(args)[0]
 	return job_mov
 
-def submit_qshot(projectname, shotname, step='resize', dependency=None):
+#scan_shot('solan2', 'q009.0_s020.0', 'resize')
+def submit_qshot(projectname, shotname, step='resize', *dependencies):
 	cmdline = (r'"s:\pipeline\qscripts\qshot\qshot_2_2_9_b\qshot\programs\dragon\scan_scene.py" '
 	           '{projectname} {shotname}').format(**locals())
 
@@ -131,15 +144,48 @@ def submit_qshot(projectname, shotname, step='resize', dependency=None):
 	    'retrywork':      5,
 		'prototype': 'cmdline',
 		'priority': 25,
-	    'omithosts': OMIT_HOSTS,
+	    'prod_show':     'solan2',
+	    'label':         UUID,
+	    'hosts':         HOSTS,		
 		'package': { 'cmdline': str(cmdline),
 	                '-v': 1,  # verbose
 		            'rangeExecution': 'individual'
 		        }}
-	if dependency:
-		args['dependency'] =  'link-complete-job-%s' % dependency
+	if dependencies:
+		args['dependency'] = ''
+		for dep in dependencies:
+			args['dependency'] +=  'link-complete-job-%s,' % dep
 	job_mov = qb.submit(args)[0]
 	return job_mov
+
+def main(take_id):
+	from qshot.sql.model import Take
+	from qshot import Path
+	import qshot.programs.dragon.paths as take_paths
+
+	take = Take.find_one(Take.id==take_id).extract()
+	paths = take_paths.get_paths(**take)
+	raw_frame = Path(paths['frame'].replace('%04d', 'QB_FRAME_NUMBER') % 'cr2')
+	#raw_frame = Path(raw_frame.replace('C:/qvisten/','N:/'))
+	exr_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
+	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.exr'))
+	jpeg_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
+	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
+	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
+	
+	print take
+	print raw_frame
+	print exr_frame
+	print jpeg_frame
+	print movie_path
+
+	exr_job = submit_exr_job(take, raw_frame)
+	mov_job = submit_movie(take['code'], exr_frame, movie_path, exr_job['id'])
+	jpg_job = submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
+	qsh_job = submit_qshot(take['projectname'], take['code'], mov_job['id'],jpg_job['id'])
+
+	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']	
+
 if __name__=='__main__':
 	from qshot.sql.model import Take
 	from qshot import Path
@@ -147,19 +193,24 @@ if __name__=='__main__':
 
 	take = Take.find_one(Take.id==sys.argv[1]).extract()
 	paths = take_paths.get_paths(**take)
-	raw_frame = paths['frame'].replace('%04d', 'QB_FRAME_NUMBER') % 'cr2'
-	raw_frame = Path(raw_frame.replace('C:/qvisten/','N:/'))
-
+	raw_frame = Path(paths['frame'].replace('%04d', 'QB_FRAME_NUMBER') % 'cr2')
+	#raw_frame = Path(raw_frame.replace('C:/qvisten/','N:/'))
 	exr_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.exr'))
-
-
 	jpeg_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
 	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
+	
+	print take
+	print raw_frame
+	print exr_frame
+	print jpeg_frame
+	print movie_path
+
 	exr_job = submit_exr_job(take, raw_frame)
 	mov_job = submit_movie(take['code'], exr_frame, movie_path, exr_job['id'])
 	jpg_job = submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
-	qsh_job = submit_qshot(take['projectname'], take['code'])
+	qsh_job = submit_qshot(take['projectname'], take['code'], mov_job['id'],jpg_job['id'])
+
 	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']
 	time.sleep(1)

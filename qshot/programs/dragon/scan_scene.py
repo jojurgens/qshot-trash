@@ -144,7 +144,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
 	if len(files_fullres):
-		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir, vrb, st)
+		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir, 
+		                              'shoot', vrb, st)
 		TAKE.commit()
 
 		if db_versions:
@@ -268,12 +269,15 @@ def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
 	#if '/qvisten' in exposure_dir.lower():
 	#	exposure_dir = 'N:/' + exposure_dir[10:]
 	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              paths['exposure_dir'].replace('C:/qvisten/','N:/').replace('C:/qvisten/','N:/')+'_exr',
+	                              paths['exposure_dir']+'_exr',
 	                              'resize',vrb, st)
 
 	if db_versions:
 		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	                      vrb, st, shot.rotate)
+	if TAKE.status in ('Shoot Done','shoot_done'):
+		TAKE.status = 'Resized'	
+		TAKE.commit()
 	return TAKE
 
 
