@@ -22,7 +22,7 @@ BLUR = '0.75'
 def convert_frame(raw, overwrite=False):
 	raw = Path(raw).fslash
 
-	dng_dir = Path('N:/solan2/footage/conversion_temp', raw.parent.name, 'dng')
+	dng_dir = raw.parent.parent / raw.parent.name+'_exr'
 
 	# Adobe writes the dng to source folder.
 	# Move output_dng to dest_dng afterwards
@@ -32,6 +32,7 @@ def convert_frame(raw, overwrite=False):
 
 	exr = dest_dng.replace('dng', 'exr')
 	exr = dest_dng.replace('dng', 'exr')
+	print 'Converting to', exr
 
 	print '-'*120
 	print 'CR2:         ', raw
@@ -48,6 +49,9 @@ def convert_frame(raw, overwrite=False):
 	# dng > exr
 	if not exr.exists() or overwrite:
 		dng_to_exr(dest_dng, exr)
+
+	print 'delete dng', dest_dng
+	dest_dng.remove()
 
 
 def cr2_to_dng(raw, dest_dng, output_dng):
