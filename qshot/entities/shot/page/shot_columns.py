@@ -81,6 +81,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		             'columnGroup': 'Solan Schedule',
 		             'width':80}),
 
+		    ('shoot_week',      'Week',     'int',      True,    {'hidden': not SOLAN2,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',  '',  'datetime',  True,    {'wordwrap': True,
 		                                                   'cellClass':task_cell.TaskDateCell2,
 		                                                   'hidden': True, 'private': not SOLAN2,
@@ -96,6 +99,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                    'hidden': True, 'private': not SOLAN2,
 		                                                    'columnGroup': 'Solan Schedule',
 		                                                    'width':80}),
+		    ('sched_anim',  'Animator',     'str',      True,    {'hidden': True,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Solan Schedule'}),
 			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Solan Schedule',
 		                                                                            'hidden': True,'private': not SOLAN2}),
 

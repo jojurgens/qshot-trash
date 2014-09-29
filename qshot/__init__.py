@@ -29,6 +29,7 @@ try:
 	__version__	 = _text[0]
 except:
 	__version__ = '2.2.5x'
+del(_version)
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.2.5'

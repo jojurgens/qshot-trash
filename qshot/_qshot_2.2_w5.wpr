@@ -964,6 +964,14 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('apps/sm_raw_to_exr/convert_frames.py'): ('project',
-        (u'N:/solan2/footage/q009.0/shots/q009.0_s006.0/take/q009-0_s006-0.dgn/q009-0_s006-0_Take_anim1-t1/q009-0_s006-0_anim1-t1_X1',
+proj.launch-config = {loc('gui/thumbnail/filmstrip.py'): ('project',
+        (u"{'create_thumbnail': True, 'rotate': None, 'print_': False, 'versions': [None], 'projectname': u'solan2', 'create_filmstrip': True, 'refresh': True}",
+         '')),
+                      loc('file:S:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/apps/sm_raw_to_exr/convert_frame.py'): (''\
+        'project',
+        (u'N:/solan2/footage/q009.0/shots/q009.0_s020.0/take/q009-0_s020-0.dgn/q009-0_s020-0_Take_anim1-t1/q009-0_s020-0_anim1-t1_X1/q009-0_s020-0_anim1-t1_X1_0001.cr2',
+         '')),
+                      loc('file:s:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/entities/version/scan_folders4.py'): (''\
+        'project',
+        (u'solan2 q009.0_s020.0 resize',
          ''))}
