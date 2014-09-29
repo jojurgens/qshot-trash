@@ -27,6 +27,7 @@ def find(entity_type,
          fancyfilters = None,
          conditions = None,
          text_search = '',
+         linked = None,
 
          columns    = None,
          group_by   = None,
@@ -110,7 +111,7 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'group_by',
-	          'order_by', 'exclude_omitted', 'joinedload', 'expressions'):
+	          'order_by', 'exclude_omitted', 'joinedload', 'expressions', 'linked'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>369</width>
-    <height>551</height>
+    <width>359</width>
+    <height>571</height>
    </rect>
   </property>
   <property name="palette">
@@ -528,6 +528,55 @@
         </spacer>
        </item>
        <item>
+        <layout class="QVBoxLayout" name="verticalLayout_22">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QPushButton" name="b_tearoff">
+           <property name="maximumSize">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset>
+             <normaloff>../../../../icons/gui/open_in_new_window.png</normaloff>../../../../icons/gui/open_in_new_window.png</iconset>
+           </property>
+           <property name="iconSize">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+           <property name="flat">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="verticalSpacer_5">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
         <layout class="QVBoxLayout" name="verticalLayout_10">
          <property name="spacing">
           <number>0</number>
@@ -613,7 +662,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/film_clapper-256.png</normaloff>../../../../icons/launcher/film_clapper-256.png</iconset>
+               <normaloff>../../../../icons/launcher/film_clapper_black.png</normaloff>../../../../icons/launcher/film_clapper_black.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -651,9 +700,9 @@
           </layout>
          </item>
          <item>
-          <layout class="QVBoxLayout" name="verticalLayout_12">
+          <layout class="QVBoxLayout" name="verticalLayout_13">
            <item>
-            <widget class="QPushButton" name="b_qtake">
+            <widget class="QPushButton" name="b_moviedrop">
              <property name="maximumSize">
               <size>
                <width>64</width>
@@ -670,7 +719,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/Martz90-Circle-Camera.ico</normaloff>../../../../icons/launcher/Martz90-Circle-Camera.ico</iconset>
+               <normaloff>../../../../icons/launcher/QuickTime.png</normaloff>../../../../icons/launcher/QuickTime.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -684,7 +733,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_12">
+            <widget class="QLabel" name="label_13">
              <property name="minimumSize">
               <size>
                <width>0</width>
@@ -698,7 +747,7 @@
               </size>
              </property>
              <property name="text">
-              <string>Qtake</string>
+              <string>MovieDrop</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -765,6 +814,83 @@
           </layout>
          </item>
          <item>
+          <layout class="QVBoxLayout" name="verticalLayout_14">
+           <item>
+            <widget class="QPushButton" name="b_qsubmit">
+             <property name="maximumSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/icons/actions/render.png</normaloff>../../../../icons/icons/actions/render.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_14">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>25</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>25</height>
+              </size>
+             </property>
+             <property name="text">
+              <string>Qsubmit</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_4">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_5">
+         <property name="spacing">
+          <number>12</number>
+         </property>
+         <item>
           <layout class="QVBoxLayout" name="verticalLayout_15">
            <item>
             <widget class="QPushButton" name="b_create_project">
@@ -822,29 +948,9 @@
           </layout>
          </item>
          <item>
-          <spacer name="horizontalSpacer_4">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_5">
-         <property name="spacing">
-          <number>12</number>
-         </property>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_13">
+          <layout class="QVBoxLayout" name="verticalLayout_12">
            <item>
-            <widget class="QPushButton" name="b_moviedrop">
+            <widget class="QPushButton" name="b_qtake">
              <property name="maximumSize">
               <size>
                <width>64</width>
@@ -861,7 +967,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/QuickTime.png</normaloff>../../../../icons/launcher/QuickTime.png</iconset>
+               <normaloff>../../../../icons/launcher/camera.png</normaloff>../../../../icons/launcher/camera.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -875,7 +981,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_13">
+            <widget class="QLabel" name="label_12">
              <property name="minimumSize">
               <size>
                <width>0</width>
@@ -889,64 +995,7 @@
               </size>
              </property>
              <property name="text">
-              <string>MovieDrop</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignCenter</set>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_14">
-           <item>
-            <widget class="QPushButton" name="b_qsubmit">
-             <property name="maximumSize">
-              <size>
-               <width>64</width>
-               <height>64</height>
-              </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">QPushButton::pressed {
-    border: 1px transparent;
- }</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../../../../icons/icons/actions/render.png</normaloff>../../../../icons/icons/actions/render.png</iconset>
-             </property>
-             <property name="iconSize">
-              <size>
-               <width>64</width>
-               <height>64</height>
-              </size>
-             </property>
-             <property name="flat">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="label_14">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="text">
-              <string>Qsubmit</string>
+              <string>Qtake</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -1361,7 +1410,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/nuke7big.png</normaloff>../../../../icons/logos/nuke7big.png</iconset>
+               <normaloff>../../../../icons/logos/nuke7.png</normaloff>../../../../icons/logos/nuke7.png</iconset>
              </property>
              <property name="iconSize">
               <size>

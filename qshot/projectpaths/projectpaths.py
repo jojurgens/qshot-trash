@@ -6,8 +6,6 @@ import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
 from qshot.lib.qpath import Path
 import qshot.loggers as loggers
-import qshot.lib.qpath.imseq as imseq
-
 
 #PADDING = 4
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png')
@@ -439,6 +437,8 @@ class GetImageSequence(ProjectPaths):
 	todods;
 	getters for image sequence
 	take self.seqname or passed seqname etc
+
+	Only used by MovieDrop and Qread (I think)
 	'''
 	__debug = loggers.register_logger('qshot.projectpaths.GetImageSequence').debug
 	__debug2 = loggers.register_logger('qshot.projectpaths.GetImageSequence').warn

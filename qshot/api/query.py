@@ -22,6 +22,15 @@ import qshot.api.query_condition as query_condition
 
 # see bottom of file: count notes fail, subclassing query
 
+
+""" SO MUCH SHIT TO TEST AND DOCUMENT
+
+* fancyfilters
+['shots>Shot.id', 'is', [21997]]
+produces a join query
+
+"""
+
 PRINT = False
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
