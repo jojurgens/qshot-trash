@@ -94,7 +94,7 @@ if 1:
 			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
 				parent = self.setupModelData_addGroupRow(groupValue, groupSortValue,
-				                                         len(rows), columnNames, parents)
+				                                         len(rows), columnNames, parents, ROWDATA=rows)
 				for row in rows:
 					self.setupModelData_addRow(rowData = row,
 					                           parent = parent,
@@ -109,7 +109,8 @@ if 1:
 				                                   isGroupingRow=False)
 
 
-	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count, columnNames, parents):
+	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count,
+	                               columnNames, parents, ROWDATA):
 ##		self.log2()
 ##		groupValue = entry[self.modelGroupBy].get('value_grouping',
 ##		                                          entry[self.modelGroupBy].get('value_display'))
@@ -126,6 +127,20 @@ if 1:
 		else:
 			GROUP_COLNAME = self.modelGroupBy['columns'][0]
 
+		frames_seconds = ''
+		try:
+			if 'cut_duration' in columnNames:
+				frames = 0
+				for row in ROWDATA:
+					cut_dur = row.cut_duration.value
+					if cut_dur:
+						frames += cut_dur
+			if frames:
+				frames_seconds = ', %i f/%s sec'\
+					% (frames, int(frames / 24))
+		except:
+			pass
+
 		itemType = 'item'
 		if groupValue not in self.rows:
 			# create top level node (ie project, when showing project/seq/shot
@@ -141,7 +156,7 @@ if 1:
 						status_icon = '<img src="%s"> ' % st_icon_path
 
 				groupText = icon and ('<img src="%s"> '%icon) or ''
-				groupText += '%(step)s %(what)s: %(status_icon)s<b>%(value)s</b> (%(count)s %(type)s)' \
+				groupText += '%(step)s %(what)s: %(status_icon)s<b>%(value)s</b> - %(count)s %(type)s' \
 				    % {
 				        'status_icon': status_icon,
 				        'step': step.capitalize(),
@@ -156,7 +171,8 @@ if 1:
 					groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
 				else:
 					s = ['s',''][count==1]
-					groupText = '%s: <b>%s</b> (%s item%s)' % (colNiceName, groupValue, count, s)
+					groupText = '%s: <b>%s</b> - %s item%s' % (colNiceName, groupValue, count, s)
+			groupText += frames_seconds
 
 			# add the row
 			groupCellData = {
