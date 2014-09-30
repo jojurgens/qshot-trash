@@ -60,6 +60,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    ('source_in',     'In',            'int',  False,   {'hidden': True}),
 		    ('source_out',    'Out',           'int',  False,   {'hidden': True}),
+		    ('rotate',        'Out',           'int',  True,   {'hidden': True}),
 		    ('length',        'Length',        'int',  False,    {'hidden': True}),
 
 		    ('oldest',      'Oldest frame',    'str',  False,   {'hidden': True}),
