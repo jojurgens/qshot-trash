@@ -80,6 +80,7 @@ def get_playlist(entities, proxy):
 
 
 # used by task playback - BROKEN
+# is this ever reached?
 def DO_SHOT_BANG(e, options):
 	source = ''
 	version = e.get('version_latest', {})
@@ -261,33 +262,50 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 			else:
 				source = ''
 				version = e.get('version_latest', {})
-				# RAISE IF NO VERSION
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
-				if version:
-					if version['step'] == 'shoot':
-						# another filthy solan hack
-						import qshot.programs.dragon.paths as tpaths
-						takepath = Path(version['path_proxy']).parent.parent
-						takedata = tpaths.resolve_takedata_from_path(takepath)
-						paths = tpaths.get_paths(**takedata)
-						source = paths['frame_hq'].replace('.%s', '.jpg')
-					elif OPTIONS['format']=='fullres':
-						source = version['path_fullres']
-					else:
-						source = version['path_proxy']
 
-					# audio data *may* be stored on Version. Use that if so, otherwise,
-					# use audio on Shot (if available)
-					if version['audio']:
-						audio, audio_offset = e['audio'], e['audio_offset']
+				if not version:
+					# 2014-09-30 - empty cuts when no version
+					playback_shots.append({
+						    '_entity': e,
+						    '_version': '',
+						    'code':    e['code'],
+						    'format':  'imseq',
+						    'cut_in':  cut_in,
+						    'cut_out': cut_in+2,
+						    'rotate':  0,
+						    'source':  e['code'],
+						    'audio':   '',
+						    'audio_offset_frames': 0,
+						    'hello-get_playlist_from_shotlist': '34e34'
+						})
+					continue
 
-					if e['projectname']=='solan':
-						cut_in, cut_out = version['source_in'],version['source_out']
-						#audio, audio_offset = None, None
-						source = str(source).replace('\\','/')\
-						    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-						    .replace('n:/solan', 'C:/QvisTEN/SOlAn')
+				#if version:
+				if version['step'] == 'shoot':
+					# another filthy solan hack
+					import qshot.programs.dragon.paths as tpaths
+					takepath = Path(version['path_proxy']).parent.parent
+					takedata = tpaths.resolve_takedata_from_path(takepath)
+					paths = tpaths.get_paths(**takedata)
+					source = paths['frame_hq'].replace('.%s', '.jpg')
+				elif OPTIONS['format']=='fullres':
+					source = version['path_fullres']
+				else:
+					source = version['path_proxy']
+
+				# audio data *may* be stored on Version. Use that if so, otherwise,
+				# use audio on Shot (if available)
+				if version['audio']:
+					audio, audio_offset = e['audio'], e['audio_offset']
+
+				if e['projectname']=='solan':
+					cut_in, cut_out = version['source_in'],version['source_out']
+					#audio, audio_offset = None, None
+					source = str(source).replace('\\','/')\
+				        .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
+				        .replace('n:/solan', 'C:/QvisTEN/SOlAn')
 
 	##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
 	##			# OR Version.source_in/out
@@ -329,8 +347,8 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 ##					audio_offset -= handles
 
 				rotate = 0
-				if version:
-					rotate = version.get('rotate')
+				#if version:
+				rotate = version.get('rotate')
 				playback_shots.append({
 				    '_entity': e,
 				    '_version':version,
