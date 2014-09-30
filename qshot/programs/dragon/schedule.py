@@ -115,9 +115,13 @@ class ScheduleBoard(QWidget):
 		self.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
 		self.chromeButton.clicked.connect(self.showWebpage)
 
+		self.moveSHotsButton = QtGui.QPushButton('Move Shots')
+		self.moveSHotsButton.clicked.connect(lambda *x: move_shots(self))
+
 		layout1 = QtGui.QVBoxLayout(self)
 		toolbar = QtGui.QHBoxLayout()
 		toolbar.addWidget(self.weekCombo)
+		toolbar.addWidget(self.moveSHotsButton)
 		toolbar.addWidget(self.chromeButton)
 		toolbar.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
 		                                  QtGui.QSizePolicy.Minimum))
@@ -614,6 +618,48 @@ class ShotMenu2(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ShotMenu2, self).__init__(parent)
 		action = qth.makeAction(self, u"Add shot", lambda *x: self.parent()._emit_add_shot())
+
+
+
+
+def move_shots(widget):
+	import datetime as dt
+	today = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
+	#qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
+
+	import qshot.api.find as api_find
+	LINKED = {'Task': {'conditions': [{'conditions': [
+		                                     ['status', 'is', ['apr', 'ip', 'rdy']],
+		                                     ['step', 'is', 'shoot'],
+		                                     ['projectname', 'is', u'solan2'],
+		                                     ['link_type', 'is', 'Shot']],
+		                      'operator': 'and'}],
+		      'operator': 'all'}}
+	# ff: [[tasks.status, is, ['apr', 'fin']],
+	#      [tasks.step, is, 'shoot'],
+
+	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
+
+	changes = [] # shots['codes'] =
+	overdue = sorted( [s for s in shots['records'] if s.sched_date and s.sched_date < today])
+	overdue_names = []
+	for s in overdue:
+		overdue_names.append('%s - scheduled %s' % (s.code, s.sched_date.strftime('%A, %b %d')))
+
+	message = 'Do you want to move the following shot%s to today?\n' % ['','s'][len(overdue)>1]
+	message += '\n'.join(overdue_names)
+
+	question = QtGui.QMessageBox.question(widget, 'Move Shots', message,
+	                                      QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                                      QtGui.QMessageBox.Yes )
+	if question==QtGui.QMessageBox.Yes:
+		print 'YEAH'
+
+		for shot in overdue:
+			shot.sched_date = today
+		overdue[0].commit()
+		widget.setWeek('Week %i' % CURRENT_WEEK)
+
 
 def main():
 	shot = shitabangafucker()
