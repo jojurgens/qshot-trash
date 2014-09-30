@@ -875,10 +875,11 @@ class TreeModel(TreeModelCore):
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
-	                               count, columnNames, parents):
+	                               count, columnNames, parents, ROWDATA):
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addGroupRow(self, groupValue, groupSortValue,
-		                                             count, columnNames, parents)
+		                                             count, columnNames, parents,
+		                                             ROWDATA=ROWDATA)
 
 
 
