@@ -562,23 +562,51 @@ def solan_puppet_count():
 	sqh.execute(';\n'.join(shots_w_puppets.values()))
 	sqh.execute(';\n'.join(no_pupp_for_you))
 
+
+def set_solan_animator_dop():
+	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
+
+	import qshot.api.find as api_find
+	LINKED = {'Task': {'conditions': [{'conditions': [
+		                                     ['status', 'is', ['apr', 'ip', 'fin', 'rdy']],
+		                                     ['step', 'is', 'shoot'],
+		                                     ['projectname', 'is', u'solan2'],
+		                                     ['link_type', 'is', 'Shot']],
+		                      'operator': 'and'}],
+		      'operator': 'all'}}
+	# ff: [[tasks.status, is, ['apr', 'fin']],
+	#      [tasks.step, is, 'shoot'],
+
+	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
+
+	changes = []
+	for shot in shots['records']:
+		if not shot.sched_anim:
+			take_dates = []
+			takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]])
+			#for take in takes['records']:
+			animtakes = [t for t in takes['records'] if t.layer=='anim1']
+			if not animtakes:
+				animtakes = [t for t in takes['records'] if t.layer=='anim2']
+				if not animtakes:
+					animtakes = [t for t in takes['records'] if t.animator]
+			if animtakes:
+				shoot_task = [t for t in shot.tasks if t.step=='shoot']
+				shot.sched_anim = animtakes[0].animator
+				shot.sched_dop  = animtakes[0].lighting_camera
+				if shoot_task:
+					shoot_task[0].usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
+				print shoot_task[0], shoot_task[0].usernames
+	_commit()
+
+
 def _commit():
 	m.Project.commit()
 
 
-def solan_klalal():
-	import qshot.api.take as api_take
-	import qshot.api.find as api_find
-	takes_api = api_find.find('Take',
-	                          m.Take.status!='planned',
-	                          project='solan2',
-	                          joinedload=['shots'])
-	takes = m.Take.find(m.Take.projectname=='solan2',
-	                    m.Take.status!='planned', joinedload=['shots'])
-	takes
-
 
 if __name__=='__main__':
+	set_solan_animator_dop()
 	#solan_klalal()
 	#solan_puppet_count()
 	task_set_thumbnail_asset()
