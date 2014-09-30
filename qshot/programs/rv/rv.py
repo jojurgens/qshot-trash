@@ -33,8 +33,10 @@ def get_playlist_from_tasks(tasks, proxy):
 		step = t['step']
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
-
-		latest_version = version.get_latest_version(t['step'], shot['versions'])
+		step = t['step']
+		if step=='light':
+			step= 'render'
+		latest_version = version.get_latest_version(step, shot['versions'])
 
 		if latest_version:
 			latest_version['shot'] = shot
@@ -124,13 +126,22 @@ def DO_SHOT_BANG(e, options):
 
 # used by task playback - BROKEN
 def DO_VERSION_BANG(e, proxy=True):
+	if e['audio']:
+		audio = e['audio']
+		audio_offset = e['audio_offset']
+	elif e.get('shot'):
+		audio = e['shot']['audio']
+		audio_offset = e['shot']['audio_offset'] - (e['shot']['cut_in']-e['source_in'])
+	else:
+		audio, audio_offset = None,None
+
 	return {
 	    'code': e['shot']['code'],
 	    'cut_in': e['source_in'],
 	    'cut_out': e['source_out'],
 	    'source': e['path_proxy'],
-	    'audio': e['audio'],
-	    'audio_offset_frames': e['audio_offset'],
+	    'audio': audio,
+	    'audio_offset_frames': audio_offset,
 	    'hello-2sd2': '23-dmk'
 	}
 
