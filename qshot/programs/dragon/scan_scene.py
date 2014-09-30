@@ -144,7 +144,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
 	if len(files_fullres):
-		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir, 
+		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
 
@@ -276,7 +276,7 @@ def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
 		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	                      vrb, st, shot.rotate)
 	if TAKE.status in ('Shoot Done','shoot_done'):
-		TAKE.status = 'Resized'	
+		TAKE.status = 'Resized'
 		TAKE.commit()
 	return TAKE
 
@@ -374,7 +374,7 @@ log = loggers.register_logger(logname).debug
 if __name__=='__main__':
 	print sys.argv
 	from qshot.sql.model import Take
-	projectname, takename, x = sys.argv[1:]
+	projectname, takename = sys.argv[1:]
 	take = Take.find_one(Take.projectname==projectname,
 	                     Take.code==takename)
 	scan_convertdir(take)

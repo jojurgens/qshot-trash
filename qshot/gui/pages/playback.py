@@ -394,7 +394,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan'):
 			projectname = parent.project['code']
 			qth.makeAction(self, 'Play Shot In/Out',
-			               lambda *x: self.set_playback_range('cuts'),
+			               lambda *x: self.set_playback_range('cuts', projectname),
 			               actionGroup = actionGroup_range,
 			               checkable = True,
 			               checked = self.get_playback_range(projectname)=='cuts')

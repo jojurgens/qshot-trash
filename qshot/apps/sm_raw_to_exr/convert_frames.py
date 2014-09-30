@@ -11,13 +11,13 @@ try:
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
 	from qrender import config as rconfig
-	
+
 if __name__=='__main__':
 	import os, imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()	
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 UUID = str(uuid.uuid1())
 CONVERT_FRAME_SCRIPT = "S:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/apps/sm_raw_to_exr/convert_frame.py "
@@ -83,7 +83,7 @@ def submit_movie(take_name, exr_path, movie_path, dependency=None):
 		'reservations': 'host.processors=1+,global.rvio=1',
 	    'prod_show':     'solan2',
 	    'label':         UUID,
-	    'hosts':         HOSTS,		
+	    'hosts':         HOSTS,
 	    'package': { 'cmdline': str(RVIO_MOV),
 	                 '-v': 1,  # verbose
 		            'executable':        'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe',
@@ -113,7 +113,7 @@ def submmit_jpeg(take_name, exr_path, jpeg_path, dependency=None):
 		'reservations': 'host.processors=1+,global.rvio=1',
 	    'prod_show':     'solan2',
 	    'label':         UUID,
-	    'hosts':         HOSTS,		
+	    'hosts':         HOSTS,
 		'package': {
 		            'cmdline': str(cmdline),
 		            '-rthreads':  8,
@@ -146,7 +146,7 @@ def submit_qshot(projectname, shotname, step='resize', *dependencies):
 		'priority': 25,
 	    'prod_show':     'solan2',
 	    'label':         UUID,
-	    'hosts':         HOSTS,		
+	    'hosts':         HOSTS,
 		'package': { 'cmdline': str(cmdline),
 	                '-v': 1,  # verbose
 		            'rangeExecution': 'individual'
@@ -172,7 +172,7 @@ def main(take_id):
 	jpeg_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
 	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
-	
+
 	print take
 	print raw_frame
 	print exr_frame
@@ -184,7 +184,7 @@ def main(take_id):
 	jpg_job = submmit_jpeg(take['code'], exr_frame, jpeg_frame, exr_job['id'])
 	qsh_job = submit_qshot(take['projectname'], take['code'], mov_job['id'],jpg_job['id'])
 
-	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']	
+	print 'Submitted jobs', exr_job['id'], mov_job['id'], jpg_job['id'], qsh_job['id']
 
 if __name__=='__main__':
 	from qshot.sql.model import Take
@@ -200,7 +200,7 @@ if __name__=='__main__':
 	jpeg_frame = Path(raw_frame.parent.parent, raw_frame.parent.name+'_exr',
 	                 raw_frame.stem.replace('QB_FRAME_NUMBER','#.jpeg'))
 	movie_path = raw_frame.parent.parent.parent + '/' + raw_frame.parent.name+'.mov'
-	
+
 	print take
 	print raw_frame
 	print exr_frame

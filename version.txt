@@ -2,7 +2,25 @@
 x
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-2.2.9
+2.2.10 - Sep 25, 2014
+* Whole conversion pipeline works (first pass)
+* Submit takes to footage pipeline from gui
+* Rotate take, shot, version
+* api.thumbnail: Commandline refresh thumbnail
+                 Filmstrip commandline
+* Dont set updated auditing fields when Qshot admin is doing things, or maintenance scripts
+* Show frame count/seconds in group headers on shots
+* QuickFilters
+	Changed status button colors
+	Clear button
+	Save settings. Restore not working yet
+* Qtake:
+	Removed stupid old stuff
+	Set status button colors based on shoot task/stake statuses. Not working yet; disabled
+* Improved q2ms_shot_schedule_to_csv for Georg
+* Martin laptop on wireless hack
+
+2.2.9 - Sep 2013
 FEATURES
 * Local shooting
 * Mega overhaul of gui for setting take/shoot status

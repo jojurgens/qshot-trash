@@ -1,1 +1,0 @@
-"S:\pipeline\programfiles\rv\rv-win32-x86-3.12.20\bin\rvio.exe image.jpeg -crop 0 73 2103 1328 -outres 1280 720  -o output.jpg

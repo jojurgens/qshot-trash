@@ -27,7 +27,11 @@ def get_paths(projectname = '',
               dragon_only = False,
               local_shoot = False,
               hostname = False,
+              machine = False,
               **swallow):
+	if hostname and not machine:
+		print 'use machine, not hostname'
+		machine = hostname
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
@@ -70,8 +74,8 @@ def get_paths(projectname = '',
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder root
-	if local_shoot and hostname:
-			args['root'] = LOCAL_ROOT_UNC % hostname
+	if local_shoot and machine:
+			args['root'] = LOCAL_ROOT_UNC % machine
 	elif local_shoot:
 		args['root'] = LOCALDIR
 	elif TAKES_IN_SHOTDIR:
@@ -160,7 +164,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 		titsdir = Path(takedir[2:])
 
 	elif str(takedir).lower().replace('\\','/').startswith('//'):
-		titsdir = Path('/qvisten' + takedir.splitroot()[1])	
+		titsdir = Path('/qvisten' + takedir.splitroot()[1])
 		hostname = takedir.splitroot()[0].parent.str.replace('\\','').replace('/','')
 
 # local shooting - too much magic
