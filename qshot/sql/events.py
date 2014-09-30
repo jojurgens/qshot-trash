@@ -19,19 +19,19 @@ joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 
 {username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
 Actually, then we don't need description at all
 
-Nah, less work to search, and readable directly in databse.
+Nah, less work to search, and readable directly in database.
 Deal with it later when we have a million events
 """
 
 """
-DELETE FROM eventlog WHERE description LIKE "%'created_by_str'%";
-DELETE FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
-DELETE FROM eventlog WHERE description LIKE "%'updated_by_str'%";
-DELETE FROM eventlog WHERE description LIKE "%'updated_at'%";
-DELETE FROM eventlog WHERE description LIKE "%'created_at'%";
-DELETE FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
-DELETE FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
-DELETE FROM eventlog WHERE description LIKE "%on Media%";
+SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
+SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
+SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
+SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
+SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
+SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
+SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
+SELECT * FROM eventlog WHERE description LIKE "%on Media%";
 """
 
 # SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
@@ -121,13 +121,17 @@ def get_user():
 		username = user = qshot.LoggedInUser.name
 	return username, user
 
+def _is_admin(username):
+	return username and (username.lower().startswith('qshot')
+                         or username.lower().startswith('qclean'))
 
 def before_update(mapper, connection, target):
 	""" set the updated_at  """
 
 	if hasattr(target, 'created_by_str'):
 		username, user = get_user()
-		target.updated_by_str = username
+		if not _is_admin(username):
+			target.updated_by_str = username
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
@@ -139,7 +143,8 @@ def before_update(mapper, connection, target):
 			func(*args)
 			del(target.__BEFORE_UPDATE__)
 
-	target.updated_at = dt.datetime.now()
+	if not _is_admin(username):
+		target.updated_at = dt.datetime.now()
 
 
 def before_insert(mapper, connection, target):
