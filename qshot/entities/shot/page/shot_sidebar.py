@@ -87,6 +87,10 @@ class SideBar(sidebar.SideBar):
 			quickfilters = self.boxes['quickfilters'].get_saved_settings()
 			quickfilters
 
+		for code, box in self.boxes.items():
+			state = box.has_filters()
+			self.accordions[code].setShowClearButton(state, repaint=True)
+
 ##	def get_saved_settings(self):
 ##		settings = super(SideBar, self).get_saved_settings()
 ##		return settings
@@ -139,15 +143,15 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
 
-	def magickLINKSclickeddd(self, url):
-		self.boxes['seqlist'].content.clearSelection()
-		self.boxes['sm_misc'].clear_selection(blockSignals=True)
-		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
-		self.boxes['tasks'].content.clear_selection(blockSignals=True)
-
-		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
-		if url!='date_search':
-			self._emit_filters_changed()
+##	def magickLINKSclickeddd(self, url):
+##		self.boxes['seqlist'].content.clearSelection()
+##		self.boxes['sm_misc'].clear_selection(blockSignals=True)
+##		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
+##		self.boxes['tasks'].content.clear_selection(blockSignals=True)
+##
+##		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
+##		if url!='date_search':
+##			self._emit_filters_changed()
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.boxes['tasks'].set_values('shoot', None, status)
@@ -240,6 +244,12 @@ class SideBar(sidebar.SideBar):
 ##					quick_conditions.append(c)
 			if quick_conditions:
 				filters['conditions']['conditions'].extend(quick_conditions)
+
+			# filthy hacking to make sure seqlist lights up in pretty blue if this
+			# is still initial load and something has been selected
+			if filters.get('sequences'):
+				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
+
 			return filters
 
 		if self.config_page['page_type']=='Shot' and self.config_page['project']['code']=='solan2':

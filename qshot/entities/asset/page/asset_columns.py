@@ -109,8 +109,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('code',          'Name',      'str',      True,  {}),
 			('shortname',     'Short Name',      'str',      True,  {'hidden':True}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    ('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
-		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2', 'private': projectname!='solan2'}),
+		    #('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
+		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2',
+		                                                        'private': projectname!='solan2'}),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

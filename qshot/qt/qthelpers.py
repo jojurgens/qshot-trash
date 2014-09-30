@@ -40,7 +40,7 @@ def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
 '''
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
-               checkable=False, checked=False, visible=True):
+               checkable=False, checked=False, visible=True, actionGroup=None):
 	action = QtGui.QAction(parent)
 
 	action.setText(label)
@@ -63,10 +63,16 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	if not enabled:
 		action.setDisabled(True)
 
-	action.blockSignals(True)
-	action.setCheckable(checkable)
-	action.setChecked(checked)
-	action.blockSignals(False)
+	if checkable:
+		action.blockSignals(True)
+		action.setCheckable(True)
+		if checked is None:
+			checked = False
+		action.setChecked(checked)
+		action.blockSignals(False)
+
+	if actionGroup:
+		actionGroup.addAction(action)
 
 	parent.addAction(action)
 	return action
