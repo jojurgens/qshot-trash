@@ -1036,11 +1036,18 @@ class Config(DictMixin):
 		if 'matte' not in self.playback:
 			self.playback['matte'] = (None,None)
 			#self.playback['matte_opacity'] = 1
-		if 'play_handles' not in self.playback:
-			self.playback['play_handles'] = False
+
+		if 'playback_range' not in self.playback:
+			self.playback['playback_range'] = {}
 			self.playback['handle_length'] = {'default': 2,
-			                                  'solan': 6,
-			                                  'solan2': 10}
+			                                  'solan':   {'default': 6},
+			                                  'solan2': {
+			                                      'animatic': 0,
+			                                      'default': 10
+			                                  },
+			                                  'knutsen': {
+			                                      'default': 2
+			                                  }}
 
 		if 'quicktime' not in self.playback:
 			self.playback['quicktime'] = {

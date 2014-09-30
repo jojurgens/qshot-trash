@@ -4,6 +4,23 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def handles(version, options, cut_in, cut_out, audio_offset):
+	pname = version['projectname']
+	play_range = options['playback_range'].get(pname)
+	if play_range == 'all':
+		head = cut_in - version['source_in']
+		cut_in, cut_out = version['source_in'], version['source_out']
+		audio_offset -= head
+	elif play_range == 'handles':
+		handle_length_project = options['handle_length'].get(pname)
+		if handle_length_project:
+			return handle_length_project.get(version['step'], 'default')
+		else:
+			options['handle_length']['default']
+
+	else:
+		return cut_in, cut_out, audio_offset
+
 def rotate_shots(shots):
 	import qshot.api._base as api
 	import qshot.api.thumbnail as api_thumbnail
@@ -19,7 +36,7 @@ def rotate_shots(shots):
 		for t in s.takes:
 			t.rotate = rotate
 			for v in t.versions:
-				if v.step == 'shoot':
+				if v.step in ('shoot', 'resize'):
 					v.rotate = rotate
 					versions.append(v)
 					try:

@@ -1,6 +1,7 @@
 import sys, os
 from random import randint
 
+import qshot.config as CONFIG
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
@@ -289,14 +290,32 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
-				handles = 0
-				if OPTIONS['play_handles']:
-					# assert that we actually have enough frames for playing handles
-					handles = OPTIONS['handle_length'].get(version['projectname'],
-					                                    OPTIONS['handle_length']['default'])
-					cut_in -= handles
-					cut_out += handles
-					audio_offset -= handles
+##				#OPTIONS['force_full_range'] = {'knutsen': ['sim']}
+##				#if OPTIONS['force_handles'].get(version['projectname'], {}).get(version['step']):
+##				if version['projectname'] == 'knutsen' and version['step'] == 'sim':
+##					head = cut_in - version['source_in']
+##					cut_in, cut_out = version['source_in'], version['source_out']
+##					audio_offset -= head
+##				elif CONFIG.HANDLES_V2:
+				if CONFIG.HANDLES_V2:
+					handles = 0
+					import qshot.scratch as scratch
+					reload(scratch)
+					cut_in, cut_out, audio_offset = scratch.handles(version, OPTIONS, cut_in, cut_out, audio_offset)
+
+##				if OPTIONS['play_handles']:
+##					# assert that we actually have enough frames for playing handles
+##					handles = OPTIONS['handle_length']
+##					if isinstance(handles, int):
+##						# fis project specific handles
+##						OPTIONS['handle_length'] = {version['projectname']: handles}
+##
+##					handles = OPTIONS['handle_length'].get(version['projectname'],
+##				                          OPTIONS['handle_length']['default'])
+##
+##					cut_in -= handles
+##					cut_out += handles
+##					audio_offset -= handles
 
 				rotate = 0
 				if version:

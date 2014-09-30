@@ -278,15 +278,18 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_rvpush.setExclusive(True)
 		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_matte.setExclusive(True)
+		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_range.setExclusive(True)
 
 		def add_action(label, rv_options_key, action_group, callback, enabled=True,
-		               checked=False, tooltip=''):
-			action = qth.makeAction(self, label, callback, checkable=True,
+		               checked=False, tooltip='', parent=None):
+			parent = parent or self
+			action = qth.makeAction(parent, label, callback, checkable=True,
 			                        checked=checked, tooltip=tooltip)
 			self.actions[rv_options_key] = action
 			if action_group:
 				action_group.addAction(action)
-			self.addAction(action)
+			#parent.addAction(action)
 			action.setEnabled(enabled)
 
 			return action
@@ -359,17 +362,20 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		           checked=PLAYBACK['format']=='fullres')
 
 		if parent.project['code']=="solan2":
-			self.addSeparator()
 			take_version = PLAYBACK['take_version']
-			add_action('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
-				       lambda x: self.set_rv_option('take_version', '1k'),
-				       checked=take_version=='1k')
-			add_action('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
-				       lambda x: self.set_rv_option('take_version', '5k'),
-				       checked=take_version=='5k')
-			add_action('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
-				       lambda x: self.set_rv_option('take_version', 'raw'),
-				       checked=take_version=='raw')
+			dragonMenu = QtGui.QMenu(self)
+			dragonMenu.setTitle("Dragon Takes")
+			if dragonMenu:
+				add_action('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
+				               lambda x: self.set_rv_option('take_version', '1k'),
+				               checked=take_version=='1k', parent=dragonMenu)
+				add_action('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
+				               lambda x: self.set_rv_option('take_version', '5k'),
+				               checked=take_version=='5k', parent=dragonMenu)
+				add_action('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
+				               lambda x: self.set_rv_option('take_version', 'raw'),
+				               checked=take_version=='raw', parent=dragonMenu)
+				self.addAction(dragonMenu.menuAction())
 			self.addSeparator()
 
 			matte = PLAYBACK['matte']
@@ -385,13 +391,26 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if parent.project['code']=="knutsen":
-			qth.makeAction(self, 'Play with Handles',
-			               lambda *x: self.set_rv_option('play_handles',
-			                                  not PLAYBACK.get('play_handles',False)),
+		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan'):
+			projectname = parent.project['code']
+			qth.makeAction(self, 'Play Shot In/Out',
+			               lambda *x: self.set_playback_range('cuts'),
+			               actionGroup = actionGroup_range,
 			               checkable = True,
-			               checked = PLAYBACK.get('play_handles',0),
-				           tooltip='Play frames outside the shot\'s in/out point')
+			               checked = self.get_playback_range(projectname)=='cuts')
+
+			qth.makeAction(self, 'Play Whole Range',
+			               lambda *x: self.set_playback_range('all', projectname),
+			               actionGroup = actionGroup_range,
+			               checkable = True,
+			               checked = self.get_playback_range(projectname)=='all')
+
+			qth.makeAction(self, 'Play With Handles',
+			               lambda *x: self.set_playback_range('handles', projectname),
+			               actionGroup = actionGroup_range,
+			               checkable = True,
+			               checked = self.get_playback_range(projectname)=='handles')
+
 			qth.makeAction(self, 'Set Handle Length...',
 			               self.set_handles,
 				           tooltip='Set number of handle frames to play')
@@ -441,6 +460,13 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		reload(misc)
 		misc.handlesPrompt(self)
 
+	def set_playback_range(self, what, projectname):
+		playback_range = self.config_global['playback']['playback_range']
+		playback_range[projectname] = what
+
+	def get_playback_range(self, projectname):
+		playback_range = self.config_global['playback']['playback_range']
+		return playback_range.get(projectname, 'cuts')
 
 	def set_rv_option(self, what, value, blockSignals=False):
 		self.config_global['playback'][what] = value
