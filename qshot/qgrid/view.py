@@ -42,9 +42,11 @@ class GroupingMixin(object):
 	__logname = 'qgrid.view.GroupingMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	def setGrouping(self, columnName=None):#, refreshModel=True):
+	def setGrouping(self, columnName=None, secretArgument=None):#, refreshModel=True):
 		'''Set grouping to given column. Remove all grouping if columnName is None'''
 		self.__debug('')
+		if not secretArgument:
+			secretArgument
 		#if columnName:
 		columnName = str(columnName)
 		if self.columns()._columns_[0]['name']==' ':
@@ -68,8 +70,10 @@ class GroupingMixin(object):
 		self.setGrouping('task:%s/%s'%(step, what))
 
 
-	def setGroupingOff(self, groupingHACK=False, setModelShit=True):
+	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self.__debug('')
+		if not secretArgument:
+			secretArgument
 		self.groupBy = ''
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
@@ -1041,7 +1045,12 @@ class ViewBase(DragDropMixin):
 
 		selected = self.getSelected()
 		if not selected:
-			menu = self._setupViewContextMenu(self, 'thumbnail')
+			try:
+				itemAt = self.indexAt(position).internalPointer()
+			except:
+				itemAt = None
+
+			menu = self._setupViewContextMenu(self, 'thumbnail', itemAt=itemAt)
 			menu.exec_(globalPosition)
 			return
 		first = selected[0]
@@ -1113,7 +1122,7 @@ class ViewBase(DragDropMixin):
 
 		menu.exec_(globalPosition)
 
-	def _setupViewContextMenu(self, parent, colname):
+	def _setupViewContextMenu(self, parent, colname, itemAt=None):
 		if qshotConfig.debug['reload_menu']:
 			reload(menus) #r
 
@@ -1122,7 +1131,8 @@ class ViewBase(DragDropMixin):
 	                   view = self,
 	                   columns = self.columns(),
 	                   gridConfig = self.gridConfig,
-	                   tearOff = False
+	                   tearOff = False,
+		               itemAt = itemAt
 	    )
 		menu.setupMenu(colname)
 

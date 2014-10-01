@@ -75,7 +75,7 @@ class ViewMenu(BaseMenu):
 	__logname = 'qshot.qgrid.menus.ViewMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True):
+	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
@@ -85,6 +85,7 @@ class ViewMenu(BaseMenu):
 		self.VIEW = view
 		self.COLUMNS = columns
 		self.gridConfig = gridConfig
+		self._itemAt = itemAt
 
 	def emit_signal(self, what, *args):
 		self.__debug('emit %s%s' % (what, args))
@@ -123,7 +124,7 @@ class ViewMenu(BaseMenu):
 			is_grouped = False
 		# add grid view subMenu
 		action = makeAction(self, 'Grid View',
-				           lambda x: self.emit_signal('setViewLayout_grid'),
+				           lambda *x: self.emit_signal('setViewLayout_grid'),
 		                   icon = _view_IcOnS['columns'])
 		action = makeAction(self, 'Box View',
 				           lambda x: self.emit_signal('setViewLayout_box'),
@@ -182,7 +183,7 @@ class ViewMenu(BaseMenu):
 					                             columnConfig['step'], 'status'),
 						       icon = qicons.shotgun.Task)
 
-				elif columnConfig['grouping']:
+				elif columnConfig['grouping'] and columnConfig['code'] != 'thumbnail':
 					self.actions['groupBy'] = \
 						makeAction(self, 'Group By '+columnConfig['nicename'],
 						           lambda x: self.emit_signal('setGrouping',
