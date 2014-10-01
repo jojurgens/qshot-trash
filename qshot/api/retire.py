@@ -395,3 +395,40 @@ if __name__=='__main__':
 ##	seq = m.Sequence.find_one(m.Sequence.code=='q086.0',
 ##							  m.Sequence.projectname=='knutsen')
 #retire_sequence(seq)
+
+
+
+"""
+UNRETIRE
+
+from qshot.sql.model import Shot, Version, Retired, or_
+retards = Retired.find(Retired.projectname=='solan2_animatic4',
+					   Retired.entity_type=='Shot',
+					 or_(Retired.code.like('q027.0%'),
+						 Retired.code.like('q029.0%'),
+						 Retired.code.like('q028.0%'),
+						 Retired.code.like('q031.0%'),
+						 Retired.code.like('q034.0%')))
+for r in retards:
+	print (r.projectname, r.entity_type, r.code)
+
+for r in retards:
+	data = r.data
+	shot = Shot.find_one(Shot.id==r.entity_id)
+	#print shot
+##	for k in ('project_id', 'sequence_id'):
+##		if k in data:
+##			print '   ',k,data[k]
+##			setattr(shot, k, data[k])
+##			shot.retired = False
+##			shot.code = shot.code.replace('(RETIRED)','')
+	if data.get('versions'):
+		version = Version.find_one(Version.id==data['versions'][0])
+		version.shot = shot
+		version.code = version.code.replace('(RETIRED)','')
+		version.retired = False
+		print shot.code, version
+Shot.commit()
+
+
+"""
