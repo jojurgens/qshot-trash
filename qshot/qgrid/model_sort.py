@@ -38,6 +38,7 @@ if 1:
 					step, what = GROUP_COLNAME.split(':')[1].split('/')
 					if 'task:'+step not in row.keys():
 						groupValue = 'No Task'
+						groupSortValue = 'zzzzzzzzz'
 						SET_GROUP_VALUE = 1
 						continue
 
@@ -45,10 +46,12 @@ if 1:
 					task = row['task:'+step].value
 					if not task:
 						groupValue = 'No Task'
+						groupSortValue = 'zzzzzzzzz'
 						SET_GROUP_VALUE = 2
 					elif what=='artist':
 ##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task['usernames'].split(' ')[0]
+						groupSortValue = groupValue
 						SET_GROUP_VALUE = 3
 ##						if groupValue:
 ##							groupValue = groupValue[0]
@@ -57,6 +60,13 @@ if 1:
 					else:
 ##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task[what]
+						if what=='status':
+							from qshot.config_tasks import STATUSES
+							status = STATUSES.get(groupValue)
+							if status:
+								groupSortValue = str(status.weight)
+							else:
+								groupSortValue = groupValue
 						SET_GROUP_VALUE = 4
 					#row[GROUP_COLNAME].get('value_sort') or groupValue
 
