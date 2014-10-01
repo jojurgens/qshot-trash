@@ -259,7 +259,8 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if step in ('date','status','step'):
 		versions_by_shot = dict((v.shot_id, []) for v in versions)
 		for v in versions:
-			versions_by_shot[v.shot_id].append(v)
+			if v.step!='sim':
+				versions_by_shot[v.shot_id].append(v)
 		if step == 'date':
 			versions = []
 			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
