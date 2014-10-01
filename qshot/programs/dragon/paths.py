@@ -1,5 +1,5 @@
 from socket import gethostname
-from qshot import Path, ArgumentError
+from qshot import Path, ArgumentError, odict
 from qshot.config import FEATURE, COMMERCIAL, SYMLINK, TAKES_IN_SHOTDIR
 if SYMLINK:
 	DRIVE = SYMLINK
@@ -35,7 +35,10 @@ def get_paths(projectname = '',
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']
-	args = locals().copy()
+	args = odict()
+	for k, v in locals().items():
+		if k not in ('args','swallow','hostname'):
+			args[k] = v
 
 	_orig_names = seqname, shotname
 
@@ -75,7 +78,7 @@ def get_paths(projectname = '',
 	# --------------------------------------------------------------------------
 	# dragon scenefolder root
 	if local_shoot and machine:
-			args['root'] = LOCAL_ROOT_UNC % machine
+		args['root'] = LOCAL_ROOT_UNC % machine
 	elif local_shoot:
 		args['root'] = LOCALDIR
 	elif TAKES_IN_SHOTDIR:
@@ -124,8 +127,8 @@ def get_paths(projectname = '',
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-	for k in ('seq-name', 'swallow', 'dragon_only', 'layer',
-	          'shotname', 'takenum', 'local_shoot', 'hostname'):
+	for k in ('seq-name', 'dragon_only', 'layer',
+	          'shotname', 'takenum', 'local_shoot'):
 		del(args[k])
 
 	if dragon_only:
