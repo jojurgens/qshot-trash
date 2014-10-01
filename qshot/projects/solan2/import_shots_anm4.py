@@ -293,6 +293,8 @@ if __name__=='__main__':
 
 
 	for seq in new_seqs:
+		if seq in ('q020.0','q026.0','q082.0','q083.0'):
+			continue
 		print seq
 		get_paths(seq)
 		#import_sequence(seq, overwrite_data=True)
@@ -303,7 +305,7 @@ if __name__=='__main__':
 	seq
 
 	for seq in new_seqs:
-		if seq in ('q020.0','q082.0','q083.0'):
+		if seq in ('q020.0','q026.0','q082.0','q083.0'):
 			continue
 		print seq
 		import_sequence(seq, overwrite_data=True)
@@ -314,3 +316,42 @@ if __name__=='__main__':
 ##		print q
 ##		q.retired = True
 ##Sequence.commit()
+
+"""
+q026.0
+q043.0
+q044.0
+q051.0
+q059.0
+q060.0
+q065.0
+q066.0
+q068.0
+q070.0
+q072.0
+q074.0
+q075.0
+q076.0
+q077.0
+q078.0
+q080.0
+q096.7
+q097.0
+q097.5
+q097.7
+q097.8
+q097.9
+q098.0
+q106.0
+q117.0
+q118.0
+q119.0
+q122.0
+q123.0
+q124.0
+q141.5
+q153.0
+q154.0
+q155.0
+q157.0
+"""

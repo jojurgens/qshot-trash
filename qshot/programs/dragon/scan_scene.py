@@ -104,10 +104,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# inside Dragon with virtual, held and hidden frames
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
-	if TAKE.local_shoot and not TAKE.moved:
-		# SOLAN LOCAL_SHOOTING GENIUS HACK
-		exposure_dir = Path(r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\')))
-
 	if exposure_dir.exists():
 		files_fullres = exposure_dir.files('*.jpg')
 
@@ -202,9 +198,8 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 		paths = take_paths.get_paths(**takedata)
 		xml_path = paths['xml']
-		if TAKE.local_shoot and not TAKE.moved:
-			# SOLAN LOCAL_SHOOTING GENIUS HACK
-			xml_path = r'\\%s%s' % (TAKE.machine, xml_path[2:].replace('/', '\\'))
+		if not xml_path.exists():
+			return None
 		xmldata = xml_read.read(xml_path)
 		cam = xmldata['camera']
 
@@ -285,12 +280,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
                     step='shoot',
                     verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-	#exposure_dir = DIRHACK('exposure', takedata)
 
-##	if TAKE.local_shoot and not TAKE.moved:
-##		# SOLAN LOCAL_SHOOTING GENIUS HACK
-##		# dont need this, it's done above, ut maybe someone else is calling this? Dont think so
-##		exposure_dir = r'\\%s%s' % (TAKE.machine, exposure_dir[2:].replace('/', '\\'))
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
