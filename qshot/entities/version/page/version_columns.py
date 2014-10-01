@@ -38,7 +38,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('step',          '',              'str',  True,    {'hidden': True, 'wordwrap': True}),
 		    ('layer',          '',             'str',  False,   {'hidden': True, 'wordwrap': True}),
 		    ('name',          'Name',          'str',  True,    {'hidden': True,'wordwrap': True}),
-		    #('status',        'Status',        'str',  False,   {'hidden': True}),
+		    ('status',        'Status',        'str',  False,   {'hidden': True}),
 
 
 		    ('code',          'Code',          'str',  True,    {

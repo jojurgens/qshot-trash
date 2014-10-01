@@ -33,7 +33,7 @@ def get_playlist_from_tasks(tasks, proxy):
 		step = t['step']
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
-		step = t['step']
+		step = t['step'] # 2.3
 		if step=='light':
 			step= 'render'
 		latest_version = version.get_latest_version(step, shot['versions'])
@@ -127,6 +127,7 @@ def DO_SHOT_BANG(e, options):
 
 # used by task playback - BROKEN
 def DO_VERSION_BANG(e, proxy=True):
+	# 2.3
 	if e['audio']:
 		audio = e['audio']
 		audio_offset = e['audio_offset']
@@ -135,7 +136,7 @@ def DO_VERSION_BANG(e, proxy=True):
 		audio_offset = e['shot']['audio_offset'] - (e['shot']['cut_in']-e['source_in'])
 	else:
 		audio, audio_offset = None,None
-
+	# / 2.2.9
 	return {
 	    'code': e['shot']['code'],
 	    'cut_in': e['source_in'],
@@ -265,6 +266,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 
+				# 2.3
 				if not version:
 					# 2014-09-30 - empty cuts when no version
 					playback_shots.append({
@@ -281,8 +283,8 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 						    'hello-get_playlist_from_shotlist': '34e34'
 						})
 					continue
+					# / 2.3
 
-				#if version:
 				if version['step'] == 'shoot':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
@@ -326,7 +328,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 ##					cut_in, cut_out = version['source_in'], version['source_out']
 ##					audio_offset -= head
 ##				elif CONFIG.HANDLES_V2:
-				if CONFIG.HANDLES_V2:
+				if CONFIG.HANDLES_V2: # 2.3
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)

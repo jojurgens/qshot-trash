@@ -373,7 +373,7 @@ class Controller(QtCore.QObject):
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(self.settingsRestore) # decrepate? - well, some guis may need it?
-		vm.gridView.signal_setGrouping.connect(self.setGroupingNEW)
+		vm.gridView.signal_setGrouping.connect(lambda *x: self.setGroupingNEW(*x))
 		vm.gridView.sig_setTaskGrouping.connect(
 		    lambda step,what: self.setGroupingNEW('task:%s/%s'%(step, what)))
 		vm.gridView.doubleClicked.connect(
@@ -585,7 +585,7 @@ class Controller(QtCore.QObject):
 			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
 			self.model().setGrouping(None)
-			self.gridView.setGrouping(None)
+			self.gridView.setGroupingOff(secretArgument=2383823)
 			self.updateView(self.sourceData(), emit_layout_changed=False)
 
 		elif grouping_NEW_CONFIG:
@@ -598,7 +598,7 @@ class Controller(QtCore.QObject):
 				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
 			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
-			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0], secretArgument=2383823)
 			self._grouping = grouping_NEW_CONFIG
 
 
