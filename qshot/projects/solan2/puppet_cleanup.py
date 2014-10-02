@@ -54,10 +54,7 @@ def add_puppet_assets(projectname):
 ##						s.assets.append(asset)
 
 		shot_assets = sorted(shot_assets, key=lambda s: (s.type, s.code))
-
-		loc_assets = [a.code for a in s.assets if a.type=='Set']
-		if loc_assets:
-			loc_assets
+		loc_assets = [a for a in s.assets if a.type=='Set']
 
 		if sorted([a.code for a in s.assets if a.type=='Char'])\
 		   == sorted([a.code for a in shot_assets]):
@@ -72,7 +69,7 @@ def add_puppet_assets(projectname):
 				NEW.append(s.code)
 			'new'
 
-		s.assets = shot_assets
+		s.assets = shot_assets + loc_assets
 
 	Shot.commit()
 
@@ -181,7 +178,7 @@ def sequence_puppetnames(projectname):
 
 if __name__=='__main__':
 	#'solan2_animatic35'
-	#add_puppet_assets('solan2')
+	add_puppet_assets('solan2')
 	add_location_assets('solan2')
 	sequence_puppetnames('solan2')
 

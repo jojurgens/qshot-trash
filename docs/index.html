@@ -81,7 +81,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />Qshot </font><font size="+1"> 2.2.9</font></strong>
+<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />Qshot </font><font size="+1"> 2.3</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -122,12 +122,10 @@ FISK FJERT KUK
   <!--<h2><strong>May 20</strong></h2>-->
 
 <strong><font size=42>Qshot 2.3</font></strong></h1>
-  <p><br>
-  <br>
-    This new release brings the Knutsen and Solan versions of Qshot in sync, so the 3d people can benefit from all the niceness that has been done for Solan.<br>
+  <p>    This new release brings the Knutsen and Solan versions of Qshot in sync, so the 3d people can benefit from all the niceness that has been done for Solan.<br>
     <br>
   </p>
-<h3>Qshot 2.3 - Solan Improvements</h3></p>
+<h3>Solan Improvements</h3></p>
   <p>First, a quick summary of whats new for Solan:</p>
 <ul>
   <li><strong> Refresh take data is crazy fast</strong><br>
@@ -136,9 +134,13 @@ FISK FJERT KUK
     You'll find it in the shot's right click menu. You only need to do this once per shot; all takes will be rotated from then on.</li>
   <li><strong>Conversion/resize pipeline</strong><br>
   The conversion from raw to exr is more or less in place now. Once a shot has been converted, Qshot will play the converted version automaticaloly if Pipeline Step is set to <em>Date </em>or <em>Resize. </em></li>
+  <li><strong>Move shots in schedule</strong><br>
+    Added a button to the 
+  schedule view that will move all shots that are still shooting to the current day.
+</li>
 </ul>
 <h3>What's new in Qshot 2.3</h3>
-<p>The following are things that have changed since Qshot 2.2.4, which is what the Knutsen people have been using. Solan people don;t need to read this.</p>
+<p>The following are things that have changed since Qshot 2.2.4, which is what has been used in Oslo. Grini people don't need to read this.</p>
 <h3>Handles</h3>
 <p>Implemented playback with handles for Knutsen  (not Solan yet).</p>
 <p>There are a few new options in the Playback menu:</p>
@@ -151,17 +153,18 @@ This is the default behaviour, and the same as
 </ul>
 <h3>Grouping</h3>
 <p>&nbsp;</p>
-<h3>Bug Reports <img src="../icons/icons/firebug_16.png" alt="" width="16" height="16"></h3>
-<p>If (when) you experience any problems with Qshot, it helps a lot if you use the Bug Report window, which you can find under the Tools menu. This send an email with a screengrab of Qshot attached, as well as a lot of techical info that may help identify the bug.</p>
+<h3>Bug Reports</h3>
+<p><img src="../icons/icons/firebug-large.png" width="82" height="64"  style="padding-right:15px"  align=left>If (when) you experience any problems with Qshot, it helps a lot if you use the Bug Report window, which you can find under the Tools menu. This send an email with a screengrab of Qshot attached, as well as a lot of techical info that may help identify the bug.</p>
+
+<div style="clear:both"></div>
+
 <h3>Edit multiple items</h3>
-<p><img src="images/edit_multiple.png" alt="" width="115" height="90" style="padding-right:15px"  align=left>Edit multiple rows at the same time by right clicking a cell while more than one row is selected, and select <em>Edit (column name)</em>. This only work with text and number columns at this point.</p>
+<p><img src="images/edit_multiple.png" alt="" width="115" height="90" style="padding-right:15px"  align=left>Edit multiple rows at the same time by right clicking a cell while more than one row is selected, and select <em>Edit (column name)</em>. This only work with text and number columns at this point. To edit checkboxes, right click and select <em>Check</em> or <em>Uncheck</em>.</p>
 <p>&nbsp;</p>
 <h3></h3>
 <h3>Load all siblings</h3>
 <p><img src="images/load_all_shots.png" width="231" height="85"  align=left style="padding-right:15px">When you have a filter active that makes Qshot show selected shots from multiple sequence (such as task status searches, and the schedule and unit filters on Solan), right click any number of shots and select <em>Load all Shots in Sequence</em>. </p>
 <p>&nbsp;</p>
-<p>When you right click certain columns - such as tasks, a custom menu for setting values shows up instead of the standard menu. Hold down the Control key to get the standard menu. </p>
-<p>Checkbox columns can be edited by right clicking them.</p>
 <h3>Solan: Play with Matte</h3>
 <p>Select 66% Matte or 100% Matte from the playback menu. This does not crop to the pushinyet - will try to fix that soon. </p>
 <h3>Switch project pages</h3>
@@ -171,9 +174,8 @@ This is the default behaviour, and the same as
 <h3>Create Shots</h3>
 <p><img src="images/create_shots.jpg" alt="" width="200" height="136" align=left style="padding-right:15px" >A nice new window for creating shots. Click the plus button in the top left of the toolbar on the Shot page to get to it.</p>
 <p>This will name the shots automatically when you're adding shots to an empty sequence, or <em>after</em> the existing shots. If you need to insert new shots <em>between</em> existing ones, you have to name them manually.</p>
-<ul>
-  <li></li>
-</ul>
+<p>&nbsp;</p>
+<h3>Assets on Shots</h3>
 <p><img src="images/solan_puppets.jpg" width="486" height="200"></p>
 <p>Added a new tab to the shot page showing what assets are used in each shot. On Solan, this only show puppets for the time being.</p>
 <p>Added an equivalent tab on the Asset page, showing the shots each asset is assigned to; and another one on the sequence page, showing all assets that are assigned to any shot in the selected sequence.</p>
@@ -181,12 +183,13 @@ This is the default behaviour, and the same as
 <p><img src="images/sidebar_box_saveSettings.PNG" width="150" height="116" align=left style="padding-right:15px" >The filter boxes are the boxes that you use for searching in the side bar on the left of most pages. Qshot now remembers which order the filter boxes  should be shown (you can reorder them by clicking the header and dragging it) and whether they should be collapsed.</p>
 <p>&nbsp;</p>
 <p>&nbsp;</p>
-<p>&nbsp;</p>
-<h3>Solan Shot Tagging<br>
+<h3>Shot Tagging<br>
 </h3>
 <p><img src="images/solan_shot_tags.png" width="157" height="72" align=left style="padding-right:15px"  >Shots can now have tags (keywords). Use this to group similar shots together. You can enter any text you like, then search for them in the Shot Search box on the left. Shots can have any number of tags.</p>
 <p>&nbsp;</p>
-<p>&nbsp;</p>
+<h3>Misc</h3>
+<p>When you right click certain columns - such as tasks, a custom menu for setting values shows up instead of the standard menu. Hold down the Control key to get the standard menu. </p>
+<p>Checkbox columns can be edited by right clicking them.</p>
 <p>&nbsp;</p>
 <p>&nbsp;</p>
 <p>&nbsp;</p>

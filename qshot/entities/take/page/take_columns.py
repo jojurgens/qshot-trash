@@ -80,7 +80,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
 
-		    ('description',   '',           'str',         True,  {'hidden': True,
+		    ('description',   '',           'str',         True,  {'hidden': False,
 		                                                           'wordwrap': 1}),
 		    ('takenum',       'Take num',   'str',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),

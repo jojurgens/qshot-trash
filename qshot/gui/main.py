@@ -833,7 +833,11 @@ class Config(DictMixin):
             'format':          'proxy',
             'play_audio':      True,
             'rvpush':          'set',
-	        'audio_offset':     0
+	        'audio_offset':     0,
+	        'take_version':     '1k',
+	        'matte':            (None,None),
+	        'playback_range':   {}
+
         },
 	    'task_display': {
 	        'show_assigned_waiting': False,
@@ -1027,18 +1031,10 @@ class Config(DictMixin):
 		for page_type in main_pages.PageManager.pages:
 			self.pages.setdefault(page_type, {})
 
-		if 'quicktime_in_rv' not in self.playback:
-			self.playback['quicktime_in_rv'] = True
-		if 'session_beta' not in self.playback:
-			self.playback['session_beta'] = True
-		if 'take_version' not in self.playback:
-			self.playback['take_version'] = '1k'
-		if 'matte' not in self.playback:
-			self.playback['matte'] = (None,None)
-			#self.playback['matte_opacity'] = 1
+		for k,v in self._defaults['playback'].items():
+			if k not in self.playback:
+				self.playback[k] = v
 
-		if 'playback_range' not in self.playback:
-			self.playback['playback_range'] = {}
 		handle_length = self.playback.get('self.playback')
 		if not handle_length or isinstance(handle_length, int):
 			self.playback['handle_length'] = {'default': 2,

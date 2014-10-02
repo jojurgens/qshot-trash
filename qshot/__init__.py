@@ -32,10 +32,10 @@ except:
 del(_version)
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2.5'
+__previous_version__ = '2.2.9'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.2.9'
-__api_version__ = 2.29
+__doc_version__ = '2.3'
+__api_version__ = 2.3
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ('qshot', '2.2.9')

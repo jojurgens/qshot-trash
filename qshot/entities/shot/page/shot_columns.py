@@ -36,9 +36,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': 'qshot-dev' not in __file__}),
 			('seqname',        'Sequence',  'str',     SOLAN2,  {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
-##			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
-##		                                                         'private': 'qshot-dev' not in __file__,
-##		                                                         'columnGroup': 'Main'}),
+			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
+		                                                         'private': 'qshot-dev' not in __file__,
+		                                                         'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
@@ -205,7 +205,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 
 		if SOLAN:
-			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet  '
+			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
