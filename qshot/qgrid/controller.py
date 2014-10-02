@@ -615,6 +615,8 @@ class Controller(QtCore.QObject):
 			# 2014-08-16 grouping: This may be called by viewManager during build,
 			# at which point view doesnt exist yet
 			return
+		if self.viewManager.currentViewType in ('cardView', 'boxView'):
+			return
 
 		if grouping_NEW_CONFIG == 'turnOffMotherFucker':
 			self.gridConfig['grouping_NEW_CONFIG'] = None
