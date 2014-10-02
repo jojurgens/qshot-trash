@@ -90,8 +90,15 @@ if 1:
 						groupValue = groupValue.split(' ')[0]
 						SET_GROUP_VALUE = 5.1
 					SET_GROUP_VALUE = 5.2
-					groupSortValue = row[GROUP_COLNAME].get('value_sort')\
-					    or  groupValue
+					groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
+					if colConfig.datatype == 'int':
+						if groupSortValue:
+							try:
+								groupSortValue = '%09d' % int(groupSortValue)
+							except:
+								print 'groupSortValue int fail'
+						else:
+							groupSortValue = 999999999
 ##					print groupValue, groupSortValue
 
 				if not groupValue:

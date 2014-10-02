@@ -675,8 +675,6 @@ class EntityPage(object):
 		return toolbar
 
 
-
-
 	def _add_view(self):
 		self.__debug('')
 		module = self._get_module(self.projectname, 'grid')
@@ -688,9 +686,6 @@ class EntityPage(object):
 		if 'enableDragXXX' not in gridConfig and self.config_page['has_notes']:
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
-
-		if 'initialView' not in gridConfig:
-			gridConfig['initialView'] = 'tisseskremsel'#self.config_page.get('initialView', '')
 
 		args = dict(DADDY = self,
 		            page_type      = self.config_page['page_type'],

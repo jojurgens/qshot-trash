@@ -17,6 +17,7 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.co
 `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`,
 `Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`,
 `Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`,
+`Note`.priority AS Note_priority,
 `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`
 '''.replace('\n',' ')
 

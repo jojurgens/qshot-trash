@@ -5,6 +5,7 @@ TOTAL_TIME = time.time()
 print __file__ + '\n'
 
 NOTE_COUNT_THREAD = True
+# remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -1133,6 +1134,7 @@ class Config(DictMixin):
 			return entitylists, widgets
 
 		# remember EntityList selection hack 38k39x
+		# NOT WORKING OR IN USE
 		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
 		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05

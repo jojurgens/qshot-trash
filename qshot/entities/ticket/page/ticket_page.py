@@ -4,7 +4,6 @@ import qshot.entities.note.page.note_page as note_page
 class Page(note_page.Page):
 	page_type = 'Ticket'
 
-
 	def load(self, *args, **kwargs):
 		import qshot.entities.ticket.page.ticket_page_scratch as scratch
 		reload(scratch)

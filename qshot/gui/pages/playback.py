@@ -308,7 +308,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan'):
-			self._actions_handles()
+			self._actions_handles(parent)
 			self.addSeparator()
 
 
@@ -330,7 +330,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
 
-	def _actions_handles(self, parent, actionGroup_range):
+	def _actions_handles(self, parent):
 		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_range.setExclusive(True)
 		projectname = parent.project['code']

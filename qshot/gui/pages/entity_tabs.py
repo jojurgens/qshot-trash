@@ -567,17 +567,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		if toolbar_module:
 			config_page['classes2'] = {'toolbar': toolbar_module}
 
-		# dang, this is hacky. Domt really understand how initialView is always
-		# set to boxView, and saved grid settings are always disabled
-		initialView = initialView
-		try:
-			settings = QtCore.QSettings(*qshot.__id__)\
-			    .value('widgets///'+self._WIDGETNAMEX, {})
-			if settings.get('initialView'):
-				initialView = settings.get('initialView')
-		except:
-			pass
-
 		self.args = dict(
 			project     = parent_page_config['project'],
 			projectname = parent_page_config['projectname'],
@@ -636,16 +625,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			self.__debug('%s > processEvents start'%self._WIDGETNAMEX)
 			QtGui.QApplication.processEvents() #
 			self.__debug('%s > processEvents done'%self._WIDGETNAMEX)
-
-	def save_settings(self):
-		if hasattr(self.content, 'GRID'):
-			initialView = self.content.GRID.CONTROLLER.viewManager.currentViewType
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGETNAMEX,
-					               {'initialView': initialView})
-
-
-
+			
 
 
 

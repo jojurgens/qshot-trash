@@ -734,6 +734,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	content        = sq.Column(sq.String(4444), nullable=True)
 	data           = sq.Column(sq.String(6000), nullable=True)
 	attachment     = sq.Column(sq.Text)
+	priority       = sq.Column(sq.Integer, nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 

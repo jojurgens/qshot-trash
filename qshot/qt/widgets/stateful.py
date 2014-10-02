@@ -58,9 +58,6 @@ class StatefulWidget(object):
 
 	def _settings_apply(self):
 		self.__debug('')
-		if 'rv' in sys.executable.lower():
-			self.__debug('RV - cancel')
-			return True
 		try:
 			settings = self.get_qsettings()
 			if not settings:
