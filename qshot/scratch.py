@@ -25,6 +25,11 @@ def handles(version, options, cut_in, cut_out, audio_offset):
 		audio_offset = audio_offset - handles # wronhg
 		cut_in -= handles
 		cut_out += handles
+	else:
+		if version['step'] == 'sim':
+			audio_offset -= 10
+			#audio_offset += (cut_in - version['source_in'])
+			print '      audio_offset: ', audio_offset, '/', (cut_in - version['source_in'])
 
 	print '     ', cut_in, cut_out, audio_offset
 	return cut_in, cut_out, audio_offset
