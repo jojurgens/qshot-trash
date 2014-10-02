@@ -71,6 +71,9 @@ class GroupingMixin(object):
 
 
 	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
+		self.setGroupingOff2(groupingHACK, setModelShit, secretArgument)
+
+	def setGroupingOff2(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self.__debug('')
 		if not secretArgument:
 			secretArgument
@@ -1141,7 +1144,7 @@ class ViewBase(DragDropMixin):
 
 		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
 			menu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
-			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit(None))
+			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit('turnOffMotherFucker'))
 			menu.sig_setTaskGrouping.connect(lambda *x:self.sig_setTaskGrouping.emit(*x))
 			menu.sig_expandGroups.connect(   lambda:   self.expandGroups())
 			menu.sig_collapseGroups.connect( lambda:   self.collapseGroups())

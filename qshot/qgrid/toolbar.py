@@ -50,7 +50,7 @@ class ViewButtonsController(QtCore.QObject):
 			butts['setGrouping'].setMenu(menu)
 
 			menu.sig_setGrouping.connect(   lambda colName: viewController.setGroupingNEW(colName))
-			menu.sig_setGroupingOff.connect(lambda *x: viewController.gridView.setGroupingOff(*x))
+			menu.sig_setGroupingOff.connect(   lambda colName: viewController.setGroupingNEW('turnOffMotherFucker'))
 			menu.sig_expandGroups.connect(  lambda *x: viewController.gridView.expandGroups(*x))
 			menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
 

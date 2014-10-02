@@ -581,11 +581,18 @@ class Controller(QtCore.QObject):
 			# at which point view doesnt exist yet
 			return
 
-		if not grouping_NEW_CONFIG and self.model().modelGroupBy:
+		if grouping_NEW_CONFIG == 'turnOffMotherFucker':
+			self.gridConfig['grouping_NEW_CONFIG'] = None
+			self.savedSettings['grouping_NEW_CONFIG'] = None
+			self.model().setGrouping(None)
+			self.gridView.setGroupingOff2(secretArgument=2383823)
+			self.updateView(self.sourceData(), emit_layout_changed=False)
+
+		elif not grouping_NEW_CONFIG and self.model().modelGroupBy: # huh
 			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
 			self.model().setGrouping(None)
-			self.gridView.setGroupingOff(secretArgument=2383823)
+			self.gridView.setGroupingOff2(secretArgument=2383823)
 			self.updateView(self.sourceData(), emit_layout_changed=False)
 
 		elif grouping_NEW_CONFIG:
