@@ -223,11 +223,6 @@ class Controller(QtCore.QObject):
 		if not lazy:
 			self.build(columnConfig, data)
 
-	def doGroupingShit(self):
-		if self.gridConfig['grouping_NEW_CONFIG']:
-			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
-		elif self.savedSettings.get('grouping_NEW_CONFIG'):
-			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
 
 	def build(self, columnConfig, data):
 		self.__debug('')
@@ -254,17 +249,14 @@ class Controller(QtCore.QObject):
 		self.settingsApply()
 		self.__warn('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
-	def VIEWS(self):
-		return self.viewManager
-	@property
-	def views(self):
-		return self.viewManager
-	@property
-	def VIEW(self):
-		return self.gridView
 
-	def viewUnderMouse(self):
-		return self.gridView._last_under_mouse[0]
+	def emitSignal(self, name, signal, *args):
+		#print('emit %s)' % name)
+		self.__signal('Controller emit %s' % name)
+		signal.emit(*args)
+
+
+	def __model(): pass
 
 	def _initColumns(self, columnConfig):
 		if not columnConfig:
@@ -282,6 +274,34 @@ class Controller(QtCore.QObject):
 		                                        gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
 
+
+	def _setupData(self, data, inject=False, highlightRows=True):
+		self.__debug('')
+		if inject:
+			new_rows = []
+			for i, row in enumerate(data):
+				new_rows.append(self.DATA.append(row))
+			assert len(data)==len(new_rows)
+			for i, d in enumerate(data):
+				assert d['id']==int(new_rows[i]['id']['value'])
+
+			self.__debug('call highlightRows')
+			if highlightRows:
+				self.DATA.highlightRows(new_rows)
+
+		else:
+			data_class = self._classes['Data']
+
+			self.DATA = data_class(data,
+			                       columns = self.COLUMNS,
+			                       gridConfig = self.gridConfig,
+						           requestRefreshCallback = self.onCellRequestRefresh,
+			                       controller = self)
+
+		self.___DEBUG__Controller_setupData = 96989
+##		for r in self.DATA:
+##			r.___DEBUG__Controller_setupData = 96989
+		return self.DATA
 
 	def _setupModel(self, sortBy='', groupBy=''):
 		self.__debug('')
@@ -326,6 +346,7 @@ class Controller(QtCore.QObject):
 
 		return model
 
+	def __views(): pass
 
 	def _setupViews(self, parent):
 		whichView = self.savedSettings.get('currentView', self.args['initialView'])
@@ -383,9 +404,6 @@ class Controller(QtCore.QObject):
 		    lambda x: self.emitSignal('0226 doubleClicked',
 		                              self.signal_doubleClick, vm.boxView, x))
 
-		#	lambda x: self.signal_doubleClick.emit(vm.gridView, x))
-		#vm.boxView.doubleClicked.connect(
-		#	lambda x: self.signal_doubleClick.emit(vm.boxView, x))
 		self.mainLayout = self.views.mainLayout
 
 		for view in self.viewManager.views():
@@ -398,36 +416,6 @@ class Controller(QtCore.QObject):
 	def onSelectionChanged(self, which, indexes):
 		self.__debug('')
 		self.views.onSelectionChanged(which, indexes)
-		#self.MODEL.layoutChanged.emit()
-
-
-	def _setupData(self, data, inject=False, highlightRows=True):
-		self.__debug('')
-		if inject:
-			new_rows = []
-			for i, row in enumerate(data):
-				new_rows.append(self.DATA.append(row))
-			assert len(data)==len(new_rows)
-			for i, d in enumerate(data):
-				assert d['id']==int(new_rows[i]['id']['value'])
-
-			self.__debug('call highlightRows')
-			if highlightRows:
-				self.DATA.highlightRows(new_rows)
-
-		else:
-			data_class = self._classes['Data']
-
-			self.DATA = data_class(data,
-			                       columns = self.COLUMNS,
-			                       gridConfig = self.gridConfig,
-						           requestRefreshCallback = self.onCellRequestRefresh,
-			                       controller = self)
-
-		self.___DEBUG__Controller_setupData = 96989
-##		for r in self.DATA:
-##			r.___DEBUG__Controller_setupData = 96989
-		return self.DATA
 
 
 	def onCellRequestRefresh(self, *x):
@@ -477,7 +465,7 @@ class Controller(QtCore.QObject):
 		                    _initial_sort=True)
 
 
-		#self.signal_dataLoaded.emit(data)
+##		self.signal_dataLoaded.emit(data)
 		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
 			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData().data)
 		else:
@@ -486,15 +474,13 @@ class Controller(QtCore.QObject):
 		if emit_layout_changed:
 			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
-	def emitSignal(self, name, signal, *args):
-		#print('emit %s)' % name)
-		self.__signal('Controller emit %s' % name)
-		signal.emit(*args)
+
 
 	def clear(self):
 		self.__debug('')
 		self.DATA.ROWS = []
 		self.MODEL.clear()
+
 
 	def clearSelection(self, focusedOnly=False):
 		self.__debug('')
@@ -503,6 +489,7 @@ class Controller(QtCore.QObject):
 		if not focusedOnly or self.viewManager.boxView.hasFocus():
 			self.viewManager.boxView.clearSelection()
 
+	def __layout(): pass
 
 	def setViewLayout(self, x):
 		self.__debug(x)
@@ -573,6 +560,51 @@ class Controller(QtCore.QObject):
 
 
 
+	def __grouping__sorting(): pass
+
+	def getSort(self):
+		if 'SORT_FIELD' in self.COLUMNS:
+			self
+		if hasattr(self, 'MODEL'):
+			return self.MODEL.modelSortConfig
+
+		if 'SORT_FIELD' in self.COLUMNS: # AHCK
+			return {'name': 'SORT_FIELD',
+					'num':  self.COLUMNS.get('SORT_FIELD')['num'],
+					'direction':Qt.AscendingOrder}
+
+		if self.savedSettings.get('sort'):
+			return self.savedSettings['sort']
+
+		elif self._initialArguments['sortBy']:
+			return {'name': self._initialArguments['sortBy'],
+					'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
+					'direction':Qt.AscendingOrder}
+		else:
+			for sortKey in ('code', 'name', 'Name'):
+				if sortKey in self.COLUMNS.getColumnNames():
+					colnum = self.COLUMNS.get(sortKey)['num']
+					self.__debug('do initial model sort by %s/%i' % (sortKey,colnum))
+					return  {'name': sortKey,
+							 'num': self.COLUMNS.get(sortKey)['num'],
+							 'direction':Qt.AscendingOrder}
+		return {'name':None,
+				'num': 0,
+				'direction':Qt.AscendingOrder}
+
+
+	def grouping(self):
+		# 2014-08-16 grouping
+		if not hasattr(self, '_grouping'):
+			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
+		return self._grouping
+
+	def doGroupingShit(self):
+		if self.gridConfig['grouping_NEW_CONFIG']:
+			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
+		elif self.savedSettings.get('grouping_NEW_CONFIG'):
+			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
+
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG):
 		self.__debug(str(grouping_NEW_CONFIG))
@@ -619,10 +651,6 @@ class Controller(QtCore.QObject):
 
 
 	def getSavedSettings(self):
-##		if 'rv' in sys.executable.lower():
-##			return {'columnsHidden':[],'columnsVisible':[],'columnsWidth':{},
-##			        'grouping_NEW_CONFIG':None}
-
 		tm = time.time()
 		qsettings = self._qsettings()
 		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
@@ -649,7 +677,6 @@ class Controller(QtCore.QObject):
 
 	def settingsSave(self): # move to qtlib_window
 		self.__debug('write settings to views:'+self._name)
-		tm = time.time()
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults, so don't write the
@@ -676,13 +703,12 @@ class Controller(QtCore.QObject):
 
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		qsettings.endGroup()
-		print 'Saved settings in %s seconds' % round(time.time()-tm, 3)
 
 
 	def settingsRestore(self): #  # decrepate? - well, some guis may need it?
 		'''Triggered by menus.MenuView.restoreDefaults'''
 		self.__debug('')
-		print 'settings keys:', map(str, self._qsettings().allKeys())
+##		print 'settings keys:', map(str, self._qsettings().allKeys())
 		self._qsettings().clear()
 		self._RESTORED_DEFAULTS = True
 
@@ -690,52 +716,30 @@ class Controller(QtCore.QObject):
 				                      'Restored grid defaults',
 				                      'Restart qShot to see changes',
 				                      QtGui.QMessageBox.Ok)
-
-	def getSort(self):
-		if 'SORT_FIELD' in self.COLUMNS:
-			self
-		if hasattr(self, 'MODEL'):
-			return self.MODEL.modelSortConfig
-
-		if 'SORT_FIELD' in self.COLUMNS: # AHCK
-			return {'name': 'SORT_FIELD',
-					'num':  self.COLUMNS.get('SORT_FIELD')['num'],
-					'direction':Qt.AscendingOrder}
-
-		if self.savedSettings.get('sort'):
-			return self.savedSettings['sort']
-
-		elif self._initialArguments['sortBy']:
-			return {'name': self._initialArguments['sortBy'],
-					'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
-					'direction':Qt.AscendingOrder}
-		else:
-			for sortKey in ('code', 'name', 'Name'):
-				if sortKey in self.COLUMNS.getColumnNames():
-					colnum = self.COLUMNS.get(sortKey)['num']
-					self.__debug('do initial model sort by %s/%i' % (sortKey,colnum))
-					return  {'name': sortKey,
-							 'num': self.COLUMNS.get(sortKey)['num'],
-							 'direction':Qt.AscendingOrder}
-		return {'name':None,
-				'num': 0,
-				'direction':Qt.AscendingOrder}
-
-
-	def grouping(self):
-		# 2014-08-16 grouping
-		if not hasattr(self, '_grouping'):
-			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
-		return self._grouping
 ##		if hasattr(self, 'MODEL'):
 ##			return self.MODEL.modelGroupBy
 ##		return self.savedSettings.get('group', self.args.get('groupBy'))
 
+
+	def __misc_qgrid(): pass
+
+	def VIEWS(self):
+		return self.viewManager
+	@property
+	def views(self):
+		return self.viewManager
+	@property
+	def VIEW(self):
+		return self.gridView
+
+	def viewUnderMouse(self):
+		return self.gridView._last_under_mouse[0]
+
 	def getSourceData(self):
-		return self.DATA.sourceData
+		return self.DATA.sourceData # breakpoint 2014-10-02
 
 	def data(self):
-		return self.DATA.sourceData
+		return self.DATA.sourceData # breakpoint 2014-10-02
 
 	def sourceData(self):
 		return self.DATA.sourceData
