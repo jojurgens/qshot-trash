@@ -350,6 +350,7 @@ class Controller(QtCore.QObject):
 
 	def _setupViews(self, parent):
 		whichView = self.savedSettings.get('currentView', self.args['initialView'])
+
 		args = dict(
 			parent = parent,
 			classes = self._classes,
@@ -357,11 +358,13 @@ class Controller(QtCore.QObject):
 			model = self.MODEL,
 			sortBy = self.getSort(),
 			groupBy = self.grouping(),
-
-			initialView = self.args['initialView'],
-
 			gridConfig = self.gridConfig, # merge
 		)
+		if self.savedSettings.get('currentView'):
+			args['initialView'] = self.savedSettings['currentView']
+		else:
+			args['initialView'] = self.args['initialView']
+
 		self.viewManager = view_manager.ViewManager(**args)
 
 
