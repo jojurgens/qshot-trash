@@ -261,6 +261,19 @@ import qshot.icons2 as qicons
 class PlaybackOptionsMenu(QtGui.QMenu):
 	playbackMenuChanged = QtCore.Signal()
 
+	def addFuckAction(self, label, rv_options_key, action_group, callback, enabled=True,
+	                  checked=False, tooltip='', parent=None):
+		parent = parent or self
+		action = qth.makeAction(parent, label, callback, checkable=True,
+	                            checked=checked, tooltip=tooltip)
+		self.actions[rv_options_key] = action
+		if action_group:
+			action_group.addAction(action)
+		#parent.addAction(action)
+		action.setEnabled(enabled)
+
+		return action
+
 	def __init__(self, parent, config_global, config_page):
 		super(PlaybackOptionsMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
@@ -268,78 +281,15 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		PLAYBACK = self.config_global['playback']
 
 		self.actions = {}
-		actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_proxy_quicktime_rv.setExclusive(True)
-		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_proxy_fullres.setExclusive(True)
-		actionGroup_1k_5k_raw = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_1k_5k_raw.setExclusive(True)
-		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_rvpush.setExclusive(True)
-		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_matte.setExclusive(True)
-		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_range.setExclusive(True)
 
-		def add_action(label, rv_options_key, action_group, callback, enabled=True,
-		               checked=False, tooltip='', parent=None):
-			parent = parent or self
-			action = qth.makeAction(parent, label, callback, checkable=True,
-			                        checked=checked, tooltip=tooltip)
-			self.actions[rv_options_key] = action
-			if action_group:
-				action_group.addAction(action)
-			#parent.addAction(action)
-			action.setEnabled(enabled)
-
-			return action
-
-
-##		add_action('Play Fullscreen', 'fullscreen', None,
-##		           lambda x: self.set_rv_option('fullscreen', x),
-##		           enabled=True)
-
-
-
-##		add_action('Mixed Playback: Date priority', 'play_audio', None,
-##                   lambda x: self.set_rv_option('version_priority', 'date'),
-##                   tooltip = ("Always play the newest version. If an Anim blast "
-##                              "is newer than a render, for example, the anim "
-##                              "blast will be played."))
-##
-##		add_action('Mixed Playback: Status priority', 'play_audio', None,
-##                   lambda x: self.set_rv_option('version_priority', 'status'),
-##                   tooltip = ("Always play the version that has the highest status. "
-##		                      "If the Anim task is Approved, and a Lighttask is "
-##		                      "In Progress, the blast will be played."))
-##
-##		add_action('Mixed Playback: Step priority', 'play_audio', None,
-##                   lambda x: self.set_rv_option('version_priority', 'step'),
-##                   tooltip = ("Always play the version that exists for the highest step. "
-##		                      "If there's a new, approved Anim blast, and an old, "
-##		                      "rejected render, the render will still be played."))
-
+		self._actions_rvpush()
 		self.addSeparator()
 
-		if parent.project['code']=="solan2"\
-		   and parent.config_page['page_type'] in ('Shot','Sequence'):
-			#if 'play_with' not in PLAYBACK:
-			if PLAYBACK.get('play_with') is None:
-				PLAYBACK['play_with'] = 'quicktime'
-			quicktime = add_action('Play with Quicktime', 'play_quicktime',
-			           actionGroup_proxy_quicktime_rv,
-				       lambda x: self.set_rv_option('play_with', 'quicktime'),
-			           checked=PLAYBACK['play_with'] == 'quicktime')
-			rv = add_action('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
-				       lambda x: self.set_rv_option('play_with', 'rv'),
-			           checked=PLAYBACK['play_with'] == 'rv')
-			self.addSeparator()
-		else:
-			PLAYBACK['play_with'] = 'rv'
+		self._actions_playWithQuicktime(parent)
 
 
 		# audio
-		add_action('Load Audio', 'play_audio', None,
+		self.addFuckAction('Load Audio', 'play_audio', None,
 		           lambda x: self.set_rv_option('play_audio', x),
 		           tooltip='Rv will load much faster when audio playback is off.')
 
@@ -347,109 +297,173 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		               tooltip='Set audio offset in frames')
 		self.addSeparator()
 
-		label_proxy   = 'Use Proxy (jpg/png)'
-		label_fullres = 'Use Fullres (exr/dpx/raw)'
-		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
-
-		# proxy
-		add_action(label_proxy,   'proxy', actionGroup_proxy_fullres,
-	               lambda x: self.set_rv_option('format', 'proxy'),
-	               checked=PLAYBACK['format']!='fullres')
-
-		# fullres
-		add_action(label_fullres, 'fullres', actionGroup_proxy_fullres,
-		           lambda x: self.set_rv_option('format', 'fullres'),
-		           checked=PLAYBACK['format']=='fullres')
+		self._actions_playbackFormat()
 
 		if parent.project['code']=="solan2":
-			take_version = PLAYBACK['take_version']
-			dragonMenu = QtGui.QMenu(self)
-			dragonMenu.setTitle("Dragon Takes")
-			if dragonMenu:
-				add_action('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
-				               lambda x: self.set_rv_option('take_version', '1k'),
-				               checked=take_version=='1k', parent=dragonMenu)
-				add_action('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
-				               lambda x: self.set_rv_option('take_version', '5k'),
-				               checked=take_version=='5k', parent=dragonMenu)
-				add_action('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
-				               lambda x: self.set_rv_option('take_version', 'raw'),
-				               checked=take_version=='raw', parent=dragonMenu)
-				self.addAction(dragonMenu.menuAction())
+			self._actions_dragonTakes()
 			self.addSeparator()
 
-			matte = PLAYBACK['matte']
-			add_action('No Matte', 'matte', actionGroup_matte,
-				       lambda x: self.set_rv_option('matte', 'none'),
-				       checked=matte=='none')
-			add_action('66% Matte', 'matte_185_66', actionGroup_matte,
-				       lambda x: self.set_rv_option('matte', 'matte_185_66'),
-				       checked=matte=='matte_185_66')
-			add_action('100% Matte', 'matte_185_100', actionGroup_matte,
-				       lambda x: self.set_rv_option('matte', 'matte_185_100'),
-				       checked=matte=='matte_185_100')
+		self._actions_matte()
 
 		self.addSeparator()
 
 		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan'):
-			projectname = parent.project['code']
-			qth.makeAction(self, 'Play Shot In/Out',
-			               lambda *x: self.set_playback_range('cuts', projectname),
-			               actionGroup = actionGroup_range,
-			               checkable = True,
-			               checked = self.get_playback_range(projectname)=='cuts')
-
-			qth.makeAction(self, 'Play Whole Range',
-			               lambda *x: self.set_playback_range('all', projectname),
-			               actionGroup = actionGroup_range,
-			               checkable = True,
-			               checked = self.get_playback_range(projectname)=='all')
-
-			qth.makeAction(self, 'Play With Handles',
-			               lambda *x: self.set_playback_range('handles', projectname),
-			               actionGroup = actionGroup_range,
-			               checkable = True,
-			               checked = self.get_playback_range(projectname)=='handles')
-
-			qth.makeAction(self, 'Set Handle Length...',
-			               self.set_handles,
-				           tooltip='Set number of handle frames to play')
+			self._actions_handles()
 			self.addSeparator()
 
 
 		"""
 		if config_page['projectname'] == 'solan2':
-			add_action('Play Raw', 'fullres', actionGroup_proxy_fullres,
+			self.addFuckAction('Play Raw', 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
 		           checked=PLAYBACK['format']=='fullres')
 		"""
 
 
-		# rvpush_new
-		add_action('Play in New Player', 'rvpush_new', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', ''),
-		           tooltip = 'Launch a new Rv player every time')
-
-		# rvpush_replace
-		add_action('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', 'set'),
-		           tooltip = 'Replace the footage in the last opened Rv player')
-
-		# rvpush_merge
-		add_action('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', 'merge'),
-		           tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
-		self.addSeparator()
-
 ##		# quicktime_in_rv
 ##		if parent.project['code']!="solan2":
-##			quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
+##			quicktime = self.addFuckAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
 ##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
 ##			quicktime.setChecked(PLAYBACK['quicktime_in_rv'])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
+
+	def _actions_handles(self, parent, actionGroup_range):
+		actionGroup_range = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_range.setExclusive(True)
+		projectname = parent.project['code']
+
+		qth.makeAction(self, 'Play Shot In/Out',
+	                   lambda *x: self.set_playback_range('cuts', projectname),
+	                   actionGroup = actionGroup_range,
+	                   checkable = True,
+	                   checked = self.get_playback_range(projectname)=='cuts')
+
+		qth.makeAction(self, 'Play Whole Range',
+	                   lambda *x: self.set_playback_range('all', projectname),
+	                   actionGroup = actionGroup_range,
+	                   checkable = True,
+	                   checked = self.get_playback_range(projectname)=='all')
+
+		qth.makeAction(self, 'Play With Handles',
+	                   lambda *x: self.set_playback_range('handles', projectname),
+	                   actionGroup = actionGroup_range,
+	                   checkable = True,
+	                   checked = self.get_playback_range(projectname)=='handles')
+
+		qth.makeAction(self, 'Set Handle Length...',
+	                   self.set_handles,
+	                   tooltip='Set number of handle frames to play')
+
+	def _actions_rvpush(self):
+		PLAYBACK = self.config_global['playback']
+		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_rvpush.setExclusive(True)
+
+		# rvpush_new
+		self.addFuckAction('Play in New Player', 'rvpush_new', actionGroup_rvpush,
+	               lambda x: self.set_rv_option('rvpush', ''),
+	               checked = PLAYBACK['rvpush'] == '',
+	               tooltip = 'Launch a new Rv player every time')
+
+		# rvpush_replace
+		self.addFuckAction('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
+	               lambda x: self.set_rv_option('rvpush', 'set'),
+	               checked = PLAYBACK['rvpush'] == 'set',
+	               tooltip = 'Replace the footage in the last opened Rv player')
+
+		# rvpush_merge
+		self.addFuckAction('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
+	               lambda x: self.set_rv_option('rvpush', 'merge'),
+	               checked = PLAYBACK['rvpush'] == 'merge',
+	               tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
+
+
+	def _actions_playWithQuicktime(self, parent):
+		PLAYBACK = self.config_global['playback']
+
+		if parent.project['code']=="solan2"\
+	       and parent.config_page['page_type'] in ('Shot','Sequence'):
+			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
+			actionGroup_proxy_quicktime_rv.setExclusive(True)
+
+			if PLAYBACK.get('play_with') is None:
+				PLAYBACK['play_with'] = 'quicktime'
+			quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
+		               actionGroup_proxy_quicktime_rv,
+		               lambda x: self.set_rv_option('play_with', 'quicktime'),
+		               checked=PLAYBACK['play_with'] == 'quicktime')
+			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
+		               lambda x: self.set_rv_option('play_with', 'rv'),
+		               checked=PLAYBACK['play_with'] == 'rv')
+			self.addSeparator()
+		else:
+			PLAYBACK['play_with'] = 'rv'
+
+	def _actions_matte(self):
+		PLAYBACK = self.config_global['playback']
+		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_matte.setExclusive(True)
+
+		self.addFuckAction('No Matte', 'matte', actionGroup_matte,
+	           lambda x: self.set_rv_option('matte', 'none'),
+	           checked=PLAYBACK['matte']=='none')
+		self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
+	           lambda x: self.set_rv_option('matte', 'matte_185_66'),
+	           checked=PLAYBACK['matte']=='matte_185_66')
+		self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
+	           lambda x: self.set_rv_option('matte', 'matte_185_100'),
+	           checked=PLAYBACK['matte']=='matte_185_100')
+
+
+	def _actions_dragonTakes(self):
+		PLAYBACK = self.config_global['playback']
+		actionGroup_1k_5k_raw = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_1k_5k_raw.setExclusive(True)
+
+		dragonMenu = QtGui.QMenu(self)
+		dragonMenu.setTitle("Dragon Takes")
+		if dragonMenu:
+			self.addFuckAction('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
+		               lambda x: self.set_rv_option('take_version', '1k'),
+		               checked=PLAYBACK['take_version']=='1k',
+			           parent=dragonMenu)
+			self.addFuckAction('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
+		               lambda x: self.set_rv_option('take_version', '5k'),
+		               checked=PLAYBACK['take_version']=='5k',
+			           parent=dragonMenu)
+			self.addFuckAction('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
+		                   lambda x: self.set_rv_option('take_version', 'raw'),
+		                   checked=PLAYBACK['take_version']=='raw',
+			               parent=dragonMenu)
+			self.addAction(dragonMenu.menuAction())
+
+
+	def _actions_playbackFormat(self):
+		PLAYBACK = self.config_global['playback']
+		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_proxy_fullres.setExclusive(True)
+
+		formatMenu =  QtGui.QMenu(self)
+		formatMenu.setTitle("Format")
+		label_proxy   = 'Use Proxy (jpg/png)'
+		label_fullres = 'Use Fullres (exr/dpx/raw)'
+		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
+
+		# proxy
+		self.addFuckAction(label_proxy,   'proxy', actionGroup_proxy_fullres,
+	           lambda x: self.set_rv_option('format', 'proxy'),
+	           checked=PLAYBACK['format']!='fullres',
+	               parent=formatMenu)
+
+		# fullres
+		self.addFuckAction(label_fullres, 'fullres', actionGroup_proxy_fullres,
+	               lambda x: self.set_rv_option('format', 'fullres'),
+	               checked=PLAYBACK['format']=='fullres',
+	               parent=formatMenu)
+		self.addAction(formatMenu.menuAction())
 
 	def set_audio_offset(self, *x):
 		import qshot.gui.misc as misc
@@ -545,3 +559,30 @@ class PlaybackButtons(object):
 	def _emit_play_both_solan_hack(self, *x):
 		self.__signal('emit play_both_solan_hack')
 		self.play_both_solan_hack.emit()
+
+
+
+
+##		add_action('Play Fullscreen', 'fullscreen', None,
+##		           lambda x: self.set_rv_option('fullscreen', x),
+##		           enabled=True)
+
+
+
+##		add_action('Mixed Playback: Date priority', 'play_audio', None,
+##                   lambda x: self.set_rv_option('version_priority', 'date'),
+##                   tooltip = ("Always play the newest version. If an Anim blast "
+##                              "is newer than a render, for example, the anim "
+##                              "blast will be played."))
+##
+##		add_action('Mixed Playback: Status priority', 'play_audio', None,
+##                   lambda x: self.set_rv_option('version_priority', 'status'),
+##                   tooltip = ("Always play the version that has the highest status. "
+##		                      "If the Anim task is Approved, and a Lighttask is "
+##		                      "In Progress, the blast will be played."))
+##
+##		add_action('Mixed Playback: Step priority', 'play_audio', None,
+##                   lambda x: self.set_rv_option('version_priority', 'step'),
+##                   tooltip = ("Always play the version that exists for the highest step. "
+##		                      "If there's a new, approved Anim blast, and an old, "
+##		                      "rejected render, the render will still be played."))

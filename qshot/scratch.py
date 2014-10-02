@@ -5,9 +5,7 @@ import qshot.icons2 as qicons2
 
 
 def handles(version, options, cut_in, cut_out, audio_offset):
-	#orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
-	print 'HANDLES', version['code']
-	print '     ', cut_in, cut_out, audio_offset
+	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	pname = version['projectname']
 	play_range = options['playback_range'].get(pname)
@@ -25,8 +23,14 @@ def handles(version, options, cut_in, cut_out, audio_offset):
 		audio_offset = audio_offset - handles # wronhg
 		cut_in -= handles
 		cut_out += handles
+	else:
+		# i dont understand this
+		audio_offset -= (cut_in - version['source_in'])
 
-	print '     ', cut_in, cut_out, audio_offset
+	print 'HANDLES', version['code']
+	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
+	print '      new:', cut_in, cut_out, audio_offset
+	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
 
 def rotate_shots(shots):
