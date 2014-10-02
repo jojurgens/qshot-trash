@@ -52,7 +52,13 @@ def add_puppet_assets(projectname):
 					shot_assets.append(asset)
 ##					if asset not in s.assets:
 ##						s.assets.append(asset)
+
 		shot_assets = sorted(shot_assets, key=lambda s: (s.type, s.code))
+
+		loc_assets = [a.code for a in s.assets if a.type=='Set']
+		if loc_assets:
+			loc_assets
+
 		if sorted([a.code for a in s.assets if a.type=='Char'])\
 		   == sorted([a.code for a in shot_assets]):
 			#print 'same', s.code, sorted([a.code for a in s.assets])
