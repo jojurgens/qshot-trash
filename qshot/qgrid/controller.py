@@ -244,7 +244,7 @@ class Controller(QtCore.QObject):
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
 
-		# todo: data is set in differnt ways when doing initial construction and
+		# todo: data is set in different ways when doing initial construction and
 		# updating later, so silly grouping shit has to happen in tow places
 		if QCONFIG.VIEW_GROUPING:
 			self.doGroupingShit()
@@ -619,9 +619,9 @@ class Controller(QtCore.QObject):
 
 
 	def getSavedSettings(self):
-		if 'rv' in sys.executable.lower():
-			return {'columnsHidden':[],'columnsVisible':[],'columnsWidth':{},
-			        'grouping_NEW_CONFIG':None}
+##		if 'rv' in sys.executable.lower():
+##			return {'columnsHidden':[],'columnsVisible':[],'columnsWidth':{},
+##			        'grouping_NEW_CONFIG':None}
 
 		tm = time.time()
 		qsettings = self._qsettings()

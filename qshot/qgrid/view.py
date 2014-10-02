@@ -71,7 +71,7 @@ class GroupingMixin(object):
 
 
 	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
-		self.setGroupingOff2(groupingHACK, setModelShit, secretArgument)
+		self.setGroupingOff2(groupingHACK, setModelShit, secretArgument) # breakpoint 2014-10-02
 
 	def setGroupingOff2(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self.__debug('')

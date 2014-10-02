@@ -207,6 +207,8 @@ class ViewManager(object):
 	def setLayout(self, which):
 		self.__debug('')
 		which = which or 'gridView'
+		if which=='tisseskremsel':
+			which = 'gridView'
 
 		if which==self.which:
 			if which=='gridView':#and self.currentView!=self.gridView:

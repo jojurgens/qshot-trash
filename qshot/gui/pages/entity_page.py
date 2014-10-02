@@ -446,8 +446,6 @@ class EntityPage(object):
 
 		# add qgrid views
 		self._add_view()
-		# hide until it's been parented to the correct widget
-		#self.view2().hide()
 
 		self._build_pagelayout()
 		self.page_layout_widget = self.page_layout
@@ -455,7 +453,6 @@ class EntityPage(object):
 
 		self.view2().show()
 
-		# COCK COCK COCK
 		if self.config_page['has_toolbar']:
 			self.toolBar = self._set_toolbar()
 
@@ -465,7 +462,6 @@ class EntityPage(object):
 
 		self._built = True
 		self.__info('parent views to layout')
-
 
 		# we're iserting the toolbar into the grid's mainLayout, so do that last
 		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page
@@ -485,7 +481,6 @@ class EntityPage(object):
 			self._build_details_tab()
 
 		self._hide_stuff()
-
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
 
 
@@ -499,7 +494,6 @@ class EntityPage(object):
 	def _build_subtabs(self):
 		self.__debug('')
 		#module = self._get_module(self.projectname, 'subtabs')
-
 
 		def on_subtabs_tearoff(parent_widget):
 			parent_widget.hide()
@@ -681,6 +675,8 @@ class EntityPage(object):
 		return toolbar
 
 
+
+
 	def _add_view(self):
 		self.__debug('')
 		module = self._get_module(self.projectname, 'grid')
@@ -694,7 +690,7 @@ class EntityPage(object):
 			gridConfig['enableDragXXX'] = True
 
 		if 'initialView' not in gridConfig:
-			gridConfig['initialView'] = self.config_page.get('initialView', '')
+			gridConfig['initialView'] = 'tisseskremsel'#self.config_page.get('initialView', '')
 
 		args = dict(DADDY = self,
 		            page_type      = self.config_page['page_type'],
