@@ -1,4 +1,6 @@
-import os, sys
+import os, sys, time
+tm = time.time()
+
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qg
 from qshot.qt.QtCore import Qt
@@ -7,10 +9,15 @@ from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
 from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
+print 'IMPORTS', round(time.time()-tm, 3)
+
 COLORS = look['colors']
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+if 'rv' in sys.executable:
+	COLORS['base'] = 45,45,45
+
+##from qshot.loggers import register_logger, get_logname
+##_LOGNAME = get_logname(__file__)
 
 
 highlight = (103,141,178) # maya highlight color
@@ -111,7 +118,7 @@ class DarkScheme(object):
 	  http://code.google.com/p/qcolorscheme/source/browse/trunk/src/QColorScheme/QColorScheme.py
 
 	"""
-	__debug = register_logger(_LOGNAME+'.DarkScheme').debug
+	#__debug = register_logger(_LOGNAME+'.DarkScheme').debug
 
 	def __init__(self,
 	             baseColor=Qg.QColor(*COLORS['base']),
@@ -123,7 +130,7 @@ class DarkScheme(object):
 	             style='',
 	             lazy = False,
 	             **kwargs):
-		self.__debug('')
+		# self.__debug('')
 
 		self.style = style
 		self.palette = QPalette()
@@ -154,7 +161,7 @@ class DarkScheme(object):
 		By default the generated palette is also applied to the whole application
 		To override supply the apply=False argument
 		"""
-		self.__debug('')
+		# self.__debug('')
 		if 'maya' in sys.executable.lower():
 			return
 
@@ -302,7 +309,7 @@ class DarkScheme(object):
 
 	def applyViewScheme(self, widget):
 		'''Apply dark scheme to View widgets (TreeView etc)'''
-		self.__debug('')
+		# self.__debug('')
 		WHERES_MY_FUCKING_COLOR = True
 		#return
 		palette = self.palette
@@ -358,8 +365,8 @@ class DarkScheme(object):
 
 
 def applyScheme(gui, dark=True, style='plastique'):
-	register_logger(_LOGNAME+'.applyScheme').debug(
-	    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
+	#register_logger(_LOGNAME+'.applyScheme').debug(
+	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	colorScheme = DarkScheme(style=style)
 	if dark:
 		if isinstance(gui, Qg.QWidget) \

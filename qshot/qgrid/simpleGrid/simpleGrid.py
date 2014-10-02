@@ -4,6 +4,10 @@ https://github.com/laanwj/qfilesizer
 """
 from qshot.qt import QtGui, QtCore, Qt
 
+#from PySide import QtGui, QtCore
+#Qt = QtCore.Qt
+
+
 class TreeItem(object):
 
 	def __init__(self, headers, data):
@@ -147,20 +151,43 @@ class Delegate(QtGui.QStyledItemDelegate):
 		self.initStyleOption(options,index)
 
 		style = QtGui.QApplication.style() if options.widget is None else options.widget.style()
-		super(Delegate, self).paint(painter, option, index)
 
+##		painter.save()
+##		painter.setBrush(QtGui.QBrush(QtGui.QColor(100, 200, 0, 200)))
+##		painter.drawRect(option.rect)
+##		painter.restore()
+
+		#painter.save()
+		#text = index.data(Qt.DisplayRole) #or ''
+		#print index.row(), index.column(), options.text, text
+		painter.drawText(option.rect, Qt.AlignLeft, options.text)
+		#painter.restore()
+		#super(Delegate, self).paint(painter, option, index)
+
+
+##		super(Delegate, self).paint(painter, option, index)
+##
 ##		doc = QtGui.QTextDocument()
 ##		doc.setDocumentMargin(1)
 ##		doc.setHtml(options.text)
-##		if options.widget is not None:
-##			doc.setDefaultFont(options.widget.font())
+##		#if options.widget is not None:
+##		#	doc.setDefaultFont(options.widget.font())
 ##		#  bad long (multiline) strings processing doc.setTextWidth(options.rect.width())
 ##
-##		options.text = ""
+##		#options.text = ""
 ##		style.drawControl(QtGui.QStyle.CE_ItemViewItem, options, painter);
 ##
+##		#ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 ##		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+##		#painter.save()
+##		#painter.setPen(fontColor.toRgb()) # does this work?
+##		painter.translate(option.rect.topLeft())#, option.rect.top());
+##		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+##		#dl = self._doc.documentLayout()
+##		self._doc.documentLayout().draw(painter, ctx)
 ##
+##		#painter.restore()
+
 ##		# Highlighting text if item is selected
 ##		if option.state & QtGui.QStyle.State_Selected:
 ##			ctx.palette.setColor(QtGui.QPalette.Text,
@@ -168,7 +195,7 @@ class Delegate(QtGui.QStyledItemDelegate):
 ##
 ##		textRect = style.subElementRect(QtGui.QStyle.SE_ItemViewItemText, options)
 ##		painter.save()
-##		painter.translate(textRect.topLeft())
+##		#painter.translate(textRect.topLeft())
 ##		"""Original example contained line
 ##			painter.setClipRect(textRect.translated(-textRect.topLeft()))
 ##		but text is drawn clipped with it on kubuntu 12.04
@@ -197,9 +224,9 @@ def setupView(parent, headers, sourceData, dataFormat='dict', dark=True,
 	model._setupData(headers, sourceData, dataFormat)
 	view = view(parent)
 	view.setModel(model)
-	if dark:
-		import qshot.qt.darkscheme as dark
-		dark.applyScheme(view)
+	#if dark:
+	#	import qshot.qt.darkscheme as dark
+	#	dark.applyScheme(view)
 	return view
 
 
@@ -260,6 +287,7 @@ def _example3():
 		 'children': ('design', 'model', 'texture', 'shading', 'shapes', 'rig',
 		              'skin', 'fur', 'cloth')}]
 	view = setupView(None, headers, data, 'fancy')
+	print 'Im gonna crash now'
 	return view
 
 def _example4_dragon(xmlfile):
@@ -270,16 +298,19 @@ def _example4_dragon(xmlfile):
 	data = xml.extract(xmlfile)
 	del(data['xml'])
 	tm = round(time.time()-tm, 3)
-	import pprint
-	print pprint.pformat(data)
-	print tm
+	#import p# print
+	# print p# print.pformat(data)
+	# print tm
 
 	view = setupView(None, headers, data)
 	return view
 
+
+#def fittefuck():
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	view4 = _example4_dragon(r"D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\take.xml")
+	view4 = _example4_dragon(r"C:\QVISTEN\solan2\shooting\q666-6_s666-6.dgn\q666-6_s666-6_Take_anim2-t1\take.xml")
 	view4.show()
 	app.exec_()
 
