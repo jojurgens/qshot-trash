@@ -591,6 +591,13 @@ class EntityPage(object):
 					                                     tab_details.gui.gridCombo)
 			if CONFIG.debug['print_build_timing']:
 				print '    BUILD details_tab: %s sec' % round(time.time()-tm, 2)
+
+			# @654587
+			# stupid fix for bug where entity isn't selected on initial load if entity
+			# is selected in main grid
+			slect = self.get_selected_entities()
+			if slect:
+				tab_details.set_entity(slect[0], force=True)
 			return tab_details
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
