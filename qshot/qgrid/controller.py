@@ -746,7 +746,7 @@ class Controller(QtCore.QObject):
 	def model(self):
 		return self.MODEL
 
-	def __debugarooni(self):
+	def _debugarooni(self):
 		data = self.DATA.data
 		timing = dict((k, 0) for k in data[0].keys() if not k.startswith('_'))
 		for row in data:

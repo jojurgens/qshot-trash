@@ -3,6 +3,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
+def move_to_server(menu):
+	pass
 
 def handles(version, options, cut_in, cut_out, audio_offset):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset

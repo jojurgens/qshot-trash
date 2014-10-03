@@ -116,8 +116,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# todo: Just get the version first, then use that count
 	DATA['length_real'] = len(files_fullres)
 
-	#228b status
-	if TAKE.status in (None,'','wtg','rdy','Planned'): # set status if it isnt set
+	# Auto set status if it hasnt been set already
+	if TAKE.status in (None,'','wtg','rdy','Planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
 		if 'qshot-dev' in __file__:

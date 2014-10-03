@@ -50,6 +50,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                self.refresh_thumbnails,
 		                icon = qicons.gui.thumbnail_refresh)
 		self.addSeparator()
+		self.makeAction('Move to Server',
+		                self.move_to_server,
+		                icon = qicons.actions)
+		self.addSeparator()
 
 	def get_paths(self):
 		take = self.first.sourcedata
@@ -72,15 +76,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		ff(self, 'Open Main Take Folder', takedir,
 		   single_selection_only = False,
 		   icon = qicons2.apps.dragon_framefolder_16)
-		
+
 	def convert_take(self, *x):
 		self.parent().setCursor(Qt.BusyCursor)
-		self._singleShotTimer = QtCore.QTimer.singleShot(5000, 
+		self._singleShotTimer = QtCore.QTimer.singleShot(5000,
 		                        lambda: self.parent().setCursor(Qt.ArrowCursor))
 		import qshot.apps.sm_raw_to_exr.convert_frames as conv
 		for sel in self.selected:
 			conv.main(sel.sourcedata['id'])
-		self.parent().setCursor(Qt.ArrowCursor)	
+		self.parent().setCursor(Qt.ArrowCursor)
 		self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
 	def scan_scene(self, *x):
@@ -98,5 +102,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			scan.scan_takedir(t.sourcedata,
 			                  refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
+	def move_to_server(self, *x):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.move_to_server(self)
 
 

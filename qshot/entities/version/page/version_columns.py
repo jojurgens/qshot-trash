@@ -38,7 +38,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('step',          '',              'str',  True,    {'hidden': True, 'wordwrap': True}),
 		    ('layer',          '',             'str',  False,   {'hidden': True, 'wordwrap': True}),
 		    ('name',          'Name',          'str',  True,    {'hidden': True,'wordwrap': True}),
-		    ('status',        'Status',        'str',  False,   {'hidden': True}),
 
 
 		    ('code',          'Code',          'str',  True,    {
@@ -48,6 +47,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        }),
 
 		    ('comment',        '',             'str',  True,    {'wordwrap': True,
+		                                                         'hidden': False,
 		                                                         'lineBreaks': True}),
 
 		    #version_cell.VersionCodeColumn(),
@@ -58,13 +58,13 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('_html_summary_frames','Frames',  'str',  False,   {'html': True}),
 
 
-		    ('source_in',     'In',            'int',  False,   {'hidden': True}),
-		    ('source_out',    'Out',           'int',  False,   {'hidden': True}),
-		    ('rotate',        '',              'int',  True,   {'hidden': True}),
-		    ('length',        '',              'int',  False,    {'hidden': True}),
+		    ('source_in',     'In',            'int',  False,   {'hidden': False}),
+		    ('source_out',    'Out',           'int',  False,   {'hidden': False}),
+		    ('rotate',        '',              'int',  True,    {'hidden': True}),
+		    ('length',        '',              'int',  False,   {'hidden': True}),
 
-		    ('oldest',      'Oldest frame',    'str',  False,   {'hidden': True}),
-		    ('newest',      'Newest frame',    'str',  False,   {'hidden': True}),
+		    ('oldest',      'Oldest frame',    'str',  False,   {'hidden': False}),
+		    ('newest',      'Newest frame',    'str',  False,   {'hidden': False}),
 		    #('age_difference','Render Time Range', 'str',False,   {'hidden': True}),
 		    #('days',        'Render Days',    'int',  False,   {'hidden': True}),
 
@@ -93,7 +93,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'audio': 143,
 		                 'audio_offset': 43,
 		                 'code': 228,
-		                 'comment': 462,
+		                 'comment': 150,
 		                 'days': 45,
 		                 'errors': 134,
 		                 'hack': 0,

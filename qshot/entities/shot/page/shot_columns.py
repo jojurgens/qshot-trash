@@ -188,8 +188,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
 		                                                                 'private': not SOLAN2,
 		                                                                 'columnGroup': 'Editorial'}),
-		    ('rotate',        '',              'int',  False,   {'hidden': True,
-		                                                         'private': not SOLAN2,
+		    ('rotate',        '',              'int',  True,    {'hidden': True,
+		                                                          'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
 
 ##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,

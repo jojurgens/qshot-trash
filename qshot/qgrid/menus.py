@@ -225,7 +225,7 @@ class ViewMenu(BaseMenu):
 
 		if 'qshot-dev' in __file__:
 			makeAction(self, 'debug',
-			           lambda *x: self.parent().parent().CONTROLLER.__debugarooni())
+			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
 
 

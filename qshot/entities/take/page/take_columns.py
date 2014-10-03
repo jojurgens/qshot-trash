@@ -109,6 +109,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('aperture',        '',         'str',         True,  {'columnGroup': 'Camera', 'align':'right'}),
 		    ('shutter',         '',         'str',         True,  {'columnGroup': 'Camera', 'align':'right'}),
 		    ('aspect',          '',         'str',         True,  {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
+		    ('rotate',          '',         'int',         True,  {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
 		    ('image_quality',   '',         'str',         True,  {'columnGroup': 'Camera', 'hidden':True}),
 
 		    ('local_shoot',     '',         'bool',         False,  {'hidden':True}),

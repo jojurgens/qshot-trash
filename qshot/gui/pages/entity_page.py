@@ -1684,11 +1684,6 @@ class EntityPage(object):
 			for r in rows:
 				takedata = r.sourcedata
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']
-				if takedata['local_shoot'] and not takedata['moved']:
-					# SOLAN LOCAL_SHOOTING GENIUS HACK
-					from socket import gethostname
-					if gethostname().lower() != takedata['machine'].lower():
-						takedir = r'\\%s%s' % (takedata['machine'], takedir[2:].replace('/', '\\'))
 				paths.append(takedir)
 
 		else:
