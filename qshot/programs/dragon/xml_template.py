@@ -1,58 +1,56 @@
 import os
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
-                   'locationX="0" expanded="false" locationY="0"/>')
+                   'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
 
-CANON_700D = """
-
-    <scen:cameraSettings camera="Canon EOS 700D">
-      <scen:setting property="External Flash" value="Off"/>
-      <scen:setting property="Exposure Preview Offset" value="0"/>
-      <scen:setting property="Aperture" value="5.6"/>
-      <scen:setting property="Shutter Speed" value="1/15"/>
-      <scen:setting property="ISO" value="100"/>
-      <scen:setting property="Picture Style" value="Standard"/>
-      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
-      <scen:setting property="White Balance" value="Tungsten"/>
-    </scen:cameraSettings>
-"""
-CANON_700D = ''
+##CANON_700D = """
+##
+##    <scen:cameraSettings camera="Canon EOS 700D">
+##      <scen:setting property="External Flash" value="Off"/>
+##      <scen:setting property="Exposure Preview Offset" value="0"/>
+##      <scen:setting property="Aperture" value="5.6"/>
+##      <scen:setting property="Shutter Speed" value="1/15"/>
+##      <scen:setting property="ISO" value="100"/>
+##      <scen:setting property="Picture Style" value="Standard"/>
+##      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
+##      <scen:setting property="White Balance" value="Tungsten"/>
+##    </scen:cameraSettings>
+##"""
+##CANON_700D = ''
 
 
 # maskPushIn="0.0125" > 0.0125
 
+##    <scen:note alert="false" message="start" frame="{shot_in}"/>
+##    <scen:note alert="false" message="end" frame="{shot_out}"/>
+
 XML = u"""\
-<scen:scene aspectMaskText="false" aspectMaskSafeVertical="3.200000000000003" aspectMaskOpacity="0.25" maskPushInEnabled="true" endFrame="{endFrame}" aspectMaskShow="true" tvOverlayHD="true" stereoExposureL="1" gridHorizontalSections="5" aspectMaskSafeShowing="true" maskPushIn="0.025" gridVerticalSections="5" stereoExposureR="1" tvOverlayTitleSafe="false" videoCompressionLevel="100" maskPushInSliderEnabled="false" xmlns:scen="http://caliri.com/motion/scene" tvOverlayActionSafe="false" cameraOperator="" aspectMask="1.85">
-  <scen:pass automatic="true" dmx="" name="X1" color="-13092808">
-    <scen:cameraSettings camera="UScreenCapture">
-      <scen:setting property="Output Format" value="TIFF"/>
-      <scen:setting property="Frame Averaging" value="No Averaging"/>
-      <scen:setting property="Noise Reduction" value="Off"/>
-    </scen:cameraSettings>{canon_700d}
-    <scen:cameraSettings exposureValue="-18" camera="Canon EOS 7D">
+<scen:scene endFrame="{endFrame}" maskPushInSliderEnabled="false" aspectMaskShow="true" maskPushInEnabled="true" cameraOperator="" stereoExposureL="1" aspectMask="1.85" aspectMaskText="false" aspectMaskSafeShowing="true" xmlns:scen="http://caliri.com/motion/scene" stereoExposureR="1" aspectMaskSafeVertical="3.2" maskPushIn="0.025"  videoCompressionLevel="88">
+  <scen:pass automatic="true" dmx="" color="-13092808" name="X1">
+    <scen:cameraSettings camera="Canon EOS 7D">
       <scen:setting property="External Flash" value="Off"/>
-      <scen:setting property="Exposure Preview Offset" value="0"/>
-      <scen:setting property="Aperture" value="00"/>
-      <scen:setting property="Shutter Speed" value="1/125"/>
-      <scen:setting property="ISO" value="100"/>
+      <scen:setting property="Exposure Preview Offset" value="+ 4"/>
+      <scen:setting property="Aperture" value="22"/>
+      <scen:setting property="Shutter Speed" value="1&quot;"/>
+      <scen:setting property="ISO" value="160"/>
       <scen:setting property="Picture Style" value="Standard"/>
       <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
       <scen:setting property="White Balance" value="Tungsten"/>
     </scen:cameraSettings>
   </scen:pass>
   <scen:xnote name="NOTES">
-    <scen:note alert="false" message="start" frame="{shot_in}"/>
-    <scen:note alert="false" message="end" frame="{shot_out}"/>
+    <scen:note message="start" frame="{shot_in}" alert="false"/>
+    <scen:note message="end" frame="{shot_out}" alert="false"/>
   </scen:xnote>
-  <scen:xnote alertable="false" name="SOUND"/>
-  <scen:xnote alertable="false" name="NORWEGIAN"/>
-  <scen:xnote alertable="false" name="ENGLISH"/>
+  <scen:xnote name="SOUND" alertable="false"/>
+  <scen:xnote name="NORWEGIAN" alertable="false"/>
+  <scen:xnote name="ENGLISH" alertable="false"/>
   <scen:edl/>
   <scen:audio soundFileRelative="{soundFile}" soundFile="{soundFile}">
     <scen:segment microsecondOffset="{microsecondOffset}" clipLength="{clipLength}" clipOffset="0"/>
   </scen:audio>
-  <scen:stereoSetup underslung="false" p0="0" leftEyeDominant="true" p1="10" p2="0" p3="0" p2Enabled="false" p3Enabled="false" p1Enabled="true"/>
-  <scen:dmx3Setup logicOut="" relayEvent="" liveViewX="0" liveViewY="0" soundLevel="0" logicIn="" liveViewWidth="0">
+  <scen:stereoSetup leftEyeDominant="true" p0="0" p1="10" p2="0" p3="0" p3Enabled="false" underslung="false" p1Enabled="true" p2Enabled="false"/>
+  <scen:dmx3Setup logicIn="" soundLevel="0" logicOut="" liveViewWidth="0" liveViewX="0" liveViewY="0" relayEvent="">
     <scen:programs name="Global">
 %s
     </scen:programs>
@@ -103,5 +101,5 @@ def take_xml(endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffs
     * clipLength
 
     """
-    canon_700d = CANON_700D
+    #canon_700d = CANON_700D
     return XML.format(**locals())

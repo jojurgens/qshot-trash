@@ -66,7 +66,7 @@ def create_xsheets(projectname, seqname, callback=None,
 
 def create_xsheets_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``create_xsheets``'''
-	dragondir = Path(__file__).parent
+##	dragondir = Path(__file__).parent
 	import qshot.programs.dragon.commands as dommand
 	create_xsheets(projectname, seqname, callback)
 ##	#else:

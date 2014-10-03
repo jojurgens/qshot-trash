@@ -509,7 +509,7 @@ def write_take_xml(xsheet_path,
 		if callback:
 			callback('warning', 'Already exists: %s' % xml.parent.name)
 		return xml
-
+	#reload(xml_template)
 	text = xml_template.take_xml(endFrame    = take_out,
 	                    clipLength  = length_audio_ms,
 	                    shot_in     = shot_in,

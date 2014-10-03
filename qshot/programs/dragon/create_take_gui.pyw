@@ -661,7 +661,7 @@ class Form(QtCore.QObject, details._FormBase):
 			#import qshot.qt.delayedSignalProxy
 			#widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
 
-		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())
+##		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())
 
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
 		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
@@ -829,7 +829,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self._setting_initial_values = True
 		self.gui.label_shotname.setText(shotname)
 
-		#qth.setValue(self.gui.f_status, status, True)
+##		qth.setValue(self.gui.f_status, status, True)
 		qth.setValue(self.gui.f_animator, animator, True)
 		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
 		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
@@ -885,7 +885,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
 ##		self.set_widget_value2('length', longest_length)
-		self.gui.f_status.setValue(take['status'])
+##		self.gui.f_status.setValue(take['status'])
 
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
 		                                                   self.current_take['takenum']))
@@ -1083,7 +1083,7 @@ class Form(QtCore.QObject, details._FormBase):
 		    'ip': 'In Progress',
 		    'rdy': 'Ready'
 		}.get(take.status, take.status)
-		qth.setValue(self.gui.f_status, status, True)
+##		qth.setValue(self.gui.f_status, status, True)
 
 
 
