@@ -176,8 +176,12 @@ def reload_all(self, current_note_id=-1):
 	#	raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
 	notes = [n.extract() for n in notes]
 
-	self.GRID.load(notes)#, filter_hack=True)
-	self.GRID.select_rows_by_id([current_note_id])
+	self.GRID.load(notes, select_row=False)#, filter_hack=True)
+
+	# 2014-10-03 - bugfix: reload form after attaching or replying
+	notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
+	if notes:
+		self.box.load_note_in_form(notes[0])
 
 
 """
