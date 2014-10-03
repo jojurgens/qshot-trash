@@ -86,7 +86,10 @@ class NoteWidget(QtGui.QWidget):
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
 		self.show_closed_notes_checkBox.clicked[bool].connect(self._show_hide_closed_notes)
-		self.main_layout.addWidget(self.show_closed_notes_checkBox)
+		self.retainSpacingLayout = QtGui.QHBoxLayout()
+		self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
+		self.retainSpacingLayout.addWidget(QtGui.QLabel(''))
+		self.main_layout.addLayout(self.retainSpacingLayout)
 
 		self._build_open_close_buttons()
 
@@ -178,13 +181,38 @@ class NoteWidget(QtGui.QWidget):
 				                   QtGui.QSizePolicy.Fixed)
 		title_layout.addItem(spacer)
 
+		placeHolderButton = QtGui.QPushButton('')
+		placeHolderButton.setFixedWidth(22)
+		placeHolderButton.setFixedHeight(26)
+		placeHolderButton.setFlat(True)
+		title_layout.addWidget(placeHolderButton)
+		placeHolderButton.setStyleSheet("""
+			QPushButton {
+			    border-radius: 6px;
+			}""")
+
 		for label, name, callback in [
 			('Reopen Note', 'reopen_note', self.open_note),
 			('Close Note', 'close_note', self.close_note),
 			('Add Note', 'add_note', self.add_note)]:
 			button = QtGui.QPushButton(label)
 			button.setFixedHeight(26)
-			button.setStyleSheet("""QPushButton {\n     border: 1px solid rgb(54,54,54);\n     border-radius: 6px;\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));\n     min-width: 80px;\n }\n\n QPushButton:pressed {\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));\n }\n/*\n QPushButton:flat {\n     border: none;  no border for a flat push button \n }\n*/\n QPushButton:default {\n     border-color: navy; /* make the default button prominent */\n }""")
+			button.setStyleSheet("""
+			QPushButton {
+			    border: 1px solid rgb(54,54,54);
+			    border-radius: 6px;
+			    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                                      stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
+			    min-width: 80px;
+			}
+
+			QPushButton:pressed {
+			    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                                      stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
+			}
+			QPushButton:default {
+			    border-color: navy; /* make the default button prominent */
+			}""")
 			if callback:
 				button.clicked[bool].connect(callback)
 			button.hide()
