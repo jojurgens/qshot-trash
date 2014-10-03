@@ -404,7 +404,8 @@ def save_versions(projectdir,
 	db_versions_updated = []
 
 	if not isinstance(db_versions, dict):
-		db_version_dict = dict((v.path_base, v) for v in db_versions)
+		# todo 2014-10-03 normalize, use some qpath.compare function?
+		db_version_dict = dict((v.path_base.lower(), v) for v in db_versions)
 	else:
 		db_version_dict = db_versions
 	del(db_versions)
@@ -412,7 +413,8 @@ def save_versions(projectdir,
 	for v in versions_on_disk:
 		v.path_root, v.path_base = _path_banana(projectdir, v.path_full)
 
-		db_version = db_version_dict.get(v.path_base)
+		# todo 2014-10-03 normalize, use some qpath.compare function?
+		db_version = db_version_dict.get(v.path_base.lower())
 
 		#if (args['name, code, layer) == (None, None, None):
 		name, code,layer = args['name'],args['code'],args['layer']
