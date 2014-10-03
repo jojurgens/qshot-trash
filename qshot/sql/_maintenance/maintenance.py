@@ -536,7 +536,9 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 	_commit()
 	qshot.sql.events.NO_EVENTS = False
 
+@timing
 def solan_puppet_count():
+	print 'solan_puppet_count'
 	all_shots = sqh.execute('SELECT id FROM Shot where project_id=409 and retired!=1')
 	all_shots = [x['id'] for x in all_shots]
 	puppet_count = sqh.execute(
@@ -550,19 +552,22 @@ def solan_puppet_count():
 	         AND Asset_1.type = 'char'
 	       GROUP BY Shot.id""")
 	shots_w_puppets = {}
-	for pupp in puppet_count:
+	for i, pupp in enumerate(puppet_count):
+		#print ('%i of %i: Shot %i > %i'%((i+1), len(puppet_count),
+		#                                 pupp['shot_id'],pupp['puppet_count']))
 		shots_w_puppets[pupp['shot_id']] = \
 		    ('UPDATE Shot SET sm_puppet_count={puppet_count} '
 		     'WHERE id={shot_id}').format(**pupp)
+
 	no_pupp_for_you = []
 	for shot_id in all_shots:
 		if shot_id not in shots_w_puppets:
 			no_pupp_for_you.append('UPDATE Shot SET sm_puppet_count=0 '
 			                       'WHERE id=%i' % shot_id)
 
-	sqh.execute(';\n'.join(shots_w_puppets.values()))
-	sqh.execute(';\n'.join(no_pupp_for_you))
-
+	print sqh.execute(';\n'.join(shots_w_puppets.values()))
+	print sqh.execute(';\n'.join(no_pupp_for_you))
+	print 'done puppy'
 
 def set_solan_animator_dop():
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)

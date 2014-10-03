@@ -1,3 +1,4 @@
+import time
 import qshot
 qshot.LoggedInUser.set_user('qshot sm_shoot_dates')
 import qshot.sql.events
@@ -11,19 +12,20 @@ LINKED = {'Task': {'conditions': [{'conditions': [
                                          ['link_type', 'is', 'Shot']],
                           'operator': 'and'}],
           'operator': 'all'}}
-# ff: [[tasks.status, is, ['apr', 'fin']],
-#      [tasks.step, is, 'shoot'],
 
-shots = api_find.find('Shot', linked=LINKED, joinedload=['takes'])
+tm = time.time()
+shots = api_find.find('Shot', code='q026.0_s015.0')
+#                      linked=LINKED, joinedload=['takes'])
+print 'shots', round(time.time()-tm, 3)
 
 def take_get_shoot_dates(take):
 	"""extract start and end of take shooting based on age of files"""
 	versions = [v for v in take.versions if v.step=='shoot']
 	if len(versions)!=1:
-		#print take, versions
+##		print take, versions
 		return None, None
-	#shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
-	#shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
+##	shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
+##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
 	return versions[0].oldest, versions[0].newest
 
 STRF = '%Y-%m-%d %H.%M.%S'
@@ -33,10 +35,14 @@ def strf(date):
 	return date.strftime(STRF)
 
 for shot in shots['records']:
-	#shot.shoot_approved = '%s / %s' % (shot.shoot_started, shot.shoot_finished)
+##	shot.shoot_approved = '%s / %s' % (shot.shoot_started, shot.shoot_finished)
 	take_dates = []
+	tm = time.time()
 	takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]],
-	                      joinedload=['versions'])
+	                      joinedload=['versions'],
+	                      precommit=False)
+##	print 'takes', round(time.time()-tm, 3)
+
 	for take in takes['records']:
 		start, end = take_get_shoot_dates(take)
 		if (start, end) != (None,None):
@@ -50,13 +56,15 @@ for shot in shots['records']:
 			print '   started ', strf(shot.shoot_started)
 			shot.shoot_started = take_dates[0][0]
 		else:
-			print 'nigger start'
+##			print 'Same start date: %s - %s/%s' % (shot, strf(shot.shoot_started), strf(take_dates[0][0]))
+			pass
 		if strf(shot.shoot_finished) != strf(take_dates[-1][0]):
 			print '   newest  ',  strf(take_dates[-1][0]), take_dates[-1][1].code
 			print '   finished', strf(shot.shoot_finished)
 			shot.shoot_finished = take_dates[-1][0]
 		else:
-			print 'nigger end'
+##			print 'Same end date: %s - %s/%s' % (shot, strf(shot.shoot_finished), strf(take_dates[-1][0]))
+			pass
 		print '-'*80
 shots['records'][0].commit()
 

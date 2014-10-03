@@ -181,6 +181,7 @@ if __name__=='__main__':
 	add_puppet_assets('solan2')
 	add_location_assets('solan2')
 	sequence_puppetnames('solan2')
+	times_locations()
 
 
 
