@@ -444,12 +444,6 @@ class Controller(QtCore.QObject):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
-		import qshot.scratch
-####	reload(qshot.scratch)
-##		if data:
-##			qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
-####	self.signal_dataLoaded.emit(data or [])
-
 		if QCONFIG.VIEW_GROUPING:
 			self.doGroupingShit()
 		else:
@@ -751,3 +745,16 @@ class Controller(QtCore.QObject):
 
 	def model(self):
 		return self.MODEL
+
+	def __debugarooni(self):
+		data = self.DATA.data
+		timing = dict((k, 0) for k in data[0].keys() if not k.startswith('_'))
+		for row in data:
+			for k, cell in row.items():
+				try:
+					timing[cell.colName] += cell._time
+				except:
+					pass
+		timing = sorted([(v, k) for k,v in timing.items() if v])
+		for v,k in timing:
+			print k.ljust(15),round(v,5)

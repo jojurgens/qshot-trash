@@ -223,6 +223,11 @@ class ViewMenu(BaseMenu):
 		if QCONFIG.debug['show_menu_labels']:
 			makeAction(self, 'm-7133')
 
+		if 'qshot-dev' in __file__:
+			makeAction(self, 'debug',
+			           lambda *x: self.parent().parent().CONTROLLER.__debugarooni())
+
+
 
 	def set_task_display_option(self, what):
 		# This doesnt belong here at all if we're supposed to write kosher

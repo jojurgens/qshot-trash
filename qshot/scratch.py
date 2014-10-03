@@ -209,24 +209,6 @@ def Assetfile_build_query(self):
 	return conditions
 
 
-
-def print_CKCOKFUCKSHITBLOOD(self):
-	"""Calculate the time it takes to execute the ``set_data`` method on each
-	``Cell``. Use this to identify bottlenecks"""
-	data = self.DATA.data
-	timing = dict((k, 0) for k in data[0].keys() if not k.startswith('_'))
-	for row in data:
-		for k, cell in row.items():
-			try:
-				timing[cell.colName] += cell._time
-			except:
-				pass
-	timing
-	#timing = sorted(timing, key=lambda x: x[')
-
-
-
-
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api.find as api

@@ -1149,6 +1149,9 @@ class ViewBase(DragDropMixin):
 			menu.sig_expandGroups.connect(   lambda:   self.expandGroups())
 			menu.sig_collapseGroups.connect( lambda:   self.collapseGroups())
 
+		if hasattr(menu, 'debugarooni'):
+			self.CONTROLLER.debugarooni()
+
 		menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
 		menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))
 		menu.sig_setViewLayout_card.connect(lambda: self.CONTROLLER.setViewLayout('cardView'))
