@@ -94,14 +94,26 @@ class NoteWidget(QtGui.QWidget):
 
 		self.main_layout.addWidget(self.edit_area)
 
-		self.spacerWidget = QtGui.QWidget()
+		class SpacerWidget(QtGui.QWidget):
+			def __init__(self):
+				super(SpacerWidget, self).__init__()
+				self.setMinimumHeight(150)
 		layout = QtGui.QVBoxLayout()
-		self.spacerWidget.setLayout(layout)
-		self.spacerItem = QtGui.QSpacerItem(1, 1,
+				self.setLayout(layout)
+				self.setStyleSheet('background-color:yellow')
+				if CONFIG.COLOR_WIDGETS:
+					self.setStyleSheet('background-color:yellow')
+					layout.addWidget(QtGui.QLabel('spacer here'))
+				spacerItem = QtGui.QSpacerItem(1, 1,
 				                            QtGui.QSizePolicy.Expanding,
 				                            QtGui.QSizePolicy.Expanding)
-		layout.addItem(self.spacerItem)
-		self.main_layout.addWidget(self.spacerWidget)
+				layout.addItem(spacerItem)
+				layout.addItem(spacerItem)
+				#if CONFIG.COLOR_WIDGETS:
+				layout.addWidget(QtGui.QLabel('end spacer'))
+
+		self.spacerWidgetXXXs = SpacerWidget()
+		self.main_layout.addWidget(self.spacerWidgetXXXs)
 
 		self.splitter = Splitarooni(self)
 		self.splitter.GRID = self.GRID.CONTROLLER.gridView

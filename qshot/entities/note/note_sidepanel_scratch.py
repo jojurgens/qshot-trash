@@ -136,10 +136,10 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 			self.box.load_note_in_form(row.sourceData())
 		else:
 			self.box.load_note_in_form(rows[-1]['sourcedata'])
-		self.spacerWidget.hide()
+		#self.spacerWidgetXXX.hide()
 	else:
-		PANEL_clear(self)
-		self.spacerWidget.show()
+		PANEL_clear(self) #  breakpoint
+		self.spacerWidgetXXXs.setVisible(True)
 
 
 def reload_all(self, current_note_id=-1):
