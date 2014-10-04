@@ -1,10 +1,22 @@
 # -*- coding: utf-
 
+"""
+QT ISSUES
+
+rv official
+NotesDemo
+    self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)
+    TypeError: arguments did not match any overloaded call:
+    QWidget.setSizePolicy(QSizePolicy): argument 1 has unexpected type 'Policy'
+    QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
+
+"""
+
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = True
+NOTE_COUNT_THREAD = 'qshot-dev' not in __file__
 # remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
@@ -677,8 +689,6 @@ class QshotWindow(qtwindow.MainWindow):
 			left_pos = (parent.width()/2) - (self.popup.width()/2)
 			self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		if CONFIG.process_events_on_row_select:
-			QtGui.QApplication.processEvents()
 		return self.popup
 
 	def hide_info_popup(self):

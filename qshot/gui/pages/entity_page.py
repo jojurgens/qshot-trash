@@ -595,7 +595,7 @@ class EntityPage(object):
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
 			# is selected in main grid
-			slect = self.get_selected_entities()
+			slect = self.get_selected_entities(quiet=True)
 			if slect:
 				tab_details.set_entity(slect[0], force=True)
 			return tab_details
@@ -1050,7 +1050,10 @@ class EntityPage(object):
 				return []
 			err = CONFIG.UserError('No %ss loaded' % self.page_type.lower())
 			self.show_error(err)
-			raise err
+			if 'qshot-dev' in __file__:
+				raise err # dangerous to raise this
+			else:
+				print err
 
 		rows = self.view2().getSelected() # something selected signal
 		return [row.sourcedata for row in rows]

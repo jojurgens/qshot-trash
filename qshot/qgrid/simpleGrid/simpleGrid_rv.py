@@ -4,7 +4,7 @@ https://github.com/laanwj/qfilesizer
 """
 from qshot.qt import QtGui, QtCore, Qt
 
-INSTACRASH = False
+INSTACRASH = True
 
 class TreeItem(object):
 
@@ -158,11 +158,11 @@ class Delegate(QtGui.QStyledItemDelegate):
 		painter.fillRect(option.rect, backgroundColor)
 		painter.restore()
 ##
-##		#-----------------------------------------------------------------------
-##		# Rv InstaCrash
-##		if INSTACRASH:
-##			data = index.data(Qt.DisplayRole)
-##		#-----------------------------------------------------------------------
+		#-----------------------------------------------------------------------
+		# Rv InstaCrash
+		if INSTACRASH:
+			data = index.data(Qt.DisplayRole)
+		#-----------------------------------------------------------------------
 ##		#print index.row(), index.column(), options.text, text
 ##		painter.drawText(option.rect, Qt.AlignLeft, options.text)
 		#painter.restore()

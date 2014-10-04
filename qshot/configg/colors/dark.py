@@ -124,7 +124,7 @@ look = sdict(**{
         'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
-        'base': 64,
+        'base': 66,
         'text': (220,220,220),
         'text_grid': (220,220,220),
         'view_background': 60, # QTreeView, part with no rows
