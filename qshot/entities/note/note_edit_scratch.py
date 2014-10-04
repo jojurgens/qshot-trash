@@ -283,7 +283,7 @@ def NOTEEDIT_load_images(note, self):
 	shitty_height_hack(self)
 
 
-def set_create_note_mode(self, on_off):
+def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	LOG('')
 	gui = self.gui
 
@@ -311,7 +311,7 @@ def set_create_note_mode(self, on_off):
 		for pix in self.picture_boxes:
 			pix.hide()
 		shitty_height_hack(self)
-		hide_reply_visibility(self)
+		set_replyButtons_visiblity(self)
 
 		self._refresh_step_combo(self.linked_entity)
 		if self.linked_entity['entity_type']=='Task':
@@ -362,6 +362,10 @@ def set_create_note_mode(self, on_off):
 	if not SHOW_RECIPIENTS:
 		for widget in (gui.to_button, gui.to_combo, gui.to_label):
 			widget.hide()
+
+	if hide_reply_boxes:
+		for box in self.reply_boxes:
+			box.hide()
 
 
 def NOTEEDIT_save_note(self,
@@ -442,6 +446,9 @@ def NOTEEDIT_save_note(self,
 		import qshot.api.note as note_api
 		note = note_api.create(**ARGS)
 
+		# hide reply box
+		gui.frame_add_reply.hide()
+
 	if not self.DEMO:
 		m.Note.commit()
 
@@ -461,7 +468,7 @@ def NOTEEDIT_save_note(self,
 
 	NOTEEDIT_reload_grid_after_save(self, creating_new, note, step)
 	#self.signal
-	set_create_note_mode(self, False)
+	set_create_note_mode(self, False, hide_reply_boxes=True)
 
 
 def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
@@ -781,7 +788,7 @@ def NOTEEDIT_set_mode(self, what, state):
 		self.gui.add_reply_textedit.setFocus()
 
 
-def hide_reply_visibility(self, on_off=False):
+def set_replyButtons_visiblity(self, on_off=False):
 	LOG('')
 	self.gui.button_reply_save.hide()
 	self.gui.button_reply_cancel.hide()
