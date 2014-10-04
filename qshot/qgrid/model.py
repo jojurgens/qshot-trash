@@ -469,10 +469,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		that other components can use to refer to items in your model.
 		'''
 		if qshot.loggers.annoying_logging['Model.index']:
-			self.__nag(self._call_counter['index'])
+			#self.__nag('%i - index(%i, %i, %s)' % (self._call_counter['index'],row, column, parent))
 			self._call_counter['index'] += 1
 
 		if parent.isValid() and parent.column() != 0:
+			if qshot.loggers.annoying_logging['Model.index']:
+				self.__nag('invalid index')
 			return QtCore.QModelIndex()
 
 		if row < 0 or column < 0: # ModelTest
@@ -480,6 +482,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# Negative numbers mean one thing in Python, another in Qt.
 			if not self._running_modelTest:
 				print 'Called Model.index() with negative numbers(%i/%i)' % (row, column)
+			if qshot.loggers.annoying_logging['Model.index']:
+				self.__nag('index() negative row and column numbers')
 			return QtCore.QModelIndex()
 
 		#-----------------------------------------------------------------------
@@ -501,11 +505,20 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				if not self._running_modelTest:
 					print 'Called Model.index() with too high row number (%i/%i)' \
 					      % (row, len(parentItem.childItems))
+					self.__nag('Called Model.index() with too high row number (%i/%i)' \
+					      % (row, len(parentItem.childItems)))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError
 			childItem = parentItem.childItems[row]
 			if childItem:
+				if qshot.loggers.annoying_logging['Model.index']:
+					self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
 				return self.createIndex(row, column, childItem)
-		return QtCore.QModelIndex()
+		if qshot.loggers.annoying_logging['Model.index']:
+			self.__nag('index() return QtCore.QModelIndex()')
+		index = QtCore.QModelIndex()
+		if qshot.loggers.annoying_logging['Model.index']:
+			self.__nag('index() done')
+		return index
 
 
 
