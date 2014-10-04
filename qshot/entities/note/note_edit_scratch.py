@@ -250,8 +250,8 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.gui.f_content.show()
 	self.gui.f_subject.show()
 
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
+##	if CONFIG.process_events:
+##		QtGui.QApplication.processEvents() #
 	self.gui.f_content._autoFitHeight = True # wtf
 	self.gui.f_content.fitHeight()
 	self.gui.f_content.blockSignals(False)
@@ -376,14 +376,14 @@ def NOTEEDIT_save_note(self,
 	#select_note=True):
 	LOG('')
 	gui = self.box.gui
-	field_with_focus = 'subject'
-	if gui.f_content.hasFocus():
-		field_with_focus = 'content'
+##	field_with_focus = 'subject'
+##	if gui.f_content.hasFocus():
+##		field_with_focus = 'content'
+
 
 	if self._note_values.get('id'):
-		#if creating_new:
-		creating_new = False
 		# update existing note
+		creating_new = False
 		note = find_note(m.Note.id==self._note_values.get('id'))
 
 		if type != -1:
@@ -399,8 +399,8 @@ def NOTEEDIT_save_note(self,
 	else:
 
 		creating_new = True
-		if not creating_new:
-			creating_new # akk og ve
+##		if not creating_new:
+##			creating_new # akk og ve
 		subject = gui.f_subject.toPlainText()
 		content = gui.f_content.toPlainText()
 

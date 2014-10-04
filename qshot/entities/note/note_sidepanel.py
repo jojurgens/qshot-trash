@@ -39,10 +39,6 @@ class NoteWidget(QtGui.QWidget):
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
-	def showEvent(self, event):
-		self.__debug('')
-		super(NoteWidget, self).showEvent(event)
-
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
 		super(NoteWidget, self).__init__(parent)
@@ -229,9 +225,9 @@ class NoteWidget(QtGui.QWidget):
 		#box.DADDY = self
 		#QtGui.QScrollArea(self)
 		#kukfitte(box, self)
-		self.main_layout.addWidget(box)
-		box.signal_request_reload.connect(self.reload)
-		return box
+		self.main_layout.addWidget(noteEditArea)
+		noteEditArea.signal_request_reload.connect(self.reload)
+		return noteEditArea
 
 ##		box.signal_note_saved.connect(lambda: self.emit_signal(self.signal_note_saved))
 ##		box.signal_note_closed.connect(lambda: self.emit_signal(self.signal_note_closed))
