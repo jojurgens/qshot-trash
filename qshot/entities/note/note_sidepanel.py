@@ -68,10 +68,14 @@ class NoteWidget(QtGui.QWidget):
 		self.build()
 
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
-		CONFIG._set_tooltip(self.note_edit_0_frame, 'note_edit_0_frame:9326')
 		CONFIG._set_color(self, 38, 188, 72)
-		CONFIG._set_tooltip(self, 'NoteWidget:9325')
 
+		CONFIG._set_tooltip(self.note_edit_0_frame, 'note_edit_0_frame:9326')
+		if CONFIG.COLOR_WIDGETS:
+			self.setStyleSheet('background-color:darkCyan;')
+			self.main_layout__yes_seriously.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
+			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
+			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
 
 
 	def build(self):
@@ -100,17 +104,13 @@ class NoteWidget(QtGui.QWidget):
 				self.setMinimumHeight(150)
 		layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
-				self.setStyleSheet('background-color:yellow')
 				if CONFIG.COLOR_WIDGETS:
 					self.setStyleSheet('background-color:yellow')
-					layout.addWidget(QtGui.QLabel('spacer here'))
+					layout.addWidget(QtGui.QLabel('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
 				                            QtGui.QSizePolicy.Expanding,
 				                            QtGui.QSizePolicy.Expanding)
 				layout.addItem(spacerItem)
-				layout.addItem(spacerItem)
-				#if CONFIG.COLOR_WIDGETS:
-				layout.addWidget(QtGui.QLabel('end spacer'))
 
 		self.spacerWidgetXXXs = SpacerWidget()
 		self.main_layout.addWidget(self.spacerWidgetXXXs)
@@ -228,8 +228,10 @@ class NoteWidget(QtGui.QWidget):
 			setattr(self, 'button_'+name, button)
 			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
-
-		self.main_layout.addLayout(title_layout)
+		self.main_layout.addWidget(widget)
+		if CONFIG.COLOR_WIDGETS:
+			title_layout.insertWidget(0, QtGui.QLabel('title_layout'))
+			widget.setStyleSheet('background-color:green')
 
 	def _build_editbox(self):
 		self.__debug('')

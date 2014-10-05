@@ -44,7 +44,8 @@ IS_MAYA = False
 
 DEMO = False
 GUI_DEBUG = False
-GUI_TIPS = False
+GUI_TIPS = 'qshot-dev' in __file__
+COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 

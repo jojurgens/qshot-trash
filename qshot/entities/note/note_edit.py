@@ -137,7 +137,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		#self._setup_step_menu()
 		self._setup_user_menu()
 
-		if CONFIG.COLOR_NOTE_WIDGETS:
+		if CONFIG.COLOR_WIDGETS:
 			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
 			debugLabel = QtGui.QLabel('NoteEditArea')
 			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')

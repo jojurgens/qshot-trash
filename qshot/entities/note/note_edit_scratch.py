@@ -331,7 +331,8 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 			gui.f_content.setStyleSheet('border: 1px solid transparent')
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
-
+	if CONFIG.COLOR_WIDGETS:
+		self.gui.add_reply_textedit.setStyleSheet('background-color:green')
 	self.gui.frame_edit_note.show()
 	self.gui.step_combo.setVisible(on_off)
 	self.gui.step_label.setVisible(on_off)
@@ -651,6 +652,10 @@ def _add_replybox(self):
 	replybox.gui.label_2.hide()
 	replybox.gui.f_note_id.hide()
 	replybox.gui.f_id.hide()
+
+	if CONFIG.COLOR_WIDGETS:
+		replybox.gui.verticalLayout.insertWidget(0, QtGui.QLabel('replyBox'))
+		replybox.setStyleSheet('background-color:orange')
 
 
 def NOTEEDIT_check_for_unsaved_changes(self, **kwargs):
