@@ -37,8 +37,6 @@ def find_notes_by_linked_entity(link_type, NOTE_PARENT_ENTITY, extract=False,
 	else:
 		linked_id = NOTE_PARENT_ENTITY['id']
 
-
-
 	table = TABLES[link_type]
 
 ##	if CONFIG.debug['joinload_entities_with_notes']:
@@ -136,7 +134,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 			self.box.load_note_in_form(row.sourceData())
 		else:
 			self.box.load_note_in_form(rows[-1]['sourcedata'])
-		#self.spacerWidgetXXX.hide()
+		self.spacerWidgetXXX.hide()
 	else:
 		PANEL_clear(self) #  breakpoint
 		self.spacerWidgetXXXs.setVisible(True)

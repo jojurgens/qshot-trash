@@ -901,6 +901,24 @@ console.toolbox = [{'autosave': False,
                     'loc': u'S:\\PYQT\\widgets\\QRangeSlider\\qrangeslider.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-ZgzRm6GFHTLTa47l',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\entities\\note\\note_sidepanel.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-QTQ6FNvhYsEJ74oO',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'D:\\projex\\projexui\\src\\projexui\\widgets\\xquerybuilderwidget\\xquerylinewidget.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Programs/Startup/qtray.pyw'): {1: (0,
         None,
@@ -998,10 +1016,14 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
         "projectname in ('pelle2','solan','solan2')",
         1,
         0)},
-                     loc('entities/note/note_edit_scratch.py'): {881: (0,
+                     loc('entities/note/note_sidepanel_scratch.py'): {82: (0,
         None,
         1,
-        0)},
+        0),
+        140: (0,
+              None,
+              1,
+              0)},
                      loc('entities/project/page/project_details_orig.py'): {226: (0,
         None,
         1,
@@ -1050,14 +1072,6 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
               None,
               1,
               0)},
-                     loc('gui/main.py'): {1219: (0,
-        None,
-        1,
-        0)},
-                     loc('gui/pages/details.py'): {185: (0,
-        None,
-        1,
-        0)},
                      loc('gui/pages/details_scratch.py'): {262: (0,
         None,
         1,
@@ -1242,7 +1256,7 @@ debug.breakpoints = {loc('../../../ProgramData/Microsoft/Windows/Start Menu/Prog
               None,
               1,
               0),
-        959: (0,
+        960: (0,
               None,
               1,
               0)},
@@ -1469,6 +1483,7 @@ debug.err-values = {loc('../../../Python26/Lib/site-packages/PyQt4/examples/widg
                     loc('asfadf.py'): {},
                     loc('columnquery.py'): {},
                     loc('combo_no_border.py'): {},
+                    loc('entities/note/note_sidepanel.py'): {},
                     loc('entities/shot/page/shot_sidebar.py'): {},
                     loc('entities/version/scan_folders4.py'): {},
                     loc('gmaill.py'): {},
@@ -1712,6 +1727,8 @@ debug.err-values = {loc('../../../Python26/Lib/site-packages/PyQt4/examples/widg
                     loc('../tests/test_api_note.py'): {},
                     loc('../../qshot/qshot/MAIN.pyw'): {},
                     loc('../../qshot/qshot/gui/main.py'): {},
+                    loc('file:D:/projex/projexui/src/projexui/_demo_gantt.py'): {},
+                    loc('file:D:/projex/projexui/src/projexui/widgets/xchartwidget/xchartwidget.py'): {},
                     loc('file:S:/PYQT/widgets/QRangeSlider/examples.py'): {},
                     loc('file:S:/pipeline/qscripts/qScripts_beta/qscripts/packages/qscripts_current/qscripts/packages/qshot/qshot_2_2/qshot/gui/_task_history.pyw'): {},
                     loc('file:S:/pipeline/qscripts/qScripts_beta/qscripts/packages/qscripts_current/qscripts/packages/qshot/qshot_2_2/qshot/gui/history.py'): {},
@@ -1778,19 +1795,26 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                    1],
                  'full-screen': False,
                  'notebook_display': 'normal',
-                 'notebook_percent': 0.26905417814508725,
+                 'notebook_percent': 0.2958167330677291,
                  'override_title': None,
                  'pagelist': [('project',
                                'tall',
                                0,
                                {'tree-state': {'file-sort-method': 'by name',
         'list-files-first': False,
-        'tree-states': {'deep': {'expanded-nodes': [(14,),
-        (14,
-         17)],
-                                 'selected-nodes': [(21,)],
-                                 'top-node': (14,
-        22)}},
+        'tree-states': {'deep': {'expanded-nodes': [(7,),
+        (7,
+         2),
+        (7,
+         2,
+         0),
+        (7,
+         2,
+         4)],
+                                 'selected-nodes': [(7,
+        2,
+        1)],
+                                 'top-node': (3,)}},
         'tree-style': 'deep'}}),
                               ('snippets',
                                'tall',
@@ -1843,6 +1867,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Program Files (x86)/Wing IDE 5.0/resources/builtin-pi-files/2.6/__builtin__.pi'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('../../../Program Files (x86)/Wing IDE 5.0/resources/builtin-pi-files/2.6/__builtin__.pi'),
+                      'ArithmeticError')]},
         loc('../../../ProgramData/Microsoft/Windows/Start Menu/Programs/Startup/qtray.pyw'): {''\
         'expanded-nodes': [],
         'selected-nodes': [],
@@ -1895,6 +1925,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Users/joju/AppData/Local/Wing IDE 5/pi-cache/2.6/c/Python26/Lib/site-packages/PySide/QtGui.pi'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('../../../Users/joju/AppData/Local/Wing IDE 5/pi-cache/2.6/c/Python26/Lib/site-packages/PySide/QtGui.pi'),
+                      'QAbstractButton')]},
         loc('../../../Users/joju/AppData/Local/Wing IDE 5/pi-cache/2.7/C/Python27_activestate_64/Lib/site-packages/PyQt4/QtCore.pi'): {''\
         'expanded-nodes': [],
         'selected-nodes': [],
@@ -2015,6 +2051,9 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('../.gitmodules'): {'expanded-nodes': [],
                                 'selected-nodes': [],
                                 'top-node': None},
+        loc('../combine_py.py'): {'expanded-nodes': [],
+                                  'selected-nodes': [],
+                                  'top-node': None},
         loc('../database_config.py'): {'expanded-nodes': [],
                                        'selected-nodes': [],
                                        'top-node': [('function def',
@@ -2370,7 +2409,14 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('entities/assetfile/page/assetfile_toolbar.py'),
                       'DateEdit')]},
-        loc('entities/note/note_edit.py'): {'expanded-nodes': [],
+        loc('entities/note/__init__.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('generic attribute',
+                      loc('entities/note/page/__init__.py'),
+                      '')]},
+        loc('entities/note/note_edit.py'): {'expanded-nodes': [[('class def',
+        loc('entities/note/note_edit.py'),
+        'NoteEditArea')]],
         'selected-nodes': [],
         'top-node': [('function def',
                       loc('entities/note/note_edit.py'),
@@ -2382,13 +2428,18 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('entities/note/note_edit_scratch.py'),
                       'NOTEEDIT_screenGrab')]},
-        loc('entities/note/note_sidepanel.py'): {'expanded-nodes': [],
+        loc('entities/note/note_sidepanel.py'): {'expanded-nodes': [[('class'\
+        ' def',
+        loc('entities/note/note_sidepanel.py'),
+        'NoteWidget')]],
         'selected-nodes': [],
         'top-node': [('class def',
                       loc('entities/note/note_sidepanel.py'),
                       'Splitarooni')]},
         loc('entities/note/note_sidepanel_scratch.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
+        'selected-nodes': [[('function def',
+                             loc('entities/note/note_sidepanel_scratch.py'),
+                             'PANEL_on_hotkey_pressed')]],
         'top-node': [('function def',
                       loc('entities/note/note_sidepanel_scratch.py'),
                       'find_notes_by_linked_entity')]},
@@ -2414,12 +2465,42 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('entities/note/page/note_page.py'),
                       'Page')]},
+        loc('entities/note/page/note_page_layout.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('entities/note/page/note_page_layout.py'),
+                      'PageLayout')]},
+        loc('entities/note/page/note_page_scratch.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('entities/note/page/note_page_scratch.py'),
+                      'equals_or_like')]},
+        loc('entities/note/page/note_sidebar.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('entities/note/page/note_sidebar.py'),
+                      'tr')]},
+        loc('entities/note/page/note_toolbar.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('entities/note/page/note_toolbar.py'),
+                      'ToolBar')]},
         loc('entities/note/ui/note2_rv_ui.py'): {'expanded-nodes': [],
         'selected-nodes': [[('class def',
                              loc('entities/note/ui/note2_rv_ui.py'),
                              'Ui_ScrollArea')]],
         'top-node': [('function def',
                       loc('entities/note/ui/note2_rv_ui.py'),
+                      'tr')]},
+        loc('entities/note/ui/note2_ui.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('entities/note/ui/note2_ui.py'),
+                      'tr')]},
+        loc('entities/note/ui/reply_ui.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('entities/note/ui/reply_ui.py'),
                       'tr')]},
         loc('entities/project/page/overview.py'): {'expanded-nodes': [],
         'selected-nodes': [],
@@ -2922,6 +3003,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('lost versions.py'): {'expanded-nodes': [],
                                   'selected-nodes': [],
                                   'top-node': None},
+        loc('programs/dragon/__init__.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('generic attribute',
+                      loc('programs/dragon/create_take.py'),
+                      '')]},
         loc('programs/dragon/_all.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
@@ -3254,7 +3340,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('qt/__init__.py'): {'expanded-nodes': [],
                                 'selected-nodes': [],
                                 'top-node': [('generic attribute',
-        loc('qt/launch.py'),
+        loc('qt/_qt_version.py'),
         '')]},
         loc('qt/_qt_version.py'): {'expanded-nodes': [],
                                    'selected-nodes': [],
@@ -3298,7 +3384,14 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                  'top-node': [('function def',
         loc('qt/qthelpers.py'),
         'makeAction')]},
-        loc('qt/widgets/accordion.py'): {'expanded-nodes': [],
+        loc('qt/qtwidgets.py'): {'expanded-nodes': [],
+                                 'selected-nodes': [],
+                                 'top-node': [('class def',
+        loc('qt/qtwidgets.py'),
+        '_Base')]},
+        loc('qt/widgets/accordion.py'): {'expanded-nodes': [[('class def',
+        loc('qt/widgets/accordion.py'),
+        'AccordionItem')]],
         'selected-nodes': [],
         'top-node': [('class def',
                       loc('qt/widgets/accordion.py'),
@@ -3457,6 +3550,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                    'top-node': [('class def',
         loc('work/paginator.py'),
         'SolrPaginator')]},
+        loc('../qshot_complete.py'): {'expanded-nodes': [],
+                                      'selected-nodes': [],
+                                      'top-node': [('class def',
+        loc('../qshot_complete.py'),
+        'TaskLinkSeqAssTypeCell')]},
         loc('../tests/test_api_note.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
@@ -3557,6 +3655,66 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('file:D:/QtSQLAlchemyRad/qtalchemy/commands.py'),
                       'Command')]},
+        loc('file:D:/projex/projexui/src/projexui/_demo_gantt.py'): {'expand'\
+        'ed-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/_demo_gantt.py'),
+                      'Gantt')]},
+        loc('file:D:/projex/projexui/src/projexui/widgets/xchartwidget/xchartwidget.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/widgets/xchartwidget/xchartwidget.py'),
+                      'XChartWidget')]},
+        loc('file:D:/projex/projexui/src/projexui/widgets/xganttwidget/xganttviewitem.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/widgets/xganttwidget/xganttviewitem.py'),
+                      'XGanttViewItem')]},
+        loc('file:D:/projex/projexui/src/projexui/widgets/xkeyvaluetreewidget.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/widgets/xkeyvaluetreewidget.py'),
+                      'XKeyValueTreeWidget')]},
+        loc('file:D:/projex/projexui/src/projexui/widgets/xoverlaywizard.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/widgets/xoverlaywizard.py'),
+                      'XOverlayWizardPage')]},
+        loc('file:D:/projex/projexui/src/projexui/widgets/xquerybuilderwidget/xquerylinewidget.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/widgets/xquerybuilderwidget/xquerylinewidget.py'),
+                      'XQueryLineWidget')]},
+        loc('file:D:/projex/projexui/src/projexui/widgets/xtreewidget/xtreewidget.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/widgets/xtreewidget/xtreewidget.py'),
+                      'XTreeWidget')]},
+        loc('file:D:/projex/projexui/src/projexui/xapplication.py'): {'expan'\
+        'ded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/xapplication.py'),
+                      'XApplication')]},
+        loc('file:D:/projex/projexui/src/projexui/xhistorystack.py'): {'expa'\
+        'nded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/xhistorystack.py'),
+                      'XHistoryStack')]},
+        loc('file:D:/projex/projexui/src/projexui/xresourcemanager.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('file:D:/projex/projexui/src/projexui/xresourcemanager.py'),
+                      'XResourceManager')]},
         loc('file:N:/solan2/footage/conversion_temp/q009-0_s020-0_anim1-t1_X1/jpg.bat'): {''\
         'expanded-nodes': [],
         'selected-nodes': [],
@@ -3897,9 +4055,26 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('../../../Python26/Lib/uuid.py'),
                       'UUID')]},
+        loc('../../../Python26/projex.pth'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../../Python26/python_script_paths.pth'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Users/joju/Downloads/GraphicsViewFrameWork_lesson_3/cornergrabber.cpp'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
+        loc('../../../Users/joju/Downloads/GraphicsViewFrameWork_lesson_3/statebox.cpp'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
+        loc('../../../Users/joju/Downloads/GraphicsViewFrameWork_lesson_3/statebox.py'): {''\
+        'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('../../../Users/joju/Downloads/GraphicsViewFrameWork_lesson_3/statebox.py'),
+                      'stateBox')]},
         loc('file:d:/projex/projex/src/projex/__init__.py'): {'expanded-node'\
         's': [],
         'selected-nodes': [],
@@ -3938,18 +4113,6 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('file:d:/projex/projex/src/projex/sorting.py'),
                       'natural')]},
-        loc('file:d:/projex/projexui/src/projexui/xhistorystack.py'): {'expa'\
-        'nded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('file:d:/projex/projexui/src/projexui/xhistorystack.py'),
-                      'XHistoryStack')]},
-        loc('file:d:/projex/projexui/src/projexui/xresourcemanager.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('file:d:/projex/projexui/src/projexui/xresourcemanager.py'),
-                      'XResourceManager')]},
         loc('file:p:/GoreTex/goretex_lucywalker/footage/raw/raw_to_exr.py'): {''\
         'expanded-nodes': [],
         'selected-nodes': [],
@@ -4092,6 +4255,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('unknown:<untitled> #20'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('unknown:untitled-3.py'): {'expanded-nodes': [],
+                                       'selected-nodes': [],
+                                       'top-node': [('class def',
+        loc('unknown:untitled-3.py'),
+        'Edge')]},
         u'By Module': {'expanded-nodes': [],
                        'selected-nodes': [],
                        'top-node': [('generic attribute',
@@ -4120,7 +4288,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                 'wrap-lines': True})],
                  'primary_view_state': {'area': 'wide',
         'constraint': None,
-        'current_pages': [1],
+        'current_pages': [7],
         'notebook_display': 'normal',
         'notebook_percent': 0.36970837253057387,
         'override_title': None,
@@ -4128,18 +4296,24 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       'wide',
                       2,
                       {'attrib-starts': [],
-                       'first-line': 0,
+                       'first-line': 16,
                        'folded-linenos': [],
                        'history': {u'file:C:/qvisten_pipeline/qshot-dev/qshot/gui/main.py': [''\
-        'print err\n'],
+        'print err\n',
+        "self.gui.add_reply_textedit.setStyleSheet('background-color:green')"\
+        "\n",
+        'for box in self.reply_boxes:\n        box.hide()\n\n',
+        'QtGui.QApplication.processEvents()\n',
+        'str(self.objectName())\n',
+        'self\n'],
                                    u'file:S:/PYQT/widgets/QRangeSlider/examples.py': [''\
         'self.textColor()\n',
         'qp\n']},
                        'launch-id': None,
-                       'sel-line': 6,
-                       'sel-line-start': 134,
-                       'selection_end': 134,
-                       'selection_start': 134}),
+                       'sel-line': 33,
+                       'sel-line-start': 735,
+                       'selection_end': 735,
+                       'selection_start': 735}),
                      ('debug-exceptions',
                       'wide',
                       0,
@@ -4158,12 +4332,328 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       {'attrib-starts': [],
                        'first-line': 0,
                        'folded-linenos': [],
-                       'history': {},
+                       'history': {None: ["#!/usr/bin/env python\n\n\nfrom P"\
+        "yQt4 import QtCore, QtGui\n\nimport animatedtiles_rc\n\n\n# PyQt do"\
+        "esn't support deriving from more than one wrapped class so we use\n"\
+        "# composition and delegate the property.\nclass Pixmap(QtCore.QObje"\
+        "ct):\n    def __init__(self, pix):\n        super(Pixmap, self).__i"\
+        "nit__()\n\n        self.pixmap_item = QtGui.QGraphicsPixmapItem(pix"\
+        ")\n        self.pixmap_item.setCacheMode(QtGui.QGraphicsItem.Device"\
+        "CoordinateCache)\n\n    def _set_pos(self, pos):\n        self.pixm"\
+        "ap_item.setPos(pos)\n\n    pos = QtCore.pyqtProperty(QtCore.QPointF"\
+        ", fset=_set_pos)\n\n\nclass Button(QtGui.QGraphicsWidget):\n    pre"\
+        "ssed = QtCore.pyqtSignal()\n\n    def __init__(self, pixmap, parent"\
+        "=None):\n        super(Button, self).__init__(parent)\n\n        se"\
+        "lf._pix = pixmap\n\n        self.setAcceptHoverEvents(True)\n      "\
+        "  self.setCacheMode(QtGui.QGraphicsItem.DeviceCoordinateCache)\n\n "\
+        "   def boundingRect(self):\n        return QtCore.QRectF(-65, -65, "\
+        "130, 130)\n\n    def shape(self):\n        path = QtGui.QPainterPat"\
+        "h()\n        path.addEllipse(self.boundingRect())\n\n        return"\
+        " path\n\n    def paint(self, painter, option, widget):\n        dow"\
+        "n = option.state & QtGui.QStyle.State_Sunken\n        r = self.boun"\
+        "dingRect()\n\n        grad = QtGui.QLinearGradient(r.topLeft(), r.b"\
+        "ottomRight())\n        if option.state & QtGui.QStyle.State_MouseOv"\
+        "er:\n            color_0 = QtCore.Qt.white\n        else:\n        "\
+        "    color_0 = QtCore.Qt.lightGray\n\n        color_1 = QtCore.Qt.da"\
+        "rkGray\n\n        if down:\n            color_0, color_1 = color_1,"\
+        " color_0\n\n        grad.setColorAt(0, color_0)\n        grad.setCo"\
+        "lorAt(1, color_1)\n\n        painter.setPen(QtCore.Qt.darkGray)\n  "\
+        "      painter.setBrush(grad)\n        painter.drawEllipse(r)\n\n   "\
+        "     color_0 = QtCore.Qt.darkGray\n        color_1 = QtCore.Qt.ligh"\
+        "tGray\n\n        if down:\n            color_0, color_1 = color_1, "\
+        "color_0\n\n        grad.setColorAt(0, color_0)\n        grad.setCol"\
+        "orAt(1, color_1)\n\n        painter.setPen(QtCore.Qt.NoPen)\n      "\
+        "  painter.setBrush(grad)\n\n        if down:\n            painter.t"\
+        "ranslate(2, 2)\n\n        painter.drawEllipse(r.adjusted(5, 5, -5, "\
+        "-5))\n        painter.drawPixmap(-self._pix.width() / 2, -self._pix"\
+        ".height() / 2,\n                self._pix)\n\n    def mousePressEve"\
+        "nt(self, ev):\n        self.pressed.emit()\n        self.update()\n"\
+        "\n    def mouseReleaseEvent(self, ev):\n        self.update()\n\n\n"\
+        "class View(QtGui.QGraphicsView):\n    def resizeEvent(self, event):"\
+        "\n        super(View, self).resizeEvent(event)\n        self.fitInV"\
+        "iew(self.sceneRect(), QtCore.Qt.KeepAspectRatio)\n\n\nif __name__ ="\
+        "= '__main__':\n\n    import sys\n    import math\n\n    app = QtGui"\
+        ".QApplication(sys.argv)\n\n    kineticPix = QtGui.QPixmap(':/images"\
+        "/kinetic.png')\n    bgPix = QtGui.QPixmap(':/images/Time-For-Lunch-"\
+        "2.jpg')\n\n    scene = QtGui.QGraphicsScene(-350, -350, 700, 700)\n"\
+        "\n    items = []\n    for i in range(64):\n        item = Pixmap(ki"\
+        "neticPix)\n        item.pixmap_item.setOffset(-kineticPix.width() /"\
+        " 2,\n                -kineticPix.height() / 2)\n        item.pixmap"\
+        "_item.setZValue(i)\n        items.append(item)\n        scene.addIt"\
+        "em(item.pixmap_item)\n\n    # Buttons.\n    buttonParent = QtGui.QG"\
+        "raphicsRectItem()\n    ellipseButton = Button(QtGui.QPixmap(':/imag"\
+        "es/ellipse.png'), buttonParent)\n    figure8Button = Button(QtGui.Q"\
+        "Pixmap(':/images/figure8.png'), buttonParent)\n    randomButton = B"\
+        "utton(QtGui.QPixmap(':/images/random.png'), buttonParent)\n    tile"\
+        "dButton = Button(QtGui.QPixmap(':/images/tile.png'), buttonParent)\n"\
+        "    centeredButton = Button(QtGui.QPixmap(':/images/centered.png'),"\
+        " buttonParent)\n\n    ellipseButton.setPos(-100, -100)\n    figure8"\
+        "Button.setPos(100, -100)\n    randomButton.setPos(0, 0)\n    tiledB"\
+        "utton.setPos(-100, 100)\n    centeredButton.setPos(100, 100)\n\n   "\
+        " scene.addItem(buttonParent)\n    buttonParent.scale(0.75, 0.75)\n "\
+        "   buttonParent.setPos(200, 200)\n    buttonParent.setZValue(65)\n\n"\
+        "    # States.\n    rootState = QtCore.QState()\n    ellipseState = "\
+        "QtCore.QState(rootState)\n    figure8State = QtCore.QState(rootStat"\
+        "e)\n    randomState = QtCore.QState(rootState)\n    tiledState = Qt"\
+        "Core.QState(rootState)\n    centeredState = QtCore.QState(rootState"\
+        ")\n\n    # Values.\n    for i, item in enumerate(items):\n        #"\
+        " Ellipse.\n        ellipseState.assignProperty(item, 'pos',\n      "\
+        "          QtCore.QPointF(math.cos((i / 63.0) * 6.28) * 250,\n      "\
+        "                  math.sin((i / 63.0) * 6.28) * 250))\n\n        # "\
+        "Figure 8.\n        figure8State.assignProperty(item, 'pos',\n      "\
+        "          QtCore.QPointF(math.sin((i / 63.0) * 6.28) * 250,\n      "\
+        "                  math.sin(((i * 2)/63.0) * 6.28) * 250))\n\n      "\
+        "  # Random.\n        randomState.assignProperty(item, 'pos',\n     "\
+        "           QtCore.QPointF(-250 + QtCore.qrand() % 500,\n           "\
+        "             -250 + QtCore.qrand() % 500))\n\n        # Tiled.\n   "\
+        "     tiledState.assignProperty(item, 'pos',\n                QtCore"\
+        ".QPointF(((i % 8) - 4) * kineticPix.width() + kineticPix.width() / "\
+        "2,\n                        ((i // 8) - 4) * kineticPix.height() + "\
+        "kineticPix.height() / 2))\n\n        # Centered.\n        centeredS"\
+        "tate.assignProperty(item, 'pos', QtCore.QPointF())\n\n    # Ui.\n  "\
+        "  view = View(scene)\n    view.setWindowTitle(\"Animated Tiles\")\n"\
+        "    view.setViewportUpdateMode(QtGui.QGraphicsView.BoundingRectView"\
+        "portUpdate)\n    view.setBackgroundBrush(QtGui.QBrush(bgPix))\n    "\
+        "view.setCacheMode(QtGui.QGraphicsView.CacheBackground)\n    view.se"\
+        "tRenderHints(\n            QtGui.QPainter.Antialiasing | QtGui.QPai"\
+        "nter.SmoothPixmapTransform)\n    view.show()\n\n    states = QtCore"\
+        ".QStateMachine()\n    states.addState(rootState)\n    states.setIni"\
+        "tialState(rootState)\n    rootState.setInitialState(centeredState)\n"\
+        "\n    group = QtCore.QParallelAnimationGroup()\n    for i, item in "\
+        "enumerate(items):\n        anim = QtCore.QPropertyAnimation(item, '"\
+        "pos')\n        anim.setDuration(750 + i * 25)\n        anim.setEasi"\
+        "ngCurve(QtCore.QEasingCurve.InOutBack)\n        group.addAnimation("\
+        "anim)\n\n    trans = rootState.addTransition(ellipseButton.pressed,"\
+        " ellipseState)\n    trans.addAnimation(group)\n\n    trans = rootSt"\
+        "ate.addTransition(figure8Button.pressed, figure8State)\n    trans.a"\
+        "ddAnimation(group)\n\n    trans = rootState.addTransition(randomBut"\
+        "ton.pressed, randomState)\n    trans.addAnimation(group)\n\n    tra"\
+        "ns = rootState.addTransition(tiledButton.pressed, tiledState)\n    "\
+        "trans.addAnimation(group)\n\n    trans = rootState.addTransition(ce"\
+        "nteredButton.pressed, centeredState)\n    trans.addAnimation(group)"\
+        "\n\n    timer = QtCore.QTimer()\n    timer.start(125)\n    timer.se"\
+        "tSingleShot(True)\n    trans = rootState.addTransition(timer.timeou"\
+        "t, ellipseState)\n    trans.addAnimation(group)\n\n    states.start"\
+        "()\n\n    sys.exit(app.exec_())\n\n\n",
+        "#!/usr/bin/env python\n\n##########################################"\
+        "##################################\n##\n## Copyright (C) 2006-2006 "\
+        "Trolltech ASA. All rights reserved.\n##\n## This file is part of th"\
+        "e example classes of the Qt Toolkit.\n##\n## Licensees holding a va"\
+        "lid Qt License Agreement may use this file in\n## accordance with t"\
+        "he rights, responsibilities and obligations\n## contained therein. "\
+        " Please consult your licensing agreement or\n## contact sales@troll"\
+        "tech.com if any conditions of this licensing\n## agreement are not "\
+        "clear to you.\n##\n## Further information about Qt licensing is ava"\
+        "ilable at:\n## http://www.trolltech.com/products/qt/licensing.html "\
+        "or by\n## contacting info@trolltech.com.\n##\n## This file is provi"\
+        "ded AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE\n## WARRANTY "\
+        "OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.\n#"\
+        "#\n################################################################"\
+        "############\n\nimport math\n\nfrom PyQt4 import QtCore, QtGui\n\n\n"\
+        "class Edge(QtGui.QGraphicsItem):\n    Pi = math.pi\n    TwoPi = 2.0"\
+        " * Pi\n\n    Type = QtGui.QGraphicsItem.UserType + 2\n\n    def __i"\
+        "nit__(self, sourceNode, destNode):\n        super(Edge, self).__ini"\
+        "t__()\n\n        self.arrowSize = 10.0\n        self.sourcePoint = "\
+        "QtCore.QPointF()\n        self.destPoint = QtCore.QPointF()\n\n    "\
+        "    self.setAcceptedMouseButtons(QtCore.Qt.NoButton)\n        self."\
+        "source = sourceNode\n        self.dest = destNode\n        self.sou"\
+        "rce.addEdge(self)\n        self.dest.addEdge(self)\n        self.ad"\
+        "just()\n\n    def type(self):\n        return Edge.Type\n\n    def "\
+        "sourceNode(self):\n        return self.source\n\n    def setSourceN"\
+        "ode(self, node):\n        self.source = node\n        self.adjust()"\
+        "\n\n    def destNode(self):\n        return self.dest\n\n    def se"\
+        "tDestNode(self, node):\n        self.dest = node\n        self.adju"\
+        "st()\n\n    def adjust(self):\n        if not self.source or not se"\
+        "lf.dest:\n            return\n\n        line = QtCore.QLineF(self.m"\
+        "apFromItem(self.source, 0, 0),\n                self.mapFromItem(se"\
+        "lf.dest, 0, 0))\n        length = line.length()\n\n        if lengt"\
+        "h == 0.0:\n            return\n\n        edgeOffset = QtCore.QPoint"\
+        "F((line.dx() * 10) / length,\n                (line.dy() * 10) / le"\
+        "ngth)\n\n        self.prepareGeometryChange()\n        self.sourceP"\
+        "oint = line.p1() + edgeOffset\n        self.destPoint = line.p2() -"\
+        " edgeOffset\n\n    def boundingRect(self):\n        if not self.sou"\
+        "rce or not self.dest:\n            return QtCore.QRectF()\n\n      "\
+        "  penWidth = 1\n        extra = (penWidth + self.arrowSize) / 2.0\n"\
+        "\n        return QtCore.QRectF(self.sourcePoint,\n                 "\
+        "            QtCore.QSizeF(self.destPoint.x() - self.sourcePoint.x()"\
+        ",\n                                           self.destPoint.y() - "\
+        "self.sourcePoint.y())).normalized().adjusted(-extra, -extra, extra,"\
+        " extra)\n\n    def paint(self, painter, option, widget):\n        i"\
+        "f not self.source or not self.dest:\n            return\n\n        "\
+        "# Draw the line itself.\n        line = QtCore.QLineF(self.sourcePo"\
+        "int, self.destPoint)\n\n        if line.length() == 0.0:\n         "\
+        "   return\n\n        painter.setPen(QtGui.QPen(QtCore.Qt.black, 1, "\
+        "QtCore.Qt.SolidLine,\n                QtCore.Qt.RoundCap, QtCore.Qt"\
+        ".RoundJoin))\n        painter.drawLine(line)\n\n        # Draw the "\
+        "arrows if there's enough room.\n        angle = math.acos(line.dx()"\
+        " / line.length())\n        if line.dy() >= 0:\n            angle = "\
+        "Edge.TwoPi - angle\n\n        sourceArrowP1 = self.sourcePoint + Qt"\
+        "Core.QPointF(math.sin(angle + Edge.Pi / 3) * self.arrowSize,\n     "\
+        "                                                     math.cos(angle"\
+        " + Edge.Pi / 3) * self.arrowSize)\n        sourceArrowP2 = self.sou"\
+        "rcePoint + QtCore.QPointF(math.sin(angle + Edge.Pi - Edge.Pi / 3) *"\
+        " self.arrowSize,\n                                                 "\
+        "         math.cos(angle + Edge.Pi - Edge.Pi / 3) * self.arrowSize);"\
+        "   \n        destArrowP1 = self.destPoint + QtCore.QPointF(math.sin"\
+        "(angle - Edge.Pi / 3) * self.arrowSize,\n                          "\
+        "                            math.cos(angle - Edge.Pi / 3) * self.ar"\
+        "rowSize)\n        destArrowP2 = self.destPoint + QtCore.QPointF(mat"\
+        "h.sin(angle - Edge.Pi + Edge.Pi / 3) * self.arrowSize,\n           "\
+        "                                           math.cos(angle - Edge.Pi"\
+        " + Edge.Pi / 3) * self.arrowSize)\n\n        painter.setBrush(QtCor"\
+        "e.Qt.black)\n        painter.drawPolygon(QtGui.QPolygonF([line.p1()"\
+        ", sourceArrowP1, sourceArrowP2]))\n        painter.drawPolygon(QtGu"\
+        "i.QPolygonF([line.p2(), destArrowP1, destArrowP2]))\n\n\nclass Node"\
+        "(QtGui.QGraphicsItem):\n    Type = QtGui.QGraphicsItem.UserType + 1"\
+        "\n\n    def __init__(self, graphWidget):\n        super(Node, self)"\
+        ".__init__()\n\n        self.graph = graphWidget\n        self.edgeL"\
+        "ist = []\n        self.newPos = QtCore.QPointF()\n\n        self.se"\
+        "tFlag(QtGui.QGraphicsItem.ItemIsMovable)\n        self.setCacheMode"\
+        "(QtGui.QGraphicsItem.DeviceCoordinateCache)\n        self.setZValue"\
+        "(1)\n\n    def type(self):\n        return Node.Type\n\n    def add"\
+        "Edge(self, edge):\n        self.edgeList.append(edge)\n        edge"\
+        ".adjust()\n\n    def edges(self):\n        return self.edgeList\n\n"\
+        "    def calculateForces(self):\n        if not self.scene() or self"\
+        ".scene().mouseGrabberItem() is self:\n            self.newPos = sel"\
+        "f.pos()\n            return\n    \n        # Sum up all forces push"\
+        "ing this item away.\n        xvel = 0.0\n        yvel = 0.0\n      "\
+        "  for item in self.scene().items():\n            if not isinstance("\
+        "item, Node):\n                continue\n\n            line = QtCore"\
+        ".QLineF(self.mapFromItem(item, 0, 0),\n                    QtCore.Q"\
+        "PointF(0, 0))\n            dx = line.dx()\n            dy = line.dy"\
+        "()\n            l = 2.0 * (dx * dx + dy * dy)\n            if l > 0"\
+        ":\n                xvel += (dx * 150.0) / l\n                yvel +"\
+        "= (dy * 150.0) / l\n\n        # Now subtract all forces pulling ite"\
+        "ms together.\n        weight = (len(self.edgeList) + 1) * 10.0\n   "\
+        "     for edge in self.edgeList:\n            if edge.sourceNode() i"\
+        "s self:\n                pos = self.mapFromItem(edge.destNode(), 0,"\
+        " 0)\n            else:\n                pos = self.mapFromItem(edge"\
+        ".sourceNode(), 0, 0)\n            xvel += pos.x() / weight\n       "\
+        "     yvel += pos.y() / weight\n    \n        if QtCore.qAbs(xvel) <"\
+        " 0.1 and QtCore.qAbs(yvel) < 0.1:\n            xvel = yvel = 0.0\n\n"\
+        "        sceneRect = self.scene().sceneRect()\n        self.newPos ="\
+        " self.pos() + QtCore.QPointF(xvel, yvel)\n        self.newPos.setX("\
+        "min(max(self.newPos.x(), sceneRect.left() + 10), sceneRect.right() "\
+        "- 10))\n        self.newPos.setY(min(max(self.newPos.y(), sceneRect"\
+        ".top() + 10), sceneRect.bottom() - 10))\n\n    def advance(self):\n"\
+        "        if self.newPos == self.pos():\n            return False\n\n"\
+        "        self.setPos(self.newPos)\n        return True\n\n    def bo"\
+        "undingRect(self):\n        adjust = 2.0\n        return QtCore.QRec"\
+        "tF(-10 - adjust, -10 - adjust, 23 + adjust,\n                23 + a"\
+        "djust)\n\n    def shape(self):\n        path = QtGui.QPainterPath()"\
+        "\n        path.addEllipse(-10, -10, 20, 20)\n        return path\n\n"\
+        "    def paint(self, painter, option, widget):\n        painter.setP"\
+        "en(QtCore.Qt.NoPen)\n        painter.setBrush(QtCore.Qt.darkGray)\n"\
+        "        painter.drawEllipse(-7, -7, 20, 20)\n\n        gradient = Q"\
+        "tGui.QRadialGradient(-3, -3, 10)\n        if option.state & QtGui.Q"\
+        "Style.State_Sunken:\n            gradient.setCenter(3, 3)\n        "\
+        "    gradient.setFocalPoint(3, 3)\n            gradient.setColorAt(1"\
+        ", QtGui.QColor(QtCore.Qt.yellow).light(120))\n            gradient."\
+        "setColorAt(0, QtGui.QColor(QtCore.Qt.darkYellow).light(120))\n     "\
+        "   else:\n            gradient.setColorAt(0, QtCore.Qt.yellow)\n   "\
+        "         gradient.setColorAt(1, QtCore.Qt.darkYellow)\n\n        pa"\
+        "inter.setBrush(QtGui.QBrush(gradient))\n        painter.setPen(QtGu"\
+        "i.QPen(QtCore.Qt.black, 0))\n        painter.drawEllipse(-10, -10, "\
+        "20, 20)\n\n    def itemChange(self, change, value):\n        if cha"\
+        "nge == QtGui.QGraphicsItem.ItemPositionChange:\n            for edg"\
+        "e in self.edgeList:\n                edge.adjust()\n            sel"\
+        "f.graph.itemMoved()\n\n        return super(Node, self).itemChange("\
+        "change, value)\n\n    def mousePressEvent(self, event):\n        se"\
+        "lf.update()\n        super(Node, self).mousePressEvent(event)\n\n  "\
+        "  def mouseReleaseEvent(self, event):\n        self.update()\n     "\
+        "   super(Node, self).mouseReleaseEvent(event)\n\n\nclass GraphWidge"\
+        "t(QtGui.QGraphicsView):\n    def __init__(self):\n        super(Gra"\
+        "phWidget, self).__init__()\n\n        self.timerId = 0\n\n        s"\
+        "cene = QtGui.QGraphicsScene(self)\n        scene.setItemIndexMethod"\
+        "(QtGui.QGraphicsScene.NoIndex)\n        scene.setSceneRect(-200, -2"\
+        "00, 400, 400)\n        self.setScene(scene)\n        self.setCacheM"\
+        "ode(QtGui.QGraphicsView.CacheBackground)\n        self.setViewportU"\
+        "pdateMode(QtGui.QGraphicsView.BoundingRectViewportUpdate)\n        "\
+        "self.setRenderHint(QtGui.QPainter.Antialiasing)\n        self.setTr"\
+        "ansformationAnchor(QtGui.QGraphicsView.AnchorUnderMouse)\n        s"\
+        "elf.setResizeAnchor(QtGui.QGraphicsView.AnchorViewCenter)\n\n      "\
+        "  node1 = Node(self)\n        node2 = Node(self)\n        node3 = N"\
+        "ode(self)\n        node4 = Node(self)\n        self.centerNode = No"\
+        "de(self)\n        node6 = Node(self)\n        node7 = Node(self)\n "\
+        "       node8 = Node(self)\n        node9 = Node(self)\n        scen"\
+        "e.addItem(node1)\n        scene.addItem(node2)\n        scene.addIt"\
+        "em(node3)\n        scene.addItem(node4)\n        scene.addItem(self"\
+        ".centerNode)\n        scene.addItem(node6)\n        scene.addItem(n"\
+        "ode7)\n        scene.addItem(node8)\n        scene.addItem(node9)\n"\
+        "        scene.addItem(Edge(node1, node2))\n        scene.addItem(Ed"\
+        "ge(node2, node3))\n        scene.addItem(Edge(node2, self.centerNod"\
+        "e))\n        scene.addItem(Edge(node3, node6))\n        scene.addIt"\
+        "em(Edge(node4, node1))\n        scene.addItem(Edge(node4, self.cent"\
+        "erNode))\n        scene.addItem(Edge(self.centerNode, node6))\n    "\
+        "    scene.addItem(Edge(self.centerNode, node8))\n        scene.addI"\
+        "tem(Edge(node6, node9))\n        scene.addItem(Edge(node7, node4))\n"\
+        "        scene.addItem(Edge(node8, node7))\n        scene.addItem(Ed"\
+        "ge(node9, node8))\n\n        node1.setPos(-50, -50)\n        node2."\
+        "setPos(0, -50)\n        node3.setPos(50, -50)\n        node4.setPos"\
+        "(-50, 0)\n        self.centerNode.setPos(0, 0)\n        node6.setPo"\
+        "s(50, 0)\n        node7.setPos(-50, 50)\n        node8.setPos(0, 50"\
+        ")\n        node9.setPos(50, 50)\n\n        self.scale(0.8, 0.8)\n  "\
+        "      self.setMinimumSize(400, 400)\n        self.setWindowTitle(\""\
+        "Elastic Nodes\")\n\n    def itemMoved(self):\n        if not self.t"\
+        "imerId:\n            self.timerId = self.startTimer(1000 / 25)\n\n "\
+        "   def keyPressEvent(self, event):\n        key = event.key()\n\n  "\
+        "      if key == QtCore.Qt.Key_Up:\n            self.centerNode.move"\
+        "By(0, -20)\n        elif key == QtCore.Qt.Key_Down:\n            se"\
+        "lf.centerNode.moveBy(0, 20)\n        elif key == QtCore.Qt.Key_Left"\
+        ":\n            self.centerNode.moveBy(-20, 0)\n        elif key == "\
+        "QtCore.Qt.Key_Right:\n            self.centerNode.moveBy(20, 0)\n  "\
+        "      elif key == QtCore.Qt.Key_Plus:\n            self.scaleView(1"\
+        ".2)\n        elif key == QtCore.Qt.Key_Minus:\n            self.sca"\
+        "leView(1 / 1.2)\n        elif key == QtCore.Qt.Key_Space or key == "\
+        "QtCore.Qt.Key_Enter:\n            for item in self.scene().items():"\
+        "\n                if isinstance(item, Node):\n                    i"\
+        "tem.setPos(-150 + QtCore.qrand() % 300, -150 + QtCore.qrand() % 300"\
+        ")\n        else:\n            super(GraphWidget, self).keyPressEven"\
+        "t(event)\n\n    def timerEvent(self, event):\n        nodes = [item"\
+        " for item in self.scene().items() if isinstance(item, Node)]\n\n   "\
+        "     for node in nodes:\n            node.calculateForces()\n\n    "\
+        "    itemsMoved = False\n        for node in nodes:\n            if "\
+        "node.advance():\n                itemsMoved = True\n\n        if no"\
+        "t itemsMoved:\n            self.killTimer(self.timerId)\n          "\
+        "  self.timerId = 0\n\n    def wheelEvent(self, event):\n        sel"\
+        "f.scaleView(math.pow(2.0, -event.delta() / 240.0))\n\n    def drawB"\
+        "ackground(self, painter, rect):\n        # Shadow.\n        sceneRe"\
+        "ct = self.sceneRect()\n        rightShadow = QtCore.QRectF(sceneRec"\
+        "t.right(), sceneRect.top() + 5, 5,\n                sceneRect.heigh"\
+        "t())\n        bottomShadow = QtCore.QRectF(sceneRect.left() + 5, sc"\
+        "eneRect.bottom(),\n                sceneRect.width(), 5)\n        i"\
+        "f rightShadow.intersects(rect) or rightShadow.contains(rect):\n\t  "\
+        "      painter.fillRect(rightShadow, QtCore.Qt.darkGray)\n        if"\
+        " bottomShadow.intersects(rect) or bottomShadow.contains(rect):\n\t "\
+        "       painter.fillRect(bottomShadow, QtCore.Qt.darkGray)\n\n      "\
+        "  # Fill.\n        gradient = QtGui.QLinearGradient(sceneRect.topLe"\
+        "ft(),\n                sceneRect.bottomRight())\n        gradient.s"\
+        "etColorAt(0, QtCore.Qt.white)\n        gradient.setColorAt(1, QtCor"\
+        "e.Qt.lightGray)\n        painter.fillRect(rect.intersect(sceneRect)"\
+        ", QtGui.QBrush(gradient))\n        painter.setBrush(QtCore.Qt.NoBru"\
+        "sh)\n        painter.drawRect(sceneRect)\n\n        # Text.\n      "\
+        "  textRect = QtCore.QRectF(sceneRect.left() + 4, sceneRect.top() + "\
+        "4,\n                sceneRect.width() - 4, sceneRect.height() - 4)\n"\
+        "        message = \"Click and drag the nodes around, and zoom with "\
+        "the \" \\\n                \"mouse wheel or the '+' and '-' keys\"\n"\
+        "\n        font = painter.font()\n        font.setBold(True)\n      "\
+        "  font.setPointSize(14)\n        painter.setFont(font)\n        pai"\
+        "nter.setPen(QtCore.Qt.lightGray)\n        painter.drawText(textRect"\
+        ".translated(2, 2), message)\n        painter.setPen(QtCore.Qt.black"\
+        ")\n        painter.drawText(textRect, message)\n\n    def scaleView"\
+        "(self, scaleFactor):\n        factor = self.matrix().scale(scaleFac"\
+        "tor, scaleFactor).mapRect(QtCore.QRectF(0, 0, 1, 1)).width()\n\n   "\
+        "     if factor < 0.07 or factor > 100:\n            return\n\n     "\
+        "   self.scale(scaleFactor, scaleFactor)\n\n\nif __name__ == '__main"\
+        "__':\n\n    import sys\n\n    app = QtGui.QApplication(sys.argv)\n "\
+        "   QtCore.qsrand(QtCore.QTime(0,0,0).secsTo(QtCore.QTime.currentTim"\
+        "e()))\n\n    widget = GraphWidget()\n    widget.show()\n\n    sys.e"\
+        "xit(app.exec_())\n\n\n"]},
                        'launch-id': None,
-                       'sel-line': 2,
-                       'sel-line-start': 145,
-                       'selection_end': 145,
-                       'selection_start': 145}),
+                       'sel-line': 12,
+                       'sel-line-start': 429,
+                       'selection_end': 429,
+                       'selection_start': 429}),
                      ('interactive-search',
                       'wide',
                       0,
@@ -4177,9 +4667,9 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                        'fMatchCase': False,
                                        'fOmitBinary': True,
                                        'fRegexFlags': 46,
-                                       'fReplaceText': u'',
+                                       'fReplaceText': u'Qc',
                                        'fReverse': False,
-                                       'fSearchText': u'rv',
+                                       'fSearchText': u'QtCore',
                                        'fStartPos': 0,
                                        'fStyle': 'text',
                                        'fWholeWords': False,
@@ -4192,7 +4682,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                       'fReplaceOnDisk': False,
                                       'fShowFirstMatch': False,
                                       'fShowLineno': True,
-                                      'fShowReplaceWidgets': False},
+                                      'fShowReplaceWidgets': True},
                        'replace-entry-expanded': False,
                        'search-entry-expanded': False}),
                      ('debug-watch',
@@ -4209,16 +4699,16 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       {'fScope': {'fFileSetName': u'All Source Files',
                                   'fLocation': None,
                                   'fRecursive': True,
-                                  'fType': 'project-files'},
+                                  'fType': 'open-files'},
                        'fSearchSpec': {'fEndPos': None,
                                        'fIncludeLinenos': True,
                                        'fInterpretBackslashes': False,
                                        'fMatchCase': True,
                                        'fOmitBinary': True,
                                        'fRegexFlags': 44,
-                                       'fReplaceText': u'',
+                                       'fReplaceText': u'COLOR_WIDGETS',
                                        'fReverse': False,
-                                       'fSearchText': u"'rv'",
+                                       'fSearchText': u'spacerWidget',
                                        'fStartPos': 0,
                                        'fStyle': 'wildcard',
                                        'fWholeWords': False,
@@ -4244,285 +4734,312 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       'wide',
                       0,
                       {})],
-        'primary_view_state': {'editor_states': ({'bookmarks': ([(loc('programs/hiero/_hiero_qshot.py'),
+        'primary_view_state': {'editor_states': ({'bookmarks': ([(loc('gui/main.py'),
         {'attrib-starts': [],
          'first-line': 0,
          'folded-linenos': [],
-         'sel-line': 32,
-         'sel-line-start': 812,
-         'selection_end': 839,
-         'selection_start': 812},
-        1412431510.4),
-        (loc('../../programfiles/rv/plugins/Python/qvisten.py'),
-         {'attrib-starts': [('RvQt',
-                             107),
-                            ('RvQt.show_qshot',
-                             153)],
-          'first-line': 124,
+         'sel-line': 0,
+         'sel-line-start': 0,
+         'selection_end': 0,
+         'selection_start': 0},
+        1412467527.49),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget._build_open_close_buttons',
+                             185)],
+          'first-line': 185,
           'folded-linenos': [],
-          'sel-line': 160,
-          'sel-line-start': 5397,
-          'selection_end': 5437,
-          'selection_start': 5437},
-         1412431513.419),
-        (loc('configg/gui.py'),
+          'sel-line': 238,
+          'sel-line-start': 7774,
+          'selection_end': 7806,
+          'selection_start': 7806},
+         1412467534.561),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.__init__',
+                             43)],
+          'first-line': 72,
+          'folded-linenos': [],
+          'sel-line': 77,
+          'sel-line-start': 2491,
+          'selection_end': 2548,
+          'selection_start': 2548},
+         1412467579.582),
+        (loc('entities/note/note_edit_scratch.py'),
+         {'attrib-starts': [('_add_replybox',
+                             639)],
+          'first-line': 623,
+          'folded-linenos': [],
+          'sel-line': 654,
+          'sel-line-start': 19738,
+          'selection_end': 19738,
+          'selection_start': 19738},
+         1412467594.772),
+        (loc('entities/note/note_edit_scratch.py'),
+         {'attrib-starts': [('_add_replybox',
+                             639)],
+          'first-line': 623,
+          'folded-linenos': [],
+          'sel-line': 655,
+          'sel-line-start': 19811,
+          'selection_end': 19821,
+          'selection_start': 19821},
+         1412467594.913),
+        (loc('config.py'),
          {'attrib-starts': [],
-          'first-line': 39,
+          'first-line': 26,
+          'folded-linenos': [],
+          'sel-line': 47,
+          'sel-line-start': 1181,
+          'selection_end': 1202,
+          'selection_start': 1202},
+         1412467710.039),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.__init__',
+                             43)],
+          'first-line': 54,
+          'folded-linenos': [],
+          'sel-line': 75,
+          'sel-line-start': 2412,
+          'selection_end': 2438,
+          'selection_start': 2438},
+         1412467792.835),
+        (loc('config.py'),
+         {'attrib-starts': [],
+          'first-line': 26,
+          'folded-linenos': [],
+          'sel-line': 47,
+          'sel-line-start': 1181,
+          'selection_end': 1198,
+          'selection_start': 1198},
+         1412467838.269),
+        (loc('gui/main.py'),
+         {'attrib-starts': [],
+          'first-line': 0,
           'folded-linenos': [],
           'sel-line': 0,
           'sel-line-start': 0,
           'selection_end': 0,
           'selection_start': 0},
-         1412432477.245),
-        (loc('configg/colors/dark.py'),
+         1412467848.209),
+        (loc('config.py'),
          {'attrib-starts': [],
-          'first-line': 171,
+          'first-line': 26,
+          'folded-linenos': [],
+          'sel-line': 47,
+          'sel-line-start': 1181,
+          'selection_end': 1198,
+          'selection_start': 1198},
+         1412467848.92),
+        (loc('gui/main.py'),
+         {'attrib-starts': [],
+          'first-line': 0,
           'folded-linenos': [],
           'sel-line': 0,
           'sel-line-start': 0,
           'selection_end': 0,
           'selection_start': 0},
-         1412432488.539),
-        (loc('configg/colors/__init__.py'),
+         1412467852.463),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.__init__',
+                             43)],
+          'first-line': 54,
+          'folded-linenos': [],
+          'sel-line': 79,
+          'sel-line-start': 2618,
+          'selection_end': 2618,
+          'selection_start': 2618},
+         1412467860.463),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.__init__',
+                             43)],
+          'first-line': 54,
+          'folded-linenos': [],
+          'sel-line': 79,
+          'sel-line-start': 2618,
+          'selection_end': 2669,
+          'selection_start': 2669},
+         1412467860.586),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.__init__',
+                             43)],
+          'first-line': 53,
+          'folded-linenos': [],
+          'sel-line': 56,
+          'sel-line-start': 1800,
+          'selection_end': 1858,
+          'selection_start': 1858},
+         1412467905.841),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.build',
+                             81)],
+          'first-line': 91,
+          'folded-linenos': [],
+          'sel-line': 121,
+          'sel-line-start': 4135,
+          'selection_end': 4193,
+          'selection_start': 4193},
+         1412468025.8),
+        (loc('config.py'),
          {'attrib-starts': [],
-          'first-line': 0,
+          'first-line': 26,
           'folded-linenos': [],
-          'sel-line': 0,
-          'sel-line-start': 0,
-          'selection_end': 0,
-          'selection_start': 0},
-         1412432507.454),
-        (loc('configg/gui.py'),
+          'sel-line': 47,
+          'sel-line-start': 1181,
+          'selection_end': 1202,
+          'selection_start': 1202},
+         1412468044.454),
+        (loc('entities/note/note_sidepanel_scratch.py'),
+         {'attrib-starts': [('PANEL__after_parent_grid_selection_changed',
+                             125)],
+          'first-line': 117,
+          'folded-linenos': [],
+          'sel-line': 136,
+          'sel-line-start': 4328,
+          'selection_end': 4330,
+          'selection_start': 4330},
+         1412468204.609),
+        (loc('entities/note/note_sidepanel.py'),
+         {'attrib-starts': [('NoteWidget',
+                             34),
+                            ('NoteWidget.build',
+                             81)],
+          'first-line': 85,
+          'folded-linenos': [],
+          'sel-line': 115,
+          'sel-line-start': 3901,
+          'selection_end': 3920,
+          'selection_start': 3908},
+         1412468228.674),
+        (loc('config.py'),
          {'attrib-starts': [],
-          'first-line': 39,
+          'first-line': 26,
           'folded-linenos': [],
-          'sel-line': 0,
-          'sel-line-start': 0,
-          'selection_end': 0,
-          'selection_start': 0},
-         1412432510.337),
-        (loc('gui/main.py'),
-         {'attrib-starts': [],
-          'first-line': 15,
-          'folded-linenos': [],
-          'sel-line': 33,
-          'sel-line-start': 906,
-          'selection_end': 987,
-          'selection_start': 983},
-         1412432519.997),
-        (loc('gui/main.py'),
-         {'attrib-starts': [('QshotWindow',
-                             91),
-                            ('QshotWindow._set_initial_page',
-                             569)],
-          'first-line': 545,
-          'folded-linenos': [],
-          'sel-line': 576,
-          'sel-line-start': 20096,
-          'selection_end': 20105,
-          'selection_start': 20101},
-         1412432520.953),
-        (loc('gui/main.py'),
-         {'attrib-starts': [('Config',
-                             826),
-                            ('Config.get_saved_settings',
-                             879)],
-          'first-line': 852,
-          'folded-linenos': [],
-          'sel-line': 883,
-          'sel-line-start': 29313,
-          'selection_end': 29322,
-          'selection_start': 29318},
-         1412432522.746),
-        (loc('gui/pages/playback.py'),
-         {'attrib-starts': [('PlaybackOptionsMenu',
-                             260),
-                            ('PlaybackOptionsMenu._actions_playWithQuicktime',
-                             383)],
-          'first-line': 380,
-          'folded-linenos': [],
-          'sel-line': 399,
-          'sel-line-start': 14365,
-          'selection_end': 14419,
-          'selection_start': 14415},
-         1412432525.211),
-        (loc('gui/splashscreen.py'),
-         {'attrib-starts': [],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 10,
-          'sel-line-start': 240,
-          'selection_end': 336,
-          'selection_start': 332},
-         1412432526.338),
-        (loc('qt/darkscheme.py'),
-         {'attrib-starts': [],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 43,
-          'sel-line-start': 1023,
-          'selection_end': 1053,
-          'selection_start': 1053},
-         1412432528.394),
-        (loc('gui/splashscreen.py'),
-         {'attrib-starts': [],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 10,
-          'sel-line-start': 240,
-          'selection_end': 336,
-          'selection_start': 332},
-         1412434649.197),
-        (loc('../../programfiles/rv/plugins/Python/qvisten.py'),
-         {'attrib-starts': [('RvQt',
-                             107),
-                            ('RvQt.__init__',
-                             109)],
-          'first-line': 124,
-          'folded-linenos': [],
-          'sel-line': 144,
-          'sel-line-start': 4919,
-          'selection_end': 4938,
-          'selection_start': 4938},
-         1412434652.375),
-        [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
-         {'attrib-starts': [('RvQt',
-                             107),
-                            ('RvQt.__init__',
-                             109)],
-          'first-line': 124,
-          'folded-linenos': [],
-          'sel-line': 144,
-          'sel-line-start': 4919,
-          'selection_end': 4938,
-          'selection_start': 4938},
-         1412434655.397],
-        (loc('gui/splashscreen.py'),
-         {'attrib-starts': [],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 10,
-          'sel-line-start': 240,
-          'selection_end': 336,
-          'selection_start': 332},
-         1412435024.38),
-        (loc('gui/main.py'),
-         {'attrib-starts': [('Config',
-                             826),
-                            ('Config.get_saved_settings',
-                             879)],
-          'first-line': 852,
-          'folded-linenos': [],
-          'sel-line': 883,
-          'sel-line-start': 29313,
-          'selection_end': 29322,
-          'selection_start': 29318},
-         1412435049.184),
-        (loc('qt/_qt_version.py'),
-         {'attrib-starts': [],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 21,
-          'sel-line-start': 565,
-          'selection_end': 565,
-          'selection_start': 565},
-         1412435052.971),
-        (loc('qt/_qt_version.py'),
-         {'attrib-starts': [],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 21,
-          'sel-line-start': 565,
-          'selection_end': 565,
-          'selection_start': 565},
-         1412435053.079),
+          'sel-line': 47,
+          'sel-line-start': 1181,
+          'selection_end': 1198,
+          'selection_start': 1198},
+         1412468248.457),
         [loc('gui/main.py'),
-         {'attrib-starts': [('Config',
-                             826),
-                            ('Config.get_saved_settings',
-                             879)],
-          'first-line': 852,
+         {'attrib-starts': [],
+          'first-line': 0,
           'folded-linenos': [],
-          'sel-line': 883,
-          'sel-line-start': 29313,
-          'selection_end': 29322,
-          'selection_start': 29318},
-         1412435055.584]],
+          'sel-line': 0,
+          'sel-line-start': 0,
+          'selection_end': 0,
+          'selection_start': 0},
+         1412468274.727]],
         19),
         'current-loc': loc('gui/main.py'),
-        'editor-state-list': [(loc('configg/colors/__init__.py'),
+        'editor-state-list': [(loc('config.py'),
                                {'attrib-starts': [],
-                                'first-line': 0,
+                                'first-line': 26,
                                 'folded-linenos': [],
-                                'sel-line': 0,
-                                'sel-line-start': 0,
-                                'selection_end': 0,
-                                'selection_start': 0}),
-                              (loc('configg/colors/dark.py'),
-                               {'attrib-starts': [],
-                                'first-line': 171,
-                                'folded-linenos': [],
-                                'sel-line': 0,
-                                'sel-line-start': 0,
-                                'selection_end': 0,
-                                'selection_start': 0}),
-                              (loc('qt/darkscheme.py'),
-                               {'attrib-starts': [],
-                                'first-line': 0,
-                                'folded-linenos': [],
-                                'sel-line': 43,
-                                'sel-line-start': 1023,
-                                'selection_end': 1053,
-                                'selection_start': 1053}),
-                              (loc('configg/gui.py'),
-                               {'attrib-starts': [],
-                                'first-line': 39,
-                                'folded-linenos': [],
-                                'sel-line': 0,
-                                'sel-line-start': 0,
-                                'selection_end': 0,
-                                'selection_start': 0}),
+                                'sel-line': 47,
+                                'sel-line-start': 1181,
+                                'selection_end': 1198,
+                                'selection_start': 1198}),
                               (loc('gui/main.py'),
-                               {'attrib-starts': [('Config',
-        826),
-        ('Config.get_saved_settings',
-         879)],
-                                'first-line': 852,
-                                'folded-linenos': [],
-                                'sel-line': 883,
-                                'sel-line-start': 29313,
-                                'selection_end': 29322,
-                                'selection_start': 29318}),
-                              (loc('programs/hiero/_hiero_qshot.py'),
                                {'attrib-starts': [],
                                 'first-line': 0,
                                 'folded-linenos': [],
-                                'sel-line': 32,
-                                'sel-line-start': 812,
-                                'selection_end': 839,
-                                'selection_start': 812}),
-                              (loc('qt/_qt_version.py'),
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0}),
+                              (loc('entities/note/__init__.py'),
                                {'attrib-starts': [],
                                 'first-line': 0,
                                 'folded-linenos': [],
-                                'sel-line': 21,
-                                'sel-line-start': 565,
-                                'selection_end': 565,
-                                'selection_start': 565})],
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0}),
+                              (loc('entities/note/note_edit.py'),
+                               {'attrib-starts': [],
+                                'first-line': 0,
+                                'folded-linenos': [],
+                                'sel-line': 17,
+                                'sel-line-start': 581,
+                                'selection_end': 597,
+                                'selection_start': 597}),
+                              (loc('entities/note/note_edit_scratch.py'),
+                               {'attrib-starts': [('_add_replybox',
+        639)],
+                                'first-line': 623,
+                                'folded-linenos': [],
+                                'sel-line': 655,
+                                'sel-line-start': 19811,
+                                'selection_end': 19821,
+                                'selection_start': 19821}),
+                              (loc('entities/note/note_sidepanel.py'),
+                               {'attrib-starts': [('NoteWidget',
+        34),
+        ('NoteWidget.build',
+         81)],
+                                'first-line': 85,
+                                'folded-linenos': [],
+                                'sel-line': 115,
+                                'sel-line-start': 3901,
+                                'selection_end': 3920,
+                                'selection_start': 3908}),
+                              (loc('entities/note/note_sidepanel_scratch.py'),
+                               {'attrib-starts': [('PANEL__after_parent_grid'\
+        '_selection_changed',
+        125)],
+                                'first-line': 117,
+                                'folded-linenos': [],
+                                'sel-line': 136,
+                                'sel-line-start': 4328,
+                                'selection_end': 4330,
+                                'selection_start': 4330}),
+                              (loc('entities/note/note_widgets.py'),
+                               {'attrib-starts': [],
+                                'first-line': 223,
+                                'folded-linenos': [],
+                                'sel-line': 242,
+                                'sel-line-start': 7846,
+                                'selection_end': 7869,
+                                'selection_start': 7862}),
+                              (loc('entities/note/note_widgets_scratch.py'),
+                               {'attrib-starts': [],
+                                'first-line': 0,
+                                'folded-linenos': [],
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0})],
         'has-focus': True,
         'locked': False},
-        [loc('configg/colors/__init__.py'),
-         loc('configg/colors/dark.py'),
-         loc('qt/darkscheme.py'),
-         loc('configg/gui.py'),
+        [loc('config.py'),
          loc('gui/main.py'),
-         loc('programs/hiero/_hiero_qshot.py'),
-         loc('qt/_qt_version.py')]),
-                               'open_files': [u'programs/hiero/_hiero_qshot.py',
-        u'configg/colors/dark.py',
-        u'configg/colors/__init__.py',
-        u'configg/gui.py',
-        u'qt/darkscheme.py',
+         loc('entities/note/__init__.py'),
+         loc('entities/note/note_edit.py'),
+         loc('entities/note/note_edit_scratch.py'),
+         loc('entities/note/note_sidepanel.py'),
+         loc('entities/note/note_sidepanel_scratch.py'),
+         loc('entities/note/note_widgets.py'),
+         loc('entities/note/note_widgets_scratch.py')]),
+                               'open_files': [u'entities/note/note_widgets_scratch.py',
+        u'entities/note/__init__.py',
+        u'entities/note/note_edit.py',
+        u'entities/note/note_widgets.py',
+        u'entities/note/note_edit_scratch.py',
+        u'entities/note/note_sidepanel_scratch.py',
+        u'entities/note/note_sidepanel.py',
+        u'config.py',
         u'gui/main.py']},
         'saved_notebook_display': None,
         'split_percents': {0: 0.5},
@@ -4530,14 +5047,14 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'tab_location': 'top',
         'user_data': {}},
                  'saved_notebook_display': None,
-                 'split_percents': {0: 0.5885311871227364,
+                 'split_percents': {0: 0.4964824120603015,
                                     1: 0.5},
                  'splits': 2,
                  'tab_location': 'right',
                  'user_data': {}},
-        'window-alloc': (50,
-                         30,
-                         1094,
+        'window-alloc': (45,
+                         38,
+                         1128,
                          1080)},
         {'name': 'yWElpRgJxtBhPxhRGnJVbEIeBXlt13Dy',
          'size-state': '',
@@ -4555,12 +5072,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                 'window-tall',
                                 1,
                                 {'attrib-starts': [],
-                                 'first-line': 0,
+                                 'first-line': 13,
                                  'folded-linenos': [],
-                                 'sel-line': 2,
-                                 'sel-line-start': 49,
-                                 'selection_end': 49,
-                                 'selection_start': 49})],
+                                 'sel-line': 33,
+                                 'sel-line-start': 1076,
+                                 'selection_end': 1076,
+                                 'selection_start': 1076})],
                   'split_percents': {0: 0.6336166194523135},
                   'splits': 2,
                   'tab_location': 'left',
@@ -4570,13 +5087,14 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                           697,
                           1094)}]}
 guimgr.recent-documents = [loc('gui/main.py'),
-                           loc('qt/_qt_version.py'),
-                           loc('gui/splashscreen.py'),
-                           loc('qt/darkscheme.py'),
-                           loc('configg/gui.py'),
-                           loc('configg/colors/__init__.py'),
-                           loc('configg/colors/dark.py'),
-                           loc('programs/hiero/_hiero_qshot.py')]
+                           loc('config.py'),
+                           loc('entities/note/note_sidepanel.py'),
+                           loc('entities/note/note_sidepanel_scratch.py'),
+                           loc('entities/note/note_edit_scratch.py'),
+                           loc('entities/note/note_widgets.py'),
+                           loc('entities/note/note_edit.py'),
+                           loc('entities/note/__init__.py'),
+                           loc('entities/note/note_widgets_scratch.py')]
 proj.build-cmd = {None: ('default',
                          'cmd-WI16Dp0LhZYFWGeh')}
 proj.env-vars = {None: ('default',
@@ -4588,23 +5106,23 @@ search.replace-history = [u'filmstrip_path',
                           u'api_thumbnail',
                           u'api_query',
                           u'RECT']
-search.search-history = [u'rv',
-                         u"'rv'",
-                         u"'rv",
-                         u'setMaximum',
-                         u'INSTACRASH',
-                         u'_emit_ALL_selectionChanged',
-                         u'process_events_on_row_select',
-                         u'boundingRect',
-                         u'self._head_layout',
-                         u'Reply',
-                         u'Add Reply',
-                         u'170',
-                         u'no shots loaded',
-                         u'xml_template',
-                         u'take_xml',
-                         u'Create X-sheets',
-                         u'maskPushIn',
-                         u'endFrame',
-                         u'Create X-heets',
-                         u'Create X-']
+search.search-history = [u'spacerWidget',
+                         u'sdk',
+                         u'NoteWidget',
+                         u'NoeWidget',
+                         u'No',
+                         u'QWidget',
+                         u'main_layout1',
+                         u'main_',
+                         u'False',
+                         u'Q',
+                         u'QtGui.QLabel',
+                         u'green',
+                         u'gr',
+                         u'yellow',
+                         u'_showClearButton',
+                         u'COLOR_NOTE_WIDGETS',
+                         u'Splitarooni',
+                         u'getMouseState',
+                         u'background-color',
+                         u'\\']

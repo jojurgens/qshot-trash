@@ -45,7 +45,7 @@ IS_MAYA = False
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-COLOR_WIDGETS = False
+COLOR_WIDGETS = 1
 PRINT_TIMING = False
 LOCATE = False
 
@@ -158,13 +158,12 @@ cachedir = 'S:/pipeline/qscripts/db'
 # ------------------------------------------------------------------------------
 
 # gui debug helper functions
-
 def _set_color(widget, r,g,b):
 	if GUI_DEBUG:
 		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
 
 def _set_tooltip(widgets, text):
-	if GUI_TIPS and text and IS_DEV:
+	if GUI_TIPS:
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:

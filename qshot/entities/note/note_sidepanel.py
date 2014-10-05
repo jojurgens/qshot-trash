@@ -42,10 +42,9 @@ class NoteWidget(QtGui.QWidget):
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
 		super(NoteWidget, self).__init__(parent)
+
 		self.__debug('')
 		self.DICT = self.__dict__
-
-		#self.move(1000,100)
 
 		self.state = ''
 		self.DEMO = DEMO
@@ -56,21 +55,17 @@ class NoteWidget(QtGui.QWidget):
 			self.main_layout__yes_seriously.setContentsMargins(0,0,0,0)
 		self.setLayout(self.main_layout__yes_seriously)
 
-		self.note_edit_0_frame = QtGui.QFrame(self)
+		self.note_edit_0_frame = QtGui.QWidget(self)
 		self.main_layout = QtGui.QVBoxLayout()
 		self.main_layout.setContentsMargins(6, 0, 0, 0)# ltrb
 		self.note_edit_0_frame.setLayout(self.main_layout)
 
 		self._build_header()
-		self.edit_area = None
-
-		tm = time.time()
 		self.build()
 
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
 
-		CONFIG._set_tooltip(self.note_edit_0_frame, 'note_edit_0_frame:9326')
 		if CONFIG.COLOR_WIDGETS:
 			self.setStyleSheet('background-color:darkCyan;')
 			self.main_layout__yes_seriously.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
@@ -80,9 +75,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def build(self):
 		self.__debug('')
-		#if page_module
 		self._build_grid()
-		#self.main_layout.addWidget(self.GRID.CONTROLLER.gridView)
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
 		self.show_closed_notes_checkBox.clicked[bool].connect(self._show_hide_closed_notes)
@@ -102,14 +95,14 @@ class NoteWidget(QtGui.QWidget):
 			def __init__(self):
 				super(SpacerWidget, self).__init__()
 				self.setMinimumHeight(150)
-		layout = QtGui.QVBoxLayout()
+				layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
 				if CONFIG.COLOR_WIDGETS:
 					self.setStyleSheet('background-color:yellow')
 					layout.addWidget(QtGui.QLabel('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
-				                            QtGui.QSizePolicy.Expanding,
-				                            QtGui.QSizePolicy.Expanding)
+				                               QtGui.QSizePolicy.Expanding,
+				                               QtGui.QSizePolicy.Expanding)
 				layout.addItem(spacerItem)
 
 		self.spacerWidgetXXXs = SpacerWidget()
@@ -118,7 +111,6 @@ class NoteWidget(QtGui.QWidget):
 		self.splitter = Splitarooni(self)
 		self.splitter.GRID = self.GRID.CONTROLLER.gridView
 		self.splitter.setOrientation(QtCore.Qt.Vertical)
-		QtGui
 		self.main_layout__yes_seriously.addWidget(self.splitter)
 
 		self.splitter.addWidget(self.GRID.CONTROLLER.gridView)
@@ -146,12 +138,6 @@ class NoteWidget(QtGui.QWidget):
 		grid_config = self.config_page['gridConfig'].copy()
 		grid_config['showGridLines'] = False
 		grid_config['fiskeFett'] = 38383
-##		grid_config.update({
-##	        'showGridLines': False,
-##	        #'hoverCells': False,
-##	        #'alternatingRowColors': True,
-##	        #'fiskeFett': 38383
-##	    })
 		args = dict(DADDY = self,
 				    parent_widget  = self,
 				    page_type      = 'Note',
@@ -183,7 +169,9 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_open_close_buttons(self):
 		self.__debug('')
-		title_layout = QtGui.QHBoxLayout()
+		widget = QtGui.QWidget(self)
+		title_layout = QtGui.QHBoxLayout(widget)
+
 		spacer = QtGui.QSpacerItem(1, 1,
 				                   QtGui.QSizePolicy.Expanding,
 				                   QtGui.QSizePolicy.Fixed)
@@ -235,7 +223,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_editbox(self):
 		self.__debug('')
-		box = note_edit.NoteEditArea(self, self.config_page, self)
+		noteEditArea = note_edit.NoteEditArea(self, self.config_page, self)
 		#box.DADDY = self
 		#QtGui.QScrollArea(self)
 		#kukfitte(box, self)

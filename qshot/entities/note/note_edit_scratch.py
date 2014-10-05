@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-
+33
 import os
 import datetime
 import datetime as dt
@@ -290,7 +290,6 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.creating_note = on_off
 	self.state = ('read','create_note')[on_off]
 	self.gui.f_subject.CREATING_NOTE_HACK = on_off
-	self.gui.f_content.CREATING_NOTE_HACK = on_off
 
 	if on_off:
 		self.creating_something = 'note'
@@ -358,7 +357,6 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		self.DADDY.button_add_note.setVisible(not on_off)
 	else:
 		print 'no _set_show_closed_notes_visibility'
-
 
 	if not SHOW_RECIPIENTS:
 		for widget in (gui.to_button, gui.to_combo, gui.to_label):
