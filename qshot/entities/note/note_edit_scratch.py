@@ -320,6 +320,13 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		else:
 			self.gui.step_combo.setDisabled(False)
 			self.gui.step_label.setDisabled(False)
+		self.parent().parent().parent().spacerWidgetXXXs.hide()
+
+		if self.popups['step']:
+			self.popups['step'].hide()
+			self.popups['step'].deleteLater()
+			self.popups['step'] = None
+			self.gui.step_button.setStyleSheet('')
 
 	else:
 		self.creating_something = ''
@@ -330,6 +337,13 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 			gui.f_content.setStyleSheet('border: 1px solid transparent')
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
+		# jes fuck this
+		noteSidePanel = self.parent().parent().parent()
+		if not noteSidePanel.GRID.ENTITY_LIST2:
+			# todo: reselect last selected grid row
+			noteSidePanel.spacerWidgetXXXs.show()
+
+
 	if CONFIG.COLOR_WIDGETS:
 		self.gui.add_reply_textedit.setStyleSheet('background-color:green')
 	self.gui.frame_edit_note.show()
@@ -408,7 +422,7 @@ def NOTEEDIT_save_note(self,
 		content = gui.f_content.toPlainText()
 
 		if not subject and not content:
-			QtGui.QMessageBox.critical(self, "Nothing to save",
+			QtGui.QMessageBox.warning(self, "Nothing to save",
 			                           "Please enter some text", QtGui.QMessageBox.Ok)
 			return
 
@@ -519,6 +533,7 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
+		NOTEEDIT_load_note_in_form(self, note.extract())
 
 ##def link_to_task(linked_type, note):
 ##	if linked_type=='Task':
@@ -554,7 +569,10 @@ def NOTEEDIT_revert_note(self):
 
 def NOTEEDIT_cancel_create_note(self):
 	LOG('')
+	qth.setValue(self.gui.f_subject, '', True)
+	qth.setValue(self.gui.f_content, '', True)
 	if self._last_shown_note_values:
+		# TODO: Also select grid bang
 		self.load_note_in_form(self._last_shown_note_values)
 	else:
 		self.hide()

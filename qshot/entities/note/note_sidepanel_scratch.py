@@ -134,7 +134,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 			self.box.load_note_in_form(row.sourceData())
 		else:
 			self.box.load_note_in_form(rows[-1]['sourcedata'])
-		self.spacerWidgetXXX.hide()
+			self.spacerWidgetXXXs.hide()
 	else:
 		PANEL_clear(self) #  breakpoint
 		self.spacerWidgetXXXs.setVisible(True)
@@ -326,6 +326,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.state = 'shown'
 		self.title_label.show()
 		self.button_add_note.show()
+		self.spacerWidgetXXXs.show()
 
 	if not self.box._note_values:
 		#self.box.clear()

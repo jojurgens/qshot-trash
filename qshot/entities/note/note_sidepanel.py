@@ -50,15 +50,15 @@ class NoteWidget(QtGui.QWidget):
 		self.DEMO = DEMO
 		self.config_page = config_page
 
-		self.main_layout__yes_seriously = QtGui.QVBoxLayout()
+		self.noteWidgetLayout = QtGui.QVBoxLayout()
 		if CONFIG2.note_space:
-			self.main_layout__yes_seriously.setContentsMargins(0,0,0,0)
-		self.setLayout(self.main_layout__yes_seriously)
+			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
+		self.setLayout(self.noteWidgetLayout)
 
 		self.note_edit_0_frame = QtGui.QWidget(self)
-		self.main_layout = QtGui.QVBoxLayout()
-		self.main_layout.setContentsMargins(6, 0, 0, 0)# ltrb
-		self.note_edit_0_frame.setLayout(self.main_layout)
+		self.editAreaLayout = QtGui.QVBoxLayout()
+		self.editAreaLayout.setContentsMargins(6, 0, 0, 0)# ltrb
+		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
 		self._build_header()
 		self.build()
@@ -68,7 +68,7 @@ class NoteWidget(QtGui.QWidget):
 
 		if CONFIG.COLOR_WIDGETS:
 			self.setStyleSheet('background-color:darkCyan;')
-			self.main_layout__yes_seriously.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
+			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
 
@@ -82,14 +82,14 @@ class NoteWidget(QtGui.QWidget):
 		self.retainSpacingLayout = QtGui.QHBoxLayout()
 		self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
 		self.retainSpacingLayout.addWidget(QtGui.QLabel(''))
-		self.main_layout.addLayout(self.retainSpacingLayout)
+		self.editAreaLayout.addLayout(self.retainSpacingLayout)
 
 		self._build_open_close_buttons()
 
 		self.edit_area = self.box = self._build_editbox()
 		self.edit_area.hide()
 
-		self.main_layout.addWidget(self.edit_area)
+		self.editAreaLayout.addWidget(self.edit_area)
 
 		class SpacerWidget(QtGui.QWidget):
 			def __init__(self):
@@ -99,19 +99,19 @@ class NoteWidget(QtGui.QWidget):
 				self.setLayout(layout)
 				if CONFIG.COLOR_WIDGETS:
 					self.setStyleSheet('background-color:yellow')
-					layout.addWidget(QtGui.QLabel('SpacerWidget'))
+					layout.addWidget(QtGui.QPushButton('SpacerWidget'))
 				spacerItem = QtGui.QSpacerItem(1, 1,
 				                               QtGui.QSizePolicy.Expanding,
 				                               QtGui.QSizePolicy.Expanding)
 				layout.addItem(spacerItem)
 
 		self.spacerWidgetXXXs = SpacerWidget()
-		self.main_layout.addWidget(self.spacerWidgetXXXs)
+		self.editAreaLayout.addWidget(self.spacerWidgetXXXs)
 
 		self.splitter = Splitarooni(self)
 		self.splitter.GRID = self.GRID.CONTROLLER.gridView
 		self.splitter.setOrientation(QtCore.Qt.Vertical)
-		self.main_layout__yes_seriously.addWidget(self.splitter)
+		self.noteWidgetLayout.addWidget(self.splitter)
 
 		self.splitter.addWidget(self.GRID.CONTROLLER.gridView)
 		self.splitter.addWidget(self.note_edit_0_frame)
@@ -130,7 +130,7 @@ class NoteWidget(QtGui.QWidget):
 		font.setPointSize(10)
 		font.setBold(True)
 		self.title_label.setFont(font)
-		self.main_layout.addWidget(self.title_label)
+		self.editAreaLayout.addWidget(self.title_label)
 
 
 	def _build_grid(self):
@@ -216,7 +216,7 @@ class NoteWidget(QtGui.QWidget):
 			setattr(self, 'button_'+name, button)
 			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
-		self.main_layout.addWidget(widget)
+		self.editAreaLayout.addWidget(widget)
 		if CONFIG.COLOR_WIDGETS:
 			title_layout.insertWidget(0, QtGui.QLabel('title_layout'))
 			widget.setStyleSheet('background-color:green')
@@ -227,7 +227,7 @@ class NoteWidget(QtGui.QWidget):
 		#box.DADDY = self
 		#QtGui.QScrollArea(self)
 		#kukfitte(box, self)
-		self.main_layout.addWidget(noteEditArea)
+		self.editAreaLayout.addWidget(noteEditArea)
 		noteEditArea.signal_request_reload.connect(self.reload)
 		return noteEditArea
 
@@ -321,7 +321,7 @@ class NoteWidget(QtGui.QWidget):
 	def _add_bottom_shit(self):
 		self.__debug('')
 		horizontalLayout = QtGui.QHBoxLayout()
-		self.main_layout.addLayout(horizontalLayout)
+		self.editAreaLayout.addLayout(horizontalLayout)
 
 		spacerItem = QtGui.QSpacerItem(137, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		horizontalLayout.addItem(spacerItem)
