@@ -245,6 +245,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			thumb.SHOT_export_quciktime(self, self.ENTITY_LIST2)
 			print 'END thumb.SHOT_export_quciktime'
 
+
 	def cmd_create(self):
 		if self.page_type == 'Shot': # also used by Sequence page etc
 			def after_save(records):

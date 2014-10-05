@@ -76,6 +76,8 @@ def show_multi_edit_gui(parent_menu):
 
 			if columnConfig.datatype=='int':
 				self.inputField = QtGui.QSpinBox()
+				self.inputField.setMinimum(-999999999)
+				self.inputField.setMaximum(999999999)
 			elif columnConfig.datatype=='float':
 				self.inputField = QtGui.QDoubleSpinBox()
 			elif columnConfig.datatype=='str':

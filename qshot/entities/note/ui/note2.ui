@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>512</width>
+    <width>468</width>
     <height>794</height>
    </rect>
   </property>
@@ -33,7 +33,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>495</width>
+     <width>451</width>
      <height>794</height>
     </rect>
    </property>
@@ -529,7 +529,7 @@
         <rect>
          <x>0</x>
          <y>0</y>
-         <width>477</width>
+         <width>433</width>
          <height>20</height>
         </rect>
        </property>
@@ -1367,6 +1367,32 @@ border: 1px solid rgb(54,54,54);</string>
        </widget>
       </item>
      </layout>
+    </item>
+    <item>
+     <widget class="QLabel" name="label">
+      <property name="styleSheet">
+       <string notr="true">color:grey</string>
+      </property>
+      <property name="text">
+       <string>Tip: Use Control-N, Control-S and Control-R</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="label_2">
+      <property name="styleSheet">
+       <string notr="true">color:grey</string>
+      </property>
+      <property name="text">
+       <string>to create, save and reply to notes quickly</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+      </property>
+     </widget>
     </item>
     <item>
      <spacer name="verticalSpacer">

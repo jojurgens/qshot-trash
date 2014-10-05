@@ -1,5 +1,5 @@
 '''A collection of methods that *should* work with any view and model,
-including views hat aren't based on qgrid'''
+including views that aren't based on qgrid'''
 from qshot.qt import QtGui, QtCore, Qt
 
 # VIEW

@@ -10,13 +10,13 @@ class Ui_ScrollArea(object):
 	def setupUi(self, ScrollArea):
 		ScrollArea.setObjectName(_fromUtf8("ScrollArea"))
 
-		ScrollArea.resize(512, 794)
+		ScrollArea.resize(468, 794)
 		ScrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		ScrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
 		ScrollArea.setWidgetResizable(True)
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 495, 794))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 451, 794))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -203,7 +203,7 @@ class Ui_ScrollArea(object):
 		self.type_radioButtons.setObjectName(_fromUtf8("type_radioButtons"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 477, 20))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 433, 20))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -657,6 +657,18 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_7.addWidget(self.button_reply_save)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_7)
+		self.label = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.label.setStyleSheet(_fromUtf8("color:grey"))
+		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.verticalLayout_3.addWidget(self.label)
+		self.label_2 = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.label_2.setStyleSheet(_fromUtf8("color:grey"))
+		self.label_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+
+		self.verticalLayout_3.addWidget(self.label_2)
 		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_3.addItem(spacerItem8)
 		ScrollArea.setWidget(self.scrollAreaWidgetContents)
@@ -686,6 +698,8 @@ class Ui_ScrollArea(object):
 		self.reply_label.setText(QtGui.QApplication.translate("ScrollArea", "Reply:", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_reply_cancel.setText(QtGui.QApplication.translate("ScrollArea", "Cancel", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_reply_save.setText(QtGui.QApplication.translate("ScrollArea", "Save", None, QtGui.QApplication.UnicodeUTF8))
+		self.label.setText(QtGui.QApplication.translate("ScrollArea", "Tip: Use Control-N, Control-S and Control-R", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_2.setText(QtGui.QApplication.translate("ScrollArea", "to create, save and reply to notes quickly", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.gui.widgets import EntityCombo
 from qshot.entities.note.note_widgets import PlainTextEdit, DroppableFrame, ThumbnailButton

@@ -39,13 +39,13 @@ class DatabaseError(BaseException):
 
 database = 'mysql' # decrepate
 IS_DEV = False
-IS_DEV2 = True
+IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
 
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-COLOR_WIDGETS = 1
+COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 
@@ -103,7 +103,7 @@ debug = {
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
-    'reload_notes':        False,
+    'reload_notes':        IS_DEV2,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,

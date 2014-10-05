@@ -113,8 +113,16 @@ class SideBar(shot_sidebar.SideBar):
 ##		self.box_taskfilters.content.taskfilters_changed.connect(
 ##		    lambda: self._emit_signal(self.sidebar_filters_changed))
 
+
 	def get_filters(self):
 		filters = super(SideBar, self).get_filters()
 		selected = self.boxes['step'].listWidget.selectedItems()
 		filters['step'] = [x.text().lower() for x in selected]
 		return filters
+
+if __name__ == '__main__':
+	sidebar._demo(SideBar, {'projectname': 'solan2',
+	                        'project': {'code':'solan2','id':409},
+	                        'name':'solan2',
+	                        'page_type':'Version'},
+	              )
