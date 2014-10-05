@@ -77,8 +77,6 @@ class SideBar(sidebar.SideBar):
 				code, title = boxes[code]
 				self._add_box(code, title)
 
-		self._setup_custom_search_widgets()
-
 		for code, box in self.boxes.items():
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
@@ -153,35 +151,6 @@ class SideBar(sidebar.SideBar):
 		self.boxes['tasks'].set_values('shoot', None, status)
 		if not blockSignals:
 			self._emit_filters_changed()
-
-	def _setup_custom_search_widgets(self):
-		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
-		#self.custom_search_checkbox.setStyleSheet(CHECKBO_STYLESHEET)
-		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
-		self.custom_search = qtwidgets.LineEdit(self,
-		                                        readOnly=True,
-		                                        visible=False,
-		                                        styleSheet='color:yellow')
-		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
-		                    'shot_sidebar 02w2js')
-
-		def onClicked(*x):
-			self.accordion_widget.setEnabled(True)
-			self.custom_search.hide()
-			self.custom_search_checkbox.hide()
-			self._emit_filters_changed()
-
-		self.custom_search_checkbox.clicked.connect(onClicked)
-		self.custom_search_checkbox.hide()
-##		self.solan_quickLinks = SolanQuickLinks(self)
-##		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
-##		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
-##		self.solan_quickLinks.dateChanged.connect(lambda x: self._emit_filters_changed())
-##
-##		self.mainLayout.insertWidget(0, self.solan_quickLinks)
-		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
-		#self.mainLayout.insertWidget(2, Separator())
-##		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
 	def has_filters(self):
 		return any([box.has_filters() for box in self.boxes.values()])
@@ -737,6 +706,13 @@ class SeqListWidget(sidebar.EntityListWidget):
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):
 			seqnames = [q['code'] for q in seqnames]
+		elif seqnames and isinstance(seqnames[0], (int,long)):
+			seqs_by_id = dict((q['id'],q) for q in self.sequences)
+			codes = []
+			for seq_id in seqnames:
+				if seq_id in seqs_by_id:
+					codes.append(seqs_by_id[seq_id]['code'])
+			seqnames = codes
 		seqnames = map(unicode, seqnames)
 		items = []
 		for item in self.items:
