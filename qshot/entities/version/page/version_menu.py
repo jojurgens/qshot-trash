@@ -1,0 +1,44 @@
+from qshot.qt import QtCore as Qc
+from qshot.qt import QtGui as Qu
+from qshot.qt import Qt
+from qshot import Path
+QtCore, QtGui = Qc, Qu
+
+import qshot.icons2 as qicons2
+from qshot.qt.qthelpers import makeAction
+import qshot.loggers
+import qshot.gui.menus
+
+
+class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+
+	__logname = 'qgui.menus.ViewContextMenu'
+	__debug = qshot.loggers.register_logger(__logname).debug
+	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+
+	def add_items(self):
+		self.__debug('')
+
+		self.makeAction("Jump to ShotList",
+	                    self.jump_to_shotlist,
+	                    icon = qicons2.arrow.thin_left_12)
+		self.makeAction("Load All Shot versions",
+	                    self.load_siblings,
+	                    icon = qicons2.arrow.thin_down_8)
+		self.addSeparator()
+
+	def jump_to_shotlist(self, *x):
+		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
+		self.signal_command.emit('jump_to', {'what': 'Shot',
+		                                     'sequences': sequence_ids})
+
+	def load_siblings(self, *x):
+		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
+		w = self.parent().CONTROLLER.parent()
+		sidebar = w.daddy.sidebar
+		sidebar.custom_search_checkbox.setVisible(True)
+		sidebar.custom_search.setVisible(False)
+		sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.accordion_widget.setEnabled(False)
+		sidebar._emit_filters_changed()
