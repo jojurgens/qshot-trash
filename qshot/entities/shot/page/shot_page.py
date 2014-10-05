@@ -233,6 +233,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
+		super(Page, self)._on_hotkey_pressed(hotkey)
 		if hotkey == 'Ctrl+E':
 			import qshot.gui.thumbnail.thumbnail as thumb
 			reload(thumb)

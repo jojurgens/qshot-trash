@@ -1491,6 +1491,12 @@ class EntityPage(object):
 
 	def __commands():pass
 
+	def _on_hotkey_pressed(self, hotkey):
+		if hasattr(self, 'note_widget') \
+		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
+			# todo: ensure note_widget is visible whenpressing Control-N
+			self.note_widget._on_hotkey_pressed(hotkey)
+
 	def _command_delegator(self, what, args):
 		self.__debug(what)
 		if what == 'jump_to':
