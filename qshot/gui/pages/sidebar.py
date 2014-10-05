@@ -3,12 +3,13 @@ import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
 import qshot.qt.widgets.accordion as accordion
+import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.widgets.stateful as stateful
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
 import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
-import qshot.qt.widgets.stateful as stateful
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 from qshot.loggers import register_logger, get_logname
@@ -68,6 +69,7 @@ class SideBar(stateful.StatefulScrollArea):
 		if not CONFIG.BETA_DELAYED_BUILD:
 			self.build_widgets()
 
+
 	def build_widgets(self):
 		self.__debug('')
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
@@ -88,8 +90,43 @@ class SideBar(stateful.StatefulScrollArea):
 			if self.CALLBACK_WHEN_BUILT:
 				self.CALLBACK_WHEN_BUILT()
 
+
+	def _setup_custom_search_widgets(self):
+		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
+		self.custom_search_checkbox.setStyleSheet('color:yellow')
+		self.custom_search_checkbox.hide()
+
+		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
+		self.custom_search = qtwidgets.LineEdit(self,
+		                                        readOnly=True,
+		                                        visible=False,
+		                                        styleSheet='color:yellow')
+		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
+		                    'shot_sidebar 02w2js')
+
+		def onClicked(*x):
+			self.accordion_widget.setEnabled(True)
+			self.custom_search.hide()
+			self.custom_search_checkbox.hide()
+			self._emit_filters_changed()
+
+		self.custom_search_checkbox.clicked.connect(onClicked)
+##		self.solan_quickLinks = SolanQuickLinks(self)
+##		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
+##		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
+##		self.solan_quickLinks.dateChanged.connect(lambda x: self._emit_filters_changed())
+##
+##		self.mainLayout.insertWidget(0, self.solan_quickLinks)
+		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
+		self.mainLayout.insertWidget(1, self.custom_search)
+		#self.mainLayout.insertWidget(2, Separator())
+##		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
+
+
 	def _after_build(self):
 		self.__debug2('')
+		self._setup_custom_search_widgets()
+
 		for code, box in self.boxes.items():
 			if hasattr(box, 'apply_settings_on_this'):
 				box.apply_settings_on_this()
@@ -248,13 +285,6 @@ class EntityListWidget(QtGui.QListWidget):
 ##		super(EntityListWidget, self).selectionChanged(*x)
 ##		self.entitylist_selection_changed.emit(self.selectedNames())
 
-	def mouseReleaseEvent(self, event):
-		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-		of ``selectionChanged`` to avoid firing while the user is drag selecting
-		multiple rows.'''
-		super(EntityListWidget, self).mouseReleaseEvent(event)
-		self.entitylist_selection_changed.emit(self.selectedNames())
-
 	def clear_selection(self, blockSignals=False):
 		self.blockSignals(blockSignals)
 		self.setCurrentIndex(self.rootIndex())
@@ -268,6 +298,13 @@ class EntityListWidget(QtGui.QListWidget):
 			self.setStatusTip(item_under_mouse.text())
 			self.setToolTip(item_under_mouse.text())
 		super(EntityListWidget, self).mouseMoveEvent(event)
+
+	def mouseReleaseEvent(self, event):
+		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
+		of ``selectionChanged`` to avoid firing while the user is drag selecting
+		multiple rows.'''
+		super(EntityListWidget, self).mouseReleaseEvent(event)
+		self.entitylist_selection_changed.emit(self.selectedNames())
 
 	def wheelEvent(self, event):
 		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
