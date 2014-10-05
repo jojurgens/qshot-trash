@@ -87,10 +87,6 @@ class SideBar(sidebar.SideBar):
 			quickfilters = self.boxes['quickfilters'].get_saved_settings()
 			quickfilters
 
-		for code, box in self.boxes.items():
-			state = box.has_filters()
-			self.accordions[code].setShowClearButton(state, repaint=True)
-
 ##	def get_saved_settings(self):
 ##		settings = super(SideBar, self).get_saved_settings()
 ##		return settings
@@ -139,7 +135,7 @@ class SideBar(sidebar.SideBar):
 		self.sidebar_filters_changed.emit()
 
 		for code, box in self.boxes.items():
-			state = box.has_filters()
+			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
 
@@ -281,6 +277,11 @@ class SideBar(sidebar.SideBar):
 				self.boxes['seqlist'].content.fill(seqnames)
 		else:
 			self.boxes['seqlist'].content.fill(seqnames)
+			if self.boxes['seqlist'].has_filters():
+				# ugly hacking to get accordion highlight to work
+				# refactor needed
+				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
+
 
 
 	def set_seqnames(self, seqnames, blockSignals=True):
