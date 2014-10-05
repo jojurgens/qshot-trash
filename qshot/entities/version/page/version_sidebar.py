@@ -37,7 +37,9 @@ class SideBar(shot_sidebar.SideBar):
 		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
 		steps3 = [(st.name, st.icon) for st in steps3]
 
-		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps3, 130) # used to be 90, with less steps on none-knutsen
+		self.boxes['step'] = sidebar.FilterBox(self, 'step',
+		                                       self._WIDGETNAMEX+'/box/step',
+		                                       steps3, 130) # used to be 90, with less steps on none-knutsen
 
 		acc = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 		self.accordions['step'] = acc
@@ -62,10 +64,12 @@ class SideBar(shot_sidebar.SideBar):
 ##		# ----------------------------------------------------------------------
 
 		# status
-		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUSES, 155)
-		acc = ADD('status', 'Status', self.boxes['status'], False)
-		self.accordions['status'] = acc
-		self.accordions['status'].hide()
+##		self.boxes['status'] = sidebar.FilterBox(self, 'status',
+##		                                         self._WIDGETNAMEX+'/box/status',
+##		                                         STATUSES, 155)
+##		acc = ADD('status', 'Status', self.boxes['status'], False)
+##		self.accordions['status'] = acc
+##		#self.accordions['status'].hide()
 
 		# Render
 ##		self.boxes['render_status'] = shot_sidebar.Box_VersionFilters(self, self.page_type, self._projectname)
