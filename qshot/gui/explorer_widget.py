@@ -211,7 +211,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.tab_svn = SvnTab(self.sub_panel)
 ##		self.tab_debug = DebugTab(self.sub_panel)
 ##		self.tab_debug.hide()
-		self.sub_panel.addTab(self.tab_fileinfo, 'File Info')
+		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
 		self.sub_panel.addTab(self.tab_svn, 'Svn')
 ##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 

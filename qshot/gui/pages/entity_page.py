@@ -493,6 +493,11 @@ class EntityPage(object):
 
 	def _build_subtabs(self):
 		self.__debug('')
+
+		if hasattr(self, 'HACKSHIT_EntityTab'):
+			# this page already is IN a subtab
+			return
+
 		#module = self._get_module(self.projectname, 'subtabs')
 
 		def on_subtabs_tearoff(parent_widget):
