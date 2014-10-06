@@ -2,6 +2,7 @@ import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
+import qshot.entities.task.page.task_menu as task_menu
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -15,8 +16,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	_config_overrides = {
 	    'classes': {
-	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-	        'GridContextMenuX_module': qshot.gui.menus
+	        'GridContextMenuX': task_menu.ViewContextMenu,
+	        'GridContextMenuX_module': task_menu
 	    },
 	    'config': {
 	        'auto_load': True,

@@ -7,6 +7,7 @@ import qshot.config as CONFIG
 import qshot.entities.user.find as find
 import qshot.qgrid.menus
 import qshot.entities.asset.asset_menus as asset_menus
+import qshot.gui.menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -19,6 +20,54 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 	import qshot.programs.maya.maya_overrides as maya_overrides
 	maya_overrides.file_operations_menu(self, parent_menu)
 """
+
+# task menu, version menu, are almost the same
+class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+
+	__logname = 'qgui.menus.ViewContextMenu'
+	__debug = qshot.loggers.register_logger(__logname).debug
+	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+
+	def add_items(self):
+		self.__debug('')
+		if not self.parent_is_subtab():
+			if self.first.sourcedata['link_type'] == 'Shot':
+				self.makeAction("Jump to ShotList",
+					            self.jump_to_shotlist,
+					            icon = qicons2.arrow.thin_right_12)
+		self.addSeparator()
+
+	def jump_to_shotlist(self, *x):
+		import qshot.sql.helpers as sqh
+		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
+		query = ('SELECT sequence_id from Shot '
+		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
+		seq_ids = [x['sequence_id'] for x in sqh.execute(query)]
+
+		self.signal_command.emit('jump_to', {'what': 'Shot',
+		                                     'sequences': seq_ids})
+
+	def load_siblings(self, *x):
+		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
+		sidebar = self.parent_page().daddy.sidebar
+		sidebar.custom_search_checkbox.setVisible(True)
+		sidebar.custom_search.setVisible(False)
+		sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.accordion_widget.setEnabled(False)
+		sidebar._emit_filters_changed()
+
+	def parent_page(self):
+		# hacky
+		return self.parent().CONTROLLER.parent()
+
+	def parent_is_subtab(self):
+		page = self.parent_page()
+		return page.config_page['is_subtab']
+
+
+
+
 class _TaskSummaryMenu_base(object):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'._TaskSummaryMenu_base').debug

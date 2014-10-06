@@ -10,6 +10,7 @@ import qshot.loggers
 import qshot.gui.menus
 
 
+# task menu, version menu, are almost the same
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
@@ -18,13 +19,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-
-		self.makeAction("Jump to ShotList",
-	                    self.jump_to_shotlist,
-	                    icon = qicons2.arrow.thin_left_12)
-		self.makeAction("Load All Shot versions",
-	                    self.load_siblings,
-	                    icon = qicons2.arrow.thin_down_8)
+		if not self.parent_is_subtab():
+			self.makeAction("Jump to ShotList",
+				            self.jump_to_shotlist,
+				            icon = qicons2.arrow.thin_left_12)
+			self.makeAction("Load All Shot versions",
+				            self.load_siblings,
+				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
 
 	def jump_to_shotlist(self, *x):
@@ -34,11 +35,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
-		w = self.parent().CONTROLLER.parent()
-		sidebar = w.daddy.sidebar
+		sidebar = self.parent_page().daddy.sidebar
 		sidebar.custom_search_checkbox.setVisible(True)
 		sidebar.custom_search.setVisible(False)
 		sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
 		sidebar.custom_search_checkbox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
+
+	def parent_page(self):
+		# hacky
+		return self.parent().CONTROLLER.parent()
+
+	def parent_is_subtab(self):
+		page = self.parent_page()
+		return page.config_page['is_subtab']
