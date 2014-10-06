@@ -78,6 +78,8 @@ def show_multi_edit_gui(parent_menu):
 
 			if columnConfig.datatype=='int':
 				self.inputField = QtGui.QSpinBox()
+				self.inputField.setMinimum(-999999999)
+				self.inputField.setMaximum(999999999)
 			elif columnConfig.datatype=='float':
 				self.inputField = QtGui.QDoubleSpinBox()
 			elif columnConfig.datatype=='str':
@@ -158,12 +160,19 @@ def Assetfile_build_query(self):
 	filters = self.get_filters()
 	if self.current_entities: # self.config_page['is_subtab']
 		entity_type = self.current_entities[0]['entity_type']
-		ids = [e['id'] for e in self.current_entities]
-		conditions = [[entity_type.lower()+'_id', 'is', ids]]
-		if entity_type=='Project':
-			conditions.append(['show_in_project_gallery', 'is', [True]])
+		if entity_type=='Assetfile':
+			# show related images (other items belonging to the same entity as the selected one)
+			link_type = self.current_entities[0]['link_type']
+			link_id_column = link_type.lower()+'_id'
+			ids = [e[link_id_column] for e in self.current_entities]
+			conditions = [[link_id_column, 'is', ids]]
 		else:
-			conditions.append(['link_type', 'is', [entity_type]])
+			ids = [e['id'] for e in self.current_entities]
+			conditions = [[entity_type.lower()+'_id', 'is', ids]]
+			if entity_type=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			else:
+				conditions.append(['link_type', 'is', [entity_type]])
 	else:
 		conditions =  [
 	        ['projectname', 'is', [self.config_page['projectname']]]]

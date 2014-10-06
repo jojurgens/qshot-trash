@@ -3,12 +3,13 @@ import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
 import qshot.qt.widgets.accordion as accordion
+import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.widgets.stateful as stateful
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
 import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
-import qshot.qt.widgets.stateful as stateful
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 from qshot.loggers import register_logger, get_logname
@@ -50,7 +51,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def build(self):
-		self.__debug2('')
+		self.__debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -68,8 +69,9 @@ class SideBar(stateful.StatefulScrollArea):
 		if not CONFIG.BETA_DELAYED_BUILD:
 			self.build_widgets()
 
+
 	def build_widgets(self):
-		self.__debug2('')
+		self.__debug('')
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
 		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
@@ -81,6 +83,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(0, self.accordion_widget)
 
 		self.add_items()
+		self._after_build()
 
 		if CONFIG.BETA_DELAYED_BUILD:
 			self.BUILT = True
@@ -88,7 +91,57 @@ class SideBar(stateful.StatefulScrollArea):
 				self.CALLBACK_WHEN_BUILT()
 
 
+	def _setup_custom_search_widgets(self):
+		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
+		self.custom_search_checkbox.setStyleSheet('color:yellow')
+		self.custom_search_checkbox.hide()
+
+		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
+		self.custom_search = qtwidgets.LineEdit(self,
+		                                        readOnly=True,
+		                                        visible=False,
+		                                        styleSheet='color:yellow')
+		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
+		                    'shot_sidebar 02w2js')
+
+		def onClicked(*x):
+			self.accordion_widget.setEnabled(True)
+			self.custom_search.hide()
+			self.custom_search_checkbox.hide()
+			self._emit_filters_changed()
+
+		self.custom_search_checkbox.clicked.connect(onClicked)
+##		self.solan_quickLinks = SolanQuickLinks(self)
+##		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
+##		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
+##		self.solan_quickLinks.dateChanged.connect(lambda x: self._emit_filters_changed())
+##
+##		self.mainLayout.insertWidget(0, self.solan_quickLinks)
+		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
+		self.mainLayout.insertWidget(1, self.custom_search)
+		#self.mainLayout.insertWidget(2, Separator())
+##		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
+
+
+	def _after_build(self):
+		self.__debug2('')
+		self._setup_custom_search_widgets()
+
+		for code, box in self.boxes.items():
+			if hasattr(box, 'apply_settings_on_this'):
+				box.apply_settings_on_this()
+				if box.dirty:
+					self.accordions[code].setShowClearButton(True, repaint=True)
+
+		for code, box in self.boxes.items():
+			if hasattr(box, 'has_filters'):
+				state = box.has_filters()
+				if state:
+					self.accordions[code].setShowClearButton(state, repaint=True)
+
+
 	def has_filters(self):
+		self.__debug('')
 		return self.get_filters('SideBar.has_filters') != {}
 
 
@@ -108,6 +161,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	if CONFIG.SAVE_SIDEBAR_SETTINGS:
 		def save_settings(self):
+			self.__debug('')
 			def d0o_it(collapse_state, box_order):
 				qsettings = QtCore.QSettings(*qshot.__id__)
 				qsettings.setValue('widgets///'+self._WIDGETNAMEX,
@@ -137,6 +191,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def get_saved_settings(self):
 		if not CONFIG.SAVE_SIDEBAR_SETTINGS:
 			return {}
+		self.__debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
 
@@ -230,13 +285,6 @@ class EntityListWidget(QtGui.QListWidget):
 ##		super(EntityListWidget, self).selectionChanged(*x)
 ##		self.entitylist_selection_changed.emit(self.selectedNames())
 
-	def mouseReleaseEvent(self, event):
-		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-		of ``selectionChanged`` to avoid firing while the user is drag selecting
-		multiple rows.'''
-		super(EntityListWidget, self).mouseReleaseEvent(event)
-		self.entitylist_selection_changed.emit(self.selectedNames())
-
 	def clear_selection(self, blockSignals=False):
 		self.blockSignals(blockSignals)
 		self.setCurrentIndex(self.rootIndex())
@@ -250,6 +298,13 @@ class EntityListWidget(QtGui.QListWidget):
 			self.setStatusTip(item_under_mouse.text())
 			self.setToolTip(item_under_mouse.text())
 		super(EntityListWidget, self).mouseMoveEvent(event)
+
+	def mouseReleaseEvent(self, event):
+		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
+		of ``selectionChanged`` to avoid firing while the user is drag selecting
+		multiple rows.'''
+		super(EntityListWidget, self).mouseReleaseEvent(event)
+		self.entitylist_selection_changed.emit(self.selectedNames())
 
 	def wheelEvent(self, event):
 		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
@@ -296,10 +351,13 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 
 
 class FilterBox(Box):
+	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox').debug
 
-	def __init__(self, parent, what, values=None, height=None, show_count=False):
+	def __init__(self, parent, what, name, values=None, height=None, show_count=False):
+		self.__debug('')
 		#self._column = column
 		assert isinstance(what, basestring)
 		self.DATA = self.__dict__
@@ -307,6 +365,8 @@ class FilterBox(Box):
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
+		self._WIDGETNAMEX = name
+		self._built = False
 		#self.content = self
 		#self.checkboxes = {}
 		#self.all_shit = []
@@ -320,14 +380,21 @@ class FilterBox(Box):
 		except:
 			print 'LALALALALALALALAL'
 
-	def set_box_dirty(self):
-		self.dirty = len(self.listWidget.selectedItems())>0
+	def set_box_dirty(self, state=None):
+		self.__debug('')
+		if state is None:
+			self.dirty = len(self.listWidget.selectedItems())>0
+		else:
+			self.dirty = state
 
 	def has_filters(self):
+		self.__debug('')
 		return len(self.listWidget.selectedItems())>0
 
 	def build(self):
+		self.__debug('1')
 		super(FilterBox, self).build()
+		self.__debug('2')
 		#self.grid = FAEN_I_HELVETE(self.values)
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selection_changed.connect(
@@ -337,7 +404,52 @@ class FilterBox(Box):
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
 	def load(self, values):
+		self.__debug('')
 		self.listWidget.load(values)
+
+	def closeEvent(self, event):
+		self.__debug('')
+		super(FilterBox, self).closeEvent(event)
+
+	def showEvent(self, event):
+		self.__debug('')
+		super(FilterBox, self).showEvent(event)
+		self._built = True
+
+	def hideEvent(self, event):
+		self.__debug('')
+		if self._built:
+			self.save_settings_on_this()
+		super(FilterBox, self).hideEvent(event)
+
+
+	def destroy(self):
+		self.__debug('')
+		super(FilterBox, self).destroy()
+
+	def save_settings_on_this(self):
+		self.__debug('')
+		import time
+		tm = time.time()
+		slected = [x.data(0) for x in self.listWidget.selectedItems()]
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._WIDGETNAMEX,
+					               {'selected': slected})
+		print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
+
+
+	def get_saved_settings(self):
+		self.__debug('')
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+
+	def apply_settings_on_this(self):
+		self.__debug('')
+		qsettings = self.get_saved_settings()
+		slected = qsettings.get('selected')
+		if slected:
+			self.listWidget.selectByValue(0, slected, blockSignals=True)
+			self.set_box_dirty(True)
 
 
 
@@ -699,7 +811,7 @@ class ListWidget(QtGui.QListWidget):
 ##		#if len(deselected
 		self.signal_selection_changed.emit(self.what)
 
-	def selectByValue(self, column, values):
+	def selectByValue(self, column, values, blockSignals=True):
 		indexes = []
 		model = self.model()
 		for rownum in range(model.rowCount()):
@@ -708,7 +820,7 @@ class ListWidget(QtGui.QListWidget):
 				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
-		qshot.qgrid.methods.selectRows(self, indexes)
+		qshot.qgrid.methods.selectRows(self, indexes, blockSignals)
 
 
 

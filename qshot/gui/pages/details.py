@@ -158,6 +158,33 @@ class Details(QtGui.QWidget):
 		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
 
+
+		# why this not workie
+		def editWidgetPalette(w):
+			palette = w.palette()
+			palette = QtGui.QPalette()
+			brush = QtGui.QBrush(QtGui.QColor(1, 170, 0))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
+			brush = QtGui.QBrush(QtGui.QColor(62, 62, 62))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+			brush = QtGui.QBrush(QtGui.QColor(170, 170, 0))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
+			brush = QtGui.QBrush(QtGui.QColor(62, 62, 62))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+			brush = QtGui.QBrush(QtGui.QColor(170, 170, 0))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
+			brush = QtGui.QBrush(QtGui.QColor(240, 240, 240))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+			w.setPalette(palette)
+			print 'SET PALETTE', palette
+		editWidgetPalette(self.gui.f_sm_moco)
+		editWidgetPalette(self.gui.f_sm_puppet)
 		return self.gui
 
 

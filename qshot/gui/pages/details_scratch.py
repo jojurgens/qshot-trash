@@ -752,7 +752,9 @@ def Form__on_shot_added_to_collection(self, *x):
 
 
 def Form__load_shotgroup(self):
-	if getattr(self.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack', False):
+	if hasattr(self.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack')\
+	   and self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack:
+
 		self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
 

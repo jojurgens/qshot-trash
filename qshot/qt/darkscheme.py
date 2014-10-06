@@ -13,8 +13,8 @@ print 'IMPORTS', round(time.time()-tm, 3)
 
 COLORS = look['colors']
 
-if 'rv' in sys.executable:
-	COLORS['base'] = 45,45,45
+##if 'rv' in sys.executable:
+##	COLORS['base'] = 45,45,45
 
 ##from qshot.loggers import register_logger, get_logname
 ##_LOGNAME = get_logname(__file__)

@@ -924,9 +924,9 @@ QPushButton::pressed {
                            <colorrole role="Base">
                             <brush brushstyle="SolidPattern">
                              <color alpha="255">
-                              <red>65</red>
-                              <green>65</green>
-                              <blue>65</blue>
+                              <red>62</red>
+                              <green>62</green>
+                              <blue>62</blue>
                              </color>
                             </brush>
                            </colorrole>
@@ -935,9 +935,9 @@ QPushButton::pressed {
                            <colorrole role="Base">
                             <brush brushstyle="SolidPattern">
                              <color alpha="255">
-                              <red>65</red>
-                              <green>65</green>
-                              <blue>65</blue>
+                              <red>62</red>
+                              <green>62</green>
+                              <blue>62</blue>
                              </color>
                             </brush>
                            </colorrole>
@@ -977,9 +977,9 @@ QPushButton::pressed {
                            <colorrole role="Base">
                             <brush brushstyle="SolidPattern">
                              <color alpha="255">
-                              <red>65</red>
-                              <green>65</green>
-                              <blue>65</blue>
+                              <red>62</red>
+                              <green>62</green>
+                              <blue>62</blue>
                              </color>
                             </brush>
                            </colorrole>
@@ -988,9 +988,9 @@ QPushButton::pressed {
                            <colorrole role="Base">
                             <brush brushstyle="SolidPattern">
                              <color alpha="255">
-                              <red>65</red>
-                              <green>65</green>
-                              <blue>65</blue>
+                              <red>62</red>
+                              <green>62</green>
+                              <blue>62</blue>
                              </color>
                             </brush>
                            </colorrole>
@@ -1129,9 +1129,9 @@ p, li { white-space: pre-wrap; }
                              <colorrole role="Base">
                               <brush brushstyle="SolidPattern">
                                <color alpha="255">
-                                <red>65</red>
-                                <green>65</green>
-                                <blue>65</blue>
+                                <red>62</red>
+                                <green>62</green>
+                                <blue>62</blue>
                                </color>
                               </brush>
                              </colorrole>
@@ -1140,9 +1140,9 @@ p, li { white-space: pre-wrap; }
                              <colorrole role="Base">
                               <brush brushstyle="SolidPattern">
                                <color alpha="255">
-                                <red>65</red>
-                                <green>65</green>
-                                <blue>65</blue>
+                                <red>62</red>
+                                <green>62</green>
+                                <blue>62</blue>
                                </color>
                               </brush>
                              </colorrole>
@@ -1257,9 +1257,9 @@ p, li { white-space: pre-wrap; }
                             <colorrole role="Base">
                              <brush brushstyle="SolidPattern">
                               <color alpha="255">
-                               <red>65</red>
-                               <green>65</green>
-                               <blue>65</blue>
+                               <red>62</red>
+                               <green>62</green>
+                               <blue>62</blue>
                               </color>
                              </brush>
                             </colorrole>
@@ -1277,9 +1277,9 @@ p, li { white-space: pre-wrap; }
                             <colorrole role="Base">
                              <brush brushstyle="SolidPattern">
                               <color alpha="255">
-                               <red>65</red>
-                               <green>65</green>
-                               <blue>65</blue>
+                               <red>62</red>
+                               <green>62</green>
+                               <blue>62</blue>
                               </color>
                              </brush>
                             </colorrole>
@@ -1390,9 +1390,9 @@ p, li { white-space: pre-wrap; }
                               <colorrole role="Base">
                                <brush brushstyle="SolidPattern">
                                 <color alpha="255">
-                                 <red>65</red>
-                                 <green>65</green>
-                                 <blue>65</blue>
+                                 <red>62</red>
+                                 <green>62</green>
+                                 <blue>62</blue>
                                 </color>
                                </brush>
                               </colorrole>
@@ -1410,9 +1410,9 @@ p, li { white-space: pre-wrap; }
                               <colorrole role="Base">
                                <brush brushstyle="SolidPattern">
                                 <color alpha="255">
-                                 <red>65</red>
-                                 <green>65</green>
-                                 <blue>65</blue>
+                                 <red>62</red>
+                                 <green>62</green>
+                                 <blue>62</blue>
                                 </color>
                                </brush>
                               </colorrole>
@@ -1487,9 +1487,9 @@ p, li { white-space: pre-wrap; }
                               <colorrole role="Base">
                                <brush brushstyle="SolidPattern">
                                 <color alpha="255">
-                                 <red>65</red>
-                                 <green>65</green>
-                                 <blue>65</blue>
+                                 <red>62</red>
+                                 <green>62</green>
+                                 <blue>62</blue>
                                 </color>
                                </brush>
                               </colorrole>
@@ -1498,9 +1498,9 @@ p, li { white-space: pre-wrap; }
                               <colorrole role="Base">
                                <brush brushstyle="SolidPattern">
                                 <color alpha="255">
-                                 <red>65</red>
-                                 <green>65</green>
-                                 <blue>65</blue>
+                                 <red>62</red>
+                                 <green>62</green>
+                                 <blue>62</blue>
                                 </color>
                                </brush>
                               </colorrole>
@@ -1681,9 +1681,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -1692,9 +1692,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -1897,9 +1897,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -1908,9 +1908,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2070,9 +2070,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2081,9 +2081,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2140,9 +2140,9 @@ p, li { white-space: pre-wrap; }
                                    <colorrole role="Base">
                                     <brush brushstyle="SolidPattern">
                                      <color alpha="255">
-                                      <red>65</red>
-                                      <green>65</green>
-                                      <blue>65</blue>
+                                      <red>62</red>
+                                      <green>62</green>
+                                      <blue>62</blue>
                                      </color>
                                     </brush>
                                    </colorrole>
@@ -2151,9 +2151,9 @@ p, li { white-space: pre-wrap; }
                                    <colorrole role="Base">
                                     <brush brushstyle="SolidPattern">
                                      <color alpha="255">
-                                      <red>65</red>
-                                      <green>65</green>
-                                      <blue>65</blue>
+                                      <red>62</red>
+                                      <green>62</green>
+                                      <blue>62</blue>
                                      </color>
                                     </brush>
                                    </colorrole>
@@ -2199,9 +2199,9 @@ p, li { white-space: pre-wrap; }
                                    <colorrole role="Base">
                                     <brush brushstyle="SolidPattern">
                                      <color alpha="255">
-                                      <red>65</red>
-                                      <green>65</green>
-                                      <blue>65</blue>
+                                      <red>62</red>
+                                      <green>62</green>
+                                      <blue>62</blue>
                                      </color>
                                     </brush>
                                    </colorrole>
@@ -2210,9 +2210,9 @@ p, li { white-space: pre-wrap; }
                                    <colorrole role="Base">
                                     <brush brushstyle="SolidPattern">
                                      <color alpha="255">
-                                      <red>65</red>
-                                      <green>65</green>
-                                      <blue>65</blue>
+                                      <red>62</red>
+                                      <green>62</green>
+                                      <blue>62</blue>
                                      </color>
                                     </brush>
                                    </colorrole>
@@ -2268,9 +2268,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2279,9 +2279,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2390,9 +2390,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2401,9 +2401,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -2890,9 +2890,9 @@ p, li { white-space: pre-wrap; }
                                <colorrole role="Base">
                                 <brush brushstyle="SolidPattern">
                                  <color alpha="255">
-                                  <red>65</red>
-                                  <green>65</green>
-                                  <blue>65</blue>
+                                  <red>62</red>
+                                  <green>62</green>
+                                  <blue>62</blue>
                                  </color>
                                 </brush>
                                </colorrole>
@@ -2901,9 +2901,9 @@ p, li { white-space: pre-wrap; }
                                <colorrole role="Base">
                                 <brush brushstyle="SolidPattern">
                                  <color alpha="255">
-                                  <red>65</red>
-                                  <green>65</green>
-                                  <blue>65</blue>
+                                  <red>62</red>
+                                  <green>62</green>
+                                  <blue>62</blue>
                                  </color>
                                 </brush>
                                </colorrole>
@@ -3002,9 +3002,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -3013,9 +3013,9 @@ p, li { white-space: pre-wrap; }
                                  <colorrole role="Base">
                                   <brush brushstyle="SolidPattern">
                                    <color alpha="255">
-                                    <red>65</red>
-                                    <green>65</green>
-                                    <blue>65</blue>
+                                    <red>62</red>
+                                    <green>62</green>
+                                    <blue>62</blue>
                                    </color>
                                   </brush>
                                  </colorrole>
@@ -3298,9 +3298,9 @@ p, li { white-space: pre-wrap; }
                                <colorrole role="Base">
                                 <brush brushstyle="SolidPattern">
                                  <color alpha="255">
-                                  <red>65</red>
-                                  <green>65</green>
-                                  <blue>65</blue>
+                                  <red>62</red>
+                                  <green>62</green>
+                                  <blue>62</blue>
                                  </color>
                                 </brush>
                                </colorrole>
@@ -3309,9 +3309,9 @@ p, li { white-space: pre-wrap; }
                                <colorrole role="Base">
                                 <brush brushstyle="SolidPattern">
                                  <color alpha="255">
-                                  <red>65</red>
-                                  <green>65</green>
-                                  <blue>65</blue>
+                                  <red>62</red>
+                                  <green>62</green>
+                                  <blue>62</blue>
                                  </color>
                                 </brush>
                                </colorrole>
@@ -3540,9 +3540,9 @@ p, li { white-space: pre-wrap; }
                              <colorrole role="Base">
                               <brush brushstyle="SolidPattern">
                                <color alpha="255">
-                                <red>65</red>
-                                <green>65</green>
-                                <blue>65</blue>
+                                <red>62</red>
+                                <green>62</green>
+                                <blue>62</blue>
                                </color>
                               </brush>
                              </colorrole>
@@ -3551,9 +3551,9 @@ p, li { white-space: pre-wrap; }
                              <colorrole role="Base">
                               <brush brushstyle="SolidPattern">
                                <color alpha="255">
-                                <red>65</red>
-                                <green>65</green>
-                                <blue>65</blue>
+                                <red>62</red>
+                                <green>62</green>
+                                <blue>62</blue>
                                </color>
                               </brush>
                              </colorrole>
@@ -3618,9 +3618,9 @@ p, li { white-space: pre-wrap; }
                              <colorrole role="Base">
                               <brush brushstyle="SolidPattern">
                                <color alpha="255">
-                                <red>65</red>
-                                <green>65</green>
-                                <blue>65</blue>
+                                <red>62</red>
+                                <green>62</green>
+                                <blue>62</blue>
                                </color>
                               </brush>
                              </colorrole>
@@ -3629,9 +3629,9 @@ p, li { white-space: pre-wrap; }
                              <colorrole role="Base">
                               <brush brushstyle="SolidPattern">
                                <color alpha="255">
-                                <red>65</red>
-                                <green>65</green>
-                                <blue>65</blue>
+                                <red>62</red>
+                                <green>62</green>
+                                <blue>62</blue>
                                </color>
                               </brush>
                              </colorrole>

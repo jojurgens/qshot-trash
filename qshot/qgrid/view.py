@@ -35,6 +35,11 @@ NAG = qshot.loggers.annoying_logging
 EMIT_DATA = qshotConfig.EMIT_DATA
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 
+CRAZYPRINT = False
+#tits = qshot.loggers.register_logger('fitte').debug
+def _DEBUG(text):
+	if CRAZYPRINT:
+		tits(text)
 # ==============================================================================
 
 class GroupingMixin(object):
@@ -890,10 +895,10 @@ class ViewBase(DragDropMixin):
 			self.__debug('Dragging; cancel selectionChanged')
 			return
 		self.__debug('self.model().layoutChanged.emit()')
+		#_DEBUG('_selectionChanged() > self.model().layoutChanged.emit()')
 		self.model().layoutChanged.emit()
-		if qshotConfig.process_events_on_row_select:
-			self.__debug('QtGui.QApplication.processEvents()')
-			QtGui.QApplication.processEvents()
+
+		#_DEBUG('_selectionChanged() > self._emit_ON_selectionChanged()')
 		self._emit_ON_selectionChanged()
 
 
@@ -902,33 +907,42 @@ class ViewBase(DragDropMixin):
 
 		This can also be called manually in order to force updating guis that
 		rely on the grid selection.'''
-		self.__debug('')
-		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ON_selectionChanged')
+		self.__debug('_emit_ON_selectionChanged start')
 
 		if qshotConfig.EMIT_DATA:
+			#_DEBUG('_emit_ON_selectionChanged() > self.getSelected()')
+			selected = self.getSelected()
+			#_DEBUG('_emit_ON_selectionChanged() > self.signal_selectionChanged_DATA.emit(self, selected)')
 			self.signal_selectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
+			#_DEBUG('_emit_ON_selectionChanged() > self.getSelectedIndexes()')
+			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ON_selectionChanged')
+			#_DEBUG('_emit_ON_selectionChanged() > self.signal_selectionChanged_INDEXES.emit(self, selected)')
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
+		self.__debug('_emit_ON_selectionChanged done')
 
 	def _emit_AFTER_selectionChanged(self):
 		self.__debug('')
 		if qshotConfig.EMIT_DATA:
+			#_DEBUG('_emit_AFTER_selectionChanged() > self.getSelected()')
 			selected = self.getSelected()
+			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_DATA.emit(self, selected)')
 			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
+			#_DEBUG('_emit_AFTER_selectionChanged() > self.getSelectedIndexes()')
 			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
+			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)')
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_ALL_selectionChanged(self):
 		self.__debug('')
+		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
 			selected = self.getSelected()
 			self.signal_selectionChanged_DATA.emit(self, selected)
 			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
-			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
@@ -942,12 +956,13 @@ class ViewBase(DragDropMixin):
 		return indexes
 
 	def getItems(self):
+		#_DEBUG('getItems() > [r.internalPointer() for r in self.getIndexes()]')
 		return [r.internalPointer() for r in self.getIndexes()]
 
 	TIMER_GET_SELECTED_count = 0
 
 	def getRows(self, indexes=True):
-		#prinxt 'getRows has been decrepated'
+		print 'getRows has been decrepated'
 		if indexes:
 			return self.getIndexes()
 		return self.getRowData()
@@ -955,6 +970,7 @@ class ViewBase(DragDropMixin):
 
 	def getVisibleRows(self):
 		'''Returns QModelIndexes for currenty visible rows'''
+		#_DEBUG('getVisibleRows')
 
 		# use first visible column, or we won't be able to get the visualRect
 		colNum = self.columns().getVisible()[0]['num']

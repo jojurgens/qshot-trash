@@ -62,6 +62,8 @@ if 1:
 			set_thing = set_shot(self, what, data, step=step, **kwargs)
 		elif entity_type=='Take':
 			set_thing = set_take(self, what, data, step=step, **kwargs)
+		elif entity_type=='Assetfile':
+			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
 
 		if set_thing:
 			self.treewidget.show()
@@ -117,6 +119,9 @@ if 1:
 		import qshot.programs.dragon.paths as take_paths
 		paths = take_paths.get_paths(**data[0])
 		return self.chdir(paths['take_dir'])
+
+	def set_assetfile(self, what, data, step=''):
+		return self.chdir(Path(data[0]['path_origin']).parent)
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):

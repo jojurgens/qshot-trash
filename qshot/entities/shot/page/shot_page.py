@@ -233,6 +233,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
+		super(Page, self)._on_hotkey_pressed(hotkey)
 		if hotkey == 'Ctrl+E':
 			import qshot.gui.thumbnail.thumbnail as thumb
 			reload(thumb)
@@ -243,6 +244,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			print 'START thumb.SHOT_export_quciktime'
 			thumb.SHOT_export_quciktime(self, self.ENTITY_LIST2)
 			print 'END thumb.SHOT_export_quciktime'
+
 
 	def cmd_create(self):
 		if self.page_type == 'Shot': # also used by Sequence page etc

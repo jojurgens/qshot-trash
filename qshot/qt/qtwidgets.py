@@ -2,6 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 
 class _Base(object):
 	def __init__(self,
+	             objectName = '',
 	             value = None,
 	             minimumWidth = None,
 	             minimumHeight = None,
@@ -18,6 +19,7 @@ class _Base(object):
 	             parentLayout = None,
 	             **swallow):
 
+		self.set(self.setObjectName, objectName)
 		self.set(self.setMinimumWidth, minimumWidth)
 		self.set(self.setMinimumHeight, minimumHeight)
 		self.set(self.setMaximumWidth, maximumWidth)
@@ -46,6 +48,70 @@ class _Base(object):
 
 ##	def _setup(self, **args):
 ##		pass
+
+
+class FuckWidget(QtGui.QWidget, _Base):
+	def __init__(self,
+	             parent=None,
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugTextOffsetX = 5,
+	             debugTextOffsetY = 5,
+	             debugColor = 'gray',
+	             **swallow):
+		if parent:
+			QtGui.QWidget.__init__(self, parent)
+		else:
+			QtGui.QWidget.__init__(self)
+		args = locals().copy()
+		del(args['self'])
+		_Base.__init__(self, **args)
+		self.setMouseTracking(True)
+		self._debugTextOffsetX = debugTextOffsetX
+		self._debugTextOffsetY = debugTextOffsetY
+		self._debugColor = debugColor
+		self._mouseOver = False
+
+##	def enterEvent(self, event):
+##		QtGui.QWidget.enterEvent(self, event)
+##		self._mouseOver = True
+##
+##	def leaveEvent(self, event):
+##		QtGui.QWidget.enterEvent(self, event)
+##		self._mouseOver = False
+##		self.repaint()
+##
+##	def paintEvent(self, event):
+##		QtGui.QWidget.paintEvent(self, event)
+##		r = self.rect()
+##		x,y,w,h = r.x(),r.y(),r.width(),r.height()
+##		painter = QtGui.QPainter(self)
+##		if self._mouseOver:
+##			fontColor = QtGui.QColor(222,222,0)
+##			painter.setPen(fontColor.toRgb())
+##			painter.drawText(x+self._debugTextOffsetX,
+##				             y+self._debugTextOffsetY,
+##			                 w, 20, Qt.AlignLeft | Qt.AlignTop,
+##				             str('x:'+self.objectName()))
+##
+##			color = QtGui.QColor(self._debugColor)
+##			pen = QtGui.QPen(QtGui.QColor(color))
+##			painter.setPen(pen)
+##			painter.drawRect(x-1,y-1,w-1,h-1)
+##			painter.fillRect(r, color)
+
 
 class SpinBox(QtGui.QSpinBox, _Base):
 	def __init__(self, parent = None,

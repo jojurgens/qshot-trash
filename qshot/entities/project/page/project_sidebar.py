@@ -107,19 +107,29 @@ class SideBar(sidebar.SideBar):
 
 		ADD = self.accordion_widget.addItem
 
-		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUS, 130)
+		self.boxes['status'] = sidebar.FilterBox(self, 'status',
+		                                         self._WIDGETNAMEX+'/box/status',
+		                                         STATUS, 130)
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
-		self.boxes['project_type'] = sidebar.FilterBox(self, 'project_type', TYPE, 210)
+		self.boxes['project_type'] = sidebar.FilterBox(self, 'project_type',
+		                                         self._WIDGETNAMEX+'/box/project_type',
+		                                         TYPE, 210)
 		self.accordions['project_type'] = ADD('project_type', 'Type', self.boxes['project_type'], False)
 
-		self.boxes['technique'] = sidebar.FilterBox(self, 'technique', TECHNIQUE, 120)
+		self.boxes['technique'] = sidebar.FilterBox(self, 'technique',
+		                                         self._WIDGETNAMEX+'/box/technique',
+		                                         TECHNIQUE, 120)
 		self.accordions['technique'] = ADD('technique', 'Technique', self.boxes['technique'], False)
 
-		self.boxes['year'] = sidebar.FilterBox(self, 'year', YEAR, 100)
+		self.boxes['year'] = sidebar.FilterBox(self, 'year',
+		                                         self._WIDGETNAMEX+'/box/year',
+		                                         YEAR, 100)
 		self.accordions['year'] = ADD('year', 'Year', self.boxes['year'], False)
 
-		self.boxes['location'] = sidebar.FilterBox(self, 'location', LOCATION, 140)
+		self.boxes['location'] = sidebar.FilterBox(self, 'location',
+		                                         self._WIDGETNAMEX+'/box/location',
+		                                         LOCATION, 140)
 		self.accordions['location'] = ADD('location', 'Location', self.boxes['location'], False)
 
 		for name in self.boxes.keys():

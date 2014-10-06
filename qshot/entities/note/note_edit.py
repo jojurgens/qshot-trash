@@ -25,6 +25,7 @@ def _hideEvent_(class_, slef, event):
 	event.ignore()
 	#super(class_, slef).hideEvent(event)
 
+
 class NoteEditArea(QtGui.QScrollArea):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
 
@@ -39,6 +40,8 @@ class NoteEditArea(QtGui.QScrollArea):
 
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
+		self.setObjectName('NoteEditArea')
+
 		self.__debug('')
 
 		self.box = box = self
@@ -134,9 +137,19 @@ class NoteEditArea(QtGui.QScrollArea):
 		#self._setup_step_menu()
 		self._setup_user_menu()
 
-	def screenGrab(self, *x):
+		if CONFIG.COLOR_WIDGETS:
+			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
+			debugLabel = QtGui.QLabel('NoteEditArea')
+			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
+			self.gui.scrollAreaWidgetContents.layout().insertWidget(0, debugLabel)
+
+
+	def __gui(): pass
+
+
+	def set_create_note_mode(self, on_off):
 		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_screenGrab(self)
+		scratch.set_create_note_mode(self, on_off)
 
 
 	def _monkeypatch(self, *textedits):
@@ -148,6 +161,7 @@ class NoteEditArea(QtGui.QScrollArea):
 			scratch.NOTEEDIT_check_subject_text(self)
 
 		self.gui.f_subject.textChanged.connect(check_subject_text)
+
 
 	def _refresh_step_combo(self, entity):
 		import qshot.config_tasks as config_tasks
@@ -184,51 +198,27 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.gui.to_combo.add_items(users.active, 'shortname', True)
 		self.gui.to_combo.view().setMinimumHeight(100)
 
+
+	def _add_picturebox(self):
+		self.__debug('')
+		butt = note_widgets.ThumbnailButton(self)
+		self.gui.pictureBox_verticalLayout.addWidget(butt)
+		self.picture_boxes.append(butt)
+		butt.signal_save_annotated_image.connect(self.save_annotated_image)
+
+
 	def NOTEEDIT_set_mode(self, what, state):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_set_mode(self, what, state)
+
+
+	def __load(): pass
+
 
 	def load_note_in_form(self, note):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
-	def add_note(self):
-		#if RELOAD:reload(scratch)
-		#self.set_create_note_mode(True)
-		if RELOAD:reload(scratch)
-		scratch.set_create_note_mode(self, True)
-
-	def add_reply(self):
-		if RELOAD:reload(scratch)
-		scratch.add_reply(self)
-
-	def cancel_add_reply(self):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_reply_cancel(self)
-
-	def save_reply(self):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_save_reply(self)
-
-	def save_note(self, **kwargs):
-		if RELOAD:reload(scratch)
-		return scratch.NOTEEDIT_save_note(self, creating_new=True)#, **kwargs)
-
-	def save_annotated_image(self, scribbleWindow, which):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, which)
-
-	def revert_note(self):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_revert_note(self)
-
-	def cancel_create_note(self):
-		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_cancel_create_note(self)
-
-	def set_create_note_mode(self, on_off):
-		if RELOAD:reload(scratch)
-		scratch.set_create_note_mode(self, on_off)
 
 	def load_note_in_form(self, note):
 		if RELOAD:reload(scratch)
@@ -236,9 +226,11 @@ class NoteEditArea(QtGui.QScrollArea):
 		##scratch.NOTEEDIT_clear(self)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
+
 	def load_replies(self, replies):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_load_replies(self, replies)
+
 
 	def is_dirty(self):
 		if RELOAD:reload(scratch)
@@ -248,30 +240,84 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_set_dirty(self)
 
+
 	def clear(self, totally=True):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_clear(self, totally)
+
 
 	def _on_received_drop(self, path):
 		if RELOAD:reload(scratch)
 		return scratch.DATA_save_dropped_attachment(self, path)
 
-	def _add_picturebox(self):
-		self.__debug('')
-		butt = note_widgets.ThumbnailButton(self)
-		self.gui.pictureBox_verticalLayout.addWidget(butt)
-		self.picture_boxes.append(butt)
-		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 
 	def check_for_unsaved_changes(self, **kwargs):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_check_for_unsaved_changes(self, **kwargs)
+
+
+	def __create(): pass
+
+
+	def add_note(self):
+		#if RELOAD:reload(scratch)
+		#self.set_create_note_mode(True)
+		if RELOAD:reload(scratch)
+		scratch.set_create_note_mode(self, True)
+
+
+	def add_reply(self):
+		if RELOAD:reload(scratch)
+		scratch.add_reply(self)
+
+
+	def cancel_add_reply(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_reply_cancel(self)
+
+
+	def __save(): pass
+
+
+	def save_note(self, **kwargs):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_save_note(self, creating_new=True)#, **kwargs)
+
+
+	def save_reply(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_save_reply(self)
+
+
+	def save_annotated_image(self, scribbleWindow, which):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, which)
+
+
+	def revert_note(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_revert_note(self)
+
+
+	def cancel_create_note(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_cancel_create_note(self)
+
+
+	def __misc(): pass
+
+
+	def screenGrab(self, *x):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_screenGrab(self)
+
 
 	def is_writing_note(self):
 		dirty = self.is_dirty()
 		if not dirty and self.gui.button_save.isVisible():
 			print 'not dirty and self.gui.button_save.isVisible'
 		return dirty
+
 
 	def is_writing_reply(self):
 		return self.gui.frame_add_reply.isVisible()

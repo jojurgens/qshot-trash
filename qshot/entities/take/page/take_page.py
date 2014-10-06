@@ -58,6 +58,12 @@ class Page(shot_page.Page):
 			box.select_all(blockSignals=True)
 			self.load(_caller='_auto_load')
 		elif seqs:
+			# ugly hack to avoid reselecting seqs on take page 2014-10-05
+			try:
+				if box.content.get_previously_selected():
+					return
+			except:
+				pass
 			box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
 

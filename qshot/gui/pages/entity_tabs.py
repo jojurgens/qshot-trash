@@ -189,7 +189,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		ADD_TAB = self.addTab
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take'):
+		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take', 'Assetfile'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
@@ -238,7 +238,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
 		# Misc > Gallery
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
+		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile'):
 			if page_type=='Shot' and SOLAN:
 				pass
 			else:
@@ -247,7 +247,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					                                  link_type=page_type)#, app_id, config_global)
 				ADD_TAB(self.tabs['Assetfile'],
 					    qicons.icons.gallery_grey.getQIcon(),
-					    'Gallery')
+					    ['Gallery',' Related Images '][page_type=='Assetfile'])
 
 		# Project > Users/FileSizes
 		if page_type == 'Project':
@@ -276,7 +276,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 		# LinkedTasks
-		if page_type == 'Task':
+		if page_type in ('Assetfile', 'Task'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
 
@@ -365,11 +365,12 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
-		if page_type in ('Asset','Shot','Task'):
-			if tab_name=='Task':
-				visible_tab.load(data)
-				return
-
+		#if page_type in ('Asset','Shot','Task'):
+		if tab_name=='Task':
+			visible_tab.load(data)
+			return
+		elif tab_name=='Assetfile' and page_type=='Assetfile':
+			visible_tab.load_siblings(data)
 
 		if tab_name=='Linked_Asset_to_Seqs':
 			self.tabs['Linked_Asset_to_Seqs'].load(data)
@@ -383,14 +384,13 @@ class EntityTabWidget(TearOffableTabWidget):
 		elif tab_name=='SeqTab_Linked_Assets':
 			self.tabs['Asset'].load(data)
 
-
-
+		elif tab_name == 'Explore'\
+		     and page_type in ('Project', 'Assetfile', 'Asset', 'Take'):
+			load_exploretab(page_type)
 
 # Project > Explore/Users/FileSizes
-		if page_type=='Project':
-			if tab_name=='Explore':
-				load_exploretab('Project')
-			elif tab_name=='ProjectUsers':
+		elif page_type=='Project':
+			if tab_name=='ProjectUsers':
 				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
 				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
@@ -403,9 +403,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 # Asset > Explore/Gallery
 		elif page_type=='Asset':
-			if tab_name=='Explore':
-				load_exploretab('Asset')
-			elif tab_name=='Assetfile':
+			if tab_name=='Assetfile':
 				_load_assetfile()
 			else:
 				visible_tab.load(data)
@@ -413,11 +411,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			return
 
 # Take
-		elif page_type=='Take':
-			if tab_name=='Explore':
-				load_exploretab('Take')
-			else:
-				visible_tab.load(data)
+##		elif page_type=='Take':
+##			visible_tab.load(data)
 
 		elif page_type=='Task':
 			# just do this here for now, move to reader
@@ -625,7 +620,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			self.__debug('%s > processEvents start'%self._WIDGETNAMEX)
 			QtGui.QApplication.processEvents() #
 			self.__debug('%s > processEvents done'%self._WIDGETNAMEX)
-			
+
 
 
 
@@ -801,7 +796,16 @@ class LinkedTasksTab(EntityTab):
 		if not ids:
 			self.content.clear()
 			return
-		if page_type=='Asset':
+		if page_type=='Assetfile':
+			data = data[0]
+			if data['link_type'] in ('Project','Sequence'):
+				self.content.clear()
+			elif data['link_type'] == 'Asset':
+				#ids = set([e['asset_id'] for e in data])
+				records = Task.find(Task.asset_id==data['asset_id'])
+			elif data['link_type'] == 'Shot':
+				records = Task.find(Task.shot_id==data['shot_id'])
+		elif page_type=='Asset':
 			records = Task.find(Task.asset_id.in_(ids))
 		elif page_type=='Shot':
 			records = Task.find(Task.shot_id.in_(ids))
@@ -850,8 +854,11 @@ class AssetfileTab(EntityTab):
 		self.content.link_type = link_type # hack hack hack
 		#self.setAcceptDrops(True)
 
-	def load(self, assets):
-		self.content.load(assets)
+	def load(self, data):
+		self.content.load(data)
+
+	def load_siblings(self, data):
+		self.content.load(data)
 
 
 class LinkedAssetsTab(EntityTab):
@@ -884,6 +891,7 @@ class LinkedAssetsTab(EntityTab):
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
 		self.content.GRID._on_data_loaded(assets, caller='LinkedAssetsTab.load')
+
 
 
 class LinkedTakesTab(EntityTab):

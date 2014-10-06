@@ -493,6 +493,11 @@ class EntityPage(object):
 
 	def _build_subtabs(self):
 		self.__debug('')
+
+		if hasattr(self, 'HACKSHIT_EntityTab'):
+			# this page already is IN a subtab
+			return
+
 		#module = self._get_module(self.projectname, 'subtabs')
 
 		def on_subtabs_tearoff(parent_widget):
@@ -595,7 +600,7 @@ class EntityPage(object):
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
 			# is selected in main grid
-			slect = self.get_selected_entities()
+			slect = self.get_selected_entities(quiet=True)
 			if slect:
 				tab_details.set_entity(slect[0], force=True)
 			return tab_details
@@ -1050,7 +1055,10 @@ class EntityPage(object):
 				return []
 			err = CONFIG.UserError('No %ss loaded' % self.page_type.lower())
 			self.show_error(err)
-			raise err
+			if 'qshot-dev' in __file__:
+				raise err # dangerous to raise this
+			else:
+				print err
 
 		rows = self.view2().getSelected() # something selected signal
 		return [row.sourcedata for row in rows]
@@ -1487,6 +1495,12 @@ class EntityPage(object):
 		SPLASH.showMessage('Loading settings')
 
 	def __commands():pass
+
+	def _on_hotkey_pressed(self, hotkey):
+		if hasattr(self, 'note_widget') \
+		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
+			# todo: ensure note_widget is visible whenpressing Control-N
+			self.note_widget._on_hotkey_pressed(hotkey)
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)

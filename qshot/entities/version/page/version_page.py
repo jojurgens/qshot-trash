@@ -2,7 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 from qshot.loggers import get_logname, register_logger
-#import qshot.entities.version.page.version_menu as version_menu
+import qshot.entities.version.page.version_menu as version_menu
 _LOGNAME = get_logname(__file__)
 
 class Page(qshot.gui.pages.entity_page.EntityPage,
@@ -10,10 +10,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	page_type = 'Version'
 
 	_config_overrides = {
-	    #'classes':{
-	    #    'GridContextMenuX': version_menu.ViewContextMenu,
-	    #    'GridContextMenuX_module': version_menu
-	    #},
+	    'classes':{
+	        'GridContextMenuX': version_menu.ViewContextMenu,
+	        'GridContextMenuX_module': version_menu
+	    },
 	    'config': {
 	        'auto_load': False,
 	        'has_sidebar': True,

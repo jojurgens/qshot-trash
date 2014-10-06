@@ -39,12 +39,13 @@ class DatabaseError(BaseException):
 
 database = 'mysql' # decrepate
 IS_DEV = False
-IS_DEV2 = True
+IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
 
 DEMO = False
 GUI_DEBUG = False
-GUI_TIPS = False
+GUI_TIPS = 'qshot-dev' in __file__
+COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 
@@ -66,7 +67,7 @@ EMIT_VIEW    = False
 INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 process_events = False
-process_events_on_row_select = False
+process_events_on_row_select = False # DECREPATED AND DEAD 2014-10-04
 
 SAVE_SIDEBAR_SETTINGS = True
 
@@ -102,7 +103,7 @@ debug = {
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
-    'reload_notes':        False,
+    'reload_notes':        IS_DEV2,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,
@@ -157,13 +158,12 @@ cachedir = 'S:/pipeline/qscripts/db'
 # ------------------------------------------------------------------------------
 
 # gui debug helper functions
-
 def _set_color(widget, r,g,b):
 	if GUI_DEBUG:
 		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
 
 def _set_tooltip(widgets, text):
-	if GUI_TIPS and text and IS_DEV:
+	if GUI_TIPS:
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:

@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-
+33
 import os
 import datetime
 import datetime as dt
@@ -250,8 +250,8 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.gui.f_content.show()
 	self.gui.f_subject.show()
 
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
+##	if CONFIG.process_events:
+##		QtGui.QApplication.processEvents() #
 	self.gui.f_content._autoFitHeight = True # wtf
 	self.gui.f_content.fitHeight()
 	self.gui.f_content.blockSignals(False)
@@ -283,14 +283,13 @@ def NOTEEDIT_load_images(note, self):
 	shitty_height_hack(self)
 
 
-def set_create_note_mode(self, on_off):
+def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	LOG('')
 	gui = self.gui
 
 	self.creating_note = on_off
 	self.state = ('read','create_note')[on_off]
 	self.gui.f_subject.CREATING_NOTE_HACK = on_off
-	self.gui.f_content.CREATING_NOTE_HACK = on_off
 
 	if on_off:
 		self.creating_something = 'note'
@@ -311,7 +310,7 @@ def set_create_note_mode(self, on_off):
 		for pix in self.picture_boxes:
 			pix.hide()
 		shitty_height_hack(self)
-		hide_reply_visibility(self)
+		set_replyButtons_visiblity(self)
 
 		self._refresh_step_combo(self.linked_entity)
 		if self.linked_entity['entity_type']=='Task':
@@ -321,6 +320,13 @@ def set_create_note_mode(self, on_off):
 		else:
 			self.gui.step_combo.setDisabled(False)
 			self.gui.step_label.setDisabled(False)
+		self.parent().parent().parent().spacerWidgetXXXs.hide()
+
+		if self.popups['step']:
+			self.popups['step'].hide()
+			self.popups['step'].deleteLater()
+			self.popups['step'] = None
+			self.gui.step_button.setStyleSheet('')
 
 	else:
 		self.creating_something = ''
@@ -331,7 +337,15 @@ def set_create_note_mode(self, on_off):
 			gui.f_content.setStyleSheet('border: 1px solid transparent')
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
+		# jes fuck this
+		noteSidePanel = self.parent().parent().parent()
+		if not noteSidePanel.GRID.ENTITY_LIST2:
+			# todo: reselect last selected grid row
+			noteSidePanel.spacerWidgetXXXs.show()
 
+
+	if CONFIG.COLOR_WIDGETS:
+		self.gui.add_reply_textedit.setStyleSheet('background-color:green')
 	self.gui.frame_edit_note.show()
 	self.gui.step_combo.setVisible(on_off)
 	self.gui.step_label.setVisible(on_off)
@@ -358,10 +372,13 @@ def set_create_note_mode(self, on_off):
 	else:
 		print 'no _set_show_closed_notes_visibility'
 
-
 	if not SHOW_RECIPIENTS:
 		for widget in (gui.to_button, gui.to_combo, gui.to_label):
 			widget.hide()
+
+	if hide_reply_boxes:
+		for box in self.reply_boxes:
+			box.hide()
 
 
 def NOTEEDIT_save_note(self,
@@ -376,14 +393,14 @@ def NOTEEDIT_save_note(self,
 	#select_note=True):
 	LOG('')
 	gui = self.box.gui
-	field_with_focus = 'subject'
-	if gui.f_content.hasFocus():
-		field_with_focus = 'content'
+##	field_with_focus = 'subject'
+##	if gui.f_content.hasFocus():
+##		field_with_focus = 'content'
+
 
 	if self._note_values.get('id'):
-		#if creating_new:
-		creating_new = False
 		# update existing note
+		creating_new = False
 		note = find_note(m.Note.id==self._note_values.get('id'))
 
 		if type != -1:
@@ -399,13 +416,13 @@ def NOTEEDIT_save_note(self,
 	else:
 
 		creating_new = True
-		if not creating_new:
-			creating_new # akk og ve
+##		if not creating_new:
+##			creating_new # akk og ve
 		subject = gui.f_subject.toPlainText()
 		content = gui.f_content.toPlainText()
 
 		if not subject and not content:
-			QtGui.QMessageBox.critical(self, "Nothing to save",
+			QtGui.QMessageBox.warning(self, "Nothing to save",
 			                           "Please enter some text", QtGui.QMessageBox.Ok)
 			return
 
@@ -442,6 +459,9 @@ def NOTEEDIT_save_note(self,
 		import qshot.api.note as note_api
 		note = note_api.create(**ARGS)
 
+		# hide reply box
+		gui.frame_add_reply.hide()
+
 	if not self.DEMO:
 		m.Note.commit()
 
@@ -461,7 +481,7 @@ def NOTEEDIT_save_note(self,
 
 	NOTEEDIT_reload_grid_after_save(self, creating_new, note, step)
 	#self.signal
-	set_create_note_mode(self, False)
+	set_create_note_mode(self, False, hide_reply_boxes=True)
 
 
 def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
@@ -513,6 +533,7 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
+		NOTEEDIT_load_note_in_form(self, note.extract())
 
 ##def link_to_task(linked_type, note):
 ##	if linked_type=='Task':
@@ -548,7 +569,10 @@ def NOTEEDIT_revert_note(self):
 
 def NOTEEDIT_cancel_create_note(self):
 	LOG('')
+	qth.setValue(self.gui.f_subject, '', True)
+	qth.setValue(self.gui.f_content, '', True)
 	if self._last_shown_note_values:
+		# TODO: Also select grid bang
 		self.load_note_in_form(self._last_shown_note_values)
 	else:
 		self.hide()
@@ -644,6 +668,10 @@ def _add_replybox(self):
 	replybox.gui.label_2.hide()
 	replybox.gui.f_note_id.hide()
 	replybox.gui.f_id.hide()
+
+	if CONFIG.COLOR_WIDGETS:
+		replybox.gui.verticalLayout.insertWidget(0, QtGui.QLabel('replyBox'))
+		replybox.setStyleSheet('background-color:orange')
 
 
 def NOTEEDIT_check_for_unsaved_changes(self, **kwargs):
@@ -781,7 +809,7 @@ def NOTEEDIT_set_mode(self, what, state):
 		self.gui.add_reply_textedit.setFocus()
 
 
-def hide_reply_visibility(self, on_off=False):
+def set_replyButtons_visiblity(self, on_off=False):
 	LOG('')
 	self.gui.button_reply_save.hide()
 	self.gui.button_reply_cancel.hide()

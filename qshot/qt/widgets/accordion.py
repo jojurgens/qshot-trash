@@ -542,16 +542,17 @@ class AccordionItem(QGroupBox):
 
 		# eithr paint header blue or just blue text
 		color_whole_header = False
+		color_bar = True
 
 		# titlebar body
 		if COLORS['fill_header']:
 			rect = QtCore.QRect( x+1, y+1, w-1, y+25) # how to fill rounded?
 			# paint the header blue when clear button is showing
 			if self._showClearButton and color_whole_header:
-				painter.fillRect(rect, QColor(*COLORS['highlightColor']))
+				#painter.fillRect(rect, QColor(*COLORS['highlightColor']))
+				painter.fillRect(rect, QColor(54,106,60))
 			else:
 				painter.fillRect(rect, QColor(*COLORS['headerColor']))
-
 
 		# titlebar border
 		if COLORS['show_border']:
@@ -562,9 +563,15 @@ class AccordionItem(QGroupBox):
 				painter.setPen(pen)
 				painter.drawRect( x+1, y+1, w-1, h-height_offset)
 			else:
-				pen.setWidthF(0.4)
+				pen.setWidthF(1)
 				painter.setPen(pen)
 				painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, roundness, roundness)
+
+		if color_bar and self._showClearButton:
+			pen = QtGui.QPen(QtGui.QColor(68,121,240))
+			pen.setWidthF(1.5)
+			painter.setPen(pen)
+			painter.drawLine(x+1, 25, w-1, 25)
 
 		# draw the collapse triangle
 		if not self.custom_icon and not self.isCollapsed():
@@ -578,10 +585,15 @@ class AccordionItem(QGroupBox):
 			painter.drawPixmap( x + 10, y + 4, self._pixmap )
 
 		# draw the title
-		if self.isEnabled() and not color_whole_header:
+		if self.isEnabled():
+			if color_whole_header:
+				color = 250,250,250
+			else:
+				color =[ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
+
 			#color =[ COLORS['textColor'], (255,255,255) ][self._showClearButton]
 			#color =[ COLORS['textColor'], (68, 121, 186) ][self._showClearButton]
-			color =[ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
+			#color =[ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
 			pen = QtGui.QPen(QtGui.QColor(*color)) # QtGui.QPalette.Shadow
 		else:
 			pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor_disabled']))

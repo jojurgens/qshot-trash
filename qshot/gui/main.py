@@ -1,10 +1,22 @@
 # -*- coding: utf-
 
+"""
+QT ISSUES
+
+rv official
+NotesDemo
+    self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)
+    TypeError: arguments did not match any overloaded call:
+    QWidget.setSizePolicy(QSizePolicy): argument 1 has unexpected type 'Policy'
+    QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
+
+"""
+
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = True
+NOTE_COUNT_THREAD = 'qshot-dev' not in __file__
 # remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
@@ -125,7 +137,7 @@ class QshotWindow(qtwindow.MainWindow):
 			print 'QshotWindow kwargs:', kwargs
 
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-		# self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
+##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
 		# various stuff that is setup by methods on this class
 		self._hotkeyActions = None
@@ -176,16 +188,6 @@ class QshotWindow(qtwindow.MainWindow):
 			self._set_initial_page()
 
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
-##		self._stayin_alive()
-##
-##	def _stayin_alive(self):
-##		def do_that_thing(*x):
-##			import qshot.sql.model as m
-##			print "Stayin' alive"
-##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
-##		self._stayin_alive_timer = QtCore.QTimer(self)
-##		self._stayin_alive_timer.timeout.connect(do_that_thing)
-##		self._stayin_alive_timer.start(10000)
 
 
 	def set_url(self, **kwargs):
@@ -270,8 +272,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-
-##		self.pages.signal_show_takes.connect(self.gui.show_takes)
 ##		self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
@@ -316,15 +316,9 @@ class QshotWindow(qtwindow.MainWindow):
 		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
-##		page = self.current_page()
-##		if page.config_page['auto_load']:
-##			page.load(None, _caller='_after_page_selected()')
-##			page.config_page['auto_load'] = -1
-
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
-		#QtGui.QApplication.processEvents()
 		SPLASH.hide()
 
 		# Repaint the window in order to show it before load starts.
@@ -440,31 +434,34 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
 
-		    ('Alt+1',      lambda: self.current_page().set_step(1), 'Select first pipeline step in step menu'),
-		    ('Alt+2',      lambda: self.current_page().set_step(2), 'Select second pipeline step in step menu'),
-		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
-		    ('-','-','-'),
+##		    ('Alt+1',      lambda: self.current_page().set_step(1), 'Select first pipeline step in step menu'),
+##		    ('Alt+2',      lambda: self.current_page().set_step(2), 'Select second pipeline step in step menu'),
+##		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
+##		    ('-','-','-'),
 
-##		    ('Alt+A',      lambda: self.pages.set_page('', 'Asset'),   'Go to Render page'),
-##		    ('Alt+Q',      lambda: self.pages.set_page('', 'Sequence'), 'Go to Sequence page'),
-##		    ('Alt+S',      lambda: self.pages.set_page('', 'Shot'),     'Go to Shot page'),
-##		    ('Alt+T',      lambda: self.pages.set_page('', 'Task'),     'Go to Take page'),
-##		    ('Alt+N',      lambda: self.pages.set_page('', 'Note'),     'Go to Note page'),
+		    ('Alt+A',      lambda: self.pages.set_page(self.project, 'Asset'),    'Go to Asset page'),
+		    ('Alt+Q',      lambda: self.pages.set_page(self.project, 'Sequence'), 'Go to Sequence page'),
+		    ('Alt+S',      lambda: self.pages.set_page(self.project, 'Shot'),     'Go to Shot page'),
+		    ('Alt+T',      lambda: self.pages.set_page(self.project, 'Task'),     'Go to Task page'),
+		    ('Alt+N',      lambda: self.pages.set_page(self.project, 'Note'),     'Go to Note page'),
+		    ('Alt+V',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
+		    ('Alt+K',      lambda: self.pages.set_page(self.project, 'Take'),     'Go to Take page'),
+		    ('Alt+G',      lambda: self.pages.set_page(self.project, 'Assetfile'),'Go to Gallery page'),
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),
 		    ('F5',         self.reload_page, 'Reload'),
-		    #('Ctrl-R',     reload_page, 'Reload'),
+		    ('Ctrl-R',     self.reload_page, 'Reload'),
 		    ('-','-','-'),
 
 		    ('Esc', clear_grid_selection, 'Deselect rows'),
 		    ('Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), ''),
-		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), ''),
-		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), ''),
-		    ('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
-		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), ''),
+		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
+		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
+		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
+		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
+		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
 		)
 
@@ -677,8 +674,6 @@ class QshotWindow(qtwindow.MainWindow):
 			left_pos = (parent.width()/2) - (self.popup.width()/2)
 			self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		if CONFIG.process_events_on_row_select:
-			QtGui.QApplication.processEvents()
 		return self.popup
 
 	def hide_info_popup(self):
@@ -890,18 +885,9 @@ class Config(DictMixin):
 				continue
 			settings[k] = qsettings.value(k)
 
+
 		# GODAMN gui crashes in WingIde, and NOT standalone.
-		"""
-		def figure_out_goddamn_crash(parent, data, depth=0):
-			for k, v in data.items():
-				if v is None or isinstance(v, (bool,basestring,int,float)):
-					continue
-				if not isinstance(v, (list, dict)):
-					print ' '*depth, parent, type(v), k
-				if isinstance(v, dict):
-					figure_out_goddamn_crash(k, v, depth+4)
-		figure_out_goddamn_crash(None, settings)
-		"""
+		# bunch of code existed here for fixing; look in the git history 2014-10-05
 ##		if not settings:
 ##			settings = self._copy_settings_from_previous(settings)
 
@@ -922,8 +908,6 @@ class Config(DictMixin):
 			settings.pop('initial_page', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
-
-		#settings = self.skip_settings(settings, others=True, geometry=True, state=True)
 
 		self._saved_settings = settings
 
@@ -947,68 +931,7 @@ class Config(DictMixin):
 ##		return settings
 
 	# GODAMN gui crashes in WingIde, and NOT standalone.
-	# Something to do with QSettings. Leave it for another day/
-	'''
-	def skip_settings(self, settings, geometry=False, state=False, others=False):
-		"""If experiencing crashes during startup, it may help to clear the
-		preferences. This will only ignore the settings of given type, rather
-		than deleting them outright. If Qshot launches successfully, they will
-		be removed when prefs are saved on shutdown."""
-		deleted = {}
-		def clear_stuff(parent, data, state, geometry, others):
-			for k, v in data.items():
-				if isinstance(v, dict):
-					clear_stuff(k, v, state, geometry, others)
-				elif 'views:' in k:
-					del(data[k])
-					deleted[k] = v
-					continue
-				elif isinstance(v, dict):
-					clear_stuff(k, v, state, geometry, others)
-				if isinstance(v, QtCore.QByteArray)\
-				   and (   (k=='state' and state)\
-				        or (k=='geometry' and geometry)):
-					#print parent, k, type(v)
-					deleted[k] = v
-					del(data[k])
-					continue
-				elif isinstance(v, unicode):
-					data[k] = str(v)
-				elif isinstance(k, unicode):
-					data[str(k)] = v
-				elif isinstance(v, long):
-					data[k] = int(v)
-##
-				if v is None:
-					del(data[k])
-				elif v == '':
-					del(data[k])
-				elif 'view' in k and 'version' in k.lower(): # note shot asset
-					del(data[k])
-
-
-##				elif v is None or isinstance(v, (bool,basestring,int,float)):
-##					if others:
-##						deleted[k] = v
-##						del(data[k])
-##				elif isinstance(v, QtCore.QByteArray)\
-##				   and (   (k=='state' and state)\
-##				        or (k=='geometry' and geometry)):
-##					#print parent, k, type(v)
-##					deleted[k] = v
-##					del(data[k])
-##				elif isinstance(v, dict):
-##					if k in ('initial_project', 'playback'):
-##						continue
-##					clear_stuff(k, v, state, geometry, others)
-		clear_stuff(None, settings, state, geometry, others)
-
-##		for what_the, fuck in settings.items():
-##			if 'views' in what_the:
-##				del(settings[what_the])
-
-		return settings
-	'''
+	# bunch of code existed here for fixing; look in the git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')
@@ -1101,10 +1024,14 @@ class Config(DictMixin):
 		page_settings = qsettings.value('pages')
 		if not page_settings:
 			page_settings = self.pages
+
+		# save default step for each Shot page
 		for projectname, shotpage in self._parent.pages.pages['Shot'].items():
 			page_settings['Shot'].setdefault(projectname, {})
 			page_settings['Shot'][projectname]['step'] = shotpage.step
 
+		# save task filter settings
+		# sidebars are saved differently, on a per box bais, on Shot, Version pages
 		task_page = self._parent.pages.pages['MyTasks']
 		if task_page:
 			page_settings['Task']['filters'] = task_page.sidebar.get_gui_values()
@@ -1151,16 +1078,11 @@ class Config(DictMixin):
 		for widget in widgets:
 			widget.save_settings()
 
-##		widget_settings2 = qsettings.value('widget_settings2', {})
-##		for widget in widgets:
-##			settings = widget.get_gui_settings()
-##			widget_settings2[widget._WIDGET_NAME] = settings
-##		qsettings.setValue('widget_settings2', widget_settings2)
-
-		widgetdata = stateful.getStates(self._parent.centralWidget())#.get_stateful()
+		widgetdata = stateful.getStates(self._parent.centralWidget())
 		savedata = qsettings.value('widgets', {})
 		savedata.update(widgetdata)
 		qsettings.setValue('widgets', savedata)
+
 
 	def save_grids(self, qsettings):
 		self.__debug('')
@@ -1182,6 +1104,7 @@ class Config(DictMixin):
 		grids = getGrids(self._parent)
 		for grid in grids:
 			grid.CONTROLLER.settingsSave()
+
 
 	def restore(self):
 		self.__debug('')
@@ -1462,29 +1385,6 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 			                                   'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(warning)
-##		#if hasattr(self, 'live_dangerously')
-####		danger = self._parent.config_global.get('fast_load', True)
-####		if isinstance(danger, basestring):
-####			danger = danger == 'true'
-##		self.live_dangerously.setChecked(True)
-##
-##		def enable_fastload(state, reloadPage=True):
-##			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
-##			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
-##			CONFIG.LOAD_SETTINGS['tasks'] = state
-##			if reloadPage:
-##				self.parent().reload_page()
-##		enable_fastload(danger, reloadPage=False)
-##
-##		self.live_dangerously.clicked.connect(enable_fastload)
-##		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
-##		self.live_dangerously.setToolTip(
-##	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
-##	        'When on, loading data will be faster, but there will be a slight\n'
-##	        'delay before each row is shown when scrolling.')
-##		self.live_dangerously.setText('Enable faster loading (beta)')
-##		self.live_dangerously.setStyleSheet('color:yellow')
-#		self.live_dangerously.hide()
 
 
 	def _add_projectMenu(self):
@@ -1520,7 +1420,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		def show_task_history():
 			here = Path(__file__).parent / '_task_history.pyw'
 			here.startfile()
-
 ##			import qshot.gui.history as history
 ##			self.task_history_window = history.show_history('Task',
 ##			                                                standalone=False,
