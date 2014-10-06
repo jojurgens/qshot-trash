@@ -23,7 +23,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		        'auto_load': False,
 		        'has_sidebar': False,
 		        'has_details': False,
-		        'has_subtabs': False,
+		        'has_subtabs': True,
 	            'gridConfig': {
 	                'initialView': 'boxView'
 	            }
@@ -101,7 +101,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def build_query(self):
 		import qshot.scratch
-		reload(qshot.scratch)
+		if 'qshot-dev' in __file__:
+			reload(qshot.scratch)
 		return qshot.scratch.Assetfile_build_query(self)
 
 
