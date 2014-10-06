@@ -180,6 +180,8 @@ class PlayBlast(object):
 	             rvPlayAfter=False,
 	             updateQshot=True,
 	             updateThumbnails=True,
+	             head = 0,
+	             tail = 0,
 	             **swallow):
 		self.__critical('')
 		self.blasts = []
@@ -232,7 +234,9 @@ class PlayBlast(object):
 		    'rvPlayAfter':      rvPlayAfter,
 		    'updateQshot':      updateQshot,
 		    'updateThumbnails': updateThumbnails,
-		    'resolution':       [(1280,720),(1332,720)][self.projectname=='knutsen']
+		    'resolution':       [(1280,720),(1332,720)][self.projectname=='knutsen'],
+		    'head':             head,
+		    'tail':             tail,
 		}
 
 		# temp hack
@@ -511,6 +515,8 @@ class PlayBlast(object):
 		self.__debug('')
 		padding = [4,5][self.projectname!='rulletrappen']
 		x, y = 1280, 720
+		start = start - self.config['head']
+		end = end - self.config['tail']
 		return ('''
 		playblast
 		    -format iff

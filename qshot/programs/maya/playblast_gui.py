@@ -66,6 +66,16 @@ class PlayblastGui():
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
+				p.text(l='Handles:')
+				p.rowLayout(nc=2, cw2=(55,65))
+				self.intf_head = p.intFieldGrp(numberOfFields=1, label='Head', cw2=(30,35))
+				self.intf_tail = p.intFieldGrp(numberOfFields=1, label='Tail', cw2=(30,30))
+				p.setParent('..')
+
+				p.separator(st='none', h=5)
+				p.separator(w=w, h=5)
+				p.separator(st='none', h=5)
+
 				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=0)
 				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=0, vis=0)
 				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=1)
@@ -145,6 +155,8 @@ class PlayblastGui():
 		        rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
 		        updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
 		        updateThumbnails = [False,p.checkBox(self.cb_thumbnails, q=1, v=1)][QSHOT],
+		        head             = p.intFieldGrp(self.intf_head, q=1, v=1)[0],
+		        tail             = p.intFieldGrp(self.intf_tail, q=1, v=1)[0],
 		)
 
 		import pprint
