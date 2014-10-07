@@ -50,7 +50,6 @@ def get_playlist_from_tasks(tasks, proxy):
 
 	return get_playlist(versions, proxy)
 
-# used by task playback - BROKEN
 def get_playlist(entities, proxy):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	#options = self.config_global['playback'].copy()
@@ -147,28 +146,8 @@ def DO_VERSION_BANG(e, proxy=True):
 	    'hello-2sd2': '23-dmk'
 	}
 
-##class SelfHack:
-##	config_global = {
-##	    'playback': {u'audio_offset': 0,
-##	                 u'format': u'proxy',
-##	                 u'fullscreen': False,
-##	                 u'play_audio': True,
-##	                 u'quicktime': {u'auto_load': False,
-##	                                u'auto_play': True,
-##	                                u'loop': False,
-##	                                u'play_audio': True,
-##	                                u'play_with_quicktime': True,
-##	                                u'play_with_rv': True},
-##	                 u'quicktime_in_rv': True,
-##	                 u'rvpush': u'set',
-##	                 u'session_beta': True}}
-##	    page_type = 'Sequence'
-##	    step = 'FISTFUK'
-
 
 # ------------------------------------------------------------------------------
-
-
 
 
 def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
@@ -180,13 +159,13 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 		OPTIONS = self.config_global['playback'].copy()
 		PAGE_TYPE = self.page_type
 
-	#step = step or STEP
 	if PAGE_TYPE == 'Sequence':
 		import qshot.reader2
 		if STEP_when_called_from_another_script:
 			STEP = STEP_when_called_from_another_script
 		else:
-			STEP = self.step
+			print 'force date as playback step with sequence'
+			STEP = 'date'#self.step
 
 		entities = qshot.reader2.get_shots_in_sequences(
 		                                     entities, versions=True, step=STEP)
@@ -208,20 +187,6 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 				audio_offset_hack = take.audio_offset * -1
 			else:
 				audio_offset_hack = 0
-
-##			# SOLAN LOCAL_SHOOTING GENIUS HACK
-##			# God, Im such a genius. This was so easy it HAS to fail at some point though
-##			# -- and yes, it did when playing takes directly 2014-09-22
-##			takepath = v.pathXX()
-##			if take['local_shoot'] and not take['moved']:
-##				if takepath.lower().startswith('c:'):
-##					takepath = r'\\%s%s' % (take['machine'], takepath[2:].replace('/', '\\'))
-##			if 'dgn' in takepath:
-##				takepath
-##				import qshot.programs.dragon.paths as tpaths
-##				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent)
-##				paths = tpaths.get_paths(**takedata)
-##				takepath = paths['frame_hq'].replace('.%s', '.jpg')
 
 			playback_shots.append({
 			    '_entity': take,
@@ -266,24 +231,16 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 
-				# 2.3
 				if not version:
 					# 2014-09-30 - empty cuts when no version
 					playback_shots.append({
-						    '_entity': e,
-						    '_version': '',
-						    'code':    e['code'],
-						    'format':  'imseq',
-						    'cut_in':  cut_in,
-						    'cut_out': cut_in+2,
-						    'rotate':  0,
-						    'source':  e['code'],
-						    'audio':   '',
-						    'audio_offset_frames': 0,
+						    '_entity': e, '_version': '',
+						    'code':    e['code'], 'format':  'imseq',
+						    'cut_in':  cut_in, 'cut_out': cut_in+2, 'rotate':  0,
+						    'source':  e['code'], 'audio':'', 'audio_offset_frames': 0,
 						    'hello-get_playlist_from_shotlist': '34e34'
 						})
 					continue
-					# / 2.3
 
 				if version['step'] == 'shoot':
 					# another filthy solan hack
@@ -309,11 +266,6 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 				        .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
 				        .replace('n:/solan', 'C:/QvisTEN/SOlAn')
 
-	##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
-	##			# OR Version.source_in/out
-	##			CUTCOCK = (e['cut_in'], e['cut_out'],
-	##		               version['source_in'],version['source_out'])
-
 				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
 					cut_in, cut_out = None, None # breakpoint
 
@@ -321,36 +273,13 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
-##				#OPTIONS['force_full_range'] = {'knutsen': ['sim']}
-##				#if OPTIONS['force_handles'].get(version['projectname'], {}).get(version['step']):
-##				if version['projectname'] == 'knutsen' and version['step'] == 'sim':
-##					head = cut_in - version['source_in']
-##					cut_in, cut_out = version['source_in'], version['source_out']
-##					audio_offset -= head
-##				elif CONFIG.HANDLES_V2:
 				if CONFIG.HANDLES_V2: # 2.3
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
 					cut_in, cut_out, audio_offset = scratch.handles(version, OPTIONS, cut_in, cut_out, audio_offset)
 
-##				if OPTIONS['play_handles']:
-##					# assert that we actually have enough frames for playing handles
-##					handles = OPTIONS['handle_length']
-##					if isinstance(handles, int):
-##						# fis project specific handles
-##						OPTIONS['handle_length'] = {version['projectname']: handles}
-##
-##					handles = OPTIONS['handle_length'].get(version['projectname'],
-##				                          OPTIONS['handle_length']['default'])
-##
-##					cut_in -= handles
-##					cut_out += handles
-##					audio_offset -= handles
-
-				rotate = 0
-				#if version:
-				rotate = version.get('rotate')
+				rotate = version.get('rotate', 0)
 				playback_shots.append({
 				    '_entity': e,
 				    '_version':version,
@@ -612,15 +541,15 @@ class PlayList(sdict):
 				audio = {}
 				self.set_shot_audio(shot)
 
-				# RV SOLAN HACK
-				try:
-					if shot['_entity']['entity_type']=='Shot' \
-					   and shot['_entity']['projectname']=='solan2'\
-					   and shot['_version']['take_id']:
-						shot['cut_in'] = shot['_version']['source_in']
-						shot['cut_out'] = shot['_version']['source_out']
-				except:
-					print 'solan franenum hack failed'
+##				# RV SOLAN HACK
+##				try:
+##					if shot['_entity']['entity_type']=='Shot' \
+##					   and shot['_entity']['projectname']=='solan2'\
+##					   and shot['_version']['take_id']:
+##						shot['cut_in'] = shot['_version']['source_in']
+##						shot['cut_out'] = shot['_version']['source_out']
+##				except:
+##					print 'solan franenum hack failed'
 
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)

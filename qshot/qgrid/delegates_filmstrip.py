@@ -33,12 +33,16 @@ if 1:
 			#	return
 
 			value = data.value
-			if not value or value=='deferred':
-				return
-			filmstrip = data.value.get('filmstrip', {})
-			thumbnail = data.value.get('thumbnail', {})
-
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
+			if not value or value=='deferred':
+				filmstrip = {}
+				thumbnail = {'imageHeight': 135,
+							 'path': "C:\qvisten_pipeline\qshot\icons\gui\transparent.png",
+							 'sizes': [64, 128, 240, 320, 512, 720]}
+			else:
+				filmstrip = data.value.get('filmstrip', {})
+				thumbnail = data.value.get('thumbnail', {})
+
 			entity_type = data._rowSourceData.get('entity_type')
 		else:
 			VIEW_TYPE = None

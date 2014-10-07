@@ -6,6 +6,7 @@ LIGHT_SLATE_GREY = (119, 136, 153)
 SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
+BASE_COLOR = 65
 NOISY = False
 DARK_WINDOW = False
 a,b, c = 220, 180, 240
@@ -124,7 +125,7 @@ look = sdict(**{
         'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
-        'base': 66,
+        'base': BASE_COLOR,
         'text': (220,220,220),
         'text_grid': (220,220,220),
         'view_background': 60, # QTreeView, part with no rows

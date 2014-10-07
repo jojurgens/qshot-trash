@@ -9,8 +9,20 @@ def move_to_server(menu):
 def handles(version, options, cut_in, cut_out, audio_offset):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
-	pname = version['projectname']
-	play_range = options['playback_range'].get(pname)
+	projectname, step = version['projectname'],version['step']
+	play_range = options['playback_range'].get(projectname)
+
+	if projectname == 'solan2':
+		# solan playback hackhack
+		cut_in, cut_out = version['source_in'], version['source_out']
+		audio_offset = 0
+		return cut_in, cut_out, audio_offset
+##		if play_range != 'all':
+##			# this no good
+##			cut_in += 10
+##			cut_out -= 10
+
+
 	if play_range == 'all':
 		head = cut_in - version['source_in']
 		cut_in, cut_out = version['source_in'], version['source_out']
@@ -26,6 +38,7 @@ def handles(version, options, cut_in, cut_out, audio_offset):
 		cut_in -= handles
 		cut_out += handles
 	else:
+		#if projectname == 'solan2':
 		# i dont understand this
 		audio_offset -= (cut_in - version['source_in'])
 
