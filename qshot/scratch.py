@@ -6,7 +6,7 @@ import qshot.icons2 as qicons2
 def move_to_server(menu):
 	pass
 
-def handles(version, options, cut_in, cut_out, audio_offset):
+def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	projectname, step = version['projectname'],version['step']
@@ -14,9 +14,19 @@ def handles(version, options, cut_in, cut_out, audio_offset):
 
 	if projectname == 'solan2':
 		# solan playback hackhack
-		cut_in, cut_out = version['source_in'], version['source_out']
-		audio_offset = 0
+		if play_range == 'all' or single_cut:
+			cut_in, cut_out = version['source_in'], version['source_out']
+			audio_offset = 0
+		else:
+			if version['step']!='animatic':
+				cut_in, cut_out = version['source_in']+10, version['source_out']-10
+				if 's001.0' in version['code']:
+					audio_offset = -10
+				else:
+					audio_offset = 0
 		return cut_in, cut_out, audio_offset
+
+
 ##		if play_range != 'all':
 ##			# this no good
 ##			cut_in += 10
@@ -26,7 +36,7 @@ def handles(version, options, cut_in, cut_out, audio_offset):
 	if play_range == 'all':
 		head = cut_in - version['source_in']
 		cut_in, cut_out = version['source_in'], version['source_out']
-		audio_offset += head
+		audio_offset -= head
 	elif play_range == 'handles':
 		handle_length_project = options['handle_length']
 		if handle_length_project:
