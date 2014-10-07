@@ -307,7 +307,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan'):
+		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan', 'solan2'):
 			self._actions_handles(parent)
 			self.addSeparator()
 
@@ -347,15 +347,15 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	                   checkable = True,
 	                   checked = self.get_playback_range(projectname)=='all')
 
-		qth.makeAction(self, 'Play With Handles',
-	                   lambda *x: self.set_playback_range('handles', projectname),
-	                   actionGroup = actionGroup_range,
-	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='handles')
-
-		qth.makeAction(self, 'Set Handle Length...',
-	                   self.set_handles,
-	                   tooltip='Set number of handle frames to play')
+##		qth.makeAction(self, 'Play With Handles',
+##	                   lambda *x: self.set_playback_range('handles', projectname),
+##	                   actionGroup = actionGroup_range,
+##	                   checkable = True,
+##	                   checked = self.get_playback_range(projectname)=='handles')
+##
+##		qth.makeAction(self, 'Set Handle Length...',
+##	                   self.set_handles,
+##	                   tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.config_global['playback']

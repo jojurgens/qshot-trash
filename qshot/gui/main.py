@@ -959,16 +959,16 @@ class Config(DictMixin):
 			if k not in self.playback:
 				self.playback[k] = v
 
-		handle_length = self.playback.get('self.playback')
+		handle_length = self.playback.get('handle_length')
 		if not handle_length or isinstance(handle_length, int):
-			self.playback['handle_length'] = {'default': 2,
-			                                   'solan':   {'default': 6},
+			self.playback['handle_length'] = {'default': (2,2),
+			                                   'solan':   {'default': (6,6)},
 			                                   'solan2': {
-			                                       'animatic': 0,
-			                                       'default': 10
+			                                       'animatic': (0,0),
+			                                       'default': (10,10)
 			                                    },
 			                                   'knutsen': {
-			                                       'default': 2
+			                                       'default': (2,2),
 			                                  }}
 
 		if 'quicktime' not in self.playback:
