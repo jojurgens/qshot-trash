@@ -39,126 +39,6 @@ LOG = loggers.register_logger(_LOGNAME).debug
 
 
 
-def blastSetup(panel=None,
-               imageFormat=IMAGEFORMAT,
-               hud=True,
-               quality='base',
-               smoothing=True,
-               textures=False,
-               lights=False,
-               loadReferences=True,
-               resolution = None,
-               **swallow):
-	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
-	LOG('')
-	p.select(cl=True)
-	panel = panel or getBlastPanel()
-
-	# save scene state (visibility settings, viewport rendererer etc)
-	# we'll apply a lot of changes before blasting, then use the sceneState
-	# instance to reset afterwards
-	state = sceneState.SceneState()
-	state.get()
-
-	# set up huds
-	if hud:
-		reload(qhud)
-		qhuds = qhud.qHuds() # reload(qhud)
-		qhuds.remove()
-		qhuds.create(main_only=False, size='large')
-
-	# set output format
-	imageFormat = {'png': 32, 'jpeg': 8}[imageFormat]
-	p.SCENE.defaultRenderGlobals.imageFormat.set(imageFormat)
-
-	# set blast res
-	resolution = resolution or (1332, 720) # make config
-	p.SCENE.defaultResolution.width.set(resolution[0])
-	p.SCENE.defaultResolution.height.set(resolution[1])
-
-	# set shading
-	p.modelEditor(panel, e=1,
-	              displayAppearance = 'smoothShaded',
-	              displayTextures = textures,
-	              displayLights = ['default','all'][lights])
-
-	# set OpenGL quality
-	p.setFocus(panel)
-	p.mel.setRendererInModelPanel(quality, panel)
-
-	if quality == 'viewport20':
-		p.mel.ActivateViewport20() # sources everything needed, so Maya doesnt crash
-
-		# enable ambient occlusion
-		p.setAttr("hardwareRenderingGlobals.ssaoEnable", 1)
-
-		# anti alias
-		p.setAttr("hardwareRenderingGlobals.lineAAEnable", 1)
-		p.setAttr("hardwareRenderingGlobals.multiSampleEnable", 1)
-
-		# gamma correction (little bit lighter)
-		p.setAttr("hardwareRenderingGlobals.gammaCorrectionEnable", 1)
-		p.setAttr("hardwareRenderingGlobals.gammaValue", 1.2)
-	else:
-		p.mel.setRendererInModelPanel(quality, panel)
-
-
-##	else:
-##		p.mel.setRendererInModelPanel('ogsRenderer', panel)
-
-	# only poly and nurb visible in view
-	if not p.mel.exists('updatePlayblastMenus'):
-		p.mel.source('createModelPanelMenu')
-
-##	p.mel.eval('''
-##		optionVar -intValue playblastOverrideViewport true; updatePlayblastMenus("playblastOverrideViewport","overrideViewportItemPB");
-##		showAllPlayblastObjects 0;
-##		optionVar -intValue playblastShowNURBSSurfaces true; updatePlayblastMenus("playblastShowNURBSSurfaces", "showNurbsSurfacesItemPB");
-##		optionVar -intValue playblastShowPolyMeshes true; updatePlayblastMenus("playblastShowPolyMeshes", "showPolymeshesItemPB");''')
-
-
-	state.hideDisplayTypes()
-	sceneState.setLayersHigh()
-	sceneState.turnOffCameraDisplay()
-
-	if loadReferences:
-		reference.loadAllReferences(filePrompt=False)
-
-	p.mel.eval('doSwitchPanes(1, {"single", "%s"})' % panel)
-
-
-def blastRestore(unloadReferences=True):
-	LOG('')
-	p.progressWindow(ep=True)
-
-	if p.window('PlayblastDiedWarning',q=1, ex=1):
-		p.deleteUI('PlayblastDiedWarning')
-
-	p.window('MayaWindow', e=1, t='Autodesk Maya x64: '+p.sceneName())
-	huds = qhud.qHuds()
-	huds.remove()
-
-	state = sceneState.SceneState()
-	state.restore(references=unloadReferences)
-
-	p.mel.eval('doSwitchPanes(1, { "@goBack", "" })')
-
-
-def getBlastPanel(silent=False):
-	panel = p.getPanel(wf=1)
-	if 'modelPanel' not in panel:
-		panels = [panel for panel in p.mel.getVisiblePanels() if 'modelPanel' in panel]
-		if not panels:
-			if silent:
-				return
-			message = 'Could not find a 3d view to use for blasting. Make sure one is visible'
-			p.confirmDialog(t='Error', m=message)
-			raise Exception(message)
-		panel = panels[0]
-	return panel
-
-
-
 class PlayBlast(object):
 	__debug = loggers.register_logger(_LOGNAME+'.PlayBlast').debug
 	__critical = loggers.register_logger(_LOGNAME+'.PlayBlast').critical
@@ -390,6 +270,33 @@ class PlayBlast(object):
 		return BLAST
 
 
+	def getBlastCommand(self, start, end, output, imgformat):
+		self.__debug('')
+		padding = [4,5][self.projectname!='rulletrappen']
+		x, y = 1280, 720
+		#start = start - self.config['head']
+		#end = end - self.config['tail']
+		return ('''
+		playblast
+		    -format iff
+			-startTime %(start)s
+			-endTime %(end)s
+			-useTraxSounds
+			-sequenceTime 0
+			-forceOverwrite
+		    -filename "%(output)s"
+		    -clearCache 1
+		    -showOrnaments 1
+			-percent 100
+			-wh %(x)s %(y)s
+			-offScreen
+			-viewer 0
+			-fp %(padding)s
+		    -quality 100
+		    -compression "%(imgformat)s";
+		''' % locals())
+
+
 	def updateQshot(self, projectname, shotName):
 		print ("PlayBlast.updateQshot('%s')") % shotName
 		import qshot.lib.error_handling as error_handling
@@ -511,32 +418,124 @@ class PlayBlast(object):
 		p.deleteUI(window)
 		blastRestore()
 
-	def getBlastCommand(self, start, end, output, imgformat):
-		self.__debug('')
-		padding = [4,5][self.projectname!='rulletrappen']
-		x, y = 1280, 720
-		start = start - self.config['head']
-		end = end - self.config['tail']
-		return ('''
-		playblast
-		    -format iff
-			-startTime %(start)s
-			-endTime %(end)s
-			-useTraxSounds
-			-sequenceTime 0
-			-forceOverwrite
-		    -filename "%(output)s"
-		    -clearCache 1
-		    -showOrnaments 1
-			-percent 100
-			-wh %(x)s %(y)s
-			-offScreen
-			-viewer 0
-			-fp %(padding)s
-		    -quality 100
-		    -compression "%(imgformat)s";
-		''' % locals())
 
+def blastSetup(panel=None,
+               imageFormat=IMAGEFORMAT,
+               hud=True,
+               quality='base',
+               smoothing=True,
+               textures=False,
+               lights=False,
+               loadReferences=True,
+               resolution = None,
+               **swallow):
+	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
+	LOG('')
+	p.select(cl=True)
+	panel = panel or getBlastPanel()
+
+	# save scene state (visibility settings, viewport rendererer etc)
+	# we'll apply a lot of changes before blasting, then use the sceneState
+	# instance to reset afterwards
+	state = sceneState.SceneState()
+	state.get()
+
+	# set up huds
+	if hud:
+		reload(qhud)
+		qhuds = qhud.qHuds() # reload(qhud)
+		qhuds.remove()
+		qhuds.create(main_only=False, size='large')
+
+	# set output format
+	imageFormat = {'png': 32, 'jpeg': 8}[imageFormat]
+	p.SCENE.defaultRenderGlobals.imageFormat.set(imageFormat)
+
+	# set blast res
+	resolution = resolution or (1332, 720) # make config
+	p.SCENE.defaultResolution.width.set(resolution[0])
+	p.SCENE.defaultResolution.height.set(resolution[1])
+
+	# set shading
+	p.modelEditor(panel, e=1,
+	              displayAppearance = 'smoothShaded',
+	              displayTextures = textures,
+	              displayLights = ['default','all'][lights])
+
+	# set OpenGL quality
+	p.setFocus(panel)
+	p.mel.setRendererInModelPanel(quality, panel)
+
+	if quality == 'viewport20':
+		p.mel.ActivateViewport20() # sources everything needed, so Maya doesnt crash
+
+		# enable ambient occlusion
+		p.setAttr("hardwareRenderingGlobals.ssaoEnable", 1)
+
+		# anti alias
+		p.setAttr("hardwareRenderingGlobals.lineAAEnable", 1)
+		p.setAttr("hardwareRenderingGlobals.multiSampleEnable", 1)
+
+		# gamma correction (little bit lighter)
+		p.setAttr("hardwareRenderingGlobals.gammaCorrectionEnable", 1)
+		p.setAttr("hardwareRenderingGlobals.gammaValue", 1.2)
+	else:
+		p.mel.setRendererInModelPanel(quality, panel)
+
+
+##	else:
+##		p.mel.setRendererInModelPanel('ogsRenderer', panel)
+
+	# only poly and nurb visible in view
+	if not p.mel.exists('updatePlayblastMenus'):
+		p.mel.source('createModelPanelMenu')
+
+##	p.mel.eval('''
+##		optionVar -intValue playblastOverrideViewport true; updatePlayblastMenus("playblastOverrideViewport","overrideViewportItemPB");
+##		showAllPlayblastObjects 0;
+##		optionVar -intValue playblastShowNURBSSurfaces true; updatePlayblastMenus("playblastShowNURBSSurfaces", "showNurbsSurfacesItemPB");
+##		optionVar -intValue playblastShowPolyMeshes true; updatePlayblastMenus("playblastShowPolyMeshes", "showPolymeshesItemPB");''')
+
+
+	state.hideDisplayTypes()
+	sceneState.setLayersHigh()
+	sceneState.turnOffCameraDisplay()
+
+	if loadReferences:
+		reference.loadAllReferences(filePrompt=False)
+
+	p.mel.eval('doSwitchPanes(1, {"single", "%s"})' % panel)
+
+
+def blastRestore(unloadReferences=True):
+	LOG('')
+	p.progressWindow(ep=True)
+
+	if p.window('PlayblastDiedWarning',q=1, ex=1):
+		p.deleteUI('PlayblastDiedWarning')
+
+	p.window('MayaWindow', e=1, t='Autodesk Maya x64: '+p.sceneName())
+	huds = qhud.qHuds()
+	huds.remove()
+
+	state = sceneState.SceneState()
+	state.restore(references=unloadReferences)
+
+	p.mel.eval('doSwitchPanes(1, { "@goBack", "" })')
+
+
+def getBlastPanel(silent=False):
+	panel = p.getPanel(wf=1)
+	if 'modelPanel' not in panel:
+		panels = [panel for panel in p.mel.getVisiblePanels() if 'modelPanel' in panel]
+		if not panels:
+			if silent:
+				return
+			message = 'Could not find a 3d view to use for blasting. Make sure one is visible'
+			p.confirmDialog(t='Error', m=message)
+			raise Exception(message)
+		panel = panels[0]
+	return panel
 
 
 def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=24):
