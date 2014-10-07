@@ -15,9 +15,42 @@ def refresh():
 	reload(qcm)
 	reload(wdg)
 
+def getFileInfo(key, default=None):
+	info = p.FileInfo()
+	if info.has_key(key):
+		value = info.get(key)
+		if value == 'True':
+			return True
+		if value=='False':
+			return False
+		if all([x.isdigit() for x in value]):
+			return int(value)
+		if '.' in value and all([x.isdigit() for x in value.replace('.','')]):
+			return float(value)
+		if [value[0],value[-1]] in [('[',']'), ('{','}')]:
+			return eval(value)
+		return value
+	else:
+		info[key] = default
+		return default
+
+def setFileInfo(key, value):
+	info = p.FileInfo()
+	info[key] = value
+	return info
+
 class PlayblastGui():
 	def __init__(self):
 		w = 120
+
+		self.saved_settings = {
+		    'step':           getFileInfo('step', 'Test'),
+		    'renderer':        getFileInfo('renderer', 'ViewPort 2.0'),
+		    'displayTextures': getFileInfo('displayTextures', 1),
+		    'displayLights':   getFileInfo('displayLights', 'default'),
+		    'head':            getFileInfo('head', 2),
+		    'tail':            getFileInfo('tail', 2),
+		}
 
 		if p.window('qPlayBlastOptions', ex=1):
 			p.deleteUI('qPlayBlastOptions')
@@ -29,20 +62,24 @@ class PlayblastGui():
                         ('',
 				         'Layout',
                          'Block                     ',
-                         'Anim'),
-                        default = '',
-                        cc = self.onSetQuality,
+                         'Anim',
+				         'Test'),
+                        cc = self.onSetStep,
+				        default = self.saved_settings['step'],
                         ann = 'Select Playblast Quality')
 				p.separator(st='none', h=5)
 
 				self.cb_smoothing = p.checkBox(l='Smoothing', v=0, en=0)
-				def _setTextures(*x):
-					self.onSetTextures(p.checkBox(self.cb_textures, q=1, v=1))
-				self.cb_textures  = p.checkBox(l='Textures', v=1,
-				                               cc=_setTextures)
-				self.cb_lights       = p.checkBox(l='Lights', v=0)
+
+				self.cb_textures  = p.checkBox(l='Textures',
+				                               v=self.saved_settings['displayTextures'],
+				                               cc=self.onSetTextures)
+
+				self.cb_lights    = p.checkBox(l='Lights',
+				                               v=self.saved_settings['displayLights']=='all',
+				                               cc=self.onSetLights)
+
 				self.cb_hud       = p.checkBox(l='Heads Up Display', v=1)
-				#self.cb_rvio      = p.checkBox(l='Convert to Quicktime', v=1)
 
 				p.separator(st='none', h=5)
 
@@ -50,7 +87,7 @@ class PlayblastGui():
 										('Default Quality',
 				                         'High Quality           ',
 				                         'ViewPort 2.0'),
-				                        default = 'ViewPort 2.0',
+				                        default = self.saved_settings['renderer'],
 				                        cc = self.onSetQuality,
 				                        ann = 'Select Playblast Quality')
 
@@ -68,8 +105,14 @@ class PlayblastGui():
 
 				p.text(l='Handles:')
 				p.rowLayout(nc=2, cw2=(55,65))
-				self.intf_head = p.intFieldGrp(numberOfFields=1, label='Head', cw2=(30,35))
-				self.intf_tail = p.intFieldGrp(numberOfFields=1, label='Tail', cw2=(30,30))
+				self.intf_head = p.intFieldGrp(numberOfFields=1, label='Head',
+				                               value1=self.saved_settings['head'],
+				                               cc = lambda *x: self.onSetHandles('head'),
+				                               cw2=(30,35))
+				self.intf_tail = p.intFieldGrp(numberOfFields=1, label='Tail',
+				                               value1=self.saved_settings['tail'],
+				                               cc = lambda *x: self.onSetHandles('tail'),
+				                               cw2=(30,30))
 				p.setParent('..')
 
 				p.separator(st='none', h=5)
@@ -98,21 +141,41 @@ class PlayblastGui():
 			self.onSetTextures()
 
 
+	def onSetHandles(self, what):
+		values = {'head': self.intf_head.getValue()[0],
+		         'tail': self.intf_tail.getValue()[0]}
+		setFileInfo(what, values[what])
+
+
 	def onSetQuality(self, *x):
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
-			p.mel.setRendererInModelPanel(self.getQuality()+'_OpenGL_Renderer', panel)
+			quality = self.getQuality()
+			if quality in ('base_OpenGL_Renderer','hwRender_OpenGL_Renderer'):
+				p.mel.setRendererInModelPanel(quality, panel)
+			else:
+				p.mel.setRendererInModelPanel('vp2Renderer', panel)
+		setFileInfo('renderer', self.opmn_quality.getValue())
 
 
-	def onSetTextures(self, displayTextures=True):
+	def onSetTextures(self, *x):
+		displayTextures = [0,1][p.checkBox(self.cb_textures, q=1, v=1)]
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
 			p.modelEditor(panel, e=1, displayTextures=displayTextures)
+		setFileInfo('displayTextures', displayTextures)
 
-	def onSetQuality(self, *x):
+
+	def onSetLights(self, *x):
+		displayLights = ['default','all'][p.checkBox(self.cb_lights, q=1, v=1)]
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
-			p.mel.setRendererInModelPanel(self.getQuality()+'_OpenGL_Renderer', panel)
+			p.modelEditor(panel, e=1, displayLights=displayLights)
+		setFileInfo('displayLights', displayLights)
+
+
+	def onSetStep(self, *x):
+		setFileInfo('step', x[0])
 
 
 	def getQuality(self):
@@ -141,11 +204,11 @@ class PlayblastGui():
 			return
 
 		reload(plb)
-		self.blaster = plb.PlayBlast(
+		args = dict(
 				shots            = shots,
 				step             = step,
 				smoothing        = p.checkBox(self.cb_smoothing, q=1, v=1),
-				textures         = p.checkBox(self.cb_textures, q=1, v=1),
+				textures         = [0,1][p.checkBox(self.cb_textures, q=1, v=1)],
 		        lights           = p.checkBox(self.cb_lights, q=1, v=1),
 				quality          = self.getQuality(),
 				test             = p.checkBox(self.cb_test, q=1, v=1),
@@ -160,6 +223,7 @@ class PlayblastGui():
 		        head             = p.intFieldGrp(self.intf_head, q=1, v=1)[0],
 		        tail             = p.intFieldGrp(self.intf_tail, q=1, v=1)[0],
 		)
+		self.blaster = plb.PlayBlast(**args)
 
 		import pprint
 		pprint.pprint(self.blaster.config)
@@ -168,11 +232,11 @@ class PlayblastGui():
 		self.blaster.run(blast=True, rvio=rvio)
 
 
+
 def getBlastShots(shots=None, selectedOnly=False): # getShots() # merge this with something
 	'''Return list of shots to blast - selected shots
 	if any are selected in the sequencer; otherwise, returns all shots
 	'''
-	# TODO: qShot selection
 	# TODO: Enabled shots only
 	if selectedOnly:
 		return [qcm.getShotData(s) for s in qcm.getSelectedShots()]
