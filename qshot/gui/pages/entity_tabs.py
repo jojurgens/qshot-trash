@@ -345,48 +345,30 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.setEnabled(True)
 		page_type = self.SUBTAB_ARGS['page_type']
 
-		def _load_assetfile():
-			tm = time.time()
-			self.__info('Assetfile.load start')
-			self.tabs['Assetfile'].load(data)
-			self.__info('Assetfile.load done - %s seconds'%round(time.time()-tm, 4))
-
-		def _load_shots():
-			tm = time.time()
-			self.__info('LinkedShotsTab.load start')
-			self.tabs['Shot'].load(data)
-			self.__info('LinkedShotsTab.load done - %s seconds'%round(time.time()-tm, 4))
-
-		def load_exploretab(page_type, dev=False):
-			tm = time.time()
-			self.__info('ExploreTab.load start')
-			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
-			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
-
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		#if page_type in ('Asset','Shot','Task'):
 		if tab_name=='Task':
 			visible_tab.load(data)
-			return
+
 		elif tab_name=='Assetfile' and page_type=='Assetfile':
 			visible_tab.load_siblings(data)
 
-		if tab_name=='Linked_Asset_to_Seqs':
+		elif tab_name=='Linked_Asset_to_Seqs':
 			self.tabs['Linked_Asset_to_Seqs'].load(data)
-			return
+
 		elif tab_name=='Linked_Asset_to_Shots':
 			self.tabs['Linked_Asset_to_Shots'].load(data)
-			return
+
 		elif tab_name=='LinkedAssetsTab':
 			self.tabs['Asset'].load(data)
-			return
+
 		elif tab_name=='SeqTab_Linked_Assets':
 			self.tabs['Asset'].load(data)
 
 		elif tab_name == 'Explore'\
 		     and page_type in ('Project', 'Assetfile', 'Asset', 'Take'):
-			load_exploretab(page_type)
+			self._load_exploretab(page_type, data)
 
 # Project > Explore/Users/FileSizes
 		elif page_type=='Project':
@@ -397,19 +379,14 @@ class EntityTabWidget(TearOffableTabWidget):
 			elif tab_name == 'ProjectFileSizes':
 				self.tabs['filesizes'].load(data[0])
 			else:
-				_load_assetfile()
-
-			return
+				self._load_assetfile(data)
 
 # Asset > Explore/Gallery
 		elif page_type=='Asset':
 			if tab_name=='Assetfile':
-				_load_assetfile()
+				self._load_assetfile(data)
 			else:
 				visible_tab.load(data)
-
-			return
-
 # Take
 ##		elif page_type=='Take':
 ##			visible_tab.load(data)
@@ -419,7 +396,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			# Tasks dont load shots by default, so get it now
 			if tab_name=='Assetfile':
 # Task > Gallery
-				_load_assetfile()
+				self._load_assetfile(data)
 			elif tab_name=='Version':
 # Task > Version
 				steps    = list(set([d['step'] for d in data]))
@@ -476,9 +453,9 @@ class EntityTabWidget(TearOffableTabWidget):
 							   projectname=self.SUBTAB_ARGS['projectname'],
 							   seqname=seqname)
 			elif tab_name == 'Assetfile':
-				_load_assetfile()
+				self._load_assetfile(data)
 			elif tab_name == 'LinkedShotsTab':
-				_load_shots()
+				self._load_shots(data)
 			elif tab_name == 'SmCutsTab':
 				seqname = data[-1]['code']
 				self.tabs['SmCuts'].load(seqname)
@@ -512,7 +489,27 @@ class EntityTabWidget(TearOffableTabWidget):
 				else:
 # Shot > misc
 					visible_tab.load(data)
+		else:
+			visible_tab.load(data)
 
+
+	def _load_assetfile(self, data):
+		tm = time.time()
+		self.__info('Assetfile.load start')
+		self.tabs['Assetfile'].load(data)
+		self.__info('Assetfile.load done - %s seconds'%round(time.time()-tm, 4))
+
+	def _load_shots(self, data):
+		tm = time.time()
+		self.__info('LinkedShotsTab.load start')
+		self.tabs['Shot'].load(data)
+		self.__info('LinkedShotsTab.load done - %s seconds'%round(time.time()-tm, 4))
+
+	def _load_exploretab(self, page_type, data, dev=False):
+		tm = time.time()
+		self.__info('ExploreTab.load start')
+		self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
+		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):

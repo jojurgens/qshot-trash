@@ -8,7 +8,7 @@ def handles(version, options, cut_in, cut_out, audio_offset):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	projectname, step = version['projectname'],version['step']
-	play_range = options['playback_range'].get(pname)
+	play_range = options['playback_range'].get(projectname)
 
 	if projectname == 'solan2':
 		# solan playback hackhack
