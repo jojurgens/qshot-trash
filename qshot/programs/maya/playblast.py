@@ -92,11 +92,12 @@ class PlayBlast(object):
 
 		self.blasts = []
 
-		# sanity check - what a useless comment (may 2014)
-		if not loadReferences:
-			unloadReferences = False
 
 		self.config = {
+		    'seqname':          seqname,
+		    'step':             self.step,
+
+		    #'projectname':      self.projectname,
 		    'smoothing':        smoothing,
 		    'textures':         textures,
 		    'lights':           lights,
@@ -110,11 +111,11 @@ class PlayBlast(object):
 		    'updateQshot':      updateQshot,
 		    'updateThumbnails': updateThumbnails,
 		    'resolution':       [(1280,720),(1332,720)][self.projectname=='knutsen'],
-		    'head':             head,
-		    'tail':             tail,
+		    'head':             head or 0,
+		    'tail':             tail or 0,
 		}
 
-		# temp hack
+		# temp hack - set version number on each shot node
 		shots = p.sequenceManager(listShots=True)
 		for s in shots:# s = shots[0]; s.select()
 			if not 'version' in [a.split('.')[-1] for a in s.listAttr()]:
@@ -130,8 +131,10 @@ class PlayBlast(object):
 		filepath += '/{version}/{shotName}_{step}_{version}'.format(**locals())
 		return version, filepath
 
+
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
 		self.__critical('')
+		currentSelection = m.ls(sl=1)
 		if PUBLISH:
 			self.publish = publish.MayaPublish()
 			if self.publish.reject:
@@ -184,7 +187,7 @@ class PlayBlast(object):
 			p.progressWindow(progress, e=1, progress=i+1,
 			                 status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotName))
 			if p.progressWindow(progress, q=1, isCancelled=True):
-				return self.onCancel(True)
+				return self.onCancel(True, currentSelection)
 
 			tits = 'Blast %s of %s: %s' % (i+1, len(self.shots), shotName)
 			p.window('MayaWindow', e=1, t=tits)
@@ -193,7 +196,7 @@ class PlayBlast(object):
 			if blast:
 				blasted = self.doBlast(seqname, shotName, camera, start, end, filepath)
 				if not blasted:
-					return self.onCancel(True)
+					return self.onCancel(True, currentSelection)
 
 				self.blasts.append(blasted)
 
@@ -230,7 +233,7 @@ class PlayBlast(object):
 				self.updateQshot(self.projectname, shotName)
 
 		p.mel.trace('blast done - call blastRestore')
-		blastRestore(unloadReferences=False)#$self.config['unloadReferences'])
+		blastRestore(unloadReferences=False)
 		p.mel.trace('blastRestore done')
 
 		import qshot.lib.helpers as h
@@ -239,8 +242,8 @@ class PlayBlast(object):
 		p.confirmDialog(t='Playblast done', m=message)
 		print message
 		p.mel.trace(message)
+		m.select(currentSelection)
 		return self
-
 
 
 	def doBlast(self, seqname, shotName, camera, start, end, filepath):
@@ -249,7 +252,12 @@ class PlayBlast(object):
 		tm = time.time()
 		filepath.parent.mkdir()
 
+		real_start, real_end = start, end
 		start -= self.config['head']
+		end += self.config['tail']
+
+		remove_redundant_frames(filepath, start, real_end, end, real_start)
+
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
 		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
@@ -258,6 +266,8 @@ class PlayBlast(object):
 		except Exception as err:
 			print 'isolate select error:', repr(err)
 		p.setFocus(self.panel)
+
+		# DO THE BLAST
 		BLAST = p.mel.eval(cmd)
 
 		print '// result:', BLAST
@@ -271,8 +281,7 @@ class PlayBlast(object):
 		self.__debug('')
 		padding = [4,5][self.projectname!='rulletrappen']
 		x, y = 1280, 720
-		#start = start - self.config['head']
-		#end = end - self.config['tail']
+
 		return ('''
 		playblast
 		    -format iff
@@ -328,8 +337,8 @@ class PlayBlast(object):
 
 		version_name = '{shotName}_{step}_{version}'.format(**locals())
 		reload(playblast_qube)
-		# 2014-06-24 audio refactor
 
+		# 2014-06-24 audio refactor
 		audio, audioOffset = None, None
 		audioNodes = p.sequenceManager(listSequencerAudio=True)
 		if audioNodes:
@@ -353,7 +362,7 @@ class PlayBlast(object):
 		print '-'*80
 
 
-	def onCancel(self, shitfuckerReturnedNada=False):
+	def onCancel(self, shitfuckerReturnedNada=False, selection=None):
 		"""
 		Blast may have been been cancelled by user, but may also have been
 		cancelled by accident. Ask if user wants to resubmit remaining shots
@@ -390,6 +399,8 @@ class PlayBlast(object):
 		p.button(l='Cancel',         w=370,
 		         c = lambda x, w=godamn: self._cancelBlast(w))
 		p.showWindow()
+		if selection:
+			m.select(selection)
 
 		return self
 
@@ -397,6 +408,8 @@ class PlayBlast(object):
 	def _restartBlast(self, remaining_shots, window):
 		self.__debug('')
 		p.deleteUI(window)
+		config = self.config.copy()
+		del(config['resolution'])
 		self.reblast = self.__class__(shots=remaining_shots, **self.config)
 		self.initialBlast = self
 		self.reblast.run(applyRenderSetup=False, **self.runConfig)
