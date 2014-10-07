@@ -203,14 +203,15 @@ class PlayBlast(object):
 			blasted = blasted.replace('#####', '%05d').replace('####', '%05d')\
 			    .replace('###', '%05d').replace('##', '%05d').replace('#', '%05d')
 
-##			audio = shot.get('audioPath')
-##			audioOffset = shot.get('audioOffset')
-##			if audioOffset:
-##				audioOffset = float(audioOffset / 24) * -1
-
-			#self.rvPlay = False
 			if self.config['rvPlay']:
-				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio='', audioOffset=None)
+# rvpush merge w audio no good
+##				audio, audioOffset = None, None
+##				audioNodes = p.sequenceManager(listSequencerAudio=True)
+##				if audioNodes:
+##					audio = audioNodes[0].filename.get()
+##					audioOffset = shot['sequenceStartFrame'] - self.config['head']
+
+				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio, audioOffset)
 
 			if self.config['movie']:
 				if CONFIG.IS_DEV:
@@ -333,15 +334,6 @@ class PlayBlast(object):
 		if audioNodes:
 			audio = audioNodes[0].filename.get()
 			audioOffset = shot['sequenceStartFrame']
-##		audio = shot.get('audioPath')
-##		audioOffset = None
-##		if audio:
-##			audioNode = shot['shotNode'].audioPath.listConnections()
-##			if audioNode:
-##				audioNode = audioNode[0]
-##				audioOffset = audioNode.sourceStart.get()
-##		#else:
-##		#	print 'No audio linked to this shot. Can\t submikt movie'
 
 		print '-'*80
 		print 'SUBMIT MOVIE'
@@ -541,7 +533,10 @@ def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=2
 	else:
 		audio = ''
 
-	cmd = r'%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i %(audio)s ]' \
+# audio fail
+##	fps = 24 # haha
+##	cmd = r'%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i %(audio)s -ao %(audioOffset)s ]' \
+	cmd = r'%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i ]' \
         % {
             'rvpush': r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe",
             'set/merge': i==0 and 'set' or 'merge',
