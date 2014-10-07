@@ -97,6 +97,7 @@ class PlayblastGui():
 			self.onSetQuality()
 			self.onSetTextures()
 
+
 	def onSetQuality(self, *x):
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
@@ -120,6 +121,7 @@ class PlayblastGui():
 			'High Quality':    'hwRender_OpenGL_Renderer',
 			'ViewPort 2.0':    'viewport20'}
 		return quality[self.opmn_quality.getValue().strip()]
+
 
 
 	def go(self, selectedOnly=False):

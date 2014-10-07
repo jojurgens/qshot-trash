@@ -32,7 +32,6 @@ from apps.maya.model.commands import setSmoothing
 PUBLISH = False
 NUM_FRAMES = 0
 
-#import qshot.programs.loggers as loggers
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 LOG = loggers.register_logger(_LOGNAME).debug
@@ -67,7 +66,7 @@ class PlayBlast(object):
 		self.blasts = []
 		self.TEST = test
 		self.step = step
-		#self.currentScene = Path(p.sceneName())
+
 		if 'rulletrappen' in p.sceneName():
 			self.projectname = 'rulletrappen'
 		elif 'knutsen' in p.sceneName():
@@ -82,10 +81,6 @@ class PlayBlast(object):
 
 		from random import randint
 		self.rvpush_tag = str(randint(1000, 9999))
-		#self.rvPlay = rvPlay
-		#self.rvPlayAfter = rvPlayAfter
-
-		#SEQNAME = shots[0]['shotName'].split('_')[0]
 
 		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
 		                               projectdir=FEATURE+self.projectname)
@@ -107,7 +102,7 @@ class PlayBlast(object):
 		    'lights':           lights,
 		    'hud':              hud,
 		    'quality':          quality,
-		    'loadReferences':   loadReferences,
+		    'loadReferences':   loadReferences or False,
 		    'unloadReferences': unloadReferences,
 		    'movie':            movie,
 		    'rvPlay':           rvPlay,
@@ -483,9 +478,6 @@ def blastSetup(panel=None,
 		p.mel.setRendererInModelPanel(quality, panel)
 
 
-##	else:
-##		p.mel.setRendererInModelPanel('ogsRenderer', panel)
-
 	# only poly and nurb visible in view
 	if not p.mel.exists('updatePlayblastMenus'):
 		p.mel.source('createModelPanelMenu')
@@ -543,7 +535,6 @@ def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=2
 	import subprocess
 
 	rvpush = r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe"
-	#  "N:\pelle2\edit\sequences\q001.0\audio\q001_0.wav"
 
 	if audioPath:
 		audio = ' "%s" -ao %s ' % (audioPath, audioOffset)
