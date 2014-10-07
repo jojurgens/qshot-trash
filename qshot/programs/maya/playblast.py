@@ -249,6 +249,7 @@ class PlayBlast(object):
 		tm = time.time()
 		filepath.parent.mkdir()
 
+		start -= self.config['head']
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
 		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
@@ -544,10 +545,38 @@ def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=2
             'path': filepath.replace('\\','/'),
             'start': start,
             'end': end,
-	        'audio': audio
+# audio fail
+##	        'audio': audio,
+##	        'audioOffset': audioOffset / (fps * -1)
         }
 
 	print '*'*80
 	subprocess.Popen(cmd, creationflags=0x08000000)
 	print cmd
 	print '*'*80
+
+
+
+
+def remove_redundant_frames(filepath, start, real_end, end, real_start):
+	# remove frames that fall outside the current range
+	# (this really shouldnt be done down here in this method)
+	files_outside_range = []
+	for f in filepath.parent.images():
+		splat = f.splitnum()
+		try:
+			framenum = int(splat[1])
+		except Exception as err:
+			print 'ERROR', f
+			print err
+			continue
+		if framenum < start:
+			print 'Remove frame before in point:', framenum, '- cut in/out:', real_start, real_end, '- w handles:', start,end
+			files_outside_range.append(f)
+		if framenum > end:
+			print 'Remove frame after out point:', framenum, '- cut in/out:', real_start, real_end, '- w handles:', start,end
+			files_outside_range.append(f)
+	if files_outside_range:
+		move_to = filepath.parent / '.trash'
+		for f in files_outside_range:
+			f.move_to(move_to)
