@@ -93,7 +93,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'audio': 143,
 		                 'audio_offset': 43,
 		                 'code': 228,
-		                 'comment': 150,
+		                 'comment': 100,
 		                 'days': 45,
 		                 'errors': 134,
 		                 'hack': 0,

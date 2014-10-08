@@ -16,7 +16,7 @@ import qshot.entities.version.scan_folders4 as scan
 TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
-REFRESH_THUMBNAIL = True
+REFRESH_THUMBNAIL = False
 
 def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS):
 	tm = time.time()

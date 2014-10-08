@@ -267,7 +267,7 @@ class TaskList(object):
 	def save(self):
 		from qshot import Path
 		import socket, os
-		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_%s_%s.csv'\
+		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
 		            % (os.getenv('USER', os.getenv('USERNAME')),
 		               socket.gethostname().lower()))
 		path = path.append_date(now=True)
@@ -279,7 +279,7 @@ class TaskList(object):
 if __name__=='__main__':
 	tasks = TaskList('Asset')
 	tasks.print_()
-	tasks.save()
+	path = tasks.save()
 ##	try:
 ##		tasks = TaskList('Asset')
 ##		tasks.print_()

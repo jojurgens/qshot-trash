@@ -376,9 +376,14 @@ class ConfigMenu(QtGui.QMenu):
 			pyfile = qshot.rootdir + '/apps/schedule/msproject_sync_gui.py'
 			os.startfile(pyfile)
 
-		def _qshot_to_msproject(*x):
-			pyfile = qshot.rootdir + '/apps/schedule/export_qshot_csv.py'
+		def _export_qshot_csv(what):
+			pyfile = qshot.rootdir + '/apps/schedule/export_qshot_%s_csv.py' % what
+			print pyfile
 			os.startfile(pyfile)
+
+##		def _qshot_to_msproject_SHOTS(*x):
+##			pyfile = qshot.rootdir + '/apps/schedule/q2ms_shot_schedule_to_csv.py'
+##			os.startfile(pyfile)
 
 		qth.makeAction(self, 'Show Task History',
 		               lambda *x: self.signal_show_task_history.emit())
@@ -404,8 +409,11 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(apps, 'Microsoft Project Sync',
 		               show_msproject_sync,
 		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Export qShot to Project csv',
-		               _qshot_to_msproject,
+		qth.makeAction(apps, 'Export Assets to MsProject Csv',
+		               lambda *x: _export_qshot_csv('asset'),
+		               icon=qicons.apps.msproject)
+		qth.makeAction(apps, 'Export Shots to MsProject Csv',
+		               lambda *x: _export_qshot_csv('shot'),
 		               icon=qicons.apps.msproject)
 
 		self.addSeparator()

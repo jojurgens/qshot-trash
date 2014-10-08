@@ -119,8 +119,18 @@ def qshot_2_ms():
 			for num in sorted(seq_steps_sorted[seqname][step]):
 				print seq_steps_sorted[seqname][step][num]
 				lines.append(seq_steps_sorted[seqname][step][num])
+
+
+	# --------------------------------------------------------------------------
+
 	from qshot import Path
-	Path(__file__.replace('.py','.csv')).append_date(now=True).write('\n'.join(lines))
+	import socket
+	csv = Path(r'S:\pipeline\resources\msproject\csv\qshot_shot_%s_%s.csv'\
+	            % (os.getenv('USER', os.getenv('USERNAME')),
+	               socket.gethostname().lower()))
+	csv.append_date(now=True)
+	csv.write('\n'.join(lines))
+	csv.parent.startfile()
 
 
 def _get_summed_status(shots, step):

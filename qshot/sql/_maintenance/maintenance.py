@@ -70,7 +70,7 @@ def cleanup_task_users(commit=True, events=False):
 					print 'ERROR', t.projectname,  t, t.users
 					errors.append(t)
 		elif t.usernames:
-			if 'Day' in t.usernames:
+			if 'Day' in t.usernames or t.step=='shoot':
 				continue
 			try:
 				print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
@@ -464,7 +464,8 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 		has_frames = True
 		framecount = 0
 		for s in seq.shots:
-			assert s.seqname == seq.code
+			if s.seqname != seq.code:
+				print 'seqname mismatch', s.seqname, seq.code
 			if s.cut_duration:
 				framecount += s.cut_duration
 			else:
@@ -612,26 +613,27 @@ def _commit():
 
 
 if __name__=='__main__':
-	set_solan_animator_dop()
-	#solan_klalal()
-	#solan_puppet_count()
-	task_set_thumbnail_asset()
-	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
-	note_set_thumbnail()
+
+	qshot.LoggedInUser.set_user('qclean(cleanup_task_users)'+qshot.__version__)
+##	set_solan_animator_dop()
+##	#solan_klalal()
+##	#solan_puppet_count()
+##	task_set_thumbnail_asset()
+##	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+##	note_set_thumbnail()
 	cleanup_task_users()
-	cleanup_projectname()
-	task_set_note_count()
-	for prj in ('solan2', 'knutsen',
-	            'solan2_animatic35', 'solan2_animatic4'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+##	cleanup_projectname()
+##	task_set_note_count()
+	for prj in ('solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
 		update_sequence_summaries(prj)
 
-	note_set_links()
-	cleanup_files('knutsen')
-	cleanup_files('rulletrappen')
-
-	print '-'*80
-	for k, v in TIMING.items():
-		print v, k
-	print '-'*80
-	#raw_input('Done')
-
+##	note_set_links()
+##	cleanup_files('knutsen')
+##	cleanup_files('rulletrappen')
+##
+##	print '-'*80
+##	for k, v in TIMING.items():
+##		print v, k
+##	print '-'*80
+##	#raw_input('Done')
+##
