@@ -1,5 +1,4 @@
 import os, sys, time
-tm = time.time()
 
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qg
@@ -9,7 +8,6 @@ from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
 from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
-print 'IMPORTS', round(time.time()-tm, 3)
 
 COLORS = look['colors']
 

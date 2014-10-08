@@ -107,12 +107,15 @@ class EditorMixin(object):
 ####    def set_background_color(self, background_color):
 ####        set_background_color_palette( self, background_color )
 
-from qshot.gui.pages.details_widgets import TagTextEdit, DictionaryCompleter
-import qshot.gui.pages.details_config as cnf
-import qshot.sql.helpers as sqh
+
 import time
+tm = time.time()
+from qshot.gui.pages.details_widgets import TagTextEdit, DictionaryCompleter
+
 SHOT_TAGS = []
+
 def refresh_tags():
+	import qshot.sql.helpers as sqh
 	global SHOT_TAGS
 	tm = time.time()
 	_tags_query = sqh.execute(("SELECT tagstr FROM Shot "

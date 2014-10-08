@@ -18,7 +18,9 @@ import __main__
 if 'Maya2014' in sys.executable:
 	# temp hack: foce using Maya's PySide
 	sys.path.insert(0, r'C:\Program Files\Autodesk\Maya2014\Python\Lib\site-packages')
-elif not 'nuke' in sys.executable.lower() and not 'hiero' in sys.executable.lower():
+elif not 'nuke' in sys.executable.lower() \
+     and not 'hiero' in sys.executable.lower()\
+     and not 'python27' in sys.executable.lower():
 	if os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
 	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
 		sys.path.insert(0, r'C:\Python26\Lib\site-packages')

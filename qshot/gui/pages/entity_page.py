@@ -25,8 +25,28 @@ import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 import qshot.loggers as loggers
 SPLASH.showMessage('Loaded loggers', True)
+
+"""
+tm_qgrid = time.time()
+if 0: # testing import load speed
+	import qshot.qgrid.model
+	SPLASH.showMessage('Loaded qgrid.model', True)
+	import qshot.qgrid.data as _data
+	SPLASH.showMessage('Loaded qgrid.data', True)
+	import qshot.qgrid.columns as _columns
+	SPLASH.showMessage('Loaded qgrid.columns', True)
+	import qshot.qgrid.menus
+	SPLASH.showMessage('Loaded qgrid.menus', True)
+	import qshot.qgrid.delegates
+	SPLASH.showMessage('Loaded qgrid.delegates', True)
+	import qshot.qgrid.view
+	SPLASH.showMessage('Loaded qgrid.view', True)
+	import qshot.qgrid.view_manager
+	SPLASH.showMessage('Loaded qgrid.view_manager', True)
+"""
 import qshot.qgrid.controller
-SPLASH.showMessage('Loaded qgrid', True)
+SPLASH.showMessage('Loaded qgrid.controller', True)
+
 import qshot.gui.menus
 SPLASH.showMessage('Loaded gui.menus', True)
 import qshot.gui.toolbar3 as toolbar
@@ -211,7 +231,7 @@ class EntityPage(object):
 		    'select_initial_entity': select_initial_entity
 		})
 		if CONFIG.NEW_WIDGETNAME_HACKS:
-			self.config_page['widget_name__aug2014'] = self.config_page['name']
+			self.config_page['widget_name__aug2014'] = self.config_page['name'] # huh?
 			if self.config_page['name'] in self._PAGES_BY_NAMES:
 				print 'widget name %s already registered'
 			else:
@@ -253,8 +273,8 @@ class EntityPage(object):
 
 
 	def _set_config(self, config_global, config_page):
-		if config_global:
-			print ValueError('config_global')
+		#if config_global:
+		#	print ValueError('config_global') # huh?
 		self.config_global = config_global
 
 		for k, v in self._defaults.items():

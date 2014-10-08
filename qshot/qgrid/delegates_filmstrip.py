@@ -37,7 +37,7 @@ if 1:
 			if not value or value=='deferred':
 				filmstrip = {}
 				thumbnail = {'imageHeight': 135,
-							 'path': "C:\qvisten_pipeline\qshot\icons\gui\transparent.png",
+							 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
 							 'sizes': [64, 128, 240, 320, 512, 720]}
 			else:
 				filmstrip = data.value.get('filmstrip', {})

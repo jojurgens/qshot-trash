@@ -39,12 +39,19 @@ import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 
+_tm = time.time()
+import qshot.sql.session as sess
+print 'Connect to database:', round(time.time()-_tm, 3)
+
+_tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
+
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
-import qshot.configg.gui as config_gui
 SPLASH.showMessage('Loaded config', True)
+import qshot.configg.gui as config_gui
+SPLASH.showMessage('Loaded config_gui', True)
 import qshot.ui.qshot_header_ui as qshot_ui
 SPLASH.showMessage('Loaded ui', True)
 from qshot.lib.qpath import Path
@@ -61,6 +68,8 @@ SPLASH.showMessage('Loaded misc', True)
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
+
+print 'Main imports: %s sec' % round(time.time()-_tm, 3)
 
 # ==============================================================================
 

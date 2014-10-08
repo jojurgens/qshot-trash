@@ -301,14 +301,14 @@ class DisplayData(QtCore.QObject):
 ##		self._setMissingData(data)
 ##		self._typeCheck(data, columns)
 
-		self.__debug('DisplayData > setRowData')
+##		self.__debug('DisplayData > setRowData')
 ##		if qshotConfig.TASK_TOTAL:
 		self.rows = []
 		for i, row in enumerate(self.sourceData):
 			if self.DIE:
 				return
 			self.rows.append(self.setRowData(i, row))
-			self.__debug('DisplayData > setRowData %i' % i)
+##			self.__debug('DisplayData > setRowData %i' % i)
 
 ##		else:
 ##
@@ -322,10 +322,10 @@ class DisplayData(QtCore.QObject):
 ##			self.data = display_data
 ##			self.DATA_ROWS = display_data
 
-		self.__debug('DisplayData > setRowData DONE')
-		self.___DEBUG__DisplayData__init__ = 398398
-		for r in self.data:
-			r.___DEBUG__DisplayData__init__ = 398398
+##		self.__debug('DisplayData > setRowData DONE')
+##		self.___DEBUG__DisplayData__init__ = 398398
+##		for r in self.data:
+##			r.___DEBUG__DisplayData__init__ = 398398
 
 
 		for d in self.sourceData:

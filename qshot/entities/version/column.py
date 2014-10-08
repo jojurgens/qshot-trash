@@ -190,10 +190,10 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 	def inject(self, value):
 		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
-		try:
-			self.__debug('inject version: %s %s' % (value['code'], value['id']))
-		except:
-			self.__debug('inject version')
+##		try:
+##			self.__debug('inject version: %s %s' % (value['code'], value['id']))
+##		except:
+##			self.__debug('inject version')
 		self._rowSourceData['version_latest'] = value
 		#self.value = value
 		#self.set_data(value)
