@@ -23,6 +23,25 @@ import qshot.api.query_condition as query_condition
 # see bottom of file: count notes fail, subclassing query
 
 
+COLUMNS = {
+    'Version.id': m.Version.id,
+    'Version.code': m.Version.code,
+    'Version.projectname': m.Version.projectname,
+    'Version.project_id': m.Version.project_id,
+    'Version.step': m.Version.step,
+    'Version.status': m.Version.status,
+    'Version.newest': m.Version.newest,
+    'Version.take_id': m.Version.take_id,
+    'Version.oldest': m.Version.oldest,
+    'Version.days': m.Version.days,
+    'Version.path_base': m.Version.path_base,
+    'Version._thumbnail': m.Version._thumbnail,
+    'Version.missing_frameranges': m.Version.missing_frameranges,
+    'Version.days': m.Version.days,
+    'Version.size': m.Version.size,
+    'Version.length': m.Version.length
+}
+
 """ SO MUCH SHIT TO TEST AND DOCUMENT
 
 * fancyfilters
@@ -44,6 +63,7 @@ class QuerySet(object):
 	             joinedload = None,
 	             lazyload = None,
 	             columns = None,
+	             column_names = None,
 	             group_by = None,
 	             order_by = None,
 	             linked = None,
@@ -59,6 +79,9 @@ class QuerySet(object):
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
 		columns = columns or []
+		if column_names:
+			for col in column_names:
+				columns.append(COLUMNS[col])
 		if text_search:
 			import fnmatch
 			if fnmatch.fnmatch(text_search.replace('\n',' ').replace('  ',' ').strip(), 'select * id from * where *'):
@@ -408,6 +431,9 @@ class QuerySet(object):
 		if filters:
 			self.query = self.query.filter(*filters)
 		return self.query
+
+	def _columns_used_in_query_fix_this(self):
+		return self.args['columns']
 ##	q = query.query.join(Take.shots).filter(Shot.id.in_())
 
 

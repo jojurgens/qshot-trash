@@ -10,8 +10,6 @@ import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
 __critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
 
-
-
 """
 S:\pipeline\external\python\site-packages\sqlalchemy\sql\expression.py:1921:
 SAWarning: The IN-predicate on "Version.shot_id" was invoked with an empty
@@ -22,6 +20,10 @@ to evaluate. Consider alternative strategies for improved performance.
 """
 NO_VALUE = qshot.NO_VALUE
 
+def fancyfind(*args, **kwargs):
+	kwargs['return2'] = True
+	return find(*args, **kwargs)
+
 def find(entity_type,
          magic = None,
          fancyfilters = None,
@@ -30,6 +32,7 @@ def find(entity_type,
          linked = None,
 
          columns    = None,
+         column_names = None,
          group_by   = None,
          order_by   = None,
          joinedload = None,
@@ -60,6 +63,7 @@ def find(entity_type,
          load_id        = None,
          return_old      = None,
          return_new      = True,
+         return2         = None,
          return_query    = None,
          extract_results = None,
          extract_thumbnails = None,
@@ -75,7 +79,7 @@ def find(entity_type,
 
 	return_settings = {}
 	for k in ('load_id','return_old','return_new','return_query',
-	          'extract_results','extract_thumbnails'):
+	          'extract_results','extract_thumbnails','return2'):
 		return_settings[k] = locals().pop(k)
 
 	total_time = time.time()
@@ -110,8 +114,9 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'group_by',
-	          'order_by', 'exclude_omitted', 'joinedload', 'expressions', 'linked'):
+	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'column_names',
+	          'group_by', 'order_by', 'exclude_omitted', 'joinedload', 'expressions',
+	          'linked'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -155,7 +160,10 @@ def find(entity_type,
 
 				elif k in TABLE.columns()\
 				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
-					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
+					if isinstance(ARGS[k], (list,tuple)):
+						QUERY_ARGS['expressions'].append(getattr(TABLE, k).in_(ARGS.pop(k)))
+					else:
+						QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
 
@@ -212,7 +220,18 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 		if return_settings['return_old']:
 			return queryset.all()
 
-		elif return_settings['return_new']:
+		elif return_settings['return2'] :
+			return QueryResult2(queryset, initial_args, columns,
+			                   return_settings['load_id'],
+			                   return_settings['extract_thumbnails'])
+
+		elif return_settings['return_query']:
+			return queryset
+
+		elif return_settings['extract_results']:
+			return [rec.extract() for rec in _api_query]
+
+		elif return_settings['return_new'] or return_settings['return_new'] :
 			records = queryset.all()
 			if columns:
 				# When ``columns`` are specified, result is a named tuple; not a
@@ -248,8 +267,56 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 		    }
 			return result
 
-		elif return_settings['return_query']:
-			return queryset
+from UserList import UserList
+import qshot
+class QueryResult2(object):
+	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
+		self.load_id = load_id
+		self._initial_args = initial_args
+		self._queryset = queryset
+		#self._columns = columns
+		self._config = {'extract_thumbnails':extract_thumbnails}
+		self._timing = {'execute':0, 'extract':0}
 
-		elif return_settings['extract_results']:
-			return [rec.extract() for rec in _api_query]
+		self._data = None
+		self._records = None
+
+	def __getitem__(self, key):
+		if key == 'data':
+			return self.data
+		if key == 'records':
+			return self.records
+
+	@property
+	def data(self):
+		if not self._data:
+			self._data = self._get_data()
+		return self._data
+
+	def _get_data(self):
+		tm = time.time()
+		if self._queryset._columns_used_in_query_fix_this():
+			data = []
+			for rec in self.records:
+				data.append(rec.__dict__)
+				del(data[-1]['_labels'])
+		else:
+			data = [r.extract(extract_thumbnails=self._config['extract_thumbnails'])\
+			        for r in self.records]
+		self._timing['extract']	= time.time()-tm
+
+		return data
+
+	@property
+	def records(self):
+		if not self._records:
+			tm = time.time()
+			self._records = self._queryset.all()
+			self._timing['query']	= time.time()-tm
+		return self._records
+
+	def print_query(self):
+		self._queryset.print_()
+
+
+

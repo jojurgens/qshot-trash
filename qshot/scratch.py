@@ -257,9 +257,13 @@ def load_takes(self, projectname, filters, step, load_id):
 	                        load_id = load_id,
 	                        return_new = True)
 
-	data = result_takes['data']
-	for take in data:
+
+	result_takes = api.fancyfind('Take', filters, load_id = load_id)
+
+	for take in result_takes.data:
 		#for s in t['shots']:
+		take['_thumbnail'] = 'deferred'
+		#take['version_latest'] = 'deferred_load'
 		if take.get('shots'):
 			shoot_task = [t for t in take['shots'][0]['tasks'] \
 			              if t['step'] == 'shoot']
@@ -271,27 +275,22 @@ def load_takes(self, projectname, filters, step, load_id):
 				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 					take['Shot>'+k] = take['shots'][0][k]
 
-
-##	for d in data:
-##		d['_thumbnail'] = 'deferred'
-##		d['version_latest'] = 'deferred_load'
-
 	__tm_load_shot = time.time()
-	self._on_data_loaded(result_takes['data'],
+	self._on_data_loaded(result_takes.data,
 	                     emit_selection_changed=False,
 	                     caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
 
 	from qshot.sql.model import Version
-	columns = [Version.id, Version.code, Version.projectname, Version.project_id,
-	           Version.step, Version.status, Version.newest, Version.take_id,
-	           Version.oldest, Version.days, Version.path_base, Version._thumbnail,
-	           Version.missing_frameranges, Version.size, Version.length]
-	result_versions = api.find('Version',
-	                             fancyfilters = ['take_id', 'is',  [x['id'] for x in data]],
+	columns = ['Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
+	           'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
+	           'Version.oldest', 'Version.days', 'Version.path_base', 'Version._thumbnail',
+	           'Version.missing_frameranges', 'Version.size', 'Version.length']
+
+	result_versions = api.fancyfind('Version',
+	                             fancyfilters = ['take_id', 'is',  [x['id'] for x in result_takes.data]],
 	                             load_id = load_id,
-	                             return_new = True,
-	                             columns = columns)
+	                             column_names = columns)
 
 ##	shots_ids = []
 ##	for take in data:
@@ -299,7 +298,7 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	result_tasks
 
 	# inject versions
-	versions = dict((v['take_id'], v) for v in result_versions['data'])
+	versions = dict((v['take_id'], v) for v in result_versions.data)
 	self.inject_column('version_latest', versions, load_id=load_id)
 
 	# inject version thumbnails
@@ -317,13 +316,13 @@ def load_takes(self, projectname, filters, step, load_id):
 
 
 	SHIT = {
-	    'query take':      round(result_takes['time'],3),
-	    'query_versions':  round(result_versions['time'],3),
-	    'count versions':  result_versions['count'],
-	    'count takes':     result_takes['count'],
+	    'query take':      round(result_takes._timing['execute'],3),
+	    'query_versions':  round(result_versions._timing['execute'],3),
+	    #'count versions':  result_versions['count'],
+	    #'count takes':     result_takes['count'],
 	    'load_grid':       round(__tm_load_shot,3),
 	    'inject_versions': round(__tm_inject,3),
-##	    'process_events':  round(__tm_processEvents,3)
+	    #'process_events':  round(__tm_processEvents,3)
 	}
 
 
