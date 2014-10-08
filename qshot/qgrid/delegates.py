@@ -540,7 +540,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##				self.drawGradient(painter, option, index)
 
 		self.paintBackground(painter, option, index, drawTopGridLine=True,
-		                     alternatingRowColors=False, hover=False)
+		                     alternatingRowColors=False, hover=True)
 
 		if imageColumns:
 			if img and img not in self.pixmaps:

@@ -601,7 +601,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# hover
 		elif HOVER:
-			backgroundColor = self._CACHED_COLORS['rowHover']
+			# todo: id HtmlBoxDelegate
+			if 'HtmlBoxDelegate' in str(self):
+				backgroundColor = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+				return fontColor, backgroundColor
+			else:
+				backgroundColor = self._CACHED_COLORS['rowHover']
 			self.__colorWhere = 8
 
 		# user specified color
