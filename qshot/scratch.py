@@ -247,6 +247,9 @@ def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api.find as api
 	SHIT = {}
+	if isinstance(filters, dict):
+		# hmm, ShotDetails fancyfilters are wrongly formatted
+		filters['fancyfilters'].append(['status','is_not', 'planned'])
 	if QCONFIG.debug['reload_take_find']:
 		reload(api)
 

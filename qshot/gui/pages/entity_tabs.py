@@ -902,7 +902,8 @@ class LinkedTakesTab(EntityTab):
 				                             toolbar_module = None)
 
 	def load(self, data, LOAD_ID):
-		fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
+		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+		                ['status','is_not', 'planned']]
 		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 	def reload(self):
