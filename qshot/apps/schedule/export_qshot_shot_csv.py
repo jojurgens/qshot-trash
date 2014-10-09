@@ -18,11 +18,48 @@ from qshot.sql.model import Shot, User
 
 IGNORE_STEPS = ('render','sim') # set to () if ignore nothing
 """
-this no good rtight now
+this no good right now
 UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
 ## uncomment the next line if you DONt want to limit by date
 #UPDATED_AFTER = None
 """
+
+def bid_days_anim(shots):
+	for shot in shots:
+		frames = shot.cut_duration
+		for task in shot.tasks:
+			if task.step == 'anim':
+				frames_per_day = float(4 * 24) # seconds * frames
+				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
+				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
+
+			if task.step == 'anim':
+				frames_per_day = float(4 * 24) # seconds * frames
+				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
+				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
+				shot._BID_DAYS_ANIM = bid_days
+"""
+LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for å få tallet i dager
+ eks: 10 shots * 1,6 gir 16 timer / 7,5 gir BID DAYS: 2,13
+
+COMP genereres fra (antall shots i sekvensen * 1,2)/ 7,5
+ eks 10 shots * 1,2 gir 12 timer / 7,5 gir BID DAYS: 1,6
+"""
+def bid_days_light_comp():
+	for s in shots:
+		shots_by_seq.setdefault(s.seqname, [])
+		shots_by_seq[s.seqname].append(s)
+	for seqname, shots in shots_by_seq.items():
+		light_tasks = []
+		comp_tasks = []
+		for s in shots:
+			for t in s.tasks:
+				if t.step == 'light':
+					s._BID_DAYS_LIGHT = (len(shots) * 1.6) / 7
+				elif t.step=='comp':
+					s._BID_DAYS_COMP = (len(shots) * 1.2) / 7
+
+
 def qshot_2_ms():
 	##steps = ['layout','block','anim','light']
 	##Stepss = map(Step, steps)
@@ -44,7 +81,7 @@ def qshot_2_ms():
 			seqStepUsr_shots[key].setdefault(t.usernames, [])
 			seqStepUsr_shots[key][t.usernames].append(s)
 	tissefanten = sorted(seqStepUsr_shots.keys())
-
+	bid_days_anim(shots)
 	## fill gaps
 	##seq_step = {}
 	##for (seqname, step, usernames), shots in seqStepUsr_shots.items():
@@ -68,6 +105,7 @@ def qshot_2_ms():
 			shots = seqStepUsr_shots[key][user]
 
 			summed_status, all_statuses = _get_summed_status(shots, step)
+			bid_days = _get_summed_bid_days(shots, step)
 			if summed_status=='rdy':
 				summed_status, all_statuses = _get_summed_status(shots, step)
 			seconds = shots[0].sequence.seconds
@@ -97,6 +135,9 @@ def qshot_2_ms():
 				else:
 					username = ''
 				summed_status, all_statuses = _get_summed_status(shots, step)
+
+				# sum bid days
+				bid_days = _get_summed_bid_days(shots, step)
 
 				seconds = shots[0].sequence.seconds
 				lines.append('5003s-{seqname}({shot_ranges})_{step}\t{username}\t{seqname}\t{seconds}\t{step}\t{summed_status}\t{all_statuses}'.format(**locals()))
@@ -134,6 +175,28 @@ def qshot_2_ms():
 
 
 def _get_summed_status(shots, step):
+	step_tasks = []
+	all_statuses = ''
+	for s in shots:
+		step_task = [t for t in s.tasks if t.step==step]
+		if step_task:
+			step_tasks.append(step_task[0].status)
+	summed_status = list(set(step_tasks))
+	if not summed_status:
+		summed_status = 'n/a'
+	elif len(summed_status)==1:
+		summed_status = summed_status[0]
+	else:
+		summed_status = 'ip'
+		all_statuses = ' '.join(step_tasks)
+	if summed_status:
+		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses
+	else:
+		return '', all_statuses
+
+
+
+def _get_summed_bid_days(shots, step):
 	step_tasks = []
 	all_statuses = ''
 	for s in shots:

@@ -55,9 +55,9 @@ OMNIBAR = False
 ##
 ##OMNIBAR = False
 ##POPUPWIDGET = True
-
+POPUPWIDGET = True
 if __name__=='__main__':
-	POPUPWIDGET = True
+	POPUPWIDGET = False
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -104,7 +104,7 @@ class QLaunch(_base):
 		        'Qscripts Beta': [qicons.logos.maya,
 		                         r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_beta.bat"],
 		        'Qscripts Alpha': [qicons.logos.maya,
-		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_jj2.bat"],
+		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_jj.bat"],
 		        'No Scripts': [qicons.logos.maya,
 		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat"],
 		        }
@@ -154,6 +154,7 @@ class QLaunch(_base):
 		if OMNIBAR:
 			self._setup_omnibar()
 		self._setup_app_buttons()
+		self.b_tearoff.clicked.connect(self.tearoff)
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
@@ -256,24 +257,23 @@ QPushButton::pressed {
 		self.hide()
 
 	def show(self):
-
 		desktop = QtGui.QApplication.desktop()
 		geometry = desktop.screenGeometry(self.widget)
 		availableGeometry = desktop.availableGeometry(self)
 
-		if POPUPWIDGET:
-			w,h = 260, 410
+		if self._standalone:
+			w,h = 280, 410
 			self.resize(w,h)
-			self.move(availableGeometry.width()-262 ,
+			self.move(availableGeometry.width()-265 ,
 					  availableGeometry.height()-490)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		else:
-			w,h = 180, 410
+			w,h = 270, 410
 			if not OMNIBAR:
 				h = 10
 			self.resize(w,h)
 			self.move(availableGeometry.width()-270 ,
-					  availableGeometry.height()-470)
+					  availableGeometry.height()-490)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
 

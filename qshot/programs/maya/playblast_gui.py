@@ -51,6 +51,8 @@ class PlayblastGui():
 		    'head':            getFileInfo('head', 2),
 		    'tail':            getFileInfo('tail', 2),
 		}
+		if self.saved_settings['step'] == 'Test':
+			self.saved_settings['step'] = ''
 
 		if p.window('qPlayBlastOptions', ex=1):
 			p.deleteUI('qPlayBlastOptions')
@@ -62,8 +64,7 @@ class PlayblastGui():
                         ('',
 				         'Layout',
                          'Block                     ',
-                         'Anim',
-				         'Test'),
+                         'Anim'),
                         cc = self.onSetStep,
 				        default = self.saved_settings['step'],
                         ann = 'Select Playblast Quality')

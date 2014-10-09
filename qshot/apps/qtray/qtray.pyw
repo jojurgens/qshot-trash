@@ -220,7 +220,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		if die:
 			return qicons.qvistenIcons.qvisten_bw
 		if 'qshot-dev' in __file__.lower():
-			systray_icon = qicons.qvistenIcons.qvistenYellow
+			systray_icon = qicons.qvistenIcons.qvistenBlue
 		elif 'beta' in __file__:
 			systray_icon = qicons.qvistenIcons.qvistenYellow
 		elif 'qshot-dev' in __file__:

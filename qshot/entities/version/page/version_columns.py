@@ -58,8 +58,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('_html_summary_frames','Frames',  'str',  False,   {'html': True}),
 
 
-		    ('source_in',     'In',            'int',  False,   {'hidden': False}),
-		    ('source_out',    'Out',           'int',  False,   {'hidden': False}),
+		    ('source_in',     'In',            'int',  True,   {'hidden': False}),
+		    ('source_out',    'Out',           'int',  True,   {'hidden': False}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True}),
 		    ('length',        '',              'int',  False,   {'hidden': True}),
 
