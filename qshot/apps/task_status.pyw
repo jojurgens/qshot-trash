@@ -27,7 +27,7 @@ from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 
 
-def shotcount(ENTITY_TYPE, projectname, total_frames=None):
+def shotcount(entity_type, projectname, total_frames=None):
 
 	db = MySQLdb.connect(host = qsconfig.mysql_hostname,
 	                     port = qsconfig.mysql_port,
@@ -37,7 +37,7 @@ def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	# sqlalchemy fucks this up cause of SELECT... FROM Shot, Task
-	if ENTITY_TYPE=='Asset':
+	if entity_type=='Asset':
 		query = """SELECT Asset.id, Asset.type, Asset.code, Task.step, Task.status
 	           FROM Asset
 	           LEFT OUTER JOIN Task ON Asset.id = Task.Asset_id
@@ -78,7 +78,7 @@ def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 		data.setdefault(step, {})
 		data[step].setdefault(status, {'entities':[], 'frames':0})
 		data[step][status]['entities'].append(row)
-		if ENTITY_TYPE=='Shot':
+		if entity_type=='Shot':
 			if row['cut_duration']:
 				data[step][status]['frames'] += row['cut_duration']
 		found_tasks_on.append((step, row['id']))
@@ -92,10 +92,11 @@ def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 		for s in all_records:
 			if (step, s['id']) not in found_tasks_on:
 				stepdata['wtg']['entities'].append(s)
-				if ENTITY_TYPE == 'Shot':
-					stepdata['wtg']['frames'] += s['cut_duration']
+				if entity_type == 'Shot':
+					if s['cut_duration']:
+						stepdata['wtg']['frames'] += s['cut_duration']
 
-	if ENTITY_TYPE=='Shot':
+	if entity_type=='Shot':
 		if not total_frames:
 			total_frames = sum([s['cut_duration']
 				                for s in all_records if s['cut_duration']])
@@ -109,7 +110,7 @@ def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 				entry['sequences'] = sorted(set(seqs))
 				#seqs = map(seqnum, sorted(list(seqs)))
 
-	elif ENTITY_TYPE=='Asset':
+	elif entity_type=='Asset':
 		counts = {}
 		for step, by_status in data.items():
 			#frames = sum([x['frames'] for x in by_status.values()])
@@ -123,7 +124,7 @@ def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 				entry['asset_types'] = types
 
 
-	if ENTITY_TYPE=='Shot':
+	if entity_type=='Shot':
 		result = {
 		    'data': data,
 		    'looks_correct': all([c==counts.values()[0] for c in counts.values()]),
@@ -131,7 +132,7 @@ def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 		    'total_shots': total_shots,
 		    'total_frames': total_frames
 		}
-	elif ENTITY_TYPE=='Asset':
+	elif entity_type=='Asset':
 		result = {
 		    'data': data,
 		    'total_shots': total_shots,
@@ -165,7 +166,7 @@ class StatusGrid(Controller):
 		self.updateView(self._sourcedata, True)
 
 	def columns(self):
-		if ENTITY_TYPE=='Shot':
+		if self._entity_type=='Shot':
 			columns = [
 				#{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				{'name': 'code',                             'datatype': 'str', 'hidden': True},
@@ -273,23 +274,31 @@ class StatusGrid(Controller):
 		return grid_data
 
 
-class StatusWindow(MainWindow):
+class StatusWindow(QtGui.QWidget):
 	__version__ = 'sadasdasdasd'
 	_app_id = ('StatusWindow', str(__version__))
 	windowIcon = qicons.view.columnChart
 	#columns[1]['nicename']
 
 	def __init__(self, parent, entity_type, projectname):
+		super(StatusWindow, self).__init__(parent)
 		set_windows_app_id('TaskStatus')
 		self.DICT = self.__dict__
 		self._entity_type = entity_type
 		self._projectname = projectname
-		self.data = shotcount(entity_type, projectname)
+		self._built = False
 
-		super(StatusWindow, self).__init__(parent)
 		self.DICT = self.__dict__
 
-		self.setWindowTitle('Task Status - %s %ss' % (projectname.capitalize(), entity_type))
+	def showEvent(self, event):
+		super(StatusWindow, self).showEvent(event)
+		if not self._built:
+			self.parent().setCursor(Qt.BusyCursor)
+			self.data = shotcount(self._entity_type, self._projectname)
+			#self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
+			self.setupUi()
+			self._built = True
+			self.parent().setCursor(Qt.ArrowCursor)
 
 
 	def _add_spacer(self, parent, width=1, height=1, expanding=True):
@@ -299,10 +308,13 @@ class StatusWindow(MainWindow):
 		return spacer
 
 	def setupUi(self, *x):
-		self.centralwidget = QtGui.QWidget(self)
-		self.verticalLayout = QtGui.QVBoxLayout(self.centralwidget)
+		#self.mainLayout = QtGui.QVBoxLayout(self)
+		#self.centralwidget = QtGui.QWidget(self)
+		#self.mainLayout
+		self.verticalLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.verticalLayout)
 		self.gridParent = QtGui.QVBoxLayout()
-		self.setCentralWidget(self.centralwidget)
+		#self.setCentralWidget(self.centralwidget)
 
 		#self._data = self.get_data()
 
@@ -313,11 +325,11 @@ class StatusWindow(MainWindow):
 		                       self._app_id)
 
 		if GROUPING:
-			self.grid.VIEW.setGrouping('step')
+			self.grid.setGroupingNEW('step')
 			#self.grid.updateView(self.data) #.setGrouping('Task')
 
 		label_hbox = QtGui.QHBoxLayout()
-		if ENTITY_TYPE=='Shot':
+		if self._entity_type=='Shot':
 			fc_layout = self._build_assume_length(x)
 			label_hbox.addLayout(fc_layout)
 
@@ -354,7 +366,7 @@ class StatusWindow(MainWindow):
 		self.verticalLayout.addWidget(self.grid.views.boxView)
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
-		self.resize(600, 600)
+		#self.resize(600, 600)
 
 
 	def _build_assume_length(self, x):
@@ -389,7 +401,7 @@ class StatusWindow(MainWindow):
 	if SHOW_TEXT:
 		def show_text(self):
 			from qshot.qt.window import Dialog
-			text = shotcount(ENTITY_TYPE, self._projectname)['text']
+			text = shotcount(self._entity_type, self._projectname)['text']
 
 			win = Dialog(self, title='Updates', text='\n'.join(text),
 				         buttons=False,
@@ -430,20 +442,30 @@ class StatusWindow(MainWindow):
 
 
 if __name__=='__main__':
-	if len(sys.argv)>1:
-		ENTITY_TYPE = sys.argv[1]
-		PROJECTNAME = sys.argv[2]
-	else:
-		ENTITY_TYPE = 'Asset'
-		PROJECTNAME = 'knutsen'
+	app = QtGui.QApplication([])
+	window = MainWindow()
+	window._app_id = ('qshot', 'statusWindow')
+
+
+	tabWidget_project = QtGui.QTabWidget(window)
+	tabWidget_project.addTab(StatusWindow(tabWidget_project,
+	                                      entity_type='Shot',
+	                                      projectname='knutsen'), 'Knutsen Shots')
+	tabWidget_project.addTab(StatusWindow(tabWidget_project,
+	                                      entity_type='Asset',
+	                                      projectname='knutsen'), 'Knutsen Assets')
+	tabWidget_project.addTab(StatusWindow(tabWidget_project,
+	                                      entity_type='Shot',
+	                                      projectname='kongsberg_uae'), 'Kongsberg Shots')
+	tabWidget_project.addTab(StatusWindow(tabWidget_project,
+	                                      entity_type='Shot',
+	                                      projectname='solan2'), 'Solan Shots')
+	window.setCentralWidget(tabWidget_project)
+
 
 	#MailWindow.launch(dark=True)
-	app = QtGui.QApplication([])
-	StatusWindow.launch(entity_type=ENTITY_TYPE,
-	                  projectname=PROJECTNAME,
-	                  dark=1,
-	                  sysexit=True)
-	#ui = StatusWindow()
-	#ui.show()
-	#ui = show_pelle_status()
+	from qshot.qt.darkscheme import applyScheme
+	applyScheme(tabWidget_project)
+	window.resize(600,800)
+	window.show()
 	app.exec_()

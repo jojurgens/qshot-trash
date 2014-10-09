@@ -119,6 +119,23 @@ import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
 from qshot.projectpaths.assetpath import assetdir
 
+try:
+	import platform
+	version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
+	if version == (2,7,64):
+		sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
+	del(platform, version)
+except:
+	pass
+
+##if not any(['external/sqlalchemy' in x.replace('\\','/') for x in _sys.path]):
+##	if os.name=='nt':
+##		sys.path.insert(0, (ROOT_EXTERNAL+'/sqlalchemy').replace('/','\\'))
+##	else:
+##		sys.path.insert(0, (ROOT_EXTERNAL+'/sqlalchemy'))
+
+# ------------------------------------------------------------------------------
+
 def playlist():
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()

@@ -9,8 +9,10 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.icons as qicons
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
+import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.ui.launcher_ui as ui
 PYTHON = 'c:/python26/python.exe'
@@ -19,38 +21,43 @@ if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
 	PY_QSHOT = 'c:/python26/qvisten_pythons/qshot.exe'
 if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
 	PY_QTAKE = 'c:/python26/qvisten_pythons/qtake.exe'
-QSHOT = 'C:/qvisten_pipeline/qshot'
+
 QSHOT = qshot.ROOT
-#'C:/qvisten_pipeline/qshot-dev'
-
-def read_config():
-	tm = time.time()
-	try:
-		import yaml
-	except:
-		import qshot
-		sys.path.append(qshot.ROOT_EXTERNAL)
-		import yaml
-
-	try:
-		from yaml import CLoader as Loader, CDumper as Dumper
-	except ImportError:
-		from yaml import Loader, Dumper
-	pth = QSHOT+'/apps/qtray/paths.yml'
-	data = [x for x in yaml.load_all(Path(pth).read())]
-	print yaml, round(time.time()-tm, 3)
-	app_paths = {}
-	for k, v in data[0].items():
-		app, platform = k.split('_')
-		app_paths.setdefault(app, {})
-		app_paths[app][platform] = v
-	return app_paths
-
 OMNIBAR = False
-POPUPWIDGET = True
+#'C:/qvisten_pipeline/qshot-dev'
+##
+##import pprint
+##def read_config():
+##	tm = time.time()
+##	try:
+##		import yaml
+##	except:
+##		import qshot
+##		sys.path.append(qshot.ROOT_EXTERNAL)
+##		import yaml
+##
+##	try:
+##		from yaml import CLoader as Loader, CDumper as Dumper
+##	except ImportError:
+##		from yaml import Loader, Dumper
+##	pth = QSHOT+'/apps/qtray/paths.yml'
+##	data = [x for x in yaml.load_all(Path(pth).read())]
+##	print yaml, round(time.time()-tm, 3)
+##
+##	pprint.pprint(data)
+####	app_paths = {}
+####	for k, v in data[0].items():
+####		app, platform = k.split('_')
+####		app_paths.setdefault(app, {})
+####		app_paths[app][platform] = v
+####	return app_paths
+##read_config()
+##
+##OMNIBAR = False
+##POPUPWIDGET = True
 
 if __name__=='__main__':
-	POPUPWIDGET = False
+	POPUPWIDGET = True
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -67,7 +74,7 @@ class QLaunch(_base):
 		self.layout().setMargin(0)
 		self._standalone = standalone
 
-		self.paths = read_config()
+##		self.paths = read_config()
 		self.platform = 'win'
 		if POPUPWIDGET:
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
@@ -75,6 +82,41 @@ class QLaunch(_base):
 
 		self.setupUi(self)
 		self.layout().setMargin(0)
+
+		self.config = {
+		    'nuke': {
+		        'Nuke 7':  [qicons.logos.nuke7,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
+		        'NukeX 7': [qicons.logos.nuke7,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
+		        'Nuke 8':  [qicons.logos.nuke8,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
+		        'NukeX 8': [qicons.logos.nuke8,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']
+		        },
+		    'maya': {
+		        'Maya 2014': [qicons.logos.maya,
+		                      r'C:\Program Files\Autodesk\Maya2014\bin\maya.exe'],
+		        'Knutsen': [qicons.logos.maya,
+		                         r"N:\knutsen\maya2014_Knutsen.bat"],
+		        'Knutsen/Arnold': [qicons.logos.maya,
+		                         r"N:\knutsen\maya2014_Knutsen_with_License.bat"],
+		        'Qscripts Beta': [qicons.logos.maya,
+		                         r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_beta.bat"],
+		        'Qscripts Alpha': [qicons.logos.maya,
+		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_jj2.bat"],
+		        'No Scripts': [qicons.logos.maya,
+		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat"],
+		        }
+
+		}
+
+		settings = QtCore.QSettings('qscripts', 'qtray')
+		self.versions = {
+		    'nuke': settings.value('nuke', 'Nuke 7'),
+		    'maya': settings.value('maya', 'Maya 2014')
+		}
+
 
 		"""
 		palette = self.centralWidget().palette()
@@ -113,27 +155,85 @@ class QLaunch(_base):
 			self._setup_omnibar()
 		self._setup_app_buttons()
 
-		menu = QtGui.QMenu(self)
-		menu.addAction(self.actionNuke_7)
-		menu.addAction(self.actionNuke_x_7)
-		menu.addAction(self.actionNuke_8)
-		menu.addAction(self.actionNuke_x_8)
-		self.ll_nuk.addAction(self.actionNuke_x_8)
-		self.ll_nuk.setMenu(menu)
-		self.b_tearoff.clicked.connect(self.tearoff)
+		# nuke
+		self.menu_nuke = QtGui.QMenu(self)
+		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8']:
+			icon, path = self.config['nuke'][version]
+			action = qth.makeAction(self.menu_nuke, version, icon=icon)
+			action.triggered[bool].connect(lambda x, v=version: \
+			                               self.set_app_version('nuke', v))
+		self.set_app_version('nuke', self.versions['nuke'])
+		self.l_nuke.setMenu(self.menu_nuke)
+
+
+		# maya
+		self.menu_maya = QtGui.QMenu(self)
+		for version in ['Maya 2014', 'Knutsen', 'Knutsen/Arnold',
+		                'Qscripts Beta', 'Qscripts Alpha', 'No Scripts']:
+			icon, path = self.config['maya'][version]
+			action = qth.makeAction(self.menu_maya, version, icon=icon)
+			action.triggered[bool].connect(lambda x, v=version: \
+			                               self.set_app_version('maya', v))
+		self.set_app_version('maya', self.versions['maya'])
+		self.l_maya.setMenu(self.menu_maya)
+
+
+	def set_app_version(self, what, version=None):
+		if what == 'nuke':
+			self.versions['nuke'] = version
+			settings = QtCore.QSettings('qscripts', 'qtray')
+			settings.setValue('nuke', version)
+			self.b_nuke.setIcon(self.config['nuke'][version][0].getQIcon())
+			self.l_nuke.setText(version)
+		if what == 'maya':
+			self.versions['maya'] = version
+			settings = QtCore.QSettings('qscripts', 'qtray')
+			settings.setValue('maya', version)
+			self.b_maya.setIcon(self.config['maya'][version][0].getQIcon())
+			if version == 'Maya 2014':
+				self.l_maya2.setText('')
+			else:
+				self.l_maya2.setText(version)
+
+
+	def _launch_nuke(self, *x):
+		version = self.versions['nuke']
+		puke = self.config['nuke'][version]
+		os.startfile(puke[version][1])
+		if not self._standalone:
+			self.hide()
+
+
+	def _launch_maya(self, *x):
+		version = self.versions['maya']
+		puke = self.config['maya'][version]
+		print puke[1]
+		os.startfile(puke[1])
+		if not self._standalone:
+			self.hide()
+
+
+	def _launch_nuke(self, *x):
+		version = self.versions['nuke']
+		puke = {
+		    'Nuke 7':  [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
+		    'NukeX 7': [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
+		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
+		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
+		os.startfile(puke[version][1])
+		if not self._standalone:
+			self.hide()
 
 	def _setup_app_buttons(self):
-			for thing in ('qshot','qtake','status',
-					      'moviedrop', 'create_project', 'qsubmit',
-					      'maya', 'maya_knutsen',
-					      'rv','hiero', 'dragonframe',
-					      'nuke7', 'nuke8'):
-				try:
-					button = getattr(self, 'b_'+thing)
-					func   = getattr(self, '_launch_'+thing)
-					print thing, button, func
-					button.clicked.connect(func)
-					button.setStyleSheet("""
+		for thing in ('qshot','qtake','status',
+	                  'moviedrop', 'create_project', 'qsubmit',
+	                  'maya', 'rv', 'nuke'):
+			try:
+				button = getattr(self, 'b_'+thing)
+				func   = getattr(self, '_launch_'+thing)
+				print thing, button, func
+				button.clicked.connect(func)
+				button.setStyleSheet("""
 QPushButton {
    padding: 5px;
 }
@@ -145,9 +245,9 @@ QPushButton::pressed {
    border: 1px solid lightBlue;
    background-color:rgb(90,90,90)
 }""")
-				except:
-					#print 'Fail:', thing
-					pass
+			except Exception as err:
+				print 'Fail:', thing, err
+				pass
 
 	def tearoff(self, *x):
 		#self.setWindowFlags(QtCore.Qt.Window)
@@ -162,18 +262,18 @@ QPushButton::pressed {
 		availableGeometry = desktop.availableGeometry(self)
 
 		if POPUPWIDGET:
-			w,h = 350, 520
+			w,h = 260, 410
 			self.resize(w,h)
-			self.move(availableGeometry.width()-self.width()-4,
-			          availableGeometry.height()-self.height())
+			self.move(availableGeometry.width()-262 ,
+					  availableGeometry.height()-490)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		else:
 			w,h = 180, 410
 			if not OMNIBAR:
 				h = 10
 			self.resize(w,h)
-			self.move(availableGeometry.width()-w ,
-					  availableGeometry.height()-249)
+			self.move(availableGeometry.width()-270 ,
+					  availableGeometry.height()-470)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
 
@@ -234,10 +334,6 @@ QPushButton::pressed {
 		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
 		if not self._standalone: self.hide()
 
-	def _launch_maya(self, *x):
-		os.startfile(r"C:/Program Files/Autodesk/Maya2014/bin/maya.exe")
-		if not self._standalone: self.hide()
-
 	def _launch_hiero(self, *x):
 		os.startfile(r"C:/Program Files/The Foundry/Hiero1.8v1/hiero.exe")
 		if not self._standalone: self.hide()
@@ -250,14 +346,6 @@ QPushButton::pressed {
 		os.startfile(r"N:/knutsen/maya2014_Knutsen.bat")
 		if not self._standalone: self.hide()
 
-	def _launch_nuke7(self, *x):
-		os.startfile(r"C:/Program Files/Nuke7.0v4/Nuke7.0.exe")
-		if not self._standalone: self.hide()
-
-	def _launch_nuke8(self, *x):
-		os.startfile(r"D:/Program Files/Nuke8.0v3/Nuke8.0.exe")
-		if not self._standalone: self.hide()
-
 	def _launch_dragonframe(self, *x):
 		os.startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
 		if not self._standalone: self.hide()
@@ -268,7 +356,7 @@ if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	#widget = QtGui.QWidget()
-	window = QLaunch(standalone=False)
+	window = QLaunch(standalone=POPUPWIDGET)
 	#layout = QtGui.QHBoxLayout(widget)
 	#layout.addWidget(window)
 	window.show()

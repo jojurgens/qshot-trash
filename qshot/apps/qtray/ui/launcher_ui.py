@@ -293,31 +293,6 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_13.addWidget(self.label_13)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_13)
-		self.verticalLayout_17 = QtGui.QVBoxLayout()
-		self.verticalLayout_17.setObjectName(_fromUtf8("verticalLayout_17"))
-
-		self.b_status = QtGui.QPushButton(self.widget_2)
-		self.b_status.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_status.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.b_status.setText(_fromUtf8(""))
-		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/bar-chart-5-xxl.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_status.setIcon(icon6)
-		self.b_status.setIconSize(QtCore.QSize(64, 64))
-		self.b_status.setFlat(True)
-		self.b_status.setObjectName(_fromUtf8("b_status"))
-
-		self.verticalLayout_17.addWidget(self.b_status)
-		self.label_16 = QtGui.QLabel(self.widget_2)
-		self.label_16.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_16.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_16.setAlignment(QtCore.Qt.AlignCenter)
-		self.label_16.setObjectName(_fromUtf8("label_16"))
-
-		self.verticalLayout_17.addWidget(self.label_16)
-		self.horizontalLayout_4.addLayout(self.verticalLayout_17)
 		self.verticalLayout_14 = QtGui.QVBoxLayout()
 		self.verticalLayout_14.setObjectName(_fromUtf8("verticalLayout_14"))
 
@@ -327,9 +302,9 @@ class Ui_MainWindow(object):
 "    border: 1px transparent;\n"
 " }"))
 		self.b_qsubmit.setText(_fromUtf8(""))
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/render.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qsubmit.setIcon(icon7)
+		icon6 = QtGui.QIcon()
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/render.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_qsubmit.setIcon(icon6)
 		self.b_qsubmit.setIconSize(QtCore.QSize(64, 64))
 		self.b_qsubmit.setFlat(True)
 		self.b_qsubmit.setObjectName(_fromUtf8("b_qsubmit"))
@@ -350,31 +325,6 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.setSpacing(12)
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
-		self.verticalLayout_15 = QtGui.QVBoxLayout()
-		self.verticalLayout_15.setObjectName(_fromUtf8("verticalLayout_15"))
-
-		self.b_create_project = QtGui.QPushButton(self.widget_2)
-		self.b_create_project.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_create_project.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.b_create_project.setText(_fromUtf8(""))
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/project.PNG")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_create_project.setIcon(icon8)
-		self.b_create_project.setIconSize(QtCore.QSize(64, 64))
-		self.b_create_project.setFlat(True)
-		self.b_create_project.setObjectName(_fromUtf8("b_create_project"))
-
-		self.verticalLayout_15.addWidget(self.b_create_project)
-		self.label_15 = QtGui.QLabel(self.widget_2)
-		self.label_15.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_15.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_15.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
-		self.label_15.setObjectName(_fromUtf8("label_15"))
-
-		self.verticalLayout_15.addWidget(self.label_15)
-		self.horizontalLayout_5.addLayout(self.verticalLayout_15)
 		self.verticalLayout_12 = QtGui.QVBoxLayout()
 		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
@@ -384,9 +334,9 @@ class Ui_MainWindow(object):
 "    border: 1px transparent;\n"
 " }"))
 		self.b_qtake.setText(_fromUtf8(""))
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/camera.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qtake.setIcon(icon9)
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/camera.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_qtake.setIcon(icon7)
 		self.b_qtake.setIconSize(QtCore.QSize(64, 64))
 		self.b_qtake.setFlat(True)
 		self.b_qtake.setObjectName(_fromUtf8("b_qtake"))
@@ -400,6 +350,56 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_12.addWidget(self.label_12)
 		self.horizontalLayout_5.addLayout(self.verticalLayout_12)
+		self.verticalLayout_17 = QtGui.QVBoxLayout()
+		self.verticalLayout_17.setObjectName(_fromUtf8("verticalLayout_17"))
+
+		self.b_status = QtGui.QPushButton(self.widget_2)
+		self.b_status.setMaximumSize(QtCore.QSize(64, 64))
+		self.b_status.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
+"    border: 1px transparent;\n"
+" }"))
+		self.b_status.setText(_fromUtf8(""))
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/bar-chart-5-xxl.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_status.setIcon(icon8)
+		self.b_status.setIconSize(QtCore.QSize(64, 64))
+		self.b_status.setFlat(True)
+		self.b_status.setObjectName(_fromUtf8("b_status"))
+
+		self.verticalLayout_17.addWidget(self.b_status)
+		self.label_16 = QtGui.QLabel(self.widget_2)
+		self.label_16.setMinimumSize(QtCore.QSize(0, 25))
+		self.label_16.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.label_16.setAlignment(QtCore.Qt.AlignCenter)
+		self.label_16.setObjectName(_fromUtf8("label_16"))
+
+		self.verticalLayout_17.addWidget(self.label_16)
+		self.horizontalLayout_5.addLayout(self.verticalLayout_17)
+		self.verticalLayout_15 = QtGui.QVBoxLayout()
+		self.verticalLayout_15.setObjectName(_fromUtf8("verticalLayout_15"))
+
+		self.b_create_project = QtGui.QPushButton(self.widget_2)
+		self.b_create_project.setMaximumSize(QtCore.QSize(64, 64))
+		self.b_create_project.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
+"    border: 1px transparent;\n"
+" }"))
+		self.b_create_project.setText(_fromUtf8(""))
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/tools.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_create_project.setIcon(icon9)
+		self.b_create_project.setIconSize(QtCore.QSize(64, 64))
+		self.b_create_project.setFlat(True)
+		self.b_create_project.setObjectName(_fromUtf8("b_create_project"))
+
+		self.verticalLayout_15.addWidget(self.b_create_project)
+		self.label_15 = QtGui.QLabel(self.widget_2)
+		self.label_15.setMinimumSize(QtCore.QSize(0, 25))
+		self.label_15.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.label_15.setAlignment(QtCore.Qt.AlignCenter)
+		self.label_15.setObjectName(_fromUtf8("label_15"))
+
+		self.verticalLayout_15.addWidget(self.label_15)
+		self.horizontalLayout_5.addLayout(self.verticalLayout_15)
 		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem4)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_5)
@@ -413,8 +413,9 @@ class Ui_MainWindow(object):
 		self.horizontalLayout.setSpacing(12)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.verticalLayout = QtGui.QVBoxLayout()
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+		self.verticalLayout_2 = QtGui.QVBoxLayout()
+		self.verticalLayout_2.setSpacing(0)
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.b_maya = QtGui.QPushButton(self.widget_2)
 		self.b_maya.setMaximumSize(QtCore.QSize(64, 64))
@@ -429,63 +430,27 @@ class Ui_MainWindow(object):
 		self.b_maya.setFlat(True)
 		self.b_maya.setObjectName(_fromUtf8("b_maya"))
 
-		self.verticalLayout.addWidget(self.b_maya)
-		self.label = QtGui.QLabel(self.widget_2)
-		self.label.setMinimumSize(QtCore.QSize(0, 25))
-		self.label.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label.setAlignment(QtCore.Qt.AlignCenter)
-		self.label.setObjectName(_fromUtf8("label"))
-
-		self.verticalLayout.addWidget(self.label)
-		self.horizontalLayout.addLayout(self.verticalLayout)
-		self.verticalLayout_2 = QtGui.QVBoxLayout()
-		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
-
-		self.b_maya_knutsen = QtGui.QPushButton(self.widget_2)
-		self.b_maya_knutsen.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_maya_knutsen.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
+		self.verticalLayout_2.addWidget(self.b_maya)
+		self.l_maya = QtGui.QPushButton(self.widget_2)
+		self.l_maya.setMaximumSize(QtCore.QSize(65, 18))
+		self.l_maya.setStyleSheet(_fromUtf8("QPushButton{\n"
+"    color:white;\n"
+" }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.b_maya_knutsen.setText(_fromUtf8(""))
-		self.b_maya_knutsen.setIcon(icon10)
-		self.b_maya_knutsen.setIconSize(QtCore.QSize(64, 64))
-		self.b_maya_knutsen.setFlat(True)
-		self.b_maya_knutsen.setObjectName(_fromUtf8("b_maya_knutsen"))
+		self.l_maya.setFlat(True)
+		self.l_maya.setObjectName(_fromUtf8("l_maya"))
 
-		self.verticalLayout_2.addWidget(self.b_maya_knutsen)
-		self.label_2 = QtGui.QLabel(self.widget_2)
-		self.label_2.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_2.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_2.setAlignment(QtCore.Qt.AlignCenter)
-		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.verticalLayout_2.addWidget(self.l_maya)
+		self.l_maya2 = QtGui.QLabel(self.widget_2)
+		self.l_maya2.setMaximumSize(QtCore.QSize(16777215, 13))
+		self.l_maya2.setStyleSheet(_fromUtf8("color:gray"))
+		self.l_maya2.setText(_fromUtf8(""))
+		self.l_maya2.setAlignment(QtCore.Qt.AlignCenter)
+		self.l_maya2.setObjectName(_fromUtf8("l_maya2"))
 
-		self.verticalLayout_2.addWidget(self.label_2)
+		self.verticalLayout_2.addWidget(self.l_maya2)
 		self.horizontalLayout.addLayout(self.verticalLayout_2)
-		self.verticalLayout_19 = QtGui.QVBoxLayout()
-		self.verticalLayout_19.setObjectName(_fromUtf8("verticalLayout_19"))
-
-		self.b_qube = QtGui.QPushButton(self.widget_2)
-		self.b_qube.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_qube.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.b_qube.setText(_fromUtf8(""))
-		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/qube.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qube.setIcon(icon11)
-		self.b_qube.setIconSize(QtCore.QSize(64, 64))
-		self.b_qube.setFlat(True)
-		self.b_qube.setObjectName(_fromUtf8("b_qube"))
-
-		self.verticalLayout_19.addWidget(self.b_qube)
-		self.label_17 = QtGui.QLabel(self.widget_2)
-		self.label_17.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_17.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_17.setAlignment(QtCore.Qt.AlignCenter)
-		self.label_17.setObjectName(_fromUtf8("label_17"))
-
-		self.verticalLayout_19.addWidget(self.label_17)
-		self.horizontalLayout.addLayout(self.verticalLayout_19)
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
@@ -495,15 +460,16 @@ class Ui_MainWindow(object):
 "    border: 1px transparent;\n"
 " }"))
 		self.b_rv.setText(_fromUtf8(""))
-		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/rv-127x111.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_rv.setIcon(icon12)
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/rv-127x111.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_rv.setIcon(icon11)
 		self.b_rv.setIconSize(QtCore.QSize(64, 64))
 		self.b_rv.setFlat(True)
 		self.b_rv.setObjectName(_fromUtf8("b_rv"))
 
 		self.verticalLayout_4.addWidget(self.b_rv)
 		self.ll_nuk_3 = QtGui.QPushButton(self.widget_2)
+		self.ll_nuk_3.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.ll_nuk_3.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
@@ -513,223 +479,53 @@ class Ui_MainWindow(object):
 		self.ll_nuk_3.setObjectName(_fromUtf8("ll_nuk_3"))
 
 		self.verticalLayout_4.addWidget(self.ll_nuk_3)
+		self.label_2 = QtGui.QLabel(self.widget_2)
+		self.label_2.setMaximumSize(QtCore.QSize(16777215, 9))
+		self.label_2.setText(_fromUtf8(""))
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+
+		self.verticalLayout_4.addWidget(self.label_2)
 		self.horizontalLayout.addLayout(self.verticalLayout_4)
-		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem5)
-		self.verticalLayout_16.addLayout(self.horizontalLayout)
-		self.line_2 = QtGui.QFrame(self.widget_2)
-		self.line_2.setFrameShape(QtGui.QFrame.HLine)
-		self.line_2.setFrameShadow(QtGui.QFrame.Sunken)
-		self.line_2.setObjectName(_fromUtf8("line_2"))
-
-		self.verticalLayout_16.addWidget(self.line_2)
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setSpacing(12)
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-
-		self.verticalLayout_21 = QtGui.QVBoxLayout()
-		self.verticalLayout_21.setObjectName(_fromUtf8("verticalLayout_21"))
-
-		self.b_qube_2 = QtGui.QPushButton(self.widget_2)
-		self.b_qube_2.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_qube_2.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.b_qube_2.setText(_fromUtf8(""))
-		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/zbrush.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qube_2.setIcon(icon13)
-		self.b_qube_2.setIconSize(QtCore.QSize(64, 64))
-		self.b_qube_2.setFlat(True)
-		self.b_qube_2.setObjectName(_fromUtf8("b_qube_2"))
-
-		self.verticalLayout_21.addWidget(self.b_qube_2)
-		self.label_18 = QtGui.QLabel(self.widget_2)
-		self.label_18.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_18.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_18.setAlignment(QtCore.Qt.AlignCenter)
-		self.label_18.setObjectName(_fromUtf8("label_18"))
-
-		self.verticalLayout_21.addWidget(self.label_18)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_21)
-		self.verticalLayout_20 = QtGui.QVBoxLayout()
-		self.verticalLayout_20.setObjectName(_fromUtf8("verticalLayout_20"))
-
-		self.b_dragonframe = QtGui.QPushButton(self.widget_2)
-		self.b_dragonframe.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_dragonframe.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.b_dragonframe.setText(_fromUtf8(""))
-		icon14 = QtGui.QIcon()
-		icon14.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/mari.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_dragonframe.setIcon(icon14)
-		self.b_dragonframe.setIconSize(QtCore.QSize(64, 64))
-		self.b_dragonframe.setFlat(True)
-		self.b_dragonframe.setObjectName(_fromUtf8("b_dragonframe"))
-
-		self.verticalLayout_20.addWidget(self.b_dragonframe)
-		self.ll_nuk_4 = QtGui.QPushButton(self.widget_2)
-		self.ll_nuk_4.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:white;\n"
-" }QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.ll_nuk_4.setFlat(True)
-		self.ll_nuk_4.setObjectName(_fromUtf8("ll_nuk_4"))
-
-		self.verticalLayout_20.addWidget(self.ll_nuk_4)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_20)
 		self.verticalLayout_9 = QtGui.QVBoxLayout()
 		self.verticalLayout_9.setObjectName(_fromUtf8("verticalLayout_9"))
 
-		self.b_nuke7 = QtGui.QPushButton(self.widget_2)
-		self.b_nuke7.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_nuke7.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
+		self.b_nuke = QtGui.QPushButton(self.widget_2)
+		self.b_nuke.setMaximumSize(QtCore.QSize(64, 64))
+		self.b_nuke.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.b_nuke7.setText(_fromUtf8(""))
-		icon15 = QtGui.QIcon()
-		icon15.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/nuke7.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_nuke7.setIcon(icon15)
-		self.b_nuke7.setIconSize(QtCore.QSize(64, 64))
-		self.b_nuke7.setFlat(True)
-		self.b_nuke7.setObjectName(_fromUtf8("b_nuke7"))
+		self.b_nuke.setText(_fromUtf8(""))
+		icon12 = QtGui.QIcon()
+		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/nuke7.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_nuke.setIcon(icon12)
+		self.b_nuke.setIconSize(QtCore.QSize(64, 64))
+		self.b_nuke.setFlat(True)
+		self.b_nuke.setObjectName(_fromUtf8("b_nuke"))
 
-		self.verticalLayout_9.addWidget(self.b_nuke7)
-		self.ll_nuk = QtGui.QPushButton(self.widget_2)
-		self.ll_nuk.setMaximumSize(QtCore.QSize(65, 16777215))
-		self.ll_nuk.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.verticalLayout_9.addWidget(self.b_nuke)
+		self.l_nuke = QtGui.QPushButton(self.widget_2)
+		self.l_nuke.setMaximumSize(QtCore.QSize(65, 18))
+		self.l_nuke.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.ll_nuk.setFlat(True)
-		self.ll_nuk.setObjectName(_fromUtf8("ll_nuk"))
+		self.l_nuke.setFlat(True)
+		self.l_nuke.setObjectName(_fromUtf8("l_nuke"))
 
-		self.verticalLayout_9.addWidget(self.ll_nuk)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_9)
-		self.verticalLayout_8 = QtGui.QVBoxLayout()
-		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
+		self.verticalLayout_9.addWidget(self.l_nuke)
+		self.label_3 = QtGui.QLabel(self.widget_2)
+		self.label_3.setMaximumSize(QtCore.QSize(16777215, 9))
+		self.label_3.setText(_fromUtf8(""))
+		self.label_3.setObjectName(_fromUtf8("label_3"))
 
-		self.b_hiero = QtGui.QPushButton(self.widget_2)
-		self.b_hiero.setMaximumSize(QtCore.QSize(64, 64))
-		self.b_hiero.setStyleSheet(_fromUtf8("QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.b_hiero.setText(_fromUtf8(""))
-		icon16 = QtGui.QIcon()
-		icon16.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/hiero.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_hiero.setIcon(icon16)
-		self.b_hiero.setIconSize(QtCore.QSize(64, 64))
-		self.b_hiero.setFlat(True)
-		self.b_hiero.setObjectName(_fromUtf8("b_hiero"))
-
-		self.verticalLayout_8.addWidget(self.b_hiero)
-		self.ll_nuk_2 = QtGui.QPushButton(self.widget_2)
-		self.ll_nuk_2.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:white;\n"
-" }QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.ll_nuk_2.setFlat(True)
-		self.ll_nuk_2.setObjectName(_fromUtf8("ll_nuk_2"))
-
-		self.verticalLayout_8.addWidget(self.ll_nuk_2)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_8)
-		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem6)
-		self.verticalLayout_16.addLayout(self.horizontalLayout_2)
+		self.verticalLayout_9.addWidget(self.label_3)
+		self.horizontalLayout.addLayout(self.verticalLayout_9)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem5)
+		self.verticalLayout_16.addLayout(self.horizontalLayout)
 		self.verticalLayout_18.addWidget(self.widget_2)
-		self.widget_3 = QtGui.QWidget(self.centralwidget)
-		self.widget_3.setMaximumSize(QtCore.QSize(16777215, 35))
-		self.widget_3.setStyleSheet(_fromUtf8("background-color:rgb(55,55,55)"))
-		self.widget_3.setObjectName(_fromUtf8("widget_3"))
-
-		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.widget_3)
-		self.horizontalLayout_6.setMargin(0)
-		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
-
-		self.pushButton = QtGui.QPushButton(self.widget_3)
-		self.pushButton.setMaximumSize(QtCore.QSize(59, 16777215))
-		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Trebuchet MS"))
-		font.setPointSize(10)
-		font.setWeight(75)
-		font.setBold(True)
-		self.pushButton.setFont(font)
-		self.pushButton.setStyleSheet(_fromUtf8("color: orange"))
-		self.pushButton.setFlat(True)
-		self.pushButton.setObjectName(_fromUtf8("pushButton"))
-
-		self.horizontalLayout_6.addWidget(self.pushButton)
-		self.pushButton_2 = QtGui.QPushButton(self.widget_3)
-		self.pushButton_2.setMaximumSize(QtCore.QSize(59, 16777215))
-		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Trebuchet MS"))
-		font.setPointSize(10)
-		font.setWeight(75)
-		font.setBold(True)
-		self.pushButton_2.setFont(font)
-		self.pushButton_2.setStyleSheet(_fromUtf8("color: rgb(225, 225, 225)"))
-		self.pushButton_2.setFlat(True)
-		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
-
-		self.horizontalLayout_6.addWidget(self.pushButton_2)
-		self.pushButton_3 = QtGui.QPushButton(self.widget_3)
-		self.pushButton_3.setMaximumSize(QtCore.QSize(59, 16777215))
-		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Trebuchet MS"))
-		font.setPointSize(10)
-		font.setWeight(75)
-		font.setBold(True)
-		self.pushButton_3.setFont(font)
-		self.pushButton_3.setStyleSheet(_fromUtf8("color: rgb(225, 225, 225)"))
-		self.pushButton_3.setFlat(True)
-		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
-
-		self.horizontalLayout_6.addWidget(self.pushButton_3)
-		self.pushButton_5 = QtGui.QPushButton(self.widget_3)
-		self.pushButton_5.setMaximumSize(QtCore.QSize(59, 16777215))
-		font = QtGui.QFont()
-		font.setFamily(_fromUtf8("Trebuchet MS"))
-		font.setPointSize(10)
-		font.setWeight(75)
-		font.setBold(True)
-		self.pushButton_5.setFont(font)
-		self.pushButton_5.setStyleSheet(_fromUtf8("color: rgb(225, 225, 225)"))
-		self.pushButton_5.setFlat(True)
-		self.pushButton_5.setObjectName(_fromUtf8("pushButton_5"))
-
-		self.horizontalLayout_6.addWidget(self.pushButton_5)
-		self.verticalLayout_18.addWidget(self.widget_3)
 		MainWindow.setCentralWidget(self.centralwidget)
-		self.actionNuke_7 = QtGui.QAction(MainWindow)
-		self.actionNuke_7.setIcon(icon15)
-		self.actionNuke_7.setObjectName(_fromUtf8("actionNuke_7"))
-
-		self.actionNuke_x_7 = QtGui.QAction(MainWindow)
-		self.actionNuke_x_7.setIcon(icon15)
-		self.actionNuke_x_7.setObjectName(_fromUtf8("actionNuke_x_7"))
-
-		self.actionNuke_8 = QtGui.QAction(MainWindow)
-		icon17 = QtGui.QIcon()
-		icon17.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/nuke8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionNuke_8.setIcon(icon17)
-		self.actionNuke_8.setObjectName(_fromUtf8("actionNuke_8"))
-
-		self.actionNuke_x_8 = QtGui.QAction(MainWindow)
-		self.actionNuke_x_8.setIcon(icon17)
-		self.actionNuke_x_8.setObjectName(_fromUtf8("actionNuke_x_8"))
-
-		self.actionHiero = QtGui.QAction(MainWindow)
-		self.actionHiero.setIcon(icon16)
-		self.actionHiero.setObjectName(_fromUtf8("actionHiero"))
-
-		self.actionHieroPlayer = QtGui.QAction(MainWindow)
-		self.actionHieroPlayer.setIcon(icon16)
-		self.actionHieroPlayer.setObjectName(_fromUtf8("actionHieroPlayer"))
-
 
 		self.retranslateUi(MainWindow)
 		QtCore.QObject.connect(self.b_close, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.hide)
@@ -740,28 +536,13 @@ class Ui_MainWindow(object):
 		self.l_qlaunch.setText(QtGui.QApplication.translate("MainWindow", "QLaunch", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_11.setText(QtGui.QApplication.translate("MainWindow", "Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_13.setText(QtGui.QApplication.translate("MainWindow", "MovieDrop", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_16.setText(QtGui.QApplication.translate("MainWindow", "Status", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_14.setText(QtGui.QApplication.translate("MainWindow", "Qsubmit", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_15.setText(QtGui.QApplication.translate("MainWindow", "Create Project", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_12.setText(QtGui.QApplication.translate("MainWindow", "Qtake", None, QtGui.QApplication.UnicodeUTF8))
-		self.label.setText(QtGui.QApplication.translate("MainWindow", "Maya 2014", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("MainWindow", "Maya Knutsen", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_17.setText(QtGui.QApplication.translate("MainWindow", "Qube", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_16.setText(QtGui.QApplication.translate("MainWindow", "Status", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_15.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
+		self.l_maya.setText(QtGui.QApplication.translate("MainWindow", "Maya", None, QtGui.QApplication.UnicodeUTF8))
 		self.ll_nuk_3.setText(QtGui.QApplication.translate("MainWindow", "Rv", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_18.setText(QtGui.QApplication.translate("MainWindow", "Zbrush", None, QtGui.QApplication.UnicodeUTF8))
-		self.ll_nuk_4.setText(QtGui.QApplication.translate("MainWindow", "Mari", None, QtGui.QApplication.UnicodeUTF8))
-		self.ll_nuk.setText(QtGui.QApplication.translate("MainWindow", "Nuke", None, QtGui.QApplication.UnicodeUTF8))
-		self.ll_nuk_2.setText(QtGui.QApplication.translate("MainWindow", "Hiero", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton.setText(QtGui.QApplication.translate("MainWindow", "Apps", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_2.setText(QtGui.QApplication.translate("MainWindow", "Projects", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_3.setText(QtGui.QApplication.translate("MainWindow", "Knutsen", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_5.setText(QtGui.QApplication.translate("MainWindow", "Solan", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionNuke_7.setText(QtGui.QApplication.translate("MainWindow", "Nuke 7", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionNuke_x_7.setText(QtGui.QApplication.translate("MainWindow", "Nuke X 7", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionNuke_8.setText(QtGui.QApplication.translate("MainWindow", "Nuke 8", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionNuke_x_8.setText(QtGui.QApplication.translate("MainWindow", "Nuke X 8", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionHiero.setText(QtGui.QApplication.translate("MainWindow", "Hiero", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionHieroPlayer.setText(QtGui.QApplication.translate("MainWindow", "HieroPlayer", None, QtGui.QApplication.UnicodeUTF8))
+		self.l_nuke.setText(QtGui.QApplication.translate("MainWindow", "Nuke", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.widgets.filmstrip import FilmStripButton
 

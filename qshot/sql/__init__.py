@@ -5,6 +5,8 @@ if 'Maya2014' in sys.executable:
 		sys.path.insert(0, r'C:\Users\joju\SkyDrive\python\site-packages-py27-64')
 	else:
 		sys.path.insert(0, r'S:\pipeline\external\python\site-packages-py27-64')
+elif 'nuke' in sys.executable.lower():
+	sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten')
 else:
 	import qshot
 	if not any(['external/sqlalchemy' in x.replace('\\','/') for x in sys.path]):

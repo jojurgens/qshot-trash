@@ -1,6 +1,6 @@
 import os, sys
-sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
-from qt import QtCore, QtGui, Qt
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot')
+from qshot.qt import QtCore, QtGui, Qt
 import environment as env
 import environment_setup
 
