@@ -3,6 +3,8 @@ http://qt-project.org/doc/qt-4.8/desktop-systray.html
 """
 
 import os, sys
+print sys.executable
+print __file__
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -12,28 +14,11 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-print sys.executable
-print __file__
-#from threading import Thread
-try:
-	from qshot.qt import QtCore as QtCore
-	from qshot.qt import QtGui as QtGui
-except:
-	from PyQt4 import QtCore, QtGui
-
+import qshot
+from qshot.qt import QtCore as QtCore
+from qshot.qt import QtGui as QtGui
 from qshot.apps.qtray.stuff import *
-
-try:
-	import qshot
-except:
-	try:
-		refresh_pth_file()
-	except:
-		pass
-try:
-	import qshot.icons2 as qicons
-except:
-	import _dependencies.icons as qicons
+import qshot.icons2 as qicons
 
 #-------------------------------------------------------------------------------
 
@@ -111,7 +96,7 @@ class Menu(object):
 
 
 	def createMenuItems(self, contents):
-		if 'jj' in __file__:
+		if 'qshot-dev' in __file__:
 			self.doAddShit(self.menu, contents)
 		else:
 			try:
@@ -130,8 +115,6 @@ class Menu(object):
 				QtGui.QApplication.processEvents()
 			except:
 				pass
-			#refresh_pth_file()
-			#refresh_pth_file()
 			time.sleep(5)
 			pyfile = __file__
 			if pyfile.endswith('.py'):
@@ -187,7 +170,7 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 ##			systray_icon = icons.qvistenBlue
 ##		elif 'beta' in __file__:
 ##			self.icon = icons.qvistenYellow
-##		elif 'jj' in __file__:
+##		elif 'qshot-dev' in __file__:
 ##			self.icon = icons.qvistenRed
 ##		else:
 ##			self.icon = icons.qvistenGreen
@@ -220,7 +203,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		           'unless you have been told otherwise')
 		if 'qshot-dev' in __file__.lower():
 			self.showMessage('Qtray', message, icon, 100)
-		elif 'jj' in __file__:
+		elif 'qshot-dev' in __file__:
 			self.showMessage('Qtray', message, icon, 100)
 		elif 'beta' in __file__:
 			self.showMessage('Qtray', message, icon, 100)
@@ -231,9 +214,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 		self.createMenuItems(CONTENTS)
 		self.activated.connect(self.on_sysTray_activated)
-##		self.connect(self,
-##		             QtCore.SIGNAL("activated(QSystemTrayIcon::ActivationReason)"),
-##		             self.on_sysTray_activated)
+
 
 	def getIcon(self, die=False):
 		if die:
@@ -242,13 +223,12 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			systray_icon = qicons.qvistenIcons.qvistenYellow
 		elif 'beta' in __file__:
 			systray_icon = qicons.qvistenIcons.qvistenYellow
-		elif 'jj' in __file__:
+		elif 'qshot-dev' in __file__:
 			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
 		#systray_icon = qicons.qvistenIcons.qvistenGreen
 		return systray_icon
-
 
 	def mousePressEvent(self, event):
 		super(TrayIcon, self).mousePressEvent(event)
@@ -262,14 +242,16 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		#print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
 			if not self.launcher:
-				import qshot.apps.qtray.launcher_solan as launcher
-				self.launcher = launcher.QLaunch()
+				if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
+					import qshot.apps.qtray.launcher_solan as launcher
+					self.launcher = launcher.QLaunch()
+				else:
+					import qshot.apps.qtray.launcher as launcher
+					self.launcher = launcher.QLaunch()
 			self.launcher.show()
 			self.launcher.raise_()
 		elif activationReason==2:
 			rv(False)
-
-	#def quit(self):
 
 
 	def die(self, *x):
@@ -277,95 +259,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		QtGui.QApplication.processEvents()
 		sys.exit(0)
 		self.app.exit()
-
-##def makeMenuItem(parent, owner, name, command, icon='', tip=''):
-##	action = QtGui.QAction(owner)
-##	parent.addAction(action)
-##	action.setObjectName('action_'+name)
-##	action.setText(name)
-##	if tip:
-##		action.setToolTip(tip)
-##
-##	if icon:
-##		qicon = QtGui.QIcon()
-##		qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-##		action.setIcon(qicon)
-##
-##	owner.connect(action, QtCore.SIGNAL('triggered()'), command)
-##	return action
-
-
-
-##def catchExceptions(func):
-##	def wrapper(*args, **kw):
-##		class_functionName = args[0].__class__.__name__ + '.' + func.func_name
-##		try:
-##			res = func()
-##			return res
-##		except:
-##			QtGui.QMessageBox.critical(None, "Error","That didn't work. Sorry.")
-##			return True
-##	return wrapper
-
-##class ExecuteInThread(Thread):
-##	def __init__(self, filePath, *args, **kwargs):
-##		self.filePath = filePath
-##		super(ExecuteInThread, self).__init__(*args, **kwargs)
-##	def run(self):
-##		import os
-##		os.system(self.filePath)
-
-
-##class Window(QtGui.QTabWidget):
-##	def __init__(self,parent=None, title='Happy Window'):
-##		QtGui.QTabWidget.__init__(self,parent)
-##		self.resize(626, 511)
-##
-##		self.tab = QtGui.QWidget()
-##		self.addTab(self.tab,QtGui.QIcon("icons/apple-green.png"),"Tab")
-##
-##		# doesnt work:
-##		exit=QtGui.QAction(self)
-##		exit.setShortcut('Ctrl+Q')
-##		self.connect(exit,QtCore.SIGNAL('triggered()'), QtCore.SLOT('close()'))
-##
-##	def closeEvent(self, event):
-##		print 'tab close event'
-##		event.ignore()
-##		##QtGui.QMessageBox.QtGuiestion(self, 'Message',"Window.closeEvent", QtGui.QMessageBox.Yes,QtGui.QMessageBox.No)
-##		self.hide()
-
-##class SwallowStdOut:
-##	def write(self, string):
-##		pass
-##	def close(self):
-##		pass
-##	def flush(self):
-##		pass
-
-
-##if __name__=='__main__':
-##	##	if 1:
-##	##		from socket import gethostname
-##	##		import time
-##	##
-##	##		version = 'current'
-##	##		if 'beta' in __file__:
-##	##			version = 'beta'
-##	##		elif 'jj' in __file__:
-##	##			version = 'alpha'
-##	##
-##	##		pth = r'S:/pipeline/qscripts/logs'
-##	##		hostname = gethostname()
-##	##		user = os.environ.get('USER', os.environ.get('USERNAME'))
-##	##		timestart = time.strftime("%Y-%m-%d %I-%M%p")
-##	##
-##	##		fname =  '%(pth)s/qtray_%(version)s_%(user)s_%(hostname)s_%(timestart)s.txt' % locals()
-##	##
-##	##		sys.stdout = SwallowStdOut()
-##	##		sys.stderr = open(fname, 'a')
-##	##	#except Exception as err:
-##	##	#	print err
 
 def main():
 	app = QtGui.QApplication(sys.argv)

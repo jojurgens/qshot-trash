@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>264</width>
-    <height>408</height>
+    <width>274</width>
+    <height>425</height>
    </rect>
   </property>
   <property name="palette">
@@ -757,9 +757,9 @@
           </layout>
          </item>
          <item>
-          <layout class="QVBoxLayout" name="verticalLayout_17">
+          <layout class="QVBoxLayout" name="verticalLayout_14">
            <item>
-            <widget class="QPushButton" name="b_status">
+            <widget class="QPushButton" name="b_qsubmit">
              <property name="maximumSize">
               <size>
                <width>64</width>
@@ -776,7 +776,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/launcher/bar-chart-5-xxl.png</normaloff>../../../../icons/launcher/bar-chart-5-xxl.png</iconset>
+               <normaloff>../../../../icons/icons/actions/render.png</normaloff>../../../../icons/icons/actions/render.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -790,7 +790,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_16">
+            <widget class="QLabel" name="label_14">
              <property name="minimumSize">
               <size>
                <width>0</width>
@@ -804,7 +804,7 @@
               </size>
              </property>
              <property name="text">
-              <string>Status</string>
+              <string>Qsubmit</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -833,63 +833,6 @@
          <property name="spacing">
           <number>12</number>
          </property>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_15">
-           <item>
-            <widget class="QPushButton" name="b_create_project">
-             <property name="maximumSize">
-              <size>
-               <width>64</width>
-               <height>64</height>
-              </size>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">QPushButton::pressed {
-    border: 1px transparent;
- }</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../../../../icons/logos/project.PNG</normaloff>../../../../icons/logos/project.PNG</iconset>
-             </property>
-             <property name="iconSize">
-              <size>
-               <width>64</width>
-               <height>64</height>
-              </size>
-             </property>
-             <property name="flat">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="label_15">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="text">
-              <string>Create Project</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_12">
            <item>
@@ -948,9 +891,9 @@
           </layout>
          </item>
          <item>
-          <layout class="QVBoxLayout" name="verticalLayout_14">
+          <layout class="QVBoxLayout" name="verticalLayout_17">
            <item>
-            <widget class="QPushButton" name="b_qsubmit">
+            <widget class="QPushButton" name="b_status">
              <property name="maximumSize">
               <size>
                <width>64</width>
@@ -967,7 +910,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/icons/actions/render.png</normaloff>../../../../icons/icons/actions/render.png</iconset>
+               <normaloff>../../../../icons/launcher/bar-chart-5-xxl.png</normaloff>../../../../icons/launcher/bar-chart-5-xxl.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -981,7 +924,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_14">
+            <widget class="QLabel" name="label_16">
              <property name="minimumSize">
               <size>
                <width>0</width>
@@ -995,7 +938,64 @@
               </size>
              </property>
              <property name="text">
-              <string>Qsubmit</string>
+              <string>Status</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_15">
+           <item>
+            <widget class="QPushButton" name="b_create_project">
+             <property name="maximumSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/launcher/tools.png</normaloff>../../../../icons/launcher/tools.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_15">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>25</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>25</height>
+              </size>
+             </property>
+             <property name="text">
+              <string>Tools</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -1033,8 +1033,11 @@
          </property>
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_2">
+           <property name="spacing">
+            <number>0</number>
+           </property>
            <item>
-            <widget class="QPushButton" name="b_maya_knutsen">
+            <widget class="QPushButton" name="b_maya">
              <property name="maximumSize">
               <size>
                <width>64</width>
@@ -1065,21 +1068,41 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_2">
-             <property name="minimumSize">
+            <widget class="QPushButton" name="l_maya">
+             <property name="maximumSize">
               <size>
-               <width>0</width>
-               <height>25</height>
+               <width>65</width>
+               <height>18</height>
               </size>
              </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton{
+    color:white;
+ }QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string>Maya</string>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="l_maya2">
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>25</height>
+               <height>13</height>
               </size>
              </property>
+             <property name="styleSheet">
+              <string notr="true">color:gray</string>
+             </property>
              <property name="text">
-              <string>Knutsen Maya</string>
+              <string/>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -1123,6 +1146,12 @@
            </item>
            <item>
             <widget class="QPushButton" name="ll_nuk_3">
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>18</height>
+              </size>
+             </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
     color:white;
@@ -1135,6 +1164,90 @@
              </property>
              <property name="flat">
               <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_2">
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>9</height>
+              </size>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_9">
+           <item>
+            <widget class="QPushButton" name="b_nuke">
+             <property name="maximumSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/logos/nuke7.png</normaloff>../../../../icons/logos/nuke7.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="l_nuke">
+             <property name="maximumSize">
+              <size>
+               <width>65</width>
+               <height>18</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">QPushButton{
+    color:white;
+ }QPushButton::pressed {
+    border: 1px transparent;
+ }</string>
+             </property>
+             <property name="text">
+              <string>Nuke</string>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_3">
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>9</height>
+              </size>
+             </property>
+             <property name="text">
+              <string/>
              </property>
             </widget>
            </item>
@@ -1160,60 +1273,6 @@
     </item>
    </layout>
   </widget>
-  <action name="actionNuke_7">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../icons/logos/nuke7.png</normaloff>../../../../icons/logos/nuke7.png</iconset>
-   </property>
-   <property name="text">
-    <string>Nuke 7</string>
-   </property>
-  </action>
-  <action name="actionNuke_x_7">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../icons/logos/nuke7.png</normaloff>../../../../icons/logos/nuke7.png</iconset>
-   </property>
-   <property name="text">
-    <string>Nuke X 7</string>
-   </property>
-  </action>
-  <action name="actionNuke_8">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../icons/logos/nuke8.png</normaloff>../../../../icons/logos/nuke8.png</iconset>
-   </property>
-   <property name="text">
-    <string>Nuke 8</string>
-   </property>
-  </action>
-  <action name="actionNuke_x_8">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../icons/logos/nuke8.png</normaloff>../../../../icons/logos/nuke8.png</iconset>
-   </property>
-   <property name="text">
-    <string>Nuke X 8</string>
-   </property>
-  </action>
-  <action name="actionHiero">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../icons/logos/hiero.png</normaloff>../../../../icons/logos/hiero.png</iconset>
-   </property>
-   <property name="text">
-    <string>Hiero</string>
-   </property>
-  </action>
-  <action name="actionHieroPlayer">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../icons/logos/hiero.png</normaloff>../../../../icons/logos/hiero.png</iconset>
-   </property>
-   <property name="text">
-    <string>HieroPlayer</string>
-   </property>
-  </action>
  </widget>
  <customwidgets>
   <customwidget>

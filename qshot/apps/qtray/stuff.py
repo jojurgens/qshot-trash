@@ -23,9 +23,6 @@ else:
 	PCKG = 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/'
 
 QENV = os.path.dirname(os.path.dirname(QSHOT)) + '/qconfig/environment/environment_gui.pyw'
-##
-##QSCRIPTS = HERE.split('/packages/')[0] + '/'
-##if 'qvisten_pipeline' in HERE:
 
 try:
 	import qshot.icons2 as qicons
