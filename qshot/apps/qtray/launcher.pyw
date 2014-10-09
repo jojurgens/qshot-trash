@@ -24,37 +24,7 @@ if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
-#'C:/qvisten_pipeline/qshot-dev'
-##
-##import pprint
-##def read_config():
-##	tm = time.time()
-##	try:
-##		import yaml
-##	except:
-##		import qshot
-##		sys.path.append(qshot.ROOT_EXTERNAL)
-##		import yaml
-##
-##	try:
-##		from yaml import CLoader as Loader, CDumper as Dumper
-##	except ImportError:
-##		from yaml import Loader, Dumper
-##	pth = QSHOT+'/apps/qtray/paths.yml'
-##	data = [x for x in yaml.load_all(Path(pth).read())]
-##	print yaml, round(time.time()-tm, 3)
-##
-##	pprint.pprint(data)
-####	app_paths = {}
-####	for k, v in data[0].items():
-####		app, platform = k.split('_')
-####		app_paths.setdefault(app, {})
-####		app_paths[app][platform] = v
-####	return app_paths
-##read_config()
-##
-##OMNIBAR = False
-##POPUPWIDGET = True
+
 POPUPWIDGET = True
 if __name__=='__main__':
 	POPUPWIDGET = False
@@ -72,7 +42,7 @@ class QLaunch(_base):
 	def __init__(self, parent=None, standalone=False):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
-		self._standalone = standalone
+		#POPUPWIDGET = standalone
 
 ##		self.paths = read_config()
 		self.platform = 'win'
@@ -201,7 +171,7 @@ class QLaunch(_base):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
 		os.startfile(puke[version][1])
-		if not self._standalone:
+		if POPUPWIDGET:
 			self.hide()
 
 
@@ -210,7 +180,7 @@ class QLaunch(_base):
 		puke = self.config['maya'][version]
 		print puke[1]
 		os.startfile(puke[1])
-		if not self._standalone:
+		if not POPUPWIDGET:
 			self.hide()
 
 
@@ -222,7 +192,7 @@ class QLaunch(_base):
 		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
 		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
 		os.startfile(puke[version][1])
-		if not self._standalone:
+		if not POPUPWIDGET:
 			self.hide()
 
 	def _setup_app_buttons(self):
@@ -261,7 +231,7 @@ QPushButton::pressed {
 		geometry = desktop.screenGeometry(self.widget)
 		availableGeometry = desktop.availableGeometry(self)
 
-		if self._standalone:
+		if POPUPWIDGET:
 			w,h = 280, 410
 			self.resize(w,h)
 			self.move(availableGeometry.width()-265 ,
@@ -272,10 +242,11 @@ QPushButton::pressed {
 			if not OMNIBAR:
 				h = 10
 			self.resize(w,h)
-			self.move(availableGeometry.width()-270 ,
-					  availableGeometry.height()-490)
+			self.move(availableGeometry.width()-290 ,
+					  availableGeometry.height()-515)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
+		self.raise_()
 
 
 	def _setup_omnibar(self):
@@ -297,7 +268,7 @@ QPushButton::pressed {
 		self.current_shot = shot
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
-			if self._standalone:
+			if POPUPWIDGET:
 				pass
 				#sys.exit(0)
 			else:
@@ -308,47 +279,47 @@ QPushButton::pressed {
 
 	def _launch_qshot(self, *x):
 		os.startfile(QSHOT+'/MAIN.pyw')
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_qtake(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_schedule(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 	def _launch_status(self, *x):
 		os.startfile(QSHOT+'/apps/task_status.pyw')
 		#process = subprocess.Popen(r'%s %s/qshot/apps/task_status.pyw' % (PYTHONW, QSHOT))
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_moviedrop(self, *x):
 		os.startfile(QSHOT+'/apps/export_movie/gui.pyw')
 		#process = subprocess.Popen(r'%s %s/qshot/apps/export_movie/gui.pyw' % (PYTHONW, QSHOT))
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_create_project(self, *x):
 		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
 
 	def _launch_qsubmit(self, *x):
 		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_hiero(self, *x):
 		os.startfile(r"C:/Program Files/The Foundry/Hiero1.8v1/hiero.exe")
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_rv(self, *x):
 		os.startfile(r"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe")
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_maya_knutsen(self, *x):
 		os.startfile(r"N:/knutsen/maya2014_Knutsen.bat")
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 	def _launch_dragonframe(self, *x):
 		os.startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
-		if not self._standalone: self.hide()
+		if not POPUPWIDGET: self.hide()
 
 
 
@@ -356,8 +327,40 @@ if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
 	#widget = QtGui.QWidget()
-	window = QLaunch(standalone=POPUPWIDGET)
+	window = QLaunch()
 	#layout = QtGui.QHBoxLayout(widget)
 	#layout.addWidget(window)
 	window.show()
 	sys.exit(app.exec_())
+
+#'C:/qvisten_pipeline/qshot-dev'
+##
+##import pprint
+##def read_config():
+##	tm = time.time()
+##	try:
+##		import yaml
+##	except:
+##		import qshot
+##		sys.path.append(qshot.ROOT_EXTERNAL)
+##		import yaml
+##
+##	try:
+##		from yaml import CLoader as Loader, CDumper as Dumper
+##	except ImportError:
+##		from yaml import Loader, Dumper
+##	pth = QSHOT+'/apps/qtray/paths.yml'
+##	data = [x for x in yaml.load_all(Path(pth).read())]
+##	print yaml, round(time.time()-tm, 3)
+##
+##	pprint.pprint(data)
+####	app_paths = {}
+####	for k, v in data[0].items():
+####		app, platform = k.split('_')
+####		app_paths.setdefault(app, {})
+####		app_paths[app][platform] = v
+####	return app_paths
+##read_config()
+##
+##OMNIBAR = False
+##POPUPWIDGET = True

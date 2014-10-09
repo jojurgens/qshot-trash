@@ -87,6 +87,8 @@ filetypes         = _Icons(ICONS + 'fileicons/ext/')
 filetypes.folder  = ICONS + 'fileicons/folder.gif'
 filetypes.folders = _Icons(ICONS + 'fileicons/folders/')
 filetypes.tree    = ICONS + 'fileicons/tree.png'
+folders           = _Icons(ICONS + 'fileicons/folders/')
+
 
 apps    = _Icons(ICONS + 'applications/')
 subversion = _Icons(ICONS + 'applications/subversion')
@@ -94,6 +96,7 @@ arrow   = _Icons(ICONS + 'icons/arrow/')
 gui     = _Icons(ICONS + 'gui/')
 icons   = _Icons(ICONS + 'icons/')
 view    = _Icons(ICONS + 'icons/view/')
+launcher= _Icons(ICONS + 'launcher/')
 logos   = _Icons(ICONS + 'logos/')
 actions = _Icons(ICONS + 'icons/actions/')
 balls   = _Icons(ICONS + 'icons/ball/')

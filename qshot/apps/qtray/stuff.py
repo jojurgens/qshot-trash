@@ -11,6 +11,7 @@ from qshot import Path
 # from qscripts_config import scriptdir, scriptdir_alpha
 #import qshot
 HERE = os.path.dirname(__file__).replace('\\', '/')
+ICONS2 = HERE + '/icons/'
 
 if 's:/' in HERE.lower():
 	QSCRIPTS = HERE.split('/packages/')[0] + '/'
@@ -61,15 +62,17 @@ def launch_qshot(version, release=QSHOT, quiet=True):
 	os.chdir(os.path.dirname(scriptfile))
 	os.startfile(scriptfile)
 
-def launch_qshot_NEW(version, release=QSHOT, quiet=True):
-	##	version = version.replace('.','_')
-	##	if release=='current' or version=='2_1':
-	##		scriptfile = (release + 'qshot/qshot_%s/qshot/gui/MAIN.bat' % version,
-	##			          release + 'qshot/qshot_%s/qshot/MAIN.pyw' % version)[quiet]
-	##		os.chdir(os.path.dirname(scriptfile))
-	##		os.startfile(scriptfile)
-	##	else:
-	os.startfile(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\launch.pyw')
+##def launch_qshot_NEW(version, release=QSHOT, quiet=True):
+##	##	version = version.replace('.','_')
+##	##	if release=='current' or version=='2_1':
+##	##		scriptfile = (release + 'qshot/qshot_%s/qshot/gui/MAIN.bat' % version,
+##	##			          release + 'qshot/qshot_%s/qshot/MAIN.pyw' % version)[quiet]
+##	##		os.chdir(os.path.dirname(scriptfile))
+##	##		os.startfile(scriptfile)
+##	##	else:
+##	if quiet:
+##		os.startfile(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\launch.pyw')
+
 
 
 def refresh_pth_file(version=''):
@@ -203,7 +206,6 @@ class __APP_ICONS: # ide navigation hack
 
 APP_ICONS = {
     'app_blender':        Path(PATHS['app_blender']).parent / 'logo.png',
-    'app_beyond_compare': Path(PATHS['app_beyond_compare']).parent / 'logo.png',
     'app_context':        Path(PATHS['app_context']).parent / 'logo.png',
     'app_notepad_pp':     Path(PATHS['app_notepad_pp']).parent / 'logo.png',
     'app_lupas_rename':   Path(PATHS['app_lupas_rename']).parent / 'logo.png',
@@ -224,19 +226,12 @@ QVISTEN_TOOLS =  {
         'children': [
                 {'label': 'Qshot',
                  'icon': qicons.film.clapper_blue,
-                 'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw',
-                 #'func': lambda x: launch_qshot_NEW('2.2')
-                 #'visible': USERNAME in ('jo','jo','sylvia','carl','hugo','angela','liliana','alexander','steven')
+                 'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw'
                 },
                 {'label': 'Qshot Dev',
                  'icon': qicons.film.clapper_red,
                  'start': r'C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py',
                  'visible': show_qshot_dev()
-                },
-                {'label': 'Qtake',
-                 'icon': qicons.film.camera,
-                 'start': QSHOT+'programs/dragon/create_take_gui.pyw',
-                 'visible': 'qshot-dev' in __file__ or socket.gethostname().lower().startswith('sm')
                 },
                 '-',
                 {'label': 'qWiki', 'icon': ICONDIR+"/icons/help.jpg", 'func': qwiki},
@@ -245,9 +240,9 @@ QVISTEN_TOOLS =  {
                     'submenu': True,
                     'icon': qicons.qvisten.qvisten_black.str,
                     'children':[
-                        {'label': 'MovieDrop',          'icon': qicons.icons.monkey128,         'start': PATHS['MovieDrop']},
+                        {'label': 'MovieDrop',          'icon': qicons.launcher.QuickTime,         'start': PATHS['MovieDrop']},
                         {'label': 'Submit Render',      'icon': qicons.qRender,        'start': PATHS['qRender']},
-                        {'label': 'ScreenGrab',         'icon': QTRAY_ICONS+'camera.png',  'start': PATHS['screenGrab']},
+                        {'label': 'ScreenGrab',         'icon': qicons.film.camera,    'start': PATHS['screenGrab']},
                         {'label': 'Render HealthCheck', 'icon': qicons.healthCheck,    'start': PATHS['healthCheck']},
                         {'label': 'Create Project',     'icon': qicons.sg_project,     'start': PATHS['qProject'],    'visible': USERNAME in ('jo','jo')},
                         '-',
@@ -257,15 +252,15 @@ QVISTEN_TOOLS =  {
                          'icon': qicons.icons.command_prompt_16,
                          'start': QENV},
                         '-',
-                        {'label': 'qShot 2.2 debug',
+                        {'label': 'qShot debug',
                          'icon': qicons.film.clapper_blue,
-                         'func': lambda x: launch_qshot_NEW('2.2', quiet=False)},
+                         'start': r'C:\qvisten_pipeline\qshot\qshot\gui\main.bat'},
 
                         {'label': 'qShot 1.6.5',
                          'icon': qicons.Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/icons/film/clapper.png'),
-                         'func': lambda x: launch_qshot('1.6.5')},
+                         'start': r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_1_6_5\qshot\main.pyw"}
                         ]
-                }
+                    }
             ]
         }
 
@@ -279,33 +274,33 @@ RV = {
     'children':[
             {
              'label': 'Rv',
-             'icon': ICONDIR + 'logos/rv.png',
+             'icon': qicons.apps.rv,
              'submenu': True,
              'children': [
                  {
                      'label': 'Rv',
-                     'icon': ICONDIR + 'logos/rv.png',
+                     'icon': qicons.apps.rv,
                      'func': lambda x: rv(False),
                      'tooltip': ('Load Rv. If you have a local copy in c:/qvisten_pipeline, that one will be loaded. '
                                 'Otherwise, the default version in S:/pipeline/programfiles/rv will be loaded')
                      #'start': HERE + '/rv.pyw'
                   },{
                      'label': 'Rv32 (.mov)',
-                     'icon': ICONDIR + 'logos/rv.png',
+                     'icon': qicons.apps.rv,
                      'func': lambda x: rv(True),
                      #'start': HERE + '/rv.pyw'
                   },
                 '-',
-                {'label': 'Kill All Rv\'s', 'icon': ICONDIR + 'logos/rv_kill.png', 'func': kill_all_rvs, 'visible': _is_dev},
+                {'label': 'Kill All Rv\'s', 'icon': qicons.apps.rv_kill, 'func': kill_all_rvs, 'visible': _is_dev},
                 #{'label': 'Retry Stuck Qube Rv Jobs', 'icon': qicons.apps.qube, 'start': PATHS['rv_retry']},
                 #{'label': 'Show License Usage', 'icon': ICONDIR + 'logos/rv.png', 'start': PATHS['rv_license']},
                 '-',{
                    'label': 'Open Rv Folder (server)',
-                   'icon': ICONDIR + 'fileicons/folder.gif',
+                   'icon': qicons.folders.folder_open,
                    'start': r'S:\pipeline\programfiles\rv'
                 },{
                    'label': 'Open Rv Folder (local)',
-                   'icon': ICONDIR + 'fileicons/folder.gif',
+                   'icon':  qicons.folders.folder_open,
                    'start': r'C:\qvisten_pipeline\programfiles\rv\bin'
                 },
             ]
@@ -322,10 +317,10 @@ local_icons = HERE + '/ui'
 PYTHON = {
     'submenu': True,
     'label': 'Python',
-    'icon': ICONDIR + 'logos/python-32.png',
+    'icon': qicons.logos.python,
     'children':[
         {'label': 'Wing IDE',
-         'icon': ICONDIR + 'applications/wingIDE.png',
+         'icon': ICONS2 + 'wingIDE.png',
          'start': PATHS['app_wingIDE']},
         {
             'label': 'DreamPie',
@@ -354,19 +349,19 @@ PYTHON = {
          'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
         '-',
         {'label': 'Logging',
-         'icon': QSHOT + 'external/logview/atagar.com__section_devLog.png',
+         'icon': r"C:\qvisten_pipeline\qshot\external\logview\atagar.com__section_devLog.png",
          'start': QSHOT + 'external/logview/logview2.pyw'},
         '-',
         '-',
-        {'label': 'qScripts_current',  'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_current/qscripts'},
-        {'label': 'qScripts_beta',     'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_beta/qscripts'},
+        {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_current/qscripts'},
+        {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_beta/qscripts'},
 ##        {'label': 'qscripts_jj2',      'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_jj2/qscripts'},
 ##        '-',
 ##        {'label': 'qShot release',  'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_1/qshot'},
 ##        {'label': 'qShot beta',     'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_beta/packages/qshot/qshot_2_1/qshot'},
 ##        {'label': 'qShot alpha',    'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_jj2/packages/qshot/qshot_2_1/qshot'},
 
-        {'label': 'Open pth file',     'icon': ICONDIR + 'logos/python-32.png',
+        {'label': 'Open pth file',     'icon': qicons.logos.python,
         'func': lambda x: os.system('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe C:/Python26/python_script_paths.pth')}
     ]
 }
@@ -382,29 +377,29 @@ PROGRAM_FILES = {
     'children': [
         #{'label': 'Qube',                   'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=False)},
         #'start': HERE + '/rv.pyw'
-        {'label': 'Qube (debug mode)',      'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=True)},
+        #{'label': 'Qube (debug mode)',      'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=True)},
         {'label': 'Qube Artist View beta',  'icon': qicons.apps.qube,           'start': PATHS['app_qube_artistView']},
         {'label': 'QubeLocker',             'icon': qicons.apps.qube,           'start': PATHS['app_qube_locker']},
         '-',
-        {'label': 'Context',                'icon': APP_ICONS['app_context'],    'start': PATHS['app_context']},
-        {'label': 'NotePad++',              'icon': APP_ICONS['app_notepad_pp'], 'start': PATHS['app_notepad_pp']},
+        {'label': 'Context',                'icon': ICONS2+'context.png',        'start': PATHS['app_context']},
+        {'label': 'NotePad++',              'icon': ICONS2+'notepadpp.png',      'start': PATHS['app_notepad_pp']},
         '-',
-        {'label': 'Beyond Compare',          'icon': qicons.apps.beyond_compare,'start': PATHS['app_beyond_compare']},
-        {'label': 'SpaceSniffer',            'icon': qicons.apps.spacesniffer,  'start': r"S:\pipeline\programfiles\util\SpaceSniffer.exe"},
+        {'label': 'Beyond Compare',          'icon': ICONS2+'beyond_compare.png', 'start': PATHS['app_beyond_compare']},
+        {'label': 'SpaceSniffer',            'icon': ICONS2+'notepadpp.png',      'start': r"S:\pipeline\programfiles\util\SpaceSniffer.exe"},
        '-',
-         {'label': 'Lupas Rename',           'icon': qicons.apps.lupas_rename,  'start': PATHS['app_lupas_rename']},
-        {'label':  'ReNamer',                'icon': qicons.apps.renamer,       'start': PATHS['app_ReNamer']},
+         {'label': 'Lupas Rename',           'icon': ICONS2+'lupas_rename.png',   'start': PATHS['app_lupas_rename']},
+        {'label':  'ReNamer',                'icon': 'xxx',                       'start': PATHS['app_ReNamer']},
         '-',
-        {'label': 'VLC',                     'icon': qicons.apps.vlc,           'start': r"S:/pipeline/programfiles/video/VideoLAN/vlc.exe"},
+        #{'label': 'VLC',                     'icon': qicons.apps.vlc,           'start': r"S:/pipeline/programfiles/video/VideoLAN/vlc.exe"},
         #{'label': 'DJV',                     'icon': qicons.apps.djv,           'start': PATHS['app_djv']},
         #{'label': 'VirtualDub',              'icon': qicons.apps.virtualdub,    'start': PATHS['app_virtualdub']},
-        {'label': 'Faststone Photo Resizer', 'icon': qicons.apps.faststone,     'start': PATHS['app_faststone']},
-        '-',
+        {'label': 'Faststone Photo Resizer', 'icon': ICONS2+'faststone_photo_resizer.png',  'start': PATHS['app_faststone']},
+##        '-',
         #{'label': 'Blender',                 'icon': qicons.apps.blender,       'start': PATHS['app_blender']},
-        {'label': 'Maya 2012 - mtoa 0.22.0', 'icon': qicons.apps.maya,           'start': PATHS['maya2012']},
-        {'label': 'Maya - qScripts Release', 'icon': qicons.apps.maya,           'start': PATHS['maya2014_current'], 'visible': USERNAME in DEV_USERS},
-        {'label': 'Maya - qScripts Beta',    'icon': qicons.apps.maya,           'start': PATHS['maya2014_beta']},
-        {'label': 'Maya - qScripts Alpha',   'icon': qicons.apps.maya,           'start': PATHS['maya2014_jj'],      'visible': USERNAME in DEV_USERS},
+##        {'label': 'Maya 2012 - mtoa 0.22.0', 'icon': qicons.apps.maya,           'start': PATHS['maya2012']},
+##        {'label': 'Maya - qScripts Release', 'icon': qicons.apps.maya,           'start': PATHS['maya2014_current'], 'visible': USERNAME in DEV_USERS},
+##        {'label': 'Maya - qScripts Beta',    'icon': qicons.apps.maya,           'start': PATHS['maya2014_beta']},
+##        {'label': 'Maya - qScripts Alpha',   'icon': qicons.apps.maya,           'start': PATHS['maya2014_jj'],      'visible': USERNAME in DEV_USERS},
 
     ]
 }
