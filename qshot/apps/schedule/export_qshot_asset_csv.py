@@ -20,6 +20,20 @@ PROJECTNAME = 'knutsen'
 CUSTOM_FIELDS = False
 OMNICODE = '666'
 CATEGORY = False
+
+def get_steps(entity_type):
+	STEPS = {}
+	if entity_type == 'Asset':
+		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
+		              'shapes', 'rig', 'sim', 'setdress')
+	else:
+		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
+	for _i, _step in enumerate(step_codes):
+		STEPS[_step] = '%02d-%s' % (_i, _step)
+	return STEPS
+STEPS = get_steps('Asset')
+
+
 class TaskList(object):
 
 	def __init__(self, entity_type):
@@ -201,7 +215,7 @@ class TaskList(object):
 			# skip duration
 			row = [t['task'],
 			     t['start_date'], t['due_date'], t['status'], t['status_text'],
-			     t['usernames'], t['bid_days']]
+			     t['usernames'], t['bid_days'], STEPS[t['step']]]
 			#t['status_text'], t['project_code'], 'Asset', t['asset_type'], t['entity_code'])
 			if CUSTOM_FIELDS:
 				row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
@@ -220,7 +234,7 @@ class TaskList(object):
 		# skip duration - Scheduled_Work
 		headers = ['Outline_Level', 'Name',
 		           'Start_Date', 'Finish_Date', 'Percent_Complete', 'Status Text',
-		           'Resource_Names', 'Bid Days'
+		           'Resource_Names', 'Bid Days', 'Step'
 		           #'Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name'
 		           ]
 		if CUSTOM_FIELDS:
@@ -267,10 +281,11 @@ class TaskList(object):
 	def save(self):
 		from qshot import Path
 		import socket, os
-		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
-		            % (os.getenv('USER', os.getenv('USERNAME')),
-		               socket.gethostname().lower()))
-		path = path.append_date(now=True)
+##		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
+##		            % (os.getenv('USER', os.getenv('USERNAME')),
+##		               socket.gethostname().lower()))
+		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset.csv')
+		#path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))
 		print path
 		path.parent.startfile()

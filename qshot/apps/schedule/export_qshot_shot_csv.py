@@ -16,13 +16,25 @@ from qconfig.naming import shotnum
 from qshot.api._base import resolve_user
 from qshot.sql.model import Shot, User
 
-IGNORE_STEPS = ('render','sim') # set to () if ignore nothing
+IGNORE_STEPS = ('layout','block','render','sim','fx') # set to () if ignore nothing
 """
 this no good right now
 UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
 ## uncomment the next line if you DONt want to limit by date
 #UPDATED_AFTER = None
 """
+
+def get_steps(entity_type):
+	STEPS = {}
+	if entity_type == 'Asset':
+		step_codes = ('design', 'model', 'proxy', 'texture', 'shading',
+		              'shapes', 'rig', 'sim', 'setdress')
+	else:
+		step_codes = ('layout', 'block', 'anim', 'sim', 'light', 'render', 'fx', 'vfx', 'comp')
+	for _i, _step in enumerate(step_codes):
+		STEPS[_step] = '%02d-%s' % (_i, _step)
+	return STEPS
+STEPS = get_steps('Shot')
 
 def bid_days_anim(shots):
 	for shot in shots:
@@ -93,6 +105,7 @@ def qshot_2_ms():
 	for key in sorted(seqStepUsr_shots.keys()):
 		lines = []
 		(seqname, step) = key
+		step_pretty = STEPS[step]
 		if step in IGNORE_STEPS:
 			continue
 		if len(seqStepUsr_shots[key])==1:
@@ -105,11 +118,11 @@ def qshot_2_ms():
 			shots = seqStepUsr_shots[key][user]
 
 			summed_status, all_statuses = _get_summed_status(shots, step)
-			bid_days = _get_summed_bid_days(shots, step)
+			#bid_days = _get_summed_bid_days(shots, step)
 			if summed_status=='rdy':
 				summed_status, all_statuses = _get_summed_status(shots, step)
 			seconds = shots[0].sequence.seconds
-			lines.append('5003s-{seqname}_{step}\t{username}\t{seqname}\t{seconds}\t{step}\t{summed_status}\t{all_statuses}'.format(**locals()))
+			lines.append('5003s-{seqname}_{step}\t{username}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
 		else:
 			# separate entries per assigned user
 			for usernames, shots in seqStepUsr_shots[key].items():
@@ -137,10 +150,10 @@ def qshot_2_ms():
 				summed_status, all_statuses = _get_summed_status(shots, step)
 
 				# sum bid days
-				bid_days = _get_summed_bid_days(shots, step)
+				#bid_days = _get_summed_bid_days(shots, step)
 
-				seconds = shots[0].sequence.seconds
-				lines.append('5003s-{seqname}({shot_ranges})_{step}\t{username}\t{seqname}\t{seconds}\t{step}\t{summed_status}\t{all_statuses}'.format(**locals()))
+				seconds = shots[0].sequence.seconds#'%s-%s' % (STEPS[step].weight, step)
+				lines.append('5003s-{seqname}({shot_ranges})_{step}\t{username}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
 				#print line
 
 		# put this into YET another dict, in order to sort by step
@@ -154,21 +167,22 @@ def qshot_2_ms():
 		else:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 
-	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\tStatus\tAll Statuses']
+	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\tStep\tStatus\tAll Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
 		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
 			for num in sorted(seq_steps_sorted[seqname][step]):
-				print seq_steps_sorted[seqname][step][num]
-				lines.append(seq_steps_sorted[seqname][step][num])
+				line = seq_steps_sorted[seqname][step][num]
+				print line
+				lines.append(line)
 
 
 	# --------------------------------------------------------------------------
 
 	from qshot import Path
 	import socket
-	csv = Path(r'S:\pipeline\resources\msproject\csv\qshot_shot_%s_%s.csv'\
-	            % (os.getenv('USER', os.getenv('USERNAME')),
-	               socket.gethostname().lower()))
+	csv = Path(r'S:\pipeline\resources\msproject\csv\qshot_shot.csv')
+##	            % (os.getenv('USER', os.getenv('USERNAME')),
+##	               socket.gethostname().lower()))
 	csv.append_date(now=True)
 	csv.write('\n'.join(lines))
 	csv.parent.startfile()
@@ -190,6 +204,8 @@ def _get_summed_status(shots, step):
 		summed_status = 'ip'
 		all_statuses = ' '.join(step_tasks)
 	if summed_status:
+		if summed_status == 'n/a':
+			return '', all_statuses
 		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses
 	else:
 		return '', all_statuses
