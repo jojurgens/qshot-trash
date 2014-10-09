@@ -253,10 +253,9 @@ def load_takes(self, projectname, filters, step, load_id):
 	if QCONFIG.debug['reload_take_find']:
 		reload(api)
 
-	result_takes = api.find('Take', filters,
-	                        load_id = load_id,
-	                        return_new = True)
-
+##	result_takes = api.find('Take', filters,
+##	                        load_id = load_id,
+##	                        return_new = True)
 
 	result_takes = api.fancyfind('Take', filters, load_id = load_id)
 

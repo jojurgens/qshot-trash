@@ -21,6 +21,7 @@ from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
 
 # see bottom of file: count notes fail, subclassing query
+# tdo: Dont pop filters when joining; use copy of filters
 
 
 COLUMNS = {
@@ -333,8 +334,8 @@ class QuerySet(object):
 			attr, other = joins[0][0].split('>')
 			attr = getattr(self.table, attr)
 			other_type, other_attr = other.split('.')
-			#other_table =  m.TABLES[other_type]
 			other_attr =  getattr(m.TABLES[other_type], other_attr)
+			print '%s > %s' % (attr, other_attr)
 
 			comparison, value = joins[0][1:]
 			if comparison != 'is':

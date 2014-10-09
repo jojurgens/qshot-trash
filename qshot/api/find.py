@@ -187,7 +187,7 @@ def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
-	# --------------------------------------------------------------------------
+	# -------------------------------------------------------------------------- # import qshot.sql.helpers as sqh;sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
 		date_query = _api_query.DateQuery(q, ARGS['dates'])
@@ -199,7 +199,7 @@ def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 	if entity_type=='Take':# and ARGS.get('master_versions'):
 		from sqlalchemy.orm import joinedload
 		try:
-			queryset.query = q.options(joinedload('shots').joinedload('tasks'))
+			queryset.query = q.options(joinedload('shots').joinedload('tasks')) # queryset.query = queryset.query.group_by(m.Take.id)
 		except:
 			print 'SQLALCHEMY ERROR',
 			import sqlalchemy
