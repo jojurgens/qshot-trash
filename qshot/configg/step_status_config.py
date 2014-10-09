@@ -73,7 +73,7 @@ CONFIG = _(
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim',
+                            'setup', 'solve', 'layout','block','anim', 'sim',
                             'breakdown','xsheet','shoot', 'conform','convert',
                             'light','render', 'fx', CLEAN, VFX,'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
