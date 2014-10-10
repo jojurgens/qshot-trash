@@ -335,7 +335,7 @@ class QuerySet(object):
 			attr = getattr(self.table, attr)
 			other_type, other_attr = other.split('.')
 			other_attr =  getattr(m.TABLES[other_type], other_attr)
-			print '%s > %s' % (attr, other_attr)
+			#print '%s > %s' % (attr, other_attr)
 
 			comparison, value = joins[0][1:]
 			if comparison != 'is':

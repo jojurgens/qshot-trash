@@ -903,6 +903,7 @@ class LinkedTakesTab(EntityTab):
 
 	def load(self, data, LOAD_ID):
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]
 		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
