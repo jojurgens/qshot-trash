@@ -7,6 +7,13 @@ import qread as qr
 import qshot.projectpaths as prp
 reload(prp)
 
+"""
+DeepRead
+
+node = nuke.selectedNodes()[0]
+node['q_layer'].value()
+
+"""
 def pelle_writeNodeFix():
 	projectname, seqname, shotname = qr.get_projectname(), qr.get_seqname(), qr.get_shotname()
 

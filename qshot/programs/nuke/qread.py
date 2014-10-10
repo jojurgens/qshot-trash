@@ -8,8 +8,19 @@ TODO:
 This whole thing works fine, but I don't understand it.
 
 
+
+if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
+    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
+    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
+import qshot.programs.nuke.gui.load_shot as qload
+reload(qload)
+qload.QreadGui()
+
+
 """
 PROJECTNAME = 'knutsen'
+SET_RENDER_INFO = False
+
 import time
 TM = time.time()
 import os, sys
@@ -34,7 +45,7 @@ print '[qread] - NUKE_SKIP_QREAD:', NUKE_SKIP_QREAD
 print '-'*80
 # ------------------------------------------------------------------------------
 
-# move to global/project config
+# Defaults - move to global/project config
 HIGHRES_FORMAT = 'dpx'
 LOWRES_FORMAT  = 'jpeg'
 JPEG_QUALITY   = 0.95
@@ -42,9 +53,6 @@ VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
 LOWRES_OUTPUT_PATH  = ''
 
-"""
-
-"""
 class Qread(object):
 	def __init__(self,
 	             projectname='',
@@ -117,7 +125,7 @@ class Qread(object):
 			('lowres_output_path',  LOWRES_OUTPUT_PATH))
 
 		values = {}
-		for key, default in keys_defaults:
+		for key, default in defaults:
 			if args[key] not in ('', None):
 				values[key] = args[key]
 			elif os.environ.get('NUKE_'+key.upper()) not in ('', None):
@@ -135,6 +143,20 @@ class Qread(object):
 		return values
 
 
+	def get_version(self, layer='main'):
+		#if not self._version:
+		print '2215: get versions'
+		self._versions = get_versions(PROJECTNAME, self.shotname)
+		if not self._versions:
+			return None
+		versions = [v for v in self._versions if v.layer==layer]
+		versions = sorted(versions, key=lambda v: v.newest)
+		#self._version = self._versions[-1]
+		if versions:
+			return versions[-1]
+		return None
+
+
 	def apply(self, quiet=False): # do the magic
 		print '3922: apply()'
 		mainlayer = self.get_version()
@@ -146,7 +168,8 @@ class Qread(object):
 		self.set_root_framerange()
 		self.set_writer_paths()
 		self.set_postage_stamp()
-		self.set_render_info()
+		if SET_RENDER_INFO:
+			self.set_render_info()
 
 		if self.warnings:
 			print '\n'.join(self.warnings)
@@ -161,20 +184,6 @@ class Qread(object):
 ##				return None
 ##			self._version = self._versions[-1]
 ##		return self._version
-
-	def get_version(self, layer='main'):
-		#if not self._version:
-		print '2215: get versions'
-		self._versions = get_versions(PROJECTNAME, self.shotname)
-		if not self._versions:
-			return None
-		versions = [v for v in self._versions if v.layer==layer]
-		versions = sorted(versions, key=lambda v: v.name)
-		#self._version = self._versions[-1]
-		if versions:
-			return versions[-1]
-		return None
-
 
 	def get_output_paths(self):
 		print '9230: get_output_paths()'
@@ -345,9 +354,6 @@ class Qread(object):
 				for read in readnodes:
 					self.set_reader_paths(read, setExtension_version, rpass)
 
-
-
-
 # 2014: decrepated set_background_HACK
 # 2014: decrepated set_id_passes_HACK
 
@@ -386,13 +392,13 @@ class Qread(object):
 		nuke.root().knob('last_frame').setValue(end)
 
 
-	def set_render_info(self):
-		return
-		if self.render_info_node:
-			#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
-			self.render_info_node.knob('label').setValue(self.version.summary)
-		else:
-			print "MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary))
+	if SET_RENDER_INFO:
+		def set_render_info(self):
+			if self.render_info_node:
+				#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
+				self.render_info_node.knob('label').setValue(self.version.summary)
+			else:
+				print "MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary))
 
 
 	def get_master(self):
@@ -457,7 +463,7 @@ class Qread(object):
 		nuke.root().knob('first_frame').setValue(1)
 		nuke.root().knob('last_frame').setValue(1)
 
-		if self.render_info_node:
+		if SET_RENDER_INFO and self.render_info_node:
 			self.render_info_node['label'].setValue('')
 
 		for writeNode in nuke.allNodes('Write'):
@@ -466,13 +472,13 @@ class Qread(object):
 			writeNode['beforeRender'].setValue('')
 
 
-	def _get_imseq_class(self):
-		if self.projectname=='solan':
-			raise ValueError('Cannot use this class with Solan shots')
-		else:
-			import qshot.projectpaths.projectpaths as projectpaths
-			return projectpaths.GetImageSequence(self.projectname, self.seqname,
-						                         self.shotname, step='light')
+##	def _get_imseq_class(self):
+##		if self.projectname=='solan':
+##			raise ValueError('Cannot use this class with Solan shots')
+##		else:
+##			import qshot.projectpaths.projectpaths as projectpaths
+##			return projectpaths.GetImageSequence(self.projectname, self.seqname,
+##						                         self.shotname, step='light')
 
 	def _get_projectpaths_class(self):
 		if self.projectname=='solan':

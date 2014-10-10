@@ -125,8 +125,7 @@ def submit_from_nuke(nukefile='',
 ##		return
 
 	#nuke_exe   = qnuke.main.get_nuke_version()
-	print 'HACK: defaulting to S:/pipeline/programfiles/applications/Nuke7.0v8/Nuke7.0.exe'
-	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke7.0v8/Nuke7.0.exe'
+	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	name       = get_jobname(name, nukefile)
 	jobtype    = renderconfig.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	framerange = get_framerange(start, end, UNITTEST)
