@@ -5,30 +5,161 @@ DUMMY_PROJECT = 'pelle2'
 DUMMY_SEQ = 'q060.0'
 DUMMY_SHOT = 'q060.0_s002.0'
 
-##def get_projectname():
-##	return DUMMY_PROJECT
-##
-##def get_seqname():
-##	return DUMMY_SEQ
-##
-##def get_shotname():
-##	return DUMMY_SHOT
+class Foo(object):
+	def __init__(self, **kwargs):
+		print kwargs
 
-def ask(text):
-	print text
+Bar = type('Foo', ((object,)), {'x':1,'y': '2'})
 
-def message(text):
-	print text
+x  = Bar()
 
-def scriptOpen(pth):
-	return pth
+x
 
-def scriptClear():
-	pass
+"""
+class DummyNuke(object):
+	def __init__(self):
+		def _get_dummy_nodes(nodetype):
+			nodeclass = Write
+			if nodetype.lower() == 'read':
+				nodeclass = Read
 
-def scriptSaveAs(pth):
-	print 'save as', pth
+			return [nodeclass(nodetype.capitalize()+'1', [('file', '/render/shot1/shot1.%04d.exr')]),
+					nodeclass(nodetype.capitalize()+'2', [('file', '/render/shot1/shot1.%04d.jpeg')])]
 
+		self._VALUES = {
+		    'proxy': '',
+		    'nodes': {'Write': _get_dummy_nodes('Write'),
+		              'Read': _get_dummy_nodes('Read'),
+		              'qRead': _get_dummy_nodes('qRead')},
+		    'messages': [],
+		    'plugins': {'sapphire': False,
+		                'neatvideo': False}
+		}
+
+	def animationStart(self):
+		return 1
+	def animationEnd(self):
+		return 100
+	def animationIncrement(self):
+		return 1
+
+	def root(self):
+		class kjhjh(object):
+			def __init__(self, values):
+				self._VALUES = values
+			def value(self):
+				return self._VALUES
+		return {'proxy': kjhjh(self._VALUES['proxy'])}
+
+	def message(self, text):
+		self._VALUES['messages'].append(text)
+
+	def allNodes(self, what=''):
+		if not what:
+			if self._VALUES['plugins']['neatvideo']:
+				return [dummy_nuke.NukeNode('neatvideo', class_='OFXcom.absoft.neatvideo_v2')]
+			if self._VALUES['plugins']['sapphire']:
+				return [dummy_nuke.NukeNode('neatvideo', class_='.sapphire.')]
+			return []
+
+		return self._VALUES['nodes'][what]
+"""
+
+class DummyNuke(object):
+	def _enablePlugins(self, what, state):
+		self._VALUES['plugins'][what] = state
+
+	def animationStart(self):
+		return 1
+	def animationEnd(self):
+		return 100
+	def animationIncrement(self):
+		return 1
+
+	def root(self):
+		class kjhjh(object):
+			def __init__(self, values):
+				self._VALUES = values
+			def value(self):
+				return self._VALUES
+		return {'proxy': kjhjh(self._VALUES['proxy'])}
+
+	def message(self, text):
+		self._VALUES['messages'].append(text)
+
+##	def allNodes(self, what=''):
+##		if what=='BackdropNode':
+##			return [BackdropNode('Render_Info')]
+##		if what=='Write':
+##			return [Write('qWrite_master'), Write('qWrite_lowres')]
+##		elif what in self._VALUES:
+##			return self._VALUES['nodes'][what]
+##		else:
+##			return self._VALUES['nodes']['Read'] + self._VALUES['nodes']['Write']
+	def allNodes(self, what=''):
+		if what:
+			return self._VALUES['nodes'][what]
+##		if not what:
+##			if self._VALUES['plugins']['neatvideo']:
+##				return [dummy_nuke.NukeNode('neatvideo', class_='OFXcom.absoft.neatvideo_v2')]
+##			if self._VALUES['plugins']['sapphire']:
+##				return [dummy_nuke.NukeNode('neatvideo', class_='.sapphire.')]
+		return self._VALUES['nodes']['Read'] + self._VALUES['nodes']['Write'] + self._VALUES['nodes']['qRead']
+
+	def ask(self, text):
+		print text
+
+	def message(self, text):
+		self._VALUES['messages'].append(text)
+
+	def scriptOpen(self, pth):
+		return pth
+
+	def scriptClear(self):
+		pass
+
+	def scriptSaveAs(self, pth):
+		print 'save as', pth
+
+	def __getattr__(self, key):
+		classes = {
+		    'Knob': Knob,
+		    'BackdropNode': BackdropNode,
+		    'Write': Write,
+		    'Read': Read}
+		return classes[key]
+
+class NukeNode(object):
+	_className = ''
+	def __init__(self, name, knobs=None):
+		self._name = name
+		self._knobs = {
+		    'name': Knob('name', name),
+		    'disable': Knob('disable', False)
+		}
+		#self.class_ = class_
+		if knobs:
+			for key, value in knobs:
+				self._knobs[key] = Knob(key, value)
+
+	def __getitem__(self, k):
+		if k not in self._knobs:
+			self._knobs[k] = Knob(k)
+		return self._knobs[k]
+
+	def knob(self, name):
+		if name not in self._knobs:
+			self._knobs[name] = Knob(name)
+		return self._knobs[name]
+
+	def name(self):
+		return self._name
+
+	def allKnobs(self):
+		return self._knobs
+
+	def Class(self):
+		return self.__class__.__name__
 
 class Knob(object):
 	def __init__(self, name, value=None):
@@ -45,59 +176,14 @@ class Knob(object):
 		self._value = value
 
 
-class NukeNode(object):
-	def __init__(self, name, knobs=None, class_=None):
-		self._name = name
-		self._knobs = {
-		    'name': Knob('name', name)
-		}
-		self.class_ = class_
-		if knobs:
-			for key, value in knobs:
-				self._knobs[key] = Knob(key, value)
-
-
-	def __getitem__(self, k):
-		if k not in self._knobs:
-			self._knobs[k] = Knob(k)
-		return self._knobs[k]
-
-##	def __setitem__(self, k, v):
-##		setattr(self, k, v)
-##	setValue = __setitem__
-
-##	def __getitem___(self, k):
-##		return Knob(k, v)
-
-	def knob(self, name):
-		if name not in self._knobs:
-			self._knobs[name] = Knob(name)
-		return self._knobs[name]
-
-	def name(self):
-		return self._name
-
-	def allKnobs(self):
-		return self._knobs
-
-	def Class(self):
-		return self.class_
-
+class BackdropNode(NukeNode): pass
+class Write(NukeNode): pass
+class Read(NukeNode): pass
 
 class Gizmo(NukeNode):
 	def __init__(self, name, __renderpass):
 		super(Gizmo, self).__init__(name)
 		self['q_renderpass'].setValue(__renderpass)
-
-
-class BackdropNode(NukeNode):
-	pass
-
-class WriteNode(NukeNode):
-	pass
-
-class ReadNode(NukeNode):
-	pass
 
 class root(NukeNode):
 	def __init__(self):
@@ -115,15 +201,33 @@ READNODES = [
 	    Gizmo('qRead_p', 'p'),
 	    Gizmo('qRead_zdepth', 'zdepth')]
 
-def allNodes(match_str=''):
-	if match_str=='BackdropNode':
-		return [BackdropNode('Render_Info')]
-	if match_str=='Write':
-		return [WriteNode('qWrite_master'), WriteNode('qWrite_lowres')]
-	return READNODES
+def _get_dummy_nodes(nodetype):
+	nodeclass = Write
+	if nodetype.lower() == 'read':
+		nodeclass = Read
+
+	return [nodeclass(nodetype.capitalize()+'1', [('file', '/render/shot1/shot1.%04d.exr')]),
+            nodeclass(nodetype.capitalize()+'2', [('file', '/render/shot1/shot1.%04d.jpeg')])]
+
+DummyNuke._VALUES = {
+        'proxy': '',
+        'nodes': {'Write': _get_dummy_nodes('Write'),
+                  'Read': _get_dummy_nodes('Read'),
+                  'qRead': _get_dummy_nodes('qRead')},
+        'messages': [],
+        'plugins': {'sapphire': False,
+                    'neatvideo': False}
+    }
+
+##def allNodes(match_str=''):
+##	if match_str=='BackdropNode':
+##		return [BackdropNode('Render_Info')]
+##	if match_str=='Write':
+##		return [Write('qWrite_master'), Write('qWrite_lowres')]
+##	return READNODES
 
 
-##class ReadNode(object):
+##class Read(object):
 ##	def __init__(self, name):zdepth
 ##		self._name = name
 ##	def name(self):
