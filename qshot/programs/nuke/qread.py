@@ -74,49 +74,57 @@ class Qread(object):
 		self.warnings = []
 		self.errors = []
 
-		self.highres_format = '' # todo: move to self.config > all of these will be settable through env var
+		# initialize some values that are set by _get_args right afterwards
+		# todo: move to self.config > all of these will be settable through env var
+		self.highres_format = ''
 		self.lowres_format  = ''
 		self.jpeg_quality   = ''
 		self.version_name   = ''
 		self.highres_output_path = ''
 		self.lowres_output_path  = ''
 
+		# set above values based on input, or globals or env vards or whatev. Maybe clean this - lots of duplicate code and useless shit
 		args = locals().copy()
 		for k in ('projectname', 'seqname', 'shotname', 'lazy'):
 			del(args[k])
 		args = self._get_args(args)
 		vars(self).update(args)
 
+		# get_projectname() etc functions are waaay out of date; just hack it for knutsen now
 		self.projectname = projectname or get_projectname() # todo: test getting from file?
 		self.seqname     = seqname     or get_seqname()
 		self.shotname    = shotname    or get_shotname()
 
 		# Instance ProjectPaths
 		self.projectpaths= self._get_projectpaths_class()
-		self.imseqs      = self._get_imseq_class() # todo: accessible from ProjectPaths
 
-		self._version = version
-		if not lazy and not version:
-			# search on disk for footage belonging to this shot
-			self._version = self.imseqs.get_image_sequence()
+		# projectpaths.GetImageSequence is totally decrepated, but keeping it for now
+##		self.imseqs      = self._get_imseq_class()
+##		self._version = version
+##		if not lazy and not version:
+##			# search on disk for footage belonging to this shot # OH MY GOD, NO NO NO
+##			self._version = self.imseqs.get_image_sequence()
 
-		# get list of read nodes, *except* id pass nodes
+		# get list of qRead/qDeepRead nodes, *except* id pass nodes
 		self.readnodes = get_readnodes()
 		self.writenodes = get_writenodes()
 
 		self.id_nodes = [] # not in use
-		self.nodenames = self.readnodes.keys()  # not in use
+		#self.nodenames = self.readnodes.keys()  # not in use
 
-		self.render_info_node = \
-			[n for n in nuke.allNodes('BackdropNode') if n.name()=='Render_Info']
+		if SET_RENDER_INFO:
+			self.render_info_node = \
+			    [n for n in nuke.allNodes('BackdropNode') if n.name()=='Render_Info']
 
-		if self.render_info_node:
-			self.render_info_node = self.render_info_node[0]
+			if self.render_info_node:
+				self.render_info_node = self.render_info_node[0]
 
 
 	def _get_args(self, args):
-		print '3922: _get_args()'
-		keys_defaults = (
+		"""Set various arguments. These are passed to the class constructor, or
+		set with environment varaibles"""
+
+		defaults = (
 			('highres_format', HIGHRES_FORMAT),
 			('lowres_format',  LOWRES_FORMAT),
 			('jpeg_quality',   JPEG_QUALITY),
@@ -203,7 +211,13 @@ class Qread(object):
 
 	def set_all_reader_paths(self, version, quiet=False):
 		print '7416: set_all_reader_paths()'
-		render_passes = version._render_passes
+		render_passes = version._render_passes or []
+
+		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
+			# HACK HACK; should save beauty w render passes on version
+			render_passes.append('beauty')
+
+		# hikk hokkety; check for beauty
 		if not render_passes:
 			print '7416: set_all_reader_paths() - NO RENDER PASSES'
 			self.reset() # nothing to do here
@@ -212,10 +226,6 @@ class Qread(object):
 			#self.errors.append('No footage found')
 			return
 		render_passes = map(unicode.lower, render_passes.split(','))
-
-		if 'beauty' not in render_passes:
-			# HACK HACK; should save beauty w render passes on version
-			render_passes.append('beauty')
 
 # 2014: decrepated set_background_HACK
 
@@ -333,6 +343,7 @@ class Qread(object):
 	                    if n['q_renderpass'].value()=='idPass']
 		if idPassReader:
 			idPassReader = idPassReader[0]
+
 
 	def cheap_idpass_hack(self):
 		print '3431: cheap_idpass_hack()'
@@ -493,7 +504,7 @@ def get_readnodes(): # todo: key by passname AND custom; id passes have same pas
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
 	#if disabled:
-	readnodes = nuke.allNodes('qRead')
+	readnodes = nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
 ##	else:
 ##		readnodes = [n for n in nuke.allNodes('qRead') \
 ##		             if not n['disable'].value()]
