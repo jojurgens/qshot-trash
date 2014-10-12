@@ -875,9 +875,6 @@ class Config(DictMixin):
 		self.__debug('')
 		tm = time.time()
 		exe = sys.executable.lower()
-		if 'rv' in exe or 'hiero' in exe:
-			self._saved_settings = {}
-			return
 
 		settings = {}
 		qsettings = QtCore.QSettings(*qshot.__id__)

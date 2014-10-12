@@ -6,6 +6,14 @@ import qshot.icons2 as qicons2
 def move_to_server(menu):
 	pass
 
+def rv_play(input_string):
+	from rv import rvtypes, extra_commands, commands
+	#import wing
+	#wing.Ensure()
+	#print input_string
+	commands.addSource(input_string)
+	commands.play()
+
 def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 

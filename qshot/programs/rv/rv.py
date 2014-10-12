@@ -1,6 +1,8 @@
 import sys, os
 from random import randint
 
+import qshot
+import qshot.scratch
 import qshot.config as CONFIG
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
@@ -896,7 +898,10 @@ class Rv(object):
 			'no_value break'
 		if input_string in (-1, qshot.NO_VALUE):
 			return
-		if self.args['rvpush']:
+		if 'rv/bin' in sys.executable.replace('\\','/').lower():
+			reload(qshot.scratch)
+			qshot.scratch.rv_play(input_string)
+		elif self.args['rvpush']:
 			return self._rvpush(input_string)
 		else:
 			self._boring_play(input_string)
