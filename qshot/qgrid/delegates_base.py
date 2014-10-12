@@ -79,9 +79,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def aboutToBeDestroyed(self):
 		""" Prevent crashes due to "delete loops" """
-		print 'DESTROYED'
-		self.gridXConfig['delegate'] = None
-
+		try:
+			self.gridXConfig['delegate'] = None
+		except Exception as err:
+			print 'GridDelegate.aboutToBeDestroyed() -', err
 
 	def setScheme(self, colors=None, dark=None, gradiated=None):
 		if dark is None:

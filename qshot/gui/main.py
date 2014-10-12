@@ -11,7 +11,6 @@ NotesDemo
     QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
 
 """
-
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'

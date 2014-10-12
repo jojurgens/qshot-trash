@@ -1,4 +1,4 @@
-import time, os
+import time, os, sys
 import socket as _socket
 from configg.gui import look
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
@@ -58,8 +58,8 @@ NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
-NOTE_HORIZONTAL = False
-
+NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
+#NOTE_HORIZONTAL  = True
 
 HANDLES_V2 = True
 SOLAN_REDESIGN = False
@@ -106,7 +106,7 @@ debug = {
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
-    'reload_notes':        IS_DEV2,
+    'reload_notes':        False,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,
@@ -164,6 +164,8 @@ cachedir = 'S:/pipeline/qscripts/db'
 def _set_color(widget, r,g,b):
 	if GUI_DEBUG:
 		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
+
+
 
 def _set_tooltip(widgets, text):
 	if GUI_TIPS:
