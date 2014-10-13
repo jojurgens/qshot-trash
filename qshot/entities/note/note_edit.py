@@ -65,21 +65,27 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
 
-		import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
-		self.gui = gui = ui.Ui_ScrollArea()
+		if CONFIG.NOTE_HORIZONTAL:
+			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
+			self.gui = gui = ui.Ui_Form()
+		else:
+			import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
+			self.gui = gui = ui.Ui_ScrollArea()
 		gui.setupUi(box)
 		box.gui = gui
 
-		self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
-		self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
-		self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
-		self.gui.pictureBox_verticalLayout.setSpacing(10)
+		if not CONFIG.NOTE_HORIZONTAL:
+			#self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
+			self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
+			self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
+			self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
+			self.gui.pictureBox_verticalLayout.setSpacing(10)
+			self.gui.frame_edit_note.layout().addLayout(self.gui.pictureBox_verticalLayout)
 
-		self.gui.horizontalLayout_3.addLayout(self.gui.pictureBox_verticalLayout)
 		self.picture_boxes = [gui.note_picture]
 
 		for i in range(5):
-			self._add_picturebox()
+			self._add_picturebox(i+1)
 
 		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
 		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
@@ -199,10 +205,13 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.gui.to_combo.view().setMinimumHeight(100)
 
 
-	def _add_picturebox(self):
+	def _add_picturebox(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
-		self.gui.pictureBox_verticalLayout.addWidget(butt)
+		if CONFIG.NOTE_HORIZONTAL:
+			self.gui.pictureBoxWidget.layout().insertWidget(index, butt)
+		else:
+			self.gui.pictureBox_verticalLayout.addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 

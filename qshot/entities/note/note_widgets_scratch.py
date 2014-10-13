@@ -49,11 +49,21 @@ def THUMBNAIL_resizeThumbnail(self):
 	#if w < 300:
 	if max_width > 320:
 		max_width = 320
-	if max_height > 200:
-		max_height = 200
+	if max_height > 320:
+		max_height = 320
+##	if max_width < 220:
+##		max_width = 220
+##	if max_height < 220:
+##		max_height = 220
 	self.setFixedWidth(max_width)
 	self.setFixedHeight(max_height)
 	self.setIconSize(QtCore.QSize(max_width, max_height))
+	self._dimensions = {
+	    'thumbnail': (w, h),
+	    'pixmap': (max_width, max_height),
+	    'button': (self.width(),self.height()),
+	    'result': (max_width, max_height)
+	}
 	#print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
 
 """

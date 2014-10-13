@@ -171,6 +171,12 @@ class ThumbnailButton(QtGui.QPushButton):
 		import os
 		here = os.path.dirname(__file__)
 		self.pixmap = QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
+		self._dimensions = {
+		    'thumbnail': (0, 0),
+		    'pixmap':  (0, 0),
+		    'button': (0, 0),
+		    'result':  (0, 0),
+		}
 
 	def setIcon(self, pixmap):
 		super(ThumbnailButton, self).setIcon(pixmap)
@@ -181,8 +187,8 @@ class ThumbnailButton(QtGui.QPushButton):
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.
 		if RELOAD:reload(widget_scratch)
+		reload(widget_scratch)
 		widget_scratch.THUMBNAIL_resizeThumbnail(self)
-
 
 	def enterEvent(self, event):
 		self.mouseIsOver = True
@@ -217,13 +223,16 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
+		painter = QtGui.QPainter()
 		if self.mouseIsOver:
 			rect = self.rect()
 			w,y = rect.width(), rect.y()
-			painter = QtGui.QPainter()
+##			painter = QtGui.QPainter()
 			painter.begin(self)
 			painter.drawPixmap(w-20, y+5, self.pixmap)
 			painter.end()
+		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
+
 
 
 	def show_scribble_window(self):
@@ -237,6 +246,18 @@ class ThumbnailButton(QtGui.QPushButton):
 	def save_annotated_image(self):
 		self.scribbleWindow.hide()
 		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)
+
+
+class EllideLabel(QtGui.QLabel):
+	"""http://stackoverflow.com/a/11764662/378409"""
+	def paintEvent( self, event ):
+		painter = QtGui.QPainter(self)
+
+		metrics = QtGui.QFontMetrics(self.font())
+		elided  = metrics.elidedText(self.text(), Qt.ElideRight, self.width())
+
+		painter.drawText(self.rect(), self.alignment(), elided)
+
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

@@ -272,7 +272,7 @@ def NOTEEDIT_load_images(note, self):
 			if i == len(self.picture_boxes):
 				self._add_picturebox()
 			button = self.picture_boxes[i]
-			print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+			#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 			pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
 			button.THUMBNAIL = attached
 			button.THUMBNAILSSSS = note['attachment']
@@ -338,8 +338,9 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
 		# jes fuck this
+		# just finding the parent page bu going up to parent dosnt work with none default guis
 		noteSidePanel = self.parent().parent().parent()
-		if not noteSidePanel.GRID.ENTITY_LIST2:
+		if hasattr(noteSidePanel, 'GRID') and not noteSidePanel.GRID.ENTITY_LIST2:
 			# todo: reselect last selected grid row
 			noteSidePanel.spacerWidgetXXXs.show()
 
@@ -354,17 +355,19 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.gui.step_button.setVisible(not on_off)
 	gui.frame_replies.setVisible(not on_off)
 	gui.type_radioButtons.setVisible(on_off)
-	gui.button_close.setVisible(False)
-	gui.button_reply_add.setVisible(not on_off)
 	gui.button_type.setVisible(not on_off)
+
+	#gui.button_reply_add.setVisible(not on_off)
+	#gui.button_close.setVisible(False)
 
 	gui.to_button.setVisible(not on_off)
 	if SET_STATUS:
 		gui.button_status.setVisible(not on_off)
+
+	gui.noteSaveButtonsWidget.setVisible(on_off)
 	gui.button_save.setVisible(on_off)
 	gui.button_revert.setVisible(False)
 	gui.button_cancel.setVisible(on_off)
-	gui.button_reply_add.setVisible(not on_off)
 
 	if hasattr(self.DADDY, '_set_show_closed_notes_visibility'):
 		self.DADDY._set_show_closed_notes_visibility(not on_off)
@@ -735,9 +738,11 @@ def NOTEEDIT_set_dirty(self, force=False):
 		return None
 	dirty = force or self.is_dirty()
 	if dirty:
+		self.box.gui.noteSaveButtonsWidget.show()
 		self.box.gui.button_save.show()
 		self.box.gui.button_revert.show()
 	else:
+		self.box.gui.noteSaveButtonsWidget.hide()
 		self.box.gui.button_save.hide()
 		self.box.gui.button_revert.hide()
 
@@ -793,40 +798,46 @@ def NOTEEDIT_set_mode(self, what, state):
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
 		if self._note_values:
+			self.gui.noteCreateButtonsWidget.show()
 			self.gui.button_reply_add.show()
 
 		if self._note_values.get('replies'):
 			pass
 
 	# show reply save/cancel IF editing and text has changed
-	self.gui.button_reply_save.hide()
-	self.gui.button_reply_cancel.hide()
+	#self.gui.replySaveButtonsWidget.hide(add_reply)
+	#self.gui.button_reply_save.hide()
+	#self.gui.button_reply_cancel.hide()
 	self.box.gui.step_button.setStyleSheet('')
 
 	#if what=='add_reply':
 	add_reply = what == 'add_reply' and state
+	self.gui.replySaveButtonsWidget.setVisible(add_reply)
 	gui.frame_add_reply.setVisible(add_reply)
 	gui.reply_label.setVisible(add_reply)
 	gui.button_reply_save.setVisible(add_reply)
 	gui.button_reply_cancel.setVisible(add_reply)
 
 	if what=='add_reply':
+		self.gui.noteCreateButtonsWidget.hide()
 		self.gui.button_reply_add.hide()
 		self.gui.add_reply_textedit.setFocus()
 
 
 def set_replyButtons_visiblity(self, on_off=False):
 	LOG('')
-	self.gui.button_reply_save.hide()
-	self.gui.button_reply_cancel.hide()
+	#self.gui.button_reply_save.hide()
+	#self.gui.button_reply_cancel.hide()
 
 	#if what=='add_reply':
 	#add_reply = what == 'add_reply' and state
 	self.gui.frame_add_reply.setVisible(on_off)
+	self.gui.replySaveButtonsWidget.setVisible(on_off)
 	self.gui.reply_label.setVisible(on_off)
 	self.gui.button_reply_save.setVisible(on_off)
 	self.gui.button_reply_cancel.setVisible(on_off)
 
+	self.gui.noteCreateButtonsWidget.hide()
 	self.gui.button_reply_add.hide()
 	if on_off:
 		self.gui.add_reply_textedit.setFocus()
