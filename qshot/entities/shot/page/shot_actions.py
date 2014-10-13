@@ -8,11 +8,32 @@ from qshot import Path
 def open_takefolder(menu):
 	# equivalent action in take_menu
 	def get_paths():
-		take = menu.first.sourcedata
+		data = menu.first.sourcedata
+		if data['entity_type'] == 'Shot':
+			from qshot.api.find import fancyfind
+			takequery = fancyfind('Take',
+			                      fancyfilters=[['shots>Shot.id', 'is', [data['id']]],
+			                                    ['status', 'is_not', 'planned']])
+			#take = fancyfind('Shot', id=menu.first.sourcedata['id'], joinedload=['takes'])
+			if not takequery.records:
+				QtGui.QMessageBox.warning(menu, 'Error',
+				                          'This shot has no takes',
+				                          QtGui.QMessageBox.Ok)
+				return None
+
+			take = takequery.data[0]
+		else:
+			take = data
+
 		import qshot.programs.dragon.paths as dragpaths
 		reload(dragpaths)
-		return dragpaths.get_paths(**menu.first.sourcedata)
-	path = get_paths()['scene_dir'].replace('//','/')
+		return dragpaths.get_paths(**take)
+
+	path = get_paths()
+	if path is None:
+		return
+
+	path = path['scene_dir'].replace('//','/')
 	if not path.exists():
 		QtGui.QMessageBox.warning(menu, 'Error',
 		                              'Cannot find %s'%path,
