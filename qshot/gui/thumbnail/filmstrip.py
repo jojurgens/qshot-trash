@@ -317,8 +317,10 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None,
 
 def filmstrip_command(projectname, refresh=False, versions=None,
                       print_=False, rotate=0,
-                      create_thumbnail=True, create_filmstrip=True):
+                      create_thumbnail=True, create_filmstrip=True,
+                      communicate=False):
 	args = locals().copy()
+	args.pop('communicate')
 	args['versions'] = [v['id'] for v in versions]
 	if not isinstance(projectname, basestring):
 		args['projectname'] = projectname['code']
@@ -327,7 +329,8 @@ def filmstrip_command(projectname, refresh=False, versions=None,
 	print cmd
 	import subprocess
 	process = subprocess.Popen(cmd, shell=True)
-	#print process.communicate()
+	if communicate:
+		print process.communicate()
 
 if __name__=='__main__':
 ##	if 'qshot-dev' in __file__:
