@@ -902,6 +902,7 @@ class LinkedTakesTab(EntityTab):
 				                             toolbar_module = None)
 
 	def load(self, data, LOAD_ID):
+		# stupid bug: reload signl passed directly to grud, not through this tab
 		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
 		                #['project_id','is', self.parent_page_config['project']['id']],
 		                ['status','is_not', 'planned']]

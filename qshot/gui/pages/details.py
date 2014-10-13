@@ -939,8 +939,7 @@ class Form(_FormBase):
 		self.clear()
 
 		if self.DADDY.config_page['projectname'] in ('solan2_animatic2',
-		                                'solan2_animatic3','solan2_animatic35')\
-		   or 'qshot-dev' in  __file__:
+		                                'solan2_animatic3','solan2_animatic35'):
 			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
 			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
 			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)

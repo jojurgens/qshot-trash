@@ -124,7 +124,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		'''Default when setting name is to use the main path of the filename,
 		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
 		becomes ``shot1-v001``.
-		'''
+		''' # todo: is this used?
 		import qconfig.naming
 		return qconfig.naming.get_versionname_from_path(path)
 
@@ -133,7 +133,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		'''Default when setting name is to use the main path of the filename,
 		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
 		becomes ``shot1-v001``.
-		'''
+		''' # todo: is this used?
 		#return qconfig.naming.get_version code_from_path(path)
 		_qpath.Path(path).parent.str.split(':/')[-1]
 

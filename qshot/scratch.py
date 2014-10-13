@@ -18,7 +18,7 @@ def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 			cut_in, cut_out = version['source_in'], version['source_out']
 			audio_offset = 0
 		else:
-			if version['step']!='animatic':
+			if version['step']!='animatic': # problem with q045.0_s009.0 - different audio_offset on shot
 				cut_in, cut_out = version['source_in']+10, version['source_out']-10
 				if 's001.0' in version['code']:
 					audio_offset = -10
@@ -52,10 +52,10 @@ def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 		# i dont understand this
 		audio_offset -= (cut_in - version['source_in'])
 
-	print 'HANDLES', version['code']
-	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
-	print '      new:', cut_in, cut_out, audio_offset
-	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
+##	print 'HANDLES', version['code']
+##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
+##	print '      new:', cut_in, cut_out, audio_offset
+##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
 
 def rotate_shots(shots):
@@ -247,7 +247,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api.find as api
 	SHIT = {}
-	if isinstance(filters, dict):
+	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
 	if QCONFIG.debug['reload_take_find']:

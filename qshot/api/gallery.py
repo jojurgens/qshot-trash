@@ -431,7 +431,9 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 ##				path = Path('{parent}.{num}_beauty{ext}'.format(**locals()))
 ##		_log(1, "Add 'beauty' to filename", 1, start_time)
 
-	if not path.exists():
+	if path.exists():
+		return path
+	else:
 		# try with different padding
 		parent, num, ext = path.splitnum()
 		num = int(num)

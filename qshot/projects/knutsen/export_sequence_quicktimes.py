@@ -32,6 +32,7 @@ _OPTIONS = {u'audio_offset': 0,
             u'format': u'proxy',
             u'fullscreen': False,
             u'play_audio': True,
+            'playback_range': {},
             'max_width': 1280,
             'max_height': 720,
             u'quicktime': {u'auto_load': False,
@@ -50,7 +51,9 @@ def export_sequence_quicktimes():
 	seqs = r2.GET_FUCKSHIT('Sequence', 'knutsen', None, joinedload=None)
 	jobs, playlists = [],[]
 	for seq in seqs:
-		for step in ('layout','anim','render','date'):
+		#if seq['code']=='q001.0':
+		#	continue Qf7x@m
+		for step in ('layout','anim','render','comp','sim','date'):
 			seqname = seq['code']
 			#if seqname!='q005.0':
 			#	continue
@@ -60,7 +63,8 @@ def export_sequence_quicktimes():
 			#try:
 			options, playlist = qrv.get_playlist_from_shotlist(None, [seq],
 		                                                   PAGE_TYPE='Sequence',
-		                                                   STEP_when_called_from_another_script=step, OPTIONS=_OPTIONS)
+		                                                   STEP_when_called_from_another_script=step,
+			                                               OPTIONS=_OPTIONS)
 ##			except Exception as :
 ##				LOG.append('Skip %s %s' % (seqname, step))
 ##				print 'SKIP', seqname, step
@@ -69,7 +73,7 @@ def export_sequence_quicktimes():
 			version_dates = sorted([x['_version']['newest'] for x in playlist if x['_version']])
 			if not version_dates:
 				LOG.append('No versions: %s %s' % (seqname, step))
-				print 'No versions on', seqname
+				print 'No versions on %s %s' % (seqname, step))
 				continue
 			if output.exists():
 				if version_dates[-1] < output.modified().datetime:

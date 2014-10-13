@@ -124,7 +124,7 @@ def text_search(self, entity_type, text):
 			q = q.filter(m.Shot.shortname==text)
 
 		# qvisten specific
-		elif text.startswith('q') and all([x.isdigit() for x in text[1:]]):
+		elif text.startswith('q') and len(text)>1 and all([x.isdigit() for x in text[1:]]):
 			# string is q1, q01, q001
 			num = int(text[1:])
 			if num < 10:
