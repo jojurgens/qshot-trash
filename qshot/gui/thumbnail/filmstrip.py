@@ -259,7 +259,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	            out_path = path_filmstrip % w)
 
 	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
-	LOG(cmd.strip())
+	LOG(montage_cmd.strip())
 	tm = time.time()
 	import subprocess
 	process = subprocess.Popen(montage_cmd.strip(),
