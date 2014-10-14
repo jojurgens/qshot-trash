@@ -27,8 +27,7 @@ def do_it(source, dest):
 	print
 
 if __name__=='__main__':
-	print 'fuck yeah'
-	for seqname in ('q029.5', 'q053.0','q067.0','q073.0'):
+	for seqname in ('q018.0', 'q029.5', 'q053.0','q067.0','q073.0'):
 		local  = r'D:\sync\tangseth\N\knutsen\footage\%s' % seqname
 		server = r'\\qfile01\feature\knutsen\footage\%s' % seqname
 		do_it(local, server)

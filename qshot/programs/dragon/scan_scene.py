@@ -10,6 +10,11 @@ while os.path.basename(x) != 'qshot':
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
+
+print 'c', os.path.exists('c:/')
+print 's', os.path.exists('s:/')
+if not os.path.exists('s:/'):
+	raise Exception('s is missing')
 # ------------------------------------------------------------------------------
 
 import qshot.config as CONFIG
@@ -51,12 +56,18 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False):
+                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False,
+                 database_records=None, thumbnail_subprocess=True):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+	if database_records:
+		project, shot, TAKE = (database_records['project'],
+		                       database_records['shot'], database_records['take'])
+		code, takedata = TAKE.code, TAKE.extract()
+	else:
+		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not EVENTLOG and not TAKE.id:
 		_log1(1, 'Created new take: '%TAKE, vrb, st)
@@ -143,10 +154,33 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
-
+		print '#1 db versions', db_versions
+		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if db_versions:
-			_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-			                  vrb, st, shot.rotate)
+##			thumb = db_versions[0].thumbnail
+##			thumb['source_out'] = -100
+##			thumb = db_versions[0]._thumbnail = str(thumb)
+##			db_versions[0].commit()
+
+			try:
+				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
+					refresh_thumbnail = True
+				elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
+					print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
+					if db_versions[0].thumbnail['source_out'] < db_versions[0].length - 24:
+						refresh_thumbnail = True
+			except Exception as err:
+				print 'maybe refresh thumbnails', err
+			print '#4 refresh_thumbnail', refresh_thumbnail
+			if refresh_thumbnail is True:
+				"""
+				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+									  start_time=0, verbosity=3, rotate=False,
+									  thumbnail_subprocess = True):
+				"""
+				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+					              start_time=st, verbosity=vrb, rotate=shot.rotate,
+				                  thumbnail_subprocess=thumbnail_subprocess)
 
 	try:
 		import qshot.sql.helpers as sqh
@@ -165,6 +199,7 @@ def _resolve_things(takedata, vrb, st):
 	                   takedata['shotname'],
 	                   project,
 	                   joinedload=['sequence', 'tasks'])
+
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
 
@@ -228,14 +263,15 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 		        'cut_out': None,
 		        'tail': None}
 
-		for frame in sorted(xmldata['notes']['notes'].keys()):
-			note = xmldata['notes']['notes'][frame]
-			if note.lower()=='head':
-				CUTS['head'] = int(frame)
-			if note.lower()=='start':
-				CUTS['cut_in'] = int(frame)
-			if note.lower()=='end':
-				CUTS['cut_out'] = int(frame)
+# extract cut in/out; broken
+##		for frame in sorted(xmldata['notes']['notes'].keys()):
+##			note = xmldata['notes']['notes'][frame]
+##			if note.lower()=='head':
+##				CUTS['head'] = int(frame)
+##			if note.lower()=='start':
+##				CUTS['cut_in'] = int(frame)
+##			if note.lower()=='end':
+##				CUTS['cut_out'] = int(frame)
 
 		# Only set tail if end is set and total length is more
 		if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
@@ -252,8 +288,8 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			print 'xml decode error: %s' % repr(err)
 
 
-def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None):
+def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
+                 start_time=0, verbosity=3, local_shoot=None, thumbnail_subprocess=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -268,8 +304,17 @@ def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
 	                              'resize',vrb, st)
 
 	if db_versions:
-		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-	                      vrb, st, shot.rotate)
+		"""
+		(project, TAKE, db_versions, refresh_thumbnail,
+                      thumbnail_subprocess = True,
+                      start_time=0, verbosity=3, rotate=False):
+		"""
+		_create_thumbnail(project, TAKE, db_versions,
+		                  refresh_thumbnail = True,
+		                  thumbnail_subprocess = True,
+	                      start_time = st,
+		                  verbosity = vrb,
+		                  rotate=shot.rotate)
 	if TAKE.status in ('Shoot Done','shoot_done'):
 		TAKE.status = 'Resized'
 		TAKE.commit()
@@ -290,7 +335,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            minimum_length = 1,
 	            get_dates      = True,
 	            get_size       = True,
-	            prnt           = True)
+	            prnt           = True,
+	            exclude_filetypes = ['dng'])
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
@@ -330,24 +376,32 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 
 
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+                      thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
 
-	#thumbnail = db_versions[0].thumbnail
-	# hacky: create thumbnails for each second shot
+##	#thumbnail = db_versions[0].thumbnail
+##	# hacky: create thumbnails for each second shot
+##
+##	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
+##	"""Only create thumbnail on first frame shot, and NOT filmstrip
+##		Dragon hangs while this is done, so better to let the animator decide
+##		when to do it inside qShot."""
 
-	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
-	"""Only create thumbnail on first frame shot, and NOT filmstrip
-		Dragon hangs while this is done, so better to let the animator decide
-		when to do it inside qShot."""
-	if not db_versions[0]._thumbnail or refresh_thumbnail:# or TAKE.length_real > 1:
+	# bug???
+	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
+	# or is take using version thumbnail, cant remember
+	has_thumbnails= [v._thumbnail not in ('',None) for v in  db_versions]
+	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
 		filmstrip.filmstrip_command(project,
 		                            print_= False,
 		                            refresh = True,
 		                            rotate = rotate,
-		                            versions = db_versions)
+		                            versions = db_versions,
+		                            subprocess = False,
+		                            communicate='who gives a shit')
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail

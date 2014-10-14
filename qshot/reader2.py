@@ -146,18 +146,18 @@ if 1:
 					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 						e[k] = v.replace('\\','/')
 
-			if CONFIG.DECREPATE_OLD_FIND___ensure_it_works:
-				import qshot.api.query as api_query
-				new_query = api_query.QuerySet(entity_type,
-				                               project = projectname,
-				                              joinedload = joinedload,
-				                              **filters)
-				new_result = new_query.all()
-				if new_query.query.count() != len(result):
-					raise ArithmeticError('query kuk')
-				if len(new_result) != len(result):
-					raise ArithmeticError('query kuk')
-				print 'NEW QUERY SSAME'
+##			if CONFIG.DECREPATE_OLD_FIND___ensure_it_works:
+##				import qshot.api.query as api_query
+##				new_query = api_query.QuerySet(entity_type,
+##				                               project = projectname,
+##				                              joinedload = joinedload,
+##				                              **filters)
+##				new_result = new_query.all()
+##				if new_query.query.count() != len(result):
+##					raise ArithmeticError('query kuk')
+##				if len(new_result) != len(result):
+##					raise ArithmeticError('query kuk')
+##				print 'NEW QUERY SSAME'
 		return result
 
 
@@ -485,15 +485,16 @@ def find_shots(conditions = None,
 
 	sequences = sequences or kwargs.pop('seqnames', [])
 
-	query2 = api_query.QuerySet('Shot',
-	                            conditions = conditions,
-	                            fancyfilters = fancyfilters,
-	                            include_ids = include_ids,
-	                            project = project,
-	                            sequences = sequences,
-	                            linked = linked,
-	                            text_search = text_search,
-	                            joinedload = joinedload)
+	args = dict(conditions = conditions,
+	            fancyfilters = fancyfilters,
+	            include_ids = include_ids,
+	            project = project,
+	            sequences = sequences,
+	            linked = linked,
+	            text_search = text_search,
+	            joinedload = joinedload)
+	query2 = api_query.QuerySet('Shot', **args)
+
 ##	tm = time.time()
 ##	raw = sqh.execute(query2.print_(print_=False))
 ##

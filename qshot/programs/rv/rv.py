@@ -171,7 +171,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 
 		entities = qshot.reader2.get_shots_in_sequences(
 		                                     entities, versions=True, step=STEP)
-
+	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
 		from qshot.sql.model import Take
@@ -208,8 +208,8 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 		OPTIONS.pop('playback_format', None)
 		OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 		return OPTIONS, playback_shots
-
-
+	# --------------------------------------------------------------------------
+	# end take specific hack
 	playback_shots = []
 	for e in entities:
 		# todo: head/tail (from version)
@@ -230,7 +230,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 			else:
 				source = ''
 				version = e.get('version_latest', {})
-				audio, audio_offset = e['audio'], e['audio_offset']
+				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 
 				if not version:
@@ -255,11 +255,11 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 					source = version['path_fullres']
 				else:
 					source = version['path_proxy']
-
-				# audio data *may* be stored on Version. Use that if so, otherwise,
-				# use audio on Shot (if available)
-				if version['audio']:
-					audio, audio_offset = e['audio'], e['audio_offset']
+# 2014-10-13 - haha, this was all wrong, which is probably a good thing
+##				# audio data *may* be stored on Version. Use that if so, otherwise,
+##				# use audio on Shot (if available)
+##				if version['audio']:
+##					audio, audio_offset = e['audio'], e['audio_offset']
 
 				if e['projectname']=='solan':
 					cut_in, cut_out = version['source_in'],version['source_out']
@@ -387,8 +387,8 @@ class PlayList(sdict):
 
 	             frameburn = True,
 
-	             UGLY = 9898,
-	             audio_only_DECREPATED = False,
+	             #UGLY = 9898,
+	             #audio_only_DECREPATED = False,
 
 	             #overlay_framenumber = True,
 	             **kwargs):
@@ -407,7 +407,7 @@ class PlayList(sdict):
 
 # 2014-06-13 dont think this is in use
 ##		 self.outres = self.get_outres()
-		self.audio_only_DECREPATED = audio_only_DECREPATED
+##		self.audio_only_DECREPATED = audio_only_DECREPATED
 
 
 	def __setitem__(self, key, value):#x
@@ -748,7 +748,7 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
-		# todo: Why is tyhis called when using sessions?
+		# todo: Why is this called when using sessions?
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 

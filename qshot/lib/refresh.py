@@ -206,6 +206,11 @@ class Refresher(object):
         all_functions, all_classes = filter_functions_and_classes(objects)
 
         for module in modules:
+            modname = str(module)
+            if 'entities.version.model' in modname\
+               or 'sql.base' in modname\
+               or 'sql.model' in modname:
+                continue
 
             # 3. Find classes and functions that need to be updated.
             #    Note: This causes a reload of the module.

@@ -28,7 +28,7 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		accordions['seqlist'].clear_selection.connect(
-	            lambda: boxes[name].content.clear_selection())
+	            lambda: boxes['seqlist'].content.clear_selection())
 
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
 		                                             self._emit_filters_changed)

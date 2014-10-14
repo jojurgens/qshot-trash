@@ -50,7 +50,7 @@ PRINT_TIMING = False
 LOCATE = False
 
 DECREPATE_OLD_FIND = True
-DECREPATE_OLD_FIND___ensure_it_works = True
+##DECREPATE_OLD_FIND___ensure_it_works = True
 
 TAKE_STATUS_SAVE = True
 DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__

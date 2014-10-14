@@ -259,7 +259,6 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 		        'datatype':   'dict',
 		        'records':    records,
 		        'data':       data,
-		        'count':      len(data),
 		        'args':       initial_args,
 		        'time':       timed,
 		        'start_date': query_start_date,
@@ -280,6 +279,7 @@ class QueryResult2(object):
 
 		self._data = None
 		self._records = None
+		self.count = int(queryset.query.count())
 
 	def __getitem__(self, key):
 		if key == 'data':
@@ -317,6 +317,10 @@ class QueryResult2(object):
 
 	def print_query(self):
 		self._queryset.print_()
+
+	def print_(self, *keys):
+		for d in self.data:
+			print d[keys[0]]
 
 
 

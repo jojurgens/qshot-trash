@@ -152,13 +152,13 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		#'step': 'comp',
 		'created_at': datetime.datetime.now()
 	}
-
 	if v.thumbnail and 'movie' in v.thumbnail:
 		entry['movie'] = v.thumbnail['movie']
 
 	if v._thumbnail is None or refresh:
-		"""
-		MAKE FILMSTRIP		"""
+		# ----------------------------------------------------------------------
+		# MAKE FILMSTRIP - MONTAGE COMMAND
+
 		if len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				montageSHIT = _filmstrip_montage(entry, w,h, frames,
@@ -171,7 +171,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			entry.update({'filmstrip_path':'',
 						  'filmstrip_frames': ''})
 
-		# MAKE THUMBNAILS
+		# ----------------------------------------------------------------------
+		# MAKE THUMBNAILS - IMAGEMAGICK
 		if frames:
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				if len(frames)<3:
@@ -199,6 +200,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						  'thumbnail_sizes':''})
 
 		#entry['time_convert'] = round(time.time()-tmm, 4)
+
+	# --------------------------------------------------------------------------
 
 	if not entry['thumbnail_path'] and not entry['filmstrip_path']:
 		entry['MISSING'] = 2
@@ -243,7 +246,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 ##	rotate = ['','-rotate %s '%rotate][rotate>0]
 ##	frame_string = ' '.join(frames)
 ##	out_path = path_filmstrip % w
-	cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
+	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	                   '-background rgb(57,57,57) '
 	                   '-tile x1 '
 	                   '-quality 80 '
@@ -256,10 +259,10 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	            out_path = path_filmstrip % w)
 
 	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
-	LOG(cmd.strip())
+	LOG(montage_cmd.strip())
 	tm = time.time()
 	import subprocess
-	process = subprocess.Popen(cmd.strip(),
+	process = subprocess.Popen(montage_cmd.strip(),
 		                       shell=True,
 		                       stdin=subprocess.PIPE,
 		                       stdout=subprocess.PIPE,
@@ -276,9 +279,13 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 
 
-def do_filmstrip_lalala(projectname, refresh=False, versions=None,
-                        print_=False, rotate=0,
-                        create_thumbnail=True, create_filmstrip=True):
+def do_filmstrip_lalala(projectname,
+                      refresh = False,
+                      versions = None,
+                      print_ = False,
+                      rotate = 0,
+                      create_thumbnail = True,
+                      create_filmstrip = True):
 	if versions:
 		from qshot.api._base import resolve
 		versions = resolve('Version', versions)
@@ -305,8 +312,8 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None,
 		else:
 			try:
 				Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
-				                                        print_=print_, rotate=rotate,
-				                                        force=force)
+				                                        print_=print_, rotate=rotate)
+##				                                        force=force)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
 
@@ -315,19 +322,31 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None,
 	if print_:
 		print 'Thumbnails total time:', TM
 
-def filmstrip_command(projectname, refresh=False, versions=None,
-                      print_=False, rotate=0,
-                      create_thumbnail=True, create_filmstrip=True):
-	args = locals().copy()
-	args['versions'] = [v['id'] for v in versions]
-	if not isinstance(projectname, basestring):
-		args['projectname'] = projectname['code']
-	this = __file__.replace('.pyc','.py')
-	cmd = 'c:/python26/python.exe %s "%s"' % (this, args)
-	print cmd
-	import subprocess
-	process = subprocess.Popen(cmd, shell=True)
-	#print process.communicate()
+def filmstrip_command(projectname,
+                      refresh = False,
+                      versions = None,
+                      print_ = False,
+                      rotate = 0,
+                      create_thumbnail = True,
+                      create_filmstrip = True,
+                      subprocess = False,
+                      communicate = False):
+	if subprocess is True:
+		args = locals().copy()
+		del(args['communicate'],args['subprocess'])
+		args['versions'] = [v['id'] for v in versions]
+		if not isinstance(projectname, basestring):
+			args['projectname'] = projectname['code']
+		this = __file__.replace('.pyc','.py')
+		cmd = 'c:/python26/python.exe %s "%s"' % (this, args)
+		print cmd
+		import subprocess
+		process = subprocess.Popen(cmd, shell=True)
+		if communicate:
+			print process.communicate()
+	else:
+		do_filmstrip_lalala(projectname, refresh, versions,
+		                    print_, rotate, create_thumbnail, create_filmstrip)
 
 if __name__=='__main__':
 ##	if 'qshot-dev' in __file__:
