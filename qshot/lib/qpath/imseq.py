@@ -333,14 +333,24 @@ def extract_frameranges(files, start=None, end=None):
 	return result
 
 
-def extract_sequences(files, minimum_length=MINIMUM_LENGTH, return_split=False,
-                      get_size=False, get_date=False,
-                      class_=Imseq):
+def extract_sequences(files,
+                      minimum_length = MINIMUM_LENGTH,
+                      return_split = False,
+                      get_size = False,
+                      get_date = False,
+                      class_ = Imseq,
+                      exclude_filetypes = None):
 	'''Finds image sequences in a list of files.
 
 	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
 	'''
+
+	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
+		raise TypeError('exclude_filetypes must be list')
+	exclude_filetypes = exclude_filetypes or []
+	exclude_filetypes.extend(['thumbs.db', '.rv', '.nk', '.tmp'])
+
 	assert isinstance(files, (list, tuple))
 	# def quniqueify_them_fuckers
 	if isinstance(files[0], (list,tuple)):
@@ -356,10 +366,14 @@ def extract_sequences(files, minimum_length=MINIMUM_LENGTH, return_split=False,
 	seqs = {}
 	for f in files:
 		# BANNED SUCKERS
-		if f.lower().endswith('thumbs.db') or f.lower().endswith('.rv') or f.lower().endswith('.nk'):
+
+		#if f.lower().endswith('thumbs.db') or f.lower().endswith('.rv') or f.lower().endswith('.nk'):
+		#	continue
+		#if exclude_filetypes:
+		if any([f.lower().endswith(x.lower()) for x in exclude_filetypes]):
 			continue
-		if f.lower().endswith('.tmp'):
-			continue
+		#if f.lower().endswith('.tmp'):
+		#	continue
 		# extract frame number
 		# ``files`` can be list of files, or tuple of file, date, size
 		if isinstance(f, (list, tuple)):
