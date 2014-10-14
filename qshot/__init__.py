@@ -27,6 +27,7 @@ try:
 	_text = _FILE.read().split('\n')
 	_FILE.close()
 	__version__	 = _text[0]
+	__detailed_version__	 = _text[1]
 except:
 	__version__ = '2.2.5x'
 del(_version)
@@ -197,40 +198,46 @@ def get_environment():
 	import sqlalchemy
 	import database_config
 
-	try:
-		sys.path.insert(0, shitdir)
-		import launch
-		env = launch.get_versions(return_all=True)
-		import pprint
-		env = pprint.pformat(env)
-		sys.path.pop(0)
-	except Exception as err:
-		env = str(err)
+##	try:
+##		sys.path.insert(0, shitdir)
+##		import launch
+##		env = launch.get_versions(return_all=True)
+##		import pprint
+##		env = pprint.pformat(env)
+##		sys.path.pop(0)
+##	except Exception as err:
+##		env = str(err)
 
 	syspath = sorted([p for p in sys.path if 'python26' not in p.lower()])
 	syspath = '\n'.join(syspath)
 
+	version1 = __version__
+	version2 = __detailed_version__
+	if version2 and version2!=version1:
+		version2 += '\n'
+
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
-	           '%s {pysideqt_version} (Qt {qt_version})\n'
+	           '{qshot_version_details}'
+	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'Python {python_version}\n\n'
 	           '{qshot_path}\n'
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
 	           'Database Server: {mysql_host}\n'
-	           '\n{env}'
 	           '\n\n{syspath}'
 	           )\
-	        .format(qshot_version_string = __version_string__,
+	        .format(qshot_version_string = version1,
 	                qscripts_version = __qscripts_version__,
-	                pysideqt_version = qt.__version__[0],
-	                qt_version = qt.__version__[1],
+	                qshot_version_details = version2,
+	                pysideqt_version = qshot.qt.__version__[0],
+	                qt_version = qshot.qt.__version__[1],
 	                python_version = _sys.version,
 	                qshot_path = _os.path.dirname(str(qshot).split("'")[3]),
-	                pyqt_path = _os.path.dirname(str(qt.PyQt_or_PySide).split("'")[3]),
+	                pyqt_path = _os.path.dirname(str(qshot.qt.PyQt_or_PySide).split("'")[3]),
 	                mysqldb_path = _os.path.dirname(str(MySQLdb).split("'")[3]),
 	                sqlalchemy_path = _os.path.dirname(str(sqlalchemy).split("'")[3]),
-	                env = env,
+	                #env = env,
 	                syspath = syspath,
 	                mysql_host = database_config.mysql_hostname)
 	if qshot.qt.QtCore.PYSIDE:
@@ -291,12 +298,13 @@ class LoggedInUser(object):
 				raise TypeError('user must be string, dict or dadatabase record')
 
 if __name__=='__main__':
-	import qshot
-	print qshot.LoggedInUser.name
-	print qshot.LoggedInUser.user
-	qshot.LoggedInUser.set_user('hege')
-	print qshot.LoggedInUser.name
-	print qshot.LoggedInUser.user
+	print get_environment()
+##	import qshot
 ##	print qshot.LoggedInUser.name
 ##	print qshot.LoggedInUser.user
+##	qshot.LoggedInUser.set_user('hege')
+##	print qshot.LoggedInUser.name
+##	print qshot.LoggedInUser.user
+####	print qshot.LoggedInUser.name
+####	print qshot.LoggedInUser.user
 

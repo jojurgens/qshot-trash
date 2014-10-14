@@ -17,6 +17,8 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
+import qshot.config_tasks as config_tasks
+STATUSES = config_tasks.STATUSES
 
 WEEKS = range(1,45)
 UNITS = range(1,12)
@@ -117,6 +119,7 @@ class ScheduleBoard(QWidget):
 
 		self.moveSHotsButton = QtGui.QPushButton('Move Shots')
 		self.moveSHotsButton.clicked.connect(lambda *x: move_shots(self))
+		self.moveSHotsButton.hide()
 
 		layout1 = QtGui.QVBoxLayout(self)
 		toolbar = QtGui.QHBoxLayout()
@@ -527,6 +530,12 @@ class ShotBox(QWidget):
 			else:
 				painter.fillRect(rect, QColor(*COLORS['headerColor']))
 
+		STATUSES
+		if self.shot._SHOOT_TASK:
+			status = STATUSES[self.shot._SHOOT_TASK.status]
+			pixmap = status.icon.getQPixmap()
+			painter.drawPixmap(x + 4, y + 4, pixmap)
+
 
 		# titlebar border
 		COLORS['show_border']  = True
@@ -556,7 +565,7 @@ class ShotBox(QWidget):
 		font = QtGui.QFont()
 		font.setBold(True)
 		painter.setFont(font)
-		ic_offset = 6
+		#ic_offset = 6
 		painter.drawText(x + ic_offset,  y + 6, w,  16,
 		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
 
@@ -577,7 +586,9 @@ class ShotBox(QWidget):
 
 def shitabangafucker():
 	from qshot.sql.model import Shot
-	SHOTS = Shot.find(Shot.sched_unit!=None, Shot.sched_date!=None)
+	SHOTS = Shot.find(Shot.sched_unit!=None,
+	                  Shot.sched_date!=None,
+	                  joinedload=['tasks'])
 	shots = {}
 ##	for i in range(1,7):
 ##		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},
@@ -590,10 +601,15 @@ def shitabangafucker():
 			shots[week].setdefault(date, {})
 			shots[week][date].setdefault(unit, [])
 
-
 	for s in SHOTS:
 		if not s.sched_date:
 			continue
+		shoot_tasks = [t for t in s.tasks if t.step=='shoot']
+		if shoot_tasks:
+			s._SHOOT_TASK = shoot_tasks[0]
+		else:
+			s._SHOOT_TASK = None
+
 		scheduled_date = s.sched_date.strftime('%Y-%m-%d')
 		x = DAYS[scheduled_date]
 		week,day = x['week_schedule'], x['date']

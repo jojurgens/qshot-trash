@@ -1,5 +1,8 @@
 # @sx
 import os, sys, time
+import warnings # avoid annoying decrepation warning from MySqlDb in Python 2.6
+warnings.filterwarnings('ignore', '.*the sets module is deprecated.*',
+                        DeprecationWarning, 'MySQLdb')
 
 # ------------------------------------------------------------------------------
 # set sys.path
