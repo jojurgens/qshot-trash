@@ -279,9 +279,13 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 
 
-def do_filmstrip_lalala(projectname, refresh=False, versions=None,
-                        print_=False, rotate=0,
-                        create_thumbnail=True, create_filmstrip=True):
+def do_filmstrip_lalala(projectname,
+                      refresh = False,
+                      versions = None,
+                      print_ = False,
+                      rotate = 0,
+                      create_thumbnail = True,
+                      create_filmstrip = True):
 	if versions:
 		from qshot.api._base import resolve
 		versions = resolve('Version', versions)
@@ -308,8 +312,8 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None,
 		else:
 			try:
 				Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
-				                                        print_=print_, rotate=rotate,
-				                                        force=force)
+				                                        print_=print_, rotate=rotate)
+##				                                        force=force)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
 
@@ -318,22 +322,31 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None,
 	if print_:
 		print 'Thumbnails total time:', TM
 
-def filmstrip_command(projectname, refresh=False, versions=None,
-                      print_=False, rotate=0,
-                      create_thumbnail=True, create_filmstrip=True,
-                      communicate=False):
-	args = locals().copy()
-	args.pop('communicate')
-	args['versions'] = [v['id'] for v in versions]
-	if not isinstance(projectname, basestring):
-		args['projectname'] = projectname['code']
-	this = __file__.replace('.pyc','.py')
-	cmd = 'c:/python26/python.exe %s "%s"' % (this, args)
-	print cmd
-	import subprocess
-	process = subprocess.Popen(cmd, shell=True)
-	if communicate:
-		print process.communicate()
+def filmstrip_command(projectname,
+                      refresh = False,
+                      versions = None,
+                      print_ = False,
+                      rotate = 0,
+                      create_thumbnail = True,
+                      create_filmstrip = True,
+                      subprocess = False,
+                      communicate = False):
+	if subprocess is True:
+		args = locals().copy()
+		del(args['communicate'],args['subprocess'])
+		args['versions'] = [v['id'] for v in versions]
+		if not isinstance(projectname, basestring):
+			args['projectname'] = projectname['code']
+		this = __file__.replace('.pyc','.py')
+		cmd = 'c:/python26/python.exe %s "%s"' % (this, args)
+		print cmd
+		import subprocess
+		process = subprocess.Popen(cmd, shell=True)
+		if communicate:
+			print process.communicate()
+	else:
+		do_filmstrip_lalala(projectname, refresh, versions,
+		                    print_, rotate, create_thumbnail, create_filmstrip)
 
 if __name__=='__main__':
 ##	if 'qshot-dev' in __file__:

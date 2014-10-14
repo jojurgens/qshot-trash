@@ -395,7 +395,8 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		                            refresh = True,
 		                            rotate = rotate,
 		                            versions = db_versions,
-		                            communicate=True)
+		                            subprocess = False,
+		                            communicate='who gives a shit')
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
