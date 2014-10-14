@@ -38,6 +38,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot.api.find import fancyfind
+
 def refresh_takes_in_progress():
 	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  ['rdy', 'ip', 'apr']],
 		                                                   ['step', 'is', 'shoot'],
