@@ -283,7 +283,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			print 'xml decode error: %s' % repr(err)
 
 
-def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
+def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
                  start_time=0, verbosity=3, local_shoot=None, thumbnail_subprocess=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
@@ -330,7 +330,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            minimum_length = 1,
 	            get_dates      = True,
 	            get_size       = True,
-	            prnt           = True)
+	            prnt           = True,
+	            exclude_filetypes = ['dng'])
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
@@ -381,7 +382,12 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 ##	"""Only create thumbnail on first frame shot, and NOT filmstrip
 ##		Dragon hangs while this is done, so better to let the animator decide
 ##		when to do it inside qShot."""
-	if not db_versions[0]._thumbnail or refresh_thumbnail:# or TAKE.length_real > 1:
+
+	# bug???
+	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
+	# or is take using version thumbnail, cant remember
+	has_thumbnails= [v._thumbnail not in ('',None) for v in  db_versions]
+	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
 		filmstrip.filmstrip_command(project,
@@ -389,7 +395,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		                            refresh = True,
 		                            rotate = rotate,
 		                            versions = db_versions,
-		                            communicate=not thumbnail_subprocess)
+		                            communicate=True)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
