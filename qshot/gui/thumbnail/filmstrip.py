@@ -152,13 +152,13 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		#'step': 'comp',
 		'created_at': datetime.datetime.now()
 	}
-
 	if v.thumbnail and 'movie' in v.thumbnail:
 		entry['movie'] = v.thumbnail['movie']
 
 	if v._thumbnail is None or refresh:
-		"""
-		MAKE FILMSTRIP		"""
+		# ----------------------------------------------------------------------
+		# MAKE FILMSTRIP - MONTAGE COMMAND
+
 		if len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				montageSHIT = _filmstrip_montage(entry, w,h, frames,
@@ -171,7 +171,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			entry.update({'filmstrip_path':'',
 						  'filmstrip_frames': ''})
 
-		# MAKE THUMBNAILS
+		# ----------------------------------------------------------------------
+		# MAKE THUMBNAILS - IMAGEMAGICK
 		if frames:
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				if len(frames)<3:
@@ -199,6 +200,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						  'thumbnail_sizes':''})
 
 		#entry['time_convert'] = round(time.time()-tmm, 4)
+
+	# --------------------------------------------------------------------------
 
 	if not entry['thumbnail_path'] and not entry['filmstrip_path']:
 		entry['MISSING'] = 2
@@ -243,7 +246,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 ##	rotate = ['','-rotate %s '%rotate][rotate>0]
 ##	frame_string = ' '.join(frames)
 ##	out_path = path_filmstrip % w
-	cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
+	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	                   '-background rgb(57,57,57) '
 	                   '-tile x1 '
 	                   '-quality 80 '
@@ -259,7 +262,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	LOG(cmd.strip())
 	tm = time.time()
 	import subprocess
-	process = subprocess.Popen(cmd.strip(),
+	process = subprocess.Popen(montage_cmd.strip(),
 		                       shell=True,
 		                       stdin=subprocess.PIPE,
 		                       stdout=subprocess.PIPE,

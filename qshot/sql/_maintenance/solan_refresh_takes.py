@@ -46,7 +46,7 @@ def refresh_takes_in_progress():
 		                                 'operator': 'and'}],
 		                    'operator': 'all'}}
 	shots = fancyfind('Shot',
-	                  #code='q018.0_s004.0',
+	                  #code='q036.0_s031.0',
 		              linked=LINKED_ARGS,
 		              joinedload='takes')
 	import qshot.programs.dragon.scan_scene as scan

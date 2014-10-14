@@ -158,7 +158,9 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 ##			db_versions[0].commit()
 
 			try:
-				if refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
+				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
+					refresh_thumbnail = True
+				elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
 					print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
 					if db_versions[0].thumbnail['source_out'] < db_versions[0].length - 24:
 						refresh_thumbnail = True
@@ -282,7 +284,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 
 def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None):
+                 start_time=0, verbosity=3, local_shoot=None, thumbnail_subprocess=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -297,8 +299,17 @@ def scan_convertdir(takedata, refresh_thumbnail=False, commit=True,
 	                              'resize',vrb, st)
 
 	if db_versions:
-		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-	                      vrb, st, shot.rotate)
+		"""
+		(project, TAKE, db_versions, refresh_thumbnail,
+                      thumbnail_subprocess = True,
+                      start_time=0, verbosity=3, rotate=False):
+		"""
+		_create_thumbnail(project, TAKE, db_versions,
+		                  refresh_thumbnail = True,
+		                  thumbnail_subprocess = True,
+	                      start_time = st,
+		                  verbosity = vrb,
+		                  rotate=shot.rotate)
 	if TAKE.status in ('Shoot Done','shoot_done'):
 		TAKE.status = 'Resized'
 		TAKE.commit()
