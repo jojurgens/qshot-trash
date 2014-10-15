@@ -1,5 +1,5 @@
 2.3
-x
+final (sync w angela)
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 2.3 - Sep 25, 2014
