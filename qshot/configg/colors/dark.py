@@ -298,12 +298,12 @@ TABWIDGET_STYLESHIT_single_tab = """
          }"""
 
 # pretty link style
-TABWIDGET_STYLESHIT = """
+_TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */
-             border-top: 1px solid rgb(35,35,35);
+             border-top: 1px solid rgb(KAKKA);
              margin: 0px,0px,0px,10px;
              border: 3px;
-             border-top: 1px solid rgb(55,55,55);
+             border-top: 1px solid rgb(KAKKA);
          }
          QTabBar::tab {
              background: transparent;
@@ -320,15 +320,18 @@ TABWIDGET_STYLESHIT = """
              padding-top: 2px;
              margin-top: 1px;
          }
-         QTabBar::tab:hover {background-color: rgb(55,55,55);}
-         QTabBar::tab:!selected {color:rgb(222,222,222);}
+         QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
+         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
          QTabBar::tab:selected {
              font-weight: bold;
              /*color:rgb(254,194,58);*/
-             color: white;
+             color: rgb(TEXT_SELECTED);
              border-bottom: 2px solid grey;
          }"""
-
+TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
+                                          .replace('TAB_HOVER','55,55,55')\
+                                          .replace('TEXT_NOT_SELECTED','222,222,222')\
+                                          .replace('TEXT_SELECTED', '250,250,250')
 TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 

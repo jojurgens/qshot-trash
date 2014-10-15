@@ -1,4 +1,5 @@
 from qshot.configg.colors.dark import *
+import qshot.configg.colors.dark as dark
 
 a,b = 240,200
 look['stylesheets'].update({
@@ -60,28 +61,32 @@ look['stylesheets'].update({
                     }"""
     })
 
+BASE = 248
+ROW_DARK = 245
+ROW_LIGHT = 235
+
 look['colors'].update({
             'fuckShot': '',#'background-color:rgb(38,38,38)',
             'pissShot': '',#'background-color:rgb(48,48,48)',
             'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
             'MainWindow': '',#'background-color:rgb(38,38,38)',
 
-            'base': 250,
+            'base': BASE,
             'text': (22,22,22),
-            'view_background': 250, # QTreeView, part with no rows
+            'view_background': 240, # QTreeView, part with no rows
 
             'grid': {
                 'text':   (22,22,22),
                 'gridLines':   (200,200,200),
-                'rowDark':     (244,244,244),
-                'rowLight':    (250,250,250),
+                'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
+                'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
                 'rowSelected': (218,234,254),
                 'rowHover':    (255,251,209),
                 'hoverCells':  (255,1,1)
             }})
 
 look['colors']['accordion'].update({
-                'headerColor': (136,201,134),
+                'headerColor': (95,150,223),
                 'textColor': (22,22,22),
                 'highlightColor': (255,245,130), # (68, 121, 186))
                 'textColor_disabled': 150
@@ -92,4 +97,6 @@ look['stylesheets']['header_menu'] = \
         look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 
 
-TABWIDGET = ''
+TABWIDGET_STYLESHIT = dark._TABWIDGET_STYLESHIT.replace('KAKKA','245,245,245')\
+                                          .replace('TEXT_NOT_SELECTED','50,50,50')\
+                                          .replace('TEXT_SELECTED', '1,1,250')

@@ -464,6 +464,8 @@ def NOTEEDIT_save_note(self,
 
 	if not self.DEMO:
 		m.Note.commit()
+	if CONFIG.SET_FOCUS_NOTE_GRID:
+		self.DADDY.set_focus_to_grid()
 
 	# Usually we always load the saved note, but if user is leaving...
 ##	if inject:
@@ -579,6 +581,8 @@ def NOTEEDIT_cancel_create_note(self):
 	#self.set_dirty()
 	#self.DADDY.button_add_note.show()
 	self.set_create_note_mode(False)
+	if CONFIG.SET_FOCUS_NOTE_GRID:
+		self.DADDY.set_focus_to_grid()
 
 
 
@@ -615,6 +619,8 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	if CONFIG.process_events:
 		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
+	if CONFIG.SET_FOCUS_NOTE_GRID:
+		self.DADDY.set_focus_to_grid()
 
 def DATA_save_reply(note_id, reply_text):
 	LOG('')

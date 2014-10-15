@@ -11,7 +11,6 @@ NotesDemo
     QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
 
 """
-
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
@@ -875,9 +874,6 @@ class Config(DictMixin):
 		self.__debug('')
 		tm = time.time()
 		exe = sys.executable.lower()
-		if 'rv' in exe or 'hiero' in exe:
-			self._saved_settings = {}
-			return
 
 		settings = {}
 		qsettings = QtCore.QSettings(*qshot.__id__)
