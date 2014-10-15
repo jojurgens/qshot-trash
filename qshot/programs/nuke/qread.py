@@ -8,8 +8,19 @@ TODO:
 This whole thing works fine, but I don't understand it.
 
 
+
+if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
+    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
+    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
+import qshot.programs.nuke.gui.load_shot as qload
+reload(qload)
+qload.QreadGui()
+
+
 """
 PROJECTNAME = 'knutsen'
+SET_RENDER_INFO = False
+
 import time
 TM = time.time()
 import os, sys
@@ -34,7 +45,7 @@ print '[qread] - NUKE_SKIP_QREAD:', NUKE_SKIP_QREAD
 print '-'*80
 # ------------------------------------------------------------------------------
 
-# move to global/project config
+# Defaults - move to global/project config
 HIGHRES_FORMAT = 'dpx'
 LOWRES_FORMAT  = 'jpeg'
 JPEG_QUALITY   = 0.95
@@ -42,9 +53,6 @@ VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
 LOWRES_OUTPUT_PATH  = ''
 
-"""
-
-"""
 class Qread(object):
 	def __init__(self,
 	             projectname='',
@@ -66,49 +74,57 @@ class Qread(object):
 		self.warnings = []
 		self.errors = []
 
-		self.highres_format = '' # todo: move to self.config > all of these will be settable through env var
+		# initialize some values that are set by _get_args right afterwards
+		# todo: move to self.config > all of these will be settable through env var
+		self.highres_format = ''
 		self.lowres_format  = ''
 		self.jpeg_quality   = ''
 		self.version_name   = ''
 		self.highres_output_path = ''
 		self.lowres_output_path  = ''
 
+		# set above values based on input, or globals or env vards or whatev. Maybe clean this - lots of duplicate code and useless shit
 		args = locals().copy()
 		for k in ('projectname', 'seqname', 'shotname', 'lazy'):
 			del(args[k])
 		args = self._get_args(args)
 		vars(self).update(args)
 
+		# get_projectname() etc functions are waaay out of date; just hack it for knutsen now
 		self.projectname = projectname or get_projectname() # todo: test getting from file?
 		self.seqname     = seqname     or get_seqname()
 		self.shotname    = shotname    or get_shotname()
 
 		# Instance ProjectPaths
 		self.projectpaths= self._get_projectpaths_class()
-		self.imseqs      = self._get_imseq_class() # todo: accessible from ProjectPaths
 
-		self._version = version
-		if not lazy and not version:
-			# search on disk for footage belonging to this shot
-			self._version = self.imseqs.get_image_sequence()
+		# projectpaths.GetImageSequence is totally decrepated, but keeping it for now
+##		self.imseqs      = self._get_imseq_class()
+##		self._version = version
+##		if not lazy and not version:
+##			# search on disk for footage belonging to this shot # OH MY GOD, NO NO NO
+##			self._version = self.imseqs.get_image_sequence()
 
-		# get list of read nodes, *except* id pass nodes
+		# get list of qRead/qDeepRead nodes, *except* id pass nodes
 		self.readnodes = get_readnodes()
 		self.writenodes = get_writenodes()
 
 		self.id_nodes = [] # not in use
-		self.nodenames = self.readnodes.keys()  # not in use
+		#self.nodenames = self.readnodes.keys()  # not in use
 
-		self.render_info_node = \
-			[n for n in nuke.allNodes('BackdropNode') if n.name()=='Render_Info']
+		if SET_RENDER_INFO:
+			self.render_info_node = \
+			    [n for n in nuke.allNodes('BackdropNode') if n.name()=='Render_Info']
 
-		if self.render_info_node:
-			self.render_info_node = self.render_info_node[0]
+			if self.render_info_node:
+				self.render_info_node = self.render_info_node[0]
 
 
 	def _get_args(self, args):
-		print '3922: _get_args()'
-		keys_defaults = (
+		"""Set various arguments. These are passed to the class constructor, or
+		set with environment varaibles"""
+
+		defaults = (
 			('highres_format', HIGHRES_FORMAT),
 			('lowres_format',  LOWRES_FORMAT),
 			('jpeg_quality',   JPEG_QUALITY),
@@ -117,7 +133,7 @@ class Qread(object):
 			('lowres_output_path',  LOWRES_OUTPUT_PATH))
 
 		values = {}
-		for key, default in keys_defaults:
+		for key, default in defaults:
 			if args[key] not in ('', None):
 				values[key] = args[key]
 			elif os.environ.get('NUKE_'+key.upper()) not in ('', None):
@@ -135,6 +151,20 @@ class Qread(object):
 		return values
 
 
+	def get_version(self, layer='main'):
+		#if not self._version:
+		print '2215: get versions'
+		self._versions = get_versions(PROJECTNAME, self.shotname)
+		if not self._versions:
+			return None
+		versions = [v for v in self._versions if v.layer==layer]
+		versions = sorted(versions, key=lambda v: v.newest)
+		#self._version = self._versions[-1]
+		if versions:
+			return versions[-1]
+		return None
+
+
 	def apply(self, quiet=False): # do the magic
 		print '3922: apply()'
 		mainlayer = self.get_version()
@@ -146,7 +176,8 @@ class Qread(object):
 		self.set_root_framerange()
 		self.set_writer_paths()
 		self.set_postage_stamp()
-		self.set_render_info()
+		if SET_RENDER_INFO:
+			self.set_render_info()
 
 		if self.warnings:
 			print '\n'.join(self.warnings)
@@ -161,20 +192,6 @@ class Qread(object):
 ##				return None
 ##			self._version = self._versions[-1]
 ##		return self._version
-
-	def get_version(self, layer='main'):
-		#if not self._version:
-		print '2215: get versions'
-		self._versions = get_versions(PROJECTNAME, self.shotname)
-		if not self._versions:
-			return None
-		versions = [v for v in self._versions if v.layer==layer]
-		versions = sorted(versions, key=lambda v: v.name)
-		#self._version = self._versions[-1]
-		if versions:
-			return versions[-1]
-		return None
-
 
 	def get_output_paths(self):
 		print '9230: get_output_paths()'
@@ -194,7 +211,13 @@ class Qread(object):
 
 	def set_all_reader_paths(self, version, quiet=False):
 		print '7416: set_all_reader_paths()'
-		render_passes = version._render_passes
+		render_passes = version._render_passes or []
+
+		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
+			# HACK HACK; should save beauty w render passes on version
+			render_passes.append('beauty')
+
+		# hikk hokkety; check for beauty
 		if not render_passes:
 			print '7416: set_all_reader_paths() - NO RENDER PASSES'
 			self.reset() # nothing to do here
@@ -203,10 +226,6 @@ class Qread(object):
 			#self.errors.append('No footage found')
 			return
 		render_passes = map(unicode.lower, render_passes.split(','))
-
-		if 'beauty' not in render_passes:
-			# HACK HACK; should save beauty w render passes on version
-			render_passes.append('beauty')
 
 # 2014: decrepated set_background_HACK
 
@@ -325,6 +344,7 @@ class Qread(object):
 		if idPassReader:
 			idPassReader = idPassReader[0]
 
+
 	def cheap_idpass_hack(self):
 		print '3431: cheap_idpass_hack()'
 
@@ -344,9 +364,6 @@ class Qread(object):
 				readnodes = self.readnodes.get(('setextension',rpass), [])
 				for read in readnodes:
 					self.set_reader_paths(read, setExtension_version, rpass)
-
-
-
 
 # 2014: decrepated set_background_HACK
 # 2014: decrepated set_id_passes_HACK
@@ -386,13 +403,13 @@ class Qread(object):
 		nuke.root().knob('last_frame').setValue(end)
 
 
-	def set_render_info(self):
-		return
-		if self.render_info_node:
-			#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
-			self.render_info_node.knob('label').setValue(self.version.summary)
-		else:
-			print "MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary))
+	if SET_RENDER_INFO:
+		def set_render_info(self):
+			if self.render_info_node:
+				#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
+				self.render_info_node.knob('label').setValue(self.version.summary)
+			else:
+				print "MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary))
 
 
 	def get_master(self):
@@ -457,7 +474,7 @@ class Qread(object):
 		nuke.root().knob('first_frame').setValue(1)
 		nuke.root().knob('last_frame').setValue(1)
 
-		if self.render_info_node:
+		if SET_RENDER_INFO and self.render_info_node:
 			self.render_info_node['label'].setValue('')
 
 		for writeNode in nuke.allNodes('Write'):
@@ -466,13 +483,13 @@ class Qread(object):
 			writeNode['beforeRender'].setValue('')
 
 
-	def _get_imseq_class(self):
-		if self.projectname=='solan':
-			raise ValueError('Cannot use this class with Solan shots')
-		else:
-			import qshot.projectpaths.projectpaths as projectpaths
-			return projectpaths.GetImageSequence(self.projectname, self.seqname,
-						                         self.shotname, step='light')
+##	def _get_imseq_class(self):
+##		if self.projectname=='solan':
+##			raise ValueError('Cannot use this class with Solan shots')
+##		else:
+##			import qshot.projectpaths.projectpaths as projectpaths
+##			return projectpaths.GetImageSequence(self.projectname, self.seqname,
+##						                         self.shotname, step='light')
 
 	def _get_projectpaths_class(self):
 		if self.projectname=='solan':
@@ -487,7 +504,7 @@ def get_readnodes(): # todo: key by passname AND custom; id passes have same pas
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
 	#if disabled:
-	readnodes = nuke.allNodes('qRead')
+	readnodes = nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
 ##	else:
 ##		readnodes = [n for n in nuke.allNodes('qRead') \
 ##		             if not n['disable'].value()]

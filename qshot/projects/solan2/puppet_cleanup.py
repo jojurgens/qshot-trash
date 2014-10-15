@@ -62,7 +62,7 @@ def add_puppet_assets(projectname):
 			pass
 		else:
 			if s.assets:
-				print 'new', s.code, '\n', sorted([a.code for a in s.assets]) , '\n',  sorted([a.code for a in shot_assets])
+				print 'changed', s.code, '\n', sorted([a.code for a in s.assets]) , '\n',  sorted([a.code for a in shot_assets])
 				CHANGED.append(s.code)
 			else:
 				print 'new', s.code, sorted([a.code for a in s.assets if a.type=='Char']) , '///', sorted([a.code for a in shot_assets])

@@ -1203,7 +1203,6 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
-
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
@@ -1378,11 +1377,14 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 
 def __events(): pass
 # install events
-for cls in (TABLES.values()):
-	for k in cls.__table__._columns._data.keys():
-		sqlalchemy.event.listen(getattr(cls, k), 'set', _events.set,
-				                retval=True, active_history=False, propagate=True)
-
+def _install_events():
+	for cls in (TABLES.values()):
+		for k in cls.__table__._columns._data.keys():
+			col = getattr(cls, k)
+			if col.info.get('no_events') is not True:
+				sqlalchemy.event.listen(col, 'set', _events.set,
+				                        retval=True, active_history=False, propagate=True)
+_install_events()
 
 
 # ------------------------------------------------------------------------------

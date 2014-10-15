@@ -228,8 +228,10 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	# was selected in main grid. If so, we want to show it again and load notes.
 	# On the other hand, it may be hidden because user has minimized dock or
 	# selected another tab, in which case we won't do anything
-	if not self.isVisible() and self.state!='hidden'\
-	   or self.width()==0:
+	import sys
+	if not 'rv/bin' in sys.executable.replace('\\','/').lower()\
+	   and (not self.isVisible() and self.state!='hidden'\
+	       or self.width()==0):
 		LOG('note sidepanel hidden; cancel load')
 		return
 	self.box.check_for_unsaved_changes()

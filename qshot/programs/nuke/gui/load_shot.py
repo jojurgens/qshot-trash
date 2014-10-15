@@ -631,7 +631,7 @@ class QreadGui(QtGui.QMainWindow):
 		reload(qread)
 		self.READ = qread.Qread(PROJECTNAME, seqname, shotname)
 		self.READ.reset()
-		if 'jxxxj' in __file__:
+		if 'qshot-dev' in __file__:
 			self.READ.apply(quiet=True)
 			if self.READ.errors:
 				print 'FAIL', seqname, shotname

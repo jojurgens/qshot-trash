@@ -64,6 +64,16 @@ class QLaunch(_base):
 		        'NukeX 8': [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']
 		        },
+		    'qshot': {
+		        'Qshot': [qicons.launcher.qshot,
+		                  r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
+		        'Qshot debug':  [qicons.launcher.qshot,
+		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
+		        'Qshot 2.2.4':  [qicons.launcher.qshot,
+		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
+		        'Qshot 2.2.9': [qicons.launcher.qshot,
+		                        "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"]
+		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
 		                      r'C:\Program Files\Autodesk\Maya2014\bin\maya.exe'],
@@ -84,7 +94,8 @@ class QLaunch(_base):
 		settings = QtCore.QSettings('qscripts', 'qtray')
 		self.versions = {
 		    'nuke': settings.value('nuke', 'Nuke 7'),
-		    'maya': settings.value('maya', 'Maya 2014')
+		    'maya': settings.value('maya', 'Maya 2014'),
+		    'qshot': settings.value('qshot', 'Qshot')
 		}
 
 
@@ -149,6 +160,22 @@ class QLaunch(_base):
 		self.l_maya.setMenu(self.menu_maya)
 
 
+		# qshot
+		self.menu_qshot = QtGui.QMenu(self)
+		for i, version in enumerate(['Qshot', 'Qshot debug', 'Qshot 2.2.9', 'Qshot 2.2.4']):
+			if i == 1:
+				self.menu_qshot.addSeparator()
+			icon, path = self.config['qshot'][version]
+			if i == 0:
+				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3')
+			else:
+				action = qth.makeAction(self.menu_qshot, version)
+			action.triggered[bool].connect(lambda x, v=version: \
+		                               self.set_app_version('qshot', v))
+		self.set_app_version('qshot', self.versions['qshot'])
+		self.l_qshot.setMenu(self.menu_qshot)
+
+
 	def set_app_version(self, what, version=None):
 		if what == 'nuke':
 			self.versions['nuke'] = version
@@ -165,6 +192,16 @@ class QLaunch(_base):
 				self.l_maya2.setText('')
 			else:
 				self.l_maya2.setText(version)
+		if what == 'qshot':
+			self.versions['qshot'] = version
+			settings = QtCore.QSettings('qscripts', 'qtray')
+			settings.setValue('qshot', version)
+			#self.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			if version=='Qshot':
+				self.l_qshot2.setText('')
+			else:
+				self.l_qshot2.setText(version)
+
 
 
 	def _launch_nuke(self, *x):
@@ -180,8 +217,20 @@ class QLaunch(_base):
 		puke = self.config['maya'][version]
 		print puke[1]
 		os.startfile(puke[1])
-		if not POPUPWIDGET:
+		if POPUPWIDGET:
 			self.hide()
+
+
+	def _launch_qshot(self, *x):
+		version = self.versions['qshot']
+		puke = self.config['qshot'][version]
+		print puke[1]
+		os.startfile(puke[1])
+		if POPUPWIDGET:
+			self.hide()
+##	def _launch_qshot(self, *x):
+##		os.startfile(QSHOT+'/MAIN.pyw')
+##		if POPUPWIDGET: self.hide()
 
 
 	def _launch_nuke(self, *x):
@@ -192,7 +241,7 @@ class QLaunch(_base):
 		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
 		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
 		os.startfile(puke[version][1])
-		if not POPUPWIDGET:
+		if POPUPWIDGET:
 			self.hide()
 
 	def _setup_app_buttons(self):
@@ -277,49 +326,46 @@ QPushButton::pressed {
 			super(QLaunch, self).keyPressEvent(event)
 
 
-	def _launch_qshot(self, *x):
-		os.startfile(QSHOT+'/MAIN.pyw')
-		if not POPUPWIDGET: self.hide()
 
 	def _launch_qtake(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_schedule(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 	def _launch_status(self, *x):
 		os.startfile(QSHOT+'/apps/task_status.pyw')
 		#process = subprocess.Popen(r'%s %s/qshot/apps/task_status.pyw' % (PYTHONW, QSHOT))
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_moviedrop(self, *x):
 		os.startfile(QSHOT+'/apps/export_movie/gui.pyw')
 		#process = subprocess.Popen(r'%s %s/qshot/apps/export_movie/gui.pyw' % (PYTHONW, QSHOT))
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_create_project(self, *x):
 		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
 
 	def _launch_qsubmit(self, *x):
 		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_hiero(self, *x):
 		os.startfile(r"C:/Program Files/The Foundry/Hiero1.8v1/hiero.exe")
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_rv(self, *x):
 		os.startfile(r"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe")
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_maya_knutsen(self, *x):
 		os.startfile(r"N:/knutsen/maya2014_Knutsen.bat")
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 	def _launch_dragonframe(self, *x):
 		os.startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
-		if not POPUPWIDGET: self.hide()
+		if POPUPWIDGET: self.hide()
 
 
 

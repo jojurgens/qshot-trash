@@ -391,7 +391,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    ('location',     'Set',         dconfig.SETS),
 		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
 		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count', 'Pup. Count',map(str, range(1,15))),
+		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
 		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
 		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
 		    #('has_dialogue', 'Dialogue',    ['?', 'Yes', 'No'])

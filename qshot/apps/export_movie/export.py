@@ -191,7 +191,12 @@ class ExportMovies(object):
 
 	def submit(self, commands=None):
 		self.__debug('')
-		import apps.qube
+		try:
+			import apps.qube
+		except:
+			import sys
+			sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
+			import apps.qube
 		import qrender.submit.renderargs as ra
 		from qrender import config as rconfig
 		jobs = []

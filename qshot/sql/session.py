@@ -1,5 +1,8 @@
 # @sx
 import os, sys, time
+import warnings # avoid annoying decrepation warning from MySqlDb in Python 2.6
+warnings.filterwarnings('ignore', '.*the sets module is deprecated.*',
+                        DeprecationWarning, 'MySQLdb')
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -75,56 +78,55 @@ Yes, yes, I'm sure there's a better way
 
 """
 
-##from sqlalchemy.engine.default import DefaultDialect
-##_DO_EXECUTE_ORIG = DefaultDialect.do_execute
-##_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
-##
-##ECHO = True
-##QUERIES = (None, [])['qshot-dev' in __file__]
-##QUERY_CALLBACK = None
-##
-##def do_execute(self, cursor, statement, parameters, context=None):
-##	try:
-##		statement_str = (statement % parameters).replace('`','')
-##		if ECHO:
-##			print '\n', statement_str
-##	except:
-##		statement_str = 'TypeError: not all arguments converted during string formatting'
-##
-##	result = cursor.execute(statement, parameters)
-##
-##	if QUERY_CALLBACK is not None:
-##		QUERY_CALLBACK(statement_str, statement, parameters, result)
-##
-##	if QUERIES is not None:
-##		QUERIES.append((statement_str, statement, parameters))
-##
-### maybe dont need this?
-##def do_executemany(self, cursor, statement, parameters, context=None):
-##	statement_str = statement % parameters
-##
-##	if ECHO:
-##		try:
-##			print '\ndo_executemany', self, statement
-##		except:
-##			pass
-##	result = cursor.execute(statement, parameters)
-##
-##	if QUERY_CALLBACK is not None:
-##		QUERY_CALLBACK(statement_str, statement, parameters, result)
-##
-##	if QUERIES is not None:
-##		QUERIES.append((statement_str, statement, parameters, result))
-##
-##def override_queries(state):
-##	if state:
-##		DefaultDialect.do_execute = do_execute
-##		DefaultDialect.do_executemany = do_executemany
-##	else:
-##		DefaultDialect.do_execute = _DO_EXECUTE_ORIG
-##		DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
-##
 ##if 'qshot-dev' in __file__:
+##	from sqlalchemy.engine.default import DefaultDialect
+##	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
+##	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
+##	ECHO = False
+##	QUERIES = (None, [])['qshot-dev' in __file__]
+##	QUERY_CALLBACK = None
+##
+##	def do_execute(self, cursor, statement, parameters, context=None):
+##		try:
+##			statement_str = (statement % parameters).replace('`','')
+##			if ECHO:
+##				print '\n', statement_str
+##		except:
+##			statement_str = 'TypeError: not all arguments converted during string formatting'
+##
+##		result = cursor.execute(statement, parameters)
+##
+##		if QUERY_CALLBACK is not None:
+##			QUERY_CALLBACK(statement_str, statement, parameters, result)
+##
+##		if QUERIES is not None:
+##			QUERIES.append((statement_str, statement, parameters))
+##
+##	# maybe dont need this?
+##	def do_executemany(self, cursor, statement, parameters, context=None):
+##		statement_str = statement % parameters
+##
+##		if ECHO:
+##			try:
+##				print '\ndo_executemany', self, statement
+##			except:
+##				pass
+##		result = cursor.execute(statement, parameters)
+##
+##		if QUERY_CALLBACK is not None:
+##			QUERY_CALLBACK(statement_str, statement, parameters, result)
+##
+##		if QUERIES is not None:
+##			QUERIES.append((statement_str, statement, parameters, result))
+##
+##	def override_queries(state):
+##		if state:
+##			DefaultDialect.do_execute = do_execute
+##			DefaultDialect.do_executemany = do_executemany
+##		else:
+##			DefaultDialect.do_execute = _DO_EXECUTE_ORIG
+##			DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
+##
 ##	override_queries(True)
 
 
@@ -226,17 +228,15 @@ def fetch_all(query):
 			raise DatabaseError(err)
 	return result
 
-# the main session
+"""
+The main session
+"""
 SESSION = init()
 
-'''
+"""
 The eventlog session. This is in a separate session so that main session commits
 are faster.
-
-This should be changed to adding the events to the main session *after*
-the main commit has finished. Having a separate session and confusing, and
-difficultier to uinuit test.
-'''
+"""
 EVENTLOG_SESSION = init(event_logging=False)
 
 ##"""

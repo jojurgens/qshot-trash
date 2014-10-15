@@ -20,7 +20,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 UUID = str(uuid.uuid1())
-CONVERT_FRAME_SCRIPT = "S:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/apps/sm_raw_to_exr/convert_frame.py "
+CONVERT_FRAME_SCRIPT = "S:/pipeline/qscripts/qshot/qshot_2_3_0_b2/qshot/apps/sm_raw_to_exr/convert_frame.py "
 OMIT_HOSTS = 'rb25,Stasjon78,'
 HOSTS = 'SM01,SM02,SM03,SM04,SM05,SM06,SMROOM,SMUNIT01,SMUNIT02,SMUNIT03,SMUNIT04,SMUNIT05,SMUNIT06,SMUNIT07,SMUNIT08,SMUNIT09,SMUNIT10,SMUNIT11,SMUNIT12,SMUNIT13,SMUNIT14'
 
@@ -133,7 +133,7 @@ def submmit_jpeg(take_name, exr_path, jpeg_path, dependency=None):
 
 #scan_shot('solan2', 'q009.0_s020.0', 'resize')
 def submit_qshot(projectname, shotname, step='resize', *dependencies):
-	cmdline = (r'"s:\pipeline\qscripts\qshot\qshot_2_2_9_b\qshot\programs\dragon\scan_scene.py" '
+	cmdline = (r'"s:\pipeline\qscripts\qshot\qshot_2_3_0_b2\qshot\programs\dragon\scan_scene.py" '
 	           '{projectname} {shotname}').format(**locals())
 
 	args = {

@@ -21,7 +21,6 @@ from qshot.sql.session import SESSION
 import qshot.api.query_condition as query_condition
 
 # see bottom of file: count notes fail, subclassing query
-# tdo: Dont pop filters when joining; use copy of filters
 
 
 COLUMNS = {
@@ -129,6 +128,8 @@ class QuerySet(object):
 		elif fancyfilters==qshot.NO_VALUE:
 			fancyfilters = None
 		elif isinstance(fancyfilters, list) and fancyfilters:
+			from copy import deepcopy
+			fancyfilters = deepcopy(fancyfilters)
 			if not isinstance(fancyfilters[0], list):
 				# fancyfilters should always be passed as a list containing
 				# individual filter expressions - ie [[id,is,1].

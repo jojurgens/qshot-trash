@@ -73,14 +73,14 @@ class NukeFile(Path):
 					key, value = self._parse_line(line)
 					current_node[key] = value
 		return nodes
-	
-	
+
+
 	def get_readnodes(self):
 		nodes = []
 		gotit = False
 		current_node = {}
 		for i, line in enumerate(self._lines):
-			if line.startswith('Read {') or line.startswith('qRead {'):
+			if line.startswith('Read {') or line.startswith('qRead {') or line.startswith('DeepRead {'):
 				gotit = True
 				current_node['qRead'] = line.startswith('qRead {')
 				continue
@@ -89,12 +89,12 @@ class NukeFile(Path):
 					nodes.append(ReadNode(**current_node))
 					current_node = {}
 					gotit = False
-				else:
+				elif line:
 					key, value = self._parse_line(line)
 					current_node[key] = value
 		return nodes
-	
-	
+
+
 	def get_plugins(self):
 		plugins = {
 		    'Sapphire': False,
@@ -108,8 +108,8 @@ class NukeFile(Path):
 			if all(plugins.values()):
 				break
 		return plugins
-	
-			
+
+
 	def _parse_line(self, line):
 		splat = line.strip().partition(' ')
 		if len(splat)==3:
@@ -132,7 +132,7 @@ class NukeFile(Path):
 
 
 if __name__ == '__main__':
-	nf = NukeFile("P:\stratos\stratos_madcon/footage\q002.0\q002.0_s001.0\comp\q002.0_s001.0_comp_v004_sel.nk")
+	nf = NukeFile(r"N:\knutsen\footage\templates\knutsen_comp_template.nk")
 	writenodes = nf.get_writenodes()
 	readnodes = nf.get_readnodes()
 	root = nf.get_root()

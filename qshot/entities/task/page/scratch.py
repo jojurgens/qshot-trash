@@ -452,8 +452,9 @@ if 1:
 		# draw the date, man
 		#if (due or duration) and status not in ('fin','omt'):
 		if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
-			_paint_dates(self, painter, option, index, r,
-			             data.value.get('step'), duration, status, due, data)
+			if not (data.value.get('step') == 'block' and data.value.get('projectname')=='knutsen'):
+				_paint_dates(self, painter, option, index, r,
+					         data.value.get('step'), duration, status, due, data)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)

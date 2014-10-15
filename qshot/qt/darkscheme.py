@@ -41,6 +41,9 @@ if SCHEME == 'motif':
 	highlight = (122,296,200)
 	disabled_text = (1, 215, 215)
 	disabled_background = (1, 215, 215)
+elif SCHEME == 'light':
+	highlight = (218,234,254)
+
 # slightly darker
 ##look['colors']['base'] = 58
 ##BASE_LIGHT = 160

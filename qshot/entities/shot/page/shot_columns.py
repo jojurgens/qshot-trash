@@ -280,10 +280,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		i += 1
 
 		for y, step in enumerate(steps):
+			width = 66
+			if (self.projectname=='knutsen' and step=='block')\
+			   or step in ('xsheet','convert'):
+				width = 25
+
 			task_column = task_cell.TaskSummaryColumn('task:'+step,
 						                    step.capitalize(),
 						                    editable = False,
-						                    width = [66,24][step in ('xsheet','convert')],
+						                    width = width,
 			                                columnGroup = 'Tasks',
 						                    step = step,
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())

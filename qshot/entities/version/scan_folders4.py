@@ -198,6 +198,7 @@ def	find_versions_on_disk(step,
                         get_dates=True,
                         get_size=True,
                         prnt=True,
+                        exclude_filetypes=None,
                         **swallow):
 
 		if not render_subdirs:
@@ -223,7 +224,8 @@ def	find_versions_on_disk(step,
 			imseqs = qpath_imseq.extract_sequences(files,
 			                                       minimum_length=minimum_length,
 			                                       get_size=get_size,
-			                                       get_date=get_dates)
+			                                       get_date=get_dates,
+			                                       exclude_filetypes=exclude_filetypes)
 
 			if not imseqs:
 				#LOG('no imseqs found (%i files)'  % len(files))
@@ -297,7 +299,7 @@ def extract_filesystem_version(imseqs, step='',
 
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
-			beauty = imseqs[0]
+			beauty = [imseqs[0]] # damnit
 		version = qversion.FileSystemVersion('code', 'name',
 	                                         beauty, render_passes,
 	                                         metadata=metadata)
