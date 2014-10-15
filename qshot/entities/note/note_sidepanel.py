@@ -361,7 +361,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def _show_hide_closed_notes(self, on_off):
 		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_show_hide_closed_notes(self, on_off)
+		sidepanel_scratch .PANEL_show_hide_closed_notes(self, on_off)
 
 
 	def _set_show_closed_notes_visibility(self, on_off):

@@ -412,7 +412,6 @@ class ToolBar(QtGui.QToolBar):
 		self._setup_buttons()
 
 
-
 	def _setup_navigation_actions(self):
 		def go_to(slot):
 			# threewidget is hidden when trying to go to folders that dont exist
@@ -517,8 +516,11 @@ class ToolBar(QtGui.QToolBar):
 			               ('Comp','comp_dir'),
 			               ('Comp Output','output_comp'))
 		else:
-			names_codes = [('Sequence','seqdir'),('Shot','shotdir'),
-			               ('Anim','animdir'), ('Comp','compdir'),
+			names_codes = [('Sequence','seqdir'),
+			               ('Shot','shotdir'),
+			               ('Anim','animdir'),
+			               ('Light','lightdir'),
+			               ('Comp','compdir'),
 			               ('Render','output_render'),
 			               ('Comp Output','output_comp_root')]
 

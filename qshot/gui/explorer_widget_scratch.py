@@ -127,13 +127,13 @@ if 1:
 	             projectpaths=None, change_shot=True, step='', called_from=''):
 		if not projectname:
 			projectname = data[0]['projectname']
+		if not seqname:
+			# oh but what the fuck
+			seqname = data[0]['seqname']
+		if not shotname:
+			# oh but what the fuck
+			shotname = data[0]['code']
 		if projectname=='solan2':
-			if not seqname:
-				# oh but what the fuck
-				seqname = data[0]['seqname']
-			if not shotname:
-				# oh but what the fuck
-				shotname = data[0]['code']
 ##			if not what:
 ##				what = self.WHAT_HACK
 ##				if not what or what=='shotdir':

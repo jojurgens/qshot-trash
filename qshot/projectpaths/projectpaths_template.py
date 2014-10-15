@@ -101,12 +101,13 @@ tpl['transfer']       = Entry('self.projectdir/transfer', 'project')
 
 # -----------------------------------------------------------------------------
 # seq/shot
-tpl['seqdir']     = Entry('self.footage/SEQ', 'sequence')
+tpl['seqdir']    = Entry('self.footage/SEQ', 'sequence')
 tpl['shot_root'] = Entry('self.seqdir/shots')
-tpl['shotdir']    = Entry('self.shot_root/SHOT', 'shot')
-tpl['animdir']    = Entry('self.seqdir/anim', 'shot') # pelle
-tpl['compdir']    = Entry('self.shotdir/comp', 'shot')
-tpl['compfile']   = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
+tpl['shotdir']   = Entry('self.shot_root/SHOT', 'shot')
+tpl['animdir']   = Entry('self.seqdir/anim', 'shot') # feature film
+tpl['lightdir']  = Entry('self.seqdir/anim', 'shot') # feature film
+tpl['compdir']   = Entry('self.shotdir/comp', 'shot')
+tpl['compfile']  = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
 tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
 
 tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_comp_template.nk', 'comp')
