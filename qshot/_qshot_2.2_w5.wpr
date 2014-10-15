@@ -1098,7 +1098,7 @@ proj.launch-config = {loc('api/thumbnail.py'): ('project',
                       loc('programs/dragon/scan_scene.py'): ('project',
         (u'solan2 q016.0_s011.0_anim1_t1',
          '')),
-                      loc('file:S:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/programs/dragon/scan_scene.py'): (''\
+                      loc('file:s:/pipeline/qscripts/qshot/qshot_2_2_9_b/qshot/programs/dragon/scan_scene.py'): (''\
         'project',
         (u'solan2 q079.0_s002.0_anim1_t1',
          ''))}

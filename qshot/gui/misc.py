@@ -107,7 +107,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
 			                 'kongsberg_uae',
-			                 'solan2_animatic35',
+			                 #'solan2_animatic35',
 			                 'solan2_animatic4',
 			                 'solan2'):
 				main_projects.append(p)
@@ -357,12 +357,12 @@ class ConfigMenu(QtGui.QMenu):
 ##			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
 ##			bat.startfile()
 
-		qth.makeAction(self, 'Show Knutsen Asset Status',
-		           lambda: show_tasks_status('Asset', 'knutsen'),
-		           icon=qicons2.view.bar_chart_grey)
-		qth.makeAction(self, 'Show Knutsen Shot Status',
-		           lambda: show_tasks_status('Shot', 'knutsen'),
-		           icon=qicons2.view.bar_chart_grey)
+##		qth.makeAction(self, 'Show Knutsen Asset Status',
+##		           lambda: show_tasks_status('Asset', 'knutsen'),
+##		           icon=qicons2.view.bar_chart_grey)
+##		qth.makeAction(self, 'Show Knutsen Shot Status',
+##		           lambda: show_tasks_status('Shot', 'knutsen'),
+##		           icon=qicons2.view.bar_chart_grey)
 ##		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()

@@ -55,7 +55,7 @@ def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 		audio_offset = audio_offset - handles # wronhg
 		cut_in -= handles
 		cut_out += handles
-	else:
+	elif cut_in and version['source_in']:
 		#if projectname == 'solan2':
 		# i dont understand this
 		audio_offset -= (cut_in - version['source_in'])
