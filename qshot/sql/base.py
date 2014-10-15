@@ -46,17 +46,17 @@ class Base(object):
 	_SESSION = []
 
 	id = sq.Column(sq.Integer, primary_key=True,
-				   doc='The record\'s primary key')
-	"""The primary key. Pretty obvious, eh?"""
+				   doc='The record\'s primary key',
+	               info={'no_events': True})
 
 	code = sq.Column(sq.String(256),
 					 doc=('The entity\'s name. This is required on all entity types, '
 						  'and usually must be unique on a per project basis.'))
 
-	created_by_str = sq.Column(sq.String(64), nullable=True)
-	updated_by_str = sq.Column(sq.String(64), nullable=True)
-	created_at = sq.Column(sq.DateTime, nullable=True)
-	updated_at = sq.Column(sq.DateTime, nullable=True)
+	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
+	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
+	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
+	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 
 	# todo: retired default value, not nullable
 	retired	= sq.Column(sq.Boolean, nullable=False, default=0,
@@ -280,7 +280,7 @@ class Base(object):
 		'''Shortcut to ``session.commit``.'''
 		cls.session.commit()
 
-	#_ADDED_HACK = []
+
 	def add_to_session(self):
 		"""Equivalent to doing ``self.session.add(self)``"""
 		#self._ADDED_HACK.append(self)
@@ -366,6 +366,13 @@ class Base(object):
 				elif load_options != qshot.NO_VALUE:
 					for name in load_options:
 						query = query.options(function(name))
+
+
+##		if 'qshot-dev' in __file__:
+##			import qshot.sql.session
+##			#print 'query: %s sec - %i queries' % (round(time.time()-tm, 3), len(qshot.sql.session.QUERIES))
+##			#print '-'*100
+##			print '%i queries' % (len(qshot.sql.session.QUERIES))
 
 		return query
 

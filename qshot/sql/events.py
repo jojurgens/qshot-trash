@@ -229,7 +229,7 @@ def set(target, new_value, old_value, initiator):
 ##			target.link_type = (None,'Shot')[new_value is not None]
 
 	# dont store events for boring attributes
-	if key in ('created_by', 'created_at', 'created_by_str',
+	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at'): # retired
 		return new_value
 
@@ -397,7 +397,6 @@ def after_commit(session):
 	#	                          'create': events['create']}
 	#events['update'] = {}
 	#events['create'] = []
-
 	EventLog.session.commit()
 
 
