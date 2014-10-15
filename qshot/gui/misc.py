@@ -29,8 +29,8 @@ def scan_versions(rows):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
 
-	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command_4.py"
-	command = '"'+pyfile+'" %s layout,block,anim,sim,render,comp %s' % (project, ','.join(shotnames))
+	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
+	command = qshot.PYTHON + ' "'+pyfile+'" %s layout,block,anim,sim,render,comp %s' % (project, ','.join(shotnames))
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
 	bat.startfile()
@@ -351,38 +351,23 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		MainWindow = self.parent
 		settings = self.get_settings()
-
-##		def export_rulletrappen(step):
-##			bat = Path().tempfile(prefix='rulletrappen_export_%s'%step, suffix='.bat')
-##			bat.write(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py '+step)
-##			bat.startfile()
-
-##		qth.makeAction(self, 'Show Knutsen Asset Status',
-##		           lambda: show_tasks_status('Asset', 'knutsen'),
-##		           icon=qicons2.view.bar_chart_grey)
-##		qth.makeAction(self, 'Show Knutsen Shot Status',
-##		           lambda: show_tasks_status('Shot', 'knutsen'),
-##		           icon=qicons2.view.bar_chart_grey)
-##		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
-
 		self.addSeparator()
-
 
 		def _show_editorial_history(*x):
 			import qshot.gui.history as history
 			self.editorial_history_window = history.show_history('Editorial', standalone=False)
 
 		def show_msproject_sync(*x):
-			pyfile = qshot.rootdir + '/apps/schedule/msproject_sync_gui.py'
+			pyfile = qshot.ROOT + '/apps/schedule/msproject_sync_gui.py'
 			os.startfile(pyfile)
 
 		def _export_qshot_csv(what):
-			pyfile = qshot.rootdir + '/apps/schedule/export_qshot_%s_csv.py' % what
+			pyfile = qshot.ROOT + '/apps/schedule/export_qshot_%s_csv.py' % what
 			print pyfile
 			os.startfile(pyfile)
 
 ##		def _qshot_to_msproject_SHOTS(*x):
-##			pyfile = qshot.rootdir + '/apps/schedule/q2ms_shot_schedule_to_csv.py'
+##			pyfile = qshot.ROOT + '/apps/schedule/q2ms_shot_schedule_to_csv.py'
 ##			os.startfile(pyfile)
 
 		qth.makeAction(self, 'Show Task History',
@@ -396,17 +381,16 @@ class ConfigMenu(QtGui.QMenu):
 		apps.setTitle('Apps')
 		self.addMenu(apps)
 
-
 		qth.makeAction(apps, 'MovieDrop',
-		           lambda: os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_0\qshot\apps\export_movie\gui.pyw"),
+		           lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
 		           icon=qicons.icons.monkey128)
 
 		qth.makeAction(apps, 'Import XML',
-		           lambda: os.startfile(qshot.rootdir + '/apps/qcut/cutlist_gui.py'),
+		           lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
 		           icon=qicons.filetypes.xml)
 		apps.addSeparator()
 
-		qth.makeAction(apps, 'Microsoft Project Sync',
+		qth.makeAction(apps, 'Microsoft Project Sync...',
 		               show_msproject_sync,
 		               icon=qicons.apps.msproject)
 		qth.makeAction(apps, 'Export Assets to MsProject Csv',
@@ -415,6 +399,9 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(apps, 'Export Shots to MsProject Csv',
 		               lambda *x: _export_qshot_csv('shot'),
 		               icon=qicons.apps.msproject)
+		qth.makeAction(apps, 'Task Status...',
+		           lambda: show_tasks_status(),
+		           icon=qicons2.view.bar_chart_grey)
 
 		self.addSeparator()
 
@@ -496,14 +483,9 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda note_id: on_saved_bug_report(self.owner, note_id))
 
 
-def show_tasks_status(entity_type, projectname):
+def show_tasks_status():
 	import subprocess
-	if entity_type=='Asset':
-		pyfile = r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\qshot\apps\task_status_ASSET.pyw"
-	else:
-		pyfile = r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\qshot\apps\task_status_SHOT.pyw"
-	#pyfile = qshot.rootdir + '/apps/task_status.pyw'
-	subprocess.Popen('%s %s %s' % (pyfile, entity_type, projectname),shell=True)
+	subprocess.Popen('%s %s' % (qshot.PYTHON, qshot.ROOT + '/apps/task_status.pyw'),shell=True)
 
 
 def export_solan_shotlist():
@@ -517,7 +499,7 @@ def on_saved_bug_report(mainwindow, note_id):
 
 def restart_command(menu):
 	menu.owner.config_global.save()
-	pyfile = qshot.rootdir + "/MAIN.pyw"
+	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
 	sys.exit()
 
@@ -628,6 +610,8 @@ def show_database_queries(parent):
 
 def show_about_qshot(parent):
 	message = qshot.get_environment()
+	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
+	message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = Message(parent, 'Environment', message)
 	dialog.resize(1000, 646)
 	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
