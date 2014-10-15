@@ -281,18 +281,18 @@ QPushButton::pressed {
 		availableGeometry = desktop.availableGeometry(self)
 
 		if POPUPWIDGET:
-			w,h = 280, 410
+			w,h = 260, 380
 			self.resize(w,h)
 			self.move(availableGeometry.width()-265 ,
-					  availableGeometry.height()-490)
+					  availableGeometry.height()-470)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		else:
-			w,h = 270, 410
+			w,h = 270, 380
 			if not OMNIBAR:
 				h = 10
 			self.resize(w,h)
 			self.move(availableGeometry.width()-290 ,
-					  availableGeometry.height()-515)
+					  availableGeometry.height()-450)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
 		self.raise_()
