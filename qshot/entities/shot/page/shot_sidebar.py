@@ -394,13 +394,13 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
 		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
 		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
+		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
+		    ('shoot_week',  'Week',         [str(i) for i in range(1, 20)]),
 		    #('has_dialogue', 'Dialogue',    ['?', 'Yes', 'No'])
 		    ]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
 			self._add_label_widget_pair(label, combo)
-
-
 
 		if os.getenv('USERNAME') in ('carl','hugo'):
 			self.mainLayout.addWidget(Separator())
@@ -421,6 +421,8 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
 		    'sm_puppet_count':['is',     getValue(self.f_sm_puppet_count)],
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
+		    'sched_anim':   ['is',       getValue(self.f_sched_anim)],
+		    'shoot_week':   ['is',       getValue(self.f_shoot_week)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)]
 		}
 		if os.getenv('USERNAME') in ('carl','hugo'):
