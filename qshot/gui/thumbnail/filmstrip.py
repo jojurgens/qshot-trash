@@ -186,7 +186,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 										            target_width=w, target_height=h,
 					                                rotate=rotate)
 					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
-				if CONFIG.IS_DEV2:
+				if CONFIG.IS_DEV2==22:
 					do()
 				else:
 					try:

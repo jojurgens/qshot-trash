@@ -32,7 +32,7 @@ qRead/Qube submit updates:
 """
 
 '''
-import qrender.submit.submit_nuke as sub
+import qshot.programs.nuke.submit_qube as sub
 reload(sub)
 sub.submit_from_nuke(gui=True, submitted_from='skurkefitta')
 '''
@@ -63,12 +63,17 @@ if IS_NUKE and not NUKE_PATH:
 	raise OSError('NUKE_PATH not set')
 
 #-------------------------------------------------------------------------------
+try:
+	import qrender
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	import qrender
 
+import qshot
 import qconfig
 import qrender
 import qrender.config as qrender_config
 import qrender.config2 as renderconfig
-import qshot
 from qshot import Path
 from qshot.programs.nuke.main import get_nuke_version
 import qshot.programs.nuke.hacks as nuke_hacks
@@ -207,7 +212,6 @@ def submit_from_nuke(nukefile='',
 	print '-'*80
 
 	if not UNITTEST:
-		from qpath import Path
 		writepaths = [n['file'].value() for n in nuke.allNodes('Write') if not n['disable'].value()]
 		for w in writepaths:
 			print 'mkdir', Path(w).parent.mkdir()
