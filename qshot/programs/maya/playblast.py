@@ -592,4 +592,7 @@ def remove_redundant_frames(filepath, start, real_end, end, real_start):
 	if files_outside_range:
 		move_to = filepath.parent / '.trash'
 		for f in files_outside_range:
+			if Path(move_to, f.name).exists():
+				Path(move_to, f.name).remove()
 			f.move_to(move_to)
+			Path.move_to
