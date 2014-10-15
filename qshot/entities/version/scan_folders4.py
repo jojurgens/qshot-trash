@@ -299,7 +299,7 @@ def extract_filesystem_version(imseqs, step='',
 
 		if not beauty:
 			# probably some strangely named shot, so use whichever files were found
-			beauty = imseqs[0]
+			beauty = [imseqs[0]] # damnit
 		version = qversion.FileSystemVersion('code', 'name',
 	                                         beauty, render_passes,
 	                                         metadata=metadata)
