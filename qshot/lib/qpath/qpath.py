@@ -1446,7 +1446,7 @@ class FileOperations(object):
 	def mkfile(self, name='', overwrite=False, errors='warn', mkdir=True, ignore_exists=False):
 		'''Creates ``self`` as a file.
 
-		Creates directory path to file if it doesnt exist and ``mkdir`` is True (default).
+		Creates directory path to file if it doesn't exist and ``mkdir`` is True (default).
 
 		If file already exists and ``ignore_exists`` (default False), prints
 		warning and pretends everything is okay.
@@ -1460,23 +1460,25 @@ class FileOperations(object):
 
 		if file_.exists():
 			if file_.isdir():
-				raise OSError(("A directory named '%s' already exists; " % file_.name +
-					             "cannot create file."))
+				raise OSError(("A directory named '%s' already exists; "
+				               "cannot create file.") % file_.name)
 			if overwrite is False and ignore_exists is False:
 				if errors=='strict':
 					raise OSError, file_+' exists'
 				if errors=='warn':
 					print file_+' exists. No new file created.'
 				return file_
-		try:
+		try: # todo 2014-10-16: inner exception never gonna raise
 			if mkdir:
 				file_.mkdir(file_.parent)
 			try:
 				f = open(file_, 'w')
 				f.close()
-			except:
+			except Exception as err:
 				if file_.isdir(): # duplication
 					raise OSError, 'A directory named %s already exists' % file_.name
+				#else:
+				#	raise(err)
 		except:
 			return None
 		return file_

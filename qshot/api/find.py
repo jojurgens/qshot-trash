@@ -284,8 +284,17 @@ class QueryResult2(object):
 	def __getitem__(self, key):
 		if key == 'data':
 			return self.data
-		if key == 'records':
+		elif key == 'records':
 			return self.records
+		elif isinstance(key, (int,long)):
+			raise TypeError("'QueryResult2' object does not support indexing. Use QueryResult2.data or QueryResult2.records")
+		elif isinstance(key, slice):
+			raise TypeError("'QueryResult2' object is unsubscriptable. Use QueryResult2.data or QueryResult2.records")
+		else:
+			raise TypeError(str(key))
+
+	def __iter__(self):
+		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
 	@property
 	def data(self):

@@ -964,11 +964,17 @@ class Take(_b.EntityBase, DeclarativeBase,
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = sq.Column(sq.Boolean)
-	moved         = sq.Column(sq.Boolean)
-	machine       = sq.Column(sq.VARCHAR(32))
+	local_shoot   = sq.Column(sq.Boolean, default=False)
+	moved         = sq.Column(sq.Boolean, default=False)
+	machine       = sq.Column(sq.VARCHAR(32), default='')
 	#xml          = sq.Column(sq.VARCHAR(256))
+"""
+SELECT id, projectname, CODE, local_shoot, machine, moved FROM Take WHERE local_shoot IS NULL
 
+UPDATE Take SET local_shoot=0 WHERE local_shoot IS NULL;
+UPDATE Take SET moved=0 WHERE moved IS NULL;
+UPDATE Take SET machine='' WHERE machine IS NULL;
+"""
 
 ##	@sq.orm.validates('animator', 'lighting_camera')
 ##	def _validate_anm_dop(self, key, value):
