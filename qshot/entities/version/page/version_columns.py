@@ -4,6 +4,7 @@ from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.column as version_cell
+import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
 
 import qshot.loggers
@@ -66,7 +67,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    #('age_difference','Render Time Range', 'str',False,   {'hidden': True}),
 		    #('days',        'Render Days',    'int',  False,   {'hidden': True}),
 
-		    ('size',           'Size',         'int',  False,   {'hidden': True}),
+		    ('size',           'Size',         'int',  False,   {'hidden': True,
+		                                                         'cellClass': version_cell2.VersionSizeCell}),
 		    ('missing_frameranges', 'Missing', 'str',  False,   {'hidden': True}),
 		    #('layer',          '',            'str',  False,   {}),
 		    ('_render_passes', 'Render Passes','str',  False,   {'hidden': True}),

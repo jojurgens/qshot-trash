@@ -69,13 +69,13 @@ def get_version_summary2(v):
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
 	            '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 
-	if v['size']:
-		v['size'] = pathstr.size_pretty('', v['size'])
+	#if v['size']:
+	size_pretty = pathstr.size_pretty('', v['size'])
 
 
 	summary_frames = [
                 table_row('Length',     v['length']),
-                table_row('Size',       v['size']),
+                table_row('Size',       size_pretty),
                 table_row('Missing',    v['missing_frameranges'] or 0)
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
@@ -116,7 +116,7 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 
 def get_summary_frames(v):
 	#if v['size']:
-	size = size_pretty('', v['size'])
+	size = 'xxxx'+size_pretty('', v['size'])
 
 	summary_frames = [
 	        table_row('Size',       size),
@@ -179,7 +179,8 @@ def get_tooltip(task):
 	    'f':   '<strong>',
 	    '/f':  '</strong>',
 	    'icon_url_status': '',
-	    #'size': size_pretty('', data['size']),
+	    #'size':          data['size'],
+	    'size_pretty':   size_pretty('', data['size']),
 	    'age':           h.time_ago(data['newest']).replace(' ago',''),
 	    'oldest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
 	    'newest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
@@ -212,7 +213,7 @@ def get_tooltip(task):
 	                    <tr><td></td><td></td></tr>
 	                    {tr}{tdr}{f}Length: </strong>{/f}{/td}{td} {length}{/td}{/tr}
 	                    {tr}{tdr}{f}In/Out: </strong>{/f}{/td}{td} {source_in}/{source_out}{/td}{/tr}
-	                    {tr}{tdr}{f}Size: </strong>{/f}{/td}{td} {size}{/td}{/tr}
+	                    {tr}{tdr}{f}Size: </strong>{/f}{/td}{td} {size_pretty}{/td}{/tr}
 	                    {tr}{tdr}{f}File Types: </strong>{/f}{/td}{td} {filetypes}{/td}{/tr}
 	                    {tr}{tdr}{f}Passes: </strong>{/f}{/td}{td} {render_passes}{/td}{/tr}
 
