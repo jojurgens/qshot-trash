@@ -244,6 +244,10 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 						})
 					continue
 
+				if version['step'] == 'animatic' and version['projectname'] == 'solan2':
+					audio, audio_offset = version['audio'], version['audio_offset']
+					print 'solan animatic:', version['code'], audio_offset, audio
+
 				if version['step'] == 'shoot':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
@@ -280,7 +284,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 					import qshot.scratch as scratch
 					reload(scratch)
 					cut_in, cut_out, audio_offset = \
-					    scratch.handles(version, OPTIONS, cut_in, cut_out, audio_offset,
+					    scratch.handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
 					                    single_cut=len(entities)==1)
 
 				rotate = version.get('rotate', 0)

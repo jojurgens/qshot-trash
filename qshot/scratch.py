@@ -14,7 +14,7 @@ def rv_play(input_string):
 	commands.addSource(input_string)
 	commands.play()
 
-def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
+def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	projectname, step = version['projectname'],version['step']
@@ -25,13 +25,10 @@ def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 		if play_range == 'all' or single_cut:
 			cut_in, cut_out = version['source_in'], version['source_out']
 			audio_offset = 0
-		else:
-			if version['step']!='animatic': # problem with q045.0_s009.0 - different audio_offset on shot
-				cut_in, cut_out = version['source_in']+10, version['source_out']-10
-				if 's001.0' in version['code']:
-					audio_offset = -10
-				else:
-					audio_offset = 0
+		elif version['step']!='animatic':
+			# problem with q045.0_s009.0 - different audio_offset on shot
+			cut_in = version['source_in'] + 10
+			cut_out = cut_in + shot['cut_duration']
 		return cut_in, cut_out, audio_offset
 
 
