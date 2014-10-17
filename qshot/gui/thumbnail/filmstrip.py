@@ -45,6 +45,12 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	v = resolve_entity('Version', version)
 	del(version)
 
+	# if rotate is None, use same value as has previosly been set on the Version (if any)
+	if rotate is None:
+		rotate = v.rotate
+	else:
+		v.rotate = rotate
+
 	# a little bit of refactor here; gonna make this independent of Version records
 	ext = ext or Path(v.pathXX()).ext[1:]
 	if path: # REFACTOR
@@ -280,12 +286,12 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 
 def do_filmstrip_lalala(projectname,
-                      refresh = False,
-                      versions = None,
-                      print_ = False,
-                      rotate = 0,
-                      create_thumbnail = True,
-                      create_filmstrip = True):
+                        refresh = False,
+                        versions = None,
+                        print_ = False,
+                        rotate = 0,
+                        create_thumbnail = True,
+                        create_filmstrip = True):
 	if versions:
 		from qshot.api._base import resolve
 		versions = resolve('Version', versions)
@@ -307,12 +313,16 @@ def do_filmstrip_lalala(projectname,
 		#if ' ' in v.path_base:
 		#	continue
 		if CONFIG.IS_DEV2:
-			Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
-			                                        print_=print_, rotate=rotate)
+			Version__create_thumbnail_and_filmstrip(v,
+			                                        refresh=refresh,
+			                                        print_=print_,
+			                                        rotate=rotate)
 		else:
 			try:
-				Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
-				                                        print_=print_, rotate=rotate)
+				Version__create_thumbnail_and_filmstrip(v,
+				                                        refresh=refresh,
+				                                        print_=print_,
+				                                        rotate=rotate)
 ##				                                        force=force)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
