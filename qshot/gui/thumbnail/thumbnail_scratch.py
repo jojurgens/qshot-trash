@@ -223,6 +223,7 @@ def clear_filmstrip(SELF, entities):
 
 
 def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
+	print 'decrepated gui.thumbnail.refresh_thumbnails'
 	die = False
 	#if entities[0]['entity_type'] == 'Shot':
 	#	entities
