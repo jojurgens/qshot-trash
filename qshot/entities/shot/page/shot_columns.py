@@ -86,7 +86,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('shoot_week',      'Week',     'int',      True,    {'hidden': not SOLAN2,
 		                                                          'private': not SOLAN2,
-		                                                          'cellClass':shot_cell.WeekCell,
+		                                                          'cellClass': qgrid.HideZeroCell,
 		                                                          'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',  '',  'datetime',  True,    {'wordwrap': True,
 		                                                   'cellClass':task_cell.TaskDateCell2,
@@ -179,6 +179,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
+		                                                         'cellClass': qgrid.HideZeroCell,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
 ##			('fps',           '',          'int',      False,   {'align': 'right',
