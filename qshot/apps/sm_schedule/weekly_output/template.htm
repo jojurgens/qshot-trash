@@ -1,0 +1,89 @@
+<head>
+<script src="file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/highcharts/jquery.min.js"></script>
+<script src="file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/highcharts/highcharts.js"></script>
+<script src="file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/highcharts/gray.js"></script>
+
+
+</head>
+<body>
+<div id="container" style="width:100%; height:400px;">asas</div>
+<script>
+    $(function () {
+        $('#container').highcharts({
+            chart: {
+                type: 'bar'
+            },
+            title: {
+                text: 'Weekly Output'
+            },
+            subtitle: {
+                text: 'Keep pushing them puppets'
+            },
+            xAxis: {
+                categories: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7']
+            },
+            yAxis: {
+                max: 150,
+                title: {
+                    text: 'Seconds',
+                    align: 'high'
+                },
+                labels: {
+                    overflow: 'justify'
+                }
+            },
+            tooltip: {
+                valueSuffix: ' seconds'
+            },
+            plotOptions: {
+                bar: {
+                    dataLabels: {
+                        enabled: true
+                    }
+                }
+            },
+            legend: {
+                layout: 'vertical',
+                align: 'right',
+                verticalAlign: 'top',
+                x: -40,
+                y: 100,
+                floating: true,
+                borderWidth: 1,
+                backgroundColor: ((Highcharts.theme && Highcharts.theme.legendBackgroundColor) || '#FFFFFF'),
+                shadow: true
+            },
+            credits: {
+                enabled: false
+            },
+
+            dataLabels: {
+              formatter:function() {
+                if(this.y != 0) {
+                  return this.y;
+                }
+              }
+            },
+            tooltip: {
+                formatter: function () {
+                    return 'Seconds: <b>' + this.point.y + '</b><br>'+
+                           'Shots: <b>' + this.point.shots + '</b>';
+                }
+            },
+            series: [{
+                name: 'Finished',
+                data: [
+                    FINISHED
+                    ]
+                },{
+                name: 'In Progress',
+                data: [
+                    IN_PROGRESS
+                ]}
+              ]
+        });
+    });
+</script>
+
+
+</body>

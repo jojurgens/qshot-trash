@@ -79,11 +79,20 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				qth.makeAction(self, 'Schedule...',
 				               self.show_scedule,
 				               qicons2.view.calendar.getQIcon())
+				qth.makeAction(self, 'Weekly Output...',
+				               self.show_weekly_output,
+				               qicons2.view.bar_chart_grey.getQIcon())
 
 			def show_scedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule
 				schedule = _launch_schedule.__file__.replace('.pyc','.pyw')
 				os.startfile(schedule)
+
+			def show_weekly_output(self):
+				import qshot.apps.sm_weekly_stats.sm_weekly_stats_gui as gui
+				reload(gui)
+				gui.main()
+
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
 ##		self._add_edit_button()
