@@ -24,11 +24,13 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 		# solan playback hackhack
 		if play_range == 'all' or single_cut:
 			cut_in, cut_out = version['source_in'], version['source_out']
-			audio_offset = 0
+			if audio_offset in (0,10):
+				audio_offset = 0
 		elif version['step']!='animatic':
 			# problem with q045.0_s009.0 - different audio_offset on shot
 			cut_in = version['source_in'] + 10
 			cut_out = cut_in + shot['cut_duration']
+			#print shot['code'], cut_in, cut_out
 		return cut_in, cut_out, audio_offset
 
 
