@@ -39,9 +39,12 @@ V = m.Version
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
-                                            #create_thumbnail=True,
-                                            #create_filmstrip=True,
+                                            create_thumbnail=True,
+                                            create_filmstrip=True,
                                             commit=True):
+	if not create_thumbnail and not create_filmstrip:
+		print 'Warning: create_thumbnail and create_filmstrip are both False'
+		return
 	v = resolve_entity('Version', version)
 	del(version)
 
@@ -117,6 +120,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		# long shot, use maximum of 20 frames
 ##		gapsize
 
+	# todooodelidoo: Reuse whatever path is set on thumbnail
 	targetdir = thumb.thumbnail_path2('Version', v.id)
 	targetdir.mkdir()
 
@@ -162,10 +166,11 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		entry['movie'] = v.thumbnail['movie']
 
 	if v._thumbnail is None or refresh:
-		# ----------------------------------------------------------------------
-		# MAKE FILMSTRIP - MONTAGE COMMAND
 
-		if len(frames) > 1:
+# ------------------------------------------------------------------------------
+# MAKE FILMSTRIP - MONTAGE COMMAND
+
+		if create_filmstrip and len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				montageSHIT = _filmstrip_montage(entry, w,h, frames,
 				                                 path_filmstrip, rotate=rotate)
@@ -177,9 +182,9 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			entry.update({'filmstrip_path':'',
 						  'filmstrip_frames': ''})
 
-		# ----------------------------------------------------------------------
-		# MAKE THUMBNAILS - IMAGEMAGICK
-		if frames:
+# ------------------------------------------------------------------------------
+# MAKE THUMBNAILS - IMAGEMAGICK
+		if create_thumbnail and frames:
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				if len(frames)<3:
 					source = Path(frames[0])
@@ -278,7 +283,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	#print 'imagemagick/montage', process.communicate()
 	process.stdin.close()
 	LOG(str(process.communicate()))
-	LOG('Created filmstrip in %s sec' % round(time.time()-tm, 3))
+	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
 	path_filmstrip = Path(path_filmstrip % w)
 	LOG('Filmstrip: %s %s' % (path_filmstrip.exists(), path_filmstrip))
 	return path_filmstrip
@@ -316,6 +321,8 @@ def do_filmstrip_lalala(projectname,
 			Version__create_thumbnail_and_filmstrip(v,
 			                                        refresh=refresh,
 			                                        print_=print_,
+			                                        create_thumbnail=create_thumbnail,
+			                                        create_filmstrip=create_filmstrip,
 			                                        rotate=rotate)
 		else:
 			try:
