@@ -633,8 +633,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('')
 		self.config_global.restore()
 		QtGui.QMessageBox.information(self.gui.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart qShot to see changes',
+		                              'Restored defaults',
+		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 
 

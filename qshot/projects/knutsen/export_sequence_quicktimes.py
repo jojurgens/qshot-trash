@@ -188,3 +188,4 @@ def do_it():
 
 if __name__=='__main__':
 	do_it()
+	sys.exit(0)

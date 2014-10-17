@@ -51,8 +51,8 @@ def main():
 
 	sep = '\n                    '
 	html = template.replace('FINISHED',    sep.join(text_finished))\
-		           .replace('IN_PROGRESS', sep.join(text_in_progress)\
-	               .replace('HERE', 'file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/'))
+		           .replace('IN_PROGRESS', sep.join(text_in_progress))\
+	               .replace('HERE', 'file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/')
 	outfile = Path(HERE+'/index.htm').write(html)
 	return outfile
 
