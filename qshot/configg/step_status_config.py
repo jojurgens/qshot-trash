@@ -9,9 +9,10 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
-                               'xsheet':  ['urg','rdy','rev','rej','fin','omt','hld',],
-                               'shoot':   ['wtg','rdy','ip','apr','fin','omt','hld'],
-                               'convert': ['urg','ip','rej','fin','omt','hld'],
+                               'xsheet':    ['urg','rdy','rev','rej','fin','omt','hld',],
+                               'editorial': ['rev','apr','rej','omt'],
+                               'shoot':     ['wtg','rdy','ip','apr','fin','omt','hld'],
+                               'convert':   ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
@@ -55,7 +56,7 @@ CONFIG = _(
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
         ),
         solan2 = _(
-            Shot = ['Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
+            Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
                     'Converted', 'Argentina', 'Cleaned', 'Comp',
                     'fin', 'omt', 'hld']
         )
@@ -74,7 +75,7 @@ CONFIG = _(
                             'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim', 'sim',
-                            'breakdown','xsheet','shoot', 'conform','convert',
+                            'breakdown','xsheet','editorial','shoot', 'conform','convert',
                             'light','render', 'fx', CLEAN, VFX,'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
@@ -102,7 +103,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet', 'shoot', 'convert', 'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
+                Shot = ('animatic','xsheet', 'editorial', 'shoot', 'convert', 'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -227,8 +228,10 @@ def get_step_icon(step): # decrepate this
 	    'animatic3': qicons2.qshot.cut,
 
 	    'xsheet': qicons2.qshot.xsheet,
-	    'shoot':  qicons2.film.camera_white,
+	    'editorial': qicons2.qshot.cut,
+	    'shoot':  qicons2.film.camera_negative,
 	    'convert': qicons2.qshot.processing,
+	    'resize': qicons2.qshot.processing,
 	    'layout': qicons2.tasks.layout_12,
 	    'block':  qicons2.tasks.block_12,
 	    'anim':   qicons2.tasks.anim_12,
