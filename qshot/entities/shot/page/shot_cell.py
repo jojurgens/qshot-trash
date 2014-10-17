@@ -1,3 +1,4 @@
+import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.delegates
 import qshot.qgrid.delegates_base
@@ -117,3 +118,22 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 		                          item.sourceData_JUST_ONE()['project_id'],
 		                          refresh=True)
 		print tags
+
+
+
+class WeekCell(qshot.qgrid.data.Cell):
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		self.value_sort = str(self.value)
+		if self.value==666:
+			self.value_display = ''
+			self.value_grouping = 'None'
+		else:
+			self.value_display = self.value_grouping = str(self.value)
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data

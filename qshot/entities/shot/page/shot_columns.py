@@ -11,7 +11,7 @@ import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
-HUGO = os.getenv('USERNAME', os.getenv('USER')) in ('carl','hugo')
+DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
 import qshot.icons2 as qicons
 #from qshot.sql.model import Shot
@@ -36,8 +36,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': 'qshot-dev' not in __file__}),
 			('seqname',        'Sequence',  'str',     SOLAN2,  {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
-			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
-		                                                         'private': 'qshot-dev' not in __file__,
+			('sequence_id',    '',          'int',     DEV,     {'hidden': True,
+		                                                         'private': not DEV,
+		                                                         'columnGroup': 'Main'}),
+			('project_id',    '',          'int',      DEV,     {'hidden': True,
+		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
@@ -52,7 +55,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     True,    {'hidden': not HUGO,
+			('old_name',     '',           'str',     True,    {'hidden': not DEV,
 		                                                         'private': not SOLAN2,
 		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
@@ -83,6 +86,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('shoot_week',      'Week',     'int',      True,    {'hidden': not SOLAN2,
 		                                                          'private': not SOLAN2,
+		                                                          'cellClass':shot_cell.WeekCell,
 		                                                          'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',  '',  'datetime',  True,    {'wordwrap': True,
 		                                                   'cellClass':task_cell.TaskDateCell2,
@@ -120,11 +124,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
 ##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
 ##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not HUGO,'private': not SOLAN2,
+			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,'private': not SOLAN2,
 		                                                                 'multiEdit': False,
 		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not HUGO,'private': not SOLAN2,
+		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,'private': not SOLAN2,
 		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
@@ -174,11 +178,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
-
-
-			('fps',           '',          'int',      False,   {'align': 'right',
-		                                                         'hidden': True,
+		    ('rotate',        '',              'int',  True,    {'hidden': True,
+		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
+##			('fps',           '',          'int',      False,   {'align': 'right',
+##		                                                         'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
 		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
 		                                                         'hidden':True,
 		                                                         'showTooltip': True,
@@ -188,9 +193,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
 		                                                                 'private': not SOLAN2,
 		                                                                 'columnGroup': 'Editorial'}),
-		    ('rotate',        '',              'int',  True,    {'hidden': True,
-		                                                          'private': not SOLAN2,
-		                                                         'columnGroup': 'Editorial'}),
 
 ##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
 ##		                                                         'private': 'solan2_animatic2' not in projectname,
@@ -282,7 +284,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		for y, step in enumerate(steps):
 			width = 66
 			if (self.projectname=='knutsen' and step=='block')\
-			   or step in ('xsheet','convert'):
+			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
 			task_column = task_cell.TaskSummaryColumn('task:'+step,
@@ -294,7 +296,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('shoot','convert'):
+			if self.projectname=='solan2' and step not in ('shoot','editorial'):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
