@@ -1563,10 +1563,16 @@ class FileOperations(object):
 		destination = destination_dir + '/' + self.name
 		return self.copy(destination, **kwargs)
 
-	def copy(self, destination='', copy2=True,
-	         errors='strict', prnt=False, verbosity=0,
-	         overwrite=False, overwrite_older=False,
-	         rename=False, rename_existing=False):
+	def copy(self,
+	         destination = '',
+	         copy2 = True,
+	         errors = 'strict',
+	         prnt = False, verbosity = 0,
+	         skip_existing = False,
+	         overwrite = False,
+	         overwrite_older = False,
+	         rename = False,
+	         rename_existing = False):
 		'''Copy a file. Same as shutil.copy2, but has different options when target exists.
 
 		:param path destination:
@@ -1628,6 +1634,8 @@ class FileOperations(object):
 		target_rename_old = False
 
 		if os.path.exists(destination):
+			if skip_existing:
+				return self
 			compare_age = self._copy_compare(destination)
 
 			if compare_age=='destination same':
