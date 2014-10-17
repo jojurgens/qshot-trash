@@ -2,8 +2,8 @@ from qshot import Path
 import qshot.sql.model as m
 
 OLD_DIR = 'S:/pipeline/qshot_storage'
-NEW_THUMBNAILS = 'E:/QSHOT_STORAGE/thumbnails/%s/%s'
-NEW_THUMBNAIL_SOURCE = 'E:/QSHOT_STORAGE/thumbnail_source/%s/%s'
+NEW_THUMBNAILS = 'S:/pipeline/qshot_storage2/thumbnails/%s/%s'
+NEW_THUMBNAIL_SOURCE = 'S:/pipeline/qshot_storage2/thumbnail_source/%s/%s'
 MOVE = False
 ERRORS = []
 
@@ -28,9 +28,6 @@ def kongsberg_security_thumbnail_hack_banana():
 		ass.path = dest.str
 		move_thumbnail(ass)
 		Assetfile.commit()
-
-
-
 
 
 def move_thumbnail(entity, commit=False):
@@ -58,8 +55,9 @@ def move_thumbnail(entity, commit=False):
 			moved = _do_move(thumb_source%size, thumb_dest%size)
 
 		if moved:
-			thumb['old_thumbnail_path'] = thumb['thumbnail_path']
-			thumb['thumbnail_path']	    = thumb_dest.str.replace('//','/')
+			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
+			thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
+			thumb['moved'] = True
 
 # FILMSTRIP
 	if 'filmstrip_path' in thumb:
@@ -82,8 +80,9 @@ def move_thumbnail(entity, commit=False):
 				moved = _do_move(strip_source%size, strip_dest%size)
 
 			if moved:
-				thumb['old_filmstrip_path'] = thumb['filmstrip_path']
+				#thumb['old_filmstrip_path'] = thumb['filmstrip_path']
 				thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
+				thumb['moved'] = True
 
 
 ##	# copy source; not on versions, tasks, shots
@@ -111,7 +110,8 @@ def _do_move(source, dest):
 			Path(source).rename(dest)
 			return dest
 		else:
-			ddest = Path(source).copy(dest)
+			CHECK_EXISTS = False
+			ddest = Path(source).copy(dest, skip_existing=True)
 			return dest
 	except Exception as err:
 		if '_720' not in str(err):
@@ -140,5 +140,11 @@ def move_thumbnails(entity_type, projectname=''):
 	table.commit()
 
 if __name__=='__main__':
-	#kongsberg_security_thumbnail_hack_banana
-	move_thumbnails('Version')
+	move_thumbnails('Version', 'knerten_01')
+	move_thumbnails('Version', 'knerten_02')
+	move_thumbnails('Version', 'knerten_03')
+	move_thumbnails('Version', 'solan2_animatic2')
+	move_thumbnails('Version', 'solan2_animatic3')
+	move_thumbnails('Version', 'solan2_animatic35')
+	move_thumbnails('Version', 'solan')
+	move_thumbnails('Version', 'pelle2')
