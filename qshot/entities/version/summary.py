@@ -69,8 +69,9 @@ def get_version_summary2(v):
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
 	            '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 
-	#if v['size']:
-	size_pretty = pathstr.size_pretty('', v['size'])
+	size_pretty = ''
+	if v['size']:
+		size_pretty = pathstr.size_pretty('', v['size'])
 
 
 	summary_frames = [

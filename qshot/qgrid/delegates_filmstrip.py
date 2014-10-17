@@ -122,6 +122,9 @@ if 1:
 						               320:180, 512:288, 720:405}[thumbOrigWidth]
 				else:
 					thumbOrigHeight = 111
+			if not thumbOrigWidth:
+				thumbOrigWidth = 100
+
 			# end of thumbnail size getting
 			thumbnail_path = thumbnail['path']
 			if HOSTNAME == 'stasjson70':
