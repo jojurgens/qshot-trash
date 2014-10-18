@@ -42,7 +42,9 @@ def move_thumbnail(entity, commit=False):
 # THUMBNAIL
 	moved = False
 	thumb_source = Path(thumb['thumbnail_path'])
-	if OLD_DIR in thumb_source:
+	if not thumb_source:
+		return
+	if 'qshot_storage2' not in thumb_source:
 		thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name)
 		if '%' in thumb_source:
 			for size in thumb['thumbnail_sizes']:
@@ -58,12 +60,14 @@ def move_thumbnail(entity, commit=False):
 			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
 			thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
 			thumb['moved'] = True
+	else:
+		thumb_source
 
 # FILMSTRIP
 	if 'filmstrip_path' in thumb:
 		moved = False
 		strip_source = Path(thumb['filmstrip_path'])
-		if OLD_DIR in strip_source:
+		if strip_source and 'qshot_storage2' not in strip_source:
 			strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
 
 			if '%' in strip_source:
@@ -100,7 +104,7 @@ def move_thumbnail(entity, commit=False):
 
 	if commit:
 		entity.commit()
-	return True
+	return moved
 
 
 
@@ -123,9 +127,11 @@ def _do_move(source, dest):
 def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
 	if projectname:
-		entities = table.find(table.projectname==projectname)
+		entities = table.find(table.projectname==projectname,
+		                      m.not_(table._thumbnail.like('%qshot_storage2%')))
 	else:
 		entities = table.find(table._thumbnail!=None)
+
 
 	for i, e in enumerate(entities):
 		moved = move_thumbnail(e)
@@ -136,6 +142,8 @@ def move_thumbnails(entity_type, projectname=''):
 				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
 		except:
 			print 'UNICODE ERROR', e.id
+		if i in (500,1000,1500,2000,2500,3000,3500):
+			table.commit()
 
 	table.commit()
 
@@ -148,7 +156,7 @@ if __name__=='__main__':
 	            'pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,'
 	            'solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,'
 	            'solan2_animatic4').split(',')
-	versions = 'solan2,knutsen'.split(',')
+	versions = 'knutsen,solan2'.split(',')
 	for v in versions:
 		if v in exclude:
 			continue
