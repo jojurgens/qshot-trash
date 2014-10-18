@@ -14,7 +14,7 @@ class test_Api_Asset(unittest.TestCase):
 		print 'Abort; using production database'
 		return
 
-		events.NO_EVENTS = True
+		events.NO_EVENTS2 = True
 		prj = m.Project('a')
 		prj.add_to_session()
 		prj.commit() # project must be comitted in order to check uniqueness. Probably stupid

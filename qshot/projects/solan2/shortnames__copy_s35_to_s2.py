@@ -10,7 +10,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot.sql.events
-qshot.sql.events.NO_EVENTS = True
+qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Sequence, Shot, Version
 
 A3_SHOTS = Shot.find(Shot.projectname=='solan2_animatic35')

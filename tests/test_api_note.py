@@ -13,7 +13,7 @@ from qshot.lib.helpers import assert_raises, run_test
 class test_Api_Note(unittest.TestCase):
 
 	def test_create(self):
-		events.NO_EVENTS = True
+		events.NO_EVENTS2 = True
 
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)

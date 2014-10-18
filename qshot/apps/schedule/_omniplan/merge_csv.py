@@ -11,8 +11,8 @@ from qshot.api._base import resolve_entity
 # ------------------------------------------------------------------------------
 
 from qshot.sql.model import Task, User
-import qshot.sql.events
-qshot.sql.events.NO_EVENTS = False
+##import qshot.sql.events
+##qshot.sql.events.NO_EVENTS = False
 
 def query_callback(statement_str, statement, parameters, result):
 	statement_str

@@ -29,12 +29,6 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
-# THINK: Do we want to log all events? If so, this will be done for every frame shot.
-EVENTLOG = True
-if not EVENTLOG:
-	import qshot.sql.events
-	qshot.sql.events.NO_EVENTS = True
-
 def _log1(level, text, verbosity, start_time=0):
 	_log('qshot/scan_take', level, text, verbosity, start_time)
 
@@ -68,11 +62,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		code, takedata = TAKE.code, TAKE.extract()
 	else:
 		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-
-	if not EVENTLOG and not TAKE.id:
-		_log1(1, 'Created new take: '%TAKE, vrb, st)
-		# Always use EventLog when new take is created
-		qshot.sql.events.NO_EVENTS = False
 
 	if not TAKE.id:
 		import socket

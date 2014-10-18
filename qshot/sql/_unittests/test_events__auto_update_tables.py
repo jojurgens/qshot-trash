@@ -3,7 +3,7 @@ import qshot.sql.api as api
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 #import qshot.sql.events as events
-#events.NO_EVENTS = True
+#events.NO_EVENTS2 = True
 import qshot.sql.config as config
 #m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
 

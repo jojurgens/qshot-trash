@@ -41,7 +41,7 @@ def timing(func):
 
 @timing
 def cleanup_task_users(commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 	tm = time.time()
 	tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
 	                     #m.Task.usernames != None,
@@ -87,12 +87,12 @@ def cleanup_task_users(commit=True, events=False):
 	else:
 		print 'No Changes'
 
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 @timing
 def cleanup_projectname(events=False, commit=True):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 	def clean(table):
 		changed = 0
 		if table.__tablename__ == 'media':
@@ -117,13 +117,13 @@ def cleanup_projectname(events=False, commit=True):
 	for table in m._PROJECTABLE:
 		clean(table)
 
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 
 #@timing
 def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
@@ -176,7 +176,7 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 		if prnt:
 			print 'Comitted in %i seconds' % (time.time()-TM)
 
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 def project_tasks_query(projectname, precommit=True):
@@ -197,7 +197,7 @@ def project_tasks_query(projectname, precommit=True):
 
 @timing
 def task_set_thumbnail_asset(projectname='', commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
 
 	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
@@ -216,11 +216,11 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 
 	if commit:
 		_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 @timing
 def task_set_thumbnail_shot(projectname='', commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
 
 	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
@@ -258,12 +258,12 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 
 	if commit:
 		_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 #@timing
 def note_set_thumbnail(notes=None, projectname='', commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 
 	#Note.attachment != None, Note.attachment != '',
 	if notes:
@@ -281,11 +281,11 @@ def note_set_thumbnail(notes=None, projectname='', commit=True, events=False):
 
 	if commit:
 		_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 @timing
 def cleanup_files(projectname, commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 
 	assets = m.Asset.find(m.Asset.projectname==projectname,
 	                    #Asset.path_root.like('%World Rigs%'),
@@ -348,12 +348,12 @@ def cleanup_files(projectname, commit=True, events=False):
 ##			prinxt 'MISS REF ',ass.code, ass.path_ref
 	if commit:
 		_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 @timing
 def note_set_links(commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 ##	event_id = sqh.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
 ##	                       as_dict=False)
 ##	event_id = event_id.fetchone()[0]
@@ -421,7 +421,7 @@ def note_set_links(commit=True, events=False):
 
 	if commit:
 		_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 
@@ -456,7 +456,7 @@ def _link_note_to_task(linked_type, note): # move to api?
 ##		cleanup_files(prj['projectname'])
 @timing
 def update_sequence_summaries(projectname, commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname, joinedload=['shots'])
 	for seq in seqs:
@@ -486,12 +486,12 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 
 	if commit:
 		_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 @timing
 def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
-	qshot.sql.events.NO_EVENTS = not events
+	qshot.sql.events.NO_EVENTS2 = not events
 	from qshot.entities.version.version import get_latest_version
 
 	def doBANG(s):
@@ -535,7 +535,7 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 				y = 0
 			y += 1
 	_commit()
-	qshot.sql.events.NO_EVENTS = False
+	qshot.sql.events.NO_EVENTS2 = False
 
 @timing
 def solan_puppet_count():

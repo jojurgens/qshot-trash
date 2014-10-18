@@ -140,7 +140,7 @@ def move_thumbnails(entity_type, projectname=''):
 	table.commit()
 
 if __name__=='__main__':
-	exclude = ('solan2 knutsen,knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
+	exclude = ('knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
 	           'solan2_animatic35').split(' ')
 	versions = ('aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,'
 	            'hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,'
@@ -148,6 +148,7 @@ if __name__=='__main__':
 	            'pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,'
 	            'solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,'
 	            'solan2_animatic4').split(',')
+	versions = 'solan2,knutsen'.split(',')
 	for v in versions:
 		if v in exclude:
 			continue

@@ -1,7 +1,7 @@
 from qshot.entities.version.scan_folders4 import *
 from qshot.sql.model import Project, Shot, Sequence
 import qshot.sql.events as ev
-ev.NO_EVENTS = True
+ev.NO_EVENTS2 = True
 
 def ROMPEPURT(shot, renderdirs, step='[step]', commit=True):
 	#project = api.resolve('Project', shot['project'])

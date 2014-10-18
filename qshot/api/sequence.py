@@ -220,7 +220,7 @@ import qshot.api.note as api_note
 from qshot.lib.helpers import assert_raises
 
 def _mysql_test_assets_w_same_code():
-	events.NO_EVENTS = True
+	events.NO_EVENTS2 = True
 	#m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
 	prj = m.Project('a')
 	#prj.add_to_session()

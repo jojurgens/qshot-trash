@@ -34,6 +34,6 @@ def set_sqlite_session(database = 'sqlite',
 
 	# EventLog usually has its own session, but use same session when testing with sqlite
 	# TODOTODOTODO: Events MUST work with sqlite unittesting
-	_events.NO_EVENTS = events
+	_events.NO_EVENTS2 = events
 
 	return SESSION

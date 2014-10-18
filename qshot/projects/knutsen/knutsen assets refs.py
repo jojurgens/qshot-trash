@@ -1,8 +1,8 @@
 import os
 from qshot import Path
 from qshot.sql.model import Sequence, Asset, Shot
-import qshot.sql.events
-qshot.sql.events.NO_EVENTS = True
+##import qshot.sql.events
+##qshot.sql.events.NO_EVENTS = True
 
 
 ##shots = Shot.find(Shot.projectname=='solan2_animatic35',
