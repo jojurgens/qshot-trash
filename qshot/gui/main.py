@@ -95,6 +95,7 @@ _DEFAULT_PROJECTS = {
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -1580,6 +1581,13 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
 		else:
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+		if SOLAN_KNUTSEN_HEADERCOLOR:
+			if project['code'] == 'solan2':
+				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')
+			elif project['code'] == 'knutsen':
+				self.subTopBar.setStyleSheet('background-color: rgb(43,43,143);')
+			else:
+				self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
 
 
 class StatusBarContents(object):
