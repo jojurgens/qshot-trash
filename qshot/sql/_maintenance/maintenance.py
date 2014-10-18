@@ -607,6 +607,21 @@ def set_solan_animator_dop():
 	_commit()
 
 
+
+def solan_set_master():
+	versions = m.Version.query().filter(m.Version.projectname=='solan2',
+	                          m.Version.layer!='anim1',
+	                          m.Version.master==True,
+	                          m.Version.step!='animatic').order_by(m.Version.code)
+	for v in versions.all():
+		if v.master:
+			if v.comment in ('main','master'):
+				print 'master',v.code, v.step, v.layer
+			else:
+				print v.code, v.step, v.layer
+				v.master = False
+	_commit()
+
 def _commit():
 	m.Project.commit()
 
@@ -614,18 +629,19 @@ def _commit():
 
 if __name__=='__main__':
 
-	qshot.LoggedInUser.set_user('qclean(cleanup_task_users)'+qshot.__version__)
+	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
+	solan_set_master()
 ##	set_solan_animator_dop()
 ##	#solan_klalal()
 ##	#solan_puppet_count()
 ##	task_set_thumbnail_asset()
 ##	task_set_thumbnail_shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 ##	note_set_thumbnail()
-	cleanup_task_users()
+##	cleanup_task_users()
 ##	cleanup_projectname()
 ##	task_set_note_count()
-	for prj in ('solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
-		update_sequence_summaries(prj)
+##	for prj in ('solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+##		update_sequence_summaries(prj)
 
 ##	note_set_links()
 ##	cleanup_files('knutsen')
