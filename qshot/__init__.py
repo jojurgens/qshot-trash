@@ -298,6 +298,9 @@ class LoggedInUser(object):
 			else:
 				raise TypeError('user must be string, dict or dadatabase record')
 
+def log(level, text):
+	print '[qshot %i]' % level, text
+
 if __name__=='__main__':
 	print get_environment()
 ##	import qshot

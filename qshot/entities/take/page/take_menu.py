@@ -55,11 +55,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                icon = qicons.actions)
 		self.addSeparator()
 
+
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
 		reload(dragpaths)
 		return dragpaths.get_paths(**self.first.sourcedata)
+
 
 	def setup_folder_actions(self):
 		self.__debug('')
@@ -77,6 +79,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		   single_selection_only = False,
 		   icon = qicons2.apps.dragon_framefolder_16)
 
+
 	def convert_take(self, *x):
 		self.parent().setCursor(Qt.BusyCursor)
 		self._singleShotTimer = QtCore.QTimer.singleShot(5000,
@@ -87,6 +90,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.parent().setCursor(Qt.ArrowCursor)
 		self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
+
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
@@ -95,6 +99,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                  refresh_thumbnail=False)
 			self.signal__reload_data.emit()
 
+
 	def refresh_thumbnails(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
@@ -102,6 +107,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			scan.scan_takedir(t.sourcedata,
 			                  refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
 
 	def move_to_server(self, *x):
 		import qshot.scratch

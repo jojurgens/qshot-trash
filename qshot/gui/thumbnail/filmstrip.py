@@ -14,8 +14,6 @@ IMAGEMAGICK = qenv.get_imagemagick()
 
 from qshot.api._base import resolve_entity
 import qshot.sql.model as m
-import qshot.sql.events as events
-events.NO_EVENTS = True
 import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
@@ -27,12 +25,12 @@ LOG = _logger.debug
 def _add_error_message(what, entry, err):
 	try:
 		entry.update({what+'_path':'',
-				      what+'_frames': '',
-				      what+'_error': str(err)})
+		              what+'_frames': '',
+		              what+'_error': str(err)})
 	except UnicodeDecodeError:
 		entry.update({what+'_path':'',
-				      what+'_frames': '',
-				      what+'_error': 'UnicodeDecodeError'})
+		              what+'_frames': '',
+		              what+'_error': 'UnicodeDecodeError'})
 
 V = m.Version
 
@@ -141,26 +139,26 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	#prinxt v, length, len(frames)#, '-', length / 15, length / 15
 	entry = {
-		'source': path,
-		'ext': ext,
-		'source_in': v.source_in,
-		'source_out': v.source_out,
+	    'source': path,
+	    'ext': ext,
+	    'source_in': v.source_in,
+	    'source_out': v.source_out,
 
-		'thumbnail_path':    path_thumbnail,
-		'thumbnail_sourceframe':  None,
-		'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
-		#'thumbnail_source_date':
-		#'thumbnail_source_modified': None,
+	    'thumbnail_path':    path_thumbnail,
+	    'thumbnail_sourceframe':  None,
+	    'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+	    #'thumbnail_source_date':
+	    #'thumbnail_source_modified': None,
 
-		'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
-		'filmstrip_frames':  len(frames),
-		'filmstrip_sizes':   '320',
-		'filmstrip_gapsize': gapsize,
+	    'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
+	    'filmstrip_frames':  len(frames),
+	    'filmstrip_sizes':   '320',
+	    'filmstrip_gapsize': gapsize,
 
-		#'shot_id': v.shot.id,
-		#'version_id': v.shot.id,
-		#'step': 'comp',
-		'created_at': datetime.datetime.now()
+	    #'shot_id': v.shot.id,
+	    #'version_id': v.shot.id,
+	    #'step': 'comp',
+	    'created_at': datetime.datetime.now()
 	}
 	if v.thumbnail and 'movie' in v.thumbnail:
 		entry['movie'] = v.thumbnail['movie']
@@ -180,7 +178,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
 		else:
 			entry.update({'filmstrip_path':'',
-						  'filmstrip_frames': ''})
+			              'filmstrip_frames': ''})
 
 # ------------------------------------------------------------------------------
 # MAKE THUMBNAILS - IMAGEMAGICK
@@ -193,8 +191,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 				def do():
 					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-										            source_width=1280, source_height=720,
-										            target_width=w, target_height=h,
+					                                source_width=1280, source_height=720,
+					                                target_width=w, target_height=h,
 					                                rotate=rotate)
 					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
 				if CONFIG.IS_DEV2==22:
@@ -208,7 +206,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						_add_error_message('filmstrip', entry, err)
 		else:
 			entry.update({'thumbnail_path':'',
-						  'thumbnail_sizes':''})
+			              'thumbnail_sizes':''})
 
 		#entry['time_convert'] = round(time.time()-tmm, 4)
 
@@ -258,11 +256,11 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 ##	frame_string = ' '.join(frames)
 ##	out_path = path_filmstrip % w
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
-	                   '-background rgb(57,57,57) '
-	                   '-tile x1 '
-	                   '-quality 80 '
-	                   '{rotate}'
-	                   '{frame_string}  {out_path}')\
+	               '-background rgb(57,57,57) '
+	               '-tile x1 '
+	               '-quality 80 '
+	               '{rotate}'
+	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
 	            w=w, h=h,
 	            rotate=['','-rotate %s '%rotate][rotate>0],
@@ -274,10 +272,10 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	tm = time.time()
 	import subprocess
 	process = subprocess.Popen(montage_cmd.strip(),
-		                       shell=True,
-		                       stdin=subprocess.PIPE,
-		                       stdout=subprocess.PIPE,
-		                       stderr=subprocess.STDOUT)
+	                           shell=True,
+	                           stdin=subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.STDOUT)
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
 	#print 'imagemagick/montage', process.communicate()
@@ -308,7 +306,7 @@ def do_filmstrip_lalala(projectname,
 		else:
 			# todo: pass versions as list of ids
 			versions = m.Version.find(V.projectname==projectname,
-						              V._thumbnail==None)
+			                          V._thumbnail==None)
 
 	RESULT = []
 	TM = time.time()
@@ -377,4 +375,3 @@ if __name__=='__main__':
 ##				print 'ERRRRRRORO',repr(err)
 	args = eval(sys.argv[1])
 	do_filmstrip_lalala(**args)
-

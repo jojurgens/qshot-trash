@@ -92,7 +92,8 @@ import qshot.gui.thumbnail.thumbnail as thumbnail
 """
 
 
-def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None):
+def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
+                        refresh_thumbnail=True, refresh_filmstrip=True):
 	# get entities from database
 	entities = api.resolve(entity_type, entities)
 
@@ -105,6 +106,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None):
 		filmstrip.do_filmstrip_lalala('Version',
 		                              refresh = True,
 		                              rotate = rotate,
+		                              create_thumbnail=refresh_thumbnail,
+		                              create_filmstrip=refresh_filmstrip,
 		                              versions = entities)
 		return
 
@@ -151,9 +154,9 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None):
 		if not fit:
 			if 'thumbnail_fit' in thumbnail:
 				fit = thumbnail['thumbnail_fit']
-			elif SELF:
+			else:
 				fit = ('','square')[entity_type in ('Asset','User')]# move to config
-				if SELF.page_type=='Project':
+				if entity_type=='Project':
 					fit = '16:9'
 			#source = thumbnail
 

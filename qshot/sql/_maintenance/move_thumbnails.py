@@ -140,11 +140,31 @@ def move_thumbnails(entity_type, projectname=''):
 	table.commit()
 
 if __name__=='__main__':
-	move_thumbnails('Version', 'knerten_01')
-	move_thumbnails('Version', 'knerten_02')
-	move_thumbnails('Version', 'knerten_03')
-	move_thumbnails('Version', 'solan2_animatic2')
-	move_thumbnails('Version', 'solan2_animatic3')
-	move_thumbnails('Version', 'solan2_animatic35')
-	move_thumbnails('Version', 'solan')
-	move_thumbnails('Version', 'pelle2')
+	exclude = ('solan2 knutsen,knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
+	           'solan2_animatic35').split(' ')
+	versions = ('aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,'
+	            'hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,'
+	            'hydro_seeds,jotun,knerten_02,knerten_03,knutsen,kongsberg,'
+	            'pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,'
+	            'solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,'
+	            'solan2_animatic4').split(',')
+	for v in versions:
+		if v in exclude:
+			continue
+		move_thumbnails('Version', v)
+
+
+
+
+"""
+VERSION
+aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,jotun,knerten_02,knerten_03,knutsen,kongsberg,kongsberg_uae,pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,solan2_animatic4
+
+ASSET
+assetlib,assetlib_demo,big_buck_bunny,elkjop_2010_jul,fjordland_alver,hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,idun_mindre_sukker,jotun,knutsen,knutsen_animatic,kongsberg_uae,kurt,kutoppen,pelle2,rema_1000,rulletrappen,sintel,solan2,solan2_animatic
+
+GALLERY
+20_Arsjubileum__Bok,60dg_rentefritt,alkoholfritt_svangerskap,appital,arbeiderpartiet_2005_en_mann,arbeiderpartiet_kaptein_norge,assetlib_demo,atkins_2012_advantage,aukrust_maaneferd,bad_bulls,bakern,ballerina,ballerina_2,bama,bamsemums,barne_tv,bergmoen_naeringspark,betsson_tavle,betsson_tavle_webbannere,big_buck_bunny,biola_2007,blekkulf,bp_india,brilleland,bunnpris,chess_01_vaktmester,chiliforte,Chili_Forte_Tandemsykkel,Choice_Musikkvideo_Stills,choice_the_thief,colorline,coop_bygg_container,coop_bygg_truck,coop_handlevogn,coop_innsalg,creuna,cubus,curamed,dad,dagbladet_magasinet,Debio,detective_downs,elkjop_2010_jul,elkjop_apent_kjop,fjordland_alver_stills,fredssenteret,goretex_lucywalker,hakkebakke_pilot,helsedirektoratet_2012_bim,hunderfossen_concept,hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,idun_mindre_sukker,jotun,kill,killl,knutsen,knutsen_animatic,kongsberg,kongsberg_uae,kurt,kurt_test,kutoppen,lady_landstrykeren,lonnsoppgjoret_2014,matrevolusjon,mobilsok_1881,monster_flower,my_boobs_are_ok_footage,Oily,pantemaskin,pelle1,pelle2,rema_1000,rulletrappen,sintel,slipphaminn,solan,solan2,solan2_animatic4,solan_posten,spice,supersma_diverse,tatanka,test_project,xxl_stadion,zootv
+
+
+"""

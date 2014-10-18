@@ -67,7 +67,7 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 
 def rotate_shots(shots):
 	import qshot.api._base as api
-	import qshot.api.thumbnail as api_thumbnail
+	import qshot.api.thumbnail as api_thumbnail2
 	reload(api_thumbnail)
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
