@@ -67,6 +67,7 @@ testdir = shitdir + '/tests'
 ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
+PYTHON = 'C:/python26/python.exe'
 _sys.path.insert(1, ROOT_EXTERNAL + '/sqlalchemy')
 
 del(opd)

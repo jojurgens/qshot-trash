@@ -31,6 +31,7 @@ class Ui_Form(object):
 		self.verticalLayout.addItem(spacerItem)
 		self.horizontalLayout_2.addLayout(self.verticalLayout)
 		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
+		self.plainTextEdit.setTabStopWidth(4)
 		self.plainTextEdit.setFrameShape(QtGui.QFrame.NoFrame)
 		self.plainTextEdit.setReadOnly(True)
 		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))

@@ -19,12 +19,24 @@ import database_config as qsconfig
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qwidgets
-
+from qshot import Path
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
+
+_splashscreen = None
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	try:
+		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
+		_splashscreen = QtGui.QSplashScreen(_splash_pix)
+		_splashscreen.showMessage('Task Status', QtCore.Qt.AlignTop|QtCore.Qt.AlignRight,
+	                             QtCore.Qt.black)
+		_splashscreen.show()
+	except:
+		pass
 
 
 def shotcount(entity_type, projectname, total_frames=None):
@@ -213,14 +225,17 @@ class StatusGrid(Controller):
 
 		#status_icons = qicons.StatusIcons()
 		def seqnum(seq):
-			if not seq:
+			if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
 				return ''
 			if seq=='08_a-team':
 				return '8'
 			if seq=='09_tree_trunk':
 				return '9'
 			if not seq.endswith('.0'):
-				seq = float(seq[1:])
+				try:
+					seq = float(seq[1:])
+				except:
+					print 'FAIL', seq
 			else:
 				seq = int(seq[1:4])
 			return str(seq)
@@ -299,6 +314,8 @@ class StatusWindow(QtGui.QWidget):
 			self.setupUi()
 			self._built = True
 			self.parent().setCursor(Qt.ArrowCursor)
+		if _splashscreen:
+			_splashscreen.hide()
 
 
 	def _add_spacer(self, parent, width=1, height=1, expanding=True):
@@ -442,7 +459,7 @@ class StatusWindow(QtGui.QWidget):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	#app = QtGui.QApplication([])
 	window = MainWindow()
 	window._app_id = ('qshot', 'statusWindow')
 

@@ -1,115 +1,124 @@
 2.3
-knutsen final - Oct 15, 2014
+2.3.0 b - knutsen final - Oct 15, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+================================================================================
 
 2.3 knutsen final - Oct 15, 2014
-* Nuke refactoring
-  - Cleaning
-  - copied qube_submit to Qshot. 
-  - Works with Nuke 8
-* Making Notes work in Rv
-* Launcher for Knutsen
-  - Select what version to launch of Maya, Nuke, Qshot
-* Api: Query result class.
-* Disabled thumbnail subprocess.
-* Note test
-* Repaired Open Take folder command from shotlist context menu
-* Define sql events exclusion on columns
-* Separate Status app window. Removed from Qshot gui
-* Added status column to versions page
-* Scan versions bug fixes
-* Fixed Take tab reloading
-* Show shoot status in TinyBoard
-* Move shots command in TinyBoard
-* Fixed shot/anim folders in ExplorerWidget. Added editorial, light dir
-* Bunch of Solan scan take folder bug fixes. Works with cron tasks
-* Fixed thumbnail bugs, but still more
-* Disabled extracting head/tail from take.xml
-* Repaired knutsen export Sequence quicktimes. Cron job
-* Avoid annoying decrepation warning from MySqlDb in Python 2.6
+  * Nuke refactoring
+    -Cleaning
+    -copied qube_submit to Qshot.
+    -Works with Nuke 8
+  * Launcher for Knutsen
+    -Select what version to launch of Maya, Nuke, Qshot
+  * Maya
+    - Playblast with handles
+    - Playblast window remembers settings
+    - Fixed Restart Blast command
+  * Rv playback with handles; works with audio
+  * Task Status:
+    - Single tabbed gui with all projects
+    - Separate window. Removed from Qshot gui - start it from Launcher
+  * Show shoot status in TinyBoard
+  * Move shots command in TinyBoard
+  BUGFIXES:
+  * Repaired Open Take folder command from shotlist context menu
+  * Disabled thumbnail subprocess.
+  * Added status column to versions page
+  * Scan versions bug fixes
+  * Fixed Take tab reloading
+  * Fixed shot/anim folders in ExplorerWidget. Added editorial, light dir
+  * Bunch of Solan scan take folder bug fixes. Works with cron tasks
+  * Fixed thumbnail bugs, but still more
+  * Disabled extracting head/tail from take.xml
+  * Repaired knutsen export Sequence quicktimes. Cron job
+  * Avoid annoying decrepation warning from MySqlDb in Python 2.6
+  BEHIND THE SCENES:
+  * Making Notes work in Rv
+  * Api: Query result class.
+  * Note test
+  * Define sql events exclusion on columns
 
-
-
-2.3 - Sep 25, 2014
-* Whole conversion pipeline works (first pass)
-* Playback with handles; playback whole range
-* Submit takes to footage pipeline from gui
-* Rotate take, shot, version
-* api.thumbnail: Commandline refresh thumbnail
-                 Filmstrip commandline
-* Don't set updated auditing fields when Qshot admin is doing things, or maintenance scripts
-* Show frame count/seconds in group headers on shots
-* QuickFilters
-	Changed status button colors
-	Clear button
-	Save settings. Restore not working yet
-* Qtake:
-	Removed stupid old stuff
-	Set status button colors based on shoot task/stake statuses. Not working yet; disabled
-* Improved q2ms_shot_schedule_to_csv for Georg
-* Martin laptop on wireless hack
-* api.find take linked as argument
-* Quick juno commands - from task to shotlist, Versions to shotlist
+2.3 beta - Sep 25, 2014
+  * Whole conversion pipeline works (first pass)
+  * Playback with handles; playback whole range
+  * Submit takes to footage pipeline from gui
+  * Rotate take, shot, version
+  * Show frame count/seconds in group headers on shots
+  * QuickFilters
+    - Changed status button colors
+    - Clear button
+    - Save settings. Restore not working yet
+  * Qtake:
+    Removed stupid old stuff
+    Set status button colors based on shoot task/stake statuses. Not working yet; disabled
+  * api.thumbnail: Commandline refresh thumbnail
+    Filmstrip commandline
+  * Don't set updated auditing fields when Qshot admin is doing things, or maintenance scripts
+  * Improved q2ms_shot_schedule_to_csv for Georg
+  * Martin laptop on wireless hack
+  * api.find take linked as argument
+  * Quick junp commands - from task to shotlist, Versions to shotlist
+  * Filter boxes blue when active
 
 2.2.9 - Sep 2013
-FEATURES
-* Local shooting
-* Mega overhaul of gui for setting take/shoot status
-* Solan weekly schedule web page
-* Added Jump to Seqs/Shots to shotlist menu
-* Rotate thumbnails
-* Rv:
-   * Rotate playback
-   * Rv switch 1k/5k/raw
-   * Play with 1.85 matte
-* Hold down the control key to show default menu
-* Multiedit cells (str int float)
-* Show check/uncheck actions on checkBox (bool) cells
-* Show ALL notes on task
-* Show related shot data in Take grid (join along path)
-* Added shoot_started, shoot_approved, shoot_finished
-* Very basic weekly reports on Solan
-* Cleaning Open Shot folder command
-* API: Query.include_ids - add union to query to force loading specified ids.
-  Passed down from EntityGrid.load/reload - needs to be implemented on all reader functions
-* Bug reports with email and screengrabs
-* New gmail mmodule.
-* API: note attach_image()
+  FEATURES
+    * Local shooting
+    * Mega overhaul of gui for setting take/shoot status
+    * Solan weekly schedule web page
+    * Added Jump to Seqs/Shots to shotlist menu
+    * Rotate thumbnails
+    * Rv:
+      - Rotate playback
+      - Rv switch 1k/5k/raw
+      - Play with 1.85 matte
+    * Hold down the control key to show default menu
+    * Multiedit cells (str int float)
+    * Show check/uncheck actions on checkBox (bool) cells
+    * Show ALL notes on task
+    * Show related shot data in Take grid (join along path)
+    * Added shoot_started, shoot_approved, shoot_finished
+    * Very basic weekly reports on Solan
+    * Cleaning Open Shot folder command
+    * API: Query.include_ids - add union to query to force loading specified ids.
+      Passed down from EntityGrid.load/reload - needs to be implemented on all reader functions
+    * Bug reports with email and screengrabs
+    * New gmail mmodule.
+    * API: note attach_image()
 
-BUGFIXES
-* Rename selectionChanged signals to selectionChanged_DATA. Waste of time.
-  Adding selectionChanged_VIEW; only passes view
-* Refactoring getColors, using cached colors
-* Timing main delegates methods
-* Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
-* Calls from qshot to open qtake all go to one place
-* Solan1 play takes fix
-* Rv play takes fixes, play hq
-* Details subpage pass on signal_command
-* Solan Shot Details subpage grid pass on signal_command
-* Cleaning columnConfigs, auditing, inject
-* Api Task create_if()
-* API: note attach_image()
-* Version master, show checkbox
-* Use status as default task sort
-* Solan: Status Buttons set taskfilters (hacky)
-* Grid.load_progressively > emit_data_changed
-* Loading in Note page sidepanel had dies. Hacky fix
-* ProjectPaths: Hack fix solan2 rootdir
-* Fixed reload when solan quickfilters are active
-* Reload shot grid AND take subtab after finishing shoot
-* Thumbnails/filmstrip rotate
-* Make cells NOT copyable option (not tested much)
+  BUGFIXES
+    * Rename selectionChanged signals to selectionChanged_DATA. Waste of time.
+      Adding selectionChanged_VIEW; only passes view
+    * Refactoring getColors, using cached colors
+    * Timing main delegates methods
+    * Highlight updated cells when injecting from Solan popupmenus (tod, loc etc)
+    * Calls from qshot to open qtake all go to one place
+    * Solan1 play takes fix
+    * Rv play takes fixes, play hq
+    * Details subpage pass on signal_command
+    * Solan Shot Details subpage grid pass on signal_command
+    * Cleaning columnConfigs, auditing, inject
+    * Api Task create_if()
+    * API: note attach_image()
+    * Version master, show checkbox
+    * Use status as default task sort
+    * Solan: Status Buttons set taskfilters (hacky)
+    * Grid.load_progressively > emit_data_changed
+    * Loading in Note page sidepanel had dies. Hacky fix
+    * ProjectPaths: Hack fix solan2 rootdir
+    * Fixed reload when solan quickfilters are active
+    * Reload shot grid AND take subtab after finishing shoot
+    * Thumbnails/filmstrip rotate
+    * Make cells NOT copyable option (not tested much)
 
 
 
 2.2.8b
 
-* Qtake remember settings
-* Lots of QuickLink fixes
-* Solan quicktime playback (including shots)
-* Better deploy system (version based)
-* Totally disable desktop.ini/system folder
-* Fixed goddamn statusbar info delay bug.
+  * Qtake remember settings
+  * Lots of QuickLink fixes
+  * Solan quicktime playback (including shots)
+  * Better deploy system (version based)
+  * Totally disable desktop.ini/system folder
+  * Fixed goddamn statusbar info delay bug.
