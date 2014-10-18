@@ -392,21 +392,14 @@ class Box_SolanShoot(Box_Solan):
 		for code, label, data in [
 		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
 		    ('shoot_week',  'Week',         weeks),
-		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)]),
-		    ]:
+		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
 			self._add_label_widget_pair(label, combo)
 
-##		if os.getenv('USERNAME').lower() in ('carl','hugo','jo','joju'):
-##			self.mainLayout.addWidget(Separator())
-##			for code, label, data in [
-##			    ('sm_breakdown_status',
-##			                     'Breakdown',   ['same', 'reject', 'missing']),
-##			    ('sm_anm_source','Animatic',    ['2', '3', '4'])]:
-##				combo = self._build_comboBox(data)
-##				setattr(self, 'f_'+code, combo)
-##				self._add_label_widget_pair(label, combo)
+		if 'qshot-dev' in __file__:
+			self.f_rotate = self._build_comboBox(['','0','180'])
+			self._add_label_widget_pair('Rotate', self.f_rotate)
 
 
 	def get_filters(self, ID=None):
@@ -414,13 +407,9 @@ class Box_SolanShoot(Box_Solan):
 		values = {
 		    'sched_anim':   ['is',  getValue(self.f_sched_anim)],
 		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
+		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
+		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
 		}
-##		if os.getenv('USERNAME').lower() in ('carl','hugo','jo','joju'):
-##			values.update({
-##			    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
-##			    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
-##			})
-
 		entries = []
 		url = []
 
@@ -428,6 +417,10 @@ class Box_SolanShoot(Box_Solan):
 			if value:
 				entries.append([k, operator, value])
 				# url.append('%s:%s:%s' % (k, operator, value))
+		if 'qshot-dev' in __file__:
+			rotate = getValue(self.f_rotate)
+			if rotate!='':
+				entries.append(['rotate','is',rotate])
 
 		import qshot.gui.pages.details_config as dconfig
 		if entries:
@@ -462,19 +455,27 @@ class Box_SolanMisc(Box_Solan):
 		project_id = self.parent().config_page['project']['id']
 
 		# tags
-		tags = api_cache.Tags.get('Shot', project_id)
-		self.f_tagstr = self._build_comboBox(tags)
-		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
-		icon = QtGui.QPushButton('')
-		icon.setFlat(True)
-		icon.setIcon(qicons2.qshot.Tag.getQIcon())
-		icon.setMaximumWidth(16)
-		row.layout().insertWidget(0, icon)
-		row.label.setMinimumWidth(50)
-		row.label.setMaximumWidth(50)
+		self._build_tags_field(api_cache, project_id)
 		#row.widget.setMinimumWidth(175)
 
 		# text search combo
+		self._build_textSearchj_field()
+
+		# MISC SEARCH
+		self.mainLayout.addWidget(Separator())
+		for code, label, data in [
+		    ('location',     'Set',         dconfig.SETS),
+		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
+		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
+		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
+		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
+		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY)
+		    ]:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+	def _build_textSearchj_field(self):
 		self.textSearchCombo = QtGui.QComboBox()
 		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:
@@ -496,25 +497,23 @@ class Box_SolanMisc(Box_Solan):
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
-		       'Use * for wildards.\n'
-		       'Enter * to search for all shots with text in given field.\n'
-		       'Enter / to search for all shots with no text in given field.')
+	           'Use * for wildards.\n'
+	           'Enter * to search for all shots with text in given field.\n'
+	           'Enter / to search for all shots with no text in given field.')
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
 
-		# MISC SEARCH
-		self.mainLayout.addWidget(Separator())
-		for code, label, data in [
-		    ('location',     'Set',         dconfig.SETS),
-		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
-		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
-		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
-		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY)
-		    ]:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
+	def _build_tags_field(self, api_cache, project_id):
+		tags = api_cache.Tags.get('Shot', project_id)
+		self.f_tagstr = self._build_comboBox(tags)
+		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
+		icon = QtGui.QPushButton('')
+		icon.setFlat(True)
+		icon.setIcon(qicons2.qshot.Tag.getQIcon())
+		icon.setMaximumWidth(16)
+		row.layout().insertWidget(0, icon)
+		row.label.setMinimumWidth(50)
+		row.label.setMaximumWidth(50)
 
 ##		if os.getenv('USERNAME') in ('carl','hugo'):
 ##			self.mainLayout.addWidget(Separator())
