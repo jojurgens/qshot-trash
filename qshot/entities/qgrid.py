@@ -261,7 +261,7 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 		tm = time.time()
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
-		if self.value in (666, -1, 0):
+		if self.value in (666, -1, 0, '', None):
 			self.value_display = ''
 			self.value_grouping = 'None'
 		else:
