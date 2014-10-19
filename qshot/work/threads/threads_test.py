@@ -34,7 +34,7 @@ class ThreadManager(QtCore.QObject):
 		#if config['run_once'] and (config['running'] or config['finished']):
 		#	return
 
-		# bug: The finished signal (qt default) supposedly shouold be called when
+		# bug: The finished signal (qt default) supposedly should be called when
 		# thread is finished, but it's triggered the moment we connect to it
 		thread = class_(**kwargs)
 
@@ -90,41 +90,6 @@ class ThreadManager(QtCore.QObject):
 ##					# remove reference to thread
 ##					# shouold test and debug this a bit more - is it really really killed?
 ##					config['threads'][thread_id] = None
-
-##	#@thread_start
-##	def run_guess_imseqs(self, projectname, seqname, step, shotlist):
-##		self.__debug('')
-##		#self.SHOTLIST = shotlist
-####		for shot in self.SHOTLIST.shots:
-####			# temp shotgun hack, image_sequence not set
-####			try:
-####				if not shot.image_sequence:
-####					shot['image_sequence'] = '...'
-####					shot['image_sequence_info'] = CONFIG.imseq_info_default.copy()
-####					shot['image_sequence_info']['loading'] = True
-####			except:
-####				shot['image_sequence'] = '...'
-####				shot['image_sequence_info'] = CONFIG.imseq_info_default.copy()
-####				shot['image_sequence_info']['loading'] = True
-####
-####		# deepcopy data to avoid any shared references
-####		# NO NO NO NO you fucker, too heavy. onkly use what we need
-##		#shots = shotlist.extract(deepcopy=True)
-##
-##		if CONFIG.reload_scripts: reload(projectpaths)
-##
-##		# ----------------------------------------------------------------------
-##
-##		thread = __ImseqThread(parent=self.parent,
-##		              projectname = projectname,
-##		              seqname = seqname,
-##		              step = str(step),
-##		              local = False,
-##		              shots = shotdata,
-##		              filepaths=projectpaths.GetImageSequence(projectname)
-##		              )
-##
-##		return 'guess_imseqs', thread
 
 
 	def on_finished_for_real(self, thread, timed):
@@ -201,12 +166,12 @@ class QueueThreadDemo(_ThreadBase):
 
 		:param str parent:    The group the item belongs to.
 		:param str id:        The specific item's unique id.
-		:param callable func: A method that will be cvalled when the queue
+		:param callable func: A method that will be called when the queue
 		                      item is called.
 		:param mixed *args:   Arguments that will be passed to the ``func`` callable.
 		:param mixed **kwargs: Keyword arguuments that will be passed to the ``func`` callable.
 		'''
-		self.queue.append((parent, id, func, args, kwargs))
+		self.queue.append([parent, id, func, args, kwargs, 'queued'])
 		if not self.queue:
 			self.queue_not_empty.emit(len(self.queue))
 		else:
@@ -224,7 +189,11 @@ class QueueThreadDemo(_ThreadBase):
 ##			if self.current_query == self.queue[0]:
 ##				time.sleep(0.1)
 ##			else:
-			parent, id, func, args, kwargs = self.queue[0]
+			parent, id, func, args, kwargs, status = self.queue[0]
+			while self.queue[0][-1] == 'pause':
+				print 'paused',	parent, id, func, args, kwargs, status
+				time.sleep(1)
+
 			q = self.queue[0]#self.current_query = self.queue[0]
 			self.item_start.emit(parent, id, unicode([func, args, kwargs]))
 			result = func(*args, **kwargs)
@@ -242,7 +211,7 @@ class QueueThreadDemo(_ThreadBase):
 	def kill(self, thread_parent=None, thread_id=None):
 		kills = []
 		callback = []
-		for i, (parent, id, func, args, kwargs) in enumerate(self.queue):
+		for i, (parent, id, func, args, kwargs, status) in enumerate(self.queue):
 			if parent == thread_parent:
 				kills.append(self.queue[i])
 				self.queue[i] = None
@@ -252,6 +221,11 @@ class QueueThreadDemo(_ThreadBase):
 ##				self.queue.pop(i)
 		self.queue = [q for q in self.queue if q is not None]
 		self.queue_removed_items.emit(kills)
+
+	def pause(self, thread_parent=None):
+		for i, (parent, id, func, args, kwargs, status) in enumerate(self.queue):
+			if parent == thread_parent:
+				self.queue[i][-1] = 'paused'
 
 
 	def on_starting_thread(self, x):
@@ -295,12 +269,15 @@ class ThreadsDemoGui(QtGui.QWidget):
 			b_add_1 = getattr(self.gui, 'pushButton_%s_add_1' % thread_grp)
 			b_add_10= getattr(self.gui, 'pushButton_%s_add_10'% thread_grp)
 			b_pause = getattr(self.gui, 'pushButton_%s_pause' % thread_grp)
+			b_pause.setEnabled(True)
 			b_stop  = getattr(self.gui, 'pushButton_%s_stop'  % thread_grp)
 
 			b_add_1.clicked.connect(
 			    lambda x, g=thread_grp: self.add_threads(g,1))
 			b_add_10.clicked.connect(
 			    lambda x, g=thread_grp: self.add_threads(g,10))
+			b_pause.clicked.connect(
+			    lambda x, g=thread_grp: self.queue_thread.pause(g))
 			b_stop.clicked.connect(
 			    lambda x, g=thread_grp: self.queue_thread.kill(g))
 

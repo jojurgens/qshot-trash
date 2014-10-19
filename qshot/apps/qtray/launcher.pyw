@@ -284,6 +284,7 @@ class QLaunch(_base):
 		self.move(availableGeometry.width()  - w - 1,
 		          availableGeometry.height() - h - 1)
 		self.raise_()
+		self.setFocus()
 
 
 	def _setup_omnibar(self):
@@ -308,9 +309,7 @@ class QLaunch(_base):
 		if event.key() == Qt.Key_Escape:
 			if POPUPWIDGET:
 				pass
-				#sys.exit(0)
-			else:
-				self.hide()
+			self.hide()
 		else:
 			super(QLaunch, self).keyPressEvent(event)
 
@@ -365,7 +364,26 @@ class ToolsMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
+		self.addSeparator()
 
+##		qth.makeAction(self, 'Microsoft Project Sync...',
+##		               self._show_msproject_sync,
+##		               icon=qicons.apps.msproject)
+##		qth.makeAction(self, 'Export Assets to MsProject Csv',
+##		               lambda *x: self._export_qshot_csv('asset'),
+##		               icon=qicons.apps.msproject)
+##		qth.makeAction(self, 'Export Shots to MsProject Csv',
+##		               lambda *x: self._export_qshot_csv('shot'),
+##		               icon=qicons.apps.msproject)
+
+##	def _show_msproject_sync(self, *x):
+##		pyfile = qshot.ROOT + '/apps/schedule/msproject_sync_gui.py'
+##		os.startfile(pyfile)
+##
+##	def _export_qshot_csv(self, what):
+##		pyfile = qshot.ROOT + '/apps/schedule/export_qshot_%s_csv.py' % what
+##		print pyfile
+##		os.startfile(pyfile)
 
 	def _qshot_restore(self, *x):
 		self._restore_reply = QtGui.QMessageBox.question(self,

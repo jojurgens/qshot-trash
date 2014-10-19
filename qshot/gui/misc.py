@@ -421,10 +421,6 @@ class ConfigMenu(QtGui.QMenu):
 			print pyfile
 			os.startfile(pyfile)
 
-##		def _qshot_to_msproject_SHOTS(*x):
-##			pyfile = qshot.ROOT + '/apps/schedule/q2ms_shot_schedule_to_csv.py'
-##			os.startfile(pyfile)
-
 		qth.makeAction(self, 'Show Task History',
 		               lambda *x: self.signal_show_task_history.emit())
 		qth.makeAction(self, 'Show Editorial History',

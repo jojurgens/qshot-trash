@@ -215,7 +215,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Execute ui file')
 		self.gui = Header(self, self.no_chrome)
 		self.gui.setupUi(self)
-		self.gui
 
 		self.statusbar_contents = StatusBarContents(self, self.statusBar())
 
@@ -556,6 +555,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.set_page(project, page_type)
 
 	def current_page(self):
+		return self.pages.current_page()
+	def page(self):
 		return self.pages.current_page()
 
 	def reload_page(self):
