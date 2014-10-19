@@ -65,6 +65,34 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 ##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
 
+THUMBS = {
+    'count':0,
+    'time': 0
+}
+def local_thumbnails(thumbnail, thumbOrigWidth):
+	"""Very hacky testing copy thumbnails locally. Not at all in use"""
+	from qshot import Path
+	tm = time.time()
+	source = thumbnail['path']
+	if '%' in source:
+		source = source % thumbOrigWidth
+	if not source:
+		return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
+	dest = Path(source.replace('S:/pipeline/qshot_storage',
+	                           'C:/qvisten_pipeline/qshot_storage'))
+	if not dest.exists() or dest.older(source):
+		try:
+			Path(source).copy(dest)
+			return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
+		except:
+			return source
+	THUMBS['count'] += 1
+	THUMBS['time'] += time.time()-tm
+	if THUMBS['count'] in(100,200,300,400,500,600,700,800,900,1000,
+                          1100,1200,1300,1400,1500,1600,1700,1800,1900):
+		print THUMBS
+	return dest
+
 def rotate_shots(shots):
 	import qshot.api._base as api
 	import qshot.api.thumbnail2 as api_thumbnail2
