@@ -14,7 +14,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
-#import qshot.apps.qtray.ui.launcher_ui as ui
+
 PYTHON = 'c:/python26/python.exe'
 PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
 if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
@@ -38,7 +38,6 @@ else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
 
-##class QLaunch(xpopupwidget.XPopupWidget, ui.Ui_MainWindow):
 class QLaunch(_base):
 	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True):
 		super(QLaunch, self).__init__(parent)
@@ -55,6 +54,10 @@ class QLaunch(_base):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 		self.layout().setMargin(0)
+
+		mmmemeneu = ToolsMenu(self)
+
+		self.gui.b_create_project.setMenu(mmmemeneu)
 
 		self.config = {
 		    'nuke': {
@@ -264,26 +267,22 @@ class QLaunch(_base):
 		os.startfile(__file__.replace('.pyc','.pyw'))
 		self.hide()
 
+
 	def show(self):
 		desktop = QtGui.QApplication.desktop()
-		geometry = desktop.screenGeometry(self.widget)
+		geometry = desktop.screenGeometry(self.gui.widget)
 		availableGeometry = desktop.availableGeometry(self)
-
-		if POPUPWIDGET:
-			w,h = 260, 380
-			self.resize(w,h)
-			self.move(availableGeometry.width()-265 ,
-					  availableGeometry.height()-470)
-			print (availableGeometry.width()-w, availableGeometry.height()-h)
-		else:
-			w,h = 270, 380
-			if not OMNIBAR:
-				h = 10
-			self.resize(w,h)
-			self.move(availableGeometry.width()-290 ,
-					  availableGeometry.height()-450)
-			print (availableGeometry.width()-w, availableGeometry.height()-h)
+		self.resize(272,365)
+		self.move(1,2000)
 		super(QLaunch, self).show()
+		QtGui.QApplication.processEvents()
+		w,h = self.width(), self.height()
+		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
+		print 'widthh/height    ', w,h
+		chrome_w = [20, 2][POPUPWIDGET]
+		chrome_h = [40, 0][POPUPWIDGET]
+		self.move(availableGeometry.width()  - w - 1,
+		          availableGeometry.height() - h - 1)
 		self.raise_()
 
 
@@ -326,12 +325,10 @@ class QLaunch(_base):
 
 	def _launch_status(self, *x):
 		os.startfile(QSHOT+'/apps/task_status.pyw')
-		#process = subprocess.Popen(r'%s %s/qshot/apps/task_status.pyw' % (PYTHONW, QSHOT))
 		if POPUPWIDGET: self.hide()
 
 	def _launch_moviedrop(self, *x):
 		os.startfile(QSHOT+'/apps/export_movie/gui.pyw')
-		#process = subprocess.Popen(r'%s %s/qshot/apps/export_movie/gui.pyw' % (PYTHONW, QSHOT))
 		if POPUPWIDGET: self.hide()
 
 	def _launch_create_project(self, *x):
@@ -358,45 +355,35 @@ class QLaunch(_base):
 		if POPUPWIDGET: self.hide()
 
 
+class ToolsMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ToolsMenu, self).__init__(parent)
+		import qshot.qt.qthelpers as qth
+		qth.makeAction(self, 'ScreenGrab',
+		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
+		               icon=qicons.film.camera)
+
+		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
+		               icon = qicons.film.clapper_red)
+
+
+	def _qshot_restore(self, *x):
+		self._restore_reply = QtGui.QMessageBox.question(self,
+			                                'Restore Setting',
+			                                ('This will restore all of Qshot\'s default settings setttings. \n'
+			                                 'You should only use this if Qshot crashes during startup.\n'
+			                                 'Do you want to continue?'),
+			                                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+		if self._restore_reply==QtGui.QMessageBox.Yes:
+			import qshot.gui.main
+			import subprocess
+			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
+		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
+
 
 if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
-	#widget = QtGui.QWidget()
 	window = QLaunch()
-	#layout = QtGui.QHBoxLayout(widget)
-	#layout.addWidget(window)
 	window.show()
 	sys.exit(app.exec_())
-
-#'C:/qvisten_pipeline/qshot-dev'
-##
-##import pprint
-##def read_config():
-##	tm = time.time()
-##	try:
-##		import yaml
-##	except:
-##		import qshot
-##		sys.path.append(qshot.ROOT_EXTERNAL)
-##		import yaml
-##
-##	try:
-##		from yaml import CLoader as Loader, CDumper as Dumper
-##	except ImportError:
-##		from yaml import Loader, Dumper
-##	pth = QSHOT+'/apps/qtray/paths.yml'
-##	data = [x for x in yaml.load_all(Path(pth).read())]
-##	print yaml, round(time.time()-tm, 3)
-##
-##	pprint.pprint(data)
-####	app_paths = {}
-####	for k, v in data[0].items():
-####		app, platform = k.split('_')
-####		app_paths.setdefault(app, {})
-####		app_paths[app][platform] = v
-####	return app_paths
-##read_config()
-##
-##OMNIBAR = False
-##POPUPWIDGET = True
