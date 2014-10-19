@@ -14,7 +14,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
-import qshot.apps.qtray.ui.launcher_ui as ui
+#import qshot.apps.qtray.ui.launcher_ui as ui
 PYTHON = 'c:/python26/python.exe'
 PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
 if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
@@ -26,20 +26,21 @@ QSHOT = qshot.ROOT
 OMNIBAR = False
 
 POPUPWIDGET = True
+
 if __name__=='__main__':
-	POPUPWIDGET = False
+	POPUPWIDGET = True
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
-	class _base(xpopupwidget.XPopupWidget, ui.Ui_MainWindow):
+	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
 		pass
 else:
-	class _base(QtGui.QMainWindow, ui.Ui_MainWindow):
+	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
 
 ##class QLaunch(xpopupwidget.XPopupWidget, ui.Ui_MainWindow):
 class QLaunch(_base):
-	def __init__(self, parent=None, standalone=False):
+	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
 		#POPUPWIDGET = standalone
@@ -50,7 +51,9 @@ class QLaunch(_base):
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
 		self.current_entity = None
 
-		self.setupUi(self)
+		import qshot.apps.qtray.ui.launcher_ui as ui
+		self.gui = ui.Ui_MainWindow()
+		self.gui.setupUi(self)
 		self.layout().setMargin(0)
 
 		self.config = {
@@ -100,7 +103,7 @@ class QLaunch(_base):
 
 
 		"""
-		palette = self.centralWidget().palette()
+		palette = self.gui.centralwidget().palette()
 		brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Base, brush)
@@ -109,33 +112,33 @@ class QLaunch(_base):
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.WindowText, brush)
 		palette.setBrush(QtGui.QPalette.Text, brush)
-		self.centralWidget().setPalette(palette)
+		self.gui.centralwidget().setPalette(palette)
 		#/*\nQWidget#centralwidget {\n	border: 1px solid black;\n}\n*/
 		"""
-		#self.widget.setStyleSheet('background-color:rgb(45,45,45)')
+		#self.gui.widget.setStyleSheet('background-color:rgb(45,45,45)')
 		#self.setStyleSheet('background-color:rgb(62,62,62); color:white')
 
 		if POPUPWIDGET:
 			self.setAnchor(self.Anchor.BottomCenter)
-			self.centralwidget.setStyleSheet('')
+			self.gui.centralwidget.setStyleSheet('')
 			self._dialogButton.hide()
 			self._closeButton.hide()
 		else:
-			self.b_tearoff.hide()
-			self.b_close.hide()
+			self.gui.b_tearoff.hide()
+			self.gui.b_close.hide()
 			set_windows_app_id('QLaunch')
 
-		self.l_qlaunch.setToolTip('<font color=black><b>%s</b><br><br>%s' % (__file__, '<br>'.join(sys.path)))
+		self.gui.l_qlaunch.setToolTip('<font color=black><b>%s</b><br><br>%s' % (__file__, '<br>'.join(sys.path)))
 
 		self.setContentsMargins(0,0,0,0)
-		self.centralwidget.setContentsMargins(0,0,0,0)
-		self.centralwidget.layout().setContentsMargins(0,0,0,0)
-		self.widget_2.setContentsMargins(10,10,10,10)
+		self.gui.centralwidget.setContentsMargins(0,0,0,0)
+		self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
+		self.gui.widget_2.setContentsMargins(10,10,10,10)
 
 		if OMNIBAR:
 			self._setup_omnibar()
 		self._setup_app_buttons()
-		self.b_tearoff.clicked.connect(self.tearoff)
+		self.gui.b_tearoff.clicked.connect(self.tearoff)
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
@@ -145,7 +148,7 @@ class QLaunch(_base):
 			action.triggered[bool].connect(lambda x, v=version: \
 			                               self.set_app_version('nuke', v))
 		self.set_app_version('nuke', self.versions['nuke'])
-		self.l_nuke.setMenu(self.menu_nuke)
+		self.gui.l_nuke.setMenu(self.menu_nuke)
 
 
 		# maya
@@ -157,7 +160,7 @@ class QLaunch(_base):
 			action.triggered[bool].connect(lambda x, v=version: \
 			                               self.set_app_version('maya', v))
 		self.set_app_version('maya', self.versions['maya'])
-		self.l_maya.setMenu(self.menu_maya)
+		self.gui.l_maya.setMenu(self.menu_maya)
 
 
 		# qshot
@@ -173,7 +176,7 @@ class QLaunch(_base):
 			action.triggered[bool].connect(lambda x, v=version: \
 		                               self.set_app_version('qshot', v))
 		self.set_app_version('qshot', self.versions['qshot'])
-		self.l_qshot.setMenu(self.menu_qshot)
+		self.gui.l_qshot.setMenu(self.menu_qshot)
 
 
 	def set_app_version(self, what, version=None):
@@ -181,26 +184,26 @@ class QLaunch(_base):
 			self.versions['nuke'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('nuke', version)
-			self.b_nuke.setIcon(self.config['nuke'][version][0].getQIcon())
-			self.l_nuke.setText(version)
+			self.gui.b_nuke.setIcon(self.config['nuke'][version][0].getQIcon())
+			self.gui.l_nuke.setText(version)
 		if what == 'maya':
 			self.versions['maya'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('maya', version)
-			self.b_maya.setIcon(self.config['maya'][version][0].getQIcon())
+			self.gui.b_maya.setIcon(self.config['maya'][version][0].getQIcon())
 			if version == 'Maya 2014':
-				self.l_maya2.setText('')
+				self.gui.l_maya2.setText('')
 			else:
-				self.l_maya2.setText(version)
+				self.gui.l_maya2.setText(version)
 		if what == 'qshot':
 			self.versions['qshot'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('qshot', version)
-			#self.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			if version=='Qshot':
-				self.l_qshot2.setText('')
+				self.gui.l_qshot2.setText('')
 			else:
-				self.l_qshot2.setText(version)
+				self.gui.l_qshot2.setText(version)
 
 
 
@@ -249,29 +252,15 @@ class QLaunch(_base):
 	                  'moviedrop', 'create_project', 'qsubmit',
 	                  'maya', 'rv', 'nuke'):
 			try:
-				button = getattr(self, 'b_'+thing)
+				button = getattr(self.gui, 'b_'+thing)
 				func   = getattr(self, '_launch_'+thing)
-				print thing, button, func
+				#print thing, button, func
 				button.clicked.connect(func)
-				button.setStyleSheet("""
-QPushButton {
-   padding: 5px;
-}
-QPushButton::hover {
-   border: 1px solid lightBlue;
-   background-color:rgb(76,76,76)
-}
-QPushButton::pressed {
-   border: 1px solid lightBlue;
-   background-color:rgb(90,90,90)
-}""")
 			except Exception as err:
 				print 'Fail:', thing, err
 				pass
 
 	def tearoff(self, *x):
-		#self.setWindowFlags(QtCore.Qt.Window)
-		#self.show()
 		os.startfile(__file__.replace('.pyc','.pyw'))
 		self.hide()
 
@@ -305,8 +294,8 @@ QPushButton::pressed {
 		self.omnibar.setMinimumHeight(25)
 		self.omnibar.somethingSelected.connect(self._on_shot_selected)
 		#omnibar_widget.setupCompletion(loader1)
-		self.widget_2.layout().insertWidget(1, self.omnibar)
-		self.widget_2.layout().insertWidget(2, Separator())
+		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
+		self.gui.widget_2.layout().insertWidget(2, Separator())
 ##		else:
 ##			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
 ##				getattr(self, x).hide()
@@ -315,6 +304,7 @@ QPushButton::pressed {
 	def _on_shot_selected(self, shot):
 		print 'SHOTS SELECTED', shot
 		self.current_shot = shot
+
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
 			if POPUPWIDGET:
@@ -326,7 +316,6 @@ QPushButton::pressed {
 			super(QLaunch, self).keyPressEvent(event)
 
 
-
 	def _launch_qtake(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
 		if POPUPWIDGET: self.hide()
@@ -334,6 +323,7 @@ QPushButton::pressed {
 	def _launch_schedule(self, *x):
 		os.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
 		if POPUPWIDGET: self.hide()
+
 	def _launch_status(self, *x):
 		os.startfile(QSHOT+'/apps/task_status.pyw')
 		#process = subprocess.Popen(r'%s %s/qshot/apps/task_status.pyw' % (PYTHONW, QSHOT))
