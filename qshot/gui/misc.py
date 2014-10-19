@@ -18,6 +18,8 @@ def audioPrompt(self):
 	                                      'Enter number of frames:')
 	if ok:
 		self.config_global['playback']['audio_offset'] = int(text)
+
+
 def handlesPrompt(self):
 	text, ok = QtGui.QInputDialog.getText(self, 'Handles Length',
 	                                      'Enter number of frames:')
@@ -318,6 +320,7 @@ class ConfigMenu(QtGui.QMenu):
 	def __init__(self, parent, owner, app_id):
 		self.__debug('')
 		QtGui.QMenu.__init__(self, parent)
+		self._DICT = self.__dict__
 		self._app_id = app_id
 		self.parent = parent
 		self.owner = owner
@@ -346,12 +349,60 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
 
+	def show_shell(self, *x):
+		self.__debug('')
+		import qshot.qt.window
+		qshot.qt.window.internalShell(self.parent.parent())
+
+	def show_dicteditor(self):
+		if not any(['spyderlib-py26' in p for p in sys.path]):
+			sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+		import spyderlib.widgets.dicteditor as dicteditor
+
+		settings = self.owner.config_global._saved_settings
+		from copy import deepcopy
+		settingss = {'views':{},'widgets':{}}
+		for k,v in settings.items():
+			if k.startswith('views'):
+				try:
+					settingss['views'][k] = deepcopy(v)
+				except:
+					settingss['views'][k] = str(v)
+			elif k.startswith('widgets/'):
+				continue
+##				try:
+##					settingss['widgets'][k] = deepcopy(v)
+##				except:
+##					settingss['widgets'][k] = str(v)
+			else:
+				try:
+					settingss[k] = deepcopy(v)
+				except:
+					settingss[k] = str(v)
+
+
+		self._dicteditor_dialog = dicteditor.DictEditor()
+		self._dicteditor_dialog.setup(settingss)
+		self._dicteditor_dialog.show()
 
 	def add_items(self):
 		self.__debug('')
 		MainWindow = self.parent
 		settings = self.get_settings()
-		self.addSeparator()
+		if 'qshot-dev' in __file__:
+			qth.makeAction(self, 'Show Shell',
+				           self.show_shell,
+				            qicons2.icons.command_prompt_16)
+
+			qth.makeAction(self, 'Show Log Window',
+			               self.show_logwindow,
+			               qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
+
+			qth.makeAction(self, 'DictEditor',
+			               self.show_dicteditor,
+			               qshot.shitdir + '/external/spyderlib-dictedit.png')
+
+			self.addSeparator()
 
 		def _show_editorial_history(*x):
 			import qshot.gui.history as history
@@ -448,10 +499,19 @@ class ConfigMenu(QtGui.QMenu):
 		submenu.setTitle('Debug')
 		#submenu.setIcon()
 		self.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Show Shell',
+		               self.show_shell,
+		               qshot.shitdir + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                self.show_logwindow,
 	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
+
+		qth.makeAction(submenu, 'DictEditor',
+	                   self.show_dicteditor,
+	                   qshot.shitdir + '/external/spyderlib-dictedit.png')
+
+
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Show Database Queries',

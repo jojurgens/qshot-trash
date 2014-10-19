@@ -1,0 +1,1 @@
+from qshot.qt.QtWebKit import *
