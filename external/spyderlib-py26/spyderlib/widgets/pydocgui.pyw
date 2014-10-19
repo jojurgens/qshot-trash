@@ -62,7 +62,7 @@ class PydocBrowser(WebBrowser):
         QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
         QApplication.processEvents()
         self.start_server()
-        self.go_home()
+##        self.go_home() # jj
         QApplication.restoreOverrideCursor()
 
     def is_server_running(self):
@@ -113,7 +113,12 @@ def main():
     app = qapplication()
     widget = PydocBrowser(None)
     widget.show()
+    widget.set_home_url('http://localhost:30128/qshot.html')
+    widget.url_combo.lineEdit().setText('qshot')
     widget.initialize()
+    widget.go_to('http://localhost:30128/qshot.html')
+    #
+
     sys.exit(app.exec_())
 
 if __name__ == '__main__':

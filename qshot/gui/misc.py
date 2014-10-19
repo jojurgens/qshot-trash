@@ -402,6 +402,10 @@ class ConfigMenu(QtGui.QMenu):
 			               self.show_dicteditor,
 			               qshot.shitdir + '/external/spyderlib-dictedit.png')
 
+			qth.makeAction(self, 'Api Docs...',
+			               lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
+			               qicons2.icons.kukmerke)
+
 			self.addSeparator()
 
 		def _show_editorial_history(*x):
@@ -510,6 +514,10 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'DictEditor',
 	                   self.show_dicteditor,
 	                   qshot.shitdir + '/external/spyderlib-dictedit.png')
+
+		qth.makeAction(submenu, 'Api Docs...',
+	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
+	                   qicons2.icons.kukmerke)
 
 
 		submenu.addSeparator()
