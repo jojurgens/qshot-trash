@@ -71,8 +71,8 @@ class Menu(object):
 						def qshot_restore(*x):
 							self._restore_reply = QtGui.QMessageBox.question(menu,
 							                                    'Restore Setting',
-							                                    ('This will restore all qShots setttings. \n'
-							                                     'You should only use this if qShot crashes during startup.\n'
+							                                    ('This will restore all of Qshot\'s default settings setttings. \n'
+							                                     'You should only use this if Qshot crashes during startup.\n'
 							                                     'Do you want to continue?'),
 							                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 							if self._restore_reply==QtGui.QMessageBox.Yes:
@@ -248,11 +248,20 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 				else:
 					import qshot.apps.qtray.launcher as launcher
 					self.launcher = launcher.QLaunch()
-			self.launcher.show()
-			self.launcher.raise_()
+			if self.launcher.isVisible():
+				self.launcher.hide()
+			else:
+				self.launcher.show()
+				self.launcher.raise_()
 		elif activationReason==2:
 			rv(False)
 
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape\
+		   and self.launcher:
+			self.launcher.hide()
+		else:
+			super(TrayIcon, self).keyPressEvent(event)
 
 	def die(self, *x):
 		self.hide()
