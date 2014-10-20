@@ -1636,16 +1636,16 @@ class EntityPage(object):
 
 	def cmd_refresh_thumbnails(self, fit=None):
 		entities = self.get_selected_entities()
-		if CONFIG.THUMBNAIL_CLEANUP:
-			import qshot.api.thumbnail2 as api_thumbnail2
-			print 'RELOAD api_thumbnail2'
-			reload(api_thumbnail2)
-			api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-		else:
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+##		if CONFIG.THUMBNAIL_CLEANUP:
+		import qshot.api.thumbnail2 as api_thumbnail2
+		print 'RELOAD api_thumbnail2'
+		reload(api_thumbnail2)
+		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
+##		else:
+##			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+##			print 'RELOAD thumbnail_scratch'
+##			reload(thumbnail_scratch)
+##			thumbnail_scratch.refresh_thumbnails(self, entities, fit)
 		self.GRID.reload('cmd_refresh_thumbnails')
 
 
