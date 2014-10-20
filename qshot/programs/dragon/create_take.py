@@ -203,9 +203,15 @@ def create_take_db(arg1, seqname='', shotname='',
 ##		if not dragon_config.DRAGON_SET_APERTURE and aperture:
 ##			take.aperture = aperture
 	#228b save animator etc
-	for key, value in (('animator',animator),('lighting_camera',lighting_camera),
-	                   ('camera_assistant',camera_assistant), ('lens',lens), ('iso',iso),
-	                   ('shutter', shutter), ('camera',camera),  ('comment',comment)):
+	for key, value in (('animator',animator),
+	                   ('lighting_camera',lighting_camera),
+	                   ('camera_assistant',camera_assistant),
+	                   ('lens',lens),
+	                   ('iso',iso),
+	                   ('aperture', aperture),
+	                   ('shutter', shutter),
+	                   ('camera',camera),
+	                   ('comment',comment)):
 		if value:
 			setattr(take, key, value)
 ##	shoot_task = [t for t in take.shots[0].tasks if t.step=='shoot']
