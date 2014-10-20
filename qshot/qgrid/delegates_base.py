@@ -104,11 +104,11 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowHover':        self.colors['rowHover'],
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
-			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb)
+			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
+		      'textDimmed':      QtGui.QColor(175,175,175)
 			}
 		self._CACHED_COLORS['rowSelected_hover'] = self._CACHED_COLORS['rowSelected'].hsvChange(0, 0, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 0, 23)
-
 
 
 	def drawGradient(self, painter, option, index):
@@ -554,9 +554,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		"""
 		if data.get('textColor'):
 			fontColor = data['textColor'].qcolor
+		elif 'Shot>' in data._columnConfig.code:
+			fontColor = self._CACHED_COLORS['textDimmed']
 		else:
 			fontColor = self._CACHED_COLORS['fontColor']
-
 
 		if data._rowSourceData.get('entity_type')=='Note'\
 	       and 'new_value' not in data._rowSourceData: # EventLog

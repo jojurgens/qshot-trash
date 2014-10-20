@@ -80,6 +80,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 	dest = Path(source.replace('S:/pipeline/qshot_storage',
 	                           'C:/qvisten_pipeline/qshot_storage'))
+	return dest
 	if not dest.exists() or dest.older(source):
 		try:
 			Path(source).copy(dest)
@@ -303,10 +304,12 @@ def load_takes(self, projectname, filters, step, load_id):
 			              if t['step'] == 'shoot']
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('seqname old_name title sched_unit sched_date location '
+				for k in ('seqname old_name title sched_unit sched_date '
+				          'shoot_week comp_week location tagstr cut_duration '
 				          'time_of_day sm_camera sm_moco sm_mattepaint sm_vfx '
 				          'vfx_chromakey vfx_mattepainting vfx_setextension '
-				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
+				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
+				          'vfx_prep vfx_comp').split(' '):
 					take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
