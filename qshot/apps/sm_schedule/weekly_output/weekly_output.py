@@ -32,7 +32,7 @@ GROUP BY shoot_week""" % statuses
 
 def get_data(records):
 	data = []
-	for i in range(1,8):
+	for i in range(1,10):
 		if i in records:
 			row = records[i]
 			data.append('{{week:{Week}, y:  {Seconds}, shots: {Shot Count}}},'.format(**row))
@@ -51,8 +51,11 @@ def main():
 
 	sep = '\n                    '
 	html = template.replace('FINISHED',    sep.join(text_finished))\
-		           .replace('IN_PROGRESS', sep.join(text_in_progress))\
-	               .replace('HERE', 'file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/')
+		           .replace('IN_PROGRESS', sep.join(text_in_progress))
+	if 'qshot-dev' in __file__:
+		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/')
+	else:
+		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot/qshot/apps/sm_schedule/weekly_output/')
 	outfile = Path(HERE+'/index.htm').write(html)
 	return outfile
 

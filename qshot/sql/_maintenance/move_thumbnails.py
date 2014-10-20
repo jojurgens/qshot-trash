@@ -33,6 +33,9 @@ def kongsberg_security_thumbnail_hack_banana():
 def move_thumbnail(entity, commit=False):
 	if not entity._thumbnail:
 		return
+	if entity._thumbnail == '{}':
+		entity._thumbnail = None
+		return
 	target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type)
 	target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
 
@@ -54,7 +57,7 @@ def move_thumbnail(entity, commit=False):
 				if result:
 					moved = True
 		else:
-			moved = _do_move(thumb_source%size, thumb_dest%size)
+			moved = _do_move(thumb_source, thumb_dest)
 
 		if moved:
 			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
@@ -81,7 +84,7 @@ def move_thumbnail(entity, commit=False):
 					if result:
 						moved = True
 			else:
-				moved = _do_move(strip_source%size, strip_dest%size)
+				moved = _do_move(strip_source, strip_dest)
 
 			if moved:
 				#thumb['old_filmstrip_path'] = thumb['filmstrip_path']
@@ -148,19 +151,25 @@ def move_thumbnails(entity_type, projectname=''):
 	table.commit()
 
 if __name__=='__main__':
-	exclude = ('knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
-	           'solan2_animatic35').split(' ')
-	versions = ('aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,'
-	            'hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,'
-	            'hydro_seeds,jotun,knerten_02,knerten_03,knutsen,kongsberg,'
-	            'pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,'
-	            'solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,'
-	            'solan2_animatic4').split(',')
-	versions = 'knutsen,solan2'.split(',')
-	for v in versions:
-		if v in exclude:
-			continue
-		move_thumbnails('Version', v)
+##	for prj in ('knutsen','solan2'):
+##		move_thumbnails('Asset', prj)
+
+##	exclude = ('knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
+##	           'solan2_animatic35').split(' ')
+##	versions = ('knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
+##	           'solan2_animatic35 aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,'
+##	            'hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,'
+##	            'hydro_seeds,jotun,knerten_02,knerten_03,knutsen,kongsberg,'
+##	            'pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,'
+##	            'solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,'
+##	            'solan2_animatic4').split(',')
+	#versions = 'knutsen,solan2'.split(',')
+	assets = ('assetlib,assetlib_demo,big_buck_bunny,elkjop_2010_jul,fjordland_alver,'
+	          'hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,'
+	          'idun_mindre_sukker,jotun,knutsen,knutsen_animatic,kongsberg_uae,kurt,kutoppen,pelle2,'
+	          'rema_1000,rulletrappen,sintel,solan2,solan2_animatic').split(',')
+	for v in assets:
+		move_thumbnails('Asset', v)
 
 
 

@@ -67,6 +67,7 @@ if 1:
 
 			'''Figure out scale and offset amount in order to show the correct
 			filmstrip frame. Note that we *first* crop the image, *then* scale it'''
+			# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
 			crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
 			                                                       stupidArgumentWeDontNeed=index is not None)
 			if scaleFactor is None:
@@ -121,12 +122,12 @@ if 1:
 
 			# end of thumbnail size getting
 			thumbnail_path = thumbnail['path']
-##			if HOSTNAME == 'knut':
-##				import qshot.scratch
-##				#reload(qshot.scratch)
-##				thumbnail_path = qshot.scratch.local_thumbnails(thumbnail, thumbOrigWidth)
-##				#thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
-##				#                                        'D:/sync/S/pipeline/qshot_storage')
+			if HOSTNAME == 'stasjon70 NO WAY COCKSUCKER':
+				import qshot.scratch
+				#reload(qshot.scratch)
+				thumbnail_path = qshot.scratch.local_thumbnails(thumbnail, thumbOrigWidth)
+				#thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+				#                                        'D:/sync/S/pipeline/qshot_storage')
 			if HOSTNAME == 'qlap01':
 				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 				                                        'C:/qvisten_pipeline/qshot_storage')

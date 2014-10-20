@@ -571,6 +571,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#shoot_approved     = sq.Column(sq.String(256))
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.DateTime)
+	comp_week          = sq.Column(sq.DateTime)
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 

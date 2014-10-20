@@ -21,7 +21,7 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-STORAGE_SERVER = 'S:/pipeline/qshot_storage/'
+STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
 
 
@@ -48,6 +48,10 @@ def create(entity=None, entity_type='', entity_id=None,
 		raise Exception('path not set')
 
 	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
+##	try:
+##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
+##	except:
+##		thumbdir
 	target = thumbdir + thumbfile % target_width
 
 	try:

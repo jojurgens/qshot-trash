@@ -1,4 +1,4 @@
-2.3
+2.3.1
 knutsen final - Oct 15, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git

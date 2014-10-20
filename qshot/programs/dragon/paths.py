@@ -28,10 +28,13 @@ def get_paths(projectname = '',
               local_shoot = False,
               hostname = False,
               machine = False,
+              moved = False,
               **swallow):
 	if hostname and not machine:
 		print 'use machine, not hostname'
 		machine = hostname
+	if moved:
+		local_shoot = False
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
 			shotname = swallow['code']

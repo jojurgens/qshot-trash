@@ -729,7 +729,14 @@ class _FormBase(object):
 				widget.setValue(value, True)
 
 
-	def set_widget_value2(self, widget, value):
+	def set_widget_value2(self, widget, value, prnt=False):
+		def prent(x):
+			if prnt:
+				print x
+		def prent2(x, value, widget):
+			if prnt:
+				print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
+				                            str(widget).split('.')[-1].split(' ')[0])
 
 		if isinstance(widget, basestring):
 			widget = getattr(self.gui, 'f_'+widget)
@@ -744,22 +751,27 @@ class _FormBase(object):
 
 		if hasattr(widget, 'setValue') \
 		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			prent2('w1', value, widget)
 			widget.setValue(value)
 
 		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
 	         and value is None:
+			prent2('w2', value, widget)
 			qth.setValue(widget, -1, True)
 
 		elif isinstance(widget, QtGui.QComboBox):
 			if value is None:
 				value = '' # set to empty (first) combo item
+			prent2('w3', value, widget)
 			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
 
 		elif isinstance(widget, QtGui.QDateEdit)\
 	         and value is None:
+			prent2('w4', value, widget)
 			widget.setDate(QtCore.QDate.currentDate())
 
 		elif isinstance(widget, QtGui.QCheckBox):
+			prent2('w5', value, widget)
 			widget.setTristate(False)
 			#widget.setText(widget.text().split(' (multiple values)')[0])
 			#widget.setStyleSheet('')
@@ -767,6 +779,7 @@ class _FormBase(object):
 			widget.setEnabled(True)
 
 		else:
+			prent2('w6', value, widget)
 			qth.setValue(widget, value, True)
 
 

@@ -84,10 +84,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		             'columnGroup': 'Solan Schedule',
 		             'width':80}),
 
-		    ('shoot_week',      'Week',     'int',      True,    {'hidden': not SOLAN2,
-		                                                          'private': not SOLAN2,
-		                                                          'cellClass': qgrid.HideZeroCell,
-		                                                          'columnGroup': 'Solan Schedule'}),
+		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': not SOLAN2,
+		                                                             'private': not SOLAN2,
+		                                                             'cellClass': qgrid.HideZeroCell,
+		                                                             'columnGroup': 'Solan Schedule'}),
+		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': not SOLAN2,
+		                                                             'private': not SOLAN2,
+		                                                             'cellClass': qgrid.HideZeroCell,
+		                                                             'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',  '',  'datetime',  True,    {'wordwrap': True,
 		                                                   'cellClass':task_cell.TaskDateCell2,
 		                                                   'hidden': True, 'private': not SOLAN2,
@@ -207,10 +211,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
-		if SOLAN:
-			for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
-						 'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
-						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
+		for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
+		             'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
+		             'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 				# sm_prop_special sm_passes sm_cheese
 				datatype = ['str','bool'][code.startswith('vfx_')]

@@ -163,6 +163,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		#import qshot.gui.thumbnail.thumbnail as qthumb
 		#reload(qthumb)
 
+		from qshot.api.thumbnail import create
 		create(None,
 		       entity_type = entity_type,
 		       entity_id = ent['id'],

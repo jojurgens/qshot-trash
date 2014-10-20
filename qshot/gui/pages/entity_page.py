@@ -1640,7 +1640,7 @@ class EntityPage(object):
 			import qshot.api.thumbnail2 as api_thumbnail2
 			print 'RELOAD api_thumbnail2'
 			reload(api_thumbnail2)
-			api_thumbnail2.refresh_thumbnails_command(self.page_type, entities)
+			api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
 		else:
 			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
 			print 'RELOAD thumbnail_scratch'

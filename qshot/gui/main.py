@@ -15,7 +15,7 @@ import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = 'qshot-dev' not in __file__
+NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
 # remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
@@ -95,7 +95,7 @@ _DEFAULT_PROJECTS = {
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__
-SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = False#'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):

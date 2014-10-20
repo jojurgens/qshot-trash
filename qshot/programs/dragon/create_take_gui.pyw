@@ -14,7 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.1'
+VERSION = '1.2'
 
 # •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
 # '╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└£'▒░
@@ -880,7 +880,8 @@ class Form(QtCore.QObject, details._FormBase):
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
 		          'camera_assistant', 'lens', 'camera', 'aperture',
 		          'shutter', 'iso', 'comment'):
-			self.set_widget_value2(k, take[k])
+			print k,
+			self.set_widget_value2(k, take[k], True)
 		self.set_widget_value2('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
