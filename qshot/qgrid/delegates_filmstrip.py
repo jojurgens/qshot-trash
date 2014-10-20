@@ -72,15 +72,16 @@ if 1:
 			                                                       stupidArgumentWeDontNeed=index is not None)
 			if scaleFactor is None:
 				# appearantly no filmstrip of given size exists?
-				is_thumbnail = True
-				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
-			                                                       stupidArgumentWeDontNeed=index is not None)
-			else:
-				imageHeight = filmstrip['imageHeight'] / scaleFactor
+				return None, None, None, None
+##				is_thumbnail = True
+##				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
+##			                                                       stupidArgumentWeDontNeed=index is not None)
+##			else:
+			imageHeight = filmstrip['imageHeight'] / scaleFactor
 
-				if crop is None:
-					return
-				pixmap = pixmap.copy(*crop)
+			if crop is None:
+				return
+			pixmap = pixmap.copy(*crop)
 			thumbOrigHeight = 180 # oh lordie lord
 			thumbOrigWidth = 320
 			return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
@@ -153,6 +154,9 @@ if 1:
 		# GET FILMSTRIP
 		if is_filmstrip:
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = _get_filmstrip_ShizeSHIT()
+			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
+				is_filmstrip = False
+				is_thumbnail = True
 
 		if is_thumbnail and thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight = _get_thumbnail_ShizeSHIT()
