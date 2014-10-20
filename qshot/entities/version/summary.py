@@ -1,4 +1,5 @@
 import os
+os_path_getsize = os.path.getsize
 #from qshot import Path
 import qshot.lib.helpers as h
 import qshot.entities.version.version as _version
@@ -101,7 +102,9 @@ def table_row(k, v, colors=True):
 
 def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 	'''Returns file size formatted as ``14kb``, ``2mb``, etc.'''
-	size = size and size or os_path.getsize(path)
+	if not size:
+		return ''
+	#size = size and size or os_path_getsize(path)
 	suffixes = [("bytes",2**10), ("kb",2**20), ("mb",2**30), ("gb",2**40), ("tb",2**50)]
 	rounds_ = {'kb': round_kb, 'mb': round_mb, 'gb': round_gb}
 	for suf, lim in suffixes:
@@ -116,8 +119,9 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 
 
 def get_summary_frames(v):
+	# used by shotlist Version summmary cell
 	#if v['size']:
-	size = 'xxxx'+size_pretty('', v['size'])
+	size = size_pretty('', v['size'])
 
 	summary_frames = [
 	        table_row('Size',       size),
