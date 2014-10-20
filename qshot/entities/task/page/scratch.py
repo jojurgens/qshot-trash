@@ -417,6 +417,7 @@ if 1:
 				 and data['value']['usernames']\
 			     and r.height() > 30:
 				splat = data['value']['usernames'].split(', ')
+				week = data._rowSourceData['shoot_week']
 				painter.drawText(r.x() + name_offset,
 				                 r.y() + 2,
 				                 r.width() - [2,30][has_notes],
@@ -430,6 +431,15 @@ if 1:
 				                 r.y() + 40,
 				                 Qt.AlignLeft | Qt.AlignTop,
 				                 splat[1])
+				if week:
+					painter.setPen(QtGui.QColor(155,155,155))
+					painter.drawText(r.x() + name_offset,
+				                 r.y() + 42,
+				                 r.width() - 2,
+				                 r.y() + 60,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 'Week %s' % week)
+
 			elif r.height() < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
 				                 r.y() + 2,
