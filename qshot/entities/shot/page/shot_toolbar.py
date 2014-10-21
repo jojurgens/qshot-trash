@@ -91,8 +91,8 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 			def show_weekly_output(self):
 				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
-				reload(gui)
-				gui.main()
+				os.startfile(gui.__file__.replace('.pyc','.pyw'))
+				#gui.main()
 
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()

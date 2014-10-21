@@ -10,7 +10,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
                                'xsheet':    ['urg','rdy','rev','rej','fin','omt','hld',],
-                               'editorial': ['rev','apr','rej','omt'],
+                               'editorial': ['AudioError','EditError','Ok'],
                                'shoot':     ['wtg','rdy','ip','apr','fin','omt','hld'],
                                'convert':   ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
@@ -103,7 +103,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet', 'editorial', 'shoot', 'convert', 'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
+                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'convert', 'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')

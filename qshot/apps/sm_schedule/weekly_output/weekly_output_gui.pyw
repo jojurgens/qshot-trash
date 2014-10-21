@@ -1,4 +1,4 @@
-import qshot.apps.sm_schedule.weekly_output.weekly_output as weekly_output
+import weekly_output
 from qshot.qt import QtGui, QtCore, Qt,QtWebKit
 
 def load(webview):

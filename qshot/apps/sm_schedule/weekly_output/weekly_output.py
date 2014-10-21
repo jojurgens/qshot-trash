@@ -1,5 +1,14 @@
 import time
 tm = time.time()
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 from qshot.sql.helpers import execute
 HERE = Path(__file__).parent
