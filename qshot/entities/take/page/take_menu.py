@@ -39,27 +39,45 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.setup_folder_actions()
-		self.makeAction('Convert',
-		                self.convert_take,
-		                icon = qicons2.qshot.processing)
 		self.addSeparator()
+
 		self.makeAction('Refresh Take Data',
 		                self.scan_scene,
 		                icon = qicons2.actions.search)
+
 		self.makeAction('Refresh Thumbnail',
 		                self.refresh_thumbnails,
 		                icon = qicons.gui.thumbnail_refresh)
 		self.addSeparator()
+
+		if not self.parent_is_subtab():
+			self.makeAction("Jump to ShotList",
+				            self.jump_to_shotlist,
+				            icon = qicons2.arrow.thin_left_12)
+##			self.makeAction("Load All Shot versions",
+##				            self.load_siblings,
+##				            icon = qicons2.arrow.thin_down_8)
+		self.addSeparator()
+		self.makeAction('Convert',
+		                self.convert_take,
+		                icon = qicons2.qshot.processing)
 		self.makeAction('Move to Server',
 		                self.move_to_server,
 		                icon = qicons.actions)
 		self.addSeparator()
 
+
+
+	def jump_to_shotlist(self, *x):
+		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
+		self.signal_command.emit('jump_to', {'what': 'Shot',
+		                                     'sequences': sequence_ids})
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths
 		reload(dragpaths)
 		return dragpaths.get_paths(**self.first.sourcedata)
+
 
 	def setup_folder_actions(self):
 		self.__debug('')
@@ -77,6 +95,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		   single_selection_only = False,
 		   icon = qicons2.apps.dragon_framefolder_16)
 
+
 	def convert_take(self, *x):
 		self.parent().setCursor(Qt.BusyCursor)
 		self._singleShotTimer = QtCore.QTimer.singleShot(5000,
@@ -87,6 +106,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.parent().setCursor(Qt.ArrowCursor)
 		self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
+
 	def scan_scene(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
@@ -95,6 +115,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                  refresh_thumbnail=False)
 			self.signal__reload_data.emit()
 
+
 	def refresh_thumbnails(self, *x):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
@@ -102,6 +123,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			scan.scan_takedir(t.sourcedata,
 			                  refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
 
 	def move_to_server(self, *x):
 		import qshot.scratch

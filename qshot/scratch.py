@@ -14,7 +14,7 @@ def rv_play(input_string):
 	commands.addSource(input_string)
 	commands.play()
 
-def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
+def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	projectname, step = version['projectname'],version['step']
@@ -24,14 +24,13 @@ def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 		# solan playback hackhack
 		if play_range == 'all' or single_cut:
 			cut_in, cut_out = version['source_in'], version['source_out']
-			audio_offset = 0
-		else:
-			if version['step']!='animatic': # problem with q045.0_s009.0 - different audio_offset on shot
-				cut_in, cut_out = version['source_in']+10, version['source_out']-10
-				if 's001.0' in version['code']:
-					audio_offset = -10
-				else:
-					audio_offset = 0
+			if audio_offset in (0,10):
+				audio_offset = 0
+		elif version['step']!='animatic':
+			# problem with q045.0_s009.0 - different audio_offset on shot
+			cut_in = version['source_in'] + 10
+			cut_out = cut_in + shot['cut_duration']
+			#print shot['code'], cut_in, cut_out
 		return cut_in, cut_out, audio_offset
 
 
@@ -66,10 +65,39 @@ def handles(version, options, cut_in, cut_out, audio_offset, single_cut=False):
 ##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
 
+THUMBS = {
+    'count':0,
+    'time': 0
+}
+def local_thumbnails(thumbnail, thumbOrigWidth):
+	"""Very hacky testing copy thumbnails locally. Not at all in use"""
+	from qshot import Path
+	tm = time.time()
+	source = thumbnail['path']
+	if '%' in source:
+		source = source % thumbOrigWidth
+	if not source:
+		return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
+	dest = Path(source.replace('S:/pipeline/qshot_storage',
+	                           'C:/qvisten_pipeline/qshot_storage'))
+	return dest
+	if not dest.exists() or dest.older(source):
+		try:
+			Path(source).copy(dest)
+			return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
+		except:
+			return source
+	THUMBS['count'] += 1
+	THUMBS['time'] += time.time()-tm
+	if THUMBS['count'] in(100,200,300,400,500,600,700,800,900,1000,
+                          1100,1200,1300,1400,1500,1600,1700,1800,1900):
+		print THUMBS
+	return dest
+
 def rotate_shots(shots):
 	import qshot.api._base as api
-	import qshot.api.thumbnail as api_thumbnail
-	reload(api_thumbnail)
+	import qshot.api.thumbnail2 as api_thumbnail2
+	reload(api_thumbnail2)
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
 	versions = []
@@ -92,7 +120,7 @@ def rotate_shots(shots):
 					except:
 						pass
 
-	api_thumbnail.refresh_thumbnails_command('Version', versions, rotate=rotate)
+	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
 	shots[0].commit()
 
 
@@ -176,13 +204,14 @@ def after_shoot_finished(self):
 	#def do_it():
 	page = self.current_page()
 	slected = page.get_selected_entities()
+	# todo: check that qtake's shot/take is actually showing
 	page.GRID.reload('after_shoot_finished',
                      busyCursor=False,
                      include_ids = [slected[0]['id']],
                      emit_selection_changed=True)
 	take_subtab_grid = page.sub_tabs.tabs['Take'].content.GRID
-	# need to clear saved filters on Take tab in order to force reload to happen
-	take_subtab_grid._current_filters = None
+##	# need to clear saved filters on Take tab in order to force reload to happen
+##	take_subtab_grid._current_filters = None
 	take_subtab_grid.reload()
 
 
@@ -276,10 +305,12 @@ def load_takes(self, projectname, filters, step, load_id):
 			              if t['step'] == 'shoot']
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('seqname old_name title sched_unit sched_date location '
+				for k in ('seqname old_name title sched_unit sched_date '
+				          'shoot_week comp_week location tagstr cut_duration '
 				          'time_of_day sm_camera sm_moco sm_mattepaint sm_vfx '
 				          'vfx_chromakey vfx_mattepainting vfx_setextension '
-				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
+				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
+				          'vfx_prep vfx_comp').split(' '):
 					take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()

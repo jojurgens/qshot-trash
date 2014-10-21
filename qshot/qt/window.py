@@ -200,20 +200,20 @@ class MainWindow(QtGui.QMainWindow):
 		return getattr(self, 'name', self.__class__.__name__)
 
 
-	def about(self):
-		#self.log(c='qMainWindow')
-		self.dialog(self.getName(), self.__doc__)
+##	def about(self):
+##		#self.log(c='qMainWindow')
+##		self.dialog(self.getName(), self.__doc__)
 
 
-	def textWindow(self):
-		window = TextWindow(self.centralwidget, 'adsd')
-		window.show()
-		return window
+##	def textWindow(self):
+##		window = TextWindow(self.centralwidget, 'adsd')
+##		window.show()
+##		return window
 
 
-	def dialog(self, *args, **kwargs):
-		#self.log(c='qMainWindow')
-		return dialog(self, *args, **kwargs)
+##	def dialog(self, *args, **kwargs):
+##		#self.log(c='qMainWindow')
+##		return dialog(self, *args, **kwargs)
 
 
 	def centerOnScreen (self):
@@ -503,6 +503,42 @@ class FrameLessWindow(MainWindow):
 		painter.drawRect(r.x(), r.y(),
 		                 r.width()-1, r.height()-1)
 		painter.restore()
+
+def internalShell(parent, commands=None):
+	'''Add a spyderlib internalShell'''
+	# todo: Use Maya Scripteditor inside Maya?
+	# todo: support blur banana?
+	if not any(['spyderlib-py26' in p for p in sys.path]):
+		sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+	#commands = commands or ['from pprint import pprint']
+	#try:
+	import spyderlib.widgets.internalshell as shell
+##	except:
+##		parent.dialog('Error', 'spyderlib is not installed')
+##		return
+
+	if not hasattr(parent, 'pythonSXXXhell'):
+		# init shellX
+		glob = globals().copy()
+		import pprint
+		glob['pp'] = pprint.pprint
+		glob['qw'] = parent
+
+		#parent.dockWidget = QtGui.QDockWidget("Python Shell")
+
+		parent.pythonShell = shell.InternalShell(None,
+		                                         namespace = glob,
+		                                         commands = [])
+		#parent.dockWidget.setWidget(parent.pythonShell)
+
+		#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
+		#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
+	parent.pythonShell.show()
+##		icon = Qg.QIcon()
+##		icon.addPixmap(Qg.QPixmap('S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources'+\
+##				                     '/icons/command_prompt_16.png'),
+##				       Qg.QIcon.Normal, Qg.QIcon.Off)
+##		parent.dockWidget.setWindowIcon(icon)
 
 
 if __name__=='__main__':

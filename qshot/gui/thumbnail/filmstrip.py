@@ -14,8 +14,6 @@ IMAGEMAGICK = qenv.get_imagemagick()
 
 from qshot.api._base import resolve_entity
 import qshot.sql.model as m
-import qshot.sql.events as events
-events.NO_EVENTS = True
 import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
@@ -27,23 +25,32 @@ LOG = _logger.debug
 def _add_error_message(what, entry, err):
 	try:
 		entry.update({what+'_path':'',
-				      what+'_frames': '',
-				      what+'_error': str(err)})
+		              what+'_frames': '',
+		              what+'_error': str(err)})
 	except UnicodeDecodeError:
 		entry.update({what+'_path':'',
-				      what+'_frames': '',
-				      what+'_error': 'UnicodeDecodeError'})
+		              what+'_frames': '',
+		              what+'_error': 'UnicodeDecodeError'})
 
 V = m.Version
 
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
-                                            #create_thumbnail=True,
-                                            #create_filmstrip=True,
+                                            create_thumbnail=True,
+                                            create_filmstrip=True,
                                             commit=True):
+	if not create_thumbnail and not create_filmstrip:
+		print 'Warning: create_thumbnail and create_filmstrip are both False'
+		return
 	v = resolve_entity('Version', version)
 	del(version)
+
+	# if rotate is None, use same value as has previosly been set on the Version (if any)
+	if rotate is None:
+		rotate = v.rotate
+	else:
+		v.rotate = rotate
 
 	# a little bit of refactor here; gonna make this independent of Version records
 	ext = ext or Path(v.pathXX()).ext[1:]
@@ -111,6 +118,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		# long shot, use maximum of 20 frames
 ##		gapsize
 
+	# todooodelidoo: Reuse whatever path is set on thumbnail
 	targetdir = thumb.thumbnail_path2('Version', v.id)
 	targetdir.mkdir()
 
@@ -131,35 +139,36 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	#prinxt v, length, len(frames)#, '-', length / 15, length / 15
 	entry = {
-		'source': path,
-		'ext': ext,
-		'source_in': v.source_in,
-		'source_out': v.source_out,
+	    'source': path,
+	    'ext': ext,
+	    'source_in': v.source_in,
+	    'source_out': v.source_out,
 
-		'thumbnail_path':    path_thumbnail,
-		'thumbnail_sourceframe':  None,
-		'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
-		#'thumbnail_source_date':
-		#'thumbnail_source_modified': None,
+	    'thumbnail_path':    path_thumbnail,
+	    'thumbnail_sourceframe':  None,
+	    'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+	    #'thumbnail_source_date':
+	    #'thumbnail_source_modified': None,
 
-		'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
-		'filmstrip_frames':  len(frames),
-		'filmstrip_sizes':   '320',
-		'filmstrip_gapsize': gapsize,
+	    'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
+	    'filmstrip_frames':  len(frames),
+	    'filmstrip_sizes':   '320',
+	    'filmstrip_gapsize': gapsize,
 
-		#'shot_id': v.shot.id,
-		#'version_id': v.shot.id,
-		#'step': 'comp',
-		'created_at': datetime.datetime.now()
+	    #'shot_id': v.shot.id,
+	    #'version_id': v.shot.id,
+	    #'step': 'comp',
+	    'created_at': datetime.datetime.now()
 	}
 	if v.thumbnail and 'movie' in v.thumbnail:
 		entry['movie'] = v.thumbnail['movie']
 
 	if v._thumbnail is None or refresh:
-		# ----------------------------------------------------------------------
-		# MAKE FILMSTRIP - MONTAGE COMMAND
 
-		if len(frames) > 1:
+# ------------------------------------------------------------------------------
+# MAKE FILMSTRIP - MONTAGE COMMAND
+
+		if create_filmstrip and len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				montageSHIT = _filmstrip_montage(entry, w,h, frames,
 				                                 path_filmstrip, rotate=rotate)
@@ -169,11 +178,11 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
 		else:
 			entry.update({'filmstrip_path':'',
-						  'filmstrip_frames': ''})
+			              'filmstrip_frames': ''})
 
-		# ----------------------------------------------------------------------
-		# MAKE THUMBNAILS - IMAGEMAGICK
-		if frames:
+# ------------------------------------------------------------------------------
+# MAKE THUMBNAILS - IMAGEMAGICK
+		if create_thumbnail and frames:
 			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				if len(frames)<3:
 					source = Path(frames[0])
@@ -182,8 +191,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 				def do():
 					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-										            source_width=1280, source_height=720,
-										            target_width=w, target_height=h,
+					                                source_width=1280, source_height=720,
+					                                target_width=w, target_height=h,
 					                                rotate=rotate)
 					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
 				if CONFIG.IS_DEV2==22:
@@ -197,7 +206,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						_add_error_message('filmstrip', entry, err)
 		else:
 			entry.update({'thumbnail_path':'',
-						  'thumbnail_sizes':''})
+			              'thumbnail_sizes':''})
 
 		#entry['time_convert'] = round(time.time()-tmm, 4)
 
@@ -247,11 +256,11 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 ##	frame_string = ' '.join(frames)
 ##	out_path = path_filmstrip % w
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
-	                   '-background rgb(57,57,57) '
-	                   '-tile x1 '
-	                   '-quality 80 '
-	                   '{rotate}'
-	                   '{frame_string}  {out_path}')\
+	               '-background rgb(57,57,57) '
+	               '-tile x1 '
+	               '-quality 80 '
+	               '{rotate}'
+	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
 	            w=w, h=h,
 	            rotate=['','-rotate %s '%rotate][rotate>0],
@@ -263,16 +272,16 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	tm = time.time()
 	import subprocess
 	process = subprocess.Popen(montage_cmd.strip(),
-		                       shell=True,
-		                       stdin=subprocess.PIPE,
-		                       stdout=subprocess.PIPE,
-		                       stderr=subprocess.STDOUT)
+	                           shell=True,
+	                           stdin=subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.STDOUT)
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
 	#print 'imagemagick/montage', process.communicate()
 	process.stdin.close()
 	LOG(str(process.communicate()))
-	LOG('Created filmstrip in %s sec' % round(time.time()-tm, 3))
+	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
 	path_filmstrip = Path(path_filmstrip % w)
 	LOG('Filmstrip: %s %s' % (path_filmstrip.exists(), path_filmstrip))
 	return path_filmstrip
@@ -280,12 +289,12 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 
 def do_filmstrip_lalala(projectname,
-                      refresh = False,
-                      versions = None,
-                      print_ = False,
-                      rotate = 0,
-                      create_thumbnail = True,
-                      create_filmstrip = True):
+                        refresh = False,
+                        versions = None,
+                        print_ = False,
+                        rotate = 0,
+                        create_thumbnail = True,
+                        create_filmstrip = True):
 	if versions:
 		from qshot.api._base import resolve
 		versions = resolve('Version', versions)
@@ -297,7 +306,7 @@ def do_filmstrip_lalala(projectname,
 		else:
 			# todo: pass versions as list of ids
 			versions = m.Version.find(V.projectname==projectname,
-						              V._thumbnail==None)
+			                          V._thumbnail==None)
 
 	RESULT = []
 	TM = time.time()
@@ -307,12 +316,18 @@ def do_filmstrip_lalala(projectname,
 		#if ' ' in v.path_base:
 		#	continue
 		if CONFIG.IS_DEV2:
-			Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
-			                                        print_=print_, rotate=rotate)
+			Version__create_thumbnail_and_filmstrip(v,
+			                                        refresh=refresh,
+			                                        print_=print_,
+			                                        create_thumbnail=create_thumbnail,
+			                                        create_filmstrip=create_filmstrip,
+			                                        rotate=rotate)
 		else:
 			try:
-				Version__create_thumbnail_and_filmstrip(v, refresh=refresh,
-				                                        print_=print_, rotate=rotate)
+				Version__create_thumbnail_and_filmstrip(v,
+				                                        refresh=refresh,
+				                                        print_=print_,
+				                                        rotate=rotate)
 ##				                                        force=force)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
@@ -360,4 +375,3 @@ if __name__=='__main__':
 ##				print 'ERRRRRRORO',repr(err)
 	args = eval(sys.argv[1])
 	do_filmstrip_lalala(**args)
-

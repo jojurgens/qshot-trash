@@ -517,7 +517,9 @@ class Controller(QtCore.QObject):
 			menu = menus.ColumnsMenu(parent, self.COLUMNS)
 			def gagag(X):
 				self.gridView.showHideColumn(X)
-			menu.sig_showHideColumn.connect(gagag)
+			menu.sig_showHideColumn.connect(lambda x: self.gridView.showHideColumn(x))
+			menu.sig_showHideMultipleColumns.connect(
+			    lambda *x: self.gridView.showHideColumns(*x))
 			button_visibility.setMenu(menu)
 
 		if button_grouping:

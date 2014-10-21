@@ -15,7 +15,7 @@ import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = 'qshot-dev' not in __file__
+NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
 # remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
@@ -33,6 +33,11 @@ NO_CHROME = True
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
+tm = time.time()
+import qshot.loggers as _loggers
+_logger = _loggers.register_logger(_loggers.get_logname(__file__))
+_LOG = _logger.debug
+#print 'TIME LOGGERS', round(time.time()-tm, 3)
 # ------------------------------------------------------------------------------
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
@@ -95,6 +100,7 @@ _DEFAULT_PROJECTS = {
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = False#'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -214,7 +220,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Execute ui file')
 		self.gui = Header(self, self.no_chrome)
 		self.gui.setupUi(self)
-		self.gui
 
 		self.statusbar_contents = StatusBarContents(self, self.statusBar())
 
@@ -556,6 +561,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def current_page(self):
 		return self.pages.current_page()
+	def page(self):
+		return self.pages.current_page()
 
 	def reload_page(self):
 		self.current_page().GRID.reload()
@@ -633,8 +640,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('')
 		self.config_global.restore()
 		QtGui.QMessageBox.information(self.gui.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart qShot to see changes',
+		                              'Restored defaults',
+		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 
 
@@ -781,7 +788,8 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
 			import qshot.scratch
-			reload(qshot.scratch)
+##			if 'qshot-dev' in __file__:
+##				reload(qshot.scratch)
 			qshot.scratch.after_shoot_finished(self)
 
 ##		elif what == 'after_shoot_approved':
@@ -1580,6 +1588,13 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
 		else:
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+		if SOLAN_KNUTSEN_HEADERCOLOR:
+			if project['code'] == 'solan2':
+				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')
+			elif project['code'] == 'knutsen':
+				self.subTopBar.setStyleSheet('background-color: rgb(43,43,143);')
+			else:
+				self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
 
 
 class StatusBarContents(object):

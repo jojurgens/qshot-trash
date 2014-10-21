@@ -2,8 +2,8 @@ from qshot import Path
 import qshot.sql.model as m
 
 OLD_DIR = 'S:/pipeline/qshot_storage'
-NEW_THUMBNAILS = 'E:/QSHOT_STORAGE/thumbnails/%s/%s'
-NEW_THUMBNAIL_SOURCE = 'E:/QSHOT_STORAGE/thumbnail_source/%s/%s'
+NEW_THUMBNAILS = 'S:/pipeline/qshot_storage2/thumbnails/%s/%s'
+NEW_THUMBNAIL_SOURCE = 'S:/pipeline/qshot_storage2/thumbnail_source/%s/%s'
 MOVE = False
 ERRORS = []
 
@@ -30,11 +30,11 @@ def kongsberg_security_thumbnail_hack_banana():
 		Assetfile.commit()
 
 
-
-
-
 def move_thumbnail(entity, commit=False):
 	if not entity._thumbnail:
+		return
+	if entity._thumbnail == '{}':
+		entity._thumbnail = None
 		return
 	target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type)
 	target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
@@ -45,7 +45,9 @@ def move_thumbnail(entity, commit=False):
 # THUMBNAIL
 	moved = False
 	thumb_source = Path(thumb['thumbnail_path'])
-	if OLD_DIR in thumb_source:
+	if not thumb_source:
+		return
+	if 'qshot_storage2' not in thumb_source:
 		thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name)
 		if '%' in thumb_source:
 			for size in thumb['thumbnail_sizes']:
@@ -55,17 +57,20 @@ def move_thumbnail(entity, commit=False):
 				if result:
 					moved = True
 		else:
-			moved = _do_move(thumb_source%size, thumb_dest%size)
+			moved = _do_move(thumb_source, thumb_dest)
 
 		if moved:
-			thumb['old_thumbnail_path'] = thumb['thumbnail_path']
-			thumb['thumbnail_path']	    = thumb_dest.str.replace('//','/')
+			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
+			thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
+			thumb['moved'] = True
+	else:
+		thumb_source
 
 # FILMSTRIP
 	if 'filmstrip_path' in thumb:
 		moved = False
 		strip_source = Path(thumb['filmstrip_path'])
-		if OLD_DIR in strip_source:
+		if strip_source and 'qshot_storage2' not in strip_source:
 			strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
 
 			if '%' in strip_source:
@@ -79,11 +84,12 @@ def move_thumbnail(entity, commit=False):
 					if result:
 						moved = True
 			else:
-				moved = _do_move(strip_source%size, strip_dest%size)
+				moved = _do_move(strip_source, strip_dest)
 
 			if moved:
-				thumb['old_filmstrip_path'] = thumb['filmstrip_path']
+				#thumb['old_filmstrip_path'] = thumb['filmstrip_path']
 				thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
+				thumb['moved'] = True
 
 
 ##	# copy source; not on versions, tasks, shots
@@ -101,7 +107,7 @@ def move_thumbnail(entity, commit=False):
 
 	if commit:
 		entity.commit()
-	return True
+	return moved
 
 
 
@@ -111,7 +117,8 @@ def _do_move(source, dest):
 			Path(source).rename(dest)
 			return dest
 		else:
-			ddest = Path(source).copy(dest)
+			CHECK_EXISTS = False
+			ddest = Path(source).copy(dest, skip_existing=True)
 			return dest
 	except Exception as err:
 		if '_720' not in str(err):
@@ -123,9 +130,11 @@ def _do_move(source, dest):
 def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
 	if projectname:
-		entities = table.find(table.projectname==projectname)
+		entities = table.find(table.projectname==projectname,
+		                      m.not_(table._thumbnail.like('%qshot_storage2%')))
 	else:
 		entities = table.find(table._thumbnail!=None)
+
 
 	for i, e in enumerate(entities):
 		moved = move_thumbnail(e)
@@ -136,9 +145,44 @@ def move_thumbnails(entity_type, projectname=''):
 				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
 		except:
 			print 'UNICODE ERROR', e.id
+		if i in (500,1000,1500,2000,2500,3000,3500):
+			table.commit()
 
 	table.commit()
 
 if __name__=='__main__':
-	#kongsberg_security_thumbnail_hack_banana
-	move_thumbnails('Version')
+##	for prj in ('knutsen','solan2'):
+##		move_thumbnails('Asset', prj)
+
+##	exclude = ('knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
+##	           'solan2_animatic35').split(' ')
+##	versions = ('knerten_01 knerten_02 knerten_03 solan2_animatic2 solan2_animatic3 '
+##	           'solan2_animatic35 aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,'
+##	            'hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,'
+##	            'hydro_seeds,jotun,knerten_02,knerten_03,knutsen,kongsberg,'
+##	            'pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,'
+##	            'solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,'
+##	            'solan2_animatic4').split(',')
+	#versions = 'knutsen,solan2'.split(',')
+	assets = ('assetlib,assetlib_demo,big_buck_bunny,elkjop_2010_jul,fjordland_alver,'
+	          'hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,'
+	          'idun_mindre_sukker,jotun,knutsen,knutsen_animatic,kongsberg_uae,kurt,kutoppen,pelle2,'
+	          'rema_1000,rulletrappen,sintel,solan2,solan2_animatic').split(',')
+	for v in assets:
+		move_thumbnails('Asset', v)
+
+
+
+
+"""
+VERSION
+aukrust_maaneferd,big_buck_bunny,fjordland_alver,goretex_lucywalker,hakkebakke_pilot,hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,jotun,knerten_02,knerten_03,knutsen,kongsberg,kongsberg_uae,pelle2,pombar_2010_watermonster,rema,rulletrappen,slipphaminn,solan,solan2,solan2_animatic2,solan2_animatic3,solan2_animatic35,solan2_animatic4
+
+ASSET
+assetlib,assetlib_demo,big_buck_bunny,elkjop_2010_jul,fjordland_alver,hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,idun_mindre_sukker,jotun,knutsen,knutsen_animatic,kongsberg_uae,kurt,kutoppen,pelle2,rema_1000,rulletrappen,sintel,solan2,solan2_animatic
+
+GALLERY
+20_Arsjubileum__Bok,60dg_rentefritt,alkoholfritt_svangerskap,appital,arbeiderpartiet_2005_en_mann,arbeiderpartiet_kaptein_norge,assetlib_demo,atkins_2012_advantage,aukrust_maaneferd,bad_bulls,bakern,ballerina,ballerina_2,bama,bamsemums,barne_tv,bergmoen_naeringspark,betsson_tavle,betsson_tavle_webbannere,big_buck_bunny,biola_2007,blekkulf,bp_india,brilleland,bunnpris,chess_01_vaktmester,chiliforte,Chili_Forte_Tandemsykkel,Choice_Musikkvideo_Stills,choice_the_thief,colorline,coop_bygg_container,coop_bygg_truck,coop_handlevogn,coop_innsalg,creuna,cubus,curamed,dad,dagbladet_magasinet,Debio,detective_downs,elkjop_2010_jul,elkjop_apent_kjop,fjordland_alver_stills,fredssenteret,goretex_lucywalker,hakkebakke_pilot,helsedirektoratet_2012_bim,hunderfossen_concept,hunderfossen_felleskjopet,hunderfossen_rollercoaster,hydro_seeds,idun_mindre_sukker,jotun,kill,killl,knutsen,knutsen_animatic,kongsberg,kongsberg_uae,kurt,kurt_test,kutoppen,lady_landstrykeren,lonnsoppgjoret_2014,matrevolusjon,mobilsok_1881,monster_flower,my_boobs_are_ok_footage,Oily,pantemaskin,pelle1,pelle2,rema_1000,rulletrappen,sintel,slipphaminn,solan,solan2,solan2_animatic4,solan_posten,spice,supersma_diverse,tatanka,test_project,xxl_stadion,zootv
+
+
+"""

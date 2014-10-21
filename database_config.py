@@ -5,7 +5,7 @@ import os, sys, socket
 mysql_db = 'qshot'
 mysql_test_database = False
 
-if os.getenv('USERDOMAIN', '').lower() == '########knut': # joju at home
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'
@@ -20,7 +20,7 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_port = 3307
 	mysql_test_database = False
 	print 'QVISTEN USER'
-elif os.getenv('USER', os.getenv('USERNAME'))=='jo################' \
+elif os.getenv('USER', os.getenv('USERNAME'))=='2jo' \
      and socket.gethostname().lower()=='stasjon70':
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'

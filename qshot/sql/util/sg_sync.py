@@ -24,8 +24,8 @@ import qshot.programs.shotgun_model as qb
 import qshot.sql.model as m
 
 from qshot.sql.session import SESSION
-import qshot.sql.events
-events = qshot.sql.events.NO_EVENTS = True
+##import qshot.sql.events
+##events = qshot.sql.events.NO_EVENTS = True
 
 SESSION._require_code = False
 #qshot.sql.events.EVENTLOG_SESSION._shotgun_sync = True

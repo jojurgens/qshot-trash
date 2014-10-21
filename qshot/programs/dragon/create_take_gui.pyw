@@ -14,12 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.1'
-
-# •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
-# '╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└£'▒░
-# '╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└
-
+VERSION = '1.1.2'
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -82,10 +77,11 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
-
+##tm = time.time()
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-loggers.start()
+##loggers.start()
+##print 'loggggggg', round(time.time()-tm, 3)
 
 print 'imported modules: ', round(time.time()-tm, 3)
 
@@ -293,6 +289,9 @@ class CreateTakeGui(window2.MainWindow):
 		reload(create)
 		paths = self.get_paths()
 
+		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
+
+
 		if paths['xml'].exists():
 			# 1.0.4 DANGER: Test both local and server, or database
 			AngryBobby(self, message='Take already exists', showCancel=False)
@@ -309,8 +308,9 @@ class CreateTakeGui(window2.MainWindow):
 			if reply == QtGui.QMessageBox.No:
 				return
 
-		if not self._validate_xsheet(paths['xsheet']) and self.args['seqname'] != 'q666.6':
-			return
+		if self.args['seqname'] != 'q666.6':
+			if not self._validate_xsheet(paths['xsheet']):# and :
+				return
 		if not self.form.gui.f_layer.currentText():
 			QtGui.QMessageBox.warning(self, 'Error', 'Please select layer',
 			                              QtGui.QMessageBox.Ok)
@@ -880,7 +880,8 @@ class Form(QtCore.QObject, details._FormBase):
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
 		          'camera_assistant', 'lens', 'camera', 'aperture',
 		          'shutter', 'iso', 'comment'):
-			self.set_widget_value2(k, take[k])
+			print k,
+			self.set_widget_value2(k, take[k], True)
 		self.set_widget_value2('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]

@@ -1,3 +1,4 @@
+import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.delegates
 import qshot.qgrid.delegates_base

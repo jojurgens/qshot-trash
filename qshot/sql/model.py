@@ -571,6 +571,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#shoot_approved     = sq.Column(sq.String(256))
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.DateTime)
+	comp_week          = sq.Column(sq.DateTime)
+
+	dialogue           = sq.Column(sq.Unicode(512), nullable=True)
+	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -964,11 +968,17 @@ class Take(_b.EntityBase, DeclarativeBase,
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = sq.Column(sq.Boolean)
-	moved         = sq.Column(sq.Boolean)
-	machine       = sq.Column(sq.VARCHAR(32))
+	local_shoot   = sq.Column(sq.Boolean, default=False)
+	moved         = sq.Column(sq.Boolean, default=False)
+	machine       = sq.Column(sq.VARCHAR(32), default='')
 	#xml          = sq.Column(sq.VARCHAR(256))
+"""
+SELECT id, projectname, CODE, local_shoot, machine, moved FROM Take WHERE local_shoot IS NULL
 
+UPDATE Take SET local_shoot=0 WHERE local_shoot IS NULL;
+UPDATE Take SET moved=0 WHERE moved IS NULL;
+UPDATE Take SET machine='' WHERE machine IS NULL;
+"""
 
 ##	@sq.orm.validates('animator', 'lighting_camera')
 ##	def _validate_anm_dop(self, key, value):

@@ -61,6 +61,11 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
 				super(Menu, self).__init__(parent)
+				qth.makeAction(self, 'Qtake...',
+				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
+				                                                     {'called_from': 'shot toolbar'}),
+				               qicons2.film.camera_negative)
+				self.addSeparator()
 ##				qth.makeAction(self, 'Open Shot Folder',
 ##				               lambda *x: parent.signal_open_dir.emit(),
 ##				               qicons2.actions.nounproject_folder_open.getQIcon())
@@ -72,18 +77,23 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 							       lambda *x: parent.signal_command.emit('rename_shots', {}),
 							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
-				qth.makeAction(self, 'Qtake...',
-				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-				                                                     {'called_from': 'shot toolbar'}),
-				               qicons2.film.camera_negative)
 				qth.makeAction(self, 'Schedule...',
 				               self.show_scedule,
 				               qicons2.view.calendar.getQIcon())
+				qth.makeAction(self, 'Weekly Output...',
+				               self.show_weekly_output,
+				               qicons2.view.bar_chart_grey.getQIcon())
 
 			def show_scedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule
 				schedule = _launch_schedule.__file__.replace('.pyc','.pyw')
 				os.startfile(schedule)
+
+			def show_weekly_output(self):
+				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
+				os.startfile(gui.__file__.replace('.pyc','.pyw'))
+				#gui.main()
+
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
 ##		self._add_edit_button()

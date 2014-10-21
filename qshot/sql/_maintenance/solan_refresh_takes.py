@@ -48,16 +48,21 @@ def refresh_takes_in_progress():
 		                    'operator': 'all'}}
 	shots = fancyfind('Shot',
 	                  #code='q036.0_s031.0',
-		              linked=LINKED_ARGS,
-		              joinedload='takes')
+		              linked=LINKED_ARGS)
 	import qshot.programs.dragon.scan_scene as scan
 	reload(scan)
 	print scan
 	for i, s in enumerate(shots.records):
 		print 'Shot %i of %i' % (i+1, len(shots.records))
-		for t in s.takes:
+		takes = [t for t in s.takes]
+		for t in takes:
 			if t.status == 'Planned':
 				continue
+			print '   Take: ',t
+			"""
+			tits = takes = fancyfind('Take',code='q002.0_s007.0_anim1_t1')
+			take = takes.records[0]
+			"""
 			scan.scan_takedir(None,
 				              database_records={'project': s.project,
 				                                'shot': s,

@@ -56,21 +56,24 @@ class SideBar(sidebar.SideBar):
 		from qshot.lib.dicts import odict
 		boxes = odict()
 		if self.config_page['project']['code'] == 'solan2':
-			boxes.quickfilters = ('quickfilters', 'Shoot')
+			boxes.quickfilters = ('quickfilters', 'Schedule')
 
 		boxes.seqlist = ('seqlist', 'Sequence')
 
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
 		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
-			boxes.sm_misc = ('sm_misc', 'Search Shot Data')
-			boxes.sm_vfx = ('sm_vfx', 'Search Vfx')
+			boxes.sm_misc = ('sm_misc', 'Shot Data')
+			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
 		boxes.tasks = ('tasks', 'Tasks')
 
-		box_order = self._settings.get('box_order') or boxes.keys()
-		for box in boxes.keys():
-			if box not in box_order:
-				box_order.insert(0, box)
+		box_order = self._settings.get('box_order', [])# or boxes.keys()
+		if len(box_order) != len(boxes):
+			box_order = boxes.keys()
+##		for box in boxes.keys():
+##			if box not in box_order:
+##				box_order.insert(0, box)
 
 		for code in box_order:
 			if code in boxes:
@@ -91,10 +94,13 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
-		collapsed = self._settings.get('collapse',{}).get(code, False)
-		if code == 'sm_vfx':
-			collapsed = True
-		if self.config_page['project']['code']=='solan2' and code=='tasks':
+		collapsed = self._settings.get('collapse',{}).get(code)
+		if collapsed is None:
+			# default collapse some boxes
+			collapsed = code in ('sm_vfx','sm_shoot_more')
+
+		if self.config_page['project']['code']=='solan2'\
+		   and code=='tasks' and collapsed is None:
 			collapsed = True
 
 		if code == 'quickfilters':
@@ -107,6 +113,8 @@ class SideBar(sidebar.SideBar):
 			                  config_page=self.config_page)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
+		elif code == 'sm_shoot_more':
+			box = Box_SolanShoot(self, self.page_type, self._projectname)
 		elif code == 'sm_vfx':
 			box = Box_SolanVfx(self, self.page_type, self._projectname)
 		elif code=='tasks':
@@ -124,7 +132,7 @@ class SideBar(sidebar.SideBar):
 ##			box.signal_box2_is_dirty.connect(
 ##				lambda state, c=code: acc.setShowClearButton(state, repaint=True))
 
-		if code in ('quickfilters', 'sm_misc', 'sm_vfx'):
+		if code in ('quickfilters', 'sm_misc', 'sm_shoot_more', 'sm_vfx'):
 			box.signal_box2_changed.connect(
 				lambda x: self._emit_filters_changed())
 
@@ -190,6 +198,10 @@ class SideBar(sidebar.SideBar):
 			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
+
+			shoot_conditions = self.boxes['sm_shoot_more'].get_filters(ID)
+			if shoot_conditions:
+				filters['conditions']['conditions'].append(shoot_conditions)
 
 
 		def solan_lalala(filters):
@@ -331,8 +343,107 @@ class Box_SeqList(sidebar.Box):
 	def has_filters(self):
 		return len(self.content.selectedItems())>0
 
+class Box_Solan(sidebar_box2.Box):
 
-class Box_SolanMisc(sidebar_box2.Box):
+	def has_filters(self):
+		filters = self.get_filters()
+		return not all([f[2] == '' for f in filters])
+
+
+	def _build_comboBox(self, values):
+		class COBBO(QtGui.QComboBox):
+			def addItem(self, *args):
+				super(COBBO, self).addItem(*args)
+##				def paintEvent(self, event):
+##					super(COBBO, self).paintEvent(event)\
+##
+##					painter = QtGui.QPainter()
+##					painter.begin(self)
+##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
+##					rect = self.rect()
+##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
+##					painter.end()
+
+		combo = COBBO(self)
+		combo.setFocusPolicy(Qt.NoFocus)
+		combo.addItem('')
+		for v in values:
+			combo.addItem(v)
+		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
+		height = len(values)*14
+		if height > 666:
+			height = 666
+		combo.view().setMinimumHeight(height)
+
+		combo.currentIndexChanged.connect(lambda *x: self.on_changed())
+##		self.widgets.append(combo)
+		return combo
+
+
+class Box_SolanShoot(Box_Solan):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+
+	def build(self):
+		self.__debug('')
+		super(Box_SolanShoot, self).build()
+
+		weeks = [str(i) for i in range(1, 20)]
+		weeks.append('666')
+		for code, label, data in [
+		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
+		    ('shoot_week',  'Week',         weeks),
+		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+		if 'qshot-dev' in __file__:
+			self.f_rotate = self._build_comboBox(['','0','180'])
+			self._add_label_widget_pair('Rotate', self.f_rotate)
+
+
+	def get_filters(self, ID=None):
+		from qshot.qt.qthelpers import getValue
+		values = {
+		    'sched_anim':   ['is',  getValue(self.f_sched_anim)],
+		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
+		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
+		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
+		}
+		entries = []
+		url = []
+
+		for k, (operator, value) in values.items():
+			if value:
+				entries.append([k, operator, value])
+				# url.append('%s:%s:%s' % (k, operator, value))
+		if 'qshot-dev' in __file__:
+			rotate = getValue(self.f_rotate)
+			if rotate!='':
+				entries.append(['rotate','is',rotate])
+
+		import qshot.gui.pages.details_config as dconfig
+		if entries:
+			filters = {
+				'operator': 'all',
+				'uid': ID,
+##			    'url': '&'.join(url),
+				'what': 'shot_solan_filters',
+				'conditions': entries
+			}
+		else:
+			filters = {}
+		if ID:
+			self.current_filters = filters
+		return filters
+
+	def has_filters(self):
+		filters = self.get_filters()
+		return not all([f[2] == '' for f in filters])
+
+
+
+class Box_SolanMisc(Box_Solan):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 
 	def build(self):
@@ -344,19 +455,27 @@ class Box_SolanMisc(sidebar_box2.Box):
 		project_id = self.parent().config_page['project']['id']
 
 		# tags
-		tags = api_cache.Tags.get('Shot', project_id)
-		self.f_tagstr = self._build_comboBox(tags)
-		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
-		icon = QtGui.QPushButton('')
-		icon.setFlat(True)
-		icon.setIcon(qicons2.qshot.Tag.getQIcon())
-		icon.setMaximumWidth(16)
-		row.layout().insertWidget(0, icon)
-		row.label.setMinimumWidth(50)
-		row.label.setMaximumWidth(50)
+		self._build_tags_field(api_cache, project_id)
 		#row.widget.setMinimumWidth(175)
 
 		# text search combo
+		self._build_textSearchj_field()
+
+		# MISC SEARCH
+		self.mainLayout.addWidget(Separator())
+		for code, label, data in [
+		    ('location',     'Set',         dconfig.SETS),
+		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
+		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
+		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
+		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
+		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY)
+		    ]:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+	def _build_textSearchj_field(self):
 		self.textSearchCombo = QtGui.QComboBox()
 		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:
@@ -378,39 +497,33 @@ class Box_SolanMisc(sidebar_box2.Box):
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
-		       'Use * for wildards.\n'
-		       'Enter * to search for all shots with text in given field.\n'
-		       'Enter / to search for all shots with no text in given field.')
+	           'Use * for wildards.\n'
+	           'Enter * to search for all shots with text in given field.\n'
+	           'Enter / to search for all shots with no text in given field.')
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
 
-		# MISC SEARCH
-		self.mainLayout.addWidget(Separator())
+	def _build_tags_field(self, api_cache, project_id):
+		tags = api_cache.Tags.get('Shot', project_id)
+		self.f_tagstr = self._build_comboBox(tags)
+		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
+		icon = QtGui.QPushButton('')
+		icon.setFlat(True)
+		icon.setIcon(qicons2.qshot.Tag.getQIcon())
+		icon.setMaximumWidth(16)
+		row.layout().insertWidget(0, icon)
+		row.label.setMinimumWidth(50)
+		row.label.setMaximumWidth(50)
 
-		for code, label, data in [
-		    ('location',     'Set',         dconfig.SETS),
-		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
-		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
-		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
-		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
-		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Week',         [str(i) for i in range(1, 20)]),
-		    #('has_dialogue', 'Dialogue',    ['?', 'Yes', 'No'])
-		    ]:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
-
-		if os.getenv('USERNAME') in ('carl','hugo'):
-			self.mainLayout.addWidget(Separator())
-			for code, label, data in [
-			    ('sm_breakdown_status',
-			                     'Breakdown',   ['same', 'reject', 'missing']),
-			    ('sm_anm_source','Animatic',    ['2', '3', '4'])]:
-				combo = self._build_comboBox(data)
-				setattr(self, 'f_'+code, combo)
-				self._add_label_widget_pair(label, combo)
+##		if os.getenv('USERNAME') in ('carl','hugo'):
+##			self.mainLayout.addWidget(Separator())
+##			for code, label, data in [
+##			    ('sm_breakdown_status',
+##			                     'Breakdown',   ['same', 'reject', 'missing']),
+##			    ('sm_anm_source','Animatic',    ['2', '3', '4'])]:
+##				combo = self._build_comboBox(data)
+##				setattr(self, 'f_'+code, combo)
+##				self._add_label_widget_pair(label, combo)
 
 
 	def get_filters(self, ID=None):
@@ -421,15 +534,13 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
 		    'sm_puppet_count':['is',     getValue(self.f_sm_puppet_count)],
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
-		    'sched_anim':   ['is',       getValue(self.f_sched_anim)],
-		    'shoot_week':   ['is',       getValue(self.f_shoot_week)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)]
 		}
-		if os.getenv('USERNAME') in ('carl','hugo'):
-			values.update({
-			    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
-			    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
-			})
+##		if os.getenv('USERNAME') in ('carl','hugo'):
+##			values.update({
+##			    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
+##			    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
+##			})
 
 		entries = []
 		url = []
@@ -482,40 +593,6 @@ class Box_SolanMisc(sidebar_box2.Box):
 		if ID:
 			self.current_filters = filters
 		return filters
-
-	def has_filters(self):
-		filters = self.get_filters()
-		return not all([f[2] == '' for f in filters])
-
-
-	def _build_comboBox(self, values):
-		class COBBO(QtGui.QComboBox):
-			def addItem(self, *args):
-				super(COBBO, self).addItem(*args)
-##				def paintEvent(self, event):
-##					super(COBBO, self).paintEvent(event)\
-##
-##					painter = QtGui.QPainter()
-##					painter.begin(self)
-##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
-##					rect = self.rect()
-##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
-##					painter.end()
-
-		combo = COBBO(self)
-		combo.setFocusPolicy(Qt.NoFocus)
-		combo.addItem('')
-		for v in values:
-			combo.addItem(v)
-		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
-		height = len(values)*14
-		if height > 666:
-			height = 666
-		combo.view().setMinimumHeight(height)
-
-		combo.currentIndexChanged.connect(lambda *x: self.on_changed())
-##		self.widgets.append(combo)
-		return combo
 
 
 

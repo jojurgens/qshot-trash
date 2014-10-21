@@ -21,7 +21,7 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-STORAGE_SERVER = 'S:/pipeline/qshot_storage/'
+STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
 
 
@@ -48,6 +48,10 @@ def create(entity=None, entity_type='', entity_id=None,
 		raise Exception('path not set')
 
 	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
+##	try:
+##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
+##	except:
+##		thumbdir
 	target = thumbdir + thumbfile % target_width
 
 	try:
@@ -493,209 +497,3 @@ def clear_thumbnails(SELF, entities):
 		rec._thumbnail = ''
 	table.commit()
 	SELF.GRID.reload(_caller='clear_thumbnails')
-
-
-def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
-	die = False
-	#if entities[0]['entity_type'] == 'Shot':
-	#	entities
-	if not len(set([e['entity_type'] for e in entities])) == 1:
-		entities
-	if not len(set([e['projectname'] for e in entities])) == 1:
-		entities
-	if entities[0]['entity_type'] == 'Version': # haha, incompetent
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		reload(filmstrip)
-		filmstrip.do_filmstrip_lalala(entities[0]['entity_type'],
-		                              refresh = True,
-		                              rotate = rotate,
-		                              versions = entities)
-		return
-
-	for ent in entities:
-##		target = ent['path_thumbnail']
-##		if not target:
-##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
-##		if not ent['_thumbnail']\
-##		   or not Path(ent['path_thumbnail_source']).exists():
-##			continue
-		thumbnail = ent['thumbnail']
-		if ent['entity_type'] == 'Assetfile':
-			thumbnail_source = Path(ent['path'])
-			if not thumbnail_source.exists():
-				thumbnail_source = Path(ent['path_origin'])
-			import qshot.gui.thumbnail.thumbnail as thumbnail
-			thumbnail.create(None, 'Assetfile', ent['id'],
-			                         source = thumbnail_source,
-			                         fit = fit,
-			                         save_to_database = True)
-			return
-			#from qshot.sql.model import Assetfile
-			#record = Assetfile.find(Assetfile.id==ent['id'])
-
-		source_origin = Path(thumbnail.get('thumbnail_origin',
-		                                   thumbnail.get('thumbnail_origin',
-		                                                 thumbnail.get('source'))))
-		source_path   = Path(thumbnail.get('thumbnail_source',
-		                                   thumbnail.get('thumbnail_source',
-		                                                 thumbnail.get('thumbnail_path'))))
-
-		if fit:
-			source = source_path
-		else:
-			if '%' in source_origin and 'thumbnail_sourceframe' in thumbnail:
-				source_origin = Path(source_origin % (thumbnail['thumbnail_sourceframe'],
-				                                      thumbnail['ext']))
-			if source_origin.exists():
-				source = source_origin
-			else:
-				if not source_path.exists():
-					continue
-				source = source_path
-
-		if not fit:
-			if 'thumbnail_fit' in thumbnail:
-				fit = thumbnail['thumbnail_fit']
-			elif SELF:
-				fit = ('','square')[SELF.page_type in ('Asset','User')]# move to config
-				if SELF.page_type=='Project':
-					fit = '16:9'
-			#source = thumbnail
-
-		#import qshot.gui.thumbnail.thumbnail as qthumb
-		#reload(qthumb)
-
-		create(SELF,
-		       entity_type = ent['entity_type'],
-		       entity_id = ent['id'],
-		       source = source,
-		       fit = fit,
-		       rotate = rotate,
-		       thumbnail_data = thumbnail)
-##		except OSError as err:
-##			prinxt err
-		if die:
-			break
-
-
-
-def refresh_thumbnails2(entity_type, entities, fit=None, rotate=0):
-	entities = api.resolve(entity_type, entities)
-
-	if entity_type == 'Version': # haha, incompetent
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		reload(filmstrip)
-		filmstrip.do_filmstrip_lalala('Version',
-		                              refresh = True,
-		                              rotate = rotate,
-		                              versions = entities)
-		return
-
-	for ent in entities:
-##		target = ent['path_thumbnail']
-##		if not target:
-##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
-##		if not ent['_thumbnail']\
-##		   or not Path(ent['path_thumbnail_source']).exists():
-##			continue
-		thumbnail = ent['thumbnail']
-		if ent['entity_type'] == 'Assetfile':
-			thumbnail_source = Path(ent['path'])
-			if not thumbnail_source.exists():
-				thumbnail_source = Path(ent['path_origin'])
-			import qshot.gui.thumbnail.thumbnail as thumbnail
-			thumbnail.create(None, 'Assetfile', ent['id'],
-			                         source = thumbnail_source,
-			                         fit = fit,
-			                         save_to_database = True)
-			return
-			#from qshot.sql.model import Assetfile
-			#record = Assetfile.find(Assetfile.id==ent['id'])
-
-		source_origin = Path(thumbnail.get('thumbnail_origin',
-		                                   thumbnail.get('thumbnail_origin',
-		                                                 thumbnail.get('source'))))
-		source_path   = Path(thumbnail.get('thumbnail_source',
-		                                   thumbnail.get('thumbnail_source',
-		                                                 thumbnail.get('thumbnail_path'))))
-
-		if fit:
-			source = source_path
-		else:
-			if '%' in source_origin and 'thumbnail_sourceframe' in thumbnail:
-				source_origin = Path(source_origin % (thumbnail['thumbnail_sourceframe'],
-				                                      thumbnail['ext']))
-			if source_origin.exists():
-				source = source_origin
-			else:
-				if not source_path.exists():
-					continue
-				source = source_path
-
-		if not fit:
-			if 'thumbnail_fit' in thumbnail:
-				fit = thumbnail['thumbnail_fit']
-			elif SELF:
-				fit = ('','square')[entity_type in ('Asset','User')]# move to config
-				if SELF.page_type=='Project':
-					fit = '16:9'
-			#source = thumbnail
-
-		#import qshot.gui.thumbnail.thumbnail as qthumb
-		#reload(qthumb)
-
-		create(None,
-		       entity_type = entity_type,
-		       entity_id = ent['id'],
-		       source = source,
-		       fit = fit,
-		       rotate = rotate,
-		       thumbnail_data = thumbnail)
-##		except OSError as err:
-##			prinxt err
-
-
-def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=0):
-	args = locals().copy()
-	args['entities'] = [e['id'] for e in entities]
-	this = __file__.replace('.pyc','.py')
-	cmd = 'c:/python26/python.exe %s refresh_thumbnails2 "%s"' % (this, args)
-	print cmd
-	import subprocess
-	process = subprocess.Popen(cmd, shell=True)
-
-
-if __name__=='__main__':
-	if len(sys.argv)>1:
-		if sys.argv[1] == 'refresh_thumbnails2':
-			args = eval(sys.argv[2])
-			print args
-			refresh_thumbnails2(**args)
-
-####	{
-####	    'entity_type': 'Assetfile',
-####	    'fancy_return': 'DECREPATED',
-####	    'fit': 'square',
-####	    'format': '',
-####	    'id': 4115L,
-####	    'save_to_database': False,
-####	    'self': None,
-####	    'source': u'D:/Google Drive/pix_SATAN/art/man ray 1926 noir et blanche b fb.jpg',
-####	    'target_height': 320,
-####	    'target_width': 320,
-####	    'thumbnail_data': None,
-####	    'widget': None}
-##	args = {'entity_type': 'Shot',
-##	        'fit': '16:9',
-##	        'entity_id': 17513,
-##	        'save_to_database': True,
-##	        'source': u'D:/Google Drive/pix_SATAN/art/moholynagy3 17-516.gif',
-##	        'target_height': 180,
-##	        'target_width': 320}
-##	args = {'entity_type': 'Asset',
-##	        'entity_id': 4216,
-##	        'save_to_database': True,
-##	        'source': u'D:/Google Drive/pix_SATAN/art/moholynagy3 17-516.gif',
-##	        'target_height': 320,
-##	        'target_width': 320}
-##	create(**args)

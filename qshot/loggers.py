@@ -1,6 +1,5 @@
 import sys, os
 #import qshot.config
-import logging, logging.handlers
 import qshot.config as CONFIG
 
 LOGGING = False
@@ -39,6 +38,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	"""
 	#if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 	#	return
+	import logging, logging.handlers
 
 	if logging._srcfile:
 		#IronPython doesn't track Python frames, so findCaller throws an
@@ -91,13 +91,17 @@ def register_logger(name):
 		return _fake_logger
 
 # ------------------------------------------------------------------------------
-
-logging.Logger._log = Logger__log
-rootLogger = logging.getLogger('')
+if LOGGING:
+	logging.Logger._log = Logger__log
+	rootLogger = logging.getLogger('')
 
 def start(log_to_stdout=LOG_TO_STDOUT):
 	global LOGGING
 	LOGGING = True
+
+	logging.Logger._log = Logger__log
+	rootLogger = logging.getLogger('')
+
 	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:
 		ch = logging.StreamHandler(sys.stdout)

@@ -28,12 +28,13 @@ class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
+DEV = 'qshot-dev' in __file__
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
-
+		shot_tip = 'This columns shows read-only data from the shot that each take is linked to. Go to the Shot page to edit it.'
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
@@ -46,27 +47,30 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                       cellContextMenu = False,
 		                       showMenuOnDoubleClick = False,
 		                       gridConfig=gridConfig),
-		    ('Shot>seqname',     'Sequence Name',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('shotname',         'Shot Name',   'str',         False, {'hidden': False,
-		                                                           'columnGroup': 'Shot'}),
-		    ('Shot>old_name',     'Old Name',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>title',        'Title',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>sched_unit',          'Unit',         'int',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>sched_date',    'Shoot Date',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>location',      'Location',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>time_of_day',   'Time of Day',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>sm_camera',        'Camera',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>sm_moco',          'Moco',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>sm_mattepaint',           'Matte Paint',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>sm_vfx',           'Vfx',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
+		    ('Shot>seqname',      'Sequence Name',  'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('shotname',          'Shot Name',      'str',         False, {'hidden': False, 'tooltip':shot_tip,
+		                                                                   'columnGroup': 'Shot'}),
+		    ('Shot>old_name',     'Old Name',       'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>title',        'Title',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>sched_unit',   'Unit',           'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>sched_date',   'Shoot Date',     'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>shoot_week',   'Week Shoot',     'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>comp_week',    'Week Comp',      'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>location',     'Location',       'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>time_of_day',  'Time of Day',    'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>tagstr',       'Tags',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+##		    ('Shot>sm_camera',    'Camera',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
+##		    ('Shot>sm_moco',      'Moco',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
 
-		    ('Shot>vfx_chromakey',     'Chromakey',      'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>vfx_mattepainting', 'Mattepainting',  'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>vfx_setextension',  'Set Extension',  'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>vfx_rigremoval',    'Rig Removal',    'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>vfx_tracking',      'Tracking',       'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>vfx_cg',            'Cg',             'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
-		    ('Shot>vfx_roto',          'Roto',           'bool',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
+		    ('Shot>sm_mattepaint',     'Matte Paint',    'str',         False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>sm_vfx',            'Vfx',            'str',         False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_chromakey',     'Chromakey',      'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_mattepainting', 'Mattepainting',  'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_setextension',  'Set Extension',  'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_rigremoval',    'Rig Removal',    'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_tracking',      'Tracking',       'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_cg',            'Cg',             'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
+		    ('Shot>vfx_roto',          'Roto',           'bool',        False,  {'hidden': True, 'columnGroup':  'Shot/Vfx', 'tooltip':shot_tip}),
 
 		    ('code',          '',           'str',         False,
 			 {'hidden': True,
@@ -80,16 +84,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
 
-		    ('description',   '',           'str',         True,  {'hidden': False,
+		    ('description',   '',           'str',         True,  {'hidden': True,
 		                                                           'wordwrap': 1}),
 		    ('takenum',       'Take num',   'str',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
 		    ('exposures',      '',          'str',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                          'hidden': True}),
 
-		    ('length_xsheet',   'Xsheet Length',   'int',  False, {'columnGroup': 'Editorial'}),
+		    ('length_xsheet',   'Xsheet Length',   'int',  DEV, {'columnGroup': 'Editorial'}),
 
-		    ('length_real',     'Files on Disk','int',    False, {'columnGroup': 'Editorial'}),
+		    ('length_real',     'Files on Disk','int',     DEV, {'columnGroup': 'Editorial'}),
 		    ('Shot>cut_duration','Shot Length',  'int',    False, {'columnGroup': 'Shot'}),
 
 		    ('head',            'Head In',  'int',         False, {'hidden': True, 'columnGroup': 'Editorial'}),
@@ -112,21 +116,21 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('rotate',          '',         'int',         True,  {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
 		    ('image_quality',   '',         'str',         True,  {'columnGroup': 'Camera', 'hidden':True}),
 
-		    ('local_shoot',     '',         'bool',         False,  {'hidden':True}),
-		    ('moved',           '',         'bool',         False,  {'hidden':True}),
-		    ('machine',         '',         'str',          False,  {'hidden':False}),
+		    ('local_shoot',     '',         'bool',         DEV,  {'hidden':True}),
+		    ('moved',           '',         'bool',         DEV,  {'hidden':True}),
+		    ('machine',         '',         'str',          DEV,  {'hidden':False}),
 
 		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,
 		                                                         'lineBreaks': True}),
-		    ('path_root',     'Path',       'str',       False, {'wordwrap': True,
-		                                                         'hidden':True}),
-		    ('load_id',        'Take Load', 'str',       False, {'wordwrap': True,
-		                                                         'hidden': True,
-		                                                         'private': 'qshot-dev' not in __file__}),
-		    ('load_id:version', 'Version Load', 'str',   False, {'wordwrap': True,
-		                                                         'hidden': True,
-		                                                         'private':  'qshot-dev' not in __file__}),
+##		    ('path_root',     'Path',       'str',       False, {'wordwrap': True,
+##		                                                         'hidden':True}),
+##		    ('load_id',        'Take Load', 'str',       False, {'wordwrap': True,
+##		                                                         'hidden': True,
+##		                                                         'private': 'qshot-dev' not in __file__}),
+##		    ('load_id:version', 'Version Load', 'str',   False, {'wordwrap': True,
+##		                                                         'hidden': True,
+##		                                                         'private':  'qshot-dev' not in __file__}),
 		]
 		self.args = {
 		    'gridConfig': gridConfig or {},

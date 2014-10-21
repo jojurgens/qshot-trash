@@ -347,45 +347,58 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
+		_HELLO = 0
 		#if page_type in ('Asset','Shot','Task'):
 		if tab_name=='Task':
+			_HELLO = 1
 			visible_tab.load(data)
 
 		elif tab_name=='Assetfile' and page_type=='Assetfile':
+			_HELLO = 2
 			visible_tab.load_siblings(data)
 
 		elif tab_name=='Linked_Asset_to_Seqs':
+			_HELLO = 3
 			self.tabs['Linked_Asset_to_Seqs'].load(data)
 
 		elif tab_name=='Linked_Asset_to_Shots':
+			_HELLO = 1
 			self.tabs['Linked_Asset_to_Shots'].load(data)
 
 		elif tab_name=='LinkedAssetsTab':
+			_HELLO = 5
 			self.tabs['Asset'].load(data)
 
 		elif tab_name=='SeqTab_Linked_Assets':
+			_HELLO = 6
 			self.tabs['Asset'].load(data)
 
 		elif tab_name == 'Explore'\
 		     and page_type in ('Project', 'Assetfile', 'Asset', 'Take'):
+			_HELLO = 7
 			self._load_exploretab(page_type, data)
 
 # Project > Explore/Users/FileSizes
 		elif page_type=='Project':
 			if tab_name=='ProjectUsers':
+				_HELLO = 8
 				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
 				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
 			elif tab_name == 'ProjectFileSizes':
+				_HELLO = 9
 				self.tabs['filesizes'].load(data[0])
 			else:
+				_HELLO = 10
 				self._load_assetfile(data)
 
 # Asset > Explore/Gallery
 		elif page_type=='Asset':
 			if tab_name=='Assetfile':
+				_HELLO = 11
 				self._load_assetfile(data)
 			else:
+				_HELLO = 12
 				visible_tab.load(data)
 # Take
 ##		elif page_type=='Take':
@@ -395,7 +408,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			# just do this here for now, move to reader
 			# Tasks dont load shots by default, so get it now
 			if tab_name=='Assetfile':
-# Task > Gallery
+# Task > Gallery:
+				_HELLO = 13
 				self._load_assetfile(data)
 			elif tab_name=='Version':
 # Task > Version
@@ -412,6 +426,7 @@ class EntityTabWidget(TearOffableTabWidget):
 						['shot_id', 'is', shot_ids],
 						['step', 'is', steps]],
 					'operator': 'and'}}
+				_HELLO = 14
 				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 
 			elif tab_name=='Explore':
@@ -424,6 +439,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 						shotdata = shot.extract()
 					self.current_sequence = shot['seqname']
+					_HELLO = 15
 					set_shitfucker('Shot',
 								   step = data[0]['step'],
 								   what = None,
@@ -437,6 +453,7 @@ class EntityTabWidget(TearOffableTabWidget):
 						# so fokking ugly - query for every click
 						asset = m.Asset.find_one(m.Asset.id==data[0]['asset_id'])
 						assetdata = asset.extract()
+						_HELLO = 16
 						if asset.path_root:
 							set_shitfucker('Asset', None, assetdata,
 										   step=data[0]['step'])
@@ -449,14 +466,18 @@ class EntityTabWidget(TearOffableTabWidget):
 					'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 					'operator': 'and'}}
 ##				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
+				_HELLO = 17
 				set_shitfucker('Sequence', what, data,
 							   projectname=self.SUBTAB_ARGS['projectname'],
 							   seqname=seqname)
 			elif tab_name == 'Assetfile':
+				_HELLO = 18
 				self._load_assetfile(data)
 			elif tab_name == 'LinkedShotsTab':
+				_HELLO = 19
 				self._load_shots(data)
 			elif tab_name == 'SmCutsTab':
+				_HELLO = 20
 				seqname = data[-1]['code']
 				self.tabs['SmCuts'].load(seqname)
 
@@ -473,11 +494,13 @@ class EntityTabWidget(TearOffableTabWidget):
 					# seqname = seqname or self.current_sequence')
 					seqname = seqname or self.current_sequence
 					self.current_sequence = seqname
+					_HELLO = 21
 					set_shitfucker('Shot', what, data,
 								   projectname=self.SUBTAB_ARGS['projectname'],
 								   seqname=seqname)
 				else:
 					self.current_sequence  = data[0]['seqname']
+					_HELLO = 22
 					set_shitfucker('Shot', what, data,
 								   projectname = data[0]['projectname'],
 								   seqname = data[0]['seqname'],
@@ -485,12 +508,18 @@ class EntityTabWidget(TearOffableTabWidget):
 			else:
 # Shot > Take
 				if tab_name == 'LinkedTakesTab':
+					_HELLO = 23
 					visible_tab.load(data, LOAD_ID=LOAD_ID)
 				else:
 # Shot > misc
+					_HELLO = 24
 					visible_tab.load(data)
 		else:
+			_HELLO = 25
 			visible_tab.load(data)
+
+		_HELLO
+
 
 
 	def _load_assetfile(self, data):

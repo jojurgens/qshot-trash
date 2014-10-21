@@ -64,6 +64,7 @@ class ViewMenu(BaseMenu):
 	sig_setViewLayout_card = QtCore.pyqtSignal()
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
+	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
 	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
 
 	sig_setGrouping = QtCore.pyqtSignal(str)
@@ -144,6 +145,8 @@ class ViewMenu(BaseMenu):
 		action = self.columnsMenu()
 		action.sig_showHideColumn.connect(
 		        lambda code: self.emit_signal('showHideColumn', code))
+		action.sig_showHideMultipleColumns.connect(
+		        lambda *x: self.sig_showHideMultipleColumns.emit(*x))
 		action.setIcon(icons['columnVisibility'].getQIcon())
 
 		if clicked_column_name:
@@ -282,6 +285,7 @@ class ColumnsMenu(BaseMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
+	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
 
 	def __init__(self, parent, columns, title='', showRestoreAction=True):
 		super(ColumnsMenu, self).__init__(parent)
@@ -295,19 +299,43 @@ class ColumnsMenu(BaseMenu):
 		# import qshot.qgrid.scratch as scratch  reload(scratch)  scratch.columnMenu_addItems(self)
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
+		members = []
+		def fistfuick(what, columns):
+			print what, columns
+			self.sig_showHideMultipleColumns.emit(what, columns)
+
+		def showHideAll(menu):
+			action1 = QtGui.QAction(menu)
+			action2 = QtGui.QAction(menu)
+			action1.setText('Show All')
+			action2.setText('Hide All')
+			action1.triggered[bool].connect(
+	            lambda x, m=menu._MEMBERS: fistfuick('show', m))
+			action2.triggered[bool].connect(
+	            lambda x, m=menu._MEMBERS: fistfuick('hide', m))
+			menu.addAction(action1)
+			menu.addAction(action2)
+			menu.addSeparator()
+
+		self._MEMBERS = []
+		showHideAll(self)
 
 		for col in columns:
 			if col.get('private') or col['code']==' ':
 				continue
 
+			shitfuckers = {'main': []}
 			if col.get('columnGroup') not in (None, 'Main'):
 				colgroup = col.columnGroup
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
+					menu._MEMBERS = []
 					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 					menu.setTearOffEnabled(True)
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu
+					showHideAll(menu)
+
 				menu = self.columnGroupMenus[colgroup]
 			else:
 				menu = self
@@ -319,8 +347,15 @@ class ColumnsMenu(BaseMenu):
 			action.setCheckable(True)
 			if col.get('headerIcon') is not None:
 				action.setIcon(QtGui.QIcon(col['headerIcon']))
-			menu.addAction(action)
+			#menu.addAction(action)
+			members.append((menu, action))
+			if menu is not self:
+				self._MEMBERS.append(col.code)
+			menu._MEMBERS.append(col.code)
 			self.actions[col['code']] = action
+
+		for menu,action in members:
+			menu.addAction(action)
 
 		if QCONFIG.debug['show_menu_labels']:
 			self.addAction('m-7133')

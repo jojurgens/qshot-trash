@@ -10,7 +10,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 
 import qshot.sql.events
-#qshot.sql.events.NO_EVENTS = True
+#qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Shot
 
 s2_names = [x[0] for x in

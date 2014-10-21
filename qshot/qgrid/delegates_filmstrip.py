@@ -47,27 +47,19 @@ if 1:
 		else:
 			VIEW_TYPE = None
 
-		if VIEW_TYPE=='boxView':
-			borderX1,borderX2,borderY = 5,5,5
-		elif VIEW_TYPE=='cardView':
-			borderX1,borderX2,borderY = 5,0,6
-		else:
-			borderX1,borderX2,borderY  = 0,0,0
-
-		rectWidth = RECT.width() - borderX1#-borderX2
-
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
 
 		#-----------------------------------------------------------------------
 		pixmap, clipRect = None, None
-		if is_filmstrip:
+
+		#-----------------------------------------------------------------------
+		# these methods will be moved. keeping them here for diffing for now
+
+		def _get_filmstrip_ShizeSHIT():
 			frameWidth = 320
 			filmstrip_path = filmstrip['path']
-			if HOSTNAME == 'stasjson70':
-				filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
-				                                        'D:/sync/S/pipeline/qshot_storage')
-			elif HOSTNAME == 'qlap01':
+			if HOSTNAME == 'qlap01':
 				filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
 				                                        'C:/qvisten_pipeline/qshot_storage')
 
@@ -75,24 +67,27 @@ if 1:
 
 			'''Figure out scale and offset amount in order to show the correct
 			filmstrip frame. Note that we *first* crop the image, *then* scale it'''
+			# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
 			crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
 			                                                       stupidArgumentWeDontNeed=index is not None)
 			if scaleFactor is None:
 				# appearantly no filmstrip of given size exists?
-				is_thumbnail = True
-				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
-			                                                       stupidArgumentWeDontNeed=index is not None)
-			else:
-				imageHeight = filmstrip['imageHeight'] / scaleFactor
+				return None, None, None, None
+##				is_thumbnail = True
+##				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
+##			                                                       stupidArgumentWeDontNeed=index is not None)
+##			else:
+			imageHeight = filmstrip['imageHeight'] / scaleFactor
 
-				if crop is None:
-					return
-				pixmap = pixmap.copy(*crop)
-				thumbOrigHeight = 180 # oh lordie lord
-				thumbOrigWidth = None
+			if crop is None:
+				return
+			pixmap = pixmap.copy(*crop)
+			thumbOrigHeight = 180 # oh lordie lord
+			thumbOrigWidth = 320
+			return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
 
-		# else
-		if is_thumbnail and thumbnail:
+
+		def _get_thumbnail_ShizeSHIT():
 			currentWidth = RECT.width() # - offset if thumbbox
 			thumbOrigWidth, thumbOrigHeight = None, None
 			if len(thumbnail['sizes'])==1:
@@ -115,6 +110,7 @@ if 1:
 					thumbOrigWidth = width
 					thumbOrigHeight = height
 					break
+			#print currentWidth
 
 			if not thumbOrigHeight:
 				if thumbOrigWidth:
@@ -122,12 +118,18 @@ if 1:
 						               320:180, 512:288, 720:405}[thumbOrigWidth]
 				else:
 					thumbOrigHeight = 111
+			if not thumbOrigWidth:
+				thumbOrigWidth = 100
+
 			# end of thumbnail size getting
 			thumbnail_path = thumbnail['path']
-			if HOSTNAME == 'stasjson70':
-				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
-				                                        'D:/sync/S/pipeline/qshot_storage')
-			elif HOSTNAME == 'qlap01':
+			if HOSTNAME == 'stasjon70 NO WAY COCKSUCKER':
+				import qshot.scratch
+				#reload(qshot.scratch)
+				thumbnail_path = qshot.scratch.local_thumbnails(thumbnail, thumbOrigWidth)
+				#thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+				#                                        'D:/sync/S/pipeline/qshot_storage')
+			if HOSTNAME == 'qlap01':
 				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 				                                        'C:/qvisten_pipeline/qshot_storage')
 
@@ -147,16 +149,37 @@ if 1:
 				thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
 
 			imageHeight = thumbOrigHeight / scaleFactor
+			return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
+
+		# GET FILMSTRIP
+		if is_filmstrip:
+			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = _get_filmstrip_ShizeSHIT()
+			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
+				is_filmstrip = False
+				is_thumbnail = True
+
+		if is_thumbnail and thumbnail:
+			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight = _get_thumbnail_ShizeSHIT()
 		# end of thumbnail path & size getting
 		#-----------------------------------------------------------------------
+
+
+		if VIEW_TYPE=='boxView':
+			borderX1,borderX2,borderY = 5,5,5
+		elif VIEW_TYPE=='cardView':
+			borderX1,borderX2,borderY = 5,0,6
+		else:
+			borderX1,borderX2,borderY  = 0,0,0
+
+		rectWidth = RECT.width() - borderX1#-borderX2
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
 			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
 
 		elif VIEW_TYPE=='boxView':
-			#rectWidth -= 10
 			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+
 		elif pixmap:
 			# standard grid view
 			if self.isUnderCursor(index) and filmstrip:

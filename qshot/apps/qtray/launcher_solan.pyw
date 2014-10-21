@@ -25,28 +25,28 @@ QSHOT = 'C:/qvisten_pipeline/qshot'
 QSHOT = qshot.ROOT
 #'C:/qvisten_pipeline/qshot-dev'
 
-def read_config():
-	tm = time.time()
-	try:
-		import yaml
-	except:
-		import qshot
-		sys.path.append(qshot.ROOT_EXTERNAL)
-		import yaml
-
-	try:
-		from yaml import CLoader as Loader, CDumper as Dumper
-	except ImportError:
-		from yaml import Loader, Dumper
-	pth = QSHOT+'/apps/qtray/paths.yml'
-	data = [x for x in yaml.load_all(Path(pth).read())]
-	print yaml, round(time.time()-tm, 3)
-	app_paths = {}
-	for k, v in data[0].items():
-		app, platform = k.split('_')
-		app_paths.setdefault(app, {})
-		app_paths[app][platform] = v
-	return app_paths
+##def read_config():
+##	tm = time.time()
+##	try:
+##		import yaml
+##	except:
+##		import qshot
+##		sys.path.append(qshot.ROOT_EXTERNAL)
+##		import yaml
+##
+##	try:
+##		from yaml import CLoader as Loader, CDumper as Dumper
+##	except ImportError:
+##		from yaml import Loader, Dumper
+##	pth = QSHOT+'/apps/qtray/paths.yml'
+##	data = [x for x in yaml.load_all(Path(pth).read())]
+##	print yaml, round(time.time()-tm, 3)
+##	app_paths = {}
+##	for k, v in data[0].items():
+##		app, platform = k.split('_')
+##		app_paths.setdefault(app, {})
+##		app_paths[app][platform] = v
+##	return app_paths
 
 OMNIBAR = False
 POPUPWIDGET = True
@@ -69,7 +69,7 @@ class QLaunch(_base):
 		self.layout().setMargin(0)
 		self._standalone = standalone
 
-		self.paths = read_config()
+##		self.paths = read_config()
 		self.platform = 'win'
 		if POPUPWIDGET:
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)

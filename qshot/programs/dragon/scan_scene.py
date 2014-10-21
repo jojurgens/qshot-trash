@@ -29,12 +29,6 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
-# THINK: Do we want to log all events? If so, this will be done for every frame shot.
-EVENTLOG = True
-if not EVENTLOG:
-	import qshot.sql.events
-	qshot.sql.events.NO_EVENTS = True
-
 def _log1(level, text, verbosity, start_time=0):
 	_log('qshot/scan_take', level, text, verbosity, start_time)
 
@@ -68,11 +62,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		code, takedata = TAKE.code, TAKE.extract()
 	else:
 		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-
-	if not EVENTLOG and not TAKE.id:
-		_log1(1, 'Created new take: '%TAKE, vrb, st)
-		# Always use EventLog when new take is created
-		qshot.sql.events.NO_EVENTS = False
 
 	if not TAKE.id:
 		import socket
@@ -127,7 +116,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# todo: Just get the version first, then use that count
 	DATA['length_real'] = len(files_fullres)
 
-	# Auto set status if it hasnt been set already
+	# Auto set status if it hasn't been set already
 	if TAKE.status in (None,'','wtg','rdy','Planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
@@ -208,9 +197,12 @@ def _resolve_things(takedata, vrb, st):
 		code = takedata.code
 		TAKE = takedata
 		takedata = takedata.extract() # hack
+	elif isinstance(takedata, (int,long)) \
+	     or (isinstance(takedata, dict) and 'id' in takedata):
+		TAKE = api.resolve('Take', takedata)
+		code = TAKE.code
 	else:
 		code = api_take.get_code(**takedata)
-
 		# Get take from database. Create it if it doesn't exist.
 		# todo: Maybe `create_if` is a little unintuitive
 		TAKE = api_take.create_if(project, shot, code, commit=False)
@@ -408,7 +400,6 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		log('commit TAKE: %s' % (TAKE))
 		TAKE.commit()
 		_log1(1, 'Thumbnail done', verbosity, start_time)
-
 
 
 import qshot.loggers as loggers

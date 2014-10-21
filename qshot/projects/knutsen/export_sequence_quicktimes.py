@@ -1,7 +1,7 @@
 def do_it():
 	# set sys.path
 	import os, sys, imp
-
+	print 'PIKK OG PUNG'
 	print os.getenv('USERNAME')
 	print 'c', os.path.exists('c:/')
 	print 's', os.path.exists('s:/')
@@ -81,8 +81,8 @@ def do_it():
 		seqs = r2.GET_FUCKSHIT('Sequence', 'knutsen', None, joinedload=None)
 		jobs, playlists = [],[]
 		for seq in seqs:
-			if seq['code']!='q016.0':
-				continue #Qf7x@m
+			#if seq['code']!='q002.0':
+			#	continue #Qf7x@m
 			for step in ('layout','anim','render','comp','sim','date'):
 				seqname = seq['code']
 				#if seqname!='q005.0':
@@ -187,8 +187,5 @@ def do_it():
 		errorlogfile.remove()
 
 if __name__=='__main__':
-	try:
-		do_it()
-	except Exception as err:
-		print repr(err)
-		raw_input('faen')
+	do_it()
+	sys.exit(0)

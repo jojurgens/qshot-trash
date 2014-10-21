@@ -58,7 +58,7 @@ class TaskFilters(QtGui.QWidget):
 ##		self.rows['all'] = row
 
 		for step in self.steps:
-			if self.projectname=='solan2' and step=='animatic2':
+			if self.projectname=='solan2' and step=='animatic':
 				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 			                    users = self.users_per_step[step],
@@ -179,7 +179,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.layout.setMargin(0)
 
 		self.icon = QtGui.QLabel(self)
-		self.icon.setFixedSize(14, 14)
+		self.icon.setFixedSize(16, 14)
 ##		if step:
 		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
 		self.icon.setPixmap(img)

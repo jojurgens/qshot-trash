@@ -104,7 +104,7 @@ def do_shot(s):
 	has_dialogue = s['has_dialogue'] not in (False,0,None)
 	has_vfx = any([s[x] not in (False,None,'') \
 	               for x in s.keys() if x.startswith('vfx')])
-	takes = [t['description'].strip() for t in s['takes']]
+	takes = [t['description'].strip() for t in s['takes'] if t['description']]
 
 	length = '%s fr - %s sec' % (s['cut_duration'],
 	                             round(s['cut_duration']/24.0, 1))

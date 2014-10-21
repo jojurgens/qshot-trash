@@ -97,7 +97,7 @@ def _add_version_data(v):
 		        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 
 	if v['size']:
-		v['size'] = pathstr.size_pretty('', v['size'])
+		v['size'] = 'yyyy'+pathstr.size_pretty('', v['size'])
 
 
 	summary_frames = [

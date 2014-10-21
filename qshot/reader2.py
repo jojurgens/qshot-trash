@@ -449,6 +449,7 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 	versions = version.find(extract=True, **locals())
 	tm = time.time()
+
 	# OH MY GOD WHAT THE FUCK
 	#versions = version.find(extract=True, **locals())
 	#print 'VERSION QUERY',round(time.time()-tm, 4)

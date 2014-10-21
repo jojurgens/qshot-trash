@@ -40,6 +40,7 @@ def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow)
 		print 'resolved shot', round(time.time()-tm, 3)
 	else:
 		args = {}
+	args['load_take'] = load_take
 
 	return show_gui(parent, **args)
 
@@ -133,7 +134,16 @@ def show_qtake__called_from_takepage(page, noisy=True):
 	if slected:
 		take = slected[0]
 	else:
-		if hasattr(page, 'HACKSHIT_EntityTabWidget_Page'):
+		got_it = False
+		if page.page_type == 'Take':
+			if page.ENTITY_LIST2:
+				take = page.ENTITY_LIST2[0]
+				got_it = True
+##			else:
+##				QtGui.QMessageBox.critical(page.widget, 'Error',
+##				                           'Nothing selected', QtGui.QMessageBox.Ok)
+
+		if not got_it and hasattr(page, 'HACKSHIT_EntityTabWidget_Page'):
 			# if this is subtab of shot page, load Create mode for selected shot
 			shots = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 			if not shots:
@@ -143,7 +153,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 				return
 			shot = shots[0]
 		else:
-			# if nothing selected but only ONE take visible, use that
+			# if nothing selected kist display the first goddamn take
 			if len(page.ENTITY_LIST2)==1:
 				take = page.ENTITY_LIST2[0]
 			else:
@@ -160,7 +170,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 		                     api2 = True,
 		                     return_new=True)
 		shot = shot['data'][0]
-	if getattr(page, 'HACKSHIT_EntityTab'):
+	if getattr(page, 'HACKSHIT_EntityTab', None):
 		page.HACKSHIT_EntityTabWidget_Page.widget.signal_command\
 		    .emit('show_qtake',
 		          {'shot_record': shot, 'load_take': take,

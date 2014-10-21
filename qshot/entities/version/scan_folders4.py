@@ -23,6 +23,7 @@ TEST_ON_LOCAL_DIRS = False
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.imseq as qpath_imseq
 import qshot.entities.version.version as qversion
+import qshot.api._base as api
 import qshot.sql.model as m
 from qshot.sql.model import Version
 from qshot.loggers import register_logger, get_logname
@@ -503,14 +504,16 @@ def save_versions(projectdir,
 				print 'not master', v
 				v.master = False
 	else:
-		versions[0].master = True # hnggggh, takes
-
+		if versions[0].project.technique.lower() == 'stop motion':
+			if 'anim1' in versions[0].code:
+				versions[0].master = True
+		else:
+			versions[0].master = True # hnggggh, takes
 
 	if commit:
 		Version.session.commit()
 	return db_versions_new, db_versions_updated
 
-import qshot.api._base as api
 
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
@@ -693,3 +696,5 @@ if __name__=='__main__':
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	print 'scan_shot start'
 	scan_shot(*sys.argv[1:])
+	#  C:/python26/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
+	# knutsen layout,block,anim,sim,render,comp q002.0_s020.0

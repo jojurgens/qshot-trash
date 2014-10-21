@@ -6,7 +6,7 @@ HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME.lower() != 'sm05':
+   and HOSTNAME.lower() not in ('sm05','sm06'):
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
@@ -33,13 +33,13 @@ except:
 del(_version)
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2.9'
+__previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.3'
-__api_version__ = 2.3
+__doc_version__ = '2.3.1'
+__api_version__ = 2.31
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.2.9')
+__id__ = ('qshot', '2.3.1')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
@@ -297,6 +297,9 @@ class LoggedInUser(object):
 				cls._USER = User
 			else:
 				raise TypeError('user must be string, dict or dadatabase record')
+
+def log(level, text):
+	print '[qshot %i]' % level, text
 
 if __name__=='__main__':
 	print get_environment()

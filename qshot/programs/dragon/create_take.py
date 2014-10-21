@@ -203,9 +203,15 @@ def create_take_db(arg1, seqname='', shotname='',
 ##		if not dragon_config.DRAGON_SET_APERTURE and aperture:
 ##			take.aperture = aperture
 	#228b save animator etc
-	for key, value in (('animator',animator),('lighting_camera',lighting_camera),
-	                   ('camera_assistant',camera_assistant), ('lens',lens), ('iso',iso),
-	                   ('shutter', shutter), ('camera',camera),  ('comment',comment)):
+	for key, value in (('animator',animator),
+	                   ('lighting_camera',lighting_camera),
+	                   ('camera_assistant',camera_assistant),
+	                   ('lens',lens),
+	                   ('iso',iso),
+	                   ('aperture', aperture),
+	                   ('shutter', shutter),
+	                   ('camera',camera),
+	                   ('comment',comment)):
 		if value:
 			setattr(take, key, value)
 ##	shoot_task = [t for t in take.shots[0].tasks if t.step=='shoot']
@@ -511,11 +517,11 @@ def write_take_xml(xsheet_path,
 		return xml
 	#reload(xml_template)
 	text = xml_template.take_xml(endFrame    = take_out,
-	                    clipLength  = length_audio_ms,
-	                    shot_in     = shot_in,
-	                    shot_out    = shot_out,
-	                    soundFile   = audio_shot,
-	                    microsecondOffset = pre_silence_ms)
+	                             clipLength  = length_audio_ms,
+	                             shot_in     = shot_in,
+	                             shot_out    = shot_out,
+	                             soundFile   = audio_shot,
+	                             microsecondOffset = pre_silence_ms)
 	xml.write(text)
 	if callback:
 		callback('info', 'Created %s' % xml.parent.name)

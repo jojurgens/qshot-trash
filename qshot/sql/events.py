@@ -44,7 +44,7 @@ import qshot
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase, RequiredFieldMissing
 
-NO_EVENTS = False
+NO_EVENTS2 = False
 PRINT_EVENTS = False
 COUNT_NOTES = False
 
@@ -206,7 +206,7 @@ def before_insert(mapper, connection, target):
 		if target.status is None:
 			target.status = ''
 
-	if not NO_EVENTS:
+	if not NO_EVENTS2:
 		event = eventlog_entry(target, None, 'create', None, None)
 
 
@@ -271,7 +271,7 @@ def set(target, new_value, old_value, initiator):
 		return new_value
 
 
-	if not NO_EVENTS:
+	if not NO_EVENTS2:
 		event = eventlog_entry(target, key, 'update', old_value, new_value)
 		if PRINT_EVENTS:
 			try:
@@ -287,7 +287,7 @@ def set(target, new_value, old_value, initiator):
 
 
 def append(target, value, initiator):
-	if NO_EVENTS:
+	if NO_EVENTS2:
 		return
 
 	if isinstance(old_value, str): #
@@ -316,7 +316,7 @@ def after_commit(session):
 	Note that this may not be per-flush if a longer running transaction is ongoing.
 
 	"""
-	if NO_EVENTS:
+	if NO_EVENTS2:
 		return
 
 	pending_events = {}
@@ -494,7 +494,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 	def make_event(self, what, state, child, oldchild, initiator):
 		hello = []
-		if NO_EVENTS:
+		if NO_EVENTS2:
 			return child
 
 		if child == oldchild:
@@ -634,7 +634,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		return self.make_event('remove', state, child, None, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
-		if NO_EVENTS:
+		if NO_EVENTS2:
 			return child
 		parent = state.obj()
 		username, user = get_user()

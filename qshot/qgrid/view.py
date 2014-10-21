@@ -1164,7 +1164,9 @@ class ViewBase(DragDropMixin):
 	    )
 		menu.setupMenu(colname)
 
-		menu.sig_showHideColumn.connect(self.showHideColumn)
+		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
+		menu.sig_showHideMultipleColumns.connect(
+		    lambda *x: self.showHideColumns(*x))
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
 		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
@@ -1222,12 +1224,30 @@ class ViewBase(DragDropMixin):
 class TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)
 	def mousePressEvent(self, event):
-		if not QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
+		if modifiers != Qt.ControlModifier \
+		   and modifiers != Qt.ControlModifier + Qt.AltModifier:
 			super(TreeViewHeader, self).mousePressEvent(event)
-		logicalIndexAt = self.logicalIndexAt(event.pos())
-		self.signal_clickedSection.emit(
-		    logicalIndexAt,
-		    self.model().headerData(logicalIndexAt, Qt.Horizontal))
+		indexAt = self.logicalIndexAt(event.pos())
+		self.signal_clickedSection.emit(indexAt,
+				               self.model().headerData(indexAt, Qt.Horizontal))
+##		indexAt = self.logicalIndexAt(event.pos())
+##		if modifiers == QtCore.Qt.ControlModifier\
+##		   :
+##			self.signal_clickedSection.emit(indexAt,
+##				               self.model().headerData(indexAt, Qt.Horizontal))
+##		elif int(event.modifiers()) == QtCore.Qt.ControlModifier + Qt.AltModifier:
+##			print 'control alt'
+##		else:
+##			super(TreeViewHeader, self).mousePressEvent(event)
+####			logicalIndexAt = self.logicalIndexAt(event.pos())
+####		if QtGui.QApplication.keyboardModifiers() \
+####		   == QtCore.Qt.ControlModifier + Qt.AltModifier:
+####			print 'control alt'
+####		else:
+####			self.signal_clickedSection.emit(
+####				logicalIndexAt,
+####				self.model().headerData(logicalIndexAt, Qt.Horizontal))
 
 # ==============================================================================
 
@@ -1490,14 +1510,15 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def _onHeaderClicked(self, col, text):
 		#print 'header clicked', col,  QtGui.QApplication.keyboardModifiers(), QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
-
-		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
-			code = self.columns().get(col).code
+		code = self.columns().get(col).code
+		if int(QtGui.QApplication.keyboardModifiers()) == QtCore.Qt.ControlModifier:
 			if self.gridConfig['delegates']['verticalHighlight']==code:
 				self.gridConfig['delegates']['verticalHighlight'] = None
 			else:
 				self.gridConfig['delegates']['verticalHighlight'] = code
 			self.model().layoutChanged.emit()
+		elif int(QtGui.QApplication.keyboardModifiers()) == QtCore.Qt.ControlModifier + Qt.AltModifier:
+			self.hideColumn(code)
 
 	def __select(): pass
 
@@ -1695,10 +1716,21 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.showColumn(name)
 		self.model().layoutChanged.emit()
 
+	def showHideColumns(self, showHide, names):
+		#name = str(name) #sip
+		#self.__debug('')
+		for name in names:
+			if showHide=='show':
+				self.showColumn(name)
+			else:
+				if name!='code':
+					self.hideColumn(name)
+		self.model().layoutChanged.emit()
+
 
 	def hideColumn(self, name):
 		col = self.columns().hide(name)
-		visibleIndex = self.header()
+		#visibleIndex = self.header()
 		self.__debug('%i - hide %s/%i (v: %i)' \
 				     % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).hideColumn(col['num'])

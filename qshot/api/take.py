@@ -84,9 +84,11 @@ def update(take,
 		if v != qshot.NO_VALUE and v != current_value:
 			if v in ('',None) and current_value in ('', None):
 				continue
-			#if v != getattr(take, k):
-##			print 'Update %s' % take # UNICODE
-##			print "    %s = '%s' (was '%s')" % (k, v, getattr(take, k))
+			try:
+				if v != getattr(take, k):
+					print 'Update %s' % take, " > %s = '%s' (was '%s')" % (k, v, getattr(take, k))
+			except:
+				pass
 			changed.append([take, k, v])
 			setattr(take, k, v)
 
