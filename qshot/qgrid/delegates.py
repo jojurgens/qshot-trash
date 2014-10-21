@@ -58,16 +58,24 @@ class HtmlDelegate(BaseDelegate):
 		if data.get('textColor'):
 			raise Exception('Cannot use textColor with html and wordwrap')
 
-		if self.columnSingle['html']:
+		if 'dialogue' in self.columnSingle['code']:
+			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
+			self._doc.setHtml(text)
+		elif self.columnSingle['html']:
 			#if guiConfig.PRETTY_BLUE:
 			#	text = '<font color=blue>'+text+'</font>'
 			self._doc.setHtml(text)
 		else:
+##			 how to set stupid color
+##			self._doc.firstBlock().blockFormat().setForeground(QtGui.QBrush(Qt.green,Qt.SolidPattern))
+##			painter.setBrush(QtGui.QBrush(Qt.green,Qt.SolidPattern));
+##			painter.setPen(QtGui.QColor(Qt.red))
+##			painter.setPen(fontColor.toRgb())
 			self._doc.setPlainText(text)
 
 		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 		painter.save()
-		#painter.setPen(fontColor.toRgb()) # does this work?
+		#painter.setPen(fontColor.toRgb()) # does this work? - todo: cache this or dont set rgb or whatever
 		painter.translate(option.rect.topLeft())#, option.rect.top());
 		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
 		dl = self._doc.documentLayout()

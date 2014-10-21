@@ -107,8 +107,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
-		      'textDimmed':      QtGui.QColor(175,175,175),
-		      'dialogueFontColor':  QtGui.QColor(245,215,5)
+		      'textDimmed':      QtGui.QColor(175,175,175)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
@@ -552,8 +551,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		if data.get('textColor'):
 			fontColor = data['textColor'].qcolor
-		elif 'dialogue' in data._columnConfig.code:
-			fontColor = self._CACHED_COLORS['dialogueFontColor']
 		elif 'Shot>' in data._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']
 		else:
