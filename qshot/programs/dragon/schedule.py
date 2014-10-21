@@ -24,7 +24,7 @@ WEEKS = range(1,45)
 UNITS = range(1,12)
 DAY_LABEL_HEIGHT = 30
 BOX_HEIGHT = 65
-WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')
+WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday')
 
 
 HTML_DAY = """
@@ -33,7 +33,7 @@ HTML_DAY = """
            padding:0px;
            margin:0px;
            color:white;
-           font-size:16px;
+           font-size:14px;
            font-family: Arial, Geneva, sans-serif;
            float: left">%s"""
 
@@ -42,11 +42,11 @@ HTML_UNIT = """
     style="background-color:white;
            padding:5px;
            margin:1px;
-           font-size:14px;
+           font-size:13px;
            color:black;
            line-height:20px;
            font-family: Arial, Geneva, sans-serif;
-           width:110;
+           width:85;
            height:60">"""
 
 ##HTML_SHOT = """
@@ -119,13 +119,20 @@ class ScheduleBoard(QWidget):
 
 		self.moveSHotsButton = QtGui.QPushButton('Move Shots')
 		self.moveSHotsButton.clicked.connect(lambda *x: move_shots(self))
-		self.moveSHotsButton.hide()
+
+		def show_weekly_output(*x):
+			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
+			os.startfile(gui.__file__.replace('.pyc','.pyw'))
+
+		self.weeklyButton = QtGui.QPushButton('Weekly Output...')
+		self.weeklyButton.clicked.connect(show_weekly_output)
 
 		layout1 = QtGui.QVBoxLayout(self)
 		toolbar = QtGui.QHBoxLayout()
 		toolbar.addWidget(self.weekCombo)
 		toolbar.addWidget(self.moveSHotsButton)
 		toolbar.addWidget(self.chromeButton)
+		toolbar.addWidget(self.weeklyButton)
 		toolbar.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
 		                                  QtGui.QSizePolicy.Minimum))
 		if layout1 is not None:
@@ -187,7 +194,7 @@ class ScheduleBoard(QWidget):
 
 	def setValues(self, data):
 		for date, units in data.items():
-			if date.strftime('%A')=='Sunday':
+			if date.strftime('%A') in ('Saturday','Sunday'):
 				continue
 			self.days[date.strftime('%A')].setValues(units)
 
