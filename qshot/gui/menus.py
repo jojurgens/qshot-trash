@@ -200,6 +200,14 @@ class ViewContextMenu(QtGui.QMenu):
 ##		import qshot.qgrid.menus as qgrid_menus
 ##		qgrid_menus
 
+	def parent_page(self):
+		# hacky
+		return self.parent().CONTROLLER.parent()
+
+	def parent_is_subtab(self):
+		page = self.parent_page()
+		return page.config_page['is_subtab']
+
 	def load_url(self, url):
 		self.__debug('')
 		import webbrowser

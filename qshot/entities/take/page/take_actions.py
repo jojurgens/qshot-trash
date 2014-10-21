@@ -134,14 +134,16 @@ def show_qtake__called_from_takepage(page, noisy=True):
 	if slected:
 		take = slected[0]
 	else:
+		got_it = False
 		if page.page_type == 'Take':
 			if page.ENTITY_LIST2:
 				take = page.ENTITY_LIST2[0]
-			else:
-				QtGui.QMessageBox.critical(page.widget, 'Error',
-				                           'Nothing selected', QtGui.QMessageBox.Ok)
+				got_it = True
+##			else:
+##				QtGui.QMessageBox.critical(page.widget, 'Error',
+##				                           'Nothing selected', QtGui.QMessageBox.Ok)
 
-		elif hasattr(page, 'HACKSHIT_EntityTabWidget_Page'):
+		if not got_it and hasattr(page, 'HACKSHIT_EntityTabWidget_Page'):
 			# if this is subtab of shot page, load Create mode for selected shot
 			shots = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 			if not shots:

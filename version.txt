@@ -1,9 +1,50 @@
 2.3.1
-knutsen final - Oct 15, 2014
+Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.1 - Solan only - Oct 15, 2014
+
+  * Rv playback officially supposed to work
+  * Solan schedule - added charts thing
+  * Added "Jump To" menu command to Take page
+  * Working on Solan move takes local>server
+  * Qtake
+    - Fixed annoying aperture bug when creating take
+    - When selecting a take and launching Qtake, that take is loaded automatically
+  * Shot Page
+    - Rearranged columns
+    - Column colors
+    - Added Solan Shoot filterbox
+  * Thumbnails
+    - General cleaning
+    - Moved refresh_thumbnail commands to api.thumbnail2
+    - Moved thumbnails to NEW qshot_storage structure
+  * Launcher
+    - General cleanup and niceness
+    - Added Tools button menu
+  * Disabled thumbnail subprocess - too unstable
+  * Version: Don't set clean layers to Master
+  * Fixed stupid disabling of database events.
+    Was stopped whenever someone refresh thumbnails.
+  * Added more shot columns to Take page
+  * Paint week number in Shoot task summary
+  * Fixed ExploreTab in Take page. Doesnt work with UNC paths
+  * Qgrid
+    - HideZeroCell
+    - Misc FilmStrip cleaning and rearranging code
+    - Testing local checkout of thumbnails. NOt at all done
+    - Removed old getColors method
+    - Show/hide multiple columns (from columns menu)
+    - Control-Alt-click hide columns
+    - Submenus first in column visibility menu
+  * Debug
+    Solan/Knutsen window header colors
+    Added Spyder shell, docbrowser, dict browser
+  * knutsen_check_edl_lengths, knutsen_check_edl_missing
+  * Added solan_set_master() to sql.maintenance
+  * Almost fixed OpenAlea framePlayWidget
 
 2.3 knutsen final - Oct 15, 2014
   * Nuke refactoring

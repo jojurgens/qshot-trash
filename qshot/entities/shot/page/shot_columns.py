@@ -151,8 +151,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
-		                                                         'cellClass': qgrid.HideZeroCell,
 		                                                         'private': not SOLAN2,
+		                                                         'cellClass': qgrid.HideZeroCell,
 		                                                         'columnGroup': 'Editorial'}),
 ##			('fps',           '',          'int',      False,   {'align': 'right',
 ##		                                                         'hidden': True,
@@ -242,7 +242,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		self.args = {
 	                'gridConfig': gridConfig or {},
-	                'no_grouping': ['id',
+	                'no_grouping': ['id','project_id', 'sequence_id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
 		                'screenplay', 'shortname',
 		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
@@ -253,7 +253,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                    'version_latest': 206, 'edit_out': 50, 'task:vfx': 27, 'sm_moco': 62, 'rotate': 50, 'task:comp': 27,
 		                    'sm_notes': 147, 'id': 51, 'task:cleanup': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 155,
 		                    'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 62, 'sm_camera': 86, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 107,
-		                    'shortname': 49, 'vfx_cg': 50, 'thumbnail': 95, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51,
+		                    'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51,
 		                    'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 67, 'updated_at': 10, 'sm_puppet': 100, 'shoot_started': 80, 'sm_set': 97, 'sched_unit': 27,
 		                    'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 63, 'sequence_id': 50, 'shoot_week': 47, 'shotgroup_id': 50, 'created_by_str': 45, 'project_id':
 		                    50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 88, 'time_of_day': 59,

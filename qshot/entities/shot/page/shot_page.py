@@ -255,7 +255,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
 			if len(slected_seq) != 1:
-				self.show_error2('Error', 'More than one sequence selected')
+				self.show_error2('Error', 'More than one sequence loaded')
 				return
 
 

@@ -33,6 +33,11 @@ NO_CHROME = True
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
+tm = time.time()
+import qshot.loggers as _loggers
+_logger = _loggers.register_logger(_loggers.get_logname(__file__))
+_LOG = _logger.debug
+#print 'TIME LOGGERS', round(time.time()-tm, 3)
 # ------------------------------------------------------------------------------
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
@@ -783,7 +788,8 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
 			import qshot.scratch
-			reload(qshot.scratch)
+##			if 'qshot-dev' in __file__:
+##				reload(qshot.scratch)
 			qshot.scratch.after_shoot_finished(self)
 
 ##		elif what == 'after_shoot_approved':

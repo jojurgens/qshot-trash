@@ -61,6 +61,11 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
 				super(Menu, self).__init__(parent)
+				qth.makeAction(self, 'Qtake...',
+				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
+				                                                     {'called_from': 'shot toolbar'}),
+				               qicons2.film.camera_negative)
+				self.addSeparator()
 ##				qth.makeAction(self, 'Open Shot Folder',
 ##				               lambda *x: parent.signal_open_dir.emit(),
 ##				               qicons2.actions.nounproject_folder_open.getQIcon())
@@ -72,10 +77,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 							       lambda *x: parent.signal_command.emit('rename_shots', {}),
 							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
-				qth.makeAction(self, 'Qtake...',
-				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-				                                                     {'called_from': 'shot toolbar'}),
-				               qicons2.film.camera_negative)
 				qth.makeAction(self, 'Schedule...',
 				               self.show_scedule,
 				               qicons2.view.calendar.getQIcon())
@@ -89,7 +90,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				os.startfile(schedule)
 
 			def show_weekly_output(self):
-				import qshot.apps.sm_weekly_stats.sm_weekly_stats_gui as gui
+				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 				reload(gui)
 				gui.main()
 
