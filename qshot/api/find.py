@@ -108,7 +108,7 @@ def find(entity_type,
 		elif v == NO_VALUE: # 2014-06-22 exclude NO_VALUE args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
-				expressions.append(v)
+			expressions.append(v)
 		else:
 			ARGS[k] = v
 	ARGS.update(kwargs)
@@ -146,6 +146,7 @@ def find(entity_type,
 		for k, v in ARGS.items():
 			if v != -1:
 				if k == 'project':
+					# you fuckmonkey; if id is passed, filter by project_id
 					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 					"""
 					something really isnt working here:
@@ -156,14 +157,36 @@ def find(entity_type,
 					"""
 					QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
 
+					# huh, doing this again?
 					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 
 				elif k in TABLE.columns()\
 				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 					if isinstance(ARGS[k], (list,tuple)):
+						# what he hell is this then
 						QUERY_ARGS['expressions'].append(getattr(TABLE, k).in_(ARGS.pop(k)))
 					else:
-						QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
+						# this part can be nicely extracted
+						instrumented_attribute = getattr(TABLE, k)
+						value = ARGS.pop(k)
+						if value is None:
+							# todo: check properly this is a string/varchar column
+							"""
+							>>> TABLE.dialogue.property.columns[0].type
+							Unicode(length=512)
+							>>> str(TABLE.dialogue.property.columns[0].type)
+							'VARCHAR(512)'
+							>>> TABLE.sched_anim.property.columns[0].type
+							String(length=32)
+							>>> str(TABLE.sched_anim.property.columns[0].type)
+							'VARCHAR(32)'
+							"""
+							QUERY_ARGS['expressions'].append(
+							    m.or_(instrumented_attribute==None,
+							          instrumented_attribute==''))
+						else:
+							QUERY_ARGS['expressions'].append(
+							    instrumented_attribute==value)
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
 
