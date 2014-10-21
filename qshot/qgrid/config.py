@@ -7,6 +7,7 @@ _niceGreenSaturated = (61,81,53)
 
 import qshot.qt.darkscheme as sc
 import qshot.configg.gui as config_gui
+import qshot.configg.colors.dark
 clr = config_gui.look['colors']['grid']
 
 colors = {
@@ -18,7 +19,9 @@ colors = {
     'rowSelected':  clr['rowSelected'],
     'rowDark':     [clr['rowDark'],  clr['rowDark']],
     'rowLight':    [clr['rowDark'], clr['rowLight']],
-    'rowHover':    [clr['rowDark'], clr['rowHover']]
+    'rowHover':    [clr['rowDark'], clr['rowHover']],
+    #'rowHoverLight':    [clr['rowHoverLight'], clr['rowHoverLight']],
+    #'rowHoverDark':    [clr['rowHoverDark'], clr['rowHoverDark']]
 }
 
 delegate_defaults = {'alternatingRowColors': True,

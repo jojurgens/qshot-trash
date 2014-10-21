@@ -102,13 +102,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowSelected':     Color2(COLORS['rowSelected']),
 			  'rowSelectedDark': Color2(COLORS['rowSelected']).hsvChange(200, 0, 10),
 			  'rowHover':        self.colors['rowHover'],
+##			  'rowHoverLight':   self.colors['rowHoverLight'],
+##			  'rowHoverDark':   self.colors['rowHoverDark'],
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
 		      'textDimmed':      QtGui.QColor(175,175,175)
 			}
-		self._CACHED_COLORS['rowSelected_hover'] = self._CACHED_COLORS['rowSelected'].hsvChange(0, 0, 23)
-		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 0, 23)
+		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
+		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
 
 
 	def drawGradient(self, painter, option, index):
@@ -527,18 +529,19 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			self._CACHED_COLORS.update({
 		        'rowLight':        _solan,
 		        'rowDark':         _solan.hsvChange(0, 0, -5),
-		        'rowSelected':     Color2(_solan).hsvChange(0, 30, 0),
-		        'rowSelectedDark': _solan.hsvChange(0, 30, 10),
-		        'rowHover':        _solan.hsvChange(0, 10, 10)
+
+##		        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
+##		        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+		        'rowHover':        _solan.hsvChange(0, 15, -10)
 		    })
 		elif data._columnConfig.columnGroup == 'Editorial':
 			color = Color2((72,63,77))
 			self._CACHED_COLORS.update({
 		        'rowLight':        color,
-		        'rowSelected':     color.hsvChange(0, 15, 0),
-		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-		        'rowHover':        color.hsvChange(0, 15, 10),
-		        'rowDark':         color.hsvChange(0, 0, -5)
+##		        'rowSelected':     color.hsvChange(0, 15, 0),
+##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+		        'rowDark':         color.hsvChange(0, 0, -5),
+		        'rowHover':        color.hsvChange(0, 15, -10)
 		    })
 		elif data._columnConfig.datatype == 'task':
 			color = Color2((69,92,67))
@@ -546,10 +549,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 			self._CACHED_COLORS.update({
 		        'rowLight':        color,
-		        'rowSelected':     color.hsvChange(0, 15, 0),
-		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-		        'rowHover':        color.hsvChange(0, 15, 10),
-		        'rowDark':         color.hsvChange(0, 0, -5)
+		        'rowDark':         color.hsvChange(0, 0, -5),
+##		        'rowSelected':     color.hsvChange(0, 15, 0),
+####		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+##		        'rowHover':        color.hsvChange(0, 15, -10),
 		    })
 
 
@@ -597,7 +600,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			else:
 				backgroundColor = self._CACHED_COLORS['rowSelected']
 				if HOVER:
-					backgroundColor = self._CACHED_COLORS['rowSelected']
+					backgroundColor = self._CACHED_COLORS['rowSelected_hover']
 
 			backgroundColor = backgroundColor
 			self.__colorWhere = 2
@@ -609,7 +612,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				backgroundColor = QtGui.QBrush(QtGui.QColor(60, 60, 60))
 				return fontColor, backgroundColor
 			else:
-				backgroundColor = self._CACHED_COLORS['rowHover']
+				if index.row() % 2==0:
+					backgroundColor = self._CACHED_COLORS['rowHover']
+				else:
+					backgroundColor = self._CACHED_COLORS['rowHover']
 			self.__colorWhere = 8
 
 		# user specified color

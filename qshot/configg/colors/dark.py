@@ -137,6 +137,8 @@ look = sdict(**{
 	        'rowSelected': (61,81,53),
 	        'rowSelectedBlue': (57, 102, 157),
 	        'rowHover':    (36,50,87),
+	        #'rowHoverLight':    (136,1,1),
+	        #'rowHoverDark':    (1,1,187),
 	        'hoverCells':  (62,76,52)
 	    },
 
