@@ -107,7 +107,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
-		      'textDimmed':      QtGui.QColor(175,175,175)
+		      'textDimmed':      QtGui.QColor(175,175,175),
+		      'dialogueFontColor':  QtGui.QColor(245,215,5)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
@@ -505,59 +506,54 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-		#SOLAN_HACK = columnCode.startswith('sched_') or columnCode.startswith('shoot_')
+##		solancolor = Color2((166, 94, 63))
+##		solancolor = Color2((200, 183, 154))
+##		solancolor = Color2((194, 208, 167))
+##		solancolor = Color2((173, 189, 156))
 
-		solancolor = Color2((166, 94, 63))
-		solancolor = Color2((200, 183, 154))
-		solancolor = Color2((194, 208, 167))
-		solancolor = Color2((173, 189, 156))
 
-##		self._CACHED_COLORS = {
-##	      'rowVerticalSelect': Color2(COLORS['rowSelected']).hsvChange(0, 20, 0),
-##	      'rowVerticalSelectDark': Color2(COLORS['rowSelected']).hsvChange(0, 20, 10),
-##	      'rowSelected':     Color2(COLORS['rowSelected']),
-##	      'rowSelectedDark': Color2(COLORS['rowSelected']).hsvChange(200, 0, 10),
-##	      'rowHover':        self.colors['rowHover'],
-##	      'rowDark':         self.colors['rowLight'],
-##	      'rowLight':        self.colors['rowDark']
-##
-##	    }
 		if columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
 		   or columnCode == 'comp_week':
 			_solan = Color2((69, 67, 100))
-			self._CACHED_COLORS.update({
-		        'rowLight':        _solan,
-		        'rowDark':         _solan.hsvChange(0, 0, -5),
-
-##		        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
-##		        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
-		        'rowHover':        _solan.hsvChange(0, 15, -10)
-		    })
+			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
+				self._CACHED_COLORS.update({
+				    'Shot>sm_schedule': True,
+					'rowLight':        _solan,
+					'rowDark':         _solan.hsvChange(0, 0, -5),
+	##		        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
+	##		        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+					'rowHover':        _solan.hsvChange(0, 15, -10)
+				})
 		elif data._columnConfig.columnGroup == 'Editorial':
-			color = Color2((72,63,77))
-			self._CACHED_COLORS.update({
-		        'rowLight':        color,
-##		        'rowSelected':     color.hsvChange(0, 15, 0),
-##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-		        'rowDark':         color.hsvChange(0, 0, -5),
-		        'rowHover':        color.hsvChange(0, 15, -10)
-		    })
+			if 'Shot>editorial' not in self._CACHED_COLORS:
+				color = Color2((72,63,77))
+				self._CACHED_COLORS.update({
+				    'Shot>editorial': True,
+					'rowLight':        color,
+	##		        'rowSelected':     color.hsvChange(0, 15, 0),
+	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
 		elif data._columnConfig.datatype == 'task':
-			color = Color2((69,92,67))
-			color = Color2((54,64,53))
+			if 'task' not in self._CACHED_COLORS:
+				color = Color2((69,92,67))
+				color = Color2((54,64,53))
 
-			self._CACHED_COLORS.update({
-		        'rowLight':        color,
-		        'rowDark':         color.hsvChange(0, 0, -5),
-##		        'rowSelected':     color.hsvChange(0, 15, 0),
-####		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-##		        'rowHover':        color.hsvChange(0, 15, -10),
-		    })
+				self._CACHED_COLORS.update({
+					'rowLight':        color,
+					'rowDark':         color.hsvChange(0, 0, -5),
+	##		        'rowSelected':     color.hsvChange(0, 15, 0),
+	####		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+	##		        'rowHover':        color.hsvChange(0, 15, -10),
+				})
 
 
 		if data.get('textColor'):
 			fontColor = data['textColor'].qcolor
+		elif 'dialogue' in data._columnConfig.code:
+			fontColor = self._CACHED_COLORS['dialogueFontColor']
 		elif 'Shot>' in data._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']
 		else:
