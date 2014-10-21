@@ -74,8 +74,8 @@ class _TaskSummaryMenu_base(object):
 
 	def setup_menu(self, parent_menu=None):
 		step = self.columnConfig.step
-		DATE = step not in ('breakdown', 'xsheet', 'convert')
-		USER = step not in ('breakdown', 'xsheet',  'convert')
+		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
+		USER = DATE
 
 		tm = time.time()
 		self.__debug('')
