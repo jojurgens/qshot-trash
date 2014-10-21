@@ -163,6 +163,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
+
+			('dialogue',       'Dialogue Norwegian',
+		                                   'str',      True,    {'hidden': not SOLAN,
+		                                                         'wordwrap': True}),
+
+			('dialogue_english','Dialogue English',
+		                                   'str',      True,    {'hidden': not SOLAN,
+		                                                         'wordwrap': True}),
 ##		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
 ##		                                                                 'private': not SOLAN2,
 ##		                                                                 'columnGroup': 'Editorial'}),
@@ -175,7 +183,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
-		    version_columns.VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
+		    version_columns.VersionColumn('version_latest',
+		                                  'Latest Version',
+		                                  gridConfig=gridConfig),
 
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
 		                                                         'hidden': True,

@@ -573,6 +573,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	shoot_week         = sq.Column(sq.DateTime)
 	comp_week          = sq.Column(sq.DateTime)
 
+	dialogue           = sq.Column(sq.Unicode(512), nullable=True)
+	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
+
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
 ##	@sq.orm.validates('project')
