@@ -10,7 +10,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
                                'xsheet':    ['urg','rdy','rev','rej','fin','omt','hld'],
-                               'editorial': ['audio_error','edit_error','retime','merge','rev','apr','omt','hld'],
+                               'editorial': ['audio_error','edit_error','retime','merge','tv_crowd','rev','apr','omt','hld'],
                                'shoot':     ['wtg','rdy','ip','apr','fin','omt','hld'],
                                'convert':   ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
@@ -218,7 +218,8 @@ STATUS_CODES_NAMES = [
         ('audio_error','Audio Error'),
         ('edit_error','Edit Error'),
         ('merge', 'Merge Shots'),
-        ('retime','Retime')
+        ('retime','Retime'),
+        ('tv_crowd','Tv/Crowd')
 	]
 
 #-------------------------------------------------------------------------------

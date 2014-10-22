@@ -46,6 +46,8 @@ class Status(sdict):
 			self.icon = _qicons2.actions.kill
 		elif code=='audio_error':
 			self.icon = _qicons2.qshot.audio_error
+		elif code=='tv_crowd':
+			self.icon = _qicons2.qshot.audio_error
 		elif code=='merge':
 			self.icon = _qicons2.qshot.merge_shots
 		elif code=='retime':
@@ -365,7 +367,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 			codes = status.get(step)
 			if not codes:
 				codes = CONFIG.tasks.default.status
-			status_list = map_statuslist(codes)
+			status_list = map_statuslist(codes, step=step)
 
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
@@ -436,7 +438,7 @@ def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really 
 
 
 
-def map_statuslist(status_list, unique=False):
+def map_statuslist(status_list, step='', unique=False):
 	for i, st in enumerate(status_list):
 		if isinstance(st, str) and st in STATUSES and unique:
 			#if unique: # copy existing status to make new unique one
@@ -469,18 +471,17 @@ def map_statuslist(status_list, unique=False):
 	new_range = (100 - 0)
 
 	progresses = []
-	try:
+	if step.lower()=='editorial':
+		# dunno, something haspppens with audio task steps. them not have fin hld etc
+		for i, st in enumerate(status_list):
+			status_list[i].progress = 0
+	else:
 		for i, st in enumerate(status_list[:-2]):
 			progress = (((i - 0) * new_range) / old_range) + 0
-			#print st.weight, progress*-1
-			#st.progress = progress * -1
 			progresses.append(progress * -1)
 		#progresses.reverse()
 		for i, pr in enumerate(progresses):
 			status_list[i].progress = pr
-	except:
-		# dunno, something haspppens with audio task steps. them not have fin hld etc
-		pass
 
 	return status_list
 
