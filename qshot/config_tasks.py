@@ -47,7 +47,7 @@ class Status(sdict):
 		elif code=='audio_error':
 			self.icon = _qicons2.qshot.audio_error
 		elif code=='tv_crowd':
-			self.icon = _qicons2.qshot.audio_error
+			self.icon = _qicons2.qshot.tv_crowd
 		elif code=='merge':
 			self.icon = _qicons2.qshot.merge_shots
 		elif code=='retime':

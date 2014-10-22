@@ -72,6 +72,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('missing_frameranges', 'Missing', 'str',  False,   {'hidden': True}),
 		    #('layer',          '',            'str',  False,   {}),
 		    ('_render_passes', 'Render Passes','str',  False,   {'hidden': True}),
+		    ('_errors',        'Render Errors','str',  False,   {'hidden': True,
+		                                                         'private': 'qshot-dev' not in __file__}),
 		    #('equal_length',  'Equal Length', 'str',  False,   {'hidden': True}),
 		    #('overshoot',     'Overshoot',    'str',  False,   {'hidden': True}),
 		    ('audio_offset',   '',             'int',  True,   {'wordwrap': True, 'hidden': True}),

@@ -162,6 +162,14 @@ def moviedrop(startfile=True):
 
 MODULES = {}
 
+
+# api functions
+def find(*args, **kwargs):
+	import qshot.api.find as api_find
+	kwargs['return2'] = True
+	return api_find.find(*args, **kwargs)
+
+
 def _get_page_module(page_type, projectname, what):
 	import imp
 	page_type = page_type.lower()
