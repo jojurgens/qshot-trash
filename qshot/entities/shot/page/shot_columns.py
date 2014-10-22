@@ -56,10 +56,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     True,    {'hidden': not DEV,
+			('old_name',     '',           'str',     True,    {'hidden': True,
 		                                                        'private': not SOLAN2,
-		                                                         'multiEdit': False,
-		                                                         'columnGroup': 'Main'}),
+		                                                        'multiEdit': False,
+		                                                        'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,
@@ -76,12 +76,78 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': True,
+##		    qgrid.StatusColumn(gridConfig = gridConfig,
+##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
+##		                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
+
+
+
+##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
+##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+
+
+##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
+##		                                                         'private': projectname!='solan2_animatic2',
+##				                                                 'width':50,
+##		                                                         'showTooltip': True,
+##				                                                 'cellDelegateClass': PriorityColorDelegate}),
+		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
+			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
+		                                                         'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
+			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
+			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
+
+			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
+			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
+		    ('rotate',        '',              'int',  True,    {'hidden': True,
+		                                                         'private': not SOLAN2,
+		                                                         'cellClass': qgrid.HideZeroCell,
+		                                                         'columnGroup': 'Editorial'}),
+##			('fps',           '',          'int',      False,   {'align': 'right',
+##		                                                         'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
+		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
+		                                                         'hidden':True,
+		                                                         'showTooltip': True,
+		                                                         'columnGroup': 'Editorial'}),
+		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
+		                                                         'columnGroup': 'Editorial'}),
+
+			('dialogue',       'Dialogue Norwegian',
+		                                   'str',      True,    {'hidden': not SOLAN,
+		                                                         #'html': True,
+		                                                         #'htmlPrepend': '<font-color=red>',
+		                                                         #'htmlAppend': '<font-color=red>',
+		                                                         'wordwrap': True}),
+
+			('dialogue_english','Dialogue English',
+		                                   'str',      True,    {'hidden': not SOLAN,
+		                                                         'wordwrap': True}),
+##		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
+##		                                                                 'private': not SOLAN2,
+##		                                                                 'columnGroup': 'Editorial'}),
+
+##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
+##		                                                         'private': 'solan2_animatic2' not in projectname,
+##		                                                         'width':250,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True}),
+
+
+# SOLAN SCHEDULE
+		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': False,
 		                                                          'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule'}),
-		    ('sched_date',    'Shoot Date', 'datetime', True,    {'wordwrap': True,
+		    ('sched_date',    'Shoot Date', 'datetime', True,    {'wordwrap': False,
 		                                                          'cellClass':task_cell.TaskDateCell2,
-		                                                          'hidden': True,
+		                                                          'hidden': False,
 		                                                          'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule',
 		                                                          'width':80}),
@@ -120,72 +186,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##			('sched_dop',       'Dop',       'str',    True,    {'hidden': not SOLAN2, 'private': not SOLAN2,
 ##		                                                        'columnGroup': 'Solan Schedule'}),
 
-##		    qgrid.StatusColumn(gridConfig = gridConfig,
-##		                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
-##		                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
 
-
-
-##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
-##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
-##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-
-
-##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
-##		                                                         'private': projectname!='solan2_animatic2',
-##				                                                 'width':50,
-##		                                                         'showTooltip': True,
-##				                                                 'cellDelegateClass': PriorityColorDelegate}),
-		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
-			('seconds',       'Seconds',   'str',      False,   {'hidden': not _MAYA,
-		                                                         'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
-			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-
-			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-		    ('rotate',        '',              'int',  True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
-		                                                         'cellClass': qgrid.HideZeroCell,
-		                                                         'columnGroup': 'Editorial'}),
-##			('fps',           '',          'int',      False,   {'align': 'right',
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Editorial'}),
-		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
-		                                                         'hidden':True,
-		                                                         'showTooltip': True,
-		                                                         'columnGroup': 'Editorial'}),
-		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
-		                                                         'columnGroup': 'Editorial'}),
-
-			('dialogue',       'Dialogue Norwegian',
-		                                   'str',      True,    {'hidden': not SOLAN,
-		                                                         'wordwrap': True}),
-
-			('dialogue_english','Dialogue English',
-		                                   'str',      True,    {'hidden': not SOLAN,
-		                                                         'wordwrap': True}),
-##		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
-##		                                                                 'private': not SOLAN2,
-##		                                                                 'columnGroup': 'Editorial'}),
-
-##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
-##		                                                         'private': 'solan2_animatic2' not in projectname,
-##		                                                         'width':250,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
-		    version_columns.VersionColumn('version_latest',
-		                                  'Latest Version',
-		                                  gridConfig=gridConfig),
 
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
 		                                                         'hidden': True,
@@ -209,14 +213,19 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'showTooltip': True}),
 
 			('location',       '',         'str',      True,    {'hidden': not SOLAN,
+		                                                         'wordwrap': SOLAN,
 		                                                         'multiEdit': False}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN,
+		                                                         'wordwrap': True,
 		                                                         'multiEdit': False}),
+		    version_columns.VersionColumn('version_latest',
+		                                  'Latest Version',
+		                                  gridConfig=gridConfig),
 ##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
-		for code in ('sm_puppet_count sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
+		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim sm_passes '
 		             'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 		             'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
@@ -259,15 +268,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
 
-	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'comp_week': 49, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'has_dialogue': 27,
-		                    'version_latest': 206, 'edit_out': 50, 'task:vfx': 27, 'sm_moco': 62, 'rotate': 50, 'task:comp': 27,
-		                    'sm_notes': 147, 'id': 51, 'task:cleanup': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 155,
-		                    'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 62, 'sm_camera': 86, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 107,
-		                    'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51,
-		                    'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 67, 'updated_at': 10, 'sm_puppet': 100, 'shoot_started': 80, 'sm_set': 97, 'sched_unit': 27,
-		                    'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 63, 'sequence_id': 50, 'shoot_week': 47, 'shotgroup_id': 50, 'created_by_str': 45, 'project_id':
-		                    50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 88, 'time_of_day': 59,
-		                    'task:shoot': 75, 'vfx_mattepainting': 50, '_color': 50, 'sm_rig': 92, 'vfx_setextension': 50, 'cut_in': 41, 'cut_out': 50, 'audio': 250},
+	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
+		                                     'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
+		                                     'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
+		                                     'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
+		                                     'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
+		                                     'cut_out': 50, 'audio': 125, 'rotate': 50},
+
 	            'columns_hide': {},
 		        'tooltips': {
 		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
