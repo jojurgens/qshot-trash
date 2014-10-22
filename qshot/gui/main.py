@@ -188,7 +188,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setStyleSheet('font-weight:bold')
 
 		# window things
-		self.setWindowTitle('qShot %s' % qshot.__version_string__.replace('_', ' '))
+		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
 
 		# select what to show initially
 		self.project = None

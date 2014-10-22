@@ -40,7 +40,7 @@ class BaseMenu(QtGui.QMenu):
 		#palette = QtGui.QPalette()
 
 		# get current palette's background color
-		scheme.applyMenuPalette(self)
+		#scheme.applyMenuPalette(self)
 ##		try:
 ##			bg = self.palette().background().color()
 ##			brush = QtGui.QBrush(QtGui.QColor(1,256,bg.blue()))

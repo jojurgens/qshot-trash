@@ -220,11 +220,12 @@ class TaskFilterRow(QtGui.QWidget):
 					self.code = name
 					self.icon = qicons2.arrow.thin_right_8
 					self.checkBox = False
-			statuses.insert(0, Bobby('Not started'))
-			statuses.insert(1, Bobby('Working'))
-			statuses.insert(2, Bobby('Approval'))
-			statuses.insert(3, Bobby('Not Final'))
-			statuses.insert(4, '')
+			if step not in ('xsheet','editorial','shoot','convert'):
+				statuses.insert(0, Bobby('Not started'))
+				statuses.insert(1, Bobby('Working'))
+				statuses.insert(2, Bobby('Approval'))
+				statuses.insert(3, Bobby('Not Final'))
+				statuses.insert(4, '')
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')

@@ -409,9 +409,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 def groupingMenu_addItems(self):
 
 	if not self.columnsOnly:
-		makeAction(self, 'Expand All', lambda x: self.sig_expandGroups.emit())
-		makeAction(self, 'Collapse All', lambda x: self.sig_collapseGroups.emit())
-		makeAction(self, 'Turn off Grouping', lambda x: self.sig_setGroupingOff.emit())
+		makeAction(self, 'Expand All',        lambda *x: self.sig_expandGroups.emit())
+		makeAction(self, 'Collapse All',      lambda *x: self.sig_collapseGroups.emit())
+		makeAction(self, 'Turn off Grouping', lambda *x: self.sig_setGroupingOff.emit())
 		self.addSeparator()
 
 	self.aboutToShow.connect(self.onShow)
