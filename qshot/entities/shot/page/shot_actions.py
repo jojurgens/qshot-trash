@@ -104,6 +104,19 @@ def _create_take_action(menu):
                 icon = qicons2.actions.undo_grey_16)
 	menu.addSeparator()
 
+	def scan_versions(menu):
+		import qshot.gui.misc
+		qshot.gui.misc.scan_versions(menu.selected, 'comp')
+		menu.signal_show_message.emit('info', 'Searching',
+	                    ('Searching for renders. \n'
+	                     'Refresh the shotlist when the command window closes'))
+
+	qth.makeAction(menu, 'Search for Comp Versions',
+	                lambda *x: scan_versions(menu),
+	                qicons2.actions.search)
+	menu.addSeparator()
+
+
 	qth.makeAction(menu, 'Approve Shoot',
 	               lambda *x: emit_command('approve_shoot_command'),
 	               qicons2.shotgun.apr)
