@@ -58,3 +58,31 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			if not hasattr(box.content, '_shit_has_been_selected_hack'):
 				box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
+
+	def get_info(self):
+		if not self.ENTITY_LIST2:
+			return ''
+		count_all = len(self.ENTITY_LIST2)
+		slected = self.get_selected_entities()
+		count_selected = len(slected)
+
+		totalsize = 0
+		if count_selected and count_all!=count_selected:
+			text = '%i/%s versions' % (count_selected, count_all)
+			for v in slected:
+				if v['size']:
+					totalsize += v['size']
+
+		elif self.ENTITY_LIST2:
+			text = '%i version%s' % (count_all, ('','s')[count_all>1])
+			for v in self.ENTITY_LIST2:
+				if v['size']:
+					totalsize += v['size']
+		else:
+			text = ''
+
+		if count_all and totalsize == 0:
+			text += ' - 0 kb'
+		elif totalsize:
+			text += ' - '+int(pathstr.size_pretty('', totalsize))
+		return text
