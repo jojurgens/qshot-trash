@@ -63,9 +63,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                icon = qicons2.qshot.processing)
 		self.makeAction('Move to Server',
 		                self.move_to_server,
-		                icon = qicons.actions)
+		                icon = qicons.actions.move_files)
+		self.makeAction('Compare Local/Server',
+		                self.beyond_compare,
+		                icon = qicons.apps.beyond_compare)
 		self.addSeparator()
 
+	def beyond_compare(self):
+		take = self.first.sourcedata
+		import qshot.programs.dragon.move_takes as move_takes
+		reload(move_takes)
+		move_takes.beyond_compare(take['projectname'],'',
+		                          take['shotname'],
+		                          take['machine'])
 
 
 	def jump_to_shotlist(self, *x):
