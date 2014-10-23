@@ -505,7 +505,7 @@ def save_versions(projectdir,
 				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion':
-			if 'anim1' in versions[0].code:
+			if 'anim1' in versions[0].code or step=='comp':
 				versions[0].master = True
 		else:
 			versions[0].master = True # hnggggh, takes
