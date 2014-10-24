@@ -316,13 +316,8 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 		                                                self.query, linked['Task'])
-##			else:
-##				import qshot.sql.DECREPATED_find.find_tasks as f
-##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-##				                                            self.query, linked['Task'])
 		else:
 			raise NotImplementedError('tasks only')
 

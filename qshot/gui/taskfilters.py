@@ -44,18 +44,6 @@ class TaskFilters(QtGui.QWidget):
 	def build(self):
 		self.__debug('')
 		self.users_per_step = self._get_things_from_db()
-##		all_users = []
-##		for step_users in self.users_per_step.values():
-##			for usr in step_users:
-##				if usr['name'] not in [x['name'] for x in all_users]:
-##					all_users.append(usr)
-##		all_users = sorted(all_users, key=lambda x:x['name'])
-##
-##		row = TaskFilterRow(self, 'All', '', self.projectname,
-##			                users = all_users,
-##			                useBoringCombo = self.useBoringCombo)
-##		self.layout().addWidget(row)
-##		self.rows['all'] = row
 
 		for step in self.steps:
 			if self.projectname=='solan2' and step=='animatic':
@@ -69,10 +57,10 @@ class TaskFilters(QtGui.QWidget):
 			row.task_filters_changed.connect(self._emit_changed)
 			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			self.matchOptions = MatchOptions(self)
-			self.layout().addWidget(self.matchOptions)
-			self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+		# add match options - all/any, is/is_not
+		self.matchOptions = MatchOptions(self)
+		self.layout().addWidget(self.matchOptions)
+		self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
 
 	def set_values(self, step, user, status):
 		row = self.rows[step]
@@ -100,12 +88,10 @@ class TaskFilters(QtGui.QWidget):
 		self.__debug('')
 		values = []
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
-			comparision = self.matchOptions.combo_comparison.currentText()
-			comparision = ['is_not','is'][comparision=='Status is']
-		else:
-			comparision = 'is'
+		# all/any, is/is_not
+		operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
+		comparision = self.matchOptions.combo_comparison.currentText()
+		comparision = ['is_not','is'][comparision=='Status is']
 
 		conditions = []
 		for step, row in self.rows.items():
@@ -180,15 +166,12 @@ class TaskFilterRow(QtGui.QWidget):
 
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
-##		if step:
+
 		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
 		self.icon.setPixmap(img)
 		self.layout.addWidget(self.icon)
 
-##		if step:
 		self.label = QtGui.QLabel('%s '%step.capitalize())
-##		else:
-##			self.label = QtGui.QLabel('All')
 		self.label.setFixedSize(41, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 		self.layout.addWidget(self.label)
@@ -204,28 +187,24 @@ class TaskFilterRow(QtGui.QWidget):
 			self.status_combo.finishedEditing.connect(
 			    lambda thing: self._on_something_selected('user', thing))
 
-		#enabled = len(self.users) > 0  # hmm, tasks with status but no users
-		#self.setEnabled(enabled)
-
 
 	def _add_status_combo(self, step):
 		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
 		statuses = statuses[:]
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			class Bobby:
-				def __init__(self, name):
-					self.name = name
-					self.code = name
-					self.icon = qicons2.arrow.thin_right_8
-					self.checkBox = False
-			if step not in ('xsheet','editorial','shoot','convert'):
-				statuses.insert(0, Bobby('Not started'))
-				statuses.insert(1, Bobby('Working'))
-				statuses.insert(2, Bobby('Approval'))
-				statuses.insert(3, Bobby('Not Final'))
-				statuses.insert(4, '')
+		class Bobby:
+			def __init__(self, name):
+				self.name = name
+				self.code = name
+				self.icon = qicons2.arrow.thin_right_8
+				self.checkBox = False
+		if step not in ('xsheet','editorial','shoot','convert'):
+			statuses.insert(0, Bobby('Not started'))
+			statuses.insert(1, Bobby('Working'))
+			statuses.insert(2, Bobby('Approval'))
+			statuses.insert(3, Bobby('Not Final'))
+			statuses.insert(4, '')
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -295,8 +274,6 @@ class MatchOptions(QtGui.QWidget):
 		self.combo_comparison.addItem('Status is')
 		self.combo_comparison.addItem('Status is not')
 		self.horizontalLayout_2.addWidget(self.combo_comparison)
-##		spacerItem = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-##		self.horizontalLayout_2.addItem(spacerItem)
 
 		self.rb_match_all.setToolTip("Find shots matching ALL the selected statuses")
 		self.rb_match_all.setStatusTip("Find shots matching ALL the selected statuses")
@@ -315,4 +292,3 @@ if __name__ == '__main__':
 	from qshot.qgrid._dependencies.window2 import launch
 	launch(TaskFilters, None, entity_type='Shot', steps=None,
 	       projectname='pelle2', dark=True, useBoringCombo=True)
-	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()
