@@ -461,7 +461,7 @@ class CreateTakeGui(window2.MainWindow):
 		    lens     = qth.getValue(gui.f_lens),
 		    camera   = qth.getValue(gui.f_camera),
 		    shutter  = qth.getValue(gui.f_shutter),
-		    iso       = qth.getValue(gui.f_iso),
+		    iso      = qth.getValue(gui.f_iso),
 		    aperture = qth.getValue(gui.f_aperture),
 		    comment  = qth.getValue(gui.f_comment),
 		    animator = qth.getValue(gui.f_animator),
