@@ -38,7 +38,7 @@ class DatabaseError(BaseException):
 # debug and beta settings
 
 database = 'mysql' # decrepate
-IS_DEV = False
+IS_DEV = 'qshot-dev' in __file__
 IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
 
@@ -52,10 +52,9 @@ LOCATE = False
 DECREPATE_OLD_FIND = True
 ##DECREPATE_OLD_FIND___ensure_it_works = True
 
-TAKE_STATUS_SAVE = True
-DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
+#TAKE_STATUS_SAVE = True
 NEW_STYLE_STATUSES = False
-MORE_TASKFILTERS_OPTIONS = True
+#MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()

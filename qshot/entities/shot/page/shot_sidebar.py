@@ -69,9 +69,6 @@ class SideBar(sidebar.SideBar):
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
 		if len(box_order) != len(boxes):
 			box_order = boxes.keys()
-##		for box in boxes.keys():
-##			if box not in box_order:
-##				box_order.insert(0, box)
 
 		for code in box_order:
 			if code in boxes:
@@ -84,11 +81,6 @@ class SideBar(sidebar.SideBar):
 
 		if self.config_page['project']['code'] == 'solan2':
 			quickfilters = self.boxes['quickfilters'].get_saved_settings()
-			quickfilters
-
-##	def get_saved_settings(self):
-##		settings = super(SideBar, self).get_saved_settings()
-##		return settings
 
 
 	def _add_box(self, code, title):
@@ -144,16 +136,6 @@ class SideBar(sidebar.SideBar):
 			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
-
-##	def magickLINKSclickeddd(self, url):
-##		self.boxes['seqlist'].content.clearSelection()
-##		self.boxes['sm_misc'].clear_selection(blockSignals=True)
-##		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
-##		self.boxes['tasks'].content.clear_selection(blockSignals=True)
-##
-##		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
-##		if url!='date_search':
-##			self._emit_filters_changed()
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.boxes['tasks'].set_values('shoot', None, status)
@@ -515,16 +497,6 @@ class Box_SolanMisc(Box_Solan):
 		row.label.setMinimumWidth(50)
 		row.label.setMaximumWidth(50)
 
-##		if os.getenv('USERNAME') in ('carl','hugo'):
-##			self.mainLayout.addWidget(Separator())
-##			for code, label, data in [
-##			    ('sm_breakdown_status',
-##			                     'Breakdown',   ['same', 'reject', 'missing']),
-##			    ('sm_anm_source','Animatic',    ['2', '3', '4'])]:
-##				combo = self._build_comboBox(data)
-##				setattr(self, 'f_'+code, combo)
-##				self._add_label_widget_pair(label, combo)
-
 
 	def get_filters(self, ID=None):
 		from qshot.qt.qthelpers import getValue
@@ -536,11 +508,6 @@ class Box_SolanMisc(Box_Solan):
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)]
 		}
-##		if os.getenv('USERNAME') in ('carl','hugo'):
-##			values.update({
-##			    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
-##			    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
-##			})
 
 		entries = []
 		url = []
@@ -642,8 +609,6 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 	def get_filters(self, ID=None):
-##		import qshot.gui.scratch as scratch
-##		return scratch.shot_solan_vfx_filters(self, ID)
 		comparision = self.gui.combo_comparison.currentText()
 		match_how = 'all'
 		if self.gui.rb_match_any.isChecked():
@@ -714,19 +679,7 @@ class Box_QubeFilters(sidebar.Box):
 		Frame = QtGui.QFrame()
 		self.mainLayout.addWidget(Frame)
 		ui = v_ui.Ui_Frame()
-		ui.setupUi(Frame)
-
-
-##import qshot.qgrid.simpleGrid as simpleGrid
-##class NewThang(simpleGrid.View):
-##	entitylist_selection_changed = QtCore.Signal()
-##
-##	def fill(self, sequences):
-##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
-##
-##	def selectionChanged(self, *x):
-##		x
-
+		ui.setupUi(Frame
 
 def setupView(parent):
 	model = simpleGrid.Model(parent)
@@ -747,10 +700,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
-##		self.entitylist_selection_changed.connect(self._on_selection_changed)
-
-##	def _on_selection_changed(self, selection):
-##		self.signal_box2_is_dirty.emit(len(selection)>0)
 
 	def fill(self, sequences):
 		self.clear()
@@ -872,7 +821,6 @@ class DateEdit(QtGui.QDateEdit):
 		super(DateEdit, self).mousePressEvent(event)
 		self.setEnabled(True)
 
-
 	def setEnabled(self, state):
 		if label.today:
 			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
@@ -964,17 +912,6 @@ class SolanQuickLinks(sidebar_box2.Box):
 			self.status.extend(['apr','fin'])
 		self.signal_change_task_status.emit(self.status, False)
 
-	#def _set_taskfilters(self, what):
-
-
-##	def _on_status_changed(self, *x):
-##		self.status = []
-##		if self.status_ip.isChecked():
-##			self.status = ['ip']
-##		if self.status_apr_fin.isChecked():
-##			self.status.extend(['apr','fin'])
-##		self.signal_box2_changed.emit(object)
-
 
 	def _biild_unit_combo(self):
 		unitLabel = QtGui.QLabel('Unit')
@@ -1062,8 +999,6 @@ class SolanQuickLinks(sidebar_box2.Box):
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
 		if self.unitCombo.currentIndex():
 			filters.append(['sched_unit', 'is', self.unitCombo.currentIndex()])
-##		if self.status:
-##			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
 		return filters
 
 

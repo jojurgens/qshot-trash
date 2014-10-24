@@ -93,22 +93,6 @@ def __GLOBALS(): pass
 NO_VALUE = -666.12345
 NO_VALUE_WHY = NO_VALUE
 
-# STARTUP PATHS
-##try:
-##	import qconfig.environment as qenv
-##except:
-##	_sys.path.append(rootdir_qscripts)
-##	_sys.path.append(rootdir_qscripts+'/packages')
-##	try:
-##		# temp git hack
-##		import qconfig.environment as qenv
-##	except:
-##		if _os.path.exists(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts'):
-##			_sys.path.append(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts')
-##		else:
-##			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
-##		import qconfig.environment as qenv
-
 def __IMPORTS_AND_FUNCTIONS(): pass
 
 try:
@@ -130,21 +114,17 @@ try:
 except:
 	pass
 
-##if not any(['external/sqlalchemy' in x.replace('\\','/') for x in _sys.path]):
-##	if os.name=='nt':
-##		sys.path.insert(0, (ROOT_EXTERNAL+'/sqlalchemy').replace('/','\\'))
-##	else:
-##		sys.path.insert(0, (ROOT_EXTERNAL+'/sqlalchemy'))
-
 # ------------------------------------------------------------------------------
 
 def playlist():
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()
 
+
 def playblast():
 	import qshot.programs.maya.playblast_gui
 	qshot.programs.maya.playblast_gui.PlayblastGui()
+
 
 def qshot():
 	if 'maya' in _sys.executable:
@@ -152,6 +132,7 @@ def qshot():
 		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
 	gui.main.main()
+
 
 def moviedrop(startfile=True):
 	import qshot.apps.export_movie.gui as gui
@@ -206,16 +187,6 @@ def get_environment():
 	import MySQLdb
 	import sqlalchemy
 	import database_config
-
-##	try:
-##		sys.path.insert(0, shitdir)
-##		import launch
-##		env = launch.get_versions(return_all=True)
-##		import pprint
-##		env = pprint.pformat(env)
-##		sys.path.pop(0)
-##	except Exception as err:
-##		env = str(err)
 
 	syspath = sorted([p for p in sys.path if 'python26' not in p.lower()])
 	syspath = '\n'.join(syspath)

@@ -27,21 +27,6 @@ from qshot.configg.gui import scheme
 _LOGNAME = 'qgui.entity_tabs'
 
 
-##class _TearoffParentWidget(QtGui.QWidget):
-##	"""Widget that contains a QTabWidget, with a tearoff icon/button in
-##	the far right end of the tab bar area. The icon is implemented in the
-##	parent widget's paintEvent, rather than in the TabWidget itself,
-##	because mouseEvents won't work when TabWidget s set to documentMode"""
-##	def __init__(self, parent, *args, **kwargs):
-##		#self._default_parent = parent
-##		self._window = None
-##		self._is_torn_off = False
-##		self._icon = qicons.gui.open_in_new_window.getQPixmap()
-##		super(_TearoffParentWidget, self).__init__(parent)
-
-
-
-
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
 
@@ -614,13 +599,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
-
 		self.content.build()
-##		self.setContentsMargins(0,0,0,0)
-##		self.content.widget.setContentsMargins(0,0,0,0)
-##		self.content.widget.layout().setContentsMargins(0,0,0,0)
-##		self.setStyleSheet('background-color:blue')
-##		self.content.widget.setStyleSheet('background-color:red')
 
 	def load(self, data):
 		#filters = ['id', 'is', [d['id'] for d in data]]
@@ -950,7 +929,6 @@ class ShotCardTab(EntityTab):
 
 	def build(self):
 		class ShotcardToolbar(QtGui.QFrame):
-			signal_print = QtCore.pyqtSignal()
 			signal_tear_off = QtCore.pyqtSignal()
 			signal_open_in_browser = QtCore.pyqtSignal()
 
@@ -962,19 +940,12 @@ class ShotCardTab(EntityTab):
 				self.setContentsMargins(0,0,0,0)
 				self.setMaximumWidth(30)
 
-
-##				butt1 = FlatHoverButt(self, width=25)
-##				butt1.clicked[bool].connect(lambda x: self.signal_print.emit())
-##				butt1.setIcon(qicons2.actions.printer.getQIcon())
-##				lay.addWidget(butt1)
-
 				butt3 = FlatHoverButt(self, width=25)
 				butt3.clicked[bool].connect(lambda x: self.signal_open_in_browser.emit())
 				butt3.setIcon(qicons2.apps.chrome.getQIcon())
 				lay.addWidget(butt3)
 
 				butt2 = FlatHoverButt(self, width=25)
-##				butt1.clicked[bool].connect(lambda x: self.signal_tear_off.emit())
 				butt2.setIcon(qicons2.gui.open_in_new_window.getQIcon())
 				lay.addWidget(butt2)
 				butt2.hide()
@@ -989,9 +960,6 @@ class ShotCardTab(EntityTab):
 		mainLayout.addWidget(widget)
 		layout = QtGui.QHBoxLayout()
 		widget.setLayout(layout)
-		#layout.setMargin(0)
-		#self.setLayout(layout)
-		#self.setContentsMargins(0,0,0,0)
 
 		from qshot.qt.QtWebKit import QWebView
 		self.content = QWebView(self)
@@ -999,11 +967,8 @@ class ShotCardTab(EntityTab):
 		layout.addWidget(self.content)
 		layout.addWidget(self.toolbar)
 
-		self.toolbar.signal_print.connect(self.print_page)
 		self.toolbar.signal_tear_off.connect(self.tear_off)
 		self.toolbar.signal_open_in_browser.connect(self.open_in_browser)
-
-		#self.content.widget.setContentsMargins(0,0,0,0)
 
 	def load(self, data, dark_background=True):
 		self.data = data
@@ -1033,16 +998,6 @@ class ShotCardTab(EntityTab):
 
 	def tear_off(self, *x):
 		pass
-
-	def print_page(self):
-		#html = self.content.html()
-		#page = Path().tempfile(suffix='.html')
-		#self.preview = QtGui.QPrintPreviewDialog(self.content)
-		#self.preview.exec_()
-		printer = QtGui.QPrinter(QtGui.QPrinter.HighResolution)
-		#printer.setOutputFormat(QtGui.QPrinter.PdfFormat)
-		#printer.setOutputFileName("out.pdf")
-		self.content.print_( printer )
 
 	def open_in_browser(self):
 		html = self.get_html(self.data, dark_background=False)
@@ -1138,7 +1093,6 @@ class ProjectFileSizes(QtGui.QWidget):
 		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def clear(self):
-		#self.webView.setHtml('')
 		self.webView.setUrl(QtCore.QUrl(
 			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
 
