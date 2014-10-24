@@ -250,8 +250,6 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.gui.f_content.show()
 	self.gui.f_subject.show()
 
-##	if CONFIG.process_events:
-##		QtGui.QApplication.processEvents() #
 	self.gui.f_content._autoFitHeight = True # wtf
 	self.gui.f_content.fitHeight()
 	self.gui.f_content.blockSignals(False)
@@ -591,9 +589,6 @@ def add_reply(self):
 	self.NOTEEDIT_set_mode('add_reply', True)
 	scroll = self.verticalScrollBar()
 	self.gui.add_reply_textedit.setPlainText('')
-	#scroll.setValue(2222)
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 
 
@@ -616,8 +611,6 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()

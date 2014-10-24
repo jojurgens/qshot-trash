@@ -1040,11 +1040,6 @@ class EntityPage(object):
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
-			if CONFIG.process_events:
-				self.__debug('EntityPage.clear > processEvents start')
-				QtGui.QApplication.processEvents() #
-				self.__error('EntityPage.clear > processEvents done')
-
 			if self.config_page['main_area_tabs_for_fucks_sake'] \
 			   and hasattr(self.tab_details, 'entity_page'):
 				self.tab_details.entity_page.clear()

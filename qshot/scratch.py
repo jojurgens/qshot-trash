@@ -360,7 +360,6 @@ def load_takes(self, projectname, filters, step, load_id):
 	    #'count takes':     result_takes['count'],
 	    'load_grid':       round(__tm_load_shot,3),
 	    'inject_versions': round(__tm_inject,3),
-	    #'process_events':  round(__tm_processEvents,3)
 	}
 
 

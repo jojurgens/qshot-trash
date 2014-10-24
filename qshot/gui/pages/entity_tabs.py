@@ -621,12 +621,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
-		if CONFIG.process_events:
-			self.__debug('%s > processEvents start'%self._WIDGETNAMEX)
-			QtGui.QApplication.processEvents() #
-			self.__debug('%s > processEvents done'%self._WIDGETNAMEX)
-
-
 
 
 # dont need this class

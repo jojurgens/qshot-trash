@@ -384,10 +384,6 @@ class Grid(object):
 			# clear grids. If loading incrementallly in the future, this may not
 			# be desired
 			self.DADDY.clear()
-			if CONFIG.process_events:
-				self.__error('EntityPage.clear > processEvents start')
-				QtGui.QApplication.processEvents() #
-				self.__error('EntityPage.clear > processEvents done')
 			self.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
@@ -772,7 +768,7 @@ class Grid(object):
 			if load_id and load_id != self.LOAD_ID:
 				print 'load_id mismatch 3930'
 
-			if CONFIG.VIEW_GROUPING and key=='version_latest':
+			if key=='version_latest':
 				# grouping trouble #4934
 				cell.inject(data.get(e['id'], []))
 			elif e['entity_type'] == 'Take':

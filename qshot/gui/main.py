@@ -598,8 +598,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
 
 
 	def closeEvent(self, event):
