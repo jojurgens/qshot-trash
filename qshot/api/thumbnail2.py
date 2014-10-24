@@ -187,7 +187,11 @@ def refresh_thumbnails_command(entity_type, entities, fit=None, rotate=None):
 	else:
 		refresh_thumbnails2(**args)
 
+# check:
+"""
+q046.0_s004.0_anim1_t1
 
+"""
 if __name__=='__main__':
 	if len(sys.argv)>1:
 		if sys.argv[1] == 'refresh_thumbnails2':

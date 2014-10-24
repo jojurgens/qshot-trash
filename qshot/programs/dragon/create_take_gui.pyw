@@ -457,18 +457,18 @@ class CreateTakeGui(window2.MainWindow):
 			take_commands.set_take_status(take, status, widget=self)
 			status = status.code
 
+		args = dict(
+		    lens     = qth.getValue(gui.f_lens),
+		    camera   = qth.getValue(gui.f_camera),
+		    shutter  = qth.getValue(gui.f_shutter),
+		    iso       = qth.getValue(gui.f_iso),
+		    aperture = qth.getValue(gui.f_aperture),
+		    comment  = qth.getValue(gui.f_comment),
+		    animator = qth.getValue(gui.f_animator),
+		    lighting_camera  = qth.getValue(gui.f_lighting_camera),
+		    camera_assistant = qth.getValue(gui.f_camera_assistant))
 		import qshot.api.take as api_take
-		api_take.update(take,
-		                #status   = status,
-		                lens     = qth.getValue(gui.f_lens),
-		                camera   = qth.getValue(gui.f_camera),
-		                aperture = qth.getValue(gui.f_aperture),
-		                comment  = qth.getValue(gui.f_comment),
-		                animator = qth.getValue(gui.f_animator),
-		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
-		                camera_assistant = qth.getValue(gui.f_camera_assistant),
-		                #return_changes = True,
-		                commit=True)
+		api_take.update(take, commit=True, **args)
 		self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
