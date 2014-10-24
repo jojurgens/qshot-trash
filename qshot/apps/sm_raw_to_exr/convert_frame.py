@@ -69,7 +69,7 @@ def cr2_to_dng(raw, dest_dng, output_dng):
 	print 'Move'
 	print '     ',output_dng
 	print '     ',dest_dng
-	output_dng.rename(dest_dng, remove_existing=True)
+	#output_dng.rename(dest_dng, remove_existing=True)
 	#files_dng.append(dest_dng)
 	#print round(time.time()-tm, 3)
 

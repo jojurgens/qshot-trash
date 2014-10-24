@@ -85,7 +85,6 @@ _LOGNAME = loggers.get_logname(__file__)
 
 print 'imported modules: ', round(time.time()-tm, 3)
 
-
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)

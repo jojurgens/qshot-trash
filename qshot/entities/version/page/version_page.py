@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 from qshot.loggers import get_logname, register_logger
@@ -84,5 +85,5 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if count_all and totalsize == 0:
 			text += ' - 0 kb'
 		elif totalsize:
-			text += ' - '+int(pathstr.size_pretty('', totalsize))
+			text += ' - '+pathstr.size_pretty('', totalsize)
 		return text

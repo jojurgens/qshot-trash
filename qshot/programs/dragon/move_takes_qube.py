@@ -11,36 +11,20 @@ except:
 def submit_move_job(shotname):
 	range_str = '1-%i' % take['length_real']
 	args = {
-		    'name': str('solan2: convert '+take['code']),
-		    'agenda':    qb.genchunks(1, range_str),
-		    'agenda_timeout': 60,
-		    'retrysubjob':    5,
-		    'retrywork':      5,
-		    'cpus':          36,
-		    'prototype':     'cmdrange',
-		    'priority':      20,
+		    'name': str('Solan2 move '+shotname),
+		    'cpus':          1,
+		    'prototype':     'cmdline',
+		    'priority':      666,
 		    'prod_show':     'solan2',
-		    'label':         UUID,
-		    'hosts':         HOSTS,
-	        #'hosts': 'rb25,Stasjon78',
+	        'group':         'sm',
 		    'reservations':  'host.processors=1+',
 		    'package' : {
-		        'cmdline':        str(CONVERT_FRAME_SCRIPT + ' ' + frame_path),
-		        'prototype':     'cmdrange',
-		        'instances':       36,
-		        'priority':        30,
-		        'padding':         4,
-		        'range':          range_str,
-		        'regex_highlights': r'^\b(EXR)',
-		        'regex_outputPaths': r'Converting to (.*)'
-		        },
-		    'env': {
-		        'ADOBE_DNG_CONVERTER': 'S:/pipeline/programfiles/graphics/Adobe DNG Converter.exe',
-		        'IMAGEMAGICK': 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/convert.exe',
-		        'LOBES':       '2',
-		        'BLUR':        '0.75',
-		        'RESIZE':      '2103',
-		    }
+		        'cmdline':        r"S:\pipeline\qscripts\qshot\qshot_2_3_2\qshot\programs\dragon\move_takes.py "+shotname,
+		        'prototype':     'cmdrange'
+		        }
 		}
-	job_exr = qb.submit(args)
-	return job_exr[0]
+	job = qb.submit(args)
+	return job
+
+if __name__=='__main__':
+	submit_move_job(
