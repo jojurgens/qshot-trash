@@ -546,8 +546,7 @@ class EntityPage(object):
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
 
-			if CONFIG.debug['print_build_timing']:
-				print '    BUILD EntityTabWidget 2: %s sec' % round(time.time()-tm, 2)
+			loggers.time_build(tm, 'EntityTabWidget done')
 			return sub_tabs
 
 
@@ -614,8 +613,8 @@ class EntityPage(object):
 				import qshot.qgrid.gridCombo
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
 					                                     tab_details.gui.gridCombo)
-			if CONFIG.debug['print_build_timing']:
-				print '    BUILD details_tab: %s sec' % round(time.time()-tm, 2)
+
+			loggers.time_build(tm, 'details_tab')
 
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
@@ -664,9 +663,7 @@ class EntityPage(object):
 		tm = time.time()
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.note_widget = note_sidepanel.NoteWidget(self.widget, self.config_page)
-		if CONFIG.debug['print_build_timing']:
-			print '    BUILD note widget: %s sec' % round(time.time()-tm, 2)
-
+		loggers.time_build(tm, 'note widget')
 		return self.note_widget
 
 
@@ -1363,8 +1360,9 @@ class EntityPage(object):
 			# todo: autoload yeah no
 			tm = time.time()
 			self.build()
-			if CONFIG.debug['print_build_timing']:
-				print '    BUILD',self.projectname, self.config_page['page_type'], round(time.time()-tm, 3), 'seconds'
+
+			loggers.time_build(tm, '%s %s' % (self.projectname,
+			                                  self.config_page['page_type']))
 ##			try:
 ##				window = self.widget.parent().parent().parent()
 ##				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?

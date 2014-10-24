@@ -1,10 +1,19 @@
-import sys, os
+import time, sys, os
 #import qshot.config
 import qshot.config as CONFIG
 
 LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
+
+TIMING_BUILD = []
+TIMING_QUERY = []
+TIMING_LOAD = []
+
+def time_build(tm, x):
+	TIMING_BUILD.append(x)
+	#print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
+
 
 DEFAULT = False
 THREADS = True
@@ -92,10 +101,12 @@ def register_logger(name):
 
 # ------------------------------------------------------------------------------
 if LOGGING:
+	import logging, logging.handlers
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
 
 def start(log_to_stdout=LOG_TO_STDOUT):
+	import logging, logging.handlers
 	global LOGGING
 	LOGGING = True
 

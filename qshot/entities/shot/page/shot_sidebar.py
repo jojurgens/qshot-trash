@@ -14,10 +14,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
-#if 'qshot-dev' in __file__:from PyQt4 import QtGui,QtCore # wing code completion
-
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
@@ -30,19 +28,19 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 
-import qshot.loggers
+import qshot.loggers as loggers
 import qshot.config as CONFIG
-_LOGNAME = qshot.loggers.get_logname(__file__)
+_LOGNAME = loggers.get_logname(__file__)
 
 
 # Shot
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
+	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
@@ -94,6 +92,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
+		tm = time.time()
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
@@ -135,6 +134,7 @@ class SideBar(sidebar.SideBar):
 		if code in ('quickfilters', 'sm_misc', 'sm_shoot_more', 'sm_vfx'):
 			box.signal_box2_changed.connect(
 				lambda x: self._emit_filters_changed())
+		loggers.time_build(tm, '   Sidebar added box '+code)
 
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
@@ -280,7 +280,7 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_SeqList(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 	#signal_box2_is_dirty = QtCore.Signal(bool)
 
 	def build(self):
@@ -381,7 +381,7 @@ class Box_Solan(sidebar_box2.Box):
 
 
 class Box_SolanShoot(Box_Solan):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 
 	def build(self):
 		self.__debug('')
@@ -444,7 +444,7 @@ class Box_SolanShoot(Box_Solan):
 
 
 class Box_SolanMisc(Box_Solan):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 
 	def build(self):
 		self.__debug('')
@@ -597,7 +597,7 @@ class Box_SolanMisc(Box_Solan):
 
 
 class Box_SolanVfx(sidebar_box2.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
 	def build(self):
 		self.__debug('')
 		super(Box_SolanVfx, self).build()
@@ -681,7 +681,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 class Box_VersionFilters(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
 	def build(self):
 		self.__debug('')
 		super(Box_VersionFilters, self).build()
@@ -694,7 +694,7 @@ class Box_VersionFilters(sidebar.Box):
 
 
 class Box_TakeFilters(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
 	def build(self):
 		super(Box_TakeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_takes_ui as v_ui
@@ -706,7 +706,7 @@ class Box_TakeFilters(sidebar.Box):
 
 
 class Box_QubeFilters(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
 	def build(self):
 		super(Box_QubeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_qube_ui as v_ui

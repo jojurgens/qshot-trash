@@ -104,7 +104,6 @@ debug = {
     'hello':              39239309,
 
     'print_query_timing':  PRINT_TIMING,
-    'print_build_timing':  PRINT_TIMING,
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,

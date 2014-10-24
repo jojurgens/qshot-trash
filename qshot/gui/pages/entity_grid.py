@@ -2,7 +2,7 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.loggers import get_logname, register_logger
+from qshot.loggers import get_logname, register_logger, TIMING_LOAD
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
@@ -470,6 +470,7 @@ class Grid(object):
 		#self.__info('%s / %s - %s' % (timed1, timed2, text))
 		if CONFIG.debug['print_query_timing']:
 			print '%s / %s - %s' % (timed1, timed2, text)
+		TIMING_LOAD.append('%s / %s - %s' % (timed1, timed2, text))
 
 		if time_build:
 			return time.time(), time_build
@@ -494,6 +495,7 @@ class Grid(object):
 		message = '%s / %s - %s' % (timed1, timed2, text)
 		if CONFIG.debug['print_query_timing']:
 			print message
+		TIMING_LOAD.append(message)
 
 		if time_build:
 			return time.time(), time_build, message

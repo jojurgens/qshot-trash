@@ -16,7 +16,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
-import qshot.loggers
+import qshot.loggers as loggers
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
@@ -128,12 +128,11 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 
 
 class EntityTabWidget(TearOffableTabWidget):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
-	__info  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
-	__critical  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
+	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
+	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
+	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
-
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
@@ -161,8 +160,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		tm = time.time()
 		self.build_tabs(page_type)
-		print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
-
+		loggers.time_build(tm, 'EntityTabWidget built tabs')
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
@@ -546,7 +544,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	after_grid_selection_changed = QtCore.pyqtSignal
 
 	_OVERRIDE_TOOLBAR_FIX_THIS = None
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.EntityTab').debug
 
 	def __init__(self,
 		         parent,
@@ -556,6 +554,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         sortBy = '',
 		         groupBy = '',
 		         toolbar_module = None):
+		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 		self._built = False
@@ -599,6 +598,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			is_subtab = True
 		)
 		self.build()
+		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)
@@ -653,7 +653,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 # dont need this class
 class LinkedShotsTab(EntityTab):
 	_widget_namex = 'LinkedShotsTab'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -671,7 +671,7 @@ class LinkedShotsTab(EntityTab):
 
 class Linked_Asset_to_Seqs_Tab(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Seqs'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Seqs_Tab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Seqs_Tab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -718,7 +718,7 @@ class Linked_Asset_to_Seqs_Tab(EntityTab):
 
 class SeqTab_Linked_Assets(EntityTab):
 	_widget_namex = 'SeqTab_Linked_Assets'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
+	__debug = loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -754,7 +754,7 @@ class SeqTab_Linked_Assets(EntityTab):
 
 class Linked_Asset_to_Shots_Tab(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Shots'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -782,7 +782,7 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 SHOW_SUBPANEL = False
 class LinkedVersionsTab(EntityTab):
 	_widget_namex = 'Version'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -805,7 +805,7 @@ class LinkedVersionsTab(EntityTab):
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
 	_widget_namex = 'Task'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -1054,10 +1054,11 @@ class ShotCardTab(EntityTab):
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 	_widget_namex = 'Explore'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.ExploreTab').debug
+	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 
 	def __init__(self, parent, SUBTAB_ARGS):
 		self.__debug('')
+		tm = time.time()
 		self._WIDGETNAMEX = SUBTAB_ARGS['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
 		for k in ('projectname', 'app_id', 'config_global'):
@@ -1070,6 +1071,7 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 		from qshot.gui.explorer_widget import ExplorerWidget
 		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS)
 		layout.addWidget(self.content)
+		loggers.time_build(tm, 'EntTab built ExploreTab')
 
 	def clear(self):
 		self.content.hide_widgets()
@@ -1079,6 +1081,7 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 class ProjectUsersTab(QtGui.QWidget):
 	_widget_namex = 'ProjectUsers'
 	def __init__(self, parent, page_type, projectname, app_id, config_global):
+		tm = time.time()
 		super(ProjectUsersTab, self).__init__(parent)
 
 		kwargs = {'projectname': projectname,
@@ -1095,6 +1098,7 @@ class ProjectUsersTab(QtGui.QWidget):
 		self.setLayout(layout)
 		layout.setMargin(0)
 		layout.addWidget(self.content.widget)
+		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def load(self, project_id):
 		import qshot.sql.model as m
@@ -1122,6 +1126,7 @@ class ProjectFileSizes(QtGui.QWidget):
 	_widget_namex = 'ProjectFileSizes'
 	_WIDGETNAMEX = 'ProjectFileSizes'
 	def __init__(self, parent, config_page):
+		tm = time.time()
 		super(ProjectFileSizes, self).__init__(parent)
 		from qshot.qt.QtWebKit import QWebView
 		self.webView = QWebView()
@@ -1130,6 +1135,7 @@ class ProjectFileSizes(QtGui.QWidget):
 
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self.webView)
+		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def clear(self):
 		#self.webView.setHtml('')

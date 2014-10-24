@@ -1,15 +1,15 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
-import qshot.loggers
+import qshot.loggers as loggers
 import qshot.config_tasks
 import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 
 
 class TaskFilters(QtGui.QWidget):
-	__debug = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters').debug
-	__signal = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
+	__debug = loggers.register_logger('qgui.taskfilters.TaskFilters').debug
+	__signal = loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
 
 	taskfilters_changed = QtCore.pyqtSignal() # decrepating
 	signal_something_changed = QtCore.pyqtSignal(str, object)
