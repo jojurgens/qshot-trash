@@ -878,16 +878,17 @@ class QreadGui(QtGui.QMainWindow):
 
 		submit_args = dict(nukefile = tempfile,
 		                   name = jobname,
-		                   start=start, end=end,
+		                   start=start,
+		                   end=end,
 		                   submitted_from = 'QreadGui',
 		                   gui = False,
 		                   UNITTEST = (not IS_NUKE))
 
-		import qrender.submit.submit_nuke as submit_nuke
-		reload(submit_nuke)
+		import qshot.programs.nuke.submit_qube as submit_qube
+		#reload(submit_qube)
 
 		try:
-			jobs = submit_nuke.submit_from_nuke(**submit_args)
+			jobs = submit_qube.submit_from_nuke(**submit_args)
 		except Exception as err:
 			print 'ERROR', err
 			jobs = None

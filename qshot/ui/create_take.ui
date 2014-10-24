@@ -405,6 +405,11 @@ QPushButton::hover {
               </item>
               <item>
                <property name="text">
+                <string>Manu</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
                 <string>Michael</string>
                </property>
               </item>

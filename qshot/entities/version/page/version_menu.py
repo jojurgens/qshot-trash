@@ -27,6 +27,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            self.load_siblings,
 				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
+##		self.makeAction('Rvio: Exr to jpg',
+##		                lambda *x: self.rvio_command('exr_to_jpg'),
+##		                icon = qicons2.apps.rv)
+##		self.makeAction('Rvio: Jpg to mov',
+##		                lambda *x: self.rvio_command('exr_to_jpg'),
+##		                icon = qicons2.apps.rv)
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]

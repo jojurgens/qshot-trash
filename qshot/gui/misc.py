@@ -27,12 +27,12 @@ def handlesPrompt(self):
 		self.config_global['playback']['handle_length'] = int(text)
 
 
-def scan_versions(rows):
+def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
 
 	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
-	command = qshot.PYTHON + ' "'+pyfile+'" %s layout,block,anim,sim,render,comp %s' % (project, ','.join(shotnames))
+	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
 	bat.startfile()

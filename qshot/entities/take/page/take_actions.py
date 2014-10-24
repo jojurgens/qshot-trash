@@ -91,14 +91,16 @@ def show_edit_gui(page, noisy=True):
 		take = slected[0]
 	else:
 		# if nothing selected but only ONE take visible, use that
-		if len(page.ENTITY_LIST2)==1:
+		if not page.ENTITY_LIST2:
+			load_take = None
+		elif len(page.ENTITY_LIST2)==1:
 			take = page.ENTITY_LIST2[0]
 		else:
 			if not noisy:
 				return False
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.critical(page.widget, 'Error',
-			                           'Nothing selected', QtGui.QMessageBox.Ok)
+			                           'No Take Selected', QtGui.QMessageBox.Ok)
 			return
 	# fetch the shot from database
 	shot = api_shot.find(projectname = take['projectname'],
@@ -160,7 +162,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 				if not noisy:
 					return False
 				QtGui.QMessageBox.critical(page.widget, 'Error',
-					                       'Nothing selected', QtGui.QMessageBox.Ok)
+					                       'No take selected', QtGui.QMessageBox.Ok)
 				return
 	# fetch the shot from database
 	if not shot:

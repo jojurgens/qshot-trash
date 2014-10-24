@@ -48,7 +48,7 @@ def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails
 
 	if do_thumbnails:
 		for project in projects:
-			print 'GENERATE THUMBNAILS AND FILMSTRIPS'
+			print '\n\nGENERATE THUMBNAILS AND FILMSTRIPS'
 			import qshot.gui.thumbnail.filmstrip as filmstrip
 		#for project in projects:
 			filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,

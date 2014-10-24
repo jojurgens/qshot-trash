@@ -1,12 +1,6 @@
 # -*- coding: utf-8-*-
 
-"""
-Re shotting town pass
-
-I working on the sheet for the renaming, but I checking that everything fits also I'm some other info
-
-
-"""
+import os
 import datetime as dt
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.icons2 as qicons2
@@ -34,6 +28,7 @@ COPY_SOLAN_DATA_BUTTON = False
 
 UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
+USERNAME = os.getenv('USERNAME',os.getenv('USER')).lower()
 
 class Details(QtGui.QWidget):
 	page_type = None
@@ -951,12 +946,13 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 		self.clear()
 
-		if self.DADDY.config_page['projectname'] in ('solan2_animatic2',
-		                                'solan2_animatic3','solan2_animatic35'):
+		if self.DADDY.config_page['projectname'] == 'solan2'\
+		   and USERNAME in ('jo','carl'):
 			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
 			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
 			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
-		if self.DADDY.config_page['projectname']=='solan2_animatic4':
+		if self.DADDY.config_page['projectname']=='solan2'\
+		   and USERNAME in ('jo','carl'):
 			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
 			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 

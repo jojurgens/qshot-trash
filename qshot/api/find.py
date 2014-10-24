@@ -29,6 +29,7 @@ def find(entity_type,
          fancyfilters = None,
          conditions = None,
          text_search = '',
+         # text_search_columns = ''
          linked = None,
 
          columns    = None,
@@ -353,6 +354,28 @@ class QueryResult2(object):
 	def print_(self, *keys):
 		for d in self.data:
 			print d[keys[0]]
+
+##	def to_dict(self, key):
+##		"""Returns an ordered dict of records by key"""
+##		from qshot.lib.dicts import odict
+##		records = odict()
+##		for rec in self.records:
+##			value = getattr(rec, key)
+##			if value in records:
+##				raise KeyError('Multiple ocurrennenenen')
+##			records[key] = value
+##		return records
+##
+##	def to_dictlist(self, key):
+##		"""Returns an ordered dict with lists of records by key"""
+##		from qshot.lib.dicts import odict
+##		records = odict()
+##		for rec in self.records:
+##			value = getattr(rec, key)
+##			if value in records:
+##				raise KeyError('Multiple ocurrennenenen')
+##			records[key] = value
+##		return records
 
 
 

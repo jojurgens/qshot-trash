@@ -1,0 +1,154 @@
+import subprocess
+from qshot import Path
+import qshot.api._base as api
+from qshot.api.find import fancyfind
+import qshot.programs.dragon.paths as takepaths
+
+def get_takes_in_dir(path):
+	path = Path(path)
+	dirs = path.dirs()
+	takes = []
+	for d in dirs:
+		if d.endswith('Tests'):
+			continue
+		take = takepaths.resolve_takedata_from_path(d)
+		takes.append(take)
+	return takes
+
+
+def go_baby(projectname, seqname, shotname):
+	shot = fancyfind('Shot', project=projectname, code=shotname, joinedload=['takes']).records[0]
+	shot_takes = shot.takes
+
+	local_paths = takepaths.get_paths(projectname='solan2',
+	                                  seqname=shot.seqname, shotname=shot.code,
+	                                  local_shoot=True, machine=shot_takes[0].machine)
+	servr_paths = takepaths.get_paths(projectname='solan2',
+	                                  seqname=shot.seqname, shotname=shot.code,
+	                                  local_shoot=False)
+	local_dir = local_paths['scene_dir']
+	servr_dir = servr_paths['scene_dir']
+
+	log = servr_dir / 'robocopy.txt'
+	move = '/M'
+	if not log.exists():
+		log.mkfile()
+
+	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'.format(**locals()) #  /M /LOG+:{log}
+
+	process = subprocess.Popen(command, shell=True)
+	print process.communicate()
+
+	takes_in_localdir = get_takes_in_dir(local_dir)
+	if len(shot_takes) != takes_in_localdir:
+		shot
+	for take in shot_takes:
+		take.moved = True
+		take_length_on_disk = take.length_real
+		take_length_on_disk = take.length_xsheet
+		#take.
+		for v in take.versions:
+			print v
+			print '   ',v.path_base
+			paths = takepaths.get_paths(**take.extract())
+			if v.step=='shoot':
+				version_path_template = paths['exposure_dir'] + '/' + paths['frame_name']
+				filetype = 'cr2'
+			else:
+				version_path_template = paths['exposure_dir'] + '_exr/' + paths['frame_name']
+				filetype = 'exr'
+
+			if Path(version_path_template % (0001, filetype)).exists():
+				print '   ', v.code, v.step
+				print '   ',v.path_base
+				print '   > ',version_path_template
+				v.path_base = version_path_template
+
+				print '-'*80
+			else:
+				v
+			v
+		v.commit()
+
+def beyond_compare(projectname, seqname, shotname, machine):
+	if not seqname:
+		seqname = shotname.split('_')[0] # qvisten
+	local_paths = takepaths.get_paths(projectname, seqname, shotname,
+	                                  local_shoot=True, machine=machine)
+	servr_paths = takepaths.get_paths(projectname, seqname, shotname)
+	local_dir = local_paths['scene_dir']
+	servr_dir = servr_paths['scene_dir']
+	exe = r"C:\Program Files (x86)\Beyond Compare 4\BComp.exe"
+	command = r'"{exe}" "{local_dir}" "{servr_dir}"'.format(**locals())
+	subprocess.Popen(command)
+
+
+
+if __name__=='__main__':
+	#takes_by_week = get_takes_by_week()
+	import qshot.programs.dragon.paths as takepaths
+	shotname = 'q058.0_s001.0'
+	go_baby('solan2', shotname.split('_')[0], shotname)
+
+
+
+'''
+"""
+[[tasks>, is, [['apr', 'is', 'fin'],
+                     ['step', 'is', 'shoot']],
+ [shots>', 'is': [[]]]
+"""
+##shots = fancyfind('Shot',
+##				  linked = {
+##                      'Task': {'conditions': [
+##                          {'conditions': [
+##                              ['status', 'is', ['fin']],
+##                              ['step', 'is', 'shoot'],
+##                              ['projectname', 'is', u'solan2'],
+##                              ['link_type', 'is', 'Shot']],
+##                           'operator': 'and'}],
+##                        'operator': 'all'}})
+##tasks_by_week = {}
+##for t in takes:
+##	shot = t.shots[0]
+##	tasks_by_week.setdefault(shot.shoot_week, [])
+##	tasks_by_week[shot.shoot_week].append(s)
+
+def get_takes_by_week():
+	takes = fancyfind('Take',
+		              projectname = 'solan2',
+		              local_shoot = True,
+		              moved = False,
+		              status = 'Resized',
+		              joinedload=['shots'])
+
+	takes_by_week = {}
+	#
+	for t in takes.records:
+		shot = t.shots[0]
+		if shot.shoot_week is not None and shot.shoot_week > 0:
+			takes_by_week.setdefault(shot.shoot_week, [])
+			takes_by_week[shot.shoot_week].append(shot)
+	return takes_by_week
+
+#takes_by_week = get_takes_by_week()
+# q045.0_s015.0 thumbnail fail
+# resubmit q022.0_s003.0
+# resubmit q092.0_s027.0
+
+# q002.0_s009.0 ressize - refresh thumbnail : observe ROTATE
+
+##def go_baby(projectname, seqname, shotname, layer, takenum, machine):
+##	args = locals().copy()
+##	args.update(exposure_num = 1,
+##	            dragon_only = False)
+
+""" CHECK SHOTS BAABBA
+from qshot.api.find import fancyfind, m
+takes = fancyfind('Take', m.Take.status!='planned', project=projectname)
+takes_by_shot = {}
+for t in takes:
+	takes_by_shot[t.shots[0].code
+
+"""
+'''

@@ -1,10 +1,20 @@
-2.3.1
+2.3.2
 Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+
 ================================================================================
-2.3.1 - Solan only - Oct 15, 2014
+2.3.2 - Solan only - Oct 24
+* Rv playback even MORE officially supposed to work
+* Editorial task statues
+* Open Qtake fixes (knut)
+* Search for comp versions on Solan
+* Added BeyondCompare to Take menu
+* Show file size on Version page
+
+================================================================================
+2.3.1 - Solan only - Oct 22, 2014
 
   * Rv playback officially supposed to work
   * Solan schedule - added charts thing

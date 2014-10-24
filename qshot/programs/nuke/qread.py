@@ -212,6 +212,9 @@ class Qread(object):
 	def set_all_reader_paths(self, version, quiet=False):
 		print '7416: set_all_reader_paths()'
 		render_passes = version._render_passes or []
+		# some fucking bug
+		if isinstance(render_passes, basestring):
+			render_passes = [render_passes]
 
 		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
 			# HACK HACK; should save beauty w render passes on version
@@ -225,7 +228,7 @@ class Qread(object):
 				nuke.message('No footage found')
 			#self.errors.append('No footage found')
 			return
-		render_passes = map(unicode.lower, render_passes.split(','))
+		#render_passes = map(unicode.lower, render_passes.split(','))
 
 # 2014: decrepated set_background_HACK
 
