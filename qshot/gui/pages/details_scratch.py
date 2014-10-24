@@ -628,12 +628,12 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 				continue
 			print k, getattr(other, k)
 			setattr(this, k, getattr(other, k))
-		if 'Breakdown data copied from' not in other.sm_notes:
-			message = 'Breakdown data copied from Animatic %s/%s' % (animatic_name, other.code)
-			if this.sm_notes:
-				this.sm_notes += '\n\n' + message
-			else:
-				this.sm_notes = message
+##		if not other.sm_notes or 'Breakdown data copied from' not in other.sm_notes:
+##			message = 'Breakdown data copied from Animatic %s/%s' % (animatic_name, other.code)
+##			if this.sm_notes:
+##				this.sm_notes += '\n\n' + message
+##			else:
+##				this.sm_notes = message
 
 		this.commit()
 		self.clear()
