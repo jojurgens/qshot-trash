@@ -22,7 +22,7 @@ class ColumnConfig(object):
 				if config:
 					col.update(config)
 
-				if col['width'] == 0 and col['code'] not in ('hack',' '):
+				if col['width'] == 0 and col['code'] not in ('hack',' ') and not col['private']:
 					print "ERROR: '%s' column width is 0" % col['code']
 					col['width'] = 50
 

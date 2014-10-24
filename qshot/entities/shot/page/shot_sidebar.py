@@ -679,7 +679,7 @@ class Box_QubeFilters(sidebar.Box):
 		Frame = QtGui.QFrame()
 		self.mainLayout.addWidget(Frame)
 		ui = v_ui.Ui_Frame()
-		ui.setupUi(Frame
+		ui.setupUi(Frame)
 
 def setupView(parent):
 	model = simpleGrid.Model(parent)

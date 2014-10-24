@@ -443,3 +443,10 @@ class ListOfThings(qshot.qgrid.data.Cell):
 		if value:
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
 		return value
+
+
+if __name__=='__main__':
+	from qshot.qt import QtGui
+	app = QtGui.QApplication([])
+	cols = ColumnConfig()
+	print [c['code'] for c in cols.columns_by_name]
