@@ -49,7 +49,7 @@ class Status(sdict):
 		elif code=='audio_skip':
 			self.icon = _qicons2.qshot.audio_skip
 		elif code=='audio_fx':
-			self.icon = _qicons2.qshot.audio_skip
+			self.icon = _qicons2.qshot.audio_fx
 		elif code=='tv_crowd':
 			self.icon = _qicons2.qshot.tv_crowd
 		elif code=='merge':
