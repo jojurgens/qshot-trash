@@ -404,8 +404,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			return self.tabs[tabname]
 		lazyWidget = LazyWidget(self, build_method)
-		tiss = class_(self, config_page=self.config_page, **kwargs)
-		tiss.hide()
+		#tiss = class_(self, config_page=self.config_page, **kwargs)
+		#tiss.hide()
 		#self.tabs[tabname]
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
@@ -449,8 +449,6 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		self.setEnabled(True)
 		page_type = self.SUBTAB_ARGS['page_type']
-
-		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		_HELLO = 0
 		#if page_type in ('Asset','Shot','Task'):
@@ -545,14 +543,14 @@ class EntityTabWidget(TearOffableTabWidget):
 						shotdata = shot.extract()
 					self.current_sequence = shot['seqname']
 					_HELLO = 15
-					set_shitfucker('Shot',
-								   step = data[0]['step'],
-								   what = None,
-								   data = [shotdata],
-								   projectname = shotdata['projectname'],
-								   seqname     = shotdata['seqname'],
-								   shotname    = shotdata['code'],
-								   set_button = True)
+					self._load_folder('Shot',
+					                  step = data[0]['step'],
+					                  what = None,
+					                  data = [shotdata],
+					                  projectname = shotdata['projectname'],
+					                  seqname     = shotdata['seqname'],
+					                  shotname    = shotdata['code'],
+					                  set_button = True)
 				elif data[0]['link_type']=='Asset':
 					if data[0]['asset_id']:
 						# so fokking ugly - query for every click
@@ -560,8 +558,8 @@ class EntityTabWidget(TearOffableTabWidget):
 						assetdata = asset.extract()
 						_HELLO = 16
 						if asset.path_root:
-							set_shitfucker('Asset', None, assetdata,
-										   step=data[0]['step'])
+							self._load_folder('Asset', None, assetdata,
+							                  step=data[0]['step'])
 
 
 # Sequence
@@ -572,9 +570,9 @@ class EntityTabWidget(TearOffableTabWidget):
 					'operator': 'and'}}
 ##				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 				_HELLO = 17
-				set_shitfucker('Sequence', what, data,
-							   projectname=self.SUBTAB_ARGS['projectname'],
-							   seqname=seqname)
+				self._load_folder('Sequence', what, data,
+				                  projectname=self.SUBTAB_ARGS['projectname'],
+				                  seqname=seqname)
 			elif tab_name == 'Assetfile':
 				_HELLO = 18
 				self._load_assetfile(data)
@@ -600,16 +598,16 @@ class EntityTabWidget(TearOffableTabWidget):
 					seqname = seqname or self.current_sequence
 					self.current_sequence = seqname
 					_HELLO = 21
-					set_shitfucker('Shot', what, data,
-								   projectname=self.SUBTAB_ARGS['projectname'],
-								   seqname=seqname)
+					self._load_folder('Shot', what, data,
+					                  projectname=self.SUBTAB_ARGS['projectname'],
+					                  seqname=seqname)
 				else:
 					self.current_sequence  = data[0]['seqname']
 					_HELLO = 22
-					set_shitfucker('Shot', what, data,
-								   projectname = data[0]['projectname'],
-								   seqname = data[0]['seqname'],
-								   shotname = data[0]['code'])
+					self._load_folder('Shot', what, data,
+					                  projectname = data[0]['projectname'],
+					                  seqname = data[0]['seqname'],
+					                  shotname = data[0]['code'])
 			else:
 # Shot > Take
 				if tab_name == 'LinkedTakesTab':
@@ -625,6 +623,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		_HELLO
 
+	def _load_folder(self, *args, **kwargs):
+		self.tabs['Explore'].content.set2_shitfucker(*args, **kwargs)
 
 
 	def _load_assetfile(self, data):
@@ -642,7 +642,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def _load_exploretab(self, page_type, data, dev=False):
 		tm = time.time()
 		self.__info('ExploreTab.load start')
-		self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
+		self.tabs['Explore'].content.self._load_folder(page_type, None, data)
 		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 
