@@ -303,10 +303,11 @@ class QueryResult2(object):
 		self._queryset = queryset
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails}
-		self._timing = {'execute':0, 'extract':0}
+		self._timing = {}
 
 		self._data = None
 		self._records = None
+		self._raw = None
 		self.count = int(queryset.query.count())
 
 	def __getitem__(self, key):
@@ -330,6 +331,12 @@ class QueryResult2(object):
 			self._data = self._get_data()
 		return self._data
 
+	@property
+	def raw(self):
+		if not self._raw:
+			self.execute()
+		return self._raw
+
 	def _get_data(self):
 		tm = time.time()
 		if self._queryset._columns_used_in_query_fix_this():
@@ -348,6 +355,9 @@ class QueryResult2(object):
 	def records(self):
 		if not self._records:
 			tm = time.time()
+			self._queryset.query.count()
+			self._timing['count'] = time.time()-tm
+			tm = time.time()
 			self._records = self._queryset.all()
 			self._timing['query']	= time.time()-tm
 		return self._records
@@ -359,6 +369,26 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
+	def execute(self):
+		tm = time.time()
+		import qshot.sql.helpers as sqh
+		querystring = sqh.format_query(self._queryset.query)
+		self._raw = sqh.execute(querystring,
+		                        scoped_session=True)
+		self._timing['raw']	= time.time()-tm
+
+		import database_config
+		print database_config.mysql_hostname
+		#print querystring
+
+		print 'count  ', round(self._timing['count'], 4)
+		print 'query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
+		print 'extract', round(self._timing['extract'], 4)
+		both = self._timing['query']+self._timing['extract']
+		print 'both   ', round(both, 4)
+		print 'raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
+		print '-'*80
+		assert len(self._records) == len(self._raw)
 
 ##	def to_dict(self, key):
 ##		"""Returns an ordered dict of records by key"""

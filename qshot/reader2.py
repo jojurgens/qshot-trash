@@ -501,6 +501,7 @@ def find_shots(conditions = None,
 	            called_from = 'reader',
 	            joinedload = joinedload)
 
+	shots_query = None
 	if not CONFIG.FANCY_FIND:
 # old school
 		query2 = api_query.QuerySet('Shot', **args)
@@ -525,6 +526,9 @@ def find_shots(conditions = None,
 			if ID not in shots_ff_dict:
 				raise Exception('FANCY MISMATCH 2 %s %s', ID, shots_old_dict[ID])
 		print 'FANCY SAME'
+
+	if CONFIG.FANCY_EXECUTE_DEBUG:
+		shots_query.execute()
 
 	tm = time.time()
 
