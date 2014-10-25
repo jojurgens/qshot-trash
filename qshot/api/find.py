@@ -22,6 +22,7 @@ NO_VALUE = qshot.NO_VALUE
 
 def fancyfind(*args, **kwargs):
 	kwargs['return2'] = True
+	kwargs.setdefault('called_from', 'fancyfilters')
 	return find(*args, **kwargs)
 
 def find(entity_type,
@@ -43,6 +44,9 @@ def find(entity_type,
          id         = NO_VALUE,
          code       = NO_VALUE,
          project    = NO_VALUE,
+
+         # hacky clauses
+         sequences  = NO_VALUE,
 
          # relational clauses
          asset      = NO_VALUE, # Task, Shot
@@ -117,7 +121,7 @@ def find(entity_type,
 	QUERY_ARGS = {}
 	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'column_names',
 	          'group_by', 'order_by', 'exclude_omitted', 'joinedload', 'expressions',
-	          'linked'):
+	          'linked', 'called_from', 'sequences'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -354,6 +358,7 @@ class QueryResult2(object):
 	def print_(self, *keys):
 		for d in self.data:
 			print d[keys[0]]
+
 
 ##	def to_dict(self, key):
 ##		"""Returns an ordered dict of records by key"""

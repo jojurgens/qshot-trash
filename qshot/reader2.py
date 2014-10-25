@@ -193,6 +193,7 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 def add_master_version_to_shot(entities, step, inject=False):
+	"""Called by find_shots"""
 	if isinstance(step, basestring) and '{' in step:
 		# oh what the fuck
 		try:
@@ -482,9 +483,12 @@ def find_shots(conditions = None,
 	if FLUSH:
 		SESSION.flush()
 	import qshot.api.query as api_query
+	import qshot.api.find as api_find
 	if not joinedload or joinedload==qshot.NO_VALUE:
 		joinedload = []
 
+	if 'seqnames' in kwargs:
+		print 'Deprecated argument: seqnames' # breakpoint
 	sequences = sequences or kwargs.pop('seqnames', [])
 
 	args = dict(conditions = conditions,
@@ -494,43 +498,55 @@ def find_shots(conditions = None,
 	            sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
+	            called_from = 'reader',
 	            joinedload = joinedload)
-	query2 = api_query.QuerySet('Shot', **args)
 
-##	tm = time.time()
-##	raw = sqh.execute(query2.print_(print_=False))
-##
-##	print 'reader: Shot EXECUTE - %i shots in %s seconds (joinedload %s)' \
-##	      % (len(raw), round(time.time()-tm, 4), joinedload)
+	if not CONFIG.FANCY_FIND:
+# old school
+		query2 = api_query.QuerySet('Shot', **args)
+		shots = query2.all()
+		shotdata = [s.extract(extract_thumbnails=False) for s in shots]
+	else:
+# new school
+		shots_query = api_find.fancyfind('Shot', **args)
+		shotdata = shots_query.data
 
-	shots = query2.all()
-##	print 'reader: Shot QUERY   - %i shots in %s seconds (joinedload %s)' \
-##	      % (len(shots), round(time.time()-tm, 4), joinedload)
+	if CONFIG.FANCY_FIND_DEBUG:
+# new style assert
+		shots_ff_dict   = dict((s.id,s) for s in shots_query.records)
+		shots_old_query = api_query.QuerySet('Shot', **args)
+		shots_old_dict  = dict((s.id,s) for s in shots_old_query.all())
+
+		for ID in shots_ff_dict:
+			if ID not in shots_old_dict:
+				raise Exception('FANCY MISMATCH 1 %s %s', ID, shots_ff[ID])
+
+		for ID in shots_old_dict:
+			if ID not in shots_ff_dict:
+				raise Exception('FANCY MISMATCH 2 %s %s', ID, shots_old_dict[ID])
+		print 'FANCY SAME'
 
 	tm = time.time()
 
 	entities = []
-	for e in shots:
-		#data = e.extract(extract_thumbnails=not CONFIG.LOAD_SETTINGS['defer_thumbs'])
-		data = e.extract(extract_thumbnails=False)
+	for data in shotdata:
 		data.update({
 		    'hello': 'edkw30wm',
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    #'thumbnail': 'deferred'
 		})
-		if data['projectname']!='kongsberg_uae':
-			data['thumbnail'] = 'deferred'
-			try:
-				if sequences:
-					if ('solan' not in project or project=='solan2')\
-					   or sequences[0]['code']=='q349.8':
-						data['_thumbnail'] = 'deferred'
-				elif ('solan' not in project or project=='solan2'):
+##		if data['projectname']!='kongsberg_uae': PROJECTCONFIG.status_thumbnails
+		data['thumbnail'] = 'deferred'
+		try:
+			if sequences:
+				if ('solan' not in project or project=='solan2')\
+			       or sequences[0]['code']=='q349.8':
 					data['_thumbnail'] = 'deferred'
-			except:
-				pass
+			elif ('solan' not in project or project=='solan2'):
+				data['_thumbnail'] = 'deferred'
+		except:
+			pass
 
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
@@ -541,16 +557,16 @@ def find_shots(conditions = None,
 		entities.append(data)
 
 	if 'versions' in joinedload:
-		versions = add_master_version_to_shot(entities,
-		                                       kwargs.get('step', 'date'), inject=True)
+		add_master_version_to_shot(entities,
+		                           kwargs.get('step', 'date'), inject=True)
 
-	projectname = project
-	if isinstance(project, dict):
-		projectname = project['code']
-
-	if FLUSH:
-		SESSION.close()
-	#print '   shot query done', round(time.time()-tm, 4)
+##	projectname = project
+##	if isinstance(project, dict):
+##		projectname = project['code']
+##
+##	if FLUSH:
+##		SESSION.close()
+##	#print '   shot query done', round(time.time()-tm, 4)
 	return entities
 
 

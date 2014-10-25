@@ -49,16 +49,21 @@ COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 
+# refactor 2.4
+FANCY_FIND = True
+FANCY_FIND_DEBUG = True
+LAZY_TABWIDGETS = True
+
 DECREPATE_OLD_FIND = True
 ##DECREPATE_OLD_FIND___ensure_it_works = True
 
 #TAKE_STATUS_SAVE = True
-LAZY_ARTIST_COMBOS = True
 NEW_STYLE_STATUSES = False
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 #NOTE_HORIZONTAL  = True
+LAZY_ARTIST_COMBOS = True
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
@@ -71,13 +76,11 @@ INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 
 NEW_WIDGETNAME_HACKS = True
-LAZY_TABWIDGETS = True
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
-MULTI_EXPOSURE = False # Take paths
 tag_separator = '#'
 # ------------------------------------------------------------------------------
 
