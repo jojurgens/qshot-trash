@@ -491,7 +491,7 @@ def create_if(entity, step, **kwargs):
 
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,
-                       thumbnail=False, print_timing=False):
+                       thumbnail=False, print_timing=False, scoped_session=False):
 	"""Helper function to get all users with tasks on given step on given project.
 
 	For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
@@ -554,7 +554,8 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	result = sqh.execute(query,
 		                 print_timing = print_timing,
 		                 print_query = CONFIG2.print_calls['startup'],
-		                 caller = '\napi.task.task.find.CachedQueries')
+		                 caller = '\napi.task.task.find.CachedQueries',
+	                     scoped_session = scoped_session)
 	for r in result:
 		r['entity_type'] = entity_type
 		r['step'] = step
@@ -565,7 +566,8 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 
 
 
-def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
+def get_user_task_count_by_step(entity_type, projectname,
+                                print_timing=False, scoped_session=False):
 	'''Calls ``get_users_per_step`` for each task step on given ``entity_type``
 	in given ``project``.'''
 	#_debug('%s, %s' % (entity_type, projectname))
@@ -574,7 +576,8 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 	users = {}
 	#tm = time.time()
 	for step in config_tasks.get_steps(entity_type,projectname):
-		users[step] = get_users_per_step(entity_type, projectname, step, print_timing)
+		users[step] = get_users_per_step(entity_type, projectname, step,
+		                                 print_timing, scoped_session=scoped_session)
 
 	TIMING_QUERY.append("get_user_task_count_by_step - '%s' - '%s"
 	                    % (entity_type, round(time.time()-tm, 4)))
