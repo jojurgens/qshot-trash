@@ -204,9 +204,11 @@ class CheckBoxCombo(QComboBox):
 
 	def getCheckedData(self, key=''):
 		self.__debug2('')
+		items = self.getCheckedItems()
 		if key:
-			return [item.DATA[key] for item in self.getCheckedItems()]
-		return [item.DATA for item in self.getCheckedItems()]
+			return [item.DATA[key] for item in items
+			        if not hasattr(item.DATA, 'silly_billy')]
+		return [item.DATA for item in items]
 
 
 	def addItems(self, data):

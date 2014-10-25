@@ -61,8 +61,11 @@ class TaskFilters(QtGui.QWidget):
 		def _lazyLoad_userCombos(self, data):
 			for step, users in data.items():
 				if users and step in self.rows:
-					self.rows['comp'].artist_combo.add_items(data[step])
-					self.rows['comp'].artist_combo.setEnabled(True)
+					combo = self.rows[step].artist_combo
+					combo.add_items(data[step],
+					                display_key = 'shortname',
+					                first_empty=True)
+					combo.setEnabled(True)
 
 
 	else:
@@ -236,12 +239,14 @@ class TaskFilterRow(QtGui.QWidget):
 		                                           self.projectname, step)
 		statuses = statuses[:]
 
-		class Bobby:
+		class Bobby(object):
+			silly_billy = True
 			def __init__(self, name):
 				self.name = name
 				self.code = name
 				self.icon = qicons2.arrow.thin_right_8
 				self.checkable = False
+
 
 		if step not in ('xsheet','editorial','shoot','convert'):
 			statuses.insert(0, Bobby('Not started'))

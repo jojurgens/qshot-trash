@@ -78,6 +78,8 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
+		if not kwargs.get('called_from'):
+			kwargs
 		columns = columns or []
 		if column_names:
 			for col in column_names:

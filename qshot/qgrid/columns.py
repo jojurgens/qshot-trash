@@ -23,7 +23,7 @@ class ColumnConfig(object):
 					col.update(config)
 
 				if col['width'] == 0 and col['code'] not in ('hack',' ') and not col['private']:
-					print "ERROR: '%s' column width is 0" % col['code']
+##					print "ERROR: '%s' column width is 0" % col['code']
 					col['width'] = 50
 
 				self.columns.append(col)
@@ -36,7 +36,7 @@ class ColumnConfig(object):
 					entry.width = defaultWidths[entry.code]
 
 				if entry.width == 0 and entry.code not in ('hack',' '):
-					print 'ERROR: %s width is 0' % entry.code
+##					print 'ERROR: %s width is 0' % entry.code
 					entry.width = 50
 
 				self.columns.append(entry)
@@ -50,7 +50,6 @@ class ColumnConfig(object):
 ##					entry.width = widthOverrides[entry.code]
 ##				else:
 ##					entry.width = defaultWidths.get(entry.code, 50)
-
 
 		if 'created_by_str' not in [c['code'] for c in self.columns]:
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)

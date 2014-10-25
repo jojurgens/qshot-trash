@@ -642,7 +642,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def _load_exploretab(self, page_type, data, dev=False):
 		tm = time.time()
 		self.__info('ExploreTab.load start')
-		self.tabs['Explore'].content.self._load_folder(page_type, None, data)
+		self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 
@@ -867,6 +867,10 @@ LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
 WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
 		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		if not SHITTY_HACK_result \
+		   or all([a['shot_id'] is None for a in SHITTY_HACK_result]):
+			self.content.clear()
+			return
 		filters = {'conditions': {
 			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}

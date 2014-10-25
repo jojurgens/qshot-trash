@@ -197,6 +197,7 @@ class EntityPage(object):
 	             select_initial_entity = None,
 	             is_subtab = False,
 	             **swallow):
+		tm = time.time()
 		self.__critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
@@ -270,6 +271,7 @@ class EntityPage(object):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
+		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
 
 
 	def _set_config(self, config_global, config_page):
@@ -502,7 +504,7 @@ class EntityPage(object):
 
 		self._hide_stuff()
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
-
+		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
 
 	def _hide_stuff(self):
 		if not self.sidebar:

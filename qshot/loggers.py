@@ -12,7 +12,7 @@ TIMING_LOAD = []
 
 def time_build(tm, x):
 	TIMING_BUILD.append(x)
-	print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
+	#print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
 
 
 DEFAULT = False

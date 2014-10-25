@@ -68,12 +68,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
 
-##	if not TAKE.id:
-##		if CONFIG.MULTI_EXPOSURE:
-##			paths = take_paths.get_paths(dragon_only=False, **takedata)
-##			TAKE.path_base = paths['take_dir']
-##		else:
-##		TAKE.path_base = takedata['takedir']
 	_log1(1, 'Updating take: '%TAKE, vrb, st)
 
 	# Add more data to the take
@@ -88,7 +82,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            takenum = takedata['takenum'],
 	            rotate = shot.rotate,
 	            created = True, # decrepate
-	            #exposure_num = takedata['exposure_num']
 	            )
 
 	# read various camera related data from the take.xml file
