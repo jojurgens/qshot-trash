@@ -369,26 +369,54 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
-	def execute(self):
+	def cache(self, entity_type, ID):
+		if ID not in self._CACHE.get(entity_type, {}):
+			self._CACHE.setdefault(entity_type, {})
+			data = sqh.execute('SELECT * FROM %s WHERE id=%i' % (entity_type, ID))
+			self._CACHE[entity_type][ID] = data
+		return self._CACHE[entity_type][ID]
+
+
+	def execute(self, whats_this=''):
 		tm = time.time()
-		import qshot.sql.helpers as sqh
 		querystring = sqh.format_query(self._queryset.query)
-		self._raw = sqh.execute(querystring,
-		                        scoped_session=True)
-		self._timing['raw']	= time.time()-tm
+		#self._raw = sqh.execute(querystring,
+		#                        scoped_session=True)
+		self._raw = execute_query(querystring, self._timing)
 
+		tm = time.time()
+		sqh.execute('SHOW PROcessLIST', scoped_session=True)
+		self._timing['session']	= time.time()-tm
+
+		# KNOWN ERRORS:
+		# Lost connection to MySQL server
+
+		if CONFIG.FANCY_EXECUTE_DEBUG:
 		import database_config
-		print database_config.mysql_hostname
-		#print querystring
+			if 'query' not in self._timing:
+				self.data
 
-		print 'count  ', round(self._timing['count'], 4)
-		print 'query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
-		print 'extract', round(self._timing['extract'], 4)
+			print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
+			print whats_this+': connect', round(self._timing['connect'], 4)
+			print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
+			print whats_this+': extract', round(self._timing['extract'], 4)
 		both = self._timing['query']+self._timing['extract']
-		print 'both   ', round(both, 4)
-		print 'raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
+			print whats_this+': both   ', round(both, 4)
+			print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
 		print '-'*80
 		assert len(self._records) == len(self._raw)
+		else:
+			print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
+			print whats_this+': connect', round(self._timing['connect'], 4)
+			print whats_this+': raw    ', round(self._timing['raw'], 4)
+			print '-'*80
+
+		if self._raw and 'project_id' in self._raw[0].keys():
+			for row in self._raw:
+				row['project'] = self.cache('Project', row['project_id'])
+		for row in self._raw:
+			row['entity_type'] = self._queryset.table.__tablename__
+		return self._raw
 
 ##	def to_dict(self, key):
 ##		"""Returns an ordered dict of records by key"""
@@ -411,6 +439,33 @@ class QueryResult2(object):
 ##				raise KeyError('Multiple ocurrennenenen')
 ##			records[key] = value
 ##		return records
+
+def execute_query(querystring, timing=None):
+	"""Execute a query using MySQLdb directly.
+	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
+	import database_config as db
+	import MySQLdb
+	import MySQLdb.cursors
+	#print 'host', db.mysql_hostname
+
+	tm = time.time()
+	db = MySQLdb.connect(host = db.mysql_hostname,
+                         port = db.mysql_port,
+                         user = db.mysql_user,
+                         passwd = db.mysql_password,
+                         db='qshot3',
+                         cursorclass=MySQLdb.cursors.DictCursor)
+	cursor = db.cursor()
+	cursor.execute('SHOW PROCESSLIST')
+	cursor.fetchall()
+	timing['connect']	= time.time()-tm
+
+	tm = time.time()
+	cursor.execute(querystring)
+	records = cursor.fetchall()
+	cursor.close()
+	timing['raw']	= time.time()-tm
+	return records
 
 
 
