@@ -282,14 +282,14 @@ if 1:
 
 		if not data.value:
 			self.paintEmptyCell(painter, option, index)
-			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
-				painter.setPen(QtGui.QColor(32,95,66).toRgb())
-				painter.drawText(r.x() + 5,
-					                 r.y() + 2,
-					                 r.width() - 30,
-					                 r.height() - 2,
-					                 Qt.AlignLeft | Qt.AlignTop,
-					                 'None')
+##			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
+##				painter.setPen(QtGui.QColor(32,95,66).toRgb())
+##				painter.drawText(r.x() + 5,
+##					                 r.y() + 2,
+##					                 r.width() - 30,
+##					                 r.height() - 2,
+##					                 Qt.AlignLeft | Qt.AlignTop,
+##					                 'None')
 			return
 
 		if data['isGroupingRow']:
@@ -297,22 +297,22 @@ if 1:
 
 		self.paintBackground(painter, option, index)
 
-		if CONFIG.IS_DEV:
-			has_data = False
-			for k in ('duration_str', 'start_date', 'due_date', 'usernames', 'status'):
-				if data.value[k]:
-					has_data = True
-					break
-
-			if not has_data:
-				painter.setPen(QtGui.QColor(122,122,1).toRgb())
-				painter.drawText(r.x() + 5,
-					                 r.y() + 2,
-					                 r.width() - 30,
-					                 r.height() - 2,
-					                 Qt.AlignLeft | Qt.AlignTop,
-					                 str(data['value']['id']))
-				return
+##		if CONFIG.IS_DEV:
+##			has_data = False
+##			for k in ('duration_str', 'start_date', 'due_date', 'usernames', 'status'):
+##				if data.value[k]:
+##					has_data = True
+##					break
+##
+##			if not has_data:
+##				painter.setPen(QtGui.QColor(122,122,1).toRgb())
+##				painter.drawText(r.x() + 5,
+##					                 r.y() + 2,
+##					                 r.width() - 30,
+##					                 r.height() - 2,
+##					                 Qt.AlignLeft | Qt.AlignTop,
+##					                 str(data['value']['id']))
+##				return
 
 
 		#painter.save()
@@ -688,8 +688,6 @@ def task_summary_tooltip(self, task):
 				status_icon = '<img src=":/status/%s">' % status
 				shotsss = 'shot' + ('s' if shot_count>1 else '')
 				percent = int(percent)
-				#percent = frames /
-
 
 				status_rows.append(('<tr><td align=right><b>{status_name}</b> {status_icon}'
 				                    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
