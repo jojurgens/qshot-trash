@@ -50,10 +50,34 @@ PRINT_TIMING = False
 LOCATE = False
 
 # refactor 2.4
-FANCY_EXECUTE = False
+
+FANCY_EXECUTE = True
 FANCY_EXECUTE_DEBUG = True
-FANCY_FIND = True
-FANCY_FIND_DEBUG = True
+FANCY_FIND_DEBUG = True # deprecate
+FANCY_FIND_SHOT__COMPARE_TO_OLD  = True
+FANCY_EXECUTE_LINKED_VERSIONS = True
+FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD = True
+FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB = False
+
+
+OLD_SCHOOL = False # # NOTHING NEW SHIT
+
+if OLD_SCHOOL:
+	FANCY_EXECUTE = False
+	FANCY_EXECUTE_DEBUG = False
+	FANCY_FIND_SHOT__COMPARE_TO_OLD = False
+	FANCY_FIND_DEBUG = False
+	FANCY_EXECUTE_LINKED_VERSIONS = False
+	FANCY_EXECUTE_LINKED_VERSIONS_DEBUG = False
+	FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB = False
+
+NO_FANCY_DEBUG = True
+if NO_FANCY_DEBUG:
+	FANCY_EXECUTE_DEBUG = False
+	FANCY_FIND_DEBUG = False
+	FANCY_FIND_SHOT__COMPARE_TO_OLD = False
+	FANCY_EXECUTE_LINKED_VERSIONS_DEBUG = False
+
 LAZY_TABWIDGETS = True
 
 DECREPATE_OLD_FIND = True
@@ -112,7 +136,6 @@ debug = {
     'reload_paint_task':   False,
     'reload_projectpaths': False,
     'reload_exploretab':   False,
-    'reload_reader':       False,
     'reload_menu':         False,
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,

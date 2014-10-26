@@ -1,8 +1,10 @@
 import time
 import datetime as _dt
 import qshot
+import qshot.config as CONFIG
 import qshot.api._base as _base
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.api.query as _api_query
 
@@ -300,6 +302,7 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 from UserList import UserList
 import qshot
 class QueryResult2(object):
+	_CACHE = {}
 	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
 		self.load_id = load_id
 		self._initial_args = initial_args
@@ -381,37 +384,50 @@ class QueryResult2(object):
 
 
 	def execute(self, whats_this=''):
+		if CONFIG.OLD_SCHOOL:
+			print 'no no no you cunt'
 		tm = time.time()
 		querystring = sqh.format_query(self._queryset.query)
 		#self._raw = sqh.execute(querystring,
 		#                        scoped_session=True)
 		self._raw = execute_query(querystring, self._timing)
-
-		tm = time.time()
-		sqh.execute('SHOW PROcessLIST', scoped_session=True)
-		self._timing['session']	= time.time()-tm
+		if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+			tm = time.time()
+			sqh.execute('SHOW PROcessLIST', scoped_session=True)
+			self._timing['session']	= time.time()-tm
 
 		# KNOWN ERRORS:
 		# Lost connection to MySQL server
 
 		if CONFIG.FANCY_EXECUTE_DEBUG:
-		import database_config
+			import database_config
 			if 'query' not in self._timing:
 				self.data
+			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
+				print whats_this+': connect', round(self._timing['connect'], 4)
 
-			print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-			print whats_this+': connect', round(self._timing['connect'], 4)
 			print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
 			print whats_this+': extract', round(self._timing['extract'], 4)
-		both = self._timing['query']+self._timing['extract']
+			both = self._timing['query']+self._timing['extract']
 			print whats_this+': both   ', round(both, 4)
 			print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-		print '-'*80
-		assert len(self._records) == len(self._raw)
+			assert len(self._records) == len(self._raw)
+
+			old_dict = dict((v.id, v)    for v in self._records)
+			new_dict = dict((v['id'], v) for v in self._raw)
+			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
+			print 'fucking great, man'
 		else:
-			print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-			print whats_this+': connect', round(self._timing['connect'], 4)
-			print whats_this+': raw    ', round(self._timing['raw'], 4)
+			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
+				print whats_this+': connect', round(self._timing['connect'], 4)
+				print whats_this+': raw    ', round(self._timing['raw'], 4)
+				print whats_this+': total  ', round(self._timing['raw']+self._timing['connect'], 4)
+			else:
+				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
+
+		if CONFIG.FANCY_EXECUTE_DEBUG or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
 			print '-'*80
 
 		if self._raw and 'project_id' in self._raw[0].keys():
@@ -459,9 +475,9 @@ def execute_query(querystring, timing=None):
                          db='qshot3',
                          cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
-	cursor.execute('SHOW PROCESSLIST')
-	cursor.fetchall()
-	timing['connect']	= time.time()-tm
+##	cursor.execute('SHOW PROCESSLIST')
+##	cursor.fetchall()
+##	timing['connect']	= time.time()-tm
 
 	tm = time.time()
 	cursor.execute(querystring)
