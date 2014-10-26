@@ -256,7 +256,13 @@ class Grid(object):
 						thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
 
 				self.inject2(thumbnails)
-				QtGui.QApplication.processEvents()
+##				# processEvents doesnt seem to make any difference on thumbnails showing up
+##				tm = time.time()
+##				QtGui.QApplication.processEvents()
+##				print 'thumbnails processEvents', round(time.time()-tm, 3)
+
+				self.inject_column('version_latest', versions)
+
 				if LOAD_LOGGING:
 					tm, time_build, message = self._print_timing2(
 					    'inject %i versions'  % len(versions), tm, time_build=time_build)
@@ -276,7 +282,8 @@ class Grid(object):
 					    'inject %i tasks' % len(tasks), tm, time_build=time_build)
 					self.__info(message)
 
-				QtGui.QApplication.processEvents()
+##				if PROCESS_EVENTS:
+##					QtGui.QApplication.processEvents()
 
 				if LOAD_LOGGING:
 					tm, time_build, message = self._print_timing2(
@@ -438,9 +445,12 @@ class Grid(object):
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
+		#if PROCESS_EVENTS:
 		self.__debug('Grid._on_data_loaded > processEvents start')
+		tm = time.time()
 		QtGui.QApplication.processEvents()
 		self.__debug('Grid._on_data_loaded > processEvents done')
+		print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                                    %(len(entitylist), self.page_type.lower()), tm)
