@@ -508,18 +508,20 @@ def find_shots(conditions = None,
 	            joinedload = joinedload)
 
 	shots_query = None
-	if not CONFIG.FANCY_FIND:
+	if CONFIG.OLD_SCHOOL or CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:
 # old school
 		query2 = api_query.QuerySet('Shot', **args)
 		shots = query2.all()
 		shotdata = [s.extract(extract_thumbnails=False) for s in shots]
-	else:
+		shotdata_old = shotdata
+
+	elif CONFIG.FANCY_EXECUTE:
 # new school
 		shots_query = api_find.fancyfind('Shot', **args)
-		shotdata = shots_query.data
+		shotdata = shots_query.execute('shots')
 
-	if CONFIG.FANCY_FIND_DEBUG:
-# new style assert
+	if CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:
+# new style assert that Using Query and fancyfind are the same
 		shots_ff_dict   = dict((s.id,s) for s in shots_query.records)
 		shots_old_query = api_query.QuerySet('Shot', **args)
 		shots_old_dict  = dict((s.id,s) for s in shots_old_query.all())
@@ -533,8 +535,10 @@ def find_shots(conditions = None,
 				raise Exception('FANCY MISMATCH 2 %s %s', ID, shots_old_dict[ID])
 		print 'FANCY SAME'
 
-	if CONFIG.FANCY_EXECUTE_DEBUG:
-		shots_query.execute()
+##	if CONFIG.FANCY_EXECUTE:
+##		if not shots_query:
+##			shots_query = api_find.fancyfind('Shot', **args)
+##		shotdata = shots_query.execute('shots')
 
 	tm = time.time()
 
