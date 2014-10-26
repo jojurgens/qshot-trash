@@ -221,52 +221,63 @@ def add_master_version_to_shot(entities, step, inject=False):
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
 
+	fancyfind_args = {}
+	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
+# new way
+		import qshot.api.find as api_find
+		fancyfind_args['shot_id'] = ids
+		if entities[0]['projectname'] != 'kongsberg_uae':
+			fancyfind_args['master'] = True
 
-##	solan_versions = None
-##	if entities[0]['projectname']=='solan2' and step!='animatic':
-##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids)).all()
-##		shoot_version = [v for v in query if v.step=='shoot' and 'anim' in v.layer]
-##		if shoot_version:
-##			solan_versions = shoot_version
-##		else:
-##
-##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
-##		                                                m.Version.master==True)
+		if step not in ('date','status','step'):
+			fancyfind_args['step'] = step
+		fancyquery = api_find.fancyfind('Version', **fancyfind_args)
 
-##	if not solan_versions:
-	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
-                                                    m.Version.master==True)
+	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS or CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
+# old way
+		oldquery = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids))
 
-	try:
-		if entities[0]['projectname']=='kongsberg_uae':
-			query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids))
-	except:
-		pass
+		if entities[0]['projectname'] != 'kongsberg_uae':
+			oldquery = oldquery.filter(m.Version.master==True)
 
 	if step not in ('date','status','step'):
-		query = query.filter(m.Version.step==step)
-##	raw = sqh.execute(sqh.format_query(versions))
-##	if PRINT:
-##		print 'VERSION RAW    ',round(time.time()-tm, 4)
+			oldquery = oldquery.filter(m.Version.step==step)
 
 	if PRINT:
 		sqh.print_query(query)
-	tmq = time.time()
-	versions = query.all()
-	tmq = round(time.time()-tmq, 4)
-	if PRINT:
-		print 'VERSION QUERY  ',tmq
 
-	if step in ('date','status','step'):
-		versions_by_shot = dict((v.shot_id, []) for v in versions)
+	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
+# new way
+		tm = time.time()
+		versions = fancyquery.execute('versions')
+		tm_fancy =  time.time()-tm
+	else:
+# old way
+		versions = oldquery.all()
+
+	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
+# assert old/new same
+		tm = time.time()
+		versions_old = oldquery.all()
+		tm_old = time.time()-tm
+
+		#print 'VERSIONS old/new, diff:', round(tm_old, 3), round(tm_fancy, 3),'>', round(tm_old-tm_fancy, 3)
+		versions_old_dict = dict((v.id, v) for v in versions_old)
+		versions_new_dict = dict((v['id'], v) for v in versions)
+		assert sorted(versions_old_dict.keys()) == sorted(versions_new_dict.keys())
+
+	# figure out which version is the latest if step==date/step
+	if step in ('date','step'):#'status',
+		versions_by_shot = dict((v['shot_id'], []) for v in versions)
 		for v in versions:
-			if v.step!='sim':
-				versions_by_shot[v.shot_id].append(v)
+			if v['step'] != 'sim':
+				versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
-			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
+			#print [(v.code,v['newest']) for v in versions_by_shot[17359]]
 			for shot_versions in versions_by_shot.values():
-				shot_versions = sorted(shot_versions, key=lambda v: v.newest)
+				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+				if shot_versions:
 				versions.append(shot_versions[-1])
 
 		elif step == 'step':
@@ -275,12 +286,14 @@ def add_master_version_to_shot(entities, step, inject=False):
 			for shot_versions in versions_by_shot.values():
 				by_step = []
 				for v in shot_versions:
-					if v.step in (None,'', 'sim'):
-						by_step.append((-1, v.step, v.newest, v))
+					if v['step'] in (None,'', 'sim'):
+						by_step.append((-1, v['step'], v['newest'], v))
 					else:
-						by_step.append((STEPS3['Shot'][v.step].weight, v.step, v.newest, v))
+						step = STEPS3['Shot'][v['step']]
+						by_step.append((step.weight, v['step'], v['newest'], v))
 				versions.append(sorted(by_step)[-1][-1])
 
+	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
 	versions = [v.extract(extract_thumbnails=False) for v in versions]
 
 ##		elif step == 'status':
@@ -289,17 +302,10 @@ def add_master_version_to_shot(entities, step, inject=False):
 ##				by_status = []
 ##				for v in shot_versions:
 ##					if v.status in (None,''):
-##						by_status.append((-1, v.status, v.newest, v))
+##						by_status.append((-1, v.status, v['newest'], v))
 ##					else:
-##						by_status.append((STATUSES[v.status].weight, v.status, v.newest, v))
+##						by_status.append((STATUSES[v.status].weight, v.status, v['newest'], v))
 ##				by_status
-
-
-	tme = time.time()
-	#versions = [v.extract(extract_thumbnails=False) for v in versions]
-	tme = round(time.time()-tme, 4)
-	if PRINT:
-		print 'VERSION EXTRACT',tme
 
 	tm = time.time()
 	import qshot.entities.version.summary as summary
