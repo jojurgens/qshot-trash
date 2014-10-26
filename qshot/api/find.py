@@ -78,7 +78,10 @@ def find(entity_type,
     ):
 	# USED BY Take, Version
 	# RESOLVE FANCYFILTERS
-	if magic:
+	if 'BinaryExpression' in str(magic):
+		expressions = list(expressions)
+		expressions.append(magic)
+	elif magic is not None:
 		fancyfilters, conditions, text_search = \
 		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
