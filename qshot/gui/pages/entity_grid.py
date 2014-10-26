@@ -11,7 +11,6 @@ from qshot.gui.splashscreen import SPLASH
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = True
 
-
 class Grid(object):
 	__logname = 'qgui.entity_pages.Grid'
 	__debug = register_logger(_LOGNAME+'.Grid').debug
@@ -109,7 +108,7 @@ class Grid(object):
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		#print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -189,18 +188,22 @@ class Grid(object):
 
 	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
+		print '\n','*'*80
+		print '_load_progressively', entity_type
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
 		time_load = 0
 		time_build = 0
 		shot = 1
+# get shots
 		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY)
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
-			    'fetched %i {0}s'.format(entity_type.lower())
+			    '202: fetched %i {0}s'.format(entity_type.lower())
 			    % len(entity_list), tm, time_load=time_load)
 			self.__info(message)
 
+# get tasks right away if sorting by tasks
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
 		if self.model().modelSortConfig['name'].startswith('task'):
@@ -229,8 +232,6 @@ class Grid(object):
 			tm, time_build, message = self._print_timing2(
 			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
-##		if len(skrekk)==1:
-##			skrekk ## tm, time_build = skrekk
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
@@ -249,7 +250,6 @@ class Grid(object):
 				  and all([x is None for x in versions.values()]):
 					versions # bug 387
 
-				self.inject_column('version_latest', versions)
 				thumbnails = []
 				for shot_id, v in versions.items():
 					if v and v['_thumbnail']:
@@ -285,18 +285,16 @@ class Grid(object):
 ##				if PROCESS_EVENTS:
 ##					QtGui.QApplication.processEvents()
 
-				if LOAD_LOGGING:
-					tm, time_build, message = self._print_timing2(
-					    'processEvents', tm, time_build=time_build)
-					self.__info(message)
+					if LOAD_LOGGING:
+						tm, time_build, message = self._print_timing2(
+							'processEvents', tm, time_build=time_build)
+						self.__info(message)
 
-			if CONFIG.debug['reload_reader']:
-				reload(read)#
-
-			print entity_type+' TOTAL', time.time()-TM
 			print '      load', time_load
 			print '     build', time_build
-			print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+			print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
+			print entity_type+' TOTAL', time.time()-TM
+			print '#'*80
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
@@ -711,6 +709,7 @@ class Grid(object):
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
 					cell.inject(t, self.model())
+
 
 	def inject_update_records(self, colname, records, update_others=True):
 		'''Applies updated data from list of records to corresponding rows.
