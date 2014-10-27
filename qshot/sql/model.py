@@ -969,6 +969,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean, default=False)
+	local_purged  = sq.Column(sq.Boolean, default=False)
 	moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	#xml          = sq.Column(sq.VARCHAR(256))
