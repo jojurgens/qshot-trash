@@ -421,8 +421,11 @@ class EntityTabWidget(TearOffableTabWidget):
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
 		for tab in self.tabs.values():
-			if not isinstance(tab, LazyWidget):
+			#if not isinstance(tab, LazyWidget):
+			try:
 				tab.clear()
+			except:
+				pass
 		self.__debug('EntityTabWidget.clear() done')
 
 

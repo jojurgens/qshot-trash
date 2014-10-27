@@ -361,9 +361,9 @@ class QueryResult2(object):
 	def records(self):
 		if not self._records:
 			tm = time.time()
-			self._queryset.query.count()
-			self._timing['count'] = time.time()-tm
-			tm = time.time()
+			#self._queryset.query.count()
+			#self._timing['count'] = time.time()-tm
+			#tm = time.time()
 			self._records = self._queryset.all()
 			self._timing['query']	= time.time()-tm
 		return self._records
@@ -381,26 +381,62 @@ class QueryResult2(object):
 			data = sqh.execute('SELECT * FROM %s WHERE id=%i' % (entity_type, ID))
 			self._CACHE[entity_type][ID] = data
 		return self._CACHE[entity_type][ID]
-	def execute(self):
+
+
+	def execute(self, whats_this=''):  # 2.4
+		if CONFIG.OLD_SCHOOL:
+			print 'no no no you cunt'
 		tm = time.time()
-		import qshot.sql.helpers as sqh
 		querystring = sqh.format_query(self._queryset.query)
-		self._raw = sqh.execute(querystring,
-		                        scoped_session=True)
-		self._timing['raw']	= time.time()-tm
+		#self._raw = sqh.execute(querystring,
+		#                        scoped_session=True)
+		self._raw = execute_query(querystring, self._timing)
+		if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+			tm = time.time()
+			sqh.execute('SHOW PROcessLIST', scoped_session=True)
+			self._timing['session']	= time.time()-tm
 
-		import database_config
-		print database_config.mysql_hostname
-		#print querystring
+		# KNOWN ERRORS:
+		# Lost connection to MySQL server
 
-		print 'count  ', round(self._timing['count'], 4)
-		print 'query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
-		print 'extract', round(self._timing['extract'], 4)
-		both = self._timing['query']+self._timing['extract']
-		print 'both   ', round(both, 4)
-		print 'raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-		print '-'*80
-		assert len(self._records) == len(self._raw)
+		if CONFIG.FANCY_EXECUTE_COMPARE:
+			import database_config
+			if 'query' not in self._timing:
+				self.data
+			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
+				print whats_this+': connect', round(self._timing['connect'], 4)
+
+			if CONFIG.FANCY_PRINT:
+				print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
+				print whats_this+': extract', round(self._timing['extract'], 4)
+				both = self._timing['query']+self._timing['extract']
+				print whats_this+': both   ', round(both, 4)
+				print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
+
+			old_dict = dict((v.id, v)    for v in self._records)
+			new_dict = dict((v['id'], v) for v in self._raw)
+			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
+			if CONFIG.FANCY_PRINT:
+				print 'fucking great, man'
+		elif CONFIG.FANCY_PRINT:
+			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
+				print whats_this+': connect', round(self._timing['connect'], 4)
+				print whats_this+': raw    ', round(self._timing['raw'], 4)
+				print whats_this+': total  ', round(self._timing['raw']+self._timing['connect'], 4)
+			else:
+				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
+
+		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
+			print '-'*80
+
+		if self._raw and 'project_id' in self._raw[0].keys():
+			for row in self._raw:
+				row['project'] = self.cache('Project', row['project_id'])
+		for row in self._raw:
+			row['entity_type'] = self._queryset.table.__tablename__
+		return self._raw
 
 ##	def to_dict(self, key):
 ##		"""Returns an ordered dict of records by key"""
