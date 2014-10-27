@@ -1,4 +1,9 @@
 import subprocess
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot import Path
 import qshot.api._base as api
 from qshot.api.find import fancyfind
@@ -86,8 +91,9 @@ def beyond_compare(projectname, seqname, shotname, machine):
 
 if __name__=='__main__':
 	#takes_by_week = get_takes_by_week()
+	import sys
 	import qshot.programs.dragon.paths as takepaths
-	shotname = 'q058.0_s001.0'
+	shotname = sys.argv[1]
 	go_baby('solan2', shotname.split('_')[0], shotname)
 
 
