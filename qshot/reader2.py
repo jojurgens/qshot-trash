@@ -231,7 +231,34 @@ def add_master_version_to_shot(entities, step, inject=False):
 
 		if step not in ('date','status','step'):
 			fancyfind_args['step'] = step
-		fancyquery = api_find.fancyfind('Version', **fancyfind_args)
+
+		tm = time.time()
+		fancyquery = api_find.fancyfind('Version',  **fancyfind_args)
+		fancyquery.execute()
+		tm_all = time.time()-tm
+
+		tm = time.time()
+		column_names = ['Version.id',
+	                    'Version.shot_id',
+	                    'Version.code',
+	                    'Version.step',
+	                    'Version.status',
+	                    'Version.newest',
+	                    'Version.oldest',
+	                    'Version._thumbnail',
+	                    'Version.missing_frameranges',
+	                    'Version.size',
+	                    'Version.length',
+	                    'Version.filetypes']
+		fancyquery = api_find.fancyfind('Version',
+		                                column_names = column_names,
+		                                **fancyfind_args)
+		fancyquery.execute()
+		tm_columns = time.time()-tm
+		if CONFIG.FANCY_PRINT:
+			print 'LinkedVersions all    ', round(tm_all, 3)
+			print 'LinkedVersions columns', round(tm_columns, 3)
+			print 'LinkedVersions diff   ', round(tm_all-tm_columns, 3)
 
 	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS or CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
 # old way
@@ -310,11 +337,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 	tm = time.time()
 	import qshot.entities.version.summary as summary
 	versions = map(summary.get_version_summary2, versions)
-	if PRINT:
-		print 'VERSION SUMMARY', time.time()-tm
 
-	if PRINT:
-		print 'VERSION TOTAL  ', tmq+tme
 	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
 	for s in entities:

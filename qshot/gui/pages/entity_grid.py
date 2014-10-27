@@ -188,8 +188,8 @@ class Grid(object):
 
 	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
 		self.__debug("LOAD PROGRESSIVE")
-		print '\n','*'*80
-		print '_load_progressively', entity_type
+##		print '\n','*'*80
+##		print '_load_progressively', entity_type
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
 		time_load = 0
@@ -268,11 +268,11 @@ class Grid(object):
 							'processEvents', tm, time_build=time_build)
 						self.__info(message)
 
-			print '      load', time_load
-			print '     build', time_build
-			print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
-			print entity_type+' TOTAL', time.time()-TM
-			print '#'*80
+##			print '      load', time_load
+##			print '     build', time_build
+##			print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
+##			print entity_type+' TOTAL', time.time()-TM
+##			print '#'*80
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
@@ -462,6 +462,7 @@ class Grid(object):
 		tm = time.time()
 		QtGui.QApplication.processEvents()
 		self.__debug('Grid._on_data_loaded > processEvents done')
+		if CONFIG.FANCY_PRINT:
 		print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\

@@ -407,18 +407,19 @@ class QueryResult2(object):
 				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
 				print whats_this+': connect', round(self._timing['connect'], 4)
 
+			if CONFIG.FANCY_PRINT:
 			print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
 			print whats_this+': extract', round(self._timing['extract'], 4)
 			both = self._timing['query']+self._timing['extract']
 			print whats_this+': both   ', round(both, 4)
 			print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-			assert len(self._records) == len(self._raw)
 
 			old_dict = dict((v.id, v)    for v in self._records)
 			new_dict = dict((v['id'], v) for v in self._raw)
 			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
+			if CONFIG.FANCY_PRINT:
 			print 'fucking great, man'
-		else:
+		elif CONFIG.FANCY_PRINT:
 			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
 				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
 				print whats_this+': connect', round(self._timing['connect'], 4)
@@ -427,7 +428,7 @@ class QueryResult2(object):
 			else:
 				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
 
-		if CONFIG.FANCY_EXECUTE_DEBUG or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
 			print '-'*80
 
 		if self._raw and 'project_id' in self._raw[0].keys():
@@ -475,9 +476,10 @@ def execute_query(querystring, timing=None):
                          db='qshot3',
                          cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
-##	cursor.execute('SHOW PROCESSLIST')
-##	cursor.fetchall()
-##	timing['connect']	= time.time()-tm
+	if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+		cursor.execute('SHOW PROCESSLIST')
+		cursor.fetchall()
+		timing['connect']	= time.time()-tm
 
 	tm = time.time()
 	cursor.execute(querystring)
