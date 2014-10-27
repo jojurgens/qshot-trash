@@ -73,7 +73,6 @@ def find(conditions = None,
 
 	queryset.query = q
 	#queryset.print_()
-
 	if fancy_execute:
 		import qshot.api.find as api_find
 		return api_find.QueryResult2(queryset, initial_args, columns,

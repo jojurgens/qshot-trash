@@ -303,7 +303,7 @@ if 1:
 ##				if data.value[k]:
 ##					has_data = True
 ##					break
-##
+
 ##			if not has_data:
 ##				painter.setPen(QtGui.QColor(122,122,1).toRgb())
 ##				painter.drawText(r.x() + 5,
@@ -688,6 +688,8 @@ def task_summary_tooltip(self, task):
 				status_icon = '<img src=":/status/%s">' % status
 				shotsss = 'shot' + ('s' if shot_count>1 else '')
 				percent = int(percent)
+				#percent = frames /
+
 
 				status_rows.append(('<tr><td align=right><b>{status_name}</b> {status_icon}'
 				                    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
