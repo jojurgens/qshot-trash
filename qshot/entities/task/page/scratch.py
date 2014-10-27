@@ -282,14 +282,14 @@ if 1:
 
 		if not data.value:
 			self.paintEmptyCell(painter, option, index)
-##			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
-##				painter.setPen(QtGui.QColor(32,95,66).toRgb())
-##				painter.drawText(r.x() + 5,
-##					                 r.y() + 2,
-##					                 r.width() - 30,
-##					                 r.height() - 2,
-##					                 Qt.AlignLeft | Qt.AlignTop,
-##					                 'None')
+			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
+				painter.setPen(QtGui.QColor(32,95,66).toRgb())
+				painter.drawText(r.x() + 5,
+					                 r.y() + 2,
+					                 r.width() - 30,
+					                 r.height() - 2,
+					                 Qt.AlignLeft | Qt.AlignTop,
+					                 'None')
 			return
 
 		if data['isGroupingRow']:

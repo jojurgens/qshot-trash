@@ -361,9 +361,9 @@ class QueryResult2(object):
 	def records(self):
 		if not self._records:
 			tm = time.time()
-			self._queryset.query.count()
-			self._timing['count'] = time.time()-tm
-			tm = time.time()
+			#self._queryset.query.count()
+			#self._timing['count'] = time.time()-tm
+			#tm = time.time()
 			self._records = self._queryset.all()
 			self._timing['query']	= time.time()-tm
 		return self._records
@@ -375,7 +375,7 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
-	def cache(self, entity_type, ID):
+	def cache(self, entity_type, ID): # 2.4
 		if ID not in self._CACHE.get(entity_type, {}):
 			self._CACHE.setdefault(entity_type, {})
 			data = sqh.execute('SELECT * FROM %s WHERE id=%i' % (entity_type, ID))
@@ -383,7 +383,7 @@ class QueryResult2(object):
 		return self._CACHE[entity_type][ID]
 
 
-	def execute(self, whats_this=''):
+	def execute(self, whats_this=''):  # 2.4
 		if CONFIG.OLD_SCHOOL:
 			print 'no no no you cunt'
 		tm = time.time()
