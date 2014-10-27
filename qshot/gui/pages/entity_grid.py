@@ -280,6 +280,8 @@ class Grid(object):
 	def _load_progressively__versions(self, entity_list, inject):
 		# add versions
 		versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+		if not versions:
+			return
 
 ##		if LOAD_LOGGING:
 ##			tm, time_load, message = self._print_timing2(
@@ -463,7 +465,7 @@ class Grid(object):
 		QtGui.QApplication.processEvents()
 		self.__debug('Grid._on_data_loaded > processEvents done')
 		if CONFIG.FANCY_PRINT:
-		print 'data_loaded processEvents', round(time.time()-tm, 3)
+			print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                                    %(len(entitylist), self.page_type.lower()), tm)

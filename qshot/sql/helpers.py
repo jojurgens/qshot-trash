@@ -8,8 +8,8 @@ from qshot.sql import whore
 SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False, session=None, caller='',
-            inject = None):
+            print_query=False, print_timing=False, session=None,
+            caller='', inject = None):
 	#print 'EXECUTE',locals()
 	if inject:
 		if not isinstance(inject[0], (list,tuple)):

@@ -353,14 +353,14 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	__tm_processEvents = time.time()-__tm_processEvents
 
 
-	SHIT = {
-	    'query take':      round(result_takes._timing['execute'],3),
-	    'query_versions':  round(result_versions._timing['execute'],3),
-	    #'count versions':  result_versions['count'],
-	    #'count takes':     result_takes['count'],
-	    'load_grid':       round(__tm_load_shot,3),
-	    'inject_versions': round(__tm_inject,3),
-	}
+##	SHIT = {
+##	    'query take':      round(result_takes._timing['execute'],3),
+##	    'query_versions':  round(result_versions._timing['execute'],3),
+##	    #'count versions':  result_versions['count'],
+##	    #'count takes':     result_takes['count'],
+##	    'load_grid':       round(__tm_load_shot,3),
+##	    'inject_versions': round(__tm_inject,3),
+##	}
 
 
 ##	# get versions

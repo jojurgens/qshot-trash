@@ -31,6 +31,7 @@ COLUMNS = {
     'Version.step': m.Version.step,
     'Version.status': m.Version.status,
     'Version.newest': m.Version.newest,
+    'Version.shot_id': m.Version.shot_id,
     'Version.take_id': m.Version.take_id,
     'Version.oldest': m.Version.oldest,
     'Version.days': m.Version.days,
@@ -39,7 +40,8 @@ COLUMNS = {
     'Version.missing_frameranges': m.Version.missing_frameranges,
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
-    'Version.length': m.Version.length
+    'Version.length': m.Version.length,
+    'Version.filetypes': m.Version.length
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT
