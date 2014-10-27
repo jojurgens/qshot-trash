@@ -23,7 +23,7 @@ def get_takes_in_dir(path):
 
 def go_baby(projectname, seqname, shotname):
 	shot = fancyfind('Shot', project=projectname, code=shotname, joinedload=['takes']).records[0]
-	shot_takes = shot.takes
+	shot_takes = [t for t in shot.takes if t.status.lower() not in ('omt','planned')]
 
 	local_paths = takepaths.get_paths(projectname='solan2',
 	                                  seqname=shot.seqname, shotname=shot.code,
