@@ -341,6 +341,9 @@ def add_master_version_to_shot(entities, step, inject=False):
 	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
 	for s in entities:
+		# THIS NEEDS TESTING!!!!
+		version_on_current_shot = versions_by_shot_id.get(s['id'])
+		if version_on_current_shot:
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
@@ -349,9 +352,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 				s['thumbnail'] = versions[s['id']]['thumbnail']
 			else:
 				s['thumbnail'] = {}
+		else:
+			s['version_latest'] = None
+			s['thumbnail'] = None
 
-	if FLUSH:
-		SESSION.close()
+
 	if all([x is None for x in versions_by_shot_id.values()]):
 		versions # bug 38721
 	return versions
@@ -474,15 +479,57 @@ def count_notes(task_ids): # not in use
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
                   joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
-	import qshot.api.version as version
+	import qshot.api.find as api_find
+	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 
-	versions = version.find(extract=True, **locals())
+	if CONFIG.FANCY_VERSIONS:
 	tm = time.time()
+		versions_new = api_version.find(extract=True, fancy_execute=True, **locals())
+		versions_new = versions_new.execute()
+		tm_new = round(time.time()-tm, 3)
 
-	# OH MY GOD WHAT THE FUCK
-	#versions = version.find(extract=True, **locals())
-	#print 'VERSION QUERY',round(time.time()-tm, 4)
+		versions = versions_new
+
+		# add some shot data
+		if versions:
+			shot_ids = [v['shot_id'] for v in versions]
+			if shot_ids:
+				shot_ids = ','.join(map(str, set(shot_ids)))
+				tm = time.time()
+				shots_on_versions = api_find.execute_query(
+					'SELECT code,id FROM Shot WHERE id IN (%s)' % shot_ids)
+				print 'Shots in versions', round(time.time()-tm, 3)
+				shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
+				for v in versions:
+					#if v['shot_id'] in shots_on_versions:
+					v['shot'] = shots_on_versions.get(v['shot_id'])
+					v['shot']['entity_type'] = 'Shot'
+			else:
+				for v in versions:
+					v['shot'] = None
+
+		if CONFIG.FANCY_VERSIONS_DEBUG:
+			tm = time.time()
+			versions_old = api_version.find(extract=True, **locals())
+			tm_old = time.time()-tm
+			old_dict = dict((v['id'], v)    for v in versions_old)
+			new_dict = dict((v['id'], v) for v in versions_new)
+			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
+
+			print 'Version page old', round(tm_old, 3)
+			print 'Version page new', round(tm_new, 3), 'diff',round(tm_old-tm_new, 3)
+		else:
+			print 'Version page new', round(tm_new, 3)
+		print '-'*90
+	else:
+		versions = api_version.find(extract=True, **locals())
+
+##	tm = time.time()
+##
+##	# OH MY GOD WHAT THE FUCK
+##	#versions = version.find(extract=True, **locals())
+##	#print 'VERSION QUERY',round(time.time()-tm, 4)
 
 	if CONFIG.IS_DEV:
 		versions = map(summary.get_version_summary2, versions)
