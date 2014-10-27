@@ -1,8 +1,10 @@
 import time
 import datetime as _dt
 import qshot
+import qshot.config as CONFIG
 import qshot.api._base as _base
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.api.query as _api_query
 
@@ -78,7 +80,10 @@ def find(entity_type,
     ):
 	# USED BY Take, Version
 	# RESOLVE FANCYFILTERS
-	if magic:
+	if 'BinaryExpression' in str(magic):
+		expressions = list(expressions)
+		expressions.append(magic)
+	elif magic is not None:
 		fancyfilters, conditions, text_search = \
 		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
@@ -297,6 +302,7 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 from UserList import UserList
 import qshot
 class QueryResult2(object):
+	_CACHE = {}
 	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
 		self.load_id = load_id
 		self._initial_args = initial_args
@@ -369,6 +375,12 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
+	def cache(self, entity_type, ID): # 2.4
+		if ID not in self._CACHE.get(entity_type, {}):
+			self._CACHE.setdefault(entity_type, {})
+			data = sqh.execute('SELECT * FROM %s WHERE id=%i' % (entity_type, ID))
+			self._CACHE[entity_type][ID] = data
+		return self._CACHE[entity_type][ID]
 	def execute(self):
 		tm = time.time()
 		import qshot.sql.helpers as sqh
@@ -412,5 +424,31 @@ class QueryResult2(object):
 ##			records[key] = value
 ##		return records
 
+def execute_query(querystring, timing=None):
+	"""Execute a query using MySQLdb directly.
+	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
+	import database_config as db
+	import MySQLdb
+	import MySQLdb.cursors
+	#print 'host', db.mysql_hostname
 
+	tm = time.time()
+	db = MySQLdb.connect(host = db.mysql_hostname,
+                         port = db.mysql_port,
+                         user = db.mysql_user,
+                         passwd = db.mysql_password,
+                         db='qshot3',
+                         cursorclass=MySQLdb.cursors.DictCursor)
+	cursor = db.cursor()
+	if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+		cursor.execute('SHOW PROCESSLIST')
+		cursor.fetchall()
+		timing['connect']	= time.time()-tm
 
+	tm = time.time()
+	cursor.execute(querystring)
+	records = cursor.fetchall()
+	cursor.close()
+	if timing is not None:
+		timing['raw']	= time.time()-tm
+	return list(records)

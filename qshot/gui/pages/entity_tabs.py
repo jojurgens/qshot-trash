@@ -624,7 +624,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		_HELLO
 
 	def _load_folder(self, *args, **kwargs):
-		self.tabs['Explore'].content.set2_shitfucker(*args, **kwargs)
+		self.tabs['Explore'].content.set_shitfucker(*args, **kwargs)
 
 
 	def _load_assetfile(self, data):
