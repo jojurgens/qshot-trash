@@ -256,25 +256,33 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 		DATA['length_xsheet'] = len(xmldata['edl'])
 		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
 
-		CUTS = {'head': 1,
-		        'cut_in': 10, # assume default to be true unless an x-sheet note tells us differently
+		CUTS = {'head': None,
+		        'cut_in': None, # assume default to be true unless an x-sheet note tells us differently
 		        'cut_out': None,
 		        'tail': None}
 
 # extract cut in/out; broken
-##		for frame in sorted(xmldata['notes']['notes'].keys()):
-##			note = xmldata['notes']['notes'][frame]
-##			if note.lower()=='head':
-##				CUTS['head'] = int(frame)
-##			if note.lower()=='start':
-##				CUTS['cut_in'] = int(frame)
-##			if note.lower()=='end':
-##				CUTS['cut_out'] = int(frame)
+		try:
+			for frame in sorted(xmldata['notes']['notes'].keys()):
+				note = xmldata['notes']['notes'][frame]
+				if note.lower()=='head':
+					CUTS['head'] = int(frame)
+				if note.lower()=='start':
+					CUTS['cut_in'] = int(frame)
+				if note.lower()=='end':
+					CUTS['cut_out'] = int(frame)
 
-		# Only set tail if end is set and total length is more
-		if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
-			CUTS['tail'] = DATA['length_xsheet']
-		DATA.update(CUTS)
+			# Only set tail if end is set and total length is more
+			if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
+				CUTS['tail'] = None
+			DATA.update(CUTS)
+		except Exception as err:
+			print err
+	"""
+	AttributeError("'int' object has no attribute 'lower'",)
+	Path(u'C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn/q036-0_s037-0_Take_anim1-t1/take.xml')
+
+	"""
 
 	if 'qshot-dev' in __file__:
 		return read()
