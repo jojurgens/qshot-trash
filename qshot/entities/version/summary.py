@@ -15,13 +15,6 @@ def get_version_summary(version, all_versions=None):
 	#if version is None:
 	#	return ''
 	code = version['code']
-	if version['projectname'] != 'rulletrappen':
-		#in ('pelle2','solan','big_buck_bunny','kongsberg'):
-		code = version['code']
-	else:
-		code = version['code']
-
-	#version_name = code.split('-')[-1]
 	step = version['step']
 	status = version['status']
 	errors = ''
@@ -37,7 +30,7 @@ def get_version_summary(version, all_versions=None):
 
 	newest_str = version['newest']#.str#strftime("%Y-%m-%d %H:%M")
 	newest_age = h.time_ago(version['newest'], '')
-	basename = os.path.basename(version['path_base']).split('.%')[0]
+	#basename = os.path.basename(version['path_base']).split('.%')[0]
 
 	if code.startswith('-'):
 		code = code[1:]
@@ -51,11 +44,11 @@ def get_version_summary(version, all_versions=None):
 		html.append(errors)
 
 	html.append('<table width=200><tr>')
-	try:
-		html.append('<td width=90>%s</td>' '<td width=150>%s</td>'\
-			        % (get_summary_frames(version), get_summary_dates(version)))
-	except Exception as err:
-		print err
+	#try:
+	html.append('<td width=90>%s</td>' '<td width=150>%s</td>'\
+                % (get_summary_frames(version), get_summary_dates(version)))
+	#except Exception as err:
+	#	print err
 	html.append('</table>')
 
 	return '\n'.join(html)
@@ -138,7 +131,7 @@ def get_summary_dates(v):
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
 	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y')),
-	        table_row('Range', '%s s' % v['days']),
+	        #table_row('Range', '%s s' % v['days']),
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
@@ -154,11 +147,16 @@ def get_summary_dates2(v):
 
 
 
-def get_tooltip(task):
-	if not task:
+def get_tooltip(version):
+	if not version:
 		return ''
-	data = task.copy()
-
+	if 'filetypes' not in version:
+		from qshot.api.find import execute_query
+		more_data = execute_query('SELECT _filetypes, _render_passes, path_root, path_base, '
+		                          'source_in, source_out '
+		                          'FROM Version WHERE id=%i' % version['id'])
+		version.update(more_data[0])
+	data = version.copy()
 
 	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['summary_dates'] = data['_html_summary_dates']\
@@ -189,8 +187,8 @@ def get_tooltip(task):
 	    'age':           h.time_ago(data['newest']).replace(' ago',''),
 	    'oldest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
 	    'newest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
-	    'filetypes':     ', '.join(data['filetypes']),
-	    'render_passes': ', '.join(data['render_passes']),
+	    'filetypes':     data['_filetypes'] or '',
+	    'render_passes': data['_render_passes'] or '',
 	    'path':          ('%s/%s'%(data['path_root'],data['path_base'])).replace('footage/','footage\n/'),
 	    #'summary_dates': get_summary_dates2(data)
 	})
