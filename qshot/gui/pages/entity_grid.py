@@ -203,6 +203,11 @@ class Grid(object):
 			    % len(entity_list), tm, time_load=time_load)
 			self.__info(message)
 
+		if entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
+		   and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
+			self._load_progressively__versions(entity_list, False)
+			tm = time.time()
+
 # get tasks right away if sorting by tasks
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
@@ -237,36 +242,9 @@ class Grid(object):
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
 		if entity_list:
-			if entity_type=='Shot':
-				# add versions
-				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
-
-				if LOAD_LOGGING:
-					tm, time_load, message = self._print_timing2(
-					    'fetch %i versions'  % len(versions), tm, time_load=time_load)
-					self.__info(message)
-
-				if self.projectname=='knutsen'\
-				  and all([x is None for x in versions.values()]):
-					versions # bug 387
-
-				thumbnails = []
-				for shot_id, v in versions.items():
-					if v and v['_thumbnail']:
-						thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
-
-				self.inject2(thumbnails)
-##				# processEvents doesnt seem to make any difference on thumbnails showing up
-##				tm = time.time()
-##				QtGui.QApplication.processEvents()
-##				print 'thumbnails processEvents', round(time.time()-tm, 3)
-
-				self.inject_column('version_latest', versions)
-
-				if LOAD_LOGGING:
-					tm, time_build, message = self._print_timing2(
-					    'inject %i versions'  % len(versions), tm, time_build=time_build)
-					self.__info(message)
+			if entity_type=='Shot' and len(entity_list)>100:
+				self._load_progressively__versions(entity_list, True)
+				tm = time.time()
 
 			if not self.model().modelSortConfig['name'].startswith('task'):
 				tm = time.time()
@@ -298,6 +276,42 @@ class Grid(object):
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
+
+	def _load_progressively__versions(self, entity_list, inject):
+		# add versions
+		versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+
+##		if LOAD_LOGGING:
+##			tm, time_load, message = self._print_timing2(
+##		        'fetch %i versions'  % len(versions), tm, time_load=time_load)
+##			self.__info(message)
+
+		if self.projectname=='knutsen'\
+	      and all([x is None for x in versions.values()]):
+			versions # bug 387
+
+		if inject:
+			thumbnails = []
+			for shot_id, v in versions.items():
+				if v and v['_thumbnail']:
+					thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
+			self.inject2(thumbnails)
+##			# processEvents doesnt seem to make any difference on thumbnails showing up
+##			tm = time.time()
+##			QtGui.QApplication.processEvents()
+##			print 'thumbnails processEvents', round(time.time()-tm, 3)
+			self.inject_column('version_latest', versions)
+		else:
+			shots_by_id = dict((e['id'],e) for e in entity_list)
+			for shot_id, version in versions.items():
+				shots_by_id[shot_id]['version_latest'] = version
+				shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
+
+##		if LOAD_LOGGING:
+##			tm, time_build, message = self._print_timing2(
+##		        'inject %i versions'  % len(versions), tm, time_build=time_build)
+##			self.__info(message)
+##		return time_load
 
 
 	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL):
