@@ -31,8 +31,9 @@ DIFF C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn
 
 """
 
-COMMIT = 1
-takes = fancyfind('Take', m.Take.code.like('q002.0_s016.0%'), moved=True)
+COMMIT = False
+# m.Take.code.like('q002.0_s016.0%'),
+takes = fancyfind('Take', moved=True)
 for take in takes.records:
 	if not take.moved:
 		take

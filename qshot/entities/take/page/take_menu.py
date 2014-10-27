@@ -136,8 +136,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def move_to_server(self, *x):
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.move_to_server(self)
-
+		import qshot.programs.dragon.move_takes_qube as move
+		move.submit_move_job(self.first.sourcedata['code'][:13])
 
