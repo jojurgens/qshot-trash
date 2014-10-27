@@ -58,6 +58,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.retime
 		elif code=='edit_error':
 			self.icon = _qicons2.qshot.edit_error
+		elif code=='conform_error':
+			self.icon = _qicons2.qshot.conform_error
 		elif code in ('cleanup',):
 			self.icon = _qicons2.qshot.processing
 		else:
