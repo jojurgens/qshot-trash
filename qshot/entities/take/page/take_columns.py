@@ -119,6 +119,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('local_shoot',     '',         'bool',         DEV,  {'hidden':True}),
 		    ('moved',           '',         'bool',         DEV,  {'hidden':True}),
 		    ('machine',         '',         'str',          DEV,  {'hidden':False}),
+		    ('local_purged',    '',         'bool',          DEV,  {'hidden':False}),
 
 		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,

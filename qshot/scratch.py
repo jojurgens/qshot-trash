@@ -30,6 +30,7 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 			# problem with q045.0_s009.0 - different audio_offset on shot
 			cut_in = version['source_in'] + 10
 			cut_out = cut_in + shot['cut_duration']
+			cut_out -= 1 # carl was right, i was wrong
 			#print shot['code'], cut_in, cut_out
 		return cut_in, cut_out, audio_offset
 
