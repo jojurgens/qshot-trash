@@ -1,13 +1,17 @@
-2.3.2
-2.3.2b - Solan only - Oct 22, 2014
+2.3.3
+2.3.2c - Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 
+
 ================================================================================
+2.3.2c Oct 29
+Set week number on new takes
+Reader: Fixed loading shots with no versions
+
 2.3.2b Oct 27
 Fixed single frame audio bug in Rv
-
 
 2.3.2 - Solan only - Oct 24
 * Rv playback even MORE officially supposed to work
