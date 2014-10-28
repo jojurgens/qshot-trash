@@ -41,7 +41,11 @@ COLUMNS = {
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
     'Version.length': m.Version.length,
-    'Version.filetypes': m.Version.length
+    'Version.filetypes': m.Version.length,
+    'Version.path_root': m.Version.path_root,
+    'Version.path_base': m.Version.path_base,
+    'Version.audio': m.Version.audio,
+    'Version.audio_offset': m.Version.audio_offset
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT

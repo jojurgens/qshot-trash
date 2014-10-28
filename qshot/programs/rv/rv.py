@@ -244,7 +244,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 						})
 					continue
 
-				if version['step'] == 'animatic' and version['projectname'] == 'solan2':
+				if version['step'] == 'animatic' and version['project']['code'] == 'solan2':
 					audio, audio_offset = version['audio'], version['audio_offset']
 					print 'solan animatic:', version['code'], audio_offset, audio
 
@@ -256,8 +256,16 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
 				elif OPTIONS['format']=='fullres':
+					if 'path_proxy' not in version:
+						# resolve paths and add to each version entry
+						import qshot.entities.version.model as versionmodel
+						version['path_fullres'] = versionmodel.pathXX(version, True)
 					source = version['path_fullres']
 				else:
+					if 'path_proxy' not in version:
+						# resolve paths and add to each version entry
+						import qshot.entities.version.model as versionmodel
+						version['path_proxy'] = versionmodel.pathXX(version)
 					source = version['path_proxy']
 # 2014-10-13 - haha, this was all wrong, which is probably a good thing
 ##				# audio data *may* be stored on Version. Use that if so, otherwise,

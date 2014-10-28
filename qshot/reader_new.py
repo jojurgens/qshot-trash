@@ -102,7 +102,12 @@ def add_master_version_to_shot(entities, step, inject=False):
 	                    'Version.missing_frameranges',
 	                    'Version.size',
 	                    'Version.length',
-	                    'Version.filetypes']
+	                    'Version.filetypes',
+
+	                    'Version.path_root',
+	                    'Version.path_base',
+	                    'Version.audio',
+	                    'Version.audio_offset']
 		# build the query
 		fancyquery = api_find.fancyfind('Version',
 		                                column_names = column_names,

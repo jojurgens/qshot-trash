@@ -171,50 +171,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 
 	#@property
-	def pathXX(self, fullres=False):
-		# todo: misc overriding project root location though env vars
-		if not self.project:
-			return ''
-		project_root = self.project.path_root
-		if self.path_root and self.projectname=='solan2' \
-		   and 'animatic' in self.path_root:
-			#2014-08-20 solan hack
-			project_root = self.path_root
-
-		if self.path_root and self.projectname=='solan2' \
-		   and self.path_base.startswith('//') or self.path_base.startswith('\\\\'):
-			# local_shooting HACK - oh man, how ugly
-			project_root = ''
-		#from qshot.sql.model import _local_paths_hack
-		#project_root = _local_paths_hack('x', {'x': project_root})['x']
-		#project_root = ''
-
-		if not self.path_base:
-			return ''
-
-		if ':' in self.path_base:
-			path = self.path_base
-		else:
-			path = os.path.normpath(os.path.join(project_root, self.path_base))
-
-		if fullres:
-			if 'dpx' in self._filetypes:
-				return path[:-2]+'dpx'
-			if 'exr' in self._filetypes:
-				return path[:-2]+'exr'
-
-		elif 'jpg' in self._filetypes:
-			return path[:-2]+'jpg'
-		elif 'jpeg' in self._filetypes:
-			return path[:-2]+'jpeg'
-		elif 'png' in self._filetypes:
-			return path[:-2]+'png'
-		elif self._filetypes:
-			# couldnt find any proxy image format; just use whatever is there
-			# todo: what if there are several fullres formats - exr AND dpx
-			return path[:-2]+self.filetypes[0]
-
-		return ''
 
 	# NEED SETTERS!
 ##	@property
@@ -263,6 +219,97 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data
 
+
+	def pathXX(self, fullres=False):
+		# todo: misc overriding project root location though env vars
+		if not self.project:
+			return ''
+		project_root = self.project.path_root
+		if self.path_root and self.projectname=='solan2' \
+		   and 'animatic' in self.path_root:
+			#2014-08-20 solan hack
+			project_root = self.path_root
+
+		if self.path_root and self.projectname=='solan2' \
+		   and self.path_base.startswith('//') or self.path_base.startswith('\\\\'):
+			# local_shooting HACK - oh man, how ugly
+			project_root = ''
+		#from qshot.sql.model import _local_paths_hack
+		#project_root = _local_paths_hack('x', {'x': project_root})['x']
+		#project_root = ''
+
+		if not self.path_base:
+			return ''
+
+		if ':' in self.path_base:
+			path = self.path_base
+		else:
+			path = os.path.normpath(os.path.join(project_root, self.path_base))
+
+		if fullres:
+			if 'dpx' in self._filetypes:
+				return path[:-2]+'dpx'
+			if 'exr' in self._filetypes:
+				return path[:-2]+'exr'
+
+		elif 'jpg' in self._filetypes:
+			return path[:-2]+'jpg'
+		elif 'jpeg' in self._filetypes:
+			return path[:-2]+'jpeg'
+		elif 'png' in self._filetypes:
+			return path[:-2]+'png'
+		elif self._filetypes:
+			# couldnt find any proxy image format; just use whatever is there
+			# todo: what if there are several fullres formats - exr AND dpx
+			return path[:-2]+self.filetypes[0]
+
+		return ''
+
+
+def pathXX(version, fullres=False):
+	# todo: misc overriding project root location though env vars
+	if not version['project']:
+		return ''
+	project_root = version['project']['path_root']
+	if version['path_root'] and version['projectname']=='solan2' \
+       and 'animatic' in version['path_root']:
+		#2014-08-20 solan hack
+		project_root = version['path_root']
+
+	if version['path_root'] and version['projectname']=='solan2' \
+       and version['path_base'].startswith('//') or version['path_base'].startswith('\\\\'):
+		# local_shooting HACK - oh man, how ugly
+		project_root = ''
+	#from qshot.sql.model import _local_paths_hack
+	#project_root = _local_paths_hack('x', {'x': project_root})['x']
+	#project_root = ''
+
+	if not version['path_base']:
+		return ''
+
+	if ':' in version['path_base']:
+		path = version['path_base']
+	else:
+		path = os.path.normpath(os.path.join(project_root, version['path_base']))
+
+	if fullres:
+		if 'dpx' in version['_filetypes']:
+			return path[:-2]+'dpx'
+		if 'exr' in version['_filetypes']:
+			return path[:-2]+'exr'
+
+	elif 'jpg' in version['_filetypes']:
+		return path[:-2]+'jpg'
+	elif 'jpeg' in version['_filetypes']:
+		return path[:-2]+'jpeg'
+	elif 'png' in version['_filetypes']:
+		return path[:-2]+'png'
+	elif version['_filetypes']:
+		# couldnt find any proxy image format; just use whatever is there
+		# todo: what if there are several fullres formats - exr AND dpx
+		return path[:-2]+version['filetypes'][0]
+
+	return ''
 ##		data['filetypes'] = data.pop('filetypes')
 ##		data['errors'] = data.pop('_errors')
 ##		data['id_passes'] = data.pop('_id_passes')
