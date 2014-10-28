@@ -193,7 +193,6 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 def add_master_version_to_shot(entities, step, inject=False):
-	"""Called by find_shots"""
 	if isinstance(step, basestring) and '{' in step:
 		# oh what the fuck
 		try:
@@ -329,67 +328,67 @@ def add_master_version_to_shot(entities, step, inject=False):
 
 
 
-##def add_master_version(entity_type, shots, step, inject=False):
-##	##	if isinstance(step, dict):
-##	##		# oh what the fuck
-##	##		# todo: solve this!
-##	##		if 'code' in step:
-##	##			step = step['code']
-##	##		else:
-##	##			print 'qshot.reader - step what the fuck'
-##	##			return
-##
-##	PRINT = False
-##	tm = time.time()
-##	if FLUSH:
-##		SESSION.flush()
-##	ids = [s['id'] for s in shots]
-##
-##	entity_id_attr = m.Version.shot_id
-##	if entity_type=='Take':
-##		entity_id_attr = m.Version.take_id
-##
-##	versions = m.Version.query(precommit=False).filter(entity_id_attr.in_(ids),
-##	                                                   m.Version.step==step,
-##	                                                   m.Version.master==True)
-####	raw = sqh.execute(sqh.format_query(versions))
-####	if PRINT:
-####		print 'VERSION RAW    ',round(time.time()-tm, 4)
-##
-##	tmq = time.time()
-##	versions = versions.all()
-##	tmq = round(time.time()-tmq, 4)
+def add_master_version(entity_type, shots, step, inject=False):
+	##	if isinstance(step, dict):
+	##		# oh what the fuck
+	##		# todo: solve this!
+	##		if 'code' in step:
+	##			step = step['code']
+	##		else:
+	##			print 'qshot.reader - step what the fuck'
+	##			return
+
+	PRINT = False
+	tm = time.time()
+	if FLUSH:
+		SESSION.flush()
+	ids = [s['id'] for s in shots]
+
+	entity_id_attr = m.Version.shot_id
+	if entity_type=='Take':
+		entity_id_attr = m.Version.take_id
+
+	versions = m.Version.query(precommit=False).filter(entity_id_attr.in_(ids),
+	                                                   m.Version.step==step,
+	                                                   m.Version.master==True)
+##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:
-##		print 'VERSION QUERY  ',tmq
-##
-##	tme = time.time()
-##	versions = [v.extract(extract_thumbnails=False) for v in versions]
-##	tme = round(time.time()-tme, 4)
-##	if PRINT:
-##		print 'VERSION EXTRACT',tme
-##
-##	tm = time.time()
-##	import qshot.entities.version.summary as summary
-##	versions = map(summary.get_version_summary2, versions)
-##	if PRINT:
-##		print 'VERSION SUMMARY', time.time()-tm
-##
-##	if PRINT:
-##		print 'VERSION TOTAL  ', tmq+tme
-##	if entity_type=='Shot':
-##		versions_by_parent_id = dict((v['shot_id'],v) for v in versions)
-##	else:
-##		versions_by_parent_id = dict((v['take_id'],v) for v in versions)
-##	versions = {}
-##	for s in shots:
-##		versions[s['id']] = versions_by_parent_id.get(s['id'])
-##		if inject:
-##			s['version_latest'] = versions[s['id']]
-##
-##	if FLUSH:
-##		SESSION.close()
-##
-##	return versions
+##		print 'VERSION RAW    ',round(time.time()-tm, 4)
+
+	tmq = time.time()
+	versions = versions.all()
+	tmq = round(time.time()-tmq, 4)
+	if PRINT:
+		print 'VERSION QUERY  ',tmq
+
+	tme = time.time()
+	versions = [v.extract(extract_thumbnails=False) for v in versions]
+	tme = round(time.time()-tme, 4)
+	if PRINT:
+		print 'VERSION EXTRACT',tme
+
+	tm = time.time()
+	import qshot.entities.version.summary as summary
+	versions = map(summary.get_version_summary2, versions)
+	if PRINT:
+		print 'VERSION SUMMARY', time.time()-tm
+
+	if PRINT:
+		print 'VERSION TOTAL  ', tmq+tme
+	if entity_type=='Shot':
+		versions_by_parent_id = dict((v['shot_id'],v) for v in versions)
+	else:
+		versions_by_parent_id = dict((v['take_id'],v) for v in versions)
+	versions = {}
+	for s in shots:
+		versions[s['id']] = versions_by_parent_id.get(s['id'])
+		if inject:
+			s['version_latest'] = versions[s['id']]
+
+	if FLUSH:
+		SESSION.close()
+
+	return versions
 
 
 def _fetch_linked_tasks(entity_type, entity_list):
@@ -496,7 +495,6 @@ def find_shots(conditions = None,
 	            linked = linked,
 	            text_search = text_search,
 	            joinedload = joinedload)
-
 	query2 = api_query.QuerySet('Shot', **args)
 
 ##	tm = time.time()

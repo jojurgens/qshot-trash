@@ -1,4 +1,3 @@
-import time
 import re
 import qshot.sql.model as m
 
@@ -223,11 +222,7 @@ def make_project_clause(table, project):
 		condition = cls__project_id == project
 	elif isinstance(project, (basestring)):
 		# todo: cache project names - NO, just pass the project id you sucker
-		tm = time.time()
 		projects = m.Project.query().filter(m.Project.code == project).all()
-##		if if CONFIG.FANCY_PRINT:
-##			print 'STUPID project query',round(time.time()-tm, 3)
-##		#from qshot.api.find import execute_query
 		if projects:
 			condition = cls__project_id == projects[0].id
 	elif isinstance(project, m.Project):

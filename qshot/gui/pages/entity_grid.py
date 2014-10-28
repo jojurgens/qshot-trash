@@ -2,7 +2,7 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.loggers import get_logname, register_logger, TIMING_LOAD
+from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
@@ -109,7 +109,7 @@ class Grid(object):
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		#print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -384,6 +384,10 @@ class Grid(object):
 			# clear grids. If loading incrementallly in the future, this may not
 			# be desired
 			self.DADDY.clear()
+			if CONFIG.process_events:
+				self.__error('EntityPage.clear > processEvents start')
+				QtGui.QApplication.processEvents() #
+				self.__error('EntityPage.clear > processEvents done')
 			self.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
@@ -466,7 +470,6 @@ class Grid(object):
 		#self.__info('%s / %s - %s' % (timed1, timed2, text))
 		if CONFIG.debug['print_query_timing']:
 			print '%s / %s - %s' % (timed1, timed2, text)
-		TIMING_LOAD.append('%s / %s - %s' % (timed1, timed2, text))
 
 		if time_build:
 			return time.time(), time_build
@@ -491,7 +494,6 @@ class Grid(object):
 		message = '%s / %s - %s' % (timed1, timed2, text)
 		if CONFIG.debug['print_query_timing']:
 			print message
-		TIMING_LOAD.append(message)
 
 		if time_build:
 			return time.time(), time_build, message
@@ -768,7 +770,7 @@ class Grid(object):
 			if load_id and load_id != self.LOAD_ID:
 				print 'load_id mismatch 3930'
 
-			if key=='version_latest':
+			if CONFIG.VIEW_GROUPING and key=='version_latest':
 				# grouping trouble #4934
 				cell.inject(data.get(e['id'], []))
 			elif e['entity_type'] == 'Take':

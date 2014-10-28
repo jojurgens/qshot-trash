@@ -230,7 +230,9 @@ class ViewManager(object):
 				self.toolbar.columnVisButton.setEnabled(True)
 				self.toolbar.groupingButton.setEnabled(True)
 
-			if self.controller.grouping():
+			if qsconfig.VIEW_GROUPING\
+			   and self.controller.grouping()\
+			   and qsconfig.VIEW_GROUPING:
 				self.controller.setGroupingNEW(self.controller.grouping())
 ##				self.controller.MODEL.setGrouping(self.controller.grouping())
 ##				self.controller.MODEL.clear(emitLayoutChanged=False)
@@ -253,11 +255,17 @@ class ViewManager(object):
 				self.toolbar.columnVisButton.setEnabled(False)
 				self.toolbar.groupingButton.setEnabled(False)
 
-			# TODO: update view totally, don't crash with persistsne model pain?
-			if self.controller.grouping():
-				self.controller.MODEL.clear(emitLayoutChanged=False)
-				self.controller.MODEL.modelGroupBy = ''
-				self.controller.MODEL.setupModelData()
+			if qsconfig.VIEW_GROUPING:
+				# TODO: update view totally, don't crash with persistsne model pain?
+				if self.controller.grouping():
+					self.controller.MODEL.clear(emitLayoutChanged=False)
+					self.controller.MODEL.modelGroupBy = ''
+					self.controller.MODEL.setupModelData()
+		else:
+			raise ValueError("Must be 'gridView' or 'boxView'")
+
+		#if self.controller.MODEL.modelGroupBy:
+		#	self.controller.MODEL.layoutChanged.emit()
 		#self.switchViews.emit(which)
 
 ##	def onSwitchView(self, which):

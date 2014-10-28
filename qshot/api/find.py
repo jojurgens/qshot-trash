@@ -1,10 +1,8 @@
 import time
 import datetime as _dt
 import qshot
-import qshot.config as CONFIG
 import qshot.api._base as _base
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.api.query as _api_query
 
@@ -24,7 +22,6 @@ NO_VALUE = qshot.NO_VALUE
 
 def fancyfind(*args, **kwargs):
 	kwargs['return2'] = True
-	kwargs.setdefault('called_from', 'fancyfilters')
 	return find(*args, **kwargs)
 
 def find(entity_type,
@@ -46,9 +43,6 @@ def find(entity_type,
          id         = NO_VALUE,
          code       = NO_VALUE,
          project    = NO_VALUE,
-
-         # hacky clauses
-         sequences  = NO_VALUE,
 
          # relational clauses
          asset      = NO_VALUE, # Task, Shot
@@ -126,7 +120,7 @@ def find(entity_type,
 	QUERY_ARGS = {}
 	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'column_names',
 	          'group_by', 'order_by', 'exclude_omitted', 'joinedload', 'expressions',
-	          'linked', 'called_from', 'sequences'):
+	          'linked'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -302,18 +296,16 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 from UserList import UserList
 import qshot
 class QueryResult2(object):
-	_CACHE = {}
 	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
 		self.load_id = load_id
 		self._initial_args = initial_args
 		self._queryset = queryset
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails}
-		self._timing = {}
+		self._timing = {'execute':0, 'extract':0}
 
 		self._data = None
 		self._records = None
-		self._raw = None
 		self.count = int(queryset.query.count())
 
 	def __getitem__(self, key):
@@ -337,12 +329,6 @@ class QueryResult2(object):
 			self._data = self._get_data()
 		return self._data
 
-	@property
-	def raw(self):
-		if not self._raw:
-			self.execute()
-		return self._raw
-
 	def _get_data(self):
 		tm = time.time()
 		if self._queryset._columns_used_in_query_fix_this():
@@ -361,9 +347,6 @@ class QueryResult2(object):
 	def records(self):
 		if not self._records:
 			tm = time.time()
-			#self._queryset.query.count()
-			#self._timing['count'] = time.time()-tm
-			#tm = time.time()
 			self._records = self._queryset.all()
 			self._timing['query']	= time.time()-tm
 		return self._records
@@ -374,69 +357,6 @@ class QueryResult2(object):
 	def print_(self, *keys):
 		for d in self.data:
 			print d[keys[0]]
-
-	def cache(self, entity_type, ID): # 2.4
-		if ID not in self._CACHE.get(entity_type, {}):
-			self._CACHE.setdefault(entity_type, {})
-			data = sqh.execute('SELECT * FROM %s WHERE id=%i' % (entity_type, ID))
-			self._CACHE[entity_type][ID] = data
-		return self._CACHE[entity_type][ID]
-
-
-	def execute(self, whats_this=''):  # 2.4
-		if CONFIG.OLD_SCHOOL:
-			print 'no no no you cunt'
-		tm = time.time()
-		querystring = sqh.format_query(self._queryset.query)
-		#self._raw = sqh.execute(querystring,
-		#                        scoped_session=True)
-		self._raw = execute_query(querystring, self._timing)
-		if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-			tm = time.time()
-			sqh.execute('SHOW PROcessLIST', scoped_session=True)
-			self._timing['session']	= time.time()-tm
-
-		# KNOWN ERRORS:
-		# Lost connection to MySQL server
-
-		if CONFIG.FANCY_EXECUTE_COMPARE:
-			import database_config
-			if 'query' not in self._timing:
-				self.data
-			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-				print whats_this+': connect', round(self._timing['connect'], 4)
-
-			if CONFIG.FANCY_PRINT:
-				print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
-				print whats_this+': extract', round(self._timing['extract'], 4)
-				both = self._timing['query']+self._timing['extract']
-				print whats_this+': both   ', round(both, 4)
-				print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-
-			old_dict = dict((v.id, v)    for v in self._records)
-			new_dict = dict((v['id'], v) for v in self._raw)
-			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-			if CONFIG.FANCY_PRINT:
-				print 'fucking great, man'
-		elif CONFIG.FANCY_PRINT:
-			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-				print whats_this+': connect', round(self._timing['connect'], 4)
-				print whats_this+': raw    ', round(self._timing['raw'], 4)
-				print whats_this+': total  ', round(self._timing['raw']+self._timing['connect'], 4)
-			else:
-				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
-
-		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
-			print '-'*80
-
-		if self._raw and 'project_id' in self._raw[0].keys():
-			for row in self._raw:
-				row['project'] = self.cache('Project', row['project_id'])
-		for row in self._raw:
-			row['entity_type'] = self._queryset.table.__tablename__
-		return self._raw
 
 ##	def to_dict(self, key):
 ##		"""Returns an ordered dict of records by key"""
@@ -460,31 +380,5 @@ class QueryResult2(object):
 ##			records[key] = value
 ##		return records
 
-def execute_query(querystring, timing=None):
-	"""Execute a query using MySQLdb directly.
-	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
-	import database_config as db
-	import MySQLdb
-	import MySQLdb.cursors
-	#print 'host', db.mysql_hostname
 
-	tm = time.time()
-	db = MySQLdb.connect(host = db.mysql_hostname,
-                         port = db.mysql_port,
-                         user = db.mysql_user,
-                         passwd = db.mysql_password,
-                         db='qshot3',
-                         cursorclass=MySQLdb.cursors.DictCursor)
-	cursor = db.cursor()
-	if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-		cursor.execute('SHOW PROCESSLIST')
-		cursor.fetchall()
-		timing['connect']	= time.time()-tm
 
-	tm = time.time()
-	cursor.execute(querystring)
-	records = cursor.fetchall()
-	cursor.close()
-	if timing is not None:
-		timing['raw']	= time.time()-tm
-	return list(records)

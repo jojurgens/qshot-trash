@@ -1,7 +1,6 @@
 import time
 import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
-from qshot.loggers import TIMING_QUERY
 
 
 class Sequence(object):
@@ -12,7 +11,6 @@ class Sequence(object):
 
 	@classmethod
 	def sequences(class_, project_id=None, scoped_session=True):
-		tm = time.time()
 		if project_id not in class_._projects:
 			query_str = ('SELECT code, title, _thumbnail, status from Sequence '
 			             'WHERE project_id=%i AND retired!=1 ORDER BY code' % project_id)
@@ -21,7 +19,6 @@ class Sequence(object):
 				q['entity_type'] = 'Sequence'
 				q['project_id'] = project_id
 			class_._projects[project_id] = seqs
-		TIMING_QUERY.append('20ak1 sequences %s' % round(time.time()-tm, 3))
 		return class_._projects[project_id]
 
 class Shot(object):
@@ -33,18 +30,17 @@ class Shot(object):
 
 	@classmethod
 	def shots(class_, project_id=None, sequence_id=None, scoped_session=True):
-		tm = time.time()
 		if project_id not in class_._projects:
 			tm = time.time()
 			query_str = ('SELECT code, title, seqname, sequence_id, status from Shot '
 			             'WHERE project_id=%i AND retired!=1 '
 			             'ORDER BY code') % project_id
 			shots = sqh.execute(query_str, scoped_session=scoped_session)
+			print 'SHOT CACHE: %s sec (%i shots)' % (round(time.time()-tm, 3), len(shots))
 			for s in shots:
 				s['entity_type'] = 'Shot'
 				s['project_id'] = project_id
 			class_._projects[project_id] = shots
-		TIMING_QUERY.append('20ak2 Shot %s' % round(time.time()-tm, 3))
 
 		return class_._projects[project_id]
 
@@ -104,7 +100,6 @@ class Tags(object):
 
 	@classmethod
 	def get_tags(class_, entity_type, project_id):
-		tm = time.time()
 		#global TAGS
 		#TAGS = TAGS[:]
 		tm = time.time()
@@ -118,8 +113,7 @@ class Tags(object):
 
 		class_._tags.setdefault(entity_type, {})
 		class_._tags[entity_type][project_id] = sorted(set(tags))
-
-		TIMING_QUERY.append('20ak3 Tags %s' % round(time.time()-tm, 3))
+		print 'tag query', round(time.time()-tm, 3)
 		return class_._tags[entity_type][project_id]
 
 	@classmethod

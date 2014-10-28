@@ -38,7 +38,7 @@ class DatabaseError(BaseException):
 # debug and beta settings
 
 database = 'mysql' # decrepate
-IS_DEV = 'qshot-dev' in __file__
+IS_DEV = False
 IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
 

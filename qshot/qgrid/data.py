@@ -138,8 +138,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			if 'value_display' in self.__dict__:
 				return self.value_display
 			else:
-				if self.value == 'deferred_load':
-					return ''
 				return self.value
 
 		if key=='tooltip': # lazy setting

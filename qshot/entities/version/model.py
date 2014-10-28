@@ -45,8 +45,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	_thumbnail = sq.Column(sq.VARCHAR(2048))
-	#path_thumbnail = sq.Column(sq.VARCHAR(256))
-	#path_thumbnail_source = sq.Column(sq.VARCHAR(256))
+	path_thumbnail = sq.Column(sq.VARCHAR(256))
+	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
 	audio        = sq.Column(sq.String(128), nullable=True)
 	audio_offset = sq.Column(sq.Integer, nullable=True)
@@ -57,7 +57,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	age_difference= sq.Column(sq.Integer)
 	size      = sq.Column(sq.Integer)
 
-	equal_length = sq.Column(sq.Boolean) # BARELY USED
+	equal_length = sq.Column(sq.Boolean)
 	overshoot    = sq.Column(sq.Boolean)
 
 	#MOVIE = sq.Column(sq.VARCHAR(320)) # DECREPATE!

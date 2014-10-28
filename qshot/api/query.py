@@ -31,7 +31,6 @@ COLUMNS = {
     'Version.step': m.Version.step,
     'Version.status': m.Version.status,
     'Version.newest': m.Version.newest,
-    'Version.shot_id': m.Version.shot_id,
     'Version.take_id': m.Version.take_id,
     'Version.oldest': m.Version.oldest,
     'Version.days': m.Version.days,
@@ -40,8 +39,7 @@ COLUMNS = {
     'Version.missing_frameranges': m.Version.missing_frameranges,
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
-    'Version.length': m.Version.length,
-    'Version.filetypes': m.Version.length
+    'Version.length': m.Version.length
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT
@@ -80,8 +78,6 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
-		if not kwargs.get('called_from'):
-			kwargs
 		columns = columns or []
 		if column_names:
 			for col in column_names:
@@ -320,8 +316,13 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
+##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 		                                                self.query, linked['Task'])
+##			else:
+##				import qshot.sql.DECREPATED_find.find_tasks as f
+##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
+##				                                            self.query, linked['Task'])
 		else:
 			raise NotImplementedError('tasks only')
 

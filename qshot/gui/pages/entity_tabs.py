@@ -16,7 +16,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
-import qshot.loggers as loggers
+import qshot.loggers
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
@@ -26,31 +26,21 @@ from qshot.configg.gui import scheme
 
 _LOGNAME = 'qgui.entity_tabs'
 
-if CONFIG.LAZY_TABWIDGETS:
-	class LazyWidget(QtGui.QWidget):
-		def __init__(self, parent, build_method):#, widget_class_, **build_arguments):
-			super(LazyWidget, self).__init__(parent)
-			self._built = False
-			self._build_method = build_method
-			#self._build_arguments = build_arguments
 
-		def showEvent(self, event):
-			super(LazyWidget, self).showEvent(event)
-			if not self._built:
-				self.build()
+##class _TearoffParentWidget(QtGui.QWidget):
+##	"""Widget that contains a QTabWidget, with a tearoff icon/button in
+##	the far right end of the tab bar area. The icon is implemented in the
+##	parent widget's paintEvent, rather than in the TabWidget itself,
+##	because mouseEvents won't work when TabWidget s set to documentMode"""
+##	def __init__(self, parent, *args, **kwargs):
+##		#self._default_parent = parent
+##		self._window = None
+##		self._is_torn_off = False
+##		self._icon = qicons.gui.open_in_new_window.getQPixmap()
+##		super(_TearoffParentWidget, self).__init__(parent)
 
-		def build(self):
-			tm = time.time()
-			if not self._built:
-				print 'Build lazy widget'
-				self.child_widget = self._build_method()
-				self._built = True
-				layout = QtGui.QVBoxLayout(self)
-				self.setContentsMargins(0,0,0,0)
-				layout.setContentsMargins(0,0,0,0)
-				layout.addWidget(self.child_widget)
-				print 'Finishd building lazy widget'
-			return self.child_widget
+
+
 
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
@@ -138,11 +128,12 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 
 
 class EntityTabWidget(TearOffableTabWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
-	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
-	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
+	__info  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
+	__critical  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
+
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
@@ -170,7 +161,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		tm = time.time()
 		self.build_tabs(page_type)
-		loggers.time_build(tm, 'EntityTabWidget built tabs')
+		print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
+
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
@@ -193,9 +185,6 @@ class EntityTabWidget(TearOffableTabWidget):
                       u'solan2_animatic35', u'test_project']
 
 	def build_tabs(self, page_type):
-		if CONFIG.LAZY_TABWIDGETS:
-			self.build_tabs_LAZY(page_type)
-			return
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
 		SOLAN = self.config_page['projectname'] == 'solan2'
@@ -317,99 +306,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
-	def build_tabs_LAZY(self, page_type):
-		# todo: only import/load entity tabs when tab first shown
-		ADD_TAB = self.addTab
-		SOLAN = self.config_page['projectname'] == 'solan2'
-
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take', 'Assetfile'):
-			self._add_lazy_widget(ExploreTab, 'Explore', 'File Browser',
-		                          qicons.filetypes.folders.folder_grey.getQIcon())
-
-		# Shot/Asset
-		if page_type == 'Shot':
-			if self.config_page['projectname'] in self.has_asset_shot:
-				linked_entity_type = ['Shot','Sequence'][self.config_page['projectname'] == 'knutsen']
-				self._add_lazy_widget(LinkedAssetsTab, 'Asset', 'Assets',
-			                          qicons.filetypes.folders.folder_grey.getQIcon(),
-				                      linked_entity_type = linked_entity_type)
-
-		# Version
-		if page_type in ('Shot', 'Task', 'Take'):
-			self._add_lazy_widget(LinkedVersionsTab, 'Version', 'Versions',
-		                          qicons.shotgun.Version.getQIcon())
-
-		# Sequence > Shot
-		# Sequence > Asset
-		if page_type == 'Sequence':
-			if self.config_page['projectname'] in self.has_asset_shot:
-				self._add_lazy_widget(LinkedAssetsTab, 'Asset',
-					                      'Assets', qicons2.shotgun.Asset.getQIcon(),
-					                      linked_entity_type = 'Sequence')
-
-		# Misc > Gallery
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile'):
-			if not page_type=='Shot' and SOLAN:
-				self._add_lazy_widget(AssetfileTab, 'Assetfile',
-				                      ['Gallery',' Related Images '][page_type=='Assetfile'],
-				                      qicons.icons.gallery_grey.getQIcon(),
-				                      link_type=page_type)
-
-		# Project > Users/FileSizes
-		if page_type == 'Project':
-			self._add_lazy_widget(ProjectFileSizes, 'filesizes',
-		                          'File Sizes', qicons.folders.folder_grey.getQIcon())
-
-		# linked seqs/shots
-		if page_type == 'Asset':
-			if self.config_page['projectname'] in self.has_asset_shot:
-				self._add_lazy_widget(Linked_Asset_to_Seqs_Tab, 'Linked_Asset_to_Seqs',
-				                      'Sequences', qicons2.shotgun.Shot.getQIcon())
-
-				if self.config_page['projectname'] != 'knutsen':
-					self._add_lazy_widget(Linked_Asset_to_Shots_Tab, 'Linked_Asset_to_Shots',
-					                      'Shots', qicons2.shotgun.Shot.getQIcon())
-
-
-		# LinkedTasks
-		if page_type in ('Assetfile', 'Task', 'Asset','Shot'):
-			label = ['Tasks','Related Tasks'][page_type in ('Assetfile', 'Task')]
-			self._add_lazy_widget(LinkedTasksTab, 'Task',
-		                          label, qicons2.shotgun.Task.getQIcon())
-
-		# ShotCards
-		if page_type == 'Shot'\
-		   and  'solan' in self.config_page['projectname']:
-			self._add_lazy_widget(LinkedTasksTab, 'ShotCards',
-		                          'ShotCards', qicons2.view.shotcard_form.getQIcon())
-
-		# Sequence > SmCuts
-		if page_type == 'Sequence':
-			if self.config_page['projectname'] == 'solan2':
-				import qshot.entities.smcuts.page.smcuts_tab as tab
-				self._add_lazy_widget(tab.SmCutsTab, 'SmCuts',
-				                      'ShotCards', qicons2.apps.dragon_scenefolder_16.getQIcon())
-
-
-
-		# Shot > Take/Shotcards
-		# add takes last, easy to confuse with versions
-		if page_type == 'Shot'\
-		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
-				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
-
-	def _add_lazy_widget(self, class_, tabname, label, icon, **kwargs):
-		def build_method():
-			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
-			return self.tabs[tabname]
-		lazyWidget = LazyWidget(self, build_method)
-		#tiss = class_(self, config_page=self.config_page, **kwargs)
-		#tiss.hide()
-		#self.tabs[tabname]
-		self.addTab(lazyWidget, icon, label)
-		self.tabs[tabname] = lazyWidget
-
 
 	def get_visible_tab(self):
 		visible_tabs =  [t for t in self.tabs.values() if t.isVisible()]
@@ -421,11 +317,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
 		for tab in self.tabs.values():
-			#if not isinstance(tab, LazyWidget):
-			try:
-				tab.clear()
-			except:
-				pass
+			tab.clear()
 		self.__debug('EntityTabWidget.clear() done')
 
 
@@ -452,6 +344,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		self.setEnabled(True)
 		page_type = self.SUBTAB_ARGS['page_type']
+
+		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		_HELLO = 0
 		#if page_type in ('Asset','Shot','Task'):
@@ -546,14 +440,14 @@ class EntityTabWidget(TearOffableTabWidget):
 						shotdata = shot.extract()
 					self.current_sequence = shot['seqname']
 					_HELLO = 15
-					self._load_folder('Shot',
-					                  step = data[0]['step'],
-					                  what = None,
-					                  data = [shotdata],
-					                  projectname = shotdata['projectname'],
-					                  seqname     = shotdata['seqname'],
-					                  shotname    = shotdata['code'],
-					                  set_button = True)
+					set_shitfucker('Shot',
+								   step = data[0]['step'],
+								   what = None,
+								   data = [shotdata],
+								   projectname = shotdata['projectname'],
+								   seqname     = shotdata['seqname'],
+								   shotname    = shotdata['code'],
+								   set_button = True)
 				elif data[0]['link_type']=='Asset':
 					if data[0]['asset_id']:
 						# so fokking ugly - query for every click
@@ -561,8 +455,8 @@ class EntityTabWidget(TearOffableTabWidget):
 						assetdata = asset.extract()
 						_HELLO = 16
 						if asset.path_root:
-							self._load_folder('Asset', None, assetdata,
-							                  step=data[0]['step'])
+							set_shitfucker('Asset', None, assetdata,
+										   step=data[0]['step'])
 
 
 # Sequence
@@ -573,9 +467,9 @@ class EntityTabWidget(TearOffableTabWidget):
 					'operator': 'and'}}
 ##				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 				_HELLO = 17
-				self._load_folder('Sequence', what, data,
-				                  projectname=self.SUBTAB_ARGS['projectname'],
-				                  seqname=seqname)
+				set_shitfucker('Sequence', what, data,
+							   projectname=self.SUBTAB_ARGS['projectname'],
+							   seqname=seqname)
 			elif tab_name == 'Assetfile':
 				_HELLO = 18
 				self._load_assetfile(data)
@@ -601,16 +495,16 @@ class EntityTabWidget(TearOffableTabWidget):
 					seqname = seqname or self.current_sequence
 					self.current_sequence = seqname
 					_HELLO = 21
-					self._load_folder('Shot', what, data,
-					                  projectname=self.SUBTAB_ARGS['projectname'],
-					                  seqname=seqname)
+					set_shitfucker('Shot', what, data,
+								   projectname=self.SUBTAB_ARGS['projectname'],
+								   seqname=seqname)
 				else:
 					self.current_sequence  = data[0]['seqname']
 					_HELLO = 22
-					self._load_folder('Shot', what, data,
-					                  projectname = data[0]['projectname'],
-					                  seqname = data[0]['seqname'],
-					                  shotname = data[0]['code'])
+					set_shitfucker('Shot', what, data,
+								   projectname = data[0]['projectname'],
+								   seqname = data[0]['seqname'],
+								   shotname = data[0]['code'])
 			else:
 # Shot > Take
 				if tab_name == 'LinkedTakesTab':
@@ -626,8 +520,6 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		_HELLO
 
-	def _load_folder(self, *args, **kwargs):
-		self.tabs['Explore'].content.set_shitfucker(*args, **kwargs)
 
 
 	def _load_assetfile(self, data):
@@ -654,7 +546,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	after_grid_selection_changed = QtCore.pyqtSignal
 
 	_OVERRIDE_TOOLBAR_FIX_THIS = None
-	__debug = loggers.register_logger(_LOGNAME+'.EntityTab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTab').debug
 
 	def __init__(self,
 		         parent,
@@ -664,7 +556,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         sortBy = '',
 		         groupBy = '',
 		         toolbar_module = None):
-		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 		self._built = False
@@ -708,7 +599,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			is_subtab = True
 		)
 		self.build()
-		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)
@@ -724,7 +614,13 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
+
 		self.content.build()
+##		self.setContentsMargins(0,0,0,0)
+##		self.content.widget.setContentsMargins(0,0,0,0)
+##		self.content.widget.layout().setContentsMargins(0,0,0,0)
+##		self.setStyleSheet('background-color:blue')
+##		self.content.widget.setStyleSheet('background-color:red')
 
 	def load(self, data):
 		#filters = ['id', 'is', [d['id'] for d in data]]
@@ -746,12 +642,18 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
+		if CONFIG.process_events:
+			self.__debug('%s > processEvents start'%self._WIDGETNAMEX)
+			QtGui.QApplication.processEvents() #
+			self.__debug('%s > processEvents done'%self._WIDGETNAMEX)
+
+
 
 
 # dont need this class
 class LinkedShotsTab(EntityTab):
 	_widget_namex = 'LinkedShotsTab'
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.LinkedShotsTab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -769,7 +671,7 @@ class LinkedShotsTab(EntityTab):
 
 class Linked_Asset_to_Seqs_Tab(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Seqs'
-	__debug = loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Seqs_Tab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Seqs_Tab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -816,7 +718,7 @@ class Linked_Asset_to_Seqs_Tab(EntityTab):
 
 class SeqTab_Linked_Assets(EntityTab):
 	_widget_namex = 'SeqTab_Linked_Assets'
-	__debug = loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -852,7 +754,7 @@ class SeqTab_Linked_Assets(EntityTab):
 
 class Linked_Asset_to_Shots_Tab(EntityTab):
 	_widget_namex = 'Linked_Asset_to_Shots'
-	__debug = loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -870,10 +772,6 @@ LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
 WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
 		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
-		if not SHITTY_HACK_result \
-		   or all([a['shot_id'] is None for a in SHITTY_HACK_result]):
-			self.content.clear()
-			return
 		filters = {'conditions': {
 			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}
@@ -884,7 +782,7 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 SHOW_SUBPANEL = False
 class LinkedVersionsTab(EntityTab):
 	_widget_namex = 'Version'
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.LinkedVersionsTab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -907,7 +805,7 @@ class LinkedVersionsTab(EntityTab):
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
 	_widget_namex = 'Task'
-	__debug = loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.LinkedTasksTab').debug
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
@@ -1052,6 +950,7 @@ class ShotCardTab(EntityTab):
 
 	def build(self):
 		class ShotcardToolbar(QtGui.QFrame):
+			signal_print = QtCore.pyqtSignal()
 			signal_tear_off = QtCore.pyqtSignal()
 			signal_open_in_browser = QtCore.pyqtSignal()
 
@@ -1063,12 +962,19 @@ class ShotCardTab(EntityTab):
 				self.setContentsMargins(0,0,0,0)
 				self.setMaximumWidth(30)
 
+
+##				butt1 = FlatHoverButt(self, width=25)
+##				butt1.clicked[bool].connect(lambda x: self.signal_print.emit())
+##				butt1.setIcon(qicons2.actions.printer.getQIcon())
+##				lay.addWidget(butt1)
+
 				butt3 = FlatHoverButt(self, width=25)
 				butt3.clicked[bool].connect(lambda x: self.signal_open_in_browser.emit())
 				butt3.setIcon(qicons2.apps.chrome.getQIcon())
 				lay.addWidget(butt3)
 
 				butt2 = FlatHoverButt(self, width=25)
+##				butt1.clicked[bool].connect(lambda x: self.signal_tear_off.emit())
 				butt2.setIcon(qicons2.gui.open_in_new_window.getQIcon())
 				lay.addWidget(butt2)
 				butt2.hide()
@@ -1083,6 +989,9 @@ class ShotCardTab(EntityTab):
 		mainLayout.addWidget(widget)
 		layout = QtGui.QHBoxLayout()
 		widget.setLayout(layout)
+		#layout.setMargin(0)
+		#self.setLayout(layout)
+		#self.setContentsMargins(0,0,0,0)
 
 		from qshot.qt.QtWebKit import QWebView
 		self.content = QWebView(self)
@@ -1090,8 +999,11 @@ class ShotCardTab(EntityTab):
 		layout.addWidget(self.content)
 		layout.addWidget(self.toolbar)
 
+		self.toolbar.signal_print.connect(self.print_page)
 		self.toolbar.signal_tear_off.connect(self.tear_off)
 		self.toolbar.signal_open_in_browser.connect(self.open_in_browser)
+
+		#self.content.widget.setContentsMargins(0,0,0,0)
 
 	def load(self, data, dark_background=True):
 		self.data = data
@@ -1122,6 +1034,16 @@ class ShotCardTab(EntityTab):
 	def tear_off(self, *x):
 		pass
 
+	def print_page(self):
+		#html = self.content.html()
+		#page = Path().tempfile(suffix='.html')
+		#self.preview = QtGui.QPrintPreviewDialog(self.content)
+		#self.preview.exec_()
+		printer = QtGui.QPrinter(QtGui.QPrinter.HighResolution)
+		#printer.setOutputFormat(QtGui.QPrinter.PdfFormat)
+		#printer.setOutputFileName("out.pdf")
+		self.content.print_( printer )
+
 	def open_in_browser(self):
 		html = self.get_html(self.data, dark_background=False)
 		page = Path().tempfile(suffix='.html')
@@ -1132,24 +1054,22 @@ class ShotCardTab(EntityTab):
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 	_widget_namex = 'Explore'
-	__debug = loggers.register_logger(_LOGNAME+'.ExploreTab').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.ExploreTab').debug
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, SUBTAB_ARGS):
 		self.__debug('')
-		tm = time.time()
-		self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
+		self._WIDGETNAMEX = SUBTAB_ARGS['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
 		for k in ('projectname', 'app_id', 'config_global'):
-			assert k in config_page
+			assert k in SUBTAB_ARGS
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.setMargin(0)
 		self.setLayout(layout)
 
 		from qshot.gui.explorer_widget import ExplorerWidget
-		self.content = ExplorerWidget(self, SUBTAB_ARGS=config_page)
+		self.content = ExplorerWidget(self, SUBTAB_ARGS=SUBTAB_ARGS)
 		layout.addWidget(self.content)
-		loggers.time_build(tm, 'EntTab built ExploreTab')
 
 	def clear(self):
 		self.content.hide_widgets()
@@ -1159,7 +1079,6 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 class ProjectUsersTab(QtGui.QWidget):
 	_widget_namex = 'ProjectUsers'
 	def __init__(self, parent, page_type, projectname, app_id, config_global):
-		tm = time.time()
 		super(ProjectUsersTab, self).__init__(parent)
 
 		kwargs = {'projectname': projectname,
@@ -1176,7 +1095,6 @@ class ProjectUsersTab(QtGui.QWidget):
 		self.setLayout(layout)
 		layout.setMargin(0)
 		layout.addWidget(self.content.widget)
-		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def load(self, project_id):
 		import qshot.sql.model as m
@@ -1204,7 +1122,6 @@ class ProjectFileSizes(QtGui.QWidget):
 	_widget_namex = 'ProjectFileSizes'
 	_WIDGETNAMEX = 'ProjectFileSizes'
 	def __init__(self, parent, config_page):
-		tm = time.time()
 		super(ProjectFileSizes, self).__init__(parent)
 		from qshot.qt.QtWebKit import QWebView
 		self.webView = QWebView()
@@ -1213,9 +1130,9 @@ class ProjectFileSizes(QtGui.QWidget):
 
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self.webView)
-		loggers.time_build(tm, 'EntTab built %s' % self)
 
 	def clear(self):
+		#self.webView.setHtml('')
 		self.webView.setUrl(QtCore.QUrl(
 			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
 
