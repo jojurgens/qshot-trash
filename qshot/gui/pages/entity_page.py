@@ -404,6 +404,8 @@ class EntityPage(object):
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
 
+			notewidget.tearoffButton.clicked.connect(TAB.tearOff)
+
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
@@ -444,7 +446,10 @@ class EntityPage(object):
 		layout.setContentsMargins(0,0,0,0)
 		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
 
-		TAB = QtGui.QTabWidget(self.widget)
+		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
+		TAB = TearOffableTabWidget(self.widget,
+		                           self._NAME_REALLY_REALLY+'/rightSidebarBaby',
+		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(config2.look['documentMode'])
 		TAB.setStyleSheet('''{
@@ -453,6 +458,12 @@ class EntityPage(object):
 	    }''')
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
+
+		def restoreNoteWidget(*x):
+			layout.addWidget(TAB)
+			self.page_layout._widget_right.show()
+		TAB.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
+		TAB.signal_restore_panel.connect(restoreNoteWidget)
 
 		return layout, TAB
 
