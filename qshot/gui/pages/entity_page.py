@@ -396,8 +396,8 @@ class EntityPage(object):
 			else:
 				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
-			layout.insertWidget(0, notewidget.title_label)
-			notewidget.title_label.setFixedHeight(27)
+			layout.insertWidget(0, notewidget.noteHeaderWidget)
+			#notewidget.noteHeaderWidget.setFixedHeight(27)
 
 			#pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 			TAB.addTab(notewidget,
