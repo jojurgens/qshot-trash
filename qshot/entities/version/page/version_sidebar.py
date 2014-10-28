@@ -1,7 +1,6 @@
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 

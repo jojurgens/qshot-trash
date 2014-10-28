@@ -271,12 +271,12 @@ def pathXX(version, fullres=False):
 	if not version['project']:
 		return ''
 	project_root = version['project']['path_root']
-	if version['path_root'] and version['projectname']=='solan2' \
+	if version['path_root'] and version['project']['code']=='solan2' \
        and 'animatic' in version['path_root']:
 		#2014-08-20 solan hack
 		project_root = version['path_root']
 
-	if version['path_root'] and version['projectname']=='solan2' \
+	if version['path_root'] and version['project']['code']=='solan2' \
        and version['path_base'].startswith('//') or version['path_base'].startswith('\\\\'):
 		# local_shooting HACK - oh man, how ugly
 		project_root = ''
@@ -297,7 +297,6 @@ def pathXX(version, fullres=False):
 			return path[:-2]+'dpx'
 		if 'exr' in version['_filetypes']:
 			return path[:-2]+'exr'
-
 	elif 'jpg' in version['_filetypes']:
 		return path[:-2]+'jpg'
 	elif 'jpeg' in version['_filetypes']:

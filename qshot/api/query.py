@@ -35,17 +35,19 @@ COLUMNS = {
     'Version.take_id': m.Version.take_id,
     'Version.oldest': m.Version.oldest,
     'Version.days': m.Version.days,
-    'Version.path_base': m.Version.path_base,
     'Version._thumbnail': m.Version._thumbnail,
     'Version.missing_frameranges': m.Version.missing_frameranges,
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
     'Version.length': m.Version.length,
-    'Version.filetypes': m.Version.length,
+    'Version._filetypes': m.Version._filetypes,
     'Version.path_root': m.Version.path_root,
     'Version.path_base': m.Version.path_base,
     'Version.audio': m.Version.audio,
-    'Version.audio_offset': m.Version.audio_offset
+    'Version.audio_offset': m.Version.audio_offset,
+    'Version.source_in': m.Version.source_in,
+    'Version.source_out': m.Version.source_out,
+    'Version.rotate': m.Version.rotate
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT

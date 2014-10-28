@@ -307,7 +307,13 @@ class Grid(object):
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
 				shots_by_id[shot_id]['version_latest'] = version
-				shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
+				if version:
+					if version['_thumbnail']:
+						shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
+					else:
+						shots_by_id[shot_id]['_thumbnail'] = 'no thumbnail on version'
+				else:
+					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
 
 ##		if LOAD_LOGGING:
 ##			tm, time_build, message = self._print_timing2(

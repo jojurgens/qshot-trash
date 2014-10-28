@@ -79,7 +79,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				return
 	"""
 	if v.thumbnail and not refresh:
-		# ugly fix for iconsistent saving of thumbnail dates
+		# ugly fix for inconsistent saving of thumbnail dates
 		thumb_created = v.thumbnail['created_at']
 		if isinstance(thumb_created, datetime.datetime):
 			thumb_created = str(thumb_created).split('.')[0]

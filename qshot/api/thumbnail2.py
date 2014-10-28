@@ -111,13 +111,18 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		                              versions = entities)
 		return
 
-	for ent in entities:
+	for i, ent in enumerate(entities):
 ##		target = ent['path_thumbnail']
 ##		if not target:
 ##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
 ##		if not ent['_thumbnail']\
 ##		   or not Path(ent['path_thumbnail_source']).exists():
 ##			continue
+		try:
+			print "Doing %i of %i: %s" % (i+1, len(entities), ent)
+		except:
+			pass
+
 		thumbnail = ent['thumbnail']
 		if ent['entity_type'] == 'Assetfile':
 			thumbnail_source = Path(ent['path'])
