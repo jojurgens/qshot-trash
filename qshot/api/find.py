@@ -156,19 +156,20 @@ def find(entity_type,
 		for k, v in ARGS.items():
 			if v != -1:
 				if k == 'project':
-					# you fuckmonkey; if id is passed, filter by project_id
-					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
-					"""
-					something really isnt working here:
-					DOESNT WORK:
-					   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-					WORKS:
-					   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-					"""
-					QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+					if v:
+						# you fuckmonkey; if id is passed, filter by project_id
+						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
+						"""
+						something really isnt working here:
+						DOESNT WORK:
+						   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+						WORKS:
+						   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+						"""
+						QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
 
-					# huh, doing this again?
-					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
+						# huh, doing this again?
+						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 
 				elif k in TABLE.columns()\
 				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
