@@ -58,6 +58,7 @@ def submit_exr_job(take, frame_path):
 		        'LOBES':       '2',
 		        'BLUR':        '0.75',
 		        'RESIZE':      '2103',
+	            'KEEP_DNG':    '0',
 		    }
 		}
 	job_exr = qb.submit(args)
