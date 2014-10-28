@@ -336,6 +336,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
 		# jes fuck this
+		# just finding the parent page but going up to parent dosnt work with none default guis
 		noteSidePanel = self.parent().parent().parent()
 		if not noteSidePanel.GRID.ENTITY_LIST2:
 			# todo: reselect last selected grid row

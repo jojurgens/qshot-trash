@@ -237,6 +237,15 @@ class ThumbnailButton(QtGui.QPushButton):
 	def save_annotated_image(self):
 		self.scribbleWindow.hide()
 		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)
+class EllideLabel(QtGui.QLabel):
+	"""http://stackoverflow.com/a/11764662/378409"""
+	def paintEvent( self, event ):
+		painter = QtGui.QPainter(self)
+
+		metrics = QtGui.QFontMetrics(self.font())
+		elided  = metrics.elidedText(self.text(), Qt.ElideRight, self.width())
+
+		painter.drawText(self.rect(), self.alignment(), elided)
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
