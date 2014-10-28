@@ -303,7 +303,7 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 from UserList import UserList
 import qshot
 class QueryResult2(object):
-	_CACHE = {}
+
 	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
 		self.load_id = load_id
 		self._initial_args = initial_args
@@ -376,13 +376,6 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
-	def cache(self, entity_type, ID): # 2.4
-		if ID not in self._CACHE.get(entity_type, {}):
-			self._CACHE.setdefault(entity_type, {})
-			data = sqh.execute('SELECT * FROM %s WHERE id=%i' % (entity_type, ID))
-			self._CACHE[entity_type][ID] = data
-		return self._CACHE[entity_type][ID]
-
 
 	def execute(self, whats_this=''):  # 2.4
 		if CONFIG.OLD_SCHOOL:
@@ -433,8 +426,11 @@ class QueryResult2(object):
 			print '-'*80
 
 		if self._raw and 'project_id' in self._raw[0].keys():
+			from qshot.api.project import ProjectCache
 			for row in self._raw:
-				row['project'] = self.cache('Project', row['project_id'])
+				project = ProjectCache().get_project(row['project_id'])
+				row['project'] = project
+				#row['project'] = self.cache('Project', row['project_id'])
 		for row in self._raw:
 			row['entity_type'] = self._queryset.table.__tablename__
 		return self._raw
