@@ -17,6 +17,15 @@ WHERE Shot.retired != 1
 GROUP BY Shot.id
 """
 
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp,os,sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import time
 import qshot
 import qshot.lib.helpers as h
@@ -83,6 +92,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		tm = time.time()
 		column_names = ['Version.id',
 	                    'Version.shot_id',
+	                    'Version.project_id',
 	                    'Version.code',
 	                    'Version.step',
 	                    'Version.status',
@@ -325,3 +335,13 @@ def _assert_find_shots(args, api_query, shotdata_new):
 	old_dict  = dict((s['id'],s) for s in shotdata_old)
 	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
 
+
+if __name__=='__main__':
+	shots1 = find_shots(sequences=[{'id': 2347}])
+	shots2 = find_shots(conditions={'conditions': [
+	                                   {'conditions': [['shoot_week', 'is', u'8']],
+	                                    'operator': 'all',
+	                                    'uid': 1414459566,
+	                                    'what': 'shot_solan_filters'}],
+	                    'operator': 'all'})
+	shots1
