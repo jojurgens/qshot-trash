@@ -141,7 +141,15 @@ class NoteWidget(QtGui.QWidget):
 		font.setPointSize(10)
 		font.setBold(True)
 		self.title_label.setFont(font)
-		self.editAreaLayout.addWidget(self.title_label)
+
+		self.tearoffButton = QtGui.QPushButton('')
+		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
+		self.tearoffButton.setFlat(True)
+		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
+
+		layout.addWidget(self.title_label)
+		layout.addWidget(self.tearoffButton)
+		self.editAreaLayout.addWidget(self.noteHeaderWidget)
 
 
 	def _build_grid(self):
