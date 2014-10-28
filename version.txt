@@ -1,7 +1,13 @@
-2.3.2
+2.3.3
 Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+
+================================================================================
+2.3.3
+Move takes to server
+Fixed 1 frame audio errror on Solan
+Tripletex hour tracking
 
 ================================================================================
 2.3.1 - Solan only - Oct 15, 2014

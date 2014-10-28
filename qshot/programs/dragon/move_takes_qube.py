@@ -9,22 +9,24 @@ except:
 	from qrender import config as rconfig
 
 def submit_move_job(shotname):
-	range_str = '1-%i' % take['length_real']
+	shotname = str(shotname)
 	args = {
-		    'name': str('Solan2 move '+shotname),
+		    'name': 'Solan2 move '+shotname,
 		    'cpus':          1,
 		    'prototype':     'cmdline',
-		    'priority':      666,
+		    'priority':      10,
 		    'prod_show':     'solan2',
-	        'group':         'sm',
-		    'reservations':  'host.processors=1+',
+	        'groups':         'sm',
+		    'reservations':  'host.processors=1+,global.olof_palme=6',
 		    'package' : {
 		        'cmdline':        r"S:\pipeline\qscripts\qshot\qshot_2_3_2\qshot\programs\dragon\move_takes.py "+shotname,
 		        'prototype':     'cmdrange'
 		        }
 		}
 	job = qb.submit(args)
+	print args
+	print job
 	return job
 
 if __name__=='__main__':
-	submit_move_job(
+	submit_move_job('q026.0_s015.0')

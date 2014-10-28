@@ -57,8 +57,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	age_difference= sq.Column(sq.Integer)
 	size      = sq.Column(sq.Integer)
 
-	#equal_length = sq.Column(sq.Boolean)
-	#overshoot    = sq.Column(sq.Boolean)
+	equal_length = sq.Column(sq.Boolean) # BARELY USED
+	overshoot    = sq.Column(sq.Boolean)
 
 	#MOVIE = sq.Column(sq.VARCHAR(320)) # DECREPATE!
 	#MOVIE_DATE = sq.Column(sq.DateTime) # DECREPATE!

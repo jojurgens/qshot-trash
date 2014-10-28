@@ -359,8 +359,3 @@ class MatchOptions(QtGui.QWidget):
 		self.rb_match_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.rb_match_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
-
-if __name__ == '__main__':
-	from qshot.qgrid._dependencies.window2 import launch
-	launch(TaskFilters, None, entity_type='Shot', steps=None,
-	       projectname='pelle2', dark=True, useBoringCombo=True)
