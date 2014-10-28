@@ -24,6 +24,7 @@ class Sequence(object):
 		TIMING_QUERY.append('20ak1 sequences %s' % round(time.time()-tm, 3))
 		return class_._projects[project_id]
 
+
 class Shot(object):
 	_projects = {}
 	_projects_by_sequence = {}
@@ -47,8 +48,6 @@ class Shot(object):
 		TIMING_QUERY.append('20ak2 Shot %s' % round(time.time()-tm, 3))
 
 		return class_._projects[project_id]
-
-
 
 
 def ApiCacheThread(parent, entity_type, project_id):

@@ -35,8 +35,8 @@ del(_version)
 __packagename__ = 'qShot'
 __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.3.2'
-__api_version__ = 2.31
+__doc_version__ = '2.3.3'
+__api_version__ = 2.33
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ('qshot', '2.3.1b')

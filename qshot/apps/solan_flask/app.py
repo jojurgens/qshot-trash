@@ -1,4 +1,13 @@
 import pprint
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp,os,sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 import datetime
 

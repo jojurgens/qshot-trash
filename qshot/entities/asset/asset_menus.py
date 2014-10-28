@@ -3,7 +3,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import qshot.entities.asset.asset_actions as assact
 
 def taskmenu_asset_commands(self, parent_menu=None):
 	"""Shown in top of Task summary menu"""

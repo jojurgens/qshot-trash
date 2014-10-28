@@ -31,6 +31,17 @@ PRINT_SQL = True
 
 ### ------------------------------------------------------------------------------
 
+"""
+EXTRACT RECURSE ERROR
+PROJECT = Project.find_one(Project.code=='solan2')
+SEQS = PROJECT.sequences
+SHOTS = PROJECT.shots
+
+PROJECT.extract()
+SEQS = [q.extract() for q in SEQS]
+SHOTS = [s.extract() for s in SHOTS]
+"""
+
 
 class RequiredFieldMissing(BaseException):
 	"""Raised when attempting to commit a record with required values not set

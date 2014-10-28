@@ -14,8 +14,9 @@ def create(code='', name='', commit=True, **kwargs):
 
 class ProjectCache(object):
 	__shared_state__ = {'_active_projects': [], 'projects': {}}
-	_columns = ('project.id', 'project.code', 'project.status',
-	            'project.name', 'project.project_type, project.technique')
+	_columns = ('Project.id', 'Project.code', 'Project.status',
+	            'Project.name', 'Project.project_type, project.technique',
+	            'Project.path_root')
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__

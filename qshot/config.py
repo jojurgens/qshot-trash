@@ -2,6 +2,7 @@ import time, os, sys
 import socket as _socket
 from configg.gui import look
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
+BULG = True
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -62,7 +63,7 @@ if OLD_SCHOOL:
 	FANCY_EXECUTE_LINKED_VERSIONS = False
 	FANCY_VERSIONS = False
 
-FANCY_DEBUG = False
+FANCY_DEBUG = True
 FANCY_PRINT = False
 FANCY_FASTLOAD_VERSIONS = 100
 if not FANCY_DEBUG or OLD_SCHOOL:

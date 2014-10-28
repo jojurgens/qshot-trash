@@ -1188,6 +1188,13 @@ proj.directory-list = [{'dirloc': loc('../tests'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('apps/sm_raw_to_exr/convert_frame.py'): ('project',
-        (u'\\\\SMUNIT05\\qvisten\\solan2\\shooting\\q036-0_s008-0.dgn\\q036-0_s008-0_Take_anim1-t1\\q036-0_s008-0_anim1-t1_X1\\q036-0_s008-0_anim1-t1_X1_1001.cr2',
+proj.launch-config = {loc('file:S:/pipeline/qscripts/qshot/qshot_2_3_2/qshot/programs/dragon/move_takes.py'): (''\
+        'project',
+        (u'q032.0_s004.0',
+         '')),
+                      loc('programs/dragon/move_takes.py'): ('project',
+        (u'q113.0_s010.0',
+         '')),
+                      loc('programs/dragon/scan_scene.py'): ('project',
+        (u'solan2 q009.0_s032.0_anim1_t1',
          ''))}

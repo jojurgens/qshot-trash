@@ -6,7 +6,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.user.find as find
 import qshot.qgrid.menus
-import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 
 import qshot.loggers
@@ -86,6 +85,7 @@ class _TaskSummaryMenu_base(object):
 		if self.first.sourcedata['entity_type'] == 'Asset'\
 		   or self.first.sourcedata['entity_type'] == 'Task'\
 		   and self.first.sourcedata['link_type'] == 'Asset':
+			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
 
