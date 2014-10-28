@@ -170,6 +170,8 @@ class NoteEditArea(QtGui.QScrollArea):
 
 
 	def _refresh_step_combo(self, entity):
+		if self.config_page['page_type'] == 'Ticket':
+			return
 		import qshot.config_tasks as config_tasks
 		entity_type = entity['entity_type']
 		projectname = entity['project']['code']

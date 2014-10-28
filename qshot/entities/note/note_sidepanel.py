@@ -88,12 +88,13 @@ class NoteWidget(QtGui.QWidget):
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
 		self.show_closed_notes_checkBox.clicked[bool].connect(self._show_hide_closed_notes)
+		self.show_closed_notes_checkBox.setFocusPolicy(Qt.NoFocus)
+
 		self.retainSpacingLayout = QtGui.QHBoxLayout()
 		self.retainSpacingLayout.addWidget(self.show_closed_notes_checkBox)
 		self.retainSpacingWidget = QtGui.QLabel('')
 		self.retainSpacingLayout.addWidget(self.retainSpacingWidget)
 		self.editAreaLayout.addLayout(self.retainSpacingLayout)
-
 
 		self.edit_area = self.box = self._build_editbox()
 		self.edit_area.hide()
@@ -180,6 +181,8 @@ class NoteWidget(QtGui.QWidget):
 	def _build_open_close_buttons(self):
 		self.__debug('')
 		widget = self.openClose_buttonsWidget = QtGui.QWidget(self)
+		widget.setStyleSheet('background-color:blue')
+		widget.setFixedHeight(44)
 		title_layout = QtGui.QHBoxLayout(widget)
 
 		spacer = QtGui.QSpacerItem(1, 1,
@@ -191,6 +194,7 @@ class NoteWidget(QtGui.QWidget):
 		placeHolderButton.setFixedWidth(22)
 		placeHolderButton.setFixedHeight(26)
 		placeHolderButton.setFlat(True)
+		placeHolderButton.setFocusPolicy(Qt.NoFocus)
 		title_layout.addWidget(placeHolderButton)
 		placeHolderButton.setStyleSheet("""
 			QPushButton {
@@ -203,6 +207,7 @@ class NoteWidget(QtGui.QWidget):
 			('Add Note', 'add_note', self.add_note)]:
 			button = QtGui.QPushButton(label)
 			button.setFixedHeight(26)
+			button.setFocusPolicy(Qt.NoFocus)
 			button.setStyleSheet("""
 			QPushButton {
 			    border: 1px solid rgb(54,54,54);
@@ -310,8 +315,6 @@ class NoteWidget(QtGui.QWidget):
 		view.blockSignals(True)
 		view.clearSelection()
 		view.blockSignals(False)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
 
 		self.edit_area.add_note()
 

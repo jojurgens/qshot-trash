@@ -250,8 +250,6 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.gui.f_content.show()
 	self.gui.f_subject.show()
 
-##	if CONFIG.process_events:
-##		QtGui.QApplication.processEvents() #
 	self.gui.f_content._autoFitHeight = True # wtf
 	self.gui.f_content.fitHeight()
 	self.gui.f_content.blockSignals(False)
@@ -272,7 +270,7 @@ def NOTEEDIT_load_images(note, self):
 			if i == len(self.picture_boxes):
 				self._add_picturebox()
 			button = self.picture_boxes[i]
-			#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
+			print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 			pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
 			button.THUMBNAIL = attached
 			button.THUMBNAILSSSS = note['attachment']
@@ -338,7 +336,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
 		# jes fuck this
-		# just finding the parent page bu going up to parent dosnt work with none default guis
+		# just finding the parent page but going up to parent dosnt work with none default guis
 		noteSidePanel = self.parent().parent().parent()
 		if hasattr(noteSidePanel, 'GRID') and not noteSidePanel.GRID.ENTITY_LIST2:
 			# todo: reselect last selected grid row
@@ -594,9 +592,6 @@ def add_reply(self):
 	self.NOTEEDIT_set_mode('add_reply', True)
 	scroll = self.verticalScrollBar()
 	self.gui.add_reply_textedit.setPlainText('')
-	#scroll.setValue(2222)
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 
 
@@ -619,8 +614,6 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
