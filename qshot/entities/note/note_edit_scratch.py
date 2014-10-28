@@ -288,6 +288,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.creating_note = on_off
 	self.state = ('read','create_note')[on_off]
 	self.gui.f_subject.CREATING_NOTE_HACK = on_off
+	self.DADDY.openClose_buttonsWidget.setVisible(not on_off)
 
 	if on_off:
 		self.creating_something = 'note'
