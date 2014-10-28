@@ -249,11 +249,19 @@ class ThumbnailButton(QtGui.QPushButton):
 
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""
+	def __init__(self, parent=None):
+		super(EllideLabel, self).__init__(parent)
+		self.TEXT = ''
+
+	def setText(self, text):
+		self.TEXT = text
+		self.repaint()
+
 	def paintEvent( self, event ):
 		painter = QtGui.QPainter(self)
 
 		metrics = QtGui.QFontMetrics(self.font())
-		elided  = metrics.elidedText(self.text(), Qt.ElideRight, self.width())
+		elided  = metrics.elidedText(self.TEXT, Qt.ElideRight, self.width())
 
 		painter.drawText(self.rect(), self.alignment(), elided)
 
