@@ -59,30 +59,36 @@ LAZY_TABWIDGETS = False
 DECREPATE_OLD_FIND = True
 ##DECREPATE_OLD_FIND___ensure_it_works = True
 
-#TAKE_STATUS_SAVE = True
+TAKE_STATUS_SAVE = True
+DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 NEW_STYLE_STATUSES = False
+MORE_TASKFILTERS_OPTIONS = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 #NOTE_HORIZONTAL  = True
-LAZY_ARTIST_COMBOS = True
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
 HANDLES_V2 = True
 SOLAN_REDESIGN = False
+VIEW_GROUPING = True
 EMIT_DATA    = True
 EMIT_INDEXES = False
 EMIT_VIEW    = False
 INJECT = True
 INFINITE_TASK_LOAD_FIX = True
+process_events = False
+process_events_on_row_select = False # DECREPATED AND DEAD 2014-10-04
 
+SAVE_SIDEBAR_SETTINGS = True
 NEW_WIDGETNAME_HACKS = True
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
+MULTI_EXPOSURE = False # Take paths
 tag_separator = '#'
 # ------------------------------------------------------------------------------
 
@@ -104,6 +110,7 @@ debug = {
     'hello':              39239309,
 
     'print_query_timing':  PRINT_TIMING,
+    'print_build_timing':  PRINT_TIMING,
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
