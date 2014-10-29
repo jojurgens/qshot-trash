@@ -1,6 +1,33 @@
-2.3
+2.3.3
 x
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+
+Knutsen Tasks
+The way that tasks are displayed on the shot page has been changed.
+You no longer see actual deadlines - only the number of scheduled days that remain.
+
+These numbers are calculated automatically based on the amount of days that Georg
+has assigned to each sequence, minus the number of days that have been logged in Tripletex.
+
+Fixed a number of annoying bugs in the Note panel, and made it possible to tear
+the whole panel off so that it is shown in a separate window.
+
+
+2.3.3
+LOTS of Notes bug fixes
+Move takes to server
+Fixed 1 frame audio errror on Solan
+Added Local Purged column to take page/tab
+Move takes works. Fixed error when attempting to use Planned take for getting path
+Added timing debug printing # REMOVED
+
+api.find            - Fixed bug w magic argument when BinaryExpression is first argument to api.find()
+apps.convert_frames - Use global config to define Qhot version to load from the server (Qube etc)
+step_status_config  - Added Conform Error editorial status
+take_menu           - move_to_server()
+dragon.scan_scene   - extract cut in/out; broken
+
+
 
 2.3 - Sep 25, 2014
 * Whole conversion pipeline works (first pass)

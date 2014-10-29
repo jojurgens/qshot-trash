@@ -276,6 +276,9 @@ def show_dates(status, start_date, due_date):
 
 
 if 1:
+	PAINT_DATES = False
+	PAINT_DAYS_REMAINING = True
+
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
 		r = option.rect
@@ -299,7 +302,8 @@ if 1:
 
 		if CONFIG.IS_DEV:
 			has_data = False
-			for k in ('duration_str', 'start_date', 'due_date', 'usernames', 'status'):
+			for k in ('duration_str', 'start_date', 'due_date',
+			          'usernames', 'status', 'worked'):
 				if data.value[k]:
 					has_data = True
 					break
@@ -316,18 +320,20 @@ if 1:
 
 
 		#painter.save()
-
 		due = data.value.get('due_date')
+		due = str(data.value.get('worked'))
 		status = data.value.get('status')
-		if DURATION_STR:
-			duration = data.value.get('duration_str')
-		else:
-			duration = data.value.get('duration')
 
-		if not task_display_options['show_time_range']:
-			show_time_range = True
-		else:
-			show_time_range = show_dates(status, data.value.get('start_date'), due)
+		if PAINT_DATES:
+			if DURATION_STR:
+				duration = data.value.get('duration_str')
+			else:
+				duration = data.value.get('duration')
+
+			if not task_display_options['show_time_range']:
+				show_time_range = True
+			else:
+				show_time_range = show_dates(status, data.value.get('start_date'), due)
 
 
 		if not task_display_options['show_all_tasks']:
@@ -378,10 +384,10 @@ if 1:
 			}
 
 		scheme = 'default'
-		if CONFIG2.PRETTY_BLUE:
-			scheme = 'blue'
-			if (option.state & QtGui.QStyle.State_Selected):
-				scheme = 'blueSelected'
+##		if CONFIG2.PRETTY_BLUE:
+##			scheme = 'blue'
+##			if (option.state & QtGui.QStyle.State_Selected):
+##				scheme = 'blueSelected'
 
 		if data.highlighted:
 			grey = QtGui.QColor(66,66,66)
@@ -451,10 +457,13 @@ if 1:
 
 		# draw the date, man
 		#if (due or duration) and status not in ('fin','omt'):
-		if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
-			if not (data.value.get('step') == 'block' and data.value.get('projectname')=='knutsen'):
-				_paint_dates(self, painter, option, index, r,
-					         data.value.get('step'), duration, status, due, data)
+		if PAINT_DATES:
+			if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
+				if not (data.value.get('step') == 'block' and data.value.get('projectname')=='knutsen'):
+					_paint_dates(self, painter, option, index, r,
+						         data.value.get('step'), duration, status, due, data)
+		elif PAINT_DAYS_REMAINING:
+			_paint_days_remaining(self, painter, option, data, r)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
@@ -464,8 +473,6 @@ if 1:
 			#count = randint(1,10)
 			#fontColor = QtGui.QColor('grey')
 			#painter.setPen(fontColor.toRgb())
-			#icon_white  = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_10.png'
-			#icon_yellow = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_yellow_10.png'
 			if data.value['note_count']['open']:
 				if data.value['note_count']['open_todo']:
 					note_icon = qicons2.qshot.note_yellow_10.getQPixmap()
@@ -494,6 +501,36 @@ if 1:
 						             Qt.AlignLeft | Qt.AlignTop,
 						             '2/'+str(data.value['note_count'])+' notes')
 
+
+def _paint_days_remaining(self, painter, option, data, r):
+	line_height = 18
+	return
+	date_color = None
+	DUE_BEFORE = {
+	    'default': (255,76,76),
+	    'blue': (255,76,76),
+	    'blueSelected': (255,111,111),
+	}
+	DUE_NOW = {
+	    'default': (249,227,107),
+	    'blue': (249,227,107),
+	    'blueSelected': (255,255,1)
+	}
+
+	scheme = 'default'
+	DATE_RED = (255,76,76)
+	if CONFIG2.PRETTY_BLUE:
+		scheme = 'blue'
+		if (option.state & QtGui.QStyle.State_Selected):
+			scheme = 'blueSelected'
+
+	fontColor = QtGui.QColor(150,150,150)
+	painter.setPen(fontColor.toRgb())
+
+	estimated = data.value
+	if due != 'None':
+		painter.drawText(r.x()+16, r.y() + line_height, r.width() - 1, r.height() - 2,
+                     Qt.AlignLeft | Qt.AlignTop, due + 'd left')
 
 
 def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
