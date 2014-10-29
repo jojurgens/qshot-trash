@@ -377,7 +377,14 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 	rows = view.getRows(indexes=True)
 	if rows:
 		if select_row:
-			view.selectRows([rows[0]])
+			#activeRows = [row for row in rows \
+			#              if not rows[0].internalPointer().getCell('closed').get('value')]
+			#if activeRows:
+			# this will emit the signal that will then clear the grid
+			# when grouping is on. Obscure shit
+			isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+			view.selectRows([rows[-1]],
+		                blockSignals=isGrouping)
 		self._emit_layoutChanged
 
 
