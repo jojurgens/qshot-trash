@@ -213,8 +213,8 @@ if __name__=='__main__':
 ##	          'idun_mindre_sukker,jotun,knutsen,knutsen_animatic,kongsberg_uae,kurt,kutoppen,pelle2,'
 ##	          'rema_1000,rulletrappen,sintel,solan2,solan2_animatic').split(',')
 
-	for v in ['solan2','knutsen']:
-		move_thumbnails('Note', v)
+	for v in ['knutsen','solan2']:
+		move_thumbnails('Version', v)
 
 
 
