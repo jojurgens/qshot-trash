@@ -258,9 +258,9 @@ class NoteWidget(QtGui.QWidget):
 	def _build_editbox(self):
 		self.__debug('')
 		noteEditArea = note_edit.NoteEditArea(self, self.config_page, self)
-		#box.DADDY = self
-		#QtGui.QScrollArea(self)
-		#kukfitte(box, self)
+##		box.DADDY = self
+##		QtGui.QScrollArea(self)
+##		kukfitte(box, self)
 		self.editAreaLayout.addWidget(noteEditArea)
 		noteEditArea.signal_request_reload.connect(self.reload)
 		return noteEditArea
@@ -281,6 +281,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def resizeEvent(self, event):
 		self.__debug('')
+		print 3
 		super(NoteWidget, self).resizeEvent(event)
 		if self.edit_area:
 			self.edit_area.gui.f_content.fitHeight()
@@ -382,8 +383,8 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
-		#re load(sidepanel_scratch)
-		#sidepanel_scratch.PANEL__set_close_reopen_button_visibility
+##		re load(sidepanel_scratch)
+##		sidepanel_scratch.PANEL__set_close_reopen_button_visibility
 		if not self.box._note_values:
 			self.button_close_note.setVisible(False)
 			self.button_reopen_note.setVisible(False)
@@ -404,7 +405,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def _on_reply_saved(self, note_id, reply_id, caller_=''):
 		self.reload(note_id, caller_='signal_reply_saved')
-		#self._after_parent_grid_selection_changed()
+##		self._after_parent_grid_selection_changed()
 
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		def set_focus_to_grid(self):
@@ -433,8 +434,8 @@ if __name__=='__main__':
 	               'name': 'Shot',
 	               'page_type': 'Shot',
 	               'projectname': 'knutsen',
-	               #'viewLayout_box': 1,
-	               #'viewLayout_card': 1
+##	               'viewLayout_box': 1,
+##	               'viewLayout_card': 1
 	               }
 	PROJECT = {
 		'entity_type': 'Project',

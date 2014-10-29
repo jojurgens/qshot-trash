@@ -86,7 +86,7 @@ def PANEL_clear(self, clear_grid=True):
 	self.box.set_create_note_mode(False)
 	self.box.hide()
 	self.box.clear()
-	self.spacerWidget.show()
+##	self.spacerWidget.show()
 
 
 
@@ -125,7 +125,7 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 
 def PANEL__after_parent_grid_selection_changed(self, view, rows):
 	saved_changes = note_edit_scratch.NOTEEDIT_check_for_unsaved_changes(self.box)
-	#, highlight_errors=False, show_error_messages=True, select_note=False)
+##	, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
 		return
 	if rows:
@@ -161,17 +161,17 @@ def reload_all(self, current_note_id=-1):
 		else:
 			current_note_id = None
 
-	#note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
-	#linked_type, linked_id = None, None
-	#if self.linked_entity['entity_type'] in ('Task','Asset');:
+##	note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
+##	linked_type, linked_id = None, None
+##	if self.linked_entity['entity_type'] in ('Task','Asset');:
 ##	if self.config_page['page_type']=='Note':
 ##		self.signal_note_closed.emit()
 ##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
 	                                    self.linked_entity)
-	#Note.find(Note.task_id2==self.linked_entity['id'])
-	#else:
-	#	raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
+##	Note.find(Note.task_id2==self.linked_entity['id'])
+##	else:
+##		raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
 	notes = [n.extract() for n in notes]
 
 	self.GRID.load(notes, select_row=False)#, filter_hack=True)
@@ -247,8 +247,8 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
 
-		#self.box.clear()
-		#return
+##		self.box.clear()
+##		return
 
 	if link_type == 'Task':
 		# fottland request 2014-09-18
@@ -267,9 +267,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	if self.DEMO:
 		return
 
-	#self.box.set_create_note_mode(False)
-
-	#notes_old = Note.find(Note.task_id2==linked_entity['id'])
+##	self.box.set_create_note_mode(False)
+##
+##	notes_old = Note.find(Note.task_id2==linked_entity['id'])
 
 ##	joinedquery = Note.query().join(Task.notes)\
 ##	    .filter(Task.id==self.linked_entity['id'])
@@ -289,7 +289,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		notes = find_notes_by_linked_entity(self.config_page['page_type'],
 		                                    self.linked_entity, True,
 		                                    'NoteWidget.load_notes')
-	#assert len(notes_old)==len(notes)
+##	assert len(notes_old)==len(notes)
 
 	if notes:
 		self.GRID.load_notes(notes)
@@ -297,7 +297,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		self.box.clear(self.box)
 		self.GRID.load_notes(notes)
 		self.box.set_create_note_mode(False) # shows Add Note button
-		#NOTEEDIT_set_mode(self.box, 'view', True)
+##		NOTEEDIT_set_mode(self.box, 'view', True)
 		showhide_all(self)
 		self.linked_entity
 	self.box.gui.f_task_id.setText(str(linked_entity['id']))
@@ -306,7 +306,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 
 def showhide_all(self, writing_note=False, writing_reply=False):
 	LOG('')
-	#self.title_label.hide()
+##	self.title_label.hide()
 ##	if show and self.isHidden():
 ##		self.show()
 ##		self.state = 'shown'
@@ -323,9 +323,9 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.state = 'hidden'
 		self.hide()
 		self.title_label.setText('')
-		#self.box.clear()
-		#self.box.hide()
-		#self.state = 'nada'
+##		self.box.clear()
+##		self.box.hide()
+##		self.state = 'nada'
 		self._set_show_closed_notes_visibility(False)
 		return
 	else:
@@ -336,11 +336,11 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.spacerWidgetXXXs.show()
 
 	if not self.box._note_values:
-		#self.box.clear()
-		#self.box.hide()
-		#self.box.clear()
-		#QtGui.QApplication.processEvents()
-		#self.state = 'no_notes'
+##		self.box.clear()
+##		self.box.hide()
+##		self.box.clear()
+##		QtGui.QApplication.processEvents()
+##		self.state = 'no_notes'
 		return
 	else:
 		self.edit_area.gui.frame_edit_note.show()
@@ -355,7 +355,7 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 ##		self.HACK__UNFILTERED_NOTES = notes
 
 	closed_notes_count = 0
-	#self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
+##	self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
 
 	filtered_notes = []
 	for i, note in enumerate(notes):

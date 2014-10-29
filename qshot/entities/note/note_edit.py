@@ -23,7 +23,7 @@ def _hideEvent_(class_, slef, event):
 	if class_ is None:
 		class_ = slef.__class__
 	event.ignore()
-	#super(class_, slef).hideEvent(event)
+##	super(class_, slef).hideEvent(event)
 
 
 class NoteEditArea(QtGui.QScrollArea):
@@ -53,7 +53,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.DEMO = DEMO
 
 		self.config_page = config_page
-		#self.creating_note = False
+##		self.creating_note = False
 		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
@@ -61,7 +61,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
 		self.popups = {'step': None, 'subject_length_warning': None}
-		#self.popup_subject_length = None
+##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
 
@@ -75,7 +75,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		box.gui = gui
 
 		if not CONFIG.NOTE_HORIZONTAL:
-			#self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
+##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
 			self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
 			self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
 			self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
@@ -120,7 +120,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
-		#gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
+##		gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
 		self.gui.f_content.setAutoSize(True)
 		self.gui.f_content.resized.connect(
@@ -140,7 +140,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 		self.gui.note_picture.hide()
 		self.gui.button_status.hide()
-		#self._setup_step_menu()
+##		self._setup_step_menu()
 		self._setup_user_menu()
 
 		if CONFIG.COLOR_WIDGETS:
@@ -163,6 +163,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda: scratch.NOTEEDIT_set_dirty(self))
+
 		def check_subject_text():
 			scratch.NOTEEDIT_check_subject_text(self)
 
@@ -186,10 +187,8 @@ class NoteEditArea(QtGui.QScrollArea):
 ##			entity_type = self.config_page['page_type']
 
 
-		#steps2 = config_tasks.get_steps2(entity_type, projectname)
+##		steps2 = config_tasks.get_steps2(entity_type, projectname)
 		steps3 = config_tasks.get_steps3(entity_type, projectname)
-		#prinxt projectname, [s.code for s in steps2]
-		#prinxt projectname, [s.code for s in steps3]
 
 		current_combo_value = self.gui.step_combo.get_value()
 		self.gui.step_combo.add_items(steps3, 'name', True)
@@ -271,8 +270,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 
 	def add_note(self):
-		#if RELOAD:reload(scratch)
-		#self.set_create_note_mode(True)
+##		self.set_create_note_mode(True)
 		if RELOAD:reload(scratch)
 		scratch.set_create_note_mode(self, True)
 

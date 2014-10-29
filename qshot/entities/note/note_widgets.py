@@ -39,17 +39,16 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 			return
 
 		doc_height = self.document().size().height()
-		#print 'doc_height', doc_height
 
 		if doc_height < 11:
 			new_height = doc_height * self._UGLY_HACK[int(doc_height)]
 		else:
 			new_height = doc_height * 16
 
-		#if self.heightMin <= docHeight <= self.heightMax:
-		#self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
-		#if self.height() == (new_height + self.contentsMargins().top()*2)
-		# 'setFixedHeight', (new_height + self.contentsMargins().top()*2)
+##		if self.heightMin <= docHeight <= self.heightMax:
+##		self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
+##		if self.height() == (new_height + self.contentsMargins().top()*2)
+##		 'setFixedHeight', (new_height + self.contentsMargins().top()*2)
 		self.setFixedHeight(new_height + self.contentsMargins().top()*2)
 
 	def resizeEvent(self, event):
@@ -68,7 +67,7 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 
 from qshot.entities.note.page.note_columns import _ICONS2
 class MenuButton(QtGui.QMenu):
-	#__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
+##	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
 	def __init__(self, parent, what, button, page_type, projectname):
 		QtGui.QMenu.__init__(self, parent)
@@ -111,7 +110,6 @@ class MenuButton(QtGui.QMenu):
 	def on_changed(self, code):
 		if RELOAD:reload(widget_scratch)
 		kwargs = {self.what: code} # step, type, status
-		#if self.what=='status':
 
 		import qshot.entities.note.note_edit_scratch as note_edit_scratch
 		if RELOAD: reload(note_edit_scratch)
@@ -129,8 +127,7 @@ class MenuButton(QtGui.QMenu):
 
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.pyqtSignal(str)
-	#def __init__(self, parent):
-	#	super(DropTargetFrame, self).__init__(parent)
+
 	def dragEnterEvent(slef, e):
 		mime = e.mimeData()
 		if str(mime.data('entity_type'))=='Version':
@@ -159,12 +156,14 @@ class DroppableFrame(QtGui.QFrame):
 		except Exception as err:
 			print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed'
 
+
+
 class ThumbnailButton(QtGui.QPushButton):
 	signal_save_annotated_image = QtCore.pyqtSignal(object, list)
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
-		#self.clicked[bool].connect(self.onClicked)
+##		self.clicked[bool].connect(self.onClicked)
 		self.imageViewer = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
@@ -236,7 +235,6 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def show_scribble_window(self):
 		import qshot.qt.scribble as scribble
-		#re load(scribble)
 		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
 		self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
 		self.scribbleWindow.show()
@@ -282,8 +280,8 @@ if __name__=='__main__':
 	lay.addWidget(butt)
 	lay.addWidget(frame)
 
-	#thumbButtton = ThumbnailButton(widget)
-	#lay.addWidget(thumbButtton)
+##	thumbButtton = ThumbnailButton(widget)
+##	lay.addWidget(thumbButtton)
 
 	widget.show()
 
