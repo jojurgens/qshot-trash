@@ -45,16 +45,26 @@ def THUMBNAIL_resizeThumbnail(self):
 	scale_factor = float(w) / float(max_width)
 	max_height = float(h) / scale_factor
 	max_width, max_height = map(int, (max_width, max_height))
-	#prinxt max_width, max_height, '-', scale_factor
-	#if w < 300:
+##	prinxt max_width, max_height, '-', scale_factor
+##	if w < 300:
 	if max_width > 320:
 		max_width = 320
-	if max_height > 200:
-		max_height = 200
+	if max_height > 320:
+		max_height = 320
+##	if max_width < 220:
+##		max_width = 220
+##	if max_height < 220:
+##		max_height = 220
 	self.setFixedWidth(max_width)
 	self.setFixedHeight(max_height)
 	self.setIconSize(QtCore.QSize(max_width, max_height))
-	#print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
+	self._dimensions = {
+	    'thumbnail': (w, h),
+	    'pixmap': (max_width, max_height),
+	    'button': (self.width(),self.height()),
+	    'result': (max_width, max_height)
+	}
+##	print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
 
 """
 def THUMBNAIL_mousePressEvent(self, event):
@@ -105,14 +115,14 @@ def TEXTEDIT_on_textedit_sizechange(textedit):
 	if doc_height > 30:
 		grow = 14
 	new_height = doc_height * grow
-	#if self.heightMin <= docHeight <= self.heightMax:
-	#self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
+##	if self.heightMin <= docHeight <= self.heightMax:
+##	self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
 	textedit.setFixedHeight(new_height + textedit.contentsMargins().top()*2)
 
 
 
 def STEP_MENU_refresh(self, note):
-	#entity_ = note['step']
+##	entity_ = note['step']
 	if 'project' in note:
 		projectname = note['project']['code']
 	else:
@@ -131,12 +141,14 @@ def STEP_MENU_refresh(self, note):
 
 	menu.signal_entitymenu_changed.connect(lambda step: set_step(self, note, step))
 	menu.signal_entitymenu_changed.connect(lambda step: _set_step_button_icon(self, steps, step))
-	#menu.show()
+##	menu.show()
+
 
 def set_step(self, note, step):
 	import qshot.api.note as note_api
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
+
 
 def _set_step_button_icon(self, steps, current_step):
 	if not current_step:
@@ -147,7 +159,6 @@ def _set_step_button_icon(self, steps, current_step):
 			self.gui.step_button.setIcon(icons[0].getQIcon())
 		else:
 			self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
-
 
 
 def droppableFrame_dropEvent(self, e):
@@ -173,7 +184,7 @@ def droppableFrame_dropEvent(self, e):
 
 def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
 	LOG('')
-	"""Note: Just setting self.imageVier=None after closing caused crashing. So we
+	"""Note: Just setting self.imageViewer=None after closing caused crashing. So we
 	preserve the existing widget for reuse"""
 
 	if not self.imageViewer:
@@ -183,7 +194,7 @@ def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
 		                                          closeOnEscapePressed=True)
 		self.imageViewer.show()
 	else:
-		#self.imageViewer.jumpTo(startAt)
+##		self.imageViewer.jumpTo(startAt)
 		self.imageViewer.images = images
 		self.imageViewer.startAt = startAt
 		self.imageViewer.jumpTo(startAt)

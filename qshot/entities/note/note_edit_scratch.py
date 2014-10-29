@@ -71,8 +71,6 @@ def DATA_save_dropped_attachment(self, path):
 		if Path(attach[0]['thumbnail_origin']).exists():
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
-				#self.setCursor(Qt.ArrowCursor)
-				#return
 
 	thumb = save_thumbnail(note_id, self, path)
 
@@ -99,11 +97,11 @@ def save_thumbnail(note_id, self, path):
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function
-	#if 'thumbnail_path' in thumb:
+##	if 'thumbnail_path' in thumb:
 	thumbfile = Path(thumb['thumbnail_path'])
 	sourcename = Path(thumb['thumbnail_source']).stem
-	#else:
-	#	thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
+##	else:
+##		thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
 
 	thumbfile_modified = thumbfile.modified()
 	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))
@@ -122,6 +120,7 @@ def save_thumbnail(note_id, self, path):
 	except Exception as err:
 		print err
 	return thumb
+
 
 def filepath_unicode_check(self, path):
 	LOG('')
@@ -155,7 +154,7 @@ def filepath_unicode_check(self, path):
 
 def NOTEEDIT_load_note_in_form(self, note):
 	LOG('')
-	#self.hide()
+##	self.hide()
 	if 'project' in note and note['project']['status'].lower()!='active':
 		self.setDisabled(True)
 	else:
@@ -166,8 +165,8 @@ def NOTEEDIT_load_note_in_form(self, note):
 	# to figure out height correctly
 	self.gui.f_content.hide()
 	self.gui.f_subject.hide()
-	#self.gui.f_content.blockSignals(True)
-	#self.gui.f_content._autoFitHeight = False # wtf
+##	self.gui.f_content.blockSignals(True)
+##	self.gui.f_content._autoFitHeight = False # wtf
 
 	if note.get('reply_count') and 'replies' not in note:
 		reply_count = note['reply_count']
@@ -176,7 +175,7 @@ def NOTEEDIT_load_note_in_form(self, note):
 		note = note.extract()
 		note['reply_count'] = reply_count
 	WARN('')
-	#self.check_for_unsaved_changes()
+##	self.check_for_unsaved_changes()
 
 	if self.creating_something=='note':
 		# put warning here
@@ -238,20 +237,17 @@ def NOTEEDIT_load_note_in_form(self, note):
 ##		self.gui.separator2.hide()
 
 	self.gui.f_subject.CREATING_NOTE_HACK = False
-	#self.gui.f_subject.fitHeight()
-	#self.gui.f_content.fitHeight()
+##	self.gui.f_subject.fitHeight()
+##	self.gui.f_content.fitHeight()
 
 	self.NOTEEDIT_set_mode('view', True)
 
 	NOTEEDIT_load_images(note, self)
-	#self._setup_user_menu(note)
-
+##	self._setup_user_menu(note)
 
 	self.gui.f_content.show()
 	self.gui.f_subject.show()
 
-##	if CONFIG.process_events:
-##		QtGui.QApplication.processEvents() #
 	self.gui.f_content._autoFitHeight = True # wtf
 	self.gui.f_content.fitHeight()
 	self.gui.f_content.blockSignals(False)
@@ -266,7 +262,6 @@ def NOTEEDIT_load_images(note, self):
 	if note['attachment']:
 		if isinstance(note['attachment'], basestring):
 			note['attachment'] = eval(note['attachment'])
-			#button.PIXMAPS = []
 
 		for i, attached in enumerate(note['attachment']):
 			if i == len(self.picture_boxes):
@@ -290,12 +285,13 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.creating_note = on_off
 	self.state = ('read','create_note')[on_off]
 	self.gui.f_subject.CREATING_NOTE_HACK = on_off
+	self.DADDY.openClose_buttonsWidget.setVisible(not on_off)
 
 	if on_off:
 		self.creating_something = 'note'
 		self.show()
 		self.clear(totally=False)
-		#self._note_values = {}
+##		self._note_values = {}
 		gui.f_subject.setFocus()
 		if STYLESHEET_BORDER:
 			gui.f_subject.setStyleSheet('border: 1px solid grey')
@@ -338,8 +334,9 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
 		# jes fuck this
+		# just finding the parent page but going up to parent dosnt work with none default guis
 		noteSidePanel = self.parent().parent().parent()
-		if not noteSidePanel.GRID.ENTITY_LIST2:
+		if hasattr(noteSidePanel, 'GRID') and not noteSidePanel.GRID.ENTITY_LIST2:
 			# todo: reselect last selected grid row
 			noteSidePanel.spacerWidgetXXXs.show()
 
@@ -354,17 +351,19 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.gui.step_button.setVisible(not on_off)
 	gui.frame_replies.setVisible(not on_off)
 	gui.type_radioButtons.setVisible(on_off)
-	gui.button_close.setVisible(False)
-	gui.button_reply_add.setVisible(not on_off)
 	gui.button_type.setVisible(not on_off)
+
+##	gui.button_reply_add.setVisible(not on_off)
+##	gui.button_close.setVisible(False)
 
 	gui.to_button.setVisible(not on_off)
 	if SET_STATUS:
 		gui.button_status.setVisible(not on_off)
+
+	gui.noteSaveButtonsWidget.setVisible(on_off)
 	gui.button_save.setVisible(on_off)
 	gui.button_revert.setVisible(False)
 	gui.button_cancel.setVisible(on_off)
-	gui.button_reply_add.setVisible(not on_off)
 
 	if hasattr(self.DADDY, '_set_show_closed_notes_visibility'):
 		self.DADDY._set_show_closed_notes_visibility(not on_off)
@@ -386,11 +385,11 @@ def NOTEEDIT_save_note(self,
                        type=-1,
                        status=-1,
                        step=-1):
-	#refresh=True,
-	#inject = True,
-	#highlight_errors=True,
-	#show_error_messages=True,
-	#select_note=True):
+##	refresh=True,
+##	inject = True,
+##	highlight_errors=True,
+##	show_error_messages=True,
+##	select_note=True):
 	LOG('')
 	gui = self.box.gui
 ##	field_with_focus = 'subject'
@@ -430,7 +429,7 @@ def NOTEEDIT_save_note(self,
 		ARGS = {'subject': subject,
 		        'content': content,
 		        'author': qshot.LoggedInUser.name.capitalize(),
-		        #'linked_entity': self.linked_entity['id'],
+##		        'linked_entity': self.linked_entity['id'],
 		        'auto_create_tasks': True,
 		        'commit': False}
 
@@ -504,12 +503,12 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 					current_notes[i] = note.extract()
 					self._note_values = current_notes[i]
 
-		#if self.is_note_page or self.config_page['page_type']=='Note':
-		# reload notes in main grid
-		#self.DADDY.GRID.reload()
-		#self.signal_note_saved.emit([note.id], 'NOTEEDIT_reload_grid_after_save')
-#	else:
-			# reload notes sin Note Panel's grid
+##		if self.is_note_page or self.config_page['page_type']=='Note':
+##		 reload notes in main grid
+##		self.DADDY.GRID.reload()
+##		self.signal_note_saved.emit([note.id], 'NOTEEDIT_reload_grid_after_save')
+##	else:
+##			 reload notes sin Note Panel's grid
 ##			if self.config_page['page_type']=='Note':
 ##				self.signal_request_parentgrid_reload.emit(note.id)
 ##			else:
@@ -518,16 +517,20 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 			self.DADDY.GRID.select_rows_by_id([note.id])
 
 		if creating_new and not note.step:
-			#if show_error_messages:
+##			if show_error_messages:
 			show_popup_message(self, 'step', 'Warning: Pipeline step (task) not set')
-			#if not self.JUST_SHUT_THE_FUCK_UP:
+##			if not self.JUST_SHUT_THE_FUCK_UP:
 			self.gui.step_button.setStyleSheet('border: 1px solid red')
 
 			# highlight new rows
 			rows = self.DADDY.GRID.view().getRows()
 			for row in self.DADDY.GRID.view().getRows():
-				if row.internalPointer().get('id')['value']==note.id:
+				#try:
+				if row.internalPointer().getCell('id').get('value')==note.id:
 					self.DADDY.GRID.data().highlightRows([row])
+				#except AttributeError as err:
+				#	print repr(err),'02e02i92'
+
 
 		if step not in (None, -1):
 			# hide step warning if it happens to be showing
@@ -578,8 +581,8 @@ def NOTEEDIT_cancel_create_note(self):
 		self.load_note_in_form(self._last_shown_note_values)
 	else:
 		self.hide()
-	#self.set_dirty()
-	#self.DADDY.button_add_note.show()
+##	self.set_dirty()
+##	self.DADDY.button_add_note.show()
 	self.set_create_note_mode(False)
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
@@ -591,9 +594,6 @@ def add_reply(self):
 	self.NOTEEDIT_set_mode('add_reply', True)
 	scroll = self.verticalScrollBar()
 	self.gui.add_reply_textedit.setPlainText('')
-	#scroll.setValue(2222)
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 
 
@@ -616,8 +616,6 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
-	if CONFIG.process_events:
-		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
@@ -692,15 +690,15 @@ def NOTEEDIT_check_for_unsaved_changes(self, **kwargs):
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.Yes)
 		if reply==QtGui.QMessageBox.Yes:
-			#self.DADDY.GRID.view().blockSignals(True)
+##			self.DADDY.GRID.view().blockSignals(True)
 			self.JUST_SHUT_THE_FUCK_UP = True
 			self.save_note(select_note=False, **kwargs)
 
 			# saving after something else is selected just turns into an endless mess
 			# so just clear selection and force user to reselect whatevr note he just selected
-			#self.DADDY.GRID.view().clearSelection()
+##			self.DADDY.GRID.view().clearSelection()
 			self.clear()
-			#self.DADDY.GRID.view().blockSignals(False)
+##			self.DADDY.GRID.view().blockSignals(False)
 			self.box.clear()
 			self.JUST_SHUT_THE_FUCK_UP = False
 			return True
@@ -721,12 +719,11 @@ def NOTEEDIT_is_dirty(self):
 
 	if not equal(self.gui.f_subject.toPlainText(), self._note_values['subject'])\
 	   or not equal(self.gui.f_content.toPlainText(), self._note_values['content']):
-		# print unicode error
-		# print self.gui.f_subject.toPlainText() , self._note_values['subject']
-		# print self.gui.f_content.toPlainText() , self._note_values['content']
+##		 print unicode error
+##		 print self.gui.f_subject.toPlainText() , self._note_values['subject']
+##		 print self.gui.f_content.toPlainText() , self._note_values['content']
 		return True
 	return False
-
 
 
 def NOTEEDIT_set_dirty(self, force=False):
@@ -735,14 +732,17 @@ def NOTEEDIT_set_dirty(self, force=False):
 		return None
 	dirty = force or self.is_dirty()
 	if dirty:
+		self.box.gui.noteSaveButtonsWidget.show()
 		self.box.gui.button_save.show()
 		self.box.gui.button_revert.show()
 	else:
+		self.box.gui.noteSaveButtonsWidget.hide()
 		self.box.gui.button_save.hide()
 		self.box.gui.button_revert.hide()
 
 
 def NOTEEDIT_check_subject_text(self):
+	"""clean up contents of subject line. Applies color warning when text is too long. I think"""
 	LOG('')
 	text = self.gui.f_subject.toPlainText() # stupid: make it QLineEdit
 	if '\n' in text or '\t' in text or text.startswith(' '):
@@ -750,7 +750,7 @@ def NOTEEDIT_check_subject_text(self):
 
 		textCursor = self.gui.f_subject.textCursor()
 		textCursor_position = textCursor.position()
-		#print 'textCursor_position', textCursor_position
+##		print 'textCursor_position', textCursor_position
 
 		if text.startswith(' '):
 			if textCursor_position==1:
@@ -771,7 +771,7 @@ def NOTEEDIT_check_subject_text(self):
 		                   timeout = 2000,
 		                   move_to = self.gui.f_subject)
 	else:
-		self.gui.f_subject.setStyleSheet('}')
+		self.gui.f_subject.setStyleSheet('')
 		if self.popups['subject_length_warning']:
 			self.popups['subject_length_warning'].hide()
 
@@ -793,40 +793,45 @@ def NOTEEDIT_set_mode(self, what, state):
 		if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
 			self.DADDY._set_close_reopen_button_visibility()
 		if self._note_values:
+			self.gui.noteCreateButtonsWidget.show()
 			self.gui.button_reply_add.show()
 
 		if self._note_values.get('replies'):
 			pass
 
 	# show reply save/cancel IF editing and text has changed
-	self.gui.button_reply_save.hide()
-	self.gui.button_reply_cancel.hide()
+##	self.gui.replySaveButtonsWidget.hide(add_reply)
+##	self.gui.button_reply_save.hide()
+##	self.gui.button_reply_cancel.hide()
 	self.box.gui.step_button.setStyleSheet('')
 
-	#if what=='add_reply':
 	add_reply = what == 'add_reply' and state
+	self.gui.replySaveButtonsWidget.setVisible(add_reply)
 	gui.frame_add_reply.setVisible(add_reply)
 	gui.reply_label.setVisible(add_reply)
 	gui.button_reply_save.setVisible(add_reply)
 	gui.button_reply_cancel.setVisible(add_reply)
 
 	if what=='add_reply':
+		self.gui.noteCreateButtonsWidget.hide()
 		self.gui.button_reply_add.hide()
 		self.gui.add_reply_textedit.setFocus()
 
 
 def set_replyButtons_visiblity(self, on_off=False):
 	LOG('')
-	self.gui.button_reply_save.hide()
-	self.gui.button_reply_cancel.hide()
+##	self.gui.button_reply_save.hide()
+##	self.gui.button_reply_cancel.hide()
 
-	#if what=='add_reply':
-	#add_reply = what == 'add_reply' and state
+##	if what=='add_reply':
+##	add_reply = what == 'add_reply' and state
 	self.gui.frame_add_reply.setVisible(on_off)
+	self.gui.replySaveButtonsWidget.setVisible(on_off)
 	self.gui.reply_label.setVisible(on_off)
 	self.gui.button_reply_save.setVisible(on_off)
 	self.gui.button_reply_cancel.setVisible(on_off)
 
+	self.gui.noteCreateButtonsWidget.hide()
 	self.gui.button_reply_add.hide()
 	if on_off:
 		self.gui.add_reply_textedit.setFocus()
@@ -835,8 +840,8 @@ def set_replyButtons_visiblity(self, on_off=False):
 
 def NOTEEDIT_clear(self, totally=True):
 	LOG('')
-	#if not self.JUST_SHUT_THE_FUCK_UP:
-	#	self.check_for_unsaved_changes()
+##	if not self.JUST_SHUT_THE_FUCK_UP:
+##		self.check_for_unsaved_changes()
 
 	self._note_values = {}
 	if totally:
@@ -891,7 +896,7 @@ def _on_double_clicked(self, parent, view, index):
 			startAt = i
 		images.append(img)
 
-	#widget_scratch.IMAGEVIEWER_do_load_shitbang(self, startAt, images)
+##	widget_scratch.IMAGEVIEWER_do_load_shitbang(self, startAt, images)
 def _load_imageViewer(self, images, startAt):
 	if not self.imageViewer:
 		import qshot.qt.imageviewer as imageviewer
@@ -900,7 +905,7 @@ def _load_imageViewer(self, images, startAt):
 		                                          closeOnEscapePressed=True)
 		self.imageViewer.show()
 	else:
-		#self.imageViewer.jumpTo(startAt)
+##		self.imageViewer.jumpTo(startAt)
 		self.imageViewer.images = images
 		self.imageViewer.startAt = startAt
 		self.imageViewer.jumpTo(startAt)
@@ -931,7 +936,7 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 ##	else:
 ##	if not filepath_unicode_check(self, path):
 ##		return
-	#self.setCursor(Qt.BusyCursor)
+##	self.setCursor(Qt.BusyCursor)
 
 ##	#thumbnail_%i.png|320
 ##	#thumb = thumb.split('|')[0]# % 320
@@ -944,7 +949,7 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 ####		}
 ##
 
-#attachment = self._note_values['attachment']
+##attachment = self._note_values['attachment']
 ##	source = Path(path)
 	path = Path('S:/pipeline/qshot_storage/attachments/Note/%i/%s_annotated.png' \
 	            % (note_id, Path(attachment[0]['thumbnail_path']).stem))
@@ -995,8 +1000,8 @@ def show_popup_message(self, what, lines, timeout=4000, move_to=None):
 	LOG('')
 	from qshot.qt.gpl.message import PopupMessageWidget
 	popup = self.popups[what]
-	#if what=='subject_length':
-	#	popup
+##	if what=='subject_length':
+##		popup
 	if popup:
 		# todo: reset timer instead of hiding
 		popup.hide()
