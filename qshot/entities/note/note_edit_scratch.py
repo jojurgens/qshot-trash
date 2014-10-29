@@ -525,8 +525,12 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 			# highlight new rows
 			rows = self.DADDY.GRID.view().getRows()
 			for row in self.DADDY.GRID.view().getRows():
-				if row.internalPointer().get('id')['value']==note.id:
+				#try:
+				if row.internalPointer().getCell('id').get('value')==note.id:
 					self.DADDY.GRID.data().highlightRows([row])
+				#except AttributeError as err:
+				#	print repr(err),'02e02i92'
+
 
 		if step not in (None, -1):
 			# hide step warning if it happens to be showing
@@ -722,7 +726,6 @@ def NOTEEDIT_is_dirty(self):
 	return False
 
 
-
 def NOTEEDIT_set_dirty(self, force=False):
 	LOG('')
 	if self.creating_something=='note':
@@ -739,6 +742,7 @@ def NOTEEDIT_set_dirty(self, force=False):
 
 
 def NOTEEDIT_check_subject_text(self):
+	"""clean up contents of subject line. Applies color warning when text is too long. I think"""
 	LOG('')
 	text = self.gui.f_subject.toPlainText() # stupid: make it QLineEdit
 	if '\n' in text or '\t' in text or text.startswith(' '):
@@ -767,7 +771,7 @@ def NOTEEDIT_check_subject_text(self):
 		                   timeout = 2000,
 		                   move_to = self.gui.f_subject)
 	else:
-		self.gui.f_subject.setStyleSheet('}')
+		self.gui.f_subject.setStyleSheet('')
 		if self.popups['subject_length_warning']:
 			self.popups['subject_length_warning'].hide()
 
