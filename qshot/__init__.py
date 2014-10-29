@@ -68,7 +68,7 @@ ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
 PYTHON = 'C:/python26/python.exe'
-QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_0_b2/'
+QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 _sys.path.insert(1, ROOT_EXTERNAL + '/sqlalchemy')
 
 del(opd)
