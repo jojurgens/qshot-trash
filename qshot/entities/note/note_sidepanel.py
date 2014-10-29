@@ -6,6 +6,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons2
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.note_edit as note_edit
 
@@ -69,6 +70,7 @@ class NoteWidget(QtGui.QWidget):
 			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
+			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
 
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
@@ -133,6 +135,13 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_header(self):
 		self.__debug('')
+		"""This is attached to the parent window"""
+		self.noteHeaderWidget = QtGui.QWidget(self)
+		#self.noteHeaderWidget.setStyleSheet('background-color:pink')
+		layout = QtGui.QHBoxLayout(self.noteHeaderWidget)
+		self.noteHeaderWidget.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+
 		self.title_label = note_widgets.EllideLabel(self)
 		self.title_label.setText(' ')
 		self.title_label.setFixedHeight(30)
@@ -154,9 +163,9 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_grid(self):
 		self.__debug('')
-		grid_config = self.config_page['gridConfig'].copy()
-		grid_config['showGridLines'] = False
-		grid_config['fiskeFett'] = 38383
+##		grid_config = self.config_page['gridConfig'].copy()
+##		grid_config['showGridLines'] = False
+##		grid_config['fiskeFett'] = 38383
 		args = dict(DADDY = self,
 				    parent_widget  = self,
 				    page_type      = 'Note',
@@ -182,14 +191,13 @@ class NoteWidget(QtGui.QWidget):
 			QtGui.QAbstractItemView.SingleSelection)
 
 		if CONFIG.EMIT_DATA:
-			self.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
 			    self._after_parent_grid_selection_changed_DATA)
 
 
 	def _build_open_close_buttons(self):
 		self.__debug('')
 		widget = self.openClose_buttonsWidget = QtGui.QWidget(self)
-		widget.setStyleSheet('background-color:blue')
 		widget.setFixedHeight(44)
 		title_layout = QtGui.QHBoxLayout(widget)
 
@@ -313,6 +321,7 @@ class NoteWidget(QtGui.QWidget):
 						               QtGui.QMessageBox.Ok)
 			return
 
+
 		self.title_label.setText(
 			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 				                          self.linked_entity['code']))
@@ -385,7 +394,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def _show_hide_closed_notes(self, on_off):
 		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_show_hide_closed_notes(self, on_off)
+		sidepanel_scratch .PANEL_show_hide_closed_notes(self, on_off)
 
 
 	def _set_show_closed_notes_visibility(self, on_off):

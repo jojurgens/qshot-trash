@@ -58,7 +58,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		#self._default_parent = parent
 		self._window = None
 		self._is_torn_off = False
-		self._icon = qicons.gui.open_in_new_window.getQPixmap()
+		self._icon = qicons.gui.open_in_new_window.QPixmap
 		self._paintTearoffButton = kwargs.pop('paintTearoffButton', True)
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
 		self.setDocumentMode(False)

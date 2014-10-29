@@ -141,7 +141,7 @@ class Ui_ScrollArea(object):
 		self.button_status.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_status.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_apr.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/shotgun/status/icon_apr.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_status.setIcon(icon)
 		self.button_status.setFlat(True)
 		self.button_status.setObjectName(_fromUtf8("button_status"))
@@ -153,7 +153,7 @@ class Ui_ScrollArea(object):
 		self.button_type.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_type.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/medicine.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/icons/medicine.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_type.setIcon(icon1)
 		self.button_type.setFlat(True)
 		self.button_type.setObjectName(_fromUtf8("button_type"))
@@ -165,7 +165,7 @@ class Ui_ScrollArea(object):
 		self.step_button.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.step_button.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/qshot/step/shading2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.step_button.setIcon(icon2)
 		self.step_button.setFlat(True)
 		self.step_button.setObjectName(_fromUtf8("step_button"))
@@ -489,45 +489,12 @@ class Ui_ScrollArea(object):
 " }"))
 		self.button_screenGrab.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/entities/tank_camera.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/shotgun/entities/tank_camera.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_screenGrab.setIcon(icon7)
 		self.button_screenGrab.setFlat(True)
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
 
 		self.horizontalLayout_5.addWidget(self.button_screenGrab)
-		self.button_closex = QtGui.QPushButton(self.noteCreateButtonsWidget)
-		self.button_closex.setMinimumSize(QtCore.QSize(82, 25))
-		self.button_closex.setMaximumSize(QtCore.QSize(62, 16777215))
-		self.button_closex.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_closex.setStyleSheet(_fromUtf8("QPushButton {\n"
-"     border: 1px solid rgb(54,54,54);\n"
-"     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
-"     min-width: 80px;\n"
-" }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
-		self.button_closex.setFlat(True)
-		self.button_closex.setObjectName(_fromUtf8("button_closex"))
-
-		self.horizontalLayout_5.addWidget(self.button_closex)
 		self.button_reply_add = QtGui.QPushButton(self.noteCreateButtonsWidget)
 		self.button_reply_add.setMinimumSize(QtCore.QSize(82, 25))
 		self.button_reply_add.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -680,8 +647,23 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_6.addWidget(self.button_reply_save)
 		self.verticalLayout_3.addWidget(self.replySaveButtonsWidget)
-		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_3.addItem(spacerItem8)
+		self.putWidgetShitHere = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self.putWidgetShitHere.setObjectName(_fromUtf8("putWidgetShitHere"))
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout(self.putWidgetShitHere)
+		self.horizontalLayout_4.setMargin(0)
+		self.horizontalLayout_4.setMargin(0)
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.label_3 = QtGui.QLabel(self.putWidgetShitHere)
+		self.label_3.setObjectName(_fromUtf8("label_3"))
+
+		self.horizontalLayout_4.addWidget(self.label_3)
+		spacerItem8 = QtGui.QSpacerItem(423, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_4.addItem(spacerItem8)
+		self.verticalLayout_3.addWidget(self.putWidgetShitHere)
+		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_3.addItem(spacerItem9)
 		self.label = QtGui.QLabel(self.scrollAreaWidgetContents)
 		self.label.setStyleSheet(_fromUtf8("color:grey"))
 		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -716,11 +698,11 @@ class Ui_ScrollArea(object):
 		self.button_cancel.setText(QtGui.QApplication.translate("ScrollArea", "Cancel", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_revert.setText(QtGui.QApplication.translate("ScrollArea", "Revert", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_save.setText(QtGui.QApplication.translate("ScrollArea", "Save", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_closex.setText(QtGui.QApplication.translate("ScrollArea", "Closex", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_reply_add.setText(QtGui.QApplication.translate("ScrollArea", "Add Reply", None, QtGui.QApplication.UnicodeUTF8))
 		self.reply_label.setText(QtGui.QApplication.translate("ScrollArea", "Reply:", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_reply_cancel.setText(QtGui.QApplication.translate("ScrollArea", "Cancel", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_reply_save.setText(QtGui.QApplication.translate("ScrollArea", "Save", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_3.setText(QtGui.QApplication.translate("ScrollArea", "pikk", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("ScrollArea", "Tip: Use Control-N, Control-S and Control-R", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("ScrollArea", "to create, save and reply to notes quickly", None, QtGui.QApplication.UnicodeUTF8))
 

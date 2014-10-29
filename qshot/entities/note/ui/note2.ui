@@ -1103,58 +1103,6 @@ d</string>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="button_closex">
-         <property name="minimumSize">
-          <size>
-           <width>82</width>
-           <height>25</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>62</width>
-           <height>16777215</height>
-          </size>
-         </property>
-         <property name="focusPolicy">
-          <enum>Qt::NoFocus</enum>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">QPushButton {
-     border: 1px solid rgb(54,54,54);
-     border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
- }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
-         </property>
-         <property name="text">
-          <string>Closex</string>
-         </property>
-         <property name="flat">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QPushButton" name="button_reply_add">
          <property name="minimumSize">
           <size>
@@ -1407,6 +1355,22 @@ border: 1px solid rgb(54,54,54);</string>
          </property>
          <property name="flat">
           <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="putWidgetShitHere" native="true">
+      <layout class="QHBoxLayout" name="horizontalLayout_4">
+       <property name="margin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="label_3">
+         <property name="text">
+          <string>pikk</string>
          </property>
         </widget>
        </item>
