@@ -276,20 +276,25 @@ def show_dates(status, start_date, due_date):
 
 
 if 1:
+	PAINT_DATES = False
+	PAINT_DAYS_REMAINING = True
+
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
 		r = option.rect
+		task = data.value
+		entity_type = data._rowSourceData['entity_type']
 
-		if not data.value:
+		if not task:
 			self.paintEmptyCell(painter, option, index)
 			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
 				painter.setPen(QtGui.QColor(32,95,66).toRgb())
 				painter.drawText(r.x() + 5,
-					                 r.y() + 2,
-					                 r.width() - 30,
-					                 r.height() - 2,
-					                 Qt.AlignLeft | Qt.AlignTop,
-					                 'None')
+								 r.y() + 2,
+								 r.width() - 30,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 'None')
 			return
 
 		if data['isGroupingRow']:
@@ -299,62 +304,63 @@ if 1:
 
 		if CONFIG.IS_DEV:
 			has_data = False
-			for k in ('duration_str', 'start_date', 'due_date', 'usernames', 'status'):
-				if data.value[k]:
+			for k in ('duration_str', 'start_date', 'due_date',
+					  'usernames', 'status', 'worked'):
+				if task[k]:
 					has_data = True
 					break
 
 			if not has_data:
 				painter.setPen(QtGui.QColor(122,122,1).toRgb())
 				painter.drawText(r.x() + 5,
-					                 r.y() + 2,
-					                 r.width() - 30,
-					                 r.height() - 2,
-					                 Qt.AlignLeft | Qt.AlignTop,
-					                 str(data['value']['id']))
+								 r.y() + 2,
+								 r.width() - 30,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 str(data['value']['id']))
 				return
 
 
 		#painter.save()
+		due = task.get('due_date')
+		status = task.get('status')
 
-		due = data.value.get('due_date')
-		status = data.value.get('status')
-		if DURATION_STR:
-			duration = data.value.get('duration_str')
-		else:
-			duration = data.value.get('duration')
+		if PAINT_DATES or entity_type=='Asset':
+			if DURATION_STR:
+				duration = task.get('duration_str')
+			else:
+				duration = task.get('duration')
 
-		if not task_display_options['show_time_range']:
-			show_time_range = True
-		else:
-			show_time_range = show_dates(status, data.value.get('start_date'), due)
+			if not task_display_options['show_time_range']:
+				show_time_range = True
+			else:
+				show_time_range = show_dates(status, task.get('start_date'), due)
 
 
 		if not task_display_options['show_all_tasks']:
 			if not show_time_range and status == 'wtg':
 				if not (task_display_options['show_assigned_waiting']\
-					    and data['value']['usernames'])\
+						and data['value']['usernames'])\
 				   or (not task_display_options['show_unassigned_waiting']\
 					   and not data['value']['usernames']):
 					self.drawGrid(painter, option, index)
 					return
 			elif not show_time_range and status == 'omt':
 				if not (task_display_options['show_assigned_omit']\
-					    and data['value']['usernames'])\
+						and data['value']['usernames'])\
 				   or (not task_display_options['show_unassigned_omit']\
 					   and not data['value']['usernames']):
 					self.drawGrid(painter, option, index)
 					return
 
 		if data.get('pixmap'):
-##			if r.width() > 30:
-			painter.drawPixmap((option.rect.left() + 2),
-		                       option.rect.y()+2, data['pixmap'])
-##			else:
-##				# draw icon centered
-##				painter.drawPixmap((option.rect.left() + 6),
-##					               option.rect.y()+2, data['pixmap'])
-
+			if r.width() > 30:
+				painter.drawPixmap((option.rect.left() + 2),
+								   option.rect.y()+2, data['pixmap'])
+			else:
+				# draw icon centered
+				painter.drawPixmap((option.rect.left() + 6),
+								   option.rect.y()+2, data['pixmap'])
 
 		fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
@@ -365,23 +371,23 @@ if 1:
 		grey = QtGui.QColor(120,120,120)
 
 		GREY = {
-			'default': (66,66,66),
+			'default': (166,166,166),
 			'blue': (99,99,99),
 			'blueSelected':  (155,155,155),
 		}
 
 		if data._rowSourceData['projectname'] == 'solan2':
 			GREY = {
-			    'default': (188,188,188),
-			    'blue': (200,200,200),
-			    'blueSelected': (200,200,200)
+				'default': (188,188,188),
+				'blue': (200,200,200),
+				'blueSelected': (200,200,200)
 			}
 
 		scheme = 'default'
-		if CONFIG2.PRETTY_BLUE:
-			scheme = 'blue'
-			if (option.state & QtGui.QStyle.State_Selected):
-				scheme = 'blueSelected'
+##		if CONFIG2.PRETTY_BLUE:
+##			scheme = 'blue'
+##			if (option.state & QtGui.QStyle.State_Selected):
+##				scheme = 'blueSelected'
 
 		if data.highlighted:
 			grey = QtGui.QColor(66,66,66)
@@ -400,7 +406,7 @@ if 1:
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
-				       and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
+					   and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
 						fontColor = QtGui.QColor(*GREY[scheme])
 						GREY_WTG = True
 
@@ -412,72 +418,65 @@ if 1:
 					fontColor = QtGui.QColor(*COLORS['text'][1])
 				painter.setPen(fontColor.toRgb())
 
-			has_notes = True if data.value['note_count'] else False
+			has_notes = True if task['note_count'] else False
 			if data['value']['step'] == 'shoot'\
-				 and data['value']['usernames']\
-			     and r.height() > 30:
+			   and data['value']['usernames']\
+			   and r.height() > 30:
 				splat = data['value']['usernames'].split(', ')
-				week = data._rowSourceData['shoot_week']
 				painter.drawText(r.x() + name_offset,
-				                 r.y() + 2,
-				                 r.width() - [2,30][has_notes],
-				                 r.y() + 20,
-				                 Qt.AlignLeft | Qt.AlignTop,
-				                 splat[0])
+								 r.y() + 2,
+								 r.width() - [2,30][has_notes],
+								 r.y() + 20,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 splat[0])
 				if len(splat)>1:
 					painter.drawText(r.x() + name_offset,
-				                 r.y() + 22,
-				                 r.width() - 2,
-				                 r.y() + 40,
-				                 Qt.AlignLeft | Qt.AlignTop,
-				                 splat[1])
-				if week:
-					painter.setPen(QtGui.QColor(155,155,155))
-					painter.drawText(r.x() + name_offset,
-				                 r.y() + 42,
-				                 r.width() - 2,
-				                 r.y() + 60,
-				                 Qt.AlignLeft | Qt.AlignTop,
-				                 'Week %s' % week)
-
+									 r.y() + 22,
+									 r.width() - 2,
+									 r.y() + 40,
+									 Qt.AlignLeft | Qt.AlignTop,
+									 splat[1])
 			elif r.height() < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
-				                 r.y() + 2,
-				                 r.width() - 30,
-				                 r.height() - 2,
-				                 Qt.AlignLeft | Qt.AlignTop,
-				                 data['value']['usernames'])
+								 r.y() + 2,
+								 r.width() - 30,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 data['value']['usernames'])
 			else:
 				painter.drawText(r.x() + name_offset,
-				                 r.y() + 2,
-				                 r.width() - 6,
-				                 r.height() - 2,
-				                 Qt.AlignLeft | Qt.AlignTop,
-				                 data['value']['usernames'])
+								 r.y() + 2,
+								 r.width() - 6,
+								 r.height() - 2,
+								 Qt.AlignLeft | Qt.AlignTop,
+								 data['value']['usernames'])
 
 		if bold: # restore none-bold font
 			font = QtGui.QFont()
 			painter.setFont(font)
 
-		# draw the date, man
+		# draw the date
 		#if (due or duration) and status not in ('fin','omt'):
-		if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
-			if not (data.value.get('step') == 'block' and data.value.get('projectname')=='knutsen'):
+		if (PAINT_DATES or entity_type=='Asset')\
+		   and task.get('step') == 'block' \
+		   and task['projectname']=='knutsen'\
+		   and status not in ('wtg','omt','fin',''):
+			if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
 				_paint_dates(self, painter, option, index, r,
-					         data.value.get('step'), duration, status, due, data)
+							 task.get('step'), duration, status, due, data)
+		elif PAINT_DAYS_REMAINING:
+			_paint_days_remaining(self, painter, option, task, r)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
 		#return True
 
-		if data.value['note_count']:
+		if task['note_count']:
 			#count = randint(1,10)
 			#fontColor = QtGui.QColor('grey')
 			#painter.setPen(fontColor.toRgb())
-			#icon_white  = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_10.png'
-			#icon_yellow = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_yellow_10.png'
-			if data.value['note_count']['open']:
-				if data.value['note_count']['open_todo']:
+			if task['note_count']['open']:
+				if task['note_count']['open_todo']:
 					note_icon = qicons2.qshot.note_yellow_10.getQPixmap()
 				else:
 					note_icon = qicons2.qshot.note_10.getQPixmap()
@@ -485,7 +484,7 @@ if 1:
 
 				if r.height() < notes_new_line:
 					painter.drawPixmap((r.x()+option.rect.width() - 9),
-						               option.rect.y()+3, note_icon)
+									   option.rect.y()+3, note_icon)
 
 	##
 	##				painter.drawText(r.x(),
@@ -493,17 +492,37 @@ if 1:
 	##					             r.width() - 1,
 	##					             r.height() - 2,
 	##					             Qt.AlignRight | Qt.AlignTop,
-	##					             str(data.value['note_count']))
+	##					             str(task['note_count']))
 				else:
 					painter.drawPixmap((r.x()+5),
-						               option.rect.y()+23, note_icon)
+									   option.rect.y()+23, note_icon)
 					painter.drawText(r.x()+name_offset,
-						             r.y() + 20,
-						             r.width() - 1,
-						             r.height() - 2,
-						             Qt.AlignLeft | Qt.AlignTop,
-						             '2/'+str(data.value['note_count'])+' notes')
+									 r.y() + 20,
+									 r.width() - 1,
+									 r.height() - 2,
+									 Qt.AlignLeft | Qt.AlignTop,
+									 '2/'+str(task['note_count'])+' notes')
 
+
+def _paint_days_remaining(self, painter, option, task, r):
+	if task['worked'] and task['duration']:
+		value = task['duration'] - task['worked']
+		what = 'left'
+	elif task['duration']:
+		value = task['duration']
+		what = 'assigned'
+	elif task['worked']:
+		value = task['worked']
+		what = 'worked'
+	else:
+		return
+	value = round(value, 1)
+
+	fontColor = QtGui.QColor(150,150,150)
+	painter.setPen(fontColor.toRgb())
+
+	painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
+		             Qt.AlignLeft | Qt.AlignTop, '%sd %s' % (value, what))
 
 
 def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
@@ -629,7 +648,14 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due, d
 import qshot.ui.icons.qrc
 
 def task_summary_tooltip(self, task):
+	if 'metadata' not in task:
+		if task['_metadata']:
+			task['metadata'] = eval(task['_metadata']) # security risk, woohoo
+		else:
+			task['metadata'] = None
+
 	data = task.copy()
+
 	if data['start_date']:
 		datestr, icon = pretty_date(data['start_date'], '%b %d')
 		datestr = datestr.replace('\n', '<br>')
@@ -654,28 +680,43 @@ def task_summary_tooltip(self, task):
 	data['status_icon'] = '<img src=":/status/%s">' % data['status']
 	data['status_name'] = STATUSES.get(data['status']).name
 	#data['updated_by_str'] = data['updated_by_str'].capitalize()
-	html = u'''
-        <table border="0">
-                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status_icon} {status_name} {/td}{/tr}
-	            <!-- xxx -->
-                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
-                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
-                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
-                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration} days{/td}{/tr}
-                {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
-        </table>
-    '''
+
 	if data['projectname'] == 'solan2':
 		html = u'''
-        <table border="0">
-                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status_icon} {status_name} {/td}{/tr}</table>
-		'''
-	#  {tr}{tdr}{f}Last Update: </strong>{/f}{/td}{td} {updated_by_str} / {updated_at}{/td}{/tr}
+			<table border="0">
+			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr></table>
+			'''
+	elif data['projectname'] == 'knutsen':
+		if data['step'] in ('anim', 'light','comp'):
+			html = _happy_knutsen_tooltip(task, data, delegates_scratch)
+		else:
+			html = u"""
+				<table border="0">
+				<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
+				<!-- xxx -->
+				<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
+				</table>"""
+	else:
+		# standard tooltip
+		html = u'''
+			<table border="0">
+			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
+			<!-- xxx -->
+			<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
+			<tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
+			<tr>{tdr}{f}Due Date: {/f}</td><td> {due_date_pretty}</td></tr>
+			<tr>{tdr}{f}Duration: {/f}</td><td> {duration} days{/td}</tr>
+			<tr>{tdr}{f}Bid Days: {/f}</td><td> {bid_days}</td></tr>
+			</table>
+			'''
+
+
+	#  <tr>{tdr}{f}Last Update: {/f}</td><td> {updated_by_str} / {updated_at}</td></tr>
 	#from qshot.lib.helpers import str_plural
-	if CONFIG.IS_DEV:
-		html = html.split('</table>')
-		html = html[0] + ('{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
-		                  '{tr}{tdr}{f}Code: </strong>{/f}{/td}{td} {code}{/td}{/tr}</table>')
+##	if CONFIG.IS_DEV:
+##		html = html.split('</table>')
+##		html = html[0] + ('<tr>{tdr}{f}Id: {/f}</td><td> {id}</td></tr></table>'
+##		                  '<tr>{tdr}{f}Code: {/f}</td><td> {code}</td></tr></table>')
 
 	status_rows = []
 	if data.get('sequence_id') is not None:
@@ -692,7 +733,7 @@ def task_summary_tooltip(self, task):
 
 
 				status_rows.append(('<tr><td align=right><b>{status_name}</b> {status_icon}'
-				                    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
+								    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
 
 				#status_rows.append(('<tr><td align=right>{status_icon} {status_name}:'
 				#                    '</td><td>{count}</td></tr>').format(**locals()))
@@ -704,6 +745,52 @@ def task_summary_tooltip(self, task):
 
 	self.tooltip = html.format(**data)
 	return self.tooltip
+
+def _happy_knutsen_tooltip(task, data, delegates_scratch):
+	html = """
+		<table border="0">
+				<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
+				<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
+		"""
+
+	def pretty_datex(text):
+		date = dt.datetime.strptime(text, '%Y-%m-%d')
+		return date.strftime('%b %d, %Y')
+
+	if data['metadata']:
+		entry = data['metadata'].copy()
+		entry.update(delegates_scratch.TAGS)
+
+		entry['worked']      = task['worked']
+		entry['actual_days'] = len(entry['days'])
+		entry['start']       = pretty_datex(entry['days'][0]['date'])
+		entry['end']         = pretty_datex(entry['days'][-1]['date'])
+
+		html += ("""
+				<tr>{tdr}{f}Days:        {/f}</td><td> {worked}      </td></tr>
+				<tr>{tdr}{f}Actual Days: {/f}</td><td> {actual_days} {/td}</tr>
+				<tr>{tdr}{f}From:        {/f}</td><td> {start}       </td></tr>
+				<tr>{tdr}{f}To:          {/f}</td><td> {end}         </td></tr>
+				""".format(**entry))
+
+		if len(data['metadata']['summary'])>1:
+			html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
+			for entry in data['metadata']['summary']:
+				html += '{user} ({days} days)<br>'.format(**entry)
+		html += '</table>'
+	return html
+##				html += '</table>'
+##				for entry in data['metadata']['summary']:
+##					entry = entry.copy()
+##					entry.update(delegates_scratch.TAGS)
+##					html += ("""
+##						<h3 style="text-align: center;">{user}:</h3>
+##						<table>
+##						 <tr>{tdr}{f}Days:        {/f}</td><td> {days}        </td></tr>
+##						 <tr>{tdr}{f}Actual Days: {/f}</td><td> {actual_days} {/td}</tr>
+##						 <tr>{tdr}{f}From:        {/f}</td><td> {start}       </td></tr>
+##						 <tr>{tdr}{f}To:          {/f}</td><td> {end}         </td></tr>
+##						 </table>""".format(**entry))
 
 
 def add_BREAKDOWN_days_fucketi(self):
