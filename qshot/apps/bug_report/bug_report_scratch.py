@@ -56,10 +56,12 @@ if 1:
 			text.append(self.qshot_instance.config_global.error_log)
 			attachments.append(self.qshot_instance.config_global.error_log)
 
-		screenGrab = QtGui.QPixmap.grabWindow(self.qshot_instance.winId())
-		screengrab_file = Path().tempfile(suffix='.png')
-		screenGrab.save(screengrab_file)
-		attachments.append(screengrab_file.str)
+		screengrab_file = None
+		if self.qshot_instance:
+			screenGrab = QtGui.QPixmap.grabWindow(self.qshot_instance.winId())
+			screengrab_file = Path().tempfile(suffix='.png')
+			screenGrab.save(screengrab_file)
+			attachments.append(screengrab_file.str)
 
 		data.append(('<br><br>'
 		            '<b>Qshot:</b> %s<br>'
@@ -81,8 +83,8 @@ if 1:
 		)
 		note.commit()
 
-		import qshot.api.note as api_note
-		api_note.attach_image(note, screengrab_file)
+		if screengrab_file:
+			api_note.attach_image(note, screengrab_file)
 
 		show_info_popup(self, 'Submitted bug report')
 		self.signal_saved_report.emit(note.id)
