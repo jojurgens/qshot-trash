@@ -13,10 +13,16 @@ from qshot.qt.color import Color2 # temp backw compatible hack
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-##class Rows(UserList):
-##	pass
-class Row(DictMixin):
-	pass
+# way too much work at this point
+##class Row(DictMixin):
+##	def __init__(self):
+##		self.__dict__['_lazyColumns'] = {}
+##
+##	def get(self, key):
+##		return self._lazyColumns[key]
+##
+##	def __setattribute__(self, key, value):
+##		key
 ##	def __init__(self, parent):
 ##		self._parent = parent
 ##	def __setitem__(self, key, value):
@@ -33,9 +39,13 @@ class Row(DictMixin):
 ##		return self.__dict__.get(x, default)
 
 
+SPEEDSHITTER = True
+DEV = 'qshot-dev' in __file__
+
+#class agagga(object)
 
 class Cell(DictMixin): # TODO: base dict; not sdict
-	_lazy = False
+	_lazy = SPEEDSHITTER
 	_inherit_from_columnConfig = (
 	    'textColor', 'cellContextMenu', 'isGroupingRow')
 	#
@@ -83,16 +93,17 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 ##			raise TypeError("row[%i]['%s'] is %s; expected number" \
 ##	                        % (rowNum, columnConfig.code, str(type(self.value)).split("'")[1]))
 
-		if not self.isLazy():
-			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
-			##		   and (sourceData and len(sourceData)>500 and key!='code'):
-			##			pass
-			##		elif self.value == 'deferred' or (self._lazy and key!='code'):
-			##			pass
-			##		else:
-			self.set_data()
+##		if not self.isLazy():
+##			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
+##			##		   and (sourceData and len(sourceData)>500 and key!='code'):
+##			##			pass
+##			##		elif self.value == 'deferred' or (self._lazy and key!='code'):
+##			##			pass
+##			##		else:
+##			self.set_data()
 
 	def isLazy(self):
+		return True
 		defer = qshotConfig.LOAD_SETTINGS['defer_paint']
 		if not defer:
 			return False
@@ -310,6 +321,9 @@ class DisplayData(QtCore.QObject):
 			if self.DIE:
 				return
 			self.rows.append(self.setRowData(i, row))
+		print 'ADD %i ROWS/%i CELLS in %s seconds' % (len(self.sourceData),
+		                                              self.CELL_COUNT,
+		                                              round(self.ROW_TIME,3))
 ##			self.__debug('DisplayData > setRowData %i' % i)
 
 ##		else:
@@ -330,9 +344,9 @@ class DisplayData(QtCore.QObject):
 ##			r.___DEBUG__DisplayData__init__ = 398398
 
 
-		for d in self.sourceData:
-			if not isinstance(d, dict):
-				raise TypeError('sourceData has been changed')
+##		for d in self.sourceData:
+##			if not isinstance(d, dict):
+##				raise TypeError('sourceData has been changed')
 
 ##	def _typeCheck(self, data, columns):
 ##		"""Assert that value for int/float cells isn't string (will sort
@@ -443,13 +457,13 @@ class DisplayData(QtCore.QObject):
 		self.data.append(rowdata)
 		return rowdata
 
+	ROW_TIME = 0
+	CELL_COUNT = 0
 
 	def setRowData(self, i, rowdata):
-		#try:
-		rowdata = rowdata
-		row = rowdata.copy()
-
-		row = Row()
+		tm = time.time()
+		#rowdata = rowdata
+		row = rowdata.copy() # is this necessary? 2014-10-30
 
 		for cn in self.columnNames: # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
@@ -457,20 +471,35 @@ class DisplayData(QtCore.QObject):
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
 
-			row[cn] = cellClass(i, cn, rowdata, columnConfig,
-			                    gridConfig = self.gridConfig,
-			                    requestRefreshCallback = self.requestRefreshCallback,
-			                    sourceData = self.sourceData,
-			                    controller = self.controller)
-			row
+			SPEEDY_GONZALES = False
+			if columnConfig.hidden and SPEEDY_GONZALES:
+				row._lazyColumns[cn] = {'class': cellClass,
+				                        'rowNum': i,
+				                        'key': cn,
+				                        'rowSourceData': rowdata,
+				                        '_columnConfig': columnConfig,
+				                        'columnConfig': columnConfig,
+				                        'requestRefreshCallback': self.requestRefreshCallback,
+				                        'gridConfig': self.gridConfig,
+				                        'sourceData':  self.sourceData,
+				                        'isGroupingRow': False,
+				                        'controller': self.controller}
+			else:
+				row[cn] = cellClass(i, cn, rowdata, columnConfig,
+					                gridConfig = self.gridConfig,
+					                requestRefreshCallback = self.requestRefreshCallback,
+					                sourceData = self.sourceData,
+					                controller = self.controller)
+				self.CELL_COUNT += 1
 
-		for v in rowdata.values():
-			if isinstance(v, Cell):
-				raise Exception('original source data has been modified')
-		for r in row.values():
-			if isinstance(r, dict):
-				raise TypeError('expected cell, got dict')
-
+##
+##		for v in rowdata.values():
+##			if isinstance(v, Cell):
+##				raise Exception('original source data has been modified')
+##		for r in row.values():
+##			if isinstance(r, dict):
+##				raise TypeError('expected cell, got dict')
+		self.ROW_TIME += time.time()-tm
 		return row
 
 	# couple of list like methods. Don't overdo it.
