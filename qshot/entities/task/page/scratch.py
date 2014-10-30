@@ -282,8 +282,10 @@ if 1:
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
 		r = option.rect
+		task = data.value
+		entity_type = data._rowSourceData['entity_type']
 
-		if not data.value:
+		if not task:
 			self.paintEmptyCell(painter, option, index)
 			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
 				painter.setPen(QtGui.QColor(32,95,66).toRgb())
@@ -304,7 +306,7 @@ if 1:
 			has_data = False
 			for k in ('duration_str', 'start_date', 'due_date',
 			          'usernames', 'status', 'worked'):
-				if data.value[k]:
+				if task[k]:
 					has_data = True
 					break
 
@@ -320,20 +322,19 @@ if 1:
 
 
 		#painter.save()
-		due = data.value.get('due_date')
-		due = str(data.value.get('worked'))
-		status = data.value.get('status')
+		due = task.get('due_date')
+		status = task.get('status')
 
-		if PAINT_DATES:
+		if PAINT_DATES or entity_type=='Asset':
 			if DURATION_STR:
-				duration = data.value.get('duration_str')
+				duration = task.get('duration_str')
 			else:
-				duration = data.value.get('duration')
+				duration = task.get('duration')
 
 			if not task_display_options['show_time_range']:
 				show_time_range = True
 			else:
-				show_time_range = show_dates(status, data.value.get('start_date'), due)
+				show_time_range = show_dates(status, task.get('start_date'), due)
 
 
 		if not task_display_options['show_all_tasks']:
@@ -353,14 +354,13 @@ if 1:
 					return
 
 		if data.get('pixmap'):
-##			if r.width() > 30:
+			if r.width() > 30:
 			painter.drawPixmap((option.rect.left() + 2),
 		                       option.rect.y()+2, data['pixmap'])
-##			else:
-##				# draw icon centered
-##				painter.drawPixmap((option.rect.left() + 6),
-##					               option.rect.y()+2, data['pixmap'])
-
+			else:
+				# draw icon centered
+				painter.drawPixmap((option.rect.left() + 6),
+					               option.rect.y()+2, data['pixmap'])
 
 		fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
@@ -371,7 +371,7 @@ if 1:
 		grey = QtGui.QColor(120,120,120)
 
 		GREY = {
-			'default': (66,66,66),
+			'default': (166,166,166),
 			'blue': (99,99,99),
 			'blueSelected':  (155,155,155),
 		}
@@ -418,7 +418,7 @@ if 1:
 					fontColor = QtGui.QColor(*COLORS['text'][1])
 				painter.setPen(fontColor.toRgb())
 
-			has_notes = True if data.value['note_count'] else False
+			has_notes = True if task['note_count'] else False
 			if data['value']['step'] == 'shoot'\
 				 and data['value']['usernames']\
 			     and r.height() > 30:
@@ -455,26 +455,28 @@ if 1:
 			font = QtGui.QFont()
 			painter.setFont(font)
 
-		# draw the date, man
+		# draw the date
 		#if (due or duration) and status not in ('fin','omt'):
-		if PAINT_DATES:
+		if (PAINT_DATES or entity_type=='Asset')\
+		   and task.get('step') == 'block' \
+				        and task['projectname']=='knutsen'\
+				        and status not in ('wtg','omt','fin',''):
 			if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
-				if not (data.value.get('step') == 'block' and data.value.get('projectname')=='knutsen'):
 					_paint_dates(self, painter, option, index, r,
-						         data.value.get('step'), duration, status, due, data)
+				             task.get('step'), duration, status, due, data)
 		elif PAINT_DAYS_REMAINING:
-			_paint_days_remaining(self, painter, option, data, r)
+			_paint_days_remaining(self, painter, option, task, r)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
 		#return True
 
-		if data.value['note_count']:
+		if task['note_count']:
 			#count = randint(1,10)
 			#fontColor = QtGui.QColor('grey')
 			#painter.setPen(fontColor.toRgb())
-			if data.value['note_count']['open']:
-				if data.value['note_count']['open_todo']:
+			if task['note_count']['open']:
+				if task['note_count']['open_todo']:
 					note_icon = qicons2.qshot.note_yellow_10.getQPixmap()
 				else:
 					note_icon = qicons2.qshot.note_10.getQPixmap()
@@ -490,7 +492,7 @@ if 1:
 	##					             r.width() - 1,
 	##					             r.height() - 2,
 	##					             Qt.AlignRight | Qt.AlignTop,
-	##					             str(data.value['note_count']))
+	##					             str(task['note_count']))
 				else:
 					painter.drawPixmap((r.x()+5),
 						               option.rect.y()+23, note_icon)
@@ -499,38 +501,28 @@ if 1:
 						             r.width() - 1,
 						             r.height() - 2,
 						             Qt.AlignLeft | Qt.AlignTop,
-						             '2/'+str(data.value['note_count'])+' notes')
+						             '2/'+str(task['note_count'])+' notes')
 
 
-def _paint_days_remaining(self, painter, option, data, r):
-	line_height = 18
+def _paint_days_remaining(self, painter, option, task, r):
+	if task['worked'] and task['duration']:
+		value = task['duration'] - task['worked']
+		what = 'left'
+	elif task['duration']:
+		value = task['duration']
+		what = 'assigned'
+	elif task['worked']:
+		value = task['worked']
+		what = 'worked'
+	else:
 	return
-	date_color = None
-	DUE_BEFORE = {
-	    'default': (255,76,76),
-	    'blue': (255,76,76),
-	    'blueSelected': (255,111,111),
-	}
-	DUE_NOW = {
-	    'default': (249,227,107),
-	    'blue': (249,227,107),
-	    'blueSelected': (255,255,1)
-	}
-
-	scheme = 'default'
-	DATE_RED = (255,76,76)
-	if CONFIG2.PRETTY_BLUE:
-		scheme = 'blue'
-		if (option.state & QtGui.QStyle.State_Selected):
-			scheme = 'blueSelected'
+	value = round(value, 1)
 
 	fontColor = QtGui.QColor(150,150,150)
 	painter.setPen(fontColor.toRgb())
 
-	estimated = data.value
-	if due != 'None':
-		painter.drawText(r.x()+16, r.y() + line_height, r.width() - 1, r.height() - 2,
-                     Qt.AlignLeft | Qt.AlignTop, due + 'd left')
+	painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
+                 Qt.AlignLeft | Qt.AlignTop, '%sd %s' % (value, what))
 
 
 def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
