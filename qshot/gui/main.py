@@ -1390,7 +1390,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 
 		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()
+			warning += qshot.__qscripts_version__.upper()+' '+qshot.__version__
 			if database_config.mysql_test_database:
 				warning += '\nUsing test database'
 		elif database_config.mysql_test_database:

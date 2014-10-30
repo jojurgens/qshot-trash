@@ -134,8 +134,10 @@ def DO_VERSION_BANG(e, proxy=True):
 		audio_offset = e['audio_offset']
 	elif e.get('shot'):
 		audio = e['shot']['audio']
+		# 2.4
 		audio_offset = e['shot']['audio_offset'] or 0
 		audio_offset = audio_offset - (e['shot']['cut_in']-e['source_in'])
+		# /2.4
 	else:
 		audio, audio_offset = None,None
 	# / 2.2.9
@@ -252,13 +254,13 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 				if version['step'] == 'shoot':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
-					resolve_version_paths(version, 'proxy')
+					resolve_version_paths(version, 'proxy') # 2.4
 					takepath = Path(version['path_proxy']).parent.parent
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
 				else:#if OPTIONS['format']=='fullres':
-					resolve_version_paths(version, OPTIONS['format'])
+					resolve_version_paths(version, OPTIONS['format']) # 2.4
 					source = version['source_path']
 ##					if 'path_proxy' not in version:
 ####						# resolve paths and add to each version entry
@@ -316,14 +318,14 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 
 
 		elif PAGE_TYPE == 'Version':
-			resolve_version_paths(e, OPTIONS['format'])
+			resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e,
 				'code':    e['shot']['code'],
 				'cut_in':  e['source_in'],
 				'cut_out': e['source_out'],
-				'source':  e['source_path'],
+				'source':  e['source_path'],# 2.4
 				'audio':   e['audio'],
 				'audio_offset_frames': e['audio_offset'],
 				'hello-2sd2': '23-dmk'
@@ -336,7 +338,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 	return OPTIONS, playback_shots
 
-
+# 2.4
 def resolve_version_paths(version, playback_format='proxy'):
 	if playback_format=='fullres':
 		if 'path_fullres' not in version:
@@ -351,6 +353,7 @@ def resolve_version_paths(version, playback_format='proxy'):
 			version['path_proxy'] = versionmodel.pathXX(version, False)
 		version['source_path'] = version['path_proxy']
 	return version
+# /2.4
 
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))

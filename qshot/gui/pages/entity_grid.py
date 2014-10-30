@@ -268,11 +268,11 @@ class Grid(object):
 							'processEvents', tm, time_build=time_build)
 						self.__info(message)
 
-##			print '      load', time_load
-##			print '     build', time_build
-##			print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
-##			print entity_type+' TOTAL', time.time()-TM
-##			print '#'*80
+			print '      load', time_load
+			print '     build', time_build
+			print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
+			print entity_type+' TOTAL', time.time()-TM
+			print '#'*80
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
