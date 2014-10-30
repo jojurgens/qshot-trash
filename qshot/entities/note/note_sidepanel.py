@@ -182,7 +182,11 @@ class NoteWidget(QtGui.QWidget):
 
 		def on_load_callback(closed_notes_count):
 			self.show_closed_notes_checkBox.setText(
-				'Show %i closed notes' % closed_notes_count)
+				'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
+
+			# Make sure the Show closed notes checkBox is visible.
+			# It was being hidden by showhide_all() when all notes are closed
+			self.show_closed_notes_checkBox.setVisible(True)
 		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
 
 		self.GRID.add_view()
