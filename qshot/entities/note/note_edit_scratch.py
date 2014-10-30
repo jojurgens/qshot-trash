@@ -24,6 +24,7 @@ import qshot.entities.note.note_widgets_scratch as widget_scratch
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
+INFO = LOG
 CRITICAL = _logger.critical
 WARN = _logger.warn
 
@@ -156,9 +157,15 @@ def NOTEEDIT_load_note_in_form(self, note):
 	LOG('')
 ##	self.hide()
 	if 'project' in note and note['project']['status'].lower()!='active':
+		INFO('   Project is inactive; disable form')
+		self.setDisabled(True)
+	elif note['closed']:
+		INFO('   Note is closed; disable form')
 		self.setDisabled(True)
 	else:
-		self.setDisabled(note['closed'] is True)
+		if not self.isEnabled():
+			INFO('   Note is open; enable form')
+		self.setEnabled(True)
 
 	# Usually, content field height is set dynamically by ``contentsChanged``
 	# signal, but wait until done while loading, as we need to refresh in order
@@ -288,6 +295,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	self.DADDY.openClose_buttonsWidget.setVisible(not on_off)
 
 	if on_off:
+		self.setEnabled(True)
 		self.creating_something = 'note'
 		self.show()
 		self.clear(totally=False)
