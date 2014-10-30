@@ -32,9 +32,9 @@ class NoteEditArea(QtGui.QScrollArea):
 	subject_max_length = 40
 
 	signal_request_reload = QtCore.Signal(int)
-##	signal_note_saved = QtCore.Signal(list, str)
-##	signal_note_closed = QtCore.Signal(list, str)
-##	signal_note_opened = QtCore.Signal(list, str)
+##	signal _note_saved = QtCore.Signal(list, str)
+##	signal _note_closed = QtCore.Signal(list, str)
+##	signal _note_opened = QtCore.Signal(list, str)
 	signal_reply_saved = QtCore.Signal(int, int, str)
 
 

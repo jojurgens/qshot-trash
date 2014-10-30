@@ -28,7 +28,7 @@ The number of days that has been spent on a task.
 These numbers are extracted from Tripletex, and so may not be
 available on older tasks.
 
-<b>Worked:</b>
+<b>Remaining Days:</b>
 The number of days that remain on a task. This is calculated
 by subtracting the number of <i>Worked</i> from the <i>Estimated Days</i>.
 """

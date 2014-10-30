@@ -61,8 +61,12 @@ def PANEL_close_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = True
 	note.commit()
-	reload_all(self, note.id)
-	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+	reload_all(self, qshot.NO_VALUE)
+	if self.box._note_values:
+		self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+	else:
+		# probably last note closed
+		self.signal_note_closed.emit([], 'PANEL_close_note')
 
 def PANEL_open_note(self):
 	LOG('')
@@ -165,7 +169,7 @@ def reload_all(self, current_note_id=-1):
 ##	linked_type, linked_id = None, None
 ##	if self.linked_entity['entity_type'] in ('Task','Asset');:
 ##	if self.config_page['page_type']=='Note':
-##		self.signal_note_closed.emit()
+##		self.signal _note_closed.emit()
 ##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
 	                                    self.linked_entity)
@@ -177,9 +181,10 @@ def reload_all(self, current_note_id=-1):
 	self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
 	# 2014-10-03 - bugfix: reload form after attaching or replying
-	notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
-	if notes:
-		self.box.load_note_in_form(notes[0])
+	if self.GRID.ENTITY_LIST2:
+		notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
+		if notes:
+			self.box.load_note_in_form(notes[0])
 
 
 """
@@ -188,7 +193,7 @@ bug report reload is broken
 	#linked_type, linked_id = None, None
 	#if self.linked_entity['entity_type'] in ('Task','Asset');:
 ##	if self.config_page['page_type']=='Note':
-##		self.signal_note_closed.emit()
+##		self.signal _note_closed.emit()
 ##		return
 
 	#try:
@@ -293,6 +298,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 
 	if notes:
 		self.GRID.load_notes(notes)
+		self._set_show_closed_notes_visibility(True)
 	else:
 		self.box.clear(self.box)
 		self.GRID.load_notes(notes)
@@ -336,6 +342,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.spacerWidgetXXXs.show()
 
 	if not self.box._note_values:
+		self.GRID.ENTITY_LIST2
 ##		self.box.clear()
 ##		self.box.hide()
 ##		self.box.clear()

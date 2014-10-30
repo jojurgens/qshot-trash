@@ -266,7 +266,8 @@ def add_master_version_to_shot(entities, step, inject=False):
 			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
 			for shot_versions in versions_by_shot.values():
 				shot_versions = sorted(shot_versions, key=lambda v: v.newest)
-				versions.append(shot_versions[-1])
+				if shot_versions:
+					versions.append(shot_versions[-1])
 
 		elif step == 'step':
 			versions = []
@@ -278,8 +279,10 @@ def add_master_version_to_shot(entities, step, inject=False):
 						by_step.append((-1, v.step, v.newest, v))
 					else:
 						by_step.append((STEPS3['Shot'][v.step].weight, v.step, v.newest, v))
-				versions.append(sorted(by_step)[-1][-1])
-
+				try:
+					versions.append(sorted(by_step)[-1][-1])
+				except:
+					print 'ERROR *(#*#*(EJHNDHEDHG'
 	versions = [v.extract(extract_thumbnails=False) for v in versions]
 
 ##		elif step == 'status':
