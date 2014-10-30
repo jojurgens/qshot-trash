@@ -266,7 +266,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
 			for shot_versions in versions_by_shot.values():
 				shot_versions = sorted(shot_versions, key=lambda v: v.newest)
-				if versions:
+				if shot_versions:
 					versions.append(shot_versions[-1])
 
 		elif step == 'step':
@@ -407,7 +407,7 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	tm = time.time()
 	# /*updated_by_str, updated_at */
 	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
-	         'start_date, due_date, duration_str, duration, bid_days, _note_count '
+	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked '
 	         'FROM `Task` '
 	         'WHERE (retired != 1 OR retired IS NULL) '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(

@@ -76,10 +76,12 @@ if __name__=='__main__':
             tasks = dict((t.step, t) for t in s.tasks)
             for step, step_entry in seqhours.items():
                 task = tasks.get(step)
+                if step=='anim':
+                    step
                 if task:
                     task.worked = round(step_entry['total_hours']/7.5,1)
                     if task.duration:
-                        task.remaning = round(task.duration - task.worked, 1)
+                        task.remaining = round(task.duration - task.worked, 1)
                     metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
                     task._metadata = str(metadata)
                     print task, task.worked
