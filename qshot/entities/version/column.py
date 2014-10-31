@@ -116,11 +116,6 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
 
-	def __init__(self, *args, **kwargs):
-		if NAG:
-			self.__debug('')
-		super(VersionSummaryCell, self).__init__(*args, **kwargs)
-
 	def set_data(self):
 		tm = time.time()
 
