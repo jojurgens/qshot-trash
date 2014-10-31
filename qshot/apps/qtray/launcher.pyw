@@ -71,14 +71,18 @@ class QLaunch(_base):
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']
 		        },
 		    'qshot': {
-		        'Qshot': [qicons.launcher.qshot,
-		                  r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
-		        'Qshot debug':  [qicons.launcher.qshot,
+		        'Qshot':        [qicons.launcher.qshot,
+		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
+		        'Qshot Beta':   [qicons.launcher.qshot,
+		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py"'],
+		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
 		        'Qshot 2.2.4':  [qicons.launcher.qshot,
 		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
-		        'Qshot 2.2.9': [qicons.launcher.qshot,
-		                        "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"]
+		        'Qshot 2.2.9':  [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
+		        'Qshot 2.3':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
@@ -168,12 +172,15 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		for i, version in enumerate(['Qshot', 'Qshot debug', 'Qshot 2.2.9', 'Qshot 2.2.4']):
+		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3', 'Qshot 2.2.9', 'Qshot 2.2.4']
+		if Path('c:/qvisten_pipeline/qshot-dev').exists():
+			qshot_versions.insert(1, 'Qshot Beta')
+		for i, version in enumerate(qshot_versions):
 			if i == 1:
 				self.menu_qshot.addSeparator()
 			icon, path = self.config['qshot'][version]
 			if i == 0:
-				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3')
+				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3.3')
 			else:
 				action = qth.makeAction(self.menu_qshot, version)
 			action.triggered[bool].connect(lambda x, v=version: \
