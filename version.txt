@@ -5,14 +5,24 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+================================================================================
+
 2.3.3 - Knutsen Only - Oct 30
-* Lots and lots of Notes bug fixes
-* Copy/Paste notes
+* Notes
+  - Lots and lots of Notes bug fixes
+  - Copy/Paste notes
+  - Tear off Note panel
 * Playback: Set handle length
-* Extract data from Tripletex
-* Show worked/remaining days in Task summaries
+* Tripletex
+  - Extract data from Tripletex
+  - Set default bid days
+  - Show worked/remaining days in Task summaries
+* Takes
+  - move_takes__fix_version_paths
+  - Extract cut in/out from take.xml
 * Added Activity table
 * Move takes to server
+* Raw 2 exr improvements. Standalone cr2 to dng/exr
 * Fixed 1 frame audio errror on Solan
 * Added Local Purged column to take page/tab
 * Move takes works. Fixed error when attempting to use Planned take for getting path
@@ -20,9 +30,12 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 api.find            - Fixed bug w magic argument when BinaryExpression is first argument to api.find()
 apps.convert_frames - Use global config to define Qhot version to load from the server (Qube etc)
+apps.bug_report     - Fixed screengrab bg, was maybe stopping emails
+apps.qtray          - Show qshot-dev with other versions
 step_status_config  - Added Conform Error editorial status
 take_menu           - move_to_server()
 dragon.scan_scene   - extract cut in/out; broken
+
 
 ================================================================================
 
