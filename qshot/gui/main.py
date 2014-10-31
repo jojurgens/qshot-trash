@@ -848,7 +848,17 @@ class Config(DictMixin):
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
-	        'playback_range':   {}
+	        'playback_range':   {},
+	        'handle_length':    {'default': (2,2),
+	                             'solan':   {'default': (6,6)},
+	                             'solan2': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
+	                             'knutsen': {
+	                                 'default': (2,2),
+	                                 'layout': (2,2),
+	                            }}
 
         },
 	    'task_display': {
@@ -973,16 +983,8 @@ class Config(DictMixin):
 				self.playback[k] = v
 
 		handle_length = self.playback.get('handle_length')
-		if not handle_length or isinstance(handle_length, int):
-			self.playback['handle_length'] = {'default': (2,2),
-			                                   'solan':   {'default': (6,6)},
-			                                   'solan2': {
-			                                       'animatic': (0,0),
-			                                       'default': (10,10)
-			                                    },
-			                                   'knutsen': {
-			                                       'default': (2,2),
-			                                  }}
+		if not handle_length or isinstance(handle_length, (int,long)):
+			self.playback['handle_length'] = self._defaults['playback']['handle_length']
 
 		if 'quicktime' not in self.playback:
 			self.playback['quicktime'] = {
@@ -1389,7 +1391,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 
 		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()
+			warning += qshot.__qscripts_version__.upper()+' '+qshot.__version__
 			if database_config.mysql_test_database:
 				warning += '\nUsing test database'
 		elif database_config.mysql_test_database:
