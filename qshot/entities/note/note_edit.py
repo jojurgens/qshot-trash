@@ -128,7 +128,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.button_tools.setMenu(menu)
 		gui.button_tools.setFlat(True)
 		#gui.button_tools.setStyleSheet('QPushButton::menu-indicator{ image: url(:ice.png);}')
-		gui.button_tools.setIcon(qicons2.actions.copy.getQIcon())
+		#gui.button_tools.setIcon(qicons2.actions.copy.getQIcon())
 		gui.button_tools.setIcon(qicons2.actions.hammer_wrench.getQIcon())
 		gui.button_tools.hide()
 

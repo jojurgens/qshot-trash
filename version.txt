@@ -4,10 +4,42 @@ Solan only - Oct 22, 2014
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
-2.3.3
-Move takes to server
-Fixed 1 frame audio errror on Solan
-Tripletex hour tracking
+
+2.3.3 - Knutsen Only - Oct 30
+* Lots and lots of Notes bug fixes
+* Copy/Paste notes
+* Playback: Set handle length
+* Extract data from Tripletex
+* Show worked/remaining days in Task summaries
+* Added Activity table
+* Move takes to server
+* Fixed 1 frame audio errror on Solan
+* Added Local Purged column to take page/tab
+* Move takes works. Fixed error when attempting to use Planned take for getting path
+* Added timing debug printing # REMOVED
+
+api.find            - Fixed bug w magic argument when BinaryExpression is first argument to api.find()
+apps.convert_frames - Use global config to define Qhot version to load from the server (Qube etc)
+step_status_config  - Added Conform Error editorial status
+take_menu           - move_to_server()
+dragon.scan_scene   - extract cut in/out; broken
+
+================================================================================
+
+2.3.2c - Solan only - Oct 30
+Auto set week number when shot starts shooting
+Fixed missing version bug in reader
+
+2.3.2b - Solan only - Oct 27
+Fixed single frame audio bug in Rv
+
+2.3.2 - Solan only - Oct 24
+* Rv playback even MORE officially supposed to work
+* Editorial task statues
+* Open Qtake fixes (knut)
+* Search for comp versions on Solan
+* Added BeyondCompare to Take menu
+* Show file size on Version page
 
 ================================================================================
 2.3.1 - Solan only - Oct 15, 2014

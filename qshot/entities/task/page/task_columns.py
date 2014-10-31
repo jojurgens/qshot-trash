@@ -19,7 +19,7 @@ sequence should take. This is calculated automatically by Qshot
 based on various mathematical rules.
 
 <b>Estimated Days:</b>
-The actual amount of time a task has been given by the sceduling
+The actual amount of time a task has been given by the scheduling
 monkey (usually done in Microsoft Project). This may differ from
 the Bid Days, since shit happens and the original estimates may
 no longer apply.
