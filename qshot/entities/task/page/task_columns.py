@@ -13,6 +13,26 @@ import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
 IS_DEV = False
+TIP = """<hr><b>Bid Days:</b>
+This is the default estimate of how long each step on each
+sequence should take. This is calculated automatically by Qshot
+based on various mathematical rules.
+
+<b>Estimated Days:</b>
+The actual amount of time a task has been given by the sceduling
+monkey (usually done in Microsoft Project). This may differ from
+the Bid Days, since shit happens and the original estimates may
+no longer apply.
+
+<b>Worked Days:</b>
+The number of days that has been spent on a task. These numbers
+are extracted from Tripletex, so they won't available on older tasks.
+
+<b>Remaining Days:</b>
+The number of days that remain on a task. This is calculated
+by subtracting the number of <i>Worked</i> from the <i>Default</i> Days.
+"""
+
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
@@ -70,17 +90,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		     {'cellContextMenu': task_menu.TaskDateMenu,
 		      'showMenuOnDoubleClick': False,
 		      'hidden': False,
-##		      'tooltip': ("The 'Estimated Days' field shows the amount of time that "
-##		                  'the production manager has estimated that a task will take.'
-##		                  'It is shown in number of days.\n\n'
-##		                  "The 'Assigned Time' field shows the actual amount of time a task "
-##		                  'has been given in OmniPlan. This may not be the same as the '
-##		                  'original estimate for any number of reasons. \n\n'
-##		                  "You should  only look at 'Assigned Time' but if there's"
-##		                  'a large difference, talk to your manager or Georg, just to '
-##		                  'make sure that nothing is wrong with the OmniPlan schedule.')
-##		      }
-		     }),
+		      'tooltip': TIP}),
 
 ##		    ('duration_str',   'Assigned Time',   'str',      False,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,
@@ -88,8 +98,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 ##		      'align': 'right'}),
 
 		    #('progress',   '',   'int',      True  , {}),
-		    ('bid_days',     'Bid Days',     'float',      True  , {}),
-		    ('worked',     'Worked (days)',     'float',      True  , {}),
+		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
+		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
 			('start_date',    '',          'str',        False,
 		            {'wordwrap': True,

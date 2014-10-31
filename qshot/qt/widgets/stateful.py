@@ -153,11 +153,13 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 		self.setDocumentMode(look['documentMode'])
+		self._beingTornOff = False
 
 	def _settings_apply(self):
-		settings = self.get_qsettings()
-		if settings:
-			self.setCurrentIndex(settings['currentIndex'])
+		if not self._beingTornOff:
+			settings = self.get_qsettings()
+			if settings:
+				self.setCurrentIndex(settings['currentIndex'])
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))

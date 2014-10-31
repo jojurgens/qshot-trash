@@ -1249,6 +1249,31 @@ class TreeViewHeader(QtGui.QHeaderView):
 ####				logicalIndexAt,
 ####				self.model().headerData(logicalIndexAt, Qt.Horizontal))
 
+##	def paintSection(self, *x):
+##		import qshot.scratch as skssk
+##		reload(skssk)
+##		skssk.headerPaintEvent(self, *x)
+##def headerPaintEvent(self, painter, r, section):
+##	#print x
+##	#painter = QtGui.QPainter()
+##	#painter.begin(self.viewport())
+##	#painter.end()
+##	#painter.save()
+##	#logicalIndexAt = self.logicalIndexAt(event.pos())
+##	print self.indexAt(section)
+##	option = QtGui.QStyleOptionHeader
+##	painter.setPen(QtGui.QPen(Qt.darkGray,3))
+##	#r = self.rect()
+####	painter.drawLine(r.x(),r.y(),r.width(),r.height())
+##	painter.drawText(r.x(),r.y(),r.width(),r.height(), Qt.AlignVCenter, option.text)()
+##	option.textAlignment = QtCore.Qt.AlignHCenter | QtCore.Qt.AlignVCenter
+##	#option.text = "Datse %d"%section
+##	option.rect = r
+##	p = option.palette
+##	p.setBrush(p.Button, QtCore.Qt.red)
+##	self.style().drawControl(QtGui.QStyle.CE_Header, option, painter)
+##	painter.restore()
+##	painter.end()
 # ==============================================================================
 
 

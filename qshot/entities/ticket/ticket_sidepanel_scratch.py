@@ -23,7 +23,7 @@ def reload_all(self, current_note_id=-1):
 	#linked_type, linked_id = None, None
 	#if self.linked_entity['entity_type'] in ('Task','Asset');:
 ##	if self.config_page['page_type']=='Note':
-##		self.signal_note_closed.emit()
+##		self.signal _note_closed.emit()
 ##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
 	                                    self.linked_entity)
