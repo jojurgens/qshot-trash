@@ -1,6 +1,15 @@
 # -*- coding: utf-8-*-
 
 import os, time
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp,sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
@@ -1222,6 +1231,16 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	code            = sq.Column(sq.Unicode(256), nullable=False)
 	entity_id       = sq.Column(sq.Integer, nullable=False)
 	data            = sq.Column(sq.PickleType, nullable=True)
+
+
+
+class Activity(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'activity'
+	code  = sq.Column(sq.String(256), nullable=False)
+	name  = sq.Column(sq.String(256), nullable=False)
+	group = sq.Column(sq.String(64))
+	text  = sq.Column(sq.Unicode(2048))
+	data  = sq.Column(sq.PickleType)
 
 
 
