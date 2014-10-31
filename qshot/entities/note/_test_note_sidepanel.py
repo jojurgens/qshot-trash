@@ -262,5 +262,5 @@ if __name__=='__main__':
 			note_widget.resize(900, note_widget.height())
 
 	build_bitch(False, 1500)
-	build_bitch(True, 800)
+	#build_bitch(True, 800)
 	app.exec_()

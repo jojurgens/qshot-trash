@@ -1047,6 +1047,68 @@ d</string>
         </spacer>
        </item>
        <item>
+        <widget class="QPushButton" name="button_tools">
+         <property name="minimumSize">
+          <size>
+           <width>35</width>
+           <height>25</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>35</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }
+QPushButton::menu-indicator {
+                    image: url(:ice.png);
+                    subcontrol-origin: padding;
+                    subcontrol-position: right bottom;
+                    left: 6px;
+                }</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>../../../../icons/icons/actions/hammer_wrench.png</normaloff>../../../../icons/icons/actions/hammer_wrench.png</iconset>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QPushButton" name="button_screenGrab">
          <property name="minimumSize">
           <size>
@@ -1095,7 +1157,7 @@ d</string>
          </property>
          <property name="icon">
           <iconset>
-           <normaloff>../../../../icons/shotgun/entities/tank_camera.png</normaloff>../../../../icons/shotgun/entities/tank_camera.png</iconset>
+           <normaloff>../../../../icons/icons/film/camera_negative.png</normaloff>../../../../icons/icons/film/camera_negative.png</iconset>
          </property>
          <property name="flat">
           <bool>true</bool>
@@ -1367,13 +1429,6 @@ border: 1px solid rgb(54,54,54);</string>
        <property name="margin">
         <number>0</number>
        </property>
-       <item>
-        <widget class="QLabel" name="label_3">
-         <property name="text">
-          <string>pikk</string>
-         </property>
-        </widget>
-       </item>
       </layout>
      </widget>
     </item>
