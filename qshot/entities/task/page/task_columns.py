@@ -14,8 +14,9 @@ import qshot.icons2 as qicons
 
 IS_DEV = False
 TIP = """<hr><b>Bid Days:</b>
-This is the origimal estimate made by the production manager for
-how long a task will take. This column is hidden by default.
+This is the default estimate of how long each step on each
+sequence should take. This is calculated automatically by Qshot
+based on various mathematical rules.
 
 <b>Estimated Days:</b>
 The actual amount of time a task has been given by the sceduling
@@ -23,14 +24,13 @@ monkey (usually done in Microsoft Project). This may differ from
 the Bid Days, since shit happens and the original estimates may
 no longer apply.
 
-<b>Worked:</b>
-The number of days that has been spent on a task.
-These numbers are extracted from Tripletex, and so may not be
-available on older tasks.
+<b>Worked Days:</b>
+The number of days that has been spent on a task. These numbers
+are extracted from Tripletex, so they won't available on older tasks.
 
 <b>Remaining Days:</b>
 The number of days that remain on a task. This is calculated
-by subtracting the number of <i>Worked</i> from the <i>Estimated Days</i>.
+by subtracting the number of <i>Worked</i> from the <i>Default</i> Days.
 """
 
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
@@ -98,7 +98,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 ##		      'align': 'right'}),
 
 		    #('progress',   '',   'int',      True  , {}),
-		    ('bid_days',   'Bid Days',        'float',   True  , {'hidden':True, 'tip': TIP}),
+		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':True, 'tip': TIP}),
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
 		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
