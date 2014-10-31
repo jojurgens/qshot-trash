@@ -46,13 +46,14 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 		cut_in, cut_out = version['source_in'], version['source_out']
 		audio_offset -= head
 	elif play_range == 'handles':
-		handle_length_project = options['handle_length']
-		if handle_length_project:
-			handles = handle_length_project.get(version['step'],
-			                                    handle_length_project.get('default'))
-		else:
-			handles = options['handle_length']['default']
-		audio_offset = audio_offset - handles # wronhg
+		handles_project = options['handle_length'].get(projectname,
+		                                                     options['handle_length']['default'])
+		#if handles_project:
+		handles = handles_project.get(version['step'],
+		                              handles_project.get('default'))
+		handles = handles[0]
+
+		audio_offset -= cut_in - version['source_in'] # i THINK this works
 		cut_in -= handles
 		cut_out += handles
 	elif cut_in and version['source_in']:
