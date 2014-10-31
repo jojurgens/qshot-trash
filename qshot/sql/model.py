@@ -1,6 +1,15 @@
 # -*- coding: utf-8-*-
 
 import os, time
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp,sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
@@ -571,6 +580,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#shoot_approved     = sq.Column(sq.String(256))
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.DateTime)
+	comp_week          = sq.Column(sq.DateTime)
+
+	dialogue           = sq.Column(sq.Unicode(512), nullable=True)
+	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -964,11 +977,18 @@ class Take(_b.EntityBase, DeclarativeBase,
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = sq.Column(sq.Boolean)
-	moved         = sq.Column(sq.Boolean)
-	machine       = sq.Column(sq.VARCHAR(32))
+	local_shoot   = sq.Column(sq.Boolean, default=False)
+	local_purged  = sq.Column(sq.Boolean, default=False)
+	moved         = sq.Column(sq.Boolean, default=False)
+	machine       = sq.Column(sq.VARCHAR(32), default='')
 	#xml          = sq.Column(sq.VARCHAR(256))
+"""
+SELECT id, projectname, CODE, local_shoot, machine, moved FROM Take WHERE local_shoot IS NULL
 
+UPDATE Take SET local_shoot=0 WHERE local_shoot IS NULL;
+UPDATE Take SET moved=0 WHERE moved IS NULL;
+UPDATE Take SET machine='' WHERE machine IS NULL;
+"""
 
 ##	@sq.orm.validates('animator', 'lighting_camera')
 ##	def _validate_anm_dop(self, key, value):
@@ -1204,7 +1224,6 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
-
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
@@ -1212,6 +1231,16 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	code            = sq.Column(sq.Unicode(256), nullable=False)
 	entity_id       = sq.Column(sq.Integer, nullable=False)
 	data            = sq.Column(sq.PickleType, nullable=True)
+
+
+
+class Activity(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'activity'
+	code  = sq.Column(sq.String(256), nullable=False)
+	name  = sq.Column(sq.String(256), nullable=False)
+	group = sq.Column(sq.String(64))
+	text  = sq.Column(sq.Unicode(2048))
+	data  = sq.Column(sq.PickleType)
 
 
 
