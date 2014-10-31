@@ -339,6 +339,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.state = 'shown'
 		self.title_label.show()
 		self.button_add_note.show()
+		self.button_tools.show()
 		self.spacerWidgetXXXs.show()
 
 	if not self.box._note_values:

@@ -251,6 +251,9 @@ class NoteWidget(QtGui.QWidget):
 			setattr(self, 'button_'+name, button)
 			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
+		title_layout.insertWidget(2, self.edit_area.gui.button_tools)
+		self.button_tools = self.edit_area.gui.button_tools
+
 		if CONFIG.NOTE_HORIZONTAL:
 			self.edit_area.gui.mainWidget1.layout().addWidget(widget)
 		else:

@@ -458,6 +458,49 @@ class Ui_ScrollArea(object):
 
 		spacerItem6 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem6)
+		self.button_tools = QtGui.QPushButton(self.noteCreateButtonsWidget)
+		self.button_tools.setMinimumSize(QtCore.QSize(35, 25))
+		self.button_tools.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.button_tools.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_tools.setStyleSheet(_fromUtf8("QPushButton {\n"
+"     border: 1px solid rgb(54,54,54);\n"
+"     border-radius: 6px;\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+" }\n"
+"\n"
+"\n"
+" QPushButton:hover {\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
+" }\n"
+"\n"
+" QPushButton:pressed {\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
+" }\n"
+"/*\n"
+" QPushButton:flat {\n"
+"     border: none;  no border for a flat push button\n"
+" }\n"
+"*/\n"
+" QPushButton:default {\n"
+"     border-color: navy; /* make the default button prominent */\n"
+" }\n"
+"QPushButton::menu-indicator {\n"
+"                    image: url(:ice.png);\n"
+"                    subcontrol-origin: padding;\n"
+"                    subcontrol-position: right bottom;\n"
+"                    left: 6px;\n"
+"                }"))
+		self.button_tools.setText(_fromUtf8(""))
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_tools.setIcon(icon7)
+		self.button_tools.setFlat(True)
+		self.button_tools.setObjectName(_fromUtf8("button_tools"))
+
+		self.horizontalLayout_5.addWidget(self.button_tools)
 		self.button_screenGrab = QtGui.QPushButton(self.noteCreateButtonsWidget)
 		self.button_screenGrab.setMinimumSize(QtCore.QSize(35, 25))
 		self.button_screenGrab.setMaximumSize(QtCore.QSize(35, 16777215))
@@ -488,9 +531,9 @@ class Ui_ScrollArea(object):
 "     border-color: navy; /* make the default button prominent */\n"
 " }"))
 		self.button_screenGrab.setText(_fromUtf8(""))
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/shotgun/entities/tank_camera.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_screenGrab.setIcon(icon7)
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-notes/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_screenGrab.setIcon(icon8)
 		self.button_screenGrab.setFlat(True)
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
 
@@ -659,11 +702,9 @@ class Ui_ScrollArea(object):
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 
 		self.horizontalLayout_4.addWidget(self.label_3)
-		spacerItem8 = QtGui.QSpacerItem(423, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem8)
 		self.verticalLayout_3.addWidget(self.putWidgetShitHere)
-		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_3.addItem(spacerItem9)
+		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_3.addItem(spacerItem8)
 		self.label = QtGui.QLabel(self.scrollAreaWidgetContents)
 		self.label.setStyleSheet(_fromUtf8("color:grey"))
 		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)

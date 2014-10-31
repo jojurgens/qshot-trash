@@ -376,6 +376,7 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 	if hasattr(self.DADDY, '_set_show_closed_notes_visibility'):
 		self.DADDY._set_show_closed_notes_visibility(not on_off)
 		self.DADDY.button_add_note.setVisible(not on_off)
+		self.DADDY.button_tools.setVisible(not on_off)
 	else:
 		print 'no _set_show_closed_notes_visibility'
 

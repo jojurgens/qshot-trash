@@ -1,3 +1,6 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
@@ -110,7 +113,24 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.step_button.setMenu(self.menu_step)
 		gui.to_button.setMenu(self.menu_to)
 		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
-		gui.button_screenGrab.setIcon(qicons2.shotgun.tank_camera.getQIcon())
+		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
+
+		class CopyPasteMenu(QtGui.QMenu):
+			copy_note = QtCore.pyqtSignal()
+			paste_note = QtCore.pyqtSignal()
+			def __init__(self, parent):
+				super(CopyPasteMenu, self).__init__(parent)
+				qth.makeAction(self, 'Copy Note', self.copy_note)
+				qth.makeAction(self, 'Paste as New Note', self.paste_note)
+		menu = CopyPasteMenu(self)
+		menu.copy_note.connect(self.copy_note)
+		menu.paste_note.connect(self.paste_note)
+		gui.button_tools.setMenu(menu)
+		gui.button_tools.setFlat(True)
+		#gui.button_tools.setStyleSheet('QPushButton::menu-indicator{ image: url(:ice.png);}')
+		gui.button_tools.setIcon(qicons2.actions.copy.getQIcon())
+		gui.button_tools.setIcon(qicons2.actions.hammer_wrench.getQIcon())
+		gui.button_tools.hide()
 
 		gui.button_save.clicked[bool].connect(lambda x: self.save_note())
 		gui.button_revert.clicked[bool].connect(lambda x: self.revert_note())
@@ -151,6 +171,71 @@ class NoteEditArea(QtGui.QScrollArea):
 
 
 	def __gui(): pass
+
+	def copy_note(self):
+		import qshot
+		if not self._note_values:
+			QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
+			                              QtGui.QMessageBox.Ok)
+			return
+		self._copied_note = {
+		    'subject': self.gui.f_subject.toPlainText(),
+		    'content': self.gui.f_content.toPlainText(),
+		    'type': 'todo',
+		    'author': qshot.LoggedInUser.name.capitalize(),
+		    'step': self.gui.step_combo.get_value(),
+		    'attachments': self._note_values['attachment']
+		}
+		#qth.getValue(self.gui.step_combo)
+		if self.gui.type_sticky.isChecked():
+			self._copied_note['type'] = 'sticky'
+		elif self.gui.type_info.isChecked():
+			self._copied_note['type'] = 'comment'
+
+		clipboard = QtGui.QApplication.clipboard()
+		text = '{subject}\n{content}'.format(**self._copied_note)
+		clipboard.setText(text)
+
+		from qshot import Path
+		paste = Path.gettempdir().mkfile('qshot_note_paste').write(self._copied_note, pickle=True)
+
+
+	def paste_note(self):
+##		if not hasattr(self, '_copied_note'):
+##			QtGui.QMessageBox.create(self, 'Paste what?',
+##			                         'Couod not find any paste data. \n
+##			                         'You can only paste beween shots/assets on the same page; not between Qshots or different pages.',
+##			                         QtGui.QMessageBox.Ok)
+##			return
+		from qshot import Path
+		paste = Path.gettempdir() / 'qshot_note_paste'
+		if not paste.exists():
+			QtGui.QMessageBox.warning(self, 'Paste what?',
+			                         'Could not find any paste data',
+			                         QtGui.QMessageBox.Ok)
+			return
+		data = paste.read(pickle=True)
+
+		import qshot.api.note as note_api
+		attachments = data.pop('attachments')
+		data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+
+		note = note_api.create(**data)
+
+		scratch.m.Note.commit()
+		scratch.NOTEEDIT_reload_grid_after_save(self, True, note, self._copied_note['step'])
+
+		if attachments:
+			for att in attachments:
+				path = att[-1]['thumbnail_source']
+				scratch.DATA_save_dropped_attachment(self, path)
+		scratch.set_create_note_mode(self, False, hide_reply_boxes=True)
+
+
+##			('old_name',     ['Old Name','Metadata'][projectname=='knutsen'], 'str',  True,
+##		                                             {'visible': projectname=='solan2'}),
+
+
 
 
 	def set_create_note_mode(self, on_off):
