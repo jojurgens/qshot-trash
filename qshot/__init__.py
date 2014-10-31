@@ -36,7 +36,7 @@ __packagename__ = 'qShot'
 __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 __doc_version__ = '2.3.3'
-__api_version__ = 2.31
+__api_version__ = 2.33
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ('qshot', '2.3.1b')
@@ -49,11 +49,7 @@ __email__ = 'jo@qvisten.no'
 
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
-if 'jj' in __file__ \
-   or ('c:' in _pth and 'qvisten_pipeline' not in _pth.lower())\
-   or 'qshot-dev' in _pth:
-	__qscripts_version__ = 'alpha'
-elif 'beta' in _pth:
+if 'qshot-dev' in _pth:
 	__qscripts_version__ = 'beta'
 
 # ------------------------------------------------------------------------------
