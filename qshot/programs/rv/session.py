@@ -57,10 +57,8 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
         string movie = [ "{source}" "{audio}" ]
     }}
 
-    site_annotation
-    {{
-        string metadata = "here is the same text as metadata=foo"
-    }}
+    {hud_bottom_left}
+    {hud_bottom_right}
 
     {cut_in_out}
     group
@@ -149,6 +147,45 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			cut['source'] = cut['source'].replace('\\','/')
 			cut['source'] = cut['source'].replace('%06d','%05d')
 			cut['audio'] = cut['audio'].replace('\\','/')
+			cut['hud_bottom_left'] = """
+			    hud_bottom_left
+			    {{
+			        string keys    = "Name,Version,Week"
+			        string Name    = "{code}"
+			        string Version = "{version_code}"
+			        string Step    = "{version_step}"
+			        string Date    = "{version_date}"
+			        string Length  = "{version_length}"
+			        string Week    = "{shoot_weeek}"
+			    }}
+			    """.format(code = cut['code'],
+			               version_code = cut['_version']['code'],
+			               version_date = cut['_version']['newest'],
+			               version_step = cut['_version']['step'],
+			               version_length = cut['_version']['length'],
+			               shoot_weeek = cut['_entity']['shoot_week'])
+
+
+			tasks = cut['_entity'].get('tasks')
+			if tasks:
+				tasks = dict((t['step'],t) for t in tasks)
+				shoot = tasks.get('shoot')
+				if shoot:
+					anim,photo = shoot['usernames'].split(',')
+				else:
+					anim,photo = '',''
+
+				cut['hud_bottom_right'] = """
+					hud_bottom_right
+					{{
+					    string keys    = "Anim,Photo,Comp"
+					    string Anim    = "{Anim}"
+					    string Photo   = "{Photo}"
+					    string Comp    = "{Comp}"
+					}}
+					""".format(Anim  = anim,
+					           Photo = photo,
+					           Comp  = tasks.get('comp',{}).get('usernames'))
 
 			cut = CUT_TEMPLATE.format(i=i, **cut)
 			cut = cut.replace('" "" ]', '" ]')
