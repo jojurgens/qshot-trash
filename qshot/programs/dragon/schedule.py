@@ -69,6 +69,8 @@ def get_weeks():
 	for i in range(44):
 		weeknum = monday.isocalendar()[1]
 		days_in_week = [monday + dt.timedelta(days=i) for i in range(7)]
+		# make it work on Sundays
+		days_in_week[-1] += dt.timedelta(seconds=86399)
 
 		for d in days_in_week:
 			DAYS[d.strftime('%Y-%m-%d')] = {
@@ -77,7 +79,7 @@ def get_weeks():
 				'days_in_week': days_in_week,
 				'name': d.strftime('%A'),
 				'date': d}
-		monday = days_in_week[-1] + dt.timedelta(days=1)
+		monday = days_in_week[-1] + dt.timedelta(seconds=1)
 		if now >= days_in_week[0] and now <= days_in_week[-1]:
 			CURRENT_WEEK = weeknum-35
 
