@@ -86,6 +86,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskStatusColumn(gridConfig=gridConfig),
 		    TaskUserColumn(gridConfig=gridConfig),
 
+		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':False, 'tip': TIP}),
+
 		    ('duration',   'Estimated Days',   'float',      True,
 		     {'cellContextMenu': task_menu.TaskDateMenu,
 		      'showMenuOnDoubleClick': False,
@@ -98,7 +100,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 ##		      'align': 'right'}),
 
 		    #('progress',   '',   'int',      True  , {}),
-		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':True, 'tip': TIP}),
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
 		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 

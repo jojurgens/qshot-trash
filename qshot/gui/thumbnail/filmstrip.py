@@ -178,7 +178,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					time.sleep(1)
 					LOG('filmstrip - try again')
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
-# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately
+# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
 ##		else:
 ##			entry.update({'filmstrip_path':'', 'filmstrip_frames': ''})
 
@@ -206,7 +206,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						# frame probably didnt exist. Strip existing thumbnail
 						# todo: maybe convert the old ones to bw?
 						_add_error_message('filmstrip', entry, err)
-# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately
+# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
 ##		else:
 ##			entry.update({'thumbnail_path':'',
 ##			              'thumbnail_sizes':''})
