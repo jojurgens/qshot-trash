@@ -1,48 +1,48 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+if __name__=='__main__':
+	from qshot.api.find import fancyfind, m
+	shots = fancyfind('Shot',
+		              dialogue=None,
+		              linked = {
+		                  'Task': {'conditions': [
+		                      {'conditions': [
+		                          ['status', 'is', ['ip','rev','apr','fin']],
+		                          ['step', 'is', 'xsheet'],
+		                          ['projectname', 'is', u'solan2'],
+		                          ['link_type', 'is', 'Shot']],
+		                       'operator': 'and'}],
+		                    'operator': 'all'}})
+	import qshot.programs.dragon.paths as takepaths
+	import qshot.programs.dragon.xml_read as xml_read
 
-from qshot.api.find import fancyfind, m
-shots = fancyfind('Shot',
-                  dialogue=None,
-                  linked = {
-                      'Task': {'conditions': [
-                          {'conditions': [
-                              ['status', 'is', ['ip','rev','apr','fin']],
-                              ['step', 'is', 'xsheet'],
-                              ['projectname', 'is', u'solan2'],
-                              ['link_type', 'is', 'Shot']],
-                           'operator': 'and'}],
-                        'operator': 'all'}})
-import qshot.programs.dragon.paths as takepaths
-import qshot.programs.dragon.xml_read as xml_read
-
-for s in shots.records:
-	paths = takepaths.get_paths(**s.extract())
-	xsheet = paths['xsheet']
-	xml = xml_read.read(xsheet)
-	norwegian = []
-	english = []
-	frames = []
-	for f in sorted(xml['notes']['norwegian'].keys()):
-		f = int(f)
-		if f not in frames:
-			norwegian.append(xml['notes']['norwegian'][f])
-		frames.append(f)
-	frames = []
-	for f in sorted(xml['notes']['english'].keys()):
-		f = int(f)
-		if f not in frames:
-			english.append(xml['notes']['english'][f])
-		frames.append(f)
-	print '\n',s
-	#print xml['notes']['norwegian']
-	norwegian =  (' '.join(norwegian)).replace('  ',' ')
-	english   =  (' '.join(english)).replace('  ',' ')
-	#print '   ',' '.join(norwegian)
-	#print '   ',' '.join(english)
-	#english
-	s.dialogue = norwegian
-	s.dialogue_english = english
-s.commit()
+	for s in shots.records:
+		paths = takepaths.get_paths(**s.extract())
+		xsheet = paths['xsheet']
+		xml = xml_read.read(xsheet)
+		norwegian = []
+		english = []
+		frames = []
+		for f in sorted(xml['notes']['norwegian'].keys()):
+			f = int(f)
+			if f not in frames:
+				norwegian.append(xml['notes']['norwegian'][f])
+			frames.append(f)
+		frames = []
+		for f in sorted(xml['notes']['english'].keys()):
+			f = int(f)
+			if f not in frames:
+				english.append(xml['notes']['english'][f])
+			frames.append(f)
+		print '\n',s
+		#print xml['notes']['norwegian']
+		norwegian =  (' '.join(norwegian)).replace('  ',' ')
+		english   =  (' '.join(english)).replace('  ',' ')
+		#print '   ',' '.join(norwegian)
+		#print '   ',' '.join(english)
+		#english
+		s.dialogue = norwegian
+		s.dialogue_english = english
+	s.commit()
 
