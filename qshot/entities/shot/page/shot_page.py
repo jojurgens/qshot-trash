@@ -42,7 +42,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def __init__(self, parent, projectname, **kwargs):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
 
-		# a whole bunch of stuff that should be decrepated
+		# a whole bunch of stuff that should be deprecated
 		self._override_modules = {} # NOT IN USE, but it should befor project specific pages perhaps
 		self.seqname = ''
 		self.sequences = []

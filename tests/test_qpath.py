@@ -340,7 +340,7 @@ class test_PathStr(unittest.TestCase):
 	def test_fnmatch(self):
 		if os.name == 'nt':
 			# Windows is case insensitive. How bout Mac?
-			# Todo: decrepate the case argument?
+			# Todo: deprecate the case argument?
 			assert Path('abc.PY').fnmatch('.py')
 			assert not Path('abc.PY').fnmatch('.py', case=True)
 		else:

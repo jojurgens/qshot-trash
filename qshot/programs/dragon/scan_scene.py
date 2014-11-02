@@ -87,7 +87,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
 	            rotate = shot.rotate,
-	            created = True, # decrepate
+	            created = True, # deprecate
 	            #exposure_num = takedata['exposure_num']
 	            )
 

@@ -437,7 +437,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal__reload_data = QtCore.pyqtSignal()
 
-	def __init__(self, parent, position_DECREPATED):
+	def __init__(self, parent, position_DEPRECATED):
 		super(ViewContextMenu, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__

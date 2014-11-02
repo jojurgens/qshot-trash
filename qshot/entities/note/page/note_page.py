@@ -39,7 +39,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.note_widget._set_show_closed_notes_visibility(False)
 
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		self.toolBar.sig_note_filters_changed.connect(self.load) # decrepate!
+		self.toolBar.sig_note_filters_changed.connect(self.load) # deprecate!
 
 ##		layout, TAB = self._hacky_sidebar_right_tabs(self.page_layout)
 ##		import qshot.entities.note.note_edit as note_edit

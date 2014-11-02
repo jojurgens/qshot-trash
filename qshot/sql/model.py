@@ -193,7 +193,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
-		                    doc=('This will  probably be decrepated in favour of using *tags*.'))
+		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 	projectname = sq.Column(sq.Unicode(64), nullable=True,
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32), nullable=True,
@@ -933,7 +933,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64)) # name
 	description   = sq.Column(sq.Unicode(256)) # name
-	#started      = sq.Column(sq.DateTime) # 'timeInserted',
+	started      = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced       = sq.Column(sq.DateTime)
 	#sequence = sq.Column(sq.String(32))

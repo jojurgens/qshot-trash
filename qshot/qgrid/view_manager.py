@@ -118,7 +118,7 @@ class ViewManager(object):
 
 
 		self.gridView.emit(QtCore.SIGNAL("rowCountChanged(int)"),
-		                   len(self.controller.DATA)) # decrepate?
+		                   len(self.controller.DATA)) # deprecate?
 
 ##		if groupBy:
 ##			self.gridView.setRootIsDecorated(True)

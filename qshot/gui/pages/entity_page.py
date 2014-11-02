@@ -338,7 +338,7 @@ class EntityPage(object):
 	def _build_pagelayout(self):
 		self.__debug('')
 		"""
-		decrepated separate page_layout classes - for now, anyway
+		deprecated separate page_layout classes - for now, anyway
 		module = qshot._get_page_module(self.page_type, self.projectname, 'page_layout')
 		if module is None:
 			import qshot.gui.pages.page_layout as module
@@ -500,7 +500,7 @@ class EntityPage(object):
 			if self.config_page['has_toolbar']:
 				self.toolBar = self._set_toolbar()
 				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
-				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('decrepate _splitter_center__top_layout'))
+				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('deprecate _splitter_center__top_layout'))
 			else:
 				self.page_layout._splitter_center__top_frame.hide()
 
@@ -1336,7 +1336,7 @@ class EntityPage(object):
 	def __pages(): pass
 
 	def set_projectname(self, projectname):
-		# this should be decrepated
+		# this should be deprecated
 		self.__debug('')
 		projectname = str(projectname) # sip
 		self.__debug("EntityPage.set_projectname('%s')" % projectname)
@@ -1437,7 +1437,7 @@ class EntityPage(object):
 
 		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
-			self.config_page['auto_load'] = -1 # decrepate?
+			self.config_page['auto_load'] = -1 # deprecate?
 
 
 	def _toggle_views(self, which):

@@ -40,7 +40,7 @@ def get_module_data_path(modname, relpath=None, attr_name='DATAPATH'):
             datapath = osp.abspath(osp.join(datapath, relpath))
         return datapath
 
-def get_translation(modname, dirname=None): # jj: decrepate this
+def get_translation(modname, dirname=None): # jj: deprecate this
     return None
     """Return translation callback for module *modname*"""
     if dirname is None:

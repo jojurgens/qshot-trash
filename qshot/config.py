@@ -37,7 +37,7 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 # debug and beta settings
 
-database = 'mysql' # decrepate
+database = 'mysql' # deprecate
 IS_DEV = False
 IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
@@ -56,8 +56,8 @@ FANCY_FIND = False
 FANCY_FIND_DEBUG = False
 LAZY_TABWIDGETS = False
 
-DECREPATE_OLD_FIND = True
-##DECREPATE_OLD_FIND___ensure_it_works = True
+DEPRECATE_OLD_FIND = True
+##DEPRECATE_OLD_FIND___ensure_it_works = True
 
 TAKE_STATUS_SAVE = True
 DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
@@ -79,7 +79,7 @@ EMIT_VIEW    = False
 INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 process_events = False
-process_events_on_row_select = False # DECREPATED AND DEAD 2014-10-04
+process_events_on_row_select = False # DEPRECATED AND DEAD 2014-10-04
 
 SAVE_SIDEBAR_SETTINGS = True
 NEW_WIDGETNAME_HACKS = True

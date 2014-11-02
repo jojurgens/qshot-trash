@@ -427,7 +427,7 @@ class NoteGrid(grid.Grid):
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
 	def load(self, notes, select_row=True):
-		print 'Decrepated: NoteGrid.load'
+		print 'DEPRECATEd: NoteGrid.load'
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
 

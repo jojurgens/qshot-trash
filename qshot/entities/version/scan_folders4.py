@@ -1,4 +1,4 @@
-"""Creates versions in qSHot by scanning a folder strucvture, looking for image sequneces.
+D"""Creates versions in qSHot by scanning a folder strucvture, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 
 import os, sys, time
@@ -248,7 +248,7 @@ def	find_versions_on_disk(step,
 ##			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
 ##				v.errors.pop(v.errors.index('#2:Missing fullres'))
 
-##		# DECREPATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
+##		# DEPRECATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
 ##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
 ##		#versions_by_name.reverse()
 ##		versions_by_date = sorted(check_errors, key=lambda v: v.dates['newest'])
@@ -335,7 +335,7 @@ def extract_render_passes(imseqs):
 
 		for imq in imseqs:
 			chunks = imq['files'][0].split('.')
-##			# This is just for pelle id passes, so actuallu it's decrepated'
+##			# This is just for pelle id passes, so actuallu it's deprecated'
 ##			if chunks[-1]=='png' and all([x.isdigit() for x in chunks[-3]]): # name.num.ext
 ##				id_passes.setdefault(chunks[-2], [])
 ##				id_passes[chunks[-2]].append(imq)

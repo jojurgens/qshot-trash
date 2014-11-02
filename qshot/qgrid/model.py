@@ -107,7 +107,7 @@ class TreeItem(object):
 		return self.cell(what)._columnConfig
 
 	def value(self, modelIndex):
-		raise Exception('decrepated?')
+		raise Exception('deprecated?')
 #		return self.itemData[modelIndex.column()].value
 
 	def toDict(self): # not touched
@@ -353,7 +353,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		# todo: Somehow pass this to Data so it can construct the value_display
 		# properly? nah, just reload whole page? That sucks too, man.
 
-		# task decrepate
+		# task deprecate
 		# TODO: Set value here; Wait for signal when thing is saved for real
 		if cellData._columnConfig.datatype not in ('task', 'task2'):
 			# todo: Need setValue method on cell that can take value as argument

@@ -18,10 +18,10 @@ class ToolBar(QtGui.QToolBar):
 	def __init__(self, parent,
 	             page_type = '',
 	             project = '',
-	             DADDY_DECREPATE  =  None,
+	             DADDY_DEPRECATE  =  None,
 	             config_global = None,
 	             config_page = None,
-	             view_controller = None):#, projectname_decrepate=''):
+	             view_controller = None):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
 
 		self.DICT = self.__dict__
@@ -30,7 +30,7 @@ class ToolBar(QtGui.QToolBar):
 		self.config_global = config_global
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
-		self.DADDY = DADDY_DECREPATE
+		self.DADDY = DADDY_DEPRECATE
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
@@ -117,12 +117,12 @@ class ToolBar(QtGui.QToolBar):
 			   and self.config_page['projectname']=='solan2':
 				if self.config_global['playback'].get('play_with') != 'rv':
 					b.setIcon(qicons2.apps.quicktime.getQIcon())
-				else:		
+				else:
 					b.setIcon(qicons2.apps.rv.getQIcon())
-				b.setMinimumWidth(90)	
+				b.setMinimumWidth(90)
 		set_solanhack_icon()
 		self.playbackMenu.playbackMenuChanged.connect(set_solanhack_icon)
-				
+
 		return self.playback_menu_button
 
 

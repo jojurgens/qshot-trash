@@ -193,7 +193,7 @@ def getShotsAtSeqTime(startFrame=None, shots=None, track=-1): # getShotsAtSeqTim
 	Exposes proc in ``C:\Program Files\Autodesk\Maya2012\scripts\others\sequenceEditorPanel.mel``.
 	Returns list of pymel Shot nodes.
 	'''
-	# decrepate:
+	# deprecate:
 
 	def getShots():
 		shots = odict()
@@ -223,7 +223,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 		currentTime if ``sequenceTime`` is True.
 	:param bool name_range:
 	    Return list of dicts containing shot, startFrame and endFrame.
-		Default is returning ``NodeList``. Decrepate?
+		Default is returning ``NodeList``. DEPRECATE?
 	:param list shots:
 	    Subset of shots to look at, Default is all shots.
 	:param int  track:
@@ -282,7 +282,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 
 
 def fixNames():
-	print 'DECREPATED: qshot.programs.maya.commands.fixNames()'
+	print 'DEPRECATED: qshot.programs.maya.commands.fixNames()'
 	for n in p.sequenceManager(listShots=True):
 		namespace, name = n.split(':')
 		camera = p.PyNode(namespace+':camera')
@@ -341,8 +341,8 @@ for shot in shots:
 
 """
 
-def hasShots(): # decrepate
-	print 'DECREPATED: qshot.programs.maya.commands.hasShots()'
+def hasShots(): # deprecate
+	print 'DEPRECATED: qshot.programs.maya.commands.hasShots()'
 	shots = p.ls(type='shot')
 	return len(shots)>0
 
@@ -614,8 +614,8 @@ def tempIsolateSelectNoneHack(onOff):
 	else:
 		p.modelEditor(panel, e=True, viewSelected=False)
 
-def doShit(cutData): # decrepate
-	print 'DECREPATED: qshot.programs.maya.commands.doShit()'
+def doShit(cutData): # deprecate
+	print 'DEPRECATED: qshot.programs.maya.commands.doShit()'
 	print pprint.pformat(cutData)
 	if len(p.ls(type='shot')):
 		setGlobalRange(cutData['edit_in'], cutData['edit_out'])

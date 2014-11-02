@@ -1075,7 +1075,7 @@ class Cut(object):
 
 	#def clean(self):
 		#'''
-		#Clean up double ups. Decrepated (just calls renumber)
+		#Clean up double ups. DEPRECATEd (just calls renumber)
 		#'''
 		#self.renumber()
 

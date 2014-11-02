@@ -35,7 +35,7 @@ class Grid(object):
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
 		if auto_load:
-			print 'auto load argument is decrepated'
+			print 'auto load argument is deprecated'
 		#self.auto_load = auto_load
 		self.page_type = page_type
 		self.projectname = projectname

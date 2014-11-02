@@ -80,7 +80,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		steps = qshot.config_tasks.get_steps('Shot', self.projectname)
 ##		tb = project_toolbar.Toolbar(self.widget, self,
 ##		                             APP_ID = self._app_id,
-##		                             DADDY_DECREPATE = self,
+##		                             DADDY_DEPRECATE = self,
 ##		                             view_controller = self.CONTROLLER) # todo: self.classes
 ##		return tb
 

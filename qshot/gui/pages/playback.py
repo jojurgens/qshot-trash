@@ -140,7 +140,7 @@ class PlaybackMixin(object):
 
 ##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 ##		   and not self.config_global['playback'].get('quicktime_in_rv'):
-##			# QVISTEN HACK 2014-04 --- DECREPATE
+##			# QVISTEN HACK 2014-04 --- DEPRECATE
 ##			print 'SOLAN HACK: Playing Quicktimes'
 ##			entities = self.get_selected_entities()
 ##			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
@@ -248,7 +248,7 @@ class PlaybackMixin(object):
 		else:
 			self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
 
-	def cmd_export(self, *x): # decrepated
+	def cmd_export(self, *x): # deprecated
 		self.__debug('')
 		import qshot.scratch as scratch
 		scratch.SCRATCH_EXPORT(self)

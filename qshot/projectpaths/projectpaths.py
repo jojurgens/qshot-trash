@@ -603,7 +603,7 @@ class GetImageSequence(ProjectPaths):
 	                  get_source_file=False, return_orig_and_thumb=False, local=None, **swallow):
 		return self.paths.get('thumbnail', seqname=seqname,
 		                       shotname=shotname, step=step)
-	# decrepated a shitload
+	# deprecated a shitload
 
 
 	def get_step_specific(self, seqname, shotname, step, version):

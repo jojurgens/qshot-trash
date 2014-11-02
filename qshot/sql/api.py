@@ -74,7 +74,7 @@ def create_project(code, name='', commit=True, **kwargs):
 
 #@_auto_session
 def create_user(firstname, lastname='', code='', commit=True, **kwargs):
-	print 'sql.create_user is decrepated'
+	print 'sql.create_user is deprecated'
 	#kwargs.update(locals())
 	#kwargs.pop('kwargs')
 	name = kwargs.pop('name', '%s %s' % (firstname, lastname))
