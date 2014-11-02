@@ -642,26 +642,38 @@ class Grid(object):
 		if changed and changed[0][1] not in ('thumbnail',):
 			changed # breakpoint
 
-		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+		grids = [self]
+		if hasattr(self.DADDY, 'tab_details') \
+		   and hasattr(self.DADDY.tab_details, 'GRID'):
+			# goddamn cheap bugfix for loading thumbnails in secondary grid
+			grids.append(self.DADDY.tab_details.GRID)
 
-		for ID, key, value in changed:
-			if not isinstance(ID, (int, long)):
-				ID = ID['id']
-			if ID not in entities_by_id:
-				# this PROBABLY failed because grid has loaded new data, so this call is obsolete
-				print 'Grid.inject2: obsolete data'
-				return
-			row_sourceData = entities_by_id[ID]
-			# thumbnail temp hack here
-			if key=='thumbnail':
-				row_sourceData['_thumbnail'] = value
-			else:
-				row_sourceData[key] = value
-			row  = rows_by_id[int(ID)]
-			cell = row.get(key)
-			if cell:
-				cell.inject(value, self.model())
+		for grid in grids:
+			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
+			rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
+
+			for ID, key, value in changed:
+				if not isinstance(ID, (int, long)):
+					ID = ID['id']
+				if ID not in entities_by_id:
+					# this PROBABLY failed because grid has loaded new data, so this call is obsolete
+					print 'Grid.inject2: obsolete data'
+					return
+				row_sourceData = entities_by_id[ID]
+				# thumbnail temp hack here
+				if key=='thumbnail':
+					row_sourceData['_thumbnail'] = value
+				else:
+					row_sourceData[key] = value
+				row  = rows_by_id[int(ID)]
+				cell = row.get(key)
+				if cell:
+					cell.inject(value, self.model())
+
+		if hasattr(self.DADDY, 'tab_details') \
+		   and hasattr(self.DADDY.tab_details, 'GRID'):
+			# goddamn cheap bugfix for loading thumbnails in secondary grid
+			self.DADDY.tab_details._set_filmstrip(None)
 
 
 	def inject_task(self, saved_tasks, step, key, value):
