@@ -332,7 +332,7 @@ if 1:
 	                            12, 12)
 		painter.drawPixmap(iconRect, pixmap)
 
-	def _getFilmstripCropScale(self, rect, filmstrip, decrepated_pixmap_arg, stupidArgumentWeDontNeed=True):
+	def _getFilmstripCropScale(self, rect, filmstrip, deprecated_pixmap_arg, stupidArgumentWeDontNeed=True):
 
 		# Get mouse position. This is relative to the TreeView, NOT the hovered
 		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
@@ -341,8 +341,8 @@ if 1:
 
 		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
 		if 'imageWidth' not in filmstrip:
-			filmstrip['imageWidth'] = decrepated_pixmap_arg.width()
-			filmstrip['imageHeight'] = decrepated_pixmap_arg.height()
+			filmstrip['imageWidth'] = deprecated_pixmap_arg.width()
+			filmstrip['imageHeight'] = deprecated_pixmap_arg.height()
 
 		if filmstrip['imageWidth']==0:
 			# file probably missing
@@ -366,7 +366,7 @@ if 1:
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
 		# i think locals() is for debug. Decrepate
 		loc = locals().copy()
-		for k in ('self', 'crop', 'scaleFactor', 'decrepated_pixmap_arg',
+		for k in ('self', 'crop', 'scaleFactor', 'deprecated_pixmap_arg',
 		          'filmstrip', 'rect', 'frameWidth'):
 			del(loc[k])
 		return crop, scaleFactor, loc

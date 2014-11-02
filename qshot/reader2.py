@@ -123,7 +123,7 @@ if 1:
 			if entity_type=='Scene':
 				joinedload = ['tasks']
 
-			if CONFIG.DECREPATE_OLD_FIND:
+			if CONFIG.DEPRECATE_OLD_FIND:
 				import qshot.api.query as api_query
 				queryset = api_query.QuerySet(entity_type,
 				                              project = projectname,
@@ -152,7 +152,7 @@ if 1:
 					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 						e[k] = v.replace('\\','/')
 
-##			if CONFIG.DECREPATE_OLD_FIND___ensure_it_works:
+##			if CONFIG.DEPRECATE_OLD_FIND___ensure_it_works:
 ##				import qshot.api.query as api_query
 ##				new_query = api_query.QuerySet(entity_type,
 ##				                               project = projectname,

@@ -98,7 +98,7 @@ class Qread(object):
 		# Instance ProjectPaths
 		self.projectpaths= self._get_projectpaths_class()
 
-		# projectpaths.GetImageSequence is totally decrepated, but keeping it for now
+		# projectpaths.GetImageSequence is totally deprecated, but keeping it for now
 ##		self.imseqs      = self._get_imseq_class()
 ##		self._version = version
 ##		if not lazy and not version:
@@ -230,7 +230,7 @@ class Qread(object):
 			return
 		#render_passes = map(unicode.lower, render_passes.split(','))
 
-# 2014: decrepated set_background_HACK
+# 2014: deprecated set_background_HACK
 
 		for passname in render_passes:
 			# todo: refactor so we have RenderPass class
@@ -250,7 +250,7 @@ class Qread(object):
 		# cheap id pass hack for rulletrappen goes here
 		self.cheap_idpass_hack()
 
-# 2014: decrepated set_background_HACK
+# 2014: deprecated set_background_HACK
 
 	def set_reader_paths(self, node, version, passname):
 		if node['disable'].value():
@@ -368,8 +368,8 @@ class Qread(object):
 				for read in readnodes:
 					self.set_reader_paths(read, setExtension_version, rpass)
 
-# 2014: decrepated set_background_HACK
-# 2014: decrepated set_id_passes_HACK
+# 2014: deprecated set_background_HACK
+# 2014: deprecated set_id_passes_HACK
 
 	def print_all(self):
 		print 'root.first_frame', nuke.root().knob('first_frame').value()

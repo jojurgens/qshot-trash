@@ -156,7 +156,7 @@ def merge(first, second):
 		first = _getEdlObject(first)
 		second = _getEdlObject(second)
 	else:
-		# apply name to each. TODO: decrepate?
+		# apply name to each. TODO: deprecate?
 		first, first_name = (_getEdlObject(first[0]), first[1])
 		second, second_name = (_getEdlObject(second[0]), second[1])
 		for ed in first: # object indexing LIST instance

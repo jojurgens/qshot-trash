@@ -117,7 +117,7 @@ class QshotWindow(qtwindow.MainWindow):
 	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
 	# Signals that are connected to and fired from children
-	# this is crap and will be decrepated
+	# this is crap and will be deprecated
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 
@@ -159,7 +159,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# various stuff that is setup by methods on this class
 		self._hotkeyActions = None
 
-		# DECREPATED
+		# DEPRECATED
 		self.classes = classes or {}
 		self.no_chrome = no_chrome
 		sql_error = None#self._test_sql_connection() # empty if everything okay
@@ -327,7 +327,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 		self.showNormal()
-		self._shown = True # decrepate?
+		self._shown = True # deprecate?
 
 		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80

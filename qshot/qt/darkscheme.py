@@ -427,7 +427,7 @@ if __name__=='__main__':
 			#self.button4 = self.makeButton('Show PyDoc', self.pyDoc)
 			self.button5 = self.makeButton('Show Shell', self.internalShell)
 			self.button6 = self.makeButton('Show textWindow2', self.textWindow2)
-			#def dialog(parent, title, message, okButtonText='OK', buttons=True): # decrepate!
+			#def dialog(parent, title, message, okButtonText='OK', buttons=True): # deprecate!
 
 			self.button6 = self.makeButton('Show Dialog',
 				                    lambda: Dialog(self.centralwidget, 'Hello', 'blah blah blah', buttons=False))

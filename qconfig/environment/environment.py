@@ -155,7 +155,7 @@ def get_imagemagick(local_first=True, errors='warn'):
 def get_rv(local_first=True, errors='warn', rvio=False, rvio_hw=False,
            exe=True, version=64):
 	#if exe:
-	#	print 'the exe argument has been decrepated'
+	#	print 'the exe argument has been deprecated'
 	if version==32:
 		rv = _get_programdir('RV', local_first=False, errors=errors)
 		rv = rv.replace('win64', 'win32')

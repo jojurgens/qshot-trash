@@ -582,7 +582,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##				import qshot.qgrid.scratch as scratch
 ##				scratch.doOldStyleThing(**locals())
 
-##			if not img or img == 'Loading...': # decrepate Loading...
+##			if not img or img == 'Loading...': # deprecate Loading...
 ##				html = self._get_html__thumbBox_empty(item, doc)
 ##				return
 ##			else:

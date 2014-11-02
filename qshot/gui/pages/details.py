@@ -674,7 +674,7 @@ class _FormBase(object):
 		else:
 			self.DADDY._show_filmstrip() # always hide webview when loading new entity
 
-		self.DADDY.multi_selected = len(sourcedata)>1 # decrepate
+		self.DADDY.multi_selected = len(sourcedata)>1 # deprecate
 		self.DADDY.initial_values = sourcedata
 
 
@@ -861,7 +861,7 @@ class _FormBase(object):
 	def show_message(self, lines, timeout=1000, force=False):
 		if 'qshot-dev' not in __file__:
 			return
-		# DECREPATE OR MOVE
+		# DEPRECATE OR MOVE
 		from qshot.qt.gpl.message import PopupMessageWidget
 		#if not hasattr(self.DADDY, '_saved_popupmessage'):
 		#	return

@@ -64,7 +64,7 @@ class ColumnConfig(object):
 		self.set_colors()
 		self.set_tooltip()
 
-	def _add_auditing_columns(self, DECREPATE_datatype=None, defaultWidths=None,
+	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
 	                          widthOverrides=None):#, insertAfter=None):
 		for code, name, datatype in [
 	        ('created_by_str',    'Created by',  'userlist'),
@@ -128,7 +128,7 @@ class Column(DictMixin):
 	**hidden**                 bool       False      Column is hidden by default.
 	**private**                bool       False      Column is invisible.
 	**width**                  int        50         Column width.
-	**icon**                   str                   Path to icon to display in each cell. Proably decrepated.
+	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
 	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
 	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
 	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``

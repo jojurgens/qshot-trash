@@ -10,7 +10,7 @@ missing_celldata_placeholder = ''#'~<!#@#!>~'
 
 
 THUMBNAILS = True
-#row_margin = 1 # decrepate
+#row_margin = 1 # deprecate
 #row_minimum_height = 18 # + row_margin
 thumbnail_sizes = [
 		    ( 64,  36),
@@ -107,7 +107,7 @@ def refresh():
 
 MAYA = 'maya' in sys.executable
 TEXTKEY = 'value'
-GROUP_KEY = 'key' # decrepate
+GROUP_KEY = 'key' # deprecate
 COLNUM = 'colnum' # ?
 ROWNUM = 'rownum' # ?
 RAISE_ON = { # to defaults

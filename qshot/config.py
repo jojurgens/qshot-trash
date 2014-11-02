@@ -38,7 +38,7 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 # debug and beta settings
 
-database = 'mysql' # decrepate
+database = 'mysql' # deprecate
 IS_DEV = 'qshot-dev' in __file__
 IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
@@ -84,8 +84,8 @@ else:
 
 LAZY_TABWIDGETS = True
 
-DECREPATE_OLD_FIND = True
-##DECREPATE_OLD_FIND___ensure_it_works = True
+DEPRECATE_OLD_FIND = True
+##DEPRECATE_OLD_FIND___ensure_it_works = True
 
 #TAKE_STATUS_SAVE = True
 NEW_STYLE_STATUSES = False

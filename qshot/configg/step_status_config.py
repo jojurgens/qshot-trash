@@ -227,7 +227,7 @@ STATUS_CODES_NAMES = [
 
 #-------------------------------------------------------------------------------
 
-def get_step_icon(step): # decrepate this
+def get_step_icon(step): # deprecate this
 	import qshot.icons2 as qicons2
 	icons = {
 	    'animatic': qicons2.qshot.cut,

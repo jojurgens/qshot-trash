@@ -637,7 +637,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
                    widget=None, target_width=320, target_height=320,
                    ENTITY=None, format='',
                    thumbnail_data=None, save_to_database=True,
-                   fancy_return='DECREPATED'):
+                   fancy_return='DEPRECATED'):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	import qshot.config as CONFIG
 
@@ -674,7 +674,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
 		else:
 			raise err
 
-	# i THINK this is decrepated
+	# i THINK this is deprecated
 ##	thumb_tpl = '%s%s|%s' % (thumbdir, thumbfile, ','.join(map(str, sizes)))
 
 	# get width/height of source image

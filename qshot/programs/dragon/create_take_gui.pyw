@@ -520,7 +520,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self._fill_combos()
 
-		# hide decrepated/demo stuff
+		# hide deprecated/demo stuff
 		if not DEMO:
 			for k in ('b_open_in_qshot', 'b_play', 'shoot_frames_refreshCheckBox',
 			          'shoot_frames_thumbnailCheckBox',
@@ -748,7 +748,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def _handle_commands(self, what):
 		self.__debug('')
-		print 'LENGTH IS DECREPATED'
+		print 'LENGTH IS DEPRECATED'
 ##		lengths = self.DADDY.lengths
 ##		if what=='set_length_default':
 ##			if 'anim' in self.get('layer'):

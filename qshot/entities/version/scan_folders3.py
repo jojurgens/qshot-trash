@@ -226,7 +226,7 @@ class SearchShotFolder(object):
 			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
 				v.errors.pop(v.errors.index('#2:Missing fullres'))
 
-##		# DECREPATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
+##		# DEPRECATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
 ##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
 ##		#versions_by_name.reverse()
 ##		versions_by_date = sorted(check_errors, key=lambda v: v.dates['newest'])

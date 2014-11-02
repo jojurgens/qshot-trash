@@ -714,7 +714,7 @@ users = relationship(..., query_class=MyOtherQuery)
 '''
 
 """
-decrepated from __init__
+deprecated from __init__
 
 
 

@@ -13,7 +13,7 @@ frameLayout -lv false -bv false frm;
 showWindow;
 */
 
-// this shit is decrepated
+// this shit is deprecated
 global proc miniSequencer(int $showPlayControls){
 	if (!`layout -q -ex sequenceBaseForm`){
 		SequenceEditor;

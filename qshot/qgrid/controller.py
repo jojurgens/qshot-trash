@@ -395,7 +395,7 @@ class Controller(QtCore.QObject):
 			                               self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
-		vm.gridView.restoreDefaults.connect(self.settingsRestore) # decrepate? - well, some guis may need it?
+		vm.gridView.restoreDefaults.connect(self.settingsRestore) # deprecate? - well, some guis may need it?
 		vm.gridView.signal_setGrouping.connect(lambda *x: self.setGroupingNEW(*x))
 		vm.gridView.sig_setTaskGrouping.connect(
 		    lambda step,what: self.setGroupingNEW('task:%s/%s'%(step, what)))
@@ -705,7 +705,7 @@ class Controller(QtCore.QObject):
 		qsettings.endGroup()
 
 
-	def settingsRestore(self): #  # decrepate? - well, some guis may need it?
+	def settingsRestore(self): #  # deprecate? - well, some guis may need it?
 		'''Triggered by menus.MenuView.restoreDefaults'''
 		self.__debug('')
 ##		print 'settings keys:', map(str, self._qsettings().allKeys())
