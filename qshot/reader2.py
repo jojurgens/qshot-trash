@@ -87,9 +87,9 @@ if 1:
 			if 'qshot-dev' in __file__:
 				import qshot.api.query
 				queryset = qshot.api.query.QuerySet(entity_type,
-					                                project = projectname,
-					                                joinedload = joinedload,
-					                                **filters)
+													project = projectname,
+													joinedload = joinedload,
+													**filters)
 				tm = time.time()
 				db_entities = queryset.query.all()
 				print 'DO NEW QUERY', round(time.time()-tm, 3)
@@ -407,9 +407,9 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	tm = time.time()
 	# /*updated_by_str, updated_at */
 	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
-	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked '
+	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked, remaining '
 	         'FROM `Task` '
-	         'WHERE (retired != 1 OR retired IS NULL) '
+	         'WHERE retired = 0 '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	                                            link_id_column = link_id_column,
 	                                            ids = ','.join(map(str, ids)))
@@ -424,7 +424,6 @@ def _fetch_linked_tasks(entity_type, entity_list):
 		else:
 			t['note_count'] = None
 
-		#del(t['_note_count'])
 		tasks_by_id.setdefault(t[link_id_column], [])
 		tasks_by_id[t[link_id_column]].append(t)
 
@@ -437,12 +436,13 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	return tasks
 
 def count_notes(task_ids): # not in use
-	sqh.execute('''SELECT Note.id, Note.type, Note.closed
-	FROM Note
-	INNER JOIN x_note_task
-	ON x_note_task.Note_id=Note.id
-	WHERE x_note_task.Task_id IN (%s)
-		AND (Note.closed = 0 OR Note.closed IS NULL)''')
+	sqh.execute('''
+	SELECT Note.id, Note.type, Note.closed
+	    FROM Note
+	    INNER JOIN x_note_task
+	    ON x_note_task.Note_id=Note.id
+	    WHERE x_note_task.Task_id IN (%s)
+	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
@@ -558,6 +558,7 @@ def find_shots(conditions = None,
 
 
 def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
+	"""Used by task page"""
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
 
