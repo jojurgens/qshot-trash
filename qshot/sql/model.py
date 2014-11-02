@@ -933,7 +933,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64)) # name
 	description   = sq.Column(sq.Unicode(256)) # name
-	#started      = sq.Column(sq.DateTime) # 'timeInserted',
+	started      = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced       = sq.Column(sq.DateTime)
 	#sequence = sq.Column(sq.String(32))
