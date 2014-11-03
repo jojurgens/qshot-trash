@@ -423,8 +423,36 @@ class Grid(object):
 				        % (self.__class__.__name__, len(entitylist), caller))
 		self.view().setEnabled(True)
 
+		# debugarooni
+		if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
+			print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+		if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
+			print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+
 		if not entitylist:
-			self.CONTROLLER.clear()
+			if inject:
+				print 'CHECK THIS: inject no data; clear controller/sourcedata'
+
+			if self.DADDY.page_type=='Take'\
+			   and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
+				# This must be implemented everywhere, but only Take subtab in 2.2.3
+				#
+				# We want to have the SAME entitylist everywhere. Lots of TODO
+				id_grid = id(self.ENTITY_LIST2)
+				id_page = id(self.DADDY.ENTITY_LIST2)
+				id_cont = id(self.CONTROLLER.DATA.sourceData)
+
+				self.CONTROLLER.clear()
+
+				del(self.ENTITY_LIST2[:])
+				id_grid2 = id(self.ENTITY_LIST2)
+				id_page2 = id(self.DADDY.ENTITY_LIST2)
+				id_cont2 = id(self.CONTROLLER.DATA.sourceData)
+				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
+						print 'data mismatch after clear'
+			else:
+				self.CONTROLLER.clear()
 			return
 
 		tm = time.time()
