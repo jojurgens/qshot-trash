@@ -13,24 +13,26 @@ import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
 IS_DEV = False
-TIP = """<hr><b>Bid Days:</b>
-This is the default estimate of how long each step on each
-sequence should take. This is calculated automatically by Qshot
-based on various mathematical rules.
+TIP = """<hr><b>Default Days:</b>
+The default estimate of how long each step on each sequence
+should take. This is calculated automatically by Qshot based
+on various mathematical rules.
 
 <b>Estimated Days:</b>
-The actual amount of time a task has been given by the scheduling
-monkey (usually done in Microsoft Project). This may differ from
-the Bid Days, since shit happens and the original estimates may
-no longer apply.
+The actual amount of time a sequence step has been given by the
+scheduling monkey (usually done in Microsoft Project). This will
+decrease as less and less time remains. The number is updated
+irregularly, so the column is hidden by default.
 
 <b>Worked Days:</b>
-The number of days that has been spent on a task. These numbers
-are extracted from Tripletex, so they won't available on older tasks.
+The number of days that has been spent on a task step on <i>all</i>
+ shots in a sequence. These numbers are extracted from Tripletex,
+and so may not be available on older tasks.
 
 <b>Remaining Days:</b>
-The number of days that remain on a task. This is calculated
-by subtracting the number of <i>Worked</i> from the <i>Default</i> Days.
+The number of days that remain on a task step on <i>all</i> shots in a
+sequence. This is calculated by subtracting the number of <i>Worked</i>
+days from the <i>Default</i> Days.
 """
 
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
@@ -91,7 +93,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('duration',   'Estimated Days',   'float',      True,
 		     {'cellContextMenu': task_menu.TaskDateMenu,
 		      'showMenuOnDoubleClick': False,
-		      'hidden': False,
+		      'hidden': True,
 		      'tooltip': TIP}),
 
 ##		    ('duration_str',   'Assigned Time',   'str',      False,

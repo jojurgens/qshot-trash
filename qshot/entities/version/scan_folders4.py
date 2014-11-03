@@ -1,4 +1,4 @@
-D"""Creates versions in qSHot by scanning a folder strucvture, looking for image sequneces.
+"""Creates versions in qSHot by scanning a folder strucvture, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 
 import os, sys, time

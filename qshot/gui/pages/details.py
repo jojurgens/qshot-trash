@@ -1212,8 +1212,6 @@ class Form(_FormBase):
 		# Refresh gui and end busyCursor before loading webView.
 		# It feels faster
 		self.DADDY.setCursor(Qt.ArrowCursor)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() # hm, messes w notes?
 
 	##	if hasattr(self.DADDY, 'GRID') and not self.DADDY._standalone:
 	##		LOG('call _load_shot_grid')
