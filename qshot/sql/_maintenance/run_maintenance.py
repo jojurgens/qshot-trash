@@ -59,6 +59,9 @@ if __name__=='__main__':
 	if 'set_solan_animator_dop' in what:
 		maint.set_solan_animator_dop()
 
+	if 'solan_set_master' in what:
+		maint.solan_set_master()
+
 	print 'Ran %s in %s seconds' % (what[0], round(time.time()-tm, 3))
 
 ##	print '-'*80

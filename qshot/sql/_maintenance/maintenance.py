@@ -570,6 +570,7 @@ def solan_puppet_count():
 	print sqh.execute(';\n'.join(no_pupp_for_you))
 	print 'done puppy'
 
+
 def set_solan_animator_dop():
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
