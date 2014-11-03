@@ -166,8 +166,8 @@ CONFIG = _(
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'fx', 'vfx', 'comp'),
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'light',
+                               'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
             ),
