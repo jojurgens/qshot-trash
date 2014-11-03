@@ -36,7 +36,7 @@ CONFIG = _(
                       'shoot', 'conform','convert','clean','slap',],
 
     playable_steps_2 = _(
-        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
+        knutsen = ('layout', 'block', 'anim', 'sim', 'render', 'comp')),
 
     page = _(
         default = 'Shot',
@@ -166,8 +166,8 @@ CONFIG = _(
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'fx', 'vfx', 'comp'),
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'light',
+                               'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
             ),
