@@ -433,17 +433,23 @@ class Grid(object):
 		self.view().setEnabled(True)
 
 		# debugarooni
-		if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
-			print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
-		if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
-			print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+		try:
+			if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
+				print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+			if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
+				print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+		except Exception as err:
+			print 'The debug has a bug'
+			print repr(err)
 
 		if not entitylist:
 			if inject:
 				print 'CHECK THIS: inject no data; clear controller/sourcedata'
 
-			if self.DADDY.page_type=='Take'\
-			   and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+			if not hasattr(self.DADDY, 'page_type'):
+				print 'filthy monkey bug'
+			elif self.DADDY.page_type=='Take'\
+		       and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
 				# This must be implemented everywhere, but only Take subtab in 2.2.3
 				#
