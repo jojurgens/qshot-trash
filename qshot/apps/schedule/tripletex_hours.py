@@ -77,11 +77,22 @@ def read_csv(path):
 	return seqs
 
 if __name__=='__main__':
+	import qshot.sql.model as m
+
+##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
+##		                            m.Task.link_type=='shot',
+##	                                m.Task.step.in_(['light','anim','comp']),
+##	                                m.Task.status=='fin')
+##	for t in not_in_tripletext:
+##		t.remaining = 0.0,
+##		print t, t.remaining
+##
+##	t.commit()
+
 	seqs = read_csv("S:/Schedule/Timeoversikt.csv")
 	changes = {}
-	import qshot.sql.model as m
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-		                m.Shot.code.like('s001.0'),
+		                #m.Shot.code.like('q017.0%'),
 	                    joinedload=['tasks'])
 	for s in shots:
 		seqhours = seqs.get(s.seqname)
@@ -99,28 +110,32 @@ if __name__=='__main__':
 					#remaining =
 					#if task.duration:
 					print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
-					task.remaining = round(task.bid_days - task.worked, 1)
+					remaining = round(task.bid_days - task.worked, 1)
+					if task.remaining != remaining:
+						task.remaining = remaining
 					metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
 					task._metadata = str(metadata)
 					#print task, task.worked
 					combined_work = []
-
+				else:
+					task
 ##	m.Task.commit()
 ##
-##	date = Path(r"S:\Schedule\Timeoversikt.csv").created().datetime
+	date = Path(r"S:\Schedule\Timeoversikt.csv").created().datetime
 ##
-##	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
-##	                      name = 'Tripletex update task',
-##	                      project_id = shots[0].project_id,
-##	                      projectname = 'knutsen',
-##	                      text = ('Exported from Tripletex %s. %i changes.'
-##	                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
-##	                                 len(changes))),
-##	                      data = {'source': "S:/Schedule/Timeoversikt.csv",
-##	                              'source_date': date,
-##	                              'changes': changes})
-##	activity.add_to_session()
+	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
+	                      name = 'Tripletex update task',
+	                      project_id = shots[0].project_id,
+	                      projectname = 'knutsen',
+	                      text = ('Exported from Tripletex %s. %i changes.'
+	                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
+	                                 len(changes))),
+	                      data = {'source': "S:/Schedule/Timeoversikt.csv",
+	                              'source_date': date,
+	                              'changes': changes})
+	activity.add_to_session()
 ##	activity.commit()
+	m.Task.commit()
 
 
 
