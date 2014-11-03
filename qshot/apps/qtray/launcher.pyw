@@ -81,8 +81,8 @@ class QLaunch(_base):
 		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
 		        'Qshot 2.2.9':  [qicons.launcher.qshot,
 		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
-		        'Qshot 2.3':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3\qshot\MAIN.pyw"]
+		        'Qshot 2.3.0':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3_0\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
@@ -172,7 +172,7 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3', 'Qshot 2.2.9', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3.0', 'Qshot 2.2.9', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot-dev').exists():
 			qshot_versions.insert(1, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):
