@@ -24,7 +24,9 @@ def handlesPrompt(self):
 	text, ok = QtGui.QInputDialog.getText(self, 'Handles Length',
 	                                      'Enter number of frames:')
 	if ok:
-		self.config_global['playback']['handle_length'] = int(text)
+		playback = self.config_global['playback']\
+				['handle_length'][self.config_page['projectname']]
+		playback['default'] = (int(text),int(text))
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
