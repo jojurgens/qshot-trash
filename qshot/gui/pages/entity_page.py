@@ -273,6 +273,17 @@ class EntityPage(object):
 		self._built = False
 		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
 
+	def sourceDataX(self, grid=None):
+		id_grid = id(self.ENTITY_LIST2)
+		id_page = id(self.GRID.ENTITY_LIST2)
+		id_cont = id(self.CONTROLLER.DATA.sourceData)
+		self.CONTROLLER.sourceData
+		if not id_grid == id_page and id_page is id_cont:
+			print 'sourcedata mismatch'
+		if grid:
+			return self.GRID.ENTITY_LIST2
+		return self.ENTITY_LIST2
+
 
 	def _set_config(self, config_global, config_page):
 		#if config_global:
@@ -965,9 +976,9 @@ class EntityPage(object):
 
 
 	def get_info(self):
-		if not hasattr(self, 'GRID') or not self.GRID.ENTITY_LIST2:
+		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''
-		count_all = len(self.GRID.ENTITY_LIST2)
+		count_all = len(self.sourceDataX(True))
 		items = self.get_selected_entities()
 		count_selected = len(items)
 

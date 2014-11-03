@@ -47,6 +47,15 @@ class Grid(object):
 		self._current_filters = qshot.NO_VALUE
 		self._selected_rows = None
 
+	@property
+	def sourceData(self):
+		id_grid = id(self.ENTITY_LIST2)
+		id_page = id(self.DADDY.ENTITY_LIST2)
+		id_cont = id(self.CONTROLLER.DATA.sourceData)
+		if not id_grid == id_page and id_page is id_cont:
+			print 'sourcedata mismatch'
+		return self.ENTITY_LIST2
+
 
 	def add_view(self):
 		self.__debug('')
