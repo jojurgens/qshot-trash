@@ -505,18 +505,16 @@ if 1:
 
 
 def _paint_days_remaining(self, painter, option, task, r):
-	if task['worked'] and task['duration']:
-		value = task['duration'] - task['worked']
+	if task['remaining'] is not None:
+		value = str(task['remaining'])
 		what = 'left'
-	elif task['duration']:
-		value = task['duration']
+	elif task['bid_days']:
+		value = str(task['bid_days'])
 		what = 'assigned'
-	elif task['worked']:
-		value = task['worked']
-		what = 'worked'
 	else:
 		return
-	value = round(value, 1)
+	if value.endswith('.0'):
+		value = value[:-2]
 
 	fontColor = QtGui.QColor(150,150,150)
 	painter.setPen(fontColor.toRgb())
