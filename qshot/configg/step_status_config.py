@@ -10,7 +10,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
                                'xsheet':    ['urg','rdy','rev','rej','fin','omt','hld'],
-                               'editorial': ['audio_error','audio_skip','audio_fx','edit_error','retime','merge','tv_crowd'],
+                               'editorial': ['audio_error','audio_skip','audio_fx','edit_error','conform_error','retime','merge','tv_crowd'],
                                'shoot':     ['wtg','rdy','ip','apr','fin','omt','hld'],
                                'convert':   ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
@@ -166,8 +166,8 @@ CONFIG = _(
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'fx', 'vfx', 'comp'),
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'light',
+                               'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
             ),
@@ -219,6 +219,7 @@ STATUS_CODES_NAMES = [
         ('audio_skip','Audio Skip'),
         ('audio_fx','Sound Effects'),
         ('edit_error','Edit Error'),
+        ('conform_error','Conform Error'),
         ('merge', 'Merge Shots'),
         ('retime','Retime'),
         ('tv_crowd','Tv/Crowd')
@@ -226,7 +227,7 @@ STATUS_CODES_NAMES = [
 
 #-------------------------------------------------------------------------------
 
-def get_step_icon(step): # decrepate this
+def get_step_icon(step): # deprecate this
 	import qshot.icons2 as qicons2
 	icons = {
 	    'animatic': qicons2.qshot.cut,

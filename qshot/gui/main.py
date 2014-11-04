@@ -114,7 +114,7 @@ class QshotWindow(qtwindow.MainWindow):
 	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
 	# Signals that are connected to and fired from children
-	# this is crap and will be decrepated
+	# this is crap and will be deprecated
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 
@@ -156,7 +156,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# various stuff that is setup by methods on this class
 		self._hotkeyActions = None
 
-		# DECREPATED
+		# DEPRECATED
 		self.classes = classes or {}
 		self.no_chrome = no_chrome
 		sql_error = None#self._test_sql_connection() # empty if everything okay
@@ -324,7 +324,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 		self.showNormal()
-		self._shown = True # decrepate?
+		self._shown = True # deprecate?
 
 		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
@@ -848,7 +848,17 @@ class Config(DictMixin):
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
-	        'playback_range':   {}
+	        'playback_range':   {},
+	        'handle_length':    {'default': (2,2),
+	                             'solan':   {'default': (6,6)},
+	                             'solan2': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
+	                             'knutsen': {
+	                                 'default': (2,2),
+	                                 'layout': (2,2),
+	                            }}
 
         },
 	    'task_display': {
@@ -895,8 +905,11 @@ class Config(DictMixin):
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
-				continue
-			settings[k] = qsettings.value(k)
+			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
+				print 'POP',k
+				qsettings.remove(k)
+			else:
+				settings[k] = qsettings.value(k)
 
 
 		# GODAMN gui crashes in WingIde, and NOT standalone.
@@ -973,16 +986,8 @@ class Config(DictMixin):
 				self.playback[k] = v
 
 		handle_length = self.playback.get('handle_length')
-		if not handle_length or isinstance(handle_length, int):
-			self.playback['handle_length'] = {'default': (2,2),
-			                                   'solan':   {'default': (6,6)},
-			                                   'solan2': {
-			                                       'animatic': (0,0),
-			                                       'default': (10,10)
-			                                    },
-			                                   'knutsen': {
-			                                       'default': (2,2),
-			                                  }}
+		if not handle_length or isinstance(handle_length, (int,long)):
+			self.playback['handle_length'] = self._defaults['playback']['handle_length']
 
 		if 'quicktime' not in self.playback:
 			self.playback['quicktime'] = {
@@ -1389,7 +1394,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 
 		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()
+			warning += qshot.__qscripts_version__.upper()+' '+qshot.__version__
 			if database_config.mysql_test_database:
 				warning += '\nUsing test database'
 		elif database_config.mysql_test_database:

@@ -33,8 +33,8 @@ class Config_drives(object):
 				    #'s' : r'\\qfile01\pipeline',
 				}),
 
-				seq_files_name = 'seq_files', # decrepate?
-				seq_files_flat = False, # decrepate?
+				seq_files_name = 'seq_files', # deprecate?
+				seq_files_flat = False, # deprecate?
 				asset = sdict(
 				    dev_name = 'dev'),
 

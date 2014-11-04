@@ -204,9 +204,11 @@ class CheckBoxCombo(QComboBox):
 
 	def getCheckedData(self, key=''):
 		self.__debug2('')
+		items = self.getCheckedItems()
 		if key:
-			return [item.DATA[key] for item in self.getCheckedItems()]
-		return [item.DATA for item in self.getCheckedItems()]
+			return [item.DATA[key] for item in items
+			        if not hasattr(item.DATA, 'silly_billy')]
+		return [item.DATA for item in items]
 
 
 	def addItems(self, data):
@@ -225,34 +227,22 @@ class CheckBoxCombo(QComboBox):
 		self.children.append(item)
 		self.model().appendRow(item)
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			for row in self.DATA[1:]:
-				if not row:
-					item = QtGui.QStandardItem('')
-					self.children.append(item)
-					self.model().appendRow(item)
-				else:
-					item = QtGui.QStandardItem(row.name)
-					item.DATA = row
-					row.iten = item
-					if row.icon:
-						item.setIcon(row.icon.getQIcon())
-					if hasattr(row, 'checkBox') and not row.checkBox:
-						item.setFlags(Qt.ItemIsEnabled)
-					else:
-						item.setData(Qt.Unchecked, Qt.CheckStateRole)
-						item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-					self.children.append(item)
-					self.model().appendRow(item)
-		else:
-			for row in self.DATA[1:]:
+		for row in self.DATA[1:]:
+			if not row:
+				item = QtGui.QStandardItem('')
+				self.children.append(item)
+				self.model().appendRow(item)
+			else:
 				item = QtGui.QStandardItem(row.name)
 				item.DATA = row
 				row.iten = item
 				if row.icon:
 					item.setIcon(row.icon.getQIcon())
-				item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-				item.setData(Qt.Unchecked, Qt.CheckStateRole)
+				if hasattr(row, 'checkBox') and not row.checkBox:
+					item.setFlags(Qt.ItemIsEnabled)
+				else:
+					item.setData(Qt.Unchecked, Qt.CheckStateRole)
+					item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
 				self.children.append(item)
 				self.model().appendRow(item)
 
@@ -270,42 +260,41 @@ class CheckBoxCombo(QComboBox):
 		rowNum = index.row()
 		item = self.children[rowNum]
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			if item.text() == 'Not started':
-				for it in self.children:
-					if it.text() in ('Not Ready','Ready','On Hold'):
-						it.setData(Qt.Checked, Qt.CheckStateRole)
-					elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
-						it.setData(Qt.Unchecked, Qt.CheckStateRole)
-				self.setValues(self.getCheckedItems(), False)
-				return
-			if item.text() == 'Working':
-				for it in self.children:
-					if it.text() in ('In Progress','View','Rejected','TechFix'):
-						it.setData(Qt.Checked, Qt.CheckStateRole)
-					elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
-						it.setData(Qt.Unchecked, Qt.CheckStateRole)
-				self.setValues(self.getCheckedItems(), False)
-				return
-			if item.text() == 'Approval':
-				for it in self.children:
-					if it.text() in ('View', 'View', 'To Approval',
-						               'Approved', 'Rejected', 'TechCheck'):
-						it.setData(Qt.Checked, Qt.CheckStateRole)
-					elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
-						it.setData(Qt.Unchecked, Qt.CheckStateRole)
-				self.setValues(self.getCheckedItems(), False)
-				return
-			if item.text() == 'Not Final':
-				for it in self.children:
-					if it.text() in ('',  'Not started','Working','Approval','Not Final'):
-						pass
-					elif it.text() not in ('Final', 'Omit'):
-						it.setData(Qt.Checked, Qt.CheckStateRole)
-					else:
-						it.setData(Qt.Unchecked, Qt.CheckStateRole)
-				self.setValues(self.getCheckedItems(), False)
-				return
+		if item.text() == 'Not started':
+			for it in self.children:
+				if it.text() in ('Not Ready','Ready','On Hold'):
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
+		if item.text() == 'Working':
+			for it in self.children:
+				if it.text() in ('In Progress','View','Rejected','TechFix'):
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
+		if item.text() == 'Approval':
+			for it in self.children:
+				if it.text() in ('View', 'View', 'To Approval',
+			                       'Approved', 'Rejected', 'TechCheck'):
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
+		if item.text() == 'Not Final':
+			for it in self.children:
+				if it.text() in ('',  'Not started','Working','Approval','Not Final'):
+					pass
+				elif it.text() not in ('Final', 'Omit'):
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				else:
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
 
 		if rowNum==0:
 			self.setValues([], True)

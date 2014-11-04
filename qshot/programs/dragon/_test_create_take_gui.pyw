@@ -119,7 +119,7 @@ def show_gui(layer='anim2', takenum=2):
 				  'shotname': values['shotname'],
 				  'shot_length': 100,
 				  'shot_seconds': '4.1 sec'}
-# decrepated
+# deprecated
 ##		assertions = [('f_animator', 'Bobby'),
 ##				      ('f_lighting_camera', 'Billy'),
 ##				      ('f_camera_assistant', '')]

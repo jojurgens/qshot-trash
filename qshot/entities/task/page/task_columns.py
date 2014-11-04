@@ -13,6 +13,28 @@ import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
 IS_DEV = False
+TIP = """<hr><b>Default Days:</b>
+The default estimate of how long each step on each sequence
+should take. This is calculated automatically by Qshot based
+on various mathematical rules.
+
+<b>Estimated Days:</b>
+The actual amount of time a sequence step has been given by the
+scheduling monkey (usually done in Microsoft Project). This will
+decrease as less and less time remains. The number is updated
+irregularly, so the column is hidden by default.
+
+<b>Worked Days:</b>
+The number of days that has been spent on a task step on <i>all</i>
+ shots in a sequence. These numbers are extracted from Tripletex,
+and so may not be available on older tasks.
+
+<b>Remaining Days:</b>
+The number of days that remain on a task step on <i>all</i> shots in a
+sequence. This is calculated by subtracting the number of <i>Worked</i>
+days from the <i>Default</i> Days.
+"""
+
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
@@ -66,21 +88,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskStatusColumn(gridConfig=gridConfig),
 		    TaskUserColumn(gridConfig=gridConfig),
 
+		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':False, 'tip': TIP}),
+
 		    ('duration',   'Estimated Days',   'float',      True,
 		     {'cellContextMenu': task_menu.TaskDateMenu,
 		      'showMenuOnDoubleClick': False,
-		      'hidden': False,
-##		      'tooltip': ("The 'Estimated Days' field shows the amount of time that "
-##		                  'the production manager has estimated that a task will take.'
-##		                  'It is shown in number of days.\n\n'
-##		                  "The 'Assigned Time' field shows the actual amount of time a task "
-##		                  'has been given in OmniPlan. This may not be the same as the '
-##		                  'original estimate for any number of reasons. \n\n'
-##		                  "You should  only look at 'Assigned Time' but if there's"
-##		                  'a large difference, talk to your manager or Georg, just to '
-##		                  'make sure that nothing is wrong with the OmniPlan schedule.')
-##		      }
-		     }),
+		      'hidden': True,
+		      'tooltip': TIP}),
 
 ##		    ('duration_str',   'Assigned Time',   'str',      False,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,
@@ -88,8 +102,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 ##		      'align': 'right'}),
 
 		    #('progress',   '',   'int',      True  , {}),
-		    ('bid_days',     'Bid Days',     'float',      True  , {}),
-		    ('worked',     'Worked (days)',     'float',      True  , {}),
+		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
+		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
 			('start_date',    '',          'str',        False,
 		            {'wordwrap': True,

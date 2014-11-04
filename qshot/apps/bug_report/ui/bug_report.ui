@@ -83,7 +83,7 @@
       <item>
        <widget class="QPlainTextEdit" name="f_where">
         <property name="toolTip">
-         <string>If you were using qShot, try to remember which project and what page (ie Asset list, Tasks, etc) you were on. If this error occurred in Maya or Nuke, try to include the full error text from the script editor.</string>
+         <string>If you were using Qshot, try to remember which project and what page (ie Asset list, Tasks, etc) you were on. If this error occurred in Maya or Nuke, try to include the full error text from the script editor.</string>
         </property>
         <property name="tabChangesFocus">
          <bool>true</bool>

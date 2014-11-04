@@ -303,7 +303,7 @@ def str_plural(word):
 	return '%ss' % word
 
 
-##def __make_kwargs(argDict, ignore=None):# decrepated
+##def __make_kwargs(argDict, ignore=None):# deprecated
 ##	kwargs = {}
 ##	ignore = ignore and ignore or []
 ##	for k, v in argDict.copy().iteritems():

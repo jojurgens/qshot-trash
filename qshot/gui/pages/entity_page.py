@@ -338,7 +338,7 @@ class EntityPage(object):
 	def _build_pagelayout(self):
 		self.__debug('')
 		"""
-		decrepated separate page_layout classes - for now, anyway
+		deprecated separate page_layout classes - for now, anyway
 		module = qshot._get_page_module(self.page_type, self.projectname, 'page_layout')
 		if module is None:
 			import qshot.gui.pages.page_layout as module
@@ -396,13 +396,15 @@ class EntityPage(object):
 			else:
 				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
-			layout.insertWidget(0, notewidget.title_label)
-			notewidget.title_label.setFixedHeight(27)
+			layout.insertWidget(0, notewidget.noteHeaderWidget)
+			#notewidget.noteHeaderWidget.setFixedHeight(27)
 
 			#pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 			TAB.addTab(notewidget,
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
+
+			notewidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -444,7 +446,10 @@ class EntityPage(object):
 		layout.setContentsMargins(0,0,0,0)
 		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
 
-		TAB = QtGui.QTabWidget(self.widget)
+		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
+		TAB = TearOffableTabWidget(self.widget,
+		                           self._NAME_REALLY_REALLY+'/rightSidebarBaby',
+		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(config2.look['documentMode'])
 		TAB.setStyleSheet('''{
@@ -453,6 +458,12 @@ class EntityPage(object):
 	    }''')
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
+
+		def restoreNoteWidget(*x):
+			layout.addWidget(TAB)
+			self.page_layout._widget_right.show()
+		TAB.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
+		TAB.signal_restore_panel.connect(restoreNoteWidget)
 
 		return layout, TAB
 
@@ -489,7 +500,7 @@ class EntityPage(object):
 			if self.config_page['has_toolbar']:
 				self.toolBar = self._set_toolbar()
 				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
-				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('decrepate _splitter_center__top_layout'))
+				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('deprecate _splitter_center__top_layout'))
 			else:
 				self.page_layout._splitter_center__top_frame.hide()
 
@@ -1325,7 +1336,7 @@ class EntityPage(object):
 	def __pages(): pass
 
 	def set_projectname(self, projectname):
-		# this should be decrepated
+		# this should be deprecated
 		self.__debug('')
 		projectname = str(projectname) # sip
 		self.__debug("EntityPage.set_projectname('%s')" % projectname)
@@ -1426,7 +1437,7 @@ class EntityPage(object):
 
 		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
-			self.config_page['auto_load'] = -1 # decrepate?
+			self.config_page['auto_load'] = -1 # deprecate?
 
 
 	def _toggle_views(self, which):

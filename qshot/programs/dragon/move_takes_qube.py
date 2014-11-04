@@ -9,8 +9,9 @@ except:
 	from qrender import config as rconfig
 
 def submit_move_job(shotname):
+	shotname = str(shotname)
 	args = {
-		    'name': str('Solan2 move '+shotname),
+		    'name': 'Solan2 move '+shotname,
 		    'cpus':          1,
 		    'prototype':     'cmdline',
 		    'priority':      10,
@@ -23,6 +24,8 @@ def submit_move_job(shotname):
 		        }
 		}
 	job = qb.submit(args)
+	print args
+	print job
 	return job
 
 if __name__=='__main__':

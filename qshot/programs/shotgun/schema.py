@@ -272,7 +272,7 @@ class EntitySchema(sdict):
 			# Shot has several fields that are identically named except for sg_
 			# cut_in, cut_out, cut_duration, head_in, tail_out
 			# The ones without sg are not visible in Shotgun and probably some
-			# old decrepated trash the Shotgun people have forgotten about
+			# old deprecated trash the Shotgun people have forgotten about
 			if very_strict:
 				raise SchemaError("Key '%s' is not allowed. Use 'sg_%s'" % (key, key))
 			return 'sg_' + key

@@ -320,7 +320,7 @@ class QuerySet(object):
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 		                                                self.query, linked['Task'])
 ##			else:
-##				import qshot.sql.DECREPATED_find.find_tasks as f
+##				import qshot.sql.DEPRECATED_find.find_tasks as f
 ##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
 ##				                                            self.query, linked['Task'])
 		else:
@@ -709,7 +709,7 @@ users = relationship(..., query_class=MyOtherQuery)
 '''
 
 """
-decrepated from __init__
+deprecated from __init__
 
 
 

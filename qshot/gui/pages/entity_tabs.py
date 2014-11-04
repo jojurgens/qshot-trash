@@ -58,19 +58,21 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		#self._default_parent = parent
 		self._window = None
 		self._is_torn_off = False
-		self._icon = qicons.gui.open_in_new_window.getQPixmap()
+		self._icon = qicons.gui.open_in_new_window.QPixmap
+		self._paintTearoffButton = kwargs.pop('paintTearoffButton', True)
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
 		self.setDocumentMode(False)
 		self.setMouseTracking(True)
 		#self.setContentsMargins(40,0,0,0)
 
-
 	def _clickAreaRect( self ):
 		rect = self.rect()
+		if self.tabPosition() == QtGui.QTabWidget.East:
+			return QtCore.QRect(rect.width() - 45, rect.y(), 30, 50)
 		return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
 
 	def paintEvent( self, event):
-		if not self._is_torn_off:
+		if not self._is_torn_off and self._paintTearoffButton:
 			painter = QtGui.QPainter()
 			painter.begin(self)
 
@@ -82,7 +84,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 
 	def mouseReleaseEvent(self, event):
 		print 'mouseReleaseEvent', event.pos()
-		if self._clickAreaRect().contains(event.pos()):
+		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
 			print 'mouseReleaseEvent', event.pos()
 			self.tearOff()#(event.pos())
 			event.accept()
@@ -94,22 +96,30 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 ##		super(TearOffableTabWidget, self).mouseMoveEvent(event)
 
 	def tearOff(self):
+		self._beingTornOff = True
 		if not self._window:
 			self._window = TornOffPanelWindow(self.parent())
 			self._window.signal_closed.connect(self.restore)
-			self._window.resize(800, 600)
-			#self._window.closeEvent = self.restore
-
+		pos = self.mapToGlobal(self.pos())
+		self._window.move(pos)
+		self._window.resize(self.size())
+		#self._window.closeEvent = self.restore
 		self._is_torn_off = True
 		self._window.setCentralWidget(self)
 		self._window.show()
 
 		# the signal_window_torn_off signal must be set on child TabWidget class
 		self.signal_window_torn_off.emit()
+		self._beingTornOff = False
 
 	def restore(self):
+		self._beingTornOff = True
 		self._is_torn_off = False
 		self.signal_restore_panel.emit()
+		def afterRestore(*x):
+			self._beingTornOff = True
+		QtCore.QTimer.singleShot(1000, afterRestore)
+
 
 ##	def showMenu(self, position):
 ##		menu = QtGui.QMenu(self)

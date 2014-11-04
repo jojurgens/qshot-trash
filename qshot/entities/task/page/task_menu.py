@@ -287,7 +287,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
-	def __init__(self, parent, position_DECREPATED, selected, columnConfig,
+	def __init__(self, parent, position_DEPRECATED, selected, columnConfig,
 	             show_task_history=True):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
@@ -363,7 +363,7 @@ class TaskUserMenu(TaskSummaryMenu):
 
 
 class TaskDateMenu(TaskSummaryMenu):
-	#def __init__(self, parent, position_DECREPATED, selected, columnConfig,
+	#def __init__(self, parent, position_DEPRECATED, selected, columnConfig,
 	#             show_task_history=True):
 	def setup_menu(self):
 

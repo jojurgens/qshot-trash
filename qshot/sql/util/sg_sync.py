@@ -298,7 +298,7 @@ class Entities(object):
 			# can merge on that instead of Shotgun id/sg
 			# But it will not work on linked entities, since the Shotgun linked
 			# entity dict only gives us the sg id.
-			# Probably decrepate this
+			# Probably deprecate this
 			if sg_entity.data.get('sg_db_id'):
 				entity = db_entities_by_id.get(int(sg_entity['sg_db_id']))# temp hack: int
 			else:
@@ -844,7 +844,7 @@ def set_shotlength():
 	SESSION.commit()
 	sg_shots.commit()
 
-# decrepated diff_entities() here; it was dirty
+# deprecated diff_entities() here; it was dirty
 
 
 if __name__=='__main__':

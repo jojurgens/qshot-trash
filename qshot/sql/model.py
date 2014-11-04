@@ -1,6 +1,15 @@
 # -*- coding: utf-8-*-
 
 import os, time
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp,sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
@@ -184,7 +193,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
-		                    doc=('This will  probably be decrepated in favour of using *tags*.'))
+		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
 	projectname = sq.Column(sq.Unicode(64), nullable=True,
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32), nullable=True,
@@ -924,7 +933,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64)) # name
 	description   = sq.Column(sq.Unicode(256)) # name
-	#started      = sq.Column(sq.DateTime) # 'timeInserted',
+	started      = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced       = sq.Column(sq.DateTime)
 	#sequence = sq.Column(sq.String(32))
@@ -1048,6 +1057,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
 	bid_days    = sq.Column(sq.Float, nullable=True)
+	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	#estimate_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
@@ -1221,6 +1231,16 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	code            = sq.Column(sq.Unicode(256), nullable=False)
 	entity_id       = sq.Column(sq.Integer, nullable=False)
 	data            = sq.Column(sq.PickleType, nullable=True)
+
+
+
+class Activity(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'activity'
+	code  = sq.Column(sq.String(256), nullable=False)
+	name  = sq.Column(sq.String(256), nullable=False)
+	group = sq.Column(sq.String(64))
+	text  = sq.Column(sq.Unicode(2048))
+	data  = sq.Column(sq.PickleType)
 
 
 

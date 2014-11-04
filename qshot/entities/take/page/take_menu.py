@@ -58,9 +58,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            self.load_siblings,
 ##				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
-		self.makeAction('Convert',
+		self.makeAction('Imagemagick Resize',
 		                self.convert_take,
 		                icon = qicons2.qshot.processing)
+		self.makeAction('Submit Nuke Denoise',
+		                self.submit_denoise,
+		                icon = qicons2.apps.nuke)
+		self.makeAction('Compare Resize/Denoise',
+		                self.rv_compare,
+		                icon = qicons2.apps.rv)
+		self.addSeparator()
 		self.makeAction('Move to Server',
 		                self.move_to_server,
 		                icon = qicons.actions.move_files)
@@ -68,6 +75,34 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                self.beyond_compare,
 		                icon = qicons.apps.beyond_compare)
 		self.addSeparator()
+
+	def submit_denoise(self, *x):
+		import qshot.apps.sm_raw_to_exr.denoise as denoise
+		ids = []
+		for slected in self.selected:
+			take = slected.sourcedata
+			job = denoise.submit_denoise(take)
+			ids.append(str(job['id']))
+		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
+		                              'Submitted Qube job(s) %s' % ', '.join(ids),
+							  QtGui.QMessageBox.Ok)
+
+	def rv_compare(self, *x):
+		import qshot.programs.dragon.paths as dragpaths
+		for slected in self.selected:
+			take = slected.sourcedata
+			paths = dragpaths.get_paths(**take)
+			resized  = paths['exposure_dir']+'_exr/'+paths['frame_name'][:-3]+'.exr'
+			denoised = paths['plate_dir'] / paths['plate_name'][:-3]+'.exr'
+			cmd = ('"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe" '
+				   ' "%s" "%s" -wipe') % (resized, denoised)
+			print cmd
+			import subprocess
+			process = subprocess.Popen(cmd)
+			#print process.communicate()
+
+	#def submit_nuke_denoise
+
 
 	def beyond_compare(self):
 		take = self.first.sourcedata
@@ -136,8 +171,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def move_to_server(self, *x):
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.move_to_server(self)
-
+		import qshot.programs.dragon.move_takes_qube as move
+		move.submit_move_job(self.first.sourcedata['code'][:13])
 

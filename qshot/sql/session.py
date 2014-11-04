@@ -242,7 +242,7 @@ EVENTLOG_SESSION = init(event_logging=False)
 ##"""
 ##Separate session used for executing random sql statements here and there,
 ##without running the risk of rollback'y errors sneaking into the main session.
-##Probably decrepate.
+##Probably deprecate.
 ##"""
 ##SILLY_SESSION = init(event_logging=False)
 

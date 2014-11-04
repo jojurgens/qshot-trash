@@ -140,7 +140,7 @@ class PlaybackMixin(object):
 
 ##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 ##		   and not self.config_global['playback'].get('quicktime_in_rv'):
-##			# QVISTEN HACK 2014-04 --- DECREPATE
+##			# QVISTEN HACK 2014-04 --- DEPRECATE
 ##			print 'SOLAN HACK: Playing Quicktimes'
 ##			entities = self.get_selected_entities()
 ##			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
@@ -248,7 +248,7 @@ class PlaybackMixin(object):
 		else:
 			self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
 
-	def cmd_export(self, *x): # decrepated
+	def cmd_export(self, *x): # deprecated
 		self.__debug('')
 		import qshot.scratch as scratch
 		scratch.SCRATCH_EXPORT(self)
@@ -276,9 +276,11 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def __init__(self, parent, config_global, config_page):
 		super(PlaybackOptionsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.setTearOffEnabled(True)
 		self.config_global = config_global
-		PLAYBACK = self.config_global['playback']
+		self.config_page = config_page
+##		PLAYBACK = self.config_global['playback']
 
 		self.actions = {}
 
@@ -286,7 +288,6 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		self._actions_playWithQuicktime(parent)
-
 
 		# audio
 		self.addFuckAction('Load Audio', 'play_audio', None,
@@ -347,15 +348,15 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	                   checkable = True,
 	                   checked = self.get_playback_range(projectname)=='all')
 
-##		qth.makeAction(self, 'Play With Handles',
-##	                   lambda *x: self.set_playback_range('handles', projectname),
-##	                   actionGroup = actionGroup_range,
-##	                   checkable = True,
-##	                   checked = self.get_playback_range(projectname)=='handles')
-##
-##		qth.makeAction(self, 'Set Handle Length...',
-##	                   self.set_handles,
-##	                   tooltip='Set number of handle frames to play')
+		qth.makeAction(self, 'Play With Handles',
+	                   lambda *x: self.set_playback_range('handles', projectname),
+	                   actionGroup = actionGroup_range,
+	                   checkable = True,
+	                   checked = self.get_playback_range(projectname)=='handles')
+
+		qth.makeAction(self, 'Set Handle Length...',
+	                   self.set_handles,
+	                   tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.config_global['playback']

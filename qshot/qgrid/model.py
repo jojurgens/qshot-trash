@@ -41,7 +41,7 @@ class TreeItem(object):
 
 	def get(self, colname):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
-		#print 'TreeItem.get() is decrepated; use TreeItem.getCell()'
+		#print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
 		return entry and entry[0] or {}
 
@@ -54,7 +54,11 @@ class TreeItem(object):
 			#column = self.COLUMNS.getColName(column)
 			return self.itemData[column]
 
-		entry = [e for e in self.itemData if e._columnConfig.code == column]
+		# hmmm - bug 2014-10-29
+		# what exactly should we do when this is called on a groupingRow?
+		# it fails anyway, so whatever
+		entry = [e for e in self.itemData \
+		        if not e['isGroupingRow'] and e._columnConfig.code == column]
 		return entry and entry[0] or {}
 
 	def getValue(self, key):
@@ -103,7 +107,7 @@ class TreeItem(object):
 		return self.cell(what)._columnConfig
 
 	def value(self, modelIndex):
-		raise Exception('decrepated?')
+		raise Exception('deprecated?')
 #		return self.itemData[modelIndex.column()].value
 
 	def toDict(self): # not touched
@@ -349,7 +353,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		# todo: Somehow pass this to Data so it can construct the value_display
 		# properly? nah, just reload whole page? That sucks too, man.
 
-		# task decrepate
+		# task deprecate
 		# TODO: Set value here; Wait for signal when thing is saved for real
 		if cellData._columnConfig.datatype not in ('task', 'task2'):
 			# todo: Need setValue method on cell that can take value as argument

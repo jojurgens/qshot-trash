@@ -83,7 +83,7 @@ class Ui_MainWindow(object):
 		self.label.setText(QtGui.QApplication.translate("MainWindow", "Summary", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_what.setToolTip(QtGui.QApplication.translate("MainWindow", "Please provide a short description of the problem", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("MainWindow", "Description", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_where.setToolTip(QtGui.QApplication.translate("MainWindow", "If you were using qShot, try to remember which project and what page (ie Asset list, Tasks, etc) you were on. If this error occurred in Maya or Nuke, try to include the full error text from the script editor.", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_where.setToolTip(QtGui.QApplication.translate("MainWindow", "If you were using Qshot, try to remember which project and what page (ie Asset list, Tasks, etc) you were on. If this error occurred in Maya or Nuke, try to include the full error text from the script editor.", None, QtGui.QApplication.UnicodeUTF8))
 		self.sendButton.setText(QtGui.QApplication.translate("MainWindow", "Send", None, QtGui.QApplication.UnicodeUTF8))
 
 

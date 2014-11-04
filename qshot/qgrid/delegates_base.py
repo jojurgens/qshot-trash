@@ -746,7 +746,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		return QtCore.QSize(1, self.delegateConfig['rowHeight'])
 
 
-	def sizeHint_groupRow(self, option, index): # decrepate - use super calls
+	def sizeHint_groupRow(self, option, index): # deprecate - use super calls
 		#print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 

@@ -9,7 +9,7 @@ import qshot.gui.menus
 COLORS = QGRID_CONFIG2.colors
 
 # merge w project.ProjectDelegate
-# decrepate identical class in task_cell
+# deprecate identical class in task_cell
 
 class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):

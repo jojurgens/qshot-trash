@@ -95,7 +95,7 @@ class AssetCache(object):
 
 	def get_projects_with_subtypes(self, refresh=False):
 		"""List of projects that have assets where the subtype field is set.
-		This is so that qShot knows we want to show the SubType filter in the
+		This is so that Qshot knows we want to show the SubType filter in the
 		Asset page.::
 
 		  SELECT projectname FROM Asset WHERE subtype IS NOT NULL GROUP BY projectname

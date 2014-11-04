@@ -156,63 +156,71 @@ SHOT = {
 
 
 def make_horizontal_layout2(noteWidget):
-	noteWidget = noteWidget
 	editWidget = noteWidget.edit_area
 	editGui = noteWidget.edit_area.gui
 
-	doubleWidget = QtGui.QWidget()
-	if doubleWidget != 1:
-		lay = QtGui.QHBoxLayout()
-		doubleWidget.setLayout(lay)
+	#doubleWidget = QtGui.QWidget()
+	#if doubleWidget != 1:
+	#	lay = QtGui.QHBoxLayout()
+	#	doubleWidget.setLayout(lay)
 
-		widgetLeft = QtGui.QWidget()
-		if widgetLeft!=1:
-			#widgetLeft.setStyleSheet('background-color:darkCyan')
-			widgetLeft.setFixedWidth(400)
-			layLeft = QtGui.QVBoxLayout()
-			if layLeft!=1:
-				widgetLeft.setLayout(layLeft)
-				layLeft.addWidget(noteWidget.title_label)
-				layLeft.addWidget(noteWidget.GRID.CONTROLLER.VIEW)
-				layLeft.addWidget(noteWidget.show_closed_notes_checkBox)
-				layLeft.addWidget(noteWidget.openClose_buttonsWidget)
+	leftWidget = noteWidget.edit_area.mainWidget1
+	leftLayout = leftWidget.layout()
+##		if widgetLeft!=1:
+##			#widgetLeft.setStyleSheet('background-color:darkCyan')
+##			widgetLeft.setFixedWidth(400)
+##			layLeft = QtGui.QVBoxLayout()
+##			if layLeft!=1:
+##				widgetLeft.setLayout(layLeft)
+	leftLayout.insertWidget(0, noteWidget.title_label)
+	leftLayout.insertWidget(1, noteWidget.GRID.CONTROLLER.VIEW)
+	leftLayout.addWidget(noteWidget.show_closed_notes_checkBox)
+	leftLayout.addWidget(noteWidget.openClose_buttonsWidget)
+##
+##			lay.addWidget(widgetLeft)
+##
+##		# edit area
+##		editWidget2 = noteWidget.note_edit_0_frame#QtGui.QWidget()
+##		if editWidget2!=1:
+##			#editWidget2.setStyleSheet('background-color:darkGreen')
+##			#editLayout = QtGui.QVBoxLayout()
+##			editLayout  = editWidget2.layout()
+##			##editWidget2.setLayout(editLayout)
+##			lay.addWidget(editWidget2)
+##			if editLayout!=1:
+##				# the main note edit area
+##				#editLayout.addWidget(noteWidget.note_edit_0_frame)
+##				# spacer
+##				editLayout.addItem(
+##					QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding))
+##				# buttons
+##				editLayout.addWidget(QtGui.QPushButton('kuk'))
+##
+##		# fix stupid picture attachment boxes
+##		pictureBoxLayout = QtGui.QVBoxLayout()
+##		if pictureBoxLayout!=1:
+##			lay.addLayout(pictureBoxLayout)
+##			for butt in editWidget.picture_boxes:
+##				butt.setVisible(True)
+##				butt.setText('sdskdj')
+##				pictureBoxLayout.addWidget(butt)
+##
+##
+##	noteWidget.title_label.hide()
+##	#editGui.label.hide()
+##	#editGui.label_2.hide()
+##	#editGui.line_23.hide()
+##	#noteWidget.retainSpacingWidget.hide()
+##
+##	return doubleWidget
 
-			lay.addWidget(widgetLeft)
-
-		# edit area
-		editWidget2 = noteWidget.note_edit_0_frame#QtGui.QWidget()
-		if editWidget2!=1:
-			#editWidget2.setStyleSheet('background-color:darkGreen')
-			#editLayout = QtGui.QVBoxLayout()
-			editLayout  = editWidget2.layout()
-			##editWidget2.setLayout(editLayout)
-			lay.addWidget(editWidget2)
-			if editLayout!=1:
-				# the main note edit area
-				#editLayout.addWidget(noteWidget.note_edit_0_frame)
-				# spacer
-				editLayout.addItem(
-					QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding))
-				# buttons
-				editLayout.addWidget(QtGui.QPushButton('kuk'))
-
-		# fix stupid picture attachment boxes
-		pictureBoxLayout = QtGui.QVBoxLayout()
-		if pictureBoxLayout!=1:
-			lay.addLayout(pictureBoxLayout)
-			for butt in editWidget.picture_boxes:
-				butt.setVisible(True)
-				butt.setText('sdskdj')
-				pictureBoxLayout.addWidget(butt)
-
-
-	noteWidget.title_label.hide()
-	editGui.label.hide()
-	editGui.label_2.hide()
-	editGui.line_23.hide()
-	noteWidget.retainSpacingWidget.hide()
-
-	return doubleWidget
+def adjust_horizontal_panel(note_widget):
+	leftWidget = note_widget.edit_area.gui.mainWidget1
+	leftLayout = leftWidget.layout()
+	leftLayout.insertWidget(0, note_widget.title_label)
+	leftLayout.insertWidget(1, note_widget.GRID.CONTROLLER.VIEW)
+	leftLayout.addWidget(note_widget.show_closed_notes_checkBox)
+	leftLayout.addWidget(note_widget.openClose_buttonsWidget)
 
 if __name__=='__main__':
 	import datetime
@@ -232,15 +240,27 @@ if __name__=='__main__':
 	from qshot.entities.note.note_sidepanel import *
 
 	app = QtGui.QApplication([])
-	note_widget = NoteWidget(parent=None, config_page=config_page, DEMO=True)
-	note_widget.resize(400, 800)
-	note_widget.setWindowTitle('Notes')
-	applyScheme(note_widget)
-	note_widget.show()
 
-	sidepanel_scratch.PANEL_load_notes(note_widget, 'Shot', SHOT)
-	if CONFIG.NOTE_HORIZONTAL:
-		note_widget.GRID.load(SHOT['notes'])
-	#w = make_horizontal_layout2(note_widget)
-	note_widget.show()
+	def build_bitch(horizontal, pos):
+		CONFIG.NOTE_HORIZONTAL = horizontal
+		note_widget = NoteWidget(parent=None, config_page=config_page, DEMO=True)
+		note_widget.resize(400, 800)
+		note_widget.setWindowTitle('Notes')
+		applyScheme(note_widget)
+		note_widget.show()
+
+		sidepanel_scratch.PANEL_load_notes(note_widget, 'Shot', SHOT)
+		note_widget.GRID.load(NOTES)
+
+		if horizontal:
+			note_widget.GRID.load(SHOT['notes'])
+		#w = make_horizontal_layout2(note_widget)
+		note_widget.move(pos, 100)
+		note_widget.show()
+		if horizontal:
+			adjust_horizontal_panel(node_widget)
+			note_widget.resize(900, note_widget.height())
+
+	build_bitch(False, 1500)
+	#build_bitch(True, 800)
 	app.exec_()

@@ -1,5 +1,5 @@
 '''
-DECREPATE D FROM RETIRE
+DEPRECATE D FROM RETIRE
 
 
 
@@ -95,7 +95,7 @@ def retire(entity_type, ids):
 
 
 """
-DECREPATED FROM FIND:
+DEPRECATED FROM FIND:
 
 
 ##	k,v = None, None

@@ -152,7 +152,7 @@ def DO_VERSION_BANG(e, proxy=True):
 # ------------------------------------------------------------------------------
 
 
-def get_playlist_from_shotlist(self, entities, step_DECREPATED='',
+def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
@@ -392,7 +392,7 @@ class PlayList(sdict):
 	             frameburn = True,
 
 	             #UGLY = 9898,
-	             #audio_only_DECREPATED = False,
+	             #audio_only_DEPRECATED = False,
 
 	             #overlay_framenumber = True,
 	             **kwargs):
@@ -411,7 +411,7 @@ class PlayList(sdict):
 
 # 2014-06-13 dont think this is in use
 ##		 self.outres = self.get_outres()
-##		self.audio_only_DECREPATED = audio_only_DECREPATED
+##		self.audio_only_DEPRECATED = audio_only_DEPRECATED
 
 
 	def __setitem__(self, key, value):#x

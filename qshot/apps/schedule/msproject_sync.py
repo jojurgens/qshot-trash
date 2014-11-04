@@ -2,7 +2,7 @@
 # -*- coding: utf-8-*-
 """
 georg 42
-Sync Qshot data with csv's from OmniPlan. This package is decrepated and
+Sync Qshot data with csv's from OmniPlan. This package is deprecated and
 unsupported. Only MsProject is supported these days.
 
 http://msdn.microsoft.com/en-us/library/office/microsoft.projectserver.client.task_di_pj14mref_members(v=office.15).aspx

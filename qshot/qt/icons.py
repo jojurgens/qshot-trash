@@ -151,7 +151,7 @@ from qshot.icons2 import _Icons
 ##
 ##qshot = Qshot()
 ##
-### this needs to be decrepated SO BAD
+### this needs to be deprecated SO BAD
 ##class StatusIcons(_Icons):
 ##	def __init__(self, rootpath=ICONS + 'shotgun/status'):
 ##		for ic in [ic for ic in os.listdir(rootpath) if ic.endswith('.png')]:

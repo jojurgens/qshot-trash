@@ -40,6 +40,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
                                             create_thumbnail=True,
                                             create_filmstrip=True,
                                             commit=True):
+	create_thumbnail, create_filmstrip= True, True
+
 	if not create_thumbnail and not create_filmstrip:
 		print 'Warning: create_thumbnail and create_filmstrip are both False'
 		return
@@ -79,7 +81,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				return
 	"""
 	if v.thumbnail and not refresh:
-		# ugly fix for iconsistent saving of thumbnail dates
+		# ugly fix for inconsistent saving of thumbnail dates
 		thumb_created = v.thumbnail['created_at']
 		if isinstance(thumb_created, datetime.datetime):
 			thumb_created = str(thumb_created).split('.')[0]
@@ -95,7 +97,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	tmm = time.time()
 
-	#gaps = -1
+	#gaps = -1 # EXTRACT THIS
 	gapsize = length / 15
 	if gapsize <= 1 or length <= gapsize:
 		# if total length of shot is LESS THAN 6, use all frames
@@ -176,9 +178,9 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					time.sleep(1)
 					LOG('filmstrip - try again')
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
-		else:
-			entry.update({'filmstrip_path':'',
-			              'filmstrip_frames': ''})
+# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
+##		else:
+##			entry.update({'filmstrip_path':'', 'filmstrip_frames': ''})
 
 # ------------------------------------------------------------------------------
 # MAKE THUMBNAILS - IMAGEMAGICK
@@ -204,11 +206,12 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						# frame probably didnt exist. Strip existing thumbnail
 						# todo: maybe convert the old ones to bw?
 						_add_error_message('filmstrip', entry, err)
-		else:
-			entry.update({'thumbnail_path':'',
-			              'thumbnail_sizes':''})
-
-		#entry['time_convert'] = round(time.time()-tmm, 4)
+# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
+##		else:
+##			entry.update({'thumbnail_path':'',
+##			              'thumbnail_sizes':''})
+##
+##		#entry['time_convert'] = round(time.time()-tmm, 4)
 
 	# --------------------------------------------------------------------------
 
@@ -224,7 +227,6 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				v.shot._thumbnail = str(entry)
 			else:
 				v.take._thumbnail = str(entry)
-
 	##	else:
 	##		versions = sorted(versions,
 	##		v

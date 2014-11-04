@@ -61,8 +61,12 @@ def PANEL_close_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = True
 	note.commit()
-	reload_all(self, note.id)
-	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+	reload_all(self, qshot.NO_VALUE)
+	if self.box._note_values:
+		self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+	else:
+		# probably last note closed
+		self.signal_note_closed.emit([], 'PANEL_close_note')
 
 def PANEL_open_note(self):
 	LOG('')
@@ -86,7 +90,7 @@ def PANEL_clear(self, clear_grid=True):
 	self.box.set_create_note_mode(False)
 	self.box.hide()
 	self.box.clear()
-	self.spacerWidget.show()
+##	self.spacerWidget.show()
 
 
 
@@ -125,7 +129,7 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 
 def PANEL__after_parent_grid_selection_changed(self, view, rows):
 	saved_changes = note_edit_scratch.NOTEEDIT_check_for_unsaved_changes(self.box)
-	#, highlight_errors=False, show_error_messages=True, select_note=False)
+##	, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
 		return
 	if rows:
@@ -161,25 +165,26 @@ def reload_all(self, current_note_id=-1):
 		else:
 			current_note_id = None
 
-	#note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
-	#linked_type, linked_id = None, None
-	#if self.linked_entity['entity_type'] in ('Task','Asset');:
+##	note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
+##	linked_type, linked_id = None, None
+##	if self.linked_entity['entity_type'] in ('Task','Asset');:
 ##	if self.config_page['page_type']=='Note':
-##		self.signal_note_closed.emit()
+##		self.signal _note_closed.emit()
 ##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
 	                                    self.linked_entity)
-	#Note.find(Note.task_id2==self.linked_entity['id'])
-	#else:
-	#	raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
+##	Note.find(Note.task_id2==self.linked_entity['id'])
+##	else:
+##		raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
 	notes = [n.extract() for n in notes]
 
 	self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
 	# 2014-10-03 - bugfix: reload form after attaching or replying
-	notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
-	if notes:
-		self.box.load_note_in_form(notes[0])
+	if self.GRID.ENTITY_LIST2:
+		notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
+		if notes:
+			self.box.load_note_in_form(notes[0])
 
 
 """
@@ -188,7 +193,7 @@ bug report reload is broken
 	#linked_type, linked_id = None, None
 	#if self.linked_entity['entity_type'] in ('Task','Asset');:
 ##	if self.config_page['page_type']=='Note':
-##		self.signal_note_closed.emit()
+##		self.signal _note_closed.emit()
 ##		return
 
 	#try:
@@ -247,14 +252,19 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
 
-		#self.box.clear()
-		#return
+##		self.box.clear()
+##		return
 
 	if link_type == 'Task':
 		# fottland request 2014-09-18
 		name = '_'.join(linked_entity['code'].split('_')[:-1])
 		self.title_label.setText("Notes on %s \n'%s'" \
 		            % (linked_entity['linked_entity']['entity_type'], name))
+	elif link_type == 'Note':
+		self.title_label.setText(
+		    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+		                            linked_entity['link_code']))
+
 	else:
 		self.title_label.setText(
 		    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
@@ -262,9 +272,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	if self.DEMO:
 		return
 
-	#self.box.set_create_note_mode(False)
-
-	#notes_old = Note.find(Note.task_id2==linked_entity['id'])
+##	self.box.set_create_note_mode(False)
+##
+##	notes_old = Note.find(Note.task_id2==linked_entity['id'])
 
 ##	joinedquery = Note.query().join(Task.notes)\
 ##	    .filter(Task.id==self.linked_entity['id'])
@@ -284,15 +294,16 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		notes = find_notes_by_linked_entity(self.config_page['page_type'],
 		                                    self.linked_entity, True,
 		                                    'NoteWidget.load_notes')
-	#assert len(notes_old)==len(notes)
+##	assert len(notes_old)==len(notes)
 
 	if notes:
 		self.GRID.load_notes(notes)
+		self._set_show_closed_notes_visibility(True)
 	else:
 		self.box.clear(self.box)
 		self.GRID.load_notes(notes)
 		self.box.set_create_note_mode(False) # shows Add Note button
-		#NOTEEDIT_set_mode(self.box, 'view', True)
+##		NOTEEDIT_set_mode(self.box, 'view', True)
 		showhide_all(self)
 		self.linked_entity
 	self.box.gui.f_task_id.setText(str(linked_entity['id']))
@@ -301,7 +312,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 
 def showhide_all(self, writing_note=False, writing_reply=False):
 	LOG('')
-	#self.title_label.hide()
+##	self.title_label.hide()
 ##	if show and self.isHidden():
 ##		self.show()
 ##		self.state = 'shown'
@@ -318,9 +329,9 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.state = 'hidden'
 		self.hide()
 		self.title_label.setText('')
-		#self.box.clear()
-		#self.box.hide()
-		#self.state = 'nada'
+##		self.box.clear()
+##		self.box.hide()
+##		self.state = 'nada'
 		self._set_show_closed_notes_visibility(False)
 		return
 	else:
@@ -328,14 +339,16 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		self.state = 'shown'
 		self.title_label.show()
 		self.button_add_note.show()
+		self.button_tools.show()
 		self.spacerWidgetXXXs.show()
 
 	if not self.box._note_values:
-		#self.box.clear()
-		#self.box.hide()
-		#self.box.clear()
-		#QtGui.QApplication.processEvents()
-		#self.state = 'no_notes'
+		self.GRID.ENTITY_LIST2
+##		self.box.clear()
+##		self.box.hide()
+##		self.box.clear()
+##		QtGui.QApplication.processEvents()
+##		self.state = 'no_notes'
 		return
 	else:
 		self.edit_area.gui.frame_edit_note.show()
@@ -350,7 +363,7 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 ##		self.HACK__UNFILTERED_NOTES = notes
 
 	closed_notes_count = 0
-	#self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
+##	self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
 
 	filtered_notes = []
 	for i, note in enumerate(notes):
@@ -372,7 +385,14 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 	rows = view.getRows(indexes=True)
 	if rows:
 		if select_row:
-			view.selectRows([rows[0]])
+			#activeRows = [row for row in rows \
+			#              if not rows[0].internalPointer().getCell('closed').get('value')]
+			#if activeRows:
+			# this will emit the signal that will then clear the grid
+			# when grouping is on. Obscure shit
+			isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+			view.selectRows([rows[-1]],
+		                blockSignals=isGrouping)
 		self._emit_layoutChanged
 
 

@@ -96,9 +96,39 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
   <a href="hotkeys.html">Hotkeys</a>
 </p>
-<p>&nbsp;</p><h1>October 24
-</h1>
-<h3>Editorial Statuses</h3>
+<p>&nbsp;</p>
+<h1>November 4 </h1>
+<strong>Qshot 2.3.3</strong>
+<h3>Knutsen: Days worked/remaining</h3>
+<p><img src="images/task_summary_days.png" alt="" width="190" height="206"  align=right style="padding-left:15px; padding-top:15px"></p>
+<p>The way that tasks are displayed on the shot page has been changed. 
+You no longer see actual deadlines - only the number of scheduled days that remain. These numbers are calculated automatically based on various rules, such as the length of a sequence divided by the required amount of seconds per day.</p>
+<p>You'll see additional info if you hold the mouse cursor over a task cell.</p>
+<p>There are several columns in the task page that show various scheduling information. The meaning of all these columns is as follows:</p>
+<ul>
+  <li><strong>Default Days</strong><br>
+  The default estimate of how long each step on each sequence should take. This is calculated automatically by Qshot based on various mathematical rules.</li>
+  <li><strong>Estimated Days</strong><br>
+    The actual amount of time a sequence step has been given by the scheduling 
+    monkey (usually done in Microsoft Project). This will decrease as less and 
+    less time remains. The number is updated irregularly, so the column 
+  is hidden by default.</li>
+  <li><strong>Worked</strong> <strong>Days</strong><br>
+    The number of days that has been spent on a task step on <em>all</em> shots in a sequence. 
+    These numbers are extracted from Tripletex, and so may not be available - or may be incorrect - on tasks that were started before we began logging sequence hours in Tripletex. </li>
+  <li><strong>Remaining Days</strong><br>
+    The number of days that remain on a task step on <em>all</em> shots in a sequence.This is calculated 
+    by subtracting the number of <em>Worked </em>days from the <em>Default </em>days.</li>
+</ul>
+<h3>Notes Improvements</h3>
+<p>Fixed a number of bugs in the Note panel - and probably added some new ones.</p>
+<p><img src="../icons/gui/open_in_new_window.png" width="10" height="10"> The note panel can be torn off to a new window. Just click the button in the upper right corner</p>
+<p><img src="images/notes_copy_paste.png" width="144" height="80"   style="padding-right:15px;"  align=left>Added a tool for copying and pasting notes. Notes can be pasted between different shots and assets - even between separate Qshots. Aditionally, whenever you select Copy Note, the subject and content of the note is put on the Windows pasteboard, so that you can easily paste both into an email.</p>
+<h3>Playback with handles</h3>
+<p>You can now set the length of the handles when playing shots in Rv. Set playback to Play With Handles, and set the handle length in the playback menu. The default is 2 frames on Knutsen; 6 frames on Solan.</p>
+<h1>October 24</h1>
+<strong>Qshot 2.3.2 (Solan only)</strong>
+<h3>Solan: Editorial Statuses</h3>
 <p><img src="images/editorial_menu.PNG" width="219" height="191" style="padding-left:15px; padding-top:15px"  align=right></p>
 <p>Added several statuses to the Editorial Task menu on Solan, including...</p>
 <ul>
@@ -118,7 +148,7 @@ FISK FJERT KUK
   Shots that contain both Pløsen and the crowd.</li></ul>
 <p>&nbsp;</p>
 <h1>October 21</h1>
-<h2>Qshot 2.3.1</h2>
+<strong>Qshot 2.3.1 (Solan only)</strong>
 <h3>Rv Playback</h3>
 <p>Playing Solan shots in Rv has been improved a lot. Qshot will load both animatic and stop motion shots with the correct cut points and the correct audio (except for takes that are currently shooting - the audio and playback will NOT be correct until the take has been conformed). </p>
 <p>By default, Qshot will only play the handles when you load a single shot in Rv. As soon as you load more than one shot, Qshot will leave out the handles in order to get correct playback.</p>

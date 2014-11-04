@@ -7,6 +7,7 @@ import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.version.column as version_column
+import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates
 
 
@@ -116,10 +117,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('rotate',          '',         'int',         True,  {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
 		    ('image_quality',   '',         'str',         True,  {'columnGroup': 'Camera', 'hidden':True}),
 
-		    ('local_shoot',     '',         'bool',         DEV,  {'hidden':True}),
-		    ('moved',           '',         'bool',         DEV,  {'hidden':True}),
-		    ('machine',         '',         'str',          DEV,  {'hidden':False}),
-		    ('local_purged',    '',         'bool',          DEV,  {'hidden':False}),
+		    ('local_shoot',     '',         'bool',         True,  {'hidden':True}),
+		    ('moved',           '',         'bool',         True,  {'hidden':True}),
+		    ('machine',         '',         'str',          True,  {'hidden':False}),
+		    ('local_purged',    '',         'bool',         True,  {'hidden':False}),
+		    ('started',         '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
+		    ('finished',        '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
 
 		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,

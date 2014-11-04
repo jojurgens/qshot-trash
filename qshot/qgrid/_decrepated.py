@@ -356,7 +356,7 @@ class DisplayData:
 ##					pixmap.scaled(16, 16, QtCore.Qt.KeepAspectRatio)
 ##				except:
 ##					pass
-				cell['tooltip'] = unicode(cell['icon']) # decrepate!
+				cell['tooltip'] = unicode(cell['icon']) # deprecate!
 				cell['icon'] = icon
 				#cell['pixmap'] = pixmap
 			else:
@@ -414,8 +414,8 @@ class DisplayData:
 ##				cell[what] = None
 ##				continue
 ##
-##			# fancy setting of textColor is decrepated
-##			# gonna decrepate fancy backgroundColor as well,
+##			# fancy setting of textColor is deprecated
+##			# gonna deprecate fancy backgroundColor as well,
 ##			# or just pass to Color
 ##			if 'textColor' not in cell or not cell['textColor']:
 ##				cell['textColor'] = cell['_column']['textColor']

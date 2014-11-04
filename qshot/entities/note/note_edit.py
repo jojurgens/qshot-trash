@@ -1,3 +1,6 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
@@ -23,7 +26,7 @@ def _hideEvent_(class_, slef, event):
 	if class_ is None:
 		class_ = slef.__class__
 	event.ignore()
-	#super(class_, slef).hideEvent(event)
+##	super(class_, slef).hideEvent(event)
 
 
 class NoteEditArea(QtGui.QScrollArea):
@@ -32,11 +35,16 @@ class NoteEditArea(QtGui.QScrollArea):
 	subject_max_length = 40
 
 	signal_request_reload = QtCore.Signal(int)
-##	signal_note_saved = QtCore.Signal(list, str)
-##	signal_note_closed = QtCore.Signal(list, str)
-##	signal_note_opened = QtCore.Signal(list, str)
+##	signal _note_saved = QtCore.Signal(list, str)
+##	signal _note_closed = QtCore.Signal(list, str)
+##	signal _note_opened = QtCore.Signal(list, str)
 	signal_reply_saved = QtCore.Signal(int, int, str)
 
+
+	def setDisabled(self, state):
+		self.gui.scrollAreaWidgetContents.setDisabled(state)
+	def setEnabled(self, state):
+		self.gui.scrollAreaWidgetContents.setEnabled(state)
 
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
@@ -53,7 +61,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.DEMO = DEMO
 
 		self.config_page = config_page
-		#self.creating_note = False
+##		self.creating_note = False
 		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
@@ -61,25 +69,31 @@ class NoteEditArea(QtGui.QScrollArea):
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
 		self.popups = {'step': None, 'subject_length_warning': None}
-		#self.popup_subject_length = None
+##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
 
-		import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
-		self.gui = gui = ui.Ui_ScrollArea()
+		if CONFIG.NOTE_HORIZONTAL:
+			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
+			self.gui = gui = ui.Ui_Form()
+		else:
+			import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
+			self.gui = gui = ui.Ui_ScrollArea()
 		gui.setupUi(box)
 		box.gui = gui
 
-		self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
-		self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
-		self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
-		self.gui.pictureBox_verticalLayout.setSpacing(10)
+		if not CONFIG.NOTE_HORIZONTAL:
+##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
+			self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
+			self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
+			self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
+			self.gui.pictureBox_verticalLayout.setSpacing(10)
+			self.gui.frame_edit_note.layout().addLayout(self.gui.pictureBox_verticalLayout)
 
-		self.gui.horizontalLayout_3.addLayout(self.gui.pictureBox_verticalLayout)
 		self.picture_boxes = [gui.note_picture]
 
 		for i in range(5):
-			self._add_picturebox()
+			self._add_picturebox(i+1)
 
 		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
 		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
@@ -104,7 +118,24 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.step_button.setMenu(self.menu_step)
 		gui.to_button.setMenu(self.menu_to)
 		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
-		gui.button_screenGrab.setIcon(qicons2.shotgun.tank_camera.getQIcon())
+		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
+
+		class CopyPasteMenu(QtGui.QMenu):
+			copy_note = QtCore.pyqtSignal()
+			paste_note = QtCore.pyqtSignal()
+			def __init__(self, parent):
+				super(CopyPasteMenu, self).__init__(parent)
+				qth.makeAction(self, 'Copy Note', self.copy_note)
+				qth.makeAction(self, 'Paste as New Note', self.paste_note)
+		menu = CopyPasteMenu(self)
+		menu.copy_note.connect(self.copy_note)
+		menu.paste_note.connect(self.paste_note)
+		gui.button_tools.setMenu(menu)
+		gui.button_tools.setFlat(True)
+		#gui.button_tools.setStyleSheet('QPushButton::menu-indicator{ image: url(:ice.png);}')
+		#gui.button_tools.setIcon(qicons2.actions.copy.getQIcon())
+		gui.button_tools.setIcon(qicons2.actions.hammer_wrench.getQIcon())
+		gui.button_tools.hide()
 
 		gui.button_save.clicked[bool].connect(lambda x: self.save_note())
 		gui.button_revert.clicked[bool].connect(lambda x: self.revert_note())
@@ -114,7 +145,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
-		#gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
+##		gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
 		self.gui.f_content.setAutoSize(True)
 		self.gui.f_content.resized.connect(
@@ -134,7 +165,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 		self.gui.note_picture.hide()
 		self.gui.button_status.hide()
-		#self._setup_step_menu()
+##		self._setup_step_menu()
 		self._setup_user_menu()
 
 		if CONFIG.COLOR_WIDGETS:
@@ -145,6 +176,71 @@ class NoteEditArea(QtGui.QScrollArea):
 
 
 	def __gui(): pass
+
+	def copy_note(self):
+		import qshot
+		if not self._note_values:
+			QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
+			                              QtGui.QMessageBox.Ok)
+			return
+		self._copied_note = {
+		    'subject': self.gui.f_subject.toPlainText(),
+		    'content': self.gui.f_content.toPlainText(),
+		    'type': 'todo',
+		    'author': qshot.LoggedInUser.name.capitalize(),
+		    'step': self.gui.step_combo.get_value(),
+		    'attachments': self._note_values['attachment']
+		}
+		#qth.getValue(self.gui.step_combo)
+		if self.gui.type_sticky.isChecked():
+			self._copied_note['type'] = 'sticky'
+		elif self.gui.type_info.isChecked():
+			self._copied_note['type'] = 'comment'
+
+		clipboard = QtGui.QApplication.clipboard()
+		text = '{subject}\n{content}'.format(**self._copied_note)
+		clipboard.setText(text)
+
+		from qshot import Path
+		paste = Path.gettempdir().mkfile('qshot_note_paste').write(self._copied_note, pickle=True)
+
+
+	def paste_note(self):
+##		if not hasattr(self, '_copied_note'):
+##			QtGui.QMessageBox.create(self, 'Paste what?',
+##			                         'Couod not find any paste data. \n
+##			                         'You can only paste beween shots/assets on the same page; not between Qshots or different pages.',
+##			                         QtGui.QMessageBox.Ok)
+##			return
+		from qshot import Path
+		paste = Path.gettempdir() / 'qshot_note_paste'
+		if not paste.exists():
+			QtGui.QMessageBox.warning(self, 'Paste what?',
+			                         'Could not find any paste data',
+			                         QtGui.QMessageBox.Ok)
+			return
+		data = paste.read(pickle=True)
+
+		import qshot.api.note as note_api
+		attachments = data.pop('attachments')
+		data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+
+		note = note_api.create(**data)
+
+		scratch.m.Note.commit()
+		scratch.NOTEEDIT_reload_grid_after_save(self, True, note, self._copied_note['step'])
+
+		if attachments:
+			for att in attachments:
+				path = att[-1]['thumbnail_source']
+				scratch.DATA_save_dropped_attachment(self, path)
+		scratch.set_create_note_mode(self, False, hide_reply_boxes=True)
+
+
+##			('old_name',     ['Old Name','Metadata'][projectname=='knutsen'], 'str',  True,
+##		                                             {'visible': projectname=='solan2'}),
+
+
 
 
 	def set_create_note_mode(self, on_off):
@@ -157,6 +253,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda: scratch.NOTEEDIT_set_dirty(self))
+
 		def check_subject_text():
 			scratch.NOTEEDIT_check_subject_text(self)
 
@@ -180,10 +277,8 @@ class NoteEditArea(QtGui.QScrollArea):
 ##			entity_type = self.config_page['page_type']
 
 
-		#steps2 = config_tasks.get_steps2(entity_type, projectname)
+##		steps2 = config_tasks.get_steps2(entity_type, projectname)
 		steps3 = config_tasks.get_steps3(entity_type, projectname)
-		#prinxt projectname, [s.code for s in steps2]
-		#prinxt projectname, [s.code for s in steps3]
 
 		current_combo_value = self.gui.step_combo.get_value()
 		self.gui.step_combo.add_items(steps3, 'name', True)
@@ -201,10 +296,13 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.gui.to_combo.view().setMinimumHeight(100)
 
 
-	def _add_picturebox(self):
+	def _add_picturebox(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
-		self.gui.pictureBox_verticalLayout.addWidget(butt)
+		if CONFIG.NOTE_HORIZONTAL:
+			self.gui.pictureBoxWidget.layout().insertWidget(index, butt)
+		else:
+			self.gui.pictureBox_verticalLayout.addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 
@@ -262,8 +360,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 
 	def add_note(self):
-		#if RELOAD:reload(scratch)
-		#self.set_create_note_mode(True)
+##		self.set_create_note_mode(True)
 		if RELOAD:reload(scratch)
 		scratch.set_create_note_mode(self, True)
 

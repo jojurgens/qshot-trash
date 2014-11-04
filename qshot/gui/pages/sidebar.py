@@ -455,7 +455,7 @@ class FilterBox(Box):
 
 class FilterBox2_base(QtGui.QFrame):
 	# This was SUPPOSED to be the start of a FilterBox refactor, but we're
-	# making an entirely new one instead. This one will be decrepated.
+	# making an entirely new one instead. This one will be deprecated.
 	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 

@@ -35,7 +35,7 @@ class Grid(object):
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
 		if auto_load:
-			print 'auto load argument is decrepated'
+			print 'auto load argument is deprecated'
 		#self.auto_load = auto_load
 		self.page_type = page_type
 		self.projectname = projectname
@@ -286,10 +286,10 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']:
 				reload(read)#
 
-			print entity_type+' TOTAL', time.time()-TM
 			print '      load', time_load
 			print '     build', time_build
 			print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+			print entity_type+' TOTAL', time.time()-TM
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
@@ -400,15 +400,49 @@ class Grid(object):
 				        % (self.__class__.__name__, len(entitylist), caller))
 		self.view().setEnabled(True)
 
-		if not entitylist:
-			self.CONTROLLER.clear()
+		# debugarooni
+		if 'NoteWidget' in str(self.DADDY): # you dirty monkey
+			if not entitylist:
+				self.CONTROLLER.clear()
+		else:
 			try:
-				if self.DADDY.page_type=='Take'\
+				if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
+					print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+				if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
+					print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
+			except Exception as err:
+				print 'The debug has a bug'
+				print repr(err)
+
+			if not entitylist:
+				if inject:
+					print 'CHECK THIS: inject no data; clear controller/sourcedata'
+
+				if not hasattr(self.DADDY, 'page_type'):
+					print 'filthy monkey bug'
+				elif self.DADDY.page_type=='Take'\
 				   and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
-					del(self.ENTITY_LIST2[:]) # Knut's bug
-			except:
-				print 'Knut bugfix failed'
-			return
+					# Fix Knut's load Qtake bug - entity_lists not cleared in all places
+					# This must be implemented everywhere, but only Take subtab in 2.2.3
+					#
+					# We want to have the SAME entitylist everywhere. Lots of TODO
+					# and OF COURSE this had a bug that brought down the house
+					id_grid = id(self.ENTITY_LIST2)
+					id_page = id(self.DADDY.ENTITY_LIST2)
+					id_cont = id(self.CONTROLLER.DATA.sourceData)
+
+					self.CONTROLLER.clear()
+
+					del(self.ENTITY_LIST2[:])
+					id_grid2 = id(self.ENTITY_LIST2)
+					id_page2 = id(self.DADDY.ENTITY_LIST2)
+					id_cont2 = id(self.CONTROLLER.DATA.sourceData)
+					if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
+							print 'data mismatch after clear'
+				else:
+					self.CONTROLLER.clear()
+				return
+
 
 		tm = time.time()
 		if inject and self.ENTITY_LIST2:
@@ -648,26 +682,38 @@ class Grid(object):
 		if changed and changed[0][1] not in ('thumbnail',):
 			changed # breakpoint
 
-		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+		grids = [self]
+		if hasattr(self.DADDY, 'tab_details') \
+		   and hasattr(self.DADDY.tab_details, 'GRID'):
+			# goddamn cheap bugfix for loading thumbnails in secondary grid
+			grids.append(self.DADDY.tab_details.GRID)
 
-		for ID, key, value in changed:
-			if not isinstance(ID, (int, long)):
-				ID = ID['id']
-			if ID not in entities_by_id:
-				# this PROBABLY failed because grid has loaded new data, so this call is obsolete
-				print 'Grid.inject2: obsolete data'
-				return
-			row_sourceData = entities_by_id[ID]
-			# thumbnail temp hack here
-			if key=='thumbnail':
-				row_sourceData['_thumbnail'] = value
-			else:
-				row_sourceData[key] = value
-			row  = rows_by_id[int(ID)]
-			cell = row.get(key)
-			if cell:
-				cell.inject(value, self.model())
+		for grid in grids:
+			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
+			rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
+
+			for ID, key, value in changed:
+				if not isinstance(ID, (int, long)):
+					ID = ID['id']
+				if ID not in entities_by_id:
+					# this PROBABLY failed because grid has loaded new data, so this call is obsolete
+					print 'Grid.inject2: obsolete data'
+					return
+				row_sourceData = entities_by_id[ID]
+				# thumbnail temp hack here
+				if key=='thumbnail':
+					row_sourceData['_thumbnail'] = value
+				else:
+					row_sourceData[key] = value
+				row  = rows_by_id[int(ID)]
+				cell = row.get(key)
+				if cell:
+					cell.inject(value, self.model())
+
+		if hasattr(self.DADDY, 'tab_details') \
+		   and hasattr(self.DADDY.tab_details, 'GRID'):
+			# goddamn cheap bugfix for loading thumbnails in secondary grid
+			self.DADDY.tab_details._set_filmstrip(None)
 
 
 	def inject_task(self, saved_tasks, step, key, value):

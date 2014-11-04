@@ -645,7 +645,7 @@ class odict(sdict):
 ##def fromlist(key, data):
 ##	'''Given a list or tuple of dicts, returns dict with items keyed by given key.
 ##
-##	Decrepated; ``group_by`` does the same thing with more bells and whistles.'''
+##	DEPRECATEd; ``group_by`` does the same thing with more bells and whistles.'''
 ##	if isinstance(data, str) and (isinstance(key, list) or isinstance(key, tuple)):
 ##		print 'Key first, then the list, mkay?'
 ##		k = data

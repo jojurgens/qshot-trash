@@ -87,13 +87,14 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
 	            rotate = shot.rotate,
-	            created = True, # decrepate
+	            created = True, # deprecate
 	            #exposure_num = takedata['exposure_num']
 	            )
 
 	# read various camera related data from the take.xml file
 
 	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
+	#api_take.update(TAKE, commit=False, **DATA)
 
 	# TEMP X1 - refactor
 	# use actual exposure dir for now?
@@ -111,6 +112,16 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		if not files_fullres:
 			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
+	"""
+	used when housekeeping
+	if TAKE.length_real != len(files_fullres):
+		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
+	if 'length_xsheet' not in DATA:
+		print 'XML read error', TAKE
+	elif TAKE.length_xsheet != DATA['length_xsheet']:
+		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
+	return
+	"""
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
@@ -256,25 +267,33 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 		DATA['length_xsheet'] = len(xmldata['edl'])
 		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
 
-		CUTS = {'head': 1,
-		        'cut_in': 10, # assume default to be true unless an x-sheet note tells us differently
+		CUTS = {'head': None,
+		        'cut_in': None, # assume default to be true unless an x-sheet note tells us differently
 		        'cut_out': None,
 		        'tail': None}
 
 # extract cut in/out; broken
-##		for frame in sorted(xmldata['notes']['notes'].keys()):
-##			note = xmldata['notes']['notes'][frame]
-##			if note.lower()=='head':
-##				CUTS['head'] = int(frame)
-##			if note.lower()=='start':
-##				CUTS['cut_in'] = int(frame)
-##			if note.lower()=='end':
-##				CUTS['cut_out'] = int(frame)
+		try:
+			for frame in sorted(xmldata['notes']['notes'].keys()):
+				note = xmldata['notes']['notes'][frame]
+				if note.lower()=='head':
+					CUTS['head'] = int(frame)
+				if note.lower()=='start':
+					CUTS['cut_in'] = int(frame)
+				if note.lower()=='end':
+					CUTS['cut_out'] = int(frame)
 
-		# Only set tail if end is set and total length is more
-		if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
-			CUTS['tail'] = DATA['length_xsheet']
-		DATA.update(CUTS)
+			# Only set tail if end is set and total length is more
+			if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
+				CUTS['tail'] = None
+			DATA.update(CUTS)
+		except Exception as err:
+			print err
+	"""
+	AttributeError("'int' object has no attribute 'lower'",)
+	Path(u'C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn/q036-0_s037-0_Take_anim1-t1/take.xml')
+
+	"""
 
 	if 'qshot-dev' in __file__:
 		return read()
@@ -312,7 +331,7 @@ def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
 		                  thumbnail_subprocess = True,
 	                      start_time = st,
 		                  verbosity = vrb,
-		                  rotate=shot.rotate)
+		                  rotate = shot.rotate)
 	if TAKE.status in ('Shoot Done','shoot_done'):
 		TAKE.status = 'Resized'
 		TAKE.commit()
@@ -389,7 +408,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	# bug???
 	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
 	# or is take using version thumbnail, cant remember
-	has_thumbnails= [v._thumbnail not in ('',None) for v in  db_versions]
+	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
@@ -419,3 +438,12 @@ if __name__=='__main__':
 	take = Take.find_one(Take.projectname==projectname,
 	                     Take.code==takename)
 	scan_convertdir(take)
+
+"""
+from qshot.sql.model import Take
+takes = Take.find(Take.projectname=='solan2',
+                  Take.status!='omt',
+                  Take.status!='planned')
+for t in takes:
+	scan_takedir(t)
+"""

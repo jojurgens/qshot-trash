@@ -227,7 +227,7 @@ class Template(object):
 				values[k] = values[k].replace('\\', '/')
 		return values
 
-	def _get_types(self): # decrepated
+	def _get_types(self): # deprecated
 		entries = []
 		for k, pth in self.paths.items():
 			entries.extend(pth.type)

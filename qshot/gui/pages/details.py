@@ -367,19 +367,22 @@ class Details(QtGui.QWidget):
 	def _set_filmstrip(self, entity):
 		if UI2:
 			self.__debug('')
+			entity = entity or self.current_entity
 			#if hasattr(self.gui, 'thumbSucker'):
-			if entity['thumbnail']:
+			if entity['_thumbnail']:
 				#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
 				#                               entity['thumbnail']['filmstrip'])
-				if entity['thumbnail'] == 'deferred':
+				if entity['thumbnail'] in ('deferred',{},None):
 					# this shouldnt happen here, thats a bug, sir
 					import qshot.sql.base as sql
 					entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
 
 				if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
 					self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-			                                    entity['thumbnail']['filmstrip'],
-			                                    entity['thumbnail'].get('movie'))
+					                                 entity['thumbnail']['filmstrip'],
+					                                 entity['thumbnail'].get('movie'))
+			else:
+				self.gui.thumbSucker23.setSource(None,None,None)
 
 
 	def load_shotgroup(self):
@@ -397,8 +400,6 @@ class Details(QtGui.QWidget):
 			self._current_quicktime = None
 		self.current_entity = None
 		self.form.clear()
-
-
 	# --------------------------------------------------------------------------
 
 	def __set_values(): pass
@@ -413,6 +414,9 @@ class Details(QtGui.QWidget):
 		if not force and main_grid_data == this_grid_data:
 			# so, do we need this, yes we do. gotta fix reload though?
 			return
+
+		self.gui.thumbSucker23.setSource(None,None,None)
+		self.gui.webView.setHtml('')
 
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
@@ -670,7 +674,7 @@ class _FormBase(object):
 		else:
 			self.DADDY._show_filmstrip() # always hide webview when loading new entity
 
-		self.DADDY.multi_selected = len(sourcedata)>1 # decrepate
+		self.DADDY.multi_selected = len(sourcedata)>1 # deprecate
 		self.DADDY.initial_values = sourcedata
 
 
@@ -857,7 +861,7 @@ class _FormBase(object):
 	def show_message(self, lines, timeout=1000, force=False):
 		if 'qshot-dev' not in __file__:
 			return
-		# DECREPATE OR MOVE
+		# DEPRECATE OR MOVE
 		from qshot.qt.gpl.message import PopupMessageWidget
 		#if not hasattr(self.DADDY, '_saved_popupmessage'):
 		#	return
@@ -1208,8 +1212,6 @@ class Form(_FormBase):
 		# Refresh gui and end busyCursor before loading webView.
 		# It feels faster
 		self.DADDY.setCursor(Qt.ArrowCursor)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() # hm, messes w notes?
 
 	##	if hasattr(self.DADDY, 'GRID') and not self.DADDY._standalone:
 	##		LOG('call _load_shot_grid')

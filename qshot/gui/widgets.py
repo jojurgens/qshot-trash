@@ -79,7 +79,7 @@ class EntityMenu(QtGui.QMenu):
 
 
 class EntityCombo(QtGui.QComboBox):
-	changed = QtCore.pyqtSignal(object) # DECREPATE!
+	changed = QtCore.pyqtSignal(object) # DEPRECATE!
 	signal_combo_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent):
@@ -603,7 +603,7 @@ class SequenceComboLayout(QtGui.QFrame):
 		return self
 
 	def fill_seqcombo(self, sequences):
-		#	self.fill('decrepate_seqname_argument', sequences)
+		#	self.fill('deprecate_seqname_argument', sequences)
 
 		#def fill(self, seqName, sequences):
 		#self.__debug("seqName: %s; %s sequences" % (seqName, seqName) )
@@ -615,7 +615,7 @@ class SequenceComboLayout(QtGui.QFrame):
 		sequences = sequences[:]
 		sequences.insert(0, {'code':''})
 
-		#self.seqName = ['', seqName][seqName!='decrepate_seqname_argument']
+		#self.seqName = ['', seqName][seqName!='deprecate_seqname_argument']
 		self.sequences = sequences
 
 		#sequences = sequences or self.sequences

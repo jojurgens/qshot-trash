@@ -472,7 +472,7 @@ def maya_cache_to_cutlist(cachefile):
         ('hResolution',  'height'),
         ('shotName',     'code'),
         ('svnRevision',  'animfile_svn_revision'),
-        ('audio_path',    'audio'), # decrepate audioPath
+        ('audio_path',    'audio'), # deprecate audioPath
         ('qshot_audio_offset', 'audio_offset') # audio_start
     ]
 

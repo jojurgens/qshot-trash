@@ -452,7 +452,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def open_dir(self, pth):
-		# this will be decrepated. Just emit signal, which will be picked up
+		# this will be deprecated. Just emit signal, which will be picked up
 		# somwhere upstairs and passed on to EntityPage
 		self.__debug('')
 		if self.entity_type == 'Take':

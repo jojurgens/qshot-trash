@@ -22,7 +22,7 @@ except:
 # note: Even if executing from beta version, qsubmit always imports from
 # release folder, so do any beta overrides here
 import qscripts_config as qsconfig
-from qconfig.drives import * # decrepate; use separate import
+from qconfig.drives import * # deprecate; use separate import
 
 # ------------------------------------------------------------------------------
 
@@ -143,7 +143,7 @@ arnold_rlm_license = qsconfig.arnold_rlm_license
 
 # ------------------------------------------------------------------------------
 # PROGRAM/SCRIPT PATHS
-# decrepate these?:
+# deprecate these?:
 maya_version = qsconfig.maya_version
 maya_exe = qsconfig.maya_exe
 mayabatch_exe = qsconfig.mayabatch_exe
@@ -251,7 +251,7 @@ priorities = {
     'maya_command': 10,
 }
 
-# decrepate this
+# deprecate this
 #qube_groups = {
 #    'nuke': {638: 'nuke6.3v8', 701: 'nuke7.0v1'}[qsconfig.nuke_version]
 #

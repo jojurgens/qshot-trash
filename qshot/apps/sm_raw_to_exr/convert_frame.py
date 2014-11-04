@@ -19,7 +19,7 @@ LOBES = 2
 BLUR = '0.75'
 
 
-def convert_frame(raw, overwrite=False):
+def convert_frame(raw, overwrite=False, dng_only=False):
 	raw = Path(raw).fslash
 
 	dng_dir = raw.parent.parent / raw.parent.name+'_exr'
@@ -45,13 +45,23 @@ def convert_frame(raw, overwrite=False):
 	if not dest_dng.exists() or overwrite:
 		# already exists in dest folder (it has been previously converted and moved)
 		cr2_to_dng(raw, dest_dng, output_dng)
+		if not dest_dng.exists():
+			print 'Dng doesnt exist man'
+		print 'Converted dng: '+dest_dng
+	else:
+		print 'Dng already exists', dest_dng
+
+	if dng_only:
+		return
 
 	# dng > exr
+
 	if not exr.exists() or overwrite:
 		dng_to_exr(dest_dng, exr)
 
 	print 'delete dng', dest_dng
-	dest_dng.remove()
+	if not os.getenv('KEEP_DNG'):
+		dest_dng.remove()
 
 
 def cr2_to_dng(raw, dest_dng, output_dng):
@@ -69,7 +79,16 @@ def cr2_to_dng(raw, dest_dng, output_dng):
 	print 'Move'
 	print '     ',output_dng
 	print '     ',dest_dng
-	#output_dng.rename(dest_dng, remove_existing=True)
+	print 'output_dng exists: ',output_dng.exists()
+	output_dng.rename(dest_dng, remove_existing=True)
+
+##	except WindowsError:
+##		print 'Renaming file failed; retrying with UNC paths'
+##		output_dng = output_dng.replace('C:/qvisten/solan2', r'\\smfile01\feature\solan2')
+##		dest_dng   = dest_dng.replace('C:/qvisten/solan2', r'\\smfile01\feature\solan2')
+##		output_dng.rename(dest_dng, remove_existing=True)
+
+	print 'dest_dng  exists:  ',dest_dng.exists()
 	#files_dng.append(dest_dng)
 	#print round(time.time()-tm, 3)
 

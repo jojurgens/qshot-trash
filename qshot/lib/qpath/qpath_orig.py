@@ -225,7 +225,7 @@ class PathStr(_base):
 		'''
 		Adding a path and a string yields a path.
 
-		It's possible that this ought to be decrepated. 'very long text ' + Path will give
+		It's possible that this ought to be deprecated. 'very long text ' + Path will give
 		us a new path object, even though what we probably expect is a text string.
 		Then again, people should just use 'very long text %s' % path
 
@@ -380,9 +380,9 @@ class PathStr(_base):
 
 	def normcase(self):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
-		slashes into backslashes on Windows. Probably decrepate, even if it's in
+		slashes into backslashes on Windows. Probably deprecate, even if it's in
 		os.path.'''
-		# todo: decrepate?
+		# todo: deprecate?
 		return self.__class__(os_path.normcase(self))
 
 	def normpath(self):
@@ -410,7 +410,7 @@ class PathStr(_base):
 		return self.__class__(self.str.lower())
 
 	def split(self, *args):
-		'''Same as str.split. Returns strings; use splitstr to have it return Path object (DECREPATE!)'''
+		'''Same as str.split. Returns strings; use splitstr to have it return Path object (DEPRECATE!)'''
 
 		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a little unintuitive
 		# what this method actually does. However, the user may try to split a Path object thinking
@@ -734,7 +734,7 @@ class PathStr(_base):
 ##			return self.__class__(path + num + ext)
 ##		return [self.__class__(path), num, ext]
 ##
-####	DECREPATED
+####	DEPRECATED
 ####	def stripext(self):
 ####		Remove one file extension from the path. ::
 ####
@@ -919,7 +919,7 @@ class orendorff_path(PathStr):
 		return self.__class__(os_path.abspath(self))
 	absolute = abspath
 
-	''' DECREPATED
+	''' DEPRECATED
 	def realpath(self):      return self.__class__(os_path.realpath(self))
 	'''
 	def expanduser(self):
@@ -1594,7 +1594,7 @@ class Stat(object):
 		* False if age is same or source is older.
 		* None if either file is missing.
 
-		Decrepated:
+		DEPRECATEd:
 
 		* -1 if self doesn't exist;
 		* -2 if other doesn't.
@@ -2618,7 +2618,7 @@ class WalkList(object):
 	##						yield subsubdir
 
 	def walkfiles2(self, pattern=None, errors='warn', regex=None, prnt=False):
-		""" **DECREPATED**. iterator over files in D, recursively.
+		""" **DEPRECATED**. iterator over files in D, recursively.
 
 		The optional argument, pattern, limits the results to files
 		with names that match the pattern.  For example,
