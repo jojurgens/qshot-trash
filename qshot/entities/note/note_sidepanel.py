@@ -288,7 +288,6 @@ class NoteWidget(QtGui.QWidget):
 
 	def resizeEvent(self, event):
 		self.__debug('')
-		print 3
 		super(NoteWidget, self).resizeEvent(event)
 		if self.edit_area:
 			self.edit_area.gui.f_content.fitHeight()
