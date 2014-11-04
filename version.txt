@@ -1,4 +1,4 @@
-2.3.3
+2.3.2d
 2.3.2c - Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git

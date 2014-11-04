@@ -402,6 +402,12 @@ class Grid(object):
 
 		if not entitylist:
 			self.CONTROLLER.clear()
+			try:
+				if self.DADDY.page_type=='Take'\
+				   and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+					del(self.ENTITY_LIST2[:]) # Knut's bug
+			except:
+				print 'Knut bugfix failed'
 			return
 
 		tm = time.time()
