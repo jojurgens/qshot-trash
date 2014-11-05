@@ -16,6 +16,12 @@ COMP genereres fra (antall shots i sekvensen * 1,2)/ 7,5
 """
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS = True
+
+##EXCLUDE = [
+##    ('q058.0','anim'),
+##    ('lalalal','light')
+##]
+
 def set_bid_days(shots):
 	tasks = {}
 	changes = []
@@ -29,6 +35,8 @@ def set_bid_days(shots):
 			tasks[t.step].append(t)
 
 	for t in tasks['anim']:
+##		if (s.seqname, 'anim') in EXCLUDE:
+##			continue
 		sec_per_day = float(s.sequence.old_name)
 		#if s.sequence.old_name=='4':
 		bid_days = round((sequence_seconds / sec_per_day), 1)
@@ -38,8 +46,9 @@ def set_bid_days(shots):
 			changes.append((t.code, 'anim', t.id, t.bid_days, bid_days))
 			t.bid_days = bid_days
 
-
 	for t in tasks['comp']:
+##		if (s.seqname, 'comp') in EXCLUDE:
+##			continue
 		bid_days = round(len(shots) * 1.2 / 7.5, 1)
 		if t.bid_days != bid_days:
 			print t, bid_days, t.bid_days
@@ -47,6 +56,8 @@ def set_bid_days(shots):
 			t.bid_days = bid_days
 
 	for t in tasks['light']:
+##		if (s.seqname, 'light') in EXCLUDE:
+##			continue
 		days = 4.75 + (len(shots) * 0.62) + (sequence_seconds / 10.0)
 		bid_days = round(days/7.5, 1)
 		#if bid_days < 1:

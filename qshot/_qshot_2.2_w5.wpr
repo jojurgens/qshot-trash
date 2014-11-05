@@ -1233,7 +1233,7 @@ proj.directory-list = [{'dirloc': loc('../tests'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('file:S:/pipeline/qscripts/qshot/qshot_2_3_2/qshot/programs/dragon/move_takes.py'): (''\
+proj.launch-config = {loc('../../qshot_2_3_2/qshot/programs/dragon/move_takes.py'): (''\
         'project',
         (u'q032.0_s004.0',
          '')),

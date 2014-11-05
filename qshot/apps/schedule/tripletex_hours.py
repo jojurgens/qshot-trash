@@ -109,7 +109,9 @@ if __name__=='__main__':
 						task.worked = worked
 					#remaining =
 					#if task.duration:
-					print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
+					#print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
+					if not task.bid_days or not task.worked:
+						continue
 					remaining = round(task.bid_days - task.worked, 1)
 					if task.remaining != remaining:
 						task.remaining = remaining
