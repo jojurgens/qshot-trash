@@ -3,22 +3,34 @@ sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
 import apps.qube as qb
 sys.path.pop(0)
 
+try:
+	from qrender import config as rconfig
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	from qrender import config as rconfig
+
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+import qshot
 import qshot.programs.dragon.paths as take_paths
+from qshot import Path
+
 USERNAME = os.getenv('USERNAME',os.getenv('USER'))
+UUID = str(uuid.uuid1())
 
-def submit_denoise(take):
-	paths = take_paths.get_paths(**take)
 
+CHUNKS = 5
+
+def submit_denoise(take, paths):
 	range_str = '1-%i' % take['length_real']
 	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nukefile = 'N:/solan2/footage/templates/solan2_denoise_template_v001.nk'
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
+
 	output.parent.mkdir()
 	camera = take['camera'] or ''
 	if camera:
@@ -28,27 +40,25 @@ def submit_denoise(take):
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 	args = {
-		    'name': str('solan2: denoise %s (nuke, %s)%s' % (take['code'],USERNAME, camera)),
-		    'agenda':         qb.genchunks(1, range_str),
-		    'agenda_timeout': 60,
-		    'retrysubjob':     5,
-		    'retrywork':       5,
+		    'name': str('solan2: denoise %s (nuke, %s)' % (take['code'],USERNAME)),
+		    'agenda':         qb.genchunks(CHUNKS, range_str),
+##		    'agenda_timeout': 60,
+##		    'retrysubjob':     5,
+##		    'retrywork':       5,
 		    'cpus':            5,
 		    'prototype':      'cmdrange',
-		    'priority':       20,
-		    'prod_show':      'solan2',
+		    'priority':       55,
 	        'groups':         'sm',
-		    #'label':         UUID,
-		    #'hosts':         HOSTS,
-	        #'hosts': 'rb25,Stasjon78',
+		    'label':          UUID,
+		    'prod_show':      'solan2',
 		    'reservations':  'host.processors=1+,global.nuke=1',
 		    'package' : {
 	            'executable':     nuke_exe,
 		        'cmdline':        cmd,
 	            'simpleCmdType':  'Nuke (cmdline)',
 	            'script':         nukefile,
-	            'rangeChunkSize': 10,
-	            'rangeExecution': 'chunks:10',
+	            'rangeChunkSize': CHUNKS,
+	            'rangeExecution': 'chunks:%i'%CHUNKS,
 	            'range':          range_str,
 	            'allNodes_Write': 'WriteEXR,WriteJPEG'
 		        },
@@ -59,32 +69,122 @@ def submit_denoise(take):
 		        'NUKE_ENDFRAME':    str(take['length_real']),
 		        'NUKE_OUTPUT_EXR':  str(output)+'.exr',
 		        'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
+		        'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
 	            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
 	            'FOUNDRY_LICENSE_FILE': '\\\\qlicense\\license\\foundry_client.lic',
 		    }
 		}
-	job_exr = qb.submit(args)
-	return job_exr[0]
+	return qb.submit(args)[0]
 
+
+def submit_movie(take_name, exr_path, movie_path, audio, audio_offset, dependency=None):
+	audio_string = ''
+	if audio:
+		audio_string = ' %s -ao %s ' % (audio, audio_offset)
+	RVIO_MOV = (r'"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" '
+		         r'[ "{exr_path}"  -crop 0 131 2102 1267 {audio_string} ] '
+		         r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  '
+	             '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
+		         r'-o "{movie_path}"').format(**locals())
+	print RVIO_MOV
+	Path(movie_path).parent.mkdir()
+	args = {
+	    'name': str('solan2: denoise %s (rvio, %s)' % (take['code'],USERNAME)),
+		'cpus': 1,
+##	    'agenda_timeout': 60,
+##	    'retrysubjob':    5,
+##	    'retrywork':      5,
+		'prototype':      'cmdline',
+	    'priority':       30,
+	    'groups':         'sm',
+	    'label':          UUID,
+	    'prod_show':      'solan2',
+		'reservations':  'host.processors=1+,global.rvio=1',
+	    'package': { 'cmdline': str(RVIO_MOV),
+	                 '-v': 1,  # verbose
+		            'executable':        'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe',
+		            'rangeExecution':    'individual',
+		            'simpleCmdType':     'RV (rvio)',
+		            'regex_errors':      rconfig.get_regex_errors('rvio'),
+		            'regex_highlights':  rconfig.regex_highlights['rvio'],
+		            'regex_outputPaths': rconfig.regex_outputPaths['rvio']
+		        }}
+	if dependency:
+		args['dependency'] =  'link-complete-job-%s' % dependency
+	return qb.submit(args)[0]
+
+
+def submit_qshot(projectname, shotname, step='denoise', *dependencies):
+	uuid = UUID
+	cmdline = (qshot.QSHOT_SERVER + "qshot/programs/dragon/scan_scene.py "
+	           '{projectname} {shotname} denoise {uuid}').format(**locals())
+
+	args = {
+	    'name': str('solan2: denoise %s (qshot, %s)' % (take['code'],USERNAME)),
+		'cpus': 1,
+##	    'agenda_timeout': 60,
+##	    'retrysubjob':    5,
+##	    'retrywork':      5,
+		'prototype':     'cmdline',
+	    'priority':       20,
+	    'groups':         'sm',
+	    'label':          UUID,
+	    'prod_show':      'solan2',
+		'package': { 'cmdline': str(cmdline),
+	                '-v': 1,  # verbose
+		            'rangeExecution': 'individual'
+		        }}
+	if dependencies:
+		args['dependency'] = ''
+		for dep in dependencies:
+			args['dependency'] +=  'link-complete-job-%s,' % dep
+	return qb.submit(args)[0]
+
+
+def submit(take, nuke=True, rvio=True, qshot=True):
+	paths = take_paths.get_paths(**take)
+	movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
+	audio = take['shots'][0]['audio']
+	audio_offset = take['shots'][0]['audio_offset'] or 0
+	audio_offset = audio_offset / -24
+	exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
+
+	if nuke:
+		job_nuke  = submit_denoise(take, paths)
+		if rvio:
+			job_rvio  = submit_movie(take['code'], exr_frame, movie_path, audio, audio_offset, job_nuke['id'])
+		if qshot:
+			job_qshot = submit_qshot('solan2', take['code'], job_nuke['id'])
+	else:
+		if rvio:
+			job_rvio  = submit_movie(take['code'], exr_frame, movie_path, audio, audio_offset)
+		if qshot:
+			job_qshot = submit_qshot('solan2', take['code'])
+
+
+CLEAN = ('q092.0_s023.0_bg1_t1','q002.0_s004.0_clean1_t1','q009.0_s003.0_clean1_t1','q009.0_s004.0_clean1_t1',
+         'q009.0_s007.0_clean1_t1','q009.0_s009.0_clean1_t1','q009.0_s010.0_clean1_t1','q009.0_s011.0_clean1_t1',
+         'q009.0_s020.0_clean1_t1','q012.0_s002.0_clean1_t1','q016.0_s003.0_clean1_t1',
+         'q042.0_s002.0_clean1_t1','q043.0_s001.0_clean1_t1','q092.0_s015.0_clean1_t1',
+         'q092.0_s027.0_clean1_t1','q124.0_s002.0_clean1_t1','q043.0_s001.0_fg1_t1','q092.0_s015.0_fg1_t1',
+         'q092.0_s027.0_fg1_t1')
+ANIM = ('q002.0_s004.0_anim1_t1','q009.0_s003.0_anim1_t1','q009.0_s004.0_anim1_t1','q009.0_s007.0_anim1_t1','q009.0_s009.0_anim1_t1',
+        'q009.0_s010.0_anim1_t1','q009.0_s011.0_anim1_t1','q009.0_s020.0_anim1_t1','q009.0_s020.0_anim1_t1','q009.0_s026.0_anim1_t1',
+        'q012.0_s002.0_anim1_t1','q016.0_s003.0_anim1_t1',
+        'q040.0_s006.0_anim1_t1','q042.0_s002.0_anim1_t1', 'q043.0_s001.0_anim1_t1',
+        'q043.0_s002.0_anim1_t1', 'q092.0_s008.0_anim1_t1',
+        'q092.0_s013.0_anim1_t1','q092.0_s015.0_anim1_t1','q092.0_s016.0_anim1_t1','q092.0_s023.0_anim1_t1',
+        'q092.0_s027.0_anim1_t1','q124.0_s002.0_anim1_t1',
+
+        'q002.0_s018.0_anim1_t1','q002.0_s005.0_anim1_t1')
 
 if __name__=='__main__':
 	import qshot.api.find as api_find
-	#for t in ('q002.0_s004.0_anim1_t1','q009.0_s003.0_anim1_t1','q009.0_s004.0_anim1_t1','q009.0_s007.0_anim1_t1','q009.0_s009.0_anim1_t1',
-	#          'q009.0_s010.0_anim1_t1','q009.0_s011.0_anim1_t1','q009.0_s020.0_anim1_t1','q009.0_s020.0_anim1_t1','q009.0_s026.0_anim1_t1'):
-	#'q012.0_s002.0_anim1_t1','q016.0_s001.0_anim1_t1','q016.0_s003.0_anim1_t1','q027.0_s020.0_anim1_t1',
-	#          'q036.0_s023.0_anim1_t1','q040.0_s006.0_anim1_t1','q042.0_s002.0_anim1_t1', 'q043.0_s001.0_anim1_t1',
-##	for t in (
-##	          'q043.0_s002.0_anim1_t1','q051.0_s001.0_anim1_t1','q063.0_s002.0_anim1_t1','q092.0_s008.0_anim1_t1',
-##	          'q092.0_s013.0_anim1_t1','q092.0_s015.0_anim1_t1','q092.0_s016.0_anim1_t1','q092.0_s023.0_anim1_t1',
-##	          'q092.0_s027.0_anim1_t1','q124.0_s002.0_anim1_t1'):
-	for t in ('q092.0_s023.0_bg1_t1','q002.0_s004.0_clean1_t1','q009.0_s003.0_clean1_t1','q009.0_s004.0_clean1_t1',
-	          'q009.0_s007.0_clean1_t1','q009.0_s009.0_clean1_t1','q009.0_s010.0_clean1_t1','q009.0_s011.0_clean1_t1',
-	          'q009.0_s020.0_clean1_t1','q012.0_s002.0_clean1_t1','q016.0_s001.0_clean1_t1','q016.0_s003.0_clean1_t1',
-	          'q036.0_s023.0_clean1_t1','q042.0_s002.0_clean1_t1','q043.0_s001.0_clean1_t1','q092.0_s015.0_clean1_t1',
-	          'q092.0_s027.0_clean1_t1','q124.0_s002.0_clean1_t1','q043.0_s001.0_fg1_t1','q092.0_s015.0_fg1_t1',
-	          'q092.0_s027.0_fg1_t1'
-	          ):
-		take = api_find.fancyfind('Take',
-			                      projectname='solan2',
-			                      code=t)
-		submit_denoise(take.data[0])
+	takes = api_find.fancyfind('Take',
+                               projectname='solan2',
+                               status = 'Resized',
+                               joinedload=['shots'])
+	for take in takes.data:
+		if take['code'] in CLEAN or take['code'] in ANIM:
+			continue
+		submit(takes.data[0], nuke=True, rvio='anim' in take['code'], qshot=False)

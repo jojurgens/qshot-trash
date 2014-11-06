@@ -40,7 +40,7 @@ del(imp, startup)
 from qshot.api.find import fancyfind
 
 def refresh_takes_in_progress():
-	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  ['rdy', 'ip', 'apr']],
+	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  ['apr', 'hld', 'fin']],#, 'apr', 'hld', 'fin'
 		                                                   ['step', 'is', 'shoot'],
 		                                                   ['projectname', 'is', u'solan2'],
 		                                                   ['link_type', 'is', 'Shot']],
@@ -54,7 +54,7 @@ def refresh_takes_in_progress():
 	print scan
 	for i, s in enumerate(shots.records):
 		print 'Shot %i of %i' % (i+1, len(shots.records))
-		takes = [t for t in s.takes]
+		takes = sorted([t for t in s.takes], key=lambda x: x.code)
 		for t in takes:
 			if t.status == 'Planned':
 				continue
@@ -67,12 +67,14 @@ def refresh_takes_in_progress():
 				              database_records={'project': s.project,
 				                                'shot': s,
 				                                'take': t},
-				              refresh_thumbnail='maybe',
-			                  thumbnail_subprocess=False)
+				              refresh_thumbnail=True,
+			                  thumbnail_subprocess=False,
+			                  housekeeping=True)
 	s.commit()
 ##	print 'Done'
 ##	import time
 ##	time.sleep(25)
+
 
 
 if __name__=='__main__':
@@ -81,3 +83,17 @@ if __name__=='__main__':
 	refresh_takes_in_progress()
 	print 'Done'
 
+
+"""
+[take update] FILES  NEW LENGTH Take(code='q026.0_s022.0_clean1_t1', id=2850) 1 0
+[take update] FILES  NEW LENGTH Take(code='q034.0_s007.0_anim1_t1', id=2810) 56 0
+[take update] FILES  NEW LENGTH Take(code='q090.0_s001.0_anim1_t1', id=2991) 192 181
+[take update] FILES/XSHEET MISMATCH Take(code='q002.0_s004.0_Test_t1', id=2600) 0 0
+[take update] FILES/XSHEET MISMATCH Take(code='q012.0_s004.0_anim1_t1', id=2631) 267 267
+[take update] FILES/XSHEET MISMATCH Take(code='q019.0_s001.0_clean1_t1', id=2922) 0 0
+[take update] FILES/XSHEET MISMATCH Take(code='q039.0_s006.0_anim1_t1', id=2714) 196 196
+[take update] FILES/XSHEET MISMATCH Take(code='q041.0_s002.0_anim1_t1', id=2713) 86 86
+[take update] XML read error Take(code='q002.0_s016.0_clean1_t2 JO GONNA FIX', id=2852)
+[take update] XML read error Take(code='q002.0_s016.0_clean1_t2', id=2867)
+[take update] XML read error Take(code='q016.0_s001.0_clean1_t1', id=2569)
+"""

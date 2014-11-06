@@ -20,8 +20,9 @@ import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
-LOG = _logger.debug
-
+#LOG = _logger.debug
+def LOG(x):
+	print x
 def _add_error_message(what, entry, err):
 	try:
 		entry.update({what+'_path':'',
@@ -240,11 +241,15 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	return entry
 
 def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
+	"""
+	_filmstrip_montage('' 320, 180 ['img1.jpeg', 'inmg.jpeg'] 'outout_filmstrip_%i.jpg')
+
+	"""
 	if not frames:
 		return
 	frames = frames[:]
 	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-		if '/solan/' in frames[0] or '_exr' in frames[0]:
+		if '/solan/' in frames[0] or '_exr' in frames[0] or 'plate' in frames[0]:
 			for i,f in enumerate(frames):
 				# from 2103x1401
 				frames[i] = f+'[2103x1183+0+109]'
@@ -270,6 +275,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	            out_path = path_filmstrip % w)
 
 	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
+	LOG('.'*100)
 	LOG(montage_cmd.strip())
 	tm = time.time()
 	import subprocess
@@ -286,6 +292,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
 	path_filmstrip = Path(path_filmstrip % w)
 	LOG('Filmstrip: %s %s' % (path_filmstrip.exists(), path_filmstrip))
+	LOG('.'*100)
 	return path_filmstrip
 
 
