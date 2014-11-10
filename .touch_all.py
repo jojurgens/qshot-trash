@@ -1,6 +1,6 @@
 import time
 tm = time.time()
-from qpath import Path
+from qshot import Path
 
 def main():
 	EXTS = {}

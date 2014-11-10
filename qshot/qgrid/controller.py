@@ -101,7 +101,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = True,
+	             enableGrouping = QCONFIG.VIEW_GROUPING,
 	             grouping_NEW_CONFIG = None,
 		         thumbnailRatio = 1,
 
@@ -241,7 +241,8 @@ class Controller(QtCore.QObject):
 
 		# todo: data is set in different ways when doing initial construction and
 		# updating later, so silly grouping shit has to happen in tow places
-		self.doGroupingShit()
+		if QCONFIG.VIEW_GROUPING:
+			self.doGroupingShit()
 
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
 		# Todo: move to Columns?
@@ -443,22 +444,22 @@ class Controller(QtCore.QObject):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
-		self.doGroupingShit()
-##		else:
-##			# SORTING FIXME 2014-10-24
-####			modelGroupBy = self.MODEL.modelGroupBy
-####			if modelGroupBy:
-####				# hacky schmacky: If model/view is grouped already, set grouping through
-####				# view AFTER initing model for curent data
-####				# This is dirt and should be cleaned up
-####				self.gridView.setGrouping(modelGroupBy)
-####			else:
-##			modelSorting = self.getSort()
-##			# only call sort if not grouped; it's already called by
-##			# model.setGrouping() if the former is the case
-##			self.MODEL.sort(modelSorting['num'],
-##		                    modelSorting['direction'],
-##		                    _initial_sort=True)
+		if QCONFIG.VIEW_GROUPING:
+			self.doGroupingShit()
+		else:
+##			modelGroupBy = self.MODEL.modelGroupBy
+##			if modelGroupBy:
+##				# hacky schmacky: If model/view is grouped already, set grouping through
+##				# view AFTER initing model for curent data
+##				# This is dirt and should be cleaned up
+##				self.gridView.setGrouping(modelGroupBy)
+##			else:
+			modelSorting = self.getSort()
+			# only call sort if not grouped; it's already called by
+			# model.setGrouping() if the former is the case
+			self.MODEL.sort(modelSorting['num'],
+		                    modelSorting['direction'],
+		                    _initial_sort=True)
 
 
 ##		self.signal_dataLoaded.emit(data)

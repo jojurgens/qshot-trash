@@ -197,7 +197,6 @@ class EntityPage(object):
 	             select_initial_entity = None,
 	             is_subtab = False,
 	             **swallow):
-		tm = time.time()
 		self.__critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
@@ -271,7 +270,6 @@ class EntityPage(object):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
-		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
 
 	def sourceDataX(self, grid=None):
 		id_grid = id(self.ENTITY_LIST2)
@@ -526,7 +524,7 @@ class EntityPage(object):
 
 		self._hide_stuff()
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
-		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
+
 
 	def _hide_stuff(self):
 		if not self.sidebar:
@@ -570,7 +568,8 @@ class EntityPage(object):
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
 
-			loggers.time_build(tm, 'EntityTabWidget done')
+			if CONFIG.debug['print_build_timing']:
+				print '    BUILD EntityTabWidget 2: %s sec' % round(time.time()-tm, 2)
 			return sub_tabs
 
 
@@ -637,8 +636,8 @@ class EntityPage(object):
 				import qshot.qgrid.gridCombo
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
 					                                     tab_details.gui.gridCombo)
-
-			loggers.time_build(tm, 'details_tab')
+			if CONFIG.debug['print_build_timing']:
+				print '    BUILD details_tab: %s sec' % round(time.time()-tm, 2)
 
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
@@ -687,7 +686,9 @@ class EntityPage(object):
 		tm = time.time()
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.note_widget = note_sidepanel.NoteWidget(self.widget, self.config_page)
-		loggers.time_build(tm, 'note widget')
+		if CONFIG.debug['print_build_timing']:
+			print '    BUILD note widget: %s sec' % round(time.time()-tm, 2)
+
 		return self.note_widget
 
 
@@ -1064,6 +1065,11 @@ class EntityPage(object):
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
+			if CONFIG.process_events:
+				self.__debug('EntityPage.clear > processEvents start')
+				QtGui.QApplication.processEvents() #
+				self.__error('EntityPage.clear > processEvents done')
+
 			if self.config_page['main_area_tabs_for_fucks_sake'] \
 			   and hasattr(self.tab_details, 'entity_page'):
 				self.tab_details.entity_page.clear()
@@ -1379,9 +1385,8 @@ class EntityPage(object):
 			# todo: autoload yeah no
 			tm = time.time()
 			self.build()
-
-			loggers.time_build(tm, '%s %s' % (self.projectname,
-			                                  self.config_page['page_type']))
+			if CONFIG.debug['print_build_timing']:
+				print '    BUILD',self.projectname, self.config_page['page_type'], round(time.time()-tm, 3), 'seconds'
 ##			try:
 ##				window = self.widget.parent().parent().parent()
 ##				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?

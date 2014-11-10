@@ -223,7 +223,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 		currentTime if ``sequenceTime`` is True.
 	:param bool name_range:
 	    Return list of dicts containing shot, startFrame and endFrame.
-		Default is returning ``NodeList``. Decrepate?
+		Default is returning ``NodeList``. DEPRECATE?
 	:param list shots:
 	    Subset of shots to look at, Default is all shots.
 	:param int  track:

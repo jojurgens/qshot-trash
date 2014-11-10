@@ -1,16 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, sys, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
 
-# ------------------------------------------------------------------------------
 """
 ANIM
 sequence_seconds / 5

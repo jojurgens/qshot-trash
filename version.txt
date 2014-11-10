@@ -1,9 +1,7 @@
-2.x
+2.3.3
 Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
-
-================================================================================
 
 ================================================================================
 
@@ -56,7 +54,6 @@ step_status_config  - Added Conform Error editorial status
 take_menu           - move_to_server()
 dragon.scan_scene   - extract cut in/out; broken
 
-
 ================================================================================
 
 2.3.2c - Solan only - Oct 30
@@ -75,6 +72,7 @@ Fixed single frame audio bug in Rv
 * Show file size on Version page
 
 ================================================================================
+
 2.3.1 - Solan only - Oct 15, 2014
 
   * Rv playback officially supposed to work

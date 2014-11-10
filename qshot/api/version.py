@@ -7,19 +7,15 @@ def find(conditions = None,
          project = None,
          sequences = None,
          linked = None,
-         columns = None,
          text_search = '',
          step = None,
          joinedload = qshot.NO_VALUE_WHY,
          execute = False,
          extract = False,
-         load_id = None,
-         fancy_execute = False,
          **binary_expressions):
 	binary_expressions = list(binary_expressions)
 
 	ARGS = locals().copy()
-	initial_args = ARGS.copy()
 	for k, v in ARGS.items():
 		if isinstance(v, _BinaryExpression):
 			binary_expressions.append(v)
@@ -30,12 +26,10 @@ def find(conditions = None,
 		ARGS['project'] = None
 
 	queryset = api_query.QuerySet('Version',
-	                              called_from = 'api.version.find',
-	                              project     = ARGS['project'],
-	                              conditions  = ARGS['conditions'],
-	                              text_search = ARGS['text_search'],
-	                              joinedload  = ARGS['joinedload'],
-	                              columns     = columns)
+	                           project     = ARGS['project'],
+	                           conditions  = ARGS['conditions'],
+	                           text_search = ARGS['text_search'],
+	                           joinedload  = ARGS['joinedload'])
 	q = queryset.query
 
 	if linked:
@@ -73,10 +67,6 @@ def find(conditions = None,
 
 	queryset.query = q
 	#queryset.print_()
-	if fancy_execute:
-		import qshot.api.find as api_find
-		return api_find.QueryResult2(queryset, initial_args, columns,
-		                             load_id, False)
 
 	if ARGS['extract']:
 		return [t.extract() for t in queryset.all()]

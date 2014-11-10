@@ -116,6 +116,8 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 		self.__debug('')
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
@@ -290,8 +292,8 @@ class PageManager(QtGui.QWidget):
 		self.signal_set_window_title.emit('')
 		self.set_pagebuttons_checkstate.emit(page_type)
 
-		if processEvents:
-			print 'DEPRECTATED ARGUMENT: processEvents'
+		if CONFIG.process_events and processEvents is not False:
+			QtGui.QApplication.processEvents() #
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
@@ -308,6 +310,8 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		self.stackedLayout.currentWidget().hide()
+##		if CONFIG.process_events and processEvents is not False:
+##			QtGui.QApplication.processEvents() #
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
@@ -394,6 +398,8 @@ class PageManager(QtGui.QWidget):
 				shitbuttons[what].setChecked(False)
 
 		self.__debug('PageManager._on_page_selected - done, processEvents')
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 
 if __name__=='__main__':

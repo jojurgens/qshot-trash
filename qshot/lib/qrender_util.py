@@ -4,7 +4,7 @@ functions are available in :mod:`~qrender.renderargs`'''
 import os
 
 def get_reservations(project='', reservations=None, **args):
-	'''Project specific overrides for Knerten and Jotun. **Decrepated**.'''
+	'''Project specific overrides for Knerten and Jotun. **DEPRECATEd**.'''
 	res = reservations and reservations.copy() or {}
 	if project=='jotun':
 		res['ass'] = 'host.processors=1,global.shave=1'
@@ -14,7 +14,7 @@ def get_reservations(project='', reservations=None, **args):
 
 def notes(source, dest, cmd='', notes=''):
 	'''Append source and output paths to the notes. Just to make the Qube properties
-	panel easier to use. **Decrepated**.'''
+	panel easier to use. **DEPRECATEd**.'''
 	if os.name=='nt':
 		source = source.replace('/', '\\')
 		dest = dest.replace('/', '\\')

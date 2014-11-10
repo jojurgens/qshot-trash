@@ -1820,7 +1820,7 @@ class Stat(object):
 		* False if age is same or source is older.
 		* None if either file is missing.
 
-		Decrepated:
+		DEPRECATEd:
 
 		* -1 if self doesn't exist;
 		* -2 if other doesn't.

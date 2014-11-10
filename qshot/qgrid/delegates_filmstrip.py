@@ -364,7 +364,7 @@ if 1:
 			offset = 0
 
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
-		# i think locals() is for debug. Decrepate
+		# i think locals() is for debug. DEPRECATE
 		loc = locals().copy()
 		for k in ('self', 'crop', 'scaleFactor', 'deprecated_pixmap_arg',
 		          'filmstrip', 'rect', 'frameWidth'):
