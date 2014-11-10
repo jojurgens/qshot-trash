@@ -41,6 +41,11 @@ class NoteEditArea(QtGui.QScrollArea):
 	signal_reply_saved = QtCore.Signal(int, int, str)
 
 
+	def setDisabled(self, state):
+		self.gui.scrollAreaWidgetContents.setDisabled(state)
+	def setEnabled(self, state):
+		self.gui.scrollAreaWidgetContents.setEnabled(state)
+
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self.setObjectName('NoteEditArea')
