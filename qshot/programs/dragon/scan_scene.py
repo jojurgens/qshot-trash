@@ -307,6 +307,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
                  start_time=0, verbosity=3, local_shoot=None, thumbnail_subprocess=False):
+	print 'scan_convertdir(**%s)' % str(locals())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -335,6 +336,42 @@ def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
 	if TAKE.status in ('Shoot Done','shoot_done'):
 		TAKE.status = 'Resized'
 		TAKE.commit()
+	return TAKE
+
+def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
+                    start_time=0, verbosity=3, local_shoot=None,
+                    thumbnail_subprocess=False):
+	print 'scan_denoisedir(**%s)' % str(locals())
+	vrb, st = verbosity, start_time
+	del(verbosity, start_time)
+
+	# CREATE TAKE if needed
+	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+	paths = take_paths.get_paths(**takedata)
+	exposure_dir = paths['plate_dir']
+	#if '/qvisten' in exposure_dir.lower():
+	#	exposure_dir = 'N:/' + exposure_dir[10:]
+	db_versions = _create_version(project, shot, TAKE, takedata,
+	                              paths['plate_dir'],
+	                              'denoise', vrb, st)
+
+	if db_versions:
+		"""
+		(project, TAKE, db_versions, refresh_thumbnail,
+                      thumbnail_subprocess = True,
+                      start_time=0, verbosity=3, rotate=False):
+		"""
+	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
+		TAKE.status = 'Denoised'
+		TAKE.commit()
+
+	_create_thumbnail(project, TAKE, db_versions,
+                      refresh_thumbnail = True,
+                      thumbnail_subprocess = True,
+                      start_time = st,
+                      verbosity = vrb,
+                      rotate = shot.rotate)
+	TAKE.commit()
 	return TAKE
 
 
@@ -432,12 +469,20 @@ logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
 if __name__=='__main__':
-	print sys.argv
+	print '-'*100
+	print 'SCRIPT',__file__
+	print 'ARGS  ',' '.join(sys.argv[1:])
+	print '-'*100
+
 	from qshot.sql.model import Take
-	projectname, takename = sys.argv[1:]
+	projectname, takename = sys.argv[1], sys.argv[2]
 	take = Take.find_one(Take.projectname==projectname,
 	                     Take.code==takename)
-	scan_convertdir(take)
+	if len(sys.argv) > 3:
+		scan_denoisedir(take)
+	else:
+		scan_convertdir(take)
+
 
 """
 from qshot.sql.model import Take
