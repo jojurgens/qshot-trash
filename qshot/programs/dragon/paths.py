@@ -121,6 +121,7 @@ def get_paths(projectname = '',
 
 	args['plate_dir']      = '{shot_dir}/plate/{layer}_t{takenum}/v001'.format(**args)
 	args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
+
 	# xsheet
 	args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
 	args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
@@ -209,6 +210,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 		name = code
 
 	return locals()
+
 if __name__=='__main__':
 	tpaths  = get_paths('solan2', 'q004.0', 'q004.0_s001.0',
 	                    layer='anim1',

@@ -117,10 +117,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('rotate',          '',         'int',         True,  {'columnGroup': 'Camera', 'align':'right', 'hidden':True}),
 		    ('image_quality',   '',         'str',         True,  {'columnGroup': 'Camera', 'hidden':True}),
 
-		    ('local_shoot',     '',         'bool',         DEV,  {'hidden':True}),
-		    ('moved',           '',         'bool',         DEV,  {'hidden':True}),
-		    ('machine',         '',         'str',          DEV,  {'hidden':False}),
-		    ('local_purged',    '',         'bool',          DEV,  {'hidden':False}),
+		    ('local_shoot',     '',         'bool',         True,  {'hidden':True}),
+		    ('moved',           '',         'bool',         True,  {'hidden':True}),
+		    ('machine',         '',         'str',          True,  {'hidden':False}),
+		    ('local_purged',    '',         'bool',         True,  {'hidden':False}),
 		    ('started',         '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
 		    ('finished',        '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
 

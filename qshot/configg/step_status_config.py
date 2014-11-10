@@ -36,7 +36,7 @@ CONFIG = _(
                       'shoot', 'conform','convert','clean','slap',],
 
     playable_steps_2 = _(
-        knutsen = ('layout', 'block', 'anim', 'sim', 'render', 'comp')),
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
 
     page = _(
         default = 'Shot',

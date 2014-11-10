@@ -276,7 +276,7 @@ def save(self, widget, key, value):
 	if self.setting_initial_values:
 		return
 	LOG(key)
-	#self.GRID.ENTITY_LIST2!!!! = self.initial_values
+	#self.GRID.ENTITY_LIST2 = self.initial_values
 	self.setCursor(Qt.BusyCursor)
 	self.GRID._on_data_edited(column = {'code':key},
 	                          rowdata = {

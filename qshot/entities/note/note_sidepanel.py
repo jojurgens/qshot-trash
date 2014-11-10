@@ -288,7 +288,6 @@ class NoteWidget(QtGui.QWidget):
 
 	def resizeEvent(self, event):
 		self.__debug('')
-		print 3
 		super(NoteWidget, self).resizeEvent(event)
 		if self.edit_area:
 			self.edit_area.gui.f_content.fitHeight()
@@ -427,7 +426,7 @@ class NoteGrid(grid.Grid):
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
 	def load(self, notes, select_row=True):
-		print 'Decrepated: NoteGrid.load'
+		print 'DEPRECATEd: NoteGrid.load'
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
 

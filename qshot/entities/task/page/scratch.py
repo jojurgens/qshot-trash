@@ -520,7 +520,7 @@ def _paint_days_remaining(self, painter, option, task, r):
 	painter.setPen(fontColor.toRgb())
 
 	painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
-		             Qt.AlignLeft | Qt.AlignTop, '%sd %s' % (value, what))
+		             Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
 
 
 def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):

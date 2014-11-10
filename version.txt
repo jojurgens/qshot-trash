@@ -20,13 +20,33 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Takes
   - move_takes__fix_version_paths
   - Extract cut in/out from take.xml
+  - Submit Nuke denoise
 * Added Activity table
 * Move takes to server
+* Add Comp Week filter
+* Fixed Knut's clear entitylist2 bug
+* Knutsen remove fx step
+* Solan schedule work on Sundays
+* Task summary painting
 * Raw 2 exr improvements. Standalone cr2 to dng/exr
 * Fixed 1 frame audio errror on Solan
 * Added Local Purged column to take page/tab
 * Move takes works. Fixed error when attempting to use Planned take for getting path
 * Added timing debug printing # REMOVED
+* take columns - started/finished
+* deprecate stupid typo
+* Shot details - fix loading thumbnail when selecting new seq (inject thumbnail issue) - merged 2.3.3-2x
+* Make sure the Show closed notes checkBox is visible. It was being hidden by showhide_all() when all notes are closed
+* Fix form disabled when closed is currently selected and adding new note (martina)
+* Bug Report: Fix stupid screengrab bug when launching standalone
+* Added conform_error status to editorial
+* Re-enabled extracting start/end frames from xsheet
+* Autoset shoot_week when scanning new takes. 
+* Fixed error when attempting to use Planned take for getting path
+* Take: local purged column
+* Reader: Deprecated old add_master_version() - no longer in use
+* Load ExploreTabs with _load_folder() method
+* DELETED old sql find
 
 api.find            - Fixed bug w magic argument when BinaryExpression is first argument to api.find()
 apps.convert_frames - Use global config to define Qhot version to load from the server (Qube etc)
