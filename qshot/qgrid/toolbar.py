@@ -343,9 +343,6 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
 
-		if not QCONFIG.VIEW_GROUPING and objectName=='setGrouping':
-			butt.hide()
-
 	buttons['setviewLayout_box'].setStyleSheet((
 		'border-left: 1px solid transparent; '
 		'border-right: 1px solid transparent; '

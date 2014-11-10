@@ -1,15 +1,33 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
-import qshot.loggers
+import qshot.loggers as loggers
 import qshot.config_tasks
 import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 
 
+
+class UsersPerStepThread(QtCore.QThread):
+	gotit = QtCore.pyqtSignal(dict)
+
+	def __init__(self, parent, entity_type, projectname):
+		super(UsersPerStepThread, self).__init__(parent)
+		self.entity_type = entity_type
+		self.projectname = projectname
+
+	def run(self):
+		import qshot.api.task as api_task
+		shit = api_task.get_user_task_count_by_step(self.entity_type,
+		                                            self.projectname,
+		                                            scoped_session=True)
+		print 'UsersPerStepThread', len(shit)
+		self.gotit.emit(shit)
+
+
 class TaskFilters(QtGui.QWidget):
-	__debug = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters').debug
-	__signal = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
+	__debug = loggers.register_logger('qgui.taskfilters.TaskFilters').debug
+	__signal = loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
 
 	taskfilters_changed = QtCore.pyqtSignal() # decrepating
 	signal_something_changed = QtCore.pyqtSignal(str, object)
@@ -33,50 +51,64 @@ class TaskFilters(QtGui.QWidget):
 		if not lazy:
 			self.build()
 
+	if CONFIG.LAZY_ARTIST_COMBOS:
+		def _get_things_from_db(self):
+			self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
+			self._userQueryThread.start()
+			self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
+			return []
 
-	def _get_things_from_db(self):
-		import qshot.api.task as api_task
-		shit = api_task.get_user_task_count_by_step(self.entity_type,
-		                                            self.projectname)
-		return shit
+		def _lazyLoad_userCombos(self, data):
+			for step, users in data.items():
+				if users and step in self.rows:
+					combo = self.rows[step].artist_combo
+					combo.add_items(data[step],
+					                display_key = 'shortname',
+					                first_empty=True)
+					combo.setEnabled(True)
+
+
+	else:
+		def _get_things_from_db(self):
+			import qshot.api.task as api_task
+			shit = api_task.get_user_task_count_by_step(self.entity_type,
+				                                        self.projectname)
+			return shit
+
 
 
 	def build(self):
 		self.__debug('')
+		#if not CONFIG.LAZY_ARTIST_COMBOS:
 		self.users_per_step = self._get_things_from_db()
-##		all_users = []
-##		for step_users in self.users_per_step.values():
-##			for usr in step_users:
-##				if usr['name'] not in [x['name'] for x in all_users]:
-##					all_users.append(usr)
-##		all_users = sorted(all_users, key=lambda x:x['name'])
-##
-##		row = TaskFilterRow(self, 'All', '', self.projectname,
-##			                users = all_users,
-##			                useBoringCombo = self.useBoringCombo)
-##		self.layout().addWidget(row)
-##		self.rows['all'] = row
 
 		for step in self.steps:
 			if self.projectname=='solan2' and step=='animatic':
 				continue
-			row = TaskFilterRow(self, 'Shot', step, self.projectname,
-			                    users = self.users_per_step[step],
-			                    useBoringCombo = self.useBoringCombo)
+			if CONFIG.LAZY_ARTIST_COMBOS:
+				row = TaskFilterRow(self, 'Shot', step, self.projectname,
+					                users = [],
+					                useBoringCombo = self.useBoringCombo)
+			else:
+				row = TaskFilterRow(self, 'Shot', step, self.projectname,
+					                users = self.users_per_step[step],
+					                useBoringCombo = self.useBoringCombo)
 			self.layout().addWidget(row)
 			self.rows[step] = row
 
 			row.task_filters_changed.connect(self._emit_changed)
 			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			self.matchOptions = MatchOptions(self)
-			self.layout().addWidget(self.matchOptions)
-			self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+		# add match options - all/any, is/is_not
+		self.matchOptions = MatchOptions(self)
+		self.layout().addWidget(self.matchOptions)
+		self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+
 
 	def set_values(self, step, user, status):
 		row = self.rows[step]
 		row.status_combo.setValues2(status)
+
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')
@@ -100,12 +132,10 @@ class TaskFilters(QtGui.QWidget):
 		self.__debug('')
 		values = []
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
-			comparision = self.matchOptions.combo_comparison.currentText()
-			comparision = ['is_not','is'][comparision=='Status is']
-		else:
-			comparision = 'is'
+		# all/any, is/is_not
+		operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
+		comparision = self.matchOptions.combo_comparison.currentText()
+		comparision = ['is_not','is'][comparision=='Status is']
 
 		conditions = []
 		for step, row in self.rows.items():
@@ -180,21 +210,20 @@ class TaskFilterRow(QtGui.QWidget):
 
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
-##		if step:
+
 		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
 		self.icon.setPixmap(img)
 		self.layout.addWidget(self.icon)
 
-##		if step:
 		self.label = QtGui.QLabel('%s '%step.capitalize())
-##		else:
-##			self.label = QtGui.QLabel('All')
 		self.label.setFixedSize(41, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 		self.layout.addWidget(self.label)
 
 		# task assignee combo
 		self.artist_combo = self._add_artist_combo(step)
+		if CONFIG.LAZY_ARTIST_COMBOS:
+			self.fill_user_combo(self.users)
 		self.layout.addWidget(self.artist_combo)
 
 		self.status_combo = self._add_status_combo(step)
@@ -204,28 +233,28 @@ class TaskFilterRow(QtGui.QWidget):
 			self.status_combo.finishedEditing.connect(
 			    lambda thing: self._on_something_selected('user', thing))
 
-		#enabled = len(self.users) > 0  # hmm, tasks with status but no users
-		#self.setEnabled(enabled)
-
 
 	def _add_status_combo(self, step):
 		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
 		statuses = statuses[:]
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			class Bobby:
-				def __init__(self, name):
-					self.name = name
-					self.code = name
-					self.icon = qicons2.arrow.thin_right_8
-					self.checkBox = False
-			if step not in ('xsheet','editorial','shoot','convert'):
-				statuses.insert(0, Bobby('Not started'))
-				statuses.insert(1, Bobby('Working'))
-				statuses.insert(2, Bobby('Approval'))
-				statuses.insert(3, Bobby('Not Final'))
-				statuses.insert(4, '')
+		class Bobby(object):
+			silly_billy = True
+			def __init__(self, name):
+				self.name = name
+				self.code = name
+				self.icon = qicons2.arrow.thin_right_8
+				self.checkable = False
+
+
+		if step not in ('xsheet','editorial','shoot','convert'):
+			statuses.insert(0, Bobby('Not started'))
+			statuses.insert(1, Bobby('Working'))
+			statuses.insert(2, Bobby('Approval'))
+			statuses.insert(3, Bobby('Working/Approval'))
+			statuses.insert(4, Bobby('Not Final'))
+			statuses.insert(5, '')
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -241,28 +270,50 @@ class TaskFilterRow(QtGui.QWidget):
 		combo.setEnabled(len(statuses)>0)
 		return combo
 
+	if CONFIG.LAZY_ARTIST_COMBOS:
+		def _add_artist_combo(self, step):
+			users = self.users
+			combo = widgets.ArtistCombo(self)
 
-	def _add_artist_combo(self, step):
-		users = self.users
-		if step=='breakdown':
-			users = []
-			for i in range(1,40):
-				day = 'Day %i' % i
-				users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
+			combo.setDisabled(True)
+			combo.setMinimumWidth(70)
+			combo.setMaxVisibleItems(40)
+			combo.setFocusPolicy(Qt.NoFocus)
 
-		combo = widgets.ArtistCombo(self, users)
-		combo.ARTISTS = self.users
+			combo.signal_combo_changed.connect(
+				lambda *x: self.task_filters_changed.emit())
+			combo.signal_combo_changed.connect(
+				lambda thing: self._on_something_selected('artist', thing))
+			return combo
 
-		combo.setEnabled(len(users)>0)
-		combo.setMinimumWidth(70)
-		combo.setMaxVisibleItems(40)
-		combo.setFocusPolicy(Qt.NoFocus)
+		def fill_user_combo(self, users):
+			self.artist_combo.add_items(users, display_key='shortname')
+			self.users = users
+			self.artist_combo.ARTISTS = users
+			self.artist_combo.setEnabled(len(users)>0)
+	else:
+		def _add_artist_combo(self, step):
+			users = self.users
+			if step=='breakdown':
+				users = []
+				for i in range(1,40):
+					day = 'Day %i' % i
+					users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
 
-		combo.signal_combo_changed.connect(
-		    lambda *x: self.task_filters_changed.emit())
-		combo.signal_combo_changed.connect(
-		    lambda thing: self._on_something_selected('artist', thing))
-		return combo
+			combo = widgets.ArtistCombo(self, users)
+			combo.ARTISTS = self.users
+
+			combo.setEnabled(len(users)>0)
+			combo.setMinimumWidth(70)
+			combo.setMaxVisibleItems(40)
+			combo.setFocusPolicy(Qt.NoFocus)
+
+			combo.signal_combo_changed.connect(
+				lambda *x: self.task_filters_changed.emit())
+			combo.signal_combo_changed.connect(
+				lambda thing: self._on_something_selected('artist', thing))
+			return combo
+
 
 	def _on_something_selected(self, what, thing):
 		self.signal_something_changed2.emit(what, self.step, thing)
@@ -295,8 +346,6 @@ class MatchOptions(QtGui.QWidget):
 		self.combo_comparison.addItem('Status is')
 		self.combo_comparison.addItem('Status is not')
 		self.horizontalLayout_2.addWidget(self.combo_comparison)
-##		spacerItem = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-##		self.horizontalLayout_2.addItem(spacerItem)
 
 		self.rb_match_all.setToolTip("Find shots matching ALL the selected statuses")
 		self.rb_match_all.setStatusTip("Find shots matching ALL the selected statuses")
@@ -310,9 +359,3 @@ class MatchOptions(QtGui.QWidget):
 		self.rb_match_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.rb_match_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
-
-if __name__ == '__main__':
-	from qshot.qgrid._dependencies.window2 import launch
-	launch(TaskFilters, None, entity_type='Shot', steps=None,
-	       projectname='pelle2', dark=True, useBoringCombo=True)
-	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()
