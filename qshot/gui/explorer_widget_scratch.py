@@ -9,6 +9,12 @@ DEBUG = register_logger(_LOGNAME).debug
 
 if 1:
 	def fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
+##		if 'Task' in daddy._WIDGETNAMEX:
+##			# hack hack hack 2014-11-11
+##			if what:
+##				self.WHAT_HACK_2 = what
+##			else:
+##				what = self.WHAT_HACK_2
 		if not what:
 			what = self.what
 			if not what:
@@ -139,7 +145,7 @@ if 1:
 ##				if not what or what=='shotdir':
 ##					what = 'shot_dir'
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
-	             projectpaths, change_shot, step, called_from)
+			                       projectpaths, change_shot, step, called_from)
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
 
@@ -167,8 +173,10 @@ if 1:
 		self.shotname    = shotname    or self.shotname
 
 		if step:# and not self.what:
-			if step in ('layout','block','anim','vfx','light'):
+			if step in ('layout','block','anim','vfx','sim'):
 				self.what = 'animdir'
+			elif step in ('light','render'):
+				self.what = 'lightdir'
 			elif step == 'comp':
 				self.what = 'compdir'
 			else:
@@ -249,7 +257,11 @@ if 1:
 			if not path.exists():
 				path = Path(FEATURE+'solan2_animatic2/footage/%s'%shotname)
 
-
+		# more and mor e hacking shit
+		if step=='sim':
+			path = self.projectpaths.get('animdir')+'/cache'
+		elif step=='vfx':
+			path = self.projectpaths.get('shotdir')+'/vfx'
 
 		tm2 = time.time()-tm
 		tm = time.time()
@@ -286,10 +298,31 @@ if 1:
 		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
-		#if what=='editorial':
-		path = paths[self.what]
-		if what=='output_comp':
-			path  = Path(path).parent
+		if step:
+			if step in ('animatic','editorial'):
+				path = paths['editorial_dir']
+			if step=='shoot':
+				path = paths['scene_dir']
+			if step=='xsheet':
+				path = paths['xsheet_dir']
+			if step == 'denoise':
+				path = paths['plate_dir']
+			if step in ('cleanup','comp'):
+				path = paths['comp_dir']
+		else:
+			#if what=='editorial':
+			what = self.what
+			if what=='shotdir':
+				what = 'shot_dir'
+			if what=='compdir':
+				what = 'comp_dir'
+			if what=='seqdir':
+				what = 'seq_dir'
+			if what=='editorial_sequence':
+				what = 'editorial_dir'
+			path = paths[what]
+			if what=='output_comp':
+				path  = Path(path).parent
 		return self.chdir(path)
 
 
