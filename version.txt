@@ -3,9 +3,13 @@ Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+2.3.4 - Oct 30
+* Fixed bug with going to output_comp folder in Explorer tab on Solan
+* Misc denoise suffering
+
 ================================================================================
 
-2.3.3 - Knutsen Only - Oct 30
+2.3.3 - Oct 30
 * Notes
   - Lots and lots of Notes bug fixes
   - Copy/Paste notes
@@ -39,7 +43,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Bug Report: Fix stupid screengrab bug when launching standalone
 * Added conform_error status to editorial
 * Re-enabled extracting start/end frames from xsheet
-* Autoset shoot_week when scanning new takes. 
+* Autoset shoot_week when scanning new takes.
 * Fixed error when attempting to use Planned take for getting path
 * Take: local purged column
 * Reader: Deprecated old add_master_version() - no longer in use

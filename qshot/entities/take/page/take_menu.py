@@ -81,10 +81,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		ids = []
 		for slected in self.selected:
 			take = slected.sourcedata
-			job = denoise.submit_denoise(take)
-			ids.append(str(job['id']))
+			jobs = denoise.submit(take)
+			ids.extend(map(str, jobs))
 		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
-		                              'Submitted Qube job(s) %s' % ', '.join(ids),
+		                              'Submitted %i Qube job(s) %s'\
+		                              % (len(ids), ', '.join(ids)),
 							  QtGui.QMessageBox.Ok)
 
 	def rv_compare(self, *x):
