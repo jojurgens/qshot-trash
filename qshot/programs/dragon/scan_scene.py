@@ -365,12 +365,13 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 		TAKE.status = 'Denoised'
 		TAKE.commit()
 
+	# never rotate denoise thumbnail
 	_create_thumbnail(project, TAKE, db_versions,
                       refresh_thumbnail = True,
                       thumbnail_subprocess = True,
                       start_time = st,
                       verbosity = vrb,
-                      rotate = shot.rotate)
+                      rotate = 0)
 	TAKE.commit()
 	return TAKE
 
@@ -425,6 +426,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 		for v in db_versions_new:
 			v.add_to_session()
 		db_versions_new[0].commit()
+	for v in db_versions:
+		v.rotate = 0
 
 	return db_versions
 

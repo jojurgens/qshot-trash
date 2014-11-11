@@ -165,6 +165,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.projectpaths = None
 		self.entities = None
 		self.WHAT_HACK = None
+		self.WHAT_HACK_2 = None # solan tasks hack
 
 
 		# jj: make valid_types optional
@@ -275,10 +276,17 @@ class ExplorerWidget(QtGui.QWidget):
 					self.__debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
-				else:
-					self.__debug('setChecked shotdir button')
-					self.toolbar.buttons['shotdir'].setChecked(True)
-					self.what = 'shotdir'
+##				else:
+##					step =  kwargs.get('step')
+##					if step == 'light':
+##						self.__debug('setChecked light step button')
+##						self.toolbar.buttons['lightdir'].setChecked(True)
+##						self.what = 'light'
+##					if step == 'sim':
+##						self.__debug('setChecked sim step button')
+##						self.toolbar.buttons['animdir'].setChecked(True)
+##						self.what = 'animdir'
+##						what = 'animdir'
 
 		if CONFIG.debug['reload_exploretab']:
 			reload(scratch)#

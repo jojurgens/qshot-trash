@@ -29,12 +29,82 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
+		data = self.first.sourcedata
+		if data['link_type']=='Shot' and data['projectname']=='solan2':
+			step = data['step']
+			if data['step'] in ('comp','cleanup'):
+				import qshot.programs.dragon.paths as take_paths
+				data = data.copy()
+				data['shotname'] = data['code'][:13]
+				data['seqname'] = data['code'][:6]
+				paths = take_paths.get_paths(**data)
+				if paths['comp_dir'].exists():
+					comp_files = [f for f in paths['comp_dir'].files('*.nk') if 'cleanup' not in f]
+				else:
+					comp_files = []
+
+				if comp_files:
+					self.makeAction("Launch Nuke Comp",
+				                    lambda *x: comp_files[-1].startfile(),
+				                    icon = qicons2.apps.nuke)
+				else:
+					self.makeAction("Create Nuke Comp",
+				                    lambda *x: self.solan_create_compshit('comp', data, paths),
+				                    icon = qicons2.apps.nuke)
+
+				self.addSeparator()
+				self.makeAction("Open Comp Folder",
+					            lambda *x: self.solan_nukeshit('open_compdir', data, paths),
+					            icon = qicons2.folders.folder_nuke)
+				self.makeAction("Open Comp Output",
+					            lambda *x: self.solan_nukeshit('open_comp_outdir', data, paths),
+					            icon = qicons2.folders.folder_imseq)
+				self.makeAction("Open Plate Folder",
+					            lambda *x: self.solan_nukeshit('open_platedir', data, paths),
+					            icon = qicons2.folders.folder_imseq)
+				self.makeAction("Open Take Folder",
+					            lambda *x: self.solan_nukeshit('open_takedir', data, paths),
+					            icon = qicons2.apps.dragon_framefolder_16)
+				self.addSeparator()
 		if not self.parent_is_subtab():
-			if self.first.sourcedata['link_type'] == 'Shot':
+			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
 					            self.jump_to_shotlist,
 					            icon = qicons2.arrow.thin_right_12)
 		self.addSeparator()
+
+	def solan_create_compshit(self, what, data, paths):
+		from qshot import Path
+		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template _v0*.nk')
+		target = paths['comp_dir'] / data['shotname']+'_comp_v001.nk'
+		templates[-1].copy(target)
+		target.startfile()
+
+	def solan_nukeshit(self, what, task, paths):
+		def open_dir(path):
+			if not path.exists():
+				reply = QtGui.QMessageBox.question(self.parent(),
+				                    'Folder Missing',
+				                    'The folder %s could does not exist. Do you want to create it?'%path,
+				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                    QtGui.QMessageBox.No)
+				if reply==QtGui.QMessageBox.Yes:
+					path.mkdir()
+				else:
+					return
+
+			path.startfile()
+		if what=='open_compdir':
+			open_dir(paths['comp_dir'])
+		elif what=='open_comp_outdir':
+			open_dir(paths['output_comp_root'])
+		elif what=='open_platedir':
+			open_dir(paths['plate_dir'].parent.parent)
+		elif what=='open_takedir':
+			open_dir(paths['scene_dir'])
+		else:
+			raise ArithmeticError(what)
+
 
 	def jump_to_shotlist(self, *x):
 		import qshot.sql.helpers as sqh

@@ -32,8 +32,9 @@ del(_t)
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, 'denoise','fx', VFX,'comp',
-                      'shoot', 'conform','convert','clean','slap',],
+                      'layout','block','anim','sim','light','render',CLEAN,
+                      'denoise', 'resize','fx', VFX,'comp',
+                      'shoot', 'clean','slap',],
 
     playable_steps_2 = _(
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
@@ -103,7 +104,8 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'convert', 'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
+                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'resize', 'denoise',
+                        'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -235,11 +237,12 @@ def get_step_icon(step): # deprecate this
 	    'animatic2': qicons2.qshot.cut,
 	    'animatic3': qicons2.qshot.cut,
 
-	    'xsheet': qicons2.qshot.xsheet,
-	    'editorial': qicons2.qshot.cut,
-	    'shoot':  qicons2.film.camera_negative,
-	    'convert': qicons2.qshot.processing,
-	    'resize': qicons2.qshot.processing,
+	    'xsheet':   qicons2.qshot.xsheet,
+	    'editorial':qicons2.qshot.cut,
+	    'shoot':    qicons2.film.camera_negative,
+	    'convert':  qicons2.qshot.processing,
+	    'resize':   qicons2.qshot.processing,
+	    'denoise':  qicons2.qshot.processing,
 	    'layout': qicons2.tasks.layout_12,
 	    'block':  qicons2.tasks.block_12,
 	    'anim':   qicons2.tasks.anim_12,

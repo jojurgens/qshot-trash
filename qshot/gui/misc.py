@@ -39,6 +39,25 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	print command
 	bat.startfile()
 
+##	if project == 'solan2':
+##		shots = [row.sourcedata for row in rows]
+##		#from qshot.api.find import fancyfind
+##		shot_ids = [s['id'] for s in shots]
+##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
+##		from qshot.sql.model import Shot
+##		shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
+##		pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
+##		import qshot.programs.dragon.scan_scene as scan
+##		command = []
+##		for shot in shot_records:
+##			for take in shot.takes:
+##				print 'SCAN', take
+##				scan.scan_denoisedir(take)
+##
+##			#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
+##			#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
+
+
 
 def history_go(self, where): # self.history_current, self.history = -1,[]
 	if (self.history_current, where) == (-1, 1):
