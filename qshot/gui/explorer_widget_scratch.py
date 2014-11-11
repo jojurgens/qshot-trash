@@ -287,9 +287,10 @@ if 1:
 		                                              seqname=seqname,
 		                                              shotname=shotname)
 		#if what=='editorial':
-		return self.chdir(paths[self.what])
-
-		return False
+		path = paths[self.what]
+		if what=='output_comp':
+			path  = Path(path).parent
+		return self.chdir(path)
 
 
 def set_button_visibility(self, entity_type):
