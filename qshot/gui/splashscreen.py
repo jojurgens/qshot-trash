@@ -48,32 +48,32 @@ else:
 
 			self.__info(message+' - '+time_passed)
 
-##		def paintEvent(self, event):
-##			super(Splash, self).paintEvent(event)
-##			painter = QtGui.QPainter(self)
-##			painter.setRenderHint( painter.Antialiasing )
-##			pen = QtGui.QPen(QtGui.QColor(252,252,252))
-##			painter.setPen(pen)
-##
-##			font = QtGui.QFont('Arial')
-##
-##			painter.setFont(font)
-##
-##			r = self.rect()
-##			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-##			#painter.drawText(x + w - 50, y + h -15,  45, 15,
-##		    #                 Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
-##			painter.end()
+		def paintEvent(self, event):
+			super(Splash, self).paintEvent(event)
+			painter = QtGui.QPainter(self)
+			painter.setRenderHint( painter.Antialiasing )
+			pen = QtGui.QPen(QtGui.QColor(252,252,252))
+			painter.setPen(pen)
+
+			font = QtGui.QFont('Arial')
+
+			painter.setFont(font)
+
+			r = self.rect()
+			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+			painter.drawText(x + w - 50, y + h -15,  45, 15,
+		                     Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
+			painter.end()
 
 		def hideEvent(self, event):
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
 
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_234a.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_234a.jpg")
-	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_234a.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_234a.jpg")
+	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
+	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 
