@@ -1,6 +1,3 @@
-shot = 'q092.0_s027.0'
-
-#------------------------------------------------------------------------------------
 import nuke
 from qshot import Path
 import qshot.api.find as api_find
@@ -16,14 +13,15 @@ def load_comp():
     paths  = take_paths.get_paths(**take) # sorted(paths.keys())
     plate_path = paths['plate_dir'] / paths['plate_name']
 
+    ok = []
     qreads = dict((n['q_layer'].value(), n) for n in nuke.allNodes('qRead2'))
     for take in takes.data:
         paths  = take_paths.get_paths(**take) # sorted(paths.keys())
         qread = qreads[take['layer']]
         path = paths['plate_dir'] / paths['plate_name']
-        print take['code']
-        print str(qread)
-        print path
+        ok.append('%s: %s\n(%s)' % (qread.name(), take['code'], path))
+        print ok[-1]
+
         qread['file'].setValue(path.replace('%s','exr'))
         qread['proxy'].setValue(path.replace('%s','exr'))
         qread['first'].setValue(1)
@@ -34,6 +32,13 @@ def load_comp():
 
     qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
     qWrite_jpeg = [n for n in nuke.allNodes() if n.name()=='qWrite_jpeg']
-    output = (paths['output_comp']%1)+'/'+shot+'_comp_v001.####.'
+    output = (paths['output_comp']%1)+'/'+shotname+'_comp_v001.####.'
     qWrite_master[0]['file'].setValue(output+'dpx')
     qWrite_jpeg[0]['file'].setValue(output+'jpeg')
+
+    if ok:
+        message = 'Loaded footage for %i take%s:\n\n' % (len(ok),['','s'][len(ok)>1])
+        message += '\n\n'.join(ok)
+    else:
+        message = 'No takes found'
+    nuke.message(message)

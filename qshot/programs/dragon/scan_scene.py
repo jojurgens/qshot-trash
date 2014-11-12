@@ -29,8 +29,9 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
-def _log1(level, text, verbosity, start_time=0):
-	_log('qshot/scan_take', level, text, verbosity, start_time)
+def _log1(level, text, verbosity, start_time=0, housekeeping=False):
+	return
+	#_log('qshot/scan_take', level, text, verbosity, start_time)
 
 
 def find_takes(shots):
@@ -49,9 +50,15 @@ def find_takes(shots):
 					scan_takedir(takedata)
 
 
-def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False,
-                 database_records=None, thumbnail_subprocess=True):
+def scan_takedir(takedata,
+                 refresh_thumbnail=False,
+                 commit=True,
+                 start_time=0,
+                 verbosity=3,
+                 local_shoot=None,
+                 database_records=None,
+                 thumbnail_subprocess=True,
+                 housekeeping=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -74,7 +81,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 ##			TAKE.path_base = paths['take_dir']
 ##		else:
 ##		TAKE.path_base = takedata['takedir']
-	_log1(1, 'Updating take: '%TAKE, vrb, st)
+	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
@@ -112,16 +119,23 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		if not files_fullres:
 			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	"""
-	used when housekeeping
+	if TAKE.length_real and not files_fullres:
+		# probably local shooting folder offline
+		return
+
+
+	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
+		refresh_thumbnail = len(files_fullres) > 1
 	if 'length_xsheet' not in DATA:
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
-	return
-	"""
+
+##	if housekeeping:
+##		return
+
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
@@ -139,7 +153,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 			except:
 				DATA['status'] = status
 		try:
-			if shot.shoot_week in (0,666,None):
+			if shot.shoot_week in (0,666,None) and DATA['length_real']:
 				import qshot.programs.dragon.schedule_weeks as weeks
 				shot.shoot_week = weeks.CURRENT_WEEK
 		except:

@@ -40,7 +40,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				data['seqname'] = data['code'][:6]
 				paths = take_paths.get_paths(**data)
 				if paths['comp_dir'].exists():
-					comp_files = [f for f in paths['comp_dir'].files('*.nk') if 'cleanup' not in f]
+					comp_files = [f for f in paths['comp_dir'].files('*.nk') \
+					              if 'cleanup' not in f and 'carl' not in f.lower() and 'eva' not in f.lower()]
 				else:
 					comp_files = []
 
@@ -76,7 +77,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def solan_create_compshit(self, what, data, paths):
 		from qshot import Path
-		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template _v0*.nk')
+		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
 		target = paths['comp_dir'] / data['shotname']+'_comp_v001.nk'
 		templates[-1].copy(target)
 		target.startfile()
