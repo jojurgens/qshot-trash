@@ -4,6 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+from qshot import Path
 import qshot.entities.user.find as find
 import qshot.qgrid.menus
 import qshot.entities.asset.asset_menus as asset_menus
@@ -47,7 +48,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 				if comp_files:
 					self.makeAction("Launch Nuke Comp",
-				                    lambda *x: comp_files[-1].startfile(),
+					                lambda *x: self.solan_nukeshit('open_nukecomp', None, comp_files[-1]),
 				                    icon = qicons2.apps.nuke)
 				else:
 					self.makeAction("Create Nuke Comp",
@@ -80,7 +81,34 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
 		target = paths['comp_dir'] / data['shotname']+'_comp_v001.nk'
 		templates[-1].copy(target)
-		target.startfile()
+		self._launch_nukecomp(target)
+		target.touch()
+
+	def _launch_nukecomp(self, path):
+		#bat = Path().tempfile(suffix='.bat')
+		path.startfile()
+##		#import subprocess
+##		#self.subprocess = subprocess.Popen(cmd)
+##		cmd = """
+##	        set NUKE_PATH=S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke
+##	        set FOUNDRY_LICENSE_FILE=\\qlicense\license\foundry_client.lic
+##	        "C:\qvisten_pipeline\programfiles\Nuke8\Nuke8.0.exe" %s
+##	        C:\Windows\SysWOW64\Robocopy.exe "\\qfile01\pipeline\pipeline\programfiles\applications\Nuke8.0v6" "C:\qvisten_pipeline\programfiles\Nuke8" /E /DCOPY:T /xo /purge
+##	        """ % path
+##		print cmd
+##		print bat.str
+##		bat.write(cmd.replace('\t',''))
+##		# C:\Windows\SysWOW64\Robocopy.exe "\\qfile01\pipeline\pipeline\programfiles\applications\Nuke8.0v6" "C:\qvisten_pipeline\programfiles\Nuke8" /E /DCOPY:T /xo /purge
+##		#
+##
+##		BAT = True
+##		if BAT:
+##			bat.startfile()
+##		else:
+##			import subprocess
+##			cmd = '%s %s' % (r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat',
+##				             path)
+##			self.subprocess = subprocess.Popen(cmd)
 
 	def solan_nukeshit(self, what, task, paths):
 		def open_dir(path):
@@ -94,9 +122,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					path.mkdir()
 				else:
 					return
-
 			path.startfile()
-		if what=='open_compdir':
+
+		if what=='open_nukecomp':
+			self._launch_nukecomp(paths)
+		elif what=='open_compdir':
 			open_dir(paths['comp_dir'])
 		elif what=='open_comp_outdir':
 			open_dir(paths['output_comp_root'])
