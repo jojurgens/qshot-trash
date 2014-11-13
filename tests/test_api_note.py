@@ -97,8 +97,8 @@ class test_Api_Note(unittest.TestCase):
 ##		note2
 """
 
-def _run():
+def run():
 	run_test(test_Api_Note)
 
 if __name__=='__main__':
-	_run()
+	run()

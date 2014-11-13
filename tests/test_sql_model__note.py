@@ -29,8 +29,8 @@ class test_Model_Note(unittest.TestCase):
 		except:
 			pass
 
-def _run():
+def run():
 	run_test(test_Model_Note)
 
 if __name__=='__main__':
-	_run()
+	run()

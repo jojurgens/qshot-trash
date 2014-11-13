@@ -5,7 +5,7 @@ import unittest
 import doctest
 import os, sys
 from random import randint
-from _testlib import raises, run_test
+from qshot.lib.helpers import raises, run_test
 from qshot.lib.qpath import Path, PathStr
 testfiles = Path.gettempdir()
 
@@ -654,11 +654,11 @@ class test_WalkList(unittest.TestCase):
 		assert Path().listdir(['*a*jpg','b*jpg'], fast=True)  == [u'/a.jpg', u'/b.jpg']
 		assert Path().listdir(['*a*jpg','b*jpg', '*a*exr','b*exr'], fast=True) ==[u'/a.exr', u'/a.jpg', u'/b.exr', u'/b.jpg']
 
-def run(cls):
+def run_test(cls):
 	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
 	unittest.TextTestRunner(verbosity=3).run(suite)
 
-def main(cover):
+def run(cover=False):
 	if cover:
 		import coverage
 		cov_dir = Path(__file__).parent / 'coverage/test_data'
@@ -667,13 +667,13 @@ def main(cover):
 		cov = coverage.coverage()
 		cov.start()
 
-	import qpath
+	from qshot.lib import qpath
 	#doctest.testmod(m=qpath, verbose=False)
 
-	run(test_PathStr)
-	run(test_TempFiles)
-	run(test_path)
-	run(test_WalkList)
+	run_test(test_PathStr)
+	run_test(test_TempFiles)
+	run_test(test_path)
+	run_test(test_WalkList)
 
 	if cover:
 		cov.stop()

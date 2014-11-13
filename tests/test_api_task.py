@@ -125,7 +125,7 @@ class test_Api_Task(unittest.TestCase):
 
 
 
-def _run(coverage=False):
+def run(coverage=False):
 	if coverage:
 		from qshot import Path
 		import coverage
@@ -147,4 +147,4 @@ def _run(coverage=False):
 
 
 if __name__=='__main__':
-	_run(1)
+	run(coverage=False)

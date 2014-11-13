@@ -74,8 +74,8 @@ class test_Api_Asset(unittest.TestCase):
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
 
 
-def _run():
+def run():
 	run_test(test_Api_Asset)
 
 if __name__=='__main__':
-	_run()
+	run()
