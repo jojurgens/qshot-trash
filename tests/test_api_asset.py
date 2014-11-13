@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import unittest
+import database_config
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
@@ -9,11 +10,12 @@ import qshot.api.asset as api_asset
 from qshot.lib.helpers import assert_raises, run_test
 
 class test_Api_Asset(unittest.TestCase):
-	def test_MYSQL_assets_w_same_code(self):
-		#if not database_config.mysql_test_database:
-		print 'Abort; using production database'
-		return
 
+	def test_MYSQL_assets_w_same_code(self):
+		"""Assert that we can't create multiple assets on same project with same code"""
+		if not database_config.mysql_test_database:
+			print 'Abort; using production database'
+			return
 		events.NO_EVENTS2 = True
 		prj = m.Project('a')
 		prj.add_to_session()
@@ -30,16 +32,47 @@ class test_Api_Asset(unittest.TestCase):
 		raise Exception('Shoulda raised')
 
 
-	def _test_AssetCache(self):
+	def test_AssetCache(self): # unittest 237239
+		"""Silly test, just test that it doesn't fail"""
+		from qshot.api.asset import AssetCache
 		c = AssetCache()
+		projectA, projectB = m.Project('prjA'),m.Project('prjB')
+		def ass(project, code, subtype=None, description=None):
+			a = m.Asset(code,
+			            project=project,
+			            subtype=subtype,
+			            description=description)
+			a.add_to_session()
+			return a
+		projectA.assets = [ass(projectA, 'a1','x'),
+		                   ass(projectA, 'a2','y'),
+		                   ass(projectA, 'a3','z')]
+		projectB.assets = [ass(projectB, 'b1',None,'x'),
+		                   ass(projectB, 'b2',None,'y'),
+		                   ass(projectB, 'b3',None,'z')]
+		projectA.assets[0].technique = 'pinscreen'
+		projectA.assets[1].technique = 'pinscreen'
+		projectB.assets[1].technique = 'knitting'
+		projectA.commit()
+
 		get_projects_with_subtypes = c.get_projects_with_subtypes()
+		assert get_projects_with_subtypes == ['prjA']
+
 		get_projects_with_descriptions = c.get_projects_with_descriptions()
+		assert get_projects_with_descriptions == ['prjB']
+
 		get_subtypes = c.get_subtypes()
+		assert get_subtypes == ['x', 'y', 'z']
+
 		get_techniques = c.get_techniques()
-		try:
-			get_assets = c.get_assets('big_buck_bunny')
-		except:
-			print 'get_assets still rasing'
+		assert get_techniques == ['knitting', 'pinscreen']
+
+		projectA_assets = c.get_assets_in_project('prjA')
+		projectB_assets = c.get_assets_in_project('prjB')
+
+		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
+		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
+
 
 def _run():
 	run_test(test_Api_Asset)
