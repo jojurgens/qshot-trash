@@ -25,7 +25,7 @@ UUID = str(uuid.uuid1())
 
 CHUNKS = 10
 
-def submit_denoise(take, paths):
+def submit_denoise(take, paths, exposure=1):
 	range_str = '1-%i' % take['length_real']
 	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nukefile = 'N:/solan2/footage/templates/solan2_denoise_template_v001.nk'
@@ -39,12 +39,14 @@ def submit_denoise(take, paths):
 	cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
+	jobname = str('solan2: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
+
 	args = {
-		    'name': str('solan2: denoise %s (nuke, %s)' % (take['code'],USERNAME)),
+		    'name':           jobname,
 		    'agenda':         qb.genchunks(CHUNKS, range_str),
-##		    'agenda_timeout': 60,
-##		    'retrysubjob':     5,
-##		    'retrywork':       5,
+		    'agenda_timeout': 60,
+		    'retrysubjob':     5,
+		    'retrywork':       5,
 		    'cpus':            5,
 		    'prototype':      'cmdrange',
 		    'priority':       35,
@@ -77,7 +79,8 @@ def submit_denoise(take, paths):
 	return qb.submit(args)[0]
 
 
-def submit_movie(take_name, exr_path, movie_path, audio, audio_offset, dependency=None):
+def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
+                 dependency=None, exposure=1):
 	audio_string = ''
 	if audio:
 		audio_string = ' %s -ao %s ' % (audio, audio_offset)
@@ -86,22 +89,24 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset, dependenc
 		         r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  '
 	             '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
 		         r'-o "{movie_path}"').format(**locals())
-	print RVIO_MOV
+	print 'rvio command:\n%s\n' % RVIO_MOV
 	Path(movie_path).parent.mkdir()
+
+	jobname = str('solan2: denoise %s_x%s (rvio, %s)' % (take['code'],exposure, USERNAME))
 	args = {
-	    'name': str('solan2: denoise %s (rvio, %s)' % (take_name,USERNAME)),
-		'cpus': 1,
-##	    'agenda_timeout': 60,
-##	    'retrysubjob':    5,
-##	    'retrywork':      5,
+	    'name':           jobname,
+		'cpus':           1,
+	    'agenda_timeout': 120,
+	    'retrysubjob':    5,
+	    'retrywork':      5,
 		'prototype':      'cmdline',
 	    'priority':       30,
 	    'groups':         'sm',
 	    'label':          UUID,
 	    'prod_show':      'solan2',
 		'reservations':  'host.processors=1+,global.rvio=1',
-	    'package': { 'cmdline': str(RVIO_MOV),
-	                 '-v': 1,  # verbose
+	    'package': {'cmdline': str(RVIO_MOV),
+	                '-v': 1,  # verbose
 		            'executable':        'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe',
 		            'rangeExecution':    'individual',
 		            'simpleCmdType':     'RV (rvio)',
@@ -114,17 +119,18 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset, dependenc
 	return qb.submit(args)[0]
 
 
-def submit_qshot(projectname, take_name, step='denoise', dependencies=None):
+def submit_qshot(projectname, take_name, step='denoise', dependencies=None, exposure=1):
 	uuid = UUID
 	cmdline = (qshot.QSHOT_SERVER + "qshot/programs/dragon/scan_scene.py "
 	           '{projectname} {take_name} denoise {uuid}').format(**locals())
+	jobname = str('solan2: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
 
 	args = {
-	    'name': str('solan2: denoise %s (qshot, %s)' % (take_name,USERNAME)),
+	    'name':          jobname,
 		'cpus': 1,
-##	    'agenda_timeout': 60,
-##	    'retrysubjob':    5,
-##	    'retrywork':      5,
+	    'agenda_timeout': 120,
+	    'retrysubjob':    5,
+	    'retrywork':      5,
 		'prototype':     'cmdline',
 	    'priority':       20,
 	    'groups':         'sm',
@@ -143,41 +149,46 @@ def submit_qshot(projectname, take_name, step='denoise', dependencies=None):
 	return qb.submit(args)[0]
 
 
-def submit(take, nuke=True, rvio=True, qshot=True, exposures=False):
-	paths = take_paths.get_paths(**take)
-	movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
-	audio = take['shots'][0]['audio']
-	audio_offset = take['shots'][0]['audio_offset'] or 0
-	audio_offset = audio_offset / -24
-	exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
-
-##	if paths['plate_dir'].exists():
-##		print 'EXISTS',paths['plate_dir']
-##		nuke = False
-##		#if Path(movie_path).exists():
-##		#	rvio = False
-
+def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
+	exposures = exposures or [2]
 	jobs = []
-	if nuke:
-		job_nuke = submit_denoise(take, paths)
-		jobs.append(job_nuke['id'])
-		if rvio and 'anim1' in take['code']:
-			job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
-			                         audio, audio_offset, job_nuke['id'])
-			jobs.append(job_rvio['id'])
-		if qshot:
-			job_qshot = submit_qshot('solan2', take['code'],
-			                         dependencies=job_nuke['id'])
-			jobs.append(job_qshot['id'])
-	else:
-		if rvio and 'anim1' in take['code']:
-			job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
-			                         audio, audio_offset)
-			jobs.append(job_rvio['id'])
-		if qshot:
-			job_qshot = submit_qshot('solan2', take['code'])
-			jobs.append(job_qshot['id'])
+	for exposure in exposures:
+		##	if paths['plate_dir'].exists():
+		##		print 'EXISTS',paths['plate_dir']
+		##		nuke = False
+		##		#if Path(movie_path).exists():
+		##		#	rvio = False
+		args = take.copy()
+		args['exposure_num'] = exposure
+		paths = take_paths.get_paths(**args)
+		movie_path = paths['editorial_dir'] / 'shots/comp/%s_comp.mov' % paths['shotname']
+		audio = take['shots'][0]['audio']
+		audio_offset = take['shots'][0]['audio_offset'] or 0
+		audio_offset = audio_offset / -24
+		exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
 
+		if nuke:
+			job_nuke = submit_denoise(take, paths, exposure=exposure)
+			jobs.append(job_nuke['id'])
+
+			if rvio and exposure == 1 and 'anim1' in take['code']:
+				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
+					                     audio, audio_offset, job_nuke['id'])
+				jobs.append(job_rvio['id'])
+			if qshot:
+				job_qshot = submit_qshot('solan2', take['code'],
+					                     dependencies=job_nuke['id'],
+				                         exposure=exposure)
+				jobs.append(job_qshot['id'])
+		else:
+			if rvio and exposure == 1 and 'anim1' in take['code']:
+				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
+					                     audio, audio_offset)
+				jobs.append(job_rvio['id'])
+			if qshot:
+				job_qshot = submit_qshot('solan2', take['code'],
+				                         exposure=exposure)
+				jobs.append(job_qshot['id'])
 	return jobs
 
 
