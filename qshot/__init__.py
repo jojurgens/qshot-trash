@@ -226,6 +226,15 @@ def get_environment():
 	return message
 
 
+USER_SIGNATURES = {
+	'even':   'eho',
+	'alvaro': 'alv',
+	'kevin':  'ks',
+	'steven': 'sel',
+	'heidi':  'hei',
+	'marius.j': 'mj',
+	'martin':  'mask'
+}
 class LoggedInUser(object):
 	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 	if _USERNAME=='joju':
@@ -248,12 +257,17 @@ class LoggedInUser(object):
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
+	def _get_signature(cls):
+		shortname = cls._USER.shortname.lower()
+		return USER_SIGNATURES.get(shortname, shortname)
+	_get_signature=classmethod(_get_signature)
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
 	name = _ClassProperty(_get_username, None)
 	user = _ClassProperty(_get_user, None)
+	signature = _ClassProperty(_get_signature, None)
 
 	@classmethod
 	def set_user(cls, user):
