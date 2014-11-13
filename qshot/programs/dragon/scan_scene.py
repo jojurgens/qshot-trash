@@ -123,7 +123,6 @@ def scan_takedir(takedata,
 		# probably local shooting folder offline
 		return
 
-
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
@@ -132,9 +131,6 @@ def scan_takedir(takedata,
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
-
-##	if housekeeping:
-##		return
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -159,7 +155,7 @@ def scan_takedir(takedata,
 		except:
 			pass
 
-	_log_dict(2, DATA, vrb)
+##	_log_dict(2, DATA, vrb)
 
 	# Update take record
 	api_take.update(TAKE, commit=False, **DATA)
@@ -174,8 +170,8 @@ def scan_takedir(takedata,
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
-		print '#1 db versions', db_versions
-		print '#2 db refresh_thumbnail', refresh_thumbnail
+##		print '#1 db versions', db_versions
+##		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if db_versions:
 ##			thumb = db_versions[0].thumbnail
 ##			thumb['source_out'] = -100
@@ -191,7 +187,7 @@ def scan_takedir(takedata,
 						refresh_thumbnail = True
 			except Exception as err:
 				print 'maybe refresh thumbnails', err
-			print '#4 refresh_thumbnail', refresh_thumbnail
+##			print '#4 refresh_thumbnail', refresh_thumbnail
 			if refresh_thumbnail is True:
 				"""
 				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
@@ -204,8 +200,8 @@ def scan_takedir(takedata,
 
 	try:
 		import qshot.sql.helpers as sqh
-		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
-		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
+		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
+		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
 	except:
 		pass
 	return TAKE
@@ -466,7 +462,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            shot = shot,
 	            take = TAKE,
 	            commit=False)
-	_log_dict(2, args, verbosity)
+##	_log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:
@@ -482,13 +478,31 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	if step!='shoot':
 		for v in db_versions:
 			v.rotate = 0
+	very_cheap_exposure_hack(db_versions)
 	return db_versions
+
+
+def very_cheap_exposure_hack(db_versions):
+	changed = False
+	for v in db_versions:
+		frame = v.pathXX() % v.source_in
+		exposures = []
+		for i in range(16):
+			if Path(frame.replace('X1','X%i'%(i+1))).exists():
+				exposures.append(i+1)
+		renderpasses_string = 'X'+',X'.join(map(str, exposures))
+		if v._render_passes != renderpasses_string:
+			v._render_passes = renderpasses_string
+			changed = True
+	if changed:
+		db_versions[0].commit()
 
 
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
+	return
 
 ##	#thumbnail = db_versions[0].thumbnail
 ##	# hacky: create thumbnails for each second shot
