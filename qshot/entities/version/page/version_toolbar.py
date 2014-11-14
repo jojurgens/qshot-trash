@@ -1,6 +1,4 @@
-#from qshot.qt.widgets import busySpinner
-#from qshot.lib.qpath import Path
-#from qshot.gui.toolbar import *
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -9,6 +7,7 @@ import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as entity_widgets
 import qshot.config as qshconfig
 import qshot.config_tasks as config_tasks
+import qshot.gui.widgetss.statusCombo
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -20,7 +19,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
 	export        = QtCore.pyqtSignal()
-	toolbar_step_selected = QtCore.pyqtSignal()
+	signal_toolbar_step_selected = QtCore.pyqtSignal(list)
 	#set_playback_option = QtCore.pyqtSignal(str, str)
 
 	_steps = config_tasks.Steps()
@@ -28,76 +27,66 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
-##		self._show_step_buttons = show_step_buttons
-
 	def add_items(self):
 		self.__debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.add_playback_menu()
-		#self.add_play_selected_button(None, self.mainLayout, label='')
-		#self.add_play_options_button(None, self.mainLayout, label='')
 
-##		if kwargs.get('show_step_buttons'):
-##			#tb3.add_spacer(self.mainLayout, 20, 1, False)
-##			self.addWidget(QtGui.QLabel(' '))
-##			butt = QtGui.QPushButton('Playback...')
-##			#butt.setIcon(qicons.film.playback_config.getQIcon())
-##			self.addWidget(butt)
-##			self.addWidget(QtGui.QLabel('  '))
-##			self.addWidget(QtGui.QLabel('   Steps: '))
-##			self.step_buttons = self.add_step_buttons()
-##			self.addWidget(QtGui.QLabel(' '))
-##			self.addWidget(QtGui.QPushButton('Filter...'))
+		if self.config_page['is_subtab']:
+			self.addWidget(QtGui.QLabel('   Filter Step: '))
+			self.stepCombo = self.addStepCombo()
+		else:
+			self.stepCombo = None
 
 		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 
-	def add_step_buttons(self):
+	def addStepCombo(self):
 		self.__debug('')
-		steps = ('anim','light','render','vfx','comp','other')
-		step_buttons = {}
-		#layout = QtGui.QHBoxLayout(self)
-		for step in steps:
-			butt = QtGui.QPushButton(step.capitalize())
-			step_buttons[step] = butt
-			if step in self._steps:
-				icon = self._steps[step].icon
-				butt = QtGui.QPushButton(step.capitalize())
-				butt.setIcon(icon.getQIcon())
-			butt.setCheckable(True)
-			butt.setChecked(True)
-			butt.setFlat(True)
-			butt.setMinimumWidth(55)
-			butt.setMaximumWidth(55)
-			butt.setMaximumHeight(23)
-			self.addWidget(butt)
-			self.addWidget(QtGui.QLabel(''))
-		self.addWidget(QtGui.QLabel('  '))
-		return step_buttons
-		#self.mainLayout.addLayout(layout)
-		#return layout
-##		self.stepCombo = entity_widgets.StepCombo(owner, layout, steps=steps)
-##		#if not CONFIG.DOUBLE_TOOLBAR:
-##		#	self.stepCombo.setMaximumWidth(40)
-##		self.__signal('connect StepCombo.currentIndexChanged > ToolBar._emit_step_selected')
-##		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
+		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, steps)
+		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())
+		combo.setMinimumWidth(40)
+		combo.view().setMinimumWidth(140)
+##		combo.view().setMinimumHeight(len(statuses)*16)
+##		combo.setEnabled(len(statuses)>0)
+		self.addWidget(combo)
+
+		previously_selected_steps = self.get_saved_settings()
+		if previously_selected_steps:
+			combo.setValues2(previously_selected_steps)
+		return combo
 
 
-	def _emit_step_selected(self, *x):
-		self.__signal('emit toolbar_step_selected')
-		self.toolbar_step_selected.emit(self.stepCombo.getValue())
+	def _onStepsSelected(self, *x):
+		values = self.stepCombo.getCheckedData()
+		self.signal_toolbar_step_selected.emit(values)
 
+	def save_settings(self):
+		if self.stepCombo:
+			values = self.stepCombo.getCheckedData()
+			values = [x['code'] for x in values]
 
-	def set_step(self, step, blockSignals):
-		self.__debug(step)
-		try:
-			self.stepCombo.setValue(step, blockSignals)
-		except:
-			self.__debug('stepCombo error')
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///'+self._WIDGET_NAME+'/steps', values)
+
+	def get_saved_settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self._WIDGET_NAME+'/steps', [])
+
+##	def _emit_step_selected(self, *x):
+##		self.__signal('emit signal_toolbar_step_selected')
+##		self.signal_toolbar_step_selected.emit(self.stepCombo.getValue())
+##
+##
+##	def set_step(self, step, blockSignals):
+##		self.__debug(step)
+##		try:
+##			self.stepCombo.setValue(step, blockSignals)
+##		except:
+##			self.__debug('stepCombo error')
 
 
 if __name__=='__main__':
