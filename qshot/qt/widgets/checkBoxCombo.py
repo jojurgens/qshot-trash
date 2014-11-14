@@ -440,8 +440,6 @@ class CheckBoxCombo(QComboBox):
 			self.checkStateChanged.emit(values)
 
 
-
-
 	def onViewHide(self):
 		self.__debug2('')
 		self.finishedEditing.emit(self.getCheckedData())
@@ -507,7 +505,10 @@ class CheckBoxCombo(QComboBox):
 		"""Takes code strings"""
 		self.__debug2('')
 		self.blockSignals(True)
-		checkedItems = [c.code for c in checkedItems]
+
+		for i, item in enumerate(checkedItems):
+			if not isinstance(item, basestring):
+				checkedItems[i] = item.code
 
 		for item in self.children[1:]:
 			if hasattr(item, 'DATA') and item.DATA.code in checkedItems:
