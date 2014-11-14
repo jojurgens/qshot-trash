@@ -48,7 +48,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 		combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, steps)
 		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())
-		combo.setMinimumWidth(40)
+		combo.setFixedWidth(70)
 		combo.view().setMinimumWidth(140)
 ##		combo.view().setMinimumHeight(len(statuses)*16)
 ##		combo.setEnabled(len(statuses)>0)

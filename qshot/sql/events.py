@@ -229,6 +229,7 @@ def set(target, new_value, old_value, initiator):
 ##			target.link_type = (None,'Shot')[new_value is not None]
 
 	# dont store events for boring attributes
+	# deprecate: this is already set on columns
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at'): # retired
 		return new_value

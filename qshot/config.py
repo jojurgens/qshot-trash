@@ -105,7 +105,6 @@ LOAD_SETTINGS = {
     }
 
 debug = {
-    'load_asset_sidebarWTF': True,
     'build_subtabs':      True,
     'hello':              39239309,
 
