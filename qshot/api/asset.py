@@ -82,26 +82,31 @@ class AssetCache(object):
 	                    '_techniques': None,
 	                    '_projects_with_subtypes': None,
 	                    '_projects_with_descriptions': None,
-	                    '_assets':{}}
+	                    '_project_assets': {}}
+##	                    '_assets':{}}
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 
 	def clear(self):
-		for k in ('_subtypes', '_techniques', '_projects_with_subtypes',
-				  '_projects_with_descriptions'):
-				self.__dict__[k] = None
-		self._assets = {}
+		for k in self.__dict__.keys():
+			self.__dict__[k] = None
+##		self._assets = {}
 
+	def get_assets_in_project(self, projectname):  # unittest 237239
+		# todo: use project_id
+		if projectname not in self._project_assets:
+			self._project_assets[projectname] = \
+			    sqh.execute(("SELECT code, type, id FROM asset "
+			                 "WHERE projectname = '%s' AND retired=0") % projectname)
+		return self._project_assets[projectname]
 
-	def get_projects_with_subtypes(self, refresh=False):
+	def get_projects_with_subtypes(self, refresh=False): # unittest 237239
 		"""List of projects that have assets where the subtype field is set.
 		This is so that Qshot knows we want to show the SubType filter in the
 		Asset page.::
 
 		  SELECT projectname FROM Asset WHERE subtype IS NOT NULL GROUP BY projectname
 		"""
-##		if not CONFIG.debug['load_asset_sidebarWTF']:
-##			return []
 		if not self._projects_with_subtypes or refresh:
 			tm = time.time()
 			result = sqh.execute(
@@ -112,11 +117,12 @@ class AssetCache(object):
 		return self._projects_with_subtypes
 
 
-	def get_projects_with_descriptions(self, refresh=False):
-		"""Returns list of projects that have the description field set. Not quite
-		sure what this is for"""
-##		if not CONFIG.debug['load_asset_sidebarWTF']:
-##			return []
+	def get_projects_with_descriptions(self, refresh=False): # unittest 237239
+		"""Returns list of projects that have the description field set."""
+		# This is meant to be used by asset_columns to decide whether to show the
+		# description column. Should probably be extracted to separate function and
+		# used in a lot more places.
+
 		if not self._projects_with_descriptions or refresh:
 			tm = time.time()
 			result = sqh.execute(
@@ -127,10 +133,8 @@ class AssetCache(object):
 		return self._projects_with_descriptions
 
 
-	def get_subtypes(self, refresh=False):
+	def get_subtypes(self, refresh=False): # unittest 237239
 		"""Returns list of all asset subtypes on all projects."""
-##		if not CONFIG.debug['load_asset_sidebarWTF']:
-##			return []
 		if not self._subtypes or refresh:
 			tm = time.time()
 			result = sqh.execute('''SELECT subtype FROM Asset
@@ -141,11 +145,10 @@ class AssetCache(object):
 			print 'AssetCache - get_subtypes', round(time.time()-tm, 3)
 		return self.subtypes
 
-	def get_techniques(self, refresh=False):
+
+	def get_techniques(self, refresh=False): # unittest 237239
 		"""Returns list of values that have been set in the Asset.techniques column
 		on all projects."""
-##		if not CONFIG.debug['load_asset_sidebarWTF']:
-##			return []
 		if not self._techniques or refresh:
 			tm = time.time()
 			result = sqh.execute(('SELECT technique FROM asset '
@@ -155,13 +158,6 @@ class AssetCache(object):
 			print 'AssetCache - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
 
-	def get_assets(self, projectname): # todo: use project_id
-		'''Broken'''
-		if projectname not in self._projects:
-			self._projects[projectname] = \
-			    sqh.execute(("SELECT code, type, id FROM asset "
-			                 "WHERE projectname = '%s' AND retired!=1 and retired is not NULL"))
-		return self._projects[projectname]
 
 
 if __name__=='__main__':
