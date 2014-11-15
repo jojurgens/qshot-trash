@@ -40,7 +40,7 @@ del(imp, startup)
 from qshot.api.find import fancyfind
 
 def refresh_takes_in_progress():
-	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  ['apr', 'hld', 'fin']],#, 'apr', 'hld', 'fin'
+	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  ['apr', 'hld', 'ip', 'rdy']],
 		                                                   ['step', 'is', 'shoot'],
 		                                                   ['projectname', 'is', u'solan2'],
 		                                                   ['link_type', 'is', 'Shot']],
@@ -67,7 +67,7 @@ def refresh_takes_in_progress():
 				              database_records={'project': s.project,
 				                                'shot': s,
 				                                'take': t},
-				              refresh_thumbnail=True,
+				              refresh_thumbnail=False,
 			                  thumbnail_subprocess=False,
 			                  housekeeping=True)
 	s.commit()

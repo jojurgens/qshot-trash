@@ -1,11 +1,103 @@
-2.3.3
+2.3.4a
 Solan only - Oct 22, 2014
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+2.3.4 - Oct 30
+* Fixed bug with going to output_comp folder in Explorer tab on Solan
+* Denoise works fairly well
+* Misc hacky fixing of Solan FileExplorer, showing Sim and Vfx folders on Knutsen
+* Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
+* Added denoise/resize as task steps and playable steps
+
+* Misc hacky fixing of Solan FileExplorer, showing Sim and Vfx folders on Knutsen
+
+* Tripletex Fredrikstad bugfix (task.bid_days not set)
+
+* MsProject sync: Fixed bug with seq task titles with .5 in shotname
+
+* Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
+
+* fixed output comp folder in ExplorerWidget on Solan - set_shot_solan2()
+
+* added denoise/resize as task steps and playable steps
+
+* 2_3_3:
+  misc changes made on master
+  Publish or perish
+  Add comp week filter
+  Fixed disable in note panel
+  Show 2.3.2 in Qshot menu
+  final bitch
+  boring, bugfix, knut qtake
+  2.3.3/2.x merge - Bunch of fixes - merged to develop branch.
+  take columns - started/finished
+  Fix Knut's load Qtake bug - entity_lists not cleared in all places. This must be implemented everywhere, but only Take subtab in 2.2.3. We want to have the SAME entitylist everywhere. Lots of TODO
+  knutsen - remove fx step
+  deprecate stupid typo
+  mergie merge
+  Make Solan schedule worrk on Sundays - merged 2.3.3-2x
+  Shot details - fix loading thumbnail when selecting new seq (inject thumbnail issue) - merged 2.3.3-2x
+  Misc merge
+  .
+  Make qshot-dev (beta version) available in Qshot version menu. Only check if release is in qhsot-devfolder; call it Beta in gui.
+  .
+  YES, found it, thank you jesus
+  Added Activity table to database
+  Rv playback - set handle length
+  .
+  Task summary painting, merged from notes branch (i think)
+  branch mess
+  WORKS: Tripletex extract hours
+  Fix stupid screengrab bug when launching standalone (and typo from previous message)
+  .
+  * 2.3.2c Oct 29 Set week number on new takes Reader: Fixed loading shots with no versions
+  2.3.2c Oct 29 Set week number on new takes Reader: Fixed loading shots with no versions
+  Keep dng; debug prionting. Standalone Dng converter
+  RESTORED to ALMOST 2.3.2
+  Sync 2.3.2 <> 2.3.3 * dragon.scan_scene - Auto sync shoot_week when shooting starts * dragon.move_takes - Fixed error when attempting to use Planned take for getting path
+  2.3.2b... * Carl's audio fix * Move takes *- the one that has been used * Take local_purged column
+  copied from deploy: Don't query versions twice, you mongrel; removed version query print.
+  2.3.0 b
+  knutsen final - Oct 15, 2014
+
+Conflicts:
+	database_config.py MINE
+	docs/index.html    THEIRS
+	qshot/__init__.py  MINE
+	qshot/_qshot_2.2_w5.wpr  MINE
+	qshot/_qshot_2.2_w5.wpu  MINE
+	qshot/api/find.py  MINE
+	qshot/api/query.py  MINE
+	qshot/apps/schedule/set_bid_days.py THEIRS
+	qshot/config.py  MINE
+	qshot/gui/pages/entity_grid.py  MINE
+	qshot/gui/pages/entity_tabs.py  MINE
+	qshot/reader2.py  MINE
+	version.txt THEIRS
+
+* Misc synced from 2.2.3
+
+* skip 69; sync from stasjon83
+
+* DENOISE - scan_denoisedir()
+
+* Printing, fixed making thumbnails of solan comp
+
+* Set disabled - dont disable actual scrollWidget
+
+* Denoise mega fixing. MOre or less works. Run on all shots so far
+
+* Added Qshot 2.3.2 to list of old qshots
+
+* misc changes made on master
+
+
+
+
 ================================================================================
 
-2.3.3 - Knutsen Only - Oct 30
+2.3.3 - Oct 30
 * Notes
   - Lots and lots of Notes bug fixes
   - Copy/Paste notes
@@ -39,7 +131,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Bug Report: Fix stupid screengrab bug when launching standalone
 * Added conform_error status to editorial
 * Re-enabled extracting start/end frames from xsheet
-* Autoset shoot_week when scanning new takes. 
+* Autoset shoot_week when scanning new takes.
 * Fixed error when attempting to use Planned take for getting path
 * Take: local purged column
 * Reader: Deprecated old add_master_version() - no longer in use
