@@ -99,7 +99,7 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__
+SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 SOLAN_KNUTSEN_HEADERCOLOR = False#'qshot-dev' in __file__
 
 

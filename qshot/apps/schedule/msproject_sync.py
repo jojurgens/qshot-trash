@@ -751,7 +751,11 @@ def resolve_shot_range(text, seqname=None, shotnames=None):
 		names = ['%s_s%03d.0' % (seqname, i) for i in range(first, last+1)]
 		shotnames.extend(names)
 	else:
-		shotnames.append('%s_s%03d.0' % (seqname, int(shotstring)))
+		try:
+			shotnames.append('%s_s%03d.0' % (seqname, int(shotstring)))
+		except ValueError:
+			x, y = shotstring.split('.')
+			shotnames.append('%s_s%03d.%s' % (seqname, int(x), y))
 	return shotnames
 
 ##from qshot.sql.model import Task

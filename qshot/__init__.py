@@ -6,7 +6,7 @@ HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME.lower() not in ('sm05','sm06'):
+   and HOSTNAME.lower() not in ('sm01','sm05','sm06'):
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
@@ -29,13 +29,13 @@ try:
 	__version__	 = _text[0]
 	__detailed_version__	 = _text[1]
 except:
-	__version__ = '2.2.5x'
+	__version__ = '2.3.4'
 del(_version)
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.3.3'
+__doc_version__ = '2.3.4a'
 __api_version__ = 2.33
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
@@ -64,7 +64,7 @@ ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
 PYTHON = 'C:/python26/python.exe'
-QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_3/'
+QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(1, ROOT_EXTERNAL + '/sqlalchemy')
 
 del(opd)

@@ -29,8 +29,9 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
-def _log1(level, text, verbosity, start_time=0):
-	_log('qshot/scan_take', level, text, verbosity, start_time)
+def _log1(level, text, verbosity, start_time=0, housekeeping=False):
+	return
+	#_log('qshot/scan_take', level, text, verbosity, start_time)
 
 
 def find_takes(shots):
@@ -49,9 +50,15 @@ def find_takes(shots):
 					scan_takedir(takedata)
 
 
-def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False,
-                 database_records=None, thumbnail_subprocess=True):
+def scan_takedir(takedata,
+                 refresh_thumbnail=False,
+                 commit=True,
+                 start_time=0,
+                 verbosity=3,
+                 local_shoot=None,
+                 database_records=None,
+                 thumbnail_subprocess=True,
+                 housekeeping=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -74,7 +81,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 ##			TAKE.path_base = paths['take_dir']
 ##		else:
 ##		TAKE.path_base = takedata['takedir']
-	_log1(1, 'Updating take: '%TAKE, vrb, st)
+	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
@@ -112,16 +119,23 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		if not files_fullres:
 			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	"""
-	used when housekeeping
+	if TAKE.length_real and not files_fullres:
+		# probably local shooting folder offline
+		return
+
+
+	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
+		refresh_thumbnail = len(files_fullres) > 1
 	if 'length_xsheet' not in DATA:
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
-	return
-	"""
+
+##	if housekeeping:
+##		return
+
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
@@ -139,7 +153,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 			except:
 				DATA['status'] = status
 		try:
-			if shot.shoot_week in (0,666,None):
+			if shot.shoot_week in (0,666,None) and DATA['length_real']:
 				import qshot.programs.dragon.schedule_weeks as weeks
 				shot.shoot_week = weeks.CURRENT_WEEK
 		except:
@@ -190,8 +204,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	try:
 		import qshot.sql.helpers as sqh
-		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
-		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
+		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
+		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
 	except:
 		pass
 	return TAKE
@@ -365,12 +379,52 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 		TAKE.status = 'Denoised'
 		TAKE.commit()
 
+	# never rotate denoise thumbnail
 	_create_thumbnail(project, TAKE, db_versions,
                       refresh_thumbnail = True,
                       thumbnail_subprocess = True,
                       start_time = st,
                       verbosity = vrb,
-                      rotate = shot.rotate)
+                      rotate = 0)
+	TAKE.commit()
+	return TAKE
+
+
+def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
+                    start_time=0, verbosity=3, local_shoot=None,
+                    thumbnail_subprocess=False):
+	print 'scan_denoisedir(**%s)' % str(locals())
+	vrb, st = verbosity, start_time
+	del(verbosity, start_time)
+
+	# CREATE TAKE if needed
+	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+	paths = take_paths.get_paths(**takedata)
+	exposure_dir = paths['plate_dir']
+	exposure_dir = exposure_dir.replace('v001','v002')
+	#if '/qvisten' in exposure_dir.lower():
+	#	exposure_dir = 'N:/' + exposure_dir[10:]
+	db_versions = _create_version(project, shot, TAKE, takedata,
+	                              exposure_dir,
+	                              'cleanup', vrb, st)
+
+	if db_versions:
+		"""
+		(project, TAKE, db_versions, refresh_thumbnail,
+                      thumbnail_subprocess = True,
+                      start_time=0, verbosity=3, rotate=False):
+		"""
+	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized','Denoised'):
+		TAKE.status = 'Cleanup'
+		TAKE.commit()
+
+	# never rotate denoise thumbnail
+	_create_thumbnail(project, TAKE, db_versions,
+                      refresh_thumbnail = True,
+                      thumbnail_subprocess = True,
+                      start_time = st,
+                      verbosity = vrb,
+                      rotate = 0)
 	TAKE.commit()
 	return TAKE
 
@@ -425,10 +479,27 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 		for v in db_versions_new:
 			v.add_to_session()
 		db_versions_new[0].commit()
-
+	if step!='shoot':
+		for v in db_versions:
+			v.rotate = 0
+	very_cheap_exposure_hack(db_versions)
 	return db_versions
 
 
+def very_cheap_exposure_hack(db_versions):
+	changed = False
+	for v in db_versions:
+		frame = v.pathXX() % v.source_in
+		exposures = []
+		for i in range(16):
+			if Path(frame.replace('X1','X%i'%(i+1))).exists():
+				exposures.append(i+1)
+		renderpasses_string = 'X'+',X'.join(map(str, exposures))
+		if v._render_passes != renderpasses_string:
+			v._render_passes = renderpasses_string
+			changed = True
+	if changed:
+		db_versions[0].commit()
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
@@ -473,11 +544,15 @@ if __name__=='__main__':
 	print 'SCRIPT',__file__
 	print 'ARGS  ',' '.join(sys.argv[1:])
 	print '-'*100
-
+	if len(sys.argv)==1:
+		projectname, takename = 'solan2', 'q036.0_s034.0_anim1_t1'
+	else:
+		projectname, takename = sys.argv[1], sys.argv[2]
 	from qshot.sql.model import Take
-	projectname, takename = sys.argv[1], sys.argv[2]
 	take = Take.find_one(Take.projectname==projectname,
 	                     Take.code==takename)
+	if len(sys.argv)==1:
+		scan_cleanupdir(take)
 	if len(sys.argv) > 3:
 		scan_denoisedir(take)
 	else:
