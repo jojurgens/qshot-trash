@@ -92,7 +92,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	print 'rvio command:\n%s\n' % RVIO_MOV
 	Path(movie_path).parent.mkdir()
 
-	jobname = str('solan2: denoise %s_x%s (rvio, %s)' % (take['code'],exposure, USERNAME))
+	jobname = str('solan2: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
 	args = {
 	    'name':           jobname,
 		'cpus':           1,
@@ -150,14 +150,14 @@ def submit_qshot(projectname, take_name, step='denoise', dependencies=None, expo
 
 
 def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
-	exposures = exposures or [2]
+	if not exposures:
+		if take['exposures']:
+			exposures = [x+1 for x in range(take['exposures'])]
+		else:
+			exposures = [1]
+
 	jobs = []
 	for exposure in exposures:
-		##	if paths['plate_dir'].exists():
-		##		print 'EXISTS',paths['plate_dir']
-		##		nuke = False
-		##		#if Path(movie_path).exists():
-		##		#	rvio = False
 		args = take.copy()
 		args['exposure_num'] = exposure
 		paths = take_paths.get_paths(**args)

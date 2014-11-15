@@ -87,9 +87,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('description',   '',           'str',         True,  {'hidden': True,
 		                                                           'wordwrap': 1}),
-		    ('takenum',       'Take num',   'str',         False, {'cellDelegateClass':TakeColorDelegate,
+		    ('takenum',       'Take num',   'int',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
-		    ('exposures',      '',          'str',         False, {'hidden': False}),
+		    ('exposures',      '',          'int',         False, {'hidden': False}),
 
 		    ('length_xsheet',   'Xsheet Length',   'int',  DEV, {'columnGroup': 'Editorial'}),
 

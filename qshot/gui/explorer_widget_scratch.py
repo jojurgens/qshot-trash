@@ -298,6 +298,7 @@ if 1:
 		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
+		path = ''
 		if step:
 			if step in ('animatic','editorial'):
 				path = paths['editorial_dir']
@@ -323,7 +324,8 @@ if 1:
 			path = paths[what]
 			if what=='output_comp':
 				path  = Path(path).parent
-		return self.chdir(path)
+		if path:
+			return self.chdir(path)
 
 
 def set_button_visibility(self, entity_type):

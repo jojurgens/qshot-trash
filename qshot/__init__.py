@@ -258,9 +258,10 @@ class LoggedInUser(object):
 	_get_user=classmethod(_get_user)
 
 	def _get_signature(cls):
-		shortname = cls._USER.shortname.lower()
+		shortname = cls.user.shortname.lower()
 		return USER_SIGNATURES.get(shortname, shortname)
 	_get_signature=classmethod(_get_signature)
+
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()

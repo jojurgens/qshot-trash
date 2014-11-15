@@ -42,7 +42,7 @@ class SolanNukeMixin(object):
 				comp_files = [f for f in paths['comp_dir'].files('*.nk') \
 				              if 'cleanup' not in f and 'carl' not in f.lower() and 'eva' not in f.lower()]
 				cleanup_files = [f for f in paths['comp_dir'].files('*.nk') \
-				                 if 'cleanup' in f or 'carl' in f.lower() or 'eva' not in f.lower()]
+				                 if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
 
 			if comp_files:
 				self.makeAction("Launch Nuke Comp",
@@ -88,9 +88,14 @@ class SolanNukeMixin(object):
 
 
 	def solan_create_compshit(self, what, data, paths):
-		from qshot import Path
-		templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
-		target = paths['comp_dir'] / data['shotname']+'_comp_v001.nk'
+		from qshot import Path, LoggedInUser
+		if what == 'comp':
+			templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
+			target = paths['comp_dir'] / data['shotname']+'_comp_v001_%s.nk' % LoggedInUser.signature
+		else:
+			templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_cleanup_template_v0*.nk')
+			target = paths['comp_dir'] / data['shotname']+'_cleanup_v001_%s.nk' % LoggedInUser.signature
+
 		templates[-1].copy(target)
 		self._launch_nukecomp(target)
 		target.touch()

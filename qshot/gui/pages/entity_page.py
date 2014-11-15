@@ -1102,6 +1102,10 @@ class EntityPage(object):
 
 	def on_double_clicked(self, view, index):
 		self.__signal('%i/%i' % (index.row(),index.column()))
+		if index.internalPointer().isGroupingRow:
+			# if isCollapsed lalalal, oh and move this to grid
+			view.collapse(index)
+			return
 		if hasattr(self, '_mixin__on_double_clicked'):
 			self._mixin__on_double_clicked(view, index)
 
