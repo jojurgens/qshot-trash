@@ -114,14 +114,14 @@ class QshotWindow(qtwindow.MainWindow):
 	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
 	# Signals that are connected to and fired from children
-	# this is crap and will be deprecated
+	# this is crap and will be deprecated - only used by ugly old project page
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 	signal_view_doubleclicked  = QtCore.pyqtSignal(object, object)
-	signal_project_changed    = QtCore.pyqtSignal(dict)
+	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.set_project; not used anywhere
 	signal_data_loaded        = QtCore.pyqtSignal(list)
 	signal_window_shown       = QtCore.pyqtSignal()
 
@@ -140,7 +140,10 @@ class QshotWindow(qtwindow.MainWindow):
 	             **kwargs):
 		self.__debug('START')
 		qshot.qt.set_windows_app_id('Qshot')
+
+		# parts_of_gui_hidden - used by self._hideThings(); keeps track of whether gui elements have been temporarily hidden
 		self.parts_of_gui_hidden = False
+
 		self.DICT = self.__dict__
 		tm = time.time()
 
@@ -153,19 +156,21 @@ class QshotWindow(qtwindow.MainWindow):
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
 ##		self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
-		# various stuff that is setup by methods on this class
 		self._hotkeyActions = None
-
-		# DEPRECATED
-		self.classes = classes or {}
 		self.no_chrome = no_chrome
-		sql_error = None#self._test_sql_connection() # empty if everything okay
 		self._unMaximisedSize = None
 		self._shown = False
 
+		# DEPRECATED
+		self.classes = classes or {}
+
+		# stores child windows that have been opened. Windows are saved is done
+		# in multiple places; should only use this (I guess). Only used by Qtake
+		# at this point
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 
 		if load_entity:
+			# not in use (I think)
 			from qshot.sql.helpers import execute
 			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % load_entity[1]
 			entity = execute(query, scoped_session=True)
@@ -173,22 +178,28 @@ class QshotWindow(qtwindow.MainWindow):
 				load_entity = entity[0]
 				load_entity['entity_type'] = load_entity[0]
 
+		# Popup info widget. This is stored all over the place;
+		# app wide should just be stored with other open windows
 		self.popup = None
 
+		# CONFIG
 		self.config_global = Config(self, clear_settings)
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 
+
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
+		# window things
+		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
+
 		if CONFIG.look['colors']['MainWindow']:
 			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
 
-		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
 
 		# select what to show initially
 		self.project = None
@@ -205,6 +216,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def set_url(self, **kwargs):
+		# Test of page specific urls. Not in Use
 		if not CONFIG.DEMO:
 			return
 		import qshot.gui.scratch as scrath
@@ -307,18 +319,11 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __build(self): pass
 
-	def set_dirty(self, args):
-		# maybe move to main_pages? IS THIS IN USE? Maybe that seq thumbnail thing
-		# set_dirty is not picked up from assetfile_menu
-		page = self.pages.pages[args['page_type']].get(args['projectname'])
-		if page:
-			page.GRID.reload('set_dirty', busyCursor=False)
-
 
 	def show(self):
 		self.__debug('')
 		if self._shown:
-			# avoid multiple calls DURING STARTUP
+			# avoid multiple calls during startup
 			return
 		# stylesheet error
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
@@ -393,8 +398,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def _hideThings(self):
-		if not hasattr(self, 'parts_of_gui_hidden'):
-			self.parts_of_gui_hidden = False
+		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
 		page_layout = self.current_page().page_layout
 		showhide = not self.parts_of_gui_hidden
 
@@ -566,6 +570,14 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def reload_page(self):
 		self.current_page().GRID.reload()
+
+	def set_dirty(self, args):
+		"""This is only used right now to update the sequence page when the user
+		selects a sequence thumbnail in the shot page. Quick hack that ought to be
+		implemented in a much better way"""
+		page = self.pages.pages[args['page_type']].get(args['projectname'])
+		if page:
+			page.GRID.reload('set_dirty', busyCursor=False)
 
 	def _set_initial_page(self):
 		# add the initial page
