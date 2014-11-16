@@ -225,7 +225,7 @@ def make_project_clause(table, project):
 		# todo: cache project names - NO, just pass the project id you sucker
 		tm = time.time()
 		projects = m.Project.query().filter(m.Project.code == project).all()
-##		if if CONFIG.FANCY_PRINT:
+##		if if CONFIG.FANCY_PRINT:  # 2.x unimportant
 ##			print 'STUPID project query',round(time.time()-tm, 3)
 ##		#from qshot.api.find import execute_query
 		if projects:

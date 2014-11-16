@@ -41,6 +41,7 @@ class Shot(object):
 			             'WHERE project_id=%i AND retired!=1 '
 			             'ORDER BY code') % project_id
 			shots = sqh.execute(query_str, scoped_session=scoped_session)
+			#print 'SHOT CACHE: %s sec (%i shots)' % (round(time.time()-tm, 3), len(shots))
 			for s in shots:
 				s['entity_type'] = 'Shot'
 				s['project_id'] = project_id

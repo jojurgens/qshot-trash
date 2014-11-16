@@ -310,7 +310,7 @@ class QueryResult2(object):
 		self._queryset = queryset
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails}
-		self._timing = {}
+		self._timing = {'execute':0, 'extract':0}
 
 		self._data = None
 		self._records = None
