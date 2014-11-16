@@ -576,7 +576,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
-	table = m.TABLES[entity_type]
+	table = m.TABLES[entity_type] # qshot.sql.model.Shot
 	"""
 	if SOLAN_TASK_HACK:
 		when = SOLAN_TASK_HACK[2]
@@ -614,13 +614,19 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		#sqh.print_query(shot_query)
 		return shot_query
 	"""
-
+	# this code is godamn hard to undersytand, and it doesnt really work, haha
 	none_user_clauses = []
-	if MULTI_ALIAS:
+	MULTI_ALIAS = True
+	if MULTI_ALIAS: # huh?
 		aliases = []
 	user_condition = []
 	for condition_group in task_filters['conditions']:
+		# {'operator': 'and', 'conditions': [['status', 'is', ['apr']], ['step', 'is', 'anim'], ['projectname', 'is', u'big_buck_bunny'], ['link_type', 'is', 'Shot']]}
 		for condition in condition_group['conditions']:
+			# ['status', 'is', ['apr']]
+			# ['step', 'is', 'anim']
+			# ['projectname', 'is', u'big_buck_bunny']
+			# ['link_type', 'is', 'Shot']
 			if condition[0] == 'task_assignees':
 				condition[0] = 'usernames'
 				condition[2] = [condition[2][0]['shortname']]
@@ -634,15 +640,18 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	if none_user_clauses:
 		if MULTI_ALIAS:
 			aliases.append(table.tasks)
+##		if task_filters['operator'] == 'all':
+##			print "operator should be 'any', not 'all'"
+##			task_filters['operator']='any'
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
-				alias = aliased(m.Task)
+				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
-				alias = aliased(m.Task)
+				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
