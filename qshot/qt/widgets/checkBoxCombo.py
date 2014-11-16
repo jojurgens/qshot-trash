@@ -440,6 +440,28 @@ class CheckBoxCombo(QComboBox):
 			self.checkStateChanged.emit(values)
 
 
+	def setValues3(self, items, singleLine=-1, blockSignals=False):
+		""" Accepts code string.
+
+		This does NOT take singleLine as an argument. No idea what that was for"""
+		self.__debug2('')
+		values = []
+		for it in items:
+			if isinstance(it, basestring):
+				entries = [e for e in self.DATA if e and e.code==it]
+				values.append(entries[0])
+			else:
+				values.append(it.DATA)
+
+		sep = [self.separator+' ', self.separator][self.separator==' ']
+		text = sep.join([v.code.strip() for v in values])
+		self.lineEdit().setText(text)
+		self.setCheckState2(values)
+
+		if not blockSignals:
+			self.checkStateChanged.emit(values)
+
+
 	def onViewHide(self):
 		self.__debug2('')
 		self.finishedEditing.emit(self.getCheckedData())
