@@ -31,15 +31,23 @@ COLUMNS = {
     'Version.step': m.Version.step,
     'Version.status': m.Version.status,
     'Version.newest': m.Version.newest,
+    'Version.shot_id': m.Version.shot_id,
     'Version.take_id': m.Version.take_id,
     'Version.oldest': m.Version.oldest,
     'Version.days': m.Version.days,
-    'Version.path_base': m.Version.path_base,
     'Version._thumbnail': m.Version._thumbnail,
     'Version.missing_frameranges': m.Version.missing_frameranges,
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
-    'Version.length': m.Version.length
+    'Version.length': m.Version.length,
+    'Version._filetypes': m.Version._filetypes,
+    'Version.path_root': m.Version.path_root,
+    'Version.path_base': m.Version.path_base,
+    'Version.audio': m.Version.audio,
+    'Version.audio_offset': m.Version.audio_offset,
+    'Version.source_in': m.Version.source_in,
+    'Version.source_out': m.Version.source_out,
+    'Version.rotate': m.Version.rotate
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT
@@ -78,6 +86,8 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
+		if not kwargs.get('called_from'):
+			kwargs # 2.x unimportant
 		columns = columns or []
 		if column_names:
 			for col in column_names:
@@ -316,13 +326,8 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 		                                                self.query, linked['Task'])
-##			else:
-##				import qshot.sql.DEPRECATED_find.find_tasks as f
-##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-##				                                            self.query, linked['Task'])
 		else:
 			raise NotImplementedError('tasks only')
 
@@ -570,8 +575,6 @@ def get_days_in_week(year=None, week=None, offset=0):
 	return get_week_days(year, week+offset)
 
 
-
-MULTI_ALIAS = False
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None):
 	#_LOG.debug(h.unicode_hack(task_filters))

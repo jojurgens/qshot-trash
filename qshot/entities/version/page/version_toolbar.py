@@ -35,7 +35,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_playback_menu()
 
 		if self.config_page['is_subtab']:
-			self.addWidget(QtGui.QLabel('   Filter Step: '))
+			self.addWidget(QtGui.QLabel('   Step: '))
 			self.stepCombo = self.addStepCombo()
 		else:
 			self.stepCombo = None
@@ -56,7 +56,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		previously_selected_steps = self.get_saved_settings()
 		if previously_selected_steps:
-			combo.setValues2(previously_selected_steps)
+			combo.setValues3(previously_selected_steps)
 		return combo
 
 

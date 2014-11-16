@@ -138,7 +138,8 @@ def create(
 			raise Exception('project mismatch')
 		NOTE.project = project
 
-		# if tasks aren't passed BUT step is, auto link to corresponding task
+
+		# if tasks arent passed BUT step is, auto link to corresponding task
 		# lots of issues here once we start suipporting multople tasks per step
 		if not tasks and step:
 			NOTE.set_task_step(step, auto_create_tasks)
