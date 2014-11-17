@@ -155,7 +155,7 @@ def scan_takedir(takedata,
 		except:
 			pass
 
-##	_log_dict(2, DATA, vrb)
+	_log_dict(2, DATA, vrb)
 
 	# Update take record
 	api_take.update(TAKE, commit=False, **DATA)
@@ -170,8 +170,8 @@ def scan_takedir(takedata,
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
-##		print '#1 db versions', db_versions
-##		print '#2 db refresh_thumbnail', refresh_thumbnail
+		print '#1 db versions', db_versions
+		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if db_versions:
 ##			thumb = db_versions[0].thumbnail
 ##			thumb['source_out'] = -100
@@ -187,7 +187,7 @@ def scan_takedir(takedata,
 						refresh_thumbnail = True
 			except Exception as err:
 				print 'maybe refresh thumbnails', err
-##			print '#4 refresh_thumbnail', refresh_thumbnail
+			print '#4 refresh_thumbnail', refresh_thumbnail
 			if refresh_thumbnail is True:
 				"""
 				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
@@ -462,7 +462,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            shot = shot,
 	            take = TAKE,
 	            commit=False)
-##	_log_dict(2, args, verbosity)
+	_log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:
@@ -492,6 +492,11 @@ def very_cheap_exposure_hack(db_versions):
 				exposures.append(i+1)
 		renderpasses_string = 'X'+',X'.join(map(str, exposures))
 		if v._render_passes != renderpasses_string:
+			if renderpasses_string is None: 
+				# Solan2 render passes bug 38386
+				# Damnit, some bug here. Renderpasses keep being reset to None.
+				# No idea where it happens
+				renderpasses_string
 			v._render_passes = renderpasses_string
 			changed = True
 	if changed:
@@ -502,7 +507,6 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
-	return
 
 ##	#thumbnail = db_versions[0].thumbnail
 ##	# hacky: create thumbnails for each second shot

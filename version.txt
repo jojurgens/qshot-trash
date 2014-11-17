@@ -1,26 +1,46 @@
-2.3.4a
-Solan only - Oct 22, 2014
+2.3.4b
+Solan only - November 15
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-2.3.4 - Oct 30
+
+2.3.4b - November 17
+NEW FEATURES
+* Solan Nuke commands from task summary right click
+* Solan Nuke templates work with cleanup, X2
+* Solan cheap X1 X2 hack
+
+BUG FIXES
+* Repaired and/or operator on TaskFilters. Works when using table aliases
+* Fixed get_assets_in_project() (not in use)
+* CheckBoxCombo: setValues3 also sets multi values in lineEdit()
+* Fixed shot sidebar saving prefs. Stupid typo
+* Fixed saving task page column prefs
+
+BEHIND THE SCENES
+* Lots of api task unittests; find shots by tasks api. All passed
+
+
+2.3.4a - November 15
+NEW FEATURES
+* Denoise 
+* Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
+* Misc hacky fixing of Solan FileExplorer, showing Sim and Vfx folders on Knutsen
+* Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
+
+BUG FIXES
 * Fixed bug with going to output_comp folder in Explorer tab on Solan
-* Denoise works fairly well
-* Misc hacky fixing of Solan FileExplorer, showing Sim and Vfx folders on Knutsen
-* Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
-* Added denoise/resize as task steps and playable steps
-
-* Misc hacky fixing of Solan FileExplorer, showing Sim and Vfx folders on Knutsen
-
 * Tripletex Fredrikstad bugfix (task.bid_days not set)
-
 * MsProject sync: Fixed bug with seq task titles with .5 in shotname
-
-* Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
-
 * fixed output comp folder in ExplorerWidget on Solan - set_shot_solan2()
 
-* added denoise/resize as task steps and playable steps
+BEHIND THE SCENES
+* Added denoise/resize as task steps and playable steps
+* Very cheap exposure hack
+
+
+================================================================================
+
 
 * 2_3_3:
   misc changes made on master
@@ -91,9 +111,6 @@ Conflicts:
 * Added Qshot 2.3.2 to list of old qshots
 
 * misc changes made on master
-
-
-
 
 ================================================================================
 

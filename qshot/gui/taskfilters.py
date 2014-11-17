@@ -300,7 +300,7 @@ class MatchOptions(QtGui.QWidget):
 
 		self.rb_match_all.setText("All")
 		self.rb_match_all.setStatusTip('Find shots matching ALL of the selected statuses')
-		self.rb_match_all.setToolTip(("Find shots matching ALL of the selected statuses."
+		self.rb_match_all.setToolTip(("Find shots matching ALL of the selected statuses. "
 		                              "For example, if you search for shots with Anim <i>On Hold</i> "
 		                              "and Light <i>In Progress</i>, you will only get the shots "
 		                              "where both tasks have the selected statuses."))
@@ -308,9 +308,9 @@ class MatchOptions(QtGui.QWidget):
 
 		self.rb_match_any.setText("Any")
 		self.rb_match_any.setStatusTip('Find shots matching ANY of the selected statuses')
-		self.rb_match_any.setToolTip(("Find shots matching ALL of the selected statuses."
+		self.rb_match_any.setToolTip(("Find shots matching ANY of the selected statuses. "
 		                              "For example, if you search for shots with Anim <i>On Hold</i> "
-		                              "and Light <i>In Progress</i>, , you will get all shots where"
+		                              "and Light <i>In Progress</i>, you will get all shots where "
 		                              "Anim is <i>On Hold</i>, as well as all shots where Light is "
 		                              "<i>In Progress</i>, regardless of what the other task's status is"))
 

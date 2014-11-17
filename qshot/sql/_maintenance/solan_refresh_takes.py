@@ -55,7 +55,7 @@ def refresh_takes_in_progress(in_progress=True):
 	shots = fancyfind('Shot', linked=LINKED_ARGS)
 	import qshot.programs.dragon.scan_scene as scan
 	reload(scan)
-	print scan
+
 	for i, s in enumerate(shots.records):
 		print 'Shot %i of %i' % (i+1, len(shots.records))
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
@@ -84,7 +84,8 @@ def refresh_takes_in_progress(in_progress=True):
 if __name__=='__main__':
 	import qshot
 	qshot.LoggedInUser.set_user('qshot(refresh_takes)')
-	refresh_takes_in_progress(False)
+	refresh_takes_in_progress(True)
+	#refresh_takes_in_progress('qshot-dev' not in __file__)
 	print 'Done'
 
 
