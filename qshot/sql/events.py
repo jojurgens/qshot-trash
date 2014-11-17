@@ -217,6 +217,8 @@ def set(target, new_value, old_value, initiator):
 		key = initiator
 	else:
 		key = initiator.key
+	if (key=='_render_passes' and new_value is None):
+		key # bug 38381
 
 	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
 	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':

@@ -918,9 +918,9 @@ class Config(DictMixin):
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
-			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
-				print 'POP',k
-				qsettings.remove(k)
+##			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
+##				print 'POP',k
+##				qsettings.remove(k)
 			else:
 				settings[k] = qsettings.value(k)
 
