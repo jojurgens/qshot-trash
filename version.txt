@@ -1,8 +1,10 @@
-2.3.4b
+2.3.4c
 Solan only - November 15
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+2.3.4c - November 18
+* Cheap and ugly version loading hack (plate v002)
 
 2.3.4b - November 17
 NEW FEATURES
@@ -23,7 +25,7 @@ BEHIND THE SCENES
 
 2.3.4a - November 15
 NEW FEATURES
-* Denoise 
+* Denoise
 * Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
 * Misc hacky fixing of Solan FileExplorer, showing Sim and Vfx folders on Knutsen
 * Solan Nuke commands from task right click, adding Solan nuke app; misc denoise balooba
