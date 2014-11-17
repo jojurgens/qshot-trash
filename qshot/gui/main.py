@@ -46,6 +46,7 @@ QtGui.SHOW_SPLASHSCREEN = True
 _tm = time.time()
 import qshot.sql.session as sess
 print 'Connect to database:', round(time.time()-_tm, 3)
+del(sess)
 
 _tm = time.time()
 import qshot
