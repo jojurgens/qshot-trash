@@ -70,10 +70,10 @@ else:
 			self.__class__.VISIBLE = False
 
 
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
+	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_234a.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_234a.jpg")
 	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_234a.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_234a.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 
