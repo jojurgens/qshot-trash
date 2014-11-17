@@ -55,7 +55,7 @@ class SolanNukeMixin(object):
 
 			if cleanup_files:
 				self.makeAction("Launch Nuke Cleanup",
-			                    lambda *x: self.solan_nukeshit('open_nukecleanup', None, comp_files[-1]),
+			                    lambda *x: self.solan_nukeshit('open_nukecleanup', None, cleanup_files[-1]),
 			                    icon = qicons2.apps.nuke_green)
 			else:
 				self.makeAction("Create Nuke Cleanup",
@@ -140,7 +140,7 @@ class SolanNukeMixin(object):
 					return
 			path.startfile()
 
-		if what=='open_nukecomp':
+		if what in ('open_nukecleanup', 'open_nukecomp'):
 			self._launch_nukecomp(paths)
 		elif what=='open_compdir':
 			open_dir(paths['comp_dir'])
