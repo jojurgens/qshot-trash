@@ -77,18 +77,40 @@ def load_footage(comp=None, specific_qreads=None):
 	if message:
 		nuke.message(message)
 
+def find_higher_version(plate_path):
+	# FUCK UGLY HACKSHIT - path template just gives us v001; look for higher versions
+	highest_version = plate_path
+	for i in range(2,10):
+		higher_version = plate_path.replace('v001', 'v%03d'%i).replace('X1','X1_v002')
+		frame = Path(higher_version.replace('%s','exr') % 1)
+		if not frame.exists():
+			break
+		else:
+			highest_version = plate_path.replace('v001', 'v%03d' % i).replace('X1','X1_v002')
+	return highest_version
+
 
 def load_qread(qread, take, exposure, ok):
 	if qread['q_footage_loaded'].value():
 		return
 
 	plate_path = get_plate_path(take, exposure)
+	plate_path = find_higher_version(plate_path)
 
 	ok.append('%s: %s\n%s' % (qread.name(), take['code'], plate_path.replace('%04d.%s','#.exr')))
 	print ok[-1]
 
+##	if exposure == 2 and 'v001' not in plate_path:
+##		# check if theres actually an x2 file in the
+##		frame = plate_path.replace('%s','exr')
+##		if not Path(frame).exists():
+##			plate_path = plate_path.replace('v002', 'v001')
+##			plate_path = plate_path.replace('v003', 'v001')
+##			plate_path = plate_path.replace('v004', 'v001')
+##			plate_path = plate_path.replace('v005', 'v001')
+
 	qread['file'].setValue(plate_path.replace('%s','exr'))
-	qread['proxy'].setValue(plate_path.replace('%s','exr'))
+	qread['proxy'].setValue(plate_path.replace('%s','jpeg'))
 	qread['first'].setValue(1)
 	qread['last'].setValue(take['length_real'])
 	qread['postage_stamp'].setValue(True)
@@ -119,10 +141,13 @@ def set_write_paths(comp, takes, shotname):
 	else:
 		# todo: what if no anim take
 		plate_path = get_plate_path(anim_take, 1)
-		output = plate_path.replace('v001','v002').replace('X1.','X1_v002.')
+		output = plate_path.replace('v001','v002')\
+		                   .replace('X1.','X1_v002.')\
+		                   .replace('.%04d','.####')\
+		                   .replace('.%s','')
 		qWrite_master[0]['file'].setValue(output+'.exr')
 		qWrite_jpeg[0]['file'].setValue(output+'.jpeg')
-	return output.replace('.%04d.%s', '.#.exr/jpeg')
+	return output + ' exr/jpeg'
 
 
 def get_plate_path(take, exposure):
