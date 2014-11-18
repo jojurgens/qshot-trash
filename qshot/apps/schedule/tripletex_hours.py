@@ -77,6 +77,7 @@ def read_csv(path):
 	return seqs
 
 if __name__=='__main__':
+	import time
 	import qshot.sql.model as m
 
 ##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
@@ -92,7 +93,6 @@ if __name__=='__main__':
 	seqs = read_csv("S:/Schedule/Timeoversikt.csv")
 	changes = {}
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-		                #m.Shot.code.like('q017.0%'),
 	                    joinedload=['tasks'])
 	for s in shots:
 		seqhours = seqs.get(s.seqname)
@@ -121,6 +121,14 @@ if __name__=='__main__':
 					combined_work = []
 				else:
 					task
+		else:
+			# no tripletex data exists, so just copy bid_days value to remaining,
+			# since appearently no work has been done
+			for t in s.tasks:
+				if t.remaining!=t.bid_days and t.status not in ('fin','omt'):
+					t.remaining=t.bid_days
+					changes[t.code[:6]+'_'+t.step] = 'Copied bid_days to remaining'
+
 ##	m.Task.commit()
 ##
 	date = Path(r"S:\Schedule\Timeoversikt.csv").created().datetime
