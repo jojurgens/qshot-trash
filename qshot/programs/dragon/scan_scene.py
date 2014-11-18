@@ -123,6 +123,7 @@ def scan_takedir(takedata,
 		# probably local shooting folder offline
 		return
 
+
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
@@ -131,6 +132,9 @@ def scan_takedir(takedata,
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
+
+##	if housekeeping:
+##		return
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -501,8 +505,6 @@ def very_cheap_exposure_hack(db_versions):
 			changed = True
 	if changed:
 		db_versions[0].commit()
-
-
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):

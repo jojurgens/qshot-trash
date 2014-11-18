@@ -21,7 +21,7 @@ import qshot.config_tasks as config_tasks
 STATUSES = config_tasks.STATUSES
 
 WEEKS = range(1,45)
-UNITS = range(1,12)
+UNITS = range(1,13)
 DAY_LABEL_HEIGHT = 30
 BOX_HEIGHT = 65
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday')

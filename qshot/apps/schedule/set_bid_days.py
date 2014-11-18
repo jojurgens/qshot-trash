@@ -44,8 +44,10 @@ def set_bid_days(shots):
 	for t in tasks['anim']:
 ##		if (s.seqname, 'anim') in EXCLUDE:
 ##			continue
-		sec_per_day = float(s.sequence.old_name)
-		#if s.sequence.old_name=='4':
+		try:
+			sec_per_day = float(s.sequence.old_name)
+		except:
+			continue
 		bid_days = round((sequence_seconds / sec_per_day), 1)
 
 		if t.bid_days != bid_days:
@@ -77,7 +79,7 @@ def set_bid_days(shots):
 	print s.seqname+': 4.75 + (%s * 0.62) + (%s / 10.0) = %s ' % (len(shots), sequence_seconds, t.bid_days)
 	return changes
 	# LIGHT
-	"""
+"""
 	4,75 + ((14*0,62) + (35/10))
 
 	EXPLAINED:
@@ -89,7 +91,7 @@ def set_bid_days(shots):
 	0,62	=	shots pr day multiplier satt ned for å kompensere for de 7,5 timene som er gitt i grunnverdi.
 
 	b	=	sequence lenght
-	"""
+"""
 
 
 
