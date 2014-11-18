@@ -79,6 +79,7 @@ def load_footage(comp=None, specific_qreads=None):
 
 def find_higher_version(plate_path):
 	# FUCK UGLY HACKSHIT - path template just gives us v001; look for higher versions
+	# bug? this looks for highest version even when loading cleanup template, but maybe we want that
 	highest_version = plate_path
 	for i in range(2,10):
 		higher_version = plate_path.replace('v001', 'v%03d'%i).replace('X1','X1_v002')
