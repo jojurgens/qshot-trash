@@ -231,7 +231,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			project_root = self.path_root
 
 		if self.path_root and self.projectname=='solan2' \
-		   and self.path_base.startswith('//') or self.path_base.startswith('\\\\'):
+		   and self.path_base and (self.path_base.startswith('//')
+		                           or self.path_base.startswith('\\\\')):
 			# local_shooting HACK - oh man, how ugly
 			project_root = ''
 		#from qshot.sql.model import _local_paths_hack

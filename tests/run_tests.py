@@ -12,11 +12,15 @@ import test_sql_model__version
 import _test_api_shot_collection
 
 
-
+test_api_asset.run()
+test_api_base.run()
+test_api_note.run()
+test_api_retire.run()
+test_api_task.run()
 #test_bbb_task.run()
 test_qpath.run()
-test_sql_model__events
-test_sql_model__note
-test_sql_model__task
-test_sql_model__version
-_test_api_shot_collection
+test_sql_model__events.run()
+test_sql_model__note.run()
+test_sql_model__task.run()
+test_sql_model__version.run()
+_test_api_shot_collection.run()

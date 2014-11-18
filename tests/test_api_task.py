@@ -9,7 +9,7 @@ import qshot.api.task as api_task
 import qshot.api.retire as retire
 from qshot.lib.helpers import assert_raises, run_test
 
-FANCY_FIND = 0
+FANCY_FIND = True
 
 def setup_users():
 	users = {}

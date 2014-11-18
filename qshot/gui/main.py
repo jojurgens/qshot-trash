@@ -1,6 +1,10 @@
 # -*- coding: utf-
 
 """
+MERGE CHECK
+C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
+
+
 QT ISSUES
 
 rv official
