@@ -14,6 +14,7 @@ import qshot.sql.events
 #qshot.sql.events.NO_EVENTS = True
 
 import qshot.api.find as api_find
+import qshot.sql.model as m
 LINKED = {'Task': {'conditions': [{'conditions': [
                                          ['status', 'is', ['apr', 'fin']],
                                          ['step', 'is', 'shoot'],
@@ -49,14 +50,14 @@ WHERE (`Shot`.retired != 1 OR `Shot`.retired IS NULL)
 tm = time.time()
 
 LINKED = {'Task': {'conditions': [{'conditions': [
-                                         ['status', 'is', ['apr', 'fin']],
+                                         ['status', 'is', ['ip']],
                                          ['step', 'is', 'shoot'],
                                          ['projectname', 'is', u'solan2'],
                                          ['link_type', 'is', 'Shot']],
                           'operator': 'and'}],
           'operator': 'all'}}
 
-def take_get_shoot_dates(take):
+def take_set_shoot_dates(take):
 	"""extract start and end of take shooting based on age of files"""
 	versions = [v for v in take.versions if v.step=='shoot']
 	if len(versions)!=1:
@@ -65,7 +66,8 @@ def take_get_shoot_dates(take):
 ##	shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
 ##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
 	take.started = versions[0].oldest
-	take.finished = versions[0].newest
+	if take.status not in ('rdy','ip','hld','',None):
+		take.finished = versions[0].newest
 	return versions[0].oldest, versions[0].newest
 
 
@@ -80,17 +82,26 @@ if __name__=='__main__':
 	{or: [[shoot_started,is,Null],[shoot_started,is,'']
 	"""
 	shots = api_find.find('Shot',
-	                      ['shoot_started','is',None],
+	                      #['shoot_started','is',None],
 		                  projectname='solan2',
 		                  linked=LINKED,
+	                      goddamn_linked_task_cocksucker = True,
 		                  joinedload=['takes','tasks'])
 	print 'shots', round(time.time()-tm, 3)
 
+##	# goddamn buggy cocksucker
+##	#q = shots['query'].query
+##	#q = q.group_by(
+##	# goddamn buggy cocksuxker fuck you
+##	tasks = m.Task.find(m.Task.shot_id.in_([s.id for s in shots['records']]),
+##	                    precommit=False)
 
 	for shot in shots['records']:
 	##	shot.shoot_approved = '%s / %s' % (shot.shoot_started, shot.shoot_finished)
+		all_tasks = shot.tasks
 		shoot_task = [t for t in shot.tasks if t.step=='shoot']
 		if not shoot_task:
+			continue
 			shoot_task
 		shoot_task = shoot_task[0]
 		take_dates = []
@@ -103,7 +114,7 @@ if __name__=='__main__':
 	##	print 'takes', round(time.time()-tm, 3)
 
 		for take in takes['records']:
-			start, end = take_get_shoot_dates(take)
+			start, end = take_set_shoot_dates(take)
 			if (start, end) != (None,None):
 				take_dates.append((start, take))
 				take_dates.append((end, take))
@@ -122,6 +133,8 @@ if __name__=='__main__':
 				print '   newest  ',  strf(take_dates[-1][0]), take_dates[-1][1].code
 				#print '   finished', strf(shot.shoot_finished)
 				shot.shoot_finished = take_dates[-1][0]
+			elif shoot_task.status in ('rdy','ip','hld') and take_dates[-1][0]:
+				shot.shoot_finished = None
 			else:
 	##			print 'Same end date: %s - %s/%s' % (shot, strf(shot.shoot_finished), strf(take_dates[-1][0]))
 				pass
