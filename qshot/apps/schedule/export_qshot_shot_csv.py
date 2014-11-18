@@ -51,7 +51,7 @@ def bid_days_anim(shots):
 				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
 				shot._BID_DAYS_ANIM = bid_days
 """
-LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for å få tallet i dager
+LIGHT genereres fra (antall shots i sekvensen * 1,6)/ 7,5 for aa faa tallet i dager
  eks: 10 shots * 1,6 gir 16 timer / 7,5 gir BID DAYS: 2,13
 
 COMP genereres fra (antall shots i sekvensen * 1,2)/ 7,5
@@ -167,7 +167,7 @@ def qshot_2_ms():
 		else:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 
-	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\tStep\tStatus\tAll Statuses']
+	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
 		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
 			for num in sorted(seq_steps_sorted[seqname][step]):

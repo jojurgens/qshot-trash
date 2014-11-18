@@ -121,8 +121,8 @@ class test_Api_Retire(unittest.TestCase):
 		self
 
 
-def _run():
+def run():
 	run_test(test_Api_Retire)
 
 if __name__=='__main__':
-	_run()
+	run()

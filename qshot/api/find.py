@@ -1,8 +1,10 @@
 import time
 import datetime as _dt
 import qshot
+import qshot.config as CONFIG
 import qshot.api._base as _base
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.api.query as _api_query
 
@@ -22,6 +24,7 @@ NO_VALUE = qshot.NO_VALUE
 
 def fancyfind(*args, **kwargs):
 	kwargs['return2'] = True
+	kwargs.setdefault('called_from', 'fancyfilters')
 	return find(*args, **kwargs)
 
 def find(entity_type,
@@ -296,6 +299,7 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 from UserList import UserList
 import qshot
 class QueryResult2(object):
+
 	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
 		self.load_id = load_id
 		self._initial_args = initial_args

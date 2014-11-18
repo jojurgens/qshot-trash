@@ -290,7 +290,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
 
-		elif page_type in ('Asset','Shot') and not SOLAN:
+		elif page_type in ('Asset','Shot'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
@@ -632,14 +632,21 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 ##		self.setStyleSheet('background-color:blue')
 ##		self.content.widget.setStyleSheet('background-color:red')
 
-	def load(self, data):
+	def load(self, parent_page_data):
 		#filters = ['id', 'is', [d['id'] for d in data]]
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
+		data = parent_page_data
 		if data[0]['entity_type']=='Shot':
 			filters = {'conditions': {
-				'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
+				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
 				'operator': 'and'}}
+			if 'LinkedVersionsTab' in self._WIDGETNAMEX:
+				# oh dear, this is SCREAMING for a refactor > extract get_filters method
+				steps = self.content.toolBar.stepCombo.getCheckedData()
+				if steps:
+					filters['conditions']['conditions'].append(
+					    ['step', 'is', [x['code'] for x in steps]])
 		else:
 			filters = {'conditions': {
 				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
@@ -811,6 +818,14 @@ class LinkedVersionsTab(EntityTab):
 
 	def load(self, data):
 		super(LinkedVersionsTab, self).load(data)
+
+	def build(self):
+		super(LinkedVersionsTab, self).build()
+		self.content.toolBar.signal_toolbar_step_selected.connect(self._on_steps_changed)
+
+	def _on_steps_changed(self, steps):
+		if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
+			self.load(self.content.SUBTAB_PARENT_ENTITIES_HACK)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):

@@ -40,7 +40,7 @@ def setup_versions():
 class test_Model_Version(unittest.TestCase):
 
 
-	def test_versions(self):
+	def __test_versions_fancyfind(self):
 		s1, s2, s3, _versions_s1, _versions_s2, _versions_s3 \
 			= setup_versions()
 
@@ -77,8 +77,8 @@ class test_Model_Version(unittest.TestCase):
 		s_3_comp_current   = m.Version.fancy_find(s3, 'comp',   'current', key='code')
 
 
-def _run():
+def run():
 	run_test(test_Model_Version)
 
 if __name__=='__main__':
-	_run()
+	run()

@@ -217,6 +217,9 @@ def set(target, new_value, old_value, initiator):
 		key = initiator
 	else:
 		key = initiator.key
+	if (key=='_render_passes' and new_value is None):
+		# Solan2 render passes bug 38386
+		key
 
 	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
 	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
@@ -229,6 +232,7 @@ def set(target, new_value, old_value, initiator):
 ##			target.link_type = (None,'Shot')[new_value is not None]
 
 	# dont store events for boring attributes
+	# deprecate: this is already set on columns
 	if key in ('created_by', 'created_at', 'created_by_str', 'id',
 	           'updated_by', 'updated_by_str', 'updated_at'): # retired
 		return new_value

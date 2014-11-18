@@ -22,14 +22,14 @@ class test_Api_bbb_Task(unittest.TestCase):
 		                                               ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '', '-1']],
 		                                               ['link_type', 'is', 'Shot'],
 		                                               ['usernames', 'is', [u'Frode']]]})
-		assert query1.one().code == '08_a-team_019_comp'
+		assert query1['query'].one().code == '08_a-team_019_comp'
 
 		query2 = route_find(conditions={'operator': 'and',
 		                                'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 		                                               ['status', 'is', ['ip']],
 		                                               ['link_type', 'is', 'Shot'],
 		                                               ['usernames', 'is', [u'Rasmus']]]})
-		assert query2.one().code=='09_tree_trunk_003_comp'
+		assert query2['query'].one().code=='09_tree_trunk_003_comp'
 
 		query3 = route_find(conditions={'operator': 'and',
 		                                'conditions': [['projectname', 'is', [u'big_buck_bunny']],
@@ -48,5 +48,8 @@ class test_Api_bbb_Task(unittest.TestCase):
 		                             'what': 'end',
 		                             'when': 'on'})
 
-if __name__=='__main__':
+def run():
 	run_test(test_Api_bbb_Task)
+
+if __name__=='__main__':
+	run()
