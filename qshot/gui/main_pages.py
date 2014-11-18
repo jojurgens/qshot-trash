@@ -116,8 +116,6 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 		self.__debug('')
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
 
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):

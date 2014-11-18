@@ -100,9 +100,9 @@ def create(
 
 	if not any([ticket, assets, shots, tasks]):
 		if CONFIG.IS_DEV:
-			raise ValueError(u'Note must be linked to an entity')
+			raise ValueError(u'Note must be linked to an asset or a shot')
 		else:
-			print ValueError(u'Note must be linked to an entity')
+			print ValueError(u'Note must be linked to an asset or a shot')
 ##	if assets:
 ##		linked = NOTE.assets = assets
 ##		NOTE.linked_entity_type = 'Asset'

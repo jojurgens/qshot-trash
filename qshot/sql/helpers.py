@@ -8,8 +8,8 @@ from qshot.sql import whore
 SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False, session=None, caller='',
-            inject = None):
+            print_query=False, print_timing=False, session=None,
+            caller='', inject = None):
 	#print 'EXECUTE',locals()
 	if inject:
 		if not isinstance(inject[0], (list,tuple)):
@@ -22,7 +22,8 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		tm = time.time()
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
-##		print 'INIT SESSION:', SESSION_COUNT, session, round(time.time()-tm, 4)
+		#session.execute('show processlist')
+		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	else:
 		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
 		# know about changes made in the database to already loaded records
