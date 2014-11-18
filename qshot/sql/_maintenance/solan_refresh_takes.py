@@ -39,19 +39,23 @@ del(imp, startup)
 
 from qshot.api.find import fancyfind
 
-def refresh_takes_in_progress():
-	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  ['apr', 'hld', 'fin']],#, 'apr', 'hld', 'fin'
-		                                                   ['step', 'is', 'shoot'],
-		                                                   ['projectname', 'is', u'solan2'],
-		                                                   ['link_type', 'is', 'Shot']],
-		                                 'operator': 'and'}],
-		                    'operator': 'all'}}
-	shots = fancyfind('Shot',
-	                  #code='q036.0_s031.0',
-		              linked=LINKED_ARGS)
+def refresh_takes_in_progress(in_progress=True):
+	if in_progress:
+		statuses = ['apr', 'hld', 'ip', 'rdy']
+	else:
+		statuses = ['fin']
+
+	LINKED_ARGS = {'Task': {'conditions': [{'conditions': [['status', 'is',  statuses],
+	                                                       ['step', 'is', 'shoot'],
+	                                                       ['projectname', 'is', u'solan2'],
+	                                                       ['link_type', 'is', 'Shot']],
+                                     'operator': 'and'}],
+                        'operator': 'all'}}
+
+	shots = fancyfind('Shot', linked=LINKED_ARGS)
 	import qshot.programs.dragon.scan_scene as scan
 	reload(scan)
-	print scan
+
 	for i, s in enumerate(shots.records):
 		print 'Shot %i of %i' % (i+1, len(shots.records))
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
@@ -67,7 +71,7 @@ def refresh_takes_in_progress():
 				              database_records={'project': s.project,
 				                                'shot': s,
 				                                'take': t},
-				              refresh_thumbnail=True,
+				              refresh_thumbnail=False,
 			                  thumbnail_subprocess=False,
 			                  housekeeping=True)
 	s.commit()
@@ -80,7 +84,8 @@ def refresh_takes_in_progress():
 if __name__=='__main__':
 	import qshot
 	qshot.LoggedInUser.set_user('qshot(refresh_takes)')
-	refresh_takes_in_progress()
+	refresh_takes_in_progress(True)
+	#refresh_takes_in_progress('qshot-dev' not in __file__)
 	print 'Done'
 
 

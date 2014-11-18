@@ -49,14 +49,12 @@ def do_the_shit(TASKS, commit=False):
 				status_count[status][0] += 1 # count
 				status_count[status][1] += frames # total framecount per status
 
-
 			# sort statuses within step entry by status weight
 			status_sorted = []
 			for st in sorted(status_count.keys()):
 				status_sorted.append((st, status_count[st][0], status_count[st][1]))
 			status_sorted.reverse()
 			status_sorted = [[st.code, x,y] for st,x,y in status_sorted]
-
 
 			# calculate percentage of frames for each status
 			for st in status_sorted:
@@ -156,6 +154,7 @@ if __name__=='__main__':
 	TASKS = find_tasks('knutsen')
 	do_the_shit(TASKS)
 	Sequence.commit()
+	print 'Done'
 
 
 

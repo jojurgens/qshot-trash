@@ -26,14 +26,14 @@ class test_Model_Events(unittest.TestCase):
 		project.commit()
 		events = _find_events(x)
 
-		assert len(events) == 3
+		assert len(events) == 2
 		assert "created Project '%s'" % x in events[1].description
-		assert "changed 'id' on Project '%s' from None to %i" \
-			   % (x, project.id) in events[2].description
+##		assert "changed 'id' on Project '%s' from None to %i" \
+##			   % (x, project.id) in events[2].description
 		project.retired = True
 		project.commit()
 		events = _find_events(project.code)
-		assert "changed 'retired' on Project '%s' from False to True" % x in events[3].description
+		assert "changed 'retired' on Project '%s' from None to True" % x in events[2].description
 
 		# remove
 		project.session.delete(project)
@@ -96,12 +96,12 @@ class test_Model_Events(unittest.TestCase):
 		events_shot3 = _find_events('Shot', shot3.id)
 
 		# todo: proper assertions
-		assert len(events_project) == 3
-		assert len(events_seq) == 8
-		assert len(events_scene) == 10
-		assert len(events_shot1) == 11
-		assert len(events_shot2) == 11
-		assert len(events_shot3) == 11
+		assert len(events_project) == 2
+		assert len(events_seq) == 7
+		assert len(events_scene) == 9
+		assert len(events_shot1) == 10
+		assert len(events_shot2) == 10
+		assert len(events_shot3) == 10
 		events_project
 
 		all_events = EventLog.query().filter(
@@ -198,8 +198,8 @@ class test_Model_Events(unittest.TestCase):
 
 
 
-def _run():
+def run():
 	run_test(test_Model_Events)
 
 if __name__=='__main__':
-	_run()
+	run()

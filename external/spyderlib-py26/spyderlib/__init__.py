@@ -72,7 +72,7 @@ def get_versions():
         'bitness': 64 if sys.maxsize > 2**32 else 32,
         'qt': "spyderlib.qt.QtCore.__version__",
         'qt_api': "spyderlib.qt.API_NAME",      # PySide or PyQt4
-        'qt_api_ver': spyderlib.qt.__version__,
+        'qt_api_ver': 2,
         'system': system,   # Linux, Windows, ...
         'revision': revision,  # '9fdf926eccce+:2430+'
     }

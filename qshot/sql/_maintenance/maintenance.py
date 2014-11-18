@@ -64,7 +64,11 @@ def cleanup_task_users(commit=True, events=False):
 						errors.append(t)
 					else:
 						print 'MISMATCH', t.projectname, t.usernames, users.get(t.usernames).shortname, '- was', t.users
-						t.users = [users.get(t.usernames)]
+						user_records = users.get(t.usernames)
+						if user_records:
+							t.users = [user_records]
+						else:
+							t.users = []
 						changed.append(t)
 				else:
 					print 'ERROR', t.projectname,  t, t.users
@@ -73,11 +77,15 @@ def cleanup_task_users(commit=True, events=False):
 			if 'Day' in t.usernames or t.step=='shoot':
 				continue
 			try:
-				print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
+				print 'ORPHAN', t, t.usernames, users.get(t.usernames).shortname, '- was', t.users
 			except:
 				print 'ORPHAN', repr(t)
 
-			t.users = [users.get(t.usernames)]
+			user_records = users.get(t.usernames)
+			if user_records:
+				t.users = [user_records]
+			else:
+				t.users = []
 			changed.append(t)
 
 	if changed:
@@ -630,7 +638,7 @@ def _commit():
 if __name__=='__main__':
 
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
-	solan_set_master()
+	cleanup_task_users()
 ##	set_solan_animator_dop()
 ##	#solan_klalal()
 ##	#solan_puppet_count()

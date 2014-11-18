@@ -1042,7 +1042,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 			do_it()
 		else:
 			try:
-				d0o_it()
+				do_it()
 			except Exception as err:
 				print 'Failed to save sidebar settings:', repr(err)
 
@@ -1058,10 +1058,10 @@ class SolanQuickLinks(sidebar_box2.Box):
 			settings
 
 		if 'qshot-dev' in __file__:
-			d0o_it()
+			do_it()
 		else:
 			try:
-				d0o_it()
+				do_it()
 			except Exception as err:
 				print 'Failed to save sidebar settings:', repr(err)
 

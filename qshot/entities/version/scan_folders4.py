@@ -459,6 +459,8 @@ def save_versions(projectdir,
 	                        take         = take)
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
+		if version_args['sequence_id'] and not version_args['sequence']:
+			del(version_args['sequence']) # haha, a bug
 
 		if v.dates['newest']:
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
@@ -470,10 +472,13 @@ def save_versions(projectdir,
 				db_version.oldest = v.dates['oldest']
 				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
 
-		if v.render_passes:
-			db_version._render_passes = ','.join(sorted(v.render_passes.keys()))
-		else:
-			db_version._render_passes = None
+		if 'solan2' not in v.path_base:
+			if step=='shoot': # Solan2 render passes bug 38386
+				step
+			if v.render_passes:
+				db_version._render_passes = ','.join(sorted(v.render_passes.keys()))
+			else:
+				db_version._render_passes = None
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):

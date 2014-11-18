@@ -27,9 +27,10 @@ def do_it(source, dest):
 	print
 
 if __name__=='__main__':
-	for seqname in ('q018.0', 'q029.5', 'q053.0','q073.0','q049.0','q086.0'):
+	# done = 'q018.0', 'q029.5', 'q049.0', 'q053.0','q067.0', 'q073.0',
+	for seqname in ('q041.0', 'q046.0', 'q076.0', 'q086.0'):
 		local  = r'\\STASJON83\n\knutsen\footage\%s' % seqname
 		server = r'\\qfile01\feature\knutsen\footage\%s' % seqname
 		do_it(local, server)
-		#do_it(server, local)
+		do_it(server, local)
 	print 'DONE'

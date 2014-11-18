@@ -347,12 +347,22 @@ class MatchOptions(QtGui.QWidget):
 		self.combo_comparison.addItem('Status is not')
 		self.horizontalLayout_2.addWidget(self.combo_comparison)
 
-		self.rb_match_all.setToolTip("Find shots matching ALL the selected statuses")
-		self.rb_match_all.setStatusTip("Find shots matching ALL the selected statuses")
 		self.rb_match_all.setText("All")
-		self.rb_match_any.setToolTip("Find shots matching ANY of the selected statuses")
-		self.rb_match_any.setStatusTip("Find shots matching ANY of the selected statuses")
+		self.rb_match_all.setStatusTip('Find shots matching ALL of the selected statuses')
+		self.rb_match_all.setToolTip(("Find shots matching ALL of the selected statuses. "
+		                              "For example, if you search for shots with Anim <i>On Hold</i> "
+		                              "and Light <i>In Progress</i>, you will only get the shots "
+		                              "where both tasks have the selected statuses."))
+
+
 		self.rb_match_any.setText("Any")
+		self.rb_match_any.setStatusTip('Find shots matching ANY of the selected statuses')
+		self.rb_match_any.setToolTip(("Find shots matching ANY of the selected statuses. "
+		                              "For example, if you search for shots with Anim <i>On Hold</i> "
+		                              "and Light <i>In Progress</i>, you will get all shots where "
+		                              "Anim is <i>On Hold</i>, as well as all shots where Light is "
+		                              "<i>In Progress</i>, regardless of what the other task's status is"))
+
 		self.combo_comparison.setToolTip("<b>is:</b> Find shots matching the selected statuses. <br><b>is not:</b>  Find shots NOT matching selected boxes.")
 		self.combo_comparison.setStatusTip("IS: Find shots matching the selected statuses. IS NOT: Find shots NOT matching selected boxes.")
 

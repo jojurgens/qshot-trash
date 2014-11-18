@@ -52,17 +52,17 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint( painter.Antialiasing )
-			pen = QtGui.QPen(QtGui.QColor(240,240,240))
-			pen = QtGui.QPen(QtGui.QColor(40,40,40))
+			pen = QtGui.QPen(QtGui.QColor(252,252,252))
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
+
 			painter.setFont(font)
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 50, y + h -15,  45, 15,
-		                     Qt.AlignRight | Qt.AlignBottom, qshot.__version_string__)
+		                     Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
 			painter.end()
 
 		def hideEvent(self, event):
@@ -70,14 +70,10 @@ else:
 			self.__class__.VISIBLE = False
 
 
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.1.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.1.jpg")
-	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.1.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.1.jpg")
-	else:
-		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qshot\qshot_2_2_9\splashscreens\qshot_2.3.1.jpg")
-##	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.jpg"):
-##		_splash_pix = QtGui.QPixmap("C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.jpg")
+	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
+	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

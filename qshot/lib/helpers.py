@@ -302,6 +302,22 @@ def str_plural(word):
 
 	return '%ss' % word
 
+def wordwrap(text, width):
+	"""
+	A word-wrap function that preserves existing line breaks and most spaces in
+	the text. Expects that existing line breaks are posix newlines (\n).
+
+	http://code.activestate.com/recipes/148061/
+	"""
+	return reduce(lambda line, word, width=width: '%s%s%s' %
+		          (line,
+		           ' \n'[(len(line)-line.rfind('\n')-1
+		                  + len(word.split('\n',1)[0]
+		                        ) >= width)],
+		           word),
+		          text.split(' ')
+		          )
+
 
 ##def __make_kwargs(argDict, ignore=None):# deprecated
 ##	kwargs = {}
@@ -594,89 +610,6 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 ##prinxt sec2str(1324.0 / 24, shortname=True, decimals=1)
 ##prinxt sec2str(11324.0 / 24, shortname=True, decimals=1)
 
-################################################################################
-
-# third party
-
-def wordwrap(text, width):
-	"""
-	A word-wrap function that preserves existing line breaks and most spaces in
-	the text. Expects that existing line breaks are posix newlines (\n).
-
-	http://code.activestate.com/recipes/148061/
-	"""
-	return reduce(lambda line, word, width=width: '%s%s%s' %
-		          (line,
-		           ' \n'[(len(line)-line.rfind('\n')-1
-		                  + len(word.split('\n',1)[0]
-		                        ) >= width)],
-		           word),
-		          text.split(' ')
-		          )
-
-
-def run_test(module, verbosity=1):
-	"""Execute the tests in a ``unittest`` class."""
-	print '\nRUN TESTS:', module
-	import unittest
-	suite = unittest.TestLoader().loadTestsFromTestCase(module)
-	unittest.TextTestRunner(verbosity=verbosity).run(suite)
-
-def assert_raises(exception, function, *args, **kw):
-	"""Assert that calling ``function`` with given arguments results in the
-	expected Exception and (optionally) error message. ::
-
-		def do_something(arg1, args2=2):
-			raise RuntimeError('Total Fail')
-
-		def do_something2():
-			return
-
-		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-		# result: True
-
-		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-		# Result:
-		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-
-
-		assert_raises(RuntimeError, do_something2)
-		# Result:
-		# AssertionError: Expected RuntimeError; got TypeError
-	"""
-	error_message = kw.pop('error_message', '')
-	def assert_message(err):
-		if error_message and err.args[0] != error_message:
-			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
-						         % (err.args[0], error_message))
-
-	if isinstance(exception, basestring):
-		# We may pass the name of the exception we want, as isinstance may not
-		# agree with us because of import paths etc
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if err.__class__.__name__ == exception:
-				# got the expected exception, now test that the error message is correct
-				assert_message(err)
-				return True
-			else:
-				raise AssertionError("Expected %s; caught %s" \
-								     % (exception, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-	else:
-		try:
-			function(*args, **kw)
-		except exception as err:
-			# got the expected exception, now test that the error message is correct
-			assert_message(err)
-			return True
-		except Exception as err:
-			raise AssertionError("expected %s; got %s"
-						         % (exception.__name__, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-
-
 
 def days_in_month(year=None, month=None, offset=0):
 	'''Returns tuple of first and last day in given month. Offsets may be
@@ -739,6 +672,71 @@ def days_in_week(year=None, week=None, offset=0):
 	week = week or date.today().isocalendar()[1]
 	return get_week_days(year, week+offset)
 
+################################################################################
+
+def __unittesting_helpers(): pass
+
+def run_test(module, verbosity=1):
+	"""Execute the tests in a ``unittest`` class."""
+	print '\nRUN TESTS:', module
+	import unittest
+	suite = unittest.TestLoader().loadTestsFromTestCase(module)
+	unittest.TextTestRunner(verbosity=verbosity).run(suite)
+
+def assert_raises(exception, function, *args, **kw):
+	"""Assert that calling ``function`` with given arguments results in the
+	expected Exception and (optionally) error message. ::
+
+		def do_something(arg1, args2=2):
+			raise RuntimeError('Total Fail')
+
+		def do_something2():
+			return
+
+		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
+		# result: True
+
+		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
+		# Result:
+		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
+
+
+		assert_raises(RuntimeError, do_something2)
+		# Result:
+		# AssertionError: Expected RuntimeError; got TypeError
+	"""
+	error_message = kw.pop('error_message', '')
+	def assert_message(err):
+		if error_message and err.args[0] != error_message:
+			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
+						         % (err.args[0], error_message))
+
+	if isinstance(exception, basestring):
+		# We may pass the name of the exception we want, as isinstance may not
+		# agree with us because of import paths etc
+		try:
+			function(*args, **kw)
+		except Exception as err:
+			if err.__class__.__name__ == exception:
+				# got the expected exception, now test that the error message is correct
+				assert_message(err)
+				return True
+			else:
+				raise AssertionError("Expected %s; caught %s" \
+								     % (exception, err.__class__.__name__))
+		raise AssertionError("Function didn't raise any exceptions")
+	else:
+		try:
+			function(*args, **kw)
+		except exception as err:
+			# got the expected exception, now test that the error message is correct
+			assert_message(err)
+			return True
+		except Exception as err:
+			raise AssertionError("expected %s; got %s"
+						         % (exception.__name__, err.__class__.__name__))
+		raise AssertionError("Function didn't raise any exceptions")
+raises = assert_raises
 
 def __misc():pass
 

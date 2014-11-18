@@ -357,7 +357,7 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 
 	if not db_versions:
 		return False
-	return True
+	#return True
 	"""
 		(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
