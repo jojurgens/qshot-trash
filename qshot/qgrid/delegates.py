@@ -437,6 +437,15 @@ class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
 		data = index.internalPointer().itemData[index.column()]
 		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
+		"""
+		# speedup fail
+		elif isinstance(data, dict):
+			class_ = data.pop('class')
+			args = data.copy()
+			args.pop('isGroupingRow')
+			data = class_(**args)
+			index.internalPointer().itemData[index.column()] = data
+		"""
 
 		if data._columnConfig.datatype=='icon':
 			pixmap = QtGui.QPixmap(data['value'])

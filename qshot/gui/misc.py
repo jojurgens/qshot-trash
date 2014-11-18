@@ -252,7 +252,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 					#item.setData(self._func, constants.COMMAND_ROLE)
 
 					self._model.appendRow(item)
-				print 'got %i in %s' % (len(assets), time.time()-tm)
+				#print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
 		omnibar = omnibar.Omnibar(self, loader)
