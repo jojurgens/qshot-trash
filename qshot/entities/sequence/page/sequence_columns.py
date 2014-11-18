@@ -24,7 +24,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
 		     'str',  True, {'visible': projectname=='solan2',
-		                                                   'private': projectname!='solan2'}),
+		                     'private': projectname not in ('solan2','knutsen')}),
 
 		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,

@@ -625,7 +625,7 @@ def solan_set_master():
 		if v.master:
 			if v.comment in ('main','master'):
 				print 'master',v.code, v.step, v.layer
-			else:
+			elif v.master:
 				print v.code, v.step, v.layer
 				v.master = False
 	_commit()
