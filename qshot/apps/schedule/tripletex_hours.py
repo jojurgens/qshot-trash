@@ -100,8 +100,6 @@ if __name__=='__main__':
 			tasks = dict((t.step, t) for t in s.tasks)
 			for step, step_entry in seqhours.items():
 				task = tasks.get(step)
-				if step=='anim':
-					step
 				if task:
 					worked = round(step_entry['total_hours']/7.5,1)
 					if worked != task.worked:
