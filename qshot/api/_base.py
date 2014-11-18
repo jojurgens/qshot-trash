@@ -284,7 +284,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 
 
-def _find_one(table, key, value, project_id, errors, joinedload, precommit):
+def _find_one(table, key, value, project_id=None,
+              errors=None, joinedload=None, precommit=True):
 	query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
 	if project_id:
 		query = query.filter(table.project_id==project_id)
@@ -336,7 +337,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 	else:
 		for col in (table.name, table.shortname, table.email):#, table.login):
 			try:
-				user = _find_one(table, col, pattern, None, errors)
+				user = _find_one(table, col, pattern, errors=errors)
 				return user
 			except:
 				pass

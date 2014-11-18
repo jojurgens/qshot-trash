@@ -27,6 +27,7 @@ class test_Api_Base(unittest.TestCase):
 		assert_raises(base.FindOneError, base.resolve_entity, 'Asset', 'rabbit')
 		base.resolve_entity('Asset', 'rabbit', 'big_buck_bunny')
 
+
 	def test_resolve_user(self):
 		usr = m.User(firstname='Jo', lastname='Jurgens',
 		             name='Jo Jurgens', shortname='Jo',
@@ -78,8 +79,9 @@ class test_Api_Base(unittest.TestCase):
 		c = base.resolve_columns(m.Shot, m.Shot.code)
 		assert c.key=='code'
 
-def _run():
+
+def run():
 	run_test(test_Api_Base)
 
 if __name__=='__main__':
-	_run()
+	run()

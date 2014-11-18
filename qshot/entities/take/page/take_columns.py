@@ -87,10 +87,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('description',   '',           'str',         True,  {'hidden': True,
 		                                                           'wordwrap': 1}),
-		    ('takenum',       'Take num',   'str',         False, {'cellDelegateClass':TakeColorDelegate,
+		    ('takenum',       'Take num',   'int',         False, {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),
-		    ('exposures',      '',          'str',         False, {'cellDelegateClass':TakeColorDelegate,
-		                                                          'hidden': True}),
+		    ('exposures',      '',          'int',         False, {'hidden': False}),
 
 		    ('length_xsheet',   'Xsheet Length',   'int',  DEV, {'columnGroup': 'Editorial'}),
 
@@ -118,9 +117,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('image_quality',   '',         'str',         True,  {'columnGroup': 'Camera', 'hidden':True}),
 
 		    ('local_shoot',     '',         'bool',         True,  {'hidden':True}),
-		    ('moved',           '',         'bool',         True,  {'hidden':True}),
+		    ('moved',           '',         'bool',         True,  {'hidden':False}),
 		    ('machine',         '',         'str',          True,  {'hidden':False}),
-		    ('local_purged',    '',         'bool',         True,  {'hidden':False}),
+		    ('local_purged',    '',         'bool',         True,  {'hidden':True}),
 		    ('started',         '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
 		    ('finished',        '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
 

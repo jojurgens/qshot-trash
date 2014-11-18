@@ -323,7 +323,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('shoot','editorial','comp'):
+			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True

@@ -17,9 +17,9 @@ def create(first, *others):
 	all_shots = api.resolve('Shot', all_shots)
 	first, others = all_shots[0], all_shots[1:]
 
-	collection = first.shot_group
+	collection = first.shotgroup
 	if first.shotgroup_id:
-		collection = first.shot_group
+		collection = first.shotgroup
 	else:
 		collection = m.Shotgroup(code='%s/%s' % (first.projectname, first.code),
 		                               shots=[first])
@@ -68,8 +68,7 @@ def add_shot(collection, shot, commit=True):
 	return collection
 
 
-
-if __name__=='__main__':
+def run():
 	prj = m.Project('xx')
 	prj.add_to_session()
 	#prj.commit()
@@ -114,3 +113,6 @@ if __name__=='__main__':
 	x_s1b = find_s1.extract()
 	x_s5 = find_s5.extract()
 	c1a
+
+if __name__=='__main__':
+	run()

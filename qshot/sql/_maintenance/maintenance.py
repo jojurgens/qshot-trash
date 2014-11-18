@@ -88,13 +88,6 @@ def cleanup_task_users(commit=True, events=False):
 				t.users = []
 			changed.append(t)
 
-##	for t in tasks:
-##		if t.users in (None, [None]):
-##			print t
-##			usr = users.get(t.usernames)
-##		elif None in t.users:
-##			print t
-##			usr = users.get(t.usernames)
 	if changed:
 		print '%i changes' % len(changed)
 		if commit:

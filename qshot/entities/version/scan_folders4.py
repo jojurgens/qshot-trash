@@ -470,10 +470,13 @@ def save_versions(projectdir,
 				db_version.oldest = v.dates['oldest']
 				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
 
-		if v.render_passes:
-			db_version._render_passes = ','.join(sorted(v.render_passes.keys()))
-		else:
-			db_version._render_passes = None
+		if 'solan2' not in v.path_base:
+			if step=='shoot': # Solan2 render passes bug 38386
+				step
+			if v.render_passes:
+				db_version._render_passes = ','.join(sorted(v.render_passes.keys()))
+			else:
+				db_version._render_passes = None
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):

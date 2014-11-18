@@ -31,15 +31,23 @@ COLUMNS = {
     'Version.step': m.Version.step,
     'Version.status': m.Version.status,
     'Version.newest': m.Version.newest,
+    'Version.shot_id': m.Version.shot_id,
     'Version.take_id': m.Version.take_id,
     'Version.oldest': m.Version.oldest,
     'Version.days': m.Version.days,
-    'Version.path_base': m.Version.path_base,
     'Version._thumbnail': m.Version._thumbnail,
     'Version.missing_frameranges': m.Version.missing_frameranges,
     'Version.days': m.Version.days,
     'Version.size': m.Version.size,
-    'Version.length': m.Version.length
+    'Version.length': m.Version.length,
+    'Version._filetypes': m.Version._filetypes,
+    'Version.path_root': m.Version.path_root,
+    'Version.path_base': m.Version.path_base,
+    'Version.audio': m.Version.audio,
+    'Version.audio_offset': m.Version.audio_offset,
+    'Version.source_in': m.Version.source_in,
+    'Version.source_out': m.Version.source_out,
+    'Version.rotate': m.Version.rotate
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT
@@ -78,6 +86,8 @@ class QuerySet(object):
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
+		if not kwargs.get('called_from'):
+			kwargs # 2.x unimportant
 		columns = columns or []
 		if column_names:
 			for col in column_names:
@@ -316,13 +326,8 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-##			if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
 		                                                self.query, linked['Task'])
-##			else:
-##				import qshot.sql.DEPRECATED_find.find_tasks as f
-##				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-##				                                            self.query, linked['Task'])
 		else:
 			raise NotImplementedError('tasks only')
 
@@ -570,13 +575,11 @@ def get_days_in_week(year=None, week=None, offset=0):
 	return get_week_days(year, week+offset)
 
 
-
-MULTI_ALIAS = False
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
-	table = m.TABLES[entity_type]
+	table = m.TABLES[entity_type] # qshot.sql.model.Shot
 	"""
 	if SOLAN_TASK_HACK:
 		when = SOLAN_TASK_HACK[2]
@@ -614,13 +617,19 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		#sqh.print_query(shot_query)
 		return shot_query
 	"""
-
+	# this code is godamn hard to undersytand, and it doesnt really work, haha
 	none_user_clauses = []
-	if MULTI_ALIAS:
+	MULTI_ALIAS = True
+	if MULTI_ALIAS: # huh?
 		aliases = []
 	user_condition = []
 	for condition_group in task_filters['conditions']:
+		# {'operator': 'and', 'conditions': [['status', 'is', ['apr']], ['step', 'is', 'anim'], ['projectname', 'is', u'big_buck_bunny'], ['link_type', 'is', 'Shot']]}
 		for condition in condition_group['conditions']:
+			# ['status', 'is', ['apr']]
+			# ['step', 'is', 'anim']
+			# ['projectname', 'is', u'big_buck_bunny']
+			# ['link_type', 'is', 'Shot']
 			if condition[0] == 'task_assignees':
 				condition[0] = 'usernames'
 				condition[2] = [condition[2][0]['shortname']]
@@ -634,15 +643,18 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	if none_user_clauses:
 		if MULTI_ALIAS:
 			aliases.append(table.tasks)
+##		if task_filters['operator'] == 'all':
+##			print "operator should be 'any', not 'all'"
+##			task_filters['operator']='any'
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
-				alias = aliased(m.Task)
+				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
-				alias = aliased(m.Task)
+				#alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)

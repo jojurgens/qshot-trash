@@ -36,8 +36,8 @@ class test_Model_Task(unittest.TestCase):
 		assert tsk.usernames == ''
 		assert tsk.status == ''
 
-def _run():
+def run():
 	run_test(test_Model_Task)
 
 if __name__=='__main__':
-	_run()
+	run()

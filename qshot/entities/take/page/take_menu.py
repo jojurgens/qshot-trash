@@ -21,6 +21,8 @@ import qshot.gui.menus
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
+TAKE_RESIZE = False
+
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	export = QtCore.pyqtSignal()
@@ -58,15 +60,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            self.load_siblings,
 ##				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
-		self.makeAction('Imagemagick Resize',
-		                self.convert_take,
-		                icon = qicons2.qshot.processing)
+		if TAKE_RESIZE:
+			self.makeAction('Imagemagick Resize',
+				            self.convert_take,
+				            icon = qicons2.qshot.processing)
 		self.makeAction('Submit Nuke Denoise',
 		                self.submit_denoise,
 		                icon = qicons2.apps.nuke)
-		self.makeAction('Compare Resize/Denoise',
-		                self.rv_compare,
-		                icon = qicons2.apps.rv)
+		if TAKE_RESIZE:
+			self.makeAction('Compare Resize/Denoise',
+			                self.rv_compare,
+			                icon = qicons2.apps.rv)
 		self.addSeparator()
 		self.makeAction('Move to Server',
 		                self.move_to_server,
@@ -88,19 +92,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                              % (len(ids), ', '.join(ids)),
 							  QtGui.QMessageBox.Ok)
 
-	def rv_compare(self, *x):
-		import qshot.programs.dragon.paths as dragpaths
-		for slected in self.selected:
-			take = slected.sourcedata
-			paths = dragpaths.get_paths(**take)
-			resized  = paths['exposure_dir']+'_exr/'+paths['frame_name'][:-3]+'.exr'
-			denoised = paths['plate_dir'] / paths['plate_name'][:-3]+'.exr'
-			cmd = ('"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe" '
-				   ' "%s" "%s" -wipe') % (resized, denoised)
-			print cmd
-			import subprocess
-			process = subprocess.Popen(cmd)
-			#print process.communicate()
+	if TAKE_RESIZE:
+		def rv_compare(self, *x):
+			import qshot.programs.dragon.paths as dragpaths
+			for slected in self.selected:
+				take = slected.sourcedata
+				paths = dragpaths.get_paths(**take)
+				resized  = paths['exposure_dir']+'_exr/'+paths['frame_name'][:-3]+'.exr'
+				denoised = paths['plate_dir'] / paths['plate_name'][:-3]+'.exr'
+				cmd = ('"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe" '
+			           ' "%s" "%s" -wipe') % (resized, denoised)
+				print cmd
+				import subprocess
+				process = subprocess.Popen(cmd)
+				#print process.communicate()
 
 	#def submit_nuke_denoise
 
@@ -142,15 +147,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		   icon = qicons2.apps.dragon_framefolder_16)
 
 
-	def convert_take(self, *x):
-		self.parent().setCursor(Qt.BusyCursor)
-		self._singleShotTimer = QtCore.QTimer.singleShot(5000,
-		                        lambda: self.parent().setCursor(Qt.ArrowCursor))
-		import qshot.apps.sm_raw_to_exr.convert_frames as conv
-		for sel in self.selected:
-			conv.main(sel.sourcedata['id'])
-		self.parent().setCursor(Qt.ArrowCursor)
-		self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
+	if TAKE_RESIZE:
+		def convert_take(self, *x):
+			self.parent().setCursor(Qt.BusyCursor)
+			self._singleShotTimer = QtCore.QTimer.singleShot(5000,
+				                    lambda: self.parent().setCursor(Qt.ArrowCursor))
+			import qshot.apps.sm_raw_to_exr.convert_frames as conv
+			for sel in self.selected:
+				conv.main(sel.sourcedata['id'])
+			self.parent().setCursor(Qt.ArrowCursor)
+			self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
 
 
 	def scan_scene(self, *x):

@@ -426,6 +426,7 @@ class PlayList(sdict):
 		args = self.rv_options.copy()
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
+		#args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
 
 ##		if 'wav' in output:
 ##			name, ext = os.path.splitext(dest)

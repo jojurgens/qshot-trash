@@ -761,6 +761,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return value
 
 	def link_tasks_to_note(self, tasks, append=False):
+		"""Links a list of tasks to the current note"""
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -768,7 +769,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		all_tasks = tasks
 		if append:
 			#all_tasks.extend(note.tasks)
-			all_tasks.extend([t for t in note.tasks if t not in tasks])
+			all_tasks.extend([t for t in self.tasks if t not in tasks])
 
 		task_step = [t.step for t in all_tasks]
 		task_step = list(set(task_step))
@@ -786,7 +787,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			raise Exception('no matching tasks')
 
 		if append:
-			self.tasks.extend([t for t in tasks if t not in note.tasks])
+			self.tasks.extend([t for t in tasks if t not in self.tasks])
 		else:
 			self.tasks = tasks
 
