@@ -198,7 +198,7 @@ class NoteEditArea(QtGui.QScrollArea):
 			self._copied_note['type'] = 'comment'
 
 		clipboard = QtGui.QApplication.clipboard()
-		text = '{subject}\n{content}'.format(**self._copied_note)
+		text = u'{subject}\n{content}'.format(**self._copied_note)
 		clipboard.setText(text)
 
 		from qshot import Path
