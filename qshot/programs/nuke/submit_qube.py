@@ -158,7 +158,7 @@ def submit_from_nuke(nukefile='',
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 
 	qube_args = {
-	    'agenda':    qb.genchunks(40, framerange_str),
+	    'agenda':    qb.genchunks(10, framerange_str),
 		'cpus':      renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
 		'name':      name,
 		'prototype': 'cmdrange',
@@ -169,8 +169,8 @@ def submit_from_nuke(nukefile='',
 		    'cmdline':        cmd,
 		    'simpleCmdType':  'Nuke (cmdline)',
 		    'script':         nukefile,
-		    'rangeChunkSize': 40,
-		    'rangeExecution': 'chunks:40',
+		    'rangeChunkSize': 10,
+		    'rangeExecution': 'chunks:10',
 		    'range':          framerange_str,
 		    'allNodes_Write': writenodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
