@@ -164,25 +164,32 @@ def status_shit(step):
 	# The LOWEST status on any shot/step decides what the seq/step status is
 	lowest_step = ''
 
-	# statuses: All statuses on tasks with given step on shots in sequence; exluding Omit
-	statuses = sorted([st[0] for st in status_sorted if st[0]!='omt'])
-
-	if all([st[0] == 'omt' for st in status_sorted]):
+	if sorted(set(status_sorted)) == ['fin','omt']:
+		# If all shots are Final or Omited, use Final
+		lowest_step = 'fin'
+	elif list(set(status_sorted)) == ['fin']:
+		# All done
+		lowest_step = 'fin'
+	elif all([st[0] == 'omt' for st in status_sorted]):
 		# All statuses are Omit
 		lowest_step = 'omt'
-	elif len(statuses)==1:
-		# All statuses are the same, so use that, no matter what it is
-		lowest_step = statuses[0]
-	elif 'rev' in statuses:
-		# Whenever any shot in sequence is awaiting approval,
-		# the entire seq/step counts as To Approval
-		lowest_step = 'rev'
-	elif statuses==['rdy','wtg']:
-		# All statuses are Ready OR Not Ready; set it to Ready
-		lowest_step = 'rdy'
 	else:
-		# In all other cases, just set it to In Progress
-		lowest_step = 'ip'
+		# statuses: All statuses on tasks with given step on shots in sequence.
+		# this excludes Omit and Final; we only set those if ALL tasks have that
+		statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
+		if len(statuses)==1:
+			# All statuses are the same, so use that, no matter what it is
+			lowest_step = statuses[0]
+		elif 'rev' in statuses:
+			# Whenever any shot in sequence is awaiting approval,
+			# the entire seq/step counts as To Approval
+			lowest_step = 'rev'
+		elif statuses==['rdy','wtg']:
+			# All statuses are Ready OR Not Ready; set it to Ready
+			lowest_step = 'rdy'
+		else:
+			# In all other cases, just set it to In Progress
+			lowest_step = 'ip'
 
 ##	elif sorted(statuses)==['apr','fin', 'rev']:
 ##		# All statuses are To Approval or Approved OR wtg; set it to rdy
