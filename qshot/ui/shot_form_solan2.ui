@@ -3520,7 +3520,7 @@ p, li { white-space: pre-wrap; }
                           <item>
                            <layout class="QVBoxLayout" name="verticalLayout_20">
                             <item>
-                             <widget class="QCheckBox" name="f_vfx_denoise">
+                             <widget class="QCheckBox" name="f_vfx_deflicker">
                               <property name="focusPolicy">
                                <enum>Qt::NoFocus</enum>
                               </property>
