@@ -3,15 +3,17 @@ import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES
 from qshot.sql.model import Sequence, Shot, Activity
 
-
+"""
+SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
+"""
 def find_tasks(projectname='knutsen'):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
-	                           .filter(#Sequence.code=='q106.0',
+	                           .filter(#Sequence.code=='q004.0',
 	                                   Sequence.projectname==projectname)
 
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-	                       .filter(Shot.seqname=='q106.0',
+	                       .filter(#Shot.seqname=='q004.0',
 	                               Shot.projectname==projectname)
 
 	seqs = query_seq.all()
@@ -22,14 +24,19 @@ def find_tasks(projectname='knutsen'):
 		TASKS[q.code] = {}
 		for s in q.shots:
 			for t in s.tasks:
+				#if t.step in TASKS[q.code]:
+				#	print 'dupe fucker', t
 				TASKS[q.code].setdefault(t.step, {'status':[],
 					                              'users':[],
 					                              'due':[],
 					                              'start':[],
 					                              '_seq': q,
 					                              '_bid_days': t.bid_days,
-					                              '_duration': t.duration
+					                              '_duration': t.duration,
+				                                  '_tasks': [],
+				                                  '_shot': s
 					                              })
+
 				#status = t.status and STATUSES[t.status] or 'xxx'
 				status = STATUSES.get(t.status, STATUSES['wtg'])
 				length = s.cut_duration or 0
@@ -37,6 +44,7 @@ def find_tasks(projectname='knutsen'):
 				TASKS[q.code][t.step]['users'].append(t.usernames)
 				TASKS[q.code][t.step]['due'].append(t.due_date)
 				TASKS[q.code][t.step]['start'].append(t.start_date)
+				TASKS[q.code][t.step]['_tasks'].append(t)
 	return TASKS
 
 
@@ -45,6 +53,8 @@ def do_the_shit(TASKS, commit=False):
 	for seq in TASKS.values():
 		for step_code, step in seq.items():
 			# sort statuses within step entry by status weight
+			if step_code != 'layout':
+				continue
 			status_count, status_sorted, lowest_step = status_shit(step)
 
 			due, start = start_due_shit(step, status_count)
@@ -151,25 +161,27 @@ def status_shit(step):
 ##			lowest_step = status_sorted[2][0]
 
 
-	# Now that we have the statuses sorted for current step, the LOWEST status
-	# decides what the seq/step status is
+	# The LOWEST status on any shot/step decides what the seq/step status is
 	lowest_step = ''
+
+	# statuses: All statuses on tasks with given step on shots in sequence; exluding Omit
 	statuses = sorted([st[0] for st in status_sorted if st[0]!='omt'])
+
 	if all([st[0] == 'omt' for st in status_sorted]):
-		# all statuses are Omit
+		# All statuses are Omit
 		lowest_step = 'omt'
 	elif len(statuses)==1:
 		# All statuses are the same, so use that, no matter what it is
 		lowest_step = statuses[0]
 	elif 'rev' in statuses:
 		# Whenever any shot in sequence is awaiting approval,
-		# the entire seq/step counts as waiting for approval
+		# the entire seq/step counts as To Approval
 		lowest_step = 'rev'
 	elif statuses==['rdy','wtg']:
-		# All statuses are rdy OR wtg; set it to rdy
+		# All statuses are Ready OR Not Ready; set it to Ready
 		lowest_step = 'rdy'
 	else:
-		# In all other cases, just set it to ip
+		# In all other cases, just set it to In Progress
 		lowest_step = 'ip'
 
 ##	elif sorted(statuses)==['apr','fin', 'rev']:
@@ -186,19 +198,22 @@ def status_shit(step):
 
 
 if __name__=='__main__':
+	import time
+	tm = time.time()
 	TASKS = find_tasks('knutsen')
 	do_the_shit(TASKS, commit=False)
-	seqcount = set([x[0].split('_')[0] for x in CHANGES])
-	activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
-                      name = 'Auto update %s sequence tasks' % 'knutsen',
-                      project_id = 408,
-                      projectname = 'knutsen',
-                      text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
-                      data = CHANGES)
-	activity.add_to_session()
+	if CHANGES:
+		seqcount = set([x[0].split('_')[0] for x in CHANGES])
+		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
+			              name = 'Auto update %s sequence tasks' % 'knutsen',
+			              project_id = 408,
+			              projectname = 'knutsen',
+			              text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
+			              data = CHANGES)
+		activity.add_to_session()
 
 	Sequence.commit()
-	print 'Done'
+	print 'Done', round(time.time()-tm, 3)
 
 
 
