@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(212, 194)
+		Form.resize(212, 218)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -54,6 +54,10 @@ class Ui_Form(object):
 		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
 
 		self.verticalLayout_13.addWidget(self.f_vfx_cg)
+		self.f_vfx_denoise = QtGui.QCheckBox(Form)
+		self.f_vfx_denoise.setObjectName(_fromUtf8("f_vfx_denoise"))
+
+		self.verticalLayout_13.addWidget(self.f_vfx_denoise)
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_13.addItem(spacerItem)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_13)
@@ -124,6 +128,7 @@ class Ui_Form(object):
 		self.f_vfx_setextension.setText(QtGui.QApplication.translate("Form", "Set Extension", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_rigremoval.setText(QtGui.QApplication.translate("Form", "Rig Removal", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_denoise.setText(QtGui.QApplication.translate("Form", "Denoise", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_roto.setText(QtGui.QApplication.translate("Form", "Roto", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))

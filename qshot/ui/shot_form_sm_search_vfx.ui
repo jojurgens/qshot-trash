@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>212</width>
-    <height>194</height>
+    <height>218</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -85,6 +85,13 @@
          </property>
          <property name="text">
           <string>CG</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="f_vfx_denoise">
+         <property name="text">
+          <string>Denoise</string>
          </property>
         </widget>
        </item>
