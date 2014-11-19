@@ -1330,6 +1330,10 @@ class Ui_Form(object):
 		self.f_vfx_denoise.setObjectName(_fromUtf8("f_vfx_denoise"))
 
 		self.verticalLayout_20.addWidget(self.f_vfx_denoise)
+		self.f_vfx_5k = QtGui.QCheckBox(self.frame_3)
+		self.f_vfx_5k.setObjectName(_fromUtf8("f_vfx_5k"))
+
+		self.verticalLayout_20.addWidget(self.f_vfx_5k)
 		spacerItem12 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_20.addItem(spacerItem12)
 		self.horizontalLayout_14.addLayout(self.verticalLayout_20)
@@ -1883,7 +1887,8 @@ class Ui_Form(object):
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_denoise.setText(QtGui.QApplication.translate("Form", "Denoise", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_denoise.setText(QtGui.QApplication.translate("Form", "Deflick", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_5k.setText(QtGui.QApplication.translate("Form", "5k", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(1, QtGui.QApplication.translate("Form", "Good Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(2, QtGui.QApplication.translate("Form", "Bad Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(3, QtGui.QApplication.translate("Form", "Ugly Painting", None, QtGui.QApplication.UnicodeUTF8))

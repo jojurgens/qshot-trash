@@ -226,8 +226,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 
 		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim sm_passes '
-		             'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
-		             'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep vfx_denoise vfx_comp').split(' '):
+		             'sm_rig sm_camera sm_moco sm_mattepaint '
+		             'sm_vfx vfx_chromakey vfx_mattepainting vfx_setextension '
+		             'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
+		             'vfx_denoise vfx_5k vfx_comp').split(' '):
 				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 				# sm_prop_special sm_passes sm_cheese
 				datatype = ['str','bool'][code.startswith('vfx_')]

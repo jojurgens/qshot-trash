@@ -3525,7 +3525,14 @@ p, li { white-space: pre-wrap; }
                                <enum>Qt::NoFocus</enum>
                               </property>
                               <property name="text">
-                               <string>Denoise</string>
+                               <string>Deflick</string>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QCheckBox" name="f_vfx_5k">
+                              <property name="text">
+                               <string>5k</string>
                               </property>
                              </widget>
                             </item>
