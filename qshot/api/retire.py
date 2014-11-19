@@ -207,6 +207,7 @@ def retire_task(rec, commit=True):
 	                 projectname = rec.projectname,
 	                 data = {'asset_id': rec.asset_id,
 	                         'shot_id': rec.shot_id,
+	                         'sequence_id': rec.sequence_id,
 	                         'usernames': rec.usernames,
 	                         'users': [usr.id for usr in rec.users],
 	                         'notes': [n.id for n in rec.notes],
@@ -221,6 +222,7 @@ def retire_task(rec, commit=True):
 	#values_before = [rec.project_id, rec.asset_id, rec.shot_id, rec.usernames, rec.users]
 	rec.project = None
 	rec.asset = None
+	rec.sequence = None
 	rec.shot = None
 	rec.usernames = None
 	rec.users = []
@@ -371,6 +373,22 @@ def retire_message(entity_type, code, wrap_length=79):
 ##				print ass.code, t.step, t.status
 ##			#retire_task(t)
 
+
+### fix not properly retired shit
+##from qshot.sql.model import Task, Sequence, or_
+##TASKS = Task.query_include_retired(Task).filter(Task.retired==True,
+##
+##                                                or_(Task.projectname != None,
+##                                                    Task.project_id != None,
+##                                                    Task.shot_id != None)).all()
+##
+##for t in TASKS:
+##	if t.projectname=='knutsen' and t.asset_id:
+##		print t.code,t.id,t.project_id,t.shot_id
+##		#t._metadata = str{'project_id',
+##		#t.project_id =
+##		retire_task(t)
+##tit = TASKS[0]
 
 if __name__=='__main__':
 	from qshot.sql.model import Shot
