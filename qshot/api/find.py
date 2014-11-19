@@ -123,7 +123,7 @@ def find(entity_type,
 	QUERY_ARGS = {}
 	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'column_names',
 	          'group_by', 'order_by', 'exclude_omitted', 'joinedload', 'expressions',
-	          'linked'):
+	          'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 

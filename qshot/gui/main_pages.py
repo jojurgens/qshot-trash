@@ -116,14 +116,14 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 		self.__debug('')
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
 
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
 			#if etype=='Project':
 			page = self.pages[etype] = self.add_entity_page(etype, {'code': 'HACK SHIT'})
 		else:
+			if etype=='emptyWidget':
+				return
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 

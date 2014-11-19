@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(212, 194)
+		Form.resize(212, 218)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -54,6 +54,10 @@ class Ui_Form(object):
 		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
 
 		self.verticalLayout_13.addWidget(self.f_vfx_cg)
+		self.f_vfx_deflicker = QtGui.QCheckBox(Form)
+		self.f_vfx_deflicker.setObjectName(_fromUtf8("f_vfx_deflicker"))
+
+		self.verticalLayout_13.addWidget(self.f_vfx_deflicker)
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_13.addItem(spacerItem)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_13)
@@ -80,6 +84,10 @@ class Ui_Form(object):
 		self.f_vfx_comp.setObjectName(_fromUtf8("f_vfx_comp"))
 
 		self.verticalLayout_14.addWidget(self.f_vfx_comp)
+		self.f_vfx_5k = QtGui.QCheckBox(Form)
+		self.f_vfx_5k.setObjectName(_fromUtf8("f_vfx_5k"))
+
+		self.verticalLayout_14.addWidget(self.f_vfx_5k)
 		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_14.addItem(spacerItem1)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_14)
@@ -124,10 +132,12 @@ class Ui_Form(object):
 		self.f_vfx_setextension.setText(QtGui.QApplication.translate("Form", "Set Extension", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_rigremoval.setText(QtGui.QApplication.translate("Form", "Rig Removal", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_deflicker.setText(QtGui.QApplication.translate("Form", "Deflicker", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_roto.setText(QtGui.QApplication.translate("Form", "Roto", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_5k.setText(QtGui.QApplication.translate("Form", "5k", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("Form", "Match", None, QtGui.QApplication.UnicodeUTF8))
 		self.rb_match_all.setToolTip(QtGui.QApplication.translate("Form", "Find shots matching ALL the selected checkboxes", None, QtGui.QApplication.UnicodeUTF8))
 		self.rb_match_all.setStatusTip(QtGui.QApplication.translate("Form", "Find shots matching ALL the selected checkboxes", None, QtGui.QApplication.UnicodeUTF8))

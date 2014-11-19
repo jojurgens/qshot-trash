@@ -563,6 +563,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_roto          = sq.Column(sq.Boolean, nullable=True)
 	vfx_prep          = sq.Column(sq.Boolean, nullable=True)
 	vfx_comp          = sq.Column(sq.Boolean, nullable=True)
+	vfx_deflicker     = sq.Column(sq.Boolean, nullable=True)
+	vfx_5k            = sq.Column(sq.Boolean, nullable=True)
 
 	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
 	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)

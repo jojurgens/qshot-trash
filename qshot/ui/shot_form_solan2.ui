@@ -838,7 +838,7 @@ QPushButton::pressed {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>0</y>
+               <y>-4</y>
                <width>565</width>
                <height>718</height>
               </rect>
@@ -3504,6 +3504,40 @@ p, li { white-space: pre-wrap; }
                             </item>
                             <item>
                              <spacer name="verticalSpacer">
+                              <property name="orientation">
+                               <enum>Qt::Vertical</enum>
+                              </property>
+                              <property name="sizeHint" stdset="0">
+                               <size>
+                                <width>20</width>
+                                <height>40</height>
+                               </size>
+                              </property>
+                             </spacer>
+                            </item>
+                           </layout>
+                          </item>
+                          <item>
+                           <layout class="QVBoxLayout" name="verticalLayout_20">
+                            <item>
+                             <widget class="QCheckBox" name="f_vfx_deflicker">
+                              <property name="focusPolicy">
+                               <enum>Qt::NoFocus</enum>
+                              </property>
+                              <property name="text">
+                               <string>Deflick</string>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QCheckBox" name="f_vfx_5k">
+                              <property name="text">
+                               <string>5k</string>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <spacer name="verticalSpacer_3">
                               <property name="orientation">
                                <enum>Qt::Vertical</enum>
                               </property>

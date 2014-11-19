@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>212</width>
-    <height>194</height>
+    <height>218</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -89,6 +89,13 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="f_vfx_deflicker">
+         <property name="text">
+          <string>Deflicker</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -142,6 +149,13 @@
          </property>
          <property name="text">
           <string>Comp</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="f_vfx_5k">
+         <property name="text">
+          <string>5k</string>
          </property>
         </widget>
        </item>

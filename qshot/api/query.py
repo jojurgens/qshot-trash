@@ -188,7 +188,7 @@ class QuerySet(object):
 			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
 
 		if linked:
-			self.add_linked(linked)
+			self.add_linked(linked, kwargs.get('goddamn_linked_task_cocksucker'))
 
 		if joins:
 			self.add_joins(joins)
@@ -324,10 +324,11 @@ class QuerySet(object):
 					self.query = self.query.filter(or_(*[m.Shot.seqname==seqname for seqname in seqnames]))
 
 
-	def add_linked(self, linked):
+	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
 		if linked and linked.get('Task'):
 			self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
-		                                                self.query, linked['Task'])
+		                                                self.query, linked['Task'],
+			                                            goddamn_linked_task_cocksucker=goddamn_linked_task_cocksucker)
 		else:
 			raise NotImplementedError('tasks only')
 
@@ -576,7 +577,8 @@ def get_days_in_week(year=None, week=None, offset=0):
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
-                                   SOLAN_TASK_HACK=None):
+                                   SOLAN_TASK_HACK=None,
+                                   goddamn_linked_task_cocksucker=False):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	table = m.TABLES[entity_type] # qshot.sql.model.Shot
@@ -633,6 +635,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			if condition[0] == 'task_assignees':
 				condition[0] = 'usernames'
 				condition[2] = [condition[2][0]['shortname']]
+
 		if MULTI_ALIAS:
 			aliases.append(aliased(m.Task))
 			clause  = query_condition.do_condition(aliases[-1], condition_group)
@@ -642,6 +645,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 
 	if none_user_clauses:
 		if MULTI_ALIAS:
+			# none-Task table last, eg Shot
 			aliases.append(table.tasks)
 ##		if task_filters['operator'] == 'all':
 ##			print "operator should be 'any', not 'all'"
@@ -659,7 +663,13 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
-	shot_query = shot_query.group_by(table.id)
+		if not goddamn_linked_task_cocksucker:
+			# really have no idea if this is correct. If we group by Shot.id, we only
+			# get ONE task. But Im sure the grouping was put here for some reason in
+			# the first place
+			shot_query = shot_query.group_by(table.id)
+##		for alias in aliases[:-1]:
+##			shot_query = shot_query.group_by(alias.id)
 
 	solan_task_hack = None
 	for c in task_filters['conditions'][0]['conditions']:

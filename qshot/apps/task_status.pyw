@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 # set sys.path
-import os,sys,imp
+import os,sys,imp,time
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -17,7 +17,7 @@ import MySQLdb.cursors
 
 import database_config as qsconfig
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot import Path
 from qshot.lib.edl.timecode import time_pretty
@@ -39,8 +39,7 @@ if __name__=='__main__':
 		pass
 
 
-def shotcount(entity_type, projectname, total_frames=None):
-
+def execute_query(querystring):
 	db = MySQLdb.connect(host = qsconfig.mysql_hostname,
 	                     port = qsconfig.mysql_port,
 	                     user = qsconfig.mysql_user,
@@ -48,65 +47,96 @@ def shotcount(entity_type, projectname, total_frames=None):
 	                     db='qshot3',
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
-	# sqlalchemy fucks this up cause of SELECT... FROM Shot, Task
-	if entity_type=='Asset':
-		query = """SELECT Asset.id, Asset.type, Asset.code, Task.step, Task.status
-	           FROM Asset
-	           LEFT OUTER JOIN Task ON Asset.id = Task.Asset_id
-	           WHERE Asset.retired = 0
-	               AND Task.retired = 0
-	               AND Task.projectname = '%s'
-	               AND Task.link_type = 'Asset'
-	               GROUP BY Asset.id, Task.step, Task.status
-	               ORDER BY Asset.code, Task.step"""
-		cursor.execute(("SELECT id, type from Asset where retired=0 "
-		                "AND projectname='%s' ")% projectname)
-		all_records = cursor.fetchall()
-	else:
-		query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
-	           FROM Shot
-	           LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
-	           WHERE Shot.retired = 0
-	               AND Task.retired = 0
-	               AND Task.projectname = '%s'
-	               AND Task.link_type = 'Shot'
-	               GROUP BY Shot.id, Task.step, Task.status
-	               ORDER BY Shot.code, Task.step"""
-		cursor.execute(("SELECT id, seqname, cut_duration from Shot where retired=0 "
-		                "AND projectname='%s' ")% projectname)
-		all_records = cursor.fetchall()
-
-	cursor.execute(query  % projectname)
+	cursor.execute(querystring)
 	result = cursor.fetchall()
+	cursor.close()
+	return list(result)
 
+def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_types=None):
+	# sqlalchemy fucks this up cause of SELECT... FROM Shot, Task
+	tm = time.time()
+	if entity_type=='Asset':
+		query, result, all_records = _asset_query(ignore, ignore_types, projectname)
+	else:
+		query, result, all_records = _shot_query(ignore, projectname)
+	print 'shotcount query', round(time.time()-tm, 3)
+
+	shots_and_steps = {}
+	all_known_steps = []
+	for row in result:
+		shots_and_steps.setdefault(row['code'], {'shot': row, 'steps': []})
+		#if row['step'] not in ('FIST','FUCK'):
+		shots_and_steps[row['code']]['steps'].append(row['step'])
+		all_known_steps.append(row['step'])
+	del(row)
+	all_known_steps = list(set(all_known_steps))
+
+
+	fake_records = []
+	shot, default_step, tiss = None, None, None
+	for shot in sorted(shots_and_steps.keys()):
+		shot_steps = shots_and_steps[shot]
+		if len(shot_steps['steps']) != len(all_known_steps):
+			for default_step in all_known_steps:
+				if default_step not in shot_steps['steps']:
+					tiss =  shot_steps['shot'].copy()
+					tiss['step'] = default_step
+					tiss['status'] = 'wtg'
+					fake_records.append(tiss)
+	del(shot, default_step)
+	result.extend(fake_records)
 
 	data = {}
 	shots = {}
 	found_tasks_on = []
+	tmx = time.time()
 	for row in result:
+		row['id'] = int(row['id'])
 		step, status = row['step'].lower(), row['status']
 		if not status:
 			status = 'wtg'
 		data.setdefault(step, {})
 		data[step].setdefault(status, {'entities':[], 'frames':0})
 		data[step][status]['entities'].append(row)
-		if entity_type=='Shot':
-			if row['cut_duration']:
+		if entity_type=='Shot' and row['cut_duration']:
+				row['cut_duration'] = int(row['cut_duration'])
 				data[step][status]['frames'] += row['cut_duration']
 		found_tasks_on.append((step, row['id']))
 		shots[row['code']] = row
+	print 'shotcount A', round(time.time()-tmx, 3)
 
+
+##	tm_tits = time.time()
+##
 	total_shots = len(all_records)
-
-	for step, stepdata in data.items():
-		if 'wtg' not in stepdata:
-			stepdata['wtg'] = {'entities':[], 'frames':0}
-		for s in all_records:
-			if (step, s['id']) not in found_tasks_on:
-				stepdata['wtg']['entities'].append(s)
-				if entity_type == 'Shot':
-					if s['cut_duration']:
-						stepdata['wtg']['frames'] += s['cut_duration']
+##
+##	tm_total = 0
+##	time_A = 0
+##	time_B = 0
+##	loops_A = 0
+##	loops_B = 0
+##	DID_THE_DOODLE = {}
+##	for step, stepdata in data.items():
+##		DID_THE_DOODLE.setdefault(step, [])
+##		loops_A += 1
+##		if 'wtg' not in stepdata:
+##			stepdata['wtg'] = {'entities':[], 'frames':0}
+##		for s in all_records:
+##			loops_B += 1
+##			tm_B = time.time()
+##			if (step, s['id']) not in found_tasks_on:
+##				stepdata['wtg']['entities'].append(s)
+##				DID_THE_DOODLE[step].append(s)
+##				if entity_type == 'Shot':
+##					if s['cut_duration']:
+##						stepdata['wtg']['frames'] += s['cut_duration']
+##			time_B += time.time()-tm_B
+##	#print 'shotcount A', round(time.time()-tm_tits, 3), '- %i iterations'%loops_B
+##	print 'shotcount B', round(time_B, 3), '- %i iterations'%loops_B
+##	print 'len(found_tasks_on)', len(found_tasks_on)
+####	print 'X:',Y
+####	print 'Y:',Y
+##	tmx = time.time()
 
 	if entity_type=='Shot':
 		if not total_frames:
@@ -121,6 +151,7 @@ def shotcount(entity_type, projectname, total_frames=None):
 				seqs = [s['seqname'] for s in entry['entities']]
 				entry['sequences'] = sorted(set(seqs))
 				#seqs = map(seqnum, sorted(list(seqs)))
+		print 'shotcount C', round(time.time()-tmx, 3)
 
 	elif entity_type=='Asset':
 		counts = {}
@@ -151,7 +182,60 @@ def shotcount(entity_type, projectname, total_frames=None):
 		    'total_frames': 22
 		}
 
+	print 'shotcount total', round(time.time()-tm, 3)
 	return result
+
+def _shot_query(ignore, projectname):
+	query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
+	           FROM Shot
+	           LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
+	           WHERE Shot.retired = 0
+	               AND Shot.seqname NOT IN ('q666.0','q667.0')
+	               AND Task.retired = 0
+	               AND Task.projectname = '%s'
+	               AND Task.link_type = 'Shot'
+	               AND Task.step NOT IN ('animatic','convert','editorial')
+	               GROUP BY Shot.id, Task.step, Task.status
+	               ORDER BY Shot.code, Task.step"""
+	ignorestring = "AND Shot.seqname NOT IN ('q666.0','q667.0')"
+	if ignore:
+		ignores =  "', '".join(ignore)
+		ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
+		query = query.replace('retired = 0', 'retired = 0 '+ignorestring)
+	all_records = execute_query(
+	                 ("SELECT id, seqname, cut_duration from Shot where retired=0 " +\
+	                  ignorestring +\
+	                  "AND projectname='%s' ")% projectname)
+	result = execute_query(query  % projectname)
+	return query, result, all_records
+
+def _asset_query(ignore, ignore_types, projectname):
+	query = """SELECT Asset.id, Asset.type, Asset.code, Task.step, Task.status
+	           FROM Asset
+	           LEFT OUTER JOIN Task ON Asset.id = Task.Asset_id
+	           WHERE Asset.retired = 0
+	               AND Task.retired = 0
+	               AND Task.projectname = '%s'
+	               AND Task.link_type = 'Asset'
+	               GROUP BY Asset.id, Task.step, Task.status
+	               ORDER BY Asset.code, Task.step"""
+	ignorestring = ''
+	if ignore:
+		ignores =  "', '".join(ignore)
+		ignorestring += " AND Asset.code NOT IN ('%s') " % ignores
+		query = query.replace('retired = 0', 'retired = 0 '+ignorestring)
+
+	ignoretypesstring = ''
+	if ignore_types:
+		ignores =  "', '".join(ignore_types)
+		ignoretypesstring += " AND Asset.type NOT IN ('%s') " % ignores
+		query = query.replace('retired = 0', 'retired = 0 '+ignoretypesstring)
+
+	all_records = execute_query(("SELECT id, type from Asset where retired=0 "+\
+	                             ignorestring + ignoretypesstring+\
+	                             "AND projectname='%s' ")% projectname)
+	result = execute_query(query  % projectname)
+	return query, result, all_records
 
 
 
@@ -223,7 +307,7 @@ class StatusGrid(Controller):
 		import random
 		grid_data = []
 
-		#status_icons = qicons.StatusIcons()
+		#status_icons = qicons2.StatusIcons()
 		def seqnum(seq):
 			if not seq or 'kill' in seq.lower() or 'delete' in seq.lower():
 				return ''
@@ -257,8 +341,12 @@ class StatusGrid(Controller):
 				elif status in (None,'-1', ''):
 					code = '%02d_00'%step_config[step]['weight']
 				else:
-					code = '%02d_%02d' % (step_config[step]['weight'],
-					                      status_config[status]['weight'])
+					try:
+						code = '%02d_%02d' % (step_config[step]['weight'],
+							                  status_config[status]['weight'])
+					except KeyError:
+						code = '%02d_666' % step_config[step]['weight']
+
 				row_data = {
 				    'code': code,
 					'step': step,
@@ -292,7 +380,7 @@ class StatusGrid(Controller):
 class StatusWindow(QtGui.QWidget):
 	__version__ = 'sadasdasdasd'
 	_app_id = ('StatusWindow', str(__version__))
-	windowIcon = qicons.view.columnChart
+	windowIcon = qicons2.view.columnChart
 	#columns[1]['nicename']
 
 	def __init__(self, parent, entity_type, projectname):
@@ -330,6 +418,19 @@ class StatusWindow(QtGui.QWidget):
 		#self.mainLayout
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.verticalLayout)
+
+		self.toolBarLayout = QtGui.QHBoxLayout()
+		self._add_spacer(self.toolBarLayout)
+		if self._entity_type == 'Asset':
+			fc_layout = self._build_ignore_combo(True)
+			self.toolBarLayout.addLayout(fc_layout)
+
+		fc_layout = self._build_ignore_combo()
+		self.toolBarLayout.addLayout(fc_layout)
+		self.refreshButton = QtGui.QPushButton('Reload')
+		self.refreshButton.clicked.connect(lambda *x: self.refresh())
+		self.toolBarLayout.addWidget(self.refreshButton)
+
 		self.gridParent = QtGui.QVBoxLayout()
 		#self.setCentralWidget(self.centralwidget)
 
@@ -378,12 +479,14 @@ class StatusWindow(QtGui.QWidget):
 			label_hbox.addWidget(button)
 			button.clicked[bool].connect(self.show_text)
 
-
+		self.verticalLayout.addLayout(self.toolBarLayout)
 		self.verticalLayout.addWidget(self.grid.views.gridView)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
 		#self.resize(600, 600)
+
+		self.initSlots()
 
 
 	def _build_assume_length(self, x):
@@ -406,13 +509,69 @@ class StatusWindow(QtGui.QWidget):
 		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
 		return fc_layout
 
-	def refresh(self, assume_length=False):
-		if assume_length:
-			self.data = shotcount(self._entity_type, self._projectname,
-			                      self.assume_length_spinBox.value()*24*60)
+	def _build_ignore_combo(self, ignore_asset_types=False):
+		import qshot.gui.widgetss.statusCombo as combo
+
+		fc_layout = QtGui.QHBoxLayout(self)
+		if ignore_asset_types:
+			label = QtGui.QLabel("Ignore Types:")
 		else:
-			self.data = shotcount(self._entity_type, self._projectname)
+			label = QtGui.QLabel("Ignore %ss:"%self._entity_type)
+		#self.ignore_label.setToolTip(tip)
+		fc_layout.addWidget(label)
+
+		ENTITY_TYPE = self._entity_type
+		class Bobby(object):
+			silly_billy = True
+			def __init__(self, name):
+				self.name = name
+				self.code = name
+				self.icon = [qicons2.shotgun.Asset,qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
+				self.checkable = False
+
+		if self._entity_type == 'Shot':
+			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
+				                  'AND retired=0 AND code NOT IN ("q666.0","q667.0") '
+				                  'ORDER BY code') % self._projectname)
+			seqs = [Bobby(q['code']) for q in seqs]
+		else:
+			if ignore_asset_types:
+				seqs = execute_query(('SELECT type FROM Asset where projectname="%s" '
+				                      'AND retired=0 GROUP BY type ORDER BY type') % self._projectname)
+				seqs = [Bobby(q['type']) for q in seqs]
+			else:
+				seqs = execute_query(('SELECT code FROM Asset where projectname="%s" '
+					                  'AND retired=0 ORDER BY code') % self._projectname)
+				seqs = [Bobby(q['code']) for q in seqs]
+
+		combo = combo.IconCheckBoxCombo(self, seqs)
+		if ignore_asset_types:
+			self.ignore_types_combo = combo
+		else:
+			self.ignore_combo = combo
+
+		combo.view().setMinimumWidth([150,100][self._entity_type=='Shot'])
+		fc_layout.addWidget(combo)
+		return fc_layout
+
+	def refresh(self, assume_length=None):
+		self.setCursor(Qt.BusyCursor)
+		ignore = [item.code for item in self.ignore_combo.getCheckedData()]
+		if self._entity_type=='Shot':
+			if assume_length is None and self._entity_type=='Shot':
+				assume_length = self.assume_length_checkBox.isChecked()
+				assume_length = self.assume_length_spinBox.value()*24*60
+			self.data = shotcount(self._entity_type, self._projectname,
+			                      assume_length, ignore)
+		else:
+			ignore_types = [item.code for item in self.ignore_types_combo.getCheckedData()]
+			self.data = shotcount(self._entity_type, self._projectname,
+			                      ignore=ignore, ignore_types=ignore_types)
+		tm = time.time()
 		self.grid.refresh(self.data)
+		print 'grid refresh', round(time.time()-tm, 3)
+		self.setCursor(Qt.ArrowCursor)
+
 
 	#def onShow(self):
 	if SHOW_TEXT:
