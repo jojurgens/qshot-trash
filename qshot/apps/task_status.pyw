@@ -166,7 +166,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 					types[e['type']].append(e)
 				entry['asset_types'] = types
 
-
 	if entity_type=='Shot':
 		result = {
 		    'data': data,
@@ -345,7 +344,10 @@ class StatusGrid(Controller):
 						code = '%02d_%02d' % (step_config[step]['weight'],
 							                  status_config[status]['weight'])
 					except KeyError:
-						code = '%02d_666' % step_config[step]['weight']
+						try:
+							code = '%02d_666' % step_config[step]['weight']
+						except:
+							code = '666_666'
 
 				row_data = {
 				    'code': code,

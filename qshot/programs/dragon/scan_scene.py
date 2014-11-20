@@ -142,7 +142,7 @@ def scan_takedir(takedata,
 	DATA['length_real'] = len(files_fullres)
 
 	# Auto set status if it hasn't been set already
-	if TAKE.status in (None,'','wtg','rdy','Planned'):
+	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
 		if 'qshot-dev' in __file__:
@@ -496,7 +496,7 @@ def very_cheap_exposure_hack(db_versions):
 				exposures.append(i+1)
 		renderpasses_string = 'X'+',X'.join(map(str, exposures))
 		if v._render_passes != renderpasses_string:
-			if renderpasses_string is None: 
+			if renderpasses_string is None:
 				# Solan2 render passes bug 38386
 				# Damnit, some bug here. Renderpasses keep being reset to None.
 				# No idea where it happens
