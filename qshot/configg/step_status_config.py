@@ -168,7 +168,7 @@ CONFIG = _(
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'light',
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
@@ -267,6 +267,7 @@ def get_step_icon(step): # deprecate this
 	    'skin':     qicons2.qshot.skin,
 	    'fur':      qicons2.qshot.fur,
 	    'sim':      qicons2.qshot.fur,
+	    'focus':    qicons2.qshot.focus,
 	    'cloth':    qicons2.qshot.cloth,
 
 	    # solan2
