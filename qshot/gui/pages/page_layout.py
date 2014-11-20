@@ -12,7 +12,6 @@ _LOGNAME = get_logname(__file__)
 
 TIP = CONFIG._set_tooltip
 
-_LABELS = False
 _DEBUG = False
 _DEBUG_COLORS = False
 
@@ -25,7 +24,7 @@ _COLORS = {
 _MAIN_AREA_TABS = False
 _MAINTAB_DOCUMENTMODE = False
 SPACE_ABOVE = 10
-if _LABELS:
+if _DEBUG:
 	from qshot.gui.widgets import RotatedLabel
 
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
@@ -117,7 +116,7 @@ class PageLayout(qWidget):
 			#self.shitTab.setTabPosition(QtGui.QTabWidget.South)
 
 		if WITH(self.main_layoutX):
-			if _LABELS:
+			if _DEBUG:
 				self.main_layoutX.addWidget(RotatedLabel('main_layoutX'))
 
 			self.sidebar_widget = SidebarWidget(self, self.config_page)
@@ -206,7 +205,7 @@ class PageLayout(qWidget):
 							self._layout_left.setSpacing(10)
 							self._widget_left.setLayout(self._layout_left)
 
-							# self._splitter_center
+							# splitter_center contains the upper grid and the lower subtabs
 							self._splitter_center = _StatefulSplitter(self,
 							            self.config_page['name']+'/splitter_center',
 										initialSize = (None, 100),
@@ -214,18 +213,21 @@ class PageLayout(qWidget):
 							TIP(self._widget_right, '_layout_left > _splitter_center 2341')
 
 							if WITH(self._splitter_center):
-								self._splitter_center.setOrientation(Qt.Vertical)
+								self._splitter_center.setOrientation(Qt.Horizontal)
 								self._layout_left.addWidget(self._splitter_center)
 
-								silly = _silly_frame(self,
-								    u'_splitter_center__top_frame', self._splitter_center)
-								self._splitter_center__top_frame = silly[0]
-								self._splitter_center__top_layout = silly[1]
+								silly1 = _silly_frame(self,
+								    u'_splitter_center__top_frame', self._splitter_center,
+								    direction='horizontal')
+								silly2 = _silly_frame(self,
+								    u'_splitter_center__bottom_frame', self._splitter_center,
+								    direction='horizontal')
 
-								silly = _silly_frame(self,
-								    u'_splitter_center__bottom_frame', self._splitter_center)
-								self._splitter_center__bottom_frame = silly[0]
-								self._splitter_center__bottom_layout = silly[1]
+								self._splitter_center__top_frame = silly1[0]
+								self._splitter_center__top_layout = silly1[1]
+
+								self._splitter_center__bottom_frame = silly2[0]
+								self._splitter_center__bottom_layout = silly2[1]
 
 								TIP(self._splitter_center__top_frame, '_splitter_center > _splitter_center__top_frame 2341')
 								TIP(self._splitter_center__bottom_frame, '_splitter_center > _splitter_center__bottom_frame 2341')
@@ -260,7 +262,7 @@ class PageLayout(qWidget):
 		if self.config_page['main_area_tabs_for_fucks_sake']:
 			TIP(self.shitTab, 'shitTab 0303-2')
 			self.shitTab.setDocumentMode(True)
-			if _LABELS:
+			if _DEBUG:
 				self._splitter_center__top_layout.addWidget(QtGui.QLabel('_splitter_center__top_layout/shitTab'))
 			self._splitter_center__top_layout.addWidget(self.shitTab)
 
@@ -318,7 +320,7 @@ class PageLayout(qWidget):
 ##		#self.parent._add_view()
 ##		self.view_mainLayout = self.view_controller.views.setupLayout(frame)
 ##
-##		if _LABELS:
+##		if _DEBUG:
 ##			self.view_mainLayout.insertWidget(0, QtGui.QLabel('controller.views.mainLayout'))
 
 	def set_sidebar_width(self, width):
@@ -430,7 +432,7 @@ class SidebarWidget(qWidget):
 ####								sidebar_groupbox.addTab(qWidget(), 'PlayLists')
 ##			#self._sidebar_layout = QtGui.QVBoxLayout()
 ##			#self._sidebar_layout.setContentsMargins(0, 0, 10, 0) # ltrb
-##			#if _LABELS:
+##			#if _DEBUG:
 ##			#	self._sidebar_layout.addWidget(QtGui.QLabel('_sidebar_layout'))
 ##
 ##			#sidebar_tab.setLayout(self._sidebar_layout)

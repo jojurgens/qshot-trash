@@ -9,11 +9,11 @@ SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence
 def find_tasks(projectname='knutsen'):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
-	                           .filter(#Sequence.code=='q004.0',
+	                           .filter(#Sequence.code=='q002.0',
 	                                   Sequence.projectname==projectname)
 
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-	                       .filter(#Shot.seqname=='q004.0',
+	                       .filter(#Shot.seqname=='q002.0',
 	                               Shot.projectname==projectname)
 
 	seqs = query_seq.all()
@@ -53,8 +53,6 @@ def do_the_shit(TASKS, commit=False):
 	for seq in TASKS.values():
 		for step_code, step in seq.items():
 			# sort statuses within step entry by status weight
-			if step_code != 'layout':
-				continue
 			status_count, status_sorted, lowest_step = status_shit(step)
 
 			due, start = start_due_shit(step, status_count)
@@ -94,7 +92,6 @@ def do_the_shit(TASKS, commit=False):
 
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
-			#del(status_count, st, status_sorted,x,y,frames,lowest_step,statuses,due,start,seqtask,entry)
 
 	if commit:
 		Sequence.commit()
@@ -161,35 +158,39 @@ def status_shit(step):
 ##			lowest_step = status_sorted[2][0]
 
 
-	# The LOWEST status on any shot/step decides what the seq/step status is
-	lowest_step = ''
-
-	if sorted(set(status_sorted)) == ['fin','omt']:
-		# If all shots are Final or Omited, use Final
-		lowest_step = 'fin'
-	elif list(set(status_sorted)) == ['fin']:
-		# All done
-		lowest_step = 'fin'
-	elif all([st[0] == 'omt' for st in status_sorted]):
-		# All statuses are Omit
-		lowest_step = 'omt'
+# The LOWEST status on any shot/step decides what the seq/step status is
+# Note: This assumes that all tasks have status set. If some tasks don't
+# have status, this may result in the sequence task being set to Not Ready
+lowest_step = ''
+all_statuses = sorted(set([st[0] for st in status_sorted]))
+if all_statuses == ['fin','omt']:
+	# If all shots are Final or Omited, use Final
+	lowest_step = 'fin'
+elif all_statuses == ['fin']:
+	# All done
+	lowest_step = 'fin'
+elif all([st[0] == 'omt' for st in status_sorted]):
+	# All statuses are Omit
+	lowest_step = 'omt'
+else:
+	# Statuses: All statuses on tasks with given step on shots in sequence.
+	# this excludes Omit and Final; we only set those if ALL tasks have that
+	statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
+	if len(statuses)==1:
+		# All statuses are the same, so use that, no matter what it is
+		lowest_step = statuses[0]
+	elif 'rev' in statuses:
+		# Whenever any shot in sequence is awaiting approval,
+		# the entire seq/step counts as To Approval
+		lowest_step = 'rev'
+	elif statuses == ['tchk','tfix']:
+		lowest_step = 'tfix'
+	elif statuses==['rdy','wtg']:
+		# All statuses are Ready OR Not Ready; set it to Ready
+		lowest_step = 'rdy'
 	else:
-		# statuses: All statuses on tasks with given step on shots in sequence.
-		# this excludes Omit and Final; we only set those if ALL tasks have that
-		statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
-		if len(statuses)==1:
-			# All statuses are the same, so use that, no matter what it is
-			lowest_step = statuses[0]
-		elif 'rev' in statuses:
-			# Whenever any shot in sequence is awaiting approval,
-			# the entire seq/step counts as To Approval
-			lowest_step = 'rev'
-		elif statuses==['rdy','wtg']:
-			# All statuses are Ready OR Not Ready; set it to Ready
-			lowest_step = 'rdy'
-		else:
-			# In all other cases, just set it to In Progress
-			lowest_step = 'ip'
+		# In all other cases, just set it to In Progress
+		lowest_step = 'ip'
 
 ##	elif sorted(statuses)==['apr','fin', 'rev']:
 ##		# All statuses are To Approval or Approved OR wtg; set it to rdy
