@@ -213,15 +213,13 @@ class PageLayout(qWidget):
 							TIP(self._widget_right, '_layout_left > _splitter_center 2341')
 
 							if WITH(self._splitter_center):
-								self._splitter_center.setOrientation(Qt.Horizontal)
+								self._splitter_center.setOrientation(Qt.Vertical)
 								self._layout_left.addWidget(self._splitter_center)
 
 								silly1 = _silly_frame(self,
-								    u'_splitter_center__top_frame', self._splitter_center,
-								    direction='horizontal')
+								    u'_splitter_center__top_frame', self._splitter_center)
 								silly2 = _silly_frame(self,
-								    u'_splitter_center__bottom_frame', self._splitter_center,
-								    direction='horizontal')
+								    u'_splitter_center__bottom_frame', self._splitter_center)
 
 								self._splitter_center__top_frame = silly1[0]
 								self._splitter_center__top_layout = silly1[1]
