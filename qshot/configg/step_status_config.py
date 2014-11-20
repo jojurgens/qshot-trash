@@ -170,7 +170,7 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
+                      Sequence = ('layout', 'block', 'anim', 'focus', 'light', 'render', 'comp')
                       )
             ),
 
