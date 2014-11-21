@@ -172,8 +172,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
 		for t in self.selected:
-			scan.scan_takedir(t.sourcedata,
-			                  refresh_thumbnail=True)
+			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 			self.signal__reload_data.emit()
 
 

@@ -1,3 +1,13 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
 from qshot import Path
 from qshot.api.find import fancyfind
 import qshot.api.thumbnail2 as api_thumbnail
@@ -41,6 +51,6 @@ def create_missing_filmstrips(projectname):
 
 
 if __name__=='__main__':
-	#create_missing_filmstrips('knutsen')
+	create_missing_filmstrips('knutsen')
 	create_missing_filmstrips('solan2')
 

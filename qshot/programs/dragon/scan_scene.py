@@ -123,6 +123,7 @@ def scan_takedir(takedata,
 		# probably local shooting folder offline
 		return
 
+
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
@@ -132,13 +133,16 @@ def scan_takedir(takedata,
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
 
+##	if housekeeping:
+##		return
+
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
 	DATA['length_real'] = len(files_fullres)
 
 	# Auto set status if it hasn't been set already
-	if TAKE.status in (None,'','wtg','rdy','Planned'):
+	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
 		if 'qshot-dev' in __file__:
@@ -492,7 +496,7 @@ def very_cheap_exposure_hack(db_versions):
 				exposures.append(i+1)
 		renderpasses_string = 'X'+',X'.join(map(str, exposures))
 		if v._render_passes != renderpasses_string:
-			if renderpasses_string is None: 
+			if renderpasses_string is None:
 				# Solan2 render passes bug 38386
 				# Damnit, some bug here. Renderpasses keep being reset to None.
 				# No idea where it happens

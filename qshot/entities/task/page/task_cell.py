@@ -153,7 +153,8 @@ class StatusCell(qshot.qgrid.data.Cell):
 		tm = time.time()
 
 		data = self._rowSourceData.get(self._columnConfig.code)
-		self.value = data and data or ''
+		self.value_display = self.value = self.value_sort = data or ''
+
 		if self.value in self._listOfShit:
 			self.value_display = self._listOfShit[self.value].name
 			self.value_sort = self._listOfShit[self.value].weight
@@ -183,6 +184,31 @@ class StepCell(StatusCell):
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_steps('', '',  ''))
 	_pixmaps = {}
+
+	def set_data(self):
+		super(StepCell, self).set_data()
+		self
+
+
+class StepCell3(StatusCell):
+	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
+	_lazy = True
+	_pixmaps = {}
+	_steps = {}
+
+	def set_data(self):
+		entity_type = self._rowSourceData['entity_type']
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value_display = self.value = self.value_sort = data or ''
+
+		if entity_type not in self._steps:
+			self._steps[entity_type] = dict((x.code,x)
+		                    for x in config_tasks.get_steps3(entity_type, ''))
+		step = self._steps[entity_type].get(data)
+		if step:
+			self.value_display = step.name
+			self.value_sort = str('%03d' % step.weight)
+			self.pixmap = QtGui.QPixmap(step.icon)
 
 
 

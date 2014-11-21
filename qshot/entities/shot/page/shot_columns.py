@@ -120,6 +120,125 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
 
+##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
+##		                                                         'private': 'solan2_animatic2' not in projectname,
+##		                                                         'width':250,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True}),
+
+		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': True,
+		                                                        'private': not SOLAN2,
+		                                                        'cellDelegateClass': shot_cell.TagDelegate,
+		                                                        'lineBreaks': True,
+		                                                        'width':100,
+		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+		                                                        'showTooltip': True}),
+
+
+
+		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
+		                                                         'lineBreaks': True,
+		                                                         'width':50,
+		                                                         'showTooltip': True}),
+
+			('location',       '',         'str',      True,    {'hidden': not SOLAN,
+		                                                         'wordwrap': SOLAN,
+		                                                         'multiEdit': False}),
+##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN,
+		                                                         'wordwrap': True,
+		                                                         'multiEdit': False}),
+		    version_columns.VersionColumn('version_latest',
+		                                  'Latest Version',
+		                                  gridConfig=gridConfig),
+##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
+		]
+
+		if SOLAN:
+			self.add_sm_columns(SOLAN2, SOLAN)
+
+
+		self.args = {
+	                'gridConfig': gridConfig or {},
+	                'no_grouping': ['id','project_id', 'sequence_id',
+		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
+		                'screenplay', 'shortname',
+		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
+		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
+		                'version_latest'],
+
+	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
+		                                     'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
+		                                     'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
+		                                     'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
+		                                     'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
+		                                     'cut_out': 50, 'audio': 125, 'rotate': 50},
+
+	            'columns_hide': {},
+		        'tooltips': {
+		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
+		                }
+	            }
+		self.insert_task_columns(insert_after='audio_offset')
+		self.do_that_thing()
+
+		if SOLAN:# and 'jj' in __file__:
+			import qshot.gui.pages.details as det
+			contextmenus = {
+	            'sm_mattepaint':   det.AssetContextMenu ,
+	            'location':        det.AssetContextMenu ,
+	            'time_of_day':     det.AssetContextMenu ,
+			    'sm_cheese':       det.AssetContextMenu ,
+			    'sm_breakdown_status': det.AssetContextMenu,
+	            #'sm_prop_anim':    det.AssetContextMenu,
+	            #'sm_prop_special': det.AssetContextMenu
+	        }
+
+			for code, col in self.columns_by_name.items():
+				if not self.columns_by_name[code].get('cellContextMenu')\
+				   and contextmenus.get(code):
+					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+
+
+	def add_sm_columns(self, SOLAN2, SOLAN):
+		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim sm_passes '
+	                 'sm_rig sm_camera sm_moco sm_mattepaint '
+	                 'sm_vfx vfx_chromakey vfx_mattepainting vfx_setextension '
+	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
+	                 'vfx_deflicker vfx_5k vfx_comp').split(' '):
+				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+				# sm_prop_special sm_passes sm_cheese
+				datatype = ['str','bool'][code.startswith('vfx_')]
+				if code=='sm_puppet_count':
+					datatype = 'int'
+
+				cellClass = [None, ListOfThings][code in
+			                    ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
+				hidden = code not in ('sm_puppet','sm_puppet_count',)
+				if not SOLAN2:
+					hidden = True
+				self._columns_config.append([code, name, datatype, True,
+			                                 {'private': not SOLAN,
+			                                  'hidden': hidden,
+			                                  'wordwrap': code in ('sm_puppet',),
+			                                  'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
+			                                  #'cellContextMenu': contextmenus.get(code),
+			                                  'lineBreaks': code.startswith('sm_'),
+			                                  'showTooltip': code.startswith('sm_'),
+			                                  'cellClass': cellClass,
+			                                  'width': 50}])
+		self._columns_config.extend([
+	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
+	                                                                     'private': not SOLAN2,
+	                                                                     'multiEdit': False,
+	                                                                     'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
+	                                                                     'columnGroup': 'Solan Breakdown'}),
+	        ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
+	                                                                     'private': not SOLAN2,
+	                                                                     'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+	                                                                     'columnGroup': 'Solan Breakdown'})])
+		SCHEDULE_COLS = [
+
 			('dialogue',       'Dialogue Norwegian',
 		                                   'str',      True,    {'hidden': not SOLAN,
 		                                                         #'html': True,
@@ -134,20 +253,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                                 'private': not SOLAN2,
 ##		                                                                 'columnGroup': 'Editorial'}),
 
-##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
-##		                                                         'private': 'solan2_animatic2' not in projectname,
-##		                                                         'width':250,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True}),
-
-
-# SOLAN SCHEDULE
-		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': False,
+		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN2,
 		                                                          'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule'}),
 		    ('sched_date',    'Shoot Date', 'datetime', True,    {'wordwrap': False,
 		                                                          'cellClass':task_cell.TaskDateCell2,
-		                                                          'hidden': False,
+		                                                          'hidden': not SOLAN2,
 		                                                          'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule',
 		                                                          'width':80}),
@@ -195,112 +306,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'hidden': True,
 		                                                         'showTooltip': True,
 		                                                         'wordwrap': True,
-		                                                         'lineBreaks': True}),
-
-		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': True,
-		                                                        'private': not SOLAN2,
-		                                                        'cellDelegateClass': shot_cell.TagDelegate,
-		                                                        'lineBreaks': True,
-		                                                        'width':100,
-		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-		                                                        'showTooltip': True}),
-
-
-
-		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
-		                                                         'lineBreaks': True,
-		                                                         'width':50,
-		                                                         'showTooltip': True}),
-
-			('location',       '',         'str',      True,    {'hidden': not SOLAN,
-		                                                         'wordwrap': SOLAN,
-		                                                         'multiEdit': False}),
-##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN,
-		                                                         'wordwrap': True,
-		                                                         'multiEdit': False}),
-		    version_columns.VersionColumn('version_latest',
-		                                  'Latest Version',
-		                                  gridConfig=gridConfig),
-##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
-		]
-
-		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim sm_passes '
-		             'sm_rig sm_camera sm_moco sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
-		             'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep vfx_comp').split(' '):
-				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				# sm_prop_special sm_passes sm_cheese
-				datatype = ['str','bool'][code.startswith('vfx_')]
-				if code=='sm_puppet_count':
-					datatype = 'int'
-
-				cellClass = [None, ListOfThings][code in
-				                ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
-
-				self._columns_config.append([code, name, datatype, True,
-				                             {'private': not SOLAN,
-				                              'hidden': code not in ('sm_puppet','sm_puppet_count',),
-				                              'wordwrap': code in ('sm_puppet',),
-				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
-				                              #'cellContextMenu': contextmenus.get(code),
-				                              'lineBreaks': code.startswith('sm_'),
-				                              'showTooltip': code.startswith('sm_'),
-				                              'cellClass': cellClass,
-				                              'width': 50}])
-		self._columns_config.extend([
-		    ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
-		                                                                 'private': not SOLAN2,
-		                                                                 'multiEdit': False,
-		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
-		                                                                 'columnGroup': 'Solan Breakdown'}),
-		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
-		                                                                 'private': not SOLAN2,
-		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
-		                                                                 'columnGroup': 'Solan Breakdown'})])
-
-
-		self.args = {
-	                'gridConfig': gridConfig or {},
-	                'no_grouping': ['id','project_id', 'sequence_id',
-		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                'screenplay', 'shortname',
-		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
-		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
-		                'version_latest'],
-
-	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
-		                                     'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
-		                                     'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
-		                                     'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
-		                                     'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
-		                                     'cut_out': 50, 'audio': 125, 'rotate': 50},
-
-	            'columns_hide': {},
-		        'tooltips': {
-		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
-		                }
-	            }
-		self.insert_task_columns(insert_after='audio_offset')
-		self.do_that_thing()
-
-		if SOLAN:# and 'jj' in __file__:
-			import qshot.gui.pages.details as det
-			contextmenus = {
-	            'sm_mattepaint':   det.AssetContextMenu ,
-	            'location':        det.AssetContextMenu ,
-	            'time_of_day':     det.AssetContextMenu ,
-			    'sm_cheese':       det.AssetContextMenu ,
-			    'sm_breakdown_status': det.AssetContextMenu,
-	            #'sm_prop_anim':    det.AssetContextMenu,
-	            #'sm_prop_special': det.AssetContextMenu
-	        }
-
-			for code, col in self.columns_by_name.items():
-				if not self.columns_by_name[code].get('cellContextMenu')\
-				   and contextmenus.get(code):
-					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-		self
-
+		                                                         'lineBreaks': True})]
+		start_at = 0
+		for i, col in enumerate(self._columns_config):
+			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':
+				start_at = i+1
+		for i, col in enumerate(SCHEDULE_COLS):
+			self._columns_config.insert(start_at+i, col)
 
 	def insert_task_columns(self, insert_after):
 		steps = config_tasks.get_steps('Shot', self.projectname)

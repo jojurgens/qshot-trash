@@ -120,8 +120,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('moved',           '',         'bool',         True,  {'hidden':False}),
 		    ('machine',         '',         'str',          True,  {'hidden':False}),
 		    ('local_purged',    '',         'bool',         True,  {'hidden':True}),
-		    ('started',         '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
-		    ('finished',        '',         'datetime',     False,  {'cellClass':task_cell.TaskDateCell2,}),
+		    ('started',         '',         'datetime',     DEV,  {'cellClass':task_cell.TaskDateCell2,}),
+		    ('finished',        '',         'datetime',     DEV,  {'cellClass':task_cell.TaskDateCell2,}),
 
 		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,

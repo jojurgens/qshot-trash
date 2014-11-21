@@ -1,14 +1,20 @@
+import datetime as dt
 import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES
-from qshot.sql.model import Sequence, Shot
+from qshot.sql.model import Sequence, Shot, Activity
 
-
+"""
+SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
+"""
 def find_tasks(projectname='knutsen'):
-	query_seq = Sequence.query(joinedload=['shots', 'tasks'], precommit=False)\
-	    .filter(Sequence.projectname==projectname)
+	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
+	                           precommit=False)\
+	                           .filter(#Sequence.code=='q002.0',
+	                                   Sequence.projectname==projectname)
 
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-	    .filter(Shot.projectname==projectname)
+	                       .filter(#Shot.seqname=='q002.0',
+	                               Shot.projectname==projectname)
 
 	seqs = query_seq.all()
 	shots = query_shot.all()
@@ -18,14 +24,19 @@ def find_tasks(projectname='knutsen'):
 		TASKS[q.code] = {}
 		for s in q.shots:
 			for t in s.tasks:
+				#if t.step in TASKS[q.code]:
+				#	print 'dupe fucker', t
 				TASKS[q.code].setdefault(t.step, {'status':[],
 					                              'users':[],
 					                              'due':[],
 					                              'start':[],
 					                              '_seq': q,
 					                              '_bid_days': t.bid_days,
-					                              '_duration': t.duration
+					                              '_duration': t.duration,
+				                                  '_tasks': [],
+				                                  '_shot': s
 					                              })
+
 				#status = t.status and STATUSES[t.status] or 'xxx'
 				status = STATUSES.get(t.status, STATUSES['wtg'])
 				length = s.cut_duration or 0
@@ -33,129 +44,189 @@ def find_tasks(projectname='knutsen'):
 				TASKS[q.code][t.step]['users'].append(t.usernames)
 				TASKS[q.code][t.step]['due'].append(t.due_date)
 				TASKS[q.code][t.step]['start'].append(t.start_date)
+				TASKS[q.code][t.step]['_tasks'].append(t)
 	return TASKS
 
 
+CHANGES = {}
 def do_the_shit(TASKS, commit=False):
-	FITTER = []
-	for seq in TASKS.values():
-		for step_code, step in seq.items():
-			#	count the number of statuses for given step on sequence
-			# {STEP: [ocurrence_count, frame_count]}
-			# {{'entity_type': 'Status', 'code'='wtg', 'id': 0}: [6, 201L]}
-			status_count = {}
-			for status, frames in step['status']:
-				status_count.setdefault(status, [0,0])
-				status_count[status][0] += 1 # count
-				status_count[status][1] += frames # total framecount per status
+	for seqtasks_all in TASKS.values():
+		for step_code, stepdata in seqtasks_all.items():
+			# sort statuses within stepdata entry by status weight
+			# (step_code=='focus' and step['_seq'].code=='q086.0')
+			status_count, status_sorted, lowest_step = status_shit(stepdata)
 
-			# sort statuses within step entry by status weight
-			status_sorted = []
-			for st in sorted(status_count.keys()):
-				status_sorted.append((st, status_count[st][0], status_count[st][1]))
-			status_sorted.reverse()
-			status_sorted = [[st.code, x,y] for st,x,y in status_sorted]
+			due, start = start_due_shit(stepdata, status_count)
 
-			# calculate percentage of frames for each status
-			for st in status_sorted:
-				if step['_seq'].cut_duration:
-					frames = float(st[2])
-					st.append((frames / step['_seq'].cut_duration) * 100)
-				else:
-					st.append('?')
-
-	##		lowest_step = status_sorted[0][0]
-	##		if lowest_step=='wtg' and len(status_sorted)>1:
-	##			if status_sorted[1][0] == 'rdy' and len(status_sorted)>2:
-	##				lowest_step = status_sorted[2][0]
-	##			else:
-	##				lowest_step = status_sorted[1][0]
-	##		elif lowest_step=='rdy' and len(status_sorted)>1:
-	##			lowest_step = status_sorted[2][0]
-
-
-			# Now that we have the statuses sorted for current step, the LOWEST status
-			# decides what the seq/step status is
-			lowest_step = ''
-			statuses = [st[0] for st in status_sorted if st[0]!='omt']
-			if all([st[0] == 'omt' for st in status_sorted]):
-				lowest_step = 'omt'
-			elif len(statuses)==1:
-				lowest_step = statuses[0]
-			elif 'rev' in statuses:
-				# whenever any shot in sequence is awaiting approval,
-				#  the entire seq/step counts as waiting for approval
-				lowest_step = 'rev'
-			elif sorted(statuses)==['rdy','wtg']:
-				lowest_step = 'rdy'
-			else:
-				lowest_step = 'ip'
-
-##			for stat in status_sorted:
-##				if not lowest_step and st[0] not in ('wtg','rdy','omt'):
-##					lowest_step = st[0]
-##			if not lowest_step:
-##				lowest_step = status_sorted[0][0]
-
-
-			# deadline is the FIRST deadline on any shot/step in seq
-			due = sorted([x for x in step['due'] if x])
-			if not due:
-				due = None, None
-			elif len(due)==1:
-				due = (due[0],due[0])
-			else:
-				if due[0] != due[-1]:
-					due # debug
-				due = (due[0],due[-1])
-
-
-			# start is the FIRST start date on any shot/step in seq
-			start = sorted([x for x in step['start'] if x])
-			if not start:
-				start = None, None
-			elif len(start)==1:
-				start = (start[0],start[0])
-			else:
-				if start[0] != start[-1]:
-					start # debug
-				start = (start[0],start[-1])
-
-			entry = {
-				'status_count': status_sorted,
-				'lowest_step':  lowest_step,
-			    'start':        start,
-			    'due':          due,
-				'users':        sorted(set([x for x in step['users'] if x]))
-			}
+##			entry = {
+##				'status_count': status_sorted,
+##				'lowest_step':  lowest_step,
+##			    'start':        start,
+##			    'due':          due,
+##				'users':        sorted(set([x for x in stepdata['users'] if x]))
+##			}
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
-			seqtask = [t for t in step['_seq'].tasks if t.step==step_code]
+			seqtask = [t for t in stepdata['_seq'].tasks if t.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
 				continue
 
-			seqtask.usernames  = ', '.join(sorted(set([x for x in step['users'] if x])))
-			seqtask.start_date = start[0]
-			seqtask.due_date   = due[0]
-			seqtask.status     = lowest_step
-			seqtask._metadata  = str(status_sorted)
-			seqtask.bid_days   = step['_bid_days']
-			seqtask.duration   = step['_duration']
+			values = dict(
+			    usernames  = ', '.join(sorted(set([x for x in stepdata['users'] if x]))),
+			    start_date = start[0],
+			    due_date   = due[0],
+			    status     = lowest_step,
+			    _metadata  = str(status_sorted),
+			    bid_days   = stepdata['_bid_days'],
+			    duration   = stepdata['_duration'],
+			)
 
-			FITTER.append(entry)
+			changelist_entry = {}
+			for k, new_value in values.items():
+				old_value = getattr(seqtask, k)
+				print seqtask.code, k, old_value==new_value, old_value, new_value
+				if old_value != new_value:
+					setattr(seqtask, k, new_value)
+					changelist_entry[k] = (old_value, new_value)
+
+			if changelist_entry:
+				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
 	if commit:
 		Sequence.commit()
 
+def start_due_shit(step, status_count):
+	# deadline is the FIRST deadline on any shot/step in seq
+	due = sorted([x for x in step['due'] if x])
+	if not due:
+		due = None, None
+	elif len(due)==1:
+		due = (due[0],due[0])
+	else:
+		if due[0] != due[-1]:
+			due # debug
+		due = (due[0],due[-1])
+
+
+	# start is the FIRST start date on any shot/step in seq
+	start = sorted([x for x in step['start'] if x])
+	if not start:
+		start = None, None
+	elif len(start)==1:
+		start = (start[0],start[0])
+	else:
+		if start[0] != start[-1]:
+			start # debug
+		start = (start[0],start[-1])
+	return due, start
+
+
+def status_shit(step):
+	#	count the number of statuses for given step on sequence
+	# {STEP: [ocurrence_count, frame_count]}
+	# {{'entity_type': 'Status', 'code'='wtg', 'id': 0}: [6, 201L]}
+	status_count = {}
+	for status, frames in step['status']:
+		status_count.setdefault(status, [0,0])
+		status_count[status][0] += 1 # count
+		status_count[status][1] += frames # total framecount per status
+
+	status_sorted = []
+	for st in sorted(status_count.keys()):
+		status_sorted.append((st, status_count[st][0], status_count[st][1]))
+	status_sorted.reverse()
+	status_sorted = [[st.code, x,y] for st,x,y in status_sorted]
+
+	# calculate percentage of frames for each status
+	frames = None
+	for st in status_sorted:
+		if step['_seq'].cut_duration:
+			frames = float(st[2])
+			st.append((frames / step['_seq'].cut_duration) * 100)
+		else:
+			st.append('?')
+	del(frames)
+
+##		lowest_step = status_sorted[0][0]
+##		if lowest_step=='wtg' and len(status_sorted)>1:
+##			if status_sorted[1][0] == 'rdy' and len(status_sorted)>2:
+##				lowest_step = status_sorted[2][0]
+##			else:
+##				lowest_step = status_sorted[1][0]
+##		elif lowest_step=='rdy' and len(status_sorted)>1:
+##			lowest_step = status_sorted[2][0]
+
+	# The LOWEST status on any shot/step decides what the seq/step status is
+	# Note: This assumes that all tasks have status set. If some tasks don't
+	# have status, this may result in the sequence task being set to Not Ready
+	lowest_step = ''
+	all_statuses = sorted(set([st[0] for st in status_sorted]))
+	if all_statuses == ['fin','omt']:
+		# If all shots are Final or Omited, use Final
+		lowest_step = 'fin'
+	elif all_statuses == ['fin']:
+		# All done
+		lowest_step = 'fin'
+	elif all([st[0] == 'omt' for st in status_sorted]):
+		# All statuses are Omit
+		lowest_step = 'omt'
+	else:
+		# Statuses: All statuses on tasks with given step on shots in sequence.
+		# this excludes Omit and Final; we only set those if ALL tasks have that
+		statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
+		if len(statuses)==1:
+			# All statuses are the same, so use that, no matter what it is
+			lowest_step = statuses[0]
+		elif 'rev' in statuses:
+			# Whenever any shot in sequence is awaiting approval,
+			# the entire seq/step counts as To Approval
+			lowest_step = 'rev'
+		elif statuses == ['tchk','tfix']:
+			lowest_step = 'tfix'
+		elif statuses==['rdy','wtg']:
+			# All statuses are Ready OR Not Ready; set it to Ready
+			lowest_step = 'rdy'
+		else:
+			# In all other cases, just set it to In Progress
+			lowest_step = 'ip'
+
+	##	elif sorted(statuses)==['apr','fin', 'rev']:
+	##		# All statuses are To Approval or Approved OR wtg; set it to rdy
+	##		# Todo: What about TechCheck/TechFix?
+	##		lowest_step = 'rev'
+
+	##			for stat in status_sorted:
+	##				if not lowest_step and st[0] not in ('wtg','rdy','omt'):
+	##					lowest_step = st[0]
+	##			if not lowest_step:
+	##				lowest_step = status_sorted[0][0]
+	return status_count, status_sorted, lowest_step
+
+
+def run():
+	import time
+	tm = time.time()
+	TASKS = find_tasks('knutsen')
+	do_the_shit(TASKS, commit=False)
+	if CHANGES:
+		seqcount = set([x[0].split('_')[0] for x in CHANGES])
+		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
+		                    name = 'Auto update %s sequence tasks' % 'knutsen',
+		                    project_id = 408,
+		                    projectname = 'knutsen',
+		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
+		                    data = CHANGES)
+		activity.add_to_session()
+
+	Sequence.commit()
+	print 'FUCKING DONE DAMNIT', round(time.time()-tm, 3)
+	print __file__
+
 
 if __name__=='__main__':
-	TASKS = find_tasks('knutsen')
-	do_the_shit(TASKS)
-	Sequence.commit()
-	print 'Done'
-
+	run()
 
 
 

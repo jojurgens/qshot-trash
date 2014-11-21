@@ -122,6 +122,8 @@ class PageManager(QtGui.QWidget):
 			#if etype=='Project':
 			page = self.pages[etype] = self.add_entity_page(etype, {'code': 'HACK SHIT'})
 		else:
+			if etype=='emptyWidget':
+				return
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 
