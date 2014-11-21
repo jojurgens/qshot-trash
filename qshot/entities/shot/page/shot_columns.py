@@ -151,6 +151,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
+
+		    ('ignore',  '',  'bool',  True,    {'hidden':True,
+		                                       'columnGroup': 'Editorial'}),
 ##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
@@ -181,6 +184,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	            }
 		self.insert_task_columns(insert_after='audio_offset')
 		self.do_that_thing()
+		self.setToolTip()
 
 		if SOLAN:# and 'jj' in __file__:
 			import qshot.gui.pages.details as det
@@ -200,8 +204,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
 
 
-	def add_sm_columns(self, SOLAN2, SOLAN):
-		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim sm_passes '
+	def add_sm_columns(self, SOLAN2, SOLAN): #  sm_passes
+		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim '
 	                 'sm_rig sm_camera sm_moco sm_mattepaint '
 	                 'sm_vfx vfx_chromakey vfx_mattepainting vfx_setextension '
 	                 'vfx_rigremoval vfx_tracking vfx_cg vfx_roto vfx_prep '
@@ -241,6 +245,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('dialogue',       'Dialogue Norwegian',
 		                                   'str',      True,    {'hidden': not SOLAN,
+		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         #'html': True,
 		                                                         #'htmlPrepend': '<font-color=red>',
 		                                                         #'htmlAppend': '<font-color=red>',
@@ -248,6 +253,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('dialogue_english','Dialogue English',
 		                                   'str',      True,    {'hidden': not SOLAN,
+		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                         'wordwrap': True}),
 ##		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
 ##		                                                                 'private': not SOLAN2,
@@ -255,22 +261,38 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SOLAN2,
 		                                                          'private': not SOLAN2,
+		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
+		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Solan Schedule'}),
 		    ('sched_date',    'Shoot Date', 'datetime', True,    {'wordwrap': False,
 		                                                          'cellClass':task_cell.TaskDateCell2,
+		                                                          'tooltip': ('The date that the shot is supposed to start shooting. '
+		                                                                      'This is set by Hugo in the TinyBoard Schedule editor. '
+		                                                                      "This may be differnt from the <i>Shoot Started</i>, "
+		                                                                      'which is set automatically when the first frame is taken'),
 		                                                          'hidden': not SOLAN2,
 		                                                          'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule',
 		                                                          'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
 		                                                             'private': not SOLAN2,
+		                                                             'tooltip': ('The week that the shoot was finished. This is used by '
+		                                                                         'Angela to figure out the weekly output, so it is very '
+		                                                                         'important that this value is correct. The week number is '
+		                                                                        'set automatically when the first frame is taken, so when a '
+		                                                                        'shoot continues over the weekend, it may be necessary to '
+		                                                                        'edit it manually.'),
 		                                                             'cellClass': qgrid.HideZeroCell,
 		                                                             'columnGroup': 'Solan Schedule'}),
 		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 		                                                             'private': not SOLAN2,
+		                                                              'tooltip': ('The week that the comp was finished. This must be set manually'),
 		                                                             'cellClass': qgrid.HideZeroCell,
 		                                                             'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
+		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
+		                                                                        'automatically by Qshot, and should not be confused with <i>Shoot date</i>, '
+		                                                                        'which is set by Hugo'),
 		                                                            'cellClass':task_cell.TaskDateCell2,
 		                                                            'hidden': True, 'private': not SOLAN2,
 		                                                            'columnGroup': 'Solan Schedule',
@@ -281,10 +303,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                    'columnGroup': 'Solan Schedule',
 ##		                                                    'width':80}),
 		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
-		                                                    'cellClass':task_cell.TaskDateCell2,
-		                                                    'hidden': True, 'private': not SOLAN2,
-		                                                    'columnGroup': 'Solan Schedule',
-		                                                    'width':80}),
+		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
+		                                                            'cellClass':task_cell.TaskDateCell2,
+		                                                            'hidden': True, 'private': not SOLAN2,
+		                                                            'columnGroup': 'Solan Schedule',
+		                                                            'width':80}),
 		    ('sched_anim',  'Animator',     'str',      True,    {'hidden': True,
 		                                                          'private': not SOLAN2,
 		                                                          'columnGroup': 'Solan Schedule'}),
@@ -313,6 +336,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				start_at = i+1
 		for i, col in enumerate(SCHEDULE_COLS):
 			self._columns_config.insert(start_at+i, col)
+
 
 	def insert_task_columns(self, insert_after):
 		steps = config_tasks.get_steps('Shot', self.projectname)
@@ -384,6 +408,55 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 		# ------------------------------------------------------------------------------
+
+	def setToolTip(self):
+		TIPS = {
+		    'version_latest': ('The most recent playblast/render of the shot, depending on what '
+		                       'is set in the Playback Step menu. This decides which version is loaded in Rv.'
+		                       'If a specific step is selected, this column will display the newest version '
+		                       'for that step.  If playback is set to Date, Qshot will simply load the '
+		                       'most recent version, no matter which step. If it is set to Step, Qshot will '
+		                       'use the highest step for which a version exists, even if newer version exist for lower steps'),
+
+		    'cut_duration': ('The length of the shot in frames, excluding handles. '
+		                     'This is set automatically whenever Cut In/Out is changed'),
+
+		    'seconds':     ('The length of the shot in seconds (at 24 fps), excluding handles. '
+		                    'This is set automatically whenever Cut In/Out is changed'),
+
+		    'cut_in':  ('The in point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
+		                'this is the same as the frame numbers in the Maya timeline. The first shot in each '
+		                'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'),
+
+		    'cut_out':  ('The out point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
+		                'this is the same as the frame numbers in the Maya timeline.'),
+
+		    'edit_in':  ('The in point of the shot, relative to the whole sequence. '
+		                 'On 3d productions that use the Camera Sequencer in Maya, '
+		                 'this is the same as the frame numbers in the Sequencer timeline. The first shot in each '
+		                 'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'),
+
+		    'edit_out':  ('The out point of the shot, relative to the whole sequence. '
+		                 'On 3d productions that use the Camera Sequencer in Maya, '
+		                 'this is the same as the frame numbers in the Sequencer timeline.')}
+
+		for code, coldata in self.columns_by_name.items():
+			if code in TIPS.keys():
+				self.columns_by_name[code]['tooltip'] = TIPS[code]
+
+		if 'solan' in self.projectname:
+			from qshot.gui.pages.details_config import CONFIG as sm
+			for code, coldata in self.columns_by_name.items():
+				tip = ''
+				entry = sm.get(code, sm.get('f_'+code))
+				if isinstance(entry, dict):
+					tip = entry.get('help')
+				elif isinstance(entry, basestring):
+					tip = entry
+				if tip:
+					self.columns_by_name[code]['tooltip'] = tip
+
+
 
 	def set_tooltip(self):
 		_tip = '''\
