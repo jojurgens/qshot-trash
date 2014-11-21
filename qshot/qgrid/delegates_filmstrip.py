@@ -10,6 +10,31 @@ DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
 SOLAN = False
 if 1:
+
+
+	def _getPixmapFromThread(self, path_template, thumbOrigWidth):
+		path = path_template
+		if '%' in path:
+			path = path % thumbOrigWidth
+		else:
+			path_template
+
+		if not QCONFIG.THUMBNAIL_THREAD:
+			return QtGui.QPixmap(path)
+		else:
+			if path in self._loadedPixmaps:
+				if self._loadedPixmaps[path]:
+					return QtGui.QPixmap(path)
+				else:
+					return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
+			else:
+				self._pixmapThread.PENDING.append(path)
+				if path_template and QCONFIG.THUMBNAIL_PROXY:
+					return QtGui.QPixmap(path_template % 64)
+				else:
+					return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
+
+
 	def _paintFilmStrip(self, painter, option, index,
 	                    rect=None,
 	                    entity_type='',
@@ -91,19 +116,6 @@ if 1:
 			thumbOrigWidth = 320
 			return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
 
-		def _getPixmapFromThread(path):
-			if not QCONFIG.THUMBNAIL_THREAD:
-				return QtGui.QPixmap(path)
-			else:
-				if path in self._loadedPixmaps:
-					if self._loadedPixmaps[path]:
-						return QtGui.QPixmap(path)
-					else:
-						return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
-				else:
-					self._pixmapThread.PENDING.append(path)
-					return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
-
 
 
 		def _get_thumbnail_ShizeSHIT():
@@ -153,10 +165,7 @@ if 1:
 				                                        'C:/qvisten_pipeline/qshot_storage')
 
 			if thumbnail_path:
-				if '%' in thumbnail_path:
-					pixmap = _getPixmapFromThread(thumbnail_path % thumbOrigWidth)
-				else:
-					pixmap = _getPixmapFromThread(thumbnail_path)
+				pixmap = _getPixmapFromThread(self, thumbnail_path, thumbOrigWidth)
 
 				thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
 				if thumbnail['imageHeight']==0:
