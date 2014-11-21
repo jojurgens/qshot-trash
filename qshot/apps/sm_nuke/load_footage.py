@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import nuke
 from qshot import Path
 import qshot.api.find as api_find
@@ -33,9 +35,17 @@ def load_footage(comp=None, specific_qreads=None):
 	del(n)
 
 	errors = []
+	message = ''
 	take, exposures, x, qread = None,None,None,None
 	for take in takes.data:
-		paths = take_paths.get_paths(**take) # sorted(paths.keys())
+		if take['status'].lower() == 'planned':
+			continue
+		elif take['status']=='omt':
+			continue
+		else:
+			paths, errors = get_paths(take, errors)
+			if not paths:
+				continue
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]
 		else:
@@ -54,11 +64,10 @@ def load_footage(comp=None, specific_qreads=None):
 		write_path = set_write_paths(comp, takes, shotname)
 
 	if errors:
-		message = 'Errors ocurred while loading takes:\n\n'
-		message += '\n'.join(errors)
-		errorMessage(message)
+		err_message = 'Errors ocurred while loading takes:\n\n'
+		err_message += '\n'.join(errors)
+		errorMessage(err_message)
 
-	message = ''
 	if ok:
 		message = 'Loaded footage for %i take%s:\n\n' % (len(ok),['','s'][len(ok)>1])
 		message += '\n\n'.join(ok)
@@ -76,6 +85,7 @@ def load_footage(comp=None, specific_qreads=None):
 
 	if message:
 		nuke.message(message)
+
 
 def find_higher_version(plate_path):
 	# FUCK UGLY HACKSHIT - path template just gives us v001; look for higher versions
@@ -118,6 +128,15 @@ def load_qread(qread, take, exposure, ok):
 	qread['q_footage_loaded'].setValue(True)
 
 
+def get_paths(take, errors):
+	try:
+		paths = take_paths.get_paths(**take) # sorted(paths.keys())
+	except Exception as err:
+		errors.append(u'Failed to resolve file paths on take %s.\nThe error was:\n%s'\
+		              % (take['code'], repr(err)))
+		return None, errors
+	return paths, errors
+
 def set_write_paths(comp, takes, shotname):
 	anim_take = [t for t in takes.data if t['layer']=='anim1']
 	if not anim_take:
@@ -133,7 +152,9 @@ def set_write_paths(comp, takes, shotname):
 	qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
 	qWrite_jpeg   = [n for n in nuke.allNodes() if n.name()=='qWrite_jpeg']
 
-	paths = take_paths.get_paths(**anim_take)
+	paths, errors = get_paths(anim_take, [])
+	if not paths:
+		return None
 
 	if comp:
 		output = (paths['output_comp']%1)+'/'+shotname+'_comp_v001.####.'
