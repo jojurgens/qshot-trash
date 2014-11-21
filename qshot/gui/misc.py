@@ -539,6 +539,8 @@ class ConfigMenu(QtGui.QMenu):
 
 		submenu.addSeparator()
 
+
+
 		qth.makeAction(submenu, 'Show Database Queries',
 		               lambda x: self.signal_show_database_queries.emit(),
 		               qicons.icons.database)

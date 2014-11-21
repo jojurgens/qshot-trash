@@ -459,7 +459,7 @@ def save_versions(projectdir,
 	                        take         = take)
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
-		if version_args['sequence_id'] and not version_args['sequence']:
+		if 'sequence_id' in version_args and not version_args['sequence']:
 			del(version_args['sequence']) # haha, a bug
 
 		if v.dates['newest']:
