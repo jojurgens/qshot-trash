@@ -415,10 +415,48 @@ class _FilmStripMixin(object):
 		QtGui.QToolTip.showText(QtCore.QPoint(10,10), text, self.parent())
 
 
+class PixmapThread(QtCore.QThread):
+	PENDING = []
+	LOADED = {}
+	loadedPixmap = QtCore.Signal(str, bool)
+	def __init__(self, parent):
+		super(PixmapThread, self).__init__(parent)
+
+	def run(self):
+		while 1:
+			#print 'run'
+			if self.PENDING:
+				item = self.PENDING.pop(0)
+				if item not in self.LOADED:
+					pixmap = QtGui.QImage(item)
+					# check what happens with disconnected drives!
+					if (pixmap.width(),pixmap.height()) == (0,0):
+						self.loadedPixmap.emit(item, False)
+						self.LOADED[item] = False
+					else:
+						self.loadedPixmap.emit(item, True)
+						self.LOADED[item] = True
+
+					time.sleep(0.001)
+			else:
+				time.sleep(0.1)
+
+
 
 class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
+
+		self._loadedPixmaps2 = {}
+		self._pixmapThread = PixmapThread(self)
+		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+		self._pixmapThread.start()
+		self._loadedPixmaps = self._pixmapThread.LOADED
+
+	def _onPixmapLoaded(self, path, exists):
+		self._loadedPixmaps2[path] = exists
+		self.parent().model().layoutChanged.emit()
+		#self.parent().repaint()
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]

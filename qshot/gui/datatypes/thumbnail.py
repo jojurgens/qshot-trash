@@ -56,51 +56,21 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			self.value, self.value_display, self.value_sort = {},'',''
 			return {}# super(FilmStripCell, self).set_data()
 		else:
-			self.value = value = base.extract_thumbnail(value, force=True)
+##			if 0:#CONFIG.THUMBNAIL_THREAD:
+##				self._thumbnail_data = base.extract_thumbnail(value, force=True)
+##				self.value = 'NADA'
+##				self.value_display = str(self._thumbnail_data)
+##			else:
+			self.value = base.extract_thumbnail(value, force=True)
+			self.value_display = str(value).replace(',',',\n\t')
 
-		#if value:
-##		if isinstance(value, basestring):
-##			value = eval(value.replace('Path(','('))
-
-		# temp hack fixing
-##		if '
-##		if isinstance(value['filmstrip_sizes'], str):
-##			value['filmstrip_sizes'] = \
-##		        map(int, [x for x in value['filmstrip_sizes'].split(',') if x])
-##		if isinstance(value['thumbnail_sizes'], str):
-##			value['thumbnail_sizes'] = \
-##		        map(int, [x for x in value['thumbnail_sizes'].split(',') if x])
-
-##			display = '\n'.join(
-##			for k,v in value.items():
-##				display.append('%s%s' % (k.ljust(20),v))
-		self.value_display = str(value).replace(',',',\n\t')
-
-##		value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##	                              for k,v in value.items() if k.startswith('filmstrip_'))
-####		value['thumbnail'] = {}
-####		value['thumbnail_source'] = {}
-####		for k, v in value.items():
-####			if 'source'
-##
-##
-##		value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##	                              for k,v in value.items() if k.startswith('thumbnail_') and ')
-		self.value = value
-		#print value['thumbnail_path']
 		self.friendly_sort_hack()
 		if self.isLazy():
 			self.requestRefreshCallback()
-			#QtGui.QApplication.processEvents() # no no, crash
-
-##		else:
-##			value = None
-####			value_display = ''
-##		self.value_sort = self._row_sourcedata.get('code',
-##		                        self.value.get('source') if self.value else 'XXX')
 
 
 	def friendly_sort_hack(self):
+		"""Magic sort when clicking thumbnail header. maybe deprecate"""
 		d = self._rowSourceData
 		entity_type = d.get('entity_type')
 		if entity_type == 'Shot':

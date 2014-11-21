@@ -34,6 +34,11 @@ if 1:
 
 			value = data.value
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
+##			if QCONFIG.THUMBNAIL_THREAD and value=='NADA':
+##				filmstrip = {}
+##				thumbnail = {'imageHeight': 135,
+##							 'path': r"C:\qvisten_pipeline\qshot\icons\gui\circle_close.png",
+##							 'sizes': [64, 128, 240, 320, 512, 720]}
 			if not value or value=='deferred':
 				filmstrip = {}
 				thumbnail = {'imageHeight': 135,
@@ -86,6 +91,20 @@ if 1:
 			thumbOrigWidth = 320
 			return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
 
+		def _getPixmapFromThread(path):
+			if not QCONFIG.THUMBNAIL_THREAD:
+				return QtGui.QPixmap(path)
+			else:
+				if path in self._loadedPixmaps:
+					if self._loadedPixmaps[path]:
+						return QtGui.QPixmap(path)
+					else:
+						return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
+				else:
+					self._pixmapThread.PENDING.append(path)
+					return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
+
+
 
 		def _get_thumbnail_ShizeSHIT():
 			currentWidth = RECT.width() # - offset if thumbbox
@@ -135,9 +154,10 @@ if 1:
 
 			if thumbnail_path:
 				if '%' in thumbnail_path:
-					pixmap = QtGui.QPixmap(thumbnail_path % thumbOrigWidth)
+					pixmap = _getPixmapFromThread(thumbnail_path % thumbOrigWidth)
 				else:
-					pixmap = QtGui.QPixmap(thumbnail_path)
+					pixmap = _getPixmapFromThread(thumbnail_path)
+
 				thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
 				if thumbnail['imageHeight']==0:
 					return
