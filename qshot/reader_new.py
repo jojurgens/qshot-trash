@@ -92,7 +92,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		tm = time.time()
 		column_names = ['Version.id',
 	                    'Version.shot_id',
-	                    'Version.project_id',
+##	                    'Version.project_id',
 	                    'Version.code',
 	                    'Version.step',
 	                    'Version.status',
@@ -102,15 +102,16 @@ def add_master_version_to_shot(entities, step, inject=False):
 	                    'Version.missing_frameranges',
 	                    'Version.size',
 	                    'Version.length',
-	                    'Version._filetypes',
-
-	                    'Version.path_root',
-	                    'Version.path_base',
-	                    'Version.audio',
-	                    'Version.audio_offset',
-		                'Version.source_in',
-		                'Version.source_out',
-		                'Version.rotate',]
+# these are needed by tooltip; fetched when needed by version.summary.get_tooltip()
+##	                    'Version._filetypes',
+##	                    'Version.path_root',
+##	                    'Version.path_base',
+##	                    'Version.audio',
+##	                    'Version.audio_offset',
+##		                'Version.source_in',
+##		                'Version.source_out',
+##		                'Version.rotate'
+		                ]
 		# build the query
 		fancyquery = api_find.fancyfind('Version',
 		                                column_names = column_names,
