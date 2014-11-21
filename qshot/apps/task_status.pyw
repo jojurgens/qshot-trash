@@ -189,7 +189,7 @@ def _shot_query(ignore, projectname):
 	           FROM Shot
 	           LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	           WHERE Shot.retired = 0
-	               AND Shot.seqname NOT IN ('q666.0','q667.0')
+	               /*AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0')*/
 	               AND Task.retired = 0
 	               AND Task.projectname = '%s'
 	               AND Task.link_type = 'Shot'

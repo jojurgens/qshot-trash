@@ -1,9 +1,9 @@
-2.3.4f
-Solan only - November 15
+2.3.5
+November 24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-2.3.4f - November 21
+2.3.5 - November 21
 * Step3 column; sorts correctly when grouped
 * Added block & focus to sequence tasks
 * Separate function for Solan shot columns; dont show with Knutsen

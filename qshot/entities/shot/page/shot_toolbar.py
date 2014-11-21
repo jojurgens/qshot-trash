@@ -77,7 +77,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 							       lambda *x: parent.signal_command.emit('rename_shots', {}),
 							       qicons2.view.stack_123.getQIcon())
 				self.addSeparator()
-				qth.makeAction(self, 'Schedule...',
+				qth.makeAction(self, 'Schedule Editor...',
 				               self.show_scedule,
 				               qicons2.view.calendar.getQIcon())
 				qth.makeAction(self, 'Weekly Output...',
