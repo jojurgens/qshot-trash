@@ -67,17 +67,24 @@ CONFIG = _(
     tasks = _(
         all = _(
             status = _status_defaults,
+            # The following is used to set the weight on each step, so that
+            # they're sorted chronologically:
             steps = _(
                 Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
                             'rig', 'facerig', 'customrig', 'skin',
                             'uv', 'texture', 'shading',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim','focus',
+                            'light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim', 'sim',
+                            'setup', 'solve',
+                            'layout', 'block', 'anim',
+                            'focus', 'sim',
+                            # sm specific
                             'breakdown','xsheet','editorial','shoot', 'conform','convert',
-                            'light','render', 'fx', CLEAN, VFX,'slap','comp'),
+                            # light/render/comp
+                            'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),

@@ -293,6 +293,7 @@ class ColumnList(DictMixin):
 
 	def setColumnsVisibility(self, columnsHidden, columnsVisible):
 		self.__debug('')
+
 		if columnsHidden:
 			for name in columnsHidden:
 				if hasattr(self, name):

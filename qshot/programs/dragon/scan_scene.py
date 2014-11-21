@@ -505,6 +505,8 @@ def very_cheap_exposure_hack(db_versions):
 			changed = True
 	if changed:
 		db_versions[0].commit()
+
+
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
