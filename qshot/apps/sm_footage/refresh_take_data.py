@@ -84,7 +84,12 @@ def refresh_takes_in_progress(in_progress=True):
 if __name__=='__main__':
 	import qshot
 	qshot.LoggedInUser.set_user('qshot(refresh_takes)')
-	refresh_takes_in_progress(True)
+	in_progress = True
+	if len(sys.argv)>1 and sys.argv[1] == 'fin':
+		refresh_takes_in_progress(False)
+	else:
+		refresh_takes_in_progress(True)
+
 	#refresh_takes_in_progress('qshot-dev' not in __file__)
 	print 'Done'
 
