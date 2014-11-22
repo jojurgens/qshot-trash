@@ -32,9 +32,14 @@ def handlesPrompt(self):
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
+	shotnames = ','.join(shotnames)
 
 	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
-	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
+	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, shotnames)
+	if project=='solan2':
+		pyfile2 = qshot.ROOT + r"/programs/dragon/scan_scene_command.py"
+		command += '\n%s solan2 cleanup_shot %s' % (pyfile2,shotnames)
+
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
 	bat.startfile()

@@ -224,7 +224,7 @@ def _resolve_things(takedata, vrb, st):
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
 
 	if 'model.Take' in str(type(takedata)):
-		print 'Take is already database record'
+		_log1(3, 'Take is already database record', vrb, st)
 		code = takedata.code
 		TAKE = takedata
 		takedata = takedata.extract() # hack
@@ -371,6 +371,8 @@ def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
 	exposure_dir = exposure_dir.replace('v001','v002')
 	#if '/qvisten' in exposure_dir.lower():
 	#	exposure_dir = 'N:/' + exposure_dir[10:]
+	if not exposure_dir.exists():
+		return TAKE
 	db_versions = _create_version(project, shot, TAKE, takedata,
 	                              exposure_dir,
 	                              'cleanup', vrb, st)
