@@ -319,39 +319,6 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			print 'xml decode error: %s' % repr(err)
 
 
-def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None, thumbnail_subprocess=False):
-	print 'scan_convertdir(**%s)' % str(locals())
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
-
-	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
-	exposure_dir = paths['exposure_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              paths['exposure_dir']+'_exr',
-	                              'resize',vrb, st)
-
-	if db_versions:
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
-		_create_thumbnail(project, TAKE, db_versions,
-		                  refresh_thumbnail = True,
-		                  thumbnail_subprocess = True,
-	                      start_time = st,
-		                  verbosity = vrb,
-		                  rotate = shot.rotate)
-	if TAKE.status in ('Shoot Done','shoot_done'):
-		TAKE.status = 'Resized'
-		TAKE.commit()
-	return TAKE
-
 def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
