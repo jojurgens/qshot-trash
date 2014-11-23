@@ -351,6 +351,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent = parent
 		self.owner = owner
 		self.report_window = None
+		#self.setStyleSheet('background-color: rgb(1,121,222)')
 
 		self.add_items()
 
@@ -521,9 +522,10 @@ class ConfigMenu(QtGui.QMenu):
 		self.owner.resize(width, height)
 
 	def add_debug_menu(self):
-		submenu = QtGui.QMenu(self)
+		submenu = QtGui.QMenu(self.parent)
 		submenu.setTitle('Debug')
-		#submenu.setIcon()
+		submenu.setTearOffEnabled(True)
+
 		self.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Show Shell',
 		               self.show_shell,
@@ -544,11 +546,19 @@ class ConfigMenu(QtGui.QMenu):
 
 		submenu.addSeparator()
 
+		def make_shit_happen():
+			from qshot.sql.model import Shot
+			shot = Shot(code=[1,2,3])
+			shot.add_to_session()
+			shot.commit()
 
+		qth.makeAction(submenu, 'Create Database Error',
+		               lambda *x: make_shit_happen(),
+		               qicons.icons.exclamation_red)
 
-		qth.makeAction(submenu, 'Show Database Queries',
-		               lambda x: self.signal_show_database_queries.emit(),
-		               qicons.icons.database)
+##		qth.makeAction(submenu, 'Show Database Queries',
+##		               lambda x: self.signal_show_database_queries.emit(),
+##		               qicons.icons.database)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: self.show_database_connections.emit(),
@@ -593,7 +603,13 @@ def restart_command(menu):
 	menu.owner.config_global.save()
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
-	sys.exit()
+	sys.exit(0)
+
+def restart(window):
+	window.config_global.save()
+	pyfile = qshot.ROOT + "/MAIN.pyw"
+	os.startfile(pyfile)
+	sys.exit(0)
 
 def setup_restart_button(pyfile):
 	button = QtGui.QPushButton()
@@ -700,6 +716,30 @@ def show_database_queries(parent):
 	return db_widget
 
 
+def show_database_error(parent, what, err):
+	_LOG('show_database_error')
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	#try:
+	from qshot.lib.error_handling import stacktrace
+	trace = stacktrace(err)
+	print '\n'.join(trace)
+##	except:
+##		trace = []
+	import qshot.qt.window as qtwin
+
+	win = qtwin.MessageDialog(parent,
+	                          title='Database Error',
+	                          message = ('A database error has ocurred. If you were editing data, '
+	                                    'this has probably not been saved.'),
+	                          text = 'Original error message:\n' + '\n'.join(trace))
+	win.show()
+	def onButtonClicked(what):
+		if what=='OK':
+			restart(parent)
+	win.buttonClicked.connect(onButtonClicked)
+
+
 def show_about_qshot(parent):
 	message = qshot.get_environment()
 	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
@@ -729,28 +769,6 @@ def show_stacktrace(parent, err):
 	win.layout.insertWidget(0,
             QtGui.QLabel(("An error has ocurred.\n"
                           "Please email the message below to jo@qvisten.no and restart qShot.\n")))
-	win.show()
-
-
-def show_database_error(parent, err):
-	_LOG('show_database_error')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qlib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	from qshot.qgrid._dependencies.window2 import Dialog
-
-	win = Dialog(parent,
-	             title='Database Error',
-	             text='\n'.join(trace),
-	             buttons=False,
-	             width=400, height=200, font='courier',
-	             horizontalLayout=False)
-	win.layout.insertWidget(0,
-		            QtGui.QLabel(("A database error has ocurred. Please wait a few seconds and try again.\n"
-		                          "If the problem persists, email the message below to jo@qvisten.no and restart qShot.\n")))
 	win.show()
 
 
