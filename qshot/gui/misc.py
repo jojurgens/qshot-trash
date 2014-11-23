@@ -606,7 +606,10 @@ def restart_command(menu):
 	sys.exit(0)
 
 def restart(window):
-	window.config_global.save()
+	try:
+		window.config_global.save()
+	except:
+		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
 	sys.exit(0)
@@ -715,24 +718,52 @@ def show_database_queries(parent):
 	parent.DB_QUERIES_WIDGET = db_widget
 	return db_widget
 
+def test_database_connection(parent):
+	from qshot.sql.helpers import execute
+	try:
+		execute('SHOW PROCESSLIST', scoped_session=True)
+		return True
+	except Exception as err:
+		show_database_error(parent, 'connection', err)
+		return False
+##		import qshot.qt.window as qtwin
+##		win = qtwin.MessageDialog(parent, 'Database Error',
+##	        ('Could not connect to the database. This may be caused by a network error, '
+##	         'or because the database is being restarted. Please wait a little, then try '
+##	         'again. If the problem continues for more than 5 minutes, please alert Jo and Alecxander'),
+##		    message2='',
+##	        showCancel = False)
+##		win.show()
+##		win.buttonClicked.connect(lambda *x: sys.exit(0))
 
-def show_database_error(parent, what, err):
+
+def show_database_error(parent, what, err, message=''):
 	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
-	#try:
-	from qshot.lib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-##	except:
-##		trace = []
+	try:
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+	except:
+		trace = []
 	import qshot.qt.window as qtwin
 
+	if what=='commit':
+		message = message or ('A database error has ocurred. If you were editing '
+		                      'data, this has probably not been saved.')
+		#ok,yes,cancel,restart = False,True,True,True
+	if what=='connection':
+		message = ('Could not connect to the database. This may be caused by a '
+		           'network error, or because the database is being restarted. '
+		           'Please wait a little, then try again. If the problem continues '
+		          ' for more than 5 minutes, please alert Jo and Alexander')
 	win = qtwin.MessageDialog(parent,
 	                          title='Database Error',
-	                          message = ('A database error has ocurred. If you were editing data, '
-	                                    'this has probably not been saved.'),
-	                          text = 'Original error message:\n' + '\n'.join(trace))
+	                          message = message,
+	                          #message2 = ['','Do you want to restart Qshot'][what=='c
+	                          text = 'Original error message:\n' + '\n'.join(trace),
+	                          exitOnClose = what=='connection')
 	win.show()
 	def onButtonClicked(what):
 		if what=='OK':

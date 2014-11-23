@@ -188,9 +188,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 
-
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
@@ -200,7 +201,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
-
 
 		# select what to show initially
 		self.project = None
@@ -228,6 +228,14 @@ class QshotWindow(qtwindow.MainWindow):
 	def setupUi(self, parent):
 		self.__debug('')
 
+		# make sure database connection works. This needs to be done here, because
+		# this method is called as part of calling the QMainWindow.__init__,
+		# and we can't show any error messsage before that has been done
+		check_db = misc.test_database_connection(self)
+		if not check_db:
+			SPLASH.hide()
+			self.DATABASE_ERROR = True
+			return
 		SPLASH.showMessage('Building GUI', True)
 
 		# execute the auto generated Qt Designer UI file
@@ -322,6 +330,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show(self):
 		self.__debug('')
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 		if self._shown:
 			# avoid multiple calls during startup
 			return
@@ -358,6 +368,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def initSlots(self):
 		#self.signals_slots = Connections(self)
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 		self.__debug('QshotWindow > super')
 		super(QshotWindow, self).initSlots()
 		self.__debug('super > QshotWindow')
