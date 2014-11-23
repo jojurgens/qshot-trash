@@ -495,7 +495,8 @@ class MessageDialog(QtGui.QDialog):
 	             showYes = True,
 	             showCancel = True,
 	             width = 400,
-	             height = 130
+	             height = 130,
+	             exitOnClose = False
 	             ):
 
 		super(MessageDialog, self).__init__(parent)
@@ -506,6 +507,7 @@ class MessageDialog(QtGui.QDialog):
 		  'Cancel': QtGui.QDialogButtonBox.Cancel,
 		  'Yes': QtGui.QDialogButtonBox.Yes,
 		}
+		self.exitOnClose = exitOnClose
 
 		from qshot.ui.message_with_details_ui import Ui_Form
 		self.gui = Ui_Form()
@@ -567,6 +569,12 @@ class MessageDialog(QtGui.QDialog):
 		self.resultText = what
 		self.buttonClicked.emit(what)
 		self.close()
+
+	def closeEvent(self, event):
+		super(MessageDialog, self).closeEvent(event)
+		if self.exitOnClose:
+			# probably redundant, but just to be on the safe side
+			sys.exit(0)
 
 if __name__ == "__main__":
 	import sys

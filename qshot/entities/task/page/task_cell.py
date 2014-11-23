@@ -184,7 +184,8 @@ class StepCell(StatusCell):
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_steps('', '',  ''))
 	_pixmaps = {}
-
+	def __init__(self, *args, **kwargs):
+		super(StepCell, self).__init__(*args, **kwargs)
 	def set_data(self):
 		super(StepCell, self).set_data()
 		self
