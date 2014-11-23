@@ -85,7 +85,7 @@ class Grid(object):
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			try:
-				self.DADDY.widget.model_sorted.emit(*x)
+				self.DADDY.widget.model_sorted.emit(*x) # does nothing
 			except:
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)

@@ -136,7 +136,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	got_imseq = pyqtSignal(unicode, unicode, unicode)
 	restore_defaults = pyqtSignal()
 	show_panel = pyqtSignal(str)
-	model_sorted = pyqtSignal(int, int, str)
+	model_sorted = pyqtSignal(int, int, str) # does nothing
 
 	#set_debug_text = QtCore.pyqtSignal(str)
 

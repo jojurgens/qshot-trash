@@ -259,16 +259,6 @@ class Controller(QtCore.QObject):
 	def __model(): pass
 
 	def _initColumns(self, columnConfig):
-		if not columnConfig:
-			raise ValueError('columnConfig')
-
-		if not columnConfig \
-		   or not (isinstance(columnConfig, list)
-		           and columnConfig
-		           and all([(isinstance(c, dict) or hasattr(c, '_IS_COLUMN_CLASS'))
-		                    for c in columnConfig])):
-			raise TypeError('ColumnConfig')
-
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
 				                                self.savedSettings.get('columnOrder'),
 		                                        gridConfig = self.gridConfig)
@@ -297,10 +287,6 @@ class Controller(QtCore.QObject):
 			                       gridConfig = self.gridConfig,
 						           requestRefreshCallback = self.onCellRequestRefresh,
 			                       controller = self)
-
-		self.___DEBUG__Controller_setupData = 96989
-##		for r in self.DATA:
-##			r.___DEBUG__Controller_setupData = 96989
 		return self.DATA
 
 	def _setupModel(self, sortBy='', groupBy=''):
@@ -335,14 +321,13 @@ class Controller(QtCore.QObject):
 
 
 	def refreshModel(self):
-		groupBy = self.MODEL.modelGroupBy
 		model = self._setupModel()
 		self.MODEL = model
 
-		if guiConfig.fancy_tooltip:
-			import qshot.qgrid._dependencies.areatips as areatips
-			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
-			self.MODEL.VIEW = self.gridView
+##		if guiConfig.fancy_tooltip:
+##			import qshot.qgrid._dependencies.areatips as areatips
+##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
+##			self.MODEL.VIEW = self.gridView
 
 		return model
 
@@ -541,22 +526,6 @@ class Controller(QtCore.QObject):
 	def setupViewButtons2(self, viewButtonsController):
 		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
 		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
-
-##		menu = menus.ColumnsMenu(controller.buttonWidget, self.COLUMNS)
-##		def gagag(X):
-##			self.gridView.showHideColumn(X)
-##		menu.sig_showHideColumn.connect(gagag)
-##		controller.buttons['setColumnVisibility'].setMenu(menu)
-##		controller.visibilityMenu = menu
-
-##		menu = menus.Groupingmenu(controller.buttonWidget, self.COLUMNS, '', self.gridView)
-##		menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
-##		menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
-##		menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
-##		menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
-##		controller.buttons['setGrouping'].setmenu(menu)
-##		controller.groupingMenu = menu
-
 
 
 	def __grouping__sorting(): pass

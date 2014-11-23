@@ -899,7 +899,6 @@ class TreeModel(TreeModelCore):
 		                                             ROWDATA=ROWDATA)
 
 
-
 	def setupModelData_addRow(self, rowData, parent, columnNames,
 	                          isGroupingRow, groupSortValue=None):#, key):
 		import qshot.qgrid.model_sort as model_sort

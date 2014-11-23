@@ -274,16 +274,23 @@ class Base(object):
 			except Exception as err:
 				if EXCEPTION_CALLBACK is not None:
 					EXCEPTION_CALLBACK('commit', err)
-					cls._SESSION[0].rollback() # probably does no good
-##					cls._SESSION[0].connection().close()
-
-##					import qshot.sql.session
-##					print 'session bound',id(cls._SESSION[0])
-##					print 'session1',id(qshot.sql.session.SESSION)
-##					reload(qshot.sql.session)
-##					print 'session2',id(qshot.sql.session.SESSION)
+##					cls._SESSION[0].rollback() # probably does no good
+##					cls._SESSION[0].expire_all() # probably does no good
+##					cls._SESSION[0].FUCKER = 'old'
 ##
+##					SESSIONS = {'bound': id(cls._SESSION[0]),
+##					            'old': id(qshot.sql.session.SESSION)}
+##
+##
+##
+##					import qshot.sql.session
+##					qshot.sql.session.replace_session()
 ##					cls._SESSION[0] = qshot.sql.session.SESSION
+##
+##					SESSIONS.update({'bound2': id(cls._SESSION[0]),
+##					                 'bound2b': id(cls.session),
+##					                 'new': id(qshot.sql.session.SESSION)})
+##					SESSIONS
 				else:
 					raise err
 		else:
