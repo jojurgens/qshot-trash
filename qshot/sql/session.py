@@ -242,6 +242,28 @@ The main session
 """
 SESSION = init()
 
+import qshot.config
+if qshot.config.SESSION_EVENTS:
+	from distutils.version import LooseVersion
+	if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
+		from sqlalchemy import event
+
+		# named argument style (new in 0.9)
+		@event.listens_for(SESSION._ENGINE, 'handle_error')
+		def handle_error(*args, **kwargs):
+			"""
+			http://docs.sqlalchemy.org/en/latest/core/events.html#sqlalchemy.events.ConnectionEvents.handle_error
+
+			Intercept all exceptions processed by the Connection. This includes all
+			exceptions emitted by the DBAPI as well as within SQLAlchemy's statement
+			invocation process, including encoding errors and other statement
+			validation errors. Other areas in which the event is invoked include
+			transaction begin and end, result row fetching, cursor creation."""
+			print 'SESSION invalidate'
+
+
+
+
 """
 The eventlog session. This is in a separate session so that main session commits
 are faster.
