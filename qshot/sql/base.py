@@ -261,18 +261,29 @@ class Base(object):
 		import qshot.sql.session
 		session = qshot.sql.session(scoped=True)
 		return session
-	# ---------------------------------------------
 
+	# ---------------------------------------------
 
 	@classmethod
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
+		import qshot.config
 		if qshot.config.SESSION_ERROR_CALLBACK:
 			try:
 				cls.session.commit()
 			except Exception as err:
 				if EXCEPTION_CALLBACK is not None:
 					EXCEPTION_CALLBACK('commit', err)
+					cls._SESSION[0].rollback() # probably does no good
+##					cls._SESSION[0].connection().close()
+
+##					import qshot.sql.session
+##					print 'session bound',id(cls._SESSION[0])
+##					print 'session1',id(qshot.sql.session.SESSION)
+##					reload(qshot.sql.session)
+##					print 'session2',id(qshot.sql.session.SESSION)
+##
+##					cls._SESSION[0] = qshot.sql.session.SESSION
 				else:
 					raise err
 		else:
@@ -318,7 +329,7 @@ class Base(object):
 			This is currently the default, but should be changed to optional.
 			"""
 			tm = time.time()
-			cls._SESSION[0].commit()
+			cls.commit()
 
 			if time.time()-tm > 1:
 				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
