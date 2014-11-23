@@ -186,9 +186,18 @@ def init(database = config.DATABASE,
 		elif 'qshot%s'%DB_NUM not in mysql_url:
 			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
 		# +'?charset=utf8'
+
+		import qshot.config
+		if qshot.config.CONNECTION_POOLING:
+			from sqlalchemy.pool import QueuePool
+			poolclass = QueuePool
+		else:
+			poolclass = None
+
 		engine = sqlalchemy.create_engine(mysql_url+CHARSET,
-		                                  echo=echo,
-		                                  convert_unicode=True)
+		                                  echo = echo,
+		                                  poolclass = poolclass,
+		                                  convert_unicode = True)
 
 	if create:
 		# todo: check if table exists
@@ -213,7 +222,7 @@ def init(database = config.DATABASE,
 class SessionError(BaseException):
 	pass
 
-def fetch_all(query):
+def fetch_all(query): # NOT IN USE
 	try:
 		result = query.all()
 	except Exception as err:
