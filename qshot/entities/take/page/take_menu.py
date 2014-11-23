@@ -80,6 +80,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                icon = qicons.apps.beyond_compare)
 		self.addSeparator()
 
+		import qshot.entities.shot.page.shot_actions as shot_actions
+		shot_actions.solan_search_for_comp_versions(self)
+
 	def submit_denoise(self, *x):
 		import qshot.apps.sm_raw_to_exr.denoise as denoise
 		ids = []

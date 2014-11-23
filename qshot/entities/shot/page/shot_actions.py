@@ -78,6 +78,7 @@ def _create_take_action(menu):
 
 	qth.makeAction(menu, 'QTake', open_qtake, qicons2.film.camera_negative)
 	menu.addSeparator()
+
 	qth.makeAction(menu, 'Open Shot Folder',
 	               lambda *x: emit_command('open_dir'),
                    qicons2.actions.nounproject_folder_open.getQIcon())
@@ -104,19 +105,6 @@ def _create_take_action(menu):
                 icon = qicons2.actions.undo_grey_16)
 	menu.addSeparator()
 
-	def scan_versions(menu):
-		import qshot.gui.misc
-		qshot.gui.misc.scan_versions(menu.selected, 'comp')
-		menu.signal_show_message.emit('info', 'Searching',
-	                    ('Searching for renders. \n'
-	                     'Refresh the shotlist when the command window closes'))
-
-	qth.makeAction(menu, 'Search for Comp Versions',
-	                lambda *x: scan_versions(menu),
-	                qicons2.actions.search)
-	menu.addSeparator()
-
-
 	qth.makeAction(menu, 'Approve Shoot',
 	               lambda *x: emit_command('approve_shoot_command'),
 	               qicons2.shotgun.apr)
@@ -124,6 +112,25 @@ def _create_take_action(menu):
 	qth.makeAction(menu, 'Finish Shoot',
 	               lambda *x: emit_command('finish_shoot_command'),
 	               qicons2.qshot.sg_task)
+	menu.addSeparator()
+
+	solan_search_for_comp_versions(menu)
+	menu.addSeparator()
+
+def solan_search_for_comp_versions(menu):
+	def scan_versions(menu):
+		import qshot.gui.misc
+		qshot.gui.misc.scan_versions(menu.selected, 'comp')
+		menu.signal_show_message.emit('info', 'Searching',
+	                    ('Searching for renders. \n'
+	                     'Refresh the shotlist when the command window closes'))
+
+	import qshot.entities.task.page.task_menu as task_menu
+	task_menu.sm_comp_actions('Shot', menu, menu.first.sourcedata)
+	qth.makeAction(menu, 'Search for Comp Versions',
+	                lambda *x: scan_versions(menu),
+	                qicons2.actions.search)
+
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
