@@ -299,8 +299,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 ##		self.pages.signal_set_url.connect(self.__set_url)
-		self.pages.signal_database_error.connect(
-		    lambda err: misc.show_database_error(self, err))
 		self.pages.signal_set_dirty.connect(self.set_dirty)
 		self.pages.set_pagebuttons_checkstate.connect(self.gui._set_pagebuttons_checkstate)
 		self.pages.signal_show_message.connect(self.show_message2)
@@ -789,6 +787,7 @@ class QshotWindow(qtwindow.MainWindow):
 			else:
 				print '%s pages do not support playback'%page.page_type
 
+
 	def _command_delegator(self, what, args):
 		self.__debug(what)
 		if what == 'show_qtake':
@@ -834,6 +833,8 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('popupMessage', 'show_info_popup'):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
+
+
 
 
 from qshot.lib.dicts import DictMixin
