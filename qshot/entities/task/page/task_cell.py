@@ -198,6 +198,11 @@ class StepCell3(StatusCell):
 
 	def set_data(self):
 		entity_type = self._rowSourceData['entity_type']
+		if entity_type=='Task':
+			entity_type = self._rowSourceData['link_type']
+		elif entity_type == 'Note':
+			entity_type = self._rowSourceData['linked_entity_type']
+
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value_display = self.value = self.value_sort = data or ''
 
