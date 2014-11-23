@@ -3,6 +3,7 @@
 import time
 import datetime as dt
 import qshot
+import qshot.config
 from qshot.sql import whore
 from qshot.config import ArgumentError
 import qshot.lib.helpers as h
@@ -14,6 +15,7 @@ from qshot.lib.error_handling import ERROR
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
+EXCEPTION_CALLBACK = None # shitty hacking
 ##if sq.__version__.startswith('0.7'):
 ##	version = float(sq.__version__[2:])
 ##	if version < 7.5:
@@ -55,6 +57,7 @@ _LOG = qshot.loggers.register_logger(_LOGNAME)
 class Base(object):
 	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
 	_SESSION = []
+	EXCEPTION_CALLBACK = None
 
 	id = sq.Column(sq.Integer, primary_key=True,
 				   doc='The record\'s primary key',
@@ -253,8 +256,6 @@ class Base(object):
 
 	session = _ClassProperty(_get_session,None)
 
-
-
 	@classmethod
 	def scoped_session(cls):
 		import qshot.sql.session
@@ -262,34 +263,20 @@ class Base(object):
 		return session
 	# ---------------------------------------------
 
-##	"""
-##	@classmethod
-##	def commit(cls):
-##		'''Shortcut to session.commit'''
-##		try:
-##			cls.session.commit()
-##		except Exception as err:
-##			if config.HANDLE_ERRORS:
-##				ERROR(err)#, message='Sql query error:\n'+statement_str)
-##			else:
-##				raise(err)
-##
-##	#_ADDED_HACK = []
-##	def add_to_session(self):
-##		#self._ADDED_HACK.append(self)
-##		try:
-##			self.session.commit()
-##		except Exception as err:
-##			if config.HANDLE_ERRORS:
-##				ERROR(err)
-##			else:
-##				raise(err)
-##
-##	"""
+
 	@classmethod
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
-		cls.session.commit()
+		if qshot.config.SESSION_ERROR_CALLBACK:
+			try:
+				cls.session.commit()
+			except Exception as err:
+				if EXCEPTION_CALLBACK is not None:
+					EXCEPTION_CALLBACK('commit', err)
+				else:
+					raise err
+		else:
+			cls.session.commit()
 
 
 	def add_to_session(self):

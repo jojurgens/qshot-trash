@@ -213,6 +213,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.set_project(set_page=False)
 			self._set_initial_page()
 
+		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
@@ -834,7 +835,11 @@ class QshotWindow(qtwindow.MainWindow):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
 
-
+	def _setup_database_error_callbacks(self):
+		def exception_callback_hack(what, err):
+			misc.show_database_error(self, what, err)
+		import qshot.sql.base as b
+		b.EXCEPTION_CALLBACK = exception_callback_hack
 
 
 from qshot.lib.dicts import DictMixin
@@ -1436,7 +1441,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.toolButton.setIcon(qicons.actions.config_dark.getQIcon())
 		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
 
-		self.toolMenu = misc.ConfigMenu(self.centralwidget,
+		self.toolMenu = misc.ConfigMenu(self._parent,
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
