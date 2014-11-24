@@ -841,6 +841,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
+			if args.get('shot_ids'):
+				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'])
+				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
+##				page.CONTROLLER.VIEW._emit_AFTER_selectionChanged()
+##				page.CONTROLLER.DATA.highlightRows(modelIndexes)
+
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
@@ -1109,6 +1115,9 @@ class Config(DictMixin):
 			recurse_children(topWidget)#, is_stateful)
 			return entitylists, widgets
 
+		# remember EntityList selection hack 38k39x
+		# NOT WORKING OR IN USE
+		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		for widget in widgets:
 			widget.save_settings()
 

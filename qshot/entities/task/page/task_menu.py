@@ -166,14 +166,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		data = self.first.sourcedata
-		if data['link_type']=='Shot' and data['projectname']=='solan2':
-			sm_comp_actions('Task', self, data)
 
 		if not self.parent_is_subtab():
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
 					            self.jump_to_shotlist,
 					            icon = qicons2.arrow.thin_right_12)
+
+		if data['link_type']=='Shot' and data['projectname']=='solan2':
+			sm_comp_actions('Task', self, data)
 		self.addSeparator()
 
 
@@ -185,6 +186,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		seq_ids = [x['sequence_id'] for x in sqh.execute(query)]
 
 		self.signal_command.emit('jump_to', {'what': 'Shot',
+		                                     'shot_ids': shot_ids,
 		                                     'sequences': seq_ids})
 
 	def load_siblings(self, *x):

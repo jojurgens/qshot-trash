@@ -422,7 +422,7 @@ class Controller(QtCore.QObject):
 		self.MODEL.layoutChanged.emit()
 
 
-	def updateView(self, data=None, emit_layout_changed=True, inject=False, **kwargs):
+	def load(self, data=None, emit_layout_changed=True, inject=False, **kwargs):
 		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
 		self.__debug('')
 
@@ -473,7 +473,7 @@ class Controller(QtCore.QObject):
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
 				self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
-
+	updateView = load
 
 
 	def clear(self):
