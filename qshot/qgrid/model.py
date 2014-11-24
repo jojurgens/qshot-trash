@@ -237,7 +237,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	DATA_EDITED = QtCore.pyqtSignal(object, dict, object, int)
-	DATA_SORTED = QtCore.pyqtSignal(int, int, str)
+	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing
+
+	beforeSort = QtCore.pyqtSignal(int, int, bool)
+	afterSort = QtCore.pyqtSignal(int, int, bool)
 
 	def data(self, index, role):
 		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
@@ -907,9 +910,9 @@ class TreeModel(TreeModelCore):
 		                                        isGroupingRow, groupSortValue)
 
 
-
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
+
 
 	def sort(self, numcol, order=None, _initial_sort=False):
 		"""Sort model by given column number."""
@@ -918,8 +921,8 @@ class TreeModel(TreeModelCore):
 
 		if hasattr(self, 'setting_sortingEnabled'):
 			return
-		if hasattr(self, 'setting_sortIndicator'):
-			return
+##		if hasattr(self, 'setting_sortIndicator'):
+##			return
 		if hasattr(self, 'settingModel'):
 			return
 
@@ -927,6 +930,7 @@ class TreeModel(TreeModelCore):
 			raise Exception('Can only call model.sort() with _initial_sort=True once')
 
 		self.layoutAboutToBeChanged.emit()
+		self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
 			print 'Cannot sort by column %i; column count is %s' % (numcol, len(self.COLUMNS))
@@ -948,16 +952,18 @@ class TreeModel(TreeModelCore):
 
 		self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
 		self.layoutChanged.emit()
-##		self.dataChanged.emit()
-		self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
-##		self.DATA_EDITED.emit()
-##		self.modelSortBy = (numcol, order, key)
 
 		self.modelSortConfig.update({
 			'name': column['name'],
 			'num': column['num'],
 			'direction':Qt.AscendingOrder
 		})
+		self.afterSort.emit(numcol, order, _initial_sort)
+
+		# does nothing:
+		self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
+##		self.DATA_EDITED.emit()
+##		self.modelSortBy = (numcol, order, key)
 
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):

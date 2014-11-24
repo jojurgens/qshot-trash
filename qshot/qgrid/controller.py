@@ -306,9 +306,12 @@ class Controller(QtCore.QObject):
 		        self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
 		                        self.signal_modelDataEdited, *x))
 
+		model.beforeSort.connect(self.beforeSort)
+		model.afterSort.connect(self.afterSort)
+
 		model.DATA_SORTED.connect(lambda *x:
 		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
-		                        self.signal_modelSorted, *x))
+		                        self.signal_modelSorted, *x)) # does nothing
 ##		if QCONFIG.IS_DEV:
 ##			print 'Install ModelTest'
 ##			tm = time.time()
@@ -331,6 +334,13 @@ class Controller(QtCore.QObject):
 
 		return model
 
+	def beforeSort(self, numcol, order, initialSort):
+		self._rowSelectionBeforeSort = [x.sourcedata['id'] \
+	                                    for x in self.VIEW.getSelected()]
+
+	def afterSort(self, numcol, order, initialSort):
+		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
+
 	def __views(): pass
 
 	def _setupViews(self, parent):
@@ -351,7 +361,6 @@ class Controller(QtCore.QObject):
 			args['initialView'] = self.args['initialView']
 
 		self.viewManager = view_manager.ViewManager(**args)
-
 
 		for view in self.viewManager.views():
 			if QCONFIG.EMIT_DATA:
