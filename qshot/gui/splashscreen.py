@@ -68,12 +68,15 @@ else:
 		def hideEvent(self, event):
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
+	from qshot import Path
+	splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
+	from random import randint
+	_splash_pix = QtGui.QPixmap(splashes[randint(0,len(splashes)-1)])
 
-
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
-	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+##	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
+##		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
+##	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
+##		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 
