@@ -353,6 +353,9 @@ class ViewManager(object):
 			view.clearSelection(blockSignals=not emit_selection_changed)
 			return
 
+		# goddamn bug
+		ids = map(int, ids)
+
 		indexes = []
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()

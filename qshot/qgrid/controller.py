@@ -189,6 +189,7 @@ class Controller(QtCore.QObject):
 			}
 		}
 		self.savedSettings = self.getSavedSettings()
+		self._initialLoadDone = False
 
 		self.args = {
 			'sortBy': sortBy,
@@ -465,6 +466,14 @@ class Controller(QtCore.QObject):
 		if emit_layout_changed:
 			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
+		if self.viewManager.currentViewType=='gridView' \
+		   and data and not self._initialLoadDone:
+			#if self.viewManager.currentView==
+			if self.savedSettings.get('selected'):
+				self.viewManager.selectRowsById(self.savedSettings['selected'])
+				self.VIEW._emit_AFTER_selectionChanged()
+			self._initialLoadDone = True
+
 
 
 	def clear(self):
@@ -679,7 +688,9 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
-
+			slected = map(int, [x.sourcedata['id'] \
+			                    for x in self.VIEW.getSelected()])
+			qsettings.setValue('selected',       slected)
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		qsettings.endGroup()
 
