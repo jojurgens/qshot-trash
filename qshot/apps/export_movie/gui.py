@@ -666,7 +666,18 @@ class ExportMovieWindow(MainWindow):
 
 		# hacky
 		for i, s in enumerate(self.shots):
-			self.shots[i].update(self.shot_paths.data[i])
+			path = self.shot_paths.data[i]
+			if 'solan2' in path['_full_path'] and 'animatic' not in path['_full_path']:
+				for k, v in path.items():
+					if isinstance(v, basestring):
+						path[k] = path[k].replace('_v001','')
+						path[k] = path[k].replace('_v002','')
+						path[k] = path[k].replace('_v003','')
+						path[k] = path[k].replace('_v004','')
+						path[k] = path[k].replace('_v005','')
+						path[k] = path[k].replace('_v006','')
+						path[k] = path[k].replace('_v007','')
+			self.shots[i].update(path)
 
 			# replace frame numbers in imseq path with hash
 			#if '#' not in s['image_sequence'] and
@@ -811,6 +822,11 @@ class ExportMovieWindow(MainWindow):
 			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence'):
 				entry[k] = s.get(k)
 			shotdata.append(entry)
+
+		# cheap solan hack fuck
+		if 'solan2' in entry['image_sequence'] and 'animatic' not in entry['image_sequence']:
+			entry['cut_in'] = s['version_data']['source_in']
+			entry['cut_out'] = s['version_data']['source_out']
 
 		if self.getValue('submit_qube'):
 			self._setup_progressbar(len(shotdata))
