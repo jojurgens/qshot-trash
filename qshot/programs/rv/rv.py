@@ -445,7 +445,14 @@ class PlayList(sdict):
 		args['source'] = source
 		args['output'] = dest
 		args['outres'] = self.set_maximum_size(args)
-		#prinxt args['outres']
+		args['overlay'] = ''
+
+##		if shot.get('rvio_overlay')\
+##		   or 'solan2' in shot['source']:
+##			self.add_overlay(shot)
+
+##		if 'solan2' in shot['source']:
+##			self.add_overlay__solan(shot)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -453,8 +460,9 @@ class PlayList(sdict):
 			   ' -quality %(quality)s '
 			   ' -outgamma %(outgamma)s '
 			   ' -rthreads %(rthreads)s '
-			   '%(cineon_srgb)s'
-			   '%(outres)s'
+			   ' %(cineon_srgb)s'
+			   ' %(outres)s'
+			   ' %(overlay)s'
 			   ' -v '
 			   ' -o "%(output)s"') % args
 
@@ -494,7 +502,8 @@ class PlayList(sdict):
 
 		if 'solan2' in args['output'] and '_comp.mov' in args['output']:
 			print 'Stupid Solan outres fix'
-			return ' -resize 1280x720 '
+			#return ' -resize 1280x720 '
+			return '-outres 1280 720'
 
 ##		if not out_width and self.rv_options['max_width']:
 ##			# bah, force resize shit; wasnt working on solan. Fix later
@@ -669,9 +678,6 @@ class PlayList(sdict):
 			                             'audio=sine,freq=500,amp=0.1,'
 			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
 
-		if shot.get('rvio_overlay'):
-			self.add_overlay(shot)
-
 		self.__debug("get_shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
 
@@ -756,6 +762,47 @@ class PlayList(sdict):
 					slate += '".=." '
 
 		shot['_command_string'] +=  slate#+' '.join(slate)
+
+	def add_overlay__solan(self, shot):
+		#rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
+		#rvio_overlay['size'] = rvio_overlay.get('size', 17)
+
+		rvio_overlay = {
+		    'transparency': 0.8,
+		    'size': 15,
+		    'up_left': 'Jan 17, 2012',
+		    'up': '',
+		    'up_right': 't003 X1',
+		    'down_left': 'anim: Jens, fin',
+		    'down': 'q051.0_s007.0 comp',
+		    'down_right': 'comp: Even, ip'
+		}
+
+
+		overlay = (' -overlay textburn '
+				   '"%(up_left)s" "%(up)s" "%(up_right)s" '
+				   '"%(down_left)s" "%(down)s" "%(down_right)s" '
+				   '%(transparency)f %(size)f'
+				   ) % rvio_overlay
+		return overlay
+
+
+##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
+##		         '"Render Date=%(up)s" ') % rvio_overlay
+##		if rvio_overlay['comp_comments']:
+##			comment = rvio_overlay['comp_comments']
+##			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
+##			for i in range(6):
+##				if len(comment)>i:
+##					if i == 0:
+##						slate += '"Comp Comment=%s" ' % comment[i]
+##					else:
+##						slate += '".=%s" ' % comment[i]
+##				else:
+##					slate += '".=." '
+
+##		shot['_command_string'] +=  slate#+' '.join(slate)
+
 
 
 	def set_shot_audio(self, cut):
