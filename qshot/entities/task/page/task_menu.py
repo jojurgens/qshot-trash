@@ -228,7 +228,7 @@ class _TaskSummaryMenu_base(object):
 		if step in ('comp','cleanup') and data['projectname']=='solan2':
 			task = [t for t in data['tasks'] if t['step'] == step]
 			if task:
-				sm_comp_actions(self, task[0])
+				sm_comp_actions('Task', self, task[0])
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)

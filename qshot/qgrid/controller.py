@@ -688,9 +688,12 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
-			slected = map(int, [x.sourcedata['id'] \
-			                    for x in self.VIEW.getSelected()])
-			qsettings.setValue('selected',       slected)
+			try:
+				slected = map(int, [x.sourcedata['id'] \
+				                    for x in self.VIEW.getSelected()])
+				qsettings.setValue('selected',       slected)
+			except:
+				print 'Saving grid selecytion failed'
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		qsettings.endGroup()
 

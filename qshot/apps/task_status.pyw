@@ -189,7 +189,7 @@ def _shot_query(ignore, projectname):
 	           FROM Shot
 	           LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	           WHERE Shot.retired = 0
-	               /*AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0')*/
+	               AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0','q669.0','q670.0')
 	               AND Task.retired = 0
 	               AND Task.projectname = '%s'
 	               AND Task.link_type = 'Shot'
@@ -342,18 +342,18 @@ class StatusGrid(Controller):
 				elif status in (None,'-1', ''):
 					code = '%02d_00' % step_config[step]['weight']
 				else:
-					if 'qshot-dev' in __file__:
+##					if 'qshot-dev' in __file__:
+##						code = '%02d_%02d' % (step_config[step]['weight'],
+##							                  status_config[status]['weight'])
+##					else:
+					try:
 						code = '%02d_%02d' % (step_config[step]['weight'],
-							                  status_config[status]['weight'])
-					else:
+					                          status_config[status]['weight'])
+					except KeyError:
 						try:
-							code = '%02d_%02d' % (step_config[step]['weight'],
-								                  status_config[status]['weight'])
-						except KeyError:
-							try:
-								code = '%02d_666' % step_config[step]['weight']
-							except:
-								code = '666_666'
+							code = '%02d_666' % step_config[step]['weight']
+						except:
+							code = '666_666'
 
 				row_data = {
 				    'code': code,

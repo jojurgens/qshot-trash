@@ -245,6 +245,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					continue
 
 				if version['step'] == 'animatic' and version['projectname'] == 'solan2':
+					# PROJECT OVERRIDE
 					audio, audio_offset = version['audio'], version['audio_offset']
 					print 'solan animatic:', version['code'], audio_offset, audio
 
@@ -266,6 +267,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 ##					audio, audio_offset = e['audio'], e['audio_offset']
 
 				if e['projectname']=='solan':
+					# PROJECT OVERRIDE
 					cut_in, cut_out = version['source_in'],version['source_out']
 					#audio, audio_offset = None, None
 					source = str(source).replace('\\','/')\
@@ -445,13 +447,13 @@ class PlayList(sdict):
 		args['source'] = source
 		args['output'] = dest
 		args['outres'] = self.set_maximum_size(args)
-		args['overlay'] = ''
+
 
 ##		if shot.get('rvio_overlay')\
-##		   or 'solan2' in shot['source']:
+##		   or 'solans2' in shot['source']:
 ##			self.add_overlay(shot)
 
-##		if 'solan2' in shot['source']:
+##		if 'solans2' in shot['source']:
 ##			self.add_overlay__solan(shot)
 
 		cmd = ('"%(executable)s" %(source)s '
@@ -460,9 +462,8 @@ class PlayList(sdict):
 			   ' -quality %(quality)s '
 			   ' -outgamma %(outgamma)s '
 			   ' -rthreads %(rthreads)s '
-			   ' %(cineon_srgb)s'
-			   ' %(outres)s'
-			   ' %(overlay)s'
+			   '%(cineon_srgb)s'
+			   '%(outres)s'
 			   ' -v '
 			   ' -o "%(output)s"') % args
 
@@ -501,8 +502,9 @@ class PlayList(sdict):
 			print 'wasnt supposed to be like this'
 
 		if 'solan2' in args['output'] and '_comp.mov' in args['output']:
+			# PROJECT OVERRIDE
+			# todo: use outres or resize elsewhere?
 			print 'Stupid Solan outres fix'
-			#return ' -resize 1280x720 '
 			return '-outres 1280 720'
 
 ##		if not out_width and self.rv_options['max_width']:
@@ -565,7 +567,8 @@ class PlayList(sdict):
 			for shot in INPUT:
 				audio = {}
 				self.set_shot_audio(shot)
-
+# PROJECT OVERRIDE
+# this is done in MovieDrop gui now, so wont work with standalone exporter
 ##				# RV SOLAN HACK
 ##				try:
 ##					if shot['_entity']['entity_type']=='Shot' \
@@ -808,6 +811,7 @@ class PlayList(sdict):
 	def set_shot_audio(self, cut):
 		self.__debug('')
 		# todo: Why is this called when using sessions?
+		# PROJECT OVERRIDE hack, probly not needed
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 

@@ -57,6 +57,8 @@ def refresh_takes_in_progress(in_progress=True):
 	reload(scan)
 
 	for i, s in enumerate(shots.records):
+		if s.seqname=='q200.0':
+			continue
 		print 'Shot %i of %i' % (i+1, len(shots.records))
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
 		for t in takes:
@@ -83,7 +85,7 @@ def refresh_takes_in_progress(in_progress=True):
 
 if __name__=='__main__':
 	import qshot
-	qshot.LoggedInUser.set_user('qshot(refresh_takes)')
+	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9256')
 	in_progress = True
 	if len(sys.argv)>1 and sys.argv[1] == 'fin':
 		refresh_takes_in_progress(False)

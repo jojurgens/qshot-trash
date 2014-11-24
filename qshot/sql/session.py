@@ -264,8 +264,10 @@ def _init_events():
 				"OperationalError(1241, 'Operand should contain 1 column(s)')"
 				if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 					print 'CONNECTION ERROR'
-_init_events()
-
+try:
+	_init_events()
+except:
+	print 'SQL SESSION INIT EVENTS FAILED'
 
 
 

@@ -1,14 +1,35 @@
-2.3.5
+2.3.4f
 November 24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-2.3.5 - November 21
+2.3.4f - November 21
+* Rearranged Solan Shot/Take context menus; added Nuke commands
+* Show database connect error on startup
+* sql.model error_callback() - sends errors back to qt gui
+* sql.model connection pooling
+* Reselect rows correcly after sorting - model emits beforeSort, afterSort
+* Show db commit error dialog
+* Save/restore grid selection
+* Select matching shots when doing Jump to Shotlist
 * Step3 column; sorts correctly when grouped
 * Added block & focus to sequence tasks
 * Separate function for Solan shot columns; dont show with Knutsen
+* Shot columns tooltips
 * Fixed stupid sequence_id bug in scan_versions (frode)
 * Play Sim when playback step is Date
+* Upgraded SqlAlchemy to 0.9.7
+* Ensure we use *our* version of SqlAlchemy
+* Task page fetch less shot columns
+* Shot text query dont use Solan breakdown columns
+* Ugly hacks to export Solan quicktimes with Version frame numbers and no v001
+  in output filename
+* Moved select_rows_by_id() to viewManager
+* Sidebar.clear()
+* Pass version data to MovieDrop
+* Deprecated signal_database_error
+* Scan versions also searches for cleanup versions
+* qt MessageDialog class
 
 2.3.4e - November 19
 * Fixed Solan qread loading of planned takes

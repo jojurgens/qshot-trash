@@ -65,6 +65,7 @@ COLUMNS = [
     { 'name': 'image_sequence','datatype': 'text', 'width': 250},
     { 'name': 'output_dir',    'datatype': 'text', 'width': 160, 'editable': True},
     { 'name': 'output_name',   'datatype': 'text', 'width': 100, 'editable': True},
+    { 'name': 'movie_exists',  'datatype': 'bool', 'width':  50, 'editable': False},
     { 'name': 'status',        'datatype': 'text', 'width':  50},
     { 'name': 'image_info',    'datatype': 'text', 'width': 100, 'html': True},
     { 'name': 'seconds',       'datatype': 'text', 'width':  60, 'hidden': True},
@@ -679,6 +680,7 @@ class ExportMovieWindow(MainWindow):
 						path[k] = path[k].replace('_v006','')
 						path[k] = path[k].replace('_v007','')
 			self.shots[i].update(path)
+			self.shots[i]['movie_exists'] = path['_full_path'].exists()
 ##
 ##			# replace frame numbers in imseq path with hash
 ##			#if '#' not in s['image_sequence'] and

@@ -83,13 +83,13 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />Qshot </font><font size="+1"> 2.3</font></strong>
+<strong><font size="+4">Qshot </font><font size="+1"> 2.3.5</font></strong>
 <hr style="
     border: 0;
     height: 0;
     border-top: 1px solid rgba(0, 0, 0, 0.1);
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-<p>
+
 <a href="index.html"><strong>Release Notes</strong></a> 
 	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10"> 
 <a href="help.html">Introduction</a>
@@ -97,6 +97,50 @@ FISK FJERT KUK
   <a href="hotkeys.html">Hotkeys</a>
 </p>
 <p>&nbsp;</p>
+<h1>November 24 </h1>
+<p><strong>Qshot 2.3.5 beta</strong></p>
+<ul>
+  <li>Automatically reconnect when loosing connection to database.</li>
+  <li>Show warnings when failing to connect to database on startup, and when saving data fails.</li>
+  <li>Added lots of tooltips to Shot page columns. Hold the mouse over the column headers to see them<br>
+    <br>
+  </li>
+  <li><strong>Row selection:</strong>
+    <ul>
+      <li>Reselect rows correcly after sorting.</li>
+      <li>Save/restore selection in all grids, so the same shots/assets/etc are selected whenafter restart.</li>
+      <li>Select matching shots when using Jump to Shotlist from Task, Version and Take pages.</li>
+    </ul>
+  </li>
+</ul>
+<ul>
+  <li><strong>Solan:</strong>
+<ul>
+      <li>Added Nuke commands to Take right click menu and all Shot right click menus.</li>
+      <li>Fixed Quicktime Export on Solan.</li>
+      <li>Text search in Solan Shot page doesn't search the breakdown notes columns, so more sensible search results.</li>
+      <li>Auto set <em>Shoot Started</em> and <em>Shoot Finished</em> on shots and takes. These show the date and time for the first and last frame shot on each shot/take. </li>
+      <li><em>Search for Comp Versions</em> in Solan Shot page also searches for cleanup versions.</li>
+    </ul>
+  </li>
+  <li><strong>Knutsen:</strong>
+    <ul>
+      <li>Mega 
+      overhaul of automatic setting of sequence tasks. These show the status of each sequence, based on the statuses of every shot in the sequence. The data is updated automatically every five minutes</li>
+      <li> Added block &amp; focus to Knutsen sequence tasks </li>
+      <li>Play Sim on Knutsen when playback step is Date
+        <br>
+      </li>
+    </ul>
+  </li>
+  <li><strong>Task Status window:</strong>
+    <ul>
+      <li>Loads much faster</li>
+      <li>Exclude steps/assets/sequences </li>
+      <li>Works with Solan </li>
+    </ul>
+  </li>
+</ul>
 <h1>November 17 </h1>
 <strong>Qshot 2.3.4</strong>
 <h3>Solan Comp</h3>

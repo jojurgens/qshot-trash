@@ -29,6 +29,7 @@ def create_missing_filmstrips(projectname):
 					missing_filmstrips.append(v)
 					print v, filmstrip
 			else:
+
 				missing_filmstrips.append(v)
 
 			thumb_path = thumb['thumbnail_path']

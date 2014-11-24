@@ -22,6 +22,7 @@ if __name__=='__main__':
 			if not take.status or take.status.lower() in ('omt','planned'):
 				continue
 			scan.scan_cleanupdir(take)
+
 	else:
 		take = Take.find_one(Take.projectname==projectname,
 		                     Take.code==takename)
