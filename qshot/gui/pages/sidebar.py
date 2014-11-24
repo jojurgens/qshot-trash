@@ -2,6 +2,7 @@
 import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
+import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.stateful as stateful
@@ -143,6 +144,18 @@ class SideBar(stateful.StatefulScrollArea):
 	def has_filters(self):
 		self.__debug('')
 		return self.get_filters('SideBar.has_filters') != {}
+
+	def clear(self):
+		for code, box in self.boxes.items():
+			box.clear_selection(blockSignals=True)
+			self.accordions[code].setShowClearButton(False, repaint=True)
+
+		if hasattr(self, 'custom_search_checkbox')\
+		   and self.custom_search_checkbox.isChecked():
+			qth.setValue(self.custom_search_checkbox, False, True)
+
+		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
 
 
 	def _emit_filters_changed(self, *x):
