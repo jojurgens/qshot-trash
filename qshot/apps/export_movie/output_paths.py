@@ -169,9 +169,14 @@ class OutputPaths(object):
 						    'shotname': s['code'],
 						    #'version':  s['version'],
 						    'step':     s['step']}
+					if s['step'] in ('resize','denoise','cleanup'):
+						args['step'] = 'comp'
+
 					path = self.paths.get(**args)
 					path_name = path.name
-					path_name = path_name.replace('.mov', '_%s.mov'%s['version'])
+					if s['step'] not in ('resize','denoise','cleanup'):
+						# solan what the fuckbang
+						path_name = path_name.replace('.mov', '_%s.mov'%s['version'])
 
 					self.data.append({
 						    'output_dir': path.parent + self.subdir,
