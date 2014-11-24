@@ -58,7 +58,7 @@ class TaskFilters(QtGui.QWidget):
 ##		self.rows['all'] = row
 
 		for step in self.steps:
-			if self.projectname=='solan2' and step=='animatic':
+			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
 				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 			                    users = self.users_per_step[step],

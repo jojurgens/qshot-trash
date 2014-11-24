@@ -342,9 +342,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		steps = config_tasks.get_steps('Shot', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
-		i += 1
 
 		for y, step in enumerate(steps):
+			if step in ('animatic','resize','denoise'):
+				continue
+			i += 1
 			width = 66
 			if (self.projectname=='knutsen' and step=='block')\
 			   or step in ('xsheet','convert','editorial'):
@@ -363,7 +365,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
-			self._columns_config.insert(i+y, task_column)
+			self._columns_config.insert(i, task_column)
 
 
 	def set_colors(self):
