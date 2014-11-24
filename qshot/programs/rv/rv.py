@@ -445,9 +445,7 @@ class PlayList(sdict):
 		args['source'] = source
 		args['output'] = dest
 		args['outres'] = self.set_maximum_size(args)
-
 		#prinxt args['outres']
-		#prinxt source
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -493,6 +491,15 @@ class PlayList(sdict):
 				#args['outres'] = ' -resize %i 0 ' % self.rv_options['max_width']
 		if out_width and out_height:
 			print 'wasnt supposed to be like this'
+
+		if 'solan2' in args['output'] and '_comp.mov' in args['output']:
+			print 'Stupid Solan outres fix'
+			return ' -resize 1280x720 '
+
+##		if not out_width and self.rv_options['max_width']:
+##			# bah, force resize shit; wasnt working on solan. Fix later
+##			print 'Stupid outres fix'
+##			return ' -resize %i 0 ' % self.rv_options['max_width']
 
 		if out_width:
 			return ' -resize %i 0 ' % out_width
