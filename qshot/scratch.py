@@ -307,9 +307,9 @@ def load_takes(self, projectname, filters, step, load_id):
 			              if t['step'] == 'shoot']
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('seqname old_name title sched_unit sched_date '
-				          'shoot_week comp_week location tagstr cut_duration '
-				          'time_of_day sm_camera sm_moco sm_mattepaint sm_vfx '
+				for k in ('id seqname title '
+				          'shoot_week comp_week location cut_duration '
+				          'sm_camera sm_moco sm_mattepaint sm_vfx '
 				          'vfx_chromakey vfx_mattepainting vfx_setextension '
 				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
 				          'vfx_prep vfx_comp').split(' '):
