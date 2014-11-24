@@ -664,10 +664,11 @@ class ExportMovieWindow(MainWindow):
 
 		shots__ = self.shots
 
-		# hacky
+		# PROJECT OVERRIDE
 		for i, s in enumerate(self.shots):
 			path = self.shot_paths.data[i]
 			if 'solan2' in path['_full_path'] and 'animatic' not in path['_full_path']:
+				# goddamn hackshit all over the place
 				for k, v in path.items():
 					if isinstance(v, basestring):
 						path[k] = path[k].replace('_v001','')
@@ -678,13 +679,13 @@ class ExportMovieWindow(MainWindow):
 						path[k] = path[k].replace('_v006','')
 						path[k] = path[k].replace('_v007','')
 			self.shots[i].update(path)
-
-			# replace frame numbers in imseq path with hash
-			#if '#' not in s['image_sequence'] and
-			if '%' not in s['image_sequence'] and not s.get('movie'):
-				s['image_sequence'] = Path(s['image_sequence']).splitnum('%s', join=True)
-				#raise ValueError('imags_sequence paths must use % format')
-				#s['image_sequence'] = Path(s['image_sequence']).splitnum('#', join=True)
+##
+##			# replace frame numbers in imseq path with hash
+##			#if '#' not in s['image_sequence'] and
+##			if '%' not in s['image_sequence'] and not s.get('movie'):
+##				s['image_sequence'] = Path(s['image_sequence']).splitnum('%s', join=True)
+##				#raise ValueError('imags_sequence paths must use % format')
+##				#s['image_sequence'] = Path(s['image_sequence']).splitnum('#', join=True)
 
 ##			# some kind of hack used when drag'n dropping imseqs from file system
 ##			try:
@@ -821,12 +822,13 @@ class ExportMovieWindow(MainWindow):
 			for k in ('audio', 'audio_offset_frames', 'output_dir', 'output_name',
 			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence'):
 				entry[k] = s.get(k)
-			shotdata.append(entry)
 
-		# cheap solan hack fuck
-		if 'solan2' in entry['image_sequence'] and 'animatic' not in entry['image_sequence']:
-			entry['cut_in'] = s['version_data']['source_in']
-			entry['cut_out'] = s['version_data']['source_out']
+			# PROJECT OVERRIDE - cheap solan hack fuck
+			if 'solan2' in entry['image_sequence'] and 'animatic' not in entry['image_sequence']:
+				entry['cut_in'] = s['version_data']['source_in']
+				entry['cut_out'] = s['version_data']['source_out']
+
+			shotdata.append(entry)
 
 		if self.getValue('submit_qube'):
 			self._setup_progressbar(len(shotdata))
