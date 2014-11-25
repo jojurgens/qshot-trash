@@ -1283,6 +1283,12 @@ proj.directory-list = [{'dirloc': loc('../tests'),
                         'filter': '*',
                         'include_hidden': False,
                         'recursive': True,
+                        'watch_for_changes': True},
+                       {'dirloc': loc('file:s:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke'),
+                        'excludes': (),
+                        'filter': u'*',
+                        'include_hidden': False,
+                        'recursive': True,
                         'watch_for_changes': True}]
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]

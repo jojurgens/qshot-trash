@@ -1,9 +1,9 @@
-2.3.4f
+2.3.5
 November 24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-2.3.4f - November 21
+2.3.5 - November 21
 * Rearranged Solan Shot/Take context menus; added Nuke commands
 * Show database connect error on startup
 * sql.model error_callback() - sends errors back to qt gui

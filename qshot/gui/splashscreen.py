@@ -1,4 +1,4 @@
-import os, sys, time
+import os, sys, time, socket
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.loggers as loggers
@@ -68,6 +68,7 @@ else:
 		def hideEvent(self, event):
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
+
 	RANDOM_SPLASH = False
 	if RANDOM_SPLASH:
 		try:
