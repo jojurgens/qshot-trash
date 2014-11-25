@@ -17,6 +17,16 @@ rv : RVSession (4)
 }}
 """
 
+##"""
+##
+##		if 'solan2' in source and 'plate' in source:
+##			args['crop'] = '-crop 0 131 2102 1267'
+##
+##rv [ "\\smfile01\feature\solan2\footage\q019.0\shots\q019.0_s003.0\plate\anim1_t1\v001\q019.0_s003.0_anim1_t1_X1.#.jpeg" -crop 0 131 2102 1267 ] -fps 24 -play
+##
+##
+##"""
+
 ##    session
 ##    {{
 ##        string viewNode = "defaultSequence"
@@ -94,6 +104,20 @@ CUT_IN_OUT_TEMPLATE = '''
     }}
 '''
 
+CROP_TEMPLATE = """
+sourceGroup{i:>06d}_format : RVFormat (1)
+{{
+    crop
+    {{
+        int active = 1
+        int xmin = 0
+        int ymin = 131
+        int xmax = 2102
+        int ymax = 1267
+    }}
+}}
+"""
+
 ##    proxy
 ##    {
 ##        int[2] range = [ [ {cut_in} {proxy_cut_out} ] ]
@@ -110,7 +134,7 @@ CUT_IN_OUT_TEMPLATE = '''
 # cut_out 1116
 # proxy_cut_out + 1
 
-
+CROP_SHIT = True
 def session(cutlist, write=True, path='', options=None, matte=None):
 	options = options or {}
 	session_cuts = []
@@ -134,7 +158,8 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			if not cut['source']:
 				continue
 
-			if 'q064-0_s001-0_anim1-t1_X1' in cut['source']: # knut hack
+			if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
+			   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
 				cut['source'] = cut['source'].replace('X1','X2')
 
 			if cut.get('rotate') is None:
@@ -190,9 +215,15 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 					           Photo = photo,
 					           Comp  = tasks.get('comp',{}).get('usernames'))
 
-			cut = CUT_TEMPLATE.format(i=i, **cut)
-			cut = cut.replace('" "" ]', '" ]')
-			session_cuts.append(cut)
+			cut_text = CUT_TEMPLATE.format(i=i, **cut)
+			cut_text = cut_text.replace('" "" ]', '" ]')
+
+			if CROP_SHIT and 'solan2' in cut['source']\
+			   and ('resize' in cut['source'] or 'plate' in cut['source']):
+				# rv [ "C:\QVISTEN\solan2\footage\q092.0\shots\q092.0_s024.0\plate\anim1_t1\v001\q092.0_s024.0_anim1_t1_X1.#.jpeg"  -crop 0 131 2102 1267  ] -play
+				crop = CROP_TEMPLATE.format(i=i, **cut)
+				cut_text += crop
+			session_cuts.append(cut_text)
 
 	if not path:
 		import os, uuid, datetime
@@ -206,15 +237,16 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 	sessionfile = Path(path)
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER
-	try:
-		if 'solan2' in cutlist[0]['source']:
-			if options.get('matte') not in (None,''):
-				if options['matte']  == 'matte_185_66':
-					header += MATTE.format(aspect='1.85', opacity='0.66')
-				else:
-					header += MATTE.format(aspect='1.85', opacity='1')
-	except:
-		pass
+	if not CROP_SHIT:
+		try:
+			if 'solan2' in cutlist[0]['source']:
+				if options.get('matte') not in (None,''):
+					if options['matte']  == 'matte_185_66':
+						header += MATTE.format(aspect='1.85', opacity='0.66')
+					else:
+						header += MATTE.format(aspect='1.85', opacity='1')
+		except:
+			pass
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
 	#if CONFIG.IS_DEV:

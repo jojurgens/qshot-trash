@@ -388,6 +388,7 @@ class Dialog(QtGui.QMainWindow):
 	             buttons=True, show=True, width=300, height=200, app_id=None,
 	             horizontalLayout = True, wait=None):
 		QtGui.QDialog.__init__(self, parent)
+		print 'windows.Dialog is deprecated'
 		self._app_id = app_id
 		self.title = title
 
@@ -479,6 +480,109 @@ class WaitButton(QtGui.QPushButton):
 		else:
 			self.setText('%s (%i)' % (self.text, self.wait-self.waited))
 			super(WaitButton, self).timerEvent(event)
+
+
+class MessageDialog(QtGui.QDialog):
+	buttonClicked = QtCore.Signal(str)
+
+	def __init__(self, parent=None,
+	             title = 'Error',
+	             message ="I'm Angry Now",
+	             text = 'asdsadasdasd',
+	             message2 ="Do you want to restart Qshot?",
+	             buttons = None,
+	             showOk = False,
+	             showYes = True,
+	             showCancel = True,
+	             width = 400,
+	             height = 130,
+	             exitOnClose = False
+	             ):
+
+		super(MessageDialog, self).__init__(parent)
+		self.setWindowModality(QtCore.Qt.ApplicationModal)
+		self.resultText = ''
+		self.resultCodes = {
+		  'Ok': QtGui.QDialogButtonBox.Ok,
+		  'Cancel': QtGui.QDialogButtonBox.Cancel,
+		  'Yes': QtGui.QDialogButtonBox.Yes,
+		}
+		self.exitOnClose = exitOnClose
+
+		from qshot.ui.message_with_details_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		#import qshot.icons2 as qicons2
+		#self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
+		import qshot.icons2 as qicons2
+		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
+		self.gui.plainTextEdit.hide()
+		self.gui.showDetails.hide()
+		self.gui.unicorn.hide()
+		self.resize(width, height)
+
+		self.gui.message.setText(message)
+		if text:
+			self.gui.plainTextEdit.setPlainText(text)
+			self.gui.showDetails.show()
+
+		if message2:
+			self.gui.message2.setText(message2)
+		else:
+			self.gui.message2.hide()
+
+		if showOk and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		elif showYes and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Yes)
+		else:
+			if showOk:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok)
+			elif showCancel:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel)
+			else:
+				self.gui.buttonBox.hide()
+			self.gui.buttonBox.setMaximumWidth(75)
+
+##		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('Ok'))
+##		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+
+		self.buttons = {}
+		if buttons:
+			layout = self.gui.buttonArea.layout()
+			buttons.reverse()
+			for label in buttons:
+				self.buttons[label] = QtGui.QPushButton(label)
+				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
+				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
+				#self.resultCodes[label] = resultCode
+		self.show()
+
+		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
+
+	def onClicked(self, what):
+		#self.clicked.emit(what)
+		#print what, self.resultCodes[what]
+		#self.setResult(self.resultCodes[what])
+		self.resultText = what
+		self.buttonClicked.emit(what)
+		self.close()
+
+	def closeEvent(self, event):
+		super(MessageDialog, self).closeEvent(event)
+		if self.exitOnClose:
+			# probably redundant, but just to be on the safe side
+			sys.exit(0)
+
+if __name__ == "__main__":
+	import sys
+	app = QtGui.QApplication(sys.argv)
+	self = Dialog2(None)
+	self.show()
+	sys.exit(app.exec_())
+
 
 class FrameLessWindow(MainWindow):
 	def __init__(self, *args, **kwargs):

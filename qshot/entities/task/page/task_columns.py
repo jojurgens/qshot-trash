@@ -178,7 +178,7 @@ class TaskStepColumn(qgrid_columns.Column):
         'name': 'step',
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
-        'cellClass': task_cell.StepCell,
+        'cellClass': task_cell.StepCell3,
         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'

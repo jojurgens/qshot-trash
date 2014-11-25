@@ -69,7 +69,8 @@ def SHOT_export_quciktime(self, shots):
 				    'step':         shot['version_latest']['step'],
 		            'name':         shot['code'],
 		            'code':         shot['code'],
-		            'version':      version
+		            'version':      version,
+		            'version_data': shot['version_latest']
 				}
 		cutlist.append(cut)
 

@@ -184,7 +184,8 @@ class StepCell(StatusCell):
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_steps('', '',  ''))
 	_pixmaps = {}
-
+	def __init__(self, *args, **kwargs):
+		super(StepCell, self).__init__(*args, **kwargs)
 	def set_data(self):
 		super(StepCell, self).set_data()
 		self
@@ -198,6 +199,11 @@ class StepCell3(StatusCell):
 
 	def set_data(self):
 		entity_type = self._rowSourceData['entity_type']
+		if entity_type=='Task':
+			entity_type = self._rowSourceData['link_type']
+		elif entity_type == 'Note':
+			entity_type = self._rowSourceData['linked_entity_type']
+
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value_display = self.value = self.value_sort = data or ''
 

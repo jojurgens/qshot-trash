@@ -83,7 +83,7 @@ class TaskFilters(QtGui.QWidget):
 		self.users_per_step = self._get_things_from_db()
 
 		for step in self.steps:
-			if self.projectname=='solan2' and step=='animatic':
+			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
 				continue
 			if CONFIG.LAZY_ARTIST_COMBOS:
 				row = TaskFilterRow(self, 'Shot', step, self.projectname,

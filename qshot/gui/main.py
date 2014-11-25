@@ -195,9 +195,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 
-
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
@@ -207,7 +208,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
-
 
 		# select what to show initially
 		self.project = None
@@ -220,6 +220,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.set_project(set_page=False)
 			self._set_initial_page()
 
+		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
@@ -234,6 +235,14 @@ class QshotWindow(qtwindow.MainWindow):
 	def setupUi(self, parent):
 		self.__debug('')
 
+		# make sure database connection works. This needs to be done here, because
+		# this method is called as part of calling the QMainWindow.__init__,
+		# and we can't show any error messsage before that has been done
+		check_db = misc.test_database_connection(self)
+		if not check_db:
+			SPLASH.hide()
+			self.DATABASE_ERROR = True
+			return
 		SPLASH.showMessage('Building GUI', True)
 
 		# execute the auto generated Qt Designer UI file
@@ -306,8 +315,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 ##		self.pages.signal_set_url.connect(self.__set_url)
-		self.pages.signal_database_error.connect(
-		    lambda err: misc.show_database_error(self, err))
 		self.pages.signal_set_dirty.connect(self.set_dirty)
 		self.pages.set_pagebuttons_checkstate.connect(self.gui._set_pagebuttons_checkstate)
 		self.pages.signal_show_message.connect(self.show_message2)
@@ -330,6 +337,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show(self):
 		self.__debug('')
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 		if self._shown:
 			# avoid multiple calls during startup
 			return
@@ -366,6 +375,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def initSlots(self):
 		#self.signals_slots = Connections(self)
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 		self.__debug('QshotWindow > super')
 		super(QshotWindow, self).initSlots()
 		self.__debug('super > QshotWindow')
@@ -794,6 +805,7 @@ class QshotWindow(qtwindow.MainWindow):
 			else:
 				print '%s pages do not support playback'%page.page_type
 
+
 	def _command_delegator(self, what, args):
 		self.__debug(what)
 		if what == 'show_qtake':
@@ -826,19 +838,28 @@ class QshotWindow(qtwindow.MainWindow):
 			#page.set_sequence(args)
 			# dirty hack, make this a proper method on shotpage
 			seqs = [q for q in args['sequences']]
-			for code, box in page.sidebar.boxes.items():
-				box.clear_selection(blockSignals=True)
-				#if code != 'seqlist':
-				# haha,shouldnt happen here
-				page.sidebar.accordions[code].setShowClearButton(code == 'seqlist', repaint=True)
+			page.sidebar.clear()
+			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
+			if args.get('shot_ids'):
+				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'])
+				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
+##				page.CONTROLLER.VIEW._emit_AFTER_selectionChanged()
+##				page.CONTROLLER.DATA.highlightRows(modelIndexes)
+
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
+
+	def _setup_database_error_callbacks(self):
+		def exception_callback_hack(what, err):
+			misc.show_database_error(self, what, err)
+		import qshot.sql.base as b
+		b.EXCEPTION_CALLBACK = exception_callback_hack
 
 
 from qshot.lib.dicts import DictMixin
@@ -914,6 +935,7 @@ class Config(DictMixin):
 		settings = {}
 		qsettings = QtCore.QSettings(*qshot.__id__)
 # why dosnt this work
+# restore_defaults
 ##		if not qsettings.allKeys():
 ##			try:
 ##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
@@ -936,7 +958,7 @@ class Config(DictMixin):
 ##			settings = self._copy_settings_from_previous(settings)
 
 		try:
-			if settings.get('last_version_used').split(' ')[0] != qshot.__doc_version__:
+			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
 		except:
@@ -1096,8 +1118,9 @@ class Config(DictMixin):
 			recurse_children(topWidget)#, is_stateful)
 			return entitylists, widgets
 
-		# remember EntityList selection hack 38k39x
-		# NOT WORKING OR IN USE
+		# Remember EntityList selection hack @38k39x
+		# This is uded to save seqlists and similar in Sidebars.
+		# Will be deprecated once we get rid of that ugly old Sidebar
 		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
 		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05
@@ -1440,7 +1463,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.toolButton.setIcon(qicons.actions.config_dark.getQIcon())
 		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
 
-		self.toolMenu = misc.ConfigMenu(self.centralwidget,
+		self.toolMenu = misc.ConfigMenu(self._parent,
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)

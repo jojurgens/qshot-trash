@@ -24,16 +24,16 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 
 
 
-
-class SolanNukeMixin(object):
-
+def sm_comp_actions(parent_menu_entity_type, menu, data):
+	self = menu
 	def _add_solan_comp_shit(self, data):
-		if data['step'] in ('comp','cleanup'):
+		if parent_menu_entity_type=='Task' and data['step'] not in ('comp','cleanup'):
+			return
+		else:
 			import qshot.programs.dragon.paths as take_paths
-			data = data.copy()
-			data['shotname'] = data['code'][:13]
-			data['seqname'] = data['code'][:6]
-			paths = take_paths.get_paths(**data)
+			paths = take_paths.get_paths(projectname = data['projectname'],
+						                 seqname = data['code'][:6],
+						                 shotname = data['code'][:13])
 
 			comp_files, cleanup_files = [],[]
 			comp_dir_exists = paths['comp_dir'].exists()
@@ -45,49 +45,50 @@ class SolanNukeMixin(object):
 				                 if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
 
 			if comp_files:
-				self.makeAction("Launch Nuke Comp",
-			                    lambda *x: self.solan_nukeshit('open_nukecomp', None, comp_files[-1]),
-			                    icon = qicons2.apps.nuke)
+				qth.makeAction(menu, "Launch Nuke Comp",
+				               lambda *x: solan_nukeshit('open_nukecomp', None, comp_files[-1]),
+				               icon = qicons2.apps.nuke)
 			else:
-				self.makeAction("Create Nuke Comp",
-			                    lambda *x: self.solan_create_compshit('comp', data, paths),
-			                    icon = qicons2.apps.nuke_new)
+				qth.makeAction(menu, "Create Nuke Comp",
+				               lambda *x: solan_create_compshit('comp', data, paths),
+				               icon = qicons2.apps.nuke_new)
 
 			if cleanup_files:
-				self.makeAction("Launch Nuke Cleanup",
-			                    lambda *x: self.solan_nukeshit('open_nukecleanup', None, cleanup_files[-1]),
-			                    icon = qicons2.apps.nuke_green)
+				qth.makeAction(menu, "Launch Nuke Cleanup",
+				               lambda *x: solan_nukeshit('open_nukecleanup', None, cleanup_files[-1]),
+				               icon = qicons2.apps.nuke_green)
 			else:
-				self.makeAction("Create Nuke Cleanup",
-			                    lambda *x: self.solan_create_compshit('cleanup', data, paths),
-			                    icon = qicons2.apps.nuke_green_new)
+				qth.makeAction(menu, "Create Nuke Cleanup",
+				               lambda *x: solan_create_compshit('cleanup', data, paths),
+				               icon = qicons2.apps.nuke_green_new)
 
-			self.addSeparator()
-			self.makeAction("Open Comp Folder",
-		                    lambda *x: self.solan_nukeshit('open_compdir', data, paths),
-		                    icon = qicons2.folders.folder_nuke,
-			                enabled = comp_dir_exists)
-			self.makeAction("Open Comp Output",
-		                    lambda *x: self.solan_nukeshit('open_comp_outdir', data, paths),
-		                    icon = qicons2.folders.folder_imseq,
-			                enabled = paths['output_comp_root'].exists())
-			self.makeAction("Open Plate Folder",
-		                    lambda *x: self.solan_nukeshit('open_platedir', data, paths),
-		                    icon = qicons2.folders.folder_imseq,
-			                enabled = paths['plate_dir'].parent.parent.exists())
+			menu.addSeparator()
+			qth.makeAction(menu, "Open Comp Folder",
+			               lambda *x: solan_nukeshit('open_compdir', data, paths),
+			               icon = qicons2.folders.folder_nuke,
+			               enabled = comp_dir_exists)
+			qth.makeAction(menu, "Open Comp Output",
+			               lambda *x: solan_nukeshit('open_comp_outdir', data, paths),
+			               icon = qicons2.folders.folder_imseq,
+			               enabled = paths['output_comp_root'].exists())
+			qth.makeAction(menu, "Open Plate Folder",
+			               lambda *x: solan_nukeshit('open_platedir', data, paths),
+			               icon = qicons2.folders.folder_imseq,
+			               enabled = paths['plate_dir'].parent.parent.exists())
 
-			scene_dir_exists = True
-			if 'smunit' not in paths['scene_dir']:
-				scene_dir_exists = paths['scene_dir'].exists()
-			self.makeAction("Open Take Folder",
-		                    lambda *x: self.solan_nukeshit('open_takedir', data, paths),
-		                    icon = qicons2.apps.dragon_framefolder_16,
-		                    enabled = scene_dir_exists)
-			self.addSeparator()
+			if parent_menu_entity_type=='Task':
+				scene_dir_exists = True
+				if 'smunit' not in paths['scene_dir']:
+					scene_dir_exists = paths['scene_dir'].exists()
+				qth.makeAction(menu, "Open Take Folder",
+					           lambda *x: solan_nukeshit('open_takedir', data, paths),
+					           icon = qicons2.apps.dragon_framefolder_16,
+					           enabled = scene_dir_exists)
+			menu.addSeparator()
 		return data
 
 
-	def solan_create_compshit(self, what, data, paths):
+	def solan_create_compshit(what, data, paths):
 		from qshot import Path, LoggedInUser
 		if what == 'comp':
 			templates = Path(r'C:\qvisten\solan2\footage\templates').files('solan2_comp_template_v0*.nk')
@@ -97,14 +98,14 @@ class SolanNukeMixin(object):
 			target = paths['comp_dir'] / data['shotname']+'_cleanup_v001_%s.nk' % LoggedInUser.signature
 
 		templates[-1].copy(target)
-		self._launch_nukecomp(target)
+		_launch_nukecomp(target)
 		target.touch()
 
-	def _launch_nukecomp(self, path):
+	def _launch_nukecomp(path):
 		#bat = Path().tempfile(suffix='.bat')
 		path.startfile()
 ##		#import subprocess
-##		#self.subprocess = subprocess.Popen(cmd)
+##		#subprocess = subprocess.Popen(cmd)
 ##		cmd = """
 ##	        set NUKE_PATH=S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke
 ##	        set FOUNDRY_LICENSE_FILE=\\qlicense\license\foundry_client.lic
@@ -124,12 +125,12 @@ class SolanNukeMixin(object):
 ##			import subprocess
 ##			cmd = '%s %s' % (r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat',
 ##				             path)
-##			self.subprocess = subprocess.Popen(cmd)
+##			subprocess = subprocess.Popen(cmd)
 
-	def solan_nukeshit(self, what, task, paths):
+	def solan_nukeshit(what, task, paths):
 		def open_dir(path):
 			if not path.exists():
-				reply = QtGui.QMessageBox.question(self.parent(),
+				reply = QtGui.QMessageBox.question(parent(),
 				                    'Folder Missing',
 				                    'The folder %s could does not exist. Do you want to create it?'%path,
 				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
@@ -141,7 +142,7 @@ class SolanNukeMixin(object):
 			path.startfile()
 
 		if what in ('open_nukecleanup', 'open_nukecomp'):
-			self._launch_nukecomp(paths)
+			_launch_nukecomp(paths)
 		elif what=='open_compdir':
 			open_dir(paths['comp_dir'])
 		elif what=='open_comp_outdir':
@@ -153,8 +154,10 @@ class SolanNukeMixin(object):
 		else:
 			raise ArithmeticError(what)
 
+	_add_solan_comp_shit(self, data)
+
 # task menu, version menu, are almost the same
-class ViewContextMenu(qshot.gui.menus.ViewContextMenu, SolanNukeMixin):
+class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
@@ -163,14 +166,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu, SolanNukeMixin):
 	def add_items(self):
 		self.__debug('')
 		data = self.first.sourcedata
-		if data['link_type']=='Shot' and data['projectname']=='solan2':
-			self._add_solan_comp_shit(data)
 
 		if not self.parent_is_subtab():
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
 					            self.jump_to_shotlist,
 					            icon = qicons2.arrow.thin_right_12)
+
+		if data['link_type']=='Shot' and data['projectname']=='solan2':
+			sm_comp_actions('Task', self, data)
 		self.addSeparator()
 
 
@@ -182,6 +186,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu, SolanNukeMixin):
 		seq_ids = [x['sequence_id'] for x in sqh.execute(query)]
 
 		self.signal_command.emit('jump_to', {'what': 'Shot',
+		                                     'shot_ids': shot_ids,
 		                                     'sequences': seq_ids})
 
 	def load_siblings(self, *x):
@@ -205,7 +210,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu, SolanNukeMixin):
 
 
 
-class _TaskSummaryMenu_base(SolanNukeMixin):
+class _TaskSummaryMenu_base(object):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'._TaskSummaryMenu_base').debug
 
@@ -223,7 +228,7 @@ class _TaskSummaryMenu_base(SolanNukeMixin):
 		if step in ('comp','cleanup') and data['projectname']=='solan2':
 			task = [t for t in data['tasks'] if t['step'] == step]
 			if task:
-				self._add_solan_comp_shit(task[0])
+				sm_comp_actions('Task', self, task[0])
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)

@@ -20,7 +20,7 @@ import subprocess
 def do_it(source, dest):
 	logfile = Path(dest, r'.config\robocopy\log.txt').append_date(now=True)
 	logfile.parent.mkdir()
-	command = 'robocopy {source} {dest} /S /XF *SyncTemp /log:"{logfile}"'.format(**locals())
+	command = 'robocopy {source} {dest} /S /XF *SyncTemp /XD *.svn /log:"{logfile}"'.format(**locals())
 	print command
 	process = subprocess.Popen(command, shell=True)
 	print process.communicate()

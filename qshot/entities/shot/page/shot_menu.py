@@ -92,6 +92,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			if pth.exists():
 				pth.startfile()
 
+
 	def search_for_takes_hacky(self):
 		self.parent().setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()

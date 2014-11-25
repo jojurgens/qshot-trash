@@ -1111,7 +1111,9 @@ class Click(QtCore.QObject):
 
 class AngryBobby(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
-	def __init__(self, parent=None, title='Error', message="I'm Angry Now",
+	def __init__(self, parent=None,
+	             title='Error',
+	             message="I'm Angry Now",
 	             more_text = '',
 	             buttons = None,
 	             showOk = True,

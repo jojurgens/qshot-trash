@@ -321,6 +321,12 @@ def format_query(statement, bind=None):
 		FROM `Project`
 		WHERE (`Project`.retired != 1 OR `Project`.retired IS NULL)
 			AND `Project`.code = 'big_buck_bunny'
+
+
+		# or simply:
+		print self.query.statement.compile(compile_kwargs={"literal_binds": True})
+
+	http://sqlformat.org/
 	"""
 
 	class SwallowStdOut(object):

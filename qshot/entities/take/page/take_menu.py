@@ -40,6 +40,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_rv_actions()
 		self.addSeparator()
 
+		if not self.parent_is_subtab():
+			self.makeAction("Jump to ShotList",
+				            self.jump_to_shotlist,
+				            icon = qicons2.arrow.thin_left_12)
+		self.addSeparator()
+
 		self.setup_folder_actions()
 		self.addSeparator()
 
@@ -52,14 +58,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                icon = qicons.gui.thumbnail_refresh)
 		self.addSeparator()
 
-		if not self.parent_is_subtab():
-			self.makeAction("Jump to ShotList",
-				            self.jump_to_shotlist,
-				            icon = qicons2.arrow.thin_left_12)
-##			self.makeAction("Load All Shot versions",
-##				            self.load_siblings,
-##				            icon = qicons2.arrow.thin_down_8)
-		self.addSeparator()
 		if TAKE_RESIZE:
 			self.makeAction('Imagemagick Resize',
 				            self.convert_take,
@@ -72,13 +70,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                self.rv_compare,
 			                icon = qicons2.apps.rv)
 		self.addSeparator()
-		self.makeAction('Move to Server',
+		self.makeAction('Copy to Server',
 		                self.move_to_server,
 		                icon = qicons.actions.move_files)
 		self.makeAction('Compare Local/Server',
 		                self.beyond_compare,
 		                icon = qicons.apps.beyond_compare)
 		self.addSeparator()
+
+		import qshot.entities.shot.page.shot_actions as shot_actions
+		shot_actions.solan_search_for_comp_versions(self)
 
 	def submit_denoise(self, *x):
 		import qshot.apps.sm_raw_to_exr.denoise as denoise
@@ -121,7 +122,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
+		shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot',
+		                                     'shot_ids': shot_ids,
 		                                     'sequences': sequence_ids})
 	def get_paths(self):
 		take = self.first.sourcedata

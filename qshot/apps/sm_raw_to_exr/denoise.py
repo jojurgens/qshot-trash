@@ -28,7 +28,7 @@ CHUNKS = 10
 def submit_denoise(take, paths, exposure=1):
 	range_str = '1-%i' % take['length_real']
 	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
-	nukefile = 'N:/solan2/footage/templates/solan2_denoise_template_v001.nk'
+	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 
 	output.parent.mkdir()
@@ -73,6 +73,8 @@ def submit_denoise(take, paths, exposure=1):
 		        'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
 		        'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
 	            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
+	            'NUKE_ENABLE_NODES':    '',
+	            'NUKE_DISABLE_NODES':   '',
 	            'FOUNDRY_LICENSE_FILE': '\\\\qlicense\\license\\foundry_client.lic',
 		    }
 		}

@@ -15,8 +15,11 @@ else:
 		else:
 			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy'))
 
-#import qshot
-import sqlalchemy
+# Make sure that *our* version of SqlALchemy is imported
+if 'sqlalchemy' not in sys.path[0]:
+	import qshot
+	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
+	import sqlalchemy
 
 def whore(x):
 	return x.capitalize()

@@ -338,6 +338,28 @@ class ViewManager(object):
 	def selectRows(self, *args, **kwargs):
 		self.currentView.selectRows(*args, **kwargs)
 
+	def selectRowsById(self, ids, emit_selection_changed=False):
+		self.__debug('maintain selection: %s'%ids)
+		view = self.currentView
+		if not ids:
+			view.clearSelection(blockSignals=not emit_selection_changed)
+			return
+
+		# goddamn bug
+		ids = map(int, ids)
+
+		indexes = []
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			id = item.get('id')['value']
+			if id in ids:
+				indexes.append(index)
+
+		view.clearSelection(blockSignals=True)
+		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+
 
 ##import menus
 ##class ViewToolbar(QtGui.QFrame):

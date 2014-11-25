@@ -93,7 +93,7 @@ class Grid(object):
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			try:
-				self.DADDY.widget.model_sorted.emit(*x)
+				self.DADDY.widget.model_sorted.emit(*x) # does nothing
 			except:
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
@@ -911,23 +911,7 @@ class Grid(object):
 		return self.CONTROLLER.views.currentView
 
 	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.__debug('maintain selection: %s'%ids)
-		if not ids:
-			self.view2().clearSelection(blockSignals=not emit_selection_changed)
-			return
-
-		indexes = []
-		view = self.view2()
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.get('id')['value']
-			if id in ids:
-				indexes.append(index)
-
-		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed)
 
 
 	def __misc(): pass

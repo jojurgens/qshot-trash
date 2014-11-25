@@ -65,6 +65,7 @@ COLUMNS = [
     { 'name': 'image_sequence','datatype': 'text', 'width': 250},
     { 'name': 'output_dir',    'datatype': 'text', 'width': 160, 'editable': True},
     { 'name': 'output_name',   'datatype': 'text', 'width': 100, 'editable': True},
+    { 'name': 'movie_exists',  'datatype': 'bool', 'width':  50, 'editable': False},
     { 'name': 'status',        'datatype': 'text', 'width':  50},
     { 'name': 'image_info',    'datatype': 'text', 'width': 100, 'html': True},
     { 'name': 'seconds',       'datatype': 'text', 'width':  60, 'hidden': True},
@@ -664,16 +665,29 @@ class ExportMovieWindow(MainWindow):
 
 		shots__ = self.shots
 
-		# hacky
+		# PROJECT OVERRIDE
 		for i, s in enumerate(self.shots):
-			self.shots[i].update(self.shot_paths.data[i])
-
-			# replace frame numbers in imseq path with hash
-			#if '#' not in s['image_sequence'] and
-			if '%' not in s['image_sequence'] and not s.get('movie'):
-				s['image_sequence'] = Path(s['image_sequence']).splitnum('%s', join=True)
-				#raise ValueError('imags_sequence paths must use % format')
-				#s['image_sequence'] = Path(s['image_sequence']).splitnum('#', join=True)
+			path = self.shot_paths.data[i]
+			if 'solan2' in path['_full_path'] and 'animatic' not in path['_full_path']:
+				# goddamn hackshit all over the place
+				for k, v in path.items():
+					if isinstance(v, basestring):
+						path[k] = path[k].replace('_v001','')
+						path[k] = path[k].replace('_v002','')
+						path[k] = path[k].replace('_v003','')
+						path[k] = path[k].replace('_v004','')
+						path[k] = path[k].replace('_v005','')
+						path[k] = path[k].replace('_v006','')
+						path[k] = path[k].replace('_v007','')
+			self.shots[i].update(path)
+			self.shots[i]['movie_exists'] = path['_full_path'].exists()
+##
+##			# replace frame numbers in imseq path with hash
+##			#if '#' not in s['image_sequence'] and
+##			if '%' not in s['image_sequence'] and not s.get('movie'):
+##				s['image_sequence'] = Path(s['image_sequence']).splitnum('%s', join=True)
+##				#raise ValueError('imags_sequence paths must use % format')
+##				#s['image_sequence'] = Path(s['image_sequence']).splitnum('#', join=True)
 
 ##			# some kind of hack used when drag'n dropping imseqs from file system
 ##			try:
@@ -810,6 +824,12 @@ class ExportMovieWindow(MainWindow):
 			for k in ('audio', 'audio_offset_frames', 'output_dir', 'output_name',
 			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence'):
 				entry[k] = s.get(k)
+
+			# PROJECT OVERRIDE - cheap solan hack fuck
+			if 'solan2' in entry['image_sequence'] and 'animatic' not in entry['image_sequence']:
+				entry['cut_in'] = s['version_data']['source_in']
+				entry['cut_out'] = s['version_data']['source_out']
+
 			shotdata.append(entry)
 
 		if self.getValue('submit_qube'):

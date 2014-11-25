@@ -186,9 +186,18 @@ def init(database = config.DATABASE,
 		elif 'qshot%s'%DB_NUM not in mysql_url:
 			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
 		# +'?charset=utf8'
+
+		import qshot.config
+		if qshot.config.CONNECTION_POOLING:
+			from sqlalchemy.pool import QueuePool
+			poolclass = QueuePool
+		else:
+			poolclass = None
+
 		engine = sqlalchemy.create_engine(mysql_url+CHARSET,
-		                                  echo=echo,
-		                                  convert_unicode=True)
+		                                  echo = echo,
+		                                  poolclass = poolclass,
+		                                  convert_unicode = True)
 
 	if create:
 		# todo: check if table exists
@@ -200,6 +209,7 @@ def init(database = config.DATABASE,
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
 	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()
 	session = sessionmaker()
+	session._ENGINE = engine # SESSION.connection().engine
 
 	if event_logging:
 		#sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
@@ -209,11 +219,10 @@ def init(database = config.DATABASE,
 
 	return session
 
-
 class SessionError(BaseException):
 	pass
 
-def fetch_all(query):
+def fetch_all(query): # NOT IN USE
 	try:
 		result = query.all()
 	except Exception as err:
@@ -233,18 +242,41 @@ The main session
 """
 SESSION = init()
 
+
+def _init_events():
+	import qshot.config
+	if qshot.config.SESSION_EVENTS:
+		from distutils.version import LooseVersion
+		if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
+			from sqlalchemy import event
+
+			@event.listens_for(SESSION._ENGINE, 'handle_error')
+			def handle_error(*args, **kwargs):
+				"""
+				http://docs.sqlalchemy.org/en/latest/core/events.html#sqlalchemy.events.ConnectionEvents.handle_error
+
+				Intercept all exceptions processed by the Connection. This includes all
+				exceptions emitted by the DBAPI as well as within SQLAlchemy's statement
+				invocation process, including encoding errors and other statement
+				validation errors. Other areas in which the event is invoked include
+				transaction begin and end, result row fetching, cursor creation."""
+				print 'SESSION invalidate'
+				"OperationalError(1241, 'Operand should contain 1 column(s)')"
+				if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
+					print 'CONNECTION ERROR'
+try:
+	_init_events()
+except:
+	print 'SQL SESSION INIT EVENTS FAILED'
+
+
+
 """
 The eventlog session. This is in a separate session so that main session commits
 are faster.
 """
 EVENTLOG_SESSION = init(event_logging=False)
 
-##"""
-##Separate session used for executing random sql statements here and there,
-##without running the risk of rollback'y errors sneaking into the main session.
-##Probably deprecate.
-##"""
-##SILLY_SESSION = init(event_logging=False)
 
 if __name__=='__main__':
 	setup_database()

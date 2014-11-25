@@ -120,6 +120,46 @@ def get_table_metadata(table, detailed=True):
 		result[column_name] = get_column_metadata(table, column_name)
 	return result
 
+
+from sqlalchemy import inspect
+import qshot.sql.model as m
+mapper = inspect(m.Shot)
+
+"""
+# attrs - a namespace of all mapped attributes. The attributes themselves are
+# instances of MapperProperty, which contain additional attributes that can
+# lead to the mapped SQL expression or column, if applicable.
+attrs = mapper.attrs
+
+# column_attrs - the mapped attribute namespace limited to column and SQL
+# expression attributes. You might want to use Mapper.columns to get at the
+# Column objects directly.
+column_attrs = mapper.column_attrs
+
+# relationships - namespace of all RelationshipProperty attributes.
+relationships = mapper.relationships
+
+# relationships - namespace of all RelationshipProperty attributes.
+relationships = mapper.relationships
+
+# all_orm_descriptors - namespace of all mapped attributes, plus user-defined
+# attributes defined using systems such as hybrid_property, AssociationProxy
+# and others.
+all_orm_descriptors = mapper.all_orm_descriptors
+
+# columns - A namespace of Column objects and other named SQL expressions
+# associated with the mapping.
+columns = mapper.all_orm_descriptors
+
+# mapped_table - The Table or other selectable to which this mapper is mapped.
+mapped_table = mapper.mapped_table
+
+# local_table - The Table that is “local” to this mapper; this differs
+# from Mapper.mapped_table in the case of a mapper mapped using inheritance
+# to a composed selectable.
+local_table = mapper.local_table
+"""
+
 if __name__=='__main__':
 	import qshot.sql.model as m
 	asset = get_table_metadata(m.Asset)
@@ -131,3 +171,4 @@ if __name__=='__main__':
 	print pprint.pformat(get_column_metadata(m.Asset, 'shots'))
 	print pprint.pformat(get_column_metadata(m.Asset, 'project'))
 	c
+
