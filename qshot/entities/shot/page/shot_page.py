@@ -102,13 +102,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##			return
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
-		if len(seqs) < 15:
-			box.select_all(blockSignals=True)
-			self.load(_caller='_auto_load')
-		elif seqs:
-			if not hasattr(box.content, '_shit_has_been_selected_hack'):
-				box.content.select_items([seqs[0]['code']])
-			self.load(_caller='_auto_load')
+
+		# @29393: This doesnt work with restoring previous filters if SeqList was
+		# NOT selected last time and other filters were active.
+		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
+			if len(seqs) < 15:
+				box.select_all(blockSignals=True)
+				self.load(_caller='_auto_load')
+			elif seqs:
+				if not hasattr(box.content, '_shit_has_been_selected_hack'):
+					box.content.select_items([seqs[0]['code']])
+				self.load(_caller='_auto_load')
 
 	#---------------------------------------------------------------------------
 
