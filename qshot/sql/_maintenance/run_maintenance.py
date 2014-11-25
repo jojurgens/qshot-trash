@@ -59,14 +59,12 @@ if __name__=='__main__':
 	if 'set_solan_animator_dop' in what:
 		maint.set_solan_animator_dop()
 
-<<<<<<< HEAD
-	if 'solan_set_master' in what:
-		maint.solan_set_master()
-=======
 	if 'set_shoot_dates' in what:
 		import qshot.apps.sm_footage.set_shoot_dates as dates
 		dates.main()
->>>>>>> 2_3_3
+
+	if 'solan_set_master' in what:
+		maint.solan_set_master()
 
 	print 'Ran %s in %s seconds' % (what[0], round(time.time()-tm, 3))
 

@@ -548,11 +548,15 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		submenu.addSeparator()
-			shot.add_to_session()
-			shot.commit()
+		def set_thumbnail_defer(thread, proxy):
+			CONFIG.THUMBNAIL_THREAD = thread
+			CONFIG.THUMBNAIL_PROXY = proxy
 
 		qth.makeAction(submenu, 'Standard Thumbnails',
 		               lambda *x: set_thumbnail_defer(False, False),
+		               qicons2.view.image)
+		qth.makeAction(submenu, 'Deferred Thumbnails',
+		               lambda *x: set_thumbnail_defer(True, False),
 		               qicons2.view.image)
 		qth.makeAction(submenu, 'Proxy/Deferred Thumbnails',
 		               lambda *x: set_thumbnail_defer(True, True),
@@ -562,6 +566,15 @@ class ConfigMenu(QtGui.QMenu):
 ##		qth.makeAction(submenu, 'Show Database Queries',
 ##		               lambda x: self.signal_show_database_queries.emit(),
 ##		               qicons.icons.database)
+		def make_shit_happen():
+			from qshot.sql.model import Shot
+			shot = Shot(code=[1,2,3])
+			shot.add_to_session()
+			shot.commit()
+
+		qth.makeAction(submenu, 'Create Database Error',
+		               lambda *x: make_shit_happen(),
+		               qicons.icons.exclamation_red)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: self.show_database_connections.emit(),

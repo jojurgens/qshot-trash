@@ -94,6 +94,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
+		tm = time.time()
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
@@ -618,6 +619,8 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 	def get_filters(self, ID=None):
+##		import qshot.gui.scratch as scratch
+##		return scratch.shot_solan_vfx_filters(self, ID)
 		comparision = self.gui.combo_comparison.currentText()
 		match_how = 'all'
 		if self.gui.rb_match_any.isChecked():
@@ -689,6 +692,18 @@ class Box_QubeFilters(sidebar.Box):
 		self.mainLayout.addWidget(Frame)
 		ui = v_ui.Ui_Frame()
 		ui.setupUi(Frame)
+
+
+##import qshot.qgrid.simpleGrid as simpleGrid
+##class NewThang(simpleGrid.View):
+##	entitylist_selection_changed = QtCore.Signal()
+##
+##	def fill(self, sequences):
+##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
+##
+##	def selectionChanged(self, *x):
+##		x
+
 
 def setupView(parent):
 	model = simpleGrid.Model(parent)
@@ -829,6 +844,7 @@ class DateEdit(QtGui.QDateEdit):
 	def mousePressEvent(self, event):
 		super(DateEdit, self).mousePressEvent(event)
 		self.setEnabled(True)
+
 
 	def setEnabled(self, state):
 		if label.today:
@@ -1021,6 +1037,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
 		if self.unitCombo.currentIndex():
 			filters.append(['sched_unit', 'is', self.unitCombo.currentIndex()])
+##		if self.status:
+##			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
 		return filters
 
 

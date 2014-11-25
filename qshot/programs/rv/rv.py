@@ -261,6 +261,13 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
 				else:#if OPTIONS['format']=='fullres':
+					"""2.3 was:
+					elif OPTIONS['format']=='fullres':
+						source = version['path_fullres']
+					else:
+						source = version['path_proxy']
+					"""
+					
 					resolve_version_paths(version, OPTIONS['format']) # 2.4
 					source = version['source_path']
 ##					if 'path_proxy' not in version:
