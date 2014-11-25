@@ -45,7 +45,7 @@ def strf(date):
 		return ''
 	return date.strftime(STRF)
 
-if __name__=='__main__':
+def main():
 	TM = time.time()
 	shots = api_find.find('Shot',
 	                      ['shoot_finished','is',None],
@@ -55,6 +55,8 @@ if __name__=='__main__':
 		                  joinedload=['takes','tasks'])
 
 	for shot in shots['records']:
+		if shot['code'] in ('q126.0_s070.0', 'q127.0_s002.0', 'q127.0_s030.0'):
+			shot
 		all_tasks = shot.tasks
 		shoot_task = [t for t in shot.tasks if t.step=='shoot']
 		if not shoot_task:
@@ -96,6 +98,8 @@ if __name__=='__main__':
 	shots['records'][0].commit()
 	print 'hey diddle diddle', round(time.time()-TM, 3)
 
+if __name__=='__main__':
+	main()
 """
 FIXME
 q002.0_s004.0 3

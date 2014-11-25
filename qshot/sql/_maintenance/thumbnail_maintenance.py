@@ -50,8 +50,13 @@ def create_missing_filmstrips(projectname):
 		                              refresh_thumbnail=True,
 		                              refresh_filmstrip=True)
 
-
-if __name__=='__main__':
+def main():
 	create_missing_filmstrips('knutsen')
 	create_missing_filmstrips('solan2')
+
+if __name__=='__main__':
+	import time
+	tm = time.time()
+	main()
+	print round(time.time()-tm, 3)
 

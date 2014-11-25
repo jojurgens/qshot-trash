@@ -930,6 +930,7 @@ class Config(DictMixin):
 		settings = {}
 		qsettings = QtCore.QSettings(*qshot.__id__)
 # why dosnt this work
+# restore_defaults
 ##		if not qsettings.allKeys():
 ##			try:
 ##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
@@ -952,7 +953,7 @@ class Config(DictMixin):
 ##			settings = self._copy_settings_from_previous(settings)
 
 		try:
-			if settings.get('last_version_used').split(' ')[0] != qshot.__doc_version__:
+			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
 		except:
