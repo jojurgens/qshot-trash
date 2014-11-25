@@ -160,7 +160,8 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			if not cut['source']:
 				continue
 
-			if 'q064-0_s001-0_anim1-t1_X1' in cut['source']: # knut hack
+			if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
+			   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
 				cut['source'] = cut['source'].replace('X1','X2')
 
 			if cut.get('rotate') is None:
