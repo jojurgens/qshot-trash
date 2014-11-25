@@ -174,6 +174,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	if CONFIG.SAVE_SIDEBAR_SETTINGS:
 		def save_settings(self):
+			"""Save filterBox order and collapse state"""
 			self.__debug('')
 			def d0o_it(collapse_state, box_order):
 				qsettings = QtCore.QSettings(*qshot.__id__)
@@ -269,15 +270,20 @@ class EntityListWidget(QtGui.QListWidget):
 		pass
 
 	def get_previously_selected(self):
-		# remember EntityList selection hack 38k39x
+		# Remember EntityList selection hack @38k39x
 		if PYSIDE and not PYSIDE_QSETTINGS:
 			return
 		cnf = self.config_page
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		previously_selected = qsettings.value('entitylist_selections')
+		previously_selected = qsettings.value('entitylist_selections', {})
 		key = (cnf['project']['id'], cnf['page_type'])
-		if previously_selected:
-			return previously_selected.get(key)
+		previously_selected = previously_selected.get(key)
+		if previously_selected is not None:
+			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
+			# that this page is shown
+			self._shit_has_been_selected_hack = True
+		return previously_selected
+
 
 	def selectedNames(self):
 		return map(unicode, self.selectedItems())

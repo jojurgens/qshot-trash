@@ -84,9 +84,14 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 
-		if self.config_page['project']['code'] == 'solan2':
-			quickfilters = self.boxes['quickfilters'].get_saved_settings()
-			quickfilters
+		if 'quickfilters' in self.boxes:
+			quickf = self.boxes['quickfilters']
+			status = quickf.get_saved_settings().get('status')
+			if status:
+				self.boxes['quickfilters'].apply_settings()
+				self.boxes['tasks'].set_values('shoot', None, status)
+
+
 
 ##	def get_saved_settings(self):
 ##		settings = super(SideBar, self).get_saved_settings()
@@ -779,7 +784,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 		select = self.get_previously_selected()
 		if select:
 			self.select_items([x['code'] for x in select])
-			self._shit_has_been_selected_hack = True
 
 	def select_items(self, seqnames, blockSignals=True):
 		if blockSignals:
@@ -917,14 +921,14 @@ class SolanQuickLinks(sidebar_box2.Box):
 			b = self.status_ip = QtGui.QPushButton(' Shooting ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
+			b.clicked.connect(lambda *x: self._on_status_buttons_clicked()) # _on_status_changed
 			b.setIcon(qicons2.shotgun.ip.getQIcon())
 			firstRow.addWidget(b)
 
 			b = self.status_apr_fin = QtGui.QPushButton(' Apr/Fin ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
+			b.clicked.connect(lambda *x: self._on_status_buttons_clicked()) # _on_status_changed
 			b.setIcon(qicons2.qshot.sg_task.getQIcon())
 			firstRow.addWidget(b)
 			for b in (self.status_ip, self.status_apr_fin):
@@ -957,13 +961,15 @@ class SolanQuickLinks(sidebar_box2.Box):
 			firstRow.addWidget(cb)
 			cb.setStyleSheet(CHECKBOX)
 
-	def _on_status_buttons_clicked(self, *x):
+
+	def _on_status_buttons_clicked(self, blockSignals=False):
 		self.status = []
 		if self.status_ip.isChecked():
 			self.status.extend(['ip','hld'])
 		if self.status_apr_fin.isChecked():
 			self.status.extend(['apr','fin'])
-		self.signal_change_task_status.emit(self.status, False)
+		if not blockSignals:
+			self.signal_change_task_status.emit(self.status, False)
 
 	#def _set_taskfilters(self, what):
 
@@ -1102,7 +1108,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				filters['status'] = self.status
 
 			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGETNAMEX, filters)
+			qsettings.setValue('widgets///solan_quickLinks', filters)
 
 		if 'qshot-dev' in __file__:
 			do_it()
@@ -1115,13 +1121,26 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 	def get_saved_settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+		return qsettings.value('widgets///solan_quickLinks', {})
 
 
 	def apply_settings(self):
+		# This is called from sidebar after everything has been built, since we
+		# need the taskfilters box to exist
 		def do_it():
 			settings = self.get_saved_settings()
-			settings
+			status = settings.get('status') or []
+			if 'ip' in status:
+				self.status_ip.blockSignals(True)
+				self.status_ip.setChecked(True)
+				self.status_ip.blockSignals(False)
+			if 'fin' in status:
+				self.status_apr_fin.blockSignals(True)
+				self.status_apr_fin.setChecked(True)
+				self.status_apr_fin.blockSignals(False)
+			if status:
+				self._on_status_buttons_clicked(True)
+
 
 		if 'qshot-dev' in __file__:
 			do_it()
