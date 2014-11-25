@@ -1112,9 +1112,22 @@ class Config(DictMixin):
 			recurse_children(topWidget)#, is_stateful)
 			return entitylists, widgets
 
-		# remember EntityList selection hack 38k39x
-		# NOT WORKING OR IN USE
+		# Remember EntityList selection hack @38k39x
+		# This is uded to save seqlists and similar in Sidebars.
+		# Will be deprecated once we get rid of that ugly old Sidebar
 		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
+		sel_ent_lists = qsettings.value('entitylist_selections', {})
+		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05
+		for entlist in entitylists:
+			cnf = entlist.config_page
+			if not cnf:
+				print 'nada', entlist, entlist.selected_entities()
+				continue
+			key = (cnf['project']['id'], cnf['page_type'])
+			#print key, entlist.selected_entities()
+			sel_ent_lists[key] = entlist.selected_entities()
+		qsettings.setValue('entitylist_selections', sel_ent_lists)
+
 		for widget in widgets:
 			widget.save_settings()
 
