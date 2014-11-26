@@ -750,14 +750,17 @@ def show_database_error(parent, what, err, message=''):
 	import qshot.qt.window as qtwin
 
 	if what=='commit':
-		message = message or ('A database error has ocurred. If you were editing '
+		message = message or ('A database error has ocurred, or Qshot lost '
+		                      'connection to the database If you were editing '
 		                      'data, this has probably not been saved.')
 		#ok,yes,cancel,restart = False,True,True,True
 	if what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
-		           'network error, or because the database is being restarted. '
-		           'Please wait a little, then try again. If the problem continues '
-		          ' for more than 5 minutes, please alert Jo and Alexander')
+		           'network error, or because the database is being restarted. \n\n'
+		           'Please wait a little, then try again - you probably don\'t '
+		           'need to restart Qshot. \n\n'
+		           'If the problem continues  for more than 5 minutes - even '
+		           'after restarting Qshot -  please alert Jo and Alexander')
 	win = qtwin.MessageDialog(parent,
 	                          title='Database Error',
 	                          message = message,
