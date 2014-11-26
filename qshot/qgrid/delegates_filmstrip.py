@@ -30,7 +30,10 @@ if 1:
 			else:
 				self._pixmapThread.PENDING.append(path)
 				if path_template and QCONFIG.THUMBNAIL_PROXY:
-					return QtGui.QPixmap(path_template % 64)
+					if '%' in path_template:
+						return QtGui.QPixmap(path_template % 64)
+					else:
+						return QtGui.QPixmap(path_template)
 				else:
 					return QtGui.QPixmap("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
 

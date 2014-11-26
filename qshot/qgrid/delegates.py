@@ -426,7 +426,10 @@ class PixmapThread(QtCore.QThread):
 		while 1:
 			#print 'run'
 			if self.PENDING:
-				item = self.PENDING.pop(0)
+				try:
+					item = self.PENDING.pop(0)
+				except:
+					continue
 				if item not in self.LOADED:
 					pixmap = QtGui.QImage(item)
 					# check what happens with disconnected drives!

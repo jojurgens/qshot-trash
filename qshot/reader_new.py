@@ -116,7 +116,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		fancyquery = api_find.fancyfind('Version',
 		                                column_names = column_names,
 		                                **fancyfind_args)
-		fancyquery.execute()
+		#fancyquery.execute() OH MY GODD
 
 		# execute the query
 		tm = time.time()
@@ -130,7 +130,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if step in ('date','step'):#'status',
 		versions_by_shot = dict((v['shot_id'], []) for v in versions)
 		for v in versions:
-			if v['step'] != 'sim':
+			if v['step'] != 'vfx':
 				versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
@@ -146,7 +146,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 			for shot_versions in versions_by_shot.values():
 				by_step = []
 				for v in shot_versions:
-					if v['step'] in (None,'', 'sim'):
+					if v['step'] in (None,'', 'vfx'):
 						by_step.append((-1, v['step'], v['newest'], v))
 					else:
 						step = STEPS3['Shot'][v['step']]
