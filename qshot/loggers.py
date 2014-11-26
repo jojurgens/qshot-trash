@@ -14,7 +14,8 @@ def time_build(tm, x):
 	TIMING_BUILD.append(x)
 	#print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
 
-
+def time_build(*x):
+	pass # 2.4 compatibility
 DEFAULT = False
 THREADS = True
 annoying_logging = {
