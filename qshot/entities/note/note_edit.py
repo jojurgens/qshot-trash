@@ -147,6 +147,8 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
+		gui.note_picture.signal_delete_attachment.connect(self.delete_attachment)
+		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 ##		gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
@@ -364,18 +366,15 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
-
 	def load_note_in_form(self, note):
 		if RELOAD:reload(scratch)
 		## always clear before loading next note, so we can save any changes in time
 		##scratch.NOTEEDIT_clear(self)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
-
 	def load_replies(self, replies):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_load_replies(self, replies)
-
 
 	def is_dirty(self):
 		if RELOAD:reload(scratch)
@@ -385,11 +384,9 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_set_dirty(self)
 
-
 	def clear(self, totally=True):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_clear(self, totally)
-
 
 	def _on_received_drop(self, path):
 		if RELOAD:reload(scratch)
@@ -400,48 +397,46 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_check_for_unsaved_changes(self, **kwargs)
 
-
 	def __create(): pass
-
 
 	def add_note(self):
 ##		self.set_create_note_mode(True)
 		if RELOAD:reload(scratch)
 		scratch.set_create_note_mode(self, True)
 
-
 	def add_reply(self):
 		if RELOAD:reload(scratch)
 		scratch.add_reply(self)
-
 
 	def cancel_add_reply(self):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_reply_cancel(self)
 
-
 	def __save(): pass
-
 
 	def save_note(self, **kwargs):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_save_note(self, creating_new=True)#, **kwargs)
 
-
 	def save_reply(self):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_save_reply(self)
 
-
-	def save_annotated_image(self, scribbleWindow, which):
+	def save_annotated_image(self, scribbleWindow, attachment):
 		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, which)
+		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, attachment)
 
+	def delete_attachment(self, attachment):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_delete_attachment(self, attachment)
+
+	def revert_annotations(self, attachment):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_revert_annotations(self, attachment)
 
 	def revert_note(self):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_revert_note(self)
-
 
 	def cancel_create_note(self):
 		if RELOAD:reload(scratch)

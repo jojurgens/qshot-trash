@@ -157,9 +157,12 @@ class DroppableFrame(QtGui.QFrame):
 			print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed'
 
 
-
+import qshot.icons2 as qicons2
 class ThumbnailButton(QtGui.QPushButton):
 	signal_save_annotated_image = QtCore.pyqtSignal(object, list)
+	signal_delete_attachment = QtCore.pyqtSignal(list)
+	signal_revert_annotations = QtCore.pyqtSignal(list)
+
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
@@ -170,12 +173,19 @@ class ThumbnailButton(QtGui.QPushButton):
 		import os
 		here = os.path.dirname(__file__)
 		self.pixmap = QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
+		self.pixmap_trash = qicons2.shotgun.purged.QPixmap
+		self.pixmap_revert = qicons2.actions.undo_blue_16.QPixmap
 		self._dimensions = {
 		    'thumbnail': (0, 0),
 		    'pixmap':  (0, 0),
 		    'button': (0, 0),
 		    'result':  (0, 0),
 		}
+
+##		self.contextMenu = QtGui.QMenu(self)
+##		x = qth.makeAction(self.contextMenu, 'sjsjsjs')
+##		self.contextMenu.addAction(x)
+##		self.setMenu(self.contextMenu)
 
 	def setIcon(self, pixmap):
 		super(ThumbnailButton, self).setIcon(pixmap)
@@ -198,16 +208,43 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def mousePressEvent(self, event):
 		"""Launch the Scribble window if mouse press is in upper right corner"""
+##		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
+##			super(ThumbnailButton, self).mousePressEvent(event)
+##			self.contextMenu.show()
+##			return
 		pos = event.pos()
 		x, y = pos.x(), pos.y()
 		rect = self.rect()
 		w,y = rect.width(), rect.y()
-		if pos.x() >= rect.width()-20 and pos.y() <= rect.height()+20:
-			self.show_scribble_window()
-		else:
-			self.onClicked()
+		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
+		print 'x/w: %i/%i - w-x: %i' % (x,w, (w-x))
 
-	def onClicked(self):
+		if x >= w-20 and y <= h+20:
+			self.show_scribble_window()
+
+		elif x >= w-40 and x < w-20  and y <= h+20:
+			print 'REVERT'
+			reply = QtGui.QMessageBox.question(self.parent().parent(),
+		                        'Restore original',
+			                    'Are you sure you want to remove all annotations?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.Yes)
+			if reply == QtGui.QMessageBox.Yes:
+				self.revert_annotated_image()
+
+		elif x >= w-60 and x < w-40  and y <= h+20:
+			reply = QtGui.QMessageBox.question(self.parent().parent(),
+		                        'Delete',
+			                    'Are you sure you want to remove the image from this note?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.Yes)
+			if reply == QtGui.QMessageBox.Yes:
+				self.delete_annotated_image()
+
+		else:
+			self.onClicked(event)
+
+	def onClicked(self, event):
 		"""Launch the ImageViewer window if mouse press is in upper right corner"""
 		images, startAt = [], 0
 		for i, img in enumerate(self.THUMBNAILSSSS):
@@ -228,6 +265,8 @@ class ThumbnailButton(QtGui.QPushButton):
 ##			painter = QtGui.QPainter()
 			painter.begin(self)
 			painter.drawPixmap(w-20, y+5, self.pixmap)
+##			painter.drawPixmap(w-40, y+5, self.pixmap_revert)
+##			painter.drawPixmap(w-60, y+5, self.pixmap_trash)
 			painter.end()
 		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
 
@@ -241,6 +280,13 @@ class ThumbnailButton(QtGui.QPushButton):
 	def save_annotated_image(self):
 		self.scribbleWindow.hide()
 		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)
+
+	def revert_annotated_image(self):
+		self.signal_revert_annotations.emit(self.THUMBNAIL)
+
+	def delete_attachment(self):
+		self.signal_delete_attachment.emit(self.THUMBNAIL)
+
 
 
 class EllideLabel(QtGui.QLabel):
