@@ -405,11 +405,16 @@ def NOTEEDIT_save_note(self,
 ##	if gui.f_content.hasFocus():
 ##		field_with_focus = 'content'
 
+	import qshot
+	DEBUG = []
+	qshot.DEBUG['save_note'] = locals()
 
 	if self._note_values.get('id'):
 		# update existing note
 		creating_new = False
+		DEBUG.append(1)
 		note = find_note(m.Note.id==self._note_values.get('id'))
+		DEBUG.append(2)
 
 		if type != -1:
 			note.type = type
@@ -418,8 +423,10 @@ def NOTEEDIT_save_note(self,
 		elif step != -1:
 			note.step = step
 		else:
+			DEBUG.append(3)
 			note.subject = gui.f_subject.toPlainText()
 			note.content = gui.f_content.toPlainText()
+		DEBUG.append(4)
 
 	else:
 
@@ -428,10 +435,12 @@ def NOTEEDIT_save_note(self,
 ##			creating_new # akk og ve
 		subject = gui.f_subject.toPlainText()
 		content = gui.f_content.toPlainText()
+		DEBUG.append(5)
 
 		if not subject and not content:
 			QtGui.QMessageBox.warning(self, "Nothing to save",
 			                           "Please enter some text", QtGui.QMessageBox.Ok)
+			DEBUG.append(6)
 			return
 
 
@@ -441,6 +450,7 @@ def NOTEEDIT_save_note(self,
 ##		        'linked_entity': self.linked_entity['id'],
 		        'auto_create_tasks': True,
 		        'commit': False}
+		DEBUG.append(7)
 
 		# Get status, type, step from gui combo/radioButtons
 		# These widgets are only visible when creating new notes
@@ -450,9 +460,11 @@ def NOTEEDIT_save_note(self,
 			ARGS['type'] = 'comment'
 		else:
 			ARGS['type'] = 'todo'
+		DEBUG.append(8)
 
 		# Set ARGS['assets/shots/tasks']
 		ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+		DEBUG.append(9)
 ##		if self.linked_entity['entity_type'] == 'Asset':
 ##			ARGS['assets'] = [self.linked_entity]
 ##		elif self.linked_entity['entity_type'] == 'Shot':
@@ -461,19 +473,25 @@ def NOTEEDIT_save_note(self,
 ##			ARGS['tasks'] = [self.linked_entity]
 
 		step = gui.step_combo.get_value()
+		DEBUG.append(10)
 		if step:
 			ARGS['step'] = step['code']
 
 		import qshot.api.note as note_api
+		DEBUG.append(11)
 		note = note_api.create(**ARGS)
+		DEBUG.append(12)
 
 		# hide reply box
 		gui.frame_add_reply.hide()
+		DEBUG.append(13)
 
 	if not self.DEMO:
 		m.Note.commit()
+		DEBUG.append(14)
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
+	DEBUG.append(15)
 
 	# Usually we always load the saved note, but if user is leaving...
 ##	if inject:
@@ -490,8 +508,10 @@ def NOTEEDIT_save_note(self,
 ##		return
 
 	NOTEEDIT_reload_grid_after_save(self, creating_new, note, step)
+	DEBUG.append(16)
 	#self.signal
 	set_create_note_mode(self, False, hide_reply_boxes=True)
+	DEBUG.append(17)
 
 
 def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
