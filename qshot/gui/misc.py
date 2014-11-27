@@ -379,7 +379,7 @@ class ConfigMenu(QtGui.QMenu):
 	def show_shell(self, *x):
 		self.__debug('')
 		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent.parent())
+		qshot.qt.window.internalShell(self.parent)
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -773,6 +773,60 @@ def show_database_error(parent, what, err, message=''):
 			restart(parent)
 	win.buttonClicked.connect(onButtonClicked)
 
+def show_database_error(parent, what, err, message=''):
+	_LOG('show_database_error')
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	try:
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+	except:
+		trace = []
+	import qshot.qt.window as qtwin
+
+	if what=='commit':
+		message = message or ('A database error has ocurred, or Qshot lost '
+		                      'connection to the database If you were editing '
+		                      'data, this has probably not been saved.')
+		#ok,yes,cancel,restart = False,True,True,True
+	if what=='connection':
+		message = ('Could not connect to the database. This may be caused by a '
+		           'network error, or because the database is being restarted. \n\n'
+		           'Please wait a little, then try again - you probably don\'t '
+		           'need to restart Qshot. \n\n'
+		           'If the problem continues  for more than 5 minutes - even '
+		           'after restarting Qshot -  please alert Jo and Alexander')
+	win = qtwin.MessageDialog(parent,
+	                          title='Database Error',
+	                          message = message,
+	                          #message2 = ['','Do you want to restart Qshot'][what=='c
+	                          text = 'Original error message:\n' + '\n'.join(trace),
+	                          exitOnClose = what=='connection')
+	win.show()
+	def onButtonClicked(what):
+		if what=='OK':
+			restart(parent)
+	win.buttonClicked.connect(onButtonClicked)
+
+
+def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
+	_LOG('show_stacktrace')
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	from qlib.error_handling import stacktrace
+	trace = stacktrace(err)
+	print '\n'.join(trace)
+
+	import qshot.qt.window as qtwin
+	win = qtwin.MessageDialog(parent,
+                 title='Python Error',
+	             message = 'An error has ocurred. Please email the message below to jo@qvisten.no',
+                 text='\n'.join(trace),
+	             message2 = message2,
+	             showDetails=True)
+	win.show()
+
 
 def show_about_qshot(parent):
 	message = qshot.get_environment()
@@ -782,28 +836,6 @@ def show_about_qshot(parent):
 	dialog.resize(1000, 646)
 	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
 	dialog.show()
-
-
-def show_stacktrace(parent, err):
-	_LOG('show_stacktrace')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qlib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	from qshot.qgrid._dependencies.window2 import Dialog
-
-	win = Dialog(parent,
-                 title='Python Error',
-                 text='\n'.join(trace),
-                 buttons=False,
-                 width=620, height=400, font='courier',
-                 horizontalLayout=False)
-	win.layout.insertWidget(0,
-            QtGui.QLabel(("An error has ocurred.\n"
-                          "Please email the message below to jo@qvisten.no and restart qShot.\n")))
-	win.show()
 
 
 class Message(QtGui.QDialog):
