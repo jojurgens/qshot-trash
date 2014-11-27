@@ -33,8 +33,10 @@ def take_set_shoot_dates(take):
 		return None, None
 ##	shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
 ##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
-	take.started = versions[0].oldest
-	if take.status not in ('rdy','ip','hld','',None):
+	if take.started != versions[0].oldest:
+		take.started = versions[0].oldest
+	if take.status not in ('rdy','ip','hld','',None)\
+	   and take.finished != versions[0].newest:
 		take.finished = versions[0].newest
 	return versions[0].oldest, versions[0].newest
 
@@ -89,7 +91,7 @@ def main():
 				print '   newest  ',  strf(take_dates[-1][0]), take_dates[-1][1].code
 				#print '   finished', strf(shot.shoot_finished)
 				shot.shoot_finished = take_dates[-1][0]
-			elif shoot_task.status in ('rdy','ip','hld') and take_dates[-1][0]:
+			elif shoot_task.status in ('rdy','ip','hld') and shot.shoot_finished is not None:
 				shot.shoot_finished = None
 			else:
 	##			print 'Same end date: %s - %s/%s' % (shot, strf(shot.shoot_finished), strf(take_dates[-1][0]))

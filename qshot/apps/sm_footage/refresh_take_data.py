@@ -85,7 +85,7 @@ def refresh_takes_in_progress(in_progress=True):
 def main():
 	import qshot,time
 	tm = time.time()
-	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9256')
+	qshot.LoggedInUser.set_user('qshot(refresh_takes) 9257')
 	in_progress = True
 	if len(sys.argv)>1 and sys.argv[1] == 'fin':
 		refresh_takes_in_progress(False)
