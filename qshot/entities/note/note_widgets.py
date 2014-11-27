@@ -231,8 +231,6 @@ class ThumbnailButton(QtGui.QPushButton):
 			painter.end()
 		painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignTop, str(self._dimensions))
 
-
-
 	def show_scribble_window(self):
 		import qshot.qt.scribble as scribble
 		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])

@@ -923,16 +923,21 @@ def _load_imageViewer(self, images, startAt):
 		self.imageViewer.show()
 
 
-
+# which - the new annotated attachment thumbnail thing
 def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	LOG('')
+	# Each note may have multiple attachments; match the one we've annotated by
+	# filename. Each attachment is a list, starting with the original, followd
+	# by each annotated version. When we find the matching attachment, we
+	# append it to the end of the list
+
 	self.setCursor(Qt.BusyCursor)
 	note_id = self._note_values['id']
 	note = find_note(m.Note.id==note_id)
 	attachments = eval(note.attachment)
 	attachment = None
-	for attached in attachments: # hacky crap
-		if which[0]['thumbnail_source']==attached[0]['thumbnail_source']:
+	for attached in attachments:
+		if which[0]['thumbnail_source'] == attached[0]['thumbnail_source']:
 			attachment = attached
 	if not attachment:
 		self.setCursor(Qt.ArrowCursor)
@@ -959,7 +964,7 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 ##
 
 ##attachment = self._note_values['attachment']
-##	source = Path(path)
+	# save the attachment
 	path = Path('S:/pipeline/qshot_storage/attachments/Note/%i/%s_annotated.png' \
 	            % (note_id, Path(attachment[0]['thumbnail_path']).stem))
 	path = Path('C:/qvisten_pipeline/Note/%i/%s_annotated.png' \
