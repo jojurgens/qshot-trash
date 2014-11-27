@@ -193,9 +193,9 @@ class QLaunch(_base):
 				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3.5')
 			else:
 				if version=='Qshot 2.3.3':
-					label = 'Qshot 2.3.0 (previous version)'
+					label = 'Qshot 2.3.3 (previous version)'
 				elif version=='Qshot 2.3.4':
-					label = 'Qshot 2.3.2 (previous Even/Alvaro version)'
+					label = 'Qshot 2.3.4 (previous comper version)'
 				else:
 					label = version
 				action = qth.makeAction(self.menu_qshot, label)

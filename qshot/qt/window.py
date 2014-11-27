@@ -496,7 +496,8 @@ class MessageDialog(QtGui.QDialog):
 	             showCancel = True,
 	             width = 400,
 	             height = 130,
-	             exitOnClose = False
+	             exitOnClose = False,
+	             showDetails= False
 	             ):
 
 		super(MessageDialog, self).__init__(parent)
@@ -517,8 +518,9 @@ class MessageDialog(QtGui.QDialog):
 		#self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		import qshot.icons2 as qicons2
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
-		self.gui.plainTextEdit.hide()
+		self.gui.plainTextEdit.setVisible(showDetails)
 		self.gui.showDetails.hide()
+		self.gui.showDetails.setChecked(showDetails)
 		self.gui.unicorn.hide()
 		self.resize(width, height)
 
@@ -625,8 +627,11 @@ def internalShell(parent, commands=None):
 		# init shellX
 		glob = globals().copy()
 		import pprint
+		import qshot
+		glob['_USE W, qshot, pp, DEBUG'] = 'qw,qshot'
 		glob['pp'] = pprint.pprint
-		glob['qw'] = parent
+		glob['W'] = parent
+		glob['DEBUG'] = qshot.DEBUG
 
 		#parent.dockWidget = QtGui.QDockWidget("Python Shell")
 
