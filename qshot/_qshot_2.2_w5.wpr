@@ -1197,15 +1197,6 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\lib\\spyder\\explorer_qshot_merge_from_latest.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
-                    'title': None},
-                   {'autosave': False,
-                    'id': 'cmd-nfLa6DUHFtWF6aRX',
-                    'io_encoding': None,
-                    'key_binding': None,
-                    'line_mode': True,
-                    'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\thumbnail_maintenance.py',
-                    'pseudo_tty': False,
-                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../tests'),
                         'excludes': [u'coverage'],
@@ -1347,13 +1338,7 @@ proj.directory-list = [{'dirloc': loc('../tests'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('apps/sm_footage/refresh_take_data.py'): ('project',
-        (u'fin',
-         '')),
-                      loc('apps/sm_raw_to_exr/raw_to_dng.py'): ('project',
-        (u'3060',
-         '')),
-                      loc('programs/dragon/scan_scene_command.py'): ('projec'\
+proj.launch-config = {loc('programs/dragon/scan_scene_command.py'): ('projec'\
         't',
         (u'denoise solan2 q019.0_s001.0_anim2_t1',
          ''))}
