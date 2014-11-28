@@ -111,7 +111,8 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'resize', 'denoise',
+                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
+                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
                         'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',

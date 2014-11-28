@@ -9,7 +9,7 @@ SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence
 def find_tasks(projectname='knutsen'):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
-	                           .filter(#Sequence.code=='q002.0',
+	                           .filter(#Sequence.code=='q027.0',
 	                                   Sequence.projectname==projectname)
 
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
@@ -50,6 +50,8 @@ def find_tasks(projectname='knutsen'):
 
 CHANGES = {}
 def do_the_shit(TASKS, commit=False):
+	import qshot.lib.prettytable as pretty
+	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	for seqtasks_all in TASKS.values():
 		for step_code, stepdata in seqtasks_all.items():
 			# sort statuses within stepdata entry by status weight
@@ -72,9 +74,34 @@ def do_the_shit(TASKS, commit=False):
 				seqtask = seqtask[0]
 			else:
 				continue
+			usernames = []
+
+			# solan hack - put the cinematograpohers at the end of shoot task users
+			morten, janne = False, False
+			usernamess = []
+			for x in [x for x in stepdata['users'] if x]:
+				usernamess.extend(x.split(','))
+			usernames = []
+			for usr in usernamess:
+				usr = usr.strip()
+				if usr=='None':
+					continue
+				if usr.lower()=='morten.s':
+					morten = True
+				elif usr.lower()=='janne':
+					janne = True
+				else:
+					usernames.append(usr)
+			usernames = ', '.join(sorted(set(usernames)))
+			if morten and janne:
+				usernames += ' - Morten, Janne'
+			elif morten:
+				usernames += ' - Morten'
+			elif janne:
+				usernames += ' - Janne'
 
 			values = dict(
-			    usernames  = ', '.join(sorted(set([x for x in stepdata['users'] if x]))),
+			    usernames  = usernames,
 			    start_date = start[0],
 			    due_date   = due[0],
 			    status     = lowest_step,
@@ -82,17 +109,19 @@ def do_the_shit(TASKS, commit=False):
 			    bid_days   = stepdata['_bid_days'],
 			    duration   = stepdata['_duration'],
 			)
-
 			changelist_entry = {}
 			for k, new_value in values.items():
 				old_value = getattr(seqtask, k)
-				print seqtask.code, k, old_value==new_value, old_value, new_value
+				if k in ['status', 'usernames']:
+					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
 				if old_value != new_value:
 					setattr(seqtask, k, new_value)
 					changelist_entry[k] = (old_value, new_value)
 
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+
+	print(table)
 
 	if commit:
 		Sequence.commit()
@@ -166,9 +195,11 @@ def status_shit(step):
 	if all_statuses == ['fin','omt']:
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'fin'
-	elif all_statuses == ['fin']:
-		# All done
-		lowest_step = 'fin'
+	elif all_statuses in (['fin'],
+	                      ['fin', 'rdy', 'wtg'],
+	                      ['fin', 'wtg'],
+	                      ['fin','rdy']):
+		lowest_step = 'ip'
 	elif all([st[0] == 'omt' for st in status_sorted]):
 		# All statuses are Omit
 		lowest_step = 'omt'
@@ -205,17 +236,17 @@ def status_shit(step):
 	return status_count, status_sorted, lowest_step
 
 
-def run():
+def run(projectname):
 	import time
 	tm = time.time()
-	TASKS = find_tasks('knutsen')
+	TASKS = find_tasks(projectname)
 	do_the_shit(TASKS, commit=False)
 	if CHANGES:
 		seqcount = set([x[0].split('_')[0] for x in CHANGES])
 		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
-		                    name = 'Auto update %s sequence tasks' % 'knutsen',
+		                    name = 'Auto update %s sequence tasks' % projectname,
 		                    project_id = 408,
-		                    projectname = 'knutsen',
+		                    projectname = projectname,
 		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
 		                    data = CHANGES)
 		activity.add_to_session()
@@ -226,7 +257,7 @@ def run():
 
 
 if __name__=='__main__':
-	run()
+	run('solan2')
 
 
 

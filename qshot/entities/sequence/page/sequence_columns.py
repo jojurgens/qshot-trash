@@ -14,6 +14,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		SOLAN = 'solan2' in projectname
+		KNUTSEN = projectname == 'knutsen'
 		_columns_config = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
@@ -33,12 +34,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		#    qgrid.StatusColumn(gridConfig = gridConfig,
 		#                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
 		#                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
-
-			('location',       '',         'str',      True   , {'wordwrap': True, }),
-##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
-		    ('time_of_day',    '',         'str',      True   , {}),
-		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
-		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
 
 ##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
@@ -60,6 +55,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
+			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
+##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
+		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
+		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
+		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
+
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
 		                                                    'showTooltip': True}),
@@ -76,8 +77,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		#i = len(_columns_config)
 		# insert after, INDCEX
 		# find index of column after which we'll insert the task columns
-		[i for i,x in enumerate(_columns_config) \
-			 if isinstance(x, (list, tuple)) and x[0]=='description'][0]
+		i = [i for i,x in enumerate(_columns_config) \
+		    if isinstance(x, (list, tuple)) and x[0]=='location'][0]
 
 		for y, step in enumerate(steps):
 			headerIcon = config_tasks.get_step_icon(step)
@@ -86,7 +87,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			task_column = TaskSummaryColumn('task:'+step,
 			                         step.capitalize(),
 			                         editable = False,
-			                         width = 66,
+			                         width = [66,30][SOLAN],
 			                         step = step,
 			                         hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
 			                         headerIcon = headerIcon)
@@ -95,21 +96,26 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		tooltips = {}
 		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
-		columns_width = {'code': 68,
-		                 'comment': 50,
-		                 'description': 206,
-		                 'frames': 47,
+		columns_width = {' ': 0,
+		                 'asset_count': 50,
+		                 'char_names': 228,
+		                 'code': 68,
+		                 'cut_duration': 48,
+		                 'description': 222,
 		                 'hack': 0,
 		                 'id': 31,
-		                 'path_root': 165,
-		                 'path_thumbnail': 50,
-		                 'path_thumbnail_source': 50,
-		                 'seconds': 50,
-		                 'shots': 50,
-		                 'tag_str': 96,
-		                 'thumbnail': 90,
-		                 'time_of_day': 36,
-		                 'title': 112}
+		                 'location': 123,
+		                 'movie_date': 71,
+		                 'old_name': 50,
+		                 'seconds': 36,
+		                 'shot_count': 49,
+		                 'task:cleanup': 27,
+		                 'task:comp': 27,
+		                 'task:shoot': 27,
+		                 'task:vfx': 27,
+		                 'thumbnail': 50,
+		                 'time_of_day': 75,
+		                 'title': 173}
 		columns_hide = {}
 
 		self.columns = []
