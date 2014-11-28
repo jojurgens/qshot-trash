@@ -73,7 +73,8 @@ CONFIG = _(
                             'uv', 'texture', 'shading',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim','focus',
+                            'light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim', 'sim',
                             'breakdown','xsheet','editorial','shoot', 'conform','convert',
@@ -170,7 +171,7 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
+                      Sequence = ('layout', 'block', 'anim', 'focus', 'light', 'render', 'comp')
                       )
             ),
 

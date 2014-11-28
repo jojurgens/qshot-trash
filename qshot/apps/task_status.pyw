@@ -166,7 +166,6 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 					types[e['type']].append(e)
 				entry['asset_types'] = types
 
-
 	if entity_type=='Shot':
 		result = {
 		    'data': data,
@@ -190,7 +189,7 @@ def _shot_query(ignore, projectname):
 	           FROM Shot
 	           LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	           WHERE Shot.retired = 0
-	               AND Shot.seqname NOT IN ('q666.0','q667.0')
+	               AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0','q669.0','q670.0')
 	               AND Task.retired = 0
 	               AND Task.projectname = '%s'
 	               AND Task.link_type = 'Shot'
@@ -266,7 +265,7 @@ class StatusGrid(Controller):
 			columns = [
 				#{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				{'name': 'code',                             'datatype': 'str', 'hidden': True},
-				task_columns.TaskStepColumn(editable=False, width=70),
+				task_columns.TaskStepColumn3(editable=False, width=70),
 				task_columns.TaskStatusColumn(editable=False, width=110),
 				#{'name': 'Step',   'datatype': 'str', 'width': 120},
 				{'name': 'Percent',                          'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
@@ -275,17 +274,19 @@ class StatusGrid(Controller):
 				{'name': 'Duration',                         'datatype': 'str', 'width': 60, 'align': 'right'},
 				{'name': 'Shot Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
 				{'name': 'Sequences',                        'datatype': 'str', 'width': 80},
+				{'name': 'entity_type',                      'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
 				#{'name': 'Sequences','datatype': 'str', 'width': 80}
 			]
 		else:
 			columns = [
 				{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-				task_columns.TaskStepColumn(editable=False, width=70),
+				task_columns.TaskStepColumn3(editable=False, width=70),
 				task_columns.TaskStatusColumn(editable=False, width=110),
 				{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
 				{'name': 'Assets',     'code': 'entities',    'datatype': 'int', 'width': 40},
 				{'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
 				{'name': 'Types',                             'datatype': 'str', 'width': 80},
+				{'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
 				#{'name': 'Sequences','datatype': 'str', 'width': 80},
 			]
 
@@ -337,15 +338,22 @@ class StatusGrid(Controller):
 				if step in (None,'-1') and status in (None,'-1'):
 					code = '00_00'
 				elif step in (None,'-1', ''):
-					code = '00_%02d'%status_config[status]['weight']
+					code = '00_%02d' % status_config[status]['weight']
 				elif status in (None,'-1', ''):
-					code = '%02d_00'%step_config[step]['weight']
+					code = '%02d_00' % step_config[step]['weight']
 				else:
+##					if 'qshot-dev' in __file__:
+##						code = '%02d_%02d' % (step_config[step]['weight'],
+##							                  status_config[status]['weight'])
+##					else:
 					try:
 						code = '%02d_%02d' % (step_config[step]['weight'],
-							                  status_config[status]['weight'])
+					                          status_config[status]['weight'])
 					except KeyError:
-						code = '%02d_666' % step_config[step]['weight']
+						try:
+							code = '%02d_666' % step_config[step]['weight']
+						except:
+							code = '666_666'
 
 				row_data = {
 				    'code': code,
@@ -354,7 +362,7 @@ class StatusGrid(Controller):
 					'entities': len(entry['entities']),
 					'Percent': int(entry['percent']),
 				    'Shot Ids': [e['id'] for e in entry['entities']],
-					'type': 'whatever'
+					'entity_type': self._entity_type,
 				}
 				if self._entity_type=='Shot':
 					row_data.update({
@@ -386,7 +394,10 @@ class StatusWindow(QtGui.QWidget):
 	def __init__(self, parent, entity_type, projectname):
 		super(StatusWindow, self).__init__(parent)
 		set_windows_app_id('TaskStatus')
+		self.setWindowTitle('Task Status')
+		self.setWindowIcon(qicons2.view.bar_chart_grey.QIcon)
 		self.DICT = self.__dict__
+
 		self._entity_type = entity_type
 		self._projectname = projectname
 		self._built = False
@@ -620,6 +631,10 @@ class StatusWindow(QtGui.QWidget):
 if __name__=='__main__':
 	#app = QtGui.QApplication([])
 	window = MainWindow()
+	#window.set_windows_app_id('TaskStatus')
+	window.setWindowTitle('Task Status')
+	window.setWindowIcon(qicons2.view.columnChart.QIcon)
+
 	window._app_id = ('qshot', 'statusWindow')
 
 

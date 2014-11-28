@@ -183,8 +183,24 @@ class TaskStepColumn(qgrid_columns.Column):
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'
     }
-	def __init__(self, *args, **kwargs):
-		super(TaskStepColumn, self).__init__(*args, **kwargs)
+
+class TaskStepColumn3(qgrid_columns.Column):
+	'''only used by TaskStatus. Doing refactory to replace steps1 w steps3'''
+	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
+	_defaults = {
+        'datatype': 'str',
+        'code': 'step',
+        'width': 74,
+        'name': 'step',
+        'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
+        #'listValues': [st.name for st in _statuses],
+        'cellClass': task_cell.StepCell3,
+        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellContextMenu': None,
+        'tooltip': 'Pipeline Step'
+    }
+##	def __init__(self, *args, **kwargs):
+##		super(TaskStepColumn, self).__init__(*args, **kwargs)
 
 
 # merge this w ProjectStatus and shit
