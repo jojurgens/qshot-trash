@@ -394,11 +394,6 @@ def NOTEEDIT_save_note(self,
                        type=-1,
                        status=-1,
                        step=-1):
-##	refresh=True,
-##	inject = True,
-##	highlight_errors=True,
-##	show_error_messages=True,
-##	select_note=True):
 	LOG('')
 	gui = self.box.gui
 ##	field_with_focus = 'subject'
