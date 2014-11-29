@@ -130,11 +130,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if step in ('date','step'):#'status',
 		versions_by_shot = dict((v['shot_id'], []) for v in versions)
 		for v in versions:
-			if v['step'] != 'vfx':
-				versions_by_shot[v['shot_id']].append(v)
+			#if v['step']!='vfx': # hey, we not including vfx at all?
+			versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
-			#print [(v.code,v['newest']) for v in versions_by_shot[17359]]
+			
 			for shot_versions in versions_by_shot.values():
 				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
 				if shot_versions:
@@ -146,12 +146,21 @@ def add_master_version_to_shot(entities, step, inject=False):
 			for shot_versions in versions_by_shot.values():
 				by_step = []
 				for v in shot_versions:
-					if v['step'] in (None,'', 'vfx'):
+					# no step, or steps we dont really want. Put them at end of list, so they're
+					# only played if nothing else exists
+					if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
 						by_step.append((-1, v['step'], v['newest'], v))
 					else:
-						step = STEPS3['Shot'][v['step']]
+						if not STEPS3['Shot'].get(v['step']):
+							by_step.append((666, v['step'], v['newest'], v))
+						else:
+							step = STEPS3['Shot'][v['step']]
 						by_step.append((step.weight, v['step'], v['newest'], v))
-				versions.append(sorted(by_step)[-1][-1])
+				try:
+					# this was in 2.3; probably not needed
+					versions.append(sorted(by_step)[-1][-1])
+				except:
+					print 'ERROR *(#*#*(EJHNDHEDHG'
 
 	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
 		versions = [v.extract(extract_thumbnails=False) for v in versions]
