@@ -386,6 +386,7 @@ class GroupingMenu(BaseMenu):
 		self.addItems()
 
 	def addItems(self):
+		# BUG: There was this one time when this imported qshot.api.scratch 2014-11-27
 		import qshot.scratch as scratch
 		if QCONFIG.debug['reload_grid_menus']:
 			reload(scratch)

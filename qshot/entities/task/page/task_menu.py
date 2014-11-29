@@ -31,9 +31,10 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 			return
 		else:
 			import qshot.programs.dragon.paths as take_paths
-			paths = take_paths.get_paths(projectname = data['projectname'],
-						                 seqname = data['code'][:6],
-						                 shotname = data['code'][:13])
+			data = data.copy()
+			data['shotname'] = data['code'][:13]
+			data['seqname'] = data['code'][:6]
+			paths = take_paths.get_paths(**data)
 
 			comp_files, cleanup_files = [],[]
 			comp_dir_exists = paths['comp_dir'].exists()

@@ -86,6 +86,8 @@ else:
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+		else:
+			_splash_pix = ''
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

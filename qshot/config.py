@@ -2,7 +2,10 @@ import time, os, sys
 import socket as _socket
 from configg.gui import look
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
-BULG = True
+
+SESSION_ERROR_CALLBACK = True
+CONNECTION_POOLING = True
+SESSION_EVENTS = True
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -92,6 +95,7 @@ LAZY_TABWIDGETS = True
 DEPRECATE_OLD_FIND = True
 ##DEPRECATE_OLD_FIND___ensure_it_works = True
 
+NUKE_FILTERBUTTONS = True
 #TAKE_STATUS_SAVE = True
 NEW_STYLE_STATUSES = False
 TASK_TOTAL = [0,1000][True]
@@ -104,6 +108,7 @@ LAZY_ARTIST_COMBOS = True
 THUMBNAILS_SUBPROCESS = False
 HANDLES_V2 = True
 SOLAN_REDESIGN = False
+VIEW_GROUPING = True
 EMIT_DATA    = True
 EMIT_INDEXES = False
 EMIT_VIEW    = False

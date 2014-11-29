@@ -951,12 +951,12 @@ class Form(_FormBase):
 		self.clear()
 
 		if self.DADDY.config_page['projectname'] == 'solan2'\
-		   and USERNAME in ('jo','carl'):
+		   and USERNAME in ('carl'):
 			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
 			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
 			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
 		if self.DADDY.config_page['projectname']=='solan2'\
-		   and USERNAME in ('jo','carl'):
+		   and USERNAME in ('carl',):
 			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
 			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 

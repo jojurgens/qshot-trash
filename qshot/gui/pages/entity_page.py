@@ -272,7 +272,8 @@ class EntityPage(object):
 		self._built = False
 		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
 
-	def sourceDataX(self, grid=None):
+	def sourceDataX(self, grid=None):	
+		"""Used by 2.4 only"""
 		id_grid = id(self.ENTITY_LIST2)
 		id_page = id(self.GRID.ENTITY_LIST2)
 		id_cont = id(self.CONTROLLER.DATA.sourceData)

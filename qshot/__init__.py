@@ -6,7 +6,7 @@ HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME.lower() not in ('sm01','sm05','sm06'):
+   and HOSTNAME.lower() not in ('sm01','sm05','sm06','smunit11'):
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
@@ -65,7 +65,7 @@ ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
 PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
-_sys.path.insert(1, ROOT_EXTERNAL + '/sqlalchemy')
+_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
 del(opd)
 
@@ -196,6 +196,7 @@ def get_environment():
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
+	           '\nSqlAlchemy {sqlalchemy_version}\n'
 	           'Python {python_version}\n\n'
 	           '{qshot_path}\n'
 	           '{pyqt_path}\n'
@@ -207,6 +208,7 @@ def get_environment():
 	        .format(qshot_version_string = version1,
 	                qscripts_version = __qscripts_version__,
 	                qshot_version_details = version2,
+	                sqlalchemy_version = sqlalchemy.__version__,
 	                pysideqt_version = qshot.qt.__version__[0],
 	                qt_version = qshot.qt.__version__[1],
 	                python_version = _sys.version,
@@ -303,3 +305,4 @@ if __name__=='__main__':
 ####	print qshot.LoggedInUser.name
 ####	print qshot.LoggedInUser.user
 
+DEBUG = {}

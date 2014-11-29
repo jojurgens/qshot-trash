@@ -121,8 +121,8 @@ class QshotWindow(qtwindow.MainWindow):
 	__signal = register_logger(_LOGNAME+'.QshotWindow.signals').warn
 	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
-	# Signals that are connected to and fired from children
-	# this is crap and will be deprecated - only used by ugly old project page
+	# Signals that are connected to and fired from children - ONLY used by the
+	# Project page. Will be deprecated
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 
@@ -945,6 +945,12 @@ class Config(DictMixin):
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
+			elif k in  ('views:solan2-Sequence/solan2/columnOrder', 'views:solan2-Sequence/solan2/columnsHidden',
+			            'views:solan2-Sequence/solan2/columnsVisible', 'views:solan2-Sequence/solan2/columnsWidth',
+			            'views:knutsen-Sequence/knutsen/columnOrder', 'views:knutsen-Sequence/knutsen/columnsHidden',
+			            'views:knutsen-Sequence/knutsen/columnsVisible', 'views:knutsen-Sequence/knutsen/columnsWidth'):
+				if 'solan_seqCol_hack' not in qsettings.allKeys():
+					qsettings.remove(k)
 ##			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
 ##				print 'POP',k
 ##				qsettings.remove(k)
@@ -1075,6 +1081,7 @@ class Config(DictMixin):
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
+		qsettings.setValue('solan_seqCol_hack', True)
 		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
 

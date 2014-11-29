@@ -327,18 +327,21 @@ def load_takes(self, projectname, filters, step, load_id):
 		       'Version.oldest', 'Version.days', 'Version.path_base', 'Version._thumbnail',
 		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
+	# todo 2.4 - fetching both shoot and denoise here
 	result_versions = api.fancyfind('Version',
-		                            fancyfilters = ['take_id', 'is',  [x['id'] for x in result_takes.data]],
+		                            fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
+	                                                ['step', 'is', ['shoot','denoise']]],
 		                            load_id = load_id,
 		                            column_names = columns)
 
-##	shots_ids = []
-##	for take in data:
-##take['shots']data
-##	result_tasks
+	versions = {}
+	for v in result_versions.data:
+		versions.setdefault(v['take_id'], [])
+		versions[v['take_id']].append(v)
+	for take_id, take_versions in versions.items():
+		take_versions = sorted(take_versions, key=lambda x: x['newest'])
+		versions[take_id] = take_versions[-1]
 
-	# inject versions
-	versions = dict((v['take_id'], v) for v in result_versions.data)
 	self.inject_column('version_latest', versions, load_id=load_id)
 
 	# inject version thumbnails

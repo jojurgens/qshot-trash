@@ -123,7 +123,6 @@ def scan_takedir(takedata,
 		# probably local shooting folder offline
 		return
 
-
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)

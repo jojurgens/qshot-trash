@@ -39,6 +39,12 @@ exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 
 sqlalchemy.exc.InvalidRequestError: This transaction is inactive
 '''
+import sys
+import qshot
+
+# Make sure that *our* version of SqlALchemy is imported
+if 'sqlalchemy' not in sys.path[0]:
+	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 
 import sqlalchemy
 import sqlalchemy.orm

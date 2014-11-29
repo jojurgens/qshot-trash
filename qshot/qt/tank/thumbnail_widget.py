@@ -314,7 +314,7 @@ class ThumbnailWidget(QtGui.QWidget):
 
 			er = screenshot_thread.get_error()
 			if er:
-				raise tank.TankError("Failed to capture screenshot: %s" % er)
+				raise Exception("Failed to capture screenshot: %s" % er)
 
 			# load into pixmap:
 			from qshot import Path

@@ -169,8 +169,11 @@ class Grid(object):
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul', 'knutsen', 'solan2_animatic3',
-					                    'kutoppen', 'pelle2', 'pelle2_animatic1', 'slipphaminn'):
+				# project_config.has_tasks
+				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
+				                        'knutsen',  'solan2',
+				                        'solan2_animatic3', 'kutoppen', 'pelle2',
+				                        'pelle2_animatic1', 'slipphaminn'):
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
@@ -433,6 +436,10 @@ class Grid(object):
 		self.view().setEnabled(True)
 
 		# debugarooni
+		#if 'NoteWidget' in str(self.DADDY): # you dirty monkey # check 2.4
+		#	if not entitylist:
+		#		self.CONTROLLER.clear()
+		#else:
 		try:
 			if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
 				print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
@@ -835,6 +842,7 @@ class Grid(object):
 
 		Used all the time by
 		  * Shot.version_latest
+		  * Task.version_latest
 		  tasks
 		'''
 		if key not in ('version_latest','tasks'):
@@ -855,10 +863,11 @@ class Grid(object):
 			if load_id and load_id != self.LOAD_ID:
 				print 'load_id mismatch 3930'
 
-			if key=='version_latest':
+			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
 				# grouping trouble #4934
 				cell.inject(data.get(e['id'], []))
 			elif e['entity_type'] == 'Take':
+				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(e['id'], []))
 			else:
 				__current_value = row.get(key)

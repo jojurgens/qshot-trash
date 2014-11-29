@@ -26,7 +26,7 @@ OMIT_HOSTS = 'rb25,Stasjon78,'
 HOSTS = 'SM01,SM02,SM03,SM04,SM05,SM06,SMROOM,SMUNIT01,SMUNIT02,SMUNIT03,SMUNIT04,SMUNIT05,SMUNIT06,SMUNIT07,SMUNIT08,SMUNIT09,SMUNIT10,SMUNIT11,SMUNIT12,SMUNIT13,SMUNIT14'
 
 
-def submit_exr_job(take, frame_path):
+def submit_exr_job(take, frame_path, keep_dng=False):
 	range_str = '1-%i' % take['length_real']
 	args = {
 		    'name': str('solan2: convert '+take['code']),
@@ -58,7 +58,7 @@ def submit_exr_job(take, frame_path):
 		        'LOBES':       '2',
 		        'BLUR':        '0.75',
 		        'RESIZE':      '2103',
-	            'KEEP_DNG':    '0',
+	            'KEEP_DNG':    ['0','1'][keep_dng],
 		    }
 		}
 	job_exr = qb.submit(args)
