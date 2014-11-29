@@ -862,6 +862,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		self.date_filter = None
 		self.status = []
 		self._WIDGETNAMEX = 'solan_quickfilters'
+		self.DICT = self.__dict__
 
 
 	def build(self):
@@ -885,8 +886,51 @@ class SolanQuickLinks(sidebar_box2.Box):
 		secondRow = QtGui.QHBoxLayout()
 		vert.addLayout(secondRow)
 
-		BUTTON = True
-		if BUTTON:
+		if CONFIG.NUKE_FILTERBUTTONS:
+			def statusFilterButton(layout, label, what):
+				b = QtGui.QPushButton(label)
+				b.setCheckable(True)
+				b.clicked.connect(lambda *x: self._on_status_buttons_clicked())
+				icons = {'rdy':   qicons2.shotgun.rdy.getQIcon(),
+				         'dis':    qicons2.gui.transparent.getQIcon(),
+				         'ip':    qicons2.shotgun.ip.getQIcon(),
+				         'fin':   qicons2.qshot.sg_task.getQIcon(),
+				         'clean': qicons2.tasks.cleanup_12.getQIcon(),
+				         'comp':  qicons2.tasks.comp_12.getQIcon(),
+				         'finnnyfin': qicons2.shotgun.fin.getQIcon()}
+				b.setIcon(icons[what])
+				b.setStyleSheet("""QPushButton {
+				                    padding-top: 4px;
+				                    padding-bottom: 4px;
+				                    padding-left: 5px;
+				                    /*padding-right: 1px;*/
+				                    background: rgb(85,85,85);
+				                    color: #FFF;
+				                    border: solid 1px #20538D;
+				                    border-radius: 4px;
+				                 }
+				                QPushButton::hover {
+				                    background: rgb(99,99,99);
+				                 }
+				                QPushButton::checked {
+				                    background: green;
+				                    color: white;
+				                 }""")
+
+				layout.addWidget(b)
+				return b
+			self.status_buttons = {
+			    'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'dis'),
+			    'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'ip'),
+			    'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ', 'fin'),
+			    #'no_comp':   statusFilterButton(secondRow, 'NoComp', 'dis'),
+			    'clean_ip':  statusFilterButton(secondRow, 'Clean ', 'clean'),
+			    'comp_ip':   statusFilterButton(secondRow, 'Comp ', 'comp'),
+			    'fin':       statusFilterButton(secondRow, 'Done ', 'finnnyfin')
+			}
+			unitLabel.hide()
+			unitCombo.hide()
+		else:
 			b = self.status_ip = QtGui.QPushButton(' Shooting ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
@@ -918,38 +962,23 @@ class SolanQuickLinks(sidebar_box2.Box):
 				                    color: white;
 				                 }""")
 
-		else:
-			from qshot.configg.colors.dark import CHECKBOX
-			cb = QtGui.QCheckBox('Shooting')
-			cb.setIcon(qicons2.shotgun.ip.getQIcon())
-			firstRow.addWidget(cb)
-			cb.setStyleSheet(CHECKBOX)
-
-			cb = QtGui.QCheckBox('Apr/Final')
-			cb.setIcon(qicons2.qshot.sg_task.getQIcon())
-			firstRow.addWidget(cb)
-			cb.setStyleSheet(CHECKBOX)
 
 
 	def _on_status_buttons_clicked(self, blockSignals=False):
-		self.status = []
-		if self.status_ip.isChecked():
-			self.status.extend(['ip','hld'])
-		if self.status_apr_fin.isChecked():
-			self.status.extend(['apr','fin'])
+		if CONFIG.NUKE_FILTERBUTTONS:
+			self.status = []
+			for k in ('shoot_wtg', 'shoot_ip', 'shoot_fin', 'no_comp',
+			          'clean_ip', 'comp_ip', 'fin'):
+				if self.status_buttons[k].isChecked():
+					self.status.append(k)
+		else:
+			self.status = []
+			if self.status_ip.isChecked():
+				self.status.extend(['ip','hld'])
+			if self.status_apr_fin.isChecked():
+				self.status.extend(['apr','fin'])
 		if not blockSignals:
 			self.signal_change_task_status.emit(self.status, False)
-
-	#def _set_taskfilters(self, what):
-
-
-##	def _on_status_changed(self, *x):
-##		self.status = []
-##		if self.status_ip.isChecked():
-##			self.status = ['ip']
-##		if self.status_apr_fin.isChecked():
-##			self.status.extend(['apr','fin'])
-##		self.signal_box2_changed.emit(object)
 
 
 	def _biild_unit_combo(self):
