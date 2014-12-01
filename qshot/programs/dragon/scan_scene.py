@@ -75,6 +75,7 @@ def scan_takedir(takedata,
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
 
+
 ##	if not TAKE.id:
 ##		if CONFIG.MULTI_EXPOSURE:
 ##			paths = take_paths.get_paths(dragon_only=False, **takedata)
@@ -201,12 +202,12 @@ def scan_takedir(takedata,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
 				                  thumbnail_subprocess=thumbnail_subprocess)
 
-	try:
-		import qshot.sql.helpers as sqh
-		sqh.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
-		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
-	except:
-		pass
+##	try:
+##		import qshot.sql.helpers as sqh
+##		sqh.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
+##		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
+##	except:
+##		pass
 	return TAKE
 
 
