@@ -34,3 +34,4 @@ if __name__=='__main__':
 		do_it(local, server)
 		do_it(server, local)
 	print 'DONE'
+	sys.exit(0)

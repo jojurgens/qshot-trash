@@ -6,7 +6,7 @@ HOSTNAME = _socket.gethostname()
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME.lower() not in ('sm01','sm05','sm06','smunit11'):
+   and HOSTNAME.lower() not in ('sm01','sm05','sm06','sm04','smunit11','stasjon76'):
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
