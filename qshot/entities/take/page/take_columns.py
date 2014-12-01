@@ -60,7 +60,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('Shot>comp_week',    'Week Comp',      'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>location',     'Location',       'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>time_of_day',  'Time of Day',    'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
-		    #('Shot>tagstr',       'Tags',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>tagstr',       'Tags',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ##		    ('Shot>sm_camera',    'Camera',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
 ##		    ('Shot>sm_moco',      'Moco',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
 

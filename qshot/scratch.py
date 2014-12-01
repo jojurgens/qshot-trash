@@ -307,7 +307,7 @@ def load_takes(self, projectname, filters, step, load_id):
 						  if t['step'] == 'shoot']
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('id seqname title '
+				for k in ('id seqname title tagstr '
 						  'shoot_week comp_week location cut_duration '
 						  'sm_camera sm_moco sm_mattepaint sm_vfx '
 						  'vfx_chromakey vfx_mattepainting vfx_setextension '
