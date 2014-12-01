@@ -1,6 +1,10 @@
 # -*- coding: utf-
 
 """
+MERGE CHECK
+C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
+
+
 QT ISSUES
 
 rv official
@@ -33,15 +37,18 @@ NO_CHROME = True
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
+import qshot.qt
+from qshot.qt import QtCore, QtGui, Qt, __version__
+QtGui.SHOW_SPLASHSCREEN = True
+from qshot.gui.splashscreen import SPLASH
+
 tm = time.time()
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))
 _LOG = _logger.debug
 #print 'TIME LOGGERS', round(time.time()-tm, 3)
 # ------------------------------------------------------------------------------
-import qshot.qt
-from qshot.qt import QtCore, QtGui, Qt, __version__
-QtGui.SHOW_SPLASHSCREEN = True
+
 
 _tm = time.time()
 import qshot.sql.session as sess
@@ -516,6 +523,7 @@ class QshotWindow(qtwindow.MainWindow):
 		pass
 
 	def set_project(self, project=None, set_page=True):
+
 		self.__debug('')
 ##		self.statusbar_contents.set_info('', 'set_project')
 		if project:
@@ -622,8 +630,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
 
 
 	def closeEvent(self, event):
