@@ -583,7 +583,7 @@ def set_solan_animator_dop():
 
 	import qshot.api.find as api_find
 	LINKED = {'Task': {'conditions': [{'conditions': [
-		                                     ['status', 'is', ['apr', 'ip', 'fin', 'rdy']],
+		                                     ['status', 'is', ['apr', 'ip', 'fin', 'hld', 'rdy']],
 		                                     ['step', 'is', 'shoot'],
 		                                     ['projectname', 'is', u'solan2'],
 		                                     ['link_type', 'is', 'Shot']],
@@ -596,27 +596,31 @@ def set_solan_animator_dop():
 
 	changes = []
 	for shot in shots['records']:
-		if not shot.sched_anim:
-			take_dates = []
-			takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]])
-			#for take in takes['records']:
-			animtakes = [t for t in takes['records'] if t.layer=='anim1']
+		#if not shot.sched_anim:
+		take_dates = []
+		takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]])
+		#for take in takes['records']:
+		animtakes = [t for t in takes['records'] if t.layer=='anim1']
+		if not animtakes:
+			animtakes = [t for t in takes['records'] if t.layer=='anim2']
 			if not animtakes:
-				animtakes = [t for t in takes['records'] if t.layer=='anim2']
-				if not animtakes:
-					animtakes = [t for t in takes['records'] if t.animator]
-			if animtakes:
-				shoot_task = [t for t in shot.tasks if t.step=='shoot']
-				shot.sched_anim = animtakes[0].animator
-				shot.sched_dop  = animtakes[0].lighting_camera
-				if shoot_task:
-					shoot_task[0].usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
-				print shoot_task[0], shoot_task[0].usernames
+				animtakes = [t for t in takes['records'] if t.animator]
+		if animtakes:
+			shoot_task = [t for t in shot.tasks if t.step=='shoot']
+			shot.sched_anim = animtakes[0].animator
+			shot.sched_dop  = animtakes[0].lighting_camera
+			if shoot_task:
+				shoot_task[0].usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
+			print shoot_task[0], shoot_task[0].usernames
 	_commit()
 
 
-
+# q019.0_s003.0
+# q2 s16 TAKES NOT SHOWING
+# q010.0_s001.6 gonna have newer denoise, wriong payback
+# ORPHAN: q011.0_s009.0_anim1_t2
 def solan_set_master():
+	return
 	versions = m.Version.query().filter(m.Version.projectname=='solan2',
 	                          m.Version.layer!='anim1',
 	                          m.Version.master==True,
@@ -638,8 +642,8 @@ def _commit():
 if __name__=='__main__':
 
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
-	cleanup_task_users()
-##	set_solan_animator_dop()
+	solan_set_master()
+	#set_solan_animator_dop()
 ##	#solan_klalal()
 ##	#solan_puppet_count()
 ##	task_set_thumbnail_asset()
