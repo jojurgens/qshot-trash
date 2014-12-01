@@ -1,6 +1,9 @@
 import sys
-if 'qvisten_pipeline' in __file__:
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot\external\sqlalchemy')
+import qshot
+# Make sure that *our* version of SqlALchemy is imported
+if 'sqlalchemy' not in sys.path[0]:
+	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
+
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
 from sqlalchemy import Column, Integer, Float, String, Unicode, Text, Boolean

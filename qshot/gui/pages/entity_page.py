@@ -125,7 +125,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 
 	signal_set_window_title = QtCore.pyqtSignal(str)
 	signal_set_url = QtCore.pyqtSignal(dict)
-	signal_database_error = pyqtSignal(list) # dont think this is emitted anywhere
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup = QtCore.pyqtSignal(str, int)
 	signal_set_dirty = QtCore.pyqtSignal(dict)
@@ -137,7 +136,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	got_imseq = pyqtSignal(unicode, unicode, unicode)
 	restore_defaults = pyqtSignal()
 	show_panel = pyqtSignal(str)
-	model_sorted = pyqtSignal(int, int, str)
+	model_sorted = pyqtSignal(int, int, str) # does nothing
 
 	#set_debug_text = QtCore.pyqtSignal(str)
 

@@ -2,6 +2,8 @@
 # -*- coding: utf-8-*-
 
 from datetime import datetime
+
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -127,6 +129,7 @@ class NoteEditArea(QtGui.QScrollArea):
 				super(CopyPasteMenu, self).__init__(parent)
 				qth.makeAction(self, 'Copy Note', self.copy_note)
 				qth.makeAction(self, 'Paste as New Note', self.paste_note)
+
 		menu = CopyPasteMenu(self)
 		menu.copy_note.connect(self.copy_note)
 		menu.paste_note.connect(self.paste_note)
@@ -144,6 +147,8 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
+		gui.note_picture.signal_delete_attachment.connect(self.delete_attachment)
+		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 ##		gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
@@ -178,32 +183,51 @@ class NoteEditArea(QtGui.QScrollArea):
 	def __gui(): pass
 
 	def copy_note(self):
-		import qshot
-		if not self._note_values:
-			QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
-			                              QtGui.QMessageBox.Ok)
-			return
-		self._copied_note = {
-		    'subject': self.gui.f_subject.toPlainText(),
-		    'content': self.gui.f_content.toPlainText(),
-		    'type': 'todo',
-		    'author': qshot.LoggedInUser.name.capitalize(),
-		    'step': self.gui.step_combo.get_value(),
-		    'attachments': self._note_values['attachment']
-		}
-		#qth.getValue(self.gui.step_combo)
-		if self.gui.type_sticky.isChecked():
-			self._copied_note['type'] = 'sticky'
-		elif self.gui.type_info.isChecked():
-			self._copied_note['type'] = 'comment'
+		import socket
+		alvaro = socket.gethostname().lower() in ('sm05', 'stasjon70')
 
-		clipboard = QtGui.QApplication.clipboard()
-		text = u'{subject}\n{content}'.format(**self._copied_note)
-		clipboard.setText(text)
+		def do_it():
+			if not self._note_values:
+				QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
+					                          QtGui.QMessageBox.Ok)
+				return
+			self._copied_note = {
+				'subject': self.gui.f_subject.toPlainText(),
+				'content': self.gui.f_content.toPlainText(),
+				'type': 'todo',
+				'author': qshot.LoggedInUser.name.capitalize(),
+				'step': self.gui.step_combo.get_value(),
+				'attachments': self._note_values['attachment']
+			}
+			#qth.getValue(self.gui.step_combo)
+			if self.gui.type_sticky.isChecked():
+				self._copied_note['type'] = 'sticky'
+			elif self.gui.type_info.isChecked():
+				self._copied_note['type'] = 'comment'
 
-		from qshot import Path
-		paste = Path.gettempdir().mkfile('qshot_note_paste').write(self._copied_note, pickle=True)
+			try:
+				clipboard = QtGui.QApplication.clipboard()
+				text = u'{subject}\n{content}'.format(**self._copied_note)
+				clipboard.setText(text)
+			except:
+				if alvaro:
+					QtGui.QMessageBox.information(self, 'Goddamn',
+						                          'Tell Jo that the clipboard error ocurred',
+						                          QtGui.QMessageBox.Ok)
 
+			from qshot import Path
+			pastefile = Path.gettempdir().mkfile('qshot_note_paste').write(self._copied_note, pickle=True)
+
+			check_paste = pastefile.read(pickle=True)
+			if check_paste != self._copied_note:
+				qshot.DEBUG['copy_note'] = locals()
+				raise Exception('saved paste doesnt match copied note')
+		try:
+			do_it()
+		except Exception as err:
+			if alvaro:
+				import qshot.gui.misc as misc
+				misc.show_stacktrace(self, err)
 
 	def paste_note(self):
 ##		if not hasattr(self, '_copied_note'):
@@ -212,30 +236,53 @@ class NoteEditArea(QtGui.QScrollArea):
 ##			                         'You can only paste beween shots/assets on the same page; not between Qshots or different pages.',
 ##			                         QtGui.QMessageBox.Ok)
 ##			return
-		from qshot import Path
-		paste = Path.gettempdir() / 'qshot_note_paste'
-		if not paste.exists():
-			QtGui.QMessageBox.warning(self, 'Paste what?',
-			                         'Could not find any paste data',
-			                         QtGui.QMessageBox.Ok)
-			return
-		data = paste.read(pickle=True)
+		def do_it():
+			from qshot import Path, DEBUG
+			debughack = []
 
-		import qshot.api.note as note_api
-		attachments = data.pop('attachments')
-		data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+			paste = Path.gettempdir() / 'qshot_note_paste'
+			debughack.append(0)
+			if not paste.exists():
+				QtGui.QMessageBox.warning(self, 'Paste what?',
+					                     'Could not find any paste data',
+					                     QtGui.QMessageBox.Ok)
+				return
+			data = paste.read(pickle=True)
+			debughack.append(1); DEBUG['paste_note']= locals()
 
-		note = note_api.create(**data)
+			import qshot.api.note as note_api
+			attachments = data.pop('attachments')
+			debughack.append(2); DEBUG['paste_note']=locals()
 
-		scratch.m.Note.commit()
-		scratch.NOTEEDIT_reload_grid_after_save(self, True, note, self._copied_note['step'])
+			data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+			debughack.append(3); DEBUG['paste_note']=locals()
 
-		if attachments:
-			for att in attachments:
-				path = att[-1]['thumbnail_source']
-				scratch.DATA_save_dropped_attachment(self, path)
-		scratch.set_create_note_mode(self, False, hide_reply_boxes=True)
+			note = note_api.create(**data)
+			debughack.append(4); DEBUG['paste_note']=locals()
 
+			scratch.m.Note.commit()
+			debughack.append(5); DEBUG['paste_note']=locals()
+
+			step = ''
+			if hasattr(self, '_copied_note'):
+				step = self._copied_note['step']
+			scratch.NOTEEDIT_reload_grid_after_save(self, True, note, step)
+			debughack.append(6); DEBUG['paste_note']=locals()
+
+			if attachments:
+				for att in attachments:
+					path = att[-1]['thumbnail_source']
+					scratch.DATA_save_dropped_attachment(self, path)
+					debughack.append(7); DEBUG['paste_note']=locals()
+
+			scratch.set_create_note_mode(self, False, hide_reply_boxes=True)
+			debughack.append(8); DEBUG['paste_note']=locals()
+
+		try:
+			do_it()
+		except Exception as err:
+			import qshot.gui.misc as misc
+			misc.show_stacktrace(self, err)
 
 ##			('old_name',     ['Old Name','Metadata'][projectname=='knutsen'], 'str',  True,
 ##		                                             {'visible': projectname=='solan2'}),
@@ -319,18 +366,15 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
-
 	def load_note_in_form(self, note):
 		if RELOAD:reload(scratch)
 		## always clear before loading next note, so we can save any changes in time
 		##scratch.NOTEEDIT_clear(self)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
-
 	def load_replies(self, replies):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_load_replies(self, replies)
-
 
 	def is_dirty(self):
 		if RELOAD:reload(scratch)
@@ -340,11 +384,9 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_set_dirty(self)
 
-
 	def clear(self, totally=True):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_clear(self, totally)
-
 
 	def _on_received_drop(self, path):
 		if RELOAD:reload(scratch)
@@ -355,48 +397,46 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_check_for_unsaved_changes(self, **kwargs)
 
-
 	def __create(): pass
-
 
 	def add_note(self):
 ##		self.set_create_note_mode(True)
 		if RELOAD:reload(scratch)
 		scratch.set_create_note_mode(self, True)
 
-
 	def add_reply(self):
 		if RELOAD:reload(scratch)
 		scratch.add_reply(self)
-
 
 	def cancel_add_reply(self):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_reply_cancel(self)
 
-
 	def __save(): pass
-
 
 	def save_note(self, **kwargs):
 		if RELOAD:reload(scratch)
 		return scratch.NOTEEDIT_save_note(self, creating_new=True)#, **kwargs)
 
-
 	def save_reply(self):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_save_reply(self)
 
-
-	def save_annotated_image(self, scribbleWindow, which):
+	def save_annotated_image(self, scribbleWindow, attachment):
 		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, which)
+		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, attachment)
 
+	def delete_attachment(self, attachment):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_delete_attachment(self, attachment)
+
+	def revert_annotations(self, attachment):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_revert_annotations(self, attachment)
 
 	def revert_note(self):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_revert_note(self)
-
 
 	def cancel_create_note(self):
 		if RELOAD:reload(scratch)

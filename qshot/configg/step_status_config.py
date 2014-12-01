@@ -10,7 +10,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
                                'xsheet':    ['urg','rdy','rev','rej','fin','omt','hld'],
-                               'editorial': ['audio_error','audio_skip','audio_fx','edit_error','conform_error','retime','merge','tv_crowd'],
+                               'editorial': ['audio_error','audio_skip','audio_fx','edit_error','conform_error','conform_error_fixed','retime','merge','tv_crowd'],
                                'shoot':     ['wtg','rdy','ip','apr','fin','omt','hld'],
                                'convert':   ['urg','ip','rej','fin','omt','hld'],
                                'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
@@ -33,7 +33,7 @@ CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
-                      'denoise', 'resize','fx', VFX,'comp',
+                      'denoise', 'fx', VFX,'comp',
                       'shoot', 'clean','slap',],
 
     playable_steps_2 = _(
@@ -67,6 +67,8 @@ CONFIG = _(
     tasks = _(
         all = _(
             status = _status_defaults,
+            # The following is used to set the weight on each step, so that
+            # they're sorted chronologically:
             steps = _(
                 Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
                             'rig', 'facerig', 'customrig', 'skin',
@@ -76,9 +78,13 @@ CONFIG = _(
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim', 'sim',
+                            'setup', 'solve',
+                            'layout', 'block', 'anim',
+                            'focus', 'sim',
+                            # sm specific
                             'breakdown','xsheet','editorial','shoot', 'conform','convert',
-                            'light','render', 'fx', CLEAN, VFX,'slap','comp'),
+                            # light/render/comp
+                            'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),
@@ -105,7 +111,8 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'resize', 'denoise',
+                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
+                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
                         'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
@@ -223,6 +230,7 @@ STATUS_CODES_NAMES = [
         ('audio_fx','Sound Effects'),
         ('edit_error','Edit Error'),
         ('conform_error','Conform Error'),
+        ('conform_error_fixed','Conform Error Fixed'),
         ('merge', 'Merge Shots'),
         ('retime','Retime'),
         ('tv_crowd','Tv/Crowd')

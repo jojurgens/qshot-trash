@@ -83,20 +83,64 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />Qshot </font><font size="+1"> 2.3</font></strong>
+<strong><font size="+4">Qshot </font><font size="+1"> 2.3.5</font></strong>
 <hr style="
     border: 0;
     height: 0;
     border-top: 1px solid rgba(0, 0, 0, 0.1);
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-<p>
-<a href="index.html"><strong>Release Notes</strong></a> 
-	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10"> 
+
+<a href="index.html"><strong>Release Notes</strong></a>
+	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
 <a href="help.html">Introduction</a>
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
   <a href="hotkeys.html">Hotkeys</a>
 </p>
 <p>&nbsp;</p>
+<h1>November 26 </h1>
+<p><strong>Qshot 2.3.5</strong></p>
+<ul>
+  <li>Automatically reconnect when loosing connection to database.</li>
+  <li>Show warnings when failing to connect to database on startup, and when saving data fails.</li>
+  <li>Added lots of tooltips to Shot page columns. Hold the mouse over the column headers to see them<br>
+    <br>
+  </li>
+  <li><strong>Row selection:</strong>
+    <ul>
+      <li>Reselect rows correcly after sorting.</li>
+      <li>Save/restore selection in all grids, so the same shots/assets/etc are selected whenafter restart.</li>
+      <li>Select matching shots when using Jump to Shotlist from Task, Version and Take pages.</li>
+    </ul>
+  </li>
+</ul>
+<ul>
+  <li><strong>Solan:</strong>
+<ul>
+      <li>Added Nuke commands to Take right click menu and all Shot right click menus.</li>
+      <li>Fixed Quicktime Export on Solan.</li>
+      <li>Text search in Solan Shot page doesn't search the breakdown notes columns, so more sensible search results.</li>
+      <li>Auto set <em>Shoot Started</em> and <em>Shoot Finished</em> on shots and takes. These show the date and time for the first and last frame shot on each shot/take. </li>
+      <li><em>Search for Comp Versions</em> in Solan Shot page also searches for cleanup versions. </li>
+      <li>Qshot remembers the Quickfilters settings for <em>Shooting</em> and <em>Apr/Fin</em> in the Shot page.</li></ul>
+  </li>
+  <li><strong>Knutsen:</strong>
+    <ul>
+      <li>Mega
+      overhaul of automatic setting of sequence tasks. These show the status of each sequence, based on the statuses of every shot in the sequence. The data is updated automatically every five minutes</li>
+      <li> Added block &amp; focus to Knutsen sequence tasks </li>
+      <li>Play Sim on Knutsen when playback step is Date
+        <br>
+      </li>
+    </ul>
+  </li>
+  <li><strong>Task Status window:</strong>
+    <ul>
+      <li>Loads much faster</li>
+      <li>Exclude steps/assets/sequences </li>
+      <li>Works with Solan </li>
+    </ul>
+  </li>
+</ul>
 <h1>November 17 </h1>
 <strong>Qshot 2.3.4</strong>
 <h3>Solan Comp</h3>
@@ -108,7 +152,7 @@ FISK FJERT KUK
 <p><img src="images/filter_versions_by_step.png" width="205" height="167"    style="padding-right:15px;"  align=left>Filter versions by step in the Version subtab in the Shot and Take pages.</p>
   <p>&nbsp;</p>
   <div style="clear:both"></div>
-  
+
 <h3>Task Filters</h3>
 <p><img src="images/filter_task_operators.png" width="205" height="70"    style="padding-right:15px;"  align=left>The and/or options in the Task filter box have been fixed. What these do, is:</p>
 <p><strong>All:</strong> Find shots/assets matching ALL of the selected statuses.For example, if you search for shots with Anim <em>On Hold</em> and Light <em>In Progress</em>, you will only get the shots where both tasks have the selected statuses.</p>
@@ -117,7 +161,7 @@ FISK FJERT KUK
 <strong>Qshot 2.3.3</strong>
 <h3>Knutsen: Days worked/remaining</h3>
 <p><img src="images/task_summary_days.png" alt="" width="190" height="206"  align=right style="padding-left:15px; padding-top:15px"></p>
-<p>The way that tasks are displayed on the shot page has been changed. 
+<p>The way that tasks are displayed on the shot page has been changed.
 You no longer see actual deadlines - only the number of scheduled days that remain. These numbers are calculated automatically based on various rules, such as the length of a sequence divided by the required amount of seconds per day.</p>
 <p>You'll see additional info if you hold the mouse cursor over a task cell.</p>
 <p>There are several columns in the task page that show various scheduling information. The meaning of all these columns is as follows:</p>
@@ -125,15 +169,15 @@ You no longer see actual deadlines - only the number of scheduled days that rema
   <li><strong>Default Days</strong><br>
   The default estimate of how long each step on each sequence should take. This is calculated automatically by Qshot based on various mathematical rules.</li>
   <li><strong>Estimated Days</strong><br>
-    The actual amount of time a sequence step has been given by the scheduling 
-    monkey (usually done in Microsoft Project). This will decrease as less and 
-    less time remains. The number is updated irregularly, so the column 
+    The actual amount of time a sequence step has been given by the scheduling
+    monkey (usually done in Microsoft Project). This will decrease as less and
+    less time remains. The number is updated irregularly, so the column
   is hidden by default.</li>
   <li><strong>Worked</strong> <strong>Days</strong><br>
-    The number of days that has been spent on a task step on <em>all</em> shots in a sequence. 
+    The number of days that has been spent on a task step on <em>all</em> shots in a sequence.
     These numbers are extracted from Tripletex, and so may not be available - or may be incorrect - on tasks that were started before we began logging sequence hours in Tripletex. </li>
   <li><strong>Remaining Days</strong><br>
-    The number of days that remain on a task step on <em>all</em> shots in a sequence.This is calculated 
+    The number of days that remain on a task step on <em>all</em> shots in a sequence.This is calculated
     by subtracting the number of <em>Worked </em>days from the <em>Default </em>days.</li>
 </ul>
 <h3>Notes Improvements</h3>
@@ -173,7 +217,7 @@ You no longer see actual deadlines - only the number of scheduled days that rema
 <h3>Scheduling</h3>
 <ul>
   <li>There's a pretty new window that shows you the weekly progress.</li>
-  <li> Added a button to the 
+  <li> Added a button to the
     Schedule Board that will move all shots that are still shooting to the current day.</li>
   <li>The Schedule Board shows the shoot status of each shot</li>
 </ul>
@@ -192,10 +236,10 @@ You no longer see actual deadlines - only the number of scheduled days that rema
 <p>There are a few new options in the Playback menu:</p>
 <ul>
   <li><strong>Play Shot In/Out</strong><br>
-This is the default behaviour, and the same as 
+This is the default behaviour, and the same as
   has been used up until now. Simply plays the exact cutting points, without any handles.</li>
   <li><strong>Play Whole Range</strong><br>
-    This plays all frames that exist on disk. When playblasting, you now have an option to blast with handles (the default is 2 frames on each side). Setting playback to whole range will play the handles 
+    This plays all frames that exist on disk. When playblasting, you now have an option to blast with handles (the default is 2 frames on each side). Setting playback to whole range will play the handles
   as well. Audio should work when playing with handles - let me know if there are any problems. </li>
 </ul>
 <h3>Launcher<img src="images/launcher.png" width="142" height="250" style="padding-right:15px;"  align=left></h3>
@@ -266,7 +310,7 @@ This is Solan only release
 <h3><img src="images/take_status.png" alt="" width="86" height="100" style="padding-right:15px"  align=left>Solan: Set take/shoot status</h3>
 <p>The workflow for setting status on takes and the shoot task has been simplified and improved.</p>
 <p>&nbsp;</p>
- 
+
 <h3>Solan: Rotate takes</h3>
 <p>Right click the takes in the Takes tab and select Rotate. Wait for 10-20 seconds while the thumbnails are updated. This makes things play correctly in Rv. </p>
 <p></p>
@@ -285,8 +329,8 @@ This is Solan only release
 <h3>Solan QTray</h3>
 <p><img src="images/qlaunch.jpg" width="150" height="151"  style="padding-right:15px"  align=left  >Fixed a few bugs in Qtray and QLaunch. The pretty icons should show up, and you can show it as a separate window by clicking the <img src="../icons/gui/open_in_new_window.png" width="10" height="10"> button.
 <p>If your QLaunch doesn't look like the image on the left, right click the Qtray icon and select <em>Restart/Switch &gt; Restart</em>.
-  
- 
+
+
 <p>
 <p>
 <h2><strong>September 18</strong><strong></strong></h2>
@@ -339,7 +383,7 @@ This is Solan only release
 <p>If your QLaunch doesn't look like the image on the left, right click the Qtray icon and select <em>Restart/Switch &gt; Restart</em>.
 
 <div style="clear:both"></p>
-<p>&nbsp; 
+<p>&nbsp;
 </p>
 <p>&nbsp; </p>
 <h2><strong>September 4</strong><strong></strong></h2>

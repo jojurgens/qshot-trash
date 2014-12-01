@@ -47,10 +47,10 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 		audio_offset -= head
 	elif play_range == 'handles':
 		handles_project = options['handle_length'].get(projectname,
-		                                                     options['handle_length']['default'])
+				                                       options['handle_length']['default'])
 		#if handles_project:
 		handles = handles_project.get(version['step'],
-		                              handles_project.get('default'))
+				                      handles_project.get('default'))
 		handles = handles[0]
 
 		audio_offset -= cut_in - version['source_in'] # i THINK this works
@@ -81,7 +81,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 	if not source:
 		return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 	dest = Path(source.replace('S:/pipeline/qshot_storage',
-	                           'C:/qvisten_pipeline/qshot_storage'))
+		                       'C:/qvisten_pipeline/qshot_storage'))
 	return dest
 	if not dest.exists() or dest.older(source):
 		try:
@@ -92,7 +92,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 	THUMBS['count'] += 1
 	THUMBS['time'] += time.time()-tm
 	if THUMBS['count'] in(100,200,300,400,500,600,700,800,900,1000,
-                          1100,1200,1300,1400,1500,1600,1700,1800,1900):
+		                  1100,1200,1300,1400,1500,1600,1700,1800,1900):
 		print THUMBS
 	return dest
 
@@ -175,11 +175,11 @@ def show_multi_edit_gui(parent_menu):
 		print 'SAVE', value
 		entity_type = parent_menu.first.sourcedata['entity_type']
 		entities = [(entity_type,x.sourcedata['id']) \
-		            for x in parent_menu.selected]
+				    for x in parent_menu.selected]
 		parent_menu.signal_command.emit('save_multiple_sep2014',
-		                                {'entities':entities,
-		                                 'key':columnConfig.code,
-		                                 'value':value['value']})
+				                        {'entities':entities,
+				                         'key':columnConfig.code,
+				                         'value':value['value']})
 	dialog.goBaby.connect(save)
 
 
@@ -188,7 +188,7 @@ def save_multiple_sep2014(page, entities, key, value):
 		raise Exception('only one entity type at a time')
 	from qshot.sql.save import set_multi_value
 	changed_records = set_multi_value(entities[0][0],
-	                                  [e[1] for e in entities], key, value)
+		                              [e[1] for e in entities], key, value)
 	page.GRID.inject_update_records(key, changed_records)
 # dont pass entity dict yet
 ##	if not len(set([e['entity_type'] for e in entities]))==1:
@@ -208,9 +208,9 @@ def after_shoot_finished(self):
 	slected = page.get_selected_entities()
 	# todo: check that qtake's shot/take is actually showing
 	page.GRID.reload('after_shoot_finished',
-                     busyCursor=False,
-                     include_ids = [slected[0]['id']],
-                     emit_selection_changed=True)
+		             busyCursor=False,
+		             include_ids = [slected[0]['id']],
+		             emit_selection_changed=True)
 	take_subtab_grid = page.sub_tabs.tabs['Take'].content.GRID
 ##	# need to clear saved filters on Take tab in order to force reload to happen
 ##	take_subtab_grid._current_filters = None
@@ -237,7 +237,7 @@ def Assetfile_build_query(self):
 				conditions.append(['link_type', 'is', [entity_type]])
 	else:
 		conditions =  [
-	        ['projectname', 'is', [self.config_page['projectname']]]]
+			['projectname', 'is', [self.config_page['projectname']]]]
 		# This is *probably* the project wide Gallery page
 		if filters.get('link_type')=='Project':
 			conditions.append(['show_in_project_gallery', 'is', [True]])
@@ -273,12 +273,12 @@ def Assetfile_build_query(self):
 	#self.__debug(str(conditions))
 
 	conditions = {
-        'conditions': {
-            'operator': 'and',
-            'conditions': conditions
-            },
-	    'show_latest_version': self.toolBar.show_latest_version.isChecked()
-        }
+		'conditions': {
+		    'operator': 'and',
+		    'conditions': conditions
+		    },
+		'show_latest_version': self.toolBar.show_latest_version.isChecked()
+	}
 	return conditions
 
 
@@ -304,41 +304,44 @@ def load_takes(self, projectname, filters, step, load_id):
 		#take['version_latest'] = 'deferred_load'
 		if take.get('shots'):
 			shoot_task = [t for t in take['shots'][0]['tasks'] \
-			              if t['step'] == 'shoot']
+						  if t['step'] == 'shoot']
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('seqname old_name title sched_unit sched_date '
-				          'shoot_week comp_week location tagstr cut_duration '
-				          'time_of_day sm_camera sm_moco sm_mattepaint sm_vfx '
-				          'vfx_chromakey vfx_mattepainting vfx_setextension '
-				          'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
-				          'vfx_prep vfx_comp').split(' '):
+				for k in ('id seqname title '
+						  'shoot_week comp_week location cut_duration '
+						  'sm_camera sm_moco sm_mattepaint sm_vfx '
+						  'vfx_chromakey vfx_mattepainting vfx_setextension '
+						  'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
+						  'vfx_prep vfx_comp').split(' '):
 					take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
 	self._on_data_loaded(result_takes.data,
-	                     emit_selection_changed=False,
-	                     caller='TATATATTATATA.load_takes')
+		                 emit_selection_changed=False,
+		                 caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
 
 	from qshot.sql.model import Version
 	columns = ['Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
-	           'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
-	           'Version.oldest', 'Version.days', 'Version.path_base', 'Version._thumbnail',
-	           'Version.missing_frameranges', 'Version.size', 'Version.length']
+		       'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
+		       'Version.oldest', 'Version.days', 'Version.path_base', 'Version._thumbnail',
+		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
+	# todo 2.4 - fetching both shoot and denoise here
 	result_versions = api.fancyfind('Version',
-	                             fancyfilters = ['take_id', 'is',  [x['id'] for x in result_takes.data]],
-	                             load_id = load_id,
-	                             column_names = columns)
+		                            fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
+	                                                ['step', 'is', ['shoot','denoise']]],
+		                            load_id = load_id,
+		                            column_names = columns)
 
-##	shots_ids = []
-##	for take in data:
-##take['shots']data
-##	result_tasks
+	versions = {}
+	for v in result_versions.data:
+		versions.setdefault(v['take_id'], [])
+		versions[v['take_id']].append(v)
+	for take_id, take_versions in versions.items():
+		take_versions = sorted(take_versions, key=lambda x: x['newest'])
+		versions[take_id] = take_versions[-1]
 
-	# inject versions
-	versions = dict((v['take_id'], v) for v in result_versions.data)
 	self.inject_column('version_latest', versions, load_id=load_id)
 
 	# inject version thumbnails
@@ -358,8 +361,8 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	SHIT = {
 ##	    'query take':      round(result_takes._timing['execute'],3),
 ##	    'query_versions':  round(result_versions._timing['execute'],3),
-	    #'count versions':  result_versions['count'],
-	    #'count takes':     result_takes['count'],
+		#'count versions':  result_versions['count'],
+		#'count takes':     result_takes['count'],
 ##	    'load_grid':       round(__tm_load_shot,3),
 ##	    'inject_versions': round(__tm_inject,3),
 ##	}
@@ -423,7 +426,7 @@ def groupingMenu_addItems(self):
 	for col in columns:
 		if col.get('private') or col['code'] == ' '\
 		   or col['code'] in ('id thumbnail '
-		                      'version_latest movie_date').split(' '):
+				              'version_latest movie_date').split(' '):
 			continue
 		if not col['grouping']:
 			continue
@@ -452,7 +455,7 @@ def groupingMenu_addItems(self):
 
 		action = QtGui.QAction(menu)
 		action.triggered[bool].connect(
-	        lambda c, n=col['code']: self.sig_setGrouping.emit(str(n)))
+			lambda c, n=col['code']: self.sig_setGrouping.emit(str(n)))
 		action.setText(col['nicename'])
 		action.setCheckable(True)
 		#if col.get('headerIcon') is not None:
@@ -467,8 +470,8 @@ def groupingMenu_addItems(self):
 			for x in ('Artist', 'Status'):
 				action = QtGui.QAction(taskMenu)
 				action.triggered[bool].connect(
-			        lambda c, s=col['step'], n=col['code']: \
-			        self.sig_setTaskGrouping.emit(s,n))
+					lambda c, s=col['step'], n=col['code']: \
+					self.sig_setTaskGrouping.emit(s,n))
 				action.setText('%s %s' % (col['nicename'],x))
 				action.setCheckable(True)
 				if col.get('headerIcon') is not None:
@@ -484,8 +487,8 @@ def groupingMenu_addItems(self):
 def find_takes(fancyfilters, text_search='', joinedload=None):
 	import qshot.api.query as api_query
 	query = api_query.QuerySet('Take',
-	                           fancyfilters = fancyfilters,
-	                           joinedload = joinedload)
+		                       fancyfilters = fancyfilters,
+		                       joinedload = joinedload)
 
 	takes = query.extract()
 	for t in takes:
@@ -555,25 +558,25 @@ def StatusDelegate__paint(self, painter, option, index, data):
 		if w > 30:
 			painter.drawPixmap(x+3, y+2, data['pixmap'])
 			painter.drawText(x + 20,
-		                     y + 2,
-		                     w - 6,
-		                     h - 2,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     data.value_display)
+						     y + 2,
+						     w - 6,
+						     h - 2,
+						     Qt.AlignLeft | Qt.AlignTop,
+						     data.value_display)
 		elif DRAW_CENTERED:
 			# narrow column; draw icon centered
 			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
-				               y + 3,
-			                   data['pixmap'])
+						       y + 3,
+						       data['pixmap'])
 		else:
 			painter.drawPixmap(x+2, y+2, data['pixmap'])
 	else:
 		painter.drawText(x + 2,
-	                     y + 2,
-	                     w - 6,
-	                     h - 2,
-	                     Qt.AlignLeft | Qt.AlignTop,
-	                     data.value_display)
+				         y + 2,
+				         w - 6,
+				         h - 2,
+				         Qt.AlignLeft | Qt.AlignTop,
+				         data.value_display)
 
 def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
 	if data.value is None or isinstance(data.value, basestring): # u'default_shot_status_-_1408790068'
@@ -628,6 +631,5 @@ def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
 			painter.drawLine(x,y,w+1066,y)
 
 	#painter.drawLine(x, y, x+20, y)
-
 
 

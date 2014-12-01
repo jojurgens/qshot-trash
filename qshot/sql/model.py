@@ -8,6 +8,11 @@ x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+import qshot
+# Make sure that *our* version of SqlALchemy is imported
+if 'sqlalchemy' not in sys.path[0]:
+	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 # ------------------------------------------------------------------------------
 
 import datetime as dt
@@ -506,7 +511,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(64), nullable=True)
-	priority    = sq.Column(sq.Integer, nullable=True)
+	#priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
 	time_of_day = sq.Column(sq.String(64), nullable=True)
@@ -1415,9 +1420,12 @@ def _install_events():
 	for cls in (TABLES.values()):
 		for k in cls.__table__._columns._data.keys():
 			col = getattr(cls, k)
-			if col.info.get('no_events') is not True:
+			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
 				sqlalchemy.event.listen(col, 'set', _events.set,
 				                        retval=True, active_history=False, propagate=True)
+##			if hasattr(col, 'info') and col.info.get('no_events') is True:
+##				print 'No events', col
+
 _install_events()
 
 

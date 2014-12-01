@@ -107,9 +107,6 @@ class ScribbleArea(QtGui.QWidget):
 		pixmap = QtGui.QPixmap(fileName)
 		w,h = pixmap.width(), pixmap.height()
 
-		#prinxt fileName
-		#prinxt 'orig:',w,h,' - ',
-
 		if w > MAX_W:
 			#pixmap = pixmap.scaledToWidth(MAX_W)
 			#w2,h2 = pixmap.width(), pixmap.height()
@@ -345,6 +342,8 @@ class ScribbleWindow(QtGui.QMainWindow):
 
 	def __init__(self, parent=None, image=None, doSaveFile=True):
 		super(ScribbleWindow, self).__init__(parent)
+		import qshot.qt
+		qshot.qt.set_windows_app_id('Qshot')
 
 		self.saveAsActs = []
 		self.doSaveFile = doSaveFile
@@ -389,8 +388,10 @@ class ScribbleWindow(QtGui.QMainWindow):
 		super(ScribbleWindow, self).showEvent(event)
 		size = self.scribbleArea.image.size()
 		w,h = self.scribbleArea.resizedImageDimensions
-		#w = size.width() + (16 * 2)
-		#h = size.height()+ 16 + 84
+
+		#should make sure window is wide enohght to fit toolbar, but looks ugly, and
+		#other funky stuff happens
+		# if w < 500: # w = 500
 ##		w += (16 * 2)
 ##		h += (16 + 84)
 		self.setFixedSize(w,h)

@@ -178,11 +178,12 @@ class TaskStepColumn(qgrid_columns.Column):
         'name': 'step',
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
-        'cellClass': task_cell.StepCell,
+        'cellClass': task_cell.StepCell3,
         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'
     }
+
 
 class TaskStepColumn3(qgrid_columns.Column):
 	'''only used by TaskStatus. Doing refactory to replace steps1 w steps3'''
@@ -199,6 +200,7 @@ class TaskStepColumn3(qgrid_columns.Column):
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'
     }
+
 ##	def __init__(self, *args, **kwargs):
 ##		super(TaskStepColumn, self).__init__(*args, **kwargs)
 

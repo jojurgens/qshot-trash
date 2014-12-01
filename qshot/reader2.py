@@ -259,7 +259,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if step in ('date','status','step'):
 		versions_by_shot = dict((v.shot_id, []) for v in versions)
 		for v in versions:
-			if v.step!='sim':
+			if v.step!='vfx':
 				versions_by_shot[v.shot_id].append(v)
 		if step == 'date':
 			versions = []

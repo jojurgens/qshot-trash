@@ -264,7 +264,6 @@ if 1:
 		return child
 
 
-
 	def sortySort(self, items, numcol, direction, is_summary_column):
 		sortedItems = {}
 		column = self.COLUMNS.get(numcol)

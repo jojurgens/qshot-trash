@@ -134,7 +134,9 @@ class ExportMovies(object):
 				RV = rv.Rv(INPUT=[s],
 				           rvio_overlay=self.args['OVERLAY'],
 				           **rv_options)
-				rvio_command = RV.get_command(output)
+				rvio_command = RV.get_command(output,
+				                              max_width=args['max_width'],
+				                              max_height=args['max_height'])
 				print rvio_command
 
 ##				rvio_command = rv_play.export_shot__get_command(
@@ -336,7 +338,7 @@ class ExportMovies_Qt(ExportMovies):
 			thread.start()
 		else:
 			bat = Path().tempfile(suffix='.bat')
-			bat.write(commands[0])
+			bat.write('\n'.join(commands))
 			bat.startfile()
 ##		self.rthreads.append(thread)
 

@@ -430,6 +430,9 @@ def set_webviewBABY(self, rows):
 
 		elif rows and self.projectname=='solan2':
 			movie_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (rows[0]['seqname'], rows[0]['code'])
+			comp_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
+			if Path(comp_path).exists():
+				movie_path = comp_path
 
 		elif rows and self.projectname=='solan2_animatic35':
 			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
@@ -493,7 +496,6 @@ def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None
 	               BGCOLOR = #444444
 	               autoplay={auto_play}></embed><br> {width} {height}
 	        </body></html>""".format(**args)
-		print movie_path
 		self._current_quicktime = movie_path # wheres this supposed to be set?
 		self.gui.webView.setHtml(html)
 		self.gui.webView.show()

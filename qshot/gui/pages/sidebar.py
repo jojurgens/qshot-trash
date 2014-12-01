@@ -2,6 +2,7 @@
 import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
+import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.stateful as stateful
@@ -144,6 +145,18 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug('')
 		return self.get_filters('SideBar.has_filters') != {}
 
+	def clear(self):
+		for code, box in self.boxes.items():
+			box.clear_selection(blockSignals=True)
+			self.accordions[code].setShowClearButton(False, repaint=True)
+
+		if hasattr(self, 'custom_search_checkbox')\
+		   and self.custom_search_checkbox.isChecked():
+			qth.setValue(self.custom_search_checkbox, False, True)
+
+		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
+
 
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
@@ -159,38 +172,39 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug('_set_box_height end')
 
 
-	if CONFIG.SAVE_SIDEBAR_SETTINGS:
-		def save_settings(self):
-			self.__debug('')
-			def d0o_it(collapse_state, box_order):
-				qsettings = QtCore.QSettings(*qshot.__id__)
-				qsettings.setValue('widgets///'+self._WIDGETNAMEX,
-					               {'collapse': collapse_state,
-				                    'box_order': box_order})
+	#if CONFIG.SAVE_SIDEBAR_SETTINGS:
+	def save_settings(self):
+		"""Save filterBox order and collapse state"""
+		self.__debug('')
+		def d0o_it(collapse_state, box_order):
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///'+self._WIDGETNAMEX,
+				               {'collapse': collapse_state,
+			                    'box_order': box_order})
 
-			collapse = {}
-			for code, accordion in self.accordions.items():
-				collapse[code] = accordion.isCollapsed()
+		collapse = {}
+		for code, accordion in self.accordions.items():
+			collapse[code] = accordion.isCollapsed()
 
-			box_order = []
-			for i in range(self.accordion_widget.widget().layout().count()-1):
-				itemAt = self.accordion_widget.itemAt(i)
-				if hasattr(itemAt, '_code'):
-					box_order.append(self.accordion_widget.itemAt(i)._code)
-				else:
-					print 'ERROR accordion save'
-
-			if 'qshot-dev' in __file__:
-				d0o_it(collapse, box_order)
+		box_order = []
+		for i in range(self.accordion_widget.widget().layout().count()-1):
+			itemAt = self.accordion_widget.itemAt(i)
+			if hasattr(itemAt, '_code'):
+				box_order.append(self.accordion_widget.itemAt(i)._code)
 			else:
-				try:
-					d0o_it(collapse, box_order)
-				except Exception as err:
-					print 'Failed to save sidebar settings:', repr(err)
+				print 'ERROR accordion save'
+
+		if 'qshot-dev' in __file__:
+			d0o_it(collapse, box_order)
+		else:
+			try:
+				d0o_it(collapse, box_order)
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
 
 	def get_saved_settings(self):
-		if not CONFIG.SAVE_SIDEBAR_SETTINGS:
-			return {}
+		#if not CONFIG.SAVE_SIDEBAR_SETTINGS:
+		#	return {}
 		self.__debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
@@ -256,15 +270,20 @@ class EntityListWidget(QtGui.QListWidget):
 		pass
 
 	def get_previously_selected(self):
-		# remember EntityList selection hack 38k39x
+		# Remember EntityList selection hack @38k39x
 		if PYSIDE and not PYSIDE_QSETTINGS:
 			return
 		cnf = self.config_page
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		previously_selected = qsettings.value('entitylist_selections')
+		previously_selected = qsettings.value('entitylist_selections', {})
 		key = (cnf['project']['id'], cnf['page_type'])
-		if previously_selected:
-			return previously_selected.get(key)
+		previously_selected = previously_selected.get(key)
+		if previously_selected is not None:
+			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
+			# that this page is shown
+			self._shit_has_been_selected_hack = True
+		return previously_selected
+
 
 	def selectedNames(self):
 		return map(unicode, self.selectedItems())

@@ -35,9 +35,7 @@ CONFIG = {
     'f_sm_notes':{
         'hotkey': 'Alt+N',
         'name': 'Notes',
-        'help': ('Jobs that need to be done before this shot can be shot.<br>'
-                 'This will be converted into Notes <br>'
-                 '(equivalent to ActionPoints in FilmTracker)'),
+        'help': ('General comments)'),
     },
     'f_sm_prop_anim':{
         'hotkey': 'Alt+O',
@@ -52,7 +50,7 @@ CONFIG = {
     'f_sm_puppet':{
         'hotkey': 'Alt+P',
         'name': 'Puppet list',
-        'help': 'List of puppets and puppet properties. - This will be converted into a proper list of Assets.',
+        'help': 'List of puppets and puppet properties.',
     },
     'f_sm_cheese':{
         'hotkey': 'Alt+H',
@@ -120,10 +118,13 @@ CONFIG = {
         'offset_x': -33,
         'offset_y': 15
     },
-##    'cut_in': ('The in/out point of the shot. On Solan, each shot has 6 frames '
-##               'handles, so the real starting frame is always 7.'),
-##    'cut_out': ('The in/out point of the shot. On Solan, each shot has 6 frames '
-##               'handles, so the real starting frame is always 7.'),
+
+    # more things used by columns
+    'edit_in': ('The in point of the shot, relative to the whole sequence.'),
+    'edit_out': ('The out point of the shot, relative to the whole sequence.'),
+    'cut_in': ('The in point of the shot, excluding handles. On Solan2, each shot has 10 frames '
+               'handles, so the real starting frame is always 11.'),
+    'cut_out': ('The out point of the shot, excluding handles.'),
 }
 
 

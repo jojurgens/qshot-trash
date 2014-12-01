@@ -245,6 +245,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					continue
 
 				if version['step'] == 'animatic' and version['projectname'] == 'solan2':
+					# PROJECT OVERRIDE
 					audio, audio_offset = version['audio'], version['audio_offset']
 					print 'solan animatic:', version['code'], audio_offset, audio
 
@@ -266,6 +267,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 ##					audio, audio_offset = e['audio'], e['audio_offset']
 
 				if e['projectname']=='solan':
+					# PROJECT OVERRIDE
 					cut_in, cut_out = version['source_in'],version['source_out']
 					#audio, audio_offset = None, None
 					source = str(source).replace('\\','/')\
@@ -446,8 +448,13 @@ class PlayList(sdict):
 		args['output'] = dest
 		args['outres'] = self.set_maximum_size(args)
 
-		#prinxt args['outres']
-		#prinxt source
+
+##		if shot.get('rvio_overlay')\
+##		   or 'solans2' in shot['source']:
+##			self.add_overlay(shot)
+
+##		if 'solans2' in shot['source']:
+##			self.add_overlay__solan(shot)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -493,6 +500,17 @@ class PlayList(sdict):
 				#args['outres'] = ' -resize %i 0 ' % self.rv_options['max_width']
 		if out_width and out_height:
 			print 'wasnt supposed to be like this'
+
+		if 'solan2' in args['output'] and '_comp.mov' in args['output']:
+			# PROJECT OVERRIDE
+			# todo: use outres or resize elsewhere?
+			print 'Stupid Solan outres fix'
+			return '-outres 1280 720'
+
+##		if not out_width and self.rv_options['max_width']:
+##			# bah, force resize shit; wasnt working on solan. Fix later
+##			print 'Stupid outres fix'
+##			return ' -resize %i 0 ' % self.rv_options['max_width']
 
 		if out_width:
 			return ' -resize %i 0 ' % out_width
@@ -549,7 +567,8 @@ class PlayList(sdict):
 			for shot in INPUT:
 				audio = {}
 				self.set_shot_audio(shot)
-
+# PROJECT OVERRIDE
+# this is done in MovieDrop gui now, so wont work with standalone exporter
 ##				# RV SOLAN HACK
 ##				try:
 ##					if shot['_entity']['entity_type']=='Shot' \
@@ -662,9 +681,6 @@ class PlayList(sdict):
 			                             'audio=sine,freq=500,amp=0.1,'
 			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
 
-		if shot.get('rvio_overlay'):
-			self.add_overlay(shot)
-
 		self.__debug("get_shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
 
@@ -750,10 +766,52 @@ class PlayList(sdict):
 
 		shot['_command_string'] +=  slate#+' '.join(slate)
 
+	def add_overlay__solan(self, shot):
+		#rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
+		#rvio_overlay['size'] = rvio_overlay.get('size', 17)
+
+		rvio_overlay = {
+		    'transparency': 0.8,
+		    'size': 15,
+		    'up_left': 'Jan 17, 2012',
+		    'up': '',
+		    'up_right': 't003 X1',
+		    'down_left': 'anim: Jens, fin',
+		    'down': 'q051.0_s007.0 comp',
+		    'down_right': 'comp: Even, ip'
+		}
+
+
+		overlay = (' -overlay textburn '
+				   '"%(up_left)s" "%(up)s" "%(up_right)s" '
+				   '"%(down_left)s" "%(down)s" "%(down_right)s" '
+				   '%(transparency)f %(size)f'
+				   ) % rvio_overlay
+		return overlay
+
+
+##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
+##		         '"Render Date=%(up)s" ') % rvio_overlay
+##		if rvio_overlay['comp_comments']:
+##			comment = rvio_overlay['comp_comments']
+##			#slate += '"Comp Comment=%s" ' % rvio_overlay['comp_comments'][0]
+##			for i in range(6):
+##				if len(comment)>i:
+##					if i == 0:
+##						slate += '"Comp Comment=%s" ' % comment[i]
+##					else:
+##						slate += '".=%s" ' % comment[i]
+##				else:
+##					slate += '".=." '
+
+##		shot['_command_string'] +=  slate#+' '.join(slate)
+
+
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
 		# todo: Why is this called when using sessions?
+		# PROJECT OVERRIDE hack, probly not needed
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 

@@ -32,9 +32,14 @@ def handlesPrompt(self):
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
+	shotnames = ','.join(shotnames)
 
 	pyfile = qshot.ROOT + r"/entities/version/scan_folders_command_4.py"
-	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
+	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, shotnames)
+	if project=='solan2':
+		pyfile2 = qshot.ROOT + r"/programs/dragon/scan_scene_command.py"
+		command += '\n%s cleanup_shot solan2 cleanup_shot %s' % (pyfile2,shotnames)
+
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
 	bat.startfile()
@@ -346,6 +351,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent = parent
 		self.owner = owner
 		self.report_window = None
+		#self.setStyleSheet('background-color: rgb(1,121,222)')
 
 		self.add_items()
 
@@ -373,7 +379,7 @@ class ConfigMenu(QtGui.QMenu):
 	def show_shell(self, *x):
 		self.__debug('')
 		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent.parent())
+		qshot.qt.window.internalShell(self.parent)
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -516,9 +522,10 @@ class ConfigMenu(QtGui.QMenu):
 		self.owner.resize(width, height)
 
 	def add_debug_menu(self):
-		submenu = QtGui.QMenu(self)
+		submenu = QtGui.QMenu(self.parent)
 		submenu.setTitle('Debug')
-		#submenu.setIcon()
+		submenu.setTearOffEnabled(True)
+
 		self.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Show Shell',
 		               self.show_shell,
@@ -539,9 +546,19 @@ class ConfigMenu(QtGui.QMenu):
 
 		submenu.addSeparator()
 
-		qth.makeAction(submenu, 'Show Database Queries',
-		               lambda x: self.signal_show_database_queries.emit(),
-		               qicons.icons.database)
+		def make_shit_happen():
+			from qshot.sql.model import Shot
+			shot = Shot(code=[1,2,3])
+			shot.add_to_session()
+			shot.commit()
+
+		qth.makeAction(submenu, 'Create Database Error',
+		               lambda *x: make_shit_happen(),
+		               qicons.icons.exclamation_red)
+
+##		qth.makeAction(submenu, 'Show Database Queries',
+##		               lambda x: self.signal_show_database_queries.emit(),
+##		               qicons.icons.database)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: self.show_database_connections.emit(),
@@ -586,7 +603,16 @@ def restart_command(menu):
 	menu.owner.config_global.save()
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
-	sys.exit()
+	sys.exit(0)
+
+def restart(window):
+	try:
+		window.config_global.save()
+	except:
+		pass
+	pyfile = qshot.ROOT + "/MAIN.pyw"
+	os.startfile(pyfile)
+	sys.exit(0)
 
 def setup_restart_button(pyfile):
 	button = QtGui.QPushButton()
@@ -692,6 +718,115 @@ def show_database_queries(parent):
 	parent.DB_QUERIES_WIDGET = db_widget
 	return db_widget
 
+def test_database_connection(parent):
+	from qshot.sql.helpers import execute
+	try:
+		execute('SHOW PROCESSLIST', scoped_session=True)
+		return True
+	except Exception as err:
+		show_database_error(parent, 'connection', err)
+		return False
+##		import qshot.qt.window as qtwin
+##		win = qtwin.MessageDialog(parent, 'Database Error',
+##	        ('Could not connect to the database. This may be caused by a network error, '
+##	         'or because the database is being restarted. Please wait a little, then try '
+##	         'again. If the problem continues for more than 5 minutes, please alert Jo and Alecxander'),
+##		    message2='',
+##	        showCancel = False)
+##		win.show()
+##		win.buttonClicked.connect(lambda *x: sys.exit(0))
+
+
+def show_database_error(parent, what, err, message=''):
+	_LOG('show_database_error')
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	try:
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+	except:
+		trace = []
+	import qshot.qt.window as qtwin
+
+	if what=='commit':
+		message = message or ('A database error has ocurred, or Qshot lost '
+		                      'connection to the database If you were editing '
+		                      'data, this has probably not been saved.')
+		#ok,yes,cancel,restart = False,True,True,True
+	if what=='connection':
+		message = ('Could not connect to the database. This may be caused by a '
+		           'network error, or because the database is being restarted. \n\n'
+		           'Please wait a little, then try again - you probably don\'t '
+		           'need to restart Qshot. \n\n'
+		           'If the problem continues  for more than 5 minutes - even '
+		           'after restarting Qshot -  please alert Jo and Alexander')
+	win = qtwin.MessageDialog(parent,
+	                          title='Database Error',
+	                          message = message,
+	                          #message2 = ['','Do you want to restart Qshot'][what=='c
+	                          text = 'Original error message:\n' + '\n'.join(trace),
+	                          exitOnClose = what=='connection')
+	win.show()
+	def onButtonClicked(what):
+		if what=='OK':
+			restart(parent)
+	win.buttonClicked.connect(onButtonClicked)
+
+def show_database_error(parent, what, err, message=''):
+	_LOG('show_database_error')
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	try:
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+	except:
+		trace = []
+	import qshot.qt.window as qtwin
+
+	if what=='commit':
+		message = message or ('A database error has ocurred, or Qshot lost '
+		                      'connection to the database If you were editing '
+		                      'data, this has probably not been saved.')
+		#ok,yes,cancel,restart = False,True,True,True
+	if what=='connection':
+		message = ('Could not connect to the database. This may be caused by a '
+		           'network error, or because the database is being restarted. \n\n'
+		           'Please wait a little, then try again - you probably don\'t '
+		           'need to restart Qshot. \n\n'
+		           'If the problem continues  for more than 5 minutes - even '
+		           'after restarting Qshot -  please alert Jo and Alexander')
+	win = qtwin.MessageDialog(parent,
+	                          title='Database Error',
+	                          message = message,
+	                          #message2 = ['','Do you want to restart Qshot'][what=='c
+	                          text = 'Original error message:\n' + '\n'.join(trace),
+	                          exitOnClose = what=='connection')
+	win.show()
+	def onButtonClicked(what):
+		if what=='OK':
+			restart(parent)
+	win.buttonClicked.connect(onButtonClicked)
+
+
+def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
+	_LOG('show_stacktrace')
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	from qlib.error_handling import stacktrace
+	trace = stacktrace(err)
+	print '\n'.join(trace)
+
+	import qshot.qt.window as qtwin
+	win = qtwin.MessageDialog(parent,
+                 title='Python Error',
+	             message = 'An error has ocurred. Please email the message below to jo@qvisten.no',
+                 text='\n'.join(trace),
+	             message2 = message2,
+	             showDetails=True)
+	win.show()
+
 
 def show_about_qshot(parent):
 	message = qshot.get_environment()
@@ -701,50 +836,6 @@ def show_about_qshot(parent):
 	dialog.resize(1000, 646)
 	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
 	dialog.show()
-
-
-def show_stacktrace(parent, err):
-	_LOG('show_stacktrace')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qlib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	from qshot.qgrid._dependencies.window2 import Dialog
-
-	win = Dialog(parent,
-                 title='Python Error',
-                 text='\n'.join(trace),
-                 buttons=False,
-                 width=620, height=400, font='courier',
-                 horizontalLayout=False)
-	win.layout.insertWidget(0,
-            QtGui.QLabel(("An error has ocurred.\n"
-                          "Please email the message below to jo@qvisten.no and restart qShot.\n")))
-	win.show()
-
-
-def show_database_error(parent, err):
-	_LOG('show_database_error')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qlib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	from qshot.qgrid._dependencies.window2 import Dialog
-
-	win = Dialog(parent,
-	             title='Database Error',
-	             text='\n'.join(trace),
-	             buttons=False,
-	             width=400, height=200, font='courier',
-	             horizontalLayout=False)
-	win.layout.insertWidget(0,
-		            QtGui.QLabel(("A database error has ocurred. Please wait a few seconds and try again.\n"
-		                          "If the problem persists, email the message below to jo@qvisten.no and restart qShot.\n")))
-	win.show()
 
 
 class Message(QtGui.QDialog):

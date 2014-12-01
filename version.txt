@@ -1,7 +1,44 @@
-2.3.4e
-Solan only - November 15
+2.3.5
+November 24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+
+================================================================================
+
+2.3.5 - November 21
+* Rearranged Solan Shot/Take context menus; added Nuke commands
+* Show database connect error on startup
+* sql.model error_callback() - sends errors back to qt gui
+* sql.model connection pooling
+* Reselect rows correcly after sorting - model emits beforeSort, afterSort
+* Show db commit error dialog
+* Save/restore grid selection
+* Select matching shots when doing Jump to Shotlist
+* Step3 column; sorts correctly when grouped
+* Added block & focus to sequence tasks
+* Separate function for Solan shot columns; dont show with Knutsen
+* Shot columns tooltips
+* Fixed stupid sequence_id bug in scan_versions (frode)
+* Play Sim when playback step is Date
+* Upgraded SqlAlchemy to 0.9.7
+* Ensure we use *our* version of SqlAlchemy
+* Task page fetch less shot columns
+* Shot text query dont use Solan breakdown columns
+* Ugly hacks to export Solan quicktimes with Version frame numbers and no v001
+  in output filename
+* Moved select_rows_by_id() to viewManager
+* Sidebar.clear()
+* Pass version data to MovieDrop
+* Deprecated signal_database_error
+* Scan versions also searches for cleanup versions
+* qt MessageDialog class
+* Import correct SqlAlchemy version
+* Fixed fit/resize buttons in ImageViewer
+* Show comp Quicktimes in SHot details if they exist
+
+
+
+--------------------------------------------------------------------------------
 
 2.3.4e - November 19
 * Fixed Solan qread loading of planned takes
@@ -105,7 +142,7 @@ step_status_config  - Added Conform Error editorial status
 take_menu           - move_to_server()
 dragon.scan_scene   - extract cut in/out; broken
 
-================================================================================
+--------------------------------------------------------------------------------
 
 2.3.2c - Solan only - Oct 30
 Auto set week number when shot starts shooting
@@ -122,7 +159,7 @@ Fixed single frame audio bug in Rv
 * Added BeyondCompare to Take menu
 * Show file size on Version page
 
-================================================================================
+--------------------------------------------------------------------------------
 
 2.3.1 - Solan only - Oct 15, 2014
 
@@ -166,6 +203,8 @@ Fixed single frame audio bug in Rv
   * Added solan_set_master() to sql.maintenance
   * Almost fixed OpenAlea framePlayWidget
 
+--------------------------------------------------------------------------------
+
 2.3 knutsen final - Oct 15, 2014
   * Nuke refactoring
     -Cleaning
@@ -201,6 +240,8 @@ Fixed single frame audio bug in Rv
   * Note test
   * Define sql events exclusion on columns
 
+--------------------------------------------------------------------------------
+
 2.3 beta - Sep 25, 2014
   * Whole conversion pipeline works (first pass)
   * Playback with handles; playback whole range
@@ -222,6 +263,8 @@ Fixed single frame audio bug in Rv
   * api.find take linked as argument
   * Quick junp commands - from task to shotlist, Versions to shotlist
   * Filter boxes blue when active
+
+--------------------------------------------------------------------------------
 
 2.2.9 - Sep 2013
   FEATURES
@@ -273,7 +316,7 @@ Fixed single frame audio bug in Rv
     * Thumbnails/filmstrip rotate
     * Make cells NOT copyable option (not tested much)
 
-
+--------------------------------------------------------------------------------
 
 2.2.8b
 

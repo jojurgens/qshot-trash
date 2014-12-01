@@ -14,7 +14,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 #if 'qshot-dev' in __file__:from PyQt4 import QtGui,QtCore # wing code completion
 
@@ -30,19 +30,19 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 
-import qshot.loggers
+import qshot.loggers as loggers
 import qshot.config as CONFIG
-_LOGNAME = qshot.loggers.get_logname(__file__)
+_LOGNAME = loggers.get_logname(__file__)
 
 
 # Shot
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
+	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
@@ -71,9 +71,6 @@ class SideBar(sidebar.SideBar):
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
 		if len(box_order) != len(boxes):
 			box_order = boxes.keys()
-##		for box in boxes.keys():
-##			if box not in box_order:
-##				box_order.insert(0, box)
 
 		for code in box_order:
 			if code in boxes:
@@ -84,9 +81,14 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 
-		if self.config_page['project']['code'] == 'solan2':
-			quickfilters = self.boxes['quickfilters'].get_saved_settings()
-			quickfilters
+		if 'quickfilters' in self.boxes:
+			quickf = self.boxes['quickfilters']
+			status = quickf.get_saved_settings().get('status')
+			if status:
+				self.boxes['quickfilters'].apply_settings()
+				self.boxes['tasks'].set_values('shoot', None, status)
+
+
 
 ##	def get_saved_settings(self):
 ##		settings = super(SideBar, self).get_saved_settings()
@@ -94,6 +96,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
+		tm = time.time()
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
@@ -135,6 +138,7 @@ class SideBar(sidebar.SideBar):
 		if code in ('quickfilters', 'sm_misc', 'sm_shoot_more', 'sm_vfx'):
 			box.signal_box2_changed.connect(
 				lambda x: self._emit_filters_changed())
+		loggers.time_build(tm, '   Sidebar added box '+code)
 
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
@@ -144,16 +148,6 @@ class SideBar(sidebar.SideBar):
 			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
-
-##	def magickLINKSclickeddd(self, url):
-##		self.boxes['seqlist'].content.clearSelection()
-##		self.boxes['sm_misc'].clear_selection(blockSignals=True)
-##		self.boxes['sm_vfx'].clear_selection(blockSignals=True)
-##		self.boxes['tasks'].content.clear_selection(blockSignals=True)
-##
-##		self.SOLAN_QUCKLINK_HACK = url if url != 'clear' else None
-##		if url!='date_search':
-##			self._emit_filters_changed()
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.boxes['tasks'].set_values('shoot', None, status)
@@ -280,7 +274,7 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_SeqList(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 	#signal_box2_is_dirty = QtCore.Signal(bool)
 
 	def build(self):
@@ -381,7 +375,7 @@ class Box_Solan(sidebar_box2.Box):
 
 
 class Box_SolanShoot(Box_Solan):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 
 	def build(self):
 		self.__debug('')
@@ -391,8 +385,7 @@ class Box_SolanShoot(Box_Solan):
 		weeks.append('666')
 		for code, label, data in [
 		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   weeks),
-		    ('comp_week',   'Comp Week',    weeks),
+		    ('shoot_week',  'Week',         weeks),
 		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
@@ -445,7 +438,7 @@ class Box_SolanShoot(Box_Solan):
 
 
 class Box_SolanMisc(Box_Solan):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 
 	def build(self):
 		self.__debug('')
@@ -516,16 +509,6 @@ class Box_SolanMisc(Box_Solan):
 		row.label.setMinimumWidth(50)
 		row.label.setMaximumWidth(50)
 
-##		if os.getenv('USERNAME') in ('carl','hugo'):
-##			self.mainLayout.addWidget(Separator())
-##			for code, label, data in [
-##			    ('sm_breakdown_status',
-##			                     'Breakdown',   ['same', 'reject', 'missing']),
-##			    ('sm_anm_source','Animatic',    ['2', '3', '4'])]:
-##				combo = self._build_comboBox(data)
-##				setattr(self, 'f_'+code, combo)
-##				self._add_label_widget_pair(label, combo)
-
 
 	def get_filters(self, ID=None):
 		from qshot.qt.qthelpers import getValue
@@ -537,11 +520,6 @@ class Box_SolanMisc(Box_Solan):
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)]
 		}
-##		if os.getenv('USERNAME') in ('carl','hugo'):
-##			values.update({
-##			    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
-##			    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
-##			})
 
 		entries = []
 		url = []
@@ -598,7 +576,7 @@ class Box_SolanMisc(Box_Solan):
 
 
 class Box_SolanVfx(sidebar_box2.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
 	def build(self):
 		self.__debug('')
 		super(Box_SolanVfx, self).build()
@@ -682,7 +660,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 class Box_VersionFilters(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
 	def build(self):
 		self.__debug('')
 		super(Box_VersionFilters, self).build()
@@ -695,7 +673,7 @@ class Box_VersionFilters(sidebar.Box):
 
 
 class Box_TakeFilters(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
 	def build(self):
 		super(Box_TakeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_takes_ui as v_ui
@@ -707,7 +685,7 @@ class Box_TakeFilters(sidebar.Box):
 
 
 class Box_QubeFilters(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
+	__debug = loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
 	def build(self):
 		super(Box_QubeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_qube_ui as v_ui
@@ -748,10 +726,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
-##		self.entitylist_selection_changed.connect(self._on_selection_changed)
-
-##	def _on_selection_changed(self, selection):
-##		self.signal_box2_is_dirty.emit(len(selection)>0)
 
 	def fill(self, sequences):
 		self.clear()
@@ -779,7 +753,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 		select = self.get_previously_selected()
 		if select:
 			self.select_items([x['code'] for x in select])
-			self._shit_has_been_selected_hack = True
 
 	def select_items(self, seqnames, blockSignals=True):
 		if blockSignals:
@@ -917,14 +890,14 @@ class SolanQuickLinks(sidebar_box2.Box):
 			b = self.status_ip = QtGui.QPushButton(' Shooting ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
+			b.clicked.connect(lambda *x: self._on_status_buttons_clicked()) # _on_status_changed
 			b.setIcon(qicons2.shotgun.ip.getQIcon())
 			firstRow.addWidget(b)
 
 			b = self.status_apr_fin = QtGui.QPushButton(' Apr/Fin ')
 			#b.setEnabled(False)
 			b.setCheckable(True)
-			b.clicked.connect(self._on_status_buttons_clicked) # _on_status_changed
+			b.clicked.connect(lambda *x: self._on_status_buttons_clicked()) # _on_status_changed
 			b.setIcon(qicons2.qshot.sg_task.getQIcon())
 			firstRow.addWidget(b)
 			for b in (self.status_ip, self.status_apr_fin):
@@ -957,13 +930,15 @@ class SolanQuickLinks(sidebar_box2.Box):
 			firstRow.addWidget(cb)
 			cb.setStyleSheet(CHECKBOX)
 
-	def _on_status_buttons_clicked(self, *x):
+
+	def _on_status_buttons_clicked(self, blockSignals=False):
 		self.status = []
 		if self.status_ip.isChecked():
 			self.status.extend(['ip','hld'])
 		if self.status_apr_fin.isChecked():
 			self.status.extend(['apr','fin'])
-		self.signal_change_task_status.emit(self.status, False)
+		if not blockSignals:
+			self.signal_change_task_status.emit(self.status, False)
 
 	#def _set_taskfilters(self, what):
 
@@ -1102,7 +1077,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				filters['status'] = self.status
 
 			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGETNAMEX, filters)
+			qsettings.setValue('widgets///solan_quickLinks', filters)
 
 		if 'qshot-dev' in __file__:
 			do_it()
@@ -1115,13 +1090,26 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 	def get_saved_settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+		return qsettings.value('widgets///solan_quickLinks', {})
 
 
 	def apply_settings(self):
+		# This is called from sidebar after everything has been built, since we
+		# need the taskfilters box to exist
 		def do_it():
 			settings = self.get_saved_settings()
-			settings
+			status = settings.get('status') or []
+			if 'ip' in status:
+				self.status_ip.blockSignals(True)
+				self.status_ip.setChecked(True)
+				self.status_ip.blockSignals(False)
+			if 'fin' in status:
+				self.status_apr_fin.blockSignals(True)
+				self.status_apr_fin.setChecked(True)
+				self.status_apr_fin.blockSignals(False)
+			if status:
+				self._on_status_buttons_clicked(True)
+
 
 		if 'qshot-dev' in __file__:
 			do_it()

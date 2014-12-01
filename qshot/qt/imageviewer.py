@@ -171,8 +171,7 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
 
 	def mousePressEvent(self, event):
-		self.MouSEpreSSpoSSS = event.pos()
-		self.KUKEN = self.mapToScene(self.MouSEpreSSpoSSS)
+		self._mousePressPos = self.mapToScene(event.pos())
 
 		if event.button()==Qt.RightButton:
 			self.mousePressPos = event.pos().x()
@@ -562,7 +561,7 @@ class ImageViewer(QtGui.QFrame):
 		"""Change zoom to show image at actual size.
 
 		(image pixel is equal to screen pixel)"""
-		self.scaleImage(1.0, combine=False)
+		self.scaleImage(1.0, combine=False, anchorToMouse=False)
 
 	@QtCore.pyqtSlot()
 	def fitToWindow(self, force=False):
@@ -608,7 +607,7 @@ class ImageViewer(QtGui.QFrame):
 
 		:param float notches: Mouse wheel notches"""
 		#prinxt ('_zoomFactorDelta/notches:', self._zoomFactorDelta, notches, self._zoomFactorDelta ** notches)
-		self.scaleImage(self._zoomFactorDelta ** notches)
+		self.scaleImage(self._zoomFactorDelta ** notches, anchorToMouse=True)
 
 	def closeEvent(self, event):
 		"""Overriden in order to disconnect scrollbar signals before
@@ -623,7 +622,7 @@ class ImageViewer(QtGui.QFrame):
 
 	# ------------------------------------------------------------------
 
-	def scaleImage(self, factor, combine=True, zoomingIn=False):
+	def scaleImage(self, factor, combine=True, zoomingIn=False, anchorToMouse=False):
 		"""Scale image by factor.
 
 		:param float factor: either new :attr:`zoomFactor` or amount to scale
@@ -631,31 +630,31 @@ class ImageViewer(QtGui.QFrame):
 
 		:param bool combine: if ``True`` scales the current
 		                     :attr:`zoomFactor` by factor.  Otherwise
-		                     just sets :attr:`zoomFactor` to factor"""
+		                     just sets :attr:`zoomFactor` to factor
+
+		:param bool anchorToMouse: ``True`` when zooming is done by dragging
+		                    across the mouse cursor across the image"""
 		#print('scaleImage', factor)
 		if not self._pixmapItem.pixmap():
 			return
 		self.SCALED = True
 
-		ANKOR = True
-		if ANKOR:
-			#Remove possible Anchors
-			self._view.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
-			self._view.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
+		#Remove possible Anchors
+		self._view.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
+		self._view.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
 
-			#Get Scene Pos when mouse was clicked
-			target_viewport_pos = self._view.KUKEN#= self._view.mapToScene(self._view.MouSEpreSSpoSSS)
-	##		#Translate Scene
+		if anchorToMouse:
+			# Get Scene Pos when mouse was clicked
+			target_viewport_pos = self._view._mousePressPos#= self._view.mapToScene(self._view.MouSEpreSSpoSSS)
+			#Translate Scene
 			self._view.translate(target_viewport_pos.x(),target_viewport_pos.y())
-		else:
-			self._view.centerOn(self._view.KUKEN)
 
 		if combine:
 			self.zoomFactor = self.zoomFactor * factor
 		else:
 			self.zoomFactor = factor
 		self._view.checkTransformChanged()
-		if ANKOR:
+		if anchorToMouse:
 	##		# Translate back
 			self._view.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
 			print (-target_viewport_pos.x(),-target_viewport_pos.y())

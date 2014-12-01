@@ -35,8 +35,8 @@ del(_version)
 __packagename__ = 'qShot'
 __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.3.4e'
-__api_version__ = 2.33
+__doc_version__ = '2.3.5'
+__api_version__ = 2.34
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ('qshot', '2.3.1b')
@@ -65,7 +65,7 @@ ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
 PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
-_sys.path.insert(1, ROOT_EXTERNAL + '/sqlalchemy')
+_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
 del(opd)
 
@@ -196,6 +196,7 @@ def get_environment():
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
+	           '\nSqlAlchemy {sqlalchemy_version}\n'
 	           'Python {python_version}\n\n'
 	           '{qshot_path}\n'
 	           '{pyqt_path}\n'
@@ -207,6 +208,7 @@ def get_environment():
 	        .format(qshot_version_string = version1,
 	                qscripts_version = __qscripts_version__,
 	                qshot_version_details = version2,
+	                sqlalchemy_version = sqlalchemy.__version__,
 	                pysideqt_version = qshot.qt.__version__[0],
 	                qt_version = qshot.qt.__version__[1],
 	                python_version = _sys.version,
@@ -303,3 +305,4 @@ if __name__=='__main__':
 ####	print qshot.LoggedInUser.name
 ####	print qshot.LoggedInUser.user
 
+DEBUG = {}

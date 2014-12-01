@@ -53,11 +53,15 @@ if __name__=='__main__':
 
 	if 'set_seq_tasks' in what:
 		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
-		TASKS = set_seq_tasks.find_tasks('knutsen')
-		set_seq_tasks.do_the_shit(TASKS)
+		print 'Imported module',set_seq_tasks
+		set_seq_tasks.run()
 
 	if 'set_solan_animator_dop' in what:
 		maint.set_solan_animator_dop()
+
+	if 'set_shoot_dates' in what:
+		import qshot.apps.sm_footage.set_shoot_dates as dates
+		dates.main()
 
 	print 'Ran %s in %s seconds' % (what[0], round(time.time()-tm, 3))
 

@@ -3,6 +3,7 @@
 import time
 import datetime as dt
 import qshot
+import qshot.config
 from qshot.sql import whore
 from qshot.config import ArgumentError
 import qshot.lib.helpers as h
@@ -14,6 +15,7 @@ from qshot.lib.error_handling import ERROR
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
+EXCEPTION_CALLBACK = None # shitty hacking
 ##if sq.__version__.startswith('0.7'):
 ##	version = float(sq.__version__[2:])
 ##	if version < 7.5:
@@ -55,6 +57,7 @@ _LOG = qshot.loggers.register_logger(_LOGNAME)
 class Base(object):
 	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
 	_SESSION = []
+	EXCEPTION_CALLBACK = None
 
 	id = sq.Column(sq.Integer, primary_key=True,
 				   doc='The record\'s primary key',
@@ -230,6 +233,59 @@ class Base(object):
 			return data
 
 		return data
+	"""
+	https://github.com/silenius/sautils/blob/master/serializers.py
+
+	def dict(self, encoder=BaseEncoder(), **kwargs):
+		data = {}
+
+		include_columns = kwargs.get('include_columns')
+		exclude_columns = kwargs.get('exclude_columns')
+
+		include_relations = kwargs.get('include_relations')
+		exclude_relations = kwargs.get('exclude_relations')
+
+		if exclude_columns is None and include_columns is None:
+			raise ValueError('You must specify either include_colums or '
+						     'exclude_columns')
+
+		if exclude_relations is None and include_relations is None:
+			raise ValueError('You must specify either include_relations or '
+						     'exclude_relations')
+
+		# Iterate on all MapperProperty objects.
+		# A mapped column is represented as an instance of ColumnProperty and a
+		# relationship() is represented as an instance of RelationshipProperty.
+		for prop in self.mapper.iterate_properties:
+			# An object attribute that corresponds to a table column
+			# Public constructor is the orm.column_property() function.
+			if isinstance(prop, orm.properties.ColumnProperty) and\
+			   ((include_columns is True or (not include_columns in (None, False) and prop.key in include_columns)) or\
+				(include_columns is None and (exclude_columns is not None and prop.key not in exclude_columns))):
+				data[prop.key] = encoder(getattr(self.obj, prop.key))
+
+			# An object property that holds a single item or list of items that
+			# correspond to a related database table.
+			elif isinstance(prop, orm.properties.RelationshipProperty) and\
+				 ((include_relations is True or (not include_relations in (None, False) and prop.key in include_relations)) or\
+				  (include_relations is None and (exclude_relations is not None and prop.key not in exclude_relations))):
+				obj = getattr(self.obj, prop.key)
+
+				# A many-to-many relationship (secondary=)
+				if isinstance(obj, orm.collections.InstrumentedList):
+					data[prop.key] = [self.__class__(i).dict(encoder,
+										                     include_columns=True,
+										                     include_relations=False) for i in obj]
+				elif isinstance(obj, orm.dynamic.AppenderMixin):
+					# TODO
+					pass
+				elif isinstance(obj, orm.dynamic.AppenderQuery):
+					# TODO
+					pass
+				elif obj is not None:
+					data[prop.key] = self.__class__(obj).dict(encoder,
+										                      include_columns=True, include_relations=False)
+	"""
 
 	# ---------------------------------------------
 	#@ classproperty
@@ -253,43 +309,45 @@ class Base(object):
 
 	session = _ClassProperty(_get_session,None)
 
-
-
 	@classmethod
 	def scoped_session(cls):
 		import qshot.sql.session
 		session = qshot.sql.session(scoped=True)
 		return session
+
 	# ---------------------------------------------
 
-##	"""
-##	@classmethod
-##	def commit(cls):
-##		'''Shortcut to session.commit'''
-##		try:
-##			cls.session.commit()
-##		except Exception as err:
-##			if config.HANDLE_ERRORS:
-##				ERROR(err)#, message='Sql query error:\n'+statement_str)
-##			else:
-##				raise(err)
-##
-##	#_ADDED_HACK = []
-##	def add_to_session(self):
-##		#self._ADDED_HACK.append(self)
-##		try:
-##			self.session.commit()
-##		except Exception as err:
-##			if config.HANDLE_ERRORS:
-##				ERROR(err)
-##			else:
-##				raise(err)
-##
-##	"""
 	@classmethod
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
-		cls.session.commit()
+		import qshot.config
+		if qshot.config.SESSION_ERROR_CALLBACK:
+			try:
+				cls.session.commit()
+			except Exception as err:
+				if EXCEPTION_CALLBACK is not None:
+					EXCEPTION_CALLBACK('commit', err)
+##					cls._SESSION[0].rollback() # probably does no good
+##					cls._SESSION[0].expire_all() # probably does no good
+##					cls._SESSION[0].FUCKER = 'old'
+##
+##					SESSIONS = {'bound': id(cls._SESSION[0]),
+##					            'old': id(qshot.sql.session.SESSION)}
+##
+##
+##
+##					import qshot.sql.session
+##					qshot.sql.session.replace_session()
+##					cls._SESSION[0] = qshot.sql.session.SESSION
+##
+##					SESSIONS.update({'bound2': id(cls._SESSION[0]),
+##					                 'bound2b': id(cls.session),
+##					                 'new': id(qshot.sql.session.SESSION)})
+##					SESSIONS
+				else:
+					raise err
+		else:
+			cls.session.commit()
 
 
 	def add_to_session(self):
@@ -331,7 +389,7 @@ class Base(object):
 			This is currently the default, but should be changed to optional.
 			"""
 			tm = time.time()
-			cls._SESSION[0].commit()
+			cls.commit()
 
 			if time.time()-tm > 1:
 				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)

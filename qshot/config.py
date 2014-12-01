@@ -3,6 +3,10 @@ import socket as _socket
 from configg.gui import look
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
+SESSION_ERROR_CALLBACK = True
+CONNECTION_POOLING = True
+SESSION_EVENTS = True
+
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
 
@@ -48,6 +52,10 @@ GUI_TIPS = 'qshot-dev' in __file__
 COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
+
+SESSION_ERROR_CALLBACK = True
+CONNECTION_POOLING = True
+SESSION_EVENTS = True
 
 # refactor 2.4
 FANCY_EXECUTE = False

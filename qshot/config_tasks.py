@@ -60,6 +60,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.edit_error
 		elif code=='conform_error':
 			self.icon = _qicons2.qshot.conform_error
+		elif code=='conform_error_fixed':
+			self.icon = _qicons2.qshot.conform_error_fixed
 		elif code in ('cleanup',):
 			self.icon = _qicons2.qshot.processing
 		else:
@@ -251,7 +253,11 @@ class Steps3(Steps):
 		self['Take'] = odict()
 
 		for entity_type in ('Asset', 'Sequence', 'Shot', 'Take'):
-			for i, code in enumerate(CONFIG.tasks['all']['steps'][entity_type]):
+			# Set the sort order on all steps, so that they'll sort chronologically.
+			# # this depends on how they're listed in CONFIG.tasks['all']['steps']['Shot'] etc
+			# Todo: How to handle project specific steps
+			steps = CONFIG.tasks['all']['steps'][entity_type]
+			for i, code in enumerate(steps):
 				step = Step(code)
 				step.used_in = entity_type
 				step.weight = i

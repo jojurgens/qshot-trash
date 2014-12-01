@@ -9,7 +9,7 @@ SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence
 def find_tasks(projectname='knutsen'):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
-	                           .filter(#Sequence.code=='q002.0',
+	                           .filter(#Sequence.code=='q027.0',
 	                                   Sequence.projectname==projectname)
 
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
@@ -50,48 +50,78 @@ def find_tasks(projectname='knutsen'):
 
 CHANGES = {}
 def do_the_shit(TASKS, commit=False):
-	for seq in TASKS.values():
-		for step_code, step in seq.items():
-			# sort statuses within step entry by status weight
-			status_count, status_sorted, lowest_step = status_shit(step)
+	import qshot.lib.prettytable as pretty
+	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
+	for seqtasks_all in TASKS.values():
+		for step_code, stepdata in seqtasks_all.items():
+			# sort statuses within stepdata entry by status weight
+			# (step_code=='focus' and step['_seq'].code=='q086.0')
+			status_count, status_sorted, lowest_step = status_shit(stepdata)
 
-			due, start = start_due_shit(step, status_count)
+			due, start = start_due_shit(stepdata, status_count)
 
 ##			entry = {
 ##				'status_count': status_sorted,
 ##				'lowest_step':  lowest_step,
 ##			    'start':        start,
 ##			    'due':          due,
-##				'users':        sorted(set([x for x in step['users'] if x]))
+##				'users':        sorted(set([x for x in stepdata['users'] if x]))
 ##			}
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
-			seqtask = [t for t in step['_seq'].tasks if t.step==step_code]
+			seqtask = [t for t in stepdata['_seq'].tasks if t.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
 				continue
+			usernames = []
+
+			# solan hack - put the cinematograpohers at the end of shoot task users
+			morten, janne = False, False
+			usernamess = []
+			for x in [x for x in stepdata['users'] if x]:
+				usernamess.extend(x.split(','))
+			usernames = []
+			for usr in usernamess:
+				usr = usr.strip()
+				if usr=='None':
+					continue
+				if usr.lower()=='morten.s':
+					morten = True
+				elif usr.lower()=='janne':
+					janne = True
+				else:
+					usernames.append(usr)
+			usernames = ', '.join(sorted(set(usernames)))
+			if morten and janne:
+				usernames += ' - Morten, Janne'
+			elif morten:
+				usernames += ' - Morten'
+			elif janne:
+				usernames += ' - Janne'
 
 			values = dict(
-			    usernames  = ', '.join(sorted(set([x for x in step['users'] if x]))),
+			    usernames  = usernames,
 			    start_date = start[0],
 			    due_date   = due[0],
 			    status     = lowest_step,
 			    _metadata  = str(status_sorted),
-			    bid_days   = step['_bid_days'],
-			    duration   = step['_duration'],
+			    bid_days   = stepdata['_bid_days'],
+			    duration   = stepdata['_duration'],
 			)
-
 			changelist_entry = {}
 			for k, new_value in values.items():
 				old_value = getattr(seqtask, k)
-				print seqtask.code, k, old_value==new_value, old_value, new_value
+				if k in ['status', 'usernames']:
+					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
 				if old_value != new_value:
 					setattr(seqtask, k, new_value)
 					changelist_entry[k] = (old_value, new_value)
 
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+
+	print(table)
 
 	if commit:
 		Sequence.commit()
@@ -157,72 +187,77 @@ def status_shit(step):
 ##		elif lowest_step=='rdy' and len(status_sorted)>1:
 ##			lowest_step = status_sorted[2][0]
 
-
-# The LOWEST status on any shot/step decides what the seq/step status is
-# Note: This assumes that all tasks have status set. If some tasks don't
-# have status, this may result in the sequence task being set to Not Ready
-lowest_step = ''
-all_statuses = sorted(set([st[0] for st in status_sorted]))
-if all_statuses == ['fin','omt']:
-	# If all shots are Final or Omited, use Final
-	lowest_step = 'fin'
-elif all_statuses == ['fin']:
-	# All done
-	lowest_step = 'fin'
-elif all([st[0] == 'omt' for st in status_sorted]):
-	# All statuses are Omit
-	lowest_step = 'omt'
-else:
-	# Statuses: All statuses on tasks with given step on shots in sequence.
-	# this excludes Omit and Final; we only set those if ALL tasks have that
-	statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
-	if len(statuses)==1:
-		# All statuses are the same, so use that, no matter what it is
-		lowest_step = statuses[0]
-	elif 'rev' in statuses:
-		# Whenever any shot in sequence is awaiting approval,
-		# the entire seq/step counts as To Approval
-		lowest_step = 'rev'
-	elif statuses == ['tchk','tfix']:
-		lowest_step = 'tfix'
-	elif statuses==['rdy','wtg']:
-		# All statuses are Ready OR Not Ready; set it to Ready
-		lowest_step = 'rdy'
-	else:
-		# In all other cases, just set it to In Progress
+	# The LOWEST status on any shot/step decides what the seq/step status is
+	# Note: This assumes that all tasks have status set. If some tasks don't
+	# have status, this may result in the sequence task being set to Not Ready
+	lowest_step = ''
+	all_statuses = sorted(set([st[0] for st in status_sorted]))
+	if all_statuses == ['fin','omt']:
+		# If all shots are Final or Omited, use Final
+		lowest_step = 'fin'
+	elif all_statuses in (['fin'],
+	                      ['fin', 'rdy', 'wtg'],
+	                      ['fin', 'wtg'],
+	                      ['fin','rdy']):
 		lowest_step = 'ip'
+	elif all([st[0] == 'omt' for st in status_sorted]):
+		# All statuses are Omit
+		lowest_step = 'omt'
+	else:
+		# Statuses: All statuses on tasks with given step on shots in sequence.
+		# this excludes Omit and Final; we only set those if ALL tasks have that
+		statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
+		if len(statuses)==1:
+			# All statuses are the same, so use that, no matter what it is
+			lowest_step = statuses[0]
+		elif 'rev' in statuses:
+			# Whenever any shot in sequence is awaiting approval,
+			# the entire seq/step counts as To Approval
+			lowest_step = 'rev'
+		elif statuses == ['tchk','tfix']:
+			lowest_step = 'tfix'
+		elif statuses==['rdy','wtg']:
+			# All statuses are Ready OR Not Ready; set it to Ready
+			lowest_step = 'rdy'
+		else:
+			# In all other cases, just set it to In Progress
+			lowest_step = 'ip'
 
-##	elif sorted(statuses)==['apr','fin', 'rev']:
-##		# All statuses are To Approval or Approved OR wtg; set it to rdy
-##		# Todo: What about TechCheck/TechFix?
-##		lowest_step = 'rev'
+	##	elif sorted(statuses)==['apr','fin', 'rev']:
+	##		# All statuses are To Approval or Approved OR wtg; set it to rdy
+	##		# Todo: What about TechCheck/TechFix?
+	##		lowest_step = 'rev'
 
-##			for stat in status_sorted:
-##				if not lowest_step and st[0] not in ('wtg','rdy','omt'):
-##					lowest_step = st[0]
-##			if not lowest_step:
-##				lowest_step = status_sorted[0][0]
+	##			for stat in status_sorted:
+	##				if not lowest_step and st[0] not in ('wtg','rdy','omt'):
+	##					lowest_step = st[0]
+	##			if not lowest_step:
+	##				lowest_step = status_sorted[0][0]
 	return status_count, status_sorted, lowest_step
 
 
-if __name__=='__main__':
+def run(projectname):
 	import time
 	tm = time.time()
-	TASKS = find_tasks('knutsen')
+	TASKS = find_tasks(projectname)
 	do_the_shit(TASKS, commit=False)
 	if CHANGES:
 		seqcount = set([x[0].split('_')[0] for x in CHANGES])
 		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
-			              name = 'Auto update %s sequence tasks' % 'knutsen',
-			              project_id = 408,
-			              projectname = 'knutsen',
-			              text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
-			              data = CHANGES)
+		                    name = 'Auto update %s sequence tasks' % projectname,
+		                    project_id = 408,
+		                    projectname = projectname,
+		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
+		                    data = CHANGES)
 		activity.add_to_session()
 
 	Sequence.commit()
-	print 'Done', round(time.time()-tm, 3)
+	print 'FUCKING DONE DAMNIT', round(time.time()-tm, 3)
+	print __file__
 
+
+if __name__=='__main__':
+	run('solan2')
 
 
 

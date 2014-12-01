@@ -1,4 +1,4 @@
-import os, sys, time
+import os, sys, time, socket
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.loggers as loggers
@@ -69,11 +69,25 @@ else:
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
-	elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+	RANDOM_SPLASH = False
+	if RANDOM_SPLASH:
+		try:
+			from qshot import Path
+			splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
+			from random import randint
+			_splash_pix = QtGui.QPixmap(splashes[randint(0,len(splashes)-1)])
+		except:
+			if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
+				_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
+			elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
+				_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+	else:
+		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
+		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+		else:
+			_splash_pix = ''
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

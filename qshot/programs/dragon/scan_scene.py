@@ -123,7 +123,6 @@ def scan_takedir(takedata,
 		# probably local shooting folder offline
 		return
 
-
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
@@ -142,7 +141,7 @@ def scan_takedir(takedata,
 	DATA['length_real'] = len(files_fullres)
 
 	# Auto set status if it hasn't been set already
-	if TAKE.status in (None,'','wtg','rdy','Planned'):
+	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
 		if 'qshot-dev' in __file__:
@@ -224,7 +223,7 @@ def _resolve_things(takedata, vrb, st):
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
 
 	if 'model.Take' in str(type(takedata)):
-		print 'Take is already database record'
+		_log1(3, 'Take is already database record', vrb, st)
 		code = takedata.code
 		TAKE = takedata
 		takedata = takedata.extract() # hack
@@ -319,39 +318,6 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			print 'xml decode error: %s' % repr(err)
 
 
-def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
-                 start_time=0, verbosity=3, local_shoot=None, thumbnail_subprocess=False):
-	print 'scan_convertdir(**%s)' % str(locals())
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
-
-	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
-	exposure_dir = paths['exposure_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              paths['exposure_dir']+'_exr',
-	                              'resize',vrb, st)
-
-	if db_versions:
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
-		_create_thumbnail(project, TAKE, db_versions,
-		                  refresh_thumbnail = True,
-		                  thumbnail_subprocess = True,
-	                      start_time = st,
-		                  verbosity = vrb,
-		                  rotate = shot.rotate)
-	if TAKE.status in ('Shoot Done','shoot_done'):
-		TAKE.status = 'Resized'
-		TAKE.commit()
-	return TAKE
-
 def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
@@ -404,6 +370,8 @@ def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
 	exposure_dir = exposure_dir.replace('v001','v002')
 	#if '/qvisten' in exposure_dir.lower():
 	#	exposure_dir = 'N:/' + exposure_dir[10:]
+	if not exposure_dir.exists():
+		return TAKE
 	db_versions = _create_version(project, shot, TAKE, takedata,
 	                              exposure_dir,
 	                              'cleanup', vrb, st)
@@ -496,10 +464,17 @@ def very_cheap_exposure_hack(db_versions):
 				exposures.append(i+1)
 		renderpasses_string = 'X'+',X'.join(map(str, exposures))
 		if v._render_passes != renderpasses_string:
+			if renderpasses_string is None:
+				# Solan2 render passes bug 38386
+				# Damnit, some bug here. Renderpasses keep being reset to None.
+				# No idea where it happens
+				renderpasses_string
 			v._render_passes = renderpasses_string
 			changed = True
 	if changed:
 		db_versions[0].commit()
+
+
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):

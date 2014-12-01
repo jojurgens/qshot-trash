@@ -85,7 +85,7 @@ class Grid(object):
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			try:
-				self.DADDY.widget.model_sorted.emit(*x)
+				self.DADDY.widget.model_sorted.emit(*x) # does nothing
 			except:
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
@@ -161,8 +161,11 @@ class Grid(object):
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul', 'knutsen', 'solan2_animatic3',
-					                    'kutoppen', 'pelle2', 'pelle2_animatic1', 'slipphaminn'):
+				# project_config.has_tasks
+				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
+				                        'knutsen',  'solan2',
+				                        'solan2_animatic3', 'kutoppen', 'pelle2',
+				                        'pelle2_animatic1', 'slipphaminn'):
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
@@ -802,6 +805,7 @@ class Grid(object):
 
 		Used all the time by
 		  * Shot.version_latest
+		  * Task.version_latest
 		  tasks
 		'''
 		if key not in ('version_latest','tasks'):
@@ -822,10 +826,11 @@ class Grid(object):
 			if load_id and load_id != self.LOAD_ID:
 				print 'load_id mismatch 3930'
 
-			if CONFIG.VIEW_GROUPING and key=='version_latest':
+			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
 				# grouping trouble #4934
 				cell.inject(data.get(e['id'], []))
 			elif e['entity_type'] == 'Take':
+				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(e['id'], []))
 			else:
 				__current_value = row.get(key)
@@ -878,23 +883,7 @@ class Grid(object):
 		return self.CONTROLLER.views.currentView
 
 	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.__debug('maintain selection: %s'%ids)
-		if not ids:
-			self.view2().clearSelection(blockSignals=not emit_selection_changed)
-			return
-
-		indexes = []
-		view = self.view2()
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.get('id')['value']
-			if id in ids:
-				indexes.append(index)
-
-		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed)
 
 
 	def __misc(): pass

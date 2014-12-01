@@ -79,12 +79,16 @@ class QLaunch(_base):
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
 		        'Qshot 2.2.4':  [qicons.launcher.qshot,
 		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
-		        'Qshot 2.2.9':  [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
-		        'Qshot 2.3.0':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3_0\qshot\MAIN.pyw"],
-		        'Qshot 2.3.2':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3_2\qshot\MAIN.pyw"]
+##		        'Qshot 2.2.9':  [qicons.launcher.qshot,
+##		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
+##		        'Qshot 2.3.0':    [qicons.launcher.qshot,
+##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_0\qshot\MAIN.pyw"],
+##		        'Qshot 2.3.2':    [qicons.launcher.qshot,
+##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
+		        'Qshot 2.3.3':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
+		        'Qshot 2.3.4':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
@@ -105,7 +109,7 @@ class QLaunch(_base):
 
 		settings = QtCore.QSettings('qscripts', 'qtray')
 		self.versions = {
-		    'nuke': settings.value('nuke', 'Nuke 7'),
+		    'nuke': settings.value('nuke', 'Nuke 8'),
 		    'maya': settings.value('maya', 'Maya 2014'),
 		    'qshot': settings.value('qshot', 'Qshot')
 		}
@@ -174,22 +178,24 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3.2', 'Qshot 2.3.0', 'Qshot 2.2.9', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3.4', 'Qshot 2.3.3', 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot-dev').exists():
 			qshot_versions.insert(1, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):
 			if i == 1:
 				self.menu_qshot.addSeparator()
+			if version not in self.config['qshot']:
+				continue
 			icon, path = self.config['qshot'][version]
-			if version=='Qshot 2.3.2':
+			if version=='Qshot 2.3.4':
 				self.menu_qshot.addSeparator()
 			if i == 0:
-				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3.3')
+				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3.5')
 			else:
-				if version=='Qshot 2.3.0':
-					label = 'Qshot 2.3.0 (previous Knutsen version)'
-				elif version=='Qshot 2.3.2':
-					label = 'Qshot 2.3.2 (previous Solan version)'
+				if version=='Qshot 2.3.3':
+					label = 'Qshot 2.3.3 (previous version)'
+				elif version=='Qshot 2.3.4':
+					label = 'Qshot 2.3.4 (previous comper version)'
 				else:
 					label = version
 				action = qth.makeAction(self.menu_qshot, label)
