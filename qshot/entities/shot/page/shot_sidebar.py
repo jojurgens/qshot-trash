@@ -381,11 +381,12 @@ class Box_SolanShoot(Box_Solan):
 		self.__debug('')
 		super(Box_SolanShoot, self).build()
 
-		weeks = [str(i) for i in range(1, 20)]
+		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		for code, label, data in [
 		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Week',         weeks),
+		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 20)]),
+		    ('comp_week',   'Comp Week',    [str(i) for i in range(8, 20)]),
 		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
@@ -401,6 +402,7 @@ class Box_SolanShoot(Box_Solan):
 		values = {
 		    'sched_anim':   ['is',  getValue(self.f_sched_anim)],
 		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
+		    'comp_week':    ['is', getValue(self.f_comp_week)],
 		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
 		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
 		}
