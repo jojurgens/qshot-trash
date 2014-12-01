@@ -989,6 +989,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	local_purged  = sq.Column(sq.Boolean, default=False)
 	moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
+	main          = sq.Column(sq.Boolean)
 	#xml          = sq.Column(sq.VARCHAR(256))
 """
 SELECT id, projectname, CODE, local_shoot, machine, moved FROM Take WHERE local_shoot IS NULL
