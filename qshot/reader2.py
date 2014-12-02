@@ -25,7 +25,7 @@ import qshot.sql.model as m
 from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
 import qshot.config as CONFIG
-from qshot.api.project import ProjectCache
+import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
 FLUSH = False
@@ -85,8 +85,8 @@ if 1:
 
 			"""
 			if 'qshot-dev' in __file__:
-				import qshot.api.query
-				queryset = qshot.api.query.QuerySet(entity_type,
+				import qshot.a pi.query
+				queryset = qshot.a pi.query.QuerySet(entity_type,
 													project = projectname,
 													joinedload = joinedload,
 													**filters)
@@ -606,7 +606,7 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 			print 'Error: Task %s has no project and/or shot/asset' % record
 			continue
 		else:
-			projects = ProjectCache().get_project(record['project_id'])
+			projects = api_project.ProjectCache().get_project(record['project_id'])
 			record['project'] = projects
 
 		if record['link_type'] == 'Shot':

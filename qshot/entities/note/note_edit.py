@@ -250,14 +250,14 @@ class NoteEditArea(QtGui.QScrollArea):
 			data = paste.read(pickle=True)
 			debughack.append(1); DEBUG['paste_note']= locals()
 
-			import qshot.api.note as note_api
+			import qshot.api.note as api_note
 			attachments = data.pop('attachments')
 			debughack.append(2); DEBUG['paste_note']=locals()
 
 			data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
 			debughack.append(3); DEBUG['paste_note']=locals()
 
-			note = note_api.create(**data)
+			note = api_note.create(**data)
 			debughack.append(4); DEBUG['paste_note']=locals()
 
 			scratch.m.Note.commit()

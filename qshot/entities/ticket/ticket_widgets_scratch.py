@@ -124,8 +124,8 @@ def STEP_MENU_refresh(self, note):
 	#menu.show()
 
 def set_step(self, note, step):
-	import qshot.api.note as note_api
-	note_api.set_step(note, step)
+	import qshot.api.note as api_note
+	api_note.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
 
 def _set_step_button_icon(self, steps, current_step):
