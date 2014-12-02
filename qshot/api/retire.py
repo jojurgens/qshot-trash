@@ -29,7 +29,7 @@ config = {
         },
     'Take': {
         'children': ['Version'],
-        'parents': ['Project']
+        'parents': ['Project', 'Sequence']
         }
     }
 
@@ -286,23 +286,25 @@ def retire_version(rec, commit=True):
 		rec.commit()
 
 
-def retire_take(rec, commit=True):
+def retire_take(rec, commit=True, totally=True):
 	rec = resolve_entity('Take', rec)
-	retire = Retired(entity_type = rec.__tablename__,
-		          entity_id = rec.id,
-		          code = rec.code,
-	              projectname = rec.projectname,
-	              data ={'shots': [x.id for x in rec.shots],
-	                     #'tasks': [x.id for x in rec.tasks],
-	                     #'notes': [x.id for x in rec.notes],
-	                     'versions': [x.id for x in rec.versions],
-	                     'project_id': rec.project_id})
-	retire.add_to_session()
+	if totally:
+		retire = Retired(entity_type = rec.__tablename__,
+		                 entity_id = rec.id,
+		                 code = rec.code,
+		                 projectname = rec.projectname,
+		                 data ={'shots': [x.id for x in rec.shots],
+		                        #'tasks': [x.id for x in rec.tasks],
+		                        #'notes': [x.id for x in rec.notes],
+		                        'versions': [x.id for x in rec.versions],
+		                        'project_id': rec.project_id})
+		retire.add_to_session()
 	prnt(rec)
 
 	_unlink_parents(rec)
 	_retire_children(rec)
 	rec.shots = []
+	rec.shotname = None
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
@@ -310,7 +312,8 @@ def retire_take(rec, commit=True):
 	if commit:
 		rec.commit()
 
-	return retire
+	if totally:
+		return retire
 
 
 def retire_message(entity_type, code, wrap_length=79):
@@ -374,11 +377,19 @@ def retire_message(entity_type, code, wrap_length=79):
 ##			#retire_task(t)
 
 
-### fix not properly retired shit
-##from qshot.sql.model import Task, Sequence, or_
-##TASKS = Task.query_include_retired(Task).filter(Task.retired==True,
-##
-##                                                or_(Task.projectname != None,
+# fix not properly retired shit
+from qshot.sql.model import Take, Sequence, or_
+takes = Take.query_include_retired(Take).filter(Take.retired==True,
+                                                 Take.projectname=='solan2')
+for t in takes:
+	if not t.shots:
+		print 'already retired', t
+		#retire_take(t, totally=False)
+	else:
+		print 'NOT reitired', t
+		#retire_take(t)
+
+##                                                or_(Take.projectname != None,
 ##                                                    Task.project_id != None,
 ##                                                    Task.shot_id != None)).all()
 ##
