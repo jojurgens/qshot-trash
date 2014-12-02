@@ -1,16 +1,16 @@
 import qshot.sql.model as m
 from qshot import odict
 
+SET_VALUE = True
+
 # q019.0_s003.0
 # q2 s16 TAKES NOT SHOWING
 # q010.0_s001.6 gonna have newer denoise, wriong payback
 # ORPHAN: q011.0_s009.0_anim1_t2
 def set_main_take(shotname=None):
-
 	take_query = m.Take.query(joinedload=['versions', 'shots'])\
                         .filter(m.Take.projectname=='solan2',
 	                            m.Take.seqname != 'q200.0',
-	                            m.Take.shotname=='q019.0_s003.0',
                                 m.not_(m.Take.status.in_(['rdy','wtg',''])),
                                 m.Take.status != None)
 	if shotname:
@@ -54,7 +54,6 @@ def set_main_take(shotname=None):
 ##			# Take(code='q002.0_s001.0_anim1_t2', id=2387)
 ##			# Shot(code='q035.0_s009.0', id=7154)
 
-	SET_VALUE = True
 	def set_value(take, value, text):
 		CHANGES.append((text, take.code, take.id, value))
 		TEXT.append(text + ': %s.main = %s' % (take, value))
@@ -176,4 +175,4 @@ def set_main_take(shotname=None):
 	m.Take.commit()
 
 if __name__=='__main__':
-	set_main_take()#'q002.0_s002.0')
+	set_main_take('q002.0_s006.0')#'q002.0_s001.0

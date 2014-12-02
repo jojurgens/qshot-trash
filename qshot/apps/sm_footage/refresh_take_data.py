@@ -53,7 +53,7 @@ def refresh_takes_in_progress(in_progress=True):
                         'operator': 'all'}}
 	print 'statuses',statuses
 
-	shots = fancyfind('Shot', linked=LINKED_ARGS)
+	shots = fancyfind('Shot', linked=LINKED_ARGS) # code='q019.0_s001.0',
 	import qshot.programs.dragon.scan_scene as scan
 	reload(scan)
 
