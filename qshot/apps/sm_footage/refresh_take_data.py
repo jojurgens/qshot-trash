@@ -33,13 +33,13 @@ while os.path.basename(x) != 'qshot':
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
-#import database_config
-#database_config.force_qvisten()
 # ------------------------------------------------------------------------------
 
 from qshot.api.find import fancyfind
 
 def refresh_takes_in_progress(in_progress=True):
+	"""Batch script to run scan_scene on takes on disk and update status, frame
+	length, etc"""
 	if in_progress:
 		statuses = ['apr', 'hld', 'ip', 'rdy']
 	else:
@@ -63,24 +63,27 @@ def refresh_takes_in_progress(in_progress=True):
 		print 'Shot %i of %i' % (i+1, len(shots.records))
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
 		for t in takes:
-			if t.status == 'Planned':
+			if t.status in ('Planned','planned',None,''):
 				continue
 			print '   Take: ',t
-			"""
-			tits = takes = fancyfind('Take',code='q002.0_s007.0_anim1_t1')
-			take = takes.records[0]
-			"""
-			scan.scan_takedir(None,
-				              database_records={'project': s.project,
-				                                'shot': s,
-				                                'take': t},
-				              refresh_thumbnail=False,
-			                  thumbnail_subprocess=False,
-			                  housekeeping=True)
+
+			def do_it():
+				scan.scan_takedir(None,
+                  database_records={'project': s.project,
+                                    'shot': s,
+                                    'take': t},
+                  refresh_thumbnail=False,
+                  thumbnail_subprocess=False,
+                  housekeeping=True)
+			try:
+				do_it()
+			except Exception as err:
+				from qshot.lib.error_handling import stacktrace
+				trace = stacktrace(err)
+				print '\n'.join(trace)
+				print repr(err)
+				#do_it()
 	s.commit()
-##	print 'Done'
-##	import time
-##	time.sleep(25)
 
 def main():
 	import qshot,time
