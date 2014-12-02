@@ -621,18 +621,18 @@ def set_solan_animator_dop():
 # ORPHAN: q011.0_s009.0_anim1_t2
 def solan_set_master():
 	return
-	versions = m.Version.query().filter(m.Version.projectname=='solan2',
-	                          m.Version.layer!='anim1',
-	                          m.Version.master==True,
-	                          m.Version.step!='animatic').order_by(m.Version.code)
-	for v in versions.all():
-		if v.master:
-			if v.comment in ('main','master'):
-				print 'master',v.code, v.step, v.layer
-			elif v.master:
-				print v.code, v.step, v.layer
-				v.master = False
-	_commit()
+##	versions = m.Version.query().filter(m.Version.projectname=='solan2',
+##	                          m.Version.layer!='anim1',
+##	                          m.Version.master==True,
+##	                          m.Version.step!='animatic').order_by(m.Version.code)
+##	for v in versions.all():
+##		if v.master:
+##			if v.comment in ('main','master'):
+##				print 'master',v.code, v.step, v.layer
+##			elif v.master:
+##				print v.code, v.step, v.layer
+##				v.master = False
+##	_commit()
 
 def _commit():
 	m.Project.commit()
