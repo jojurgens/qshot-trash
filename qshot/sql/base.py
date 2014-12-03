@@ -761,8 +761,11 @@ class ProjectLink_mixin(object):
 	def _validate_project(self, key, project):
 		'''sq.validates the given project value'''
 		if project in (None, ''):
+			if hasattr(self, 'projectname'):
+				self.projectname = None
 			return None
-		if not isinstance(project, EntityBase) or project.__tablename__ != whore('Project'):
+		if not isinstance(project, EntityBase)\
+		   or project.__tablename__ != whore('Project'):
 			raise TypeError('project must be an instance of the Project class')
 		if hasattr(self, 'projectname'):
 			self.projectname = project.code
