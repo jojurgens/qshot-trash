@@ -223,7 +223,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		                             'referenced into animation scenes')) # defer
 	url            = sq.Column(sq.String(256), nullable=True,
 		                       doc=('Link to web page.')) # defer
-	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	set_reuse      = sq.Column(sq.VARCHAR(512))
 
@@ -350,7 +350,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
 	link_code      = sq.Column(sq.Unicode(256))
 	frame          = sq.Column(sq.Integer, nullable=True)
@@ -755,7 +755,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	data           = sq.Column(sq.String(6000), nullable=True)
 	attachment     = sq.Column(sq.Text)
 	priority       = sq.Column(sq.Integer, nullable=True)
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
@@ -914,7 +914,7 @@ class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	description  = sq.Column(sq.VARCHAR(2048))
 	length       = sq.Column(sq.Integer, default=0)
 	count        = sq.Column(sq.Integer, default=0)
-	_thumbnail   = sq.Column(sq.VARCHAR(2048))
+	_thumbnail   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
@@ -983,7 +983,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	comment       = sq.Column(sq.Unicode(2048))
 	#path_base    = sq.Column(sq.String(256)) # 'filePath_audio',
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
-	_thumbnail    = sq.Column(sq.VARCHAR(2048))
+	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean, default=False)
 	local_purged  = sq.Column(sq.Boolean, default=False)
@@ -1074,7 +1074,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#meta       = sq.Column(sq.PickleType, nullable=True)
 	#priority   = sq.Column(sq.Integer, nullable=True)
 	link_type   = sq.Column(sq.String(32))
-	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+	_thumbnail  = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True)
 	_metadata   = sq.Column(sq.VARCHAR(2048))
 
