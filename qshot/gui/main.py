@@ -523,6 +523,7 @@ class QshotWindow(qtwindow.MainWindow):
 		pass
 
 	def set_project(self, project=None, set_page=True):
+
 		self.__debug('')
 ##		self.statusbar_contents.set_info('', 'set_project')
 		if project:

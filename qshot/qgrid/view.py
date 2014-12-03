@@ -20,21 +20,23 @@ from qshot import Path
 #print '   ',round(time.time()-tm, 3), 'qgrid imports 1'
 
 from _import_modules import *
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 2'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 2'
 import _import_modules as CONFIG
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 3'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 3'
 import qshot.config as qshotConfig
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 4'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 4'
 from qshot.lib.dicts import sdict
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 5 '
+print '   ',round(time.time()-tm, 3), 'qgrid imports 5 '
 import delegates
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 6'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 6'
 from model import TreeModel
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 7'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 7'
 import data
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 8'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 8'
 import menus
-# print '   ',round(time.time()-tm, 3), 'qgrid imports 9'
+print '   ',round(time.time()-tm, 3), 'qgrid imports 9'
+import view_drag_drop
+print '   ',round(time.time()-tm, 3), 'qgrid imports 10'
 
 CHECKBOX_BETA = False
 KEYPRESS = True
@@ -261,50 +263,12 @@ class DragDropMixin(QtCore.QObject):
 				mimeData.setData('note_id', sourcedata['id'])
 				mimeData.setText("  ### Please drop this note on a shot ###")
 
-			if sourcedata['entity_type'] == 'Shot' and sourcedata['projectname']=='solan2':
+			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
-				mimeData.setText("  ### Please drop this shot into the schedule view ###")
+				view_drag_drop.drag_to_nuke('Shot', sourcedata, mimeData)
 
 			elif sourcedata['entity_type'] == 'Version':
-				i = 0
-				nuke_readNode_text = []
-				passes = []
-				if sourcedata['_render_passes']:
-					passes = sourcedata['_render_passes'].split(',')
-				passes.append('beauty')
-				for rpass in passes:
-					layer = ''
-					if sourcedata['layer']:
-						layer = sourcedata['layer']+'_'
-					entry = '''Read [[
-						         inputs 0
-						         file {file}
-						         format "1440 811 0 0 1440 811 1 "
-						         first {first}
-						         last {last}
-						         origfirst {first}
-						         origlast {last}
-						         origset true
-						         name {code}
-						         selected true
-						         xpos {i}
-						         ypos 50
-						]]'''.format(
-						         file = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/'),
-						         first = sourcedata['source_in'],
-						         last = sourcedata['source_out'],
-						         code = 'Read_%s%s-%s' % (sourcedata['name'], layer, rpass),
-						         i = i)
-					entry = entry.replace('[[', '{')
-					entry = entry.replace(']]', '}')
-					entry = entry.replace('\n','').replace('\t','')
-					while '  ' in entry:
-						entry = entry.replace('  ', ' ')
-					i += 150
-					nuke_readNode_text.append(entry)
-
-				mimeData.setText('\n'.join(nuke_readNode_text))
-
+				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
 
 			else:
 				operation = 'reference'

@@ -56,11 +56,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    #('Shot>id',           'Database Id',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>sched_unit',   'Unit',           'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>sched_date',   'Shoot Date',     'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
-		    ('Shot>shoot_week',   'Week Shoot',     'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>shoot_week',   'Week Shoot',     'int',        False,  {'hidden': False, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>comp_week',    'Week Comp',      'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>location',     'Location',       'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>time_of_day',  'Time of Day',    'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
-		    #('Shot>tagstr',       'Tags',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
+		    ('Shot>tagstr',       'Tags',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ##		    ('Shot>sm_camera',    'Camera',         'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
 ##		    ('Shot>sm_moco',      'Moco',           'str',        False,  {'hidden': True, 'columnGroup': 'Shot'}),
 
@@ -81,6 +81,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',           'str',         True,  {}),
+		    ('main',          'Main Take',           'bool',         True,  {}),
 		    qgrid.StatusColumn(gridConfig=gridConfig),
 
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,

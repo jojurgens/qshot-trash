@@ -40,6 +40,7 @@ def find(conditions = None,  # args to queryset
          *expressions,
          **kwargs
     ):
+	print 'DEPRECATED: api.sequence.find'
 	expressions = list(expressions)
 	initial_args = locals().copy()
 	id
@@ -169,6 +170,7 @@ def find(conditions = None,  # args to queryset
 	else:
 		return queryset.all()
 
+# used by qshot.gui.create_entities.CreateSequence
 def create(
        project     = '',
        code        = '',

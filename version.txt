@@ -3,8 +3,41 @@
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.6?
+* Drag drop shots to Nuke
+* Separat e qgrid.view_dragdrop module
+* Solan set main takes/main layers
+* Sequence tasks - fixed ugly fin bug (martina)
+* Stupid repairs and bug fixing on refresh_takes
+* retire_take also unsets sequence.
+* Couple of things copied from OpenStack sqlalchemy utils
+* Set animator/dop on all tasks (Morten)
+* Show shot tags in take page
+* Added comp week to ShootFilters
+* Merged innocent things from 2.4 for easier diffing
+* Disable header while page is loading. Prevents layouts on top of each other bug
+* Don't skip vfx step when playing by date/step - just put it last;
+* Avoid error when play by step and step doesnt exist (denoise).
+* Doing Nuke QuickFilter buttons. Not done; hidden from user
+* Added Shot.tagstr to take page
+* Fixed bug on ShotCards when no thumbnail set (Hugo)
+* Don't auto-set main versions to anim1 in scan_scene
+
+
+2.3.5b - November 29
+* Notes ImageViewer - fix fit/resize buttons; was expecting user to have clicked the image first
+* Notes: Doing Note revert annotations/delete attachments. Gui done, need logic
+* set_seq_tasks() works on Solan,
+* Updated show_stacktrace() to work with new MessageDialog
+* Add Spyder for real, fixed shell
+* Added a bunch of debug, error messages and Spyder shell support for Alvaro's note bug
+* Set sqlalchemy version in sys.path in more places
+* Fix fit/resize buttons; was expecting user to have clicked the image first
+* Show comp quicktime if it exists (i hope)
+* Show Shoot or Denoise version in Take page (was showing only shoot versions)
 
 2.3.5 - November 21
+
 * Rearranged Solan Shot/Take context menus; added Nuke commands
 * Show database connect error on startup
 * sql.model error_callback() - sends errors back to qt gui
@@ -34,6 +67,25 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Import correct SqlAlchemy version
 * Fixed fit/resize buttons in ImageViewer
 * Show comp Quicktimes in SHot details if they exist
+
+
+Use outres on Solan rvio jobs, not resize. Started implementing text overlay, wait til later
+Rv session file crop
+Hide silly solan task steps ('animatic','resize','denoise')
+Select random splashscreen
+Added conform error fixed status
+Misc solan denoise/cleanup quicktime hacks
+Add version to arguments for MovieDRop. What a silly place to put this function
+Dirty ugly hacks to export Solan quicktimes with Version frame numbers and no v001 in output filename
+Clear ALL filters when using jump_to
+Added Sidebar.clear()
+Delete old saving grid selection
+Restore selection properly after sorting
+Addded handle_error to sqlalchemy session. Doesnt do anything
+Less search columns in shot text search (no Solan breakdown data)
+Use Step 3 in TaskStepColumn (Task/Note)
+Solan 'Search for Comp Versions' also searches for cleanup versions
+Removed scan resized folder command
 
 
 

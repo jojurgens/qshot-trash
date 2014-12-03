@@ -1063,7 +1063,6 @@ class EntityPage(object):
 				except Exception as err:
 					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
-
 			if self.config_page['main_area_tabs_for_fucks_sake'] \
 			   and hasattr(self.tab_details, 'entity_page'):
 				self.tab_details.entity_page.clear()

@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
-import os, sys
+import os, sys, time
 import socket
 import datetime as dt
 import pprint
@@ -73,6 +73,7 @@ if 1:
 		               socket.gethostname(),
 		               str(dt.datetime.now()).split('.')[0]))
 
+		self.setCursor(QtCore.Qt.BusyCursor)
 		note = api_note.create(
 		                subject = 'qShot: ' + what,
 		                content = '\n'.join(text),
@@ -82,9 +83,12 @@ if 1:
 		                ticket = True
 		)
 		note.commit()
+		print 'COMMIT DONE'
 
 		if screengrab_file:
 			api_note.attach_image(note, screengrab_file)
+		print 'ATTACH DONE'
+		self.setCursor(QtCore.Qt.ArrowCursor)
 
 		show_info_popup(self, 'Submitted bug report')
 		self.signal_saved_report.emit(note.id)
@@ -110,16 +114,17 @@ if 1:
 		    'note_id':     note.id
 		}
 		tempfile = Path().tempfile(suffix='.qshot_bug_report').write(mail, pickle=True)
-		import subprocess
+		#import subprocess
 
-		import qshot.lib.gmail.send_pickled_mail as mail
-		mail_py = mail.__file__.replace('.pyc','.py')
-		cmd = '"%s" "%s"'%(mail_py, tempfile)
+		#import qshot.lib.gmail.send_pickled_mail as mail
+		#mail_py = mail.__file__.replace('.pyc','.py')
+		mail_py = qshot.ROOT + '/lib/gmail/send_pickled_mail.py'
+		cmd = 'C:/python26/python.exe "%s" "%s"'%(mail_py, tempfile)
 
-		bat = Path().tempfile(suffix='.bat').write(cmd)
-		os.startfile(bat)
-		print 'tempfile:', tempfile
-		print 'bat:     ', bat
+		self.send_mail_thread = SendMailThread(self, cmd)
+		self.send_mail_thread.mail_sent.connect(
+		    lambda: show_info_popup(self, 'Sent email'))
+		self.send_mail_thread.run()
 
 
 	def show_info_popup(self, message, timeout=2000):
@@ -129,6 +134,8 @@ if 1:
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
 
+		if self.popup:
+			self.popup.hide()
 		self.popup = PopupMessageWidget(self)
 		self.popup.showMessage(message, timeout=timeout)
 
@@ -136,7 +143,37 @@ if 1:
 		self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
 
 		QtGui.QApplication.processEvents()
+		print 'SHITBANG', self.popup
+		self.popup.show()
 		return self.popup
+
+
+
+class SendMailThread(QtCore.QThread):
+	mail_sent = QtCore.pyqtSignal()
+	def __init__(self, parent, command):
+		super(SendMailThread, self).__init__(parent)
+		self.command = command
+		self.running = False
+
+	def run(self):
+		self.running = True
+		import subprocess
+		process = subprocess.Popen(self.command,
+		                           stdin=subprocess.PIPE,
+		                           stdout=subprocess.PIPE,
+		                           stderr=subprocess.STDOUT,
+		                           creationflags=0x08000000)
+		#print process.communicate()
+		for i in range(100):
+			time.sleep(0.1)
+			stdout = process.stdout.readline().strip()
+			print i, str(stdout)
+			if stdout.startswith('Sent mail in'):
+				break
+		self.done = True
+		self.mail_sent.emit()
+		self.running = False
 
 
 

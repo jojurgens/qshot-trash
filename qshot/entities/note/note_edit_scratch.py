@@ -472,9 +472,9 @@ def NOTEEDIT_save_note(self,
 		if step:
 			ARGS['step'] = step['code']
 
-		import qshot.api.note as note_api
+		import qshot.api.note as api_note
 		DEBUG.append(11)
-		note = note_api.create(**ARGS)
+		note = api_note.create(**ARGS)
 		DEBUG.append(12)
 
 		# hide reply box
