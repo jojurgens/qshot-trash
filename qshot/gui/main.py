@@ -1226,6 +1226,12 @@ class Header(qshot_ui.Ui_MainWindow):
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
 
+		qth.makeAction(MENU, 'Knutsen Movies',
+	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['solan2'], 'Movie'))
+		qth.makeAction(MENU, 'Solan Movies',
+	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['solan2'], 'Movie'))
+		MENU.addSeparator()
+
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',
 		                                              'id': 0,
@@ -1236,6 +1242,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		                                              'id': 834,
 		                                              'project_type': None,
 		                                              'name':'Blender Assets'}, 'Asset'))
+		MENU.addSeparator()
 
 		qth.makeAction(MENU, 'Bug Reports',
 	                   lambda: self._parent.set_page(None, 'Ticket'))
@@ -1556,7 +1563,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
 		self.pushButton.hide()
-		if not CONFIG.IS_DEV:
+		if not CONFIG.IS_DEV2:
 			self.pageLink_Scene.hide()
 			self.pageLinkSep_Scene.hide()
 

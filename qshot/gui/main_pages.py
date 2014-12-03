@@ -43,6 +43,7 @@ class PageManager(QtGui.QWidget):
 	         'Cut':{},
 	         'Task':{},
 	         'Version':{},
+	         'Movie':{},
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
