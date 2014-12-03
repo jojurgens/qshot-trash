@@ -11,18 +11,19 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-from qshot.sql.model import Shot, Movie
+from qshot.sql.model import Shot, Movie, Sequence
 from qshot.api._base import resolve
 from qshot.programs.dragon.paths import get_paths
 
 
 def create_if(entity, step='', moviefile='', commit=True):
-	if not step or not moviefile:
+	if not moviefile:
 		raise ValueError('not step or not moviefile')
 
 	entity = resolve(entity['entity_type'], entity)
 	moviefile = Path(moviefile).fslash
 	movie = None
+	result = ''
 
 	for m in entity.movies:
 		if m.step==step and m.path_base==moviefile:
@@ -30,35 +31,110 @@ def create_if(entity, step='', moviefile='', commit=True):
 			break
 
 	if not movie:
-		movie = Movie('q009.0_s001.0_comp',
-		              step = 'comp',
+		# Create movie entry if it doesn't exist. If it does, we'll only update
+		# the date and size below
+		movie = Movie(moviefile.stem,
+		              step = step,
 		              link_type = entity.entity_type,
 		              path_base = moviefile,
 		              project = entity.project)
+		print 'CREATE MOVIE ENTRY', movie
 		movie.add_to_session()
 		movie.NEW = True
+
 		if entity.entity_type=='Sequence':
 			movie.sequence = entity
 		elif entity.entity_type=='Shot':
+			movie.sequence = entity.sequence
 			movie.shot = entity
 	else:
 		movie.NEW = False
 
+	if moviefile.exists():
+		movie.date = moviefile.modified().datetime
+		movie.size_bytes = moviefile.size_bytes()
 
 	if commit:
 		movie.commit()
 	return movie
 
-#	movie.date = moviefile.modified().datetime,
-#	movie.size = moviefile.size_kb()
-
-if __name__=='__main__':
-	shots = Shot.find(Shot.projectname=='solan2', Shot.seqname=='q002.0')
+def batch_update_solan():
+	shots = Shot.find(Shot.projectname=='solan2',
+	                  #Shot.seqname=='q002.0',
+	                  joinedload=['sequence'])
 	MOVIES = []
 	for s in shots:
 		takepaths = get_paths(s)
-		animatic_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/animatic/%s_animatic_v001.mov' % (s.seqname, s.code)
-		comp_path = 'C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov' % (s.seqname, s.code)
-		MOVIES.append(create_if(s, 'animatic', animatic_path))
-		MOVIES.append(create_if(s, 'comp', comp_path))
-	MOVIES
+		animatic_path = Path(('C:/qvisten/solan2/editorial/sequences/%s/shots/'
+		                      'animatic/%s_animatic_v001.mov') % (s.seqname, s.code))
+		comp_path = Path('C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov'\
+		                 % (s.seqname, s.code))
+		#MOVIES.append(create_if(s, 'animatic', animatic_path))
+		if comp_path.exists():
+			MOVIES.append(create_if(s, 'comp', comp_path))
+
+
+
+def batch_update_knutsen():
+	import time
+	tm = TM = time.time()
+	# todo: join along path; shot.movies
+	seqs = Sequence.find(Sequence.projectname=='knutsen',
+	                     #Sequence.code=='q002.5',
+	                     joinedload=['shots'])
+	# hack until we have join along path
+	shots = Shot.find(Shot.projectname=='knutsen',
+	                  #Shot.seqname=='q002.5',
+	                  joinedload=['movies'])
+	path_template = r"N:\knutsen\editorial\sequences\%s\shots"#\{shotname}_{step}_v%03d.mov"
+	MOVIES = []
+	RECORDS_new = []
+	RECORDS_update = []
+	RECORDS_same = []
+	ORPHANS = []
+	for seq in seqs:
+		seqshots = dict((s.code, s) for s in seq.shots)
+		seqmov_dir = Path(path_template % seq.code)
+		if not seqmov_dir.exists():
+			continue
+		for mov in seqmov_dir.walk('*.mov'):
+			step = mov.parent.stem
+			if step not in ('layout','block','anim','sim','comp','render'):
+				#ORPHANS.append((seq.code, mov))
+				#continue
+				step = None
+			shotname = mov.stem[:13]
+			shot = seqshots.get(shotname)
+			if shot:
+				#seqshots[shotname]['step_movs'].setdefault(step, [])
+				#seqshots[shotname]['step_movs'][step].append(mov)
+				if not step or not mov:
+					step
+					continue
+				MOVIES.append([shot, step, mov])
+			else:
+				ORPHANS.append((seq.code, mov))
+	print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
+	tm = time.time()
+
+	for shot, step, mov in MOVIES:
+		movie = create_if(shot, step, mov, False)
+		if movie.NEW:
+			RECORDS_new.append(movie)
+		else:
+			RECORDS_update.append(movie)
+
+	print 'Updated shit in %s sec' % round(time.time()-tm, 3)
+	tm = time.time()
+	Sequence.commit()
+	print 'Comitted shit in %s sec' % round(time.time()-tm, 3)
+	print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
+	print
+
+	return {'new': RECORDS_new,
+	        'updated': RECORDS_update,
+	        'unchanged': None,
+	        'orphans': ORPHANS}
+
+if __name__=='__main__':
+	batch_update_knutsen()
