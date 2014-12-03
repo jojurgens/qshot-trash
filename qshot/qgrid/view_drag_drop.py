@@ -8,32 +8,54 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 			passes = ['X1']
 		else:
 			passes = ['beauty']
-	elif sourcedata['_render_passes']:
-		passes = sourcedata['_render_passes'].split(',')
-		passes.append('beauty')
+	else:
+		if sourcedata['projectname'] == 'solan2':
+			passes = ['X1']
+		else:
+			passes = sourcedata['_render_passes'] or ''
+			passes = passes.split(',')
+			if 'beauty' not in passes:
+				passes.append('beauty')
 
 	for rpass in passes:
+		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
 		layer = ''
 		if sourcedata['layer']:
 			layer = sourcedata['layer']+'_'
+
+		# @project_config
+		if sourcedata['projectname']:
+			if sourcedata['step'] == 'shoot':
+				footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
+			if sourcedata['step'] == 'comp':
+				format = "1998 1080 0 0 1998 1080 1 "
+			else:
+				format = "2103 1401 0 0 2103 1401 1 "
+		else:
+			format = "1440 811 0 0 1440 811 1 "
+
+
+		#   format "1440 811 0 0 1440 811 1 "
 		entry = '''Read [[
 	                     inputs 0
 	                     file {file}
-	                     format "1440 811 0 0 1440 811 1 "
 	                     first {first}
 	                     last {last}
+	                     format "{format}"
 	                     origfirst {first}
 	                     origlast {last}
+	                     name Read_{code}
 	                     origset true
-	                     name {code}
 	                     selected true
 	                     xpos {i}
 	                     ypos 50
 	            ]]'''.format(
-	                 file = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/'),
+	                 file = footage,
 	                 first = sourcedata['source_in'],
 	                 last = sourcedata['source_out'],
-	                 code = 'Read_%s%s-%s' % (sourcedata['name'], layer, rpass),
+		             format = format,
+	                 #code = 'Read_%s%s-%s' % (sourcedata['name'], layer, rpass),
+	                 code = sourcedata['code'],
 	                 i = i)
 		entry = entry.replace('[[', '{')
 		entry = entry.replace(']]', '}')
@@ -42,5 +64,6 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 			entry = entry.replace('  ', ' ')
 		i += 150
 		nuke_readNode_text.append(entry)
+		print entry
 
 	mimeData.setText('\n'.join(nuke_readNode_text))
