@@ -817,10 +817,44 @@ class SequenceLink_mixin(object):
 	def _validate_sequence(self, key, sequence):
 		'''sq.validates the given sequence value'''
 		if sequence in (None, ''):
+			self.seqname = sequence.code
 			return None
 		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != whore('Sequence'):
 			raise TypeError('sequence must be an instance of the Sequence class')
-		if hasattr(self, 'seqname'):
-			self.seqname = sequence.code
 		#events.set(self, sequence.id, self.sequence_id, 'sequence_id')
 		return sequence
+
+
+# @2.4
+class ShotLink_mixin(object):
+	"""Mixin for entitities that have a *single* shot parent, such as versions"""
+
+	shotname = sq.Column(sq.Unicode(64), nullable=True)
+
+	@sq.declared_attr
+	def shot_id(cls):
+		return sq.Column('shot_id', sq.Integer,
+						 sq.ForeignKey(whore('Shot.id'), use_alter=True,
+									   name='fk_'+cls.__tablename__+'_shot_id'))
+
+	@sq.declared_attr
+	def shot(cls):
+		tablename = whore(cls.__tablename__)
+		return sq.relationship(whore('Shot'),
+							   primaryjoin = tablename + '.shot_id=='+whore('Shot.id'),
+							   post_update = True, # for shot itself
+							   uselist = False,
+							   #extension = events.ChildrenAttributeExtension(),
+							   backref = h.str_plural(tablename.lower()))
+
+
+	@sq.orm.validates('shot')
+	def _validate_shot(self, key, shot):
+		'''Validates the given shot value'''
+		if shot in (None, ''):
+			self.shotname = shot.code
+			return None
+		if not isinstance(shot, EntityBase) or shot.__tablename__ != whore('Shot'):
+			raise TypeError('shot must be an instance of the Shot class')
+		#events.set(self, shot.id, self.shot_id, 'shot_id')
+		return shot
