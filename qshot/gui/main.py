@@ -1226,9 +1226,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
 
-		qth.makeAction(MENU, 'Knutsen Movies',
-	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['solan2'], 'Movie'))
-		qth.makeAction(MENU, 'Solan Movies',
+		qth.makeAction(MENU, 'Knutsen Movies (beta)',
+	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['knutsen'], 'Movie'))
+		qth.makeAction(MENU, 'Solan Movies (beta)',
 	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['solan2'], 'Movie'))
 		MENU.addSeparator()
 

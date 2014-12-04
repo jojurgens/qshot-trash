@@ -171,7 +171,10 @@ class SideBar(sidebar.SideBar):
 			                         'conditions': [[key, 'is', value]]}
 			return filters
 		sequences = self.boxes['seqlist'].content.selected_entities()
-		linked_tasks = self.boxes['tasks'].content.get_values()
+
+		linked_tasks = None
+		if 'tasks' in self.boxes:
+			self.boxes['tasks'].content.get_values()
 
 		#filters['deleted'] = not self.hide_deleted.isChecked()
 		if sequences:

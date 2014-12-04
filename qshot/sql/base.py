@@ -321,12 +321,11 @@ class Base(object):
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
 		import qshot.config
-		if qshot.config.SESSION_ERROR_CALLBACK:
+		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
 			try:
 				cls.session.commit()
 			except Exception as err:
-				if EXCEPTION_CALLBACK is not None:
-					EXCEPTION_CALLBACK('commit', err)
+				EXCEPTION_CALLBACK('commit', err)
 ##					cls._SESSION[0].rollback() # probably does no good
 ##					cls._SESSION[0].expire_all() # probably does no good
 ##					cls._SESSION[0].FUCKER = 'old'
@@ -344,8 +343,8 @@ class Base(object):
 ##					                 'bound2b': id(cls.session),
 ##					                 'new': id(qshot.sql.session.SESSION)})
 ##					SESSIONS
-				else:
-					raise err
+##				else:
+##					raise err
 		else:
 			cls.session.commit()
 
@@ -820,8 +819,8 @@ class SequenceLink_mixin(object):
 			return None
 		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != whore('Sequence'):
 			raise TypeError('sequence must be an instance of the Sequence class')
-		if hasattr(self, 'seqname'):
-			self.seqname = sequence.code
+
+		self.seqname = sequence.code
 		#events.set(self, sequence.id, self.sequence_id, 'sequence_id')
 		return sequence
 # @2.4
@@ -851,9 +850,10 @@ class ShotLink_mixin(object):
 	def _validate_shot(self, key, shot):
 		'''Validates the given shot value'''
 		if shot in (None, ''):
-			self.shotname = shot.code
+			self.shotname = None
 			return None
 		if not isinstance(shot, EntityBase) or shot.__tablename__ != whore('Shot'):
 			raise TypeError('shot must be an instance of the Shot class')
+		self.shotname = shot.code
 		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot

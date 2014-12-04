@@ -93,6 +93,7 @@ class ColumnConfig(object):
 		    'nicename': name or self.get_nicename(code),
 		    'datatype': datatype,
 		    'editable': editable,
+		    'private':  False,
 		    #'hidden':   config.get('hidden', False),
 		    'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
 		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
