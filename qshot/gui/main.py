@@ -1870,3 +1870,14 @@ if __name__=='__main__':
 	main(*sys.argv)
 
 u'╚┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·┼╕⌐»├⌡┬₧┴░└£≈┐ß╔¥τ[ΘπΣ╧ⁿ]╔ßL'
+##	import rollbar
+##	rollbar.init('abc15e78dbc04556bbb931921ce95786', 'production')  # access_token, environment
+##	app = QtGui.QApplication([])
+##	gui = QshotWindow()
+##	gui.show()
+##	try:
+##		app.exec_()
+##	except IOError:
+##		rollbar.report_message('Got an IOError in the main loop', 'warning')
+##	except:
+##		rollbar.report_exc_info()

@@ -170,13 +170,16 @@ class SideBar(sidebar.SideBar):
 			filters['conditions'] = {'operator': 'all',
 			                         'conditions': [[key, 'is', value]]}
 			return filters
+
 		sequences = self.boxes['seqlist'].content.selected_entities()
 
-		linked_tasks = None
 		if 'tasks' in self.boxes:
-			self.boxes['tasks'].content.get_values()
-
+			linked_tasks = self.boxes['tasks'].content.get_values()
+		else:
+			# no tasks in movie page, which inherits this
+			linked_tasks = None
 		#filters['deleted'] = not self.hide_deleted.isChecked()
+
 		if sequences:
 			filters['sequences'] = sequences
 		if linked_tasks:
