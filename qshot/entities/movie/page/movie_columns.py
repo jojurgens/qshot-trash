@@ -57,7 +57,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
-			('code',          'Name',      'str',      False,   {'wordwrap': True, 'delegate': 'shot'}),
+			('code',          'Name',      'str',      False,   {'wordwrap': True,
+		                                                         'draggable': True}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 		    ('seqname',        'Sequence',  'str',     False,   {}),

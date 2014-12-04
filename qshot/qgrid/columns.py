@@ -144,8 +144,11 @@ class Column(DictMixin):
 	**showTooltip**            bool       False      Show cells's text in tooltip when mouse is over it
 	**cellContextMenu**        class                 Class to use for context menu.
 	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
+	**draggable**              bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 	=====================      =======    =======    ============================================================
 
+	More things only used in a few places (silly names to make them easier to find)
+	* columnIsDraggable
     """
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
@@ -181,7 +184,8 @@ class Column(DictMixin):
 	    'cellContextMenu': None,
 
 	    # let's get everything in here at some point
-	    'showMenuOnDoubleClick': False
+	    'showMenuOnDoubleClick': False,
+	    'draggable': False
 	}
 
 	_defaults = {}

@@ -270,6 +270,10 @@ class DragDropMixin(QtCore.QObject):
 			elif sourcedata['entity_type'] == 'Version':
 				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
 
+			elif sourcedata['entity_type'] == 'Movie':
+				paths = [x['path_base'] for x in slected]
+				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+
 			else:
 				operation = 'reference'
 				paths = []
@@ -435,7 +439,12 @@ class DragDropMixin(QtCore.QObject):
 		if event.button() == Qt.MiddleButton:
 			return True
 
-		isInDragArea = self.isInDragArea(indexAt)
+		itemAt = indexAt.internalPointer()
+		if itemAt.columnConfig(indexAt).draggable:
+			# whole cell is draggable
+			return True
+
+		isInDragArea = self.isInDragArea(indexAt, itemAt)
 
 		if isinstance(self, QtGui.QListView) and isInDragArea:
 			return True
