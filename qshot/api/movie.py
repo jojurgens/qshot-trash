@@ -137,4 +137,5 @@ def batch_update_knutsen():
 	        'orphans': ORPHANS}
 
 if __name__=='__main__':
+	batch_update_solan()
 	batch_update_knutsen()

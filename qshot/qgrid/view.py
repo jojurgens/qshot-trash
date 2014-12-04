@@ -271,7 +271,9 @@ class DragDropMixin(QtCore.QObject):
 				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
 
 			elif sourcedata['entity_type'] == 'Movie':
-				paths = [x['path_base'] for x in slected]
+				paths = [os.path.normpath(x['path_base']) for x in slected]
+				#if os.name=='nt':
+				#	paths = map(os.path.normpath, paths)
 				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
 			else:
@@ -308,6 +310,8 @@ class DragDropMixin(QtCore.QObject):
 
 			# create the drag
 			drag = QtGui.QDrag(self)
+##			if sourcedata['entity_type'] == 'Movie':
+##				drag.setDra(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 
@@ -399,6 +403,9 @@ class DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
+			if itemAt.columnConfig(indexAt).draggable:
+				# whole cell is draggable
+				return True
 			if itemAt.isGroupingRow\
 			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
 				return False
@@ -440,6 +447,8 @@ class DragDropMixin(QtCore.QObject):
 			return True
 
 		itemAt = indexAt.internalPointer()
+		if not itemAt:
+			return False
 		if itemAt.columnConfig(indexAt).draggable:
 			# whole cell is draggable
 			return True
