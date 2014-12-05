@@ -1,4 +1,5 @@
 from qshot.entities.shot.page.shot_sidebar import *
+import qshot.config_tasks as cnf_tasks
 
 import qshot.config as CONFIG
 _LOGNAME = qshot.loggers.get_logname(__file__)
