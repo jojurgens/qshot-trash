@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 
 import qshot.loggers
-import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 _LOGNAME = qshot.loggers.get_logname(__file__)
+
+import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.config_tasks as cnf_tasks
+import qshot.gui.pages.sidebar as sidebar
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
@@ -34,6 +37,25 @@ class SideBar(shot_sidebar.SideBar):
 		                                             self._emit_filters_changed)
 
 
+# Step
+		steps3 = cnf_tasks.get_statuses('Take', 'solan2')
+		steps3 = [(st.name, st.icon) for st in steps3]
+
+		self.boxes['status'] = sidebar.FilterBox(self, 'status',
+		                                       self._WIDGETNAMEX+'/box/status',
+		                                       steps3, 130) # used to be 90, with less steps on none-knutsen
+
+		acc = ADD('status', 'Status', self.boxes['status'], False)
+		self.accordions['status'] = acc
+
+		for name in ('status',):#, 'status'):
+			self.boxes[name].listWidget.signal_selection_changed.connect(
+				self._emit_filters_changed)
+			self.accordions[name].clear_selection.connect(
+				self.boxes[name].listWidget.clearSelection)
+
+
+
 	def get_filters(self):
 		self.__critical('get database filters from sidebar')
 		filters = {}
@@ -43,4 +65,10 @@ class SideBar(shot_sidebar.SideBar):
 			filters['fancyfilters'] = [['seqname', 'is', sequences],
 			                           ['project_id', 'is', self.config_page['project']['id']]]
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		steps = self.boxes['status'].listWidget.selectedItems()
+		steps = [x.text().lower() for x in steps]
+		if steps:
+			filters['fancyfilters'].append(['status','is',steps])
+
 		return filters
