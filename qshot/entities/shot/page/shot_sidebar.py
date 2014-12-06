@@ -343,7 +343,57 @@ class Box_SeqList(sidebar.Box):
 	def has_filters(self):
 		return len(self.content.selectedItems())>0
 
-class Box_Solan(sidebar_box2.Box):
+class Box_FilterRows(sidebar_box2.Box):
+
+	def __init__(self, *args, **kwargs):
+		#self.__debug('')
+		self.rows = self.get_rows()
+		super(Box_FilterRows, self).__init__(*args, **kwargs)
+
+	def build(self):
+		#self.__debug('')
+		super(Box_FilterRows, self).build()
+
+		for datatype, code, label, data in self.rows:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+
+	def get_filters(self, ID=None): # [x[1] for x in self.rows]
+		from qshot.qt.qthelpers import getValue
+		values = {}
+		gui_values = {}
+		for datatype, code, x, y in self.rows:
+			widget = getattr(self, 'f_'+code)
+			value = getValue(widget)
+			if value=='yes':
+				value = True
+			if value=='no':
+				value = False
+			values[code] = ['is', value]
+			gui_values['f_'+code] = value
+
+		clauses = []
+		url = []
+
+		for k, (operator, value) in values.items():
+			if value:
+				clauses.append([k, operator, value])
+
+		if clauses:
+			condition_group = {
+				'operator': 'all',
+				'uid': ID,
+				'what': 'Box_FilterRows>'+str(self.__class__.__name__),
+				'conditions': clauses
+			}
+		else:
+			condition_group = {}
+		if ID:
+			self.current_filters = clauses
+		return condition_group
+
 
 	def has_filters(self):
 		filters = self.get_filters()
@@ -379,8 +429,11 @@ class Box_Solan(sidebar_box2.Box):
 ##		self.widgets.append(combo)
 		return combo
 
+	def get_rows(self):
+		return []
 
-class Box_SolanShoot(Box_Solan):
+
+class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 
 	def build(self):
@@ -404,9 +457,10 @@ class Box_SolanShoot(Box_Solan):
 
 
 	def get_filters(self, ID=None):
+		# The method in take_sidebar is better than this
 		from qshot.qt.qthelpers import getValue
 		values = {
-		    'sched_anim':   ['is',  getValue(self.f_sched_anim)],
+		    'sched_anim':   ['is', getValue(self.f_sched_anim)],
 		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
 		    'comp_week':    ['is', getValue(self.f_comp_week)],
 		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
@@ -445,7 +499,7 @@ class Box_SolanShoot(Box_Solan):
 
 
 
-class Box_SolanMisc(Box_Solan):
+class Box_SolanMisc(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 
 	def build(self):
