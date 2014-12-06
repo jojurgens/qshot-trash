@@ -35,6 +35,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.filterbox_old as filterbox
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 
@@ -83,7 +84,7 @@ class SideBar(sidebar.SideBar):
 		if saved_settings:
 			gui_values = dict((str(k),v) for k,v in saved_settings.items())
 			for k, box in self.boxes.items():
-				if isinstance(box, sidebar.FilterBox2):
+				if isinstance(box, filterbox.FilterBoxOLD):
 					self.__debug("call load on box '%s'" % k)
 					box.load(gui_values)
 					if k=='project2':
@@ -98,7 +99,7 @@ class SideBar(sidebar.SideBar):
 			self.__debug('using gui values')
 
 			for k, box in self.boxes.items():
-				if isinstance(box, sidebar.FilterBox2):
+				if isinstance(box, filterbox.FilterBoxOLD):
 					self.__debug("call load on box '%s'" % k)
 					box.load(gui_values)
 					self.__debug("finished load on box '%s'" % k)
@@ -160,7 +161,7 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		if isinstance(BOX, sidebar.FilterBox2)\
+		if isinstance(BOX, filterbox.FilterBoxOLD)\
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
@@ -263,7 +264,7 @@ class SideBar(sidebar.SideBar):
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
 				return
-			if isinstance(self.boxes[k], sidebar.FilterBox2)\
+			if isinstance(self.boxes[k], filterbox.FilterBoxOLD)\
 			   and not self.accordions[k].isCollapsed()\
 			   and called_from != k:
 				self.boxes[k].load(gui_values)
@@ -417,7 +418,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 
-class StatusBox2(sidebar.FilterBox2):
+class StatusBox2(filterbox.FilterBoxOLD):
 	signal_show_work_steps = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.StatusBox2').debug
 
@@ -440,18 +441,18 @@ class StatusBox2(sidebar.FilterBox2):
 
 		super(StatusBox2, self)._load_data_in_grid()
 
-class UserBox(sidebar.FilterBox2):
+class UserBox(filterbox.FilterBoxOLD):
 	pass
 
-class ProjectBox(sidebar.FilterBox2):
+class ProjectBox(filterbox.FilterBoxOLD):
 	pass
 
-class ProjectBox(sidebar.FilterBox2):
+class ProjectBox(filterbox.FilterBoxOLD):
 	def __init__(self, parent, what):
 		super(ProjectBox, self).__init__(parent, what)
 
 
-class StepBox2(sidebar.FilterBox2):
+class StepBox2(filterbox.FilterBoxOLD):
 	pass
 
 

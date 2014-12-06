@@ -1,14 +1,18 @@
+import qshot
+import qshot.config as CONFIG
+import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-class FilterBoxNEW(QtGui.QFrame):
-	# This was SUPPOSED to be the start of a FilterBox refactor, but we're
-	# making an entirely new one instead. This one will be deprecated.
-	signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
-	signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
+class FilterBoxOLD(QtGui.QFrame):
+	#signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
+	#signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
+	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox2').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBoxOLD').debug
+
 
 	_columns = [{
 		        'code': 'id',
@@ -36,10 +40,11 @@ class FilterBoxNEW(QtGui.QFrame):
 		        'datatype': 'int',
 		        'width': 22
 		    }]
-	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 
-	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False):
-		super(FilterBox2, self).__init__(parent, what)
+
+	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False,
+	             values=None, show_count=False, ):
+		super(FilterBoxOLD, self).__init__(parent)
 
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(what, basestring)
@@ -48,7 +53,6 @@ class FilterBoxNEW(QtGui.QFrame):
 		self._debug_printing = _debug_printing
 
 		assert isinstance(what, basestring)
-		self.DATA = self.__dict__
 		self.values = values
 		self.dirty = False
 		self.what = what
@@ -58,12 +62,21 @@ class FilterBoxNEW(QtGui.QFrame):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-		if height:
-			self.setMinimumHeight(height)
-			self.setMaximumHeight(height)
-
 		if not lazy:
 			self.build()
+
+
+##	def build(self):
+##		#super(FilterBox, self).build()
+##		#self.grid = FAEN_I_HELVETE(self.values)
+##		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
+##		self.listWidget.signal_selection_changed.connect(
+##		    lambda: self.signal_boxfilters_changed.emit())
+##
+##		self.mainLayout.addWidget(self.listWidget)
+##		self.mainLayout.setContentsMargins(5,15,5,5)
+
+
 
 	def build(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -99,8 +112,8 @@ class FilterBoxNEW(QtGui.QFrame):
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
-		CONFIG._set_tooltip(self, '1736a - sidebar.FilterBox2')
-		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.FilterBox2.grid')
+		CONFIG._set_tooltip(self, '1736a - sidebar.FilterBoxOLD')
+		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.FilterBoxOLD.grid')
 
 
 

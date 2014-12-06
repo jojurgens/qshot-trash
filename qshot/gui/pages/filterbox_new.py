@@ -1,59 +1,12 @@
-import qshot
-import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-class FilterBox2_base(QtGui.QFrame):
-	# This was SUPPOSED to be the start of a FilterBox refactor, but we're
-	# making an entirely new one instead. This one will be deprecated.
-	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
-	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+class FilterBoxNEW(QtGui.QFrame):
+	signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
+	signal_filterBoxNEW__isDirty = QtCore.pyqtSignal(bool)
 
-
-	def __init__(self, parent, what, values=None, height=None, show_count=False):
-		assert isinstance(what, basestring)
-		self.DATA = self.__dict__
-		self.values = values
-		self.dirty = False
-		self.what = what
-		self.show_count = show_count
-		#self.content = self
-		#self.checkboxes = {}
-		#self.all_shit = []
-		super(FilterBox2_base, self).__init__(parent)
-		if height:
-			self.setMinimumHeight(height)
-			self.setMaximumHeight(height)
-
-
-	def build(self):
-		#super(FilterBox, self).build()
-		#self.grid = FAEN_I_HELVETE(self.values)
-		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
-		self.listWidget.signal_selection_changed.connect(
-		    lambda: self.signal_boxfilters_changed.emit())
-
-		self.mainLayout.addWidget(self.listWidget)
-		self.mainLayout.setContentsMargins(5,15,5,5)
-
-
-	def load(self, gui_values):
-		pass
-
-	def clear_selection(self, blockSignals=False):
-		pass
-
-	def set_box_dirty(self, x=None, y=None, selection=None):
-		pass
-
-
-
-
-class FilterBox2(FilterBox2_base):
-	#__debug = lambda *x: x
-
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox2').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBoxNEW').debug
 
 	_columns = [{
 		        'code': 'id',
@@ -84,14 +37,19 @@ class FilterBox2(FilterBox2_base):
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 
 	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False):
-		#self._column = column
+		super(FilterBoxNEW, self).__init__(parent, what)
+
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
 		self.what = what
 		self._debug_printing = _debug_printing
 
-		super(FilterBox2, self).__init__(parent, what)
+		assert isinstance(what, basestring)
+		self.values = values
+		self.dirty = False
+		self.what = what
+		self.show_count = show_count
 
 		if height:
 			self.setMinimumHeight(height)
@@ -134,8 +92,8 @@ class FilterBox2(FilterBox2_base):
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
-		CONFIG._set_tooltip(self, '1736a - sidebar.FilterBox2')
-		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.FilterBox2.grid')
+		CONFIG._set_tooltip(self, '1736a - sidebar.FilterBoxNEW')
+		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.FilterBoxNEW.grid')
 
 
 
