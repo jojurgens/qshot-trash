@@ -253,8 +253,10 @@ class Box_TaskFilters(Box):
 
 class EntityListWidget(QtGui.QListWidget):
 	entitylist_selection_changed = QtCore.pyqtSignal(list)
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
 
 	def __init__(self, parent, projectname='', height=None, config_page=None):
+		self.__debug('')
 		super(EntityListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.config_page = config_page
@@ -271,6 +273,7 @@ class EntityListWidget(QtGui.QListWidget):
 		pass
 
 	def get_previously_selected(self):
+		self.__debug('')
 		# Remember EntityList selection hack @38k39x
 		if PYSIDE and not PYSIDE_QSETTINGS:
 			return
@@ -287,9 +290,11 @@ class EntityListWidget(QtGui.QListWidget):
 
 
 	def selectedNames(self):
+		self.__debug('')
 		return map(unicode, self.selectedItems())
 
 	def selected_entities(self):
+		self.__debug('')
 		return [x.DATA for x in self.selectedItems()]
 
 ##	def selectionChanged(self, *x):
@@ -306,6 +311,7 @@ class EntityListWidget(QtGui.QListWidget):
 ##		self.entitylist_selection_changed.emit(self.selectedNames())
 
 	def clear_selection(self, blockSignals=False):
+		self.__debug('')
 		self.blockSignals(blockSignals)
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
@@ -323,6 +329,7 @@ class EntityListWidget(QtGui.QListWidget):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
+		self.__debug('emit entitylist_selection_changed')
 		super(EntityListWidget, self).mouseReleaseEvent(event)
 		self.entitylist_selection_changed.emit(self.selectedNames())
 

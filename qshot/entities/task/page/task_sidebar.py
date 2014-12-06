@@ -138,9 +138,6 @@ class SideBar(sidebar.SideBar):
 			acc.setMaximumWidth(210)
 
 
-		#self.search_lineedit_UGLY
-
-
 	def _add_box(self, code, label, height=None, collapsed=False):
 		if code=='project2':
 			self.boxes[code] = ProjectBox(self, 'project')
@@ -187,7 +184,9 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(BOX.listWidget.clearSelection)
 			BOX.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
 
+
 	def _add_checkBoxes(self):
+		self.__debug2('')
 		def set_debug_printing(state):
 			self._debug_printing = state
 			for box in self.boxes.values():
@@ -216,12 +215,14 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.insertWidget(0, self.show_what)
 
 	def set_saved_filters(self, gui_values):
+		self.__debug('')
 		import pprint
 		print pprint.pformat(gui_values)
 		self.show_what.set_show_type(gui_values, blockSignals=True)
 
 
 	def clear_filters(self, *x):
+		self.__debug('')
 		for name, box in self.boxes.items():
 			box.clear_selection(blockSignals=True)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
@@ -235,7 +236,6 @@ class SideBar(sidebar.SideBar):
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
 		self.__signal('')
-		self.__signal('things happening here')
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
