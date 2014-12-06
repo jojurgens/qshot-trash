@@ -23,7 +23,10 @@ from qshot.qt.color import Color2
 SPLASH.showMessage('Loaded color', True)
 import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
+
+
 import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 SPLASH.showMessage('Loaded loggers', True)
 
 """
@@ -63,9 +66,10 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 
-class SignalSlotManager(object):
-	__debug = loggers.register_logger('qgui.entity_pages.SignalSlotManager').debug
+class SignalSlotManager(object): # deprecate
+	__debug = loggers.register_logger(_LOGNAME+'.SignalSlotManager').debug
 	def __init__(self, daddy):
+		self.__debug('')
 		self.daddy = daddy
 		self.connections = {}
 
@@ -87,14 +91,18 @@ class SignalSlotManager(object):
 
 
 class LazyWidget(QtGui.QWidget):
+	__debug = loggers.register_logger(_LOGNAME+'.LazyWidget').debug
+
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
+		self.__debug('')
 		self._built = False
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
 
 	def build(self):
 		if not self._built:
+			self.__debug('BUILD LAZY WIDGET')
 			self.child_widget = self._build_method(self._JUNIOR_SOLAN_HACK)
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
@@ -106,9 +114,6 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_mainWidget(QtGui.QWidget):
-	__logname = 'qgui.entity_pages.EntityPage'
-	__signal = loggers.register_logger(__logname+'.signals').warn
-
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
 	signal_go_to_project = pyqtSignal(object, bool)
@@ -156,11 +161,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		self.page = page
 
 
-	def emit_restore_defaults(self):
-		self.__signal('emit restore defaults')
-		self.restore_defaults.emit()
-
-
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -169,12 +169,11 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	__logname = 'qgui.entity_pages.EntityPage'
-	__debug = loggers.register_logger(__logname).debug
-	__info = loggers.register_logger(__logname).info
-	__critical = loggers.register_logger(__logname).critical
-	__signal = loggers.register_logger(__logname+'.signals').warn
-	__error = loggers.register_logger(__logname+'.signals').error
+	__debug    = loggers.register_logger(_LOGNAME+'.EntityPage').debug
+	__info     = loggers.register_logger(_LOGNAME+'.EntityPage').info
+	__critical = loggers.register_logger(_LOGNAME+'.EntityPage').critical
+	__signal   = loggers.register_logger(_LOGNAME+'.EntityPage'+'.signals').warn
+	__error    = loggers.register_logger(_LOGNAME+'.EntityPage'+'.signals').error
 
 	_config_overrides = {}
 	_defaults = {}

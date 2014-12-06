@@ -94,6 +94,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
+		self.__debug2('')
 		tm = time.time()
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
@@ -148,15 +149,18 @@ class SideBar(sidebar.SideBar):
 
 
 	def _change_task_status(self, status, blockSignals=False):
+		self.__debug('')
 		self.boxes['tasks'].set_values('shoot', None, status)
 		if not blockSignals:
 			self._emit_filters_changed()
 
 	def has_filters(self):
+		self.__debug2('')
 		return any([box.has_filters() for box in self.boxes.values()])
 
 
 	def get_filters(self):
+		self.__debug2('')
 		self.__critical('get database filters from sidebar')
 		ID = int(time.time())
 		self.LOAD_IDS.append(time.time())
@@ -168,10 +172,16 @@ class SideBar(sidebar.SideBar):
 			filters['conditions'] = {'operator': 'all',
 			                         'conditions': [[key, 'is', value]]}
 			return filters
-		sequences = self.boxes['seqlist'].content.selected_entities()
-		linked_tasks = self.boxes['tasks'].content.get_values()
 
+		sequences = self.boxes['seqlist'].content.selected_entities()
+
+		if 'tasks' in self.boxes:
+			linked_tasks = self.boxes['tasks'].content.get_values()
+		else:
+			# no tasks in movie page, which inherits this
+			linked_tasks = None
 		#filters['deleted'] = not self.hide_deleted.isChecked()
+
 		if sequences:
 			filters['sequences'] = sequences
 		if linked_tasks:
@@ -256,7 +266,6 @@ class SideBar(sidebar.SideBar):
 				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 
-
 	def set_seqnames(self, seqnames, blockSignals=True):
 		self.__debug2('')
 		self.boxes['seqlist'].set_value(seqnames, blockSignals)
@@ -335,14 +344,70 @@ class Box_SeqList(sidebar.Box):
 	def has_filters(self):
 		return len(self.content.selectedItems())>0
 
-class Box_Solan(sidebar_box2.Box):
+
+class Box_FilterRows(sidebar_box2.Box):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+
+	def __init__(self, *args, **kwargs):
+		self.__debug('')
+		self.rows = self.get_rows()
+		super(Box_FilterRows, self).__init__(*args, **kwargs)
+
+	def build(self):
+		self.__debug('')
+		super(Box_FilterRows, self).build()
+
+		for datatype, code, label, data in self.rows:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+
+	def get_filters(self, ID=None, _log_it=True): # [x[1] for x in self.rows]
+		if _log_it:
+			self.__debug('')
+		from qshot.qt.qthelpers import getValue
+		values = {}
+		gui_values = {}
+		for datatype, code, x, y in self.rows:
+			widget = getattr(self, 'f_'+code)
+			value = getValue(widget)
+			if value=='yes':
+				value = True
+			if value=='no':
+				value = False
+			values[code] = ['is', value]
+			gui_values['f_'+code] = value
+
+		clauses = []
+		url = []
+
+		for k, (operator, value) in values.items():
+			if value:
+				clauses.append([k, operator, value])
+
+		if clauses:
+			condition_group = {
+				'operator': 'all',
+				'uid': ID,
+				'what': 'Box_FilterRows>'+str(self.__class__.__name__),
+				'conditions': clauses
+			}
+		else:
+			condition_group = {}
+		if ID:
+			self.current_filters = clauses
+		return condition_group
+
 
 	def has_filters(self):
-		filters = self.get_filters()
+		self.__debug('')
+		filters = self.get_filters(_log_it=False)
 		return not all([f[2] == '' for f in filters])
 
 
 	def _build_comboBox(self, values):
+		self.__debug('')
 		class COBBO(QtGui.QComboBox):
 			def addItem(self, *args):
 				super(COBBO, self).addItem(*args)
@@ -371,8 +436,11 @@ class Box_Solan(sidebar_box2.Box):
 ##		self.widgets.append(combo)
 		return combo
 
+	def get_rows(self):
+		return []
 
-class Box_SolanShoot(Box_Solan):
+
+class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 
 	def build(self):
@@ -395,10 +463,13 @@ class Box_SolanShoot(Box_Solan):
 			self._add_label_widget_pair('Rotate', self.f_rotate)
 
 
-	def get_filters(self, ID=None):
+	def get_filters(self, ID=None, _log_it=True):
+		if _log_it:
+			self.__debug('')
+		# The method in take_sidebar is better than this
 		from qshot.qt.qthelpers import getValue
 		values = {
-		    'sched_anim':   ['is',  getValue(self.f_sched_anim)],
+		    'sched_anim':   ['is', getValue(self.f_sched_anim)],
 		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
 		    'comp_week':    ['is', getValue(self.f_comp_week)],
 		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
@@ -432,12 +503,13 @@ class Box_SolanShoot(Box_Solan):
 		return filters
 
 	def has_filters(self):
-		filters = self.get_filters()
+		self.__debug('')
+		filters = self.get_filters(_log_it=False)
 		return not all([f[2] == '' for f in filters])
 
 
 
-class Box_SolanMisc(Box_Solan):
+class Box_SolanMisc(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 
 	def build(self):
@@ -510,7 +582,9 @@ class Box_SolanMisc(Box_Solan):
 		row.label.setMaximumWidth(50)
 
 
-	def get_filters(self, ID=None):
+	def get_filters(self, ID=None, _log_it=True):
+		if _log_it:
+			self.__debug('')
 		from qshot.qt.qthelpers import getValue
 		values = {
 		    'location':     ['is',       getValue(self.f_location)],
@@ -620,7 +694,9 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.widgets.append(self.gui.f_sm_mattepaint)
 
 
-	def get_filters(self, ID=None):
+	def get_filters(self, ID=None, _log_it=True):
+		if _log_it:
+			self.__debug('')
 ##		import qshot.gui.scratch as scratch
 ##		return scratch.shot_solan_vfx_filters(self, ID)
 		comparision = self.gui.combo_comparison.currentText()
@@ -655,7 +731,8 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 	def has_filters(self):
-		return len(self.get_filters()) > 0
+		self.__debug('')
+		return len(self.get_filters(_log_it=False)) > 0
 
 
 
@@ -675,6 +752,7 @@ class Box_VersionFilters(sidebar.Box):
 class Box_TakeFilters(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
 	def build(self):
+		self.__debug('')
 		super(Box_TakeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_takes_ui as v_ui
 
@@ -687,6 +765,7 @@ class Box_TakeFilters(sidebar.Box):
 class Box_QubeFilters(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
 	def build(self):
+		self.__debug('')
 		super(Box_QubeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_qube_ui as v_ui
 
@@ -719,15 +798,17 @@ def setupView(parent):
 
 
 class SeqListWidget(sidebar.EntityListWidget):
-##	signal_box2_is_dirty = QtCore.pyqtSignal(bool)
+	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
 	def __init__(self, *args, **kwargs):
+		self.__debug('')
 		super(SeqListWidget, self).__init__(*args, **kwargs)
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
 
 	def fill(self, sequences):
+		self.__debug('')
 		self.clear()
 		self.sequences =  sequences
 		self.items = []
@@ -756,6 +837,7 @@ class SeqListWidget(sidebar.EntityListWidget):
 			self._shit_has_been_selected_hack = True # was in previous 2.4, but removed in 2.3
 
 	def select_items(self, seqnames, blockSignals=True):
+		self.__debug('')
 		if blockSignals:
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):

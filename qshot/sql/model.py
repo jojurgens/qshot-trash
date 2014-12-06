@@ -1197,7 +1197,19 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	date      = sq.Column(sq.DateTime)
 	path_root = sq.Column(sq.String(64))
 	path_base = sq.Column(sq.String(256))
-	size      = sq.Column(sq.Integer)
+	size_bytes= sq.Column(sq.Integer) # long enough?
+
+	@property
+	def size(self):
+		if self.size_bytes:
+			import qshot.lib.qpath.pathstr as pathstr
+			return pathstr.size_pretty(None, self.size_bytes)
+
+	def extract(self):
+		data = super(Movie, self).extract()
+		data['size_pretty'] = self.size
+		return data
+
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
@@ -1413,6 +1425,7 @@ TABLES = {
     'Task': Task,
     'Tag': Tag,
     'Media': Media,
+    'Movie': Movie,
     'Version': Version,
     'Take': Take
 }

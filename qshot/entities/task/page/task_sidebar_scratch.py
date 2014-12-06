@@ -44,11 +44,12 @@ def add_BREAKDOWN_days_fucketi(self):
 ##               lambda x: self.emit_signal('artist', None))
 """
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-DEBUG = register_logger(_LOGNAME).debug
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+DEBUG = loggers.register_logger(_LOGNAME).debug
 
 def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button=True):
+	DEBUG('')
 	tx, bg, br = '33', '155', '25'
 	tx, bg, br = '240', '55', '150'
 	if text:
@@ -59,6 +60,7 @@ def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button
 			set_clear_filters(sidebar)
 
 def set_clear_filters(self, filters=None, force_on=False):
+	DEBUG('')
 	if force_on:
 		self.clear_filters_button.show()
 		return
@@ -208,7 +210,10 @@ def get_filters(self, prnt=False, **gui_values):
 class BuildBoxQuery(object):
 	_PROJECTS = None
 	_STEPS = {}
+	__debug = loggers.register_logger(_LOGNAME+'.SideBar').debug
+
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
+		self.__debug('')
 		self._PROJECTS = dict((p['code'], p) \
 		                      for p in api_project.ProjectCache().get_active_projects())
 
@@ -226,6 +231,7 @@ class BuildBoxQuery(object):
 		#self.projectnames = projectnames
 
 	def FIND(self, gui_values):
+		self.__debug('')
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
@@ -276,6 +282,7 @@ class BuildBoxQuery(object):
 
 
 	def _cleanup_results(self, records):
+		self.__debug('')
 		entries = []
 		nada = 0
 		for i, r in enumerate(records):
@@ -295,6 +302,7 @@ class BuildBoxQuery(object):
 
 
 	def _entry_status(self, i, record, nada, entries):
+		self.__debug('')
 		if record['Task.status'] in (None, '', '-1'):
 			nada += record['count(Task.status)']
 		else:
@@ -315,6 +323,7 @@ class BuildBoxQuery(object):
 
 
 	def _entry_step(self, i, record, nada, entries):
+		self.__debug('')
 		if record['Task.step'] in (None, '', '-1'):
 			nada += record['count(Task.step)']
 		else:
@@ -343,6 +352,7 @@ class BuildBoxQuery(object):
 
 
 	def _entry_user(self, i, record, nada, entries):
+		self.__debug('')
 		ent = record['Task.usernames']
 		if ent in (None, '', '-1'):
 			nada += record['count(Task.usernames)']
@@ -359,6 +369,7 @@ class BuildBoxQuery(object):
 
 
 	def _entry_project(self, i, record, nada, entries):
+		self.__debug('')
 		PROJECTS = []
 		import qshot.gui.datatypes.project as pp
 		#pp.get_icon('project_type', 'commetrcial')
@@ -377,6 +388,7 @@ class BuildBoxQuery(object):
 
 
 	def _add_none(self, entries, count):
+		self.__debug('')
 		entries.append({
 	        'id': 'none',
 	        'code': 'none',

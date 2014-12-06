@@ -20,23 +20,21 @@ from qshot import Path
 #print '   ',round(time.time()-tm, 3), 'qgrid imports 1'
 
 from _import_modules import *
-print '   ',round(time.time()-tm, 3), 'qgrid imports 2'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 2'
 import _import_modules as CONFIG
-print '   ',round(time.time()-tm, 3), 'qgrid imports 3'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 3'
 import qshot.config as qshotConfig
-print '   ',round(time.time()-tm, 3), 'qgrid imports 4'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 4'
 from qshot.lib.dicts import sdict
-print '   ',round(time.time()-tm, 3), 'qgrid imports 5 '
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 5 '
 import delegates
-print '   ',round(time.time()-tm, 3), 'qgrid imports 6'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 6'
 from model import TreeModel
-print '   ',round(time.time()-tm, 3), 'qgrid imports 7'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 7'
 import data
-print '   ',round(time.time()-tm, 3), 'qgrid imports 8'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 8'
 import menus
-print '   ',round(time.time()-tm, 3), 'qgrid imports 9'
-import view_drag_drop
-print '   ',round(time.time()-tm, 3), 'qgrid imports 10'
+# print '   ',round(time.time()-tm, 3), 'qgrid imports 9'
 
 CHECKBOX_BETA = False
 KEYPRESS = True
@@ -217,6 +215,7 @@ class DragDropMixin(QtCore.QObject):
 
 	def _startDragging(self, event):
 		from qshot import Path
+		import qshot.qgrid.view_drag_drop as view_drag_drop
 
 		indexAt = self._drag['indexAt']
 
@@ -270,6 +269,12 @@ class DragDropMixin(QtCore.QObject):
 			elif sourcedata['entity_type'] == 'Version':
 				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
 
+			elif sourcedata['entity_type'] == 'Movie':
+				paths = [os.path.normpath(x['path_base']) for x in slected]
+				#if os.name=='nt':
+				#	paths = map(os.path.normpath, paths)
+				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+
 			else:
 				operation = 'reference'
 				paths = []
@@ -304,6 +309,8 @@ class DragDropMixin(QtCore.QObject):
 
 			# create the drag
 			drag = QtGui.QDrag(self)
+##			if sourcedata['entity_type'] == 'Movie':
+##				drag.setDra(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 
@@ -395,6 +402,9 @@ class DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
+			if itemAt.columnConfig(indexAt).draggable:
+				# whole cell is draggable
+				return True
 			if itemAt.isGroupingRow\
 			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
 				return False
@@ -435,7 +445,17 @@ class DragDropMixin(QtCore.QObject):
 		if event.button() == Qt.MiddleButton:
 			return True
 
-		isInDragArea = self.isInDragArea(indexAt)
+		itemAt = indexAt.internalPointer()
+		if not itemAt:
+			return False
+		columnConfig = itemAt.columnConfig(indexAt)
+		if not columnConfig:
+			return
+		if columnConfig.draggable:
+			# whole cell is draggable
+			return True
+
+		isInDragArea = self.isInDragArea(indexAt, itemAt)
 
 		if isinstance(self, QtGui.QListView) and isInDragArea:
 			return True

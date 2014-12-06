@@ -15,13 +15,13 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 from qshot.gui.splashscreen import SPLASH
 
 SPLASH.showMessage('Loading qshot.qgrid')
-import qshot.loggers
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 
@@ -43,15 +43,15 @@ class PageManager(QtGui.QWidget):
 	         'Cut':{},
 	         'Task':{},
 	         'Version':{},
+	         'Movie':{},
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None}
 
-	__logname = 'qgui.PageManager'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-	__error = qshot.loggers.register_logger(__logname+'.signals').error
+	__debug = loggers.register_logger(_LOGNAME).debug
+	__signal = loggers.register_logger(_LOGNAME+'.signals').warn
+	__error = loggers.register_logger(_LOGNAME+'.signals').error
 
 	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
 	signal_command                = QtCore.pyqtSignal(str, dict)

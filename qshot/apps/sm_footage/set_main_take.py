@@ -175,4 +175,4 @@ def set_main_take(shotname=None):
 	m.Take.commit()
 
 if __name__=='__main__':
-	set_main_take('q002.0_s006.0')#'q002.0_s001.0
+	set_main_take()#'q002.0_s001.0

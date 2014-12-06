@@ -10,6 +10,15 @@ TIMING_BUILD = []
 TIMING_QUERY = []
 TIMING_LOAD = []
 
+INCLUDE = []
+EXCLUDE = []
+##EXCLUDE = [
+##    '.entity_page',
+##    '.entity_tabs',
+##    '.entity_grid',
+##    '.main_pages',
+##]
+
 def time_build(tm, x):
 	TIMING_BUILD.append(x)
 	#print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
@@ -18,8 +27,9 @@ def time_build(*x):
 	pass # 2.4 compatibility
 DEFAULT = False
 THREADS = True
+
 annoying_logging = {
-    'qgrid': True,
+    'qgrid': False,
     'Accordion.mouseMove': False,
     'view_mouseMoveEvent': DEFAULT,
     'View.getSelected': DEFAULT,
@@ -49,6 +59,11 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	#if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 	#	return
 	import logging, logging.handlers
+	if INCLUDE:
+		if not any([x in self.name for x in EXCLUDE]):
+			return
+	if any([x in self.name for x in EXCLUDE]):
+		return
 
 	if logging._srcfile:
 		#IronPython doesn't track Python frames, so findCaller throws an
@@ -59,6 +74,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 			fn, lno, func = "(unknown file)", 0, "(unknown function)"
 	else:
 		fn, lno, func = "(unknown file)", 0, "(unknown function)"
+
 	if exc_info:
 		if type(exc_info) != types.TupleType:
 			exc_info = sys.exc_info()
@@ -78,11 +94,12 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	   and fn in ('AccordionItem.leaveEvent','AccordionItem.enterEvent'):
 		return
 	record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
-	try:
-		record.LOCALS = loc(locals_)
-	except Exception as err:
-		# incompatibility with other loggers
-		return
+	if LOCALS:
+		try:
+			record.LOCALS = loc(locals_)
+		except Exception as err:
+			# incompatibility with other loggers
+			return
 	self.handle(record)
 
 class FakeLogger(object):
@@ -92,8 +109,12 @@ class FakeLogger(object):
 	def error(self, x): pass
 	def info(self, x): pass
 	def warn(self, x): pass
-
 _fake_logger = FakeLogger()
+
+##_LOGGER_COUNT = 0
+##	global _LOGGER_COUNT
+##	_LOGGER_COUNT += 1
+##	print 'register_logger',_LOGGER_COUNT,name
 def register_logger(name):
 	if LOGGING:
 		return logging.getLogger(name)

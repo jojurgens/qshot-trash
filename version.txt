@@ -1,15 +1,22 @@
-2.4 beta 1
+2.3.5b
+November 24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
-2.3.6?
-* Drag drop shots to Nuke
-* Separat e qgrid.view_dragdrop module
-* Solan set main takes/main layers
+2.3.5c - December 5
+
+* Drag drop shots and versions from Solan into Nuke works
+* Added Quicktime page beta
+* Automatically set main take on each shot on Solan
+* Disable header while page is loading. Prevents layouts on top of each other bug
+
+* Separate qgrid.view_dragdrop module
+* Fixed sending mail, use QThread
+* Sequence tasks - works on Solan
 * Sequence tasks - fixed ugly fin bug (martina)
-* Stupid repairs and bug fixing on refresh_takes
-* retire_take also unsets sequence.
+* Stupid repairs and bug fixing on refresh_takes. Catch exceptions when batching
+* retire_take() also unsets sequence. Retired all take fuckers properly
 * Couple of things copied from OpenStack sqlalchemy utils
 * Set animator/dop on all tasks (Morten)
 * Show shot tags in take page
@@ -22,9 +29,10 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Added Shot.tagstr to take page
 * Fixed bug on ShotCards when no thumbnail set (Hugo)
 * Don't auto-set main versions to anim1 in scan_scene
+* Added ShotLink_mixin to sql.base classes
 
 
-2.3.5b - November 29
+2.3.5b - November 27 (deployed to Solan compers)
 * Notes ImageViewer - fix fit/resize buttons; was expecting user to have clicked the image first
 * Notes: Doing Note revert annotations/delete attachments. Gui done, need logic
 * set_seq_tasks() works on Solan,

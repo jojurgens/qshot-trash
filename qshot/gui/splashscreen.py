@@ -83,16 +83,16 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.3.5.jpg'
-		if qshot.LOCATION == 'grini' \
-		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
-			f = 'wagner.jpg'
+		f = 'wagner.jpg'
+##		if qshot.LOCATION == 'grini' \
+##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
+##			f = 'wagner.jpg'
 		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
 		else:
-			_splash_pix = ''
+			_splash_pix = QtGui.QPixmap()
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

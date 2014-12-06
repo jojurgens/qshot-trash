@@ -61,12 +61,12 @@ look = sdict(**{
                    margin: 2px; /* some spacing around the menu */
                 }
                 QMenu::item {
-                   padding: 10px 30px 10px 10px; /*trbl*/
+                   padding: 8px 30px 10px 10px; /*trbl*/
                    font-size: 12px;
-                   border-bottom: 1px solid rgb(60,60,60);
+                   /*border-bottom: 1px solid rgb(60,60,60);*/
                 }
                 QMenu::item:selected {
-                    color: red;
+                    color: orange;
                 }""",
         'tooltip': 'QToolTip { color: black; background-color: rgb(245,234,178); border: 1px solid white; }',
 

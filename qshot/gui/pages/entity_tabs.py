@@ -24,7 +24,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 from qshot.configg.gui import scheme
 
-_LOGNAME = 'qgui.entity_tabs'
+_LOGNAME = loggers.get_logname(__file__)
 
 if CONFIG.LAZY_TABWIDGETS:
 	class LazyWidget(QtGui.QWidget):
