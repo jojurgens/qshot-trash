@@ -1,3 +1,4 @@
+import time
 from socket import gethostname
 HOSTNAME = gethostname().lower()
 
@@ -9,7 +10,37 @@ from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
 SOLAN = False
+TIMING = {
+    'total': 0,
+    'get_thumbnail_size': 0,
+    'init_pixmap': 0,
+    'index>item>data': 0,
+    'A': 0,
+    'B': 0,
+    'C': 0,
+    'D': 0,
+    'E': 0,
+    'drawPixmap': 0,
+    'pixmap_width': 0,
+    'scale': 0
+}
+TIMING = {}
+
 if 1:
+	def _getPixmap(self, path_template, thumbOrigWidth):
+		tm = time.time()
+		if '%' in path_template:
+			pixmap = QtGui.QPixmap(path_template % thumbOrigWidth)
+			if TIMING: TIMING['path'] = path_template % thumbOrigWidth
+		else:
+			pixmap = QtGui.QPixmap(path_template)
+			if TIMING: TIMING['path'] = path_template
+		if TIMING:
+			TIMING['init_pixmap'] += time.time() - tm
+			tm = time.time()
+		return pixmap
+
+
 	def _paintFilmStrip(self, painter, option, index,
 	                    rect=None,
 	                    entity_type='',
@@ -17,11 +48,16 @@ if 1:
 	                    filmstrip=None,
 	                    isLabel=False,
 	                    showQuicktimeIcon=False):
-		self.CALLS += 1
+		if TIMING:
+			tm_total = time.time()
+			tmxi = time.time()
+			self.CALLS += 1
+
 		RECT = option.rect
 		if SOLAN:
 			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
 			                    RECT.width()-20, RECT.height()-20)
+
 		if index:
 			item = index.internalPointer()
 			data = item.getCell('thumbnail')#_rowSourceData['thumbnail']
@@ -44,9 +80,19 @@ if 1:
 				thumbnail = data.value.get('thumbnail', {})
 
 			entity_type = data._rowSourceData.get('entity_type')
+
+			if TIMING:
+				TIMING['index>item>data'] += time.time()-tmxi
 		else:
 			VIEW_TYPE = None
 
+		if TIMING:
+			tm_a = time.time()
+
+##		thumbnail = {'imageHeight': 135,
+##		             'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
+##		             'sizes': [64, 128, 240, 320, 512, 720]}
+		filmstrip = {}
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
 
@@ -55,7 +101,6 @@ if 1:
 
 		#-----------------------------------------------------------------------
 		# these methods will be moved. keeping them here for diffing for now
-
 		def _get_filmstrip_ShizeSHIT():
 			frameWidth = 320
 			filmstrip_path = filmstrip['path']
@@ -88,14 +133,16 @@ if 1:
 
 
 		def _get_thumbnail_ShizeSHIT():
+			if TIMING:
+				tm = time.time()
 			currentWidth = RECT.width() # - offset if thumbbox
 			thumbOrigWidth, thumbOrigHeight = None, None
 			if len(thumbnail['sizes'])==1:
-				# OLD STYLE
+				# OLD STYLE (EVER REACHED?)
 				if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
 					thumbOrigWidth = thumbnail['sizes'][0]
 					thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
-				                   320:180, 512:288, 720:405}[thumbOrigWidth]
+					                   320:180, 512:288, 720:405}[thumbOrigWidth]
 				else:
 					thumbOrigWidth = thumbnail['sizes'][0][0]
 					thumbOrigHeight = thumbnail['sizes'][0][1]
@@ -110,7 +157,6 @@ if 1:
 					thumbOrigWidth = width
 					thumbOrigHeight = height
 					break
-			#print currentWidth
 
 			if not thumbOrigHeight:
 				if thumbOrigWidth:
@@ -133,11 +179,13 @@ if 1:
 				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 				                                        'C:/qvisten_pipeline/qshot_storage')
 
+			if TIMING:
+				TIMING['get_thumbnail_size'] += time.time() - tm
+				tm = time.time()
+
 			if thumbnail_path:
-				if '%' in thumbnail_path:
-					pixmap = QtGui.QPixmap(thumbnail_path % thumbOrigWidth)
-				else:
-					pixmap = QtGui.QPixmap(thumbnail_path)
+				pixmap = _getPixmap(self, thumbnail_path, thumbOrigWidth)
+
 				thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
 				if thumbnail['imageHeight']==0:
 					return
@@ -149,6 +197,9 @@ if 1:
 				thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
 
 			imageHeight = thumbOrigHeight / scaleFactor
+
+			if TIMING:
+				TIMING['get_thumbnail_size'] += time.time() - tm
 			return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 		# GET FILMSTRIP
@@ -157,13 +208,15 @@ if 1:
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
 				is_filmstrip = False
 				is_thumbnail = True
+		if TIMING:
+			TIMING['A'] += time.time() - tm_a
 
 		if is_thumbnail and thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight = _get_thumbnail_ShizeSHIT()
 		# end of thumbnail path & size getting
 		#-----------------------------------------------------------------------
-
-
+		if TIMING:
+			tm_b = time.time()
 		if VIEW_TYPE=='boxView':
 			borderX1,borderX2,borderY = 5,5,5
 		elif VIEW_TYPE=='cardView':
@@ -193,9 +246,12 @@ if 1:
 		except:
 			# UGLY UGLY UGLY - none standard aspect rations hack
 			origFactor = finalFactor = 1
+		if TIMING:
+			TIMING['B'] += time.time()-tm_b
 
+
+		tm_scale = time.time()
 		if is_thumbnail and int(origFactor) != int(finalFactor):
-			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
 			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
 				           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 				                   Qt.IgnoreAspectRatio,
@@ -212,11 +268,35 @@ if 1:
 				                   Qt.IgnoreAspectRatio,
 				                   Qt.SmoothTransformation)
 
+
+##		tm_scale = time.time()
+##		if is_thumbnail and int(origFactor) != int(finalFactor):
+##			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+##				                   Qt.IgnoreAspectRatio)
+##		elif thumbnail:
+##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+##			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+##				# square thumb
+##				scaledImageWidth = scaledImageHeight
+##
+##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
+##				                   Qt.IgnoreAspectRatio)
+
+
+
+		if TIMING:
+			TIMING['scale'] += time.time()-tm_scale
 		painter.save()
 
 		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 		if pixmap:
+			if TIMING:
+				tm_c = time.time()
 			pixmap_width = pixmap.width()
+			if TIMING:
+				TIMING['pixmap_width'] += time.time() - tm_c
+				tm_c = time.time()
 
 			if thumbOrigWidth == thumbOrigHeight:
 				# square thumbnail
@@ -241,20 +321,23 @@ if 1:
 				                    pixmap_width - borderX2,
 				                    imageHeight)
 			painter.setClipRect(clipRect)
+			if TIMING:
+				TIMING['C'] += time.time() - tm_c
+				tm_c = time.time()
 			painter.drawPixmap(imageRect, pixmap)
+			if TIMING:
+				TIMING['drawPixmap'] += time.time() - tm_c
+				tm_c = time.time()
 
-		#draw_debug_text(locals())
-		#def draw_debug_text(locals_):
 		if is_filmstrip and DRAW_FILMSTRIP_DATA:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if entity_type=='Assetfile' and VIEW_TYPE=='boxView':
-			self.parent()
 			_paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY)
 
-		if showQuicktimeIcon:
-			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
+			if showQuicktimeIcon:
+				_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
 
 		if VIEW_TYPE=='boxView':
 			thumbBox_paintText(self, painter, option, index, data,
@@ -279,8 +362,19 @@ if 1:
 					reload(qshot.scratch)
 				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, RECT)
 		painter.restore()
+
 		if index:
 			self.drawGrid(painter, option, index)
+
+		if TIMING:
+			TIMING['C'] += time.time() - tm_c
+			TIMING['total'] += time.time() - tm_total
+			if self.CALLS % 100 == 0:
+				print '\n_paintFilmStrip', self.CALLS, TIMING['path']
+				for k in sorted(TIMING):
+					if k=='path':
+						continue
+					print k.ljust(20), round(TIMING[k], 4)
 
 
 	def _paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY):
@@ -325,7 +419,6 @@ if 1:
 
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
-
 		pixmap = qicons.apps.quicktime.getQPixmap()
 		iconRect = QtCore.QRect(x + w - 25,
 		                        y + 5,
