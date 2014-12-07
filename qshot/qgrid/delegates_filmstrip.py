@@ -97,10 +97,6 @@ if 1:
 		is_thumbnail = not is_filmstrip
 
 		#-----------------------------------------------------------------------
-		pixmap, clipRect = None, None
-
-		#-----------------------------------------------------------------------
-
 
 		# GET FILMSTRIP
 		if is_filmstrip:
@@ -154,28 +150,9 @@ if 1:
 
 
 		tm_scale = time.time()
-		if is_thumbnail and int(origFactor) != int(finalFactor):
-			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
-				           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				                   Qt.IgnoreAspectRatio,
-				                   Qt.SmoothTransformation)
-		elif thumbnail:
-			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
-			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
-			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
-				# square thumb
-				scaledImageWidth = scaledImageHeight
-
-			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
-				           .scaled(scaledImageWidth, scaledImageHeight,
-				                   Qt.IgnoreAspectRatio,
-				                   Qt.SmoothTransformation)
-
-
-##		tm_scale = time.time()
-##		if is_thumbnail and int(origFactor) != int(finalFactor):
-##			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-##				                   Qt.IgnoreAspectRatio)
+		pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
+		                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
+		                      thumbOrigHeight)
 ##		elif thumbnail:
 ##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
 ##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
@@ -231,6 +208,8 @@ if 1:
 			if TIMING:
 				TIMING['drawPixmap'] += time.time() - tm_c
 				tm_c = time.time()
+		else:
+			clipRect = None
 
 		if is_filmstrip and DRAW_FILMSTRIP_DATA:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
@@ -278,6 +257,42 @@ if 1:
 					if k=='path':
 						continue
 					print k.ljust(20), round(TIMING[k], 4)
+
+
+	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
+	                 thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
+			if is_thumbnail and int(origFactor) != int(finalFactor):
+				pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
+					           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+					                   Qt.IgnoreAspectRatio,
+					                   Qt.SmoothTransformation)
+			elif thumbnail:
+				# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+				scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+				if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+					# square thumb
+					scaledImageWidth = scaledImageHeight
+
+				pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
+					           .scaled(scaledImageWidth, scaledImageHeight,
+					                   Qt.IgnoreAspectRatio,
+					                   Qt.SmoothTransformation)
+			return pixmap
+
+
+##		tm_scale = time.time()
+##		if is_thumbnail and int(origFactor) != int(finalFactor):
+##			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+##				                   Qt.IgnoreAspectRatio)
+##		elif thumbnail:
+##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+##			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+##				# square thumb
+##				scaledImageWidth = scaledImageHeight
+##
+##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
+##				                   Qt.IgnoreAspectRatio)
 
 
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
