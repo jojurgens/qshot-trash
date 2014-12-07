@@ -50,7 +50,6 @@ if 1:
 	                    showQuicktimeIcon=False):
 		if TIMING:
 			tm_total = time.time()
-			tmxi = time.time()
 			self.CALLS += 1
 
 		RECT = option.rect
@@ -59,30 +58,9 @@ if 1:
 			                    RECT.width()-20, RECT.height()-20)
 
 		if index:
-			item = index.internalPointer()
-			data = item.getCell('thumbnail')#_rowSourceData['thumbnail']
+			cell, rowSourceData, filmstrip, thumbnail = _getData(index)
 
-			if data.value == 'deferred':
-				# todo: this should all have been handled by cell data class, but shit on that
-				data.set_data()
-			#if not data.value:
-			#	return
-
-			value = data.value
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
-			if not value or value=='deferred':
-				filmstrip = {}
-				thumbnail = {'imageHeight': 135,
-							 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
-							 'sizes': [64, 128, 240, 320, 512, 720]}
-			else:
-				filmstrip = data.value.get('filmstrip', {})
-				thumbnail = data.value.get('thumbnail', {})
-
-			entity_type = data._rowSourceData.get('entity_type')
-
-			if TIMING:
-				TIMING['index>item>data'] += time.time()-tmxi
 		else:
 			VIEW_TYPE = None
 
@@ -153,17 +131,6 @@ if 1:
 		pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 		                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 		                      thumbOrigHeight)
-##		elif thumbnail:
-##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
-##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
-##			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
-##				# square thumb
-##				scaledImageWidth = scaledImageHeight
-##
-##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-##				                   Qt.IgnoreAspectRatio)
-
-
 
 		if TIMING:
 			TIMING['scale'] += time.time()-tm_scale
@@ -215,14 +182,14 @@ if 1:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if entity_type=='Assetfile' and VIEW_TYPE=='boxView':
-			_paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY)
+		if rowSourceData['entity_type']=='Assetfile' and VIEW_TYPE=='boxView':
+			_paintGalleryIcons(self, cell, painter, w, x, y, borderX1, borderY)
 
 			if showQuicktimeIcon:
 				_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
 
 		if VIEW_TYPE=='boxView':
-			thumbBox_paintText(self, painter, option, index, data,
+			thumbBox_paintText(self, painter, option, index, cell,
 			                   imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
 			import qshot.qgrid.delegates_scratch as scratch
@@ -237,8 +204,7 @@ if 1:
 			doc.documentLayout().draw(painter, ctx)
 
 		if index:
-			rowdata = data._rowSourceData
-			if VIEW_TYPE=='boxView' and rowdata['entity_type'] == 'Shot'\
+			if VIEW_TYPE=='boxView' and rowSourceData['entity_type'] == 'Shot'\
 			   and QCONFIG.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
@@ -257,6 +223,35 @@ if 1:
 					if k=='path':
 						continue
 					print k.ljust(20), round(TIMING[k], 4)
+
+
+	def _getData(index):
+		tm = time.time()
+		item = index.internalPointer()
+		cell = item.getCell('thumbnail')#_rowSourceData['thumbnail']
+		rowSourceData = cell._rowSourceData
+
+		if cell.value == 'deferred':
+			# todo: this should all have been handled by cell data class, but shit on that
+			cell.set_data()
+		#if not data.value:
+		#	return
+
+		if not cell.value or cell.value=='deferred':
+			filmstrip = {}
+			thumbnail = {'imageHeight': 135,
+		                 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
+		                 'sizes': [64, 128, 240, 320, 512, 720]}
+		else:
+			filmstrip = cell.value.get('filmstrip', {})
+			thumbnail = cell.value.get('thumbnail', {})
+
+		#entity_type = cell._rowSourceData.get('entity_type')
+
+		if TIMING:
+			TIMING['index>item>data'] += time.time()-tm
+		return cell, rowSourceData, filmstrip, thumbnail
+
 
 
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
@@ -293,6 +288,17 @@ if 1:
 ##
 ##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
 ##				                   Qt.IgnoreAspectRatio)
+
+##		elif thumbnail:
+##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+##			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+##				# square thumb
+##				scaledImageWidth = scaledImageHeight
+##
+##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
+##				                   Qt.IgnoreAspectRatio)
+
 
 
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
