@@ -215,6 +215,7 @@ class DragDropMixin(QtCore.QObject):
 
 	def _startDragging(self, event):
 		from qshot import Path
+		import qshot.qgrid.view_drag_drop as view_drag_drop
 
 		indexAt = self._drag['indexAt']
 
@@ -447,7 +448,10 @@ class DragDropMixin(QtCore.QObject):
 		itemAt = indexAt.internalPointer()
 		if not itemAt:
 			return False
-		if itemAt.columnConfig(indexAt).draggable:
+		columnConfig = itemAt.columnConfig(indexAt)
+		if not columnConfig:
+			return
+		if columnConfig.draggable:
 			# whole cell is draggable
 			return True
 

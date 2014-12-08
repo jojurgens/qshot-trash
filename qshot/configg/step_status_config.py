@@ -50,9 +50,8 @@ CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rev', 'rej', 'apr', 'Shoot Done',
-                     'Resized', 'Denoised', 'cleanup',
-                     'fin', 'omt', 'hld'],
+             Take = ['rdy', 'ip', 'rej', 'apr',
+                     'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
         ),
