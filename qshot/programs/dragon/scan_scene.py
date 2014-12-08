@@ -372,23 +372,23 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 	                              paths['plate_dir'],
 	                              'denoise', vrb, st)
 
-	if db_versions:
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
+	if not db_versions:
+		return
+
+	# NOT if missing frames, you fuck
 	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
 		TAKE.status = 'Denoised'
 		TAKE.commit()
 
 	# never rotate denoise thumbnail
-	_create_thumbnail(project, TAKE, db_versions,
-                      refresh_thumbnail = True,
-                      thumbnail_subprocess = True,
-                      start_time = st,
-                      verbosity = vrb,
-                      rotate = 0)
+	#if db_versions:
+	if refresh_thumbnail or not db_versions[0]._thumbnail:
+		_create_thumbnail(project, TAKE, db_versions,
+			              refresh_thumbnail = True,
+			              thumbnail_subprocess = True,
+			              start_time = st,
+			              verbosity = vrb,
+			              rotate = 0)
 	TAKE.commit()
 	return TAKE
 
