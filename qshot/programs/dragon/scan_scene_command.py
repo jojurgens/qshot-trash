@@ -9,7 +9,8 @@ if __name__=='__main__':
 	print '-'*100
 	what, projectname, takename = sys.argv[1:]
 
-	if what == 'cleanup_shot':
+	if what in ('cleanup_shot', 'denoise_shot'):
+		# cleanup_shot solan2 q002.0_s014.0
 		shotnames = takename.split(',')
 		takes = []
 		if len(shotnames)==1:
@@ -21,12 +22,18 @@ if __name__=='__main__':
 		for take in takes:
 			if not take.status or take.status.lower() in ('omt','planned'):
 				continue
-			scan.scan_cleanupdir(take)
+			if what=='cleanup_shot':
+				scan.scan_cleanupdir(take)
+			else:
+				scan.scan_denoisedir(take, refresh_thumbnail=False)
+
 
 	else:
 		take = Take.find_one(Take.projectname==projectname,
 		                     Take.code==takename)
 		if what=='cleanup':
-			scan.scan_cleanupdir(take)
+			scan.scan_cleanupdir(take=False)
 		if what=='denoise':
-			scan.scan_denoisedir(take)
+			scan.scan_denoisedir(take=False)
+
+
