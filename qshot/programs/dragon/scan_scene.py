@@ -150,7 +150,9 @@ def scan_takedir(takedata,
 			except:
 				DATA['status'] = status
 		try:
-			if shot.shoot_week in (0,666,None) and DATA['length_real']:
+			# set shoot week if shooting has started for real
+			if shot.shoot_week in (0,666,None)\
+			   and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
 				import qshot.programs.dragon.schedule_weeks as weeks
 				shot.shoot_week = weeks.CURRENT_WEEK
 		except:
