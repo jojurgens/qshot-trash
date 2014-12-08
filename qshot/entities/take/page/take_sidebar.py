@@ -92,7 +92,10 @@ class SideBar(shot_sidebar.SideBar):
 				    'conditions':  clauses}
 			return {}
 
-		condition_groups = []
+		_project_id = self.config_page['project']['id']
+		condition_groups = [make_condition([
+		                           ['project_id','is',[_project_id]],
+		                           ['status', 'is_not', ['planned']]])]
 
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		sequences = [x['code'] for x in sequences]
