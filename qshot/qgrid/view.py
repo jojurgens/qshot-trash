@@ -261,50 +261,18 @@ class DragDropMixin(QtCore.QObject):
 				mimeData.setData('note_id', sourcedata['id'])
 				mimeData.setText("  ### Please drop this note on a shot ###")
 
-			if sourcedata['entity_type'] == 'Shot' and sourcedata['projectname']=='solan2':
+			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
-				mimeData.setText("  ### Please drop this shot into the schedule view ###")
+				view_drag_drop.drag_to_nuke('Shot', sourcedata, mimeData)
 
 			elif sourcedata['entity_type'] == 'Version':
-				i = 0
-				nuke_readNode_text = []
-				passes = []
-				if sourcedata['_render_passes']:
-					passes = sourcedata['_render_passes'].split(',')
-				passes.append('beauty')
-				for rpass in passes:
-					layer = ''
-					if sourcedata['layer']:
-						layer = sourcedata['layer']+'_'
-					entry = '''Read [[
-						         inputs 0
-						         file {file}
-						         format "1440 811 0 0 1440 811 1 "
-						         first {first}
-						         last {last}
-						         origfirst {first}
-						         origlast {last}
-						         origset true
-						         name {code}
-						         selected true
-						         xpos {i}
-						         ypos 50
-						]]'''.format(
-						         file = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/'),
-						         first = sourcedata['source_in'],
-						         last = sourcedata['source_out'],
-						         code = 'Read_%s%s-%s' % (sourcedata['name'], layer, rpass),
-						         i = i)
-					entry = entry.replace('[[', '{')
-					entry = entry.replace(']]', '}')
-					entry = entry.replace('\n','').replace('\t','')
-					while '  ' in entry:
-						entry = entry.replace('  ', ' ')
-					i += 150
-					nuke_readNode_text.append(entry)
+				view_drag_drop.drag_to_nuke('Version', sourcedata, mimeData)
 
-				mimeData.setText('\n'.join(nuke_readNode_text))
-
+			elif sourcedata['entity_type'] == 'Movie':
+				paths = [os.path.normpath(x['path_base']) for x in slected]
+				#if os.name=='nt':
+				#	paths = map(os.path.normpath, paths)
+				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
 			else:
 				operation = 'reference'
@@ -340,6 +308,8 @@ class DragDropMixin(QtCore.QObject):
 
 			# create the drag
 			drag = QtGui.QDrag(self)
+##			if sourcedata['entity_type'] == 'Movie':
+##				drag.setDra(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 
@@ -431,6 +401,9 @@ class DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
+			if itemAt.columnConfig(indexAt).draggable:
+				# whole cell is draggable
+				return True
 			if itemAt.isGroupingRow\
 			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
 				return False
@@ -471,7 +444,14 @@ class DragDropMixin(QtCore.QObject):
 		if event.button() == Qt.MiddleButton:
 			return True
 
-		isInDragArea = self.isInDragArea(indexAt)
+		itemAt = indexAt.internalPointer()
+		if not itemAt:
+			return False
+		if itemAt.columnConfig(indexAt).draggable:
+			# whole cell is draggable
+			return True
+
+		isInDragArea = self.isInDragArea(indexAt, itemAt)
 
 		if isinstance(self, QtGui.QListView) and isInDragArea:
 			return True

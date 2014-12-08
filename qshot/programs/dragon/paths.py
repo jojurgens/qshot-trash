@@ -45,6 +45,13 @@ def get_paths(projectname = '',
 
 	_orig_names = seqname, shotname
 
+	if not seqname:
+		# total tits hack
+		print 'ERROR:', 'seqname not set on shot', shotname
+		seqname = shotname.split('_')[0]
+
+
+
 # qvisten naming convention
 	# - todo: setting for whether to split shotname
 	args['seq-name']       = seqname.replace('.','-')

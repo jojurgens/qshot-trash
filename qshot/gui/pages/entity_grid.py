@@ -161,7 +161,7 @@ class Grid(object):
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				# project_config.has_tasks
+				# @project_config.has_tasks
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
 				                        'knutsen',  'solan2',
 				                        'solan2_animatic3', 'kutoppen', 'pelle2',
@@ -404,7 +404,7 @@ class Grid(object):
 		self.view().setEnabled(True)
 
 		# debugarooni
-		if 'NoteWidget' in str(self.DADDY): # you dirty monkey
+		if 'NoteWidget' in str(self.DADDY): # you dirty monkey # check 2.4
 			if not entitylist:
 				self.CONTROLLER.clear()
 		else:

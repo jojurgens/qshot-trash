@@ -3,9 +3,6 @@ import socket as _socket
 from configg.gui import look
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
-SESSION_ERROR_CALLBACK = True
-CONNECTION_POOLING = True
-SESSION_EVENTS = True
 
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
@@ -41,11 +38,12 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 # debug and beta settings
 
-database = 'mysql' # deprecate
+database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = False
 IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
 
+# debug stuff
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
@@ -53,6 +51,7 @@ COLOR_WIDGETS = False
 PRINT_TIMING = False
 LOCATE = False
 
+# database
 SESSION_ERROR_CALLBACK = True
 CONNECTION_POOLING = True
 SESSION_EVENTS = True
@@ -67,6 +66,7 @@ LAZY_TABWIDGETS = False
 DEPRECATE_OLD_FIND = True
 ##DEPRECATE_OLD_FIND___ensure_it_works = True
 
+NUKE_FILTERBUTTONS = False
 TAKE_STATUS_SAVE = True
 DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 NEW_STYLE_STATUSES = False

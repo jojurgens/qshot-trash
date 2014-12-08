@@ -106,7 +106,8 @@ def ERROR(error, level='strict',
           stack=None,
           mailto=None,
           message=''):
-	'''Handle errors by passing silently, printing or raising exceptions.
+	'''
+	Handle errors by passing silently, printing or raising exceptions.
 
 	:param str error:
 	   The message to print or use in exception - OR an actual exception instance to handle.

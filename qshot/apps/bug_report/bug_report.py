@@ -44,7 +44,9 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.DICT = self.__dict__
 		self.qshot_instance = qshot_instance
 		self.previous = {'what':'','where':'', 'when':''}
+		self.send_mail_thread = None
 		self.built = False
+		self.popup = None
 		self.raise_()
 
 

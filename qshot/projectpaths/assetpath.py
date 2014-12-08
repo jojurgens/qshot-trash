@@ -1,7 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from qshot import Path
-import qshot.programs.maya.scene as _scene
+try:
+	from qshot.programs.maya.scene import MayaScene
+except:
+	class MayaScene(object):
+		pass
 from qshot.config import FEATURE, COMMERCIAL
 
 _TEST = False
@@ -329,7 +333,7 @@ class Folder(Path):
 		return self._parent
 
 
-class MayaScene(_scene.MayaScene):
+class MayaScene(MayaScene):
 	def create(self):
 		if self.exists():
 			raise OSError("%s already exists" % self)

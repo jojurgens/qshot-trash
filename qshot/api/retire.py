@@ -29,7 +29,10 @@ config = {
         },
     'Take': {
         'children': ['Version'],
-        'parents': ['Project']
+        'parents': ['Project', 'Sequence']
+        },
+    'Version': {
+        'parents': ['Project', 'Sequence', 'Shot', 'Take']
         }
     }
 
@@ -43,12 +46,29 @@ def _unlink_parents(rec):
 	typ = rec.__tablename__
 	parents = config[typ]['parents']
 
+	# todo: Is projectname, shotname etc unset when unlinking
 	if 'Project' in parents:
+		projectname_before = rec.projectname
 		rec.project = None
+		if hasattr(rec, 'projectname') and rec.projectname:
+			print 'Error: projectname not set to NULL'
+			rec.projectname = None
 	if 'Sequence' in parents:
 		rec.sequence = None
+		if hasattr(rec, 'seqname'):
+			rec.seqname = None
 	if 'Scene' in parents:
 		rec.scene = None
+		if hasattr(rec, 'scenename'):
+			rec.scenename = None
+	if 'Shot' in parents:
+		rec.shot = None
+		if hasattr(rec, 'shotname'):
+			rec.shotname = None
+	if 'Take' in parents:
+		rec.take = None
+		if hasattr(rec, 'takename'):
+			rec.takename = None
 
 def _retire_children(rec):
 	typ = rec.__tablename__
@@ -270,39 +290,43 @@ def retire_version(rec, commit=True):
 	                 entity_id = rec.id,
 	                 code = rec.code,
 	                 projectname = rec.projectname,
-	                 data = {'shot_id': rec.shot_id,
-	                         'take_id': rec.shot_id,
+	                 data = {'sequence_id': rec.sequence_id,
+	                         'shot_id': rec.shot_id,
+	                         'take_id': rec.take_id,
 	                         'project_id': rec.project_id})
 	retire.add_to_session()
 	prnt(rec)
 
-	rec.code =  rec.code+'(RETIRED)'
+	if '(RETIRED)' not in rec.code:
+		rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
-	rec.project = None
-	rec.shot = None
-	rec.take = None
+	before = [rec.project,rec.sequence,rec.shot,rec.take]
+	_unlink_parents(rec)
+	after = [rec.project,rec.sequence,rec.shot,rec.take]
 
 	if commit:
 		rec.commit()
 
 
-def retire_take(rec, commit=True):
+def retire_take(rec, commit=True, totally=True):
 	rec = resolve_entity('Take', rec)
-	retire = Retired(entity_type = rec.__tablename__,
-		          entity_id = rec.id,
-		          code = rec.code,
-	              projectname = rec.projectname,
-	              data ={'shots': [x.id for x in rec.shots],
-	                     #'tasks': [x.id for x in rec.tasks],
-	                     #'notes': [x.id for x in rec.notes],
-	                     'versions': [x.id for x in rec.versions],
-	                     'project_id': rec.project_id})
-	retire.add_to_session()
+	if totally:
+		retire = Retired(entity_type = rec.__tablename__,
+		                 entity_id = rec.id,
+		                 code = rec.code,
+		                 projectname = rec.projectname,
+		                 data ={'shots': [x.id for x in rec.shots],
+		                        'sequence': rec.sequence_id,
+		                        #'notes': [x.id for x in rec.notes],
+		                        'versions': [x.id for x in rec.versions],
+		                        'project_id': rec.project_id})
+		retire.add_to_session()
 	prnt(rec)
 
 	_unlink_parents(rec)
 	_retire_children(rec)
 	rec.shots = []
+	rec.shotname = None
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
@@ -310,7 +334,8 @@ def retire_take(rec, commit=True):
 	if commit:
 		rec.commit()
 
-	return retire
+	if totally:
+		return retire
 
 
 def retire_message(entity_type, code, wrap_length=79):
@@ -373,12 +398,20 @@ def retire_message(entity_type, code, wrap_length=79):
 ##				print ass.code, t.step, t.status
 ##			#retire_task(t)
 
+"""
+retire solan versions
+if __name__=='__main__':
+	# fix not properly retired shit
+	from qshot.sql.model import Version, or_
+	versions = Version.query(Version).filter(Version.step=='resize',
+	                                         Version.projectname=='solan2')
+	versions = versions.all()
+	for v in versions:
+		print v
+		retire_version(v)
+"""
 
-### fix not properly retired shit
-##from qshot.sql.model import Task, Sequence, or_
-##TASKS = Task.query_include_retired(Task).filter(Task.retired==True,
-##
-##                                                or_(Task.projectname != None,
+##                                                or_(Take.projectname != None,
 ##                                                    Task.project_id != None,
 ##                                                    Task.shot_id != None)).all()
 ##
@@ -390,6 +423,8 @@ def retire_message(entity_type, code, wrap_length=79):
 ##		retire_task(t)
 ##tit = TASKS[0]
 
+"""
+retire knutsen assets
 if __name__=='__main__':
 	from qshot.sql.model import Shot
 ##	shots = Shot.query_include_retired().filter(Shot.projectname=='knutsen',
@@ -409,10 +444,7 @@ if __name__=='__main__':
 
 	for s in assets:
 		retire_asset(s)
-
-##	seq = m.Sequence.find_one(m.Sequence.code=='q086.0',
-##							  m.Sequence.projectname=='knutsen')
-#retire_sequence(seq)
+"""
 
 
 
@@ -450,3 +482,16 @@ Shot.commit()
 
 
 """
+
+
+##if __name__=='__main__':
+##	retireds = m.Version.query_include_retired(m.Version)\
+##	    .filter(m.Version.retired==1, m.Version.shot_id!=None).all()
+##	for v in retireds:
+##		retire_version(v, False)
+##	m.Version.commit()
+##	retireds_version_take = m.Version.query_include_retired(m.Version)\
+##	                                 .filter(m.Version.retired==1, m.Version.sequence!=None).all()
+##	for v in retireds_version_take:
+##		retire_version(v, False)
+##	retireds_version_take

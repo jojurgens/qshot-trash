@@ -510,8 +510,12 @@ def save_versions(projectdir,
 				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion':
-			if 'anim1' in versions[0].code or step=='comp':
-				versions[0].master = True
+			try:
+				versions[0].master = take.main
+			except:
+				print 'Failed to set version.master to Take.main (%s)' % take.main
+			#if 'anim1' in versions[0].code or step=='comp':
+			#	versions[0].master = True
 		else:
 			versions[0].master = True # hnggggh, takes
 

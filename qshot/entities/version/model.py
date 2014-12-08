@@ -44,7 +44,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
-	_thumbnail = sq.Column(sq.VARCHAR(2048))
+	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	path_thumbnail = sq.Column(sq.VARCHAR(256))
 	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
@@ -60,6 +60,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	equal_length = sq.Column(sq.Boolean)
 	overshoot    = sq.Column(sq.Boolean)
 
+##	movie        = sq.Column(sq.VARCHAR(256))
+##	movie_date   = sq.Column(sq.DateTime)
+
 	#MOVIE = sq.Column(sq.VARCHAR(320)) # DEPRECATE!
 	#MOVIE_DATE = sq.Column(sq.DateTime) # DEPRECATE!
 
@@ -71,7 +74,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
 	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
-	_errors         = sq.Column(sq.VARCHAR(2048), info={'join': ';;'})
+	_errors         = sq.Column(sq.VARCHAR(2048), info={'join': ';;',
+	                                                    'no_events': True})
 
 	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
 	missing_frameranges = sq.Column(sq.String(2048))

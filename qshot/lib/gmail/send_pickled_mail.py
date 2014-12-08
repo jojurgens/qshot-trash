@@ -23,6 +23,7 @@ if __name__=='__main__':
 	from email.mime.text import MIMEText
 	text = MIMEText(data['data'], 'plain')
 
+
 	message = Message(to = data['recipient'],
 	                  subject = data['subject'],
 	                  text = data['text'],
@@ -30,4 +31,5 @@ if __name__=='__main__':
 	                  attachments = data['attachments'],
 	                  sender = 'Qshot <qshotmail@gmail.com>')
 	gmail.send(message)
-	print 'Done', round(time.time()-tm, 3)
+	print 'Sent mail in %s seconds', round(time.time()-tm, 3)
+	sys.exit(0)

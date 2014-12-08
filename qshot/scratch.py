@@ -17,7 +17,7 @@ def rv_play(input_string):
 def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
-	projectname, step = version['projectname'],version['step']
+	projectname, step = version['project']['code'],version['step']
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname == 'solan2':
@@ -307,7 +307,7 @@ def load_takes(self, projectname, filters, step, load_id):
 						  if t['step'] == 'shoot']
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
-				for k in ('id seqname title '
+				for k in ('id seqname title tagstr '
 						  'shoot_week comp_week location cut_duration '
 						  'sm_camera sm_moco sm_mattepaint sm_vfx '
 						  'vfx_chromakey vfx_mattepainting vfx_setextension '

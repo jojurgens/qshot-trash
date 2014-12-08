@@ -25,7 +25,7 @@ import qshot.sql.model as m
 from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
 import qshot.config as CONFIG
-from qshot.api.project import ProjectCache
+import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
 FLUSH = False
@@ -85,8 +85,8 @@ if 1:
 
 			"""
 			if 'qshot-dev' in __file__:
-				import qshot.api.query
-				queryset = qshot.api.query.QuerySet(entity_type,
+				import qshot.a pi.query
+				queryset = qshot.a pi.query.QuerySet(entity_type,
 													project = projectname,
 													joinedload = joinedload,
 													**filters)
@@ -224,7 +224,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 ##	solan_versions = None
 ##	if entities[0]['projectname']=='solan2' and step!='animatic':
 ##		query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids)).all()
-##		shoot_version = [v for v in query if v.step=='shoot' and 'anim' in v.layer]
+##		shoot_version = [v for v in query if v['step']=='shoot' and 'anim' in v.layer]
 ##		if shoot_version:
 ##			solan_versions = shoot_version
 ##		else:
@@ -256,16 +256,17 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
 
-	if step in ('date','status','step'):
-		versions_by_shot = dict((v.shot_id, []) for v in versions)
+	# figure out which version is the latest if step==date/step
+	if step in ('date','step'):#'status',
+		versions_by_shot = dict((v['shot_id'], []) for v in versions)
 		for v in versions:
-			if v.step!='vfx':
-				versions_by_shot[v.shot_id].append(v)
+			#if v['step']!='vfx': # hey, we not including vfx at all?
+			versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
-			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
+
 			for shot_versions in versions_by_shot.values():
-				shot_versions = sorted(shot_versions, key=lambda v: v.newest)
+				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
 				if shot_versions:
 					versions.append(shot_versions[-1])
 
@@ -275,10 +276,16 @@ def add_master_version_to_shot(entities, step, inject=False):
 			for shot_versions in versions_by_shot.values():
 				by_step = []
 				for v in shot_versions:
-					if v.step in (None,'', 'sim'):
-						by_step.append((-1, v.step, v.newest, v))
+					# no step, or steps we dont really want. Put them at end of list, so they're
+					# only played if nothing else exists
+					if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
+						by_step.append((-1, v['step'], v['newest'], v))
 					else:
-						by_step.append((STEPS3['Shot'][v.step].weight, v.step, v.newest, v))
+						if not STEPS3['Shot'].get(v['step']):
+							by_step.append((666, v['step'], v['newest'], v))
+						else:
+							step = STEPS3['Shot'][v['step']]
+						by_step.append((step.weight, v['step'], v['newest'], v))
 				try:
 					versions.append(sorted(by_step)[-1][-1])
 				except:
@@ -450,12 +457,15 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 	import qshot.api.version as version
 	import qshot.entities.version.summary as summary
 
-	versions = version.find(extract=True, **locals())
-	tm = time.time()
 
-	# OH MY GOD WHAT THE FUCK
-	#versions = version.find(extract=True, **locals())
-	#print 'VERSION QUERY',round(time.time()-tm, 4)
+	versions = version.find(extract=True, **locals())
+
+
+##	tm = time.time()
+##
+##	# OH MY GOD WHAT THE FUCK
+##	#versions = version.find(extract=True, **locals())
+##	#print 'VERSION QUERY',round(time.time()-tm, 4)
 
 	if CONFIG.IS_DEV:
 		versions = map(summary.get_version_summary2, versions)
@@ -596,7 +606,7 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 			print 'Error: Task %s has no project and/or shot/asset' % record
 			continue
 		else:
-			projects = ProjectCache().get_project(record['project_id'])
+			projects = api_project.ProjectCache().get_project(record['project_id'])
 			record['project'] = projects
 
 		if record['link_type'] == 'Shot':

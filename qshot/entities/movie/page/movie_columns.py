@@ -1,0 +1,107 @@
+import time
+import qshot.qgrid.columns
+import qshot.qgrid.data
+import qshot.lib.timedate as timedate
+
+class FileSizeCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		data = self._rowSourceData
+		#self.value = data and data or ''
+		self.value_sort = data['size_bytes']
+		self.value_display = self.value+' '
+		return self.value_display
+	setGridDatax = set_data
+
+class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+		self.value = self._rowSourceData['date']
+		self.value_sort = str(self.value)
+		self.value_display = self.value.strftime('%Y-%m-%d %H.%M.%S')
+		self.value_grouping = self.value_display.split(' ')[0]
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+		self.value = self._rowSourceData['date']
+		self.value_sort = str(self.value)
+
+		pretty_day = timedate.pretty_day(self.value)
+		datestr = self.value.strftime('%Y-%m-%d %H.%M.%S')
+		self.value_display = pretty_day
+
+		self.value_grouping = '%s (%s)' % (self.value.strftime('%B %m, %Y'),
+		                                   pretty_day)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+#('%B %m, %Y - %H.%M.%S')
+
+class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+
+	def __init__(self, projectname='', gridConfig=None, **swallow):
+		self.projectname = projectname
+
+		self._columns_config = [
+			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+			('id',            'id',        'id',       False,   {'hidden': True}),
+
+			('code',          'Name',      'str',      False,   {'wordwrap': True,
+		                                                         'draggable': True}),
+
+			('projectname',    'Project',   'str',     False,   {'hidden': True}),
+		    ('seqname',        'Sequence',  'str',     False,   {}),
+		    ('shotname',       'Shot',      'str',     False,   {}),
+		    ('link_type',      '',          'str',     False,   {}),
+		    ('step',           '',          'str',     False,   {}),
+		    ('size_pretty',    'Size',      'str',     False,   {'cellClass': FileSizeCell,'align':'right'}),
+		    ('size_bytes',     'Size Bytes','int',     False,   {'hidden': True}),
+		    ('date_friendly',  'Date',      'str',     False,   {'cellClass': DateFriendlyCell}),
+		    ('date_exact',     'Exact Date','str',     False,   {'cellClass': DateCell}),
+
+		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
+			('created_at',     'Created on',   'date',     False, {'hidden': True, 'auditing':True}),
+			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True, 'auditing':True}),
+			('updated_at',     'Updated on',   'date',     False, {'hidden': True, 'auditing':True}),
+
+		    ('path_root',      'Root Folder',   'str',      False, {'hidden': True}),
+		    ('path_base',      'Path',          'str',      False, {})
+		]
+
+
+		self.args = {
+		    'gridConfig': gridConfig or {},
+		    'no_grouping': [],
+		    'defaultColumnWidths': {'code': 185,
+		                            'created_at': 115,
+		                            'created_by_str': 50,
+		                            'date_exact': 113,
+		                            'date_friendly': 104,
+		                            'hack': 0,
+		                            'id': 35,
+		                            'link_type': 50,
+		                            'path_base': 43,
+		                            'path_root': 69,
+		                            'projectname': 0,
+		                            'seqname': 50,
+		                            'shotname': 85,
+		                            'size_bytes': 62,
+		                            'size_pretty': 63,
+		                            'step': 50,
+		                            'updated_at': 113,
+		                            'updated_by_str': 50},
+		    'columns_hide': {},
+		    'tooltips': {}
+		}
+		self.do_that_thing()

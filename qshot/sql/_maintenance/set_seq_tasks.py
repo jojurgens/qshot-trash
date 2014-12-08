@@ -6,15 +6,15 @@ from qshot.sql.model import Sequence, Shot, Activity
 """
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
 """
-def find_tasks(projectname='knutsen'):
+def find_tasks(projectname, seqname=None):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
-	                           .filter(#Sequence.code=='q027.0',
-	                                   Sequence.projectname==projectname)
-
+	                           .filter(Sequence.projectname==projectname)
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-	                       .filter(#Shot.seqname=='q002.0',
-	                               Shot.projectname==projectname)
+	                       .filter(Shot.projectname==projectname)
+	if seqname:
+		query_seq  = query_seq.filter(Sequence.code==seqname)
+		query_shot = query_shot.filter(Shot.seqname==seqname)
 
 	seqs = query_seq.all()
 	shots = query_shot.all()
@@ -195,14 +195,17 @@ def status_shit(step):
 	if all_statuses == ['fin','omt']:
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'fin'
-	elif all_statuses in (['fin'],
-	                      ['fin', 'rdy', 'wtg'],
-	                      ['fin', 'wtg'],
-	                      ['fin','rdy']):
+	elif all_statuses in (['fin', 'rdy', 'wtg'],['fin', 'omt', 'rdy', 'wtg'],
+	                      ['fin', 'wtg'], ['fin', 'omt', 'wtg'],
+	                      ['fin','rdy'], ['fin','omt','rdy']):
+		# If all shots are Final or Omited, use Final
 		lowest_step = 'ip'
 	elif all([st[0] == 'omt' for st in status_sorted]):
 		# All statuses are Omit
 		lowest_step = 'omt'
+	elif all([st[0] == 'fin' for st in status_sorted]):
+		# All statuses are Final
+		lowest_step = 'fin'
 	else:
 		# Statuses: All statuses on tasks with given step on shots in sequence.
 		# this excludes Omit and Final; we only set those if ALL tasks have that
@@ -236,10 +239,10 @@ def status_shit(step):
 	return status_count, status_sorted, lowest_step
 
 
-def run(projectname):
+def run(projectname, seqname=None):
 	import time
 	tm = time.time()
-	TASKS = find_tasks(projectname)
+	TASKS = find_tasks(projectname, seqname)
 	do_the_shit(TASKS, commit=False)
 	if CHANGES:
 		seqcount = set([x[0].split('_')[0] for x in CHANGES])
@@ -257,6 +260,7 @@ def run(projectname):
 
 
 if __name__=='__main__':
+	run('knutsen')
 	run('solan2')
 
 

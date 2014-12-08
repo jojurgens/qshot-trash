@@ -88,7 +88,7 @@ def write(shots, outpath='', demo=False):
 def extract_shotdata(shots):
 	from qshot.sql.model import Shot, or_
 	dbshots = Shot.find(Shot.id.in_([s['id'] for s in shots]),
-                        joinedload=['assets','takes'])
+                        joinedload=['assets','takes','versions'])
 	shots = [x.extract() for x in dbshots]
 	#shots = Path(Path(__file__).parent, 'shots.pcw').write([x.extract() for x in dbshots], pickle=True)
 
@@ -111,8 +111,14 @@ def do_shot(s):
 	if s['_thumbnail']=='deferred':
 		thumb = ''
 	else:
-		thumb = eval(s['_thumbnail'])
-		thumb = 'file:///' + thumb['thumbnail_path']
+		if s['_thumbnail']:
+			thumb = eval(s['_thumbnail'])
+			thumb = 'file:///' + thumb['thumbnail_path']
+		else:
+			try:
+				thumb = 'file:///' + s['versions'][0]['thumbnail']['thumbnail_path']
+			except:
+				thumb = ''
 		if '%' in thumb:
 			thumb = thumb % 240
 	shortname_color = SHOT_COLORS.get(s['_color'], '')

@@ -43,6 +43,7 @@ class PageManager(QtGui.QWidget):
 	         'Cut':{},
 	         'Task':{},
 	         'Version':{},
+	         'Movie':{},
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
@@ -252,6 +253,13 @@ class PageManager(QtGui.QWidget):
 	             add_to_history=True, clear=False, processEvents=None,
 	             select_initial_entity=None):
 		self.__debug('')
+		headerWidget = self.parent().parent().gui.widget
+		headerWidget.setCursor(Qt.BusyCursor)
+		def set_header_active(*x):
+			headerWidget.setEnabled(True)
+			headerWidget.setCursor(Qt.ArrowCursor)
+		headerWidget.setDisabled(True)
+		QtCore.QTimer.singleShot(6000, set_header_active)
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
@@ -288,8 +296,8 @@ class PageManager(QtGui.QWidget):
 		self.signal_set_window_title.emit('')
 		self.set_pagebuttons_checkstate.emit(page_type)
 
-		if CONFIG.process_events and processEvents is not False:
-			QtGui.QApplication.processEvents() #
+		if processEvents:
+			print 'DEPRECTATED ARGUMENT: processEvents'
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
@@ -306,11 +314,10 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		self.stackedLayout.currentWidget().hide()
-##		if CONFIG.process_events and processEvents is not False:
-##			QtGui.QApplication.processEvents() #
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
+			headerWidget.setEnabled(True)
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
@@ -341,6 +348,7 @@ class PageManager(QtGui.QWidget):
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
+		set_header_active()
 		return page
 
 
@@ -394,8 +402,6 @@ class PageManager(QtGui.QWidget):
 				shitbuttons[what].setChecked(False)
 
 		self.__debug('PageManager._on_page_selected - done, processEvents')
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
 
 
 if __name__=='__main__':

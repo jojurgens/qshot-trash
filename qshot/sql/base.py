@@ -321,12 +321,11 @@ class Base(object):
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
 		import qshot.config
-		if qshot.config.SESSION_ERROR_CALLBACK:
+		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
 			try:
 				cls.session.commit()
 			except Exception as err:
-				if EXCEPTION_CALLBACK is not None:
-					EXCEPTION_CALLBACK('commit', err)
+				EXCEPTION_CALLBACK('commit', err)
 ##					cls._SESSION[0].rollback() # probably does no good
 ##					cls._SESSION[0].expire_all() # probably does no good
 ##					cls._SESSION[0].FUCKER = 'old'
@@ -344,8 +343,8 @@ class Base(object):
 ##					                 'bound2b': id(cls.session),
 ##					                 'new': id(qshot.sql.session.SESSION)})
 ##					SESSIONS
-				else:
-					raise err
+##				else:
+##					raise err
 		else:
 			cls.session.commit()
 
@@ -761,8 +760,11 @@ class ProjectLink_mixin(object):
 	def _validate_project(self, key, project):
 		'''sq.validates the given project value'''
 		if project in (None, ''):
+			if hasattr(self, 'projectname'):
+				self.projectname = None
 			return None
-		if not isinstance(project, EntityBase) or project.__tablename__ != whore('Project'):
+		if not isinstance(project, EntityBase)\
+		   or project.__tablename__ != whore('Project'):
 			raise TypeError('project must be an instance of the Project class')
 		if hasattr(self, 'projectname'):
 			self.projectname = project.code
@@ -817,7 +819,41 @@ class SequenceLink_mixin(object):
 			return None
 		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != whore('Sequence'):
 			raise TypeError('sequence must be an instance of the Sequence class')
-		if hasattr(self, 'seqname'):
-			self.seqname = sequence.code
+
+		self.seqname = sequence.code
 		#events.set(self, sequence.id, self.sequence_id, 'sequence_id')
 		return sequence
+# @2.4
+class ShotLink_mixin(object):
+	"""Mixin for entitities that have a *single* shot parent, such as versions"""
+
+	shotname = sq.Column(sq.Unicode(64), nullable=True)
+
+	@sq.declared_attr
+	def shot_id(cls):
+		return sq.Column('shot_id', sq.Integer,
+						 sq.ForeignKey(whore('Shot.id'), use_alter=True,
+									   name='fk_'+cls.__tablename__+'_shot_id'))
+
+	@sq.declared_attr
+	def shot(cls):
+		tablename = whore(cls.__tablename__)
+		return sq.relationship(whore('Shot'),
+							   primaryjoin = tablename + '.shot_id=='+whore('Shot.id'),
+							   post_update = True, # for shot itself
+							   uselist = False,
+							   #extension = events.ChildrenAttributeExtension(),
+							   backref = h.str_plural(tablename.lower()))
+
+
+	@sq.orm.validates('shot')
+	def _validate_shot(self, key, shot):
+		'''Validates the given shot value'''
+		if shot in (None, ''):
+			self.shotname = None
+			return None
+		if not isinstance(shot, EntityBase) or shot.__tablename__ != whore('Shot'):
+			raise TypeError('shot must be an instance of the Shot class')
+		self.shotname = shot.code
+		#events.set(self, shot.id, self.shot_id, 'shot_id')
+		return shot

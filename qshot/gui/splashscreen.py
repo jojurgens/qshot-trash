@@ -69,23 +69,28 @@ else:
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
+	_splash_pix = None
 	RANDOM_SPLASH = False
 	if RANDOM_SPLASH:
+		import qshot, socket
+
 		try:
 			from qshot import Path
 			splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
 			from random import randint
 			_splash_pix = QtGui.QPixmap(splashes[randint(0,len(splashes)-1)])
 		except:
-			if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
-				_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
-			elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
-				_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
-	else:
-		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg"):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.3.4.jpg")
-		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg"):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.3.4.jpg")
+			pass
+
+	if not _splash_pix:
+		f = 'wagner.jpg'
+##		if qshot.LOCATION == 'grini' \
+##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
+##			f = 'wagner.jpg'
+		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
+		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
 		else:
 			_splash_pix = ''
 

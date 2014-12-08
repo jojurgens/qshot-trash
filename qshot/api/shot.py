@@ -112,6 +112,7 @@ def _find(conditions = None,  # args to queryset
          *expressions,
          **kwargs
     ):
+	print 'DEPRECATED: api.shot.find'
 	expressions = list(expressions)
 	initial_args = locals().copy()
 	id
