@@ -58,35 +58,32 @@ def scan_takedir(takedata,
                  local_shoot=None,
                  database_records=None,
                  thumbnail_subprocess=True,
-                 housekeeping=False):
+                 housekeeping=False,
+                 resolve_refactor=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
 	if database_records:
 		project, shot, TAKE = (database_records['project'],
-		                       database_records['shot'], database_records['take'])
+		                       database_records['shot'],
+		                       database_records['take'])
 		code, takedata = TAKE.code, TAKE.extract()
 	else:
-		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+		if resolve_refactor:
+			project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
+		else:
+			project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not TAKE.id:
 		import socket
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
 
-
-##	if not TAKE.id:
-##		if CONFIG.MULTI_EXPOSURE:
-##			paths = take_paths.get_paths(dragon_only=False, **takedata)
-##			TAKE.path_base = paths['take_dir']
-##		else:
-##		TAKE.path_base = takedata['takedir']
 	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
-	#if takedata['hostname'] and not hostname
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
@@ -237,6 +234,43 @@ def _resolve_things(takedata, vrb, st):
 		# Get take from database. Create it if it doesn't exist.
 		# todo: Maybe `create_if` is a little unintuitive
 		TAKE = api_take.create_if(project, shot, code, commit=False)
+	return project, shot, code, TAKE, takedata
+
+
+def _resolve_things_REFACTOR(takedata, vrb, st):
+	# Get project and shot from database
+	if isinstance(takedata, dict) and 'id' in takedata:
+		TAKE = api.resolve('Take', takedata)
+		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+	elif 'model.Take' in str(type(takedata)):
+		_log1(3, 'Take is already database record', vrb, st)
+		TAKE = takedata
+		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+
+	project = api.resolve('Project',
+	                      takedata.get('projectname',takedata.get('project')))
+	shot = api.resolve('Shot',
+		               takedata.get('shotname',takedata.get('shot')),
+	                   project,
+	                   joinedload=['sequence', 'tasks'])
+
+	_log1(3, u'Found project: ' + repr(project), vrb, st)
+	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
+
+
+	if isinstance(takedata, dict):
+		TAKE = api.resolve('Take', takedata.get('take',
+		                                takedata.get('takename',
+		                                    takedata.get('code'))),
+		                   project)
+		code = TAKE.code
+		takedata = TAKE.extract()
+	else:
+		code = api_take.get_code(**takedata)
+		# Get take from database. Create it if it doesn't exist.
+		# todo: Maybe `create_if` is a little unintuitive
+		TAKE = api_take.create_if(project, shot, code, commit=False)
+		takedata = TAKE.extract()
 	return project, shot, code, TAKE, takedata
 
 ##def DIRHACK(exposure, takedata):
