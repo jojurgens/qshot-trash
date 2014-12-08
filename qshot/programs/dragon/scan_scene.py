@@ -449,13 +449,17 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            get_dates      = True,
 	            get_size       = True,
 	            prnt           = True,
-	            exclude_filetypes = ['dng'])
+	            exclude_filetypes = ['dng','xmp'])
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
 	versions_on_disk = scan.find_versions_on_disk(**args)
-	#if versions_on_disk:
-	_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
+
+	if versions_on_disk:
+		_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
+	else:
+		_log1(1, 'Found no versions - project/shot/take: %s/%s/%s' %\
+		      (project, shot, TAKE), verbosity, start_time)
 
 ##	# HQ PROXY DIRTY HACK
 ## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
