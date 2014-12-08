@@ -97,7 +97,6 @@ def scan_takedir(takedata,
 	            )
 
 	# read various camera related data from the take.xml file
-
 	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 	#api_take.update(TAKE, commit=False, **DATA)
 
@@ -176,11 +175,6 @@ def scan_takedir(takedata,
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if db_versions:
-##			thumb = db_versions[0].thumbnail
-##			thumb['source_out'] = -100
-##			thumb = db_versions[0]._thumbnail = str(thumb)
-##			db_versions[0].commit()
-
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
 					refresh_thumbnail = True
@@ -208,7 +202,6 @@ def scan_takedir(takedata,
 ##	except:
 ##		pass
 	return TAKE
-
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
@@ -423,13 +416,14 @@ def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
 		TAKE.status = 'Cleanup'
 		TAKE.commit()
 
-	# never rotate denoise thumbnail
-	_create_thumbnail(project, TAKE, db_versions,
-                      refresh_thumbnail = True,
-                      thumbnail_subprocess = True,
-                      start_time = st,
-                      verbosity = vrb,
-                      rotate = 0)
+
+	if refresh_thumbnail or not db_versions[0]._thumbnail:
+		_create_thumbnail(project, TAKE, db_versions,
+			              refresh_thumbnail = True,
+			              thumbnail_subprocess = True,
+			              start_time = st,
+			              verbosity = vrb,
+			              rotate = 0) # never rotate denoise thumbnail
 	TAKE.commit()
 	return TAKE
 
@@ -555,13 +549,14 @@ import qshot.loggers as loggers
 logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
+# cleanup_shot solan2 cleanup_shot q002.0_s014.0
 if __name__=='__main__':
 	print '-'*100
 	print 'SCRIPT',__file__
 	print 'ARGS  ',' '.join(sys.argv[1:])
 	print '-'*100
 	if len(sys.argv)==1:
-		projectname, takename = 'solan2', 'q036.0_s034.0_anim1_t1'
+		projectname, takename = 'solan2', 'q002.0_s016.0_anim1_t1'
 	else:
 		projectname, takename = sys.argv[1], sys.argv[2]
 	from qshot.sql.model import Take

@@ -62,7 +62,7 @@ if 1:
 
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 		else:
-			VIEW_TYPE = None
+			VIEW_TYPE, rowSourceData = None, None
 
 		if TIMING:
 			tm_a = time.time()
@@ -182,7 +182,7 @@ if 1:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if rowSourceData['entity_type']=='Assetfile' and VIEW_TYPE=='boxView':
+		if rowSourceData and rowSourceData['entity_type']=='Assetfile' and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, cell, painter, w, x, y, borderX1, borderY)
 
 			if showQuicktimeIcon:
