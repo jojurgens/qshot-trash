@@ -1,5 +1,4 @@
-2.3.5b
-November 24
+2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
