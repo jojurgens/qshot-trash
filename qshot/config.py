@@ -71,6 +71,7 @@ TAKE_STATUS_SAVE = True
 DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS = True
+MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()

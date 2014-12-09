@@ -148,4 +148,4 @@ def batch_update_knutsen():
 
 if __name__=='__main__':
 	batch_update_solan()
-	#batch_update_knutsen()
+	batch_update_knutsen()

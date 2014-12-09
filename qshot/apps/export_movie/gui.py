@@ -681,6 +681,8 @@ class ExportMovieWindow(MainWindow):
 						path[k] = path[k].replace('_v007','')
 			self.shots[i].update(path)
 			self.shots[i]['movie_exists'] = path['_full_path'].exists()
+			self.shots[i]['entity_type'] = 'Shot' # delegates expect this
+			self.shots[i]['faen i fitta'] = True # delegates expect this
 ##
 ##			# replace frame numbers in imseq path with hash
 ##			#if '#' not in s['image_sequence'] and
