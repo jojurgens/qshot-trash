@@ -533,7 +533,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 					return self.thumbnailSizes[i][0]
 		return self.thumbnailSizes[-1][0]
 
-
+	DOVCTIME = 0
 	def paint(self, painter, option, index):
 		model = index.model()
 		item = index.internalPointer()
@@ -544,9 +544,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		#rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
 		sourcedata = item.cell(index)._rowSourceData
-
 		imageColumns = [c for c in model.COLUMNS if c['datatype'] in ('image','filmstrip')]
-		doc = QtGui.QTextDocument(self)
 
 		img = item.get(imageColumns[0]['name'])['value'] or ''
 		if isinstance(img, dict):

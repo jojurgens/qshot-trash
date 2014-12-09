@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
 
 import qshot.loggers
-import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 _LOGNAME = qshot.loggers.get_logname(__file__)
+
+import qshot.sql.helpers as sqh
+import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.config_tasks as cnf_tasks
+import qshot.gui.pages.sidebar as sidebar
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
@@ -33,14 +37,165 @@ class SideBar(shot_sidebar.SideBar):
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
 		                                             self._emit_filters_changed)
 
+		# LAYER
+		layers = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
+		self.boxes['layer'] = Box_Layer(self, 'layer',
+		                                       self._WIDGETNAMEX+'/box/layer',
+		                                       layers, 100)
+		self.accordions['layer'] = ADD('layer', 'Layer', self.boxes['layer'], False)
+
+		# STEP
+		statuses = cnf_tasks.get_statuses('Take', 'solan2')
+		statuses = [(st.name, st.icon) for st in statuses]
+
+		self.boxes['status'] = Box_Status(self, 'status',
+		                                  self._WIDGETNAMEX+'/box/status',
+		                                  statuses, 150) # used to be 90, with less steps on none-knutsen
+
+		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+
+		self.boxes['shoot'] = Box_Shoot(self, 'Take', 'solan2')
+		self.accordions['shoot'] = ADD('shoot', 'Shoot',
+		                              self.boxes['shoot'], True)
+
+		self.boxes['camera'] = Box_Camera(self, 'Take', 'solan2')
+		self.accordions['camera'] = ADD('camera', 'Camera',
+		                              self.boxes['camera'], True)
+
+
+##		svega = QtGui.QWidget(self)
+##		layout = QtGui.QHBoxLayout(svega)
+##		layout.addWidget(self.boxes['layer'])
+##		layout.addWidget(self.boxes['status'])
+##		self.accordions['status'] = ADD('status+layer', 'Status/Layer',
+##		                                svega, False)
+
+		for name in ('status','layer'):#, 'status'):
+			self.boxes[name].listWidget.signal_selection_changed.connect(
+				self._emit_filters_changed)
+			self.accordions[name].clear_selection.connect(
+				self.boxes[name].listWidget.clearSelection)
+
+		for name in ('shoot', 'camera'):
+			self.boxes[name].signal_box2_changed.connect(self._emit_filters_changed)
+			self.accordions[name].clear_selection.connect(self.boxes[name].clear_selection)
+
 
 	def get_filters(self):
 		self.__critical('get database filters from sidebar')
-		filters = {}
+		def make_condition(clauses):
+			if clauses:
+				return {
+				    'operator': 'all',
+				    'uid': 'shutup',
+				    'what': 'take_sidebar.SideBar',
+				    'conditions':  clauses}
+			return {}
+
+		_project_id = self.config_page['project']['id']
+		condition_groups = [make_condition([
+		                           ['project_id','is',[_project_id]],
+		                           ['status', 'is_not', ['planned']]])]
+
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		sequences = [x['code'] for x in sequences]
 		if sequences:
-			filters['fancyfilters'] = [['seqname', 'is', sequences],
-			                           ['project_id', 'is', self.config_page['project']['id']]]
-		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+			condition_groups.append(
+			    make_condition([['seqname', 'is', sequences]]))
+
+		statuses = self.boxes['status'].get_selected()
+		if statuses:
+			condition_groups.append(
+			    make_condition([['status','is',statuses]]))
+			#main_conditions['conditions'].append(['status','is',statuses])
+
+		layers = self.boxes['layer'].get_selected()
+		if layers:
+			condition_groups.append(
+			    make_condition([['layer','is',layers]]))
+			#main_conditions['conditions'].append(['layer','is',layers])
+
+
+		shoot = self.boxes['shoot'].get_filters()
+		if shoot:
+			condition_groups.append(shoot)
+
+		camera = self.boxes['camera'].get_filters()
+		if camera:
+			condition_groups.append(camera)
+
+		filters = {}
+		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
+		if text_search:
+			filters['text_search'] = text_search
+			#['project_id', 'is', self.config_page['project']['id']]
+		if condition_groups:
+			filters['conditions'] = make_condition(condition_groups)
+
+##		import pprint
+##		print pprint.pformat(filters)
 		return filters
+
+class Box_Status(sidebar.FilterBox):
+	def get_selected(self):
+		statuses = self.listWidget.selectedItems()
+		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
+		statuses = [x.code for x in statuses]
+		for i, x in enumerate(statuses):
+			# wrong status name hack 2014-12-05
+			if x == 'Omit':
+				statuses[i] = 'omt'
+			if x == 'shoot_done':
+				statuses[i] = 'Shoot Done'
+		return statuses
+
+class Box_Layer(sidebar.FilterBox):
+	def get_selected(self):
+		slected = self.listWidget.selectedItems()
+		return  [x.text() for x in slected]
+
+
+class Box_Shoot(shot_sidebar.Box_FilterRows):
+
+	def get_rows(self):
+		weeks = [str(i) for i in range(1, 20)]
+		weeks.append('666')
+		rows = [
+		    ('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
+		    ('list', 'main',        'Main Take',    ['yes','no']),
+		    ('list', 'machine',     'Machine',      ['Smunit%02d'%i for i in range(1, 16)]),
+		    ('list', 'moved',       'Moved',        ['yes','no']),
+		    ('list', 'local_purged','Loc. Purged',  ['yes','no'])]
+		return rows
+
+
+class Box_Camera(shot_sidebar.Box_FilterRows):
+	def __init__(self, *args, **kwargs):
+		self.rows = self.get_rows()
+		super(Box_Camera, self).__init__(*args, **kwargs)
+
+	def get_rows(self):
+		import qshot.programs.dragon.config as take_config
+		lens = sqh.execute("SELECT lens FROM Take WHERE projectname='solan2' "
+		                     "AND retired = 0 GROUP BY lens ORDER BY lens")
+		lens = [x['lens'] for x in lens]
+
+		aperture = sqh.execute("SELECT aperture FROM Take WHERE projectname='solan2' "
+		                       "AND retired = 0 and aperture!='' and aperture is not null "
+		                       "GROUP BY aperture ORDER BY aperture")
+		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
+		rows = [
+		    ('list', 'lighting_camera', 'DOP',      ['Janne', 'Morten.S']),
+		    ('list', 'camera',          'Camera',   ['%02d - Canon 7d' % i for i in range(2, 18)]),
+		    ('list', 'lens',            'Lens',     lens),
+		    ('list', 'aperture',        'Aperture', aperture),
+		    ('list', 'shutter',         'Shutter',  take_config.SHUTTER)]
+		return rows
+
+
+if __name__ == '__main__':
+	sidebar._demo(SideBar, {'projectname': 'solan2',
+	                        'project': {'code':'solan2','id':409},
+	                        'name':'solan2',
+	                        'page_type':'Shot'},
+	              )

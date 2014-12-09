@@ -471,19 +471,9 @@ class StatusWindow(QtGui.QWidget):
 		label_hbox.addWidget(self.label_frames)
 		self._add_spacer(label_hbox)
 
-		if self.data['total_frames'] not in (None, ''):
-			duration = time_pretty(self.data['total_frames'])
-		else:
-			duration = '(unknown)'
-		self.data['duration'] = duration
-
-		if self._entity_type=='Shot':
-			label_hbox.addWidget(QtGui.QLabel(
-				'Total: %(total_shots)s shots/%(total_frames)s frames (%(duration)s)'\
-				% self.data))
-		else:
-			label_hbox.addWidget(QtGui.QLabel(
-				'Total: %(total_shots)s assets' % self.data))
+		self.total_count = QtGui.QLabel('pikken')
+		label_hbox.addWidget(self.total_count)
+		self._update_total_count()
 
 		if SHOW_TEXT:
 			button = QtGui.QPushButton('Show Text')
@@ -570,8 +560,8 @@ class StatusWindow(QtGui.QWidget):
 		ignore = [item.code for item in self.ignore_combo.getCheckedData()]
 		if self._entity_type=='Shot':
 			if assume_length is None and self._entity_type=='Shot':
-				assume_length = self.assume_length_checkBox.isChecked()
-				assume_length = self.assume_length_spinBox.value()*24*60
+				if self.assume_length_checkBox.isChecked():
+					assume_length = self.assume_length_spinBox.value()*24*60
 			self.data = shotcount(self._entity_type, self._projectname,
 			                      assume_length, ignore)
 		else:
@@ -579,9 +569,27 @@ class StatusWindow(QtGui.QWidget):
 			self.data = shotcount(self._entity_type, self._projectname,
 			                      ignore=ignore, ignore_types=ignore_types)
 		tm = time.time()
+
+		self._update_total_count()
 		self.grid.refresh(self.data)
+
 		print 'grid refresh', round(time.time()-tm, 3)
 		self.setCursor(Qt.ArrowCursor)
+
+	def _update_total_count(self):
+		if self.data['total_frames'] not in (None, ''):
+			duration = time_pretty(self.data['total_frames'])
+		else:
+			duration = '(unknown)'
+		self.data['duration'] = duration
+
+		if self._entity_type=='Shot':
+			self.total_count.setText(
+		        'Total: %(total_shots)s shots/%(total_frames)s frames (%(duration)s)'\
+		        % self.data)
+		else:
+			self.total_count.setText(
+		        'Total: %(total_shots)s assets' % self.data)
 
 
 	#def onShow(self):

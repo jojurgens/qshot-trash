@@ -58,35 +58,32 @@ def scan_takedir(takedata,
                  local_shoot=None,
                  database_records=None,
                  thumbnail_subprocess=True,
-                 housekeeping=False):
+                 housekeeping=False,
+                 resolve_refactor=False):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
 	if database_records:
 		project, shot, TAKE = (database_records['project'],
-		                       database_records['shot'], database_records['take'])
+		                       database_records['shot'],
+		                       database_records['take'])
 		code, takedata = TAKE.code, TAKE.extract()
 	else:
-		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+		if resolve_refactor:
+			project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
+		else:
+			project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not TAKE.id:
 		import socket
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
 
-
-##	if not TAKE.id:
-##		if CONFIG.MULTI_EXPOSURE:
-##			paths = take_paths.get_paths(dragon_only=False, **takedata)
-##			TAKE.path_base = paths['take_dir']
-##		else:
-##		TAKE.path_base = takedata['takedir']
 	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
-	#if takedata['hostname'] and not hostname
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
@@ -100,7 +97,6 @@ def scan_takedir(takedata,
 	            )
 
 	# read various camera related data from the take.xml file
-
 	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 	#api_take.update(TAKE, commit=False, **DATA)
 
@@ -153,7 +149,9 @@ def scan_takedir(takedata,
 			except:
 				DATA['status'] = status
 		try:
-			if shot.shoot_week in (0,666,None) and DATA['length_real']:
+			# set shoot week if shooting has started for real
+			if shot.shoot_week in (0,666,None)\
+			   and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
 				import qshot.programs.dragon.schedule_weeks as weeks
 				shot.shoot_week = weeks.CURRENT_WEEK
 		except:
@@ -177,11 +175,6 @@ def scan_takedir(takedata,
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if db_versions:
-##			thumb = db_versions[0].thumbnail
-##			thumb['source_out'] = -100
-##			thumb = db_versions[0]._thumbnail = str(thumb)
-##			db_versions[0].commit()
-
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
 					refresh_thumbnail = True
@@ -210,7 +203,6 @@ def scan_takedir(takedata,
 ##		pass
 	return TAKE
 
-
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
 	project = api.resolve('Project',
@@ -237,6 +229,43 @@ def _resolve_things(takedata, vrb, st):
 		# Get take from database. Create it if it doesn't exist.
 		# todo: Maybe `create_if` is a little unintuitive
 		TAKE = api_take.create_if(project, shot, code, commit=False)
+	return project, shot, code, TAKE, takedata
+
+
+def _resolve_things_REFACTOR(takedata, vrb, st):
+	# Get project and shot from database
+	if isinstance(takedata, dict) and 'id' in takedata:
+		TAKE = api.resolve('Take', takedata)
+		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+	elif 'model.Take' in str(type(takedata)):
+		_log1(3, 'Take is already database record', vrb, st)
+		TAKE = takedata
+		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+
+	project = api.resolve('Project',
+	                      takedata.get('projectname',takedata.get('project')))
+	shot = api.resolve('Shot',
+		               takedata.get('shotname',takedata.get('shot')),
+	                   project,
+	                   joinedload=['sequence', 'tasks'])
+
+	_log1(3, u'Found project: ' + repr(project), vrb, st)
+	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
+
+
+	if isinstance(takedata, dict):
+		TAKE = api.resolve('Take', takedata.get('take',
+		                                takedata.get('takename',
+		                                    takedata.get('code'))),
+		                   project)
+		code = TAKE.code
+		takedata = TAKE.extract()
+	else:
+		code = api_take.get_code(**takedata)
+		# Get take from database. Create it if it doesn't exist.
+		# todo: Maybe `create_if` is a little unintuitive
+		TAKE = api_take.create_if(project, shot, code, commit=False)
+		takedata = TAKE.extract()
 	return project, shot, code, TAKE, takedata
 
 ##def DIRHACK(exposure, takedata):
@@ -336,23 +365,23 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 	                              paths['plate_dir'],
 	                              'denoise', vrb, st)
 
-	if db_versions:
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
+	if not db_versions:
+		return
+
+	# NOT if missing frames, you fuck
 	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
 		TAKE.status = 'Denoised'
 		TAKE.commit()
 
 	# never rotate denoise thumbnail
-	_create_thumbnail(project, TAKE, db_versions,
-                      refresh_thumbnail = True,
-                      thumbnail_subprocess = True,
-                      start_time = st,
-                      verbosity = vrb,
-                      rotate = 0)
+	#if db_versions:
+	if refresh_thumbnail or not db_versions[0]._thumbnail:
+		_create_thumbnail(project, TAKE, db_versions,
+			              refresh_thumbnail = True,
+			              thumbnail_subprocess = True,
+			              start_time = st,
+			              verbosity = vrb,
+			              rotate = 0)
 	TAKE.commit()
 	return TAKE
 
@@ -387,13 +416,14 @@ def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
 		TAKE.status = 'Cleanup'
 		TAKE.commit()
 
-	# never rotate denoise thumbnail
-	_create_thumbnail(project, TAKE, db_versions,
-                      refresh_thumbnail = True,
-                      thumbnail_subprocess = True,
-                      start_time = st,
-                      verbosity = vrb,
-                      rotate = 0)
+
+	if refresh_thumbnail or not db_versions[0]._thumbnail:
+		_create_thumbnail(project, TAKE, db_versions,
+			              refresh_thumbnail = True,
+			              thumbnail_subprocess = True,
+			              start_time = st,
+			              verbosity = vrb,
+			              rotate = 0) # never rotate denoise thumbnail
 	TAKE.commit()
 	return TAKE
 
@@ -413,13 +443,17 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            get_dates      = True,
 	            get_size       = True,
 	            prnt           = True,
-	            exclude_filetypes = ['dng'])
+	            exclude_filetypes = ['dng','xmp'])
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
 	versions_on_disk = scan.find_versions_on_disk(**args)
-	#if versions_on_disk:
-	_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
+
+	if versions_on_disk:
+		_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
+	else:
+		_log1(1, 'Found no versions - project/shot/take: %s/%s/%s' %\
+		      (project, shot, TAKE), verbosity, start_time)
 
 ##	# HQ PROXY DIRTY HACK
 ## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
@@ -515,13 +549,14 @@ import qshot.loggers as loggers
 logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
+# cleanup_shot solan2 cleanup_shot q002.0_s014.0
 if __name__=='__main__':
 	print '-'*100
 	print 'SCRIPT',__file__
 	print 'ARGS  ',' '.join(sys.argv[1:])
 	print '-'*100
 	if len(sys.argv)==1:
-		projectname, takename = 'solan2', 'q036.0_s034.0_anim1_t1'
+		projectname, takename = 'solan2', 'q002.0_s016.0_anim1_t1'
 	else:
 		projectname, takename = sys.argv[1], sys.argv[2]
 	from qshot.sql.model import Take

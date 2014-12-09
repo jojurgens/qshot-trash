@@ -178,7 +178,7 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3.4', 'Qshot 2.3.3', 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3.3', 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot-dev').exists():
 			qshot_versions.insert(1, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):

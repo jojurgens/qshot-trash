@@ -38,10 +38,14 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	command = qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, shotnames)
 	if project=='solan2':
 		pyfile2 = qshot.ROOT + r"/programs/dragon/scan_scene_command.py"
-		command += '\n%s cleanup_shot solan2 cleanup_shot %s' % (pyfile2,shotnames)
+		command += '\n%s denoise_shot solan2 %s' % (pyfile2,shotnames)
+		command += '\n%s cleanup_shot solan2 %s' % (pyfile2,shotnames)
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
+	if 'qshot-dev' in __file__:
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(command)
 	bat.startfile()
 
 ##	if project == 'solan2':

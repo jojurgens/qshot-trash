@@ -448,7 +448,10 @@ class DragDropMixin(QtCore.QObject):
 		itemAt = indexAt.internalPointer()
 		if not itemAt:
 			return False
-		if itemAt.columnConfig(indexAt).draggable:
+		columnConfig = itemAt.columnConfig(indexAt)
+		if not columnConfig:
+			return
+		if columnConfig.draggable:
 			# whole cell is draggable
 			return True
 

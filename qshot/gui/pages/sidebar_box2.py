@@ -10,7 +10,7 @@ class Box(QtGui.QFrame):
 	             show_count=False, lazy=False):
 		super(Box, self).__init__(parent)
 		assert isinstance(what, basestring)
-		self.DATA = self.__dict__
+		self.DICT = self.__dict__
 		self.current_filters = []
 		self.values = values
 		self.dirty = False

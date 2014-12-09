@@ -31,10 +31,7 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		# Step
-		steps = cnf_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
-
-		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		self.boxes['step'] = sidebar.FilterBox(self, 'step',

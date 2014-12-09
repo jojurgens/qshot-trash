@@ -59,6 +59,13 @@ def create_if(entity, step='', moviefile='', commit=True):
 	return movie
 
 def batch_update_solan():
+	shoot_movs_files = Path(r'C:\QVISTEN\solan2\editorial\bins\shoot').files('*mp4')
+	shoot_movs = {}
+	for mov in shoot_movs_files:
+		shotname = mov.name[:13].replace('-','.')
+		shoot_movs.setdefault(shotname, [])
+		shoot_movs[shotname].append(mov)
+
 	shots = Shot.find(Shot.projectname=='solan2',
 	                  #Shot.seqname=='q002.0',
 	                  joinedload=['sequence'])
@@ -72,6 +79,9 @@ def batch_update_solan():
 		#MOVIES.append(create_if(s, 'animatic', animatic_path))
 		if comp_path.exists():
 			MOVIES.append(create_if(s, 'comp', comp_path))
+		if s.code in shoot_movs:
+			for mov in shoot_movs[s.code]:
+				MOVIES.append(create_if(s, 'shoot', mov))
 
 
 
@@ -138,4 +148,4 @@ def batch_update_knutsen():
 
 if __name__=='__main__':
 	batch_update_solan()
-	batch_update_knutsen()
+	#batch_update_knutsen()
