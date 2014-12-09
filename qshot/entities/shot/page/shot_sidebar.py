@@ -373,20 +373,20 @@ class Box_FilterRows(sidebar_box2.Box):
 		gui_values = {}
 		for datatype, code, x, y in self.rows:
 			widget = getattr(self, 'f_'+code)
-			value = getValue(widget)
-			if value=='yes':
-				value = True
-			if value=='no':
-				value = False
-			values[code] = ['is', value]
-			gui_values['f_'+code] = value
+			value = getValue(widget, combo2=True)
+			if value != '':
+				if value=='yes':
+					value = True
+				elif value=='no':
+					value = False
+				values[code] = ['is', value]
+				gui_values['f_'+code] = value
 
 		clauses = []
 		url = []
 
 		for k, (operator, value) in values.items():
-			if value:
-				clauses.append([k, operator, value])
+			clauses.append([k, operator, value])
 
 		if clauses:
 			condition_group = {
