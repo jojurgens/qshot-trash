@@ -37,13 +37,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if self.first.sourcedata['project']['technique'].lower()=='stop motion':
 			self.addSeparator()
+			self.makeAction("Load All Shots in Sequence",
+			                self.load_siblings,
+			                icon = qicons2.arrow.thin_right_12)
+			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
 			self.addSeparator()
 
-		self.makeAction("Load All Shots in Sequence",
-	                    self.load_siblings,
-	                    icon = qicons2.arrow.thin_right_12)
 
 		self.setup_version_actions()
 		self.addSeparator()

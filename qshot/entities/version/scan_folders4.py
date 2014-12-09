@@ -213,6 +213,9 @@ def	find_versions_on_disk(step,
 		for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
 			LOG('\nscanning %i of %i subdirs: %s' \
 		        % (i+1, len(render_subdirs), subdir), prnt=prnt)
+			if not subdir.exists():
+				print 'Missing folder: %s' % subdir
+				continue
 			files = subdir.files()
 
 			if not files:

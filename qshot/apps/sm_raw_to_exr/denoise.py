@@ -25,6 +25,36 @@ UUID = str(uuid.uuid1())
 
 CHUNKS = 10
 
+"""
+GUI DENOISE
+
+from qshot.api.find import fancyfind
+take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='solan2').data[0]
+import qshot.programs.dragon.paths as take_paths
+
+
+args = take.copy()
+args['exposure_num'] = 1
+paths = take_paths.get_paths(**args)
+exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
+output = paths['plate_dir'] / paths['plate_name'][:-3]
+q200 = 'q200' in take['code']
+print {
+    'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+    'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
+    'NUKE_STARTFRAME':  '1',
+    'NUKE_ENDFRAME':    str(take['length_real']),
+    'NUKE_OUTPUT_EXR':  str(output)+'.exr',
+    'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
+    'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
+    'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
+    'NUKE_DISABLE_NODES': ''
+}
+
+nuke.scriptClear()
+nuke.scriptOpen('C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk')
+
+"""
 def submit_denoise(take, paths, exposure=1):
 	range_str = '1-%i' % take['length_real']
 	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
@@ -80,6 +110,7 @@ def submit_denoise(take, paths, exposure=1):
 	            'FOUNDRY_LICENSE_FILE': '\\\\qlicense\\license\\foundry_client.lic',
 		    }
 		}
+
 	return qb.submit(args)[0]
 
 
