@@ -249,15 +249,16 @@ class TaskFilterRow(QtGui.QWidget):
 		self.current_status_values = None
 		self.negate_operator = None
 
-		self.layout = QtGui.QHBoxLayout(self)
-		self.layout.setMargin(0)
+		layout = QtGui.QHBoxLayout(self)
+		layout.setMargin(0)
+		layout.setSpacing(0)
 
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
 ##		if step:
 		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
 		self.icon.setPixmap(img)
-		self.layout.addWidget(self.icon)
+		layout.addWidget(self.icon)
 
 ##		if step:
 		self.label = SecretClickLabel(self)
@@ -267,14 +268,17 @@ class TaskFilterRow(QtGui.QWidget):
 ##			self.label = QtGui.QLabel('All')
 		self.label.setFixedSize(43, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
-		self.layout.addWidget(self.label)
+		layout.addWidget(self.label)
 
 		# task assignee combo
 		self.artist_combo = self._add_artist_combo(step)
-		self.layout.addWidget(self.artist_combo)
+		layout.addWidget(self.artist_combo)
 
 		self.status_combo = self._add_status_combo(step)
-		self.layout.addWidget(self.status_combo)
+		layout.addWidget(self.status_combo)
+		fitt = QtGui.QPushButton('x')
+		fitt.setMaximumWidth(20)
+		layout.addWidget(fitt)
 
 		if not self.useBoringCombo:
 			self.status_combo.finishedEditing.connect(
