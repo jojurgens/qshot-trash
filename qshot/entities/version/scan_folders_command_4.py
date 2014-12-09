@@ -50,9 +50,9 @@ def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails
 		for project in projects:
 			print '\n\nGENERATE THUMBNAILS AND FILMSTRIPS'
 			import qshot.gui.thumbnail.filmstrip as filmstrip
-			if found_versions:
-				filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
-				                              versions=found_versions)
+		#for project in projects:
+			filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
+				                          versions=found_versions)
 
 	# cleanup.shot_set_thumbnail(projects) dont remember how this works
 	print 'FINISHED SCANNING FOR VERSIONS RENDERS IN %i SECONDS' % (time.time()-tm)

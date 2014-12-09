@@ -495,8 +495,6 @@ def save_versions(projectdir,
 					db_version[key] = value
 
 	versions = db_versions_new + db_versions_updated
-	if not versions:
-		return [],[]
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
 	if step == 'render':
@@ -511,7 +509,7 @@ def save_versions(projectdir,
 				print 'not master', v
 				v.master = False
 	else:
-		if versions[0].project.technique.lower() == 'stop motion' and take:
+		if versions[0].project.technique.lower() == 'stop motion':
 			try:
 				versions[0].master = take.main
 			except:

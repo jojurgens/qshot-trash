@@ -16,7 +16,7 @@ from qconfig.naming import shotnum
 from qshot.api._base import resolve_user
 from qshot.sql.model import Shot, User
 
-IGNORE_STEPS = ('layout','block','render','sim','fx', 'focus') # set to () if ignore nothing
+IGNORE_STEPS = ('layout','block','render','sim','fx') # set to () if ignore nothing
 """
 this no good right now
 UPDATED_AFTER = datetime.datetime(2014,9,23, 0, 0, 0)
@@ -42,8 +42,6 @@ def bid_days_anim(shots):
 		for task in shot.tasks:
 			if task.step == 'anim':
 				frames_per_day = float(4 * 24) # seconds * frames
-				if not shot.cut_duration:
-					raise ValueError("Shot length has not been set on %s. Please set the values in the 'Cut in' and Cut out' fields, and make sure the 'Frames' field is set" % shot)
 				bid_days = shot.cut_duration / frames_per_day # framecount / frames per day
 				print shot.code, 'anim: %i frames, %s days' % (frames, round(bid_days, 2))
 
@@ -107,9 +105,6 @@ def qshot_2_ms():
 	for key in sorted(seqStepUsr_shots.keys()):
 		lines = []
 		(seqname, step) = key
-		if step not in STEPS:
-			print 'Unknown step:',step
-			continue
 		step_pretty = STEPS[step]
 		if step in IGNORE_STEPS:
 			continue
@@ -240,4 +235,3 @@ def _get_summed_bid_days(shots, step):
 
 if __name__=='__main__':
 	qshot_2_ms()
-	raw_input('Done')
