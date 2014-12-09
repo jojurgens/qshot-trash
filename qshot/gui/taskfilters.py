@@ -96,46 +96,88 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 
-	def get_filters(self):
-		self.__debug('')
-		values = []
+	if CONFIG.MORE_TASKFILTERS_OPTIONS____is_not:
+		def get_filters(self):
+			self.__debug('')
+			values = []
 
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
-			comparision = self.matchOptions.combo_comparison.currentText()
-			comparision = ['is_not','is'][comparision=='Status is']
-		else:
-			comparision = 'is'
+			default_status_operator = self.matchOptions.combo_comparison.currentText()
+			default_status_operator = ['is_not','is'][default_status_operator=='Status is']
 
-		conditions = []
-		for step, row in self.rows.items():
-			condition = []
-			ass = row.artist_combo.get_value()
-			status = row.status_combo.getCheckedData(key='code')
+			conditions = []
+			for step, row in self.rows.items():
+				condition = []
+				ass = row.artist_combo.get_value()
+				status = row.status_combo.getCheckedData(key='code')
+				status_operator = [default_status_operator, 'is_not'][row.negate_operator is True]
 
-			if ass:
-				condition.append(['task_assignees', 'is', [ass]])
+				if ass:
+					condition.append(['task_assignees', 'is', [ass]])
 
-			if status:
-				condition.append(['status', comparision, status])
+				if status:
+					condition.append(['status', status_operator, status])
 
-			if condition:
-				condition.extend([
-			        ['step',       'is', step],
-			        #['project_id', 'is', 213],
-				    ['projectname', 'is', self.projectname],
-			        ['link_type',  'is', self.entity_type]])
-				conditions.append({
-		            'operator': 'and',
-		            'conditions': condition})
+				if condition:
+					condition.extend([
+						['step',       'is', step],
+						#['project_id', 'is', 213],
+						['projectname', 'is', self.projectname],
+						['link_type',  'is', self.entity_type]])
+					conditions.append({
+						'operator': 'and',
+						'conditions': condition})
 
-		if conditions:
-			# operator is OR, since we're looking for entities whose tasks
-			# have value A or B or C etc
-			return {
-			    'operator': operator,
-			    'conditions': conditions}
-		return {}
+			result = {}
+			if conditions:
+				print conditions
+				# operator is OR, since we're looking for entities whose tasks
+				# have value A or B or C etc
+				result = {
+					'operator': operator,
+					'conditions': conditions}
+			return result
+	else:
+		def get_filters(self):
+			self.__debug('')
+			values = []
+
+			if CONFIG.MORE_TASKFILTERS_OPTIONS:
+				operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
+				comparision = self.matchOptions.combo_comparison.currentText()
+				comparision = ['is_not','is'][comparision=='Status is']
+			else:
+				comparision = 'is'
+
+			conditions = []
+			for step, row in self.rows.items():
+				condition = []
+				ass = row.artist_combo.get_value()
+				status = row.status_combo.getCheckedData(key='code')
+
+				if ass:
+					condition.append(['task_assignees', 'is', [ass]])
+
+				if status:
+					condition.append(['status', comparision, status])
+
+				if condition:
+					condition.extend([
+				        ['step',       'is', step],
+				        #['project_id', 'is', 213],
+				        ['projectname', 'is', self.projectname],
+				        ['link_type',  'is', self.entity_type]])
+					conditions.append({
+				        'operator': 'and',
+				        'conditions': condition})
+
+			if conditions:
+				# operator is OR, since we're looking for entities whose tasks
+				# have value A or B or C etc
+				return {
+			        'operator': operator,
+			        'conditions': conditions}
+			return {}
 
 	def has_filters(self):
 		return len(self.get_filters())>0
@@ -159,6 +201,37 @@ class TaskFilters(QtGui.QWidget):
 		return [st.code for st in steps3]
 
 
+
+
+class SecretClickLabel(QtGui.QLabel):
+	checkStateChanged = QtCore.pyqtSignal(bool)
+	def __init__(self, parent):
+		super(SecretClickLabel, self).__init__(parent)
+		self.setMouseTracking(True)
+		self.checkState = False
+
+	def mouseReleaseEvent(self, event):
+		super(SecretClickLabel, self).mouseReleaseEvent(event)
+		if self.checkState:
+			self.setStyleSheet('color:orange')
+		else:
+			self.setStyleSheet('color:yellow')
+		self.checkState = not self.checkState
+		self.checkStateChanged.emit(self.checkState)
+
+	def mousePressEvent(self, event):
+		super(SecretClickLabel, self).mousePressEvent(event)
+		self.setStyleSheet('color:%s' % ['yellow','orange'][self.checkState])
+
+	def enterEvent(self, event):
+		if not self.checkState:
+			self.setStyleSheet('color:orange')
+
+	def leaveEvent(self, event):
+		if not self.checkState:
+			self.setStyleSheet('')
+
+
 class TaskFilterRow(QtGui.QWidget):
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 	signal_something_changed = QtCore.pyqtSignal(str, object)
@@ -174,6 +247,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.users = users
 		self.useBoringCombo = useBoringCombo
 		self.current_status_values = None
+		self.negate_operator = None
 
 		self.layout = QtGui.QHBoxLayout(self)
 		self.layout.setMargin(0)
@@ -186,10 +260,12 @@ class TaskFilterRow(QtGui.QWidget):
 		self.layout.addWidget(self.icon)
 
 ##		if step:
-		self.label = QtGui.QLabel('%s '%step.capitalize())
+		self.label = SecretClickLabel(self)
+		self.label.setText('%s '%step.capitalize())
+		self.label.checkStateChanged.connect(self._labelThingyClicked)
 ##		else:
 ##			self.label = QtGui.QLabel('All')
-		self.label.setFixedSize(41, 15)
+		self.label.setFixedSize(43, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 		self.layout.addWidget(self.label)
 
@@ -206,6 +282,11 @@ class TaskFilterRow(QtGui.QWidget):
 
 		#enabled = len(self.users) > 0  # hmm, tasks with status but no users
 		#self.setEnabled(enabled)
+
+	def _labelThingyClicked(self, state):
+		self.negate_operator = state
+		self.task_filters_changed.emit()
+
 
 
 	def _add_status_combo(self, step):
