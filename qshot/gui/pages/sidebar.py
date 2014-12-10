@@ -63,10 +63,10 @@ class SideBar(stateful.StatefulScrollArea):
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
-		self.setContentsMargins(0,0,0,0)
 		self.mainLayout.setSpacing(0)
 		self.frame = self
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
+		self.setContentsMargins(0,0,0,0)
 
 		if not CONFIG.BETA_DELAYED_BUILD:
 			self.build_widgets()
@@ -642,7 +642,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 		_app_id = ('x', 'y')
 		def __init__(self, parent=None):
 			super(Demo, self).__init__(parent)
-			self.resize(260, 900)
+			self.resize(270, 900)
 
 		def setupUi(self, parent):
 			widget = QtGui.QWidget()

@@ -3,6 +3,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
 import qshot.config_tasks
+import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 
@@ -28,7 +29,8 @@ class TaskFilters(QtGui.QWidget):
 		self.rows = {}
 
 		layout = QtGui.QVBoxLayout(self)
-		layout.setMargin(5)
+		layout.setContentsMargins(0,5,0,5) # ltrb
+		self.setContentsMargins(0,9,0,9) # ltrb
 
 		if not lazy:
 			self.build()
@@ -110,7 +112,7 @@ class TaskFilters(QtGui.QWidget):
 				condition = []
 				ass = row.artist_combo.get_value()
 				status = row.status_combo.getCheckedData(key='code')
-				status_operator = [default_status_operator, 'is_not'][row.negate_operator is True]
+				status_operator = [default_status_operator, 'is_not'][row.is_not is True]
 
 				if ass:
 					condition.append(['task_assignees', 'is', [ass]])
@@ -232,6 +234,34 @@ class SecretClickLabel(QtGui.QLabel):
 			self.setStyleSheet('')
 
 
+class SearchShatButt(QtGui.QPushButton):
+	def __init__(self, parent):
+		super(SearchShatButt, self).__init__(parent)
+		self.setMouseTracking(True)
+
+	def enterEvent(self, event):
+		self.setStyleSheet('color:orange')
+
+	def leaveEvent(self, event):
+		self.setStyleSheet('')
+
+
+class OperatorButton(QtGui.QPushButton):
+	def mouseReleaseEvent(self, event):
+		super(OperatorButton, self).mouseReleaseEvent(event)
+		self.setShit()
+
+	def setShit(self, force=False):
+		if self.isChecked():
+			self.setIcon(qicons2.view.equal_not.QIcon)
+		elif force:
+			self.setIcon(qicons2.view.equal.QIcon)
+		else:
+			self.setIcon(qicons2.gui.transparent.QIcon)
+
+
+
+
 class TaskFilterRow(QtGui.QWidget):
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 	signal_something_changed = QtCore.pyqtSignal(str, object)
@@ -247,53 +277,104 @@ class TaskFilterRow(QtGui.QWidget):
 		self.users = users
 		self.useBoringCombo = useBoringCombo
 		self.current_status_values = None
-		self.negate_operator = None
+		self.is_not = False
+		self.setMouseTracking(True)
+		self.build()
 
+	def build(self):
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)
 		layout.setSpacing(0)
+		self.setContentsMargins(0,0,0,0)
 
+		# step icon
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
-##		if step:
-		img = qshot.config_tasks.get_step_icon(step).getQPixmap()
+
+		img = qshot.config_tasks.get_step_icon(self.step).getQPixmap()
 		self.icon.setPixmap(img)
 		layout.addWidget(self.icon)
 
-##		if step:
+		# step label
 		self.label = SecretClickLabel(self)
-		self.label.setText('%s '%step.capitalize())
-		self.label.checkStateChanged.connect(self._labelThingyClicked)
-##		else:
-##			self.label = QtGui.QLabel('All')
-		self.label.setFixedSize(43, 15)
+		self.label.setText('%s  '% self.step.capitalize())
+
+		self.label.setFixedSize(48, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
 		layout.addWidget(self.label)
 
 		# task assignee combo
-		self.artist_combo = self._add_artist_combo(step)
+		self.artist_combo = self._buildArtistCombo(self.step)
 		layout.addWidget(self.artist_combo)
+		layout.addWidget(QtGui.QLabel('  '))
 
-		self.status_combo = self._add_status_combo(step)
+		# status combo
+		self.status_combo = self._buildStatusCombo(self.step)
 		layout.addWidget(self.status_combo)
-		fitt = QtGui.QPushButton('x')
-		fitt.setMaximumWidth(20)
-		layout.addWidget(fitt)
+
+		# clear button
+		self.clearButton = SearchShatButt(self)
+		self.clearButton.hide()
+		self.clearButton.clicked.connect(self.clearSelection)
+
+		# operator button ( is / is_not )
+		self.operatorButton = OperatorButton(self)
+		self.operatorButton.setCheckable(True)
+		self.operatorButton.clicked.connect(self.setOperator)
+		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
+
+		for but in (self.clearButton, self.operatorButton):
+			but.setFixedSize(14, 20)
+			but.setFlat(True)
+			layout.addWidget(but)
 
 		if not self.useBoringCombo:
 			self.status_combo.finishedEditing.connect(
 			    lambda thing: self._on_something_selected('user', thing))
 
-		#enabled = len(self.users) > 0  # hmm, tasks with status but no users
-		#self.setEnabled(enabled)
+		self.task_filters_changed.connect(self.setClearButtonVisibility)
 
-	def _labelThingyClicked(self, state):
-		self.negate_operator = state
+
+	def enterEvent(self, event):
+		self.operatorButton.setShit(True)
+
+
+	def leaveEvent(self, event):
+		self.operatorButton.setShit()
+
+
+	def isActive(self):
+		return self.artist_combo.get_value() not in (None, []) \
+		       or self.status_combo.getCheckedData() not in (None, [])
+
+
+	def clearSelection(self, *x):
+		self.artist_combo.blockSignals(True)
+		self.artist_combo.setCurrentIndex(0)
+		self.artist_combo.blockSignals(False)
+		self.status_combo.blockSignals(True)
+		self.status_combo.setValues3([])
+		self.status_combo.blockSignals(True)
+		self.clearButton.hide()
 		self.task_filters_changed.emit()
 
 
+	def setOperator(self, *x):
+		self.is_not = self.operatorButton.isChecked()
+		self.operatorButton.setShit()
+		self.task_filters_changed.emit()
 
-	def _add_status_combo(self, step):
+
+	def setClearButtonVisibility(self, *x):
+		if self.isActive():
+			self.clearButton.setText('x')
+			self.clearButton.show()
+		else:
+			self.clearButton.setText('')
+			self.clearButton.hide()
+
+
+	def _buildStatusCombo(self, step):
 		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
 		statuses = statuses[:]
@@ -309,8 +390,9 @@ class TaskFilterRow(QtGui.QWidget):
 				statuses.insert(0, Bobby('Not started'))
 				statuses.insert(1, Bobby('Working'))
 				statuses.insert(2, Bobby('Approval'))
-				statuses.insert(3, Bobby('Not Final'))
-				statuses.insert(4, '')
+				statuses.insert(3, Bobby('Work/Appr'))
+				statuses.insert(4, Bobby('Not Final'))
+				statuses.insert(5, '')
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -327,7 +409,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 
-	def _add_artist_combo(self, step):
+	def _buildArtistCombo(self, step):
 		users = self.users
 		if step=='breakdown':
 			users = []
@@ -339,7 +421,7 @@ class TaskFilterRow(QtGui.QWidget):
 		combo.ARTISTS = self.users
 
 		combo.setEnabled(len(users)>0)
-		combo.setMinimumWidth(70)
+		combo.setMinimumWidth(60)
 		combo.setMaxVisibleItems(40)
 		combo.setFocusPolicy(Qt.NoFocus)
 
