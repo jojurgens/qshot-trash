@@ -7,10 +7,11 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 class TaskFilters(QtGui.QWidget):
-	__debug = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters').debug
-	__signal = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
+	__debug = loggers.register_logger(_LOGNAME+'.TaskFilters').debug
 
 	taskfilters_changed = QtCore.pyqtSignal() # decrepating
 	signal_something_changed = QtCore.pyqtSignal(str, object)
@@ -235,6 +236,7 @@ class SecretClickLabel(QtGui.QLabel):
 
 
 class SearchShatButt(QtGui.QPushButton):
+	#__debug = loggers.register_logger(_LOGNAME+'.SearchShatButt').debug
 	def __init__(self, parent):
 		super(SearchShatButt, self).__init__(parent)
 		self.setMouseTracking(True)
@@ -247,15 +249,17 @@ class SearchShatButt(QtGui.QPushButton):
 
 
 class OperatorButton(QtGui.QPushButton):
+	__debug = loggers.register_logger(_LOGNAME+'.OperatorButton').debug
 	def mouseReleaseEvent(self, event):
 		super(OperatorButton, self).mouseReleaseEvent(event)
 		self.setShit()
 
 	def setShit(self, force=False):
+		self.__debug('')
 		if self.isChecked():
-			self.setIcon(qicons2.view.equal_not.QIcon)
+			self.setIcon(qicons2.icons.equal_not.QIcon)
 		elif force:
-			self.setIcon(qicons2.view.equal.QIcon)
+			self.setIcon(qicons2.icons.equal.QIcon)
 		else:
 			self.setIcon(qicons2.gui.transparent.QIcon)
 
@@ -263,6 +267,8 @@ class OperatorButton(QtGui.QPushButton):
 
 
 class TaskFilterRow(QtGui.QWidget):
+	__debug = loggers.register_logger(_LOGNAME+'.TaskFilterRow').debug
+
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 	signal_something_changed = QtCore.pyqtSignal(str, object)
 	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
@@ -270,6 +276,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def __init__(self, parent, entity_type, step, projectname, users, useBoringCombo=False, lazy=False):
 		super(TaskFilterRow, self).__init__(parent)
+		self.__debug('')
 		self.DICT = self.__dict__
 		self.entity_type = entity_type
 		self.step = step
@@ -282,6 +289,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.build()
 
 	def build(self):
+		self.__debug('')
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)
 		layout.setSpacing(0)
@@ -349,6 +357,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def clearSelection(self, *x):
+		self.__debug('')
 		self.artist_combo.blockSignals(True)
 		self.artist_combo.setCurrentIndex(0)
 		self.artist_combo.blockSignals(False)
@@ -360,12 +369,15 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def setOperator(self, *x):
+		self.__debug('')
 		self.is_not = self.operatorButton.isChecked()
 		self.operatorButton.setShit()
+		self.operatorButton.repaint()
 		self.task_filters_changed.emit()
 
 
 	def setClearButtonVisibility(self, *x):
+		self.__debug('')
 		if self.isActive():
 			self.clearButton.setText('x')
 			self.clearButton.show()
@@ -375,6 +387,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def _buildStatusCombo(self, step):
+		self.__debug('')
 		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
 		statuses = statuses[:]
@@ -386,13 +399,18 @@ class TaskFilterRow(QtGui.QWidget):
 					self.code = name
 					self.icon = qicons2.arrow.thin_right_8
 					self.checkBox = False
-			if step not in ('xsheet','editorial','shoot','convert'):
-				statuses.insert(0, Bobby('Not started'))
-				statuses.insert(1, Bobby('Working'))
-				statuses.insert(2, Bobby('Approval'))
-				statuses.insert(3, Bobby('Work/Appr'))
-				statuses.insert(4, Bobby('Not Final'))
-				statuses.insert(5, '')
+			if step not in ('xsheet','editorial','convert'):
+				i = 0
+				#statuses.insert(i, Bobby('')); i+= 1
+				statuses.insert(i, Bobby('Not started')); i+= 1
+				statuses.insert(i, Bobby('Working'));     i+= 1
+				statuses.insert(i, Bobby('Work/Apr'));   i+= 1
+				statuses.insert(i, Bobby('Approval'));    i+= 1
+				statuses.insert(i, Bobby('Not Final'));   i+= 1
+				statuses.insert(i, Bobby('Apr/Final'));  i+= 1
+				statuses.insert(i, Bobby(''))
+				#statuses[0].icon = None
+				statuses[i].icon = None
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -410,6 +428,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def _buildArtistCombo(self, step):
+		self.__debug('')
 		users = self.users
 		if step=='breakdown':
 			users = []
@@ -432,6 +451,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 	def _on_something_selected(self, what, thing):
+		self.__debug('')
 		self.signal_something_changed2.emit(what, self.step, thing)
 
 
