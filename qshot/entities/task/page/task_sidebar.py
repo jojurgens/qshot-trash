@@ -275,6 +275,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def get_filters(self, called_from='', prnt=False, **gui_values):
+		self.__debug2('')
 		if not isinstance(called_from, basestring):
 			raise TypeError('called_from')
 		self.__debug('get_filters called from: %s'%called_from)
@@ -285,6 +286,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def get_gui_values(self, prnt=False):
+		self.__debug2('')
 		if RELOAD: reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_gui_values(self)
 
@@ -293,6 +295,7 @@ class SideBar(sidebar.SideBar):
 		return self.get_filters('TaskSideBar.has_filters') != {}
 
 	def set_sidebar_dirty(self, accordion, state):
+		self.__debug2('')
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
