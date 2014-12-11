@@ -1866,18 +1866,19 @@ def main(*args):
 		                         clear_settings='clear_settings' in args)
 		return gui
 
-if __name__=='__main__':
-	main(*sys.argv)
 
-u'╚┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·┼╕⌐»├⌡┬₧┴░└£≈┐ß╔¥τ[ΘπΣ╧ⁿ]╔ßL'
-##	import rollbar
-##	rollbar.init('abc15e78dbc04556bbb931921ce95786', 'production')  # access_token, environment
-##	app = QtGui.QApplication([])
-##	gui = QshotWindow()
-##	gui.show()
-##	try:
-##		app.exec_()
-##	except IOError:
-##		rollbar.report_message('Got an IOError in the main loop', 'warning')
-##	except:
-##		rollbar.report_exc_info()
+
+def _run_with_rollbar():
+	import rollbar
+	rollbar.init('2e9929006bcf4229b0267932c6917963', 'production')
+	environment = qshot.get_environment()
+	try:
+		main(*sys.argv)
+	except Exception as err:
+		print 'FAIL', repr(err)
+		for x in sys.exc_info():
+			print x
+		rollbar.report_exc_info(extra_data=environment)
+
+if __name__=='__main__':
+	_run_with_rollbar()
