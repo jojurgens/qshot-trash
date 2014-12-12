@@ -387,13 +387,15 @@ class ViewContextMenu(QtGui.QMenu):
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
 		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
-		#del(thumb['
+		#del(thumb[
 
 
 		import qshot.sql.model as m
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
-		seq._thumbnail = shot._thumbnail
+		import qshot.reader2
+		latest_version = qshot.reader2.add_master_version_to_shot([shot])
+		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
 
 		self.signal_set_dirty.emit({'page_type': 'Sequence',
