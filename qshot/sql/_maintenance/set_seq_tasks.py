@@ -24,8 +24,6 @@ def find_tasks(projectname, seqname=None):
 		TASKS[q.code] = {}
 		for s in q.shots:
 			for t in s.tasks:
-				#if t.step in TASKS[q.code]:
-				#	print 'dupe fucker', t
 				TASKS[q.code].setdefault(t.step, {'status':[],
 					                              'users':[],
 					                              'due':[],
@@ -60,45 +58,13 @@ def do_the_shit(TASKS, commit=False):
 
 			due, start = start_due_shit(stepdata, status_count)
 
-##			entry = {
-##				'status_count': status_sorted,
-##				'lowest_step':  lowest_step,
-##			    'start':        start,
-##			    'due':          due,
-##				'users':        sorted(set([x for x in stepdata['users'] if x]))
-##			}
-
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
 			seqtask = [t for t in stepdata['_seq'].tasks if t.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
 				continue
-			usernames = []
-
-			# solan hack - put the cinematograpohers at the end of shoot task users
-			morten, janne = False, False
-			usernamess = []
-			for x in [x for x in stepdata['users'] if x]:
-				usernamess.extend(x.split(','))
-			usernames = []
-			for usr in usernamess:
-				usr = usr.strip()
-				if usr=='None':
-					continue
-				if usr.lower()=='morten.s':
-					morten = True
-				elif usr.lower()=='janne':
-					janne = True
-				else:
-					usernames.append(usr)
-			usernames = ', '.join(sorted(set(usernames)))
-			if morten and janne:
-				usernames += ' - Morten, Janne'
-			elif morten:
-				usernames += ' - Morten'
-			elif janne:
-				usernames += ' - Janne'
+			usernames = _get_usernames(stepdata)
 
 			values = dict(
 			    usernames  = usernames,
@@ -126,6 +92,7 @@ def do_the_shit(TASKS, commit=False):
 	if commit:
 		Sequence.commit()
 
+
 def start_due_shit(step, status_count):
 	# deadline is the FIRST deadline on any shot/step in seq
 	due = sorted([x for x in step['due'] if x])
@@ -137,7 +104,6 @@ def start_due_shit(step, status_count):
 		if due[0] != due[-1]:
 			due # debug
 		due = (due[0],due[-1])
-
 
 	# start is the FIRST start date on any shot/step in seq
 	start = sorted([x for x in step['start'] if x])
@@ -237,6 +203,35 @@ def status_shit(step):
 	##			if not lowest_step:
 	##				lowest_step = status_sorted[0][0]
 	return status_count, status_sorted, lowest_step
+
+
+def _get_usernames(stepdata):
+	usernames = []
+
+	# solan hack - put the cinematograpohers at the end of shoot task users
+	morten, janne = False, False
+	usernamess = []
+	for x in [x for x in stepdata['users'] if x]:
+		usernamess.extend(x.split(','))
+	usernames = []
+	for usr in usernamess:
+		usr = usr.strip()
+		if usr=='None':
+			continue
+		if usr.lower()=='morten.s':
+			morten = True
+		elif usr.lower()=='janne':
+			janne = True
+		else:
+			usernames.append(usr)
+	usernames = ', '.join(sorted(set(usernames)))
+	if morten and janne:
+		usernames += ' - Morten, Janne'
+	elif morten:
+		usernames += ' - Morten'
+	elif janne:
+		usernames += ' - Janne'
+	return usernames
 
 
 def run(projectname, seqname=None):
