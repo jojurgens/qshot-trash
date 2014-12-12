@@ -1867,20 +1867,6 @@ def main(*args):
 		return gui
 
 
-
-##def _run_with_rollbar():
-##	import rollbar
-##	rollbar.init('2e9929006bcf4229b0267932c6917963', 'production')
-##	environment = qshot.get_environment()
-##	try:
-##		main(*sys.argv)
-##	except Exception as err:
-##		print 'FAIL', repr(err)
-##		for x in sys.exc_info():
-##			print x
-##		rollbar.report_exc_info(extra_data=environment)
-
-
 def _run_with_rollbar():
 	try:
 		sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
