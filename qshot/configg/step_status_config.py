@@ -53,7 +53,8 @@ CONFIG = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
-             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
+             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
+             Movie = ['missing', 'new', 'in_edit', 'omt']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',

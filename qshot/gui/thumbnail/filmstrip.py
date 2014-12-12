@@ -175,7 +175,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				montageSHIT = _filmstrip_montage(entry, w,h, frames,
 				                                 path_filmstrip, rotate=rotate)
-				if not montageSHIT.exists():
+				if not Path(montageSHIT).exists():
 					time.sleep(1)
 					LOG('filmstrip - try again')
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)

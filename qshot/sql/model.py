@@ -1192,12 +1192,14 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	__tablename__ =  cap('Movie')
 	_force_sequence = True
 
-	step      = sq.Column(sq.String(32))
-	link_type = sq.Column(sq.String(32))
-	date      = sq.Column(sq.DateTime)
-	path_root = sq.Column(sq.String(64))
-	path_base = sq.Column(sq.String(256))
-	size_bytes= sq.Column(sq.Integer) # long enough?
+	step       = sq.Column(sq.String(32))
+	link_type  = sq.Column(sq.String(32))
+	date       = sq.Column(sq.DateTime)
+	exists     = sq.Column(sq.Boolean)
+	path_root  = sq.Column(sq.String(64))
+	path_base  = sq.Column(sq.String(256))
+	size_bytes = sq.Column(sq.Integer) # long enough?
+	_thumbnail = sq.Column(sq.VARCHAR(2048))
 
 	@property
 	def size(self):
