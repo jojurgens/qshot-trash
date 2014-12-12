@@ -14,8 +14,8 @@ class TaskFilters(QtGui.QWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.TaskFilters').debug
 
 	taskfilters_changed = QtCore.pyqtSignal() # decrepating
-	signal_something_changed = QtCore.pyqtSignal(str, object)
-	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
+##	signal_something_changed = QtCore.pyqtSignal(str, object)
+##	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
 
 	def __init__(self, parent, entity_type, steps, projectname='',
 	             useBoringCombo=False, lazy=False):
@@ -70,7 +70,7 @@ class TaskFilters(QtGui.QWidget):
 			self.rows[step] = row
 
 			row.task_filters_changed.connect(self._emit_changed)
-			row.signal_something_changed2.connect(self._emit_changed_with_args)
+##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			self.matchOptions = MatchOptions(self)
@@ -270,8 +270,8 @@ class TaskFilterRow(QtGui.QWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.TaskFilterRow').debug
 
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
-	signal_something_changed = QtCore.pyqtSignal(str, object)
-	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
+##	signal_something_changed = QtCore.pyqtSignal(str, object)
+##	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
 
 
 	def __init__(self, parent, entity_type, step, projectname, users, useBoringCombo=False, lazy=False):

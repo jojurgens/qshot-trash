@@ -153,6 +153,7 @@ class SideBar(sidebar.SideBar):
 		if not blockSignals:
 			self._emit_filters_changed()
 
+
 	def has_filters(self):
 		self.__debug2('')
 		return any([box.has_filters() for box in self.boxes.values()])

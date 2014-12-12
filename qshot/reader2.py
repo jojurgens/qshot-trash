@@ -192,7 +192,9 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 
-def add_master_version_to_shot(entities, step, inject=False):
+def add_master_version_to_shot(entities, step='date', inject=False, inject_thumbnail=None):
+	if inject_thumbnail is None:
+		inject_thumbnail = inject
 	if isinstance(step, basestring) and '{' in step:
 		# oh what the fuck
 		try:
@@ -325,10 +327,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 		if inject:
 			s['version_latest'] = versions[s['id']]
 			#s['_thumbnail'] = versions[s['id']]['_thumbnail']
-			if s['version_latest'] and 'thumbnail' in versions[s['id']]:
-				s['thumbnail'] = versions[s['id']]['thumbnail']
-			else:
-				s['thumbnail'] = {}
+			if inject_thumbnail:
+				if s['version_latest'] and 'thumbnail' in versions[s['id']]:
+					s['thumbnail'] = versions[s['id']]['thumbnail']
+				else:
+					s['thumbnail'] = {}
 
 	if FLUSH:
 		SESSION.close()
