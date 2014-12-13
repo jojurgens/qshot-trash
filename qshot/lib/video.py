@@ -240,7 +240,7 @@ vals = {
 
 def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 				   appendDate_created=False, appendDate_now=False,
-				   overwrite=False):
+				   overwrite=False, timecode='00:00:01'):
 	'''
 	Builds and executes ffmpeg command to make single png file from an avi or mov file.
 
@@ -290,7 +290,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 
 	command = ' '.join((FFMPEG,
 						'-i "' + video + '"',   # input file
-						'-ss 00:00:01',         # framegrab time
+						'-ss %s',         # framegrab time
 						'-vframes 1',           # no idea
 						'-vcodec png',          # output format
 						'-an',                  # disable audio (ha ha)
@@ -314,7 +314,14 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 
 	# run command
 	print command
-	created = os.system(command)
+	created = os.system(command % timecode)
+
+	if image.size() == 0:
+		if image.exists():
+			image.remove()
+		created = os.system(command % '00:00:00')
+
+
 
 ##	if created==1: # failure
 ##		return {'image': None, 'created': False, 'video': video, 'command': command }
