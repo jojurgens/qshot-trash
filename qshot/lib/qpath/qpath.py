@@ -1397,6 +1397,14 @@ class orendorff_path(PathStr):
 
 		load = startfile
 
+	def selectfile(self):
+		if self.exists():
+			import subprocess
+			subprocess.Popen(r'explorer /select, "%s"' % self.bslash)
+		else:
+			raise OSError(self.bslash+' not found')
+
+
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
