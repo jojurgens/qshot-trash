@@ -341,6 +341,8 @@ FUCK THIS
 
 
 def get_dimensions(imagepath):
+	if not Path(imagepath).exists():
+		return 0,0
 	info = image.identify(imagepath)
 	return info['width'], info['height']
 ##	pixmap = QtGui.QPixmap(imagepath)
