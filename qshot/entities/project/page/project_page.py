@@ -269,6 +269,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
 		return text
 
+
 def pretty_number(n):
 	"""Converts a number to a nicely formatted string.
 	   Example: 6874 => '6,874'."""

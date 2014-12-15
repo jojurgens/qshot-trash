@@ -469,12 +469,12 @@ makePreview()
 
 """
 
-if __name__=='__main__':
-	create_video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
-
 ##if __name__=='__main__':
-##	nf = MediaInfo(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\entities\asset\page\ui\ivan_turnaround.mov")
-##	print '-'*80
-##	nf.pprint()
-##	nf.keys()
-##	pass
+##	create_video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
+
+if __name__=='__main__':
+	nf = MediaInfo(r"N:\knutsen\editorial\sequences\q003.0\shots\comp\q003.0_s002.0_comp_v001.mov")
+	print '-'*80
+	nf.pprint()
+	nf.keys()
+	pass

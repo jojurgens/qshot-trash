@@ -57,9 +57,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                self.refresh_thumbnails,
 		                icon = qicons.gui.thumbnail_refresh)
 
-		self.makeAction('Set as Main Take',
-		                self.set_as_main_take,
-		                icon = qicons.gui.checkbox_12_green)
+##		self.makeAction('Set as Main Take',
+##		                self.set_as_main_take,
+##		                icon = qicons.gui.checkbox_12_green)
 		self.addSeparator()
 
 		if TAKE_RESIZE:

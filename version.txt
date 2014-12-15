@@ -12,7 +12,6 @@ Released to Martina
 * Taskfilters clear button
 
 
-
 2.3.5c - December 9
 never released
 * Drag drop shots and versions from Solan into Nuke works
