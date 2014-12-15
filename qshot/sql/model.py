@@ -108,6 +108,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	report         = sq.Column(sq.String(256), nullable=True)
 	size           = sq.Column(sq.Integer, nullable=True)
 	file_count     = sq.Column(sq.Integer, nullable=True)
+	tape           = sq.Column(sq.String(32), nullable=True)
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -990,19 +991,19 @@ class Take(_b.EntityBase, DeclarativeBase,
 	moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
-	_overrides    = sq.Column(sq.String(256), info={'join': ','}))
+	#_overrides    = sq.Column(sq.String(256), info={'join': ','}))
 	#xml          = sq.Column(sq.VARCHAR(256))
 
-	@property
-	def overrides(self):
-		return self._overrides and self._overrides.split(',') or []
-
-	@overrides.setter
-	def overrides(self, value):
-		self._name = value.title()
-		name = synonym('_name', descriptor=name)
-
-	overrides = sq.orm.synonym('_overrides', descriptor=overrides)
+##	@property
+##	def overrides(self):
+##		return self._overrides and self._overrides.split(',') or []
+##
+##	@overrides.setter
+##	def overrides(self, value):
+##		self._name = value.title()
+##		name = synonym('_name', descriptor=name)
+##
+##	overrides = sq.orm.synonym('_overrides', descriptor=overrides)
 
 
 ##	@sq.orm.validates('main')
