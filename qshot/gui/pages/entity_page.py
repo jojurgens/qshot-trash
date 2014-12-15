@@ -1219,8 +1219,10 @@ class EntityPage(object):
 
 	def _after_grid_selection_changed_DATA(self, view, rows):
 		self.__debug('_after_grid_selection_changed_DATA start')
-		self.set_load_id()
-
+		try:
+			self.set_load_id()
+		except Exception as err:
+			print 'Failed to set load_id', repr(err)
 		if self.sub_tabs:
 			self.__debug('call load on subtabs')
 			self.sub_tabs.load([r.sourcedata for r in rows],

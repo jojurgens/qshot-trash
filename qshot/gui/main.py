@@ -59,6 +59,12 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
+
+sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
+from QAmp import player
+#MP3_PLAYER = player.PhoPlay()
+MP3_PLAYER = None
+
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
@@ -1222,6 +1228,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._set_stylesheet()
 		self._adjust_button_widths()
 		self._add_test_db_warning()
+
+		if MP3_PLAYER:
+			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
