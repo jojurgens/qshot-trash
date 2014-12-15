@@ -9,6 +9,8 @@ startup.startup()
 del(imp, startup)
 
 # ------------------------------------------------------------------------------
+import datetime as dt
+NOW = dt.datetime.now()
 
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version
@@ -56,6 +58,9 @@ def create_if(entity, step='', moviefile='', commit=True):
 		movie.exists = True
 	else:
 		movie.exists = False
+
+	if movie.date:
+		movie.age = (NOW - movie.date).days
 
 	# copy thumbnail from matching version
 	if entity.projectname=='solan2':
@@ -185,6 +190,26 @@ def batch_update_knutsen():
 	        'unchanged': None,
 	        'orphans': ORPHANS}
 
+def set_movie_info(movies, commit=100):
+	import qshot.lib.video as video
+	for i, movie in enumerate(movies):
+		try:
+			info = video.MediaInfo(movie.path_base)
+			print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
+		except:
+			continue
+		movie._info = unicode(info._info)
+		movie.info_date = NOW
+		if isinstance(commit, int):
+			if i>0 and i % commit == 0:
+				Movie.commit()
+		elif commit is True:
+			Movie.commit()
+	Movie.commit()
+
 if __name__=='__main__':
-	#batch_update_solan()
+	batch_update_solan()
 	batch_update_knutsen()
+	movs = Movie.find(Movie._info==None)
+	print 'Set info on %i movies' % len(movs)
+	set_movie_info(movs)
