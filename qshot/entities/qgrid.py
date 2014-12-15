@@ -6,6 +6,7 @@ import qshot.config as CONFIG
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
+import qshot.qt.qthelpers as qth
 COLORS = QGRID_CONFIG2.colors
 
 # merge w project.ProjectDelegate
@@ -235,6 +236,10 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction(status.name,
 			                lambda x, status_code=status.code: self.emit_set_status(status_code),
 			                icon)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Status',
+		               lambda x: self.emit_set_status(''))
 	setup_menu = add_items
 
 	def emit_set_status(self, status_code):
