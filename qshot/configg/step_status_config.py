@@ -233,7 +233,10 @@ STATUS_CODES_NAMES = [
         ('conform_error_fixed','Conform Error Fixed'),
         ('merge', 'Merge Shots'),
         ('retime','Retime'),
-        ('tv_crowd','Tv/Crowd')
+        ('tv_crowd','Tv/Crowd'),
+        ('missing','Missing'),
+        ('new','New'),
+        ('in_edit','In Edit')
 	]
 
 #-------------------------------------------------------------------------------
