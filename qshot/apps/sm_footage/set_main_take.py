@@ -7,7 +7,7 @@ SET_VALUE = True
 # q2 s16 TAKES NOT SHOWING
 # q010.0_s001.6 gonna have newer denoise, wriong payback
 # ORPHAN: q011.0_s009.0_anim1_t2
-def set_main_take_all(shotname=None):
+def set_main_take(shotname=None):
 	take_query = m.Take.query(joinedload=['versions', 'shots'])\
                         .filter(m.Take.projectname=='solan2',
 	                            m.Take.seqname != 'q200.0',
@@ -20,26 +20,21 @@ def set_main_take_all(shotname=None):
 	from qshot import odict
 	takes = odict()
 	orphans = []
-
-	for t in take_query:
-		if t.description=='main_take' and not t.overrides:
-			t.overrides = 'main_take'
-
 	for t in take_query:
 		# LOOK FOR ERRORS
 		if ' - x1' in t.code or ' - x2' in t.code: # q002.0_s001.0_anim1_t2
 			continue
 		if not t.shots:
 # error checking
-			if shotname: # shotname='q016.0_s001.0'
-				shot = m.Shot.find_one(m.Shot.code==shotname,
-				                       m.Shot.projectname=='solan2')
-				t.shots = [shot]
-				t.shotname = shot.code
-				t.seqname = shot.seqname
-				t.sequence = shot.sequence
-				t.projectname = 'solan2'
-				t.project_id = shot.project_id
+##			if shotname: # shotname='q016.0_s001.0'
+##				shot = m.Shot.find_one(m.Shot.code==shotname,
+##				                       m.Shot.projectname=='solan2')
+##				t.shots = [shot]
+##				t.shotname = shot.code
+##				t.seqname = shot.seqname
+##				t.sequence = shot.sequence
+##				t.projectname = 'solan2'
+##				t.project_id = shot.project_id
 			orphans.append(t)
 		else:
 			shotname = t.shots[0].code
@@ -49,22 +44,29 @@ def set_main_take_all(shotname=None):
 			takes[shotname]['takes'].append(t)
 
 # error checking
-			shot = t.shots[0]
-			if shot.retired:
-				shot
-			elif shot.project_id!=409:
-				shot
-			if 'deleted' in shot.code.lower():
-				shot
+##			shot = t.shots[0]
+##			if shot.retired:
+##				shot
+##			elif shot.project_id!=409:
+##				shot
+##			if 'deleted' in shot.code.lower():
+##				shot
 ##			# Take(code='q002.0_s001.0_anim1_t2', id=2387)
 ##			# Shot(code='q035.0_s009.0', id=7154)
+
+	def set_value(take, value, text):
+		CHANGES.append((text, take.code, take.id, value))
+		TEXT.append(text + ': %s.main = %s' % (take, value))
+		print TEXT[-1]
+		if SET_VALUE:
+			setattr(take, 'main', value)
+
 
 	CHANGES, TEXT = [], []
 	for shotname, shot_takes in takes.items():
 		for t in shot_takes['takes']:
 			if t.status in ('omt','rej') and t.main:
 				set_value(t, False, 'Unset %s take'%t.status)
-
 		# Check if user has manually set which take should be main
 		shot_takes['main_take'] = [t for t in shot_takes['takes'] if t.description=='main_take']
 		if shot_takes['main_take']:
@@ -73,7 +75,6 @@ def set_main_take_all(shotname=None):
 			for t in shot_takes['takes']:
 				if t.main != (t.description == 'main_take'):
 					set_value(t, (t.description == 'main_take'), 'User override')
-					#set_value(t, (t.description == 'main_take'), 'User override')
 			continue
 
 		shot_takes['main_take'] = [t for t in shot_takes['takes'] if t.main]
@@ -81,7 +82,6 @@ def set_main_take_all(shotname=None):
 			print 'Too many main takes on ' + shotname
 
 		if not shot_takes['main_take']:
-			# auto set which take is main - usually it'll be anim1
 			if 'anim1' in shot_takes['layers']\
 			   and not all([t.status in ('omt','rej','Planned')\
 			                for t in shot_takes['layers']['anim1']]):
@@ -104,10 +104,9 @@ def set_main_take_all(shotname=None):
 			else:
 				print 'Found no main take', shotname, shot_takes
 		else:
-			# For whichever layer is main, make sure the last take is set to main.
-			# For example, if anim1_t1 has previously been set to main, and we've
-			# added an anim2, we will change t2 to main. If we still want to use
-			# t1 even if t2 exists, the user needs to sepcify this manually
+			# For whichever layer is main, make sure the last take is set to main
+			# eg, if anim1_t1 has previously been set to main, and we've added
+			# an anim2, we probably want to set t2 as main
 			current_main_take = shot_takes['main_take'][0]
 			main_layer_takes = shot_takes['layers'][current_main_take.layer]
 			main_layer_takes = sorted(main_layer_takes, key=lambda t: t.takenum)
@@ -138,50 +137,6 @@ def set_main_take_all(shotname=None):
 		                      data = CHANGES)
 		activity.add_to_session()
 		m.Take.commit()
-
-	return CHANGES
-
-
-def set_main_takXe(take):
-	""" ANY
-	SELECT ... FROM `Take`
-	WHERE (`Take`.retired != 1 OR `Take`.retired IS NULL)
-		AND (EXISTS (SELECT 1  FROM `x_Shot_Take`, `Shot`
-		WHERE `Take`.id = `x_Shot_Take`.`Take_id`
-			AND `Shot`.id = `x_Shot_Take`.`Shot_id`
-			AND `Shot`.id = 22042))
-	"""
-	""" NULL:
-	use a blank any() for that.
-	filter(Reservation.newhosts.any()) /
-	filter(~Reservation.newhosts.any())
-	"""
-	import qshot.sql.model as m
-	take.main
-	siblings = m.Take.find(
-	    m.Take.id != take.id,
-	    m.Take.shots.any(id=take.shots[0].id),
-	    joinedload = ['versions'])
-
-	all_takes = [take] + siblings
-	all_versions = take.versions[:]
-
-	take.main = True
-	for v in take.versions:
-		v.master = True
-	for sibling in siblings:
-		sibling.main = False
-		for v in sibling.versions:
-			v.master = False
-
-
-
-def set_value(take, value, text):
-	CHANGES.append((text, take.code, take.id, value))
-	TEXT.append(text + ': %s.main = %s' % (take, value))
-	print TEXT[-1]
-	if SET_VALUE:
-		setattr(take, 'main', value)
 
 ##		for layer, takes_by_num in shot_takes['layers'].items():
 ##
