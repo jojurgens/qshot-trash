@@ -60,8 +60,8 @@ import qshot
 from qshot.gui.splashscreen import SPLASH
 
 
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
-from QAmp import player
+#sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
+#from QAmp import player
 #MP3_PLAYER = player.PhoPlay()
 MP3_PLAYER = None
 
@@ -1214,6 +1214,16 @@ class Header(qshot_ui.Ui_MainWindow):
 	def parent(self):
 		return self._parent
 
+	def setActive(self, state):
+		if not state:
+			self.widget.setCursor(Qt.BusyCursor)
+			self.widget.setEnabled(False)
+			QtCore.QTimer.singleShot(6000, lambda: self.setActive(True))
+		else:
+			self.widget.setEnabled(True)
+			self.widget.setCursor(Qt.ArrowCursor)
+
+
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
 ##		self.centralwidget.setStyleSheet('')
@@ -1572,9 +1582,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
 		self.pushButton.hide()
-		if not CONFIG.IS_DEV2:
-			self.pageLink_Scene.hide()
-			self.pageLinkSep_Scene.hide()
+		#if not CONFIG.IS_DEV2:
+		self.pageLink_Scene.hide()
+		self.pageLinkSep_Scene.hide()
 
 		if CONFIG.IS_MAYA:
 			self.top_navBar_scrollArea.hide()
@@ -1907,8 +1917,9 @@ def _run_with_rollbar():
 	except:
 		pass
 
+ROLLBAR = False
 if __name__=='__main__':
-	if 'qshot-dev' in __file__:
-		main(*sys.argv)
-	else:
+	if ROLLBAR:
 		_run_with_rollbar()
+	else:
+		main(*sys.argv)

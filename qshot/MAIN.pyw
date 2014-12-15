@@ -10,6 +10,7 @@ for i, p in enumerate(sys.path):
 
 import qshot
 import qshot.gui.main
+qshot.gui.main.ROLLBAR = True
 
 ##class ErrorHandler(object):
 ##	def __init__(self):
