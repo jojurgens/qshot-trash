@@ -247,6 +247,7 @@ class EntityPage(object):
 			pass
 		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
+		self.movie_view = None
 		self._is_loading = False
 		self._parentPage = parentPage
 		#self.DADDY = parent
@@ -386,7 +387,8 @@ class EntityPage(object):
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
 		if (config['has_details']) \
-		   or config.get('has_notes'):
+		   or config.get('has_notes') \
+		   or config.get('has_movie'):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
 			#from qshot.configg.colors.dark import HORIZONTAL_TABS
@@ -400,6 +402,13 @@ class EntityPage(object):
 			TAB.addTab(self.details,
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
+
+		if config['has_movie']:
+			import qshot.entities.movie.page.movie_widgets as movie_widgets
+			self.movie_view = movie_widgets.MovieView()
+			TAB.addTab(self.movie_view,
+			           qicons.filetypes.mov.getQIcon(),
+			           'Movies')
 
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
@@ -1244,6 +1253,9 @@ class EntityPage(object):
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
 			                                        self.page_type,
 			                                        sourcedata)
+		if self.movie_view:
+			self.movie_view.load(sourcedata)
+
 		self.__debug('_after_grid_selection_changed_DATA done')
 
 		if hasattr(self, 'PARENT_DETAILS_PAGE') \
