@@ -16,6 +16,7 @@ class SideBar(SideBar):
 
 	def add_items(self, seqlist_height=120):
 		self.__debug2('')
+		ADD = self.accordion_widget.addItem
 
 		self._settings = self.get_saved_settings()
 
@@ -34,15 +35,23 @@ class SideBar(SideBar):
 		self.boxes['step'] = Box_Step(self, 'step',
 		                              self._WIDGETNAMEX+'/box/step',
 		                              steps3, 24*len(steps3))
-		self.accordions['step'] = \
-		    self.accordion_widget.addItem('step', 'Step', self.boxes['step'], False)
-
-		self.boxes['step'].listWidget.signal_selection_changed.connect(
-				self._emit_filters_changed)
-		self.accordions['step'].clear_selection.connect(
-		    self.boxes['step'].listWidget.clearSelection)
+		self.accordions['step'] = ADD('step', 'Step', self.boxes['step'], False)
 
 
+
+		statuses = cnf_tasks.get_statuses('Movie', '')
+		statuses = [(st.name, st.icon) for st in statuses]
+
+		self.boxes['status'] = Box_Status(self, 'status',
+		                                  self._WIDGETNAMEX+'/box/status',
+		                                  statuses, 90)
+		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+
+		for name in ('step','status'):#, 'status'):
+			self.boxes[name].listWidget.signal_selection_changed.connect(
+			    self._emit_filters_changed)
+			self.accordions[name].clear_selection.connect(
+			    self.boxes[name].listWidget.clearSelection)
 
 
 	def get_filters(self):
@@ -58,8 +67,7 @@ class SideBar(SideBar):
 
 		_project_id = self.config_page['project']['id']
 		condition_groups = [make_condition([
-		                           ['project_id','is',[_project_id]]])]
-		# ['status', 'is_not', ['planned']]
+		                       ['project_id','is',[_project_id]]])]
 
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		sequences = [x['code'] for x in sequences]
@@ -67,43 +75,39 @@ class SideBar(SideBar):
 			condition_groups.append(
 			    make_condition([['seqname', 'is', sequences]]))
 
-##		statuses = self.boxes['status'].get_selected()
-##		if statuses:
-##			condition_groups.append(
-##			    make_condition([['status','is',statuses]]))
-##			#main_conditions['conditions'].append(['status','is',statuses])
-##
+		statuses = self.boxes['status'].get_selected()
+		if statuses:
+			condition_groups.append(
+			    make_condition([['status','is',statuses]]))
+
 		steps = self.boxes['step'].get_selected()
 		if steps:
 			condition_groups.append(
 			    make_condition([['step','is',steps]]))
-			#main_conditions['conditions'].append(['layer','is',layers])
-##
-##
-##		shoot = self.boxes['shoot'].get_filters()
-##		if shoot:
-##			condition_groups.append(shoot)
-##
-##		camera = self.boxes['camera'].get_filters()
-##		if camera:
-##			condition_groups.append(camera)
-##
+
 		filters = {}
-##		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
-##		if text_search:
-##			filters['text_search'] = text_search
-##			#['project_id', 'is', self.config_page['project']['id']]
 		if condition_groups:
 			filters['conditions'] = make_condition(condition_groups)
-
-##		import pprint
-##		print pprint.pformat(filters)
 		return filters
 
 
+
+class Box_Status(sidebar.FilterBox):
+	def get_selected(self):
+		statuses = self.listWidget.selectedItems()
+		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
+		statuses = [x.code for x in statuses]
+		return statuses
 
 
 class Box_Step(sidebar.FilterBox):
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]
+
+if __name__ == '__main__':
+	sidebar._demo(SideBar, {'projectname': 'solan2',
+	                        'project': {'code':'solan2','id':409},
+	                        'name':'solan2',
+	                        'page_type':'Shot'},
+	              )
