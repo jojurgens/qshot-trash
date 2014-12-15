@@ -1214,13 +1214,17 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	_force_sequence = True
 
 	step       = sq.Column(sq.String(32))
+	status     = sq.Column(sq.String(32))
 	link_type  = sq.Column(sq.String(32))
 	date       = sq.Column(sq.DateTime)
 	exists     = sq.Column(sq.Boolean)
+	age        = sq.Column(sq.Integer, info={'no_events': True})
 	path_root  = sq.Column(sq.String(64))
 	path_base  = sq.Column(sq.String(256))
 	size_bytes = sq.Column(sq.Integer) # long enough?
-	_thumbnail = sq.Column(sq.VARCHAR(2048))
+	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
+	info_date  = sq.Column(sq.DateTime)
+	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@property
 	def size(self):
