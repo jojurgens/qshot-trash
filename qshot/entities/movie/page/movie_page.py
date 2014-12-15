@@ -35,3 +35,26 @@ class Page(Page):
 
 	def get_info(self):
 		return ''
+
+
+##	def _initial_load(self):
+##		self.__debug('')
+##		if not self.sidebar.boxes: # delayed load
+##			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
+##			return
+##		box = self.sidebar.boxes['seqlist']
+##
+##		seqs = box.get_sequences()
+##		if len(seqs) < 15:
+##			box.select_all(blockSignals=True)
+##			self.load(_caller='_initial_load 1')
+##		elif seqs:
+##			# ugly hack to avoid reselecting seqs on take page 2014-10-05
+##			try:
+##				if box.content.get_previously_selected():
+##					self.load(_caller='_initial_load 2')
+##					return
+##			except:
+##				pass
+##			box.content.select_items([seqs[0]['code']])
+##			self.load(_caller='_initial_load 3')
