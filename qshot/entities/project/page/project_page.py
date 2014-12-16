@@ -3,6 +3,7 @@ from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page
 import qshot.entities.project.page.project_columns as project_columns
+import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
 #import qshot.entities.project.page.project_toolbar as project_toolbar
 
@@ -13,6 +14,10 @@ _debug = register_logger(_LOGNAME).debug
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Project'
 	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': project_menu.ViewContextMenu,
+	        'GridContextMenuX_module': project_menu
+	    },
 	    'config': {
 	        'auto_load': True,
 	        'has_sidebar': True,
