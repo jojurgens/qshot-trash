@@ -13,7 +13,7 @@ import datetime as dt
 NOW = dt.datetime.now()
 
 from qshot import Path
-from qshot.sql.model import Shot, Movie, Sequence, Version
+from qshot.sql.model import Shot, Movie, Sequence, Version, or_
 from qshot.api._base import resolve
 from qshot.programs.dragon.paths import get_paths
 
@@ -210,6 +210,8 @@ def set_movie_info(movies, commit=100):
 if __name__=='__main__':
 	batch_update_solan()
 	batch_update_knutsen()
-	movs = Movie.find(Movie._info==None)
+	movs = Movie.find(Movie._info==None,
+	                  or_(Movie.info_date==None,
+	                      Movie.info_date < Movie.date))
 	print 'Set info on %i movies' % len(movs)
 	set_movie_info(movs)
