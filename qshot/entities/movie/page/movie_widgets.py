@@ -1,74 +1,155 @@
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot import Path
 
-
-class MovieView(QtGui.QWidget):
+class MoviePanel(QtGui.QWidget):
 	def __init__(self, parent=None):
-		super(MovieView, self).__init__(parent)
-		lay = QtGui.QHBoxLayout(self)
+		super(MoviePanel, self).__init__(parent)
 
-		self.webView = QtWebKit.QWebView(self)
-		self.webView.setUrl(QtCore.QUrl(''))
-		self.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
-		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
-		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-		#self.webView.setMinimumSize(QtCore.QSize(615, 400))
-
-		lay.addWidget(self.webView)
-
-	def get_preview_area_size(self):
-		return 614, 400
+		mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(mainLayout)
+		self.webView = MovieView(self)
+		mainLayout.addWidget(self.webView)
 
 	def load(self, entity):
-		self.webView.setUrl(QtCore.QUrl('file:///'+entity['path_base']))
+		self.webView.load(entity)
 
-	def setMovie(self, entity, parent_widget=None): # Details.show_webview
-		# set_webviewBABY(self, rows or self.initial_values)
-		# details.scratch.set_webview
+
+class MovieView(QtWebKit.QWebView):
+	def __init__(self, parent=None):
+		super(MovieView, self).__init__(parent)
+		self._webView_current_size = (0,0)
+
+		self.webView = self#QtWebKit.QWebView(self)
+		self.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
+		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
+		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+
+
+	def load(self, entity, resize_only=False):
+		if not entity or not entity['path_base']:
+			self.setHtml('')
+			self._current_quicktime = ''
+			return
+
+		width, height, resized = self._resize_thumb_webview(parent_widget=None)
+		movie_path = entity['path_base']
+
+		data = ['<table style="font-size:11px; color:rgb(200,200,200)">']
+
+		video_info = self._video_info_table(entity)
+
+
+		args = {
+		    'movie_path': movie_path,
+		    'movie_dir': Path(movie_path).parent,
+		    'movie_name': Path(movie_path).name,
+		    'loop': 0,
+		    'volume': 50,
+		    'autoplay': 0,
+		    'width': width-20,
+		    'aspect': float(width-20)/height,
+		    'height': height,
+		    'starttime': '',
+		    'video_info': '\n'.join(video_info),
+		}
+
+		html = """
+	        <body bgcolor="#444444"
+		          style="font-size:small; color:rgb(200,200,200)"
+		          padding=0 border=0 margin=0>
+	        <embed src="file:///{movie_path}"
+	               width="{width}" height="{height}"
+	               scale=tofit
+	               controller=true
+	               loop={loop}
+	               {starttime}
+	               volume={volume}
+	               showlogo=false
+	               margin=0
+	               padding=0
+	               BGCOLOR = #444444
+	               autoplay={autoplay}></embed>
+		    <br>
+		    <br>
+		    <b style="font-size:normal; color:white">{movie_name}</b>
+		    <br>
+		    {movie_dir}
+		    <!--{width} {height} {aspect}-->
+		    <br>
+		    <br>
+		    {video_info}
+	        </body></html>""".format(**args)
+		self._current_quicktime = movie_path # wheres this supposed to be set?
+		self.webView.setHtml(html)
+		self.webView.show()
+
+	def _video_info_table(self, entity):
+		if 'info' not in entity and entity['_info']:
+			entity['info'] = eval(entity['_info'])
+
+		info = ['<table style="font-size:11px; color:rgb(200,200,200)">']
+
+		first_rows = ('Width;Height;Display aspect ratio;Duration;Frame rate;Compression mode;'
+	                  'Format;Overall bit rate;Sampling rate;File size').split(';')
+		skip = 'Language;Title;Complete name;Scan type;Bit depth;'.split(';')
+
+		for k in first_rows:
+			if k in entity['info']:
+				info.append('<tr><td align=right width=150px><b>%s:</b> </td><td> %s</td></tr>' \
+			                % (k,entity['info'][k]))
+		info.append('<tr><td><br></b> </td><td></td></tr>')
+
+##		for k in sorted(entity['info'].keys()):
+##			if k not in first_rows and k not in skip:
+##				info.append('<tr><td align=right><b>%s:</b> </td><td> %s</td></tr>' \
+##				            % (k,entity['info'][k]))
+		info.append('</table>')
+		return info
+
+
+	def get_preview_area_size(self):
+		return 'auto'
+		size = self.config_page['config_global'].playback['quicktime']
+		if size.get('size_tiny')==True:
+			return 'tiny'
+		elif size.get('size_small')==True:
+			return 'tiny'
+		return 'auto'
+
+	def _resize_thumb_webview(self, parent_widget, size='auto'):
 		#LOG('')
-		if parent_widget:
-			parent_widget.setStyleSheet('')
-		if size is None:
-			size = self.get_preview_area_size()
 
-		width, height, resized = self._resize_thumb_webview(parent_widget, size)
-		#self.webView.show() @details
-
-		if movie_path or resize_only:
-			if resize_only:
-				movie_path = self._current_quicktime
-			else:
-				if not Path(movie_path).exists():
-					self.webView.setHtml(movie_path)
-					self.webView.show()
-					print 'Missin file:',movie_path
-					return
-				parent_widget.gui.thumbnailContainer.hide()
-
-			args = locals().copy()
-			args.update(self.DADDY.config_global['playback']['quicktime'])
-			args['volume'] = [0,100][self.DADDY.config_global['playback']['quicktime']['play_audio']]
-			args['starttime'] = ''
-			if not 'solan' in movie_path and 'solan2' not in movie_path:
-				args['starttime'] = 'STARTTIME=00:00:00:02'
-			html = """
-				<body bgcolor="#444444" padding=0 border=0 margin=0>
-				<embed src="file:///{movie_path}"
-				       width="{width}" height="{height}"
-				       scale=tofit
-				       controller=true
-				       loop={loop}
-				       {starttime}
-				       volume={volume}
-				       showlogo=false
-				       margin=0
-				       padding=0
-				       BGCOLOR = #444444
-				       autoplay={auto_play}></embed><br> {width} {height}
-				</body></html>""".format(**args)
-			self._current_quicktime = movie_path # wheres this supposed to be set?
-			self.webView.setHtml(html)
-			self.webView.show()
+		if size=='tiny':
+			width,height = 240, int(240/1.777777)
 		else:
-			self.webView.setHtml('')
-			self.webView.hide()
+			container_widget = self.parent()#.gui.mainFrame_right
+			#container_widget = self
+			rect = container_widget.visibleRegion().boundingRect()
+			parent_w, parent_h = rect.width(), rect.height()
+			if parent_w == 0 or parent_w == 0:
+				print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
+				return None, None, None
 
+			width = parent_w - 20 # is scrollbar visible
+			if width > 720:
+				width = 720
+			height = int(width/1.7777)
+	##		self.gui.debugLabel.setText('%s %s / %s %s - %s' \
+	##		                            % (width, height, parent_w, parent_h, resized ))
+
+		w,h = 12,12
+
+		resized = False
+##		if (width, height) != self._webView_current_size:
+##			#self.setMinimumHeight(height+20)
+##			#self.setMaximumHeight(height+20)
+##			self.webView.setMinimumWidth(width)
+##			self.webView.setMaximumWidth(width)
+##
+####			self.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
+####			self.webView.setMaximumSize(QtCore.QSize(height, height+h))
+##			resized = True
+##			self._webView_current_size = (width, height)
+
+		#print 'web ',width, height
+		return width, height, resized

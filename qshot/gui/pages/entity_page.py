@@ -405,7 +405,7 @@ class EntityPage(object):
 
 		if config['has_movie']:
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
-			self.movie_view = movie_widgets.MovieView()
+			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
 			           qicons.filetypes.mov.getQIcon(),
 			           'Movies')
@@ -1237,13 +1237,13 @@ class EntityPage(object):
 			self.sub_tabs.load([r.sourcedata for r in rows],
 			                   self.projectname, seqname='', what='',
 			                   LOAD_ID = self.LOAD_ID)
+		sourcedata = None
+		if rows:
+			sourcedata = rows[0].sourcedata
 
 		if self.note_widget:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			#and self.note_widget.isVisible():
-			sourcedata = None
-			if rows:
-				sourcedata = rows[0].sourcedata
 
 			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
 			if CONFIG.debug['reload_notes']:
