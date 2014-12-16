@@ -114,7 +114,7 @@ _DEFAULT_PROJECTS = {
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
-SOLAN_KNUTSEN_HEADERCOLOR = False#'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -389,7 +389,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
 		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take'):
+		            'Cut', 'Take', 'Movie'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
 ##			def set_page_w_project_fix(t):
 ##				project = self.project or self.config_global['initial_project']
@@ -974,10 +974,12 @@ class Config(DictMixin):
 			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
+				time.sleep(1)
 		except:
 			if settings.get('last_version_used') != qshot.__version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
+				time.sleep(1)
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -1658,6 +1660,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif 'hakkebakke' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
 		elif 'rulletrappen' == project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
 		elif project['code'] == 'big_buck_bunny':
