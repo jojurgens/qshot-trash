@@ -991,7 +991,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
-	#_overrides    = sq.Column(sq.String(256), info={'join': ','}))
+	_overrides    = sq.Column(sq.String(256), info={'join': ','})
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 ##	@property

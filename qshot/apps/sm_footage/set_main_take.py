@@ -25,16 +25,6 @@ def set_main_take(shotname=None):
 		if ' - x1' in t.code or ' - x2' in t.code: # q002.0_s001.0_anim1_t2
 			continue
 		if not t.shots:
-# error checking
-##			if shotname: # shotname='q016.0_s001.0'
-##				shot = m.Shot.find_one(m.Shot.code==shotname,
-##				                       m.Shot.projectname=='solan2')
-##				t.shots = [shot]
-##				t.shotname = shot.code
-##				t.seqname = shot.seqname
-##				t.sequence = shot.sequence
-##				t.projectname = 'solan2'
-##				t.project_id = shot.project_id
 			orphans.append(t)
 		else:
 			shotname = t.shots[0].code
@@ -43,16 +33,6 @@ def set_main_take(shotname=None):
 			takes[shotname]['layers'][t.layer].append(t)
 			takes[shotname]['takes'].append(t)
 
-# error checking
-##			shot = t.shots[0]
-##			if shot.retired:
-##				shot
-##			elif shot.project_id!=409:
-##				shot
-##			if 'deleted' in shot.code.lower():
-##				shot
-##			# Take(code='q002.0_s001.0_anim1_t2', id=2387)
-##			# Shot(code='q035.0_s009.0', id=7154)
 
 	def set_value(take, value, text):
 		CHANGES.append((text, take.code, take.id, value))

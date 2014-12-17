@@ -255,9 +255,13 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 	# todo: do one query to get everything, not for each pattern
 	for pattern in patterns:
 		if isinstance(pattern, _base.Base):
+			# argument already is record
+			if pattern.__tablename__ != entity_type:
+				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
 			resolved.append(pattern)
 
 		elif isinstance(pattern, (int, long)):
+			# assuming that pattern is an actual database id
 			resolved.append( _find_one(table, table.id, pattern, project_id,
 			                           errors, joinedload, precommit) )
 
