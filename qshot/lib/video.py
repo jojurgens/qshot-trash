@@ -240,7 +240,7 @@ vals = {
 
 def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 				   appendDate_created=False, appendDate_now=False,
-				   overwrite=False):
+				   overwrite=False, timecode='00:00:01'):
 	'''
 	Builds and executes ffmpeg command to make single png file from an avi or mov file.
 
@@ -290,7 +290,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 
 	command = ' '.join((FFMPEG,
 						'-i "' + video + '"',   # input file
-						'-ss 00:00:01',         # framegrab time
+						'-ss %s',         # framegrab time
 						'-vframes 1',           # no idea
 						'-vcodec png',          # output format
 						'-an',                  # disable audio (ha ha)
@@ -314,7 +314,14 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 
 	# run command
 	print command
-	created = os.system(command)
+	created = os.system(command % timecode)
+
+	if image.size() == 0:
+		if image.exists():
+			image.remove()
+		created = os.system(command % '00:00:00')
+
+
 
 ##	if created==1: # failure
 ##		return {'image': None, 'created': False, 'video': video, 'command': command }
@@ -462,12 +469,12 @@ makePreview()
 
 """
 
-if __name__=='__main__':
-	create_video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
-
 ##if __name__=='__main__':
-##	nf = MediaInfo(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\entities\asset\page\ui\ivan_turnaround.mov")
-##	print '-'*80
-##	nf.pprint()
-##	nf.keys()
-##	pass
+##	create_video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
+
+if __name__=='__main__':
+	nf = MediaInfo(r"N:\knutsen\editorial\sequences\q003.0\shots\comp\q003.0_s002.0_comp_v001.mov")
+	print '-'*80
+	nf.pprint()
+	nf.keys()
+	pass

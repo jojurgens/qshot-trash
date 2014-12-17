@@ -38,7 +38,7 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 # debug and beta settings
 
-database = 'mysql' # deprecate
+database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = 'qshot-dev' in __file__
 IS_DEV2 = 'qshot-dev' in __file__
 IS_MAYA = False
@@ -97,6 +97,7 @@ DEPRECATE_OLD_FIND = True
 NUKE_FILTERBUTTONS = True
 #TAKE_STATUS_SAVE = True
 NEW_STYLE_STATUSES = False
+MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()

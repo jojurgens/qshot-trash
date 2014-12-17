@@ -252,13 +252,9 @@ class PageManager(QtGui.QWidget):
 	             add_to_history=True, clear=False, processEvents=None,
 	             select_initial_entity=None):
 		self.__debug('')
-		headerWidget = self.parent().parent().gui.widget
-		headerWidget.setCursor(Qt.BusyCursor)
-		def set_header_active(*x):
-			headerWidget.setEnabled(True)
-			headerWidget.setCursor(Qt.ArrowCursor)
-		headerWidget.setDisabled(True)
-		QtCore.QTimer.singleShot(6000, set_header_active)
+		headerWidget = self.parent().parent().gui#.widget
+		headerWidget.setActive(False)
+
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
@@ -316,7 +312,7 @@ class PageManager(QtGui.QWidget):
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
-			headerWidget.setEnabled(True)
+			headerWidget.setActive(True)
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)
@@ -347,7 +343,7 @@ class PageManager(QtGui.QWidget):
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
-		set_header_active()
+		headerWidget.setActive(True)
 		return page
 
 

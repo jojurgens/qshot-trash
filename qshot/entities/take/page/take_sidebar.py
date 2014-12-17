@@ -92,7 +92,10 @@ class SideBar(shot_sidebar.SideBar):
 				    'conditions':  clauses}
 			return {}
 
-		condition_groups = []
+		_project_id = self.config_page['project']['id']
+		condition_groups = [make_condition([
+		                           ['project_id','is',[_project_id]],
+		                           ['status', 'is_not', ['planned']]])]
 
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		sequences = [x['code'] for x in sequences]
@@ -158,7 +161,7 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
 		rows = [
-		    ('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
+		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    ('list', 'main',        'Main Take',    ['yes','no']),
 		    ('list', 'machine',     'Machine',      ['Smunit%02d'%i for i in range(1, 16)]),
 		    ('list', 'moved',       'Moved',        ['yes','no']),

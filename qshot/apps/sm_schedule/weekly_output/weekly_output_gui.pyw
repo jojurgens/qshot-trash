@@ -24,6 +24,6 @@ if __name__=='__main__':
 
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(mainWidget)
-	mainWidget.resize(800,500)
+	mainWidget.resize(800,550)
 	mainWidget.show()
 	app.exec_()

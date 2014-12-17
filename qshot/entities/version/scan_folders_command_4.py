@@ -50,9 +50,9 @@ def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails
 		for project in projects:
 			print '\n\nGENERATE THUMBNAILS AND FILMSTRIPS'
 			import qshot.gui.thumbnail.filmstrip as filmstrip
-		#for project in projects:
-			filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
-				                          versions=found_versions)
+			if found_versions:
+				filmstrip.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
+				                              versions=found_versions)
 
 	# cleanup.shot_set_thumbnail(projects) dont remember how this works
 	print 'FINISHED SCANNING FOR VERSIONS RENDERS IN %i SECONDS' % (time.time()-tm)
@@ -61,12 +61,14 @@ def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails
 ##	go_baby(['rulletrappen'], ['anim', 'light', 'render'])
 
 """
+
 knutsen render q002.0_s003.0 {'single_frame': '', 'ass_id': 23033, 'projectname': 'knutsen', 'render_id': 23033, 'version': 'TEST_JO_DELETE', 'shotname': u'q002.0_s003.0', 'gallery': False}
 """
 
 if __name__=='__main__':
 	# kongsberg light,comp q001.0_s001.0
 	# knutsen layout q086.0_s001.0
+	# solan2 comp q002.0_s014.0
 	# self._icons[step]
 	tm = time.time()
 	metadata = None
@@ -121,6 +123,7 @@ if __name__=='__main__':
 ##	#versions_anim = scan.main('kongsberg',  'anim',  shotname='q001.0_s001.0')
 ##	versions_light = scan.main('kongsberg', 'light', shotnames='q001.0_s001.0')
 ##	versions_comp = main('kongsberg', 'comp', shotnames='q001.0_s001.0')
+
 	print('Did whole thing in %i seconds' % (time.time()-TM))
 	print __file__
 	#raw_input('Done')

@@ -31,7 +31,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
-from qshot.entities.task.page.task_cell import pretty_date
+import qshot.entities.task.page.task_cell as task_cell
 import qshot.lib.timedate as timedate
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
@@ -538,7 +538,7 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due, d
 ##			##			if '.' in duration:
 ##			##				duration = str(round(duration,
 
-	datestr, icon = pretty_date(due, '%b %d')
+	datestr, icon = task_cell.pretty_date(due, '%b %d')
 	if due:
 		date, date_pretty = datestr.split('\n')
 	else:
@@ -643,152 +643,6 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due, d
 ##	import datetime.datetime as dt
 ##	self.signal_set_task_multiple_values.emit(values)
 
-import qshot.ui.icons.qrc
-
-def task_summary_tooltip(self, task):
-	if 'metadata' not in task:
-		if task['_metadata']:
-			task['metadata'] = eval(task['_metadata']) # security risk, woohoo
-		else:
-			task['metadata'] = None
-
-	data = task.copy()
-
-	if data['start_date']:
-		datestr, icon = pretty_date(data['start_date'], '%b %d')
-		datestr = datestr.replace('\n', '<br>')
-		data['start_date_pretty'] = datestr
-	else:
-		data['start_date_pretty'] = ''
-
-	if data['due_date']:
-		datestr, icon = pretty_date(data['due_date'], '%b %d')
-		datestr = datestr.replace('\n', '<br>')
-		data['due_date_pretty'] = datestr
-
-	else:
-		data['due_date_pretty'] = ''
-
-	data['duration_str'] = data['duration_str'] or ''
-
-	import qshot.qgrid.delegates_scratch as delegates_scratch
-	data.update(delegates_scratch.TAGS)
-
-	from qshot.config_tasks import STATUSES
-	data['status_icon'] = '<img src=":/status/%s">' % data['status']
-	data['status_name'] = STATUSES.get(data['status']).name
-	#data['updated_by_str'] = data['updated_by_str'].capitalize()
-
-	if data['projectname'] == 'solan2':
-		html = u'''
-			<table border="0">
-			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr></table>
-			'''
-	elif data['projectname'] == 'knutsen':
-		if data['step'] in ('anim', 'light','comp'):
-			html = _happy_knutsen_tooltip(task, data, delegates_scratch)
-		else:
-			html = u"""
-				<table border="0">
-				<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-				<!-- xxx -->
-				<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
-				</table>"""
-	else:
-		# standard tooltip
-		html = u'''
-			<table border="0">
-			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-			<!-- xxx -->
-			<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
-			<tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
-			<tr>{tdr}{f}Due Date: {/f}</td><td> {due_date_pretty}</td></tr>
-			<tr>{tdr}{f}Duration: {/f}</td><td> {duration} days{/td}</tr>
-			<tr>{tdr}{f}Bid Days: {/f}</td><td> {bid_days}</td></tr>
-			</table>
-			'''
-
-
-	#  <tr>{tdr}{f}Last Update: {/f}</td><td> {updated_by_str} / {updated_at}</td></tr>
-	#from qshot.lib.helpers import str_plural
-##	if CONFIG.IS_DEV:
-##		html = html.split('</table>')
-##		html = html[0] + ('<tr>{tdr}{f}Id: {/f}</td><td> {id}</td></tr></table>'
-##		                  '<tr>{tdr}{f}Code: {/f}</td><td> {code}</td></tr></table>')
-
-	status_rows = []
-	if data.get('sequence_id') is not None:
-		html = html.replace('Status', 'Lowest Status')#.replace('Due Date', 'First Due Date')
-		if isinstance(data['_metadata'], basestring):
-			data['_metadata'] = task['_metadata'] = eval(task['_metadata'])
-		if isinstance(data['_metadata'], list):# and len(data['_metadata'])>1:
-			for status, shot_count, frames, percent in data['_metadata']:
-				status_name = STATUSES.get(status).name
-				status_icon = '<img src=":/status/%s">' % status
-				shotsss = 'shot' + ('s' if shot_count>1 else '')
-				percent = int(percent)
-				#percent = frames /
-
-
-				status_rows.append(('<tr><td align=right><b>{status_name}</b> {status_icon}'
-								    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
-
-				#status_rows.append(('<tr><td align=right>{status_icon} {status_name}:'
-				#                    '</td><td>{count}</td></tr>').format(**locals()))
-##				status_rows.append(('<tr><td align=right>{status_icon}'
-##				                    '</td><td>{count}</td></tr>').format(**locals()))
-	#if status_rows:
-		statuses = '<table>'+' '.join(status_rows)+'</table><hr>'
-		html = statuses + '<table border="0">' + html.split('-->')[1]
-
-	self.tooltip = html.format(**data)
-	return self.tooltip
-
-def _happy_knutsen_tooltip(task, data, delegates_scratch):
-	html = """
-		<table border="0">
-				<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-				<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
-		"""
-
-	def pretty_datex(text):
-		date = dt.datetime.strptime(text, '%Y-%m-%d')
-		return date.strftime('%b %d, %Y')
-
-	if data['metadata']:
-		entry = data['metadata'].copy()
-		entry.update(delegates_scratch.TAGS)
-
-		entry['worked']      = task['worked']
-		entry['actual_days'] = len(entry['days'])
-		entry['start']       = pretty_datex(entry['days'][0]['date'])
-		entry['end']         = pretty_datex(entry['days'][-1]['date'])
-
-		html += ("""
-				<tr>{tdr}{f}Days:        {/f}</td><td> {worked}      </td></tr>
-				<tr>{tdr}{f}Actual Days: {/f}</td><td> {actual_days} {/td}</tr>
-				<tr>{tdr}{f}From:        {/f}</td><td> {start}       </td></tr>
-				<tr>{tdr}{f}To:          {/f}</td><td> {end}         </td></tr>
-				""".format(**entry))
-
-		if len(data['metadata']['summary'])>1:
-			html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
-			for entry in data['metadata']['summary']:
-				html += '{user} ({days} days)<br>'.format(**entry)
-		html += '</table>'
-	return html
-##				html += '</table>'
-##				for entry in data['metadata']['summary']:
-##					entry = entry.copy()
-##					entry.update(delegates_scratch.TAGS)
-##					html += ("""
-##						<h3 style="text-align: center;">{user}:</h3>
-##						<table>
-##						 <tr>{tdr}{f}Days:        {/f}</td><td> {days}        </td></tr>
-##						 <tr>{tdr}{f}Actual Days: {/f}</td><td> {actual_days} {/td}</tr>
-##						 <tr>{tdr}{f}From:        {/f}</td><td> {start}       </td></tr>
-##						 <tr>{tdr}{f}To:          {/f}</td><td> {end}         </td></tr>
-##						 </table>""".format(**entry))
 
 
 def add_BREAKDOWN_days_fucketi(self):

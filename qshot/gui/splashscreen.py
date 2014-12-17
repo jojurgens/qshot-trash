@@ -61,7 +61,7 @@ else:
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 73, y + h -15,  70, 15,
+			painter.drawText(x + w - 50, y + h -15,  45, 15,
 		                     Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
 			painter.end()
 
@@ -83,7 +83,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.4.jpg'
+		f = 'qshot_2.3.6a.jpg'
 ##		if qshot.LOCATION == 'grini' \
 ##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
 ##			f = 'wagner.jpg'

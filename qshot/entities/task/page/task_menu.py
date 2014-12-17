@@ -290,7 +290,6 @@ class _TaskSummaryMenu_base(object):
 
 
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
-		print('showed menu in %s'%round(time.time()-tm, 4))
 
 	def _build_solan_breakdown_date(self):
 		1

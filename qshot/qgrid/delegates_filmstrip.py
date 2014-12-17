@@ -72,30 +72,8 @@ if 1:
 			                    RECT.width()-20, RECT.height()-20)
 
 		if index:
-			item = index.internalPointer()
-			data = item.getCell('thumbnail')#_rowSourceData['thumbnail']
-
-			if data.value == 'deferred':
-				# todo: this should all have been handled by cell data class, but shit on that
-				data.set_data()
-			#if not data.value:
-			#	return
-
-			value = data.value
+			cell, rowSourceData, filmstrip, thumbnail = _getData(index)
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
-##			if QCONFIG.THUMBNAIL_THREAD and value=='NADA':
-##				filmstrip = {}
-##				thumbnail = {'imageHeight': 135,
-##							 'path': r"C:\qvisten_pipeline\qshot\icons\gui\circle_close.png",
-##							 'sizes': [64, 128, 240, 320, 512, 720]}
-			if not value or value=='deferred':
-				filmstrip = {}
-				thumbnail = {'imageHeight': 135,
-							 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
-							 'sizes': [64, 128, 240, 320, 512, 720]}
-			else:
-				filmstrip = data.value.get('filmstrip', {})
-				thumbnail = data.value.get('thumbnail', {})
 
 			entity_type = data._rowSourceData.get('entity_type')
 
@@ -103,6 +81,7 @@ if 1:
 				TIMING['index>item>data'] += time.time()-tmxi
 		else:
 			VIEW_TYPE = None
+			entity_type = None
 
 		if TIMING:
 			tm_a = time.time()
@@ -110,114 +89,8 @@ if 1:
 		is_thumbnail = not is_filmstrip
 
 		#-----------------------------------------------------------------------
-		pixmap, clipRect = None, None
+		pixmap = None
 
-		#-----------------------------------------------------------------------
-		# these methods will be moved. keeping them here for diffing for now
-
-		def _get_filmstrip_ShizeSHIT():
-			frameWidth = 320
-			filmstrip_path = filmstrip['path']
-			if HOSTNAME == 'qlap01':
-				filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
-				                                        'C:/qvisten_pipeline/qshot_storage')
-
-			pixmap = QtGui.QPixmap(filmstrip_path % frameWidth)
-
-			'''Figure out scale and offset amount in order to show the correct
-			filmstrip frame. Note that we *first* crop the image, *then* scale it'''
-			# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
-			crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
-			                                                       stupidArgumentWeDontNeed=index is not None)
-			if scaleFactor is None:
-				# appearantly no filmstrip of given size exists?
-				return None, None, None, None
-##				is_thumbnail = True
-##				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
-##			                                                       stupidArgumentWeDontNeed=index is not None)
-##			else:
-			imageHeight = filmstrip['imageHeight'] / scaleFactor
-
-			if crop is None:
-				return
-			pixmap = pixmap.copy(*crop)
-			thumbOrigHeight = 180 # oh lordie lord
-			thumbOrigWidth = 320
-			return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
-
-
-		def _get_thumbnail_ShizeSHIT():
-			if TIMING:
-				tm = time.time()
-			currentWidth = RECT.width() # - offset if thumbbox
-			thumbOrigWidth, thumbOrigHeight = None, None
-			if len(thumbnail['sizes'])==1:
-				# OLD STYLE (EVER REACHED?)
-				if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
-					thumbOrigWidth = thumbnail['sizes'][0]
-					thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
-					                   320:180, 512:288, 720:405}[thumbOrigWidth]
-				else:
-					thumbOrigWidth = thumbnail['sizes'][0][0]
-					thumbOrigHeight = thumbnail['sizes'][0][1]
-			for size in thumbnail['sizes']:
-				if isinstance(size, int):
-					# TEMP UGLY BUD
-					width = size
-					height = None
-				else:
-					width, height = size
-				if width >= currentWidth:
-					thumbOrigWidth = width
-					thumbOrigHeight = height
-					break
-			#print currentWidth
-
-			if not thumbOrigHeight:
-				if thumbOrigWidth:
-					thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
-						               320:180, 512:288, 720:405}[thumbOrigWidth]
-				else:
-					thumbOrigHeight = 111
-			if not thumbOrigWidth:
-				thumbOrigWidth = 100
-
-			# end of thumbnail size getting
-			thumbnail_path = thumbnail['path']
-			if HOSTNAME == 'stasjon70 NO WAY COCKSUCKER':
-				import qshot.scratch
-				#reload(qshot.scratch)
-				thumbnail_path = qshot.scratch.local_thumbnails(thumbnail, thumbOrigWidth)
-				#thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
-				#                                        'D:/sync/S/pipeline/qshot_storage')
-			if HOSTNAME == 'qlap01':
-				thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
-				                                        'C:/qvisten_pipeline/qshot_storage')
-
-			if TIMING:
-				TIMING['get_thumbnail_size'] += time.time() - tm
-				tm = time.time()
-
-			if thumbnail_path:
-				pixmap = _getPixmap(self, thumbnail_path, thumbOrigWidth)
-
-				thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
-				if thumbnail['imageHeight']==0:
-					return
-				scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
-			else:
-				# HACK! ugly temp if missing thumb
-				pixmap = self._transparent_png
-				scaleFactor = 1
-				thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
-
-			imageHeight = thumbOrigHeight / scaleFactor
-
-			if TIMING:
-				TIMING['get_thumbnail_size'] += time.time() - tm
-			return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
-
-		# GET FILMSTRIP
 		if is_filmstrip:
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = _get_filmstrip_ShizeSHIT()
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
@@ -230,6 +103,7 @@ if 1:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight = _get_thumbnail_ShizeSHIT()
 		# end of thumbnail path & size getting
 		#-----------------------------------------------------------------------
+
 		if TIMING:
 			tm_b = time.time()
 		if VIEW_TYPE=='boxView':
@@ -264,40 +138,10 @@ if 1:
 		if TIMING:
 			TIMING['B'] += time.time()-tm_b
 
-
 		tm_scale = time.time()
-		if is_thumbnail and int(origFactor) != int(finalFactor):
-			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
-				           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-				                   Qt.IgnoreAspectRatio,
-				                   Qt.SmoothTransformation)
-		elif thumbnail:
-			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
-			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
-			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
-				# square thumb
-				scaledImageWidth = scaledImageHeight
-
-			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
-				           .scaled(scaledImageWidth, scaledImageHeight,
-				                   Qt.IgnoreAspectRatio,
-				                   Qt.SmoothTransformation)
-
-
-##		tm_scale = time.time()
-##		if is_thumbnail and int(origFactor) != int(finalFactor):
-##			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-##				                   Qt.IgnoreAspectRatio)
-##		elif thumbnail:
-##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
-##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
-##			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
-##				# square thumb
-##				scaledImageWidth = scaledImageHeight
-##
-##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-##				                   Qt.IgnoreAspectRatio)
-
+		pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
+		                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
+		                      thumbOrigHeight)
 
 
 		if TIMING:
@@ -392,6 +236,154 @@ if 1:
 					if k=='path':
 						continue
 					print k.ljust(20), round(TIMING[k], 4)
+
+
+	def _getData(index):
+		tm = time.time()
+		item = index.internalPointer()
+		cell = item.getCell('thumbnail')#_rowSourceData['thumbnail']
+		rowSourceData = cell._rowSourceData
+
+		if cell.value == 'deferred':
+			# todo: this should all have been handled by cell data class, but shit on that
+			cell.set_data()
+		#if not data.value:
+		#	return
+
+		if not cell.value or cell.value=='deferred':
+			filmstrip = {}
+			thumbnail = {'imageHeight': 135,
+		                 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
+		                 'sizes': [64, 128, 240, 320, 512, 720]}
+		else:
+			filmstrip = cell.value.get('filmstrip', {})
+			thumbnail = cell.value.get('thumbnail', {})
+
+		#entity_type = cell._rowSourceData.get('entity_type')
+
+		if TIMING:
+			TIMING['index>item>data'] += time.time()-tm
+		return cell, rowSourceData, filmstrip, thumbnail
+	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
+	                 thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
+			if is_thumbnail and int(origFactor) != int(finalFactor):
+				pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
+					           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+					                   Qt.IgnoreAspectRatio,
+					                   Qt.SmoothTransformation)
+			elif thumbnail:
+				# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+				scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+				if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+					# square thumb
+					scaledImageWidth = scaledImageHeight
+
+				pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
+					           .scaled(scaledImageWidth, scaledImageHeight,
+					                   Qt.IgnoreAspectRatio,
+					                   Qt.SmoothTransformation)
+			return pixmap
+	def _get_filmstrip_ShizeSHIT():
+		frameWidth = 320
+		filmstrip_path = filmstrip['path']
+		if HOSTNAME == 'qlap01':
+			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
+		                                            'C:/qvisten_pipeline/qshot_storage')
+
+		pixmap = QtGui.QPixmap(filmstrip_path % frameWidth)
+
+		'''Figure out scale and offset amount in order to show the correct
+		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
+		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
+		crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
+	                                                           stupidArgumentWeDontNeed=index is not None)
+		if scaleFactor is None:
+			# appearantly no filmstrip of given size exists?
+			return None, None, None, None
+##				is_thumbnail = True
+##				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
+##			                                                       stupidArgumentWeDontNeed=index is not None)
+##			else:
+		imageHeight = filmstrip['imageHeight'] / scaleFactor
+
+		if crop is None:
+			return
+		pixmap = pixmap.copy(*crop)
+		thumbOrigHeight = 180 # oh lordie lord
+		thumbOrigWidth = 320
+		return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
+
+
+	def _get_thumbnail_ShizeSHIT():
+		if TIMING:
+			tm = time.time()
+		currentWidth = RECT.width() # - offset if thumbbox
+		thumbOrigWidth, thumbOrigHeight = None, None
+		if len(thumbnail['sizes'])==1:
+			# OLD STYLE (EVER REACHED?)
+			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
+				thumbOrigWidth = thumbnail['sizes'][0]
+				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
+			                       320:180, 512:288, 720:405}[thumbOrigWidth]
+			else:
+				thumbOrigWidth = thumbnail['sizes'][0][0]
+				thumbOrigHeight = thumbnail['sizes'][0][1]
+		for size in thumbnail['sizes']:
+			if isinstance(size, int):
+				# TEMP UGLY BUD
+				width = size
+				height = None
+			else:
+				width, height = size
+			if width >= currentWidth:
+				thumbOrigWidth = width
+				thumbOrigHeight = height
+				break
+		#print currentWidth
+
+		if not thumbOrigHeight:
+			if thumbOrigWidth:
+				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
+			                       320:180, 512:288, 720:405}[thumbOrigWidth]
+			else:
+				thumbOrigHeight = 111
+		if not thumbOrigWidth:
+			thumbOrigWidth = 100
+
+		# end of thumbnail size getting
+		thumbnail_path = thumbnail['path']
+		if HOSTNAME == 'stasjon70 NO WAY COCKSUCKER':
+			import qshot.scratch
+			#reload(qshot.scratch)
+			thumbnail_path = qshot.scratch.local_thumbnails(thumbnail, thumbOrigWidth)
+			#thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+			#                                        'D:/sync/S/pipeline/qshot_storage')
+		if HOSTNAME == 'qlap01':
+			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
+		                                            'C:/qvisten_pipeline/qshot_storage')
+
+		if TIMING:
+			TIMING['get_thumbnail_size'] += time.time() - tm
+			tm = time.time()
+
+		if thumbnail_path:
+			pixmap = _getPixmap(self, thumbnail_path, thumbOrigWidth)
+
+			thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
+			if thumbnail['imageHeight']==0:
+				return
+			scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
+		else:
+			# HACK! ugly temp if missing thumb
+			pixmap = self._transparent_png
+			scaleFactor = 1
+			thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
+
+		imageHeight = thumbOrigHeight / scaleFactor
+
+		if TIMING:
+			TIMING['get_thumbnail_size'] += time.time() - tm
+		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 
 	def _paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY):

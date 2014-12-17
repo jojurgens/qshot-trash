@@ -95,7 +95,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.__debug('menu init done: %s s' % round(time.time()-tm, 3))
 
-	def emit_save(self, code, value, first_only=False):
+	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
 			entities = [(self.first.sourcedata['entity_type'],
 			             self.first.sourcedata['id'])]
@@ -104,9 +104,10 @@ class ViewContextMenu(QtGui.QMenu):
 			             e.sourcedata['id'])\
 			            for e in self.selected]
 		self.signal_command.emit('save_multiple_sep2014',
-		                                {'entities':entities,
-		                                 'key':code,
-		                                 'value':value})
+		                                {'entities': entities,
+		                                 'key': code,
+		                                 'after_save_NEW_callback': after_save_NEW_callback,
+		                                 'value': value})
 
 	def add_items_first(self):
 		self.__debug('')
@@ -387,13 +388,15 @@ class ViewContextMenu(QtGui.QMenu):
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
 		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
-		#del(thumb['
+		#del(thumb[
 
 
 		import qshot.sql.model as m
 		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
-		seq._thumbnail = shot._thumbnail
+		import qshot.reader2
+		latest_version = qshot.reader2.add_master_version_to_shot([shot])
+		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
 
 		self.signal_set_dirty.emit({'page_type': 'Sequence',

@@ -108,6 +108,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	report         = sq.Column(sq.String(256), nullable=True)
 	size           = sq.Column(sq.Integer, nullable=True)
 	file_count     = sq.Column(sq.Integer, nullable=True)
+	tape           = sq.Column(sq.String(32), nullable=True)
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -990,7 +991,27 @@ class Take(_b.EntityBase, DeclarativeBase,
 	moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
+	_overrides    = sq.Column(sq.String(256), info={'join': ','})
 	#xml          = sq.Column(sq.VARCHAR(256))
+
+##	@property
+##	def overrides(self):
+##		return self._overrides and self._overrides.split(',') or []
+##
+##	@overrides.setter
+##	def overrides(self, value):
+##		self._name = value.title()
+##		name = synonym('_name', descriptor=name)
+##
+##	overrides = sq.orm.synonym('_overrides', descriptor=overrides)
+
+
+##	@sq.orm.validates('main')
+##	def _validate_main(self, key, value):
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		qshot.scratch.set_main_take(self)
+
 """
 SELECT id, projectname, CODE, local_shoot, machine, moved FROM Take WHERE local_shoot IS NULL
 
@@ -1192,12 +1213,18 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	__tablename__ =  cap('Movie')
 	_force_sequence = True
 
-	step      = sq.Column(sq.String(32))
-	link_type = sq.Column(sq.String(32))
-	date      = sq.Column(sq.DateTime)
-	path_root = sq.Column(sq.String(64))
-	path_base = sq.Column(sq.String(256))
-	size_bytes= sq.Column(sq.Integer) # long enough?
+	step       = sq.Column(sq.String(32))
+	status     = sq.Column(sq.String(32))
+	link_type  = sq.Column(sq.String(32))
+	date       = sq.Column(sq.DateTime)
+	exists     = sq.Column(sq.Boolean)
+	age        = sq.Column(sq.Integer, info={'no_events': True})
+	path_root  = sq.Column(sq.String(64))
+	path_base  = sq.Column(sq.String(256))
+	size_bytes = sq.Column(sq.Integer) # long enough?
+	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
+	info_date  = sq.Column(sq.DateTime)
+	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@property
 	def size(self):

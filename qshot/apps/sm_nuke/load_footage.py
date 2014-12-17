@@ -38,7 +38,9 @@ def load_footage(comp=None, specific_qreads=None):
 	message = ''
 	take, exposures, x, qread = None,None,None,None
 	for take in takes.data:
-		if take['status'].lower() == 'planned':
+		if not take['status']:
+			print 'POSSIBLE ERROR: %s has no status' % take
+		if str(take['status']).lower() == 'planned':
 			continue
 		elif take['status']=='omt':
 			continue

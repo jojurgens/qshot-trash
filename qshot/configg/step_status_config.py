@@ -53,7 +53,8 @@ CONFIG = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
-             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
+             Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
+             Movie = ['missing', 'new', 'in_edit', 'omt']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -177,7 +178,7 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'block', 'anim', 'focus', 'light', 'render', 'comp')
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
                       )
             ),
 
@@ -232,7 +233,10 @@ STATUS_CODES_NAMES = [
         ('conform_error_fixed','Conform Error Fixed'),
         ('merge', 'Merge Shots'),
         ('retime','Retime'),
-        ('tv_crowd','Tv/Crowd')
+        ('tv_crowd','Tv/Crowd'),
+        ('missing','Missing'),
+        ('new','New'),
+        ('in_edit','In Edit')
 	]
 
 #-------------------------------------------------------------------------------

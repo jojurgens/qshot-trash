@@ -197,7 +197,15 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 	return shots
 
 
-def add_master_version_to_shot(entities, step, inject=False):
+def add_master_version_to_shot(entities, step='date', inject=False, inject_thumbnail=None):
+	if inject_thumbnail is None:
+		inject_thumbnail = inject
+			# NEED TO FIX THIS FROM 2.4
+			if inject_thumbnail:
+				if s['version_latest'] and 'thumbnail' in versions[s['id']]:
+					s['thumbnail'] = versions[s['id']]['thumbnail']
+				else:
+					s['thumbnail'] = {}
 	return shotreader.add_master_version_to_shot(entities, step, inject)
 
 

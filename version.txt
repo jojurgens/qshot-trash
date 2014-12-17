@@ -1,16 +1,26 @@
-2.4
+2.3.6
+2.3.6 b
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
-2.3.5c - December 5
+2.3.6 - December'ish
 
+* Quicktime page
+* Sequence filmstrip thumbnails with all shots
+* Taskfilters is_not operator button
+* Taskfilters clear button
+
+And a lot of fixes all over, blah blah blah
+
+
+2.3.5c - December 9
+never released
 * Drag drop shots and versions from Solan into Nuke works
 * Added Quicktime page beta
 * Automatically set main take on each shot on Solan
 * Disable header while page is loading. Prevents layouts on top of each other bug
 
-* Separate qgrid.view_dragdrop module
 * Fixed sending mail, use QThread
 * Sequence tasks - works on Solan
 * Sequence tasks - fixed ugly fin bug (martina)
@@ -29,7 +39,11 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Fixed bug on ShotCards when no thumbnail set (Hugo)
 * Don't auto-set main versions to anim1 in scan_scene
 * Added ShotLink_mixin to sql.base classes
-
+* Show correct shotcount/total frames when filters are on
+* Bunch of scan denoise/cleanup fixes
+* Separate qgrid.view_dragdrop module
+* Only set shoot week when take has started for real
+* refactored _resolve_things() - take more arguments. Optional
 
 2.3.5b - November 27 (deployed to Solan compers)
 * Notes ImageViewer - fix fit/resize buttons; was expecting user to have clicked the image first

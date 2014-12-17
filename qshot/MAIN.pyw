@@ -10,6 +10,7 @@ for i, p in enumerate(sys.path):
 
 import qshot
 import qshot.gui.main
+#qshot.gui.main.ROLLBAR = True
 
 ##class ErrorHandler(object):
 ##	def __init__(self):
@@ -64,4 +65,7 @@ def main(no_chrome=True, dark=True):
 
 
 if __name__=='__main__':
-	main()
+	try:
+		qshot.gui.main._run_with_rollbar()
+	except:
+		main()

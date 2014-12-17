@@ -2,6 +2,8 @@ import time
 import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.lib.timedate as timedate
+from qshot.gui.datatypes.thumbnail import FilmStripColumn
+import qshot.entities.qgrid as qgrid
 
 class FileSizeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
@@ -37,7 +39,7 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 
 		pretty_day = timedate.pretty_day(self.value)
 		datestr = self.value.strftime('%Y-%m-%d %H.%M.%S')
-		self.value_display = pretty_day
+		self.value_display = pretty_day + '\n' + datestr
 
 		self.value_grouping = '%s (%s)' % (self.value.strftime('%B %m, %Y'),
 		                                   pretty_day)
@@ -55,26 +57,31 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+			FilmStripColumn(gridConfig=gridConfig, draggable=True, width=128),
 			('id',            'id',        'id',       False,   {'hidden': True}),
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       progressBar=False),
+		    ('step',           '',          'str',     False,   {}),
 
 			('code',          'Name',      'str',      False,   {'wordwrap': True,
-		                                                         'draggable': True}),
+		                                                         'draggable': False}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 		    ('seqname',        'Sequence',  'str',     False,   {}),
 		    ('shotname',       'Shot',      'str',     False,   {}),
 		    ('link_type',      '',          'str',     False,   {}),
-		    ('step',           '',          'str',     False,   {}),
 		    ('size_pretty',    'Size',      'str',     False,   {'cellClass': FileSizeCell,'align':'right'}),
 		    ('size_bytes',     'Size Bytes','int',     False,   {'hidden': True}),
 		    ('date_friendly',  'Date',      'str',     False,   {'cellClass': DateFriendlyCell}),
-		    ('date_exact',     'Exact Date','str',     False,   {'cellClass': DateCell}),
+		    ('date_exact',     'Exact Date','str',     False,   {'hidden': True, 'cellClass': DateCell}),
+		    ('age',            '',          '',     False,      {'hidden': True, 'private': 'qshot-dev' not in __file__}),
 
 		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
 			('created_at',     'Created on',   'date',     False, {'hidden': True, 'auditing':True}),
 			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True, 'auditing':True}),
 			('updated_at',     'Updated on',   'date',     False, {'hidden': True, 'auditing':True}),
 
+			#('exists',        '',          'bool',     False,   {'hidden': False}),
 		    ('path_root',      'Root Folder',   'str',      False, {'hidden': True}),
 		    ('path_base',      'Path',          'str',      False, {})
 		]

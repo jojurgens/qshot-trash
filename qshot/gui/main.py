@@ -59,6 +59,12 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
+
+#sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
+#from QAmp import player
+#MP3_PLAYER = player.PhoPlay()
+MP3_PLAYER = None
+
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
@@ -108,7 +114,7 @@ _DEFAULT_PROJECTS = {
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
-SOLAN_KNUTSEN_HEADERCOLOR = False#'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -383,7 +389,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
 		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take'):
+		            'Cut', 'Take', 'Movie'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
 ##			def set_page_w_project_fix(t):
 ##				project = self.project or self.config_global['initial_project']
@@ -968,10 +974,12 @@ class Config(DictMixin):
 			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
+				time.sleep(1)
 		except:
 			if settings.get('last_version_used') != qshot.__version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
+				time.sleep(1)
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -1208,6 +1216,16 @@ class Header(qshot_ui.Ui_MainWindow):
 	def parent(self):
 		return self._parent
 
+	def setActive(self, state):
+		if not state:
+			self.widget.setCursor(Qt.BusyCursor)
+			self.widget.setEnabled(False)
+			QtCore.QTimer.singleShot(6000, lambda: self.setActive(True))
+		else:
+			self.widget.setEnabled(True)
+			self.widget.setCursor(Qt.ArrowCursor)
+
+
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
 ##		self.centralwidget.setStyleSheet('')
@@ -1222,6 +1240,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._set_stylesheet()
 		self._adjust_button_widths()
 		self._add_test_db_warning()
+
+		if MP3_PLAYER:
+			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
@@ -1563,9 +1584,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
 		self.pushButton.hide()
-		if not CONFIG.IS_DEV2:
-			self.pageLink_Scene.hide()
-			self.pageLinkSep_Scene.hide()
+		#if not CONFIG.IS_DEV2:
+		self.pageLink_Scene.hide()
+		self.pageLinkSep_Scene.hide()
 
 		if CONFIG.IS_MAYA:
 			self.top_navBar_scrollArea.hide()
@@ -1639,6 +1660,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif 'hakkebakke' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
 		elif 'rulletrappen' == project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
 		elif project['code'] == 'big_buck_bunny':
@@ -1866,18 +1889,42 @@ def main(*args):
 		                         clear_settings='clear_settings' in args)
 		return gui
 
-if __name__=='__main__':
-	main(*sys.argv)
 
-u'╚┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·┼╕⌐»├⌡┬₧┴░└£≈┐ß╔¥τ[ΘπΣ╧ⁿ]╔ßL'
-##	import rollbar
-##	rollbar.init('abc15e78dbc04556bbb931921ce95786', 'production')  # access_token, environment
-##	app = QtGui.QApplication([])
-##	gui = QshotWindow()
-##	gui.show()
-##	try:
-##		app.exec_()
-##	except IOError:
-##		rollbar.report_message('Got an IOError in the main loop', 'warning')
-##	except:
-##		rollbar.report_exc_info()
+def _run_with_rollbar():
+	try:
+		sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
+		environment = qshot.get_environment()
+		version = qshot.__version_string__
+		if 'qshot-dev' in __file__:
+			version += ' dev'
+		import rollbar
+		rollbar.init('2e9929006bcf4229b0267932c6917963', version)
+	except:
+		rollbar = None
+
+	def shitfuck(exctype, value, traceback):
+		print '-'*100
+		print 'FAIL'#, repr(err)
+		print exctype, value, traceback
+		#for x in traceback:
+		#	print x
+		print '-'*100
+		print rollbar.report_exc_info((exctype, value, traceback),
+		                              extra_data=environment)
+		print '-'*100
+
+	if rollbar:
+		sys.excepthook = shitfuck
+
+	try:
+		print 'roll', rollbar
+		main(*sys.argv)
+	except:
+		pass
+
+ROLLBAR = False
+if __name__=='__main__':
+	if ROLLBAR:
+		_run_with_rollbar()
+	else:
+		main(*sys.argv)

@@ -1,4 +1,3 @@
-
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 # ------------------------------------------------------------------------------
@@ -12,6 +11,44 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+"""
+from qshot import Path
+import datetime
+from qshot.api.find import fancyfind
+import qshot.reader2 as read
+import qshot.gui.thumbnail.filmstrip as filmstrip
+import qshot.gui.thumbnail.thumbnail as thumbnail
+seqs = fancyfind('Sequence', project=['solan2'],
+                 joinedload=['shots'])
+for seq in seqs.records:
+	read.add_master_version_to_shot(seq.shots, 'date',
+	                                inject=True, inject_thumbnail=False)
+	shot_thumbnails = []
+	for s in seq.shots:
+		if s.version_latest:
+			if s.version_latest['_thumbnail']:
+				shot_thumbnails.append(eval(s.version_latest['_thumbnail']))
+		if len(shot_thumbnails)<3:
+			continue
+
+		thumbdir, thumbfile, sizes = thumbnail.thumbnail_path('Sequence',seq.id,[320])
+		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
+		filmstrip_path  = Path(thumbdir, thumbfile).parent
+		filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
+		Path(filmstrip_path).parent.mkdir()
+
+		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
+		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
+		thumb_enty = seq.thumbnail
+		thumb_enty['filmstrip_frames'] = len(sourcefiles)
+		thumb_enty['filmstrip_gapsize'] = None
+		thumb_enty['filmstrip_path'] = filmstrip_path
+		del(thumb_enty['filmstrip'],thumb_enty['thumbnail'])
+		seq._thumbnail = str(thumb_enty)
+
+		seq.commit()
+
+"""
 import time
 from qshot import Path
 import qshot.sql.helpers as sqh

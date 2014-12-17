@@ -122,6 +122,7 @@ class CheckBoxCombo(QComboBox):
 		self.expandOnDoubleClick = expandOnDoubleClick
 		self.completion = completion
 		self.completarooni = completarooni
+		self._lastEmit = []
 
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setStyleSheet('QComboBox QAbstractItemView { outline: 0px;}')
@@ -206,8 +207,13 @@ class CheckBoxCombo(QComboBox):
 		self.__debug2('')
 		items = self.getCheckedItems()
 		if key:
-			return [item.DATA[key] for item in items
-			        if not hasattr(item.DATA, 'silly_billy')]
+			cock = []
+			for item in items:
+				if not hasattr(item.DATA, 'silly_billy'):
+					cock.append(item.DATA[key])
+			return cock
+			#return [item.DATA[key] for item in items
+			#        if not hasattr(item.DATA, 'silly_billy')]
 		return [item.DATA for item in items]
 
 
@@ -235,7 +241,8 @@ class CheckBoxCombo(QComboBox):
 			else:
 				item = QtGui.QStandardItem(row.name)
 				item.DATA = row
-				row.iten = item
+				row.ITEM = item
+				row.item = item
 				if row.icon:
 					item.setIcon(row.icon.getQIcon())
 				if hasattr(row, 'checkBox') and not row.checkBox:
@@ -252,6 +259,7 @@ class CheckBoxCombo(QComboBox):
 
 	def onClicked(self, index, caller=''):
 		checkBox = self.view().CLICKED_CHECKBOX
+		# move this to StausCOmbo childclass
 		#prinxt ['clicked (single line)', 'clicked (checkBox)'][checkBox]
 		#prinxt('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
 		self.__critical('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
@@ -259,12 +267,13 @@ class CheckBoxCombo(QComboBox):
 
 		rowNum = index.row()
 		item = self.children[rowNum]
+		helppperthings = ('Not started','Working','Approval','Work/Apr','Not Final', 'Apr/Final', '')
 
 		if item.text() == 'Not started':
 			for it in self.children:
 				if it.text() in ('Not Ready','Ready','On Hold'):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+				elif it.text() not in helppperthings:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 			self.setValues(self.getCheckedItems(), False)
 			return
@@ -272,26 +281,42 @@ class CheckBoxCombo(QComboBox):
 			for it in self.children:
 				if it.text() in ('In Progress','View','Rejected','TechFix'):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+				elif it.text() not in helppperthings:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 			self.setValues(self.getCheckedItems(), False)
 			return
 		if item.text() == 'Approval':
 			for it in self.children:
 				if it.text() in ('View', 'View', 'To Approval',
-			                       'Approved', 'Rejected', 'TechCheck'):
+				                'Approved', 'Rejected', 'TechCheck'):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in ('',  'Not started','Working','Approval','Not Final'):
+				elif it.text() not in helppperthings:
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
+		if item.text() == 'Work/Apr':
+			for it in self.children:
+				if it.text() not in ('Not Ready', 'Ready', 'Final', 'Omit')\
+				   and it.text() not in helppperthings:
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif it.text() not in helppperthings:
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
+		if item.text() == 'Apr/Final':
+			for it in self.children:
+				if it.text() in ('Approved','Final','Omit'):
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif it.text() not in helppperthings:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 			self.setValues(self.getCheckedItems(), False)
 			return
 		if item.text() == 'Not Final':
 			for it in self.children:
-				if it.text() in ('',  'Not started','Working','Approval','Not Final'):
-					pass
-				elif it.text() not in ('Final', 'Omit'):
+				if it.text() not in ('Final', 'Omit')\
+				   and it.text() not in helppperthings:
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				else:
+				elif it.text() not in helppperthings:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 			self.setValues(self.getCheckedItems(), False)
 			return
@@ -402,7 +427,7 @@ class CheckBoxCombo(QComboBox):
 
 		else:
 			sep = [self.separator+' ', self.separator][self.separator==' ']
-			text = sep.join([v.code.strip() for v in values])
+			text = sep.join([v.code.strip() for v in values if v not in ('',None)])
 			self.lineEdit().setText(text)
 
 		if not blockSignals:
@@ -464,7 +489,9 @@ class CheckBoxCombo(QComboBox):
 
 	def onViewHide(self):
 		self.__debug2('')
-		self.finishedEditing.emit(self.getCheckedData())
+		checked = self.getCheckedData()
+		self._lastEmit = checked
+		self.finishedEditing.emit(checked)
 
 
 	def hidePopup(self):
@@ -556,6 +583,10 @@ class CheckBoxCombo(QComboBox):
 		print 'CheckBoxCombo.onTabKeyPressed', args
 		self.hidePopup()
 		checked = self.getCheckedData()
+		# do we really need to emit here_ Isnt it covered by onViewHide?
+		if checked == self._lastEmit:
+			return
+		self._lastEmit = checked
 		self.finishedEditing.emit(checked)
 		#self.tabKeyPressed.emit(self.CHECKED)
 

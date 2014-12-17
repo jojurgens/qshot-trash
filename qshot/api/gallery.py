@@ -102,6 +102,7 @@ def create(entity, dropped,
 		code = name = f.stem
 ##		link_name = ''
 
+# new in api -------------------------------------------------------------------
 		# if this is a a shot test frame and laidadai
 		if type == 'RenderTest' and single_frame:
 			# stupid cocksucker
@@ -111,6 +112,7 @@ def create(entity, dropped,
 			if name[-1] in ('.','-','_'):
 				name = name[:-1]
 			name += ' (' + single_frame + ')'
+# /end new in api --------------------------------------------------------------
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -196,7 +198,7 @@ def create(entity, dropped,
 			if 1:
 				ext = Path(f).ext[1:].lower()
 				# use default thumbnail for pdf, doc, etc
-				if ext in ('calc pdf doc xls csv odf txt rtf').split(' '):
+				if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
 					# no-thumbnail file type
 					_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
 					thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
@@ -324,8 +326,12 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 def _extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
 	import tempfile
-	movie_image = create_video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
-	if not movie_image.exists():
+	movie_image = create_video_thumbnail(f,
+	                                     imagePath = tempfile.gettempdir(),
+	                                     imageFileName = f.stem + '.jpg',
+	                                     overwrite=True)
+	if not movie_image.exists()\
+	   or movie_image.size()==0:
 		movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
 	return movie_image
 
@@ -341,14 +347,14 @@ def _exclude_existing(entity, files):
 # comparing by size/date may not work; only compare path - OR only date/hour
 ##	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
 ##	if BETTER_CHECK:
-	assetfiles = [(af.code, str(af.file_modified)) for af in assetfiles]
+	assetfiles = [(af.code.lower(), str(af.file_modified)) for af in assetfiles]
 ##	else:
 ##		assetfiles         = [af.path for af in assetfiles if not af.retired]
 
 	existing = []
 	new = []
 
-	# check if files have already been added, base on file name and date
+	# check if files have already been added, based on file name and date
 	for f in files:
 		# 2014-08-06 wtf
 		if _is_unicode(f):
@@ -367,7 +373,7 @@ def _exclude_existing(entity, files):
 ##			continue
 
 ##		if BETTER_CHECK:
-		if (f.stem, str(file_modified).split('.')[0]) in assetfiles:
+		if (f.stem.lower(), str(file_modified).split('.')[0]) in assetfiles:
 			existing.append(f)
 		else:
 			new.append(f)
