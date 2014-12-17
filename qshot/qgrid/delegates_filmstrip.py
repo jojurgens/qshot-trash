@@ -31,7 +31,7 @@ if 1:
 	def _getPixmap(self, path_template, thumbOrigWidth):
 		path = path_template
 		if '%' in path:
-			path = path % thumbOrigWidth
+			path = path % 64
 		else:
 			path_template
 
@@ -73,9 +73,9 @@ if 1:
 
 		if index:
 			cell, rowSourceData, filmstrip, thumbnail = _getData(index)
+			entity_type = rowSourceData.get('entity_type')
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 
-			entity_type = data._rowSourceData.get('entity_type')
 
 			if TIMING:
 				TIMING['index>item>data'] += time.time()-tmxi
@@ -92,7 +92,9 @@ if 1:
 		pixmap = None
 
 		if is_filmstrip:
-			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = _get_filmstrip_ShizeSHIT()
+			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = \
+			    _get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
+
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
 				is_filmstrip = False
 				is_thumbnail = True
@@ -100,8 +102,8 @@ if 1:
 			TIMING['A'] += time.time() - tm_a
 
 		if is_thumbnail and thumbnail:
-			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight = _get_thumbnail_ShizeSHIT()
-		# end of thumbnail path & size getting
+			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
+			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 		#-----------------------------------------------------------------------
 
 		if TIMING:
@@ -201,7 +203,7 @@ if 1:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
 
 		if VIEW_TYPE=='boxView':
-			thumbBox_paintText(self, painter, option, index, data,
+			thumbBox_paintText(self, painter, option, index,
 			                   imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
 			import qshot.qgrid.delegates_scratch as scratch
@@ -216,8 +218,7 @@ if 1:
 			doc.documentLayout().draw(painter, ctx)
 
 		if index:
-			rowdata = data._rowSourceData
-			if VIEW_TYPE=='boxView' and rowdata['entity_type'] == 'Shot'\
+			if VIEW_TYPE=='boxView' and entity_type == 'Shot'\
 			   and QCONFIG.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
@@ -264,6 +265,8 @@ if 1:
 		if TIMING:
 			TIMING['index>item>data'] += time.time()-tm
 		return cell, rowSourceData, filmstrip, thumbnail
+
+
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
 	                 thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
 			if is_thumbnail and int(origFactor) != int(finalFactor):
@@ -283,7 +286,9 @@ if 1:
 					                   Qt.IgnoreAspectRatio,
 					                   Qt.SmoothTransformation)
 			return pixmap
-	def _get_filmstrip_ShizeSHIT():
+
+
+	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
 		if HOSTNAME == 'qlap01':
@@ -295,8 +300,8 @@ if 1:
 		'''Figure out scale and offset amount in order to show the correct
 		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
-		crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
-	                                                           stupidArgumentWeDontNeed=index is not None)
+		crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
+
 		if scaleFactor is None:
 			# appearantly no filmstrip of given size exists?
 			return None, None, None, None
@@ -314,11 +319,12 @@ if 1:
 		return pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth
 
 
-	def _get_thumbnail_ShizeSHIT():
+	def _get_thumbnail_ShizeSHIT(self, RECT, thumbnail):
 		if TIMING:
 			tm = time.time()
 		currentWidth = RECT.width() # - offset if thumbbox
 		thumbOrigWidth, thumbOrigHeight = None, None
+
 		if len(thumbnail['sizes'])==1:
 			# OLD STYLE (EVER REACHED?)
 			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
@@ -328,6 +334,7 @@ if 1:
 			else:
 				thumbOrigWidth = thumbnail['sizes'][0][0]
 				thumbOrigHeight = thumbnail['sizes'][0][1]
+
 		for size in thumbnail['sizes']:
 			if isinstance(size, int):
 				# TEMP UGLY BUD
@@ -339,7 +346,6 @@ if 1:
 				thumbOrigWidth = width
 				thumbOrigHeight = height
 				break
-		#print currentWidth
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
@@ -549,7 +555,7 @@ if 1:
 			                 Qt.AlignLeft|Qt.AlignTop, debug_text)
 
 
-	def thumbBox_paintText(self, painter, option, index, data, imageHeight, borderX1, borderX2):
+	def thumbBox_paintText(self, painter, option, index, imageHeight, borderX1, borderX2):
 		rect = option.rect
 		fontColor = QtGui.QColor(*self.colors['text'].rgb)
 		painter.setPen(fontColor.toRgb())
