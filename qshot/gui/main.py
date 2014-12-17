@@ -1917,6 +1917,7 @@ def _run_with_rollbar():
 		sys.excepthook = shitfuck
 
 	try:
+		print 'roll', rollbar
 		main(*sys.argv)
 	except:
 		pass
