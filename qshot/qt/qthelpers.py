@@ -131,8 +131,11 @@ def setTip(widget, tip):
 	widget.setStatusTip(tip)
 
 
-def getValue(widget):#, setGetHack=False):
-	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
+def getComboValue(combo):
+	return combo.itemText(combo.currentIndex())
+
+def getValue(widget, combo2=False):#, setGetHack=False):
+	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit.'''
 	#combobox->itemData(combobox->currentIndex())
 	try:
 		QSTRING = QtCore.QString
@@ -169,6 +172,10 @@ def getValue(widget):#, setGetHack=False):
 		return widget.selectedDate().toPyDate()
 
 	elif isinstance(widget, QtGui.QComboBox):
+		if combo2:
+			return getComboValue(widget)
+		if not widget.currentText():
+			print 'combo has no lineEdit; currentText wont work'
 		value = widget.currentText()
 		if isinstance(value, QSTRING):
 			return unicode(value)

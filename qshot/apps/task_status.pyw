@@ -196,7 +196,7 @@ def _shot_query(ignore, projectname):
 	               AND Task.step NOT IN ('animatic','convert','editorial')
 	               GROUP BY Shot.id, Task.step, Task.status
 	               ORDER BY Shot.code, Task.step"""
-	ignorestring = "AND Shot.seqname NOT IN ('q666.0','q667.0')"
+	ignorestring = "AND Shot.seqname NOT IN ('q666.0','q667.0','q668.0')"
 	if ignore:
 		ignores =  "', '".join(ignore)
 		ignorestring += " AND Shot.seqname NOT IN ('%s') " % ignores
@@ -532,7 +532,7 @@ class StatusWindow(QtGui.QWidget):
 
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
-				                  'AND retired=0 AND code NOT IN ("q666.0","q667.0") '
+				                  'AND retired=0 AND code NOT IN ("q666.0","q667.0","q668.0") '
 				                  'ORDER BY code') % self._projectname)
 			seqs = [Bobby(q['code']) for q in seqs]
 		else:

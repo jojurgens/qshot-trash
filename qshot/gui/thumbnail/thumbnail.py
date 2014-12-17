@@ -204,7 +204,10 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	records = []
 	dropped = map(Path, dropped)
 	entity_type = entity['entity_type']
-
+################################################################################
+	"""
+def _exclude_existing(entity, files):
+	"""
 	# get list of all existing asset files that belong to given entity.
 	# Exclude those that already exist. TODO: Pass list of assetfile records
 	relation_column = getattr(AF, entity_type.lower()+'_id')
@@ -253,6 +256,10 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 ##				print 'ALREADY EXISTS 2', f
 ##				existing.append(f)
 ##				continue
+		"""
+	return new, existing
+		"""
+################################################################################
 
 		if f.size()==0:
 			continue # todo: message
@@ -260,7 +267,6 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
 		code = name = f.stem
-
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -338,7 +344,7 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 			if 1:
 				ext = Path(f).ext[1:].lower()
 				# use default thumbnail for pdf, doc, etc
-				if ext in ('calc pdf doc xls csv odf txt rtf').split(' '):
+				if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
 					# no-thumbnail file type
 					thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
 				else:

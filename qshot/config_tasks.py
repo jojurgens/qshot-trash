@@ -56,7 +56,7 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.merge_shots
 		elif code=='retime':
 			self.icon = _qicons2.qshot.retime
-		elif code=='edit_error':
+		elif code in ('edit_error', 'in_edit'):
 			self.icon = _qicons2.qshot.edit_error
 		elif code=='conform_error':
 			self.icon = _qicons2.qshot.conform_error
@@ -64,6 +64,10 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.conform_error_fixed
 		elif code in ('cleanup',):
 			self.icon = _qicons2.qshot.processing
+		elif code == 'missing':
+			self.icon = _qicons2.qshot.movie_missing
+		elif code == 'new':
+			self.icon = _qicons2.icons.star
 		else:
 			self.icon = icon or _status_icons(code)
 

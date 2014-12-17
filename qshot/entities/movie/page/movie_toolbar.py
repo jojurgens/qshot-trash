@@ -6,3 +6,12 @@ class ToolBar(ToolBar):
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
+
+
+	def add_items_first(self):
+		pass
+
+	def add_items(self):
+		label = QtGui.QLabel('Beta')
+		label.setStyleSheet('color:red;font-size:18px')
+		self.mainLayout.addWidget(label)

@@ -2,10 +2,13 @@ import sys
 EDIT = True
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
+from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+
 import qshot.entities.version.column as version_column
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates
@@ -30,6 +33,19 @@ class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 DEV = 'qshot-dev' in __file__
+
+class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+	_icons = {}
+	def __init__(self, *args, **kwargs):
+		self._icons = [qicons.gui.transparent, qicons.gui.checkbox_12_green]
+		super(VersionMasterDelegate, self).__init__(*args, **kwargs)
+
+	def paint(self, painter, option, index):
+		data = index.internalPointer().itemData[index.column()]
+		icon = self._icons[1 if data.value else 0]
+		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
+		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option,
+		                                          index, data, icon)
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
@@ -81,7 +97,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',           'str',         True,  {}),
-		    ('main',          'Main Take',           'bool',         True,  {}),
+		    #('main',          'Main Take',           'bool',         True,  {}),
+		    ('main',        'Main Take',             'bool',  False,   {
+		        'cellDelegateClass':  VersionMasterDelegate,
+		        'width': 22,
+		        'offsetLeft': 2,
+		        'offsetTop': 5
+		        }),
+
 		    qgrid.StatusColumn(gridConfig=gridConfig),
 
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,

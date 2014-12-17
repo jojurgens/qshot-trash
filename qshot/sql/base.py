@@ -471,6 +471,20 @@ class Base(object):
 
 		return result
 
+	@classmethod
+	def find_by(cls, **kwargs):
+		tm = time.time()
+
+		query = cls.query(**kwargs).filter_by(**kwargs)
+		query = cls._query_default_order_by(query)
+		result = query.all()
+
+		_LOG.critical('SQL Query: found %i %s%s in %s seconds'
+					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
+						 round(time.time()-tm, 4)))
+
+		return result
+
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):

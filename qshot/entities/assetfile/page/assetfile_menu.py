@@ -134,15 +134,15 @@ def open_sourcefile(self, parentdir=False):
 		if path.exists() and path != '.':
 			open_files.append(path)
 		else:
+			missing_warning.append(path)
 			path = Path(row.sourcedata['path']) # fail on R:/
 			open_files.append(path)
-			missing_warning.append(path)
 
 	for f in open_files:
 		if f=='.':
 			continue
 		if parentdir:
-			f.parent.startfile()
+			f.selectfile()
 		else:
 			f.startfile()
 
@@ -150,7 +150,7 @@ def open_sourcefile(self, parentdir=False):
 		missing_warning = ', '.join(missing_warning)
 		self.show_error.emit('Missing files',
 		                     (missing_warning+" could not be found. "
-		                     "Opening qShot's copy of the file(s)"))
+		                     "Opening Qshot's cache version of the file(s)"))
 
 
 

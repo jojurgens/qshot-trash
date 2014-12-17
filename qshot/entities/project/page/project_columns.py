@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('client',            'Product',     'str',      True,   None),
 			('agency',            '',            'str',      True,   None),
 			('name',              'Name',        'str',      True,   None),
-			('code',              'Code',        'str',      True,   None),
+			('code',              'Code',        'str',      True,   {'hidden': True}),
 			ProjectTechniqueColumn(gridConfig=gridConfig), # technique
 			ProjectStatusColumn(gridConfig=gridConfig),    # status
 			('year',              '',            'int',      True,   None),
@@ -35,7 +35,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('pitch',             '',            'bool',     False, {'hidden': True, 'private':not IS_DEV}),
 
 			#('resolution',       '',            'str',      True,  {'hidden': not IS_DEV}),
-			('fps',               '',            'int',      True,  {'hidden': True}),
+			('fps',               '',            'int',      True,  {'hidden': True, 'hidden': True}),
 
 
 			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
@@ -62,6 +62,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
 		                                                             'cellClass': ProjectFileCountCell}),
+		    ('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
 		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
@@ -73,8 +74,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
-			('online_verified','',               'bool',    True,     {'hidden': True, 'columnGroup': 'Files'}),
-			('count_sequence', 'Sequence Count', 'int',   False,    {'hidden':True, 'width': 30}),
+			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
+			('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count',     'int',      False,    {'width': 30}),
 			#('count_user',     'User Count', 'int',      False,    {'hidden':True, 'width': 30}),

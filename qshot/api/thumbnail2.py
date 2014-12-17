@@ -6,6 +6,7 @@ import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.gui.thumbnail.thumbnail as thumbnail
+import qshot.api.thumbnail as api_thumbnail
 
 """
 ##def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
@@ -30,16 +31,16 @@ import qshot.gui.thumbnail.thumbnail as thumbnail
 ####		if not target:
 ####			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
 ####		if not ent['_thumbnail']\
-####		   or not Path(ent['path_thumbnail_source']).exists():
+####		   or not Path(ent['path_thumb_db']).exists():
 ####			continue
 ##		thumbnail = ent['thumbnail']
 ##		if ent['entity_type'] == 'Assetfile':
-##			thumbnail_source = Path(ent['path'])
-##			if not thumbnail_source.exists():
-##				thumbnail_source = Path(ent['path_origin'])
+##			thumb_db = Path(ent['path'])
+##			if not thumb_db.exists():
+##				thumb_db = Path(ent['path_origin'])
 ##			import qshot.gui.thumbnail.thumbnail as thumbnail
 ##			thumbnail.create(None, 'Assetfile', ent['id'],
-##			                         source = thumbnail_source,
+##			                         source = thumb_db,
 ##			                         fit = fit,
 ##			                         save_to_database = True)
 ##			return
@@ -49,15 +50,15 @@ import qshot.gui.thumbnail.thumbnail as thumbnail
 ##		source_origin = Path(thumbnail.get('thumbnail_origin',
 ##		                                   thumbnail.get('thumbnail_origin',
 ##		                                                 thumbnail.get('source'))))
-##		source_path   = Path(thumbnail.get('thumbnail_source',
-##		                                   thumbnail.get('thumbnail_source',
+##		source_path   = Path(thumbnail.get('thumb_db',
+##		                                   thumbnail.get('thumb_db',
 ##		                                                 thumbnail.get('thumbnail_path'))))
 ##
 ##		if fit:
 ##			source = source_path
 ##		else:
-##			if '%' in source_origin and 'thumbnail_sourceframe' in thumbnail:
-##				source_origin = Path(source_origin % (thumbnail['thumbnail_sourceframe'],
+##			if '%' in source_origin and 'thumb_dbframe' in thumbnail:
+##				source_origin = Path(source_origin % (thumbnail['thumb_dbframe'],
 ##				                                      thumbnail['ext']))
 ##			if source_origin.exists():
 ##				source = source_origin
@@ -116,39 +117,39 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 ##		if not target:
 ##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
 ##		if not ent['_thumbnail']\
-##		   or not Path(ent['path_thumbnail_source']).exists():
+##		   or not Path(ent['path_thumb_db']).exists():
 ##			continue
 		try:
 			print "Doing %i of %i: %s" % (i+1, len(entities), ent)
 		except:
 			pass
 
-		thumbnail = ent['thumbnail']
+		thumb_db = ent['thumbnail']
 		if ent['entity_type'] == 'Assetfile':
-			thumbnail_source = Path(ent['path'])
-			if not thumbnail_source.exists():
-				thumbnail_source = Path(ent['path_origin'])
-			thumbnail.create(None, 'Assetfile', ent['id'],
-			                         source = thumbnail_source,
-			                         fit = fit,
-			                         save_to_database = True)
+			thumb_db = Path(ent['path'])
+			if not thumb_db.exists():
+				thumb_db = Path(ent['path_origin'])
+			api_thumbnail.create(None, 'Assetfile', ent['id'],
+			                   source = thumb_db,
+			                   fit = fit,
+			                   save_to_database = True)
 			return
 			#from qshot.sql.model import Assetfile
 			#record = Assetfile.find(Assetfile.id==ent['id'])
 
-		source_origin = Path(thumbnail.get('thumbnail_origin',
-		                                   thumbnail.get('thumbnail_origin',
-		                                                 thumbnail.get('source'))))
-		source_path   = Path(thumbnail.get('thumbnail_source',
-		                                   thumbnail.get('thumbnail_source',
-		                                                 thumbnail.get('thumbnail_path'))))
+		source_origin = Path(thumb_db.get('thumbnail_origin',
+		                                         thumb_db.get('thumbnail_origin',
+		                                                             thumb_db.get('source'))))
+		source_path   = Path(thumb_db.get('thumb_db',
+		                                         thumb_db.get('thumb_db',
+		                                                             thumb_db.get('thumbnail_path'))))
 
 		if fit:
 			source = source_path
 		else:
-			if '%' in source_origin and 'thumbnail_sourceframe' in thumbnail:
-				source_origin = Path(source_origin % (thumbnail['thumbnail_sourceframe'],
-				                                      thumbnail['ext']))
+			if '%' in source_origin and 'thumb_dbframe' in thumb_db:
+				source_origin = Path(source_origin % (thumb_db['thumb_dbframe'],
+				                                      thumb_db['ext']))
 			if source_origin.exists():
 				source = source_origin
 			else:
@@ -157,7 +158,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				source = source_path
 
 		if not fit:
-			if 'thumbnail_fit' in thumbnail:
+			if 'thumbnail_fit' in thumb_db:
 				fit = thumbnail['thumbnail_fit']
 			else:
 				fit = ('','square')[entity_type in ('Asset','User')]# move to config

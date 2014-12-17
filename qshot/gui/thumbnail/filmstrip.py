@@ -175,7 +175,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				montageSHIT = _filmstrip_montage(entry, w,h, frames,
 				                                 path_filmstrip, rotate=rotate)
-				if not montageSHIT.exists():
+				if not Path(montageSHIT).exists():
 					time.sleep(1)
 					LOG('filmstrip - try again')
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
@@ -248,6 +248,8 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	if not frames:
 		return
 	frames = frames[:]
+	if '%' in path_filmstrip:
+		path_filmstrip = path_filmstrip % w
 	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
 		if '/solan/' in frames[0] or '_exr' in frames[0] or 'plate' in frames[0]:
 			for i,f in enumerate(frames):
@@ -272,7 +274,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	            w=w, h=h,
 	            rotate=['','-rotate %s '%rotate][rotate>0],
 	            frame_string = ' '.join(frames),
-	            out_path = path_filmstrip % w)
+	            out_path = path_filmstrip)
 
 	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
 	LOG('.'*100)
@@ -290,8 +292,8 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	process.stdin.close()
 	LOG(str(process.communicate()))
 	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
-	path_filmstrip = Path(path_filmstrip % w)
-	LOG('Filmstrip: %s %s' % (path_filmstrip.exists(), path_filmstrip))
+	#path_filmstrip = Path(path_filmstrip)
+	LOG('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
 	LOG('.'*100)
 	return path_filmstrip
 

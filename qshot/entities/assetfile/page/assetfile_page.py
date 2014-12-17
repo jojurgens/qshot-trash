@@ -155,7 +155,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		            or self.widget.topLevelWidget().current_page().page_type == 'Overview'):
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
-			message =  ('Cannot add %s to the main Gallery page, since qShot needs \n'
+			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'
 			            'to know what entity to add it to.\n\n'
 			            'Please go to the Asset or Task page and add %s to\n'
 			            'the item they should belong to') % (things,things)
@@ -184,16 +184,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 		import qshot.config as CONFIG
-		if CONFIG.IS_DEV:
-			import qshot.api.gallery as api_gallery
-			reload(api_gallery)
-			added, exists, message = api_gallery.create(entity, dropped,
-			                                            type, errors='strict')
-			if self:
-				self.show_info_popup([message])
-		else:
-			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
-				                                     dropped, type=self.step.capitalize())
+		#if CONFIG.IS_DEV:
+		import qshot.api.gallery as api_gallery
+		reload(api_gallery)
+		added, exists, message = api_gallery.create(entity, dropped,
+	                                                type=self.step.capitalize(),
+				                                    errors='strict')
+		if self:
+			self.show_info_popup([message])
+##		else:
+##			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
+##				                                     dropped, type=self.step.capitalize())
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)

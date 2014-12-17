@@ -56,6 +56,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Refresh Thumbnail',
 		                self.refresh_thumbnails,
 		                icon = qicons.gui.thumbnail_refresh)
+
+##		self.makeAction('Set as Main Take',
+##		                self.set_as_main_take,
+##		                icon = qicons.gui.checkbox_12_green)
 		self.addSeparator()
 
 		if TAKE_RESIZE:
@@ -177,6 +181,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for t in self.selected:
 			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
 			self.signal__reload_data.emit()
+
+	def after_save_callback_hack(self, grid, data, **kwargs):
+		self
+
+	def set_as_main_take(self, *x):
+		self.emit_save('main', True, after_save_NEW_callback=self.after_save_callback_hack)
 
 
 	def move_to_server(self, *x):

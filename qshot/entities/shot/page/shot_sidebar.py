@@ -88,13 +88,6 @@ class SideBar(sidebar.SideBar):
 				self.boxes['quickfilters'].apply_settings()
 				self.boxes['tasks'].set_values('shoot', None, status)
 
-
-
-##	def get_saved_settings(self):
-##		settings = super(SideBar, self).get_saved_settings()
-##		return settings
-
-
 	def _add_box(self, code, title):
 		self.__debug2('')
 		tm = time.time()
@@ -127,11 +120,14 @@ class SideBar(sidebar.SideBar):
 		self.boxes[code] = box
 		acc = self.accordions[code] = self.accordion_widget.addItem(code, title, box, collapsed)
 
+		if code=='tasks':
+			acc.setContentsMargins(0,0,0,0)
+			acc.layout().setContentsMargins(5,0,0,0)
+
 		if code=='seqlist':
 			box.content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		if code=='tasks':
 			box.content.taskfilters_changed.connect(self._emit_filters_changed)
-
 ##		if code in ('seqlist', 'sm_misc', 'sm_vfx'):
 ##			box.signal_box2_is_dirty.connect(
 ##				lambda state, c=code: acc.setShowClearButton(state, repaint=True))
@@ -140,6 +136,7 @@ class SideBar(sidebar.SideBar):
 			box.signal_box2_changed.connect(
 				lambda x: self._emit_filters_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
+
 
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
@@ -155,6 +152,7 @@ class SideBar(sidebar.SideBar):
 		self.boxes['tasks'].set_values('shoot', None, status)
 		if not blockSignals:
 			self._emit_filters_changed()
+
 
 	def has_filters(self):
 		self.__debug2('')
@@ -373,20 +371,20 @@ class Box_FilterRows(sidebar_box2.Box):
 		gui_values = {}
 		for datatype, code, x, y in self.rows:
 			widget = getattr(self, 'f_'+code)
-			value = getValue(widget)
-			if value=='yes':
-				value = True
-			if value=='no':
-				value = False
-			values[code] = ['is', value]
-			gui_values['f_'+code] = value
+			value = getValue(widget, combo2=True)
+			if value != '':
+				if value=='yes':
+					value = True
+				elif value=='no':
+					value = False
+				values[code] = ['is', value]
+				gui_values['f_'+code] = value
 
 		clauses = []
 		url = []
 
 		for k, (operator, value) in values.items():
-			if value:
-				clauses.append([k, operator, value])
+			clauses.append([k, operator, value])
 
 		if clauses:
 			condition_group = {

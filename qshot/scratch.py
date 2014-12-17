@@ -183,7 +183,7 @@ def show_multi_edit_gui(parent_menu):
 	dialog.goBaby.connect(save)
 
 
-def save_multiple_sep2014(page, entities, key, value):
+def save_multiple_sep2014(page, entities, key, value, after_save_NEW_callback=None):
 	if not all([e[0]==entities[0][0] for e in entities]):
 		raise Exception('only one entity type at a time')
 	from qshot.sql.save import set_multi_value
@@ -201,6 +201,10 @@ def save_multiple_sep2014(page, entities, key, value):
 
 
 
+if __name__=='__main__':
+	import qshot.sql.model as m
+	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
+	set_main_take(take)
 
 def after_shoot_finished(self):
 	#def do_it():
