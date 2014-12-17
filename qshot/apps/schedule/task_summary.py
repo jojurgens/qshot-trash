@@ -2,7 +2,7 @@ import datetime as dt
 import qshot.ui.icons.qrc
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates_scratch as delegates_scratch
-from qshot.config_tasks import STATUSES
+from qshot.config_tasks import STATUSES, STEPS3
 
 def task_summary(task, webpage=False):
 	if 'metadata' not in task:
@@ -37,7 +37,7 @@ def task_summary(task, webpage=False):
 	html = ''
 
 	if data['projectname'] in ('knutsen', 'solan2'):
-		html = _create_entry(task, data, delegates_scratch)
+		html = _create_entry(task, data, delegates_scratch, webpage)
 	else:
 		# standard tooltip
 		html = u'''
@@ -93,20 +93,8 @@ def task_summary(task, webpage=False):
 	tooltip = html.format(**data)
 	return tooltip
 
-def _get_status_icon(status, webpage=False):
-	# For status icons, use standard html path if standalone webpage;
-	# and Qt resource if inside Qshot
-	if status in (None,'', 'None'):
-		status_icon = ''
-	else:
-		if webpage:
-			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
-		else:
-			status_icon = '<img src=":/status/%s">' % status
-	return status_icon
 
-
-def _create_entry(task, data, delegates_scratch):
+def _create_entry(task, data, delegates_scratch, webpage=False):
 
 	def pretty_datex(text):
 		date = dt.datetime.strptime(text, '%Y-%m-%d')
@@ -114,10 +102,10 @@ def _create_entry(task, data, delegates_scratch):
 
 	html = """
         <table border="0"><!-- e3d2r1 -->
-                <img src=":/step/%s">  <b>%s</b>
+                %s <b>%s</b>
                 <tr><td style="width: 66px" align=right>{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
                 <tr><td style="width: 66px" align=right>{f}Artist: {/f}</td><td> {usernames}</td></tr>
-    """ % (task['step'], task['code'])
+    """ % (_get_step_icon(task['step'], webpage), task['code'])
 	entry = data['metadata']
 	if entry and not isinstance(entry, list):
 		# additional scheduling data - only on some shits
@@ -144,10 +132,41 @@ def _create_entry(task, data, delegates_scratch):
 	return html
 
 
-if __name__=='__main__':
+
+def _get_status_icon(status, webpage=False):
+	# For status icons, use standard html path if standalone webpage;
+	# and Qt resource if inside Qshot
+	if status in (None,'', 'None'):
+		status_icon = ''
+	else:
+		if webpage:
+			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
+		else:
+			status_icon = '<img src=":/status/%s">' % status
+	return status_icon
+
+
+def _get_step_icon(step, webpage=False):
+	# For step icons, use standard html path if standalone webpage;
+	# and Qt resource if inside Qshot
+	if step in (None,'', 'None'):
+		step_icon = ''
+	else:
+		if webpage:
+			step = STEPS3['Shot'].get(step)
+			if step:
+				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
+			else:
+				step_icon = ''
+		else:
+			step_icon = '<img src=":/step/%s">' % step
+	return step_icon
+
+
+def write_html(projectname, steps):
 	from qshot.sql.model import Task
 	all_tasks = Task.find(Task.sequence_id!=None,
-	                  Task.projectname=='knutsen')
+	                      Task.projectname==projectname)
 	all_tasks = [t.extract() for t in all_tasks]
 	tasks = {}
 	for t in all_tasks:
@@ -164,18 +183,23 @@ if __name__=='__main__':
   </style>
 </head>
 <body>
-    <table border=1>"""]
+    <table border=0 cellspacing=0>"""]
 
-	steps = ('layout','block','anim','sim','light','comp')
 	for seq in sorted(tasks.keys()):
 		HTML.append('<tr>')
 		for step in steps:
 			task = tasks[seq].get(step)
-			HTML.append('<td valign=top>')
+			HTML.append('<td valign=top style="border: 1px solid rgb(188,188,188); padding:2px">')
 			if task:
 				HTML.append(task_summary(task, True))
 			HTML.append('</td>')
 		HTML.append('</tr>')
 	HTML.append('</table>')
 	from qshot import Path
-	Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tits.html').write('\n'.join(HTML))
+	Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\task_summary_%s.html'%projectname).write('\n'.join(HTML))
+
+
+
+if __name__=='__main__':
+	write_html('knutsen', ('layout','block','anim','sim','light','comp'))
+	write_html('solan2',  ('shoot','cleanup','vfx','comp'))
