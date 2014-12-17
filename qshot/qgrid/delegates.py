@@ -359,7 +359,22 @@ class ImageDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-class _FilmStripMixin(object):
+class _FilmStripMixin(BaseDelegate):
+	def __init__(self, parent, *args, **kwargs):
+		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
+		self._loadedPixmaps2 = {}
+		self._pixmapThread = PixmapThread(self)
+		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+		self._pixmapThread.start()
+		self._loadedPixmaps = self._pixmapThread.LOADED
+		#self._callllls = 0
+
+	def _onPixmapLoaded(self, path, exists):
+		self._loadedPixmaps2[path] = exists
+		self.parent().repaint()
+		self._callllls += 1
+		#if self._callllls % 10 == 0:
+		self.parent().model().layoutChanged.emit()
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
@@ -446,20 +461,11 @@ class PixmapThread(QtCore.QThread):
 
 
 
-class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
-	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
-		BaseDelegate.__init__(self, parent, **kwargs)
-
-		self._loadedPixmaps2 = {}
-		self._pixmapThread = PixmapThread(self)
-		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
-		self._pixmapThread.start()
-		self._loadedPixmaps = self._pixmapThread.LOADED
-
-	def _onPixmapLoaded(self, path, exists):
-		self._loadedPixmaps2[path] = exists
-		self.parent().model().layoutChanged.emit()
-		#self.parent().repaint()
+class FilmStripDelegate(_FilmStripMixin):
+##	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs): # deprecated imageSize, sizes
+##		super(FilmStripDelegate, self).__init__(parent, **kwargs)
+##		BaseDelegate.__init__(self, parent, height=height, **kwargs)
+##		_FilmStripMixin.__init__(self)
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]
@@ -519,7 +525,7 @@ thumbnail_sizes = [
 # ------------------------------------------------------------------------------
 
 
-class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
+class HtmlBoxDelegate(_FilmStripMixin):
 	FISKEFEST = False
 	pixmaps = {}
 	cellcolor = '3c3c3c'
@@ -543,6 +549,8 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 	def __init__(self, parent=None, delegateConfig=None, imageWidth=200, imageHeight=None,
 	             thumbnailRatio = None, **kwargs):
 		super(HtmlBoxDelegate, self).__init__(parent,  **kwargs)
+		#BaseDelegate.__init__(self, parent,  **kwargs)
+		#_FilmStripMixin.__init__(self)
 		self.delegateConfig = delegateConfig
 
 		self.setDimensions(imageWidth)
