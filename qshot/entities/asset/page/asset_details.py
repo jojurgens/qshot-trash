@@ -9,7 +9,6 @@ import qshot.config as CONFIG
 TIP = CONFIG._set_tooltip
 import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
 
-_LOGNAME = 'qshot.entities.project.page.project_details'
 
 # ------------------------------------------------------------------------------
 

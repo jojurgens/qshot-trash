@@ -12,6 +12,7 @@ class ToolBar(ToolBar):
 		pass
 
 	def add_items(self):
-		label = QtGui.QLabel('Beta')
-		label.setStyleSheet('color:red;font-size:18px')
-		self.mainLayout.addWidget(label)
+		pass
+##		label = QtGui.QLabel('Beta')
+##		label.setStyleSheet('color:red;font-size:18px')
+##		self.mainLayout.addWidget(label)

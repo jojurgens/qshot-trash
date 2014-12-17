@@ -1,12 +1,13 @@
-2.3.5
+2.3.6
 November 24
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
-2.3.5d - December 12
+2.3.6 - December 12
 Released to Martina
 
+* Quicktime page
 * Sequence filmstrip thumbnails with all shots
 * Taskfilters is_not operator button
 * Taskfilters clear button

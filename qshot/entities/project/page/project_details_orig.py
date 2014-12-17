@@ -418,7 +418,7 @@ class Details(QtGui.QWidget):
 		if RELOAD: reload(scratch)
 
 		self._set_thumbnail(rows)
-		scratch.set_values(self, rows)
+		scratch.set_values(self, rows, blockSignals=True)
 
 		self.setting_initial_values = False
 

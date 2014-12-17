@@ -563,6 +563,8 @@ class EntityPage(object):
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
+			# dont load tsubtabs in page that already is in a subtab
+
 			import qshot.gui.pages.entity_tabs as entity_tabs
 			SUBTAB_ARGS = {'projectname': self.projectname,
 				           'app_id':      self._app_id,
@@ -1232,6 +1234,7 @@ class EntityPage(object):
 			self.set_load_id()
 		except Exception as err:
 			print 'Failed to set load_id', repr(err)
+			self.LOAD_ID = None
 		if self.sub_tabs:
 			self.__debug('call load on subtabs')
 			self.sub_tabs.load([r.sourcedata for r in rows],

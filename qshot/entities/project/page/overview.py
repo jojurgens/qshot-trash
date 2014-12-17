@@ -62,6 +62,10 @@ class Page(EntityPage):
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()
 
+		# Hacketi - has_subtabs=False isnt passed properly, so subtabs ARE built.
+		# Just hide them here.
+		if hasattr(self.content, 'sub_tabs') and self.content.sub_tabs:
+			self.content.sub_tabs.parent().hide()
 
 	def cmd_open_dir(self, *x):
 		if not self.project['path_root']:

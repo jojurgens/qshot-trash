@@ -32,6 +32,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 SHOW_DEBUG_TEXT = False
+
 NO_CHROME = True
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
@@ -58,15 +59,11 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
-#-------------------------------------------------------------------------------
-# christmas player, haha
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
-try:
-	from QAmp import player
-	MP3_PLAYER = player.PhoPlay()
-except:
-	MP3_PLAYER = None
-#-------------------------------------------------------------------------------
+
+#sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
+#from QAmp import player
+#MP3_PLAYER = player.PhoPlay()
+MP3_PLAYER = None
 
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
@@ -118,7 +115,6 @@ _DEFAULT_PROJECTS = {
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
-SHOW_DEBUG_BUTTONS = True
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -393,7 +389,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
 		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take'):
+		            'Cut', 'Take', 'Movie'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
 ##			def set_page_w_project_fix(t):
 ##				project = self.project or self.config_global['initial_project']
@@ -978,10 +974,12 @@ class Config(DictMixin):
 			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
+				time.sleep(1)
 		except:
 			if settings.get('last_version_used') != qshot.__version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
+				time.sleep(1)
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -1241,8 +1239,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
-		if SHOW_DEBUG_BUTTONS:
-			self._add_test_db_warning()
+		self._add_test_db_warning()
 
 		if MP3_PLAYER:
 			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
@@ -1429,7 +1426,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _setup_chrome(self):
 		if self.no_chrome:
-			if SHOW_RELOADBUTT and SHOW_DEBUG_BUTTONS:
+			if SHOW_RELOADBUTT:
 				restartButtn = misc.setup_restart_button(__file__)
 				self.horizontalLayout_3.insertWidget(1, restartButtn)
 				if 'beta' not in __file__:
@@ -1440,6 +1437,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
 			if qshot.qt.PYSIDE:
 				self.window_closeButton.clicked[bool].connect(self._parent.close)
+
 
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
@@ -1662,6 +1660,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif 'hakkebakke' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
 		elif 'rulletrappen' == project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
 		elif project['code'] == 'big_buck_bunny':
