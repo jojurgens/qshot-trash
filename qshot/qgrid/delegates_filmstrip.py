@@ -59,7 +59,6 @@ if 1:
 
 		if index:
 			cell, rowSourceData, filmstrip, thumbnail = _getData(index)
-
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 		else:
 			VIEW_TYPE, rowSourceData = None, None
@@ -125,7 +124,6 @@ if 1:
 			origFactor = finalFactor = 1
 		if TIMING:
 			TIMING['B'] += time.time()-tm_b
-
 
 		tm_scale = time.time()
 		pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
