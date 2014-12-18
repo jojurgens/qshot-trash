@@ -56,7 +56,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			TIMING['BaseDelegate.getColors-refactor'][0] += 1
 			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
 
-
 		QtGui.QStyledItemDelegate.__init__(self, parent)
 		self.DICT = self.__dict__
 		self.CALLS = 0

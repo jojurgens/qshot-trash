@@ -359,6 +359,54 @@ class ImageDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
+
+
+class PixmapThread(QtCore.QThread):
+	PENDING = []
+	LOADED = {}
+	loadedPixmap = QtCore.Signal(str, int, int, int)
+	def __init__(self, parent):
+		super(PixmapThread, self).__init__(parent)
+
+	def run(self):
+		while 1:
+			#print 'run'
+			if self.PENDING:
+				try:
+					pathTemplate, thumbSize, row, col = self.PENDING.pop(0)
+				except:
+					continue
+				key = (pathTemplate, thumbSize)
+				if key not in self.LOADED:
+					if '%' in pathTemplate:
+						path = pathTemplate % thumbSize
+					else:
+						path = pathTemplate
+
+					pixmap = QtGui.QImage(path)
+					# check what happens with disconnected drives!
+					if (pixmap.width(),pixmap.height()) == (0,0):
+						self.loadedPixmap.emit(None, 0, row, col)
+						self.LOADED[key] = False
+					else:
+						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
+						if CONFIG.THUMBNAIL_QIMAGE:
+							if '%' in pathTemplate:
+								self.LOADED[key] = pixmap
+							else:
+								self.LOADED[key] = pixmap
+						else:
+							if '%' in pathTemplate:
+								self.LOADED[key] = pathTemplate % thumbSize
+							else:
+								self.LOADED[key] = pathTemplate
+
+
+					time.sleep(0.01)
+			else:
+				time.sleep(0.1)
+
+
 class _FilmStripMixin(BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
@@ -367,14 +415,22 @@ class _FilmStripMixin(BaseDelegate):
 		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
 		self._pixmapThread.start()
 		self._loadedPixmaps = self._pixmapThread.LOADED
-		#self._callllls = 0
+		self._callllls = 0
 
-	def _onPixmapLoaded(self, path, exists):
-		self._loadedPixmaps2[path] = exists
-		self.parent().repaint()
+	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+		if '%' in pathTemplate:
+			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+		else:
+			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
+
 		self._callllls += 1
-		#if self._callllls % 10 == 0:
-		self.parent().model().layoutChanged.emit()
+		#self.parent().model().layoutChanged.emit()
+		if self._callllls % 5 == 0:
+			self.parent().model().layoutChanged.emit()
+		else:
+			self.parent().repaint()
+			index = self.parent().model().index(row, column)
+			self.parent().model().dataChanged.emit(index, index)
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
@@ -395,69 +451,43 @@ class _FilmStripMixin(BaseDelegate):
 		       rect.x(), rect.y(), rect.width(), rect.height())
 		text = text.replace('F@', '<font color=').replace('/F', '</font>')
 
-		if 'thumbnailWidth' in self._delegatesSharedConfig:
-			# listView only
-			text += '<br>thumbnailWidth/rowHeight): %i/%i' \
-				   % (self._delegatesSharedConfig['thumbnailWidth'],
-				   self.delegateConfig['minimumRowHeight'])
+##		if 'thumbnailWidth' in self._delegatesSharedConfig:
+##			# listView only
+##			text += '<br>thumbnailWidth/rowHeight): %i/%i' \
+##				   % (self._delegatesSharedConfig['thumbnailWidth'],
+##				   self.delegateConfig['minimumRowHeight'])
 
 		r = option.rect
 		text += '<br><font color=orange>option.rect: %s</font>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
 		r = option.rect
 		text += '<br><font color=lightBlue>image rect: %s</font>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
 
-		coords = option.rect.getCoords()
-		coords_widget = self.parent().mapToGlobal(
-		    QtCore.QPoint(coords[0]+rect.width()+10, coords[3]))
+##		coords = option.rect.getCoords()
+##		coords_widget = self.parent().mapToGlobal(
+##		    QtCore.QPoint(coords[0]+rect.width()+10, coords[3]))
 
 		if self.isUnderCursor(kwargs['index']):
 			self
 		if 'filmstrip' in kwargs:
+			#'<br>mouseLocalX:{mouseLocalX}'
+			#'<br>unitsPerFrame: {unitsPerFrame}'
+			#  '<br>frames: {frames}'
+			#  '<br>offset:{offset}<br>'
+			# '<br>crop:{crop}<br>'
+
 			kwargs.update(kwargs['filmstrip'])
-			text += ('<br>unitsPerFrame: {unitsPerFrame}'
-				     '<br>scaleFactor:{scaleFactor}'
-				     '<br>mouseLocalX:{mouseLocalX}'
-				     '<br>frames: {frames}'
-				     '<br>offset:{offset}<br>'
-				     '<br>crop:{crop}<br>'
+			text += ('<br>scaleFactor:{scaleFactor}'
 			         '<br>final w/h : {rectWidth}/{imageHeight}'
 				     ).format(**kwargs)
 		else:
 			mapToGlobal = option.rect
 			text += ('<br>option.rect: %s').format(**kwargs)
-			text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
-
-		QtGui.QToolTip.showText(QtCore.QPoint(10,10), text, self.parent())
+			#text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
 
 
-class PixmapThread(QtCore.QThread):
-	PENDING = []
-	LOADED = {}
-	loadedPixmap = QtCore.Signal(str, bool)
-	def __init__(self, parent):
-		super(PixmapThread, self).__init__(parent)
+		mousePos = self.parent().mapToGlobal(self.parent().cursor().pos())
+		QtGui.QToolTip.showText(self.parent().cursor().pos(), text, self.parent())
 
-	def run(self):
-		while 1:
-			#print 'run'
-			if self.PENDING:
-				try:
-					item = self.PENDING.pop(0)
-				except:
-					continue
-				if item not in self.LOADED:
-					pixmap = QtGui.QImage(item)
-					# check what happens with disconnected drives!
-					if (pixmap.width(),pixmap.height()) == (0,0):
-						self.loadedPixmap.emit(item, False)
-						self.LOADED[item] = False
-					else:
-						self.loadedPixmap.emit(item, True)
-						self.LOADED[item] = True
-
-					time.sleep(0.001)
-			else:
-				time.sleep(0.1)
 
 
 
@@ -618,9 +648,12 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		                     alternatingRowColors=False, hover=True)
 
 		if imageColumns:
+			"""
+			FUCK YOU< YOU INCOMPETENT SHIT
 			if img and img not in self.pixmaps:
 				pixmap = QtGui.QPixmap(img)
 				self.pixmaps[img] = [pixmap, pixmap.width()]
+			"""
 
 ##			if self.FISKEFEST:
 ##				html = self._get_html__infoBox(img, item, doc)
