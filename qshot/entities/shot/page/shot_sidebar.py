@@ -139,7 +139,6 @@ class SideBar(sidebar.SideBar):
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
 		self.sidebar_filters_changed.emit()
-
 		for code, box in self.boxes.items():
 			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
@@ -147,8 +146,31 @@ class SideBar(sidebar.SideBar):
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		self.boxes['tasks'].set_values('shoot', None, status)
-		if not blockSignals:
+		#self.boxes['tasks'].set_values('shoot', None, status)
+		self.boxes['tasks'].clear_selection(blockSignals=True)
+		if not blockSignals: # why the hell would we don that?
+			shoot_values, clean_values, comp_values = [],[],[]
+			if 'shoot_wtg' in status:
+				shoot_values.extend(['wtg','rdy'])
+			if 'shoot_ip' in status:
+				shoot_values.extend(['ip','hld'])
+			if 'shoot_fin' in status:
+				shoot_values.extend(['apr','fin'])
+
+			if 'clean_ip' in status:
+				clean_values = ['ip','rdy',]
+			if 'comp_ip' in status:
+				comp_values = ['ip']
+
+			if 'fin' in status:
+				shoot_values.extend(['omt','fin'])
+				clean_values.extend(['apr','omt','fin'])
+				comp_values.extend(['apr','omt','fin'])
+
+			for step, values in [('shoot',shoot_values),
+			                     ('cleanup',clean_values),  ('comp',comp_values)]:
+				if values:
+					self.boxes['tasks'].set_values(step, None, values)
 			self._emit_filters_changed()
 
 
@@ -1048,8 +1070,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 	def _on_status_buttons_clicked(self, blockSignals=False):
 		if CONFIG.NUKE_FILTERBUTTONS:
 			self.status = []
-			for k in ('shoot_wtg', 'shoot_ip', 'shoot_fin', 'no_comp',
-			          'clean_ip', 'comp_ip', 'fin'):
+			for k in self.status_buttons.keys():
 				if self.status_buttons[k].isChecked():
 					self.status.append(k)
 		else:
@@ -1210,13 +1231,13 @@ class SolanQuickLinks(sidebar_box2.Box):
 			settings = self.get_saved_settings()
 			status = settings.get('status') or []
 			if 'ip' in status:
-				self.status_ip.blockSignals(True)
-				self.status_ip.setChecked(True)
-				self.status_ip.blockSignals(False)
+				self.status_buttons['shoot_ip'].blockSignals(True)
+				self.status_buttons['shoot_ip'].setChecked(True)
+				self.status_buttons['shoot_ip'].blockSignals(False)
 			if 'fin' in status:
-				self.status_apr_fin.blockSignals(True)
-				self.status_apr_fin.setChecked(True)
-				self.status_apr_fin.blockSignals(False)
+				self.status_buttons['shoot_fin'].blockSignals(True)
+				self.status_buttons['shoot_fin'].setChecked(True)
+				self.status_buttons['shoot_fin'].blockSignals(False)
 			if status:
 				self._on_status_buttons_clicked(True)
 
