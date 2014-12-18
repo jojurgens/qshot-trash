@@ -44,8 +44,6 @@ def solan_quicklink(shot_query, condition):
 	return shot_query
 
 
-
-
 def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1

@@ -24,142 +24,6 @@ def duplicate(link_to_type, link_to_id, record):
 		new_record.shot = link_to # SHOT NOT IMPLEMENTED
 
 
-def retire(entity_type, ids):
-	if isinstance(ids, (int, long)):
-		ids = [ids]
-	table = TABLES[entity_type]
-	#from sqlalchemy.orm import subqueryload
-	#record = table.query().options(subqueryload('*')).filter(table.id==17453).all()
-	columns = []
-	if entity_type == 'Shot':
-		columns = ['tasks','versions', 'assets', 'sequence', 'notes']
-	elif entity_type=='Asset':
-		columns = ['tasks','files', 'notes']
-
-	records = table.find(table.id.in_(ids), joinedload=columns)
-
-	for rec in records:
-		if entity_type=='Shot':
-			retire_shot(rec, commit=False)
-
-	records[0].commit()
-##		rec.retire = True
-##		for c in columns:
-##			if c in ('tasks', 'versions', 'notes'):
-##				for link in rec[c]:
-##					link.retire = True
-##		if entity_type=='Shot':
-##			seqname = rec.seqname
-##			seq = rec.sequence
-##			assert rec in seq.shots
-##			rec.sequence = None
-##			assert rec not in seq.shots
-##			assert rec.seqname = None
-##			rec.code =  'RETIRED:'+rec.code
-##			rec.seq
-##			rec
-##
-##	m.commit()
-
-def retire_shot(rec, commit=True):
-	seqname = rec.seqname
-	seq = rec.sequence
-	assert rec in seq.shots
-	rec.sequence = None
-	assert rec not in seq.shots
-	assert rec.seqname == None
-
-	retire = Retired(entity_type = 'Shot',
-		          entity_id = rec.id,
-		          code = rec.code,
-	              data ={'sequence_id': rec.sequence_id,
-	                     'project_id': rec.project_id})
-	retire.add_to_session()
-
-	rec.code =  'RETIRED:'+rec.code
-	rec.retired = True
-
-	for x in rec.tasks:
-		retire_task(x, False)
-	for x in rec.notes:
-		retire_note(x, False)
-	for x in rec.versions:
-		retire_version(x, False)
-
-	if commit:
-		rec.commit()
-
-def retire_task(rec, commit=True):
-	ret = Retired(entity_type = 'Task',
-		          entity_id = rec.id,
-		          code = rec.code,
-	              data = {'asset_id': rec.asset_id,
-	                      'shot_id': rec.shot_id,
-	                      'usernames': rec.usernames,
-	                      'users': [usr.id for usr in rec.users],
-	                      'project_id': rec.project_id})
-	rec.add_to_session()
-
-	rec.code =  'RETIRED:'+rec.code
-	rec.retired = True
-
-	values_before = [rec.project, rec.asset, rec.shot, rec.usernames, rec.users]
-	#values_before = [rec.project_id, rec.asset_id, rec.shot_id, rec.usernames, rec.users]
-	rec.project = None
-	rec.asset = None
-	rec.shot = None
-	rec.usernames = None
-	rec.users = []
-	values_after = [rec.project, rec.asset, rec.shot, rec.usernames, rec.users]
-	assert values_after == [None, None, None, '', []]
-
-	if commit:
-		rec.commit()
-
-
-def retire_note(rec, commit=True):
-	ret = Retired(entity_type = 'Note',
-		          entity_id = rec.id,
-		          code = rec.code,
-	              data = {'shots': [x.id for x in rec.shots],
-	                      'assets': [x.id for x in rec.assets],
-	                      'tasks': [x.id for x in rec.tasks],
-	                      'project_id': rec.project_id})
-	rec.add_to_session()
-
-	rec.code =  'RETIRED:'+rec.code
-	rec.retired = True
-	rec.project = None
-	rec.assets = []
-	rec.shots = []
-	rec.tasks = []
-
-	if commit:
-		rec.commit()
-
-
-
-def retire_version(rec, commit=True):
-	ret = Retired(entity_type = 'Note',
-		          entity_id = rec.id,
-		          code = rec.code,
-	              data = {'shot_id': rec.shot_id,
-	                      'project_id': rec.project_id})
-	rec.add_to_session()
-
-	rec.code =  'RETIRED:'+rec.code
-	rec.retired = True
-	rec.project = None
-	rec.shot = None
-
-	if commit:
-		rec.commit()
-
-if __name__=='__main__':
-	retire('Shot', 17453)
-
-
-
 """
 SELECT post.*,
        count(like.id) AS num_likes
@@ -179,6 +43,23 @@ user, country = session.query(User, Country.country).join(Country).filter(User.u
 # shot.Shot.retired==1
 
 
+
+
+""" ANY
+SELECT ... FROM `Take`
+WHERE (`Take`.retired != 1 OR `Take`.retired IS NULL)
+	AND (EXISTS (SELECT 1  FROM `x_Shot_Take`, `Shot`
+	WHERE `Take`.id = `x_Shot_Take`.`Take_id`
+		AND `Shot`.id = `x_Shot_Take`.`Shot_id`
+		AND `Shot`.id = 22042))
+"""
+""" NULL:
+use a blank any() for that.
+filter(Reservation.newhosts.any()) /
+filter(~Reservation.newhosts.any())
+"""
+
+
 """
 import sqlalchemy.orm
 import qshot.sql.model as m
@@ -189,45 +70,6 @@ def retire(entity_type, ids):
 	if entity_type=='Asset':
 		joinedload = ['tasks', 'notes']
 """
-
-##def retire(entity_type, entity_id):
-##	has_tasks = False
-##	has_assets = False
-##	has_versions = False
-##
-##
-##	#if entity_type == 'Asset':
-##	columns = m.Asset.columns()
-##	relatives = [k for k,v in m.Asset.columns().items() \
-##                 if k not in ('created_by', 'updated_by')\
-##                 if isinstance(v, sqlalchemy.orm.RelationshipProperty)]
-##	['files', 'tasks', 'sequences', 'elements', 'tags', 'scenes', 'project', 'shots', 'notes']
-##
-##	entity_class = m.Asset
-##	retire_linked = ['tasks', 'notes', 'files']
-##	unlink = ['sequences', 'elements', 'tags', 'scenes', 'project', 'shots']
-##	links = ['tasks', 'files', 'elements', 'notes', 'sequences',
-##             'scenes', 'shots']
-##
-##	entity = entity_class.find_one(entity_class.id == entity_id,
-##	                               joinedload = retire_linked + unlink)
-##
-##	for attr in retire_linked:
-##		linked = getattr(entity, attr)
-##		print attr, linked
-##	print
-##	for attr in unlink:
-##		linked = getattr(entity, attr)
-##		print attr, linked
-##
-##
-##	entity.retired = True
-##	entity.code = '%s %s' % (entity_id, entity.code)
-##
-##
-##if __name__=='__main__':
-##	retire('Asset', 3519)
-
 
 
 

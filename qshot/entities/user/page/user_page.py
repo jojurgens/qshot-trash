@@ -7,8 +7,8 @@ import qshot.sql.helpers as sqh
 import qshot.loggers as loggers
 from qshot.qgrid.columns import Column
 
-from qshot.loggers import register_logger
-_LOGNAME = 'qshot.entities.project.page.project_page'
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 _debug = register_logger(_LOGNAME).debug
 
 class Page(qshot.gui.pages.entity_page.EntityPage):

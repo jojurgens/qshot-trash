@@ -78,14 +78,15 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def set_tooltip(self, task):
 		if not task:
 			return ''
-		import qshot.entities.task.page.scratch as scratch
+		import qshot.apps.schedule.task_summary as summary
 		#reload(scratch)
-		return scratch.task_summary_tooltip(self, task)
+		return summary.task_summary(task)
 
 
 	def get_tooltip(self):
 		#if 'tooltip' in self.__dict__ and self.tooltip:
 		#	return self.tooltip
+		#self.tooltip = self.set_tooltip(self.value)
 		return self.set_tooltip(self.value)
 
 

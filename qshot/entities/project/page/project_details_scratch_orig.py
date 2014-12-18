@@ -15,7 +15,7 @@ LOG = register_logger(_LOGNAME).debug
 def is_spinBox(widget):
 	return isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))
 
-def set_values(self, rows):
+def set_values(self, rows, blockSignals=False):
 	LOG('set values on %i rows'%len(rows))
 	if not rows:
 		clear(self)
@@ -50,11 +50,11 @@ def set_values(self, rows):
 		if name in rows[0]:
 			if widget.whatsThis()=='single_entity_save' and self.multi_selected:
 				if is_spinBox(widget):
-					qth.setValue(widget, -1)
+					qth.setValue(widget, -1, blockSignals)
 				else:
-					qth.setValue(widget, '')
+					qth.setValue(widget, '', blockSignals)
 			else:
-				set_widget_value(self, name, widget, rows)
+				set_widget_value(self, name, widget, rows, blockSignals)
 
 	if self.SIDEBAR:
 		if self.multi_selected:
@@ -70,7 +70,9 @@ def set_values(self, rows):
 	self.set_title(rows)
 
 	try:
+		self.gui.f_id.blockSignals(True)
 		self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
+		self.gui.f_id.blockSignals(False)
 	except:
 		print self, 'missing id field'
 
@@ -324,10 +326,11 @@ def on_taskbox_something_changed(self, what, step, data):
 ##		return False
 
 
-def set_widget_value(self, name, widget, rows):
+def set_widget_value(self, name, widget, rows, blockSignals=False):
 	LOG(name)
 	value = rows[0][name]
 	multiple_values = False
+	widget.blockSignals(blockSignals)
 	if self.multi_selected:
 		values = [row[name] for row in rows]
 		multiple_values = not all([v==values[0] for v in values[1:]])
@@ -381,6 +384,7 @@ def set_widget_value(self, name, widget, rows):
 			if value is None:
 				value = '' # set to empty (first) combo item
 			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+			widget.blockSignals(blockSignals)
 
 			# remove 'multiple values' entry frtom combo if it has been set
 			# THIS DOESNT WORK!
@@ -409,6 +413,8 @@ def set_widget_value(self, name, widget, rows):
 			elif name == 'year' and isinstance(value, (int,long)):
 				value = str(value)
 			qth.setValue(widget, value, True)
+
+		widget.blockSignals(False)
 
 
 def set_multi_enable_state(self):

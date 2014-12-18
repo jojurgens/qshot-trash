@@ -41,7 +41,7 @@ GROUP BY shoot_week""" % statuses
 
 def get_data(records):
 	data = []
-	for i in range(1,17):
+	for i in range(1,18):
 		if i in records:
 			row = records[i]
 			data.append('{{week:{Week}, y:  {Seconds}, shots: {Shot Count}}},'.format(**row))
