@@ -509,8 +509,10 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _on_something_selected(self, what, thing):
 		self.__debug('')
-		self.signal_something_changed2.emit(what, self.step, thing)
-
+		try:
+			self.signal_something_changed2.emit(what, self.step, thing)
+		except Exception as err:
+			print repr(err)
 
 
 class MatchOptions(QtGui.QWidget):
