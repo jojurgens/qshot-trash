@@ -59,11 +59,14 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
-
-#sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
-#from QAmp import player
-#MP3_PLAYER = player.PhoPlay()
-MP3_PLAYER = None
+try:
+	if qshot.ROOT_EXTERNAL not in sys.path:
+		sys.path.append(qshot.ROOT_EXTERNAL)
+	from QAmp import player
+	MP3_PLAYER = player.PhoPlay()
+	MP3_PLAYER.play()
+except:
+	MP3_PLAYER = None
 
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG

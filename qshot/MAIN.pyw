@@ -68,4 +68,5 @@ if __name__=='__main__':
 	try:
 		qshot.gui.main._run_with_rollbar()
 	except:
+		# satan
 		main()

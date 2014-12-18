@@ -28,7 +28,7 @@
 import signal
 import sys
 import os
-import argparse
+#import argparse
 from qshot.qt.QtGui import QWidget, QApplication, QFileDialog
 from qshot.qt.QtGui import QFileDialog, QMessageBox, QIcon, QPixmap
 from qshot.qt.phonon import Phonon
@@ -63,7 +63,7 @@ class PhoPlay(QWidget, Ui_Form):
 		self.setupGui()
 		self.sources = []
 
-		self.sources = map(Phonon.MediaSource, Path(r'C:\qvisten_pipeline\christmas').files('*.mp3'))
+		self.sources = map(Phonon.MediaSource, Path(r'S:\pipeline\qscripts\qshot\christmas').files('*.mp3'))
 		#self.playNew(self.sources[0])
 		self.mediaObject.setCurrentSource(Phonon.MediaSource(self.sources[0]))
 		for f in self.sources[1:]:
