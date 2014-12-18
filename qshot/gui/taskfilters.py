@@ -434,18 +434,18 @@ class TaskFilterRow(QtGui.QWidget):
 				self.checkable = False
 
 
-			if step not in ('xsheet','editorial','convert'):
-				i = 0
-				#statuses.insert(i, Bobby('')); i+= 1
-				statuses.insert(i, Bobby('Not started')); i+= 1
-				statuses.insert(i, Bobby('Working'));     i+= 1
-				statuses.insert(i, Bobby('Work/Apr'));   i+= 1
-				statuses.insert(i, Bobby('Approval'));    i+= 1
-				statuses.insert(i, Bobby('Not Final'));   i+= 1
-				statuses.insert(i, Bobby('Apr/Final'));  i+= 1
-				statuses.insert(i, Bobby(''))
-				#statuses[0].icon = None
-				statuses[i].icon = None
+		if step not in ('xsheet','editorial','convert'):
+			i = 0
+			#statuses.insert(i, Bobby('')); i+= 1
+			statuses.insert(i, Bobby('Not started')); i+= 1
+			statuses.insert(i, Bobby('Working'));     i+= 1
+			statuses.insert(i, Bobby('Work/Apr'));   i+= 1
+			statuses.insert(i, Bobby('Approval'));    i+= 1
+			statuses.insert(i, Bobby('Not Final'));   i+= 1
+			statuses.insert(i, Bobby('Apr/Final'));  i+= 1
+			statuses.insert(i, Bobby(''))
+			#statuses[0].icon = None
+			statuses[i].icon = None
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -462,7 +462,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 	if CONFIG.LAZY_ARTIST_COMBOS:
-		def _add_artist_combo(self, step):
+		def _buildArtistCombo(self, step):
 			users = self.users
 			combo = widgets.ArtistCombo(self)
 
@@ -483,28 +483,28 @@ class TaskFilterRow(QtGui.QWidget):
 			self.artist_combo.ARTISTS = users
 			self.artist_combo.setEnabled(len(users)>0)
 	else:
-		def _add_artist_combo(self, step):
+		def _buildArtistCombo(self, step):
 			self.__debug('')
-				users = self.users
-				if step=='breakdown':
-					users = []
-					for i in range(1,40):
-						day = 'Day %i' % i
-						users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
+			users = self.users
+			if step=='breakdown':
+				users = []
+				for i in range(1,40):
+					day = 'Day %i' % i
+					users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
 
-				combo = widgets.ArtistCombo(self, users)
-				combo.ARTISTS = self.users
+			combo = widgets.ArtistCombo(self, users)
+			combo.ARTISTS = self.users
 
-				combo.setEnabled(len(users)>0)
-				combo.setMinimumWidth(70)
-				combo.setMaxVisibleItems(40)
-				combo.setFocusPolicy(Qt.NoFocus)
+			combo.setEnabled(len(users)>0)
+			combo.setMinimumWidth(60)
+			combo.setMaxVisibleItems(40)
+			combo.setFocusPolicy(Qt.NoFocus)
 
-				combo.signal_combo_changed.connect(
-					lambda *x: self.task_filters_changed.emit())
-				combo.signal_combo_changed.connect(
-					lambda thing: self._on_something_selected('artist', thing))
-				return combo
+			combo.signal_combo_changed.connect(
+				lambda *x: self.task_filters_changed.emit())
+			combo.signal_combo_changed.connect(
+				lambda thing: self._on_something_selected('artist', thing))
+			return combo
 
 
 	def _on_something_selected(self, what, thing):

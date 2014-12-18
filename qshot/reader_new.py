@@ -40,8 +40,10 @@ NO_VALUE = qshot.NO_VALUE
 FLUSH = False
 
 
-def add_master_version_to_shot(entities, step, inject=False):
+def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=None):
 	"""Called by find_shots"""
+	if inject_thumbnail is None:
+		inject_thumbnail = inject
 	if inject:
 		print 'reader argument: inject'
 	if not entities:
@@ -134,7 +136,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 			versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
-			
+
 			for shot_versions in versions_by_shot.values():
 				shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
 				if shot_versions:
@@ -179,10 +181,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 			if inject:
 				s['version_latest'] = versions[s['id']]
 				#s['_thumbnail'] = versions[s['id']]['_thumbnail']
-				if s['version_latest'] and 'thumbnail' in versions[s['id']]:
-					s['thumbnail'] = versions[s['id']]['thumbnail']
-				else:
-					s['thumbnail'] = {}
+				if inject_thumbnail:
+					if s['version_latest'] and 'thumbnail' in versions[s['id']]:
+						s['thumbnail'] = versions[s['id']]['thumbnail']
+					else:
+						s['thumbnail'] = {}
 		else:
 			s['version_latest'] = None
 			s['thumbnail'] = None
