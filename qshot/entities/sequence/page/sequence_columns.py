@@ -31,9 +31,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
-		#    qgrid.StatusColumn(gridConfig = gridConfig,
-		#                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
-		#                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
+		    qgrid.StatusColumn(gridConfig = gridConfig,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private= not CONFIG.NEW_STYLE_STATUSES),
 
 
 ##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
