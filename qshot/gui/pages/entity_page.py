@@ -272,7 +272,7 @@ class EntityPage(object):
 		self._built = False
 		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
 
-	def sourceDataX(self, grid=None):	
+	def sourceDataX(self, grid=None):
 		"""Used by 2.4 only"""
 		id_grid = id(self.ENTITY_LIST2)
 		id_page = id(self.GRID.ENTITY_LIST2)
@@ -883,9 +883,10 @@ class EntityPage(object):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-		     maintain_selection=True, _caller='EntityPage'):
+		     maintain_selection=True, _caller=''):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
+		_caller += 'EntityPage.load > '
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
@@ -1135,8 +1136,9 @@ class EntityPage(object):
 		return True
 
 
-	def _on_sidebar_filters_changed(self):
+	def _on_sidebar_filters_changed(self, caller=''):
 		self.__signal('')
+		caller += 'EntityPage._on_sidebar_filters_changed > '
 		filters = self.sidebar.get_filters()
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
@@ -1149,7 +1151,7 @@ class EntityPage(object):
 			else:
 				self.views().clear()
 		else:
-			self.load(filters=filters, _caller='_on_sidebar_filters_changed')
+			self.load(filters=filters, _caller=caller)
 
 
 	def _on_show_contextmenu(self, menu):

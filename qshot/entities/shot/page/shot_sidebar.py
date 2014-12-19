@@ -22,6 +22,7 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
@@ -386,12 +387,11 @@ class Box_FilterRows(sidebar_box2.Box):
 	def get_filters(self, ID=None, _log_it=True): # [x[1] for x in self.rows]
 		if _log_it:
 			self.__debug('')
-		from qshot.qt.qthelpers import getValue
 		values = {}
 		gui_values = {}
 		for datatype, code, x, y in self.rows:
 			widget = getattr(self, 'f_'+code)
-			value = getValue(widget, combo2=True)
+			value = qth.getValue(widget, combo2=True)
 			if value != '':
 				if value=='yes':
 					value = True
@@ -487,13 +487,12 @@ class Box_SolanShoot(Box_FilterRows):
 		if _log_it:
 			self.__debug('')
 		# The method in take_sidebar is better than this
-		from qshot.qt.qthelpers import getValue
 		values = {
-		    'sched_anim':   ['is', getValue(self.f_sched_anim)],
-		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
-		    'comp_week':    ['is', getValue(self.f_comp_week)],
-		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
-		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
+		    'sched_anim':   ['is', qth.getComboValue(self.f_sched_anim)],
+		    'shoot_week':   ['is', qth.getComboValue(self.f_shoot_week)],
+		    'comp_week':    ['is', qth.getComboValue(self.f_comp_week)],
+		    'sched_unit':   ['is', qth.getComboValue(self.f_sched_unit)],
+		    'sched_unit':   ['is', qth.getComboValue(self.f_sched_unit)],
 		}
 		entries = []
 		url = []
@@ -503,7 +502,7 @@ class Box_SolanShoot(Box_FilterRows):
 				entries.append([k, operator, value])
 				# url.append('%s:%s:%s' % (k, operator, value))
 		if 'qshot-dev' in __file__:
-			rotate = getValue(self.f_rotate)
+			rotate = qth.getComboValue(self.f_rotate)
 			if rotate!='':
 				entries.append(['rotate','is',rotate])
 
@@ -605,14 +604,13 @@ class Box_SolanMisc(Box_FilterRows):
 	def get_filters(self, ID=None, _log_it=True):
 		if _log_it:
 			self.__debug('')
-		from qshot.qt.qthelpers import getValue
 		values = {
-		    'location':     ['is',       getValue(self.f_location)],
-		    'sm_puppet':    ['contains', getValue(self.f_sm_puppet)],
-		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
-		    'sm_puppet_count':['is',     getValue(self.f_sm_puppet_count)],
-		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
-		    'tagstr':       ['contains',getValue(self.f_tagstr)]
+		    'location':     ['is',       qth.getComboValue(self.f_location)],
+		    'sm_puppet':    ['contains', qth.getComboValue(self.f_sm_puppet)],
+		    'sm_prop_anim': ['contains', qth.getComboValue(self.f_sm_prop_anim)],
+		    'sm_puppet_count':['is',     qth.getComboValue(self.f_sm_puppet_count)],
+		    'time_of_day':  ['is',       qth.getComboValue(self.f_time_of_day)],
+		    'tagstr':       ['contains', qth.getComboValue(self.f_tagstr)]
 		}
 
 		entries = []
@@ -624,7 +622,7 @@ class Box_SolanMisc(Box_FilterRows):
 				# url.append('%s:%s:%s' % (k, operator, value))
 
 		if hasattr(self, 'f_has_dialogue'):
-			dialogue = getValue(self.f_has_dialogue)
+			dialogue = qth.getValue(self.f_has_dialogue)
 			if dialogue=='?':
 				entries.append(['has_dialogue', 'is', None])
 				# url.append('has_dialogue:is:None')
@@ -635,15 +633,11 @@ class Box_SolanMisc(Box_FilterRows):
 				entries.append(['has_dialogue', 'is', False])
 				# url.append('has_dialogue:is:False')
 
-		if hasattr(self, 'f_NOT_PUPPET'):
-			if getValue(self.f_NOT_PUPPET):
-				entries.append(['sm_puppet', 'not_contains', getValue(self.f_NOT_PUPPET)])
-
 		import qshot.gui.pages.details_config as dconfig
 
 		searchText = self.textSearch.text()
 		if searchText:
-			name = getValue(self.textSearchCombo)
+			name = qth.getValue(self.textSearchCombo)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':

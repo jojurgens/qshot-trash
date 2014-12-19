@@ -237,6 +237,12 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.gui.scratch as scrath
 		scrath.set_url(self, **kwargs)
 
+	def keyPressEvent(self, event):
+		if event.key() == QtCore.Qt.Key_Meta:
+			print 'META'
+		if event.key() == QtCore.Qt.Key_Left:
+			print 'LEFT'
+		return super(QshotWindow, self).keyPressEvent(event)
 
 	def setupUi(self, parent):
 		self.__debug('')
@@ -368,7 +374,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_window_shown():
 			page = self.current_page()
 			if hasattr(page, '_initial_load'):
-				page._initial_load()
+				page._initial_load(caller='QshotWindow.show > ')
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
 		self.signal_window_shown.connect(on_window_shown)
