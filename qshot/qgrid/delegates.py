@@ -424,13 +424,13 @@ class _FilmStripMixin(BaseDelegate):
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
 		self._callllls += 1
-		#self.parent().model().layoutChanged.emit()
-		if self._callllls % 5 == 0:
-			self.parent().model().layoutChanged.emit()
-		else:
-			self.parent().repaint()
-			index = self.parent().model().index(row, column)
-			self.parent().model().dataChanged.emit(index, index)
+		self.parent().model().layoutChanged.emit()
+##		if self._callllls % 10 == 0:
+##			self.parent().model().layoutChanged.emit()
+##		else:
+##			self.parent().repaint()
+##			index = self.parent().model().index(row, column)
+##			self.parent().model().dataChanged.emit(index, index)
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
