@@ -40,8 +40,11 @@ if 1:
 	                 joinedload=None,
 	                 step='',
 	                 LOAD_ID=None,
-	                 limit=CONFIG.TASK_TOTAL):
+	                 limit=CONFIG.TASK_TOTAL,
+	                 caller=''):
 		tm = time.time()
+		caller += 'reader.GET_FUCKSHIT > '
+
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
 			'no_value break'
@@ -61,6 +64,7 @@ if 1:
 			result = find_shots(project = projectname,
 			                    joinedload = joinedload,
 			                    step = step,
+			                    called_from = caller,
 			                    **filters)
 		# TAKE
 		elif entity_type=='Take':
@@ -272,6 +276,7 @@ def find_shots(conditions = None,
                joinedload = qshot.NO_VALUE_WHY,
                fancyfilters = qshot.NO_VALUE_WHY,
                include_ids = None,
+               called_from = '',
                **kwargs):
 	kwargs.update(locals())
 	kwargs.pop('kwargs')

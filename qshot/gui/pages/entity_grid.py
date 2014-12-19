@@ -117,7 +117,8 @@ class Grid(object):
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		#print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		_caller += 'Grid.load > '
+
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -161,7 +162,8 @@ class Grid(object):
 				#self.CONTROLLER.clear()
 				return
 			self._load_progressively(self.page_type, filters,
-			                         emit_selection_changed=emit_selection_changed)
+			                         emit_selection_changed=emit_selection_changed,
+			                         caller=_caller)
 		elif self.page_type == 'Asset':
 			self._load_progressively(self.page_type, filters,
 			                         emit_selection_changed=emit_selection_changed)
@@ -198,7 +200,7 @@ class Grid(object):
 			                       % (len(entity_list2), self.page_type.lower()), tm)
 
 
-	def _load_progressively(self, entity_type, filters, emit_selection_changed=False):
+	def _load_progressively(self, entity_type, filters, emit_selection_changed=False, caller=''):
 		self.__debug("LOAD PROGRESSIVE")
 ##		print '\n','*'*80
 ##		print '_load_progressively', entity_type
@@ -207,8 +209,10 @@ class Grid(object):
 		time_load = 0
 		time_build = 0
 		shot = 1
+		caller += 'Grid._load_progressively > '
 # get shots
-		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY)
+		entity_list = self.GET_FUCKSHIT(filters,
+		                                joinedload=qshot.NO_VALUE_WHY, caller=caller)
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
 			    '202: fetched %i {0}s'.format(entity_type.lower())
@@ -334,7 +338,7 @@ class Grid(object):
 ##		return time_load
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL):
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, caller=''):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
@@ -354,7 +358,8 @@ class Grid(object):
 		                                  joinedload,
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
 		                                  LOAD_ID = self.LOAD_ID,
-		                                  limit = limit)
+		                                  limit = limit,
+		                                  caller=caller)
 
 
 	"""Dont make new load_id when just reloading""" # ???

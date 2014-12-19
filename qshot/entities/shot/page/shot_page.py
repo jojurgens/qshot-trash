@@ -50,8 +50,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
-	def _on_sidebar_filters_changed(self):
+	def _on_sidebar_filters_changed(self, caller=''):
 		self.__debug('')
+		caller += 'shot.Page._on_sidebar_filters_changed > '
 		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong.
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
@@ -62,7 +63,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self._is_loading = False
 		QtCore.QTimer.singleShot(1000, self_loading_false)
 
-		super(Page, self)._on_sidebar_filters_changed()
+		super(Page, self)._on_sidebar_filters_changed(caller)
 		self._is_loading = False
 
 	def __build(): pass
@@ -94,8 +95,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
 
 
-	def _initial_load(self):
+	def _initial_load(self, caller=''):
 		self.__debug('')
+		caller += 'Page._initial_load > '
 
 ##		if not self.sidebar.boxes: # delayed load
 ##			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
@@ -108,11 +110,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
 			if len(seqs) < 15:
 				box.select_all(blockSignals=True)
-				self.load(_caller='_auto_load')
+				self.load(_caller=caller)
 			elif seqs:
 				if not hasattr(box.content, '_shit_has_been_selected_hack'):
 					box.content.select_items([seqs[0]['code']])
-				self.load(_caller='_auto_load')
+				self.load(_caller=caller)
 
 	#---------------------------------------------------------------------------
 

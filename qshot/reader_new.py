@@ -297,9 +297,10 @@ def find_shots(conditions = None,
 	if not joinedload or joinedload==qshot.NO_VALUE:
 		joinedload = []
 
-	if 'seqnames' in kwargs:
-		print 'Deprecated argument: seqnames' # breakpoint
-	sequences = sequences or kwargs.pop('seqnames', [])
+	assert 'seqnames' not in kwargs
+	if sequences:
+		assert isinstance(sequences, list)
+		assert 'id' in sequences[0]
 
 	args = dict(conditions = conditions,
 	            fancyfilters = fancyfilters,
@@ -308,7 +309,7 @@ def find_shots(conditions = None,
 	            sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
-	            called_from = 'reader',
+	            called_from = kwargs['called_from'],
 	            joinedload = joinedload)
 
 	# do query
