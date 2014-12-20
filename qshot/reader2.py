@@ -81,10 +81,7 @@ if 1:
 
 		# TASK
 		elif entity_type=='Task':
-			if CONFIG.LOAD_SETTINGS['tasks']:
 				result = find_tasks_new(filters, limit)
-			else:
-				result = find_tasks_old(filters)
 
 		# ASSETFILE
 		elif entity_type=='Assetfile':
@@ -413,17 +410,6 @@ class QueryResult(UserList):
 
 		self.__dict__ = result
 
-
-def find_tasks_old(filters):
-	import qshot.api.task as api_task
-	filters = {
-	    'conditions': filters['conditions'],
-	    'dates': filters.get('dates'),
-	    'text_search': filters.get('text_search')
-	}
-	query = api_task.find(caller='Main Grid.load',  **filters)
-	result = query.extract()
-	return result
 
 
 if __name__=='__main__':
