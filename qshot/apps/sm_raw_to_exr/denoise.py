@@ -110,7 +110,7 @@ def submit_denoise(take, paths, exposure=1):
 	            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
 	            'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
 	            'NUKE_DISABLE_NODES': '',
-	            'FOUNDRY_LICENSE_FILE': '\\\\qlicense\\license\\foundry_client.lic',
+	            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic',
 		    }
 		}
 

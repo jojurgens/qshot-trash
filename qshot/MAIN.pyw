@@ -65,7 +65,8 @@ def main(no_chrome=True, dark=True):
 
 
 if __name__=='__main__':
-	try:
-		qshot.gui.main._run_with_rollbar()
-	except:
-		main()
+	##	try:
+	##		qshot.gui.main._run_with_rollbar()
+	##	except:
+	##		# satan
+	main()
