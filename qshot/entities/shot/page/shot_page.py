@@ -97,7 +97,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _initial_load(self, caller=''):
 		self.__debug('')
-		caller += 'Page._initial_load > '
+		caller += 'ShotPage._initial_load > '
 
 ##		if not self.sidebar.boxes: # delayed load
 ##			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
@@ -114,7 +114,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			elif seqs:
 				if not hasattr(box.content, '_shit_has_been_selected_hack'):
 					box.content.select_items([seqs[0]['code']])
-				self.load(_caller=caller)
+				self.load(_caller=caller,
+				          LOAD_ID='ShotPage._initial_load-#9685-%i' % time.time())
 
 	#---------------------------------------------------------------------------
 

@@ -883,7 +883,8 @@ class EntityPage(object):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-		     maintain_selection=True, _caller=''):
+		     #maintain_selection=True,
+	         _caller='', LOAD_ID=None):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
 		_caller += 'EntityPage.load > '
@@ -896,6 +897,7 @@ class EntityPage(object):
 		               clear=clear,
 		               force=force,
 		               inject=inject,
+		               LOAD_ID=LOAD_ID,
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
@@ -1460,10 +1462,13 @@ class EntityPage(object):
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
+					  LOAD_ID='EntityPage._initial_load-#78851-%i' % time.time(),
 			          _caller='_initial_load()')
 
 		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_initial_load()')
+			self.load(None,
+					  LOAD_ID='EntityPage._initial_load-#9685-%i' % time.time(),
+			          _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 

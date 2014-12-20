@@ -1,7 +1,7 @@
 from qshot import Path
 import datetime
 from qshot.api.find import fancyfind
-import qshot.reader2 as read
+import qshot.reader_new as read3
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.gui.thumbnail.thumbnail as thumbnail
 
@@ -14,7 +14,7 @@ def go_baby(projectname):
 		seq_thumbnail = seq.thumbnail
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13]
-		read.add_master_version_to_shot(seq.shots, 'date',
+		read3.add_master_version_to_shot(seq.shots, 'date',
 			                            inject=True, inject_thumbnail=False)
 		shot_thumbnails = []
 		for s in seq.shots:
