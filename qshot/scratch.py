@@ -534,7 +534,7 @@ def StatusCell_set_data(self):
 ##				self._icons[status[0].code] = QtGui.QPixmap(img)
 ##				self.pixmap = self._icons[status[0].code]
 
-RELOAD_STATUS_PAINT = False
+RELOAD_STATUS_PAINT = True
 def StatusDelegate__paint(self, painter, option, index, data):
 	data = data or index.internalPointer().itemData[index.column()]
 
@@ -548,12 +548,14 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	DRAW_CENTERED = True
 
 	# todo; Statuses on  Solan1 takes
-	if QCONFIG.NEW_STYLE_STATUSES\
-	   and data.value \
-	   and self.columnSingle.progressBar\
-	   and not isinstance(data.value, basestring)\
-	   and data.value.code not in ('rej', 'omt','hld'):
-		draw_progress_bar(painter, data, x, y+16, w, 2)
+	if QCONFIG.NEW_STYLE_STATUSES:
+		if data.value_display \
+		   and self.columnSingle.progressBar\
+		   and not isinstance(data.value, basestring)\
+		   and data.value.code not in ('rej', 'omt','hld'):
+			draw_progress_bar(painter, data, x, y+16, w, 2)
+		else:
+			return
 
 	fontColor = QtGui.QColor(*COLORS['text'][1])
 	painter.setPen(fontColor.toRgb())

@@ -94,7 +94,7 @@ if 1:
 			                    RECT.width()-20, RECT.height()-20)
 
 		if index:
-			cell, rowSourceData, filmstrip, thumbnail = _getData(index)
+			item, cell, rowSourceData, filmstrip, thumbnail = _getData(index)
 			entity_type = rowSourceData.get('entity_type')
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 
@@ -271,7 +271,9 @@ if 1:
 			   and QCONFIG.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
-				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, RECT)
+				qshot.scratch.draw_progress_bar(painter,
+				                                item.get('status'),
+				                                x, y, w, -1, RECT)
 		painter.restore()
 
 		if index:
@@ -311,7 +313,7 @@ if 1:
 
 		if TIMING:
 			TIMING['index>item>data'] += time.time()-tm
-		return cell, rowSourceData, filmstrip, thumbnail
+		return item, cell, rowSourceData, filmstrip, thumbnail
 
 
 
