@@ -230,7 +230,7 @@ def _find(conditions = None,  # args to queryset
 	if ENTITY_TYPE=='Shot' and master_versions:
 		assert isinstance(master_versions, basestring)
 		shots = q.all()
-		add_master_version_to_shot(shots, master_versions, inject=True)
+		add_master_version_to_shot_DEPRECATED(shots, master_versions, inject=True)
 		if extract:
 			return [s.extract() for s in shots]
 		return shots
@@ -243,7 +243,7 @@ def _find(conditions = None,  # args to queryset
 		return queryset.all()
 
 
-def add_master_version_to_shot(shots, step, inject=False):
+def add_master_version_to_shot_DEPRECATED(shots, step, inject=False):
 	import qshot.api.version as api_version
 	tm = time.time()
 	ids = [s['id'] for s in shots]
