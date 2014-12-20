@@ -28,6 +28,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import time
 import qshot
+import qshot.api.find as api_find
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -75,36 +76,27 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
 
-	fancyfind_args = {}
-	if 1:#CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
-# new way
-		import qshot.api.find as api_find
-		fancyfind_args['shot_id'] = ids
-		if entities[0]['projectname'] != 'kongsberg_uae':
-			fancyfind_args['master'] = True
+	fancyfind_args = {'shot_id': ids}
+	if entities[0]['projectname'] != 'kongsberg_uae': # qvisten hack
+		fancyfind_args['master'] = True
 
-		if step not in ('date','status','step'):
-			fancyfind_args['step'] = step
+	if step not in ('date','status','step'):
+		fancyfind_args['step'] = step
 
-		tm = time.time()
-		fancyquery = api_find.fancyfind('Version',  **fancyfind_args)
-		fancyquery.execute()
-		tm_all = time.time()-tm
+	#__speedtest_debug_version_query(fancyfind_args)
 
-		tm = time.time()
-		column_names = ['Version.id',
-	                    'Version.shot_id',
-##	                    'Version.project_id',
-	                    'Version.code',
-	                    'Version.step',
-	                    'Version.status',
-	                    'Version.newest',
-	                    'Version.oldest',
-	                    'Version._thumbnail',
-	                    'Version.missing_frameranges',
-	                    'Version.size',
-	                    'Version.length',
-# these are needed by tooltip; fetched when needed by version.summary.get_tooltip()
+	column_names = ['Version.id',
+	                'Version.shot_id',
+	                'Version.code',
+	                'Version.step',
+	                'Version.status',
+	                'Version.newest',
+	                'Version.oldest',
+	                'Version._thumbnail',
+	                'Version.missing_frameranges',
+	                'Version.size',
+	                'Version.length',
+# these are needed by tooltip; will be fetched when needed by version.summary.get_tooltip()
 ##	                    'Version._filetypes',
 ##	                    'Version.path_root',
 ##	                    'Version.path_base',
@@ -113,17 +105,11 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 ##		                'Version.source_in',
 ##		                'Version.source_out',
 ##		                'Version.rotate'
-		                ]
-		# build the query
-		fancyquery = api_find.fancyfind('Version',
-		                                column_names = column_names,
-		                                **fancyfind_args)
-		#fancyquery.execute() OH MY GODD
-
-		# execute the query
-		tm = time.time()
-		versions = fancyquery.execute('versions')
-		tm_fancy =  time.time()-tm
+	                ]
+	result = api_find.fancyfind('Version',
+	                            column_names = column_names,
+	                            **fancyfind_args)
+	versions = result.execute(whats_this='add_master_version_to_shot')
 
 	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
 		_assert_add_master_version(ids, entities, step, versions)
@@ -150,7 +136,7 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 				for v in shot_versions:
 					# no step, or steps we dont really want. Put them at end of list, so they're
 					# only played if nothing else exists
-					if v['step'] in (None,'', 'vfx'): # WHAAAAT, sim or vfx
+					if v['step'] in (None,'', 'vfx'):
 						by_step.append((-1, v['step'], v['newest'], v))
 					else:
 						if not STEPS3['Shot'].get(v['step']):
@@ -194,6 +180,54 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 	if all([x is None for x in versions_by_shot_id.values()]):
 		versions # bug 38721
 	return versions
+
+def __speedtest_debug_version_query(fancyfind_args):
+	column_names = ['Version.id',
+	                    'Version.shot_id',
+	                    'Version.code',
+	                    'Version.step',
+	                    'Version.status',
+	                    'Version.newest',
+	                    'Version.oldest',
+	                    'Version._thumbnail',
+	                    'Version.missing_frameranges',
+	                    'Version.size',
+	                    'Version.length'
+	                ]
+
+	# test same with specified column names
+	fancyquery2 = api_find.fancyfind('Version',
+	                                column_names = column_names,
+	                                **fancyfind_args)
+	tm_columns = time.time()
+	versions = fancyquery2.execute(whats_this='add_master_version_to_shot')
+	tm_columns =  time.time()-tm_columns
+
+
+	# test same with specified column names
+	fancyquery4 = api_find.fancyfind('Version',
+	                                column_names = ['Version.shot_id','Version._thumbnail'],
+	                                **fancyfind_args)
+	tm_two = time.time()
+	versions = fancyquery4.execute('versions')
+	tm_two =  time.time()-tm_two
+
+	tm_all1 = time.time()
+	fancyquery = api_find.fancyfind('Version',  **fancyfind_args)
+	fancyquery.execute(whats_this='add_master_version_to_shot')
+	tm_all1 = time.time()-tm_all1
+
+	tm_all2 = time.time()
+	fancyquery = api_find.fancyfind('Version',  **fancyfind_args)
+	fancyquery.execute(whats_this='add_master_version_to_shot')
+	tm_all2 = time.time()-tm_all2
+
+	versions = fancyquery.data
+
+	print 'VERSION QUERY columns/two, all 1/2: %s/%s, %s/%s' \
+          % (round(tm_columns, 4), round(tm_two, 4),
+             round(tm_all1, 4), round(tm_all2, 4))
+
 
 def _assert_add_master_version(ids, entities, step, versions_new):
 	# old way
@@ -288,6 +322,8 @@ def find_shots(conditions = None,
                joinedload = qshot.NO_VALUE_WHY,
                fancyfilters = qshot.NO_VALUE_WHY,
                include_ids = None,
+               caller = '',
+               #LOAD_ID = None,
                **kwargs):
 	tm = time.time()
 	if FLUSH:
@@ -317,20 +353,20 @@ def find_shots(conditions = None,
 	shotdata = shots_query.execute('shots')
 
 	if CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:
-		# new style assert that Using Query and fancyfind are the same
-		_assert_find_shots(args, api_query, shotdata)
+		_assert_find_shots(args, api_query, shotdata) # debug
 
 	for data in shotdata:
 		data.update({
-		    'hello': 'edkw30wm',
-		    'versions': 'deferred_load',
-		    'version_latest': 'deferred_load',
-		    'tasks': 'deferred_load',
+		    'hello':     'reader_new.find_shots(92921)',
+		    'tasks':     'deferred_load',
+		    'versions':  'deferred_load',
+		    'thumbnail': 'deferred',
+		    'version_latest': 'deferred_load'
 		})
-##		if data['projectname']!='kongsberg_uae': PROJECTCONFIG.status_thumbnails
-		data['thumbnail'] = 'deferred'
+
 		try:
 			if sequences:
+				# huh?
 				if ('solan' not in project or project=='solan2')\
 			       or sequences[0]['code']=='q349.8':
 					data['_thumbnail'] = 'deferred'
@@ -348,7 +384,9 @@ def find_shots(conditions = None,
 
 	return shotdata
 
+
 def _assert_find_shots(args, api_query, shotdata_new):
+	# new style assert that Using Query and fancyfind are the same
 	query2 = api_query.QuerySet('Shot', **args)
 	shots = query2.all()
 	shotdata_old = [s.extract(extract_thumbnails=False) for s in shots]
