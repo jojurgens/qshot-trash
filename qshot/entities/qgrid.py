@@ -175,7 +175,6 @@ class StatusCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 	_lazy = True
 
-
 	def set_data(self):
 		tm = time.time()
 

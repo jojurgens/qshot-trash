@@ -43,7 +43,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-		     maintain_selection=True, _caller='MyTasks-page'):
+		     maintain_selection=True, _caller='MyTasks-page', **kwargs):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		filters = filters or self.get_filters()
 
@@ -51,7 +51,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		               clear=clear,
 		               force=force,
 		               inject=inject,
-		               _caller=_caller)
+		               _caller=_caller,
+		               **kwargs)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 

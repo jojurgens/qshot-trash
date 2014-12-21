@@ -401,10 +401,12 @@ class PixmapThread(QtCore.QThread):
 							else:
 								self.LOADED[key] = pathTemplate
 
-
-					time.sleep(0.01)
+					time.sleep(0.001)
 			else:
-				time.sleep(0.1)
+				try:
+					time.sleep(0.1)
+				except Exception as err:
+					print 'WHAT TEH SHITFUCK', repr(err)
 
 
 class _FilmStripMixin(BaseDelegate):

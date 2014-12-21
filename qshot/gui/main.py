@@ -377,7 +377,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_window_shown():
 			page = self.current_page()
 			if hasattr(page, '_initial_load'):
-				page._initial_load(caller='QshotWindow.show > ')
+				page._initial_load()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
 		self.signal_window_shown.connect(on_window_shown)

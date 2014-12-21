@@ -302,24 +302,23 @@ if 1:
 
 		self.paintBackground(painter, option, index)
 
-		if CONFIG.IS_DEV:
-			has_data = False
-			for k in ('duration_str', 'start_date', 'due_date',
-					  'usernames', 'status', 'worked'):
-				if task[k]:
-					has_data = True
-					break
-
-			if not has_data:
-				painter.setPen(QtGui.QColor(122,122,1).toRgb())
-				painter.drawText(r.x() + 5,
-								 r.y() + 2,
-								 r.width() - 30,
-								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 str(data['value']['id']))
-				return
-
+##		if CONFIG.IS_DEV:
+##			has_data = False
+##			for k in ('duration_str', 'start_date', 'due_date',
+##					  'usernames', 'status', 'worked'):
+##				if task[k]:
+##					has_data = True
+##					break
+##
+##			if not has_data:
+##				painter.setPen(QtGui.QColor(122,122,1).toRgb())
+##				painter.drawText(r.x() + 5,
+##								 r.y() + 2,
+##								 r.width() - 30,
+##								 r.height() - 2,
+##								 Qt.AlignLeft | Qt.AlignTop,
+##								 str(data['value']['id']))
+##				return
 
 		#painter.save()
 		due = task.get('due_date')

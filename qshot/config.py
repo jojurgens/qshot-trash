@@ -129,6 +129,7 @@ LOAD_SETTINGS = {
     'defer_thumbs': False,
     'defer_paint': 500,
     'extract_thumbs': 0,
+    'tasks': True,
     'task_thumbnails': {
         'defer': 'all'
         }
