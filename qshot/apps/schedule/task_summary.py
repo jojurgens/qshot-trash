@@ -109,16 +109,20 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
                 <tr><td style="width: 66px" align=right>{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
                 <tr><td style="width: 66px" align=right>{f}Artist: {/f}</td><td> {usernames}</td></tr>
     """ % (_get_step_icon(task['step'], webpage), task['code'])
+	if task.get('asset_id') :
+		# no fancy Tripletex summary stuff on assets
+		return html
+
 	entry = data['metadata']
 	if entry and not isinstance(entry, list):
 		# additional scheduling data - only on some shits
 		entry = entry.copy()
-		entry.update(delegates_scratch.TAGS)
 
 		entry['worked']      = task['worked']
-		entry['actual_days'] = len(entry['days'])
 		entry['start']       = pretty_datex(entry['days'][0]['date'])
 		entry['end']         = pretty_datex(entry['days'][-1]['date'])
+		entry['actual_days'] = len(entry['days'])
+		entry.update(delegates_scratch.TAGS)
 
 		html += ("""
 		        <tr>{tdr}{f}Days:        {/f}</td><td> {worked}      </td></tr>
