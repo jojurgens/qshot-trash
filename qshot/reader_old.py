@@ -293,3 +293,105 @@ def find_shots(conditions = None,
 	#print '   shot query done', round(time.time()-tm, 4)
 	return entities
 
+
+
+def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
+	"""Used by task page"""
+	import qshot.api.task as api_task
+	import qshot.sql.base as base
+
+	filters = {'conditions': filters['conditions'],
+	           'dates':       filters.get('dates'),
+	           'text_search': filters.get('text_search')}
+	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)
+
+	tm = time.time()
+	if CONFIG.TASK_TOTAL:
+		count = query.query.count()
+##		limit = 0
+##		print 'COUNT %i %s' % (count, round(time.time()-tm, 3))
+##		if count > CONFIG.TASK_TOTAL:
+##			limit = CONFIG.TASK_TOTAL
+##		if limit:
+		if limit:
+			query.query = query.query.limit(limit)
+
+	statement = query.format_query()
+
+	import qshot.sql.helpers as sqh
+	raw_result = sqh.execute(statement)
+	#print 'RAW QUERY', round(time.time()-tm, 3)
+
+	tm = time.time()
+
+	import datetime
+	from qshot import Path
+	for record in raw_result:
+		record['entity_type'] = 'Task'
+		if not record['project_id'] or \
+		   (not record['shot_id'] and not not record['shot_id']):
+			# Orphan task! These are old leftovers from Shotgun
+			print 'Error: Task %s has no project and/or shot/asset' % record
+			continue
+		else:
+			projects = api_project.ProjectCache().get_project(record['project_id'])
+			record['project'] = projects
+
+		if record['link_type'] == 'Shot':
+			record['linked_entity'] = {'entity_type': 'Shot', 'id': record['shot_id']}
+		else:
+			record['linked_entity'] = {'entity_type': 'Asset', 'id': record['asset_id']}
+
+		for k,v in record.items():
+			kk = k[1:]
+			if kk == 'thumbnail':
+				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
+				if CONFIG.LOAD_SETTINGS['tasks']\
+				   and (defer == 'all' or defer <= len(raw_result)):
+					record[kk] = 'deferred'
+				else:
+					record[kk] = base.extract_thumbnail(v)
+			else:
+				if k.startswith('_'):
+					if v:
+						try:
+							record[kk] = eval(v)
+						except:
+							try:
+								record[kk] = v.split(',')
+							except:
+								record[kk] = None
+					else:
+						record[kk] = None
+	print 'RAW extract', round(time.time()-tm, 3)
+
+	tm = time.time()
+
+	statement = statement.split('\nFROM ')[1]
+
+##	if CONFIG.debug['show_request_as_tooltip']:
+##		import pprint
+##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
+##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
+
+	if CONFIG.TASK_TOTAL:
+		result = QueryResult({
+		    'api_version': 1,
+		    'query':      query,
+		    'load_id':    None, #return_settings['load_id'],
+		    'datatype':   'dict',
+		    'records':    None,
+		    'data':       raw_result,
+		    'count':      len(raw_result),
+		    'total_count':count,
+		    'limit':      limit,
+		    'offset':     0,
+		    'args':       None,
+		    'time':       None,
+		    'start_date': None,#query_start_date,
+		    'end_date':   None,#_dt.datetime.now(),
+		    'statement': statement
+		})
+		return result
+	else:
+		return raw_result

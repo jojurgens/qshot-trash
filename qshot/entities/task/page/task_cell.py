@@ -391,7 +391,7 @@ class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
 		data = index.internalPointer().itemData[index.column()]
-		note_count = data._rowSourceData['note_count']
+		note_count = data._rowSourceData['note_count'] # task.lazy: .get('note_count')
 		if note_count:
 			if note_count['open']:
 				if note_count['open_todo']:
@@ -407,7 +407,7 @@ class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
 		data = index.internalPointer().itemData[index.column()]
-		note_count = data._rowSourceData['note_count']
+		note_count = data._rowSourceData['note_count'] # task.lazy: .get('note_count')
 		if note_count:
 			if note_count['open']:
 				if note_count['open_todo']:

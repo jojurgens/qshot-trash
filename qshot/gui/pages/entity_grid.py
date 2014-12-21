@@ -191,8 +191,6 @@ class Grid(object):
 				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
 			if entity_list2 == 'FUCK OFF':
 				return
-			if 'QueryResult' in str(type(entity_list2)):
-				entity_list2 = entity_list2.data
 
 			tm, xx = self._print_timing('Grid.load: fetched %i %ss'
 						                % (len(entity_list2), self.page_type.lower()), tm)

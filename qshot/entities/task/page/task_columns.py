@@ -121,7 +121,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 
-			('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
+			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
 			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]

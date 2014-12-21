@@ -96,7 +96,8 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 	                'Version.missing_frameranges',
 	                'Version.size',
 	                'Version.length',
-# these are needed by tooltip; will be fetched when needed by version.summary.get_tooltip()
+# these are needed by tooltip and Rv playback; will be fetched when needed by
+# version.summary.get_tooltip() and whatever plaything
 ##	                    'Version._filetypes',
 ##	                    'Version.path_root',
 ##	                    'Version.path_base',
@@ -118,7 +119,6 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 	if step in ('date','step'):#'status',
 		versions_by_shot = dict((v['shot_id'], []) for v in versions)
 		for v in versions:
-			#if v['step']!='vfx': # hey, we not including vfx at all?
 			versions_by_shot[v['shot_id']].append(v)
 		if step == 'date':
 			versions = []
@@ -153,7 +153,6 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
 		versions = [v.extract(extract_thumbnails=False) for v in versions]
 
-	tm = time.time()
 	import qshot.entities.version.summary as summary
 	versions = map(summary.get_version_summary2, versions)
 
@@ -396,12 +395,128 @@ def _assert_find_shots(args, api_query, shotdata_new):
 	assert sorted(old_dict.keys()) == sorted(new_dict.keys())
 
 
-if __name__=='__main__':
-	shots1 = find_shots(sequences=[{'id': 2347}])
-	shots2 = find_shots(conditions={'conditions': [
-	                                   {'conditions': [['shoot_week', 'is', u'8']],
-	                                    'operator': 'all',
-	                                    'uid': 1414459566,
-	                                    'what': 'shot_solan_filters'}],
-	                    'operator': 'all'})
-	shots1
+def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
+	"""Used by task page"""
+	import qshot.api.task as api_task
+	import qshot.api.find as api_find
+	import qshot.sql.base as base
+	import qshot.api.project as api_project
+
+	filters = {'conditions': filters['conditions'],
+	           'dates':       filters.get('dates'),
+	           'text_search': filters.get('text_search')}
+	T = m.Task
+	tm_col = time.time()
+	result = api_find.fancyfind('Task',
+	                            columns=[T.id, T.code, T.step, T.status,  T.link_type],
+	                            caller='Main Grid.load',
+	                            **filters)
+	#result._queryset.query = result._queryset.query.limit(limit)
+	result.execute()
+	tm_col = round(time.time()-tm_col, 3)
+
+	tm_all = time.time()
+	result2 = api_find.fancyfind('Task',
+	                            caller='Main Grid.load',
+	                            **filters)
+	#result2._queryset.query = result._queryset.query.limit(limit)
+	result2.execute()
+	tm_all = round(time.time()-tm_all, 3)
+
+	print '\nTASK all/cols: %s/%s' % (tm_all,tm_col)
+
+
+	#for d in result.
+
+##	tm = time.time()
+##	#if CONFIG.TASK_TOTAL:
+##	#count = query.query.count()
+##	limit = 0
+##	#print 'COUNT %i %s' % (count, round(time.time()-tm, 3))
+##	if limit and query.count > CONFIG.TASK_TOTAL:
+##		limit = CONFIG.TASK_TOTAL
+##	#if limit:
+##	if limit:
+##		query.query = query.query.limit(limit)
+
+##	statement = query.format_query()
+##
+##	import qshot.sql.helpers as sqh
+	#print 'RAW QUERY', round(time.time()-tm, 3)
+
+	tm = time.time()
+
+	import datetime
+	from qshot import Path
+	for record in result._raw:
+		record['entity_type'] = 'Task'
+####		if not record['project_id'] or \
+####		   (not record['shot_id'] and not not record['shot_id']):
+####			# Orphan task! These are old leftovers from Shotgun
+####			print 'Error: Task %s has no project and/or shot/asset' % record
+####			continue
+####		else:
+##		projects = api_project.ProjectCache().get_project(record['project_id'])
+##		record['project'] = projects
+##
+####		if record['link_type'] == 'Shot':
+####			record['linked_entity'] = {'entity_type': 'Shot', 'id': record['shot_id']}
+####		else:
+####			record['linked_entity'] = {'entity_type': 'Asset', 'id': record['asset_id']}
+##
+##		for k,v in record.items():
+##			kk = k[1:]
+##			if kk == 'thumbnail':
+##				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
+##				if CONFIG.LOAD_SETTINGS['tasks']\
+##				   and (defer == 'all' or defer <= len(raw_result)):
+##					record[kk] = 'deferred'
+##				else:
+##					record[kk] = base.extract_thumbnail(v)
+##			else:
+##				if k.startswith('_'):
+##					if v:
+##						try:
+##							record[kk] = eval(v)
+##						except:
+##							try:
+##								record[kk] = v.split(',')
+##							except:
+##								record[kk] = None
+##					else:
+##						record[kk] = None
+	print 'RAW extract', round(time.time()-tm, 3)
+
+	result.total_count = result.count
+	return result
+
+##	tm = time.time()
+##
+##	statement = statement.split('\nFROM ')[1]
+
+##	if CONFIG.debug['show_request_as_tooltip']:
+##		import pprint
+##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
+##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
+
+##	if CONFIG.TASK_TOTAL:
+##		result = QueryResult({
+##		    'api_version': 1,
+##		    'query':      query,
+##		    'load_id':    None, #return_settings['load_id'],
+##		    'datatype':   'dict',
+##		    'records':    None,
+##		    'data':       raw_result,
+##		    'count':      len(raw_result),
+##		    'total_count':count,
+##		    'limit':      limit,
+##		    'offset':     0,
+##		    'args':       None,
+##		    'time':       None,
+##		    'start_date': None,#query_start_date,
+##		    'end_date':   None,#_dt.datetime.now(),
+##		    'statement': statement
+##		})
+	return raw_result
+##	else:
+##		return raw_result

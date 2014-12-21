@@ -315,7 +315,7 @@ class QueryResult2(object):
 		self._data = None
 		self._records = None
 		self._raw = None
-		self.count = int(queryset.query.count())
+		self._count = None
 
 	def __getitem__(self, key):
 		if key == 'data':
@@ -332,9 +332,22 @@ class QueryResult2(object):
 	def __iter__(self):
 		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
+	def __len__(self):
+		if not self._count:
+			self._count = int(self._queryset.query.count())
+		return self._count
+
+	@property
+	def count(self):
+		return len(self)
+##		# temp hack
+##		return len(self.data)
+
 	@property
 	def data(self):
 		if not self._data:
+			if self._raw:
+				print 'WARNING: Already fetched raw data'
 			self._data = self._get_data()
 		return self._data
 

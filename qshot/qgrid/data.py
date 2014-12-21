@@ -317,7 +317,13 @@ class DisplayData(QtCore.QObject):
 ##		self.__debug('DisplayData > setRowData')
 ##		if qshotConfig.TASK_TOTAL:
 		self.rows = []
-		for i, row in enumerate(self.sourceData):
+
+		if isinstance(self.sourceData, list):
+			sourceData = self.sourceData
+		else:
+			sourceData = self.sourceData._raw # api.QueryResult - Task only now
+
+		for i, row in enumerate(sourceData):
 			if self.DIE:
 				return
 			self.rows.append(self.setRowData(i, row))

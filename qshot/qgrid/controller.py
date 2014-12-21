@@ -458,7 +458,7 @@ class Controller(QtCore.QObject):
 
 ##		self.signal_dataLoaded.emit(data)
 		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
-			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData().data)
+			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
 		else:
 			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
 
