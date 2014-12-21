@@ -3,8 +3,11 @@ import qshot.ui.icons.qrc
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates_scratch as delegates_scratch
 from qshot.config_tasks import STATUSES, STEPS3
+import qshot.reader2 as read
 
 def task_summary(task, webpage=False):
+	if '_metadata' not in task:
+		task.update(read._fetch_more_taskdata(task['id']))
 	if 'metadata' not in task:
 		if task['_metadata']:
 			task['metadata'] = eval(task['_metadata']) # security risk, woohoo

@@ -80,10 +80,10 @@ if 1:
 				filters = {}
 			if entity_type=='Scene':
 				joinedload = ['tasks']
-				queryset = api_query.QuerySet(entity_type,
-				                              project = projectname,
-				                              joinedload = joinedload,
-				                              **filters)
+			queryset = api_query.QuerySet(entity_type,
+		                                  project = projectname,
+		                                  joinedload = joinedload,
+		                                  **filters)
 
 			records = queryset.query.all()
 			result = [e.extract() for e in records]
@@ -132,15 +132,29 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	ids = [s['id'] for s in entity_list]
 	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
-	# /*updated_by_str, updated_at */
-	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
-	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked, remaining '
+##	# /*updated_by_str, updated_at */
+##	query = ('SELECT id, projectname, step, status, usernames, {link_id_column}, _metadata, '
+##	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked, remaining '
+##	         'FROM `Task` '
+##	         'WHERE retired = 0 '
+##	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
+##	                                            link_id_column = link_id_column,
+##	                                            ids = ','.join(map(str, ids)))
+##	tm = time.time()
+##	tasks1 = sqh.execute(query)
+##	print 'TASK QUERY:', round(time.time()-tm, 3),
+
+	query = ('SELECT id, step, status, usernames, {link_id_column}, remaining, '
+	         '_note_count, bid_days, projectname '
 	         'FROM `Task` '
 	         'WHERE retired = 0 '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	                                            link_id_column = link_id_column,
 	                                            ids = ','.join(map(str, ids)))
+	tm = time.time()
 	tasks = sqh.execute(query)
+##	print round(time.time()-tm, 3)
+
 	tasks_by_id = {}
 	for t in tasks:
 		t['entity_type'] = 'Task'
@@ -158,6 +172,14 @@ def _fetch_linked_tasks(entity_type, entity_list):
 		tasks[e['id']] = tasks_by_id.get(e['id'], [])
 
 	return tasks
+
+def _fetch_more_taskdata(task_id):
+	query = ('SELECT code, _metadata, '
+	         'start_date, due_date, duration_str, duration, worked, remaining '
+	         'FROM `Task` WHERE id = %i ' % task_id)
+	return sqh.execute(query)[0]
+
+
 
 
 def count_notes(task_ids): # not in use
@@ -187,8 +209,8 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 	import qshot.sql.base as base
 
 	filters = {'conditions': filters['conditions'],
-	           'dates':       filters.get('dates'),
-	           'text_search': filters.get('text_search')}
+               'dates':       filters.get('dates'),
+               'text_search': filters.get('text_search')}
 	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)
 
 	tm = time.time()
