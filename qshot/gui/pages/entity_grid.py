@@ -191,6 +191,8 @@ class Grid(object):
 				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
 			if entity_list2 == 'FUCK OFF':
 				return
+			if 'QueryResult' in str(type(entity_list2)):
+				entity_list2 = entity_list2.data
 
 			tm, xx = self._print_timing('Grid.load: fetched %i %ss'
 						                % (len(entity_list2), self.page_type.lower()), tm)
@@ -885,7 +887,11 @@ class Grid(object):
 			row = rows_by_id[e['id']]
 			cell = rows_by_id[e['id']].get(key)
 
-			if row.values()[0]._rowSourceData is not e:
+			row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
+			if not row.values()[0] or isinstance(row.values()[0], basestring):
+				# todo 2.4 - why is row.values()[0] suddenly None on Asset page
+				print 'Asset 2.4 fuck'
+			if row_values[0]._rowSourceData is not e:
 				print 'data mismatch 3930'
 
 			if load_id and load_id != self.LOAD_ID:
