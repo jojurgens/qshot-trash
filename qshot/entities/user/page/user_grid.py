@@ -1,4 +1,6 @@
 import time
+import qshot
+import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.entity_grid
 
@@ -6,44 +8,38 @@ import qshot.gui.pages.entity_grid
 class Grid(qshot.gui.pages.entity_grid.Grid):
 
 	def GET_FUCKSHIT(self, filters, load_id=None, limit='NOT IMPLEMENTED'):
-		import qshot.sql.model as m
-		query = m.User.query().order_by(m.User.code)
-	##		if filters['active'] and filters['long_gone']:
-	##			query = query.filter(m.or_(m.User.active==True,
-	##			                           m.User.long_gone==True))
-	##		elif not filters['active'] and not filters['long_gone']:
-	##			query = query.filter(m.or_(m.User.active==True, m.User.long_gone==True))
-
+		import qshot.api.find as api_find
+		find = api_find.fancyfind('User')
 
 		if filters.get('conditions'):
 			# HACKY SCHMACKY
-			query = query.filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
+			find.add_filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
+			#query = query.filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
 
 		else:
-			if filters['search_text']:# and len(filters['search_text'])>2:
+			if filters.get('search_text'):# and len(filters['search_text'])>2:
 				clauses, text = [], filters['search_text'].replace('*', '%')
 				if len(text)<3:
 					for k in ('firstname', 'lastname'):
 						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
 				else:
 					clauses.append(m.User.name.like('%{0}%'.format(text)))
-				query = query.filter(m.or_(*clauses))
+				find.add_filter(m.or_(*clauses))
 
-			if filters['active']:
-				query = query.filter(m.User.active==True)
+			if filters.get('active'):
+				find.add_filter(m.User.active==True)
 			if filters.get('location'):
-				query = query.filter(m.User.location==filters['location'])
-			if not filters['long_gone']:
-				query = query.filter(m.User.long_gone==False)
+				find.add_filter(m.User.location==filters['location'])
+			if not filters.get('long_gone'):
+				find.add_filter(m.User.long_gone==False)
 
-		#sqh.print_query(query)
-		tm = time.time()
-		entities = query.all()
+		result = find.execute(True)
+		return find
 
-		#sqh.print_query(query)
-		#prinxt 'USER QUERY', time.time()-tm
-
-		tm = time.time()
-		entities = [e.extract() for e in entities]
-		#prinxt 'USER EXTRACT', time.time()-tm
-		return entities
+if __name__=='__main__':
+	gag = Grid()
+	gug = gag.GET_FUCKSHIT({'active': True,
+	                        'location': 'grini',
+	                        'long_gone': False,
+	                        'search_text': u'e'})
+	gag
