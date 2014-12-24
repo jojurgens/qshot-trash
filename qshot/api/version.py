@@ -1,7 +1,11 @@
+import time
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
-from qshot.api._base import m, sqh
+import qshot.sql.model as m
+from qshot.api._base import m, sqh, resolve
 import qshot.api.query as api_query
+import qshot.api.find as api_find
+import qshot.config as CONFIG
 
 def find(conditions = None,
          project = None,
@@ -28,6 +32,12 @@ def find(conditions = None,
 	#sequences = sequences or kwargs.pop('seqnames', [])
 	if ARGS['project']=='HACK SHIT':
 		ARGS['project'] = None
+	else:
+		if isinstance(project, (int,long)):
+			project_id = project
+		else:
+			project = resolve('Project', project)
+			project_id = project.id
 
 	queryset = api_query.QuerySet('Version',
 	                              called_from = 'api.version.find',
@@ -44,13 +54,35 @@ def find(conditions = None,
 
 		# This is just way too hacky and makes quries much slower, so we'll fix it
 		# soon enough. Get ALL matching shots when filtering by shot tasks
-		# versions by that
-		shots = api_query.QuerySet('Shot',
-		                            project=project,
-		                            sequences=sequences,
-		                            linked=linked)
-		#prinxt '\nSHOT QUERY',round(time.time()-tm, 4)
-		shot_ids = [s.id for s in shots]
+		if CONFIG.FANCY_VERSIONS:
+			shots_new = api_find.fancyfind('Shot',
+			                           project_id = project_id,
+			                           columns = [m.Shot.id],
+			                           sequences = sequences,
+			                           linked = linked)
+			tm = time.time()
+			shots_new.execute(True)
+			shot_ids = [s['id'] for s in shots_new.raw]
+			tm_new = round(time.time()-tm, 3)
+
+##			tm = time.time()
+##			shots_old = api_query.QuerySet('Shot',
+##				                        project=project,
+##				                        sequences=sequences,
+##				                        linked=linked)
+##			shot_ids_old = [s.id for s in shots_old]
+##			tm_old = round(time.time()-tm, 3)
+##
+##			print '\n\nVERSION linked shots: %s/%s\n' % (tm_old, tm_new)
+##			assert shot_ids_old == shot_ids
+
+		else:
+			shots = api_query.QuerySet('Shot',
+				                        project=project,
+				                        sequences=sequences,
+				                        linked=linked)
+			#prinxt '\nSHOT QUERY',round(time.time()-tm, 4)
+			shot_ids = [s.id for s in shots]
 
 		q = q.filter(m.Version.shot_id.in_(shot_ids))
 
@@ -74,15 +106,17 @@ def find(conditions = None,
 	queryset.query = q
 	#queryset.print_()
 	if fancy_execute:
-		import qshot.api.find as api_find
 		return api_find.QueryResult2(queryset, initial_args, columns,
 		                             load_id, False)
 
 	if ARGS['extract']:
-		return [t.extract() for t in queryset.all()]
+		raise Exception('API Deprecation Error: 38393')
+		return [t.extract() for t in queryset.query_all()]
 	elif ARGS['execute']:
+		raise Exception('API Deprecation Error: 233301')
 		return queryset.all()
 	else:
+		raise Exception('API Deprecation Error: 989898')
 		return queryset
 
 
