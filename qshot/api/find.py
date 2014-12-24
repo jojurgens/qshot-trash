@@ -333,7 +333,11 @@ class QueryResult2(object):
 		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
 	def __len__(self):
+		# how to do this: return LIMIT length or length without limit?
 		if not self._count:
+			if not self._queryset:
+				self._count = len(self._raw)
+			else:
 			self._count = int(self._queryset.query.count())
 		return self._count
 
@@ -370,6 +374,16 @@ class QueryResult2(object):
 		self._timing['extract']	= time.time()-tm
 
 		return data
+
+
+	def limit(self, limit):
+		self.total_count = int(self._queryset.query.count())
+		self._queryset.query = self._queryset.query.limit(limit)
+		self._count = int(self._queryset.query.count())
+		self._data = None
+		self._raw = None
+		self._records = None
+
 
 	@property
 	def records(self):
