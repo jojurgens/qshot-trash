@@ -25,8 +25,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        #'main_area_tabs': False,
-	        'fiksbolle': 30903903993,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777
 	        }
@@ -42,22 +40,23 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(*args,**kwargs)
 
 
-	def load(self, filters=None, clear=True, force=False, inject=None,
-		     maintain_selection=True, _caller='MyTasks-page', **kwargs):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		filters = filters or self.get_filters()
-
-		self.GRID.load(filters,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               _caller=_caller,
-		               **kwargs)
-		self.widget.setCursor(Qt.ArrowCursor)
+##	def load(self, filters=None, clear=True, force=False, inject=None,
+##		     maintain_selection=True, _caller='MyTasks-page', **kwargs):
+##		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+##		filters = filters or self.get_filters()
+##
+##		self.GRID.load(filters,
+##		               clear=clear,
+##		               force=force,
+##		               inject=inject,
+##		               _caller=_caller,
+##		               **kwargs)
+##		self.widget.setCursor(Qt.ArrowCursor)
 
 
 	def _after_page_selected(self, previous_page, **kwargs):
 		if hasattr(self, 'ENTITY_LIST2'):
+			# always reload when going to Task page
 			self.GRID.reload('_after_page_selected')
 		super(Page, self)._after_page_selected(previous_page, **kwargs)
 
