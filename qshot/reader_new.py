@@ -252,26 +252,28 @@ def _assert_add_master_version(ids, entities, step, versions_new):
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
                   joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
-	import qshot.api.find as api_find
+
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 
 	if 1:# CONFIG.FANCY_VERSIONS:
 		tm = time.time()
 		versions_new = api_version.find(extract=True, fancy_execute=True, **locals())
-		versions_new = versions_new.execute()
+		versions_new = versions_new.execute(True)
 		tm_new = round(time.time()-tm, 3)
 
 		versions = versions_new
 
 		# add some shot data
+		# if we're filtering by shot related data, this could be optimized even
+		# more, since we'll be asking for the same shots twice
 		if versions:
 			shot_ids = [v['shot_id'] for v in versions]
 			if shot_ids:
 				shot_ids = ','.join(map(str, set(shot_ids)))
 				tm = time.time()
 				shots_on_versions = api_find.execute_query(
-					'SELECT code,id FROM Shot WHERE id IN (%s)' % shot_ids)
+					'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 				print 'Shots in versions', round(time.time()-tm, 3)
 				shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 				for v in versions:

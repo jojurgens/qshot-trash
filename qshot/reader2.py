@@ -56,7 +56,7 @@ if 1:
 
 		# VERSION
 		elif entity_type=='Version':
-			result = find_versions(project=projectname, **filters)
+			result = read3.find_versions(project=projectname, **filters)
 
 		# PROJECT
 		elif entity_type=='Project':
@@ -192,9 +192,9 @@ def count_notes(task_ids): # not in use
 	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
 
-def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
-	return read3.find_versions(**locals())
+##def find_versions(project=None, sequences=None, linked=None, text_search='',
+##                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
+##	return read3.find_versions(**locals())
 
 
 def find_takes(fancyfilters=None,
@@ -204,7 +204,7 @@ def find_takes(fancyfilters=None,
 
 
 def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
-	return read3.find_tasks(filters, limit=CONFIG.TASK_TOTAL)
+	return read3.find_tasks(filters, limit=limit)
 
 
 from UserList import UserList
