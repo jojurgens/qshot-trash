@@ -49,7 +49,6 @@ _LOG = _logger.debug
 #print 'TIME LOGGERS', round(time.time()-tm, 3)
 # ------------------------------------------------------------------------------
 
-
 _tm = time.time()
 import qshot.sql.session as sess
 print 'Connect to database:', round(time.time()-_tm, 3)
@@ -59,14 +58,14 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
-try:
-	if qshot.ROOT_EXTERNAL not in sys.path:
-		sys.path.append(qshot.ROOT_EXTERNAL)
-	from QAmp import player
-	MP3_PLAYER = player.PhoPlay()
-	MP3_PLAYER.play()
-except:
-	MP3_PLAYER = None
+##try:
+##	if qshot.ROOT_EXTERNAL not in sys.path:
+##		sys.path.append(qshot.ROOT_EXTERNAL)
+##	from QAmp import player
+##	MP3_PLAYER = player.PhoPlay()
+##	MP3_PLAYER.play()
+##except:
+MP3_PLAYER = None
 
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
@@ -1887,15 +1886,15 @@ def main(*args):
 			_INSTANCE.show()
 		else:
 			import weakref
-			gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+			gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
 			                         sysexit = 'cProfile' not in args,
-			                         clear_settings='clear_settings' in args)
+			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
-		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
-		                         clear_settings='clear_settings' in args)
+		                         clear_settings = 'clear_settings' in args)
 		return gui
 
 

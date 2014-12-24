@@ -321,7 +321,7 @@ class DisplayData(QtCore.QObject):
 		if isinstance(self.sourceData, list):
 			sourceData = self.sourceData
 		else:
-			sourceData = self.sourceData._raw # api.QueryResult - Task only now
+			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
 
 		for i, row in enumerate(sourceData):
 			if self.DIE:

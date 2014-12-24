@@ -383,23 +383,23 @@ class QuerySet(object):
 	#def all(self):
 	#	return self.query.all()
 
-	def all(self):
+	def query_all(self):
 		#if not self._result:
 		tm = time.time()
 		self._result = self.query.all()
 		self.time = time.time()-tm
 		return self._result
-
-	def one(self):
-		return self.query.one()
-
-	def result(self):
-		if not self._result:
-			self._result = self.all()
-		return self._result
-
-	def size(self):
-		return len(self.result())
+##
+##	def one(self):
+##		return self.query.one()
+##
+##	def result(self):
+##		if not self._result:
+##			self._result = self.all()
+##		return self._result
+##
+##	def size(self):
+##		return len(self.result())
 
 	def extract(self):
 		result = []

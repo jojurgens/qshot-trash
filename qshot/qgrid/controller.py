@@ -266,6 +266,7 @@ class Controller(QtCore.QObject):
 
 
 	def _setupData(self, data, inject=False, highlightRows=True):
+		self.__debug2014__ID_DATA__setupData = id(data)
 		self.__debug('')
 		if inject:
 			new_rows = []
@@ -288,6 +289,7 @@ class Controller(QtCore.QObject):
 						           requestRefreshCallback = self.onCellRequestRefresh,
 			                       controller = self)
 		return self.DATA
+
 
 	def _setupModel(self, sortBy='', groupBy=''):
 		self.__debug('')

@@ -42,14 +42,12 @@ if CONFIG.LAZY_TABWIDGETS:
 		def build(self):
 			tm = time.time()
 			if not self._built:
-				print 'Build lazy widget'
 				self.child_widget = self._build_method()
 				self._built = True
 				layout = QtGui.QVBoxLayout(self)
 				self.setContentsMargins(0,0,0,0)
 				layout.setContentsMargins(0,0,0,0)
 				layout.addWidget(self.child_widget)
-				print 'Finishd building lazy widget'
 			return self.child_widget
 
 class TornOffPanelWindow(QtGui.QMainWindow):

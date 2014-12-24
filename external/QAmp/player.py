@@ -63,7 +63,8 @@ class PhoPlay(QWidget, Ui_Form):
 		self.setupGui()
 		self.sources = []
 
-		self.sources = map(Phonon.MediaSource, Path(r'S:\pipeline\qscripts\qshot\christmas').files('*.mp3'))
+		files = Path(r'S:\pipeline\qscripts\qshot\christmas').files('*.mp3')
+		self.sources = map(Phonon.MediaSource, files)
 		#self.playNew(self.sources[0])
 		self.mediaObject.setCurrentSource(Phonon.MediaSource(self.sources[0]))
 		for f in self.sources[1:]:
@@ -123,7 +124,7 @@ class PhoPlay(QWidget, Ui_Form):
 
 		# bind AudioOutput with MediaObject
 		self.audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
-		Phonon.createPath(self.mediaObject, self.audioOutput)
+		#Phonon.createPath(self.mediaObject, self.audioOutput)
 
 		# Setup the seek slider
 
