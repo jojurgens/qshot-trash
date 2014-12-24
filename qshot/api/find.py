@@ -256,8 +256,8 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 
 		elif return_settings['return2'] :
 			return QueryResult2(queryset, initial_args, columns,
-			                   return_settings['load_id'],
-			                   return_settings['extract_thumbnails'])
+			                    return_settings['load_id'],
+			                    return_settings['extract_thumbnails'])
 
 		elif return_settings['return_query']:
 			return queryset
@@ -302,8 +302,19 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 
 from UserList import UserList
 import qshot
-class QueryResult2(object):
 
+
+def _cleanup(func):
+	def wrapper(selfie, *args, **kw):
+		res = func(selfie, *args, **kw)
+		selfie._records = None
+		selfie._data = None
+		selfie._raw = None
+		selfie._count = None
+		return res
+	return wrapper
+
+class QueryResult2(object):
 	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
 		self.load_id = load_id
 		self._initial_args = initial_args
@@ -315,7 +326,9 @@ class QueryResult2(object):
 		self._data = None
 		self._records = None
 		self._raw = None
+		self._cunts = None
 		self._count = None
+		self._cunt = None
 
 	def __getitem__(self, key):
 		if key == 'data':
@@ -338,14 +351,17 @@ class QueryResult2(object):
 			if not self._queryset:
 				self._count = len(self._raw)
 			else:
-			self._count = int(self._queryset.query.count())
+				self._count = int(self._queryset.query.count())
 		return self._count
 
 	@property
 	def count(self):
-		return len(self)
+		if not self._count:
+			self._count = int(self._queryset.query.count())
+		return self._count
 ##		# temp hack
 ##		return len(self.data)
+
 
 	@property
 	def data(self):
@@ -355,11 +371,15 @@ class QueryResult2(object):
 			self._data = self._get_data()
 		return self._data
 
+
 	@property
 	def raw(self):
-		if not self._raw:
+		if self._raw is None:
+			if getattr(self, '_expired'):
+				raise Exception('Query has expired')
 			self.execute()
 		return self._raw
+
 
 	def _get_data(self):
 		tm = time.time()
@@ -403,10 +423,12 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
-
-	def execute(self, whats_this=''):  # 2.4
+	def execute(self, whats_this='', insta_clean=False):  # 2.4
 		if CONFIG.OLD_SCHOOL:
 			print 'no no no you cunt'
+		if isinstance(whats_this, bool):
+			insta_clean = whats_this
+			whats_this = ''
 		tm = time.time()
 		querystring = sqh.format_query(self._queryset.query)
 		#self._raw = sqh.execute(querystring,
@@ -460,7 +482,97 @@ class QueryResult2(object):
 				#row['project'] = self.cache('Project', row['project_id'])
 		for row in self._raw:
 			row['entity_type'] = self._queryset.table.__tablename__
+
+		if insta_clean:
+			self._queryset = None
+			self._data = None
+			self._records = None
+			self._count = len(self._raw)
+			self._expired = True
 		return self._raw
+
+	@_cleanup
+	def group_by(self, *columns):
+		self._queryset.group_by(*columns)
+
+	@_cleanup
+	def order_by(self, *columns):
+		self._queryset.order_by(*columns)
+
+	@_cleanup
+	def	add_expressions(self, *expressions):
+		self._queryset.add_expressions(*expressions)
+
+	@_cleanup
+	def add_text_search(self, entity_type, text):
+		self._queryset.add_expressions(entity_type, text)
+
+	@_cleanup
+	def add_project(self, project):
+		self._queryset.add_project(project)
+
+	@_cleanup
+	def include_ids(self, ids):
+		self._queryset.include_ids(ids)
+
+	@_cleanup
+	def add_linked(self, linked, goddamn_linked_task_cocksucker):
+		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
+
+	@_cleanup
+	def add_joins(self, joins):
+		self._queryset.add_joins(add_joins)
+
+	@_cleanup
+	def add_filter(self, *args):
+		self._queryset.filter(*args)
+
+	@_cleanup
+	def join(self, attrs, filters=None):
+		self._queryset.join(*args)
+
+
+def _connect():
+	import database_config as db
+	import MySQLdb
+	import MySQLdb.cursors
+	db = MySQLdb.connect(host = db.mysql_hostname,
+                         port = db.mysql_port,
+                         user = db.mysql_user,
+                         passwd = db.mysql_password,
+                         db='qshot3',
+                         cursorclass=MySQLdb.cursors.DictCursor)
+	cursor = db.cursor()
+	return cursor
+CURSOR = _connect()
+
+def execute_query(querystring, timing=None):
+	"""Execute a query using MySQLdb directly.
+	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
+	#print 'host', db.mysql_hostname
+
+	if CURSOR:
+		cursor = CURSOR
+	else:
+		cursor = _connect()
+	if not CURSOR and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+		cursor.execute('SHOW PROCESSLIST')
+		cursor.fetchall()
+		timing['connect']	= time.time()-tm
+
+	tm = time.time()
+	cursor.execute(querystring)
+	records = cursor.fetchall()
+	if not CURSOR:
+		cursor.close()
+
+	if timing is not None:
+		timing['raw']	= time.time()-tm
+	return list(records)
+
+
+
+
 
 ##	def to_dict(self, key):
 ##		"""Returns an ordered dict of records by key"""
@@ -483,35 +595,3 @@ class QueryResult2(object):
 ##				raise KeyError('Multiple ocurrennenenen')
 ##			records[key] = value
 ##		return records
-
-def execute_query(querystring, timing=None):
-	"""Execute a query using MySQLdb directly.
-	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
-	import database_config as db
-	import MySQLdb
-	import MySQLdb.cursors
-	#print 'host', db.mysql_hostname
-
-	tm = time.time()
-	db = MySQLdb.connect(host = db.mysql_hostname,
-                         port = db.mysql_port,
-                         user = db.mysql_user,
-                         passwd = db.mysql_password,
-                         db='qshot3',
-                         cursorclass=MySQLdb.cursors.DictCursor)
-	cursor = db.cursor()
-	if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-		cursor.execute('SHOW PROCESSLIST')
-		cursor.fetchall()
-		timing['connect']	= time.time()-tm
-
-	tm = time.time()
-	cursor.execute(querystring)
-	records = cursor.fetchall()
-	cursor.close()
-	if timing is not None:
-		timing['raw']	= time.time()-tm
-	return list(records)
-
-
-
