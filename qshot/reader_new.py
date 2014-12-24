@@ -405,25 +405,29 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 	filters = {'conditions': filters['conditions'],
 	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
-	T = m.Task
-	tm_col = time.time()
+##	T = m.Task
+##	tm_col = time.time()
+##	result = api_find.fancyfind('Task',
+##	                            columns=[T.id, T.code, T.step, T.status,  T.link_type],
+##	                            caller='Main Grid.load',
+##	                            **filters)
+##	#result._queryset.query = result._queryset.query.limit(limit)
+##	result.execute()
+##	tm_col = round(time.time()-tm_col, 3)
+##
+##	tm_all = time.time()
 	result = api_find.fancyfind('Task',
-	                            columns=[T.id, T.code, T.step, T.status,  T.link_type],
 	                            caller='Main Grid.load',
 	                            **filters)
-	#result._queryset.query = result._queryset.query.limit(limit)
-	result.execute()
-	tm_col = round(time.time()-tm_col, 3)
+##	#result2._queryset.query = result._queryset.query.limit(limit)
+##	result2.execute()
+##	tm_all = round(time.time()-tm_all, 3)
+##
+##	print '\nTASK all/cols: %s/%s' % (tm_all,tm_col)
 
-	tm_all = time.time()
-	result2 = api_find.fancyfind('Task',
-	                            caller='Main Grid.load',
-	                            **filters)
-	#result2._queryset.query = result._queryset.query.limit(limit)
-	result2.execute()
-	tm_all = round(time.time()-tm_all, 3)
-
-	print '\nTASK all/cols: %s/%s' % (tm_all,tm_col)
+	#total_count = result.count
+	if limit and result.count > limit: # ugly
+		result.limit(limit)
 
 
 	#for d in result.
@@ -448,7 +452,7 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 
 	import datetime
 	from qshot import Path
-	for record in result._raw:
+	for record in result.execute():
 		record['entity_type'] = 'Task'
 ####		if not record['project_id'] or \
 ####		   (not record['shot_id'] and not not record['shot_id']):
@@ -464,15 +468,15 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 ####		else:
 ####			record['linked_entity'] = {'entity_type': 'Asset', 'id': record['asset_id']}
 ##
-##		for k,v in record.items():
-##			kk = k[1:]
-##			if kk == 'thumbnail':
-##				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
-##				if CONFIG.LOAD_SETTINGS['tasks']\
-##				   and (defer == 'all' or defer <= len(raw_result)):
-##					record[kk] = 'deferred'
-##				else:
-##					record[kk] = base.extract_thumbnail(v)
+		for k,v in record.items():
+			kk = k[1:]
+			if kk == 'thumbnail':
+				defer = CONFIG.LOAD_SETTINGS['task_thumbnails']['defer']
+				if CONFIG.LOAD_SETTINGS['tasks']\
+				   and (defer == 'all' or defer <= len(raw_result)):
+					record[kk] = 'deferred'
+				else:
+					record[kk] = base.extract_thumbnail(v)
 ##			else:
 ##				if k.startswith('_'):
 ##					if v:
@@ -487,7 +491,7 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 ##						record[kk] = None
 	print 'RAW extract', round(time.time()-tm, 3)
 
-	result.total_count = result.count
+##	result.total_count = total_count
 	return result
 
 ##	tm = time.time()
