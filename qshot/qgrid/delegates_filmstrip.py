@@ -26,7 +26,7 @@ TIMING = {
     'pixmap_width': 0,
     'scale': 0
 }
-TIMING = {}
+
 TIMING_PIXMAPS = {
     'init_pixmap': 0,
     'init_pixmap_count': 0,
@@ -34,15 +34,21 @@ TIMING_PIXMAPS = {
     'scale_2': 0,
     'scale_count': 0
 }
+TIMING = None
 TIMING_PIXMAPS = None
+
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
 SINGLE_SCALE = True
 TEST_SCALING = False
 
 if 1:
-
+##	DEBUG_USE_SAME_IMAGE = None
 
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
+##		global DEBUG_USE_SAME_IMAGE
+##		if not DEBUG_USE_SAME_IMAGE:
+##			DEBUG_USE_SAME_IMAGE = QtGui.QImage("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
+##		return DEBUG_USE_SAME_IMAGE
 		if TIMING_PIXMAPS:
 			tm = time.time()
 		key = (path_template, thumbOrigWidth)
@@ -73,6 +79,7 @@ if 1:
 			TIMING_PIXMAPS['init_pixmap_count'] += 1
 			if TIMING_PIXMAPS['init_pixmap_count'] % 10 == 0:
 				print TIMING_PIXMAPS['init_pixmap_count'], TIMING_PIXMAPS['init_pixmap']
+		#img = imgClass("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
 		return img
 
 
@@ -283,11 +290,13 @@ if 1:
 			TIMING['C'] += time.time() - tm_c
 			TIMING['total'] += time.time() - tm_total
 			if self.CALLS % 100 == 0:
-				print '\n_paintFilmStrip', self.CALLS, TIMING['path']
+				print '-'*80
+				print '\n_paintFilmStrip', self.CALLS#, TIMING['path']
 				for k in sorted(TIMING):
 					if k=='path':
 						continue
 					print k.ljust(20), round(TIMING[k], 4)
+				print '-'*80
 
 
 	def _getData(index):

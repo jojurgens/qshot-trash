@@ -28,6 +28,7 @@ import qshot.configg.gui as guiConfig
 # print round(time.time()-tm, 3), 'delegates 8'
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
 # print round(time.time()-tm, 3), 'delegates 9'
+import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
@@ -615,7 +616,18 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		return self.thumbnailSizes[-1][0]
 
 	DOVCTIME = 0
+	_TIMING = {
+	    'calls': 0,
+	    'total': 0,
+	    'total+paint':0,
+	    'paint': 0,
+	    'print': False
+	}
+
 	def paint(self, painter, option, index):
+		self._TIMING['calls'] += 1
+		tm_total = time.time()
+
 		model = index.model()
 		item = index.internalPointer()
 
@@ -670,8 +682,23 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			else:
 				#sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 				#if sourcedata:
-			if 1:
-				self._paintFilmStrip(painter, option, index)
+			#if 1:
+
+
+			self._TIMING['total'] += time.time()-tm_total
+			tm_paint = time.time()
+
+			# do paint
+			self._paintFilmStrip(painter, option, index)
+
+			self._TIMING['total+paint'] += time.time()-tm_total
+			self._TIMING['paint'] += time.time()-tm_paint
+
+			if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
+				print 'PAINT:'
+				print '        total', round(self._TIMING['total'], 3)
+				print '        paint', round(self._TIMING['paint'], 3)
+				print '  total+paint', round(self._TIMING['total+paint'], 3)
 
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
