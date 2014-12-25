@@ -30,8 +30,10 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		except:
 			viewType = 'error'
 
-		if self.value == 'deferred' \
-		   and self._rowSourceData.get('entity_type') != 'Task':
+		#if self.value == 'deferred' \
+		#   and self._rowSourceData.get('entity_type') != 'Task':
+		#	del(self.value)
+		if self._rowSourceData['_thumbnail']:
 			del(self.value)
 
 		# this whole lazy loading is too much trouble right now
