@@ -1378,7 +1378,7 @@ Asset.files = sq.orm.relationship(cap('Assetfile'),
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       back_populates='files',
                                       primaryjoin='Assetfile.asset_id==Asset.id',
-                                      lazy=False,
+                                      lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
 Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
@@ -1391,7 +1391,7 @@ Sequence.files = sq.orm.relationship(cap('Assetfile'),
 Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
                                          back_populates='files',
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
-                                         lazy=False)
+                                         lazy=True)
 Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
@@ -1402,7 +1402,7 @@ Shot.files = sq.orm.relationship(cap('Assetfile'),
 Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      back_populates='files',
                                      primaryjoin='Assetfile.shot_id==Shot.id',
-                                     lazy=False)
+                                     lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 
