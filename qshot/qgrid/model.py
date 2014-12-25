@@ -22,6 +22,41 @@ def _assertModelIndex(func):
 		return func(slef, index)
 	return wrapper
 
+TIMING = {
+    'count': 0,
+    'data': [0,0],
+    'flags': [0,0],
+    'headerData': [0,0],
+    'index1': [0,0],'index2': [0,0],'index3': [0,0],'index4': [0,0],'index5': [0,0],
+    'index>parentItem': [0,0],
+    'index>childItem': [0,0],
+    'parent': [0,0],
+    'getItem': [0,0],
+    'rowCount': [0,0],
+    'columnCount': [0,0],
+    'index>createIndex': [0,0],
+    'parent>createIndex': [0,0],
+
+}
+#TIMING - None
+if TIMING:
+	def _timing(what, tm):
+		def print_line(timing, count, what):
+			print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
+
+		if TIMING:
+			TIMING['count'] += 1
+			TIMING[what][0] += 1
+			TIMING[what][1] += time.time()-tm
+
+			if TIMING['count'] % 50000 == 0:
+				TIMING['count'] = 0
+				print '-'*80
+				prints = [(v[1],v[0],k) for k,v in TIMING.items() if k!='count' and v[1]]
+				for timing, count, what in sorted(prints):
+					print_line(timing, count, what)
+				print TIMING['index1'],TIMING['index2'],TIMING['index3'],TIMING['index5'],'\n'
+		return time.time()
 
 class TreeItem(object):
 	def __init__(self, data, parent=None, root=False):
@@ -250,11 +285,14 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		functionality (colors, fonts, aligment, etc) that is usually handled by
 		this method are implemented in the delegates.
 		'''
+		tm = time.time() if TIMING else None
+
 		if qshot.loggers.annoying_logging['Model.data']:
 			self.__nag(self._call_counter['data'])
 			self._call_counter['data'] += 1
 
-		if not index.isValid(): # qt
+		if not index.isValid():
+			_timing('data', tm) if TIMING else None
 			return None
 
 		colNum = index.column()
@@ -263,6 +301,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
 				        Qt.DecorationRole):
+			_timing('data', tm) if TIMING else None
 			return None
 
 		dark = self.dark
@@ -282,9 +321,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if not data:
 			if role == Qt.DisplayRole:
+				_timing('data', tm) if TIMING else None
 				return '...'
 			if role == Qt.EditRole:
+				_timing('data', tm) if TIMING else None
 				return ''
+			_timing('data', tm) if TIMING else None
 			return None
 
 		# tooltip
@@ -293,21 +335,27 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				self.areaTip.showItemTip(self.VIEW, index)
 			elif guiConfig.fancy_tooltip2:
 				if data['_columnConfig']['showTooltip']:
+					_timing('data', tm) if TIMING else None
 					return data['tooltip']
 			elif data['tooltip']:
+				_timing('data', tm) if TIMING else None
 				return data['tooltip']
 			else:
+				_timing('data', tm) if TIMING else None
 				return ''
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
+			_timing('data', tm) if TIMING else None
 			return data['value_display']
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
-			#return QtCore.QVariant(data['value_edit'])
-			return data.get('value_edit', data.get('value'))
+			value = data.get('value_edit', data.get('value'))
+			_timing('data', tm) if TIMING else None
+			return value
 
+		_timing('data', tm) if TIMING else None
 		return None
 
 
@@ -388,6 +436,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		* 14: 'InitialSortOrderRole' 4.8 - Obtain the initial sort order of a header view section. (Qt::SortOrder).
 		'''
 		# self.log4(c='TreeModelCore', a='index=%s' % index)
+		#tm = time.time() if TIMING else None
 
 		if qshot.loggers.annoying_logging['Model.flags']:
 			self.__nag(self._call_counter['flags'])
@@ -399,6 +448,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return  Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 		        Qt.ItemIsSelectable | Qt.ToolTip
 
+##		if not index.isValid():
+##			result = 0
+##		else:
+##			result = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
+##			          Qt.ItemIsSelectable | Qt.ToolTip
+##		_timing('flags', tm) if TIMING else None
+##		return result
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
 		"""
@@ -416,6 +472,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		TODO: Header line breaks.
 		"""
+		if TIMING:
+			TIMING['headerData'][0] += 1
+
 		if qshot.loggers.annoying_logging['Model.headerData']:
 			self.__nag(self._call_counter['headerData'])
 			self._call_counter['headerData'] += 1
@@ -475,6 +534,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		``QtCore.QAbstractItemModel.createIndex()`` to generate model indexes
 		that other components can use to refer to items in your model.
 		'''
+		tm = time.time() if TIMING else None
+
 		if qshot.loggers.annoying_logging['Model.index']:
 			#self.__nag('%i - index(%i, %i, %s)' % (self._call_counter['index'],row, column, parent))
 			self._call_counter['index'] += 1
@@ -482,7 +543,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if parent.isValid() and parent.column() != 0:
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('invalid index')
-			return QtCore.QModelIndex()
+			_timing('index1', tm) if TIMING else None
+			print 'invalid 1'
+			return QtCore.QModelIndex() # breakpoint
 
 		if row < 0 or column < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.
@@ -491,7 +554,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				print 'Called Model.index() with negative numbers(%i/%i)' % (row, column)
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('index() negative row and column numbers')
-			return QtCore.QModelIndex()
+			_timing('index2', tm) if TIMING else None
+			return QtCore.QModelIndex() # breakpoint
+
+		tm = _timing('index4', tm) if TIMING else None
 
 		#-----------------------------------------------------------------------
 		# The following duplicates the functionaliy of self.getItem(parent)
@@ -502,6 +568,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				parentItem = self.rootItem
 		else:
 			parentItem = self.rootItem
+		tm = _timing('index>parentItem', tm) if TIMING else None
 
 		#-----------------------------------------------------------------------
 
@@ -514,19 +581,26 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 					      % (row, len(parentItem.childItems))
 					self.__nag('Called Model.index() with too high row number (%i/%i)' \
 					      % (row, len(parentItem.childItems)))
-				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError
+				_timing('index3', tm) if TIMING else None
+				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
+
 			childItem = parentItem.childItems[row]
+			tm = _timing('index>childItem', tm) if TIMING else None
+
 			if childItem:
 				if qshot.loggers.annoying_logging['Model.index']:
 					self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
-				return self.createIndex(row, column, childItem)
+				index = self.createIndex(row, column, childItem)
+				_timing('index>createIndex', tm) if TIMING else None
+				return index
+
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() return QtCore.QModelIndex()')
-		index = QtCore.QModelIndex()
+		index = QtCore.QModelIndex()# breakpoint
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() done')
+		_timing('index5', tm) if TIMING else None
 		return index
-
 
 
 	def insertColumns(self, colnum, count, parent=QtCore.QModelIndex()): # qt unchanged
@@ -588,6 +662,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#parent'''
 		logging = qshot.loggers.annoying_logging['Model.parent']
+		tm = time.time() if TIMING else None
 		if logging:
 			# insane amount of logging due to lots of crashing when performing removeRows
 			nag = self.__nag
@@ -600,6 +675,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			valid = index.isValid()
 		except:
 			nag('faen i svarte helvete')
+			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 
 		# ----------------------------------------------------------------------
@@ -613,6 +689,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				% (type(childItem), id(childItem), childItem)
 			self.__critical(message)
 			print 'TreeModelCore.parent', message
+			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 		# ----------------------------------------------------------------------
 
@@ -625,11 +702,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			print 'itemData:', childItem.itemData
 			print 'childItem.parentItem error:', err
 			nag('%i b - fuck me' % count)
+			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 
 		if parentItem == self.rootItem:
 			if logging:
 				nag('%i c - parentItem==rootItem' % count)
+			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 
 		if not parentItem:
@@ -637,6 +716,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				print 'TreeModelCore.parent() - invalid parentItem'
 			if logging:
 				nag('%i d - invalid parentItem' % count)
+			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
 
 		# ----------------------------------------------------------------------
@@ -652,12 +732,19 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 ##		assert parentItem.childNumber() == childNumber
 
 		if logging: nag('%i e1 - create index'%count)
+
+		tmx = time.time() if TIMING else None
 		index = self.createIndex(childNumber, 0, parentItem)
+		_timing('parent>createIndex', tmx) if TIMING else None
+
 		if logging: nag('%i e2 - created index'%count)
+
+		_timing('parent', tm) if TIMING else None
 		return index
 
 
 	def getItem(self, index):
+		tm = time.time() if TIMING else None
 		logging = qshot.loggers.annoying_logging['Model.getItem']
 		if logging:
 			# insane amount of logging due to lots of crashing when performing removeRows
@@ -682,6 +769,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if logging:
 			self.__nag('%i - rootItem' % count)
 
+		_timing('getItem', tm) if TIMING else None
 		return self.rootItem
 
 
@@ -743,7 +831,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		# Where's this comment from?>
 		# When implementing a table based model, columnCount() should return 0
 		# when the parent is valid.
-
+		tm = time.time() if TIMING else None
 		if qshot.loggers.annoying_logging['Model.rowCount']:
 			self.__nag(self._call_counter['rowCount'])
 			self._call_counter['rowCount'] += 1
@@ -751,6 +839,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		parent = parent or QtCore.QModelIndex()
 		parentItem = self.getItem(parent)
 		count = parentItem.childCount()
+
+		_timing('rowCount', tm) if TIMING else None
 		return count
 
 
@@ -761,11 +851,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		Returns ``int``.'''
 		#self.log2(c='TreeModelCore', a='parent=%s' % parent)
 		#When implementing a table based model, columnCount() should return 0 when the parent is valid.
+		tm = time.time() if TIMING else None
 		if qshot.loggers.annoying_logging['Model.columnCount']:
 			self.__nag(self._call_counter['columnCount'])
 			self._call_counter['columnCount'] += 1
 
 		parent = parent or QtCore.QModelIndex()
+		_timing('columnCount', tm) if TIMING else None
 		return self.rootItem.columnCount()
 
 
