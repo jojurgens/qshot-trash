@@ -21,16 +21,16 @@ class Grid(object):
 	__error = register_logger(_LOGNAME+'.Grid').error
 
 	def __init__(self,
-		         DADDY = None,
-		         page_type = '',
-		         projectname = '',
-		         name = '',
-		         auto_load = False,
-		         app_id = None,
-		         parent_widget = None,
-		         classes = None,
-		         gridConfig = None
-		         ):
+	             DADDY = None,
+	             page_type = '',
+	             projectname = '',
+	             name = '',
+	             auto_load = False,
+	             app_id = None,
+	             parent_widget = None,
+	             classes = None,
+	             gridConfig = None
+	             ):
 		#del(fiskefett) #debug
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
@@ -61,36 +61,36 @@ class Grid(object):
 	def add_view(self):
 		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,
-				                                     self.projectname, 'columns')
+		                                             self.projectname, 'columns')
 		if CONFIG.IS_DEV:
 			columnconfig = columnconfig_module.ColumnConfig(
-				projectname=self.projectname,
-				gridConfig = self.gridConfig,
-				junior=self.gridConfig.get('junior', False))
+			    projectname=self.projectname,
+			    gridConfig = self.gridConfig,
+			    junior=self.gridConfig.get('junior', False))
 		else:
 			try:
 				columnconfig = columnconfig_module.ColumnConfig(
-					projectname=self.projectname,
-					gridConfig = self.gridConfig,
-					junior=self.gridConfig.get('junior', False))
+				    projectname=self.projectname,
+				    gridConfig = self.gridConfig,
+				    junior=self.gridConfig.get('junior', False))
 			except Exception:
 				print '3831 columnconfig_module.ColumnConfig argument error'
 				columnconfig = columnconfig_module.ColumnConfig(
-					projectname=self.projectname,
-					junior=self.gridConfig.get('junior', False))
+				    projectname=self.projectname,
+				    junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
-			name = '%s/%s' % (self._name, self.projectname),
-			app_id = self._app_id,
-			parent = self._parent_widget,
-			classes = self._classes,
-			columnConfig = columnconfig.columns,
-			**self.gridConfig
+		    name = '%s/%s' % (self._name, self.projectname),
+		    app_id = self._app_id,
+		    parent = self._parent_widget,
+		    classes = self._classes,
+		    columnConfig = columnconfig.columns,
+		    **self.gridConfig
 		)
 		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(
-			lambda *x: self._on_data_edited(*x))
+		    lambda *x: self._on_data_edited(*x))
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			try:
@@ -101,22 +101,22 @@ class Grid(object):
 
 		if CONFIG.TASK_TOTAL:
 			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
-				lambda *x: self.reload(limit=0))
+			    lambda *x: self.reload(limit=qshot.NO_VALUE))
 
 	def __load(): pass
 
 	def load(self,
-		     filters = None,
-		     clear = False,
-		     force = False,
-		     inject = None,
-		     maintain_selection = True,
-		     clear_subtabs = True,
-		     _caller = '',
-		     select_rows = None,
-		     emit_selection_changed = False,
-		     LOAD_ID = None,
-		     limit = CONFIG.TASK_TOTAL):
+	         filters = None,
+	         clear = False,
+	         force = False,
+	         inject = None,
+	         maintain_selection = True,
+	         clear_subtabs = True,
+	         _caller = '',
+	         select_rows = None,
+	         emit_selection_changed = False,
+	         LOAD_ID = None,
+	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'Grid.load > '
 
@@ -145,9 +145,9 @@ class Grid(object):
 			self._current_filters = filters
 
 		self._before_load(clear=clear,
-				          maintain_selection=maintain_selection,
-				          clear_subtabs=clear_subtabs,
-				          new_rows=select_rows)
+		                  maintain_selection=maintain_selection,
+		                  clear_subtabs=clear_subtabs,
+		                  new_rows=select_rows)
 		self.current_load_id = time.time()
 
 # 2.4 dont set filters, lets see how it goes
@@ -165,8 +165,8 @@ class Grid(object):
 				#self.CONTROLLER.clear()
 				return
 			self._load_progressively(self.page_type, filters,
-						             emit_selection_changed=emit_selection_changed,
-						             caller=_caller)
+			                         emit_selection_changed=emit_selection_changed,
+			                         caller=_caller)
 ##		elif self.page_type == 'Asset':
 ##			self._load_progressively(self.page_type, filters,
 ##			                         emit_selection_changed=emit_selection_changed)
@@ -176,9 +176,9 @@ class Grid(object):
 			if self.page_type == 'Sequence':
 				# @project_config.has_tasks
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-								        'knutsen',  'solan2',
-								        'solan2_animatic3', 'kutoppen', 'pelle2',
-								        'pelle2_animatic1', 'slipphaminn'):
+				                        'knutsen',  'solan2',
+				                        'solan2_animatic3', 'kutoppen', 'pelle2',
+				                        'pelle2_animatic1', 'slipphaminn'):
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
@@ -193,14 +193,14 @@ class Grid(object):
 				return
 
 			tm, xx, msg = self._print_timing2('Grid.load: fetched %i %ss'
-						                % (len(entity_list2), self.page_type.lower()), tm)
+			                                  % (len(entity_list2), self.page_type.lower()), tm)
 
 			# Load search results in grid
 			self._on_data_loaded(entity_list2,
-						         caller='Grid.load',
-						         emit_selection_changed=emit_selection_changed)
+			                     caller='Grid.load',
+			                     emit_selection_changed=emit_selection_changed)
 			self._print_timing2('Grid.load: loaded %i %ss'
-						       % (len(entity_list2), self.page_type.lower()), tm)
+			                    % (len(entity_list2), self.page_type.lower()), tm)
 
 
 	def _load_progressively(self, entity_type, filters, emit_selection_changed=False, caller=''):
@@ -222,12 +222,12 @@ class Grid(object):
 		#-----------------------------------------------------------------------
 		# GET SHOTS
 		entity_list = self.GET_FUCKSHIT(filters,
-				                        joinedload=qshot.NO_VALUE_WHY,
-				                        caller=caller)
+		                                joinedload=qshot.NO_VALUE_WHY,
+		                                caller=caller)
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
-				'202: fetched %i {0}s'.format(entity_type.lower())
-				% len(entity_list), tm, time_load=time_load)
+			    '202: fetched %i {0}s'.format(entity_type.lower())
+			    % len(entity_list), tm, time_load=time_load)
 			self.__info(message)
 
 		if not entity_list:
@@ -252,13 +252,13 @@ class Grid(object):
 			INSTALOAD_TASKS = True
 
 			self.__debug('fetch tasks right away; sorting by '+\
-						 self.model().modelSortConfig['name'].split(':')[-1])
+			             self.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
 				if LOAD_LOGGING:
 					tm, time_load, message = self._print_timing2(
-						'fetched %i tasks' % len(tasks), tm, time_load=time_load)
+					    'fetched %i tasks' % len(tasks), tm, time_load=time_load)
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
@@ -268,11 +268,11 @@ class Grid(object):
 		# main data loaded - fill grid
 
 		self._on_data_loaded(entity_list, caller='Grid._load_progressively',
-				             emit_selection_changed=emit_selection_changed)
+		                     emit_selection_changed=emit_selection_changed)
 
 		if LOAD_LOGGING:
 			tm, time_build, message = self._print_timing2(
-				'build %i rows' % len(entity_list), tm, time_build=time_build)
+			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
 
 		#-----------------------------------------------------------------------
@@ -290,13 +290,13 @@ class Grid(object):
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
 				tm, time_load, msg = self._print_timing2('fetch %i tasks'
-								                   % len(tasks), tm, time_load=time_load)
+				                                         % len(tasks), tm, time_load=time_load)
 
 				# inject tasks
 				self.inject_column('tasks', tasks)
 				if LOAD_LOGGING:
 					tm, time_build, message = self._print_timing2(
-						'inject %i tasks' % len(tasks), tm, time_build=time_build)
+					    'inject %i tasks' % len(tasks), tm, time_build=time_build)
 					self.__info(message)
 
 ##				if PROCESS_EVENTS:
@@ -304,7 +304,7 @@ class Grid(object):
 
 					if LOAD_LOGGING:
 						tm, time_build, message = self._print_timing2(
-							'processEvents', tm, time_build=time_build)
+						    'processEvents', tm, time_build=time_build)
 						self.__info(message)
 
 			print '      load', time_load
@@ -315,6 +315,7 @@ class Grid(object):
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
+
 
 	def _load_progressively__versions(self, entity_list, inject):
 		# add versions
@@ -371,30 +372,30 @@ class Grid(object):
 			if CONFIG.debug['reload_take_find']:
 				reload(scratch)#
 			scratch.load_takes(self, self.projectname, filters,
-						       step = self.__dict__.get('STEPSTEPSTEP'),
-						       load_id = self.LOAD_ID)
+			                   step = self.__dict__.get('STEPSTEPSTEP'),
+			                   load_id = self.LOAD_ID)
 			return 'FUCK OFF'
 
 		return qshot.reader2.GET_FUCKSHIT(self.page_type,
-				                          self.projectname,
-				                          filters,
-				                          joinedload,
-				                          step = self.__dict__.get('STEPSTEPSTEP'),
-				                          LOAD_ID = self.LOAD_ID,
-				                          limit = limit,
-				                          caller=caller)
+		                                  self.projectname,
+		                                  filters,
+		                                  joinedload,
+		                                  step = self.__dict__.get('STEPSTEPSTEP'),
+		                                  LOAD_ID = self.LOAD_ID,
+		                                  limit = limit,
+		                                  caller=caller)
 
 
 	"""Dont make new load_id when just reloading""" # ???
 	def reload(self, _caller='',
-		       clear = False,
-		       filters = None,
-		       force_load = None, # decrepating
-		       include_ids = None,
-		       select_rows = None,
-		       busyCursor = True,
-		       emit_selection_changed = False,
-		       limit = CONFIG.TASK_TOTAL):
+	           clear = False,
+	           filters = None,
+	           force_load = None, # decrepating
+	           include_ids = None,
+	           select_rows = None,
+	           busyCursor = True,
+	           emit_selection_changed = False,
+	           limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear: Clear grid before reloading. Default ``False``.
 		:param list dict: Usually none, the we use current_filters.
@@ -420,20 +421,20 @@ class Grid(object):
 				ids.extend(force_load)
 				ids = list(set(ids))
 			filters = {'conditions': {
-				'operator': 'and',
-				'conditions': [['id', 'is', ids]]}}
+			    'operator': 'and',
+			    'conditions': [['id', 'is', ids]]}}
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
 		self.load(filters, _caller=_caller, force=True, clear=clear,
-				  clear_subtabs=False, select_rows=select_rows,
-				  emit_selection_changed=emit_selection_changed, limit=limit)
+		          clear_subtabs=False, select_rows=select_rows,
+		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
 			self.view2().setCursor(Qt.ArrowCursor)
 
 
 	def _before_load(self, clear=True, maintain_selection=False,
-		             new_rows=None, clear_subtabs=True):
+	                 new_rows=None, clear_subtabs=True):
 		self.__debug('')
 		if hasattr(self.DADDY, 'disable_toolbar'):
 			self.DADDY.disable_toolbar()
@@ -442,8 +443,8 @@ class Grid(object):
 			self._selected_rows = new_rows
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
-						           for x in self.view().getSelected()\
-						           if not x.treeItemx.isGroupingRow]
+			                       for x in self.view().getSelected()\
+			                       if not x.treeItemx.isGroupingRow]
 		else:
 			self._selected_rows = []
 
@@ -458,24 +459,10 @@ class Grid(object):
 
 
 	def _on_data_loaded(self, entitylist=None, inject=False, LOAD_ID=None,
-		                emit_selection_changed=False, caller='?'):
+	                    emit_selection_changed=False, caller='?'):
 		self.__critical('%s._on_data_loaded() - %s entities; called from %s' \
-				        % (self.__class__.__name__, len(entitylist), caller))
+		                % (self.__class__.__name__, len(entitylist), caller))
 		self.view().setEnabled(True)
-
-		# debugarooni
-		#if 'NoteWidget' in str(self.DADDY): # you dirty monkey # check 2.4
-		#	if not entitylist:
-		#		self.CONTROLLER.clear()
-		#else:
-		try:
-			if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
-				print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
-			if self.ENTITY_LIST2 is not self.DADDY.ENTITY_LIST2:
-				print 'grid.ENTITY_LIST2 not same as page.ENTITY_LIST2'
-		except Exception as err:
-			print 'The debug has a bug'
-			print repr(err)
 
 		if not entitylist:
 			if inject:
@@ -484,7 +471,7 @@ class Grid(object):
 			if not hasattr(self.DADDY, 'page_type'):
 				print 'filthy monkey bug'
 			elif self.DADDY.page_type=='Take'\
-				 and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+			     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
 				# This must be implemented everywhere, but only Take subtab in 2.2.3
 				#
@@ -506,7 +493,7 @@ class Grid(object):
 			return
 
 		tm = time.time()
-		if inject and self.ENTITY_LIST2:
+		if inject and self.ENTITY_LIST2: # huh wtf, extend?
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
@@ -517,9 +504,10 @@ class Grid(object):
 		# UPDATE VIEW data
 
 		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView')
+		self.__debug2014__ID_DATA___on_data_loaded = id(entitylist)
 		self.CONTROLLER.updateView(entitylist,
-				                   emit_layout_changed = True,
-				                   inject = inject)
+		                           emit_layout_changed = True,
+		                           inject = inject)
 		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 
 		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
@@ -538,7 +526,7 @@ class Grid(object):
 		if self._selected_rows:
 			self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 			self.select_rows_by_id(self._selected_rows,
-						           emit_selection_changed=emit_selection_changed)
+			                       emit_selection_changed=emit_selection_changed)
 			tm,xx,message = self._print_timing2('4 - Grid._on_data_loaded - select_rows_by_id', tm)
 
 		self.view2().setCursor(Qt.ArrowCursor)
@@ -552,7 +540,7 @@ class Grid(object):
 			print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
-				                            %(len(entitylist), self.page_type.lower()), tm)
+		                                    %(len(entitylist), self.page_type.lower()), tm)
 		self.__info(message)
 
 		if SPLASH.VISIBLE:
@@ -593,15 +581,15 @@ class Grid(object):
 		#               Take         status
 		if self.page_type=='Asset' and column.code=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
-					   'If any work has been done on it, or it exists in any of\n'
-					   'Georg\'s schedules, this may cause a lot of problems.\n\n'
-					   'If you\'re currently setting up a new project, or are simply \n'
-					   'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-					   'probably be fine. Otherwise, talk to Jo first.')
+			           'If any work has been done on it, or it exists in any of\n'
+			           'Georg\'s schedules, this may cause a lot of problems.\n\n'
+			           'If you\'re currently setting up a new project, or are simply \n'
+			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
+			           'probably be fine. Otherwise, talk to Jo first.')
 			reply = QtGui.QMessageBox.question(self.view(),
-						                       'Careful, young Skywalker', message,
-						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                       QtGui.QMessageBox.No)
+			                                   'Careful, young Skywalker', message,
+			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			                                   QtGui.QMessageBox.No)
 			if reply==QtGui.QMessageBox.No:
 				self.reload()
 				return
@@ -636,7 +624,7 @@ class Grid(object):
 		try:
 			if rowdata[0]['entity_type'] == 'Take'\
 			   and (column=='status'\
-					or isinstance(column, dict) and column.get('code')=='status'):
+			        or isinstance(column, dict) and column.get('code')=='status'):
 				#228b status
 				import qshot.programs.dragon.commands as take_commands
 				changed = []
@@ -651,14 +639,14 @@ class Grid(object):
 
 		if MULTI_SAVE:
 			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
-						                                     [d['id'] for d in rowdata],
-						                                     column['code'],
-						                                     value)
+			                                                 [d['id'] for d in rowdata],
+			                                                 column['code'],
+			                                                 value)
 		else:
 			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
-						                               rowdata['id'],
-						                               column['code'],
-						                               value)
+			                                           rowdata['id'],
+			                                           column['code'],
+			                                           value)
 			changed_records = [changed_records]
 
 		if CONFIG.INJECT:
@@ -699,7 +687,7 @@ class Grid(object):
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
 		self._on_data_loaded(new, inject=True,
-				             caller='Grid.INJECT_NEW_PROJECT_LALALA')
+		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
 		self._emit_layoutChanged()
 
 		rows = self.view().getRows()
