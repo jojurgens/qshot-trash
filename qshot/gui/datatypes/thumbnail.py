@@ -1,4 +1,4 @@
-import os, datetime
+import os, datetime, time
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
 import qshot.qgrid.columns
@@ -20,9 +20,14 @@ class FilmStripColumn(qshot.qgrid.columns.Column):
 		super(FilmStripColumn, self).__init__(*args, **kwargs)
 
 ThumbnailColumn = FilmStripColumn
-
+TIMING = {
+    'count': 0,
+    'calls': 0,
+    'all': 0,
+    'extract': 0
+}
 class FilmStripCell(qshot.qgrid.data.Cell):
-	_lazy = False
+	_lazy = True
 	def __init__(self, *args, **kwargs):
 		super(FilmStripCell, self).__init__(*args, **kwargs)
 		try:
@@ -30,21 +35,16 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		except:
 			viewType = 'error'
 
-		#if self.value == 'deferred' \
-		#   and self._rowSourceData.get('entity_type') != 'Task':
-		#	del(self.value)
-		if self._rowSourceData['_thumbnail']:
+		if self._rowSourceData.get('entity_type')=='Assetfile':
+			# GODDAMN BUG!
+			# Extracting gallery thumbnails lazily slows down the gui like crazy.
+			# Spent half a day DURING CHRISTMAS hunting down this bug.
+			# Solve it some other time - just set the value right away for now.
+			self.set_data()
+		elif self._rowSourceData['_thumbnail']:
 			del(self.value)
 
-		# this whole lazy loading is too much trouble right now
-##		if self.isLazy() and len(self.sourceData)>50 and viewType=='gridView':
-##			# lazy eval hack
-##			del(self.value)
-
-##	def isLazy(self):
-##		if
-##		lazy = super(FilmStripCell, self).isLazy()
-##		if CONF
+#		if self.isLazy() and len(self.sourceData)>50 and viewType=='gridView':
 
 
 	def __getattr__(self, key):
@@ -52,23 +52,30 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			return self.set_data()
 		raise AttributeError(key)
 
+
 	def set_data(self):
+##		tm = time.time()
+##		TIMING['count'] += 1
+##		TIMING['calls'] += 1
 		value = self._row_sourcedata.get('_thumbnail')
 		if not value:
 			self.value, self.value_display, self.value_sort = {},'',''
 			return {}# super(FilmStripCell, self).set_data()
 		else:
-##			if 0:#CONFIG.THUMBNAIL_THREAD:
-##				self._thumbnail_data = base.extract_thumbnail(value, force=True)
-##				self.value = 'NADA'
-##				self.value_display = str(self._thumbnail_data)
-##			else:
+##			tmx = time.time()
 			self.value = base.extract_thumbnail(value, force=True)
 			self.value_display = str(value).replace(',',',\n\t')
+##			TIMING['extract'] += time.time()-tmx
 
 		self.friendly_sort_hack()
 		if self.isLazy():
 			self.requestRefreshCallback()
+##		TIMING['all'] += time.time()-tm
+##		if TIMING['count'] % 100 == 0:
+##			print '\nTHUMB CALLS:  ',round(TIMING['calls'], 3)
+##			print '\nTHUMB EXTRACT:',round(TIMING['extract'], 3)
+##			print '\nTHUMB ALL:    ',round(TIMING['all'], 3)
+##			TIMING['count'] = 0
 
 
 	def friendly_sort_hack(self):
