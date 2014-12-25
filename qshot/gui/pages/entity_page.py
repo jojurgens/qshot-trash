@@ -27,7 +27,7 @@ SPLASH.showMessage('Loaded config2', True)
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-SPLASH.showMessage('Loaded loggers', True)
+#SPLASH.showMess_onDataLoadedage('Loaded loggers', True)
 
 """
 tm_qgrid = time.time()
@@ -901,6 +901,7 @@ class EntityPage(object):
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
+
 	def set_url(self, filters):
 		cnf_page = self.config_page
 		if not cnf_page['is_subtab']:
@@ -910,12 +911,15 @@ class EntityPage(object):
 			                             filters = filters)
 
 	def _onDataLoaded(self, sourceData):
-		# TODO: DONT RECEIVE SOURCEDATA?
+		# Receiving sourceData from Grid, which is just list, not queryresult.
+		# Need to use queryResult
 		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':
 			sourceData = self.CONTROLLER.sourceData()
+			sourceData = self.ENTITY_LIST2
 			bottomBar = self.CONTROLLER.viewManager.bottomBar
 			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
-			if sourceData.count == sourceData.total_count:
+			if hasattr(sourceData, 'total_count') and\
+			   sourceData.count == sourceData.total_count:
 				bottomBar.hide()
 			elif sourceData.limit:
 				bottomLabel.setText(('Showing %i of %i items - '

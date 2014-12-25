@@ -38,7 +38,7 @@ TIMING = {
     'parent>createIndex': [0,0],
 
 }
-#TIMING - None
+TIMING = None
 if TIMING:
 	def _timing(what, tm):
 		def print_line(timing, count, what):

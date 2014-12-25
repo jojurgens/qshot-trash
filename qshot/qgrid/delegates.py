@@ -428,7 +428,7 @@ class _FilmStripMixin(BaseDelegate):
 
 		self._callllls += 1
 		self.parent().model().layoutChanged.emit()
-##		if self._callllls % 10 == 0:
+##		if self._callllls % 5 == 0:
 ##			self.parent().model().layoutChanged.emit()
 ##		else:
 ##			self.parent().repaint()
