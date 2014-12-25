@@ -192,14 +192,14 @@ class Grid(object):
 			if entity_list2 == 'FUCK OFF':
 				return
 
-			tm, xx = self._print_timing('Grid.load: fetched %i %ss'
+			tm, xx, msg = self._print_timing2('Grid.load: fetched %i %ss'
 						                % (len(entity_list2), self.page_type.lower()), tm)
 
 			# Load search results in grid
 			self._on_data_loaded(entity_list2,
 						         caller='Grid.load',
 						         emit_selection_changed=emit_selection_changed)
-			self._print_timing('Grid.load: loaded %i %ss'
+			self._print_timing2('Grid.load: loaded %i %ss'
 						       % (len(entity_list2), self.page_type.lower()), tm)
 
 
@@ -289,7 +289,7 @@ class Grid(object):
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
-				tm, time_load = self._print_timing('fetch %i tasks'
+				tm, time_load, msg = self._print_timing2('fetch %i tasks'
 								                   % len(tasks), tm, time_load=time_load)
 
 				# inject tasks
@@ -510,7 +510,7 @@ class Grid(object):
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-		tm, xx, message = self._print_timing2('1 - Grid._on_data_loaded - update entity_list', tm)
+		tm, xx, message = self._print_timing2('Grid._on_data_loaded - update entity_list', tm)
 		self.__info(message)
 
 		# ======================================================================
@@ -560,31 +560,6 @@ class Grid(object):
 		#self.CONTROLLER.signal_dataLoaded.emit(entitylist)
 
 
-
-	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
-		if bugfix:
-			bugfix
-		time_passed = round(time.time()-tm,3)
-		if time_build is not None:
-			time_build += time_passed
-		if time_load is not None:
-			time_load += time_passed
-
-		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-		#self.__info('%s / %s - %s' % (timed1, timed2, text))
-		if CONFIG.debug['print_query_timing']:
-			print '%s / %s - %s' % (timed1, timed2, text)
-		TIMING_LOAD.append('%s / %s - %s' % (timed1, timed2, text))
-
-		if time_build:
-			return time.time(), time_build
-		elif time_load:
-			return time.time(), time_load
-		else:
-			return time.time(), 0
-
-
 	def _print_timing2(self, text, tm, bugfix='', time_build=None, time_load=None):
 		if bugfix:
 			bugfix
@@ -597,7 +572,7 @@ class Grid(object):
 		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
 		#self.__info('%s / %s - %s' % (timed1, timed2, text))
-		message = '%s / %s - %s' % (timed1, timed2, text)
+		message = 'time this/total:  %s / %s - %s' % (timed1, timed2, text)
 		if CONFIG.debug['print_query_timing']:
 			print message
 		TIMING_LOAD.append(message)
