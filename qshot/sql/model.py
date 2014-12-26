@@ -511,7 +511,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
-	status      = sq.Column(sq.String(64), nullable=True)
+	#status      = sq.Column(sq.String(64), nullable=True)
 	#priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
