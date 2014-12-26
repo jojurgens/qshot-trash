@@ -546,6 +546,10 @@ class Controller(QtCore.QObject):
 	def setupViewButtons2(self, viewButtonsController):
 		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
 		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
+		#if self.config_page['page_type'] in ('Note','Take'):
+		#	viewButtonsController.buttons['setView_cards'].hide()
+		viewSlider = viewButtonsController.buttonWidget.viewSlider_thumbnails
+		viewSlider.setVisible(self.savedSettings['currentView'] in ('boxView','cardView'))
 
 
 	def __grouping__sorting(): pass
