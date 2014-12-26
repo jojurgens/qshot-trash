@@ -11,7 +11,6 @@ import qshot.qgrid.data
 import qshot.qgrid.columns
 import qshot.qgrid.menus
 from qshot import Path
-import qshot.gui.datatypes.status
 import qshot.entities.version.summary as summary
 import qshot.loggers as loggers
 

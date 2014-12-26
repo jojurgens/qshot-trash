@@ -65,8 +65,8 @@ if 1:
 				else:
 					img = imgClass(self._loadedPixmaps[key])
 			else:
-				self._pixmapThread.PENDING.append([path_template, thumbOrigWidth,
-				                                   index.row(), index.column()])
+				self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
+				                                      index.row(), index.column()])
 				if path_template and QCONFIG.THUMBNAIL_PROXY:
 					if '%' in path_template:
 						img = imgClass(path_template % 64)

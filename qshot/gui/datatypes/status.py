@@ -28,8 +28,6 @@ class StatusColumn(Column):
 	def save(self):
 		pass
 
-
-
 class StatusCell(Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 

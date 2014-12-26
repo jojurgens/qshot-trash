@@ -546,15 +546,16 @@ STEP_PROGRESS = {
     'render': 85,
     'comp':	  90
 }
+""" ISSUES
+first hld; rest wtg
+"""
 import qshot.config_tasks as config_tasks
 def calculate_shot_status(shot):
 	if not shot.get('tasks') or shot['tasks'] == 'deferred_load':
 		return None, None, None
 	sts = dict((t['step'],t['status']) for t in shot['tasks'])
-##	for k in config_tasks.STEPS3['Shot']:
-##		if k not in sts:
-##			sts[k] = -1
 
+	no_status = (None,-1,'fin','omt','hld','')
 	if shot['project']['technique'] == 'Stop Motion':
 		step_progress = {
 		    'shoot': 60,
@@ -562,12 +563,12 @@ def calculate_shot_status(shot):
 		    'comp':    85
 		}
 		for step in ('shoot','cleanup','comp'):
-			if sts.get(step) not in (None,-1,'fin','omt'):
+			if sts.get(step) not in no_status:
 				return step, step_progress[step], sts[step]
 
 	else:
 		for step in ('layout','block','anim','sim','light','render','comp'):
-			if sts.get(step) not in (None,-1,'fin','omt'):
+			if sts.get(step) not in no_status:
 				return step, STEP_PROGRESS[step], sts[step]
 	return 'fin', 100
 

@@ -159,20 +159,10 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 
 	def __getitem__(self, key):
-		if key =='_column':
-			return self._column
-		if key =='_celldata':
-			return self._celldata
-		if key =='_cell':
-			return self._cell
-		if key =='_row_sourcedata':
-			return self._row_sourcedata
-
-		if key == 'tooltip':
-			self.tooltip = self.get_tooltip()
-			return self.tooltip
-
-		return getattr(self, key) # must use getattr, in case we need to init lazy values
+		if key in self.__dict__:
+			return self.__dict__[key]
+		else:
+			return getattr(self, key)
 
 
 

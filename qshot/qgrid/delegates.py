@@ -371,7 +371,6 @@ class PixmapThread(QtCore.QThread):
 
 	def run(self):
 		while 1:
-			#print 'run'
 			if self.PENDING:
 				try:
 					pathTemplate, thumbSize, row, col = self.PENDING.pop(0)
@@ -402,7 +401,7 @@ class PixmapThread(QtCore.QThread):
 							else:
 								self.LOADED[key] = pathTemplate
 
-					time.sleep(0.001)
+					time.sleep(0.005)
 			else:
 				try:
 					time.sleep(0.1)

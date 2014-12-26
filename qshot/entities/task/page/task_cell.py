@@ -25,6 +25,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
 class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
+	# todo: Don think anything else inherits from qshot.gui.datatypes.status.StatusCell
 	"""
 	Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
 	This provides a summary of the task, with status, user name, duration and deadline.

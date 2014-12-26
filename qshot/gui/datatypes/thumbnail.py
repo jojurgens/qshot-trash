@@ -47,7 +47,7 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 	def __getattr__(self, key):
 		if key=='value':
 			return self.set_data()
-		raise AttributeError(key)
+		super(FilmStripCell, self).__getattr__(key)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -69,7 +69,8 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			tmx = time.time() if TIMING else None
 			self.value = base.extract_thumbnail(value, force=True)
 			self.value_display = str(value).replace(',',',\n\t')
-			(TIMING['extract'] += time.time()-tmx)  if TIMING else None
+			if TIMING:
+				TIMING['extract'] += time.time()-tmx
 
 		self.friendly_sort_hack()
 
