@@ -26,6 +26,7 @@ TIMING = {
     'all': 0,
     'extract': 0
 }
+TIMING = None
 class FilmStripCell(qshot.qgrid.data.Cell):
 	_lazy = True
 	def __init__(self, *args, **kwargs):
@@ -35,11 +36,7 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		except:
 			viewType = 'error'
 
-		if self._rowSourceData.get('entity_type')=='Assetfile':
-			# GODDAMN BUG!
-			# Extracting gallery thumbnails lazily slows down the gui like crazy.
-			# Spent half a day DURING CHRISTMAS hunting down this bug.
-			# Solve it some other time - just set the value right away for now.
+		if self._rowSourceData.get('entity_type')=='Assetfisle':
 			self.set_data()
 		elif self._rowSourceData['_thumbnail']:
 			del(self.value)
@@ -52,30 +49,41 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			return self.set_data()
 		raise AttributeError(key)
 
+	def __getitem__(self, key):
+		if key in self.__dict__:
+			return self.__dict__[key]
+		if key =='value':
+			return self.set_data()
+		return super(FilmStripCell, self).__getitem__(key)
 
 	def set_data(self):
-##		tm = time.time()
-##		TIMING['count'] += 1
-##		TIMING['calls'] += 1
+		if TIMING:
+			tm = time.time()
+			TIMING['count'] += 1
+			TIMING['calls'] += 1
 		value = self._row_sourcedata.get('_thumbnail')
 		if not value:
 			self.value, self.value_display, self.value_sort = {},'',''
-			return {}# super(FilmStripCell, self).set_data()
+			return {}
 		else:
-##			tmx = time.time()
+			tmx = time.time() if TIMING else None
 			self.value = base.extract_thumbnail(value, force=True)
 			self.value_display = str(value).replace(',',',\n\t')
-##			TIMING['extract'] += time.time()-tmx
+			(TIMING['extract'] += time.time()-tmx)  if TIMING else None
 
 		self.friendly_sort_hack()
-		if self.isLazy():
-			self.requestRefreshCallback()
-##		TIMING['all'] += time.time()-tm
-##		if TIMING['count'] % 100 == 0:
-##			print '\nTHUMB CALLS:  ',round(TIMING['calls'], 3)
-##			print '\nTHUMB EXTRACT:',round(TIMING['extract'], 3)
-##			print '\nTHUMB ALL:    ',round(TIMING['all'], 3)
-##			TIMING['count'] = 0
+
+# HERE'S THE SUCKER THAT WAS CAUSING THE GODDAMN SLOWDOW
+##		if self.isLazy():
+##			self.requestRefreshCallback()
+
+		if TIMING:
+			TIMING['all'] += time.time()-tm
+			if TIMING['count'] % 100 == 0:
+				print '\nTHUMB CALLS:  ',round(TIMING['calls'], 3)
+				print '\nTHUMB EXTRACT:',round(TIMING['extract'], 3)
+				print '\nTHUMB ALL:    ',round(TIMING['all'], 3)
+				TIMING['count'] = 0
 
 
 	def friendly_sort_hack(self):
@@ -110,44 +118,43 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_sort = d['code']
 
-
 ThumbnailCell = FilmStripCell
 
-class TaskFilmStripCell(ThumbnailCell):
-	_lazy = False # todo - doesnt work with ImageDelegate
-
-	def set_data(self):
-		value = self._row_sourcedata.get('_thumbnail')
-		if not value:
-			return super(FilmStripCell, self).set_data()
-		if value:
-			if isinstance(value, basestring):
-				value = eval(value.replace('Path(','('))
-
-			# temp hack fixing
-			if isinstance(value['filmstrip_sizes'], str):
-				value['filmstrip_sizes'] = \
-					map(int, [x for x in value['filmstrip_sizes'].split(',') if x])
-			if isinstance(value['thumbnail_sizes'], str):
-				value['thumbnail_sizes'] = \
-					map(int, [x for x in value['thumbnail_sizes'].split(',') if x])
-
-##			display = '\n'.join(
-##			for k,v in value.items():
-##				display.append('%s%s' % (k.ljust(20),v))
-			self.value_display = str(value).replace(',',',\n\t')
-
-			value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-			                          for k,v in value.items() if k.startswith('filmstrip_'))
-			value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-			                          for k,v in value.items() if k.startswith('thumbnail_'))
-			self.value = value
-
-		else:
-			value = None
-			value_display = ''
-		self.value_sort = self._row_sourcedata.get('code',
-		                        self.value.get('source') if self.value else 'XXX')
+##class TaskFilmStripCell(ThumbnailCell):
+##	_lazy = False # todo - doesnt work with ImageDelegate
+##
+##	def set_data(self):
+##		value = self._row_sourcedata.get('_thumbnail')
+##		if not value:
+##			return super(FilmStripCell, self).set_data()
+##		if value:
+##			if isinstance(value, basestring):
+##				value = eval(value.replace('Path(','('))
+##
+##			# temp hack fixing
+##			if isinstance(value['filmstrip_sizes'], str):
+##				value['filmstrip_sizes'] = \
+##					map(int, [x for x in value['filmstrip_sizes'].split(',') if x])
+##			if isinstance(value['thumbnail_sizes'], str):
+##				value['thumbnail_sizes'] = \
+##					map(int, [x for x in value['thumbnail_sizes'].split(',') if x])
+##
+####			display = '\n'.join(
+####			for k,v in value.items():
+####				display.append('%s%s' % (k.ljust(20),v))
+##			self.value_display = str(value).replace(',',',\n\t')
+##
+##			value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##			                          for k,v in value.items() if k.startswith('filmstrip_'))
+##			value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##			                          for k,v in value.items() if k.startswith('thumbnail_'))
+##			self.value = value
+##
+##		else:
+##			value = None
+##			value_display = ''
+##		self.value_sort = self._row_sourcedata.get('code',
+##		                        self.value.get('source') if self.value else 'XXX')
 
 ThumbnailColumn._defaults['cellClass'] = ThumbnailCell
 FilmStripColumn._defaults['cellClass'] = FilmStripCell

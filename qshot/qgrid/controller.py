@@ -420,6 +420,7 @@ class Controller(QtCore.QObject):
 	def onCellRequestRefresh(self, *x):
 		'''Called from lazy cell classes when display value has been set.
 		TODO: use indexChanged or whatever'''
+		return
 		self.MODEL.layoutChanged.emit()
 
 
