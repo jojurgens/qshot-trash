@@ -1204,9 +1204,11 @@ class ViewBase(DragDropMixin):
 		if self._popupMessage:
 			self._popupMessage.hide()
 
-
+_CUSTOM_HEADER = False
+_DOUBLE_HEADER = False
 class TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)
+
 	def mousePressEvent(self, event):
 		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
 		if modifiers != Qt.ControlModifier \
@@ -1215,49 +1217,51 @@ class TreeViewHeader(QtGui.QHeaderView):
 		indexAt = self.logicalIndexAt(event.pos())
 		self.signal_clickedSection.emit(indexAt,
 				               self.model().headerData(indexAt, Qt.Horizontal))
-##		indexAt = self.logicalIndexAt(event.pos())
-##		if modifiers == QtCore.Qt.ControlModifier\
-##		   :
-##			self.signal_clickedSection.emit(indexAt,
-##				               self.model().headerData(indexAt, Qt.Horizontal))
-##		elif int(event.modifiers()) == QtCore.Qt.ControlModifier + Qt.AltModifier:
-##			print 'control alt'
-##		else:
-##			super(TreeViewHeader, self).mousePressEvent(event)
-####			logicalIndexAt = self.logicalIndexAt(event.pos())
-####		if QtGui.QApplication.keyboardModifiers() \
-####		   == QtCore.Qt.ControlModifier + Qt.AltModifier:
-####			print 'control alt'
-####		else:
-####			self.signal_clickedSection.emit(
-####				logicalIndexAt,
-####				self.model().headerData(logicalIndexAt, Qt.Horizontal))
 
-##	def paintSection(self, *x):
-##		import qshot.scratch as skssk
-##		reload(skssk)
-##		skssk.headerPaintEvent(self, *x)
-##def headerPaintEvent(self, painter, r, section):
-##	#print x
-##	#painter = QtGui.QPainter()
-##	#painter.begin(self.viewport())
-##	#painter.end()
-##	#painter.save()
-##	#logicalIndexAt = self.logicalIndexAt(event.pos())
-##	print self.indexAt(section)
-##	option = QtGui.QStyleOptionHeader
-##	painter.setPen(QtGui.QPen(Qt.darkGray,3))
-##	#r = self.rect()
-####	painter.drawLine(r.x(),r.y(),r.width(),r.height())
-##	painter.drawText(r.x(),r.y(),r.width(),r.height(), Qt.AlignVCenter, option.text)()
-##	option.textAlignment = QtCore.Qt.AlignHCenter | QtCore.Qt.AlignVCenter
-##	#option.text = "Datse %d"%section
-##	option.rect = r
-##	p = option.palette
-##	p.setBrush(p.Button, QtCore.Qt.red)
-##	self.style().drawControl(QtGui.QStyle.CE_Header, option, painter)
-##	painter.restore()
-##	painter.end()
+	if _CUSTOM_HEADER:
+		def paintSection(self, painter, rect, logicalIndex):
+			gradient = QtGui.QLinearGradient (QPointF(rect.topLeft()),QPointF(rect.bottomLeft()))
+			pen =	QtGui.QPen(QtGui.QColor(44,44,44))
+			u,m,d = 67, 70, 59
+			gradient.setColorAt(0, QtGui.QColor(u,u,u))
+			#gradient.setColorAt(0.3, QtGui.QColor(m,m,m))
+			gradient.setColorAt(1, QtGui.QColor(d,d,d))
+
+			painter.fillRect(rect,QBrush(gradient))
+			painter.setPen(pen)
+
+			lines = []
+
+			x,y,r,b = rect.x(), rect.y(), rect.right(), rect.bottom()
+
+			lines.append(QtCore.QLine(x, y, x, b)) # left down
+			lines.append(QtCore.QLine(r, y, r, b)) # right down
+			lines.append(QtCore.QLine(x, y, r, y)) # top
+			lines.append(QtCore.QLine(x, b, r, b)) # bottom
+
+			painter.drawLines(lines)
+			pen =	QPen(QtGui.QColor(214,214,214))
+			painter.setPen(pen)
+
+			offsetX = 4
+			icon = self.parent().CONTROLLER.COLUMNS.get(logicalIndex).headerIcon
+			#self.model().headerData(logicalIndex, Qt.Vertical, Qt.DecorationRole)
+			text = self.model().headerData(logicalIndex, Qt.Horizontal)
+			if icon:
+				if rect.width() <= 30:
+					offsetX = 8
+				pos = (16 - icon.height()) / 2
+				painter.drawPixmap(x+offsetX, y+4+pos, icon)
+				offsetX = icon.width() + 6
+				if rect.width() > 30:
+					painter.drawText(QRectF(x+offsetX,y+4, rect.width()+[666,0][_DOUBLE_HEADER], 20),text)
+			else:
+				painter.drawText(QRectF(x+offsetX,y+4, rect.width()+[666,0][_DOUBLE_HEADER], 40), text)
+
+		if _DOUBLE_HEADER:
+			def sizeHint(self):
+				return QtCore.QSize(1, 37)
+
 # ==============================================================================
 
 
