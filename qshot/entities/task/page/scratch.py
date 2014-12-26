@@ -335,22 +335,24 @@ if 1:
 			else:
 				show_time_range = show_dates(status, task.get('start_date'), due)
 
-
-		if not task_display_options['show_all_tasks']:
-			if not show_time_range and status == 'wtg':
-				if not (task_display_options['show_assigned_waiting']\
-						and data['value']['usernames'])\
-				   or (not task_display_options['show_unassigned_waiting']\
-					   and not data['value']['usernames']):
-					self.drawGrid(painter, option, index)
-					return
-			elif not show_time_range and status == 'omt':
-				if not (task_display_options['show_assigned_omit']\
-						and data['value']['usernames'])\
-				   or (not task_display_options['show_unassigned_omit']\
-					   and not data['value']['usernames']):
-					self.drawGrid(painter, option, index)
-					return
+		# BUG #37371 Task display options are broken (show_all_tasks etc)
+		"""
+##		if not task_display_options['show_all_tasks']:
+##			if not show_time_range and status == 'wtg':
+##				if not (task_display_options['show_assigned_waiting']\
+##						and data['value']['usernames'])\
+##				   or (not task_display_options['show_unassigned_waiting']\
+##					   and not data['value']['usernames']):
+##					self.drawGrid(painter, option, index)
+##					return
+##			elif not show_time_range and status == 'omt':
+##				if not (task_display_options['show_assigned_omit']\
+##						and data['value']['usernames'])\
+##				   or (not task_display_options['show_unassigned_omit']\
+##					   and not data['value']['usernames']):
+##					self.drawGrid(painter, option, index)
+##					return
+		"""
 
 		if data.get('pixmap'):
 			if r.width() > 30:

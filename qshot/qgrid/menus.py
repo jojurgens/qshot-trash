@@ -222,27 +222,23 @@ class ViewMenu(BaseMenu):
 
 		self.addSeparator()
 
-		TASK_DISPLAY_MENU = False
-		if TASK_DISPLAY_MENU:
-			menu = QtGui.QMenu(self)
-			menu.setTearOffEnabled(True)
-			self.addAction(menu.menuAction())
-			cmd = self.set_task_display_option
-			menu.setTitle("Display Options")
-			qth.makeAction(menu, 'Show All Tasks',   lambda: cmd('show_all_tasks'))
-			menu.addSeparator()
-			qth.makeAction(menu, 'Show Assigned Waiting',   lambda: cmd('show_assigned_waiting'))
-			qth.makeAction(menu, 'Show Unassigned Waiting', lambda: cmd('show_unassigned_waiting'))
-			qth.makeAction(menu, 'Show Assigned Omit',      lambda: cmd('show_assigned_omit'))
-			qth.makeAction(menu, 'Show Unassigned Omitted', lambda: cmd('show_unassigned_omit'))
-			qth.makeAction(menu, 'Limit to Time Range',     lambda: cmd('show_time_range'))
-
-			if QCONFIG.debug['show_menu_labels']:
-				qth.makeAction(menu, 'm-7132')
-		else:
-			if any([c.datatype=='task' for c in self.VIEW.columns()]):
-				qth.makeAction(self, 'Show All Tasks',
-				           lambda: self.set_task_display_option('show_all_tasks'))#icon=qicons.shotgun.Task
+		# BUG #37371 Task display options are broken (show_all_tasks etc)
+		"""
+##		TASK_DISPLAY_MENU = False
+##		if TASK_DISPLAY_MENU:
+##			menu = QtGui.QMenu(self)
+##			menu.setTearOffEnabled(True)
+##			self.addAction(menu.menuAction())
+##			cmd = self.set_task_display_option
+##			menu.setTitle("Display Options")
+##			qth.makeAction(menu, 'Show All Tasks BROKEN COCKSUCKER',   lambda: cmd('show_all_tasks'))
+##			menu.addSeparator()
+##			qth.makeAction(menu, 'Show Assigned Waiting',   lambda: cmd('show_assigned_waiting'))
+##			qth.makeAction(menu, 'Show Unassigned Waiting', lambda: cmd('show_unassigned_waiting'))
+##			qth.makeAction(menu, 'Show Assigned Omit',      lambda: cmd('show_assigned_omit'))
+##			qth.makeAction(menu, 'Show Unassigned Omitted', lambda: cmd('show_unassigned_omit'))
+##			qth.makeAction(menu, 'Limit to Time Range',     lambda: cmd('show_time_range'))
+		"""
 
 		if QCONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-7133')
@@ -253,9 +249,10 @@ class ViewMenu(BaseMenu):
 
 
 
+	# BUG #37371 Task display options are broken (show_all_tasks etc)
 	def set_task_display_option(self, what):
 		# This doesnt belong here at all if we're supposed to write kosher
-		# object oriented coe. But let's just get it done, m'kay?
+		# object oriented code. But let's just get it done, m'kay?
 		import qshot.entities.task.page.task_cell as task_cell
 		if what == 'show_all_tasks':
 			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS

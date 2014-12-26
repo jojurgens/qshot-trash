@@ -915,6 +915,7 @@ class Config(DictMixin):
 	                            }}
 
         },
+	    # BUG #37371 Task display options are broken (show_all_tasks etc)
 	    'task_display': {
 	        'show_assigned_waiting': False,
 	        'show_unassigned_waiting': False,
