@@ -1,6 +1,7 @@
 import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
@@ -77,7 +78,7 @@ class ViewMenu(BaseMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
-		self.__debug('')
+		# #self.__debug('')
 		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
 		self.setTitle('View')
@@ -87,9 +88,10 @@ class ViewMenu(BaseMenu):
 		self.COLUMNS = columns
 		self.gridConfig = gridConfig
 		self._itemAt = itemAt
+		self.CONTROLLER = view.CONTROLLER
 
 	def emit_signal(self, what, *args):
-		self.__debug('emit %s%s' % (what, args))
+		# #self.__debug('emit %s%s' % (what, args))
 		if what=='setViewLayout_grid':
 			self.sig_setViewLayout_grid.emit(*args)
 		elif what=='setViewLayout_box':
@@ -124,17 +126,17 @@ class ViewMenu(BaseMenu):
 		else:
 			is_grouped = False
 		# add grid view subMenu
-		action = makeAction(self, 'Grid View',
+		action = qth.makeAction(self, 'Grid View',
 				           lambda *x: self.emit_signal('setViewLayout_grid'),
 		                   icon = _view_IcOnS['columns'])
-		action = makeAction(self, 'Box View',
+		action = qth.makeAction(self, 'Box View',
 				           lambda x: self.emit_signal('setViewLayout_box'),
 		                   icon = _view_IcOnS['thumbnails'])
 
 		# fix config_page passing
 
 		if self.gridConfig['hasCards']:#.config_page.get('viewLayout_card'):
-			action = makeAction(self, 'Card View',
+			action = qth.makeAction(self, 'Card View',
 				           lambda x: self.emit_signal('setViewLayout_card'),
 		                   icon = _view_IcOnS['cards'])
 
@@ -150,7 +152,7 @@ class ViewMenu(BaseMenu):
 		action.setIcon(icons['columnVisibility'].getQIcon())
 
 		if clicked_column_name:
-			makeAction(self, 'Hide '+columnConfig['nicename'],
+			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
 			           lambda x: self.emit_signal('showHideColumn', clicked_column_name),
 			           )#icons['columnVisibility'])
 
@@ -158,11 +160,11 @@ class ViewMenu(BaseMenu):
 
 		# Task sorting
 		if columnConfig.get('datatype') in ('task','task2'):
-			makeAction(self, 'Sort by Artist',
+			qth.makeAction(self, 'Sort by Artist',
 		               lambda x: self.sig_sortTaskColumn.emit(
 			                                    columnConfig['step'], 'artist'),
 		               icon = qicons.actions.sort_az)
-			makeAction(self, 'Sort by Status',
+			qth.makeAction(self, 'Sort by Status',
 		               lambda x: self.sig_sortTaskColumn.emit(
 			                                    columnConfig['step'], 'status'),
 		               icon = qicons.actions.sort_az)
@@ -177,18 +179,18 @@ class ViewMenu(BaseMenu):
 
 			if clicked_column_name:
 				if columnConfig['datatype'] in ('task','task2'):
-					makeAction(self, 'Group by Artist',
+					qth.makeAction(self, 'Group by Artist',
 						       lambda x: self.sig_setTaskGrouping.emit(
 					                             columnConfig['step'], 'artist'),
 						       icon = qicons.shotgun.HumanUser)
-					makeAction(self, 'Group by Status',
+					qth.makeAction(self, 'Group by Status',
 						       lambda x: self.sig_setTaskGrouping.emit(
 					                             columnConfig['step'], 'status'),
 						       icon = qicons.shotgun.Task)
 
 				elif columnConfig['grouping'] and columnConfig['code'] != 'thumbnail':
 					self.actions['groupBy'] = \
-						makeAction(self, 'Group By '+columnConfig['nicename'],
+						qth.makeAction(self, 'Group By '+columnConfig['nicename'],
 						           lambda x: self.emit_signal('setGrouping',
 						                                      clicked_column_name))
 
@@ -227,26 +229,26 @@ class ViewMenu(BaseMenu):
 			self.addAction(menu.menuAction())
 			cmd = self.set_task_display_option
 			menu.setTitle("Display Options")
-			makeAction(menu, 'Show All Tasks',   lambda: cmd('show_all_tasks'))
+			qth.makeAction(menu, 'Show All Tasks',   lambda: cmd('show_all_tasks'))
 			menu.addSeparator()
-			makeAction(menu, 'Show Assigned Waiting',   lambda: cmd('show_assigned_waiting'))
-			makeAction(menu, 'Show Unassigned Waiting', lambda: cmd('show_unassigned_waiting'))
-			makeAction(menu, 'Show Assigned Omit',      lambda: cmd('show_assigned_omit'))
-			makeAction(menu, 'Show Unassigned Omitted', lambda: cmd('show_unassigned_omit'))
-			makeAction(menu, 'Limit to Time Range',     lambda: cmd('show_time_range'))
+			qth.makeAction(menu, 'Show Assigned Waiting',   lambda: cmd('show_assigned_waiting'))
+			qth.makeAction(menu, 'Show Unassigned Waiting', lambda: cmd('show_unassigned_waiting'))
+			qth.makeAction(menu, 'Show Assigned Omit',      lambda: cmd('show_assigned_omit'))
+			qth.makeAction(menu, 'Show Unassigned Omitted', lambda: cmd('show_unassigned_omit'))
+			qth.makeAction(menu, 'Limit to Time Range',     lambda: cmd('show_time_range'))
 
 			if QCONFIG.debug['show_menu_labels']:
-				makeAction(menu, 'm-7132')
+				qth.makeAction(menu, 'm-7132')
 		else:
 			if any([c.datatype=='task' for c in self.VIEW.columns()]):
-				makeAction(self, 'Show All Tasks',
+				qth.makeAction(self, 'Show All Tasks',
 				           lambda: self.set_task_display_option('show_all_tasks'))#icon=qicons.shotgun.Task
 
 		if QCONFIG.debug['show_menu_labels']:
-			makeAction(self, 'm-7133')
+			qth.makeAction(self, 'm-7133')
 
 		if 'qshot-dev' in __file__:
-			makeAction(self, 'debug',
+			qth.makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
 
@@ -378,7 +380,7 @@ class ColumnsMenu(BaseMenu):
 			self.addAction('m-7133')
 
 	def onShow(self):
-		self.__debug('')
+		# #self.__debug('')
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
@@ -412,40 +414,11 @@ class GroupingMenu(BaseMenu):
 		scratch.groupingMenu_addItems(self)
 
 	def onShow(self):
-		self.__debug('')
+		# #self.__debug('')
 		for act in self.actions.values():
 			act.setChecked(False)
 		if self.VIEW.groupBy and self.VIEW.groupBy in self.actions:
 			self.actions[self.VIEW.groupBy].setChecked(True)
-
-
-def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
-               checkable=False, checked=False):
-	action = QtGui.QAction(parent)
-
-	action.setText(label)
-
-	if callback:
-		action.triggered[bool].connect(callback)
-
-	if icon:
-		qicon = QtGui.QIcon()
-		qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		action.setIcon(qicon)
-
-	if tooltip:
-		action.setToolTip(tooltip)
-		action.setStatusTip(tooltip)
-
-	if not enabled:
-		action.setDisabled(True)
-
-	#if checkable or checked:
-	action.setCheckable(checkable)
-	if checked:
-		action.setChecked(True)
-
-	parent.addAction(action)
 
 
 class ViewContextMenu(QtGui.QMenu):
@@ -457,7 +430,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def __init__(self, parent, position_DEPRECATED):
 		super(ViewContextMenu, self).__init__(parent)
-		self.__debug('')
+		# #self.__debug('')
 		self.DICT = self.__dict__
 		#self.type = entity_type
 
@@ -480,18 +453,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def setup_menu(self):
-		self.__debug('')
-
-		makeAction(self, 'Reload Data',
+		# #self.__debug('')
+		qth.makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
 		           qicons.actions.refresh)
-
-
-	def makeAction(self, *args, **kwargs):
-		self.__debug('')
-		return makeAction(self, *args, **kwargs)
-
-
-	def makeAction2(self, parent, *args, **kwargs):
-		self.__debug('')
-		return makeAction(parent, *args, **kwargs)
