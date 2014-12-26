@@ -240,8 +240,8 @@ class Controller(QtCore.QObject):
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
 
-		# todo: data is set in different ways when doing initial construction and
-		# updating later, so silly grouping shit has to happen in tow places
+		# BUG: data is set in different ways when doing initial construction and
+		# updating later, so silly grouping shit has to happen in two places
 		self.doGroupingShit()
 
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
@@ -588,7 +588,10 @@ class Controller(QtCore.QObject):
 		return self._grouping
 
 	def doGroupingShit(self):
+		"""BUG: data is set in different ways when doing initial construction and
+		updating later, so silly grouping shit has to happen in two places"""
 		if self.gridConfig['grouping_NEW_CONFIG']:
+			# is this ever reached?
 			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
 		elif self.savedSettings.get('grouping_NEW_CONFIG'):
 			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
@@ -606,6 +609,7 @@ class Controller(QtCore.QObject):
 		if grouping_NEW_CONFIG == 'turnOffMotherFucker':
 			self.gridConfig['grouping_NEW_CONFIG'] = None
 			self.savedSettings['grouping_NEW_CONFIG'] = None
+			self._grouping = None
 			self.model().setGrouping(None)
 			self.gridView.setGroupingOff2(secretArgument=2383823)
 			self.updateView(self.sourceData(), emit_layout_changed=False)
