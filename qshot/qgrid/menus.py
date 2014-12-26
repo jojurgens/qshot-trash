@@ -192,10 +192,29 @@ class ViewMenu(BaseMenu):
 						           lambda x: self.emit_signal('setGrouping',
 						                                      clicked_column_name))
 
+			if 'qshot-dev' in __file__:
+				self.addSeparator()
+				qth.makeAction(self, "gridConfig grouping",
+				           checkable = True,
+				           checked = self.gridConfig['grouping_NEW_CONFIG'] is not None,
+				           enabled = self.gridConfig['grouping_NEW_CONFIG'] is not None)
+				grouping = self.CONTROLLER.grouping()
+				if grouping:
+					qth.makeAction(self, "grouping: %s" % grouping['columns'][0],
+						       checkable = True,
+						       checked = grouping is not None,
+						       enabled = grouping is not None)
+				else:
+					qth.makeAction(self, "grouping off",
+						       checkable = True,
+						       checked = False,
+						       enabled = False)
+				self.addSeparator()
+
 			if self.gridConfig['grouping_NEW_CONFIG']:
-				makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
-				makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
-				makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
+				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
+				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
+				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
 
 			self.addSeparator()
 
