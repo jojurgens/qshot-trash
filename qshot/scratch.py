@@ -534,12 +534,58 @@ def StatusCell_set_data(self):
 ##				self._icons[status[0].code] = QtGui.QPixmap(img)
 ##				self.pixmap = self._icons[status[0].code]
 
-RELOAD_STATUS_PAINT = True
+
+
+STEP_PROGRESS = {
+    'layout': 10,
+    'block':  30,
+    'anim':   50,
+    'sim':    55,
+    'focus':  55,
+    'light':  70,
+    'render': 85,
+    'comp':	  90
+}
+import qshot.config_tasks as config_tasks
+def calculate_shot_status(shot):
+	if not shot.get('tasks') or shot['tasks'] == 'deferred_load':
+		return None, None, None
+	sts = dict((t['step'],t['status']) for t in shot['tasks'])
+##	for k in config_tasks.STEPS3['Shot']:
+##		if k not in sts:
+##			sts[k] = -1
+
+	if shot['project']['technique'] == 'Stop Motion':
+		step_progress = {
+		    'shoot': 60,
+		    'cleanup': 70,
+		    'comp':    85
+		}
+		for step in ('shoot','cleanup','comp'):
+			if sts.get(step) not in (None,-1,'fin','omt'):
+				return step, step_progress[step], sts[step]
+
+	else:
+		for step in ('layout','block','anim','sim','light','render','comp'):
+			if sts.get(step) not in (None,-1,'fin','omt'):
+				return step, STEP_PROGRESS[step], sts[step]
+	return 'fin', 100
+
+
+
+RELOAD_STATUS_PAINT = False
 def StatusDelegate__paint(self, painter, option, index, data):
 	data = data or index.internalPointer().itemData[index.column()]
 
 	if data['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, data)
+
+	step, progress, stepStatus = calculate_shot_status(data._rowSourceData)
+	if not step:
+		self.paintBackground(painter, option, index)
+	data.value_display = step.capitalize()
+	data.value = config_tasks.STEPS3['Shot'].get(step).weight
+	data.value_sort = data.value
 
 	self.paintBackground(painter, option, index)
 	r = option.rect
@@ -547,18 +593,32 @@ def StatusDelegate__paint(self, painter, option, index, data):
 
 	DRAW_CENTERED = True
 
-	# todo; Statuses on  Solan1 takes
-	if QCONFIG.NEW_STYLE_STATUSES:
-		if data.value_display \
-		   and self.columnSingle.progressBar\
-		   and not isinstance(data.value, basestring)\
-		   and data.value.code not in ('rej', 'omt','hld'):
-			draw_progress_bar(painter, data, x, y+16, w, 2)
-		else:
-			return
+	if step:
+		draw_progress_bar(painter, step, progress, x, y+16, w, 2)
 
-	fontColor = QtGui.QColor(*COLORS['text'][1])
+	# todo; Statuses on  Solan1 takes
+##	if QCONFIG.NEW_STYLE_STATUSES:
+##		if data.value_display \
+##		   and self.columnSingle.progressBar\
+##		   and not isinstance(data.value, basestring)\
+##		   and data.value.code not in ('rej', 'omt','hld'):
+##			draw_progress_bar(painter, data, x, y+16, w, 2)
+##		else:
+##			return
+
+	fontColor = QtGui.QColor(180,180,180) # COLORS['text'][1]
 	painter.setPen(fontColor.toRgb())
+
+	try:
+		data['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()
+	except:
+		data['pixmap'] = None
+
+
+	try:
+		statusIcon = config_tasks.STATUSES.get(stepStatus).icon.getQPixmap()
+	except:
+		statusIcon = None
 
 	if data['pixmap']:
 		if w > 30:
@@ -583,21 +643,24 @@ def StatusDelegate__paint(self, painter, option, index, data):
 				         h - 2,
 				         Qt.AlignLeft | Qt.AlignTop,
 				         data.value_display)
+	if statusIcon:
+		#painter.drawPixmap(x+56, y+2, statusIcon)
+		painter.drawPixmap(x+w-20, y+2, statusIcon)
 
-def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
-	if data.value is None or isinstance(data.value, basestring): # u'default_shot_status_-_1408790068'
-		return
-	status = data.value.code
-	if FISTFUCK:
-		y = FISTFUCK.y() + FISTFUCK.height() - 19
+def draw_progress_bar(painter, status, progress, x, y, w, h, rect=None):
+##	if data.value is None or isinstance(data.value, basestring): # u'default_shot_status_-_1408790068'
+##		return
+##	#status = data.value.code
+	if rect:
+		y = rect.y() + rect.height() - 19
 		h = 2
-	try:
-		progress = int((w/100.0) * (data.value.progress * 1))
-	except Exception as err:
-		progress = None
-		print 'paint error', status, repr(err)
+##	try:
+##		progress = int((w/100.0) * (data.value.progress * 1))
+##	except Exception as err:
+##		progress = None
+##		print 'paint error', status, repr(err)
 	if progress:
-		rect_dimensions = x, y, progress, h
+		rect_dimensions = x, y, (w/100.0 * progress), h
 		rect = QtCore.QRect(*rect_dimensions)
 		if status in ('wtg', 'rdy'):
 			color = QtGui.QColor(105,105,105) # grey
@@ -614,9 +677,9 @@ def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
 			color =QtGui.QColor(255,178,106)
 		elif status=='comp':
 			color = QtGui.QColor(76,116,59) # green
-			color = QtGui.QColor(255,203,245) # light pink
+			#color = QtGui.QColor(255,203,245) # light pink
 		elif status=='fin':
-			color = QtGui.QColor(95,160,95) # green
+			color = QtGui.QColor(120,120,120) # green
 		else:
 			color = QtGui.QColor(1,160,102) # green
 
@@ -630,11 +693,14 @@ def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
 		painter.drawRect(rect) # ltrb
 		painter.fillRect(rect, color)
 
-		if h<43:
-			pen = QtGui.QPen(QtGui.QColor(57,57,57))
-			pen.setWidth(1)
-			painter.setPen(pen)
-			painter.drawLine(x,y,w+1066,y)
+
+
+		# dark line below
+##		if h<43:
+##			pen = QtGui.QPen(QtGui.QColor(57,57,57))
+##			pen.setWidth(1)
+##			painter.setPen(pen)
+##			painter.drawLine(x,y,w+1066,y)
 
 	#painter.drawLine(x, y, x+20, y)
 
