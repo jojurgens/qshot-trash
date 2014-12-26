@@ -1,4 +1,4 @@
-import os
+import os, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -30,7 +30,7 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
 
-import qshot.qt.darkscheme as scheme
+#import qshot.qt.darkscheme as scheme
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
@@ -59,7 +59,6 @@ class ViewMenu(BaseMenu):
 
 	By default, shows up when right clicking the view header.
 	'''
-
 	sig_setViewLayout_grid = QtCore.pyqtSignal()
 	sig_setViewLayout_box = QtCore.pyqtSignal()
 	sig_setViewLayout_card = QtCore.pyqtSignal()
@@ -75,10 +74,17 @@ class ViewMenu(BaseMenu):
 	sig_collapseGroups = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ViewMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
+
+	TIMING = {
+	    'init': 0,
+	    'build': 0,
+	    'calls': 0
+	}
 
 	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
-		# #self.__debug('')
+		tm = time.time()
+		self._debug('')
 		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
 		self.setTitle('View')
@@ -89,9 +95,10 @@ class ViewMenu(BaseMenu):
 		self.gridConfig = gridConfig
 		self._itemAt = itemAt
 		self.CONTROLLER = view.CONTROLLER
+		self.TIMING['init'] = round(time.time()-tm, 3)
 
 	def emit_signal(self, what, *args):
-		# #self.__debug('emit %s%s' % (what, args))
+		self._debug('emit %s%s' % (what, args))
 		if what=='setViewLayout_grid':
 			self.sig_setViewLayout_grid.emit(*args)
 		elif what=='setViewLayout_box':
@@ -117,6 +124,8 @@ class ViewMenu(BaseMenu):
 
 
 	def setupMenu(self, clicked_column_name):
+		self.TIMING['build'] = time.time()
+		self.TIMING['calls'] += 1
 		# todo: buildthis once, them get clicked column in another way
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
@@ -194,26 +203,26 @@ class ViewMenu(BaseMenu):
 						           lambda x: self.emit_signal('setGrouping',
 						                                      clicked_column_name))
 
-			if 'qshot-dev' in __file__:
-				self.addSeparator()
-				qth.makeAction(self, "gridConfig grouping",
-				           checkable = True,
-				           checked = self.gridConfig['grouping_NEW_CONFIG'] is not None,
-				           enabled = self.gridConfig['grouping_NEW_CONFIG'] is not None)
-				grouping = self.CONTROLLER.grouping()
-				if grouping:
-					qth.makeAction(self, "grouping: %s" % grouping['columns'][0],
-						       checkable = True,
-						       checked = grouping is not None,
-						       enabled = grouping is not None)
-				else:
-					qth.makeAction(self, "grouping off",
-						       checkable = True,
-						       checked = False,
-						       enabled = False)
-				self.addSeparator()
+##			if 'qshot-dev' in __file__:
+##				self.addSeparator()
+##				qth.makeAction(self, "gridConfig grouping",
+##				           checkable = True,
+##				           checked = self.gridConfig['grouping_NEW_CONFIG'] is not None,
+##				           enabled = self.gridConfig['grouping_NEW_CONFIG'] is not None)
+##				grouping = self.CONTROLLER.grouping()
+##				if grouping:
+##					qth.makeAction(self, "grouping: %s" % grouping['columns'][0],
+##						       checkable = True,
+##						       checked = grouping is not None,
+##						       enabled = grouping is not None)
+##				else:
+##					qth.makeAction(self, "grouping off",
+##						       checkable = True,
+##						       checked = False,
+##						       enabled = False)
+##				self.addSeparator()
 
-			if self.gridConfig['grouping_NEW_CONFIG']:
+			if self.CONTROLLER.grouping():
 				qth.makeAction(self, 'Turn off Grouping', lambda: self.sig_setGroupingOff.emit())
 				qth.makeAction(self, 'Expand All',        lambda: self.sig_expandGroups.emit())
 				qth.makeAction(self, 'Collapse All',      lambda: self.sig_collapseGroups.emit())
@@ -243,9 +252,13 @@ class ViewMenu(BaseMenu):
 		if QCONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-7133')
 
-		if 'qshot-dev' in __file__:
-			qth.makeAction(self, 'debug',
-			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
+	#if 'qshot-dev' in __file__:
+	def showEvent(self, event):
+		qth.makeAction(self, 'debug',
+	               lambda *x: self.parent().parent().CONTROLLER._debugarooni())
+		self.TIMING['build'] = round(time.time()-self.TIMING['build'], 3)
+		qth.makeAction(self, 'init: {init}, build: {build}, calls: {calls}'.format(**self.TIMING))
+		super(ViewMenu, self).showEvent(event)
 
 
 
@@ -298,7 +311,7 @@ class ViewMenu(BaseMenu):
 
 class ColumnsMenu(BaseMenu):
 	__logname = 'qshot.qgrid.menus.ColumnsMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
 	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
@@ -377,7 +390,7 @@ class ColumnsMenu(BaseMenu):
 			self.addAction('m-7133')
 
 	def onShow(self):
-		# #self.__debug('')
+		self._debug('')
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
@@ -391,7 +404,7 @@ class GroupingMenu(BaseMenu):
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ColumnsMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
 		super(GroupingMenu, self).__init__(parent)
@@ -485,14 +498,14 @@ class GroupingMenu(BaseMenu):
 
 class ViewContextMenu(QtGui.QMenu):
 	__logname = 'qshot.qgrid.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
+	_debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	signal__reload_data = QtCore.pyqtSignal()
 
 	def __init__(self, parent, position_DEPRECATED):
 		super(ViewContextMenu, self).__init__(parent)
-		# #self.__debug('')
+		self._debug('')
 		self.DICT = self.__dict__
 		#self.type = entity_type
 
@@ -515,7 +528,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def setup_menu(self):
-		# #self.__debug('')
+		self._debug('')
 		qth.makeAction(self, 'Reload Data',
 		           lambda: self.signal__reload_data.emit(),
 		           qicons.actions.refresh)
