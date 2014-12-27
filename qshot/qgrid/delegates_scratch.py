@@ -3,23 +3,14 @@ from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.gui.datatypes.project as dt_project
 import qshot.config_tasks as config_tasks
-
+import qshot.gui.info as info
+from qshot.gui.info import TAGS, HTML
 
 # SAME AS IN TASK SCRATCH:
 import qshot.lib.timedate as timedate
 import datetime as dt
 
-TAGS = {
-    'title_width': 100,
-    'td': '<td>',
-    'tdr': '<td align=right>',
-    '/td': '</td>',
-    'tr': '<tr>',
-    '/tr': '</tr>',
-    'f': '<strong>',
-    '/f': '</strong>',
-    'icon_url_status': '',
-}
+
 
 def pretty_date(date, date_format='%B %d'):
 	if not date:
@@ -62,7 +53,7 @@ def pretty_date(date, date_format='%B %d'):
 ##icons_status = dt_project.ProjectStatusIcons()
 ##icons_tech   = dt_project.ProjectTechniqueIcons()
 
-statuses = dt_project.ProjectStatusColumn._defaults
+#TASK_R = dt_project.ProjectStatusColumn._defaults
 ##
 ##class ProjectTechniqueIcons(ProjectTypeIcons):
 ##	__shared_state__ = {}
@@ -70,274 +61,50 @@ statuses = dt_project.ProjectStatusColumn._defaults
 ##
 ##class ProjectStatusIcons(ProjectTypeIcons):
 
-HTML = {
-    'Shot':  u'''
-<table border="0">
-  <tr>
-    <!-- TITLE -->
-	<td valign ="top" colspan=2>
-      <strong><font size="+1">{code}</strong></font>
-	</tr>
-    {shot_title}
-    <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
-    TASK_ROWS
-    {solan}
-</table>
-''',
 
-    'Assetfile':  u'''
-    <strong><font size="+1">{code}</strong></font>
-<table border="0" width=200>
-  <tr>
-    <tr>{tdr}<b> {c}Type:{/c} </b></td> <td>{type}</td></tr>
-    <tr>{tdr}<b> {c}Status:{/c} </b></td> <td>{status}</td></tr>
-    <tr>{tdr}<b> {c}Link:{/c} </b></td> <td>{asset}</td></tr>
-    <tr>{tdr}<b> {c}Modified:{/c} </b></td> <td>{file_modified}</td></tr>
-    <tr>{tdr}<b> {c}Size:{/c} </b></td> <td>{file_size}</td></tr>
-</table>
-{path}
-''',
-
-    'Asset':  u'''
-<table border="0">
-    <tr>
-        <td height="252" valign ="top">
-            <img src="{url}" width="{imageWidth}" />
-        </td>
-        <!--<td height="252" valign ="top">
-            <img src="{transparent}" width="5" />
-            </td>
-        -->
-        <td valign ="top">
-            <!== DATA TABLE -->
-            <table border="0" width=22>
-                <tr>
-                    <!-- TITLE -->
-                    <td valign ="top">
-                        <!-- <img src="[{icon_url_status}" width="14" height="14" />
-                            {status}-->
-                        <strong><font size="+1">{code}</strong></font>
-                        <br>
-                        -------------------------------------------------------
-                        <img src="{black_1pix}" width="{title_width}" height=1>
-                    </td>
-                </tr>
-            </table>
-            <table>
-                <tr><td><strong>{c}Type: {/c}</strong></td><td>{type}</td></tr>
-                <tr><td><strong>{c}SubType: {/c}</strong></td><td>{subtype}</td></tr>
-            </table>
-            <br>
-            <table>
-                TASK_ROWS
-            </table>
-        </td>
-    </tr>
-</table>
-''',
-
-   'Task':  u'''
-<table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{code}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
-	          </td>
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Project:{/c}</strong> {projectname}<br />
-	              <strong>{c}Status:{/c}</strong> {status}<br />
-	              <strong>{c}Assigned to:{/c}</strong> {usernames}<br />
-	              <strong>{c}Start Date:{/c}</strong> {start_date}<br />
-	              <strong>{c}Due Date:{/c}</strong> {due_date}<br />
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
-	</tr>
-</table>
-''',
-
-    'User':  u'''
-<table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <strong><font size="+1">{name}</strong></font>
-                  <br>
-	          </td>
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Email:{/c}</strong> {email}<br />
-	              <strong>{c}Email Private:{/c}</strong> {email_private}<br />
-	              <strong>{c}Phone:{/c}</strong> {phone}<br />
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
-	</tr>
-</table>
-''',
-
-    'Sequence':  u'''
-<table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{code}</strong></font>
-                  <br>{title}
-	          </td>
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Description:{/c}</strong> {description}<br />
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
-	</tr>
-</table>
-''',
-
-    'Version':  u'''
-<table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{shotname} {step} {name}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
-	          </td>
-	          <!-- ICONS
-	              <td valign=bottom align=right>
-	                  <img src="[icon_url_status]" width="14" height="14" />
-	                  [year]
-	                  <br>
-                    </td>
-            -->
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-                  <table><tr>
-                      <td>{_html_summary_dates}</td>
-                      <td> </td>
-                      <td> </td>
-                      <td> </td>
-                      <td>{_html_summary_frames}</td>
-                  </tr></table>
-	             {path_root}/{path_base}
-                 </td></tr>
-	             </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
-	</tr>
-</table>'''
-}
-
-def _paintCardText(self, img, index, doc):
-	item = index.internalPointer()
-	data = item.sourceData().copy()
+def paintarooni(data):
+	data = data.copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['tdWidth'] = data['imageWidth'] + 1
 	data['box_width'] = 290
 	data['title_width'] = data['box_width'] - 80
 	data['text_width'] = data['box_width'] - 100
 
-	if not doc:
-		doc = QtGui.QTextDocument(self)
-
-	if not self._icons['transparent']:
-		self._icons['transparent'] = qicons.gui.transparent
-	data['transparent'] = self._icons['transparent'].url
+	data['transparent'] = 'AAA'#self._icons['transparent'].url
 	#data['grey'] = self._icons['grey'].url
-	data['black_1pix'] = self._icons['black_1pix'].url
+	data['black_1pix'] = 'BBB'#self._icons['black_1pix'].url
+	data['url'] = 'UUU'#self._icons['black_1pix'].url
 	data['c'] = '<font color=grey>'
 	data['/c'] = '</font>'
 	data['tag_str'] = 'tag_str'
-
 	data.update(TAGS)
 
-	# thumbnail
-	if img:
-		data['url'] = 'file:///'+img
-		pixmap = self.pixmaps[img][0]
-		doc.addResource(QtGui.QTextDocument.ImageResource,
-			            QtCore.QUrl(data['url']), self.pixmaps[img][0])
-	else:
-		data['url'] = self._icons['transparent'].url
-
-	# status icon
-	# status, type., technique icons
-	#for k in ('status', 'technique', 'project_type'):
-	_addPixmapUrlResource(self, doc, 'status', data)
-
-	# add task status icons
 	tasks_html = []
 
 	if 'tasks' in data and data['tasks']!='deferred_load':
 		for task in data['tasks']:
-			tasks_html.append(task_row(self, task, doc))
+			if task['step'] in ('xsheet','editorial','focus'):
+				continue
+			tasks_html.append(info.task_row(task))
+		tasks_html = sorted(tasks_html, key=lambda x: x[0].weight)
+		tasks_html = [t[1] for t in tasks_html]
 
 	if 'entity_type' in data:
 		if data['entity_type']=='Project':
 			return _paintCardText__project(self, img, data, doc)
+		if data['entity_type']=='Note':
+			data['content'] = data['content'] or ''
+
+			HTML = (u'<b>{subject}</b><br>'
+			        u'<font color=grey>{author}, {created_at}</font><br>'
+			        '{content}').format(**data)
+			return HTML, data
 		else:
 			if data['entity_type']=='Assetfile' and data['asset']:
 				data['asset'] = data['asset']['code']
-			if data['entity_type']=='Version':
+			elif data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
-			if  data['entity_type']=='Shot':
+			elif  data['entity_type']=='Shot':
 				if data['projectname']=='solan2': # decr
 					data['sm_notes'] = data['sm_notes'] or ''
 					data['solan'] = ''# '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
@@ -348,7 +115,7 @@ def _paintCardText(self, img, index, doc):
 				else:
 					data['shot_title'] = ''
 
-			html = HTML[data['entity_type']].format(**data)
+			html = info.HTML[data['entity_type']].format(**data)
 	elif 'imseq_name' in data:
 		# moviedrop hack
 		html = """
@@ -359,26 +126,44 @@ def _paintCardText(self, img, index, doc):
 
 	if tasks_html:
 		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
+
+	#if data['entity_type'] == 'Note':
+	#	HTML = '<b>{subject}</b><br>{content}'
+	return html, data
+
+
+def _paintCardText(self, img, index, doc):
+	item = index.internalPointer()
+	html, data = paintarooni(item.sourceData())
+
+
+
+	if not doc:
+		doc = QtGui.QTextDocument(self)
+
+	if data['entity_type'] == 'Note':
+		doc.setTextWidth(180)
+
+
+##	if not self._icons['transparent']:
+##		self._icons['transparent'] = qicons.gui.transparent
+##
+##	# thumbnail
+##	if img:
+##		data['url'] = 'file:///'+img
+##		pixmap = self.pixmaps[img][0]
+##		doc.addResource(QtGui.QTextDocument.ImageResource,
+##			            QtCore.QUrl(data['url']), self.pixmaps[img][0])
+##	else:
+##		data['url'] = self._icons['transparent'].url
+
+	# status icon
+	# status, type., technique icons
+	#for k in ('status', 'technique', 'project_type'):
+##	_addPixmapUrlResource(self, doc, 'status', data)
+
+	# add task status icons
 	return doc, html
-
-def task_row(self, task, doc):
-	task_data = {'c':'<font color=grey>', '/c': '</font>'}
-	task_data['step'], task_data['user'], status\
-	    = task['step'].capitalize(), task['usernames'], task['status']
-
-	cached_icons = self._icons['status']
-	if status and not cached_icons.get(status):
-		#if status in (None, ''):
-		#	cached_icons[status] = task_data['icon'] = \
-		cached_icons[status] = task_data['icon'] = \
-		    config_tasks.STATUSES[status].icon
-	task_data['icon'] = cached_icons[status]
-	doc.addResource(QtGui.QTextDocument.ImageResource,
-	                cached_icons[status].QUrl,
-	                cached_icons[status].QPixmap)
-
-	return  ('<tr><td><b> {c}{step}:{/c} </b></td> '
-	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
 
 
 def _addPixmapUrlResource(self, doc, k, data):
