@@ -30,7 +30,7 @@
 
 
 import time
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
@@ -667,4 +667,165 @@ def draw_progress_bar(painter, status, progress, x, y, w, h, rect=None):
 
 	#painter.drawLine(x, y, x+20, y)
 
+import qshot.icons2 as qicons2
 
+_iconpath = r'C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui'
+_ICONS = {
+    'type': {
+        'sticky':  qicons2.Icon(_iconpath+'/sticky.png'),
+        'comment': qicons2.Icon(_iconpath+'/info.png'),
+        'todo':    qicons2.Icon(_iconpath+'/todo.png')
+    },
+    'status': {
+        'unread': qicons2.shotgun.rdy,
+        'read': qicons2.shotgun.fin,
+        'ip': qicons2.shotgun.ip,
+        'rev': qicons2.shotgun.rev,
+        'apr': qicons2.shotgun.apr,
+        'closed': qicons2.shotgun.omt
+    }
+}
+
+def AllShitDelegate_paint(self, painter, option, index):
+	DESIGN_1 = True
+
+	item = index.internalPointer()#.itemData[index.column()]
+	if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
+		return self.paintGroupRow(painter, option, index)
+
+	cell = item.itemData[index.column()]
+	rowdata = item._sourceData_
+	kuk = cell.value_display
+
+	self.paintBackground(painter, option, index)
+
+	rect = option.rect
+	x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
+	x += 3
+	y += 3
+
+	align = Qt.AlignLeft|Qt.AlignTop
+	grey = 180
+	if rowdata['closed']:
+		grey = 150
+
+	# STEP
+	link_type = rowdata['linked_entity_type']
+	step = rowdata['step']
+	if not step and rowdata['author'].lower() in ('unit','morten.s','janne'):
+		# solan hack
+		step = 'shoot'
+	stepIcon = self._steps[link_type].get(step)
+	if stepIcon:
+		painter.drawPixmap(x,y, stepIcon)
+
+	noteType = rowdata['type']
+	if noteType not in ('todo',None,''):
+		painter.drawPixmap(r-16,y, _ICONS['type'][noteType].getQPixmap())
+		rightTextOffset = 18
+	else:
+		rightTextOffset = 0
+	painter.save()
+
+	if rowdata['closed']:
+		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+
+	# SUBJECT
+	font = Qg.QFont()
+	font.setWeight(75)
+	font.setBold(True)
+	painter.setFont(font)
+	subject = rowdata['subject']
+	if subject:
+		subject = subject.capitalize()
+	elif rowdata['step']:
+		subject = rowdata['step'].capitalize()
+
+	if step=='shoot':
+		# solan hack
+		painter.drawText(x+20, y, w, 20, align, subject)
+	else:
+		painter.drawText(x+18, y, w, 20, align, subject)
+
+	painter.restore()
+	painter.save()
+
+	# AUTHOR
+	painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+	painter.drawText(r-53-rightTextOffset, y, 50, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
+	if not rowdata['closed']:
+		painter.restore()
+
+	painter.drawText(x, y+16, w, 16, align, rowdata['content'])
+
+	if rowdata['closed']:
+		painter.restore()
+
+
+def AllShitDelegate_sizeHint(self, option, index):
+	#requiredHeight = 35 * self.parent().model().rowCount() - 2
+	#if self.parent().height() < requiredHeight:
+	#	return Qc.QSize(1, 18)
+	return Qc.QSize(1, 38)
+
+
+##def AllShitDelegate_paint(self, painter, option, index):
+##	self._steps = {}
+##
+##	item = index.internalPointer()#.itemData[index.column()]
+##	if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
+##		return self.paintGroupRow(painter, option, index)
+##
+##	cell = item.itemData[index.column()]
+##	rowdata = item._sourceData_
+##	kuk = cell.value_display
+##
+##	self.paintBackground(painter, option, index)
+##
+##	rect = option.rect
+##	x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
+##
+##	align = Qt.AlignLeft|Qt.AlignTop
+##
+##	# STEP ICON
+##	link_type = rowdata['linked_entity_type']
+##	if link_type not in self._steps:
+##		self._steps[link_type] = dict((x.code,x.icon.getQPixmap())
+##	                    for x in config_tasks.get_steps3(link_type, ''))
+##		stepIcon = self._steps[link_type].get(rowdata['step'])
+##		if stepIcon:
+##			painter.drawPixmap(x+2,y+2, stepIcon)
+##
+##	# NOTE TYPE ICON
+##	noteType = rowdata['type']
+##	if noteType not in ('todo','',None):
+##		painter.drawPixmap(r-16,y, _ICONS['type'][noteType].getQPixmap())
+##		#painter.drawPixmap(x,y+16, _ICONS['type'][noteType].getQPixmap())
+##		rightTextOffset = 18
+##	else:
+##		rightTextOffset = 0
+##
+##	POS
+##
+##	# SUBJECT
+##	painter.save()
+##	font = Qg.QFont()
+##	font.setWeight(75)
+##	font.setBold(True)
+##	painter.setFont(font)
+##	painter.drawText(x+18, y, w-55-rightTextOffset, 20, align, rowdata['subject'])
+##	painter.restore()
+##	painter.save()
+##
+##	painter.drawText(x+18, y+30, w-85-rightTextOffset, 16, align, rowdata['content'])
+##	painter.save()
+##
+##	painter.setPen(QtGui.QPen(Qg.QColor(180,180,180)))
+##
+##	import qshot.lib.helpers as h
+##	age = h.time_ago(rowdata['created_at'])
+##	#rowdata['created_at'].strftime('%b %d')
+##	autor_date = '%s - %s' % (rowdata['author'], age)
+##	#painter.drawText(r-80-rightTextOffset, y, 80, 40, Qt.AlignRight|Qt.AlignTop, autor_date)
+##	painter.drawText(x+18, y+14, w, 15, align, autor_date)
+##	painter.restore()

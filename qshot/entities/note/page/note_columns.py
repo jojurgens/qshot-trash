@@ -1,4 +1,6 @@
 import time, os, sys
+from qshot.qt import Qc
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data
@@ -11,7 +13,6 @@ import qshot.qgrid.delegates
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.icons2 as qicons2
 
-IS_DEV = False
 
 _iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
 _ICONS = {
@@ -81,6 +82,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
+
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	_lazy = True
@@ -172,6 +174,47 @@ class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
 	pass
 
 
+
+class ProjectEntityCell(EntityCell):
+	_lazy = True
+	def set_data(self):
+		super(ProjectEntityCell, self).set_data()
+		d = self._rowSourceData
+		#link_cod = d['link_code'] or ''
+		self.value_display = '{link_code}\n({projectname})'.format(**d)
+		self.value_sort = '{projectname} {link_code})'.format(**d)
+		return self.value_display
+
+class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
+	pass
+
+
+class AllShitCell(NoteIconCell):
+	pass
+
+
+class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
+	def __init__(self, *args, **kwargs):
+		super(AllShitDelegate, self).__init__(*args, **kwargs)
+		self.delegateConfig['showColumnBorders'] = True
+		self._steps = {}
+		for etype in ('Shot','Sequence','Asset'):
+			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
+			                          for x in config_tasks.get_steps3(etype, ''))
+
+	def paint(self, painter, option, index):
+		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.AllShitDelegate_paint(self, painter, option, index)
+
+	def sizeHint(self, option, index):
+		#requiredHeight = 35 * self.parent().model().rowCount() - 2
+		#if self.parent().height() < requiredHeight:
+		#	return Qc.QSize(1, 18)
+		return Qc.QSize(1, 38)
+
+
 #-------------------------------------------------------------------------------
 
 
@@ -199,6 +242,8 @@ class ColumnConfig(object):
 			forceShow = []
 
 		def showHide(code):
+			if CONFIG.NOTE_REDESIGN:
+				return junior
 			return junior and code not in forceShow
 
 		return [
@@ -208,44 +253,49 @@ class ColumnConfig(object):
 		    FilmStripColumn(width=63, hidden=junior),
 
 			('type',          '',          'str',    False,   {'cellClass': NoteIconCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                       'hidden': showHide('type')},
+		     ),
 
-		    ('project_entity','Project/Entity', 'str',False,      {'cellClass': ProjectEntityCell,
+		    ('all_the_shit','All the Shit', 'str', False,     {'cellClass': AllShitCell,
+		                                                       'cellDelegateClass': AllShitDelegate,
+		                                                       'hidden': not junior}),
+
+		    ('project_entity','Project/Entity', 'str',False,  {'cellClass': ProjectEntityCell,
 		                                                       'cellDelegateClass': ProjectEntityDelegate,
 		                                                       'hidden': showHide('project_entity')}),
-		    ('author_date',   'Auth/Date',    'str',False,   {'html': True,
-		                                                      'cellClass': AuthorDateSummary,
-		                                                      'hidden': showHide('author_date')}),
+
+		    ('author_date',   'Auth/Date',    'str',False,    {'html': True,
+		                                                       'cellClass': AuthorDateSummary,
+		                                                       'hidden': showHide('author_date')}),
 
 		    ('projectname',   'Project',   'str',    False,   {'hidden': True}),
 
-			('link_code',     'Entity',    'str',    False,    {'hidden': True,
-		                                                       'cellClass': EntityCell,
+			('link_code',     'Entity',    'str',    False,   {'cellClass': EntityCell,
+		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                       'hidden': True}),
+
+		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=showHide('status')),
+
+		    ('author',        '',          'str',    False,   {'hidden': True}),
+
+			('status',        '',          'str',    False,   {'hidden': True,
+		                                                       'cellClass': NoteIconCell,
 		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
-##			('assets',     '',    'str',    False,    {'hidden':True}),
-##			('shots',      '',    'str',    False,    {'hidden':True}),
-##			('tasks',      '',    'str',    False,    {'hidden':True}),
 
-		    task_columns.TaskStepColumn(gridConfig=666, width=(20,20)[junior]),
-		    ('author',        '',          'str',    False,    {'hidden': not junior}),
+			('closed',        '',          'bool',   False,   {'hidden': True}),
+		    ('reply_count',   'Replies',   'int',    False,   {'hidden': True,
+		                                                       'cellClass': ReplyCell}),
+			('created_at',    'Date',      'str',    False,   {'cellClass': DateCell,
+		                                                       'hidden': True}),
 
-			('status',        '',          'str',    False,    {'hidden': True,
-		                                                        'cellClass': NoteIconCell,
-		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
-
-			('closed',        '',          'bool',    False,    {'hidden': True}),
-		    ('reply_count',   'Replies',   'int',    False,    {'hidden': True,
-		                                                        'cellClass': ReplyCell}),
-			('created_at',    'Date',      'str',    False,    {'cellClass': DateCell,
-		                                                        'hidden': not junior}),
-
-			('subject',       '',          'str',    True,    {}),
+			('subject',       '',          'str',    True,    {'hidden': showHide('subject')}),
 			('content',       '',          'str',    True,    {'wordwrap': True,
 		                                                       'lineBreaks': True,
 		                                                       'showToolTip': True,
 		                                                       'hidden': showHide('content')}),
 
-			#('status',        'S',         'str',   False,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
+			#('status',        'S',         'str',   False,   {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
 			#('to',            '',          'str',    False,    {}),
 			]
 
