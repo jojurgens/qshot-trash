@@ -494,22 +494,29 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self,
 				    'Restore Defaults',
-				    lambda *x: self._emit_restore_defaults(),
-				    qicons.actions.undo_blue_16)
+				    lambda *x: self._emit_restore_defaults())
 
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
 				    qicons2.actions.save)
 
+		self.addSeparator()
+
 		qth.makeAction(self,
-				    'Restart qShot',
-				    lambda *x: restart_command(self))
+				    'Start New Qshot',
+				    lambda *x: restart_command(self.owner, False),
+		            qicons.film.clapper_blue)
+
+		qth.makeAction(self,
+				    'Restart Qshot',
+				    lambda *x: restart_command(self.owner, True),
+				    qicons.actions.undo_grey_16)
+		self.addSeparator()
 
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
-
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
@@ -621,11 +628,14 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-def restart_command(menu):
-	menu.owner.config_global.save()
+def restart_command(window, exit=True):
+	qsettings = window.config_global.save()
+	if not exit:
+		qsettings.setValue('OVERRIDE_offset_window', True)
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
-	sys.exit(0)
+	if exit:
+		sys.exit(0)
 
 def restart(window):
 	try:
@@ -636,6 +646,17 @@ def restart(window):
 	os.startfile(pyfile)
 	sys.exit(0)
 
+def setup_new_qshot_button(parent):
+	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.new.getQIcon())
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip('Start new Qshot')
+	button.setStatusTip('Start new Qshot')
+	button.clicked.connect(lambda *x: restart_command(parent, False))
+	return button
+
+
 def setup_restart_button(pyfile):
 	button = QtGui.QPushButton()
 	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
@@ -643,11 +664,15 @@ def setup_restart_button(pyfile):
 	button.resize(30, 16)
 	button.setToolTip('Restart')
 	button.setStatusTip('Restart')
-	def command(*x):
-		import os, sys, time
-		os.startfile(pyfile)
-		sys.exit()
-	button.clicked[bool].connect(command)
+	if 'qshot-dev' in __file__:
+		# restart without saving preferences
+		def command(*x):
+			import os, sys, time
+			os.startfile(pyfile)
+			sys.exit()
+		button.clicked[bool].connect(command)
+	else:
+		button.clicked[bool].connect(restart_command)
 	return button
 
 def setup_reload_button(pyfile):

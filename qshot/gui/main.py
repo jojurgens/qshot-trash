@@ -359,6 +359,13 @@ class QshotWindow(qtwindow.MainWindow):
 		# stylesheet error
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
+
+		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
+			from random import randint
+			self.move(self.pos().x() + randint(1, 200),
+			          self.pos().y() + randint(1, 100))
+			#delattr(self.config_global, 'OVERRIDE_offset_window')
+
 		self.showNormal()
 		self._shown = True # deprecate?
 
@@ -1090,10 +1097,11 @@ class Config(DictMixin):
 		self.main_window['state'] = self._parent.saveState(1)
 
 		for k, v in self.items():
-			if k.startswith('_'):
-				continue
+			if k.startswith('_') or k.startswith('OVERRIDE'):
+				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
+			else:
 			qsettings.setValue(k, v)
 
 		self.save_pages(qsettings)
@@ -1435,12 +1443,12 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _setup_chrome(self):
 		if self.no_chrome:
-			if SHOW_RELOADBUTT:
+
 				restartButtn = misc.setup_restart_button(__file__)
-				self.horizontalLayout_3.insertWidget(1, restartButtn)
-				if 'beta' not in __file__:
+			newButtn = misc.setup_new_qshot_button(self.parent())
+
+			if SHOW_RELOADBUTT:
 					reloadButtn = misc.setup_reload_button(__file__)
-					self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
@@ -1456,10 +1464,15 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
 			helpButton.setFlat(True)
 			helpButton.resize(30, 16)
-			if CONFIG.IS_DEV:
-				self.horizontalLayout_3.insertWidget(3, helpButton)
-			else:
+			helpButton.setToolTip('Show Help')
+			helpButton.setStatusTip('Show Help')
+
+
 				self.horizontalLayout_3.insertWidget(1, helpButton)
+			self.horizontalLayout_3.insertWidget(1, newButtn)
+			self.horizontalLayout_3.insertWidget(1, restartButtn)
+			if SHOW_RELOADBUTT:
+				self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
 			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 
