@@ -549,7 +549,7 @@ class Controller(QtCore.QObject):
 		#if self.config_page['page_type'] in ('Note','Take'):
 		#	viewButtonsController.buttons['setView_cards'].hide()
 		viewSlider = viewButtonsController.buttonWidget.viewSlider_thumbnails
-		viewSlider.setVisible(self.savedSettings['currentView'] in ('boxView','cardView'))
+		viewSlider.setVisible(self.savedSettings.get('currentView') in ('boxView','cardView'))
 
 
 	def __grouping__sorting(): pass

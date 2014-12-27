@@ -76,9 +76,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig,
-		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
-		                       private= not CONFIG.NEW_STYLE_STATUSES),
+##		    qgrid.StatusColumn(gridConfig = gridConfig,
+##		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+##		                       private= not CONFIG.NEW_STYLE_STATUSES),
 
 
 

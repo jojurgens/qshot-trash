@@ -280,6 +280,7 @@ if 1:
 					reload(qshot.scratch)
 				qshot.scratch.draw_progress_bar(painter,
 				                                item.get('status'),
+				                                66,
 				                                x, y, w, -1, RECT)
 		painter.restore()
 

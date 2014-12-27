@@ -720,8 +720,8 @@ class EntityPage(object):
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
-			                                    blockSignals=True)
+			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
+			                                  blockSignals=True)
 
 		# PARENT GRID HACK
 		# if this has a parent grid, reroute requests for refresh to the parent

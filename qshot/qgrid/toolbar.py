@@ -24,12 +24,27 @@ class ViewButtonsController(QtCore.QObject):
 		self.buttons = self.buttonWidget.buttons
 		self.menu = self.menuButton._menu
 
+		self._setupButtons(viewController)
+
+		self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
+	        lambda x: self.signal_setThumbSize.emit(x))
+		self.menuRow.viewSlider_thumbnails.valueChanged.connect(
+	        lambda x: self.signal_setThumbSize.emit(x))
+
+		# ugly hack: Call controller from here, to hook up the signals etc
+		viewController.setupViewButtons2(self)
+
+##		try:
+##			if self.parent().config_page['page_type'] in ('Note','Take'):
+##				self.buttons['setView_cards'].hide()
+##		except:
+##			pass
+
+	def _setupButtons(self, viewController):
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
 			for name, what in [('setView_grid', 'gridView'),
 		                       ('setviewLayout_box', 'boxView'),
 		                       ('setView_cards', 'cardView')]:
-				#butts[name].clicked[bool].connect(
-				#               lambda x, w=what: self.signal_setView.emit(w))
 				butts[name].clicked[bool].connect(
 			        lambda x, w=what: self.on_something_clicked(w))
 
@@ -53,20 +68,6 @@ class ViewButtonsController(QtCore.QObject):
 			menu.sig_setGroupingOff.connect(lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
 			menu.sig_expandGroups.connect(  lambda *x: viewController.gridView.expandGroups(*x))
 			menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
-
-		self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
-	        lambda x: self.signal_setThumbSize.emit(x))
-		self.menuRow.viewSlider_thumbnails.valueChanged.connect(
-	        lambda x: self.signal_setThumbSize.emit(x))
-
-		# ugly hack: Call controller from here, to hook up the signals etc
-		viewController.setupViewButtons2(self)
-
-		try:
-			if self.parent().config_page['page_type'] in ('Note','Take'):
-				self.buttons['setView_cards'].hide()
-		except:
-			pass
 
 
 	def on_something_clicked(self, what):
@@ -103,7 +104,7 @@ class ViewButtonRow(QtGui.QFrame):
 			self.setLayout(vertLayout)
 
 			self.mainLayout = QtGui.QHBoxLayout()
-			self.add_items(direction)
+			self._addItems(direction)
 			vertLayout.addLayout(self.mainLayout)
 			vertLayout.addWidget(self.viewSlider_thumbnails)
 
@@ -125,7 +126,7 @@ class ViewButtonRow(QtGui.QFrame):
 			self.shitWidget.setContentsMargins(0,0,0,0)
 			self.mainLayout.setContentsMargins(0,0,0,0)
 
-			self.add_items(direction)
+			self._addItems(direction)
 		self.hideSlider()
 
 
@@ -143,7 +144,7 @@ class ViewButtonRow(QtGui.QFrame):
 			self.viewSlider_thumbnails.hide()
 
 
-	def add_items(self, direction):
+	def _addItems(self, direction):
 		self.buttons = add_view_buttons(self, self.mainLayout, self.config, direction)
 
 		self.buttons['setView_grid'].clicked[bool].connect(
@@ -166,7 +167,7 @@ class ViewButtonRow(QtGui.QFrame):
 		return slider
 
 
-	def set_view_state(self, state, blockSignals=True):
+	def setViewState(self, state, blockSignals=True):
 		button = {'gridView': self.buttons['setView_grid'],
 				  'boxView': self.buttons['setviewLayout_box'],
 				  'cardView': self.buttons['setView_cards']}[state]

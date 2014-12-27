@@ -132,8 +132,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
-			                                    blockSignals=True)
+			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
+			                                  blockSignals=True)
 
 		#-----------------------------------------------------------------------
 		# only difference w original method. Call load on page instead of reload on grid

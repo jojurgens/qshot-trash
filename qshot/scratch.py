@@ -1,3 +1,34 @@
+# -*- coding: utf-8-*-
+
+
+# ARROWS ➟	➡	➢	➣	➤	➥	➦ ➜	➝	➞	➸	♐	➲	➳
+
+"""
+➟	➡	➢	➣	➤	➥	➦
+➜	➝	➞	➸	♐	➲	➳
+➹	➺	➻	➼	➽	←	↑
+↘	↙	↚	↛	↜	↝	↞
+↥	↦	↧	↨	➫	➬	➩
+↪	↫	↬	↭	↮	↯	↰
+↷	↸	↹	↺	↻	↼	↽
+⇄	⇅	⇆	⇇	⇈	⇉	⇊
+⇑	⇒	⇓	⇔	⇕	⇖	⇗
+⇞	⇟	⇠	⇡	⇢	⇣	⇤
+⇵	↱	↲	↳	↴	↵	↶
+➧	➨	➚	➘	➙	➛
+⏎	➴	➵	➶	➷	➸
+→	↓	↔	↕	↖	↗
+↟	↠	↡	↢	↣	↤
+➪	➭	➮	➯	➱	↩
+↾	↿	⇀	⇁	⇂	⇃
+⇋	⇌	⇍	⇎	⇏	⇐
+⇘	⇙	⇚	⇛	⇜	⇝
+⇥	⇦	⇧	⇨	⇩	⇪
+↗ ↘ ↖ ↙
+⤴ ⤵ ↔ ↕ ➡ ↩ ↪
+"""
+
+
 import time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
@@ -414,7 +445,6 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	parent.addAction(action)
 
 
-
 def find_takes(fancyfilters, text_search='', joinedload=None):
 	import qshot.api.query as api_query
 	query = api_query.QuerySet('Take',
@@ -497,7 +527,7 @@ def calculate_shot_status(shot):
 		for step in ('layout','block','anim','sim','light','render','comp'):
 			if sts.get(step) not in no_status:
 				return step, STEP_PROGRESS[step], sts[step]
-	return 'fin', 100
+	return 'fin', 100, 'fin'
 
 
 
@@ -511,8 +541,13 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	step, progress, stepStatus = calculate_shot_status(data._rowSourceData)
 	if not step:
 		self.paintBackground(painter, option, index)
-	data.value_display = step.capitalize()
-	data.value = config_tasks.STEPS3['Shot'].get(step).weight
+		return
+	if step=='fin':
+		data.value = '666 fin'
+		data.value_display = 'Final'
+	else:
+		data.value_display = step.capitalize()
+		data.value = config_tasks.STEPS3['Shot'].get(step).weight
 	data.value_sort = data.value
 
 	self.paintBackground(painter, option, index)

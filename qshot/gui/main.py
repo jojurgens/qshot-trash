@@ -1,12 +1,6 @@
 # -*- coding: utf-
 
 """
-MERGE CHECK
-C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
-
-
-QT ISSUES
-
 rv official
 NotesDemo
     self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)
@@ -19,7 +13,14 @@ import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
+NOTE_COUNT_THREAD = True
+SHOW_RELOADBUTT = 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
+
+NO_CHROME = True
+if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
+	NO_CHROME = False
+
 # remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
@@ -30,12 +31,6 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
-
-SHOW_DEBUG_TEXT = False
-
-NO_CHROME = True
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
-	NO_CHROME = False
 
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
@@ -115,8 +110,6 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
-SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -136,7 +129,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
-	signal_view_doubleclicked  = QtCore.pyqtSignal(object, object)
+	signal_view_doubleclicked = QtCore.pyqtSignal(object, object)
 	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.set_project; not used anywhere
 	signal_data_loaded        = QtCore.pyqtSignal(list)
 	signal_window_shown       = QtCore.pyqtSignal()
@@ -177,8 +170,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self._unMaximisedSize = None
 		self._shown = False
 
-		# DEPRECATED
-		self.classes = classes or {}
+##		# DEPRECATED
+##		self.classes = classes or {}
 
 		# stores child windows that have been opened. Windows are saved is done
 		# in multiple places; should only use this (I guess). Only used by Qtake
@@ -660,7 +653,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
-			event.accept()
+			sys.exit(0)
 
 
 	def toggleMaximize(self, *x):
@@ -1102,13 +1095,14 @@ class Config(DictMixin):
 			elif isinstance(v, QtGui.QWidget):
 				continue
 			else:
-			qsettings.setValue(k, v)
+				qsettings.setValue(k, v)
 
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
 		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		return qsettings
 
 
 	def save_pages(self, qsettings):
@@ -1432,7 +1426,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			QPushButton:hover{color:orange;}''')
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
-			# ask daddy to change page that depend on which user is selected
+			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.current_page().page_type in ('Note', 'Task'):
@@ -1443,18 +1437,16 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _setup_chrome(self):
 		if self.no_chrome:
-
-				restartButtn = misc.setup_restart_button(__file__)
+			restartButtn = misc.setup_restart_button(__file__)
 			newButtn = misc.setup_new_qshot_button(self.parent())
 
 			if SHOW_RELOADBUTT:
-					reloadButtn = misc.setup_reload_button(__file__)
+				reloadButtn = misc.setup_reload_button(__file__)
 
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
 			if qshot.qt.PYSIDE:
 				self.window_closeButton.clicked[bool].connect(self._parent.close)
-
 
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
@@ -1468,7 +1460,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton.setStatusTip('Show Help')
 
 
-				self.horizontalLayout_3.insertWidget(1, helpButton)
+			self.horizontalLayout_3.insertWidget(1, helpButton)
 			self.horizontalLayout_3.insertWidget(1, newButtn)
 			self.horizontalLayout_3.insertWidget(1, restartButtn)
 			if SHOW_RELOADBUTT:
@@ -1487,6 +1479,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_test_db_warning(self):
+		return
 		import database_config
 		warning = ' '
 

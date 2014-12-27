@@ -31,9 +31,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig,
-		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
-		                       private= not CONFIG.NEW_STYLE_STATUSES),
+##		    qgrid.StatusColumn(gridConfig = gridConfig,
+##		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+##		                       private= not CONFIG.NEW_STYLE_STATUSES),
 
 
 ##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
@@ -50,14 +50,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
-			('movie_date',     '',          'int',  False, {'wordwrap': True,
-		                                                    'hidden': 'solan2_animatic' not in projectname}),
-			('asset_count',    '',          'int',  False, {'hidden': True}),
+##			('movie_date',     '',          'int',  False, {'wordwrap': True,
+##		                                                    'hidden': 'solan2_animatic' not in projectname}),
+##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
-		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
+		    ('time_of_day',    'Time of Day','str',    True   , {'hidden': KNUTSEN}),
 		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
@@ -109,6 +109,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'old_name': 50,
 		                 'seconds': 36,
 		                 'shot_count': 49,
+		                 'status': 80,
 		                 'task:cleanup': 27,
 		                 'task:comp': 27,
 		                 'task:shoot': 27,

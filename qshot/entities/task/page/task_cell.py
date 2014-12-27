@@ -109,7 +109,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			raise KeyError(what)
 
-SHOW_ALL_TASKS = True
+# BUG #37371 Task display options are broken (show_all_tasks etc)
+SHOW_ALL_TASKS = False
 SHOW_ASSIGNED_WAITING = False
 SHOW_UNASSIGNED_WAITING = False
 SHOW_ASSIGNED_OMIT = False
@@ -130,6 +131,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		if QCONFIG.debug['reload_paint_task']:
 			reload(scratch)
 
+		# BUG #37371 Task display options are broken (show_all_tasks etc)
 		task_display_options_HACK_HACK_HACK = {
 		    'show_all_tasks': SHOW_ALL_TASKS,
 		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,

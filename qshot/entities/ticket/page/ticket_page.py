@@ -38,8 +38,8 @@ class Page(note_page.Page):
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
-			                                    blockSignals=True)
+			toolbar.view_buttons.setViewState(self.CONTROLLER.viewManager.currentViewType,
+			                                  blockSignals=True)
 		toolbar.signal_reload_grid.connect(lambda: \
 		                    self.load(_caller='button'))
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))

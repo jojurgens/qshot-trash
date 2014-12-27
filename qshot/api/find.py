@@ -412,7 +412,7 @@ class QueryResult2(object):
 			#self._queryset.query.count()
 			#self._timing['count'] = time.time()-tm
 			#tm = time.time()
-			self._records = self._queryset.all()
+			self._records = self._queryset.query_all()
 			self._timing['query']	= time.time()-tm
 		return self._records
 
