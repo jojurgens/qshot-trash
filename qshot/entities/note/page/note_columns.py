@@ -1,5 +1,5 @@
 import time, os, sys
-from qshot.qt import Qc
+from qshot.qt import Qc, Qg, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
@@ -194,6 +194,7 @@ class AllShitCell(NoteIconCell):
 
 
 class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
+	gridColor = 50
 	def __init__(self, *args, **kwargs):
 		super(AllShitDelegate, self).__init__(*args, **kwargs)
 		self.delegateConfig['showColumnBorders'] = True
@@ -201,11 +202,11 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		for etype in ('Shot','Sequence','Asset'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
+		self.parent().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(self.gridColor))
 
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		import qshot.scratch
-		reload(qshot.scratch)
 		qshot.scratch.AllShitDelegate_paint(self, painter, option, index)
 
 	def sizeHint(self, option, index):
@@ -213,6 +214,24 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		#if self.parent().height() < requiredHeight:
 		#	return Qc.QSize(1, 18)
 		return Qc.QSize(1, 38)
+
+	def drawGrid(self, painter, option, index, drawTopGridLine=False):
+		painter.save()
+		data = index.model().data(index, Qt.UserRole)
+		painter.setBrush(Qt.NoBrush)
+		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
+
+		# draw the lines
+		lines = []
+		rect = option.rect
+		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
+		#lines.append(Qc.QLine(x, y, x, b))
+		lines.append(Qc.QLine(x, b, r, b))
+		#lines.append(Qc.QLine(x, y, r, y))
+		#lines.append(Qc.QLine(r, y, r, b))
+
+		painter.drawLines(lines)
+		painter.restore()
 
 
 #-------------------------------------------------------------------------------

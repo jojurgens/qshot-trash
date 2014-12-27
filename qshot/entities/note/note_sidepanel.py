@@ -190,6 +190,11 @@ class NoteWidget(QtGui.QWidget):
 		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
 
 		self.GRID.add_view()
+		if CONFIG.NOTE_REDESIGN:
+			self.GRID.view().header().hide()
+			self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+			#self.GRID.view().setFrameShape(QtGui.QFrame.Panel)
+			#self.GRID.view().parent().setFrameShape(QtGui.QFrame.Panel)
 		#self.GRID.CONTROLLER.gridView.setFixedHeight(250)
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
@@ -197,7 +202,6 @@ class NoteWidget(QtGui.QWidget):
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
 			    self._after_parent_grid_selection_changed_DATA)
-
 
 	def _build_open_close_buttons(self):
 		self.__debug('')

@@ -255,20 +255,23 @@ def PANEL_load_notes(self, link_type, linked_entity):
 ##		self.box.clear()
 ##		return
 
-	if link_type == 'Task':
-		# fottland request 2014-09-18
-		name = '_'.join(linked_entity['code'].split('_')[:-1])
-		self.title_label.setText("Notes on %s \n'%s'" \
-		            % (linked_entity['linked_entity']['entity_type'], name))
-	elif link_type == 'Note':
-		self.title_label.setText(
-		    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-		                            linked_entity['link_code']))
+	try:
+		if link_type == 'Task':
+			# fottland request 2014-09-18
+			name = '_'.join(linked_entity['code'].split('_')[:-1])
+			self.title_label.setText("Notes on %s \n'%s'" \
+				        % (linked_entity['linked_entity']['entity_type'], name))
+		elif link_type == 'Note':
+			self.title_label.setText(
+				"Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
+				                        linked_entity['link_code']))
 
-	else:
-		self.title_label.setText(
-		    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
-		                            linked_entity['code']))
+		else:
+			self.title_label.setText(
+				"Notes on %s \n'%s'" % (linked_entity['entity_type'],
+				                        linked_entity['code']))
+	except Exception as err:
+		self.title_label.setText('Error 393012: '+repr(err))
 	if self.DEMO:
 		return
 

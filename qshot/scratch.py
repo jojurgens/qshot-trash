@@ -687,7 +687,11 @@ _ICONS = {
 }
 
 def AllShitDelegate_paint(self, painter, option, index):
-	DESIGN_1 = True
+	#self.parent().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(self.gridColor))
+##	w = self.parent().topLevelWidget()
+##	for c in self.parent().topLevelWidget().findChildren(Qg.QWidget):
+##		name = str(c).split(' ')[0]+'> '
+##		c.setToolTip(name+c.objectName())
 
 	item = index.internalPointer()#.itemData[index.column()]
 	if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
@@ -722,9 +726,9 @@ def AllShitDelegate_paint(self, painter, option, index):
 	noteType = rowdata['type']
 	if noteType not in ('todo',None,''):
 		painter.drawPixmap(r-16,y, _ICONS['type'][noteType].getQPixmap())
-		rightTextOffset = 18
+		rightIconOffset = 15
 	else:
-		rightTextOffset = 0
+		rightIconOffset = 0
 	painter.save()
 
 	if rowdata['closed']:
@@ -741,18 +745,23 @@ def AllShitDelegate_paint(self, painter, option, index):
 	elif rowdata['step']:
 		subject = rowdata['step'].capitalize()
 
+	if rowdata['author']=='Raymond':
+		rightTextOffset = 80
+	else:
+		rightTextOffset = 50
+
 	if step=='shoot':
 		# solan hack
-		painter.drawText(x+20, y, w, 20, align, subject)
+		painter.drawText(x+20, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
 	else:
-		painter.drawText(x+18, y, w, 20, align, subject)
+		painter.drawText(x+18, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
 
 	painter.restore()
 	painter.save()
 
 	# AUTHOR
 	painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
-	painter.drawText(r-53-rightTextOffset, y, 50, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
+	painter.drawText(r-rightTextOffset, y, rightTextOffset-2-rightIconOffset, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
 	if not rowdata['closed']:
 		painter.restore()
 
@@ -760,13 +769,6 @@ def AllShitDelegate_paint(self, painter, option, index):
 
 	if rowdata['closed']:
 		painter.restore()
-
-
-def AllShitDelegate_sizeHint(self, option, index):
-	#requiredHeight = 35 * self.parent().model().rowCount() - 2
-	#if self.parent().height() < requiredHeight:
-	#	return Qc.QSize(1, 18)
-	return Qc.QSize(1, 38)
 
 
 ##def AllShitDelegate_paint(self, painter, option, index):
