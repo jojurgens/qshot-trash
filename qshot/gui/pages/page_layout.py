@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-from qshot.qt import Qt, QtCore, QtGui
+from qshot.qt import Qt, QtGui
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
@@ -30,12 +30,20 @@ if _DEBUG:
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
 class _QtContext(object):
-	def __init__(self, parent=None, layout=None, objectName=''):
+	def __init__(self, parent=None, objectName='', parentLayout=None):
 		super(_QtContext, self).__init__(parent)
+		if objectName and not isinstance(objectName, basestring):
+			raise TypeError('objectName')
+
 		self.DICT = self.__dict__
 		self._parent = parent
-		self._parentLayout = layout
-		self.setObjectName(objectName)
+		self._parentLayout = parentLayout
+		if parentLayout:
+			parentLayout.addWidget(self)
+		if objectName:
+			self.setObjectName(objectName)
+		else:
+			self
 		if hasattr(self, 'setMargin'):
 			self.setMargin(0)
 		if hasattr(self, 'setSpacing'):
@@ -49,6 +57,25 @@ class qVBoxLayout(_QtContext, QtGui.QVBoxLayout):
 	pass
 
 class qWidget(_QtContext, QtGui.QWidget):
+##	def __init__(self, parent, *args, **kwargs):
+##		QtGui.QWidget.__init__(self, parent)
+##		_QtContext.__init__(self, parent, *args, **kwargs)
+##
+##		self.setMouseTracking(True)
+##
+##	def leaveEvent(self, event):
+##		super(qWidget, self).leaveEvent(event)
+##		self.repaint()
+##		print 'plaaala'
+##
+##	def paintEvent(self, event):
+##		super(qWidget, self).paintEvent(event)
+##		if self.underMouse():
+##			painter = QtGui.QPainter(self)
+##			r = self.rect()
+##			#painter.fillRect(r, QtGui.QColor('orange'))
+##			painter.drawRect(r)
+##			painter.drawText(0,0, self.parent().objectName())
 
 	def spacer(self, layout, width, height):
 		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
@@ -58,9 +85,20 @@ class qWidget(_QtContext, QtGui.QWidget):
 
 
 
+def makeWidget(class_, parent, name, parentLayout=None):
+	widget = class_(parent)
+	widget.setObjectName(name)
+	if parentLayout:
+		parentLayout.addWidget(layout)
+	return widget
+
 
 class qTabWidget(_QtContext, QtGui.QTabWidget):
 	pass
+##	def __init__(self, parent, *args, **kwargs):
+##		super(qTabWidget, self).__init__(parent, *args, **kwargs)
+##		self.setTabBar(qTabBar(self))
+
 class qGroupBox(_QtContext, QtGui.QGroupBox):
 	pass
 class _StatefulSplitter(stateful.StatefulSplitter):
@@ -78,8 +116,8 @@ class PageLayout(qWidget):
 	def __init__(self, parent, config_page, classes=None):
 		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
-		#_COLORS['color_index'] = 0
-		if _DEBUG or _DEBUG_COLORS:
+
+		if _DEBUG and _DEBUG_COLORS:
 			color = [int(x*255) for x in _COLORS['colors'][0]]
 			self.setStyleSheet('background-color: rgb(%s)' \
 				                % ','.join(map(str, color)))
@@ -107,7 +145,7 @@ class PageLayout(qWidget):
 
 	def build(self):
 		self.__debug('')
-		self.main_layoutX = qHBoxLayout(self, objectName='main_layoutX')#.main_layoutX
+		self.main_layoutX = qHBoxLayout(self, 'main_layoutX')#.main_layoutX
 
 		if self.config_page['main_area_tabs_for_fucks_sake']:
 			# this is parented later, but we need it BEFORE building grids, in order
@@ -136,29 +174,28 @@ class PageLayout(qWidget):
 	def _add_main_tabwidget(self):
 		self.__debug('')
 		# self.main_tabWidget
-		silly = _silly_frame(self, u'kakkakak',
+		silly = _silly_frame(self, 'content-9210',
 		                     self.main_layoutX,
 		                     'vertical')
 		self.kakkakak_widget = silly[0]
 		self.kakkakak = silly[1]
-		TIP(self.kakkakak_widget, 'kakkakak_widget 92898')
+		TIP(self.kakkakak_widget, 'content-9210')
 
 
-		#self.kakkakak = qVBoxLayout()
 		if WITH(self.kakkakak):
-			#self.main_layoutX.addLayout(self.kakkakak)
 			if _MAIN_AREA_TABS:
-				self.main_tabWidget = QtGui.QTabWidget(self)
-				TIP(self.main_tabWidget, 'main_tabWidget 34343')
+				self.main_tabWidget = makeWidget(QtGui.QTabWidget, self,
+				                                 'main_tabWidget-3434',
+				                                 self.kakkakak)
 			else:
-				self.main_tabWidget = qWidget(self)
-				TIP(self.main_tabWidget, 'main_tabWidget 23323')
+				self.main_tabWidget = qWidget(self, 'main_tabWidget-3435',
+				                              self.kakkakak)
 			self.kakkakak.addWidget(self.main_tabWidget)
+
 			# space above grid and notes; not sidebar
 			self.kakkakak.setContentsMargins(10, 0, 0, 0)# ltrb
 
 			if WITH(self.main_tabWidget):
-				#self.kakkakak.addWidget(self.main_tabWidget)
 				if _MAIN_AREA_TABS:
 					self.main_tabWidget.setDocumentMode(_MAINTAB_DOCUMENTMODE)
 
@@ -168,35 +205,32 @@ class PageLayout(qWidget):
 				                      stretchFactor = [(0,1),(1,0)],
 				                      initialSize = (None, 100),
 				                      collapse = True)
-				TIP(self.splitter_main_vertical, 'splitter_main_vertical 39232')
-
-				#oh_fuck_this.addWidget(self.splitter_main_vertical)
-				#TIP(self.splitter_main_vertical, 'debug:3835 - splitter_main_vertical')
 				self.splitter_main_vertical.setContentsMargins(0,0,0,0)
 
 				if WITH(self.splitter_main_vertical):
-
-					silly = _silly_frame(self, u'_layout_left',
+					silly = _silly_frame(self, u'splitterLeftArea',
 					                     self.splitter_main_vertical,
 					                     'horizontal')
 					self._widget_left = silly[0]
 					self._layout_left = silly[1]
 
 
-					silly = _silly_frame(self, u'_layout_right',
+					silly = _silly_frame(self, u'splitterRightArea',
 					                     self.splitter_main_vertical,
-					                     'horizontal')
+					                     'vertical')
 					self._widget_right = silly[0]
 					self._layout_right = silly[1]
 
-					TIP(self._widget_left, 'splitter_main_vertical > _widget_left 2342')
-					TIP(self._widget_right, 'splitter_main_vertical > _widget_right 23433')
+					if self.config_page['main_area_tabs_for_fucks_sake']:
+						self._layout_right.addItem(QtGui.QSpacerItem(1, 30,
+						                                             QtGui.QSizePolicy.Fixed,
+						                                             QtGui.QSizePolicy.Fixed))
 
-					#def _add_main_tabwidget_tabs(self):
 					if _MAIN_AREA_TABS:
 						self.main_tabWidget.addTab(self.splitter_main_vertical, "Stuff")
 					else:
 						lay = QtGui.QHBoxLayout()
+						lay.setObjectName('main_tabWidget-horizontalLayout')
 						self.main_tabWidget.setLayout(lay)
 						lay.addWidget(self.splitter_main_vertical)
 
@@ -264,7 +298,7 @@ class PageLayout(qWidget):
 				self._splitter_center__top_layout.addWidget(QtGui.QLabel('_splitter_center__top_layout/shitTab'))
 			self._splitter_center__top_layout.addWidget(self.shitTab)
 
-			gridWidget = QtGui.QWidget(self)
+			gridWidget = makeWidget(QtGui.QWidget, self, 'gridWidget-9301')
 			gridWidget.setLayout(self.grid_mainLayout)
 			self.shitTab.addTab(gridWidget, self.config_page['page_type']+' List')
 
@@ -329,17 +363,17 @@ class PageLayout(qWidget):
 
 def _silly_frame(owner, name, parent, direction='vertical'):
 	if direction=='vertical':
-		name += u' →'
+		arrow = u'→'
 	else:
-		name += u' ↓'
+		arrow = u'↓'
 	if _DEBUG:
-		widget = qGroupBox(owner, '2213 - '+name)
-		widget.setTitle(name.split('.')[-1])
+		widget = qGroupBox(owner, name)
+		widget.setTitle(name.split('.')[-1]+arrow)
 	else:
-		widget = qWidget(owner)
+		widget = qWidget(owner, name)
 		widget.setContentsMargins(0,0,0,0)
 
-	if _DEBUG or _DEBUG_COLORS:
+	if _DEBUG and _DEBUG_COLORS:
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
 		widget.setStyleSheet('background-color: rgb(%s)' \
 			                % ','.join(map(str, color)))
@@ -348,21 +382,20 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 	parent.addWidget(widget)
 
 	if direction=='vertical':
-		layout = QtGui.QVBoxLayout()
-		layout.setObjectName(name)
+		layout = qVBoxLayout(None, name)
 	else:
-		layout = QtGui.QHBoxLayout()
-		layout.setObjectName(name)
+		layout = qHBoxLayout(None, name)
 
 	widget.setLayout(layout)
 	layout.setContentsMargins(0,0,0,0)
+	print widget,widget.objectName(), layout, layout.objectName()
 	return widget, layout
 
 class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
-		import qshot.configg.gui as gucnf
-		self.setStyleSheet(gucnf.scheme.TABWIDGET_STYLESHIT2)
+		self.setStyleSheet(CONFIG2.scheme.TABWIDGET_STYLESHIT2)
+
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):
@@ -381,20 +414,21 @@ class SidebarWidget(qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
 	def __init__(self, parent, config_page):
 		self.__debug('')
-		super(SidebarWidget, self).__init__(parent)
+		super(SidebarWidget, self).__init__(parent, 'SidebarWidget')
 		self.config_page = config_page
 
 		self.setMinimumWidth(config_page['sidebar_width'])
 		self.setMaximumWidth(config_page['sidebar_width'])
 
-		self.main_layout = qVBoxLayout(self, objectName='SidebarWidget.main_layout')
+		self.main_layout = qVBoxLayout(self, 'SidebarWidget.main_layout')
 
 		if _DEBUG:
 			self.main_layout.addWidget(QtGui.QLabel('SidebarWidget.main_layout'))
 			color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
-			self.setStyleSheet('background-color: rgb(%s)' \
-			                   % ','.join(map(str, color)))
-			_COLORS['color_index'] += 1
+			if _DEBUG_COLORS:
+				self.setStyleSheet('background-color: rgb(%s)' \
+				                   % ','.join(map(str, color)))
+				_COLORS['color_index'] += 1
 
 		if WITH(self.main_layout):
 			self.setLayout(self.main_layout)
