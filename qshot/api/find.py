@@ -486,8 +486,12 @@ class QueryResult2(object):
 
 		self.entity_type = self._queryset.entity_type # move this upstairs
 
-		if self.entity_type in ['Version']:
-			self.sort_by(['link', 'step'])
+		if self.entity_type in ['Version', 'Task']:
+			# this may fail if we're only fetching subset of columns
+			try:
+				self.sort_by(['link', 'step'], in_place=False)
+			except KeyError:
+				pass
 
 		if insta_clean:
 			self._queryset = None
