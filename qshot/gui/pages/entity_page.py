@@ -918,14 +918,14 @@ class EntityPage(object):
 			sourceData = self.ENTITY_LIST2
 			bottomBar = self.CONTROLLER.viewManager.bottomBar
 			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
-			if hasattr(sourceData, 'total_count') and\
-			   sourceData.count == sourceData.total_count:
-				bottomBar.hide()
-			elif sourceData.limit:
-				bottomLabel.setText(('Showing %i of %i items - '
-			                      '<a href="bah" style="color:lightBlue"> Load All</a>') \
-			                      % (sourceData.count,sourceData.total_count))
-				bottomBar.show()
+			if hasattr(sourceData, 'total_count'):
+				if sourceData.count == sourceData.total_count:
+					bottomBar.hide()
+				else:#if sourceData.limit:
+					bottomLabel.setText(('Showing %i of %i items - '
+					                     '<a href="bah" style="color:lightBlue"> Load All</a>') \
+					                    % (sourceData.count,sourceData.total_count))
+					bottomBar.show()
 			else:
 				bottomBar.hide()
 
