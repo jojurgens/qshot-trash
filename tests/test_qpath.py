@@ -684,5 +684,5 @@ def run(cover=False):
 
 
 if __name__ == '__main__':
-	main(0)
+	run(0)
 

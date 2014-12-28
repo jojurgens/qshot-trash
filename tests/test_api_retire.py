@@ -105,7 +105,7 @@ class test_Api_Retire(unittest.TestCase):
 		assert take1.retired is True
 
 		assert take1.project     == None
-		assert take1.projectname == self.project.code
+		assert take1.projectname == None
 		assert take1.project_id  == None
 		assert take1.shots       == []
 		assert take1.shotname    == None

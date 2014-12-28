@@ -9,7 +9,7 @@ from qshot.lib.helpers import assert_raises, run_test
 NEW_FIND = True
 def route_find(*args, **kwargs):
 	if NEW_FIND:
-		return api_find.find('Task', return2=False, *args, **kwargs)
+		return api_find.find('Task', *args, **kwargs)
 	else:
 		return api_task._find(*args, **kwargs)
 
@@ -22,14 +22,14 @@ class test_Api_bbb_Task(unittest.TestCase):
 		                                               ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '', '-1']],
 		                                               ['link_type', 'is', 'Shot'],
 		                                               ['usernames', 'is', [u'Frode']]]})
-		assert query1['query'].one().code == '08_a-team_019_comp'
+		assert query1._queryset.query.one().code == '08_a-team_019_comp'
 
 		query2 = route_find(conditions={'operator': 'and',
 		                                'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 		                                               ['status', 'is', ['ip']],
 		                                               ['link_type', 'is', 'Shot'],
 		                                               ['usernames', 'is', [u'Rasmus']]]})
-		assert query2['query'].one().code=='09_tree_trunk_003_comp'
+		assert query2._queryset.query.one().code=='09_tree_trunk_003_comp'
 
 		query3 = route_find(conditions={'operator': 'and',
 		                                'conditions': [['projectname', 'is', [u'big_buck_bunny']],
@@ -38,7 +38,7 @@ class test_Api_bbb_Task(unittest.TestCase):
 		                    dates = {'date': datetime.date(2013, 10, 3),
 		                             'what': 'ip',
 		                             'when': 'on'})
-		assert [t.code for t in query3.all()] == [u'09_tree_trunk_009_comp', u'fx']
+		assert [t.code for t in query3._queryset.query.all()] == [u'09_tree_trunk_009_comp', u'fx']
 
 		query4 = route_find(conditions={'operator': 'and',
 		                                'conditions': [['projectname', 'is', [u'big_buck_bunny']],
