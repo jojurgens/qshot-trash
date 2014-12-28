@@ -47,9 +47,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		super(TaskSummaryCell, self).__init__(*args, **kwargs)
 		tasks = self._rowSourceData.get('tasks')
 
-		"""Tasks are usually loaded separately, after the main entities.
+		"""
+		Tasks are usually loaded separately, after the main entities.
 		If entity.tasks is set to 'deferred_load', that means we're still waiting
-		for the task data to arrive."""
+		for the task data to arrive.
+		"""
 		if tasks != 'deferred_load':
 			step = self._columnConfig.step
 			tasks_by_step = dict((t['step'], t) for t in tasks)
@@ -148,7 +150,8 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 class StatusCell(qshot.qgrid.data.Cell):
-	_lazy = True
+	_NOT_LAZY = True
+
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
 	_pixmaps = {}
@@ -197,7 +200,8 @@ class StepCell(StatusCell):
 
 class StepCell3(StatusCell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
-	_lazy = True
+	#_lazy = True
+	_NOT_LAZY = True
 	_pixmaps = {}
 	_steps = {}
 
@@ -219,6 +223,7 @@ class StepCell3(StatusCell):
 			self.value_display = step.name
 			self.value_sort = str('%03d' % step.weight)
 			self.pixmap = QtGui.QPixmap(step.icon)
+
 
 
 

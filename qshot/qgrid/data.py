@@ -84,6 +84,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self.value = rowSourceData.get(key,
 		                    CONFIG.missing_celldata_placeholder)
 
+		if getattr(self, '_NOT_LAZY') is True:
+			self.set_data()
+
 ##		# Assert that value for int/float cells isn't string (will sort incorrectly).
 ##		# We don't assert that it's int or float, because that would just cause
 ##		# problems with things like NumPy
@@ -308,6 +311,7 @@ class DisplayData(QtCore.QObject):
 ##		if qshotConfig.TASK_TOTAL:
 		self.rows = []
 
+		import UserList
 		if isinstance(self.sourceData, list):
 			sourceData = self.sourceData
 		else:
