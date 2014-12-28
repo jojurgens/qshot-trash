@@ -7,6 +7,7 @@ import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
+import qshot.api.find as api_find
 import qshot.api.query as api_query
 import qshot.config_tasks as config_tasks
 Task = m.Task
@@ -20,151 +21,151 @@ __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
 
-def find(*args, **kwargs):
-	# Api 2.5 find() not used on tasks yet - Task Sidebar are using COUNT, and Task page
-	# load executes the sql statement. Leave it til after release
-	if CONFIG.IS_DEV and not kwargs.get('api_version')==1:
-		import qshot.api.find as api_find
-		return api_find.find('Task', *args, **kwargs)
-	else:
-		return _find(*args, **kwargs)
+##def find(*args, **kwargs):
+##	# Api 2.5 find() not used on tasks yet - Task Sidebar are using COUNT, and Task page
+##	# load executes the sql statement. Leave it til after release
+##	if CONFIG.IS_DEV and not kwargs.get('api_version')==1:
+##		import qshot.api.find as api_find
+##		return api_find.find('Task', *args, **kwargs)
+##	else:
+##		return _find(*args, **kwargs)
 
 
 
-def _find(conditions = None,  # args to queryset
-         dates      = None,
-         text_search = '',
-         columns    = None,
-         group_by   = None,
-         order_by   = None,
-         joinedload = None,
-         exclude_omitted = True,
-         # simple clauses
-         id         = qshot.NO_VALUE,
-         code       = qshot.NO_VALUE,
-         project    = qshot.NO_VALUE,
-         #project_id = qshot.NO_VALUE,
-         #projectname= qshot.NO_VALUE,
-         asset      = qshot.NO_VALUE,
-         #asset_id   = qshot.NO_VALUE,
-         shot       = qshot.NO_VALUE,
-         #shot_id    = qshot.NO_VALUE,
-         step       = qshot.NO_VALUE,
-         status     = qshot.NO_VALUE,
-         usernames  = qshot.NO_VALUE,
-         start_date = qshot.NO_VALUE,
-         due_date   = qshot.NO_VALUE,
-         duration   = qshot.NO_VALUE,
-         link_type  = qshot.NO_VALUE,
-
-         #caller = '',
-
-         *expressions,
-         **kwargs
-    ):
-	"""
-	Basic examples: ::
-
-	    >>> q1 = find(project='knutsen', asset='ludvigsen')
-		>>> q1.all()
-		[Task(code='ludvigsen_design', id=21576),
-		 Task(code='ludvigsen_model', id=21668),
-		 Task(code='ludvigsen_proxy', id=22896),
-		 (etc...)
-
-		 >>> q2 = find(project='knutsen', asset='ludvigsen', step='model')
-		 >>> q2.all()
-		 [Task(code='ludvigsen_model', id=21668)]
-	"""
-	expressions = list(expressions)
-
-	ARGS = {}
-	for k, v in locals().copy().items():
-		if k == 'ARGS':
-			continue
-		elif v == -1:
-			ARGS[k] = None
-			'no_value break'
-		elif v == qshot.NO_VALUE:
-			ARGS[k] = None
-		elif isinstance(v, _BinaryExpression):
-				expressions.append(v)
-				# may 18:  Set BinaryExpression args to None, not -1
-				ARGS[k] = None
-		else:
-			ARGS[k] = v
-
-	QUERY_ARGS = {}
-	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
-	          'exclude_omitted', 'joinedload', 'expressions'):
-		QUERY_ARGS[k] = ARGS.pop(k)
-
-	del(conditions, dates, columns, group_by, order_by, joinedload,
-	    exclude_omitted, id, code, project, asset, shot, expressions,
-	    step, status, usernames, start_date, due_date, duration, link_type)
-
-	# TASK SPECIFIC sanity check
-	if ARGS['asset'] not in (None, -1) and ARGS['link_type'] not in ('Asset',-1, None,''):
-		raise ValueError("Cannot filter by asset when 'link_type' is set to '%s'" % ARGS['link_type'])
-	if ARGS['shot'] not in (None, -1) and ARGS['link_type'] not in ('Shot',-1, None,''):
-		raise ValueError("Cannot filter by shot when 'link_type' is set to '%s'" % ARGS['link_type'])
-
-	# Resolve links. This may fire off separate queries, so lots of optimisation
-	# to do here. We should cache the entities, and use id if that is whats passed.
-	if isinstance(ARGS['asset'], (int,long)):
-		QUERY_ARGS['expressions'].append(
-		        TABLE.asset_id == ARGS['asset'])
-	elif isinstance(ARGS['shot'], (int,long)):
-		QUERY_ARGS['expressions'].append(
-		        TABLE.shot_id == ARGS['shot'])
-	else:
-		if ARGS['project']  == -1:
-			ARGS['project'] = None
-			'no_value break'
-		if ARGS['project']  == qshot.NO_VALUE:
-			ARGS['project'] = None
-		if ARGS['project']:
-			ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
-			"""
-			something really isnt working here:
-			DOESNT WORK:
-			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
-			WORKS:
-			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
-			"""
-			QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-
-		for k in ('shot', 'asset'):
-			if ARGS[k] not in (-1,'',None):
-				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
-				QUERY_ARGS['expressions'].append(getattr(TABLE, k+'_id') == ARGS[k].id)
-
-	#kwargs = {}
-	for k, v in ARGS.items():
-		if k in TABLE.columns():
-			if k not in ('asset', 'shot', 'project')\
-			   and v not in (-1, None, ''):
-				QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
-				#QUERY_ARGS[k] = ARGS.pop(k)
-
-##		if k not in ('conditions', 'caller', 'text_search', 'dates', 'columns',
-##		             'group_by', 'order_by', 'exclude_omitted', 'joinedload',
-##		             'extract', 'execute', 'magic', 'expressions', 'kwargs'):
-##			if v != -1:
-##				kwargs[k] = v
-
-	# --------------------------------------------------------------------------
-	queryset = api_query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
-	q = queryset.query
-	# --------------------------------------------------------------------------
-
-	if ARGS['dates']: # TASK SPECIFIC, though not really
-		date_query = api_query.DateQuery(q, ARGS['dates'])
-		date_query.print_()
-		q = date_query.query
-
-	queryset.query = q
-	return queryset
+##def _find(conditions = None,  # args to queryset
+##         dates      = None,
+##         text_search = '',
+##         columns    = None,
+##         group_by   = None,
+##         order_by   = None,
+##         joinedload = None,
+##         exclude_omitted = True,
+##         # simple clauses
+##         id         = qshot.NO_VALUE,
+##         code       = qshot.NO_VALUE,
+##         project    = qshot.NO_VALUE,
+##         #project_id = qshot.NO_VALUE,
+##         #projectname= qshot.NO_VALUE,
+##         asset      = qshot.NO_VALUE,
+##         #asset_id   = qshot.NO_VALUE,
+##         shot       = qshot.NO_VALUE,
+##         #shot_id    = qshot.NO_VALUE,
+##         step       = qshot.NO_VALUE,
+##         status     = qshot.NO_VALUE,
+##         usernames  = qshot.NO_VALUE,
+##         start_date = qshot.NO_VALUE,
+##         due_date   = qshot.NO_VALUE,
+##         duration   = qshot.NO_VALUE,
+##         link_type  = qshot.NO_VALUE,
+##
+##         #caller = '',
+##
+##         *expressions,
+##         **kwargs
+##    ):
+##	"""
+##	Basic examples: ::
+##
+##	    >>> q1 = find(project='knutsen', asset='ludvigsen')
+##		>>> q1.all()
+##		[Task(code='ludvigsen_design', id=21576),
+##		 Task(code='ludvigsen_model', id=21668),
+##		 Task(code='ludvigsen_proxy', id=22896),
+##		 (etc...)
+##
+##		 >>> q2 = find(project='knutsen', asset='ludvigsen', step='model')
+##		 >>> q2.all()
+##		 [Task(code='ludvigsen_model', id=21668)]
+##	"""
+##	expressions = list(expressions)
+##
+##	ARGS = {}
+##	for k, v in locals().copy().items():
+##		if k == 'ARGS':
+##			continue
+##		elif v == -1:
+##			ARGS[k] = None
+##			'no_value break'
+##		elif v == qshot.NO_VALUE:
+##			ARGS[k] = None
+##		elif isinstance(v, _BinaryExpression):
+##				expressions.append(v)
+##				# may 18:  Set BinaryExpression args to None, not -1
+##				ARGS[k] = None
+##		else:
+##			ARGS[k] = v
+##
+##	QUERY_ARGS = {}
+##	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
+##	          'exclude_omitted', 'joinedload', 'expressions'):
+##		QUERY_ARGS[k] = ARGS.pop(k)
+##
+##	del(conditions, dates, columns, group_by, order_by, joinedload,
+##	    exclude_omitted, id, code, project, asset, shot, expressions,
+##	    step, status, usernames, start_date, due_date, duration, link_type)
+##
+##	# TASK SPECIFIC sanity check
+##	if ARGS['asset'] not in (None, -1) and ARGS['link_type'] not in ('Asset',-1, None,''):
+##		raise ValueError("Cannot filter by asset when 'link_type' is set to '%s'" % ARGS['link_type'])
+##	if ARGS['shot'] not in (None, -1) and ARGS['link_type'] not in ('Shot',-1, None,''):
+##		raise ValueError("Cannot filter by shot when 'link_type' is set to '%s'" % ARGS['link_type'])
+##
+##	# Resolve links. This may fire off separate queries, so lots of optimisation
+##	# to do here. We should cache the entities, and use id if that is whats passed.
+##	if isinstance(ARGS['asset'], (int,long)):
+##		QUERY_ARGS['expressions'].append(
+##		        TABLE.asset_id == ARGS['asset'])
+##	elif isinstance(ARGS['shot'], (int,long)):
+##		QUERY_ARGS['expressions'].append(
+##		        TABLE.shot_id == ARGS['shot'])
+##	else:
+##		if ARGS['project']  == -1:
+##			ARGS['project'] = None
+##			'no_value break'
+##		if ARGS['project']  == qshot.NO_VALUE:
+##			ARGS['project'] = None
+##		if ARGS['project']:
+##			ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+##			"""
+##			something really isnt working here:
+##			DOESNT WORK:
+##			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
+##			WORKS:
+##			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
+##			"""
+##			QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##
+##		for k in ('shot', 'asset'):
+##			if ARGS[k] not in (-1,'',None):
+##				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
+##				QUERY_ARGS['expressions'].append(getattr(TABLE, k+'_id') == ARGS[k].id)
+##
+##	#kwargs = {}
+##	for k, v in ARGS.items():
+##		if k in TABLE.columns():
+##			if k not in ('asset', 'shot', 'project')\
+##			   and v not in (-1, None, ''):
+##				QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
+##				#QUERY_ARGS[k] = ARGS.pop(k)
+##
+####		if k not in ('conditions', 'caller', 'text_search', 'dates', 'columns',
+####		             'group_by', 'order_by', 'exclude_omitted', 'joinedload',
+####		             'extract', 'execute', 'magic', 'expressions', 'kwargs'):
+####			if v != -1:
+####				kwargs[k] = v
+##
+##	# --------------------------------------------------------------------------
+##	queryset = api_query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
+##	q = queryset.query
+##	# --------------------------------------------------------------------------
+##
+##	if ARGS['dates']: # TASK SPECIFIC, though not really
+##		date_query = api_query.DateQuery(q, ARGS['dates'])
+##		date_query.print_()
+##		q = date_query.query
+##
+##	queryset.query = q
+##	return queryset
 
 
 
