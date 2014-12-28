@@ -90,7 +90,12 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 	def friendly_sort_hack(self):
 		"""Magic sort when clicking thumbnail header. maybe deprecate"""
 		d = self._rowSourceData
+		if d.get('SORT_FIELD'):
+			self.value_sort = d['SORT_FIELD']
+			return
 		entity_type = d.get('entity_type')
+
+
 		if entity_type == 'Shot':
 			#if '%s_%i' in self.value:
 			self.value_sort = '%s/%s/%s' % (d['projectname'],d['seqname'],d['code'])
