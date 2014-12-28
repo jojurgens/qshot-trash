@@ -8,6 +8,8 @@ import qshot.api.project as api_project
 kPROJECTS = 'project'
 kUSERS = 'users'
 ROW_HEIGHT = 17
+HIDE_STEPS = ['breakdown', 'editorial', 'shoot', 'xsheet']
+NOT_WORK_STATUSES = ['omt', 'hld', 'fin', 'cmpt', '', '-1', 'none'] # 'wtg'
 
 """
 def add_BREAKDOWN_days_fucketi(self):
@@ -110,7 +112,7 @@ def get_gui_values(self):
 	result = {kPROJECTS: projects,
 	          'default_projects': default_projects,
 	          kUSERS: users,
-	          'status':status,
+	          'status': status,
 	          'text_search': '',
 	          'step_shot': step_shot,
 	          'step_asset': step_asset,
@@ -142,6 +144,7 @@ def get_filters(self, prnt=False, **gui_values):
 	f['text_search'] = gui_values.get('text_search')
 	f['users']       = gui_values.get(kUSERS)
 	f['my_tasks']    = gui_values.get('my_tasks')
+	#if not gui_values['status'] and gui_values.get('saved_gui_values'):initial_load_status_hack
 
 	has_filters = False
 	#filters = {}
@@ -156,7 +159,7 @@ def get_filters(self, prnt=False, **gui_values):
 		has_filters = True
 	elif f['work_only']: # and not status dirty?
 		conditions['conditions'].append(
-		    ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '', '-1']])
+		    ['status', 'is_not', NOT_WORK_STATUSES])
 		#conditions['conditions'].append(['status', 'is_not', [None]])
 		#filters['work_only'] = True
 		has_filters = True
@@ -196,7 +199,7 @@ def get_filters(self, prnt=False, **gui_values):
 		has_filters = True
 
 	# solan hack
-	conditions['conditions'].append(['step', 'is_not', 'breakdown'])
+	conditions['conditions'].append(['step', 'is_not', HIDE_STEPS])
 
 	if conditions:
 		f['conditions'] = conditions
@@ -231,7 +234,7 @@ class BuildBoxQuery(object):
 		#self.projectnames = projectnames
 
 	def FIND(self, gui_values):
-		self.__debug('')
+		self.__debug(''); _WHAT = self.what
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
@@ -277,8 +280,18 @@ class BuildBoxQuery(object):
 			self.records = query_result.extract()
 
 		result = self._cleanup_results(self.records)
-		return result
 
+		import os, pprint
+		if os.getenv('USERNAME') in ('jo','joju'):
+			import pprint
+			import qshot.sql.helpers as sqh
+			tip = ('<pre>%s\n\n%s</pre>' \
+			       % (sqh.format_query(query_result.query),
+			          pprint.pformat(self.filters['conditions'])))
+			self.parent_box.setToolTip(tip)
+			self.parent_box.grid.VIEW.setToolTip(tip)
+
+		return result
 
 
 	def _cleanup_results(self, records):

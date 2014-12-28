@@ -80,18 +80,25 @@ class SideBar(sidebar.SideBar):
 		self.__debug('after super')
 
 		#filters = self.get_filters('TaskSideBar.build')
-		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters')
-		if saved_settings:
-			gui_values = dict((str(k),v) for k,v in saved_settings.items())
+		saved_gui_values = self._get_saved_gui_settings()
+		if saved_gui_values:
+			saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
+			#if not saved_gui_values['status'] and saved_gui_values['initial_load_status_hack']
+			saved_gui_values['saved_gui_values'] = True
 			for k, box in self.boxes.items():
 				if isinstance(box, filterbox.FilterBoxOLD):
 					self.__debug("call load on box '%s'" % k)
-					box.load(gui_values)
+
+					# Load the box contents. Note that we're passing previously
+					# saved gui_values, not the result of self.get_gui_values(),
+					# since not all boxes have loaded yet.
+					box.load(saved_gui_values)
 					if k=='project2':
 						k = 'project'
 					if k=='status2':
 						k = 'status'
-					box.select_rows(gui_values[k])
+					box.select_rows(saved_gui_values[k])
+
 					self.__debug("finished load on box '%s'" % k)
 
 		else:
@@ -207,6 +214,7 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.addLayout(cleaButtonLayout)
 
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
+		saved_settings = saved_settings or {}
 		self.show_what = ShowWhatBoxes(self, self.accordions,
 		                               self.boxes,
 		                               self.FILTERS_CHANGED,
@@ -214,7 +222,8 @@ class SideBar(sidebar.SideBar):
 		                               saved_settings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
-	def set_saved_filters(self, gui_values):
+
+	def __set_saved_filters(self, gui_values):
 		self.__debug('')
 		import pprint
 		print pprint.pformat(gui_values)
@@ -235,7 +244,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
-		self.__signal('')
+		self.__debug('')
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -285,14 +294,32 @@ class SideBar(sidebar.SideBar):
 		return filth
 
 
+	def _save_gui_settings_on_close_balooba_haha(self):
+		self.__debug('')
+		if RELOAD: reload(task_sidebar_scratch)
+		gui_values = self.get_gui_values(self)
+
+		# Only save selected projects; get_gui_values() will return *all* projects
+		# in list if nothing is selected
+		gui_values['project'] = self.boxes['project2'].get_selected_text()
+		return gui_values
+
+
+	def _get_saved_gui_settings(self):
+		self.__debug('')
+		return self.config_page['config_global']['pages']['Task'].get('filters')
+
+
 	def get_gui_values(self, prnt=False):
 		self.__debug2('')
 		if RELOAD: reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_gui_values(self)
 
+
 	def has_filters(self):
 		self.__debug('')
 		return self.get_filters('TaskSideBar.has_filters') != {}
+
 
 	def set_sidebar_dirty(self, accordion, state):
 		self.__debug2('')
@@ -424,6 +451,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 class StatusBox2(filterbox.FilterBoxOLD):
 	signal_show_work_steps = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.StatusBox2').debug
+
+##	def __init__(self, *args, **kwargs):
+##		self.__debug('')
+##		super(StatusBox2, self).__init__(*args, **kwargs)
 
 	def build(self):
 		self.__debug('')
