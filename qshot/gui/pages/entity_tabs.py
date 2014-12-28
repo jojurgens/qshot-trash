@@ -937,8 +937,41 @@ class LinkedTasksTab(EntityTab):
 				                             initialView='gridView', sortBy='SORT_FIELD')
 
 	def load(self, data):
+		# todo: move these queries to reader, and use new style fancyfind
 		self.__debug(self._WIDGETNAMEX)
 		from qshot.sql.model import Task, or_
+		from qshot.api.find import fancyfind
+
+##		ids = [e['id'] for e in data]
+##		page_type = self.parent_page_config['page_type']
+##		if not ids:
+##			self.content.clear()
+##			return
+##		if page_type=='Assetfile':
+##			data = data[0]
+##			if data['link_type'] in ('Project','Sequence'):
+##				self.content.clear()
+##			elif data['link_type'] == 'Asset':
+##				#ids = set([e['asset_id'] for e in data])
+##				records = Task.find(Task.asset_id==data['asset_id'])
+##			elif data['link_type'] == 'Shot':
+##				records = Task.find(Task.shot_id==data['shot_id'])
+##		elif page_type=='Asset':
+##			records = Task.find(Task.asset_id.in_(ids))
+##		elif page_type=='Shot':
+##			records = Task.find(Task.shot_id.in_(ids))
+##		elif page_type=='Task':
+##			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
+##			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
+##
+##			if asset_ids and shot_ids:
+##				records = Task.find(or_(Task.asset_id.in_(asset_ids),
+##								         Task.shot_id.in_(shot_ids)))
+##			elif asset_ids:
+##				records = Task.find(Task.asset_id.in_(asset_ids))
+##			elif shot_ids:
+##				records = Task.find(Task.shot_id.in_(shot_ids))
+
 		ids = [e['id'] for e in data]
 		page_type = self.parent_page_config['page_type']
 		if not ids:
@@ -948,46 +981,55 @@ class LinkedTasksTab(EntityTab):
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
 				self.content.clear()
+
 			elif data['link_type'] == 'Asset':
 				#ids = set([e['asset_id'] for e in data])
-				records = Task.find(Task.asset_id==data['asset_id'])
+				result = fancyfind('Task', Task.asset_id==data['asset_id'])
+
 			elif data['link_type'] == 'Shot':
-				records = Task.find(Task.shot_id==data['shot_id'])
+				result = fancyfind('Task', Task.shot_id==data['shot_id'])
+
 		elif page_type=='Asset':
-			records = Task.find(Task.asset_id.in_(ids))
+			result = fancyfind('Task', Task.asset_id.in_(ids))
+
 		elif page_type=='Shot':
-			records = Task.find(Task.shot_id.in_(ids))
+			result = fancyfind('Task', Task.shot_id.in_(ids))
+
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				records = Task.find(or_(Task.asset_id.in_(asset_ids),
-								         Task.shot_id.in_(shot_ids)))
+				result = fancyfind('Task', or_(Task.asset_id.in_(asset_ids),
+				                               Task.shot_id.in_(shot_ids)))
 			elif asset_ids:
-				records = Task.find(Task.asset_id.in_(asset_ids))
+				result = fancyfind('Task', Task.asset_id.in_(asset_ids))
 			elif shot_ids:
-				records = Task.find(Task.shot_id.in_(shot_ids))
+				result = fancyfind('Task', Task.shot_id.in_(shot_ids))
 
-		if not records:
+		result.limit(666)
+
+		if not result.execute(True):
 			self.content.clear()
 			return
+		result.sort_by(['link','step'], in_place=True)
 
-		import qshot.config_tasks as config_tasks
-		extract = [e.extract() for e in records]
-		extract = config_tasks.sort_tasks_by_step(extract)
-		for i, e in enumerate(extract):
-			e['SORT_FIELD'] = i
+##		import qshot.config_tasks as config_tasks
+##		#extract = [e.extract() for e in result]
+##		extract = config_tasks.sort_tasks_by_step(result.raw)
+##		for i, e in enumerate(extract):
+##			e['SORT_FIELD'] = i
 
-		if CONFIG.TASK_TOTAL:
-			from qshot.reader2 import QueryResult
-			result = QueryResult({
-			    'records':    records,
-			    'data':       extract
-			})
-			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
-		else:
-			self.content.GRID._on_data_loaded(extract, caller='LinkedTasksTab.load')
+# todo:
+##		if CONFIG.TASK_TOTAL:
+##			from qshot.api.find import QueryResult2
+##			result = QueryResult2({
+##			    'result':    result,
+##			    'data':       extract
+##			})
+##			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+##		else:
+		self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):
