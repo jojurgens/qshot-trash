@@ -418,9 +418,9 @@ class Controller(QtCore.QObject):
 
 
 	def onCellRequestRefresh(self, *x):
-		'''Called from lazy cell classes when display value has been set.
-		TODO: use indexChanged or whatever'''
-		return
+		"""Called from lazy cell classes when display value has been set."""
+		# TODO: use dataChanged?
+		# TODO: This can cause obscene slowdown if called by thumbnail from Gallery page, and maybe some others
 		self.MODEL.layoutChanged.emit()
 
 
