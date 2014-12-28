@@ -19,7 +19,7 @@ class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 
 	def set_data(self):
 		tm = time.time()
-		self.value = self._rowSourceData['date']
+		self.value = self._rowSourceData['file_date']
 		self.value_sort = str(self.value)
 		self.value_display = self.value.strftime('%Y-%m-%d %H.%M.%S')
 		self.value_grouping = self.value_display.split(' ')[0]
@@ -34,7 +34,7 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 
 	def set_data(self):
 		tm = time.time()
-		self.value = self._rowSourceData['date']
+		self.value = self._rowSourceData['file_date']
 		self.value_sort = str(self.value)
 
 		pretty_day = timedate.pretty_day(self.value)
@@ -81,7 +81,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True, 'auditing':True}),
 			('updated_at',     'Updated on',   'date',     False, {'hidden': True, 'auditing':True}),
 
-			#('exists',        '',          'bool',     False,   {'hidden': False}),
+			#('file_exists',        '',          'bool',     False,   {'hidden': False}),
 		    ('path_root',      'Root Folder',   'str',      False, {'hidden': True}),
 		    ('path_base',      'Path',          'str',      False, {})
 		]
