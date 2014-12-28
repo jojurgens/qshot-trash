@@ -38,6 +38,8 @@ sqlalchemy.exc.OperationalError: (OperationalError) (1205, 'Lock wait timeout
 exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 
 sqlalchemy.exc.InvalidRequestError: This transaction is inactive
+
+This session is in 'prepared' state; no further SQL can be emitted within this transaction."
 '''
 import sys
 import qshot

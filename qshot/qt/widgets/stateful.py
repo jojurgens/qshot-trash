@@ -99,6 +99,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		self.setObjectName(_WIDGETNAMEX)
 
 	def createHandle(self):
 		return SplitterHandle(self.orientation(), self)

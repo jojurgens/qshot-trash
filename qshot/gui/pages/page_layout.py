@@ -388,7 +388,7 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 
 	widget.setLayout(layout)
 	layout.setContentsMargins(0,0,0,0)
-	print widget,widget.objectName(), layout, layout.objectName()
+	#print widget,widget.objectName(), layout, layout.objectName()
 	return widget, layout
 
 class ShitTab(stateful.StatefulTabWidget):

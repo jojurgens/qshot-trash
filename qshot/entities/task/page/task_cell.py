@@ -250,7 +250,7 @@ class TaskCodeCell(StatusCell):
 
 
 class TaskLinkCell(TaskCodeCell):
-	_lazy = False
+	_lazy = True
 	def set_data(self):
 		tm = time.time()
 

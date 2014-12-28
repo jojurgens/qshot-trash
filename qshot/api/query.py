@@ -393,10 +393,10 @@ class QuerySet(object):
 ##	def one(self):
 ##		return self.query.one()
 ##
-##	def result(self):
-##		if not self._result:
-##			self._result = self.all()
-##		return self._result
+	def result(self):
+		if not self._result:
+			self._result = self.query_all()
+		return self._result
 ##
 ##	def size(self):
 ##		return len(self.result())

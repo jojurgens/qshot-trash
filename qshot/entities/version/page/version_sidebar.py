@@ -40,6 +40,13 @@ class SideBar(shot_sidebar.SideBar):
 		acc = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 		self.accordions['step'] = acc
 
+# cheap hack to select everything but animatic
+##		box = self.boxes['step']
+##		slected = box.get_saved_settings()['selected']
+##		if not slected:
+##			slected = [st for st in steps3 if st[0] != 'Animatic']
+##			box.listWidget.selectByValue(0, slected, blockSignals=True)
+		"""
 		#self.boxes['step'].listWidget.signal_selection_changed.connect(
 			#self._emit_filters_changed)
 		#self.accordions['step'].clear_selection.connect(
@@ -72,7 +79,7 @@ class SideBar(shot_sidebar.SideBar):
 ##		self.accordions['render_status'] = \
 ##			self.accordion_widget.addItem('Render', self.boxes['render_status'], True)
 ##		self.accordions['render_status'].hide()
-
+		"""
 		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 
@@ -97,6 +104,7 @@ class SideBar(shot_sidebar.SideBar):
 		#self.boxes['seqlist'].setMaximumHeight(200)
 		#self.boxes['seqlist'].content.setMaximumHeight(100)
 		self.accordions['tasks'].setTitle('Shot Tasks')
+		"""
 ##		self.accordions['step'].clear_selection.connect(
 ##	        lambda: self.box_seqlist.content.clear_selection())
 ##
@@ -108,7 +116,7 @@ class SideBar(shot_sidebar.SideBar):
 ##
 ##		self.box_taskfilters.content.taskfilters_changed.connect(
 ##		    lambda: self._emit_signal(self.sidebar_filters_changed))
-
+		"""
 
 	def get_filters(self):
 		filters = super(SideBar, self).get_filters()

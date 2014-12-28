@@ -989,7 +989,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				b.setCheckable(True)
 				b.clicked.connect(lambda *x: self._on_status_buttons_clicked())
 				icons = {'rdy':   qicons2.shotgun.rdy.getQIcon(),
-				         'dis':    qicons2.gui.transparent.getQIcon(),
+				         'dis':   qicons2.gui.transparent.getQIcon(),
 				         'ip':    qicons2.shotgun.ip.getQIcon(),
 				         'fin':   qicons2.qshot.sg_task.getQIcon(),
 				         'clean': qicons2.tasks.cleanup_12.getQIcon(),

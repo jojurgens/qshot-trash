@@ -266,17 +266,21 @@ class BuildBoxQuery(object):
 		            text_search = self.filters['text_search'],
 		            exclude_omitted = False)
 
+		# DO DB QUERY
 		query_result = api_task.find(api_version=1, **args)
 
 		if self._debug_printing:# or self.what == 'users':
 			query_result.print_(separator=None)
 
-		if isinstance(query_result, dict) and query_result.get('api_version'):
-			self.records = query_result['data']
-		else:
-			self.records = query_result.extract()
+##		if isinstance(query_result, dict) and query_result.get('api_version'):
+##			self.records = query_result['data']
+##		else:
+##			self.records =
 
-		result = self._cleanup_results(self.records)
+		#tm = time.time()
+		result = query_result.extract()
+		#print 'FILTERBOX QUERY', round(time.time()-tm, 3)
+		result = self._cleanup_results(result)
 		return result
 
 
