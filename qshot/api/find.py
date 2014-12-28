@@ -2,6 +2,7 @@ import time
 import datetime as _dt
 import qshot
 import qshot.config as CONFIG
+import qshot.config_tasks as config_tasks
 import qshot.api._base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -483,6 +484,11 @@ class QueryResult2(object):
 		for row in self._raw:
 			row['entity_type'] = self._queryset.table.__tablename__
 
+		self.entity_type = self._queryset.entity_type # move this upstairs
+
+		if self.entity_type in ['Version']:
+			self.sort_by(['link', 'step'])
+
 		if insta_clean:
 			self._queryset = None
 			self._data = None
@@ -530,6 +536,104 @@ class QueryResult2(object):
 	@_cleanup
 	def join(self, attrs, filters=None):
 		self._queryset.join(*args)
+
+##	def _get_things(self):
+##		if self._raw:
+##			return self._raw
+##		elif
+
+	def sort_by(self, keys=None, data=None, in_place=True): # raw only
+		data = data or self._raw
+		if isinstance(keys, basestring):
+			what = [keys]
+		#if what != ['step']:
+		#	raise ArithmeticError('Only step supported')
+		entity_type = [e['entity_type'] for e in data][0]
+
+		data_sorted = []
+		for x in data:
+			entry_sortkey = []
+			for key in keys:
+				if entity_type=='Version' and key=='link':
+					#if self._get_version_linktype(x) ==
+					#link_name_hack = '_'.join(x['code'].split('_')[:-1])
+					link_name_hack = x['code'][:13]
+					entry_sortkey.append(link_name_hack)
+				elif entity_type=='Task' and key=='link':
+					if x['link_type'] == 'Shot':
+						# TASK LINKED ENTITY_ NAME!!!
+						entry_sortkey.append(x['code'][:13])
+					elif x['link_type'] == 'Sequence':
+						entry_sortkey.append(x['code'][:6])
+					elif x['link_type'] == 'Asset':
+						entry_sortkey.append(x['code'].lower())
+				elif not x[key]:
+					entry_sortkey.append('999999999')
+				else:
+					if key == 'step':
+						if x['entity_type']=='Task':
+							link_type = x['link_type']
+						elif x['entity_type']=='Version':
+							link_type = self._get_version_linktype(x)
+
+
+							if 'solan' in x['projectname']:
+								if x['step'] == 'animatic':
+									entry_sortkey = ['z99999'+x['code']]
+								else:
+									# hack hack hack
+									steps = {'animatic':19, 'shoot':3,'resize':5,
+										     'denoise':7,'cleanup':8, 'comp':9,
+										     '':666, None:666}
+									entry_sortkey.append('%09d' % steps[x['step']])
+								continue
+
+
+
+						else:
+							raise ArithmeticError('link')
+
+
+
+
+						step = config_tasks.STEPS3[link_type].get(x['step'])
+
+						if step:
+							entry_sortkey.append('%09d' % step.weight)
+						else:
+							entry_sortkey.append('999999999')
+					else:
+						if isinstance(x[key], (int,long)):
+							entry_sortkey.append('%09d' % x[key])
+						elif isinstance(x[key], float):
+							raise TypeError('float')
+						else:
+							entry_sortkey.append(unicode(x[key]))
+
+			data_sorted.append([unicode(entry_sortkey), x])
+
+		#data_sorted = [('-'.join(x[0], x[1] for x in data_sorted]
+		data_sorted = sorted(data_sorted, key=lambda x: x[0])
+
+		result = []
+		for key, entry in data_sorted:
+			result.append(entry)
+			entry['SORT_FIELD'] = key
+
+		if in_place:
+			self._raw = result
+		self._magic_sort = keys
+		return result
+
+	def _get_version_linktype(self, x):
+		if x['take_id']:
+			link_type = 'Take'
+		elif x['shot_id']:
+			link_type = 'Shot'
+		else:
+			raise ArithmeticError('link_type')
+		return link_type
+
 
 
 def _connect():
