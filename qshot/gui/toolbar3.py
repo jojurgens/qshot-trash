@@ -75,10 +75,12 @@ class ToolBar(QtGui.QToolBar):
 	def add_items(self):
 		pass
 
+
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
-			butt = widgets.FlatHoverButt(self,
-			                             icon=qicons2.actions.new.getQIcon())
+			butt = QtGui.QPushButton(self)
+			butt.setText('Add '+self.config_page['page_type'])
+			butt.setIcon(qicons2.actions.new.getQIcon())
 			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 			self.mainLayout.addWidget(butt)
 
