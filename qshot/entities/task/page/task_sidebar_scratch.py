@@ -224,13 +224,6 @@ class BuildBoxQuery(object):
 		self._PROJECTS = dict((p['code'], p) \
 		                      for p in api_project.ProjectCache().get_active_projects())
 
-		if not self._STEPS:
-			steps = qshot.config_tasks.STEPS2.get('Asset')
-			self._STEPS['asset'] = dict((st.code, st) for st in steps)
-
-			steps = qshot.config_tasks.STEPS2.get('Shot')
-			self._STEPS['shot'] = dict((st.code, st) for st in steps)
-
 		self.what = what.replace('2','')
 		self.parent_sidebar = parent_sidebar
 		self.parent_box = parent_box
@@ -359,8 +352,8 @@ class BuildBoxQuery(object):
 			nada += record['count']
 		else:
 			step_code = record['step']
-			steps = self._STEPS[self.what.split('_')[1]]
-			step = steps.get(step_code, {})
+			entity_type = self.what.split('_')[1].capitalize()
+			step = config_tasks.STEPS3[entity_type].get(step_code, {})
 
 			if not step:
 				entries.append({
