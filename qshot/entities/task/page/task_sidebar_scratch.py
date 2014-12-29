@@ -102,11 +102,11 @@ def get_gui_values(self):
 		# If no projects are selected and Show My Tasks only is set, just pass
 		# whichever project are showing in the ProjectBox list, since they've been
 		# filtered by value already.
-		# If showing all tasks, filter by cative projects
+		# If showing all tasks, filter by active projects
 		if my_tasks_only:
 			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
 		else:
-			projects = [p['code'] for p in api_project.ProjectCache().get_active_projects()]
+			projects = restrict_to_active_projects()
 	dates      = self.boxes['date'].get_filters()
 	#my_tasks   = self.show_my_tasks.isChecked()
 
@@ -128,6 +128,9 @@ def get_gui_values(self):
 		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
+def restrict_to_active_projects():
+	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
+	return projects
 
 def get_filters(self, prnt=False, **gui_values):
 	DEBUG('')
