@@ -98,6 +98,8 @@ class SideBar(sidebar.SideBar):
 					if k=='status2':
 						k = 'status'
 					box.select_rows(saved_gui_values[k])
+					if saved_gui_values[k]:
+						self.showAccordionClearButton(k, True)
 
 					self.__debug("finished load on box '%s'" % k)
 
@@ -169,7 +171,7 @@ class SideBar(sidebar.SideBar):
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
-				lambda dirty: self.set_sidebar_dirty(self.accordions[code], dirty))
+				lambda dirty: self.showAccordionClearButton(self.accordions[code], dirty))
 			self.accordions[code].clear_selection.connect(BOX.clear_selection)
 			self.accordions[code].clear_selection.connect(self._set_box_height)
 
@@ -321,8 +323,14 @@ class SideBar(sidebar.SideBar):
 		return self.get_filters('TaskSideBar.has_filters') != {}
 
 
-	def set_sidebar_dirty(self, accordion, state):
+	def showAccordionClearButton(self, accordion, state):
 		self.__debug2('')
+		if isinstance(accordion, basestring):
+			if accordion=='project':
+				accordion = 'project2'
+			if accordion=='status':
+				accordion = 'status2'
+			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
