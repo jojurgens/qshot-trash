@@ -10,6 +10,7 @@ kUSERS = 'users'
 ROW_HEIGHT = 17
 HIDE_STEPS = ['breakdown', 'editorial', 'shoot', 'xsheet']
 NOT_WORK_STATUSES = ['omt', 'hld', 'fin', 'cmpt', '', '-1', 'none'] # 'wtg'
+RAW_TASK_QUERY = True
 
 """
 def add_BREAKDOWN_days_fucketi(self):
@@ -274,10 +275,13 @@ class BuildBoxQuery(object):
 		if self._debug_printing:# or self.what == 'users':
 			query_result.print_(separator=None)
 
-		if isinstance(query_result, dict) and query_result.get('api_version'):
-			self.records = query_result['data']
+		if RAW_TASK_QUERY:
+			self.records = query_result.EXECUTE_QUERY_LATENIGHT_HACK()
 		else:
-			self.records = query_result.extract()
+			if isinstance(query_result, dict) and query_result.get('api_version'):
+				self.records = query_result['data']
+			else:
+				self.records = query_result.extract()
 
 		result = self._cleanup_results(self.records)
 
@@ -298,6 +302,17 @@ class BuildBoxQuery(object):
 		self.__debug('')
 		entries = []
 		nada = 0
+		#if not RAW_TASK_QUERY:
+		for rec in records:
+			if 'count_1' in rec:
+				rec['count'] = int(rec.pop('count_1'))
+			for k,v in rec.items():
+				if k.startswith('count(Task.'):
+					rec['count'] = rec.pop(k)
+				elif k.startswith('Task.'):
+					rec[k.split('.')[1]] = rec.pop(k)
+		nada
+
 		for i, r in enumerate(records):
 			if self.what=='status':
 				nada, entries = self._entry_status(i, r, nada, entries)
@@ -316,13 +331,13 @@ class BuildBoxQuery(object):
 
 	def _entry_status(self, i, record, nada, entries):
 		self.__debug('')
-		if record['Task.status'] in (None, '', '-1'):
-			nada += record['count(Task.status)']
+		if record['status'] in (None, '', '-1'):
+			nada += record['count']
 		else:
-			if record['Task.status'] not in config_tasks.STATUSES:
-				print 'MEGA ERROR: Unknown Task status: %s' % record['Task.status']
+			if record['status'] not in config_tasks.STATUSES:
+				print 'MEGA ERROR: Unknown Task status: %s' % record['status']
 				return nada, entries
-			status = config_tasks.STATUSES[record['Task.status']]
+			status = config_tasks.STATUSES[record['status']]
 
 			entries.append({
 		        'id': status.code,
@@ -330,17 +345,17 @@ class BuildBoxQuery(object):
 		        'name': status.name,
 		        'icon': status.icon,
 		        'weight': status.weight,
-		        'count': int(record['count(Task.status)'])
+		        'count': int(record['count'])
 		    })
 		return nada, entries
 
 
 	def _entry_step(self, i, record, nada, entries):
 		self.__debug('')
-		if record['Task.step'] in (None, '', '-1'):
-			nada += record['count(Task.step)']
+		if record['step'] in (None, '', '-1'):
+			nada += record['count']
 		else:
-			step_code = record['Task.step']
+			step_code = record['step']
 			steps = self._STEPS[self.what.split('_')[1]]
 			step = steps.get(step_code, {})
 
@@ -350,7 +365,7 @@ class BuildBoxQuery(object):
 				    'code': step_code, # cheap sort hack
 				    'name': step_code,
 				    'weight': 0,
-				    'count': int(record['count(Task.step)'])
+				    'count': int(record['count'])
 				})
 			else:
 				entries.append({
@@ -359,16 +374,16 @@ class BuildBoxQuery(object):
 					'name': step.name,
 					'icon': step.icon,
 					'weight': step.id,
-					'count': int(record['count(Task.step)'])
+					'count': int(record['count'])
 				})
 		return nada, entries
 
 
 	def _entry_user(self, i, record, nada, entries):
 		self.__debug('')
-		ent = record['Task.usernames']
+		ent = record['usernames']
 		if ent in (None, '', '-1'):
-			nada += record['count(Task.usernames)']
+			nada += record['count']
 		else:
 			entries.append({
 		        'id': ent,
@@ -376,7 +391,7 @@ class BuildBoxQuery(object):
 		        'name': ent,
 		        'icon': qicons.qshot.User,
 		        'weight': i,
-		        'count': int(record['count(Task.usernames)'])
+		        'count': int(record['count'])
 		    })
 		return nada, entries
 
@@ -387,7 +402,7 @@ class BuildBoxQuery(object):
 		import qshot.gui.datatypes.project as pp
 		#pp.get_icon('project_type', 'commetrcial')
 		#projects = dict((p['code'], p) for p in self._PROJECTS.
-		prj = self._PROJECTS.get(record['Task.projectname'])
+		prj = self._PROJECTS.get(record['projectname'])
 		if prj:
 			entries.append({
 		        'id': prj['id'],
@@ -395,7 +410,7 @@ class BuildBoxQuery(object):
 		        'name': prj['name'],
 		        'icon': pp.get_icon('project_type', prj['project_type']),
 		        'weight': i,
-		        'count': int(record['count(Task.projectname)'])
+		        'count': int(record['count'])
 		    })
 		return nada, entries
 
