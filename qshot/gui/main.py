@@ -116,7 +116,7 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
 
 
@@ -1108,10 +1108,12 @@ class Config(DictMixin):
 			page_settings['Shot'][projectname]['step'] = shotpage.step
 
 		# save task filter settings
-		# sidebars are saved differently, on a per box bais, on Shot, Version pages
+		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		task_page = self._parent.pages.pages['MyTasks']
 		if task_page:
-			page_settings['Task']['filters'] = task_page.sidebar.get_gui_values()
+			page_settings['Task']['filters'] \
+			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
+			page_settings['Task']['filters']['saved_by_main'] = True
 		qsettings.setValue('pages', page_settings)
 
 

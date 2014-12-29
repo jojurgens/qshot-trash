@@ -183,10 +183,12 @@ class SideBar(stateful.StatefulScrollArea):
 				               {'collapse': collapse_state,
 			                    'box_order': box_order})
 
+		# save accordion collapse state
 		collapse = {}
 		for code, accordion in self.accordions.items():
 			collapse[code] = accordion.isCollapsed()
 
+		# save accordionItem order
 		box_order = []
 		for i in range(self.accordion_widget.widget().layout().count()-1):
 			itemAt = self.accordion_widget.itemAt(i)

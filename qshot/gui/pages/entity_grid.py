@@ -464,8 +464,8 @@ class Grid(object):
 				                   inject = inject)
 		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 
-		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
-			print 'WARNING 9856: Controller data mismatch'
+##		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
+##			print 'WARNING 9856: Controller data mismatch'
 
 ##		tm, xx = self._print_timing('2 - Grid._on_data_loaded - called controller.updateView', tm)
 
