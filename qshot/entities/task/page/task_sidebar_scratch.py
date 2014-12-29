@@ -307,7 +307,9 @@ class BuildBoxQuery(object):
 					rec['count'] = rec.pop(k)
 				elif k.startswith('Task.'):
 					rec[k.split('.')[1]] = rec.pop(k)
-		nada
+
+		if self.what=='users':
+			records = sorted(records, key=lambda x: x['usernames'])
 
 		for i, r in enumerate(records):
 			if self.what=='status':
@@ -322,6 +324,7 @@ class BuildBoxQuery(object):
 		if nada:
 			self._add_none(entries, nada)
 
+		entries = sorted(entries, key=lambda x: x['weight'])
 		return entries
 
 
@@ -336,8 +339,8 @@ class BuildBoxQuery(object):
 			status = config_tasks.STATUSES[record['status']]
 
 			entries.append({
-		        'id': status.code,
-		        'code': status.code, # cheap sort hack
+		        'id': status.code, # silly, this was probably used by some sort hack. SHou ld just be same as weight
+		        'code': status.code,
 		        'name': status.name,
 		        'icon': status.icon,
 		        'weight': status.weight,
@@ -369,7 +372,7 @@ class BuildBoxQuery(object):
 					'code': step.code, # cheap sort hack
 					'name': step.name,
 					'icon': step.icon,
-					'weight': step.id,
+					'weight': step.weight,
 					'count': int(record['count'])
 				})
 		return nada, entries
