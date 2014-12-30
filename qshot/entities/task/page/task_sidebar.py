@@ -3,11 +3,8 @@
 SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 """
-import qshot.config as CONFIG
-RELOAD = False#CONFIG.IS_DEV
-if RELOAD:
-	print 'RELOADING TASK_SIDEBAR'
-import os, sys
+
+import os, sys, time
 import datetime as dt
 import itertools
 import pprint
@@ -21,7 +18,10 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-
+import qshot.config as CONFIG
+RELOAD = False#CONFIG.IS_DEV
+if RELOAD:
+	print 'RELOADING TASK_SIDEBAR'
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
@@ -77,15 +77,19 @@ class SideBar(sidebar.SideBar):
 
 	def build(self):
 		super(SideBar, self).build()
-		self.__debug('after super')
+		self._fillBoxesAfterBuild()
 
+	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
-		saved_gui_values = self._get_saved_gui_settings()
+		saved_gui_values = self._getSavedGuiSettings()
 		if saved_gui_values:
 			saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
 			#if not saved_gui_values['status'] and saved_gui_values['initial_load_status_hack']
 			saved_gui_values['saved_gui_values'] = True
+			saved_gui_values.pop('dates', None)
 			for k, box in self.boxes.items():
+				if k == 'dates':
+					coerce
 				if isinstance(box, filterbox.FilterBoxOLD):
 					self.__debug("call load on box '%s'" % k)
 
@@ -246,7 +250,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
-		self.__debug('')
+		self.__debug('called_from:'+called_from)
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -271,7 +275,18 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# update the filter boxes
+		self.loadFilterBoxes(called_from, gui_values)
+
+		self.loading = False
+		if resize_boxes_after_load:
+			self._set_box_height()
+
+
+	def loadFilterBoxes(self, called_from, gui_values):
+		"""Update contents of filterboxes after selection has been changed in one
+		of them. This will update all boxes *except* the one that was changed."""
 		# MEGA TODO: Use thread
+		tm = time.time()
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
 				return
@@ -279,10 +294,7 @@ class SideBar(sidebar.SideBar):
 			   and not self.accordions[k].isCollapsed()\
 			   and called_from != k:
 				self.boxes[k].load(gui_values)
-
-		self.loading = False
-		if resize_boxes_after_load:
-			self._set_box_height()
+		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
 
 	def get_filters(self, called_from='', prnt=False, **gui_values):
@@ -307,7 +319,7 @@ class SideBar(sidebar.SideBar):
 		return gui_values
 
 
-	def _get_saved_gui_settings(self):
+	def _getSavedGuiSettings(self):
 		self.__debug('')
 		return self.config_page['config_global']['pages']['Task'].get('filters')
 

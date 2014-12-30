@@ -96,10 +96,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _initial_load(self):
 		self.__debug('')
-
-##		if not self.sidebar.boxes: # delayed load
-##			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
-##			return
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
 

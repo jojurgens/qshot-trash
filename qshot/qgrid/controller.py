@@ -428,8 +428,8 @@ class Controller(QtCore.QObject):
 
 		self.DATA = self._setupData(data, inject=inject, **kwargs)
 
-		if data is not self.DATA.sourceData:
-			print 'WARNING 9856: Controller data mismatch'
+##		if data is not self.DATA.sourceData:
+##			print 'WARNING 9856: Controller data mismatch'
 
 		self.__debug('Controller.updateView > self.refreshModel(**%s)'%kwargs)
 		self.refreshModel(**kwargs)
@@ -692,8 +692,8 @@ class Controller(QtCore.QObject):
 				slected = map(int, [x.sourcedata['id'] \
 				                    for x in self.VIEW.getSelected()])
 				qsettings.setValue('selected',       slected)
-			except:
-				print 'Saving grid selecytion failed'
+			except Exception as err:
+				print 'Saving grid selection failed:', repr(err)
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		qsettings.endGroup()
 

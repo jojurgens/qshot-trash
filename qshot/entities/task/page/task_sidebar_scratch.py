@@ -148,10 +148,8 @@ def get_filters(self, prnt=False, **gui_values):
 	f['text_search'] = gui_values.get('text_search')
 	f['users']       = gui_values.get(kUSERS)
 	f['my_tasks']    = gui_values.get('my_tasks')
-	#if not gui_values['status'] and gui_values.get('saved_gui_values'):initial_load_status_hack
 
 	has_filters = False
-	#filters = {}
 	conditions = {'operator': 'and', 'conditions': []}
 
 	if f[kPROJECTS]:
@@ -164,8 +162,6 @@ def get_filters(self, prnt=False, **gui_values):
 	elif f['work_only']: # and not status dirty?
 		conditions['conditions'].append(
 		    ['status', 'is_not', NOT_WORK_STATUSES])
-		#conditions['conditions'].append(['status', 'is_not', [None]])
-		#filters['work_only'] = True
 		has_filters = True
 
 	#------------------------------
@@ -185,8 +181,9 @@ def get_filters(self, prnt=False, **gui_values):
 	#------------------------------
 
 	# Restrict what entity types to show.
-	# Note: when radioBoxes are set to All, that currently means all Asset or
-	# Shot tasks, NOT Sequence. Fix Fix Fix #49848
+	# Note: when radioBoxes are set to All, that currently means all Asset and
+	# Shot tasks, NOT Sequence. If we were to have projects with REAL sequence tasks,
+	# that won't work. Fix Fix Fix #49848
 	if gui_values['asset_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Asset'])
 	elif gui_values['shot_only']:
@@ -228,10 +225,11 @@ class BuildBoxQuery(object):
 		self.parent_sidebar = parent_sidebar
 		self.parent_box = parent_box
 		self._debug_printing = _debug_printing
-		#self.projectnames = projectnames
+
 
 	def FIND(self, gui_values):
-		self.__debug(''); _WHAT = self.what
+		self.__debug('');
+		_WHAT = self.what
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
@@ -329,7 +327,8 @@ class BuildBoxQuery(object):
 
 
 	def _entry_status(self, i, record, nada, entries):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		if record['status'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -350,7 +349,8 @@ class BuildBoxQuery(object):
 
 
 	def _entry_step(self, i, record, nada, entries):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		if record['step'] in (None, '', '-1'):
 			nada += record['count']
 		else:
@@ -379,7 +379,8 @@ class BuildBoxQuery(object):
 
 
 	def _entry_user(self, i, record, nada, entries):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		ent = record['usernames']
 		if ent in (None, '', '-1'):
 			nada += record['count']
@@ -396,11 +397,10 @@ class BuildBoxQuery(object):
 
 
 	def _entry_project(self, i, record, nada, entries):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		PROJECTS = []
 		import qshot.gui.datatypes.project as pp
-		#pp.get_icon('project_type', 'commetrcial')
-		#projects = dict((p['code'], p) for p in self._PROJECTS.
 		prj = self._PROJECTS.get(record['projectname'])
 		if prj:
 			entries.append({
@@ -415,7 +415,8 @@ class BuildBoxQuery(object):
 
 
 	def _add_none(self, entries, count):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		entries.append({
 	        'id': 'none',
 	        'code': 'none',
