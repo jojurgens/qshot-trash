@@ -8,7 +8,17 @@ import qshot.config_tasks as config_tasks
 
 if 1:
 	def setupModelData(self):#, data, parent):
+		"""
+		Initial load: ::
 
+		   Controller.__init__ > Controller._setupModel >
+		                   Model.__init__ > Model._initModel > Model.setupModelData
+
+		Subsequent loads: ::
+
+		   Controller.refreshModel > Controller._setupModel >
+		                   Model.__init__ > Model._initModel > Model.setupModelData
+		"""
 		if not self.DATA:
 			return
 
@@ -19,9 +29,9 @@ if 1:
 
 		groupedRows = {}
 		SET_GROUP_VALUE = 0 # debug
-##		if self.modelGroupBy and self.modelGroupBy not in self.COLUMNS:
-##			# this may happen if a column has been removed or renamed sinece last time
-##			self.modelGroupBy = None
+		if self.modelGroupBy and self.modelGroupBy.split('/')[0] not in self.COLUMNS:
+			# this may happen if a column has been removed or renamed since last time
+			self.modelGroupBy = None
 
 		if self.modelGroupBy:
 			# 2014-08-16 grouping
@@ -74,18 +84,9 @@ if 1:
 					# OTHER GROUPING
 					colConfig = self.COLUMNS[GROUP_COLNAME]
 
-# some outdated delegates - Shot/Asset whatever
-##					if colConfig['datatype'] == 'entitylist':
-##						groupValue = sorted([e['name'] \
-##						                     for e in row[GROUP_COLNAME]['value']])
-##						groupValue = ', '.join(groupValue)
-##
-##					elif colConfig['datatype'] == 'entity':
-##						groupValue = ', '.join([e['name'] for e in groupValue])
-##
-##					else:
 					groupValue = row[GROUP_COLNAME].get('value_grouping')\
 					    or row[GROUP_COLNAME]['value_display']
+
 					if colConfig.datatype == 'datetime':
 						groupValue = groupValue.split(' ')[0]
 						SET_GROUP_VALUE = 5.1
@@ -359,6 +360,9 @@ if 1:
 		Todo: What if sort key value is None
 		Todo: Recursive
 		Todo: sort value getter function
+
+		Called when user clicks header
+
 		'''
 
 		items = parent.childItems # recurse here

@@ -876,22 +876,25 @@ class TreeModel(TreeModelCore):
 
 
 	def setupModelData(self):#, data, parent):
-		'''Takes the original data in self.DATA and sets it up with the grouping it
+		"""
+		Takes the original data in self.DATA and sets it up with the grouping it
 		will be shown with.
 
 		No, thats not quite true. This is called twice when using grouping.
-		Or actually model is reset'''
+		Or actually model is reset"""
+
 		self.__debug('')
-		import qshot.qgrid.model_sort as model_sort
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		model_sort.setupModelData(self)
 
 		if self.modelGroupBy:
+			# this sorts the groups themself, not the rows.
 			groupChildrenSorted = {}
 			childItems = sorted(self.rootItem.childItems, key=lambda x:x.groupSortValue)
 			self.rootItem.childItems = childItems
 			for x in self.rootItem.childItems:
 				print x.groupSortValue, x.itemData[0]['value']
+
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
