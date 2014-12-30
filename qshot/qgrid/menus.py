@@ -471,12 +471,13 @@ class GroupingMenu(BaseMenu):
 		if taskColumns:
 			self.addSeparator()
 			taskMenu = self.columnGroupMenus['Tasks']
+
 			for col in taskColumns:
 				for x in ('Artist', 'Status'):
 					action = QtGui.QAction(taskMenu)
-					action.triggered[bool].connect(
-						lambda c, s=col['step'], n=col['code']: \
-						self.sig_setTaskGrouping.emit(s,n))
+					step, what = col['step'], x.lower()
+					action.triggered[bool].connect(lambda c, s=step, w=what: \
+						                    self.sig_setTaskGrouping.emit(s,w))
 					action.setText('%s %s' % (col['nicename'],x))
 					action.setCheckable(True)
 					if col.get('headerIcon') is not None:
