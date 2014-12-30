@@ -36,49 +36,16 @@ if 1:
 		if self.modelGroupBy:
 			# 2014-08-16 grouping
 			if isinstance(self.modelGroupBy, basestring):
-				GROUP_COLNAME = self.modelGroupBy
+				print 'WARNING: Model.sort - deprecated config style'
+				GROUP_COLNAME = self.modelGroupBy # deprecated config style
 			else:
 				GROUP_COLNAME = self.modelGroupBy['columns'][0]
-##			self.__debug('grouping by '+self.modelGroupBy)
+
 			for row in self.DATA:
 				#  TASK GROUPING
 				if 'task:' in GROUP_COLNAME:
-					# the step columns are keyed as task:step in the DisplayData
-					# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
-					step, what = GROUP_COLNAME.split(':')[1].split('/')
-					if 'task:'+step not in row.keys():
-						groupValue = 'No Task'
-						groupSortValue = 'zzzzzzzzz'
-						SET_GROUP_VALUE = 1
-						continue
-
-					#step, what = GROUP_COLNAME.split(':')[1].split('/')
-					task = row['task:'+step].value
-					if not task:
-						groupValue = 'No Task'
-						groupSortValue = 'zzzzzzzzz'
-						SET_GROUP_VALUE = 2
-					elif what=='artist':
-##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
-						groupValue = task['usernames'].split(' ')[0]
-						groupSortValue = groupValue
-						SET_GROUP_VALUE = 3
-##						if groupValue:
-##							groupValue = groupValue[0]
-##						else:
-##							groupValue = 'none'
-					else:
-##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
-						groupValue = task[what]
-						if what=='status':
-							from qshot.config_tasks import STATUSES
-							status = STATUSES.get(groupValue)
-							if status:
-								groupSortValue = str(status.weight)
-							else:
-								groupSortValue = groupValue
-						SET_GROUP_VALUE = 4
-					#row[GROUP_COLNAME].get('value_sort') or groupValue
+					groupValue, groupSortValue, SET_GROUP_VALUE =\
+					    _getGroupValues_groupingByTask(row, GROUP_COLNAME)
 
 				else:
 					# OTHER GROUPING
@@ -91,6 +58,7 @@ if 1:
 						groupValue = groupValue.split(' ')[0]
 						SET_GROUP_VALUE = 5.1
 					SET_GROUP_VALUE = 5.2
+
 					groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
 					if colConfig.datatype == 'int':
 						if groupSortValue:
@@ -100,7 +68,6 @@ if 1:
 								print 'groupSortValue int fail'
 						else:
 							groupSortValue = 999999999
-##					print groupValue, groupSortValue
 
 				if not groupValue:
 					groupValue = 'none'
@@ -108,6 +75,7 @@ if 1:
 
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
+			groupedRows
 
 			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
@@ -125,6 +93,44 @@ if 1:
 				                                   parent = parent,
 				                                   columnNames = columnNames,
 				                                   isGroupingRow=False)
+
+	def _getGroupValues_groupingByTask(row, GROUP_COLNAME):
+		# the step columns are keyed as task:step in the DisplayData
+		# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
+		#import fnmatch
+		#if fnmatch(GROUP_COLNAME, '*:*/*:*'):
+		# some stupid bug, think its when calling from grouping submenu
+		step, what = GROUP_COLNAME.split(':')[1].split('/')
+		cell = row.get('task:'+step)
+
+		if not cell:
+			groupValue = 'No Task'
+			groupSortValue = 'zzzzzzzzz'
+			SET_GROUP_VALUE = 1.1
+			return groupValue, groupSortValue, SET_GROUP_VALUE
+
+		task = cell.value
+		if not task:
+			groupValue = 'No Task'
+			groupSortValue = 'zzzzzzzzz'
+			SET_GROUP_VALUE = 1.2
+			return groupValue, groupSortValue, SET_GROUP_VALUE
+
+		if what=='artist':
+			groupValue = task['usernames'].split(' ')[0]
+			groupSortValue = groupValue
+			SET_GROUP_VALUE = 3
+		else:
+			groupValue = task[what]
+			if what=='status':
+				from qshot.config_tasks import STATUSES
+				status = STATUSES.get(groupValue)
+				if status:
+					groupSortValue = str(status.weight)
+				else:
+					groupSortValue = groupValue
+			SET_GROUP_VALUE = 4
+		return groupValue, groupSortValue, SET_GROUP_VALUE
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count,
