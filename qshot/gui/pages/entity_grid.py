@@ -206,7 +206,13 @@ class Grid(object):
 
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
-		if self.model().modelSortConfig['name'].startswith('task'):
+		# 2.3 > 2.4
+		def instaLoadTasks():
+			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
+			if grouping and any([c.startswith('task') for c in grouping['columns']]):
+				return True
+
+		if instaLoadTasks(): # end 2.3 > 2.4
 			self.__debug('fetch tasks right away; sorting by '+\
 		                  self.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
@@ -265,7 +271,7 @@ class Grid(object):
 					    'inject %i versions'  % len(versions), tm, time_build=time_build)
 					self.__info(message)
 
-			if not self.model().modelSortConfig['name'].startswith('task'):
+			if not instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
