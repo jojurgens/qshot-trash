@@ -4,7 +4,7 @@ from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.config_tasks as config_tasks
-
+______________________DEBUG___________________________ = True
 
 if 1:
 	def setupModelData(self):#, data, parent):
@@ -41,7 +41,12 @@ if 1:
 			else:
 				GROUP_COLNAME = self.modelGroupBy['columns'][0]
 
-			for row in self.DATA:
+			for i, row in enumerate(self.DATA):
+				# debug
+				try:
+					print 'a', i, row.code.value, '-', row.cut_duration.value
+				except:
+					pass
 				#  TASK GROUPING
 				if 'task:' in GROUP_COLNAME:
 					groupValue, groupSortValue, SET_GROUP_VALUE =\
@@ -75,7 +80,14 @@ if 1:
 
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
-			groupedRows
+
+			if ______________________DEBUG___________________________:
+				_dibugg__ = {}
+				for key, rows in groupedRows.items():
+					_dibugg__.setdefault(key, [])
+					for row in rows:
+						_dibugg__[key].append([i, row.code.value, row.cut_duration.value])
+				#_____________________DEBUG___________________________
 
 			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
@@ -86,6 +98,18 @@ if 1:
 					                           parent = parent,
 					                           columnNames = columnNames,
 					                           isGroupingRow=False)
+
+			if ______________________DEBUG___________________________:
+				_dibugg2__ = {}
+				for item1 in self.rootItem.childItems:
+					if item1.isGroupingRow:
+						key = item1.itemData[0]['value']
+						_dibugg2__.setdefault(key, [])
+						for item2 in item1.childItems:
+							data = item2.itemDataDict
+							_dibugg2__[key].append([i, data['code'].value, data['cut_duration'].value])
+				#_____________________DEBUG___________________________
+
 		else:
 			for row in self.DATA:
 				# Add a standard row. If grouping is on, this will be child of the last added groupRow
@@ -94,78 +118,17 @@ if 1:
 				                                   columnNames = columnNames,
 				                                   isGroupingRow=False)
 
-	def _getGroupValues_groupingByTask(row, GROUP_COLNAME):
-		# the step columns are keyed as task:step in the DisplayData
-		# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
-		#import fnmatch
-		#if fnmatch(GROUP_COLNAME, '*:*/*:*'):
-		# some stupid bug, think its when calling from grouping submenu
-		step, what = GROUP_COLNAME.split(':')[1].split('/')
-		cell = row.get('task:'+step)
-
-		if not cell:
-			groupValue = 'No Task'
-			groupSortValue = 'zzzzzzzzz'
-			SET_GROUP_VALUE = 1.1
-			return groupValue, groupSortValue, SET_GROUP_VALUE
-
-		task = cell.value
-		if not task:
-			groupValue = 'No Task'
-			groupSortValue = 'zzzzzzzzz'
-			SET_GROUP_VALUE = 1.2
-			return groupValue, groupSortValue, SET_GROUP_VALUE
-
-		if what=='artist':
-			groupValue = task['usernames'].split(' ')[0]
-			groupSortValue = groupValue
-			SET_GROUP_VALUE = 3
-		else:
-			groupValue = task[what]
-			if what=='status':
-				from qshot.config_tasks import STATUSES
-				status = STATUSES.get(groupValue)
-				if status:
-					groupSortValue = str(status.weight)
-				else:
-					groupSortValue = groupValue
-			SET_GROUP_VALUE = 4
-		return groupValue, groupSortValue, SET_GROUP_VALUE
-
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count,
 	                               columnNames, parents, ROWDATA):
-##		self.log2()
-##		groupValue = entry[self.modelGroupBy].get('value_grouping',
-##		                                          entry[self.modelGroupBy].get('value_display'))
-##		self.__nag('')
-##		colConfig = self.COLUMNS[self.modelGroupBy]
-##		if 'type' in self.DATA.data[0]
-##		itemType = self.DATA.data[0].get('type', 'item')
-##		if not itemType:
-##			itemType = self.DATA.data[0].get('entity_type', 'item')
-##		itemType = str_plural(itemType)
-
 		if isinstance(self.modelGroupBy, basestring):
 			GROUP_COLNAME = self.modelGroupBy
 		else:
 			GROUP_COLNAME = self.modelGroupBy['columns'][0]
 
-		frames_seconds = ''
-		try:
-			if 'cut_duration' in columnNames:
-				frames = 0
-				for row in ROWDATA:
-					cut_dur = row.cut_duration.value
-					if cut_dur:
-						frames += cut_dur
-			if frames:
-				frames_seconds = ', %i f/%s sec'\
-					% (frames, int(frames / 24))
-		except:
-			pass
+		frames_seconds = _groupHeader_calculateLength(columnNames, ROWDATA)
 
-		itemType = 'item'
+		itemType = _groupHeader_entity_type()
 		if groupValue not in self.rows:
 			# create top level node (ie project, when showing project/seq/shot
 			if 'task:' in GROUP_COLNAME:
@@ -378,3 +341,72 @@ if 1:
 
 		# Overwrite the parent's existing childItems with the sorted list
 		parent.childItems = sortedList
+
+
+	def _getGroupValues_groupingByTask(row, GROUP_COLNAME):
+		# the step columns are keyed as task:step in the DisplayData
+		# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
+		#import fnmatch
+		#if fnmatch(GROUP_COLNAME, '*:*/*:*'):
+		# some stupid bug, think its when calling from grouping submenu
+		step, what = GROUP_COLNAME.split(':')[1].split('/')
+		cell = row.get('task:'+step)
+
+		if not cell:
+			groupValue = 'No Task'
+			groupSortValue = 'zzzzzzzzz'
+			SET_GROUP_VALUE = 1.1
+			return groupValue, groupSortValue, SET_GROUP_VALUE
+
+		task = cell.value
+		if not task:
+			groupValue = 'No Task'
+			groupSortValue = 'zzzzzzzzz'
+			SET_GROUP_VALUE = 1.2
+			return groupValue, groupSortValue, SET_GROUP_VALUE
+
+		if what=='artist':
+			groupValue = task['usernames'].split(' ')[0]
+			groupSortValue = groupValue
+			SET_GROUP_VALUE = 3
+		else:
+			groupValue = task[what]
+			if what=='status':
+				from qshot.config_tasks import STATUSES
+				status = STATUSES.get(groupValue)
+				if status:
+					groupSortValue = str(status.weight)
+				else:
+					groupSortValue = groupValue
+			SET_GROUP_VALUE = 4
+		return groupValue, groupSortValue, SET_GROUP_VALUE
+
+	def _groupHeader_entity_type():
+		return 'iTTeMm'
+##		self.log2()
+##		groupValue = entry[self.modelGroupBy].get('value_grouping',
+##		                                          entry[self.modelGroupBy].get('value_display'))
+##		self.__nag('')
+##		colConfig = self.COLUMNS[self.modelGroupBy]
+##		if 'type' in self.DATA.data[0]
+##		itemType = self.DATA.data[0].get('type', 'item')
+##		if not itemType:
+##			itemType = self.DATA.data[0].get('entity_type', 'item')
+##		itemType = str_plural(itemType)
+
+	def _groupHeader_calculateLength(columnNames, ROWDATA):
+			frames_seconds = ''
+			if 'cut_duration' in columnNames:
+				try:
+					if 'cut_duration' in columnNames:
+						frames = 0
+						for row in ROWDATA:
+							cut_dur = row.cut_duration.value
+							if cut_dur:
+								frames += cut_dur
+					if frames:
+						frames_seconds = ', %i f/%s sec'\
+							% (frames, int(frames / 24))
+				except:
+					pass
+			return frames_seconds
