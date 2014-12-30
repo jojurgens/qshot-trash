@@ -185,6 +185,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# in multiple places; should only use this (I guess). Only used by Qtake
 		# at this point
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {}
 
 		if load_entity:
 			# not in use (I think)
@@ -867,6 +868,14 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what in ('popupMessage', 'show_info_popup'):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
+
+		elif what == 'TaskStatuSelectionChanged': # @2qr21
+			entity_type, projectname, steps_statuses = args
+			page = self.current_page()
+			if page.page_type == entity_type and page.projectname==projectname\
+			   and entity_type=='Shot':
+				page.sidebar._change_task_status2(steps_statuses)
+
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
