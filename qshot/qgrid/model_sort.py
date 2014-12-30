@@ -391,8 +391,16 @@ if 1:
 			SET_GROUP_VALUE = 4
 		return groupValue, groupSortValue, SET_GROUP_VALUE
 
-	def _groupHeader_entity_type():
-		return 'iTTeMm'
+	def _groupHeader_entity_type(rows):
+		entity_types = []
+		s = ['','s'][len(rows)>1]
+		for row in rows:
+			sourcedata = row.values()[0]._rowSourceData
+			if 'entity_type' in sourcedata:
+				entity_types.append(sourcedata['entity_type'])
+		if len(set(entity_types))==1:
+			return entity_types[0].lower()+s
+		return 'item'+s
 ##		self.log2()
 ##		groupValue = entry[self.modelGroupBy].get('value_grouping',
 ##		                                          entry[self.modelGroupBy].get('value_display'))
