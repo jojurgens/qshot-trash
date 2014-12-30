@@ -10,5 +10,5 @@ class ToolBar(tb3.ToolBar):
 		projectname = self.config_page['project']['code']
 		if projectname=='knutsen':
 			self.status_gui_button = actions._show_task_status_action(
-			    self, 'button', 'Asset', projectname)
+			    self.topLevelWidget(), 'button', 'Asset', projectname)
 			self.addWidget(self.status_gui_button)

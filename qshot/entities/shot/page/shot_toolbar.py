@@ -127,7 +127,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		if projectname=='knutsen':
 			self.status_gui_button = actions._show_task_status_action(
-			    self, 'button', 'Shot', projectname)
+			    self.topLevelWidget(), 'button', 'Shot', projectname)
 			self.addWidget(self.status_gui_button)
 
 		super(ToolBar, self).add_items()
