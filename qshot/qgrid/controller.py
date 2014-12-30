@@ -391,10 +391,9 @@ class Controller(QtCore.QObject):
 			                               self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
-		vm.gridView.restoreDefaults.connect(self.settingsRestore) # deprecate? - well, some guis may need it?
+		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
 		vm.gridView.signal_setGrouping.connect(lambda *x: self.setGroupingNEW(*x))
-		vm.gridView.sig_setTaskGrouping.connect(
-		    lambda step,what: self.setGroupingNEW('task:%s/%s'%(step, what)))
+		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
 		vm.gridView.doubleClicked.connect(
 		    lambda x: self.emitSignal('0225 doubleClicked',
 		                              self.signal_doubleClick, vm.gridView, x))
@@ -590,6 +589,9 @@ class Controller(QtCore.QObject):
 			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
 		elif self.savedSettings.get('grouping_NEW_CONFIG'):
 			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
+
+	def setTaskGrouping(self, step, what):
+		self.setGroupingNEW('task:%s/%s'%(step, what))
 
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG):

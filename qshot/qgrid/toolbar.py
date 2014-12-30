@@ -49,10 +49,11 @@ class ViewButtonsController(QtCore.QObject):
 		                                          viewController.COLUMNS, '', viewController.gridView)
 			butts['setGrouping'].setMenu(menu)
 
-			menu.sig_setGrouping.connect(   lambda colName: viewController.setGroupingNEW(colName))
-			menu.sig_setGroupingOff.connect(lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
-			menu.sig_expandGroups.connect(  lambda *x: viewController.gridView.expandGroups(*x))
-			menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
+			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))
+			menu.sig_setTaskGrouping.connect(lambda step, what: viewController.setTaskGrouping(step, what))
+			menu.sig_setGroupingOff.connect( lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
+			menu.sig_expandGroups.connect(   lambda *x: viewController.gridView.expandGroups(*x))
+			menu.sig_collapseGroups.connect( lambda *x: viewController.gridView.collapseGroups(*x))
 
 		self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
 	        lambda x: self.signal_setThumbSize.emit(x))
