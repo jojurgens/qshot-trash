@@ -7,7 +7,7 @@ import qshot.config_tasks as config_tasks
 ______________________DEBUG___________________________ = True
 
 if 1:
-	def setupModelData(self):#, data, parent):
+	def setupModelData(self, caller=''):#, data, parent):
 		"""
 		Initial load: ::
 
@@ -19,6 +19,7 @@ if 1:
 		   Controller.refreshModel > Controller._setupModel >
 		                   Model.__init__ > Model._initModel > Model.setupModelData
 		"""
+		print caller, '(%s)' % self.modelGroupBy
 		if not self.DATA:
 			return
 
@@ -81,12 +82,16 @@ if 1:
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
 
-			if ______________________DEBUG___________________________:
+			if 1:#_____________________DEBUG___________________________
+				try:
 				_dibugg__ = {}
 				for key, rows in groupedRows.items():
 					_dibugg__.setdefault(key, [])
 					for row in rows:
-						_dibugg__[key].append([i, row.code.value, row.cut_duration.value])
+							_dibugg__[key].append([i, row.code.value,
+							                       row.cut_duration.value])
+				except:
+					pass
 				#_____________________DEBUG___________________________
 
 			for key, rows in groupedRows.items():
@@ -99,7 +104,9 @@ if 1:
 					                           columnNames = columnNames,
 					                           isGroupingRow=False)
 
-			if ______________________DEBUG___________________________:
+
+			if 1:#_____________________DEBUG___________________________
+				try:
 				_dibugg2__ = {}
 				for item1 in self.rootItem.childItems:
 					if item1.isGroupingRow:
@@ -107,7 +114,10 @@ if 1:
 						_dibugg2__.setdefault(key, [])
 						for item2 in item1.childItems:
 							data = item2.itemDataDict
-							_dibugg2__[key].append([i, data['code'].value, data['cut_duration'].value])
+								_dibugg2__[key].append([i, data['code'].value,
+								                        data['cut_duration'].value])
+				except:
+					pass
 				#_____________________DEBUG___________________________
 
 		else:

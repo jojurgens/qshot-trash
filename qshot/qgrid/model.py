@@ -828,16 +828,21 @@ class TreeModel(TreeModelCore):
 
 ##		self.groupable = True
 		self.modelGroupBy = modelGroupByFORFUCKSSAKE
+		if GROUPING_2015:
+			self.modelGroupBy = self.GROUPING_2015['columns'][0]
+
 		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
+		caller += 'Mod.__init__ > '
 
-		self._initModel(columns, data)
+		self._initModel(columns, data, caller)
 
 
-	def _initModel(self, columns, data):
+	def _initModel(self, columns, data, caller=''):
 		'''Rebuilds the model (self.rootItem and its children) when grouping changes
 		and buncha other stuff'''
 		self.__debug('')
+		caller += 'Mod._initModel > '
 		self.rows = sdict()
 
 ##		if groupBy:
@@ -850,7 +855,7 @@ class TreeModel(TreeModelCore):
 
 		headers = self.COLUMNS.getColumnNames()
 		self.rootItem = TreeItem(headers, root=True)
-		self.setupModelData()
+		self.setupModelData(caller)
 
 
 	def clear(self, emitLayoutChanged=True):
@@ -863,7 +868,8 @@ class TreeModel(TreeModelCore):
 			self.layoutChanged.emit()
 
 
-	def setGrouping(self, grouping):
+	def setGrouping(self, grouping, caller=''):
+		caller += 'Mod.setGrouping > '
 		self.clear(emitLayoutChanged=False)
 		self.modelGroupBy = grouping
 		self.setupModelData()
@@ -875,7 +881,7 @@ class TreeModel(TreeModelCore):
 			print 'Model.setGrouping() - sort error'
 
 
-	def setupModelData(self):#, data, parent):
+	def setupModelData(self, caller=''):#, data, parent):
 		"""
 		Takes the original data in self.DATA and sets it up with the grouping it
 		will be shown with.
@@ -884,8 +890,9 @@ class TreeModel(TreeModelCore):
 		Or actually model is reset"""
 
 		self.__debug('')
+		caller += 'Mod.setupModelData > '
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
-		model_sort.setupModelData(self)
+		model_sort.setupModelData(self, caller)
 
 		if self.modelGroupBy:
 			# this sorts the groups themself, not the rows.

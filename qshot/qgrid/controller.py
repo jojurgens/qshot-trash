@@ -294,13 +294,16 @@ class Controller(QtCore.QObject):
 		self.__debug('')
 		if sortBy or groupBy:
 			print DeprecationWarning('sortBy, groupBy')
+		caller += 'Cntr._setupModel > '
 
 		model = self._classes['Model'](
 			controller = self,
 			data = self.DATA,
 			columns = self.COLUMNS,
 			sortConfig = self.getSort(),
-			darkScheme = True # fix!
+			darkScheme = True, # fix!
+		    caller = caller,
+		    GROUPING_2015 = self.grouping()
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
@@ -324,8 +327,9 @@ class Controller(QtCore.QObject):
 		return model
 
 
-	def refreshModel(self):
-		model = self._setupModel()
+	def refreshModel(self, caller=''):
+		caller += 'Cntr.refreshModel > '
+		model = self._setupModel(caller=caller)
 		self.MODEL = model
 
 ##		if guiConfig.fancy_tooltip:
@@ -594,8 +598,10 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW('task:%s/%s'%(step, what))
 
 
-	def setGroupingNEW(self, grouping_NEW_CONFIG):
+	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
 		self.__debug(str(grouping_NEW_CONFIG))
+		caller += 'Ctr.setGroupingNEW > '
+
 		if not hasattr(self, 'gridView'):
 			# 2014-08-16 grouping: This may be called by viewManager during build,
 			# at which point view doesnt exist yet
@@ -626,7 +632,7 @@ class Controller(QtCore.QObject):
 				}
 				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
-			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0], caller='')
 			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0], secretArgument=2383823)
 			self._grouping = grouping_NEW_CONFIG
 
