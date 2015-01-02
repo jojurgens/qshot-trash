@@ -290,7 +290,7 @@ class Controller(QtCore.QObject):
 			                       controller = self)
 		return self.DATA
 
-	def _setupModel(self, sortBy='', groupBy=''):
+	def _setupModel(self, sortBy='', groupBy='', caller=''):
 		self.__debug('')
 		if sortBy or groupBy:
 			print DeprecationWarning('sortBy, groupBy')
@@ -396,7 +396,8 @@ class Controller(QtCore.QObject):
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
-		vm.gridView.signal_setGrouping.connect(lambda *x: self.setGroupingNEW(*x))
+		vm.gridView.signal_setGrouping.connect(
+		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
 		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
 		vm.gridView.doubleClicked.connect(
 		    lambda x: self.emitSignal('0225 doubleClicked',
@@ -425,17 +426,20 @@ class Controller(QtCore.QObject):
 		self.MODEL.layoutChanged.emit()
 
 
-	def load(self, data=None, emit_layout_changed=True, inject=False, **kwargs):
+	def load(self, data=None, emit_layout_changed=True, inject=False, caller='', **DEPRECATE_KWARGS):
 		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
 		self.__debug('')
+		caller += 'Cntr.load > '
+		if DEPRECATE_KWARGS:
+			print 'Controller.load got kwargs', DEPRECATE_KWARGS
 
-		self.DATA = self._setupData(data, inject=inject, **kwargs)
+		self.DATA = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
 
 ##		if data is not self.DATA.sourceData:
 ##			print 'WARNING 9856: Controller data mismatch'
 
-		self.__debug('Controller.updateView > self.refreshModel(**%s)'%kwargs)
-		self.refreshModel(**kwargs)
+		self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
+		self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
 
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
@@ -593,6 +597,7 @@ class Controller(QtCore.QObject):
 			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
 		elif self.savedSettings.get('grouping_NEW_CONFIG'):
 			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
+
 
 	def setTaskGrouping(self, step, what):
 		self.setGroupingNEW('task:%s/%s'%(step, what))
