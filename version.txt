@@ -5,15 +5,67 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 
 ================================================================================
+2.3.6b - January
+
+* TaskStatus:
+  - Select corresponding tasks in main Qshot window.
+  - Consolidated menus and buttons to use same action.
+
+* QGrid:
+  Mega improve and refactor model sorting. Works with individual rows AND group rows
+  - selectRowsById() takes highlight row argument
+  - repaired setting task grouping from toolbar
+  - Added Controller.setTaskGrouping()
+  - Extracted task grouping (get groupValue, groupSortValue) to _getGroupValues_groupingByTask()
+  - Passing caller down to setupModelData()
+  - Show entity type in group header
+  - Passing caller to
+  - Sort statuses correctly
+
+* Task sidebar:
+  - Fixed statuses not being passed by box queries on initial load.
+  - Slightly improved saving task box state.
+  - Set clearButton correctly when first loading gui with saved settings
+  - Fixed sorting in filterBoxes (status/step)
+  - Fixed Step filterbox icons (Use Steps3)
+  - Cleaned restrict to active projects
+  - FilterBoxes use raw query
+
+* Jump to Shotlist:
+  - Dont load previously saved selection first
+  - Load all sub panels
+  - Highlight selected rows
+
+* ProjectCache refactor - get all projects that are active, not just those with tasks
+* Fixed sorting seconds (Shot.seconds cell class)
+* Fixed instaLoadTasks when grouping by tasks in Shot/Asset list (not sorting)
+* Improved CreateUser gui. Show location and info fields etc. Made new ui file
+* No annoying Unsaved Changes message when filling Project details form
+* Stupid Christmas mp3 player
+
+--------------------------------------------------------------------------------
+
 2.3.6 - December'ish
 
 * Quicktime page
 * Sequence filmstrip thumbnails with all shots
-* Taskfilters is_not operator button
+* Taskfilters 'is_not' operator button
 * Taskfilters clear button
+* Task summary - lots of clean and refactor;
+  moved to apps.schedule.task_summary; save as html
+* qth.getComboValue() - works correctly when combo has no lineEdit.
+* RollBar logging (no goodie)
+* Seq tasks - Knutsen include Sim tasks
+* Sequence filmstrip thumbnails
+* Switched gallery to using api.gallery for creating records/thumbnails
+* Which version of set_main_take?
+* Fixed project page contextmenu (jump to project)
+* Hacky hide subtabs in Project Overview gallery tab
+* take is dict, you twat
+* Added a lot of step and status icons to resource
+* More and darker qt resource task/step icons
 
-And a lot of fixes all over, blah blah blah
-
+--------------------------------------------------------------------------------
 
 2.3.5c - December 9
 never released
