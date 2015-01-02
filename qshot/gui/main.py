@@ -110,6 +110,8 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
+SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
+SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -177,6 +179,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# in multiple places; should only use this (I guess). Only used by Qtake
 		# at this point
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {}
 
 		if load_entity:
 			# not in use (I think)
@@ -581,10 +584,12 @@ class QshotWindow(qtwindow.MainWindow):
 		self.signal_project_changed.emit(project)
 
 	def set_page(self, project, page_type, set_project=False,
-	             clear=False, processEvents=None):
+	             clear=False, processEvents=None,
+	             after_switch_args=None):
 		#self.gui.set_link_visibility(projectname)
 		page = self.pages.set_page(project, page_type,
-		                           clear=clear, processEvents=processEvents)
+		                           clear=clear, processEvents=processEvents,
+		                           after_switch_args = after_switch_args)
 		if set_project:
 			self.set_project()
 		return page
@@ -847,11 +852,11 @@ class QshotWindow(qtwindow.MainWindow):
 				page = self.current_page()
 			else:
 				page = self.set_page(self.project, 'Shot',
-					                 set_project=True,
-					                 processEvents=False,
-					                 clear=True)
-			#page.set_sequence(args)
-			# dirty hack, make this a proper method on shotpage
+					                 set_project = True,
+					                 processEvents = False,
+					                 clear = True,
+				                     after_switch_args = {'cancel_initial_load': True})
+
 			seqs = [q for q in args['sequences']]
 			page.sidebar.clear()
 			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
@@ -859,16 +864,25 @@ class QshotWindow(qtwindow.MainWindow):
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
 			if args.get('shot_ids'):
-				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'])
+				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
+				                                           emit_selection_changed = True,
+				                                           highlight = 1000,
+				                                           highlightColor = (56,132,54))
 				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
-##				page.CONTROLLER.VIEW._emit_AFTER_selectionChanged()
-##				page.CONTROLLER.DATA.highlightRows(modelIndexes)
 
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
+
+		elif what == 'TaskStatuSelectionChanged': # @2qr21
+			entity_type, projectname, steps_statuses = args
+			page = self.current_page()
+			if page.page_type == entity_type and page.projectname==projectname\
+			   and entity_type=='Shot':
+				page.sidebar._change_task_status2(steps_statuses)
+
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
@@ -1116,10 +1130,12 @@ class Config(DictMixin):
 			page_settings['Shot'][projectname]['step'] = shotpage.step
 
 		# save task filter settings
-		# sidebars are saved differently, on a per box bais, on Shot, Version pages
+		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		task_page = self._parent.pages.pages['MyTasks']
 		if task_page:
-			page_settings['Task']['filters'] = task_page.sidebar.get_gui_values()
+			page_settings['Task']['filters'] \
+			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
+			page_settings['Task']['filters']['saved_by_main'] = True
 		qsettings.setValue('pages', page_settings)
 
 
@@ -1257,12 +1273,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
-
-		qth.makeAction(MENU, 'Knutsen Movies (beta)',
-	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['knutsen'], 'Movie'))
-		qth.makeAction(MENU, 'Solan Movies (beta)',
-	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['solan2'], 'Movie'))
-		MENU.addSeparator()
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',

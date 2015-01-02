@@ -62,8 +62,8 @@ def create_assetfiles_folders(rootdir, files_create, force_svn_add=False): # mov
 		if 'XX' in __file__:
 			import qsvn.svn as qsvn
 			client = qsvn.Client()
-			client.add_commit(svn_add, 'qShot')
-			client.commit(svn_add, 'qShot')
+			client.add_commit(svn_add, 'Qshot')
+			client.commit(svn_add, 'Qshot')
 			Path(str(shortest)).startfile()
 		else:
 			import qshot.programs.subversion as qsvn
@@ -204,7 +204,7 @@ def _create_assetfiles_validate(parent, asset, step, task, item): # migrate to a
 		           if x in ('<','>','"','|','?','*')]
 		if illegal:
 			item.cell('path_root').highlightCell(parent.model(), (200,1,1), 4000)
-			_show_error(parent, "The Root Folder that has been defined in qShot for\n"
+			_show_error(parent, "The Root Folder that has been defined in Qshot for\n"
 			           "this  asset contains one of the following illegal characters:\n"
 			           "< > : \" | ? *\n\n"
 			           "Please correct the Root Folder path, then try again.")
@@ -368,7 +368,7 @@ def explorer_load(operation, files):
 
 			p.mel.eval(command)
 			print '-' * 80
-			print 'qShot referenced %s' % path
+			print 'Qshot referenced %s' % path
 			print command
 			print '-' * 80
 

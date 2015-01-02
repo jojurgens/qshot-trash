@@ -248,11 +248,15 @@ class Grid(object):
 		# get tasks right away if sorting by tasks
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
-		if self.model().modelSortConfig['name'].startswith('task'):
-			INSTALOAD_TASKS = True
+		# 2.3 > 2.4
+		def instaLoadTasks():
+			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
+			if grouping and any([c.startswith('task') for c in grouping['columns']]):
+				return True
 
+		if instaLoadTasks(): # end 2.3 > 2.4
 			self.__debug('fetch tasks right away; sorting by '+\
-			             self.model().modelSortConfig['name'].split(':')[-1])
+		                  self.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
@@ -285,7 +289,8 @@ class Grid(object):
 				self._load_progressively__versions(entity_list, True)
 				tm = time.time()
 
-			if not INSTALOAD_TASKS:
+			#if not INSTALOAD_TASKS:
+			if not instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
@@ -510,8 +515,8 @@ class Grid(object):
 		                           inject = inject)
 		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 
-		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
-			print 'WARNING 9856: Controller data mismatch'
+##		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
+##			print 'WARNING 9856: Controller data mismatch'
 
 ##		tm, xx = self._print_timing('2 - Grid._on_data_loaded - called controller.updateView', tm)
 

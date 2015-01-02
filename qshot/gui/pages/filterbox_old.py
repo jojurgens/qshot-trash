@@ -116,8 +116,7 @@ class FilterBoxOLD(QtGui.QFrame):
 		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.FilterBoxOLD.grid')
 
 
-
-	def load(self, all_filters):
+	def load(self, gui_values):
 		"""If any rows are currently selected, make sure that theyre still shown
 		after applying filters, even if no matches"""
 		self.__debug('')
@@ -129,10 +128,10 @@ class FilterBoxOLD(QtGui.QFrame):
 			reload(task_sidebar_scratch)
 
 		self.querybuilder = task_sidebar_scratch.BuildBoxQuery(self.what,
-		                                          parent_sidebar = self.parent(),
-		                                          parent_box = self,
-		                                          _debug_printing = self._debug_printing)
-		self.records = self.querybuilder.FIND(all_filters)
+		                                                parent_sidebar = self.parent(),
+		                                                parent_box = self,
+		                                                _debug_printing = self._debug_printing)
+		self.records = self.querybuilder.FIND(gui_values)
 
 		records_by_id = dict((x['id'], x) for x in self.records)
 		self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
@@ -154,7 +153,7 @@ class FilterBoxOLD(QtGui.QFrame):
 
 	def _load_data_in_grid(self):
 		self.__debug('')
-		#self.set_height()
+		[x['code'] for x in self.records]
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
 			self.select_rows(self.previous_selection_by_id) # infinite task loop here?

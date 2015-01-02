@@ -174,6 +174,16 @@ class SideBar(sidebar.SideBar):
 					self.boxes['tasks'].set_values(step, None, values)
 			self._emit_filters_changed()
 
+	def _change_task_status2(self, steps_statuses,
+	                         blockSignals=False): # @2qr21
+		self.__debug('')
+		self.boxes['seqlist'].clear_selection(blockSignals=True)
+		self.boxes['tasks'].clear_selection(blockSignals=True)
+		for step, status in steps_statuses.items():
+			self.boxes['tasks'].set_values(step, None, status)
+		if not blockSignals:
+			self._emit_filters_changed()
+
 
 	def has_filters(self):
 		self.__debug2('')

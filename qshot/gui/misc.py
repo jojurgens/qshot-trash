@@ -9,6 +9,7 @@ import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.project.find as project_find
+import qshot.gui.actions as actions
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
@@ -482,9 +483,11 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(apps, 'Export Shots to MsProject Csv',
 		               lambda *x: _export_qshot_csv('shot'),
 		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Task Status...',
-		           lambda: show_tasks_status(),
-		           icon=qicons2.view.bar_chart_grey)
+
+		# TaskStatus
+		ac = actions._show_task_status_action(self.mainWindow(),
+		                                      'action', 'Shot', 'solan2')
+		apps.addAction(ac)
 
 		self.addSeparator()
 
@@ -613,11 +616,8 @@ class ConfigMenu(QtGui.QMenu):
 		self.report_window.signal_saved_report.connect(
 		    lambda note_id: on_saved_bug_report(self.owner, note_id))
 
-
-def show_tasks_status():
-	import subprocess
-	subprocess.Popen('%s %s' % (qshot.PYTHON, qshot.ROOT + '/apps/task_status.pyw'),shell=True)
-
+	def mainWindow(self):
+		return self.parent
 
 def export_solan_shotlist():
 	import qshot.projects.solan2.export_breakdown_shotlist as ex

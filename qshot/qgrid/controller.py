@@ -290,18 +290,20 @@ class Controller(QtCore.QObject):
 			                       controller = self)
 		return self.DATA
 
-
-	def _setupModel(self, sortBy='', groupBy=''):
+	def _setupModel(self, sortBy='', groupBy='', caller=''):
 		self.__debug('')
 		if sortBy or groupBy:
 			print DeprecationWarning('sortBy, groupBy')
+		caller += 'Cntr._setupModel > '
 
 		model = self._classes['Model'](
 			controller = self,
 			data = self.DATA,
 			columns = self.COLUMNS,
 			sortConfig = self.getSort(),
-			darkScheme = True # fix!
+			darkScheme = True, # fix!
+		    caller = caller,
+		    GROUPING_2015 = self.grouping()
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
@@ -325,8 +327,9 @@ class Controller(QtCore.QObject):
 		return model
 
 
-	def refreshModel(self):
-		model = self._setupModel()
+	def refreshModel(self, caller=''):
+		caller += 'Cntr.refreshModel > '
+		model = self._setupModel(caller=caller)
 		self.MODEL = model
 
 ##		if guiConfig.fancy_tooltip:
@@ -392,10 +395,10 @@ class Controller(QtCore.QObject):
 			                               self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
-		vm.gridView.restoreDefaults.connect(self.settingsRestore) # deprecate? - well, some guis may need it?
-		vm.gridView.signal_setGrouping.connect(lambda *x: self.setGroupingNEW(*x))
-		vm.gridView.sig_setTaskGrouping.connect(
-		    lambda step,what: self.setGroupingNEW('task:%s/%s'%(step, what)))
+		vm.gridView.restoreDefaults.connect(lambda *x: self.settingsRestore(*x)) # deprecate? - well, some guis may need it?
+		vm.gridView.signal_setGrouping.connect(
+		    lambda *x: self.setGroupingNEW(caller='gridView.signal', *x))
+		vm.gridView.sig_setTaskGrouping.connect(lambda *x: self.setTaskGrouping(*x))
 		vm.gridView.doubleClicked.connect(
 		    lambda x: self.emitSignal('0225 doubleClicked',
 		                              self.signal_doubleClick, vm.gridView, x))
@@ -424,17 +427,20 @@ class Controller(QtCore.QObject):
 		self.MODEL.layoutChanged.emit()
 
 
-	def load(self, data=None, emit_layout_changed=True, inject=False, **kwargs):
+	def load(self, data=None, emit_layout_changed=True, inject=False, caller='', **DEPRECATE_KWARGS):
 		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
 		self.__debug('')
+		caller += 'Cntr.load > '
+		if DEPRECATE_KWARGS:
+			print 'Controller.load got kwargs', DEPRECATE_KWARGS
 
-		self.DATA = self._setupData(data, inject=inject, **kwargs)
+		self.DATA = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
 
-		if data is not self.DATA.sourceData:
-			print 'WARNING 9856: Controller data mismatch'
+##		if data is not self.DATA.sourceData:
+##			print 'WARNING 9856: Controller data mismatch'
 
-		self.__debug('Controller.updateView > self.refreshModel(**%s)'%kwargs)
-		self.refreshModel(**kwargs)
+		self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
+		self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
 
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
@@ -589,7 +595,17 @@ class Controller(QtCore.QObject):
 		# 2014-08-16 grouping
 		if not hasattr(self, '_grouping'):
 			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
+		grouping = self._grouping
+		if grouping:
+			if isinstance(grouping, basestring):
+				grouping = {
+					'columns': [grouping],
+					'sortGroups': [['a','asc']],
+					'sortRows': [['a','asc'], ['b','desc']]
+				}
+			self._grouping = grouping
 		return self._grouping
+
 
 	def doGroupingShit(self):
 		"""BUG: data is set in different ways when doing initial construction and
@@ -601,8 +617,14 @@ class Controller(QtCore.QObject):
 			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
 
 
-	def setGroupingNEW(self, grouping_NEW_CONFIG):
+	def setTaskGrouping(self, step, what):
+		self.setGroupingNEW('task:%s/%s'%(step, what))
+
+
+	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
 		self.__debug(str(grouping_NEW_CONFIG))
+		caller += 'Ctr.setGroupingNEW > '
+
 		if not hasattr(self, 'gridView'):
 			# 2014-08-16 grouping: This may be called by viewManager during build,
 			# at which point view doesnt exist yet
@@ -634,7 +656,7 @@ class Controller(QtCore.QObject):
 				}
 				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
-			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0], caller='')
 			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0], secretArgument=2383823)
 			self._grouping = grouping_NEW_CONFIG
 
@@ -702,8 +724,8 @@ class Controller(QtCore.QObject):
 				slected = map(int, [x.sourcedata['id'] \
 				                    for x in self.VIEW.getSelected()])
 				qsettings.setValue('selected',       slected)
-			except:
-				print 'Saving grid selecytion failed'
+			except Exception as err:
+				print 'Saving grid selection failed:', repr(err)
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		qsettings.endGroup()
 

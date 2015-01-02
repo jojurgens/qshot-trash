@@ -71,15 +71,16 @@ class CreateEntity(qtwindow.MainWindow):
 			self.gui.saveButton.clicked[bool].connect(self.save)
 		else:
 			self.gui.buttonBox.accepted.connect(self.save)
+
 		if hasattr(self.gui, 'clearButton'):
 			self.gui.clearButton.clicked[bool].connect(self.clear)
 		if hasattr(self.gui, 'testButton'):
 			self.gui.testButton.clicked[bool].connect(self.test)
 
 		hotkey_actions = [
-##		    ('Ctrl+S', lambda x: self.save()),
+		    ('Ctrl+S', lambda x: self.save()),
 ##		    ('Ctrl+T', lambda x: self.test()),
-##		    ('Ctrl+Backspace', lambda x: self.clear()),
+		    ('Ctrl+Backspace', lambda x: self.clear()),
 		    ('Escape', lambda x: self.close()),
 		]
 
@@ -165,6 +166,7 @@ class CreateEntity(qtwindow.MainWindow):
 		self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
 		                           title,  message,
+		                           QtGui.QMessageBox.Ok,
 		                           QtGui.QMessageBox.Ok)
 
 
@@ -205,14 +207,15 @@ class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
 
-	def _create_entities(self, firstname, lastname, email, email_private, phone, working, **kwargs):
+	def _create_entities(self, firstname, lastname, **kwargs):
 		import qshot.api.user as api_user
 		try:
-			create = api_user.create(firstname, lastname, email=email, email_private=email_private,
-			                              phone=phone, working=working)
+			create = api_user.create(firstname, lastname, **kwargs)
 		except api_user.UniqueNameError as err:
 			self.show_error('Duplicate name error', err)
 			return False
+		except Exception as err:
+			self.show_error('Database error', repr(err))
 		return [create]
 
 
@@ -597,7 +600,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 
 if __name__=='__main__':
-	shots = CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0')
-	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
+##	shots = CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0')
+##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 	cuts = CreateUsers.launch(dark=True, sysexit=False)
-	cuts = CreateSequence.launch(dark=True, project='knutsen')
+##	cuts = CreateSequence.launch(dark=True, project='knutsen')

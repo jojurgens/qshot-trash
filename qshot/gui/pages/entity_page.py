@@ -1430,7 +1430,7 @@ class EntityPage(object):
 			self.__debug("self.seqname=''")
 			self.seqname = ''
 
-		if self._initial_load_ok():
+		if self._initial_load_ok(**kwargs):
 			print 'do initial load'
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
@@ -1449,7 +1449,9 @@ class EntityPage(object):
 			self._initial_load_done = True
 
 
-	def _initial_load_ok(self):
+	def _initial_load_ok(self, **kwargs):
+		if kwargs.get('cancel_initial_load'):
+			return False
 		if self._initial_load_done:
 			return False
 		try:

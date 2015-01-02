@@ -442,6 +442,10 @@ class QuerySet(object):
 
 	def _columns_used_in_query_fix_this(self):
 		return self.args['columns']
+
+	def EXECUTE_QUERY_LATENIGHT_HACK(self):
+		# only used by taskfilter boxes
+		return sqh.execute(sqh.format_query(self.query))
 ##	q = query.query.join(Take.shots).filter(Shot.id.in_())
 
 

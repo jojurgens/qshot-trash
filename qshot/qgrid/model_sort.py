@@ -5,10 +5,22 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.config_tasks as config_tasks
 
+GROUPING_REFACTOR = False
 
 if 1:
-	def setupModelData(self):#, data, parent):
+	def setupModelData(self, caller=''):#, data, parent):
+		"""
+		Initial load: ::
 
+		   Controller.__init__ > Controller._setupModel >
+		                   Model.__init__ > Model._initModel > Model.setupModelData
+
+		Subsequent loads: ::
+
+		   Controller.refreshModel > Controller._setupModel >
+		                   Model.__init__ > Model._initModel > Model.setupModelData
+		"""
+		#print caller, '(%s)' % self.modelGroupBy
 		if not self.DATA:
 			return
 
@@ -19,77 +31,39 @@ if 1:
 
 		groupedRows = {}
 		SET_GROUP_VALUE = 0 # debug
-##		if self.modelGroupBy and self.modelGroupBy not in self.COLUMNS:
-##			# this may happen if a column has been removed or renamed sinece last time
-##			self.modelGroupBy = None
+		if self.modelGroupBy and isinstance(self.modelGroupBy, basestring):
+			if self.modelGroupBy.split('/')[0] not in self.COLUMNS:
+				# this may happen if a column has been removed or renamed since last time
+				self.modelGroupBy = None
 
 		if self.modelGroupBy:
 			# 2014-08-16 grouping
 			if isinstance(self.modelGroupBy, basestring):
-				GROUP_COLNAME = self.modelGroupBy
+				#print 'WARNING: Model.sort - deprecated config style'
+				GROUP_COLNAME = self.modelGroupBy # deprecated config style
 			else:
 				GROUP_COLNAME = self.modelGroupBy['columns'][0]
-##			self.__debug('grouping by '+self.modelGroupBy)
-			for row in self.DATA:
+
+			for i, row in enumerate(self.DATA):
+##				try: print 'a', i, row.code.value, '-', row.cut_duration.value
+##				except: pass
 				#  TASK GROUPING
 				if 'task:' in GROUP_COLNAME:
-					# the step columns are keyed as task:step in the DisplayData
-					# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
-					step, what = GROUP_COLNAME.split(':')[1].split('/')
-					if 'task:'+step not in row.keys():
-						groupValue = 'No Task'
-						groupSortValue = 'zzzzzzzzz'
-						SET_GROUP_VALUE = 1
-						continue
-
-					#step, what = GROUP_COLNAME.split(':')[1].split('/')
-					task = row['task:'+step].value
-					if not task:
-						groupValue = 'No Task'
-						groupSortValue = 'zzzzzzzzz'
-						SET_GROUP_VALUE = 2
-					elif what=='artist':
-##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
-						groupValue = task['usernames'].split(' ')[0]
-						groupSortValue = groupValue
-						SET_GROUP_VALUE = 3
-##						if groupValue:
-##							groupValue = groupValue[0]
-##						else:
-##							groupValue = 'none'
-					else:
-##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
-						groupValue = task[what]
-						if what=='status':
-							from qshot.config_tasks import STATUSES
-							status = STATUSES.get(groupValue)
-							if status:
-								groupSortValue = str(status.weight)
-							else:
-								groupSortValue = groupValue
-						SET_GROUP_VALUE = 4
-					#row[GROUP_COLNAME].get('value_sort') or groupValue
+					groupValue, groupSortValue, SET_GROUP_VALUE =\
+					    _getGroupValues_groupingByTask(row, GROUP_COLNAME)
 
 				else:
 					# OTHER GROUPING
 					colConfig = self.COLUMNS[GROUP_COLNAME]
 
-# some outdated delegates - Shot/Asset whatever
-##					if colConfig['datatype'] == 'entitylist':
-##						groupValue = sorted([e['name'] \
-##						                     for e in row[GROUP_COLNAME]['value']])
-##						groupValue = ', '.join(groupValue)
-##
-##					elif colConfig['datatype'] == 'entity':
-##						groupValue = ', '.join([e['name'] for e in groupValue])
-##
-##					else:
 					groupValue = row[GROUP_COLNAME].get('value_grouping')\
 					    or row[GROUP_COLNAME]['value_display']
+
 					if colConfig.datatype == 'datetime':
 						groupValue = groupValue.split(' ')[0]
 						SET_GROUP_VALUE = 5.1
 					SET_GROUP_VALUE = 5.2
+
 					groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
 					if colConfig.datatype == 'int':
 						if groupSortValue:
@@ -98,15 +72,17 @@ if 1:
 							except:
 								print 'groupSortValue int fail'
 						else:
-							groupSortValue = 999999999
-##					print groupValue, groupSortValue
+							groupSortValue = 'zzzzzzz'
 
 				if not groupValue:
 					groupValue = 'none'
 					SET_GROUP_VALUE = 7
 
+##				groupValue += ' [%s]' % groupSortValue
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
+
+				#__debug_print_1(groupedRows, i)
 
 			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
@@ -117,6 +93,10 @@ if 1:
 					                           parent = parent,
 					                           columnNames = columnNames,
 					                           isGroupingRow=False)
+
+
+			#__debug_print_2(self, i)
+
 		else:
 			for row in self.DATA:
 				# Add a standard row. If grouping is on, this will be child of the last added groupRow
@@ -128,37 +108,14 @@ if 1:
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count,
 	                               columnNames, parents, ROWDATA):
-##		self.log2()
-##		groupValue = entry[self.modelGroupBy].get('value_grouping',
-##		                                          entry[self.modelGroupBy].get('value_display'))
-##		self.__nag('')
-##		colConfig = self.COLUMNS[self.modelGroupBy]
-##		if 'type' in self.DATA.data[0]
-##		itemType = self.DATA.data[0].get('type', 'item')
-##		if not itemType:
-##			itemType = self.DATA.data[0].get('entity_type', 'item')
-##		itemType = str_plural(itemType)
-
 		if isinstance(self.modelGroupBy, basestring):
 			GROUP_COLNAME = self.modelGroupBy
 		else:
 			GROUP_COLNAME = self.modelGroupBy['columns'][0]
 
-		frames_seconds = ''
-		try:
-			if 'cut_duration' in columnNames:
-				frames = 0
-				for row in ROWDATA:
-					cut_dur = row.cut_duration.value
-					if cut_dur:
-						frames += cut_dur
-			if frames:
-				frames_seconds = ', %i f/%s sec'\
-					% (frames, int(frames / 24))
-		except:
-			pass
+		frames_seconds = _groupHeader_calculateLength(columnNames, ROWDATA)
 
-		itemType = 'item'
+		itemType = _groupHeader_entity_type(ROWDATA)
 		if groupValue not in self.rows:
 			# create top level node (ie project, when showing project/seq/shot
 			if 'task:' in GROUP_COLNAME:
@@ -184,11 +141,10 @@ if 1:
 			else:
 				groupByname = GROUP_COLNAME.capitalize()
 				colNiceName = self.COLUMNS.get(GROUP_COLNAME).niceName
-				if count==1:
-					groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
-				else:
-					s = ['s',''][count==1]
-					groupText = '%s: <b>%s</b> - %s item%s' % (colNiceName, groupValue, count, s)
+				#if count==1:
+				#	groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
+				#else:
+				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, groupValue, count, itemType)
 			groupText += frames_seconds
 
 			# add the row
@@ -220,8 +176,8 @@ if 1:
 		                        rowData = rowData,
 		                        parent = parents[-1],
 		                        columnNames = columnNames,
-		                        isGroupingRow=True,
-			                    groupSortValue=groupSortValue)
+		                        isGroupingRow = True,
+			                    groupSortValue = groupSortValue)
 
 			self.rows[groupValue] = row
 
@@ -231,7 +187,7 @@ if 1:
 		parent = self.rows[groupValue]
 		return parent
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue):#, key):
+	def setupModelData_addRow(self, treeItem, parent, columnNames, isGroupingRow, groupSortValue):#, key):
 		'''Called by setupModelData. Called with data dict for row and parent
 		TreeNode. Data may be string (if grouping row) or dict.'''
 
@@ -239,9 +195,9 @@ if 1:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
 
-##		len_rowData     = rowData and len(rowData) or 0
+##		len_treeItem     = treeItem and len(treeItem) or 0
 ##		len_columnNames = columnNames and len(columnNames) or 0
-##		self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
+##		self.log2(a='treeItem<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
 
 		colConfig = None
 ##		if key:
@@ -254,13 +210,13 @@ if 1:
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
 			# ie self.rootItems[0].childData = [Data, Data]
-			cell = rowData.get(key) # qgrid.data.Row
+			cell = treeItem.get(key) # qgrid.data.Row
 			child.setData(num, cell) # qgrid.data.Cell
 
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
-		child.itemDataDict = rowData
+		child.itemDataDict = treeItem
 		return child
 
 
@@ -356,9 +312,10 @@ if 1:
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
 		'''Sort a parent.
 
-		Todo: What if sort key value is None
 		Todo: Recursive
 		Todo: sort value getter function
+
+		Called when user clicks header
 		'''
 
 		items = parent.childItems # recurse here
@@ -368,3 +325,113 @@ if 1:
 
 		# Overwrite the parent's existing childItems with the sorted list
 		parent.childItems = sortedList
+
+
+	def _getGroupValues_groupingByTask(row, GROUP_COLNAME):
+		# the step columns are keyed as task:step in the DisplayData
+		# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
+		#import fnmatch
+		#if fnmatch(GROUP_COLNAME, '*:*/*:*'):
+		# some stupid bug, think its when calling from grouping submenu
+		step, what = GROUP_COLNAME.split(':')[1].split('/')
+		cell = row.get('task:'+step)
+
+		if not cell:
+			groupValue = 'No Task'
+			groupSortValue = 'zzzzzzzzz'
+			SET_GROUP_VALUE = 1.1
+			return groupValue, groupSortValue, SET_GROUP_VALUE
+
+		task = cell.value
+		if not task:
+			groupValue = 'No Task'
+			groupSortValue = 'zzzzzzzzz'
+			SET_GROUP_VALUE = 1.2
+			return groupValue, groupSortValue, SET_GROUP_VALUE
+
+		if what=='artist':
+			groupValue = task['usernames'].split(' ')[0]
+			groupSortValue = groupValue
+			SET_GROUP_VALUE = 3
+		else:
+			if what=='status':
+				from qshot.config_tasks import STATUSES
+				status = STATUSES.get(task['status'])
+				if status:
+					groupValue = status.name
+					groupSortValue = '%04d' % status.weight
+				else:
+					groupValue = task['status']
+					if not groupValue:
+						groupValue	or '(no status)'
+					groupSortValue = '99999999'
+				SET_GROUP_VALUE = 4.5
+			else:
+				groupValue = task[what]
+				SET_GROUP_VALUE = 4.5
+		return groupValue, groupSortValue, SET_GROUP_VALUE
+
+	def _groupHeader_entity_type(rows):
+		entity_types = []
+		s = ['','s'][len(rows)>1]
+		print '_groupHeader_entity_type', len(rows)
+		for row in rows:
+			sourcedata = row.values()[0]._rowSourceData
+			print 'aaa', sourcedata['entity_type']
+			if 'entity_type' in sourcedata:
+				entity_types.append(sourcedata['entity_type'])
+		if len(set(entity_types))==1:
+			return entity_types[0].lower()+s
+		return 'item'+s
+##		self.log2()
+##		groupValue = entry[self.modelGroupBy].get('value_grouping',
+##		                                          entry[self.modelGroupBy].get('value_display'))
+##		self.__nag('')
+##		colConfig = self.COLUMNS[self.modelGroupBy]
+##		if 'type' in self.DATA.data[0]
+##		itemType = self.DATA.data[0].get('type', 'item')
+##		if not itemType:
+##			itemType = self.DATA.data[0].get('entity_type', 'item')
+##		itemType = str_plural(itemType)
+
+	def _groupHeader_calculateLength(columnNames, ROWDATA):
+			frames_seconds = ''
+			if 'cut_duration' in columnNames:
+				try:
+					if 'cut_duration' in columnNames:
+						frames = 0
+						for row in ROWDATA:
+							cut_dur = row.cut_duration.value
+							if cut_dur:
+								frames += cut_dur
+					if frames:
+						frames_seconds = ' - %i f/%s sec'\
+							% (frames, int(frames / 24))
+				except:
+					pass
+			return frames_seconds
+
+	def __debug_print_1(groupedRows, i):
+			try:
+				_dibugg__ = {}
+				for key, rows in groupedRows.items():
+					_dibugg__.setdefault(key, [])
+					for row in rows:
+						_dibugg__[key].append([i, row.code.value,
+						                       row.cut_duration.value])
+			except:
+				pass
+
+	def __debug_print_2(self, i):
+			try:
+				_dibugg2__ = {}
+				for item1 in self.rootItem.childItems:
+					if item1.isGroupingRow:
+						key = item1.itemData[0]['value']
+						_dibugg2__.setdefault(key, [])
+						for item2 in item1.childItems:
+							data = item2.itemDataDict
+							_dibugg2__[key].append([i, data['code'].value,
+							                        data['cut_duration'].value])
+			except:
+				pass
