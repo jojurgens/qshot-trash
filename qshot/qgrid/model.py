@@ -895,6 +895,11 @@ class TreeModel(TreeModelCore):
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		model_sort.setupModelData(self, caller)
 
+		if self.modelSortConfig:
+			self.sort(numcol=self.modelSortConfig['num'],
+			          order=self.modelSortConfig['direction'],
+			          _initial_sort=True)
+
 		if self.modelGroupBy:
 			# this sorts the groups themself, not the rows.
 			groupChildrenSorted = {}
@@ -932,8 +937,6 @@ class TreeModel(TreeModelCore):
 
 		if hasattr(self, 'setting_sortingEnabled'):
 			return
-##		if hasattr(self, 'setting_sortIndicator'):
-##			return
 		if hasattr(self, 'settingModel'):
 			return
 
@@ -941,7 +944,9 @@ class TreeModel(TreeModelCore):
 			raise Exception('Can only call model.sort() with _initial_sort=True once')
 
 		self.layoutAboutToBeChanged.emit()
-		self.beforeSort.emit(numcol, order, _initial_sort)
+		if not _initial_sort:
+			# saves grid selection etc
+			self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
 			print 'Cannot sort by column %i; column count is %s' % (numcol, len(self.COLUMNS))
@@ -961,18 +966,24 @@ class TreeModel(TreeModelCore):
 		else:
 			self._doSort(self.rootItem, numcol, order, is_summary_column)
 
-		self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
-		self.layoutChanged.emit()
+		if not _initial_sort:
+			# saves grid selection etc
+			self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
+			self.layoutChanged.emit()
 
 		self.modelSortConfig.update({
 			'name': column['name'],
 			'num': column['num'],
-			'direction':Qt.AscendingOrder
+			'direction':order
 		})
-		self.afterSort.emit(numcol, order, _initial_sort)
+		self.modelSortConfig['id'] = id(self.modelSortConfig)
+		if not _initial_sort:
+			# restores grid selection etc
+			self.afterSort.emit(numcol, order, _initial_sort)
 
 		# does nothing:
-		self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
+		if not _initial_sort:
+			self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
 ##		self.DATA_EDITED.emit()
 ##		self.modelSortBy = (numcol, order, key)
 

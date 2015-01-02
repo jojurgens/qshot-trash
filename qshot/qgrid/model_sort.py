@@ -31,9 +31,10 @@ if 1:
 
 		groupedRows = {}
 		SET_GROUP_VALUE = 0 # debug
-		if self.modelGroupBy and self.modelGroupBy.split('/')[0] not in self.COLUMNS:
-			# this may happen if a column has been removed or renamed since last time
-			self.modelGroupBy = None
+		if self.modelGroupBy and isinstance(self.modelGroupBy, basestring):
+			if self.modelGroupBy.split('/')[0] not in self.COLUMNS:
+				# this may happen if a column has been removed or renamed since last time
+				self.modelGroupBy = None
 
 		if self.modelGroupBy:
 			# 2014-08-16 grouping
@@ -175,8 +176,8 @@ if 1:
 		                        rowData = rowData,
 		                        parent = parents[-1],
 		                        columnNames = columnNames,
-		                        isGroupingRow=True,
-			                    groupSortValue=groupSortValue)
+		                        isGroupingRow = True,
+			                    groupSortValue = groupSortValue)
 
 			self.rows[groupValue] = row
 
@@ -311,12 +312,10 @@ if 1:
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
 		'''Sort a parent.
 
-		Todo: What if sort key value is None
 		Todo: Recursive
 		Todo: sort value getter function
 
 		Called when user clicks header
-
 		'''
 
 		items = parent.childItems # recurse here
@@ -411,3 +410,28 @@ if 1:
 				except:
 					pass
 			return frames_seconds
+
+	def __debug_print_1(groupedRows, i):
+			try:
+				_dibugg__ = {}
+				for key, rows in groupedRows.items():
+					_dibugg__.setdefault(key, [])
+					for row in rows:
+						_dibugg__[key].append([i, row.code.value,
+						                       row.cut_duration.value])
+			except:
+				pass
+
+	def __debug_print_2(self, i):
+			try:
+				_dibugg2__ = {}
+				for item1 in self.rootItem.childItems:
+					if item1.isGroupingRow:
+						key = item1.itemData[0]['value']
+						_dibugg2__.setdefault(key, [])
+						for item2 in item1.childItems:
+							data = item2.itemDataDict
+							_dibugg2__[key].append([i, data['code'].value,
+							                        data['cut_duration'].value])
+			except:
+				pass
