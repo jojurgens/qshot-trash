@@ -4,7 +4,8 @@ from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.config_tasks as config_tasks
-______________________DEBUG___________________________ = True
+
+GROUPING_REFACTOR = False
 
 if 1:
 	def setupModelData(self, caller=''):#, data, parent):
@@ -19,7 +20,7 @@ if 1:
 		   Controller.refreshModel > Controller._setupModel >
 		                   Model.__init__ > Model._initModel > Model.setupModelData
 		"""
-		print caller, '(%s)' % self.modelGroupBy
+		#print caller, '(%s)' % self.modelGroupBy
 		if not self.DATA:
 			return
 
@@ -37,17 +38,14 @@ if 1:
 		if self.modelGroupBy:
 			# 2014-08-16 grouping
 			if isinstance(self.modelGroupBy, basestring):
-				print 'WARNING: Model.sort - deprecated config style'
+				#print 'WARNING: Model.sort - deprecated config style'
 				GROUP_COLNAME = self.modelGroupBy # deprecated config style
 			else:
 				GROUP_COLNAME = self.modelGroupBy['columns'][0]
 
 			for i, row in enumerate(self.DATA):
-				# debug
-				try:
-					print 'a', i, row.code.value, '-', row.cut_duration.value
-				except:
-					pass
+##				try: print 'a', i, row.code.value, '-', row.cut_duration.value
+##				except: pass
 				#  TASK GROUPING
 				if 'task:' in GROUP_COLNAME:
 					groupValue, groupSortValue, SET_GROUP_VALUE =\
@@ -73,7 +71,7 @@ if 1:
 							except:
 								print 'groupSortValue int fail'
 						else:
-							groupSortValue = 999999999
+							groupSortValue = 'zzzzzzz'
 
 				if not groupValue:
 					groupValue = 'none'
@@ -82,17 +80,7 @@ if 1:
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
 
-			if 1:#_____________________DEBUG___________________________
-				try:
-				_dibugg__ = {}
-				for key, rows in groupedRows.items():
-					_dibugg__.setdefault(key, [])
-					for row in rows:
-							_dibugg__[key].append([i, row.code.value,
-							                       row.cut_duration.value])
-				except:
-					pass
-				#_____________________DEBUG___________________________
+				#__debug_print_1(groupedRows, i)
 
 			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
@@ -105,20 +93,7 @@ if 1:
 					                           isGroupingRow=False)
 
 
-			if 1:#_____________________DEBUG___________________________
-				try:
-				_dibugg2__ = {}
-				for item1 in self.rootItem.childItems:
-					if item1.isGroupingRow:
-						key = item1.itemData[0]['value']
-						_dibugg2__.setdefault(key, [])
-						for item2 in item1.childItems:
-							data = item2.itemDataDict
-								_dibugg2__[key].append([i, data['code'].value,
-								                        data['cut_duration'].value])
-				except:
-					pass
-				#_____________________DEBUG___________________________
+			#__debug_print_2(self, i)
 
 		else:
 			for row in self.DATA:
@@ -211,7 +186,7 @@ if 1:
 		parent = self.rows[groupValue]
 		return parent
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue):#, key):
+	def setupModelData_addRow(self, treeItem, parent, columnNames, isGroupingRow, groupSortValue):#, key):
 		'''Called by setupModelData. Called with data dict for row and parent
 		TreeNode. Data may be string (if grouping row) or dict.'''
 
@@ -219,9 +194,9 @@ if 1:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
 
-##		len_rowData     = rowData and len(rowData) or 0
+##		len_treeItem     = treeItem and len(treeItem) or 0
 ##		len_columnNames = columnNames and len(columnNames) or 0
-##		self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
+##		self.log2(a='treeItem<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_treeItem, parent, len_columnNames, isGroupingRow))
 
 		colConfig = None
 ##		if key:
@@ -234,13 +209,13 @@ if 1:
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
 			# ie self.rootItems[0].childData = [Data, Data]
-			cell = rowData.get(key) # qgrid.data.Row
+			cell = treeItem.get(key) # qgrid.data.Row
 			child.setData(num, cell) # qgrid.data.Cell
 
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:
 			child.groupSortValue = groupSortValue
-		child.itemDataDict = rowData
+		child.itemDataDict = treeItem
 		return child
 
 
@@ -394,8 +369,10 @@ if 1:
 	def _groupHeader_entity_type(rows):
 		entity_types = []
 		s = ['','s'][len(rows)>1]
+		print '_groupHeader_entity_type', len(rows)
 		for row in rows:
 			sourcedata = row.values()[0]._rowSourceData
+			print 'aaa', sourcedata['entity_type']
 			if 'entity_type' in sourcedata:
 				entity_types.append(sourcedata['entity_type'])
 		if len(set(entity_types))==1:
