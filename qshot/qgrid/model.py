@@ -795,15 +795,18 @@ class TreeModel(TreeModelCore):
 		         columns,
 		         groupConfig='',
 		         sortConfig='',
+	             GROUPING_2015 = None,
 		         modelGroupByFORFUCKSSAKE = '',
 		         parent=None,
-		         darkScheme = False):
+		         darkScheme = False,
+	             caller = ''):
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
 		self.DICT = self.__dict__
 		self._initial_sort_done = False
 		self._running_modelTest = False
+		self.GROUPING_2015 = GROUPING_2015
 
 		super(TreeModel, self).__init__(parent)
 
@@ -828,8 +831,6 @@ class TreeModel(TreeModelCore):
 
 ##		self.groupable = True
 		self.modelGroupBy = modelGroupByFORFUCKSSAKE
-		if GROUPING_2015:
-			self.modelGroupBy = self.GROUPING_2015['columns'][0]
 
 		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
