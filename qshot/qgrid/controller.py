@@ -590,7 +590,17 @@ class Controller(QtCore.QObject):
 		# 2014-08-16 grouping
 		if not hasattr(self, '_grouping'):
 			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
+		grouping = self._grouping
+		if grouping:
+			if isinstance(grouping, basestring):
+				grouping = {
+					'columns': [grouping],
+					'sortGroups': [['a','asc']],
+					'sortRows': [['a','asc'], ['b','desc']]
+				}
+			self._grouping = grouping
 		return self._grouping
+
 
 	def doGroupingShit(self):
 		if self.gridConfig['grouping_NEW_CONFIG']:
