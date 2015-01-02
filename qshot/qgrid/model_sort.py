@@ -355,15 +355,21 @@ if 1:
 			groupSortValue = groupValue
 			SET_GROUP_VALUE = 3
 		else:
-			groupValue = task[what]
 			if what=='status':
 				from qshot.config_tasks import STATUSES
-				status = STATUSES.get(groupValue)
+				status = STATUSES.get(task['status'])
 				if status:
-					groupSortValue = str(status.weight)
+					groupValue = status.name
+					groupSortValue = '%04d' % status.weight
 				else:
-					groupSortValue = groupValue
-			SET_GROUP_VALUE = 4
+					groupValue = task['status']
+					if not groupValue:
+						groupValue	or '(no status)'
+					groupSortValue = '99999999'
+				SET_GROUP_VALUE = 4.5
+			else:
+				groupValue = task[what]
+				SET_GROUP_VALUE = 4.5
 		return groupValue, groupSortValue, SET_GROUP_VALUE
 
 	def _groupHeader_entity_type(rows):
