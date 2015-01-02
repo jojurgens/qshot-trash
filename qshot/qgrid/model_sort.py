@@ -77,6 +77,7 @@ if 1:
 					groupValue = 'none'
 					SET_GROUP_VALUE = 7
 
+##				groupValue += ' [%s]' % groupSortValue
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
 
@@ -113,7 +114,7 @@ if 1:
 
 		frames_seconds = _groupHeader_calculateLength(columnNames, ROWDATA)
 
-		itemType = _groupHeader_entity_type()
+		itemType = _groupHeader_entity_type(ROWDATA)
 		if groupValue not in self.rows:
 			# create top level node (ie project, when showing project/seq/shot
 			if 'task:' in GROUP_COLNAME:
@@ -139,11 +140,10 @@ if 1:
 			else:
 				groupByname = GROUP_COLNAME.capitalize()
 				colNiceName = self.COLUMNS.get(GROUP_COLNAME).niceName
-				if count==1:
-					groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
-				else:
-					s = ['s',''][count==1]
-					groupText = '%s: <b>%s</b> - %s item%s' % (colNiceName, groupValue, count, s)
+				#if count==1:
+				#	groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
+				#else:
+				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, groupValue, count, itemType)
 			groupText += frames_seconds
 
 			# add the row
@@ -400,7 +400,7 @@ if 1:
 							if cut_dur:
 								frames += cut_dur
 					if frames:
-						frames_seconds = ', %i f/%s sec'\
+						frames_seconds = ' - %i f/%s sec'\
 							% (frames, int(frames / 24))
 				except:
 					pass
