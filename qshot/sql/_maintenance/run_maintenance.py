@@ -1,4 +1,5 @@
 import sys, time
+import datetime as dt
 
 # set sys.path
 import os,sys,imp
@@ -11,67 +12,98 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import Path
 import qshot.sql._maintenance.maintenance as maint
+
+LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
+    .append_date(now=True, format='%Y-%m-%d')
+
+##def write_log(text, tm=None):
+##	if tm:
+##		#LOG.write(' - %s sec' % round(time.time()-tm, 3))
+##	#LOG.write('\n%s - %s' % dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+##	return time.time()
 
 
 if __name__=='__main__':
+	tm = None
 	what = sys.argv[1:]
-	tm = time.time()
 	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
-	if 'task_set_thumbnail_asset' in what:
+	if what!=['all']:
+		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+		LOG.write('\n%s - %s'  % (now, ' '.join(what)), append=True)
+
+	TM = time.time()
+	if 'task_set_thumbnail_asset' in what or what==['all']:
+		#LOG.write('task_set_thumbnail_asset')
 		maint.task_set_thumbnail_asset(events=False)
 
-	if 'task_set_thumbnail_shot' in what:
+	if 'task_set_thumbnail_shot' in what or what==['all']:
+		#LOG.write('task_set_thumbnail_shot')
 		maint.task_set_thumbnail_shot(events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 
-	if 'note_set_thumbnail' in what:
+	if 'note_set_thumbnail' in what or what==['all']:
+		#LOG.write('note_set_thumbnail')
 		maint.note_set_thumbnail(events=False)
 
-	if 'cleanup_task_users' in what: # ok
+	if 'cleanup_task_users' in what or what==['all']: # ok
+		#LOG.write('cleanup_task_users')
 		maint.cleanup_task_users(events=True)
 
-	if 'cleanup_projectname' in what:
+	if 'cleanup_projectname' in what or what==['all']:
+		#LOG.write('cleanup_projectname')
 		maint.cleanup_projectname(events=True)
 
-	if 'task_set_note_count' in what:
+	if 'task_set_note_count' in what or what==['all']:
+		#LOG.write('task_set_note_count')
 		maint.task_set_note_count(events=True)
 
-	if 'solan_puppet_count' in what:
+	if 'solan_puppet_count' in what or what==['all']:
+		#LOG.write('solan_puppet_count')
 		maint.solan_puppet_count()
 
-	if 'update_sequence_summaries' in what:
-		for prj in ('solan2', 'knutsen',
-		            'solan2_animatic35', 'solan2_animatic4'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
-			maint.update_sequence_summaries(prj, events=True)
+	if 'update_sequence_summaries' in what:# or what==['all']:
+		projectname = what[1]
+		#LOG.write('update_sequence_summaries: '+projectname)
+		maint.update_sequence_summaries(projectname, events=True)
 
-	if 'note_set_links' in what:
+	if 'note_set_links' in what or what==['all']:
+		#LOG.write('note_set_links')
 		maint.note_set_links(events=True)
 
-	if 'cleanup_files' in what:
+	if 'cleanup_files' in what or what==['all']:
+		#LOG.write('cleanup_files')
 		maint.cleanup_files('knutsen', events=True)
 
-	if 'set_seq_tasks' in what:
+	if 'set_seq_tasks' in what:# or what==['all']:
 		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
 		print 'Imported module',set_seq_tasks
-		set_seq_tasks.run('knutsen')
-		set_seq_tasks.run('solan2')
+		projectname = what[1]
+		#LOG.write('set_seq_tasks: '+projectname)
+		set_seq_tasks.run(projectname)
 
-	if 'set_solan_animator_dop' in what:
+	if 'set_solan_animator_dop' in what or what==['all']:
+		#LOG.write('set_solan_animator_dop')
 		maint.set_solan_animator_dop()
 
-	if 'set_shoot_dates' in what:
+	if 'set_shoot_dates' in what or what==['all']:
+		#LOG.write('set_shoot_dates')
 		import qshot.apps.sm_footage.set_shoot_dates as dates
 		dates.main()
 
-	if 'set_main_take' in what:
+	if 'set_main_take' in what or what==['all']:
+		#LOG.write('set_main_take')
 		import qshot.apps.sm_footage.set_main_take as maintake
-		maintake.set_main_take_all()
+		maintake.set_main_take()
 
-	#if 'solan_set_master' in what:
-	#	maint.solan_set_master()
+	if 'solan_set_master' in what or what==['all']:
+		maint.solan_set_master()
 
-	print 'Ran %s in %s seconds' % (what[0], round(time.time()-tm, 3))
+	if what!=['all']:
+		LOG.write(' - %s' % round(time.time()-TM, 3), append=True)
+
+	print 'Ran %s in %s seconds' % (what[0], round(time.time()-TM, 3))
 
 ##	print '-'*80
 ##	for k, v in TIMING.items():
