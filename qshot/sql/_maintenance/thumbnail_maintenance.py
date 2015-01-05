@@ -1,5 +1,7 @@
 # ------------------------------------------------------------------------------
 # set sys.path
+import datetime as dt
+import time
 import os,sys,imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -11,6 +13,9 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot import Path
 from qshot.api.find import fancyfind
 import qshot.api.thumbnail2 as api_thumbnail
+from qshot import Path
+LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
+    .append_date(now=True, format='%Y-%m-%d')
 
 def create_missing_filmstrips(projectname):
 	versions = fancyfind('Version', projectname=projectname, seqname='q002.5')
@@ -50,13 +55,14 @@ def create_missing_filmstrips(projectname):
 		                              refresh_thumbnail=True,
 		                              refresh_filmstrip=True)
 
-def main():
-	create_missing_filmstrips('knutsen')
-	create_missing_filmstrips('solan2')
+def main(projectname):
+	tm = time.time()
+	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+	LOG.write('\n%s - create_missing_filmstrips %s'  % (now, projectname), append=True)
+	create_missing_filmstrips(projectname)
+	LOG.write(' - %s' % round(time.time()-tm, 3), append=True)
 
 if __name__=='__main__':
 	import time
-	tm = time.time()
-	main()
-	print round(time.time()-tm, 3)
+	main(sys.argv[1])
 
