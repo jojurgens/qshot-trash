@@ -137,8 +137,8 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
 		self.value_sort = str(VERSION['newest'])
-		summr = self.get_version_summary()
-		self.value_display = self.get_version_summary()
+		summary_html, summary_data = self.get_version_summary()
+		self.value_display = summary_html
 
 		self.__debug(VERSION['code'])
 		self.set_color()
@@ -155,10 +155,10 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		else:
 			all_versions = self._rowSourceData['version_latest']
 
-		text = summary.get_version_summary(self.value, all_versions)
+		text, data = summary.get_version_summary(self.value, all_versions)
 		if NAG:
 			self.__debug('Summary length: %i' % len(text))
-		return text
+		return text, data
 
 
 	def set_color(self):

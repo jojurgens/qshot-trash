@@ -18,6 +18,7 @@ def get_version_summary(version, all_versions=None):
 	step = version['step']
 	status = version['status']
 	errors = ''
+	error_text = ''
 	if status is None:
 		status = ''
 	elif status not in ('','ok'):
@@ -26,7 +27,8 @@ def get_version_summary(version, all_versions=None):
 		status = (' <font color=yellow>(%s)</font>' % status)
 
 	if version['missing_frameranges']:
-		errors = ('<font color=red>Missing frames</font>')
+		errors = 'Missing frames'
+		error_text = ('<font color=red>Missing frames</font>')
 
 	newest_str = version['newest']#.str#strftime("%Y-%m-%d %H:%M")
 	newest_age = h.time_ago(version['newest'], '')
@@ -41,7 +43,7 @@ def get_version_summary(version, all_versions=None):
 	title_color = ('lightBlue','blue')[qshot.configg.gui.SCHEME=='light']
 	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]
 	if errors:
-		html.append(errors)
+		html.append(error_text)
 
 	html.append('<table width=200><tr>')
 	#try:
@@ -51,7 +53,10 @@ def get_version_summary(version, all_versions=None):
 	#	print err
 	html.append('</table>')
 
-	return '\n'.join(html)
+	data = locals().copy()
+	for k in ('html','title_color','all_versions','version'):
+		data.pop(k, None)
+	return '\n'.join(html), data
 
 
 
