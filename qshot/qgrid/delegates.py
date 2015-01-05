@@ -30,11 +30,169 @@ from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
 # print round(time.time()-tm, 3), 'delegates 9'
 import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
 
+TIMING = {
+    'HtmlDelegate-total': 0,
+    'HtmlDelegate-DOC-total': 0,
+    'HtmlDelegate': {},
+    'HtmlDelegate-calls': 0
+}
+TIMING = None
+WORDWRAP = True
+REUSE = True
+
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
 
+	if REUSE:
+		def __init__(self, *args, **kwargs):
+			super(HtmlDelegate, self).__init__(*args, **kwargs)
+##			self._pens = QtGui.QPen(QtGui.QColor(222,222,2))
+			self._metrics = None
+			self._lineHeight = 0
+
 	def paintText(self, painter, option, index, fontColor, data, text):
+		if TIMING:
+			TM = time.time()
+			colName = data._columnConfig.code
+			TIMING['HtmlDelegate'].setdefault(colName, 0)
+##			TIMING['HtmlDelegate'].setdefault(colName+'-setup', 0)
+##			TIMING['HtmlDelegate'].setdefault(colName+'-wrap', 0)
+##			TIMING['HtmlDelegate'].setdefault(colName+'-paint', 0)
+			TIMING['HtmlDelegate'].setdefault(colName+'-DOC', 0)
+		else:
+			colName = None
+
+		if WORDWRAP and not self.columnSingle['html']:
+			self.__paintText_wordWrap(painter, option, colName, text, fontColor)
+		else:
+			self.__paintText_Qdoc(painter, option, data, colName, text)
+
+		if TIMING:
+			if TIMING['HtmlDelegate-calls'] % 1000 == 0:
+				text = ('\n\nHtmlDelegate %i calls; '
+				        '\nWRAP total: %s'
+				        '\nDOC  total: %s') % (TIMING['HtmlDelegate-calls'],
+				                               round(TIMING['HtmlDelegate-total'], 4),
+				                               round(TIMING['HtmlDelegate-DOC-total'], 4))
+				for k in sorted(TIMING['HtmlDelegate']):
+					text += '\n%s%s' % (k.ljust(23, '.'),
+					                    round(TIMING['HtmlDelegate'][k], 4))
+					if 'DOC' in k:
+						text += '\n'
+
+				#text += '%sDOC: %s'
+				print text
+
+
+	def __paintText_wordWrap(self, painter, option, colName, text, fontColor):
+		if TIMING:
+			TM = time.time()
+			if colName+'-setup' in TIMING['HtmlDelegate']:
+				tmm = time.time()
+		rect = option.rect
+		margin_left = 2
+		margin_right = 2
+		horizontal_align=Qt.AlignLeft
+		vertical_align=Qt.AlignTop
+
+		if REUSE:
+			painter.setPen(fontColor.toRgb())
+			if not self._metrics:
+				self._metrics = QtGui.QFontMetrics(painter.font())
+				self._lineHeight = self._metrics.height()
+			metrics = self._metrics
+		else:
+			painter.setPen(fontColor.toRgb())
+			metrics = QtGui.QFontMetrics(painter.font())
+
+		rectWidth = rect.width() - margin_left - margin_right
+		rectHeight = rect.height()
+
+		if TIMING:
+			if colName+'-setup' in TIMING['HtmlDelegate']:
+				TIMING['HtmlDelegate'][colName+'-setup'] += time.time() - tmm
+			if colName+'-wrap' in TIMING['HtmlDelegate']:
+				tmm = time.time()
+
+		maxLines = rectHeight / self._lineHeight
+		wordWidths = []
+		if ':' in text and ('/' in text or '\\' in text):
+			# todo: specify in columnConfig if this is a path, oh and win/lin slash setting
+			text = text.replace('/','\\')
+			separatorWidth = metrics.width('\\')
+			for x in text.split('\\'):
+				wordWidth = metrics.width(x)
+				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+'\\'])
+			wordWidths[-1][2] = wordWidths[-1][2][:-1]
+		elif ' ' in text:
+			separatorWidth = metrics.width(' ')
+			for x in text.split(' '):
+				wordWidth = metrics.width(x)
+				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+' '])
+		elif '_' in text:
+			separatorWidth = metrics.width('_')
+			for x in text.split('_'):
+				wordWidth = metrics.width(x)
+				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+' '])
+			wordWidths[-1][2] = wordWidths[-1][2][:-1]
+		else:
+			for x in list(text):
+				wordWidth = metrics.width(x)
+				wordWidths.append([wordWidth, wordWidth, x])
+
+		LINES = []
+		currentLine = []
+		currentLineWidth = 0
+		for i, (wordWidth, wordWidthNoSpace, word) in enumerate(wordWidths):
+			if currentLineWidth + wordWidth <= rectWidth:
+				currentLine.append(word)
+				currentLineWidth += wordWidth
+			elif currentLineWidth + wordWidthNoSpace <= rectWidth:
+				# last word will fit when leaving out trailing space
+				currentLine.append(word)
+				#currentLineWidth += wordWidth
+				if len(LINES)==maxLines:
+					break
+				LINES.append(''.join(currentLine))
+				currentLine = []
+				currentLineWidth = 0
+			elif len(LINES)==0 and i==0:
+				# first word is too long
+				currentLine.append(word)
+				currentLineWidth += wordWidth
+			else:
+				if len(LINES)==maxLines:
+					break
+				LINES.append(''.join(currentLine))
+				currentLine = [word]
+				currentLineWidth = wordWidth
+		LINES.append(''.join(currentLine))
+
+		if TIMING:
+			if colName+'-wrap' in TIMING['HtmlDelegate']:
+				TIMING['HtmlDelegate'][colName+'-wrap'] += time.time() - tmm
+			if colName+'-paint' in TIMING['HtmlDelegate']:
+				tmm = time.time()
+
+		painter.drawText(rect.x() + margin_left,
+	                     rect.y() + 2,
+	                     rectWidth,
+	                     rectHeight, # not -10, because the row might not be high enough for this
+	                     vertical_align | horizontal_align,
+	                     #text)
+	                     '\n'.join(LINES))
+		if TIMING:
+			if colName+'-paint' in TIMING['HtmlDelegate']:
+				TIMING['HtmlDelegate'][colName+'-paint'] += time.time() - tmm
+
+			TM = time.time() - TM
+			TIMING['HtmlDelegate-total'] += TM
+			TIMING['HtmlDelegate-calls'] += 1
+			TIMING['HtmlDelegate'][colName] += TM
+
+	def __paintText_Qdoc(self, painter, option, data, colName, text):
+		TMD = time.time()
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 		if hasattr(self, 'textDocument_class'):
@@ -83,6 +241,11 @@ class HtmlDelegate(BaseDelegate):
 		self._doc.documentLayout().draw(painter, ctx)
 
 		painter.restore()
+		if TIMING:
+			TMD =  time.time() - TMD
+			TIMING['HtmlDelegate'][colName+'-DOC'] += TMD
+			TIMING['HtmlDelegate-DOC-total'] += TMD
+
 
 ##	def createEditor(self, parent, option, index):
 ##		if not self.editable:
@@ -405,6 +568,8 @@ class PixmapThread(QtCore.QThread):
 			else:
 				try:
 					time.sleep(0.1)
+				except AttributeError as err:
+					break # probably shutting down
 				except Exception as err:
 					print 'WHAT TEH SHITFUCK', repr(err)
 
