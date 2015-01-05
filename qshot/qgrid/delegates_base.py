@@ -438,13 +438,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if height < self._minimumWrapHeight and text:
 			text = text.split('\n')[0]
 
-		if data.get('iconXXX'):
-			pixmap = QtGui.QPixmap(data['iconXXX'])
-
-			painter.drawPixmap(option.rect.x()+5,
-			                   (height - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-
-			margin_left += pixmap.rect().width() + 10
+##		if data.get('iconXXX'):
+##			pixmap = QtGui.QPixmap(data['iconXXX'])
+##
+##			painter.drawPixmap(option.rect.x()+5,
+##			                   (height - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
+##
+##			margin_left += pixmap.rect().width() + 10
 
 		painter.drawText(rect.x() + 2 + margin_left,
 	                     rect.y() + 2,

@@ -15,6 +15,7 @@ DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','j
 
 import qshot.icons2 as qicons
 #from qshot.sql.model import Shot
+WORDWRAP = True
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
@@ -46,12 +47,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
-		                                                         'wordwrap': True,
+		                                                         'wordwrap': WORDWRAP,
 		                                                         'private': SOLAN2,
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      SOLAN2,  {'wordwrap': True,
+			('code',          'Name',      'str',      SOLAN2,  {'wordwrap': WORDWRAP,
 		                                                         'cellDelegateClass': qgrid.EntityCodeDelegate,
 		                                                         'multiEdit': False,
 		                                                         'columnGroup': 'Main'}),
@@ -72,7 +73,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                      'columnGroup': 'Main'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
-		                                                         'wordwrap': 1,
+		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
@@ -111,11 +112,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': not SOLAN2,
 		                                                         'cellClass': qgrid.HideZeroCell,
 		                                                         'columnGroup': 'Editorial'}),
-##			('fps',           '',          'int',      False,   {'align': 'right',
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Editorial'}),
-		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
-		                                                         'hidden':True,
+		    ('audio',         'Audio',         'str',  True,    {'hidden':True,
+		                                                         'wordwrap': WORDWRAP,
 		                                                         'showTooltip': True,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
@@ -143,11 +141,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'showTooltip': True}),
 
 			('location',       '',         'str',      True,    {'hidden': not SOLAN,
-		                                                         'wordwrap': SOLAN,
+		                                                         'wordwrap': WORDWRAP and SOLAN,
 		                                                         'multiEdit': False}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN,
-		                                                         'wordwrap': True,
+		                                                         'wordwrap':  WORDWRAP and SOLAN,
 		                                                         'multiEdit': False}),
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
@@ -203,6 +201,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				if not self.columns_by_name[code].get('cellContextMenu')\
 				   and contextmenus.get(code):
 					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+			from qshot.qt.color import Color2
+			self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
+			self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
 
 	def add_sm_columns(self, SOLAN2, SOLAN): #  sm_passes

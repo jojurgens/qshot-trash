@@ -477,7 +477,8 @@ class Controller(QtCore.QObject):
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
 			#if self.viewManager.currentView==
-			if self.savedSettings.get('selected'):
+			if self.savedSettings.get('selected')\
+			   and len(self.savedSettings.get('selected')) < 666:
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
 				self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
