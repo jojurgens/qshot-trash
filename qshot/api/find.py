@@ -482,11 +482,19 @@ class QueryResult2(object):
 			print '-'*80
 
 		if self._raw and 'project_id' in self._raw[0].keys():
+			# THIS IS GODDAMN FUCKING STUPID
 			from qshot.api.project import ProjectCache
+			tmxx = time.time()
 			for row in self._raw:
-				project = ProjectCache().get_project(row['project_id'])
-				row['project'] = project
+				if row['project_id']:
+					project = ProjectCache().get_project(row['project_id'])
+					row['project'] = project
+				else:
+					row['project'] = None
+
 				#row['project'] = self.cache('Project', row['project_id'])
+			print 'STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+
 		for row in self._raw:
 			row['entity_type'] = self._queryset.table.__tablename__
 
@@ -554,6 +562,8 @@ class QueryResult2(object):
 
 	def sort_by(self, keys=None, data=None, in_place=True): # raw only
 		data = data or self._raw
+		if not data:
+			return
 		if isinstance(keys, basestring):
 			what = [keys]
 		#if what != ['step']:
@@ -685,6 +695,9 @@ def execute_query(querystring, timing=None):
 	return list(records)
 
 
+def repr_(entity):
+	print "%s(code='%s', id=%s)" \
+	      % (entity['entity_type'], entity['code'][:20], entity['id'])
 
 
 
