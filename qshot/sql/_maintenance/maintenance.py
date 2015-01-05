@@ -55,6 +55,7 @@ import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.api._base as api
+import qshot.api.find as api_find
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
@@ -64,6 +65,9 @@ SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny
                  'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster boblemix aukrust_maaneferd'
                  'aukrust_maaneferd atkins_2012_advantage').split(' ')
 
+_SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
+
+SKIP_PROJECT_IDS = [e['id'] for e in sqh.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 TIMING = {}
 
 def timing(func):
@@ -137,32 +141,40 @@ def cleanup_task_users(commit=True, events=False):
 
 @timing
 def cleanup_projectname(events=False, commit=True):
-	qshot.sql.events.NO_EVENTS2 = not events
+	commit = False
 	def clean(table):
 		changed = 0
 		if table.__tablename__ == 'media':
 			return
-
-		entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
-		print 'cleanup_projectname', table.__tablename__, len(entities)
-		print ','.join(sorted(set([e.projectname for e in entities])))
+		result = api_find.fancyfind(table.__tablename__,
+		                            table.projectname == None,
+		                            m.not_(table.project_id.in_(SKIP_PROJECT_IDS)))
+		entities = result.execute()
+		#entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
+		#print 'cleanup_projectname', table.__tablename__, len(entities)
+		#print ','.join(sorted(set([e['projectname'] for e in entities])))
 		print
+		CHANGED = []
 		for e in entities:
-			if e.project:
-				if e.projectname != e.project.code:
-					changed += 1
-					print e.__repr__(), e.projectname, e.project.code
-					#prinxt e
-					e.projectname = e.project.code
-			elif e.projectname:
-				e
-		if changed and commit:
-			_commit()
+			if e['project']:
+				if e['projectname'] != e['project']['code']:
+					print "%s('%s', %s) - '%s'/'%s'" \
+					      % (e['entity_type'], e['code'][:20], e['id'],
+					         e['projectname'], e['project']['code'])
+					CHANGED.append([e['entity_type'], e['project']['code'], e['id']])
+
+		if CHANGED:
+			print '-' * 80
+			statements = []
+			for entity_type, projectname, id in CHANGED:
+				statements.append("UPDATE %s SET projectname='%s' WHERE id=%i" \
+				                  % (entity_type, projectname, id))
+			print '\n'.join(statements)
+			if commit:
+				sqh.execute('\n'.join(statements))
 
 	for table in m._PROJECTABLE:
 		clean(table)
-
-	qshot.sql.events.NO_EVENTS2 = False
 
 
 
@@ -677,9 +689,9 @@ def _commit():
 
 
 if __name__=='__main__':
-
+	cleanup_projectname()
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
-	solan_set_master()
+	#solan_set_master()
 	#set_solan_animator_dop()
 ##	#solan_klalal()
 ##	#solan_puppet_count()
