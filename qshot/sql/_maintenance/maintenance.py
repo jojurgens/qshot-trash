@@ -275,7 +275,7 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
-@timing
+
 def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
@@ -286,6 +286,7 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 	                    precommit=False)
 	#m.Shot.seqname.in_(['q003.0','q005.0']),
 
+	CHANGES = []
 	for shot in shots:
 		if not shot.tasks:
 			continue
@@ -302,10 +303,12 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 			if step in version_by_step:
 				if task._thumbnail != version_by_step[step]._thumbnail:
 					task._thumbnail = version_by_step[step]._thumbnail
+					CHANGES.append([task['id'], version_by_step[step]['_thumbnail']])
 					print 'Set version thumbnail on', task.__repr__()
 			elif shot._thumbnail:
 				if task._thumbnail != shot._thumbnail:
 					task._thumbnail = shot._thumbnail
+					CHANGES.append([task['id'], shot['_thumbnail']])
 					print 'Set shot thumbnail on', task.__repr__()
 			else:
 				try:
@@ -316,6 +319,70 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 	if commit:
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
+
+
+def task_set_thumbnail_shot2(projectname='', commit=True, events=False):
+	qshot.sql.events.NO_EVENTS2 = not events
+	projects_query, projects, project_ids = project_tasks_query(projectname)
+
+	shots = api_find.fancyfind('Shot', project_id=project_ids).execute()
+	tasks = api_find.fancyfind('Task',  m.Task.shot_id != None,
+	                           project_id=project_ids).execute()
+	versions = api_find.fancyfind('Version',  m.Version.shot_id != None,
+	                              project_id=project_ids).execute()
+	shots_by_id = dict((s['id'],s) for s in shots)
+
+	for s in shots:
+		s['tasks'] = []
+		s['versions'] = []
+	for t in tasks:
+		shot = shots_by_id.get(t['shot_id'])
+		if shot:
+			shot['tasks'].append(t)
+	for v in versions:
+		shot = shots_by_id.get(v['shot_id'])
+		if shot:
+			shot['versions'].append(v)
+
+	CHANGES = []
+	for shot in shots:
+		if not shot['tasks']:
+			continue
+		tasks_by_step = dict((t['step'], t) for t in shot['tasks'])
+		version_by_step = dict((v['step'], v) for v in shot['versions'] if v['master'])
+
+		for step, task in tasks_by_step.items():
+			if step=='block' and 'block' not in version_by_step\
+			   or step=='setup' and 'setup' not in version_by_step\
+			   or step=='layout' and 'layout' not in version_by_step:
+				step = 'anim'
+			if step=='vfx' and 'vfx' not in version_by_step:
+				step = 'light'
+
+			if step in version_by_step:
+				if task['_thumbnail'] != version_by_step[step]['_thumbnail']:
+					#task['_thumbnail'] = version_by_step[step]['_thumbnail']
+					CHANGES.append([task['id'], version_by_step[step]['_thumbnail']])
+					print 'Set version thumbnail on', api_find.repr_(task)
+			elif shot['_thumbnail']:
+				if task['_thumbnail'] != shot['_thumbnail']:
+					#task['_thumbnail'] = shot['_thumbnail']
+					CHANGES.append([task['id'], shot['_thumbnail']])
+					print 'Set shot thumbnail on', api_find.repr_(task)
+			else:
+				try:
+					print 'NO THUMBNAIL', api_find.repr_(task)
+				except:
+					print 'NO THUMBNAIL', 'unicode error'
+	if CHANGES:
+		statements = []
+		for id, thumbnail in CHANGES:
+			statements.append("UPDATE Task set _thumbnail='%s' WHERE id=%i;" % (thumbnail, id))
+		print '\n'.join(statements)
+
+	CHANGES
+
+
 
 
 #@timing
@@ -689,7 +756,7 @@ def _commit():
 
 
 if __name__=='__main__':
-	cleanup_projectname()
+	task_set_thumbnail_shot()
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
 	#solan_set_master()
 	#set_solan_animator_dop()
