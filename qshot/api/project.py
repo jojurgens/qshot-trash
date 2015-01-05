@@ -131,7 +131,7 @@ class ProjectCache(object):
 				assert len(query)==1
 				cls.projects[query[0]['id']] = query[0]
 				return query[0]
-		raise('Failed to figure out project')
+		raise ArithmeticError('Failed to figure out project')
 
 	@classmethod
 	def clear(cls):
