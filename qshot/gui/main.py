@@ -101,23 +101,29 @@ _DEFAULT_PROJECTS = {
         'id': 408,
         'name': 'Knutsen & Ludvigsen',
         'project_type': 'Feature Film',
+        'technique': '3d',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Active'},
     'solan2': {
         'code': 'solan2',
         'id': 409,
         'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
         'project_type': 'Feature Film',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
-        'id': 98L,
+        'id': 98,
         'name': 'Big Buck Bunny',
+        'technique': '3d',
         'project_type': 'Commercial',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Test'}
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -578,7 +584,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def set_page(self, project, page_type, set_project=False,
 	             clear=False, processEvents=None,
-	             after_switch_args=True):
+	             after_switch_args=None):
 		#self.gui.set_link_visibility(projectname)
 		page = self.pages.set_page(project, page_type,
 		                           clear=clear, processEvents=processEvents,
@@ -1004,6 +1010,15 @@ class Config(DictMixin):
 			settings.pop('initial_page', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
+
+		# stupid backwards compatibility fix
+		prj  = settings['initial_project']
+		if prj and 'technique' not in prj:
+			if prj['code'] in ('solan','solan2','hakkebakke'):
+				prj['technique'] = 'Stop Motion'
+			else:
+				prj['technique'] = '3d'
+			prj['hello238'] = '303ke303'
 
 		self._saved_settings = settings
 
