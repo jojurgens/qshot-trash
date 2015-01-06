@@ -1459,25 +1459,15 @@ proj.directory-list = [{'dirloc': loc('.'),
                         'recursive': True,
                         'watch_for_changes': True},
                        {'dirloc': loc('file:s:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke'),
-                        'excludes': (),
-                        'filter': u'*',
+                        'excludes': [u'ToolSets',
+                                     u'gizmos'],
+                        'filter': '*',
                         'include_hidden': False,
                         'recursive': True,
                         'watch_for_changes': True}]
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('entities/version/scan_folders4.py'): ('project',
-        (u'solan2 comp q200.0_s003.0',
-         '')),
-                      loc('entities/version/scan_folders_command_4.py'): ('p'\
-        'roject',
-        (u'solan2 comp q200.0_s003.0',
-         '')),
-                      loc('programs/dragon/scan_scene.py'): ('project',
-        (u'cleanup_shot solan2 cleanup_shot q002.0_s014.0',
-         '')),
-                      loc('programs/dragon/scan_scene_command.py'): ('projec'\
-        't',
-        (u'denoise_shot solan2 q200.0',
+proj.launch-config = {loc('sql/_maintenance/run_maintenance.py'): ('project',
+        (u'all',
          ''))}
