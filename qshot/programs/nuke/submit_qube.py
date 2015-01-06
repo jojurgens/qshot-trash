@@ -146,7 +146,7 @@ def submit_from_nuke(nukefile='',
 	writenodes_str = ','.join(writenodes)
 
 	env = {'NUKE_PATH': NUKE_PATH,
-	       'FOUNDRY_LICENSE_FILE': qconfig.getenv('FOUNDRY_LICENSE_FILE'),
+	       'FOUNDRY_LICENSE': qconfig.getenv('FOUNDRY_LICENSE_FILE'),
 	       'jobtype': jobtype,
 	       'gui': gui}
 	env.update(get_meta(submitted_from))
