@@ -58,31 +58,34 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
 
+		STOP_MOTION = self.config_page['project']['technique'] == 'Stop Motion'
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
 				super(Menu, self).__init__(parent)
-				qth.makeAction(self, 'Qtake...',
+				if STOP_MOTION:
+					qth.makeAction(self, 'Qtake...',
 				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
 				                                                     {'called_from': 'shot toolbar'}),
 				               qicons2.film.camera_negative)
-				self.addSeparator()
-##				qth.makeAction(self, 'Open Shot Folder',
-##				               lambda *x: parent.signal_open_dir.emit(),
-##				               qicons2.actions.nounproject_folder_open.getQIcon())
+					self.addSeparator()
+	##				qth.makeAction(self, 'Open Shot Folder',
+	##				               lambda *x: parent.signal_open_dir.emit(),
+	##				               qicons2.actions.nounproject_folder_open.getQIcon())
 				qth.makeAction(self, 'Create Shots',
 				               lambda *x: parent.signal_create.emit(),
 				               qicons2.actions.new.getQIcon())
-				if os.getenv('USERNAME') in ('jo','joju','carl','hugo'):
-					qth.makeAction(self, 'Rename Shots',
-							       lambda *x: parent.signal_command.emit('rename_shots', {}),
-							       qicons2.view.stack_123.getQIcon())
-				self.addSeparator()
-				qth.makeAction(self, 'Schedule Editor...',
-				               self.show_scedule,
-				               qicons2.view.calendar.getQIcon())
-				qth.makeAction(self, 'Weekly Output...',
-				               self.show_weekly_output,
-				               qicons2.view.bar_chart_grey.getQIcon())
+##				if os.getenv('USERNAME') in ('jo','joju'):
+##					qth.makeAction(self, 'Rename Shots',
+##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
+##							       qicons2.view.stack_123.getQIcon())
+				if STOP_MOTION:
+					self.addSeparator()
+					qth.makeAction(self, 'Schedule Editor...',
+						           self.show_scedule,
+						           qicons2.view.calendar.getQIcon())
+					qth.makeAction(self, 'Weekly Output...',
+						           self.show_weekly_output,
+						           qicons2.view.bar_chart_grey.getQIcon())
 
 			def show_scedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule
@@ -92,7 +95,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			def show_weekly_output(self):
 				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 				os.startfile(gui.__file__.replace('.pyc','.pyw'))
-				#gui.main()
 
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
