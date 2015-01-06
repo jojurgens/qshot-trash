@@ -276,7 +276,7 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 
-def task_set_thumbnail_shot(projectname='', commit=True, events=False):
+def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
 
@@ -304,24 +304,27 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False):
 				if task._thumbnail != version_by_step[step]._thumbnail:
 					task._thumbnail = version_by_step[step]._thumbnail
 					CHANGES.append([task['id'], version_by_step[step]['_thumbnail']])
-					print 'Set version thumbnail on', task.__repr__()
+					if printt:
+						print 'Set version thumbnail on', task.__repr__()
 			elif shot._thumbnail:
 				if task._thumbnail != shot._thumbnail:
 					task._thumbnail = shot._thumbnail
 					CHANGES.append([task['id'], shot['_thumbnail']])
-					print 'Set shot thumbnail on', task.__repr__()
-			else:
+					if printt:
+						print 'Set shot thumbnail on', task.__repr__()
+			elif printt:
 				try:
 					print 'NO THUMBNAIL', task.__repr__()
 				except:
 					print 'NO THUMBNAIL', 'unicode error'
+	print 'LEN CHANGES 1',len(CHANGES)
+	return CHANGES
+##	if commit:
+##		_commit()
+##	qshot.sql.events.NO_EVENTS2 = False
 
-	if commit:
-		_commit()
-	qshot.sql.events.NO_EVENTS2 = False
 
-
-def task_set_thumbnail_shot2(projectname='', commit=True, events=False):
+def task_set_thumbnail_shot2(projectname='', commit=True, events=False, printt=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
 
@@ -363,22 +366,26 @@ def task_set_thumbnail_shot2(projectname='', commit=True, events=False):
 				if task['_thumbnail'] != version_by_step[step]['_thumbnail']:
 					#task['_thumbnail'] = version_by_step[step]['_thumbnail']
 					CHANGES.append([task['id'], version_by_step[step]['_thumbnail']])
-					print 'Set version thumbnail on', api_find.repr_(task)
+					if printt:
+						print 'Set version thumbnail on', api_find.repr_(task)
 			elif shot['_thumbnail']:
 				if task['_thumbnail'] != shot['_thumbnail']:
 					#task['_thumbnail'] = shot['_thumbnail']
 					CHANGES.append([task['id'], shot['_thumbnail']])
-					print 'Set shot thumbnail on', api_find.repr_(task)
-			else:
+					if printt:
+						print 'Set shot thumbnail on', api_find.repr_(task)
+			elif printt:
 				try:
 					print 'NO THUMBNAIL', api_find.repr_(task)
 				except:
 					print 'NO THUMBNAIL', 'unicode error'
-	if CHANGES:
-		statements = []
-		for id, thumbnail in CHANGES:
-			statements.append("UPDATE Task set _thumbnail='%s' WHERE id=%i;" % (thumbnail, id))
-		print '\n'.join(statements)
+	print 'LEN CHANGES 2',len(CHANGES)
+	return CHANGES
+##	if CHANGES:
+##		statements = []
+##		for id, thumbnail in CHANGES:
+##			statements.append("UPDATE Task set _thumbnail='%s' WHERE id=%i;" % (thumbnail, id))
+##		print '\n'.join(statements)
 
 	CHANGES
 
@@ -756,7 +763,9 @@ def _commit():
 
 
 if __name__=='__main__':
-	task_set_thumbnail_shot()
+	c2 = task_set_thumbnail_shot2()
+	c1 = task_set_thumbnail_shot()
+	c1
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
 	#solan_set_master()
 	#set_solan_animator_dop()
