@@ -71,7 +71,14 @@ def get_shots_by_week():
 			s._SHOOT_TASK = None
 
 		scheduled_date = s.sched_date.strftime('%Y-%m-%d')
-		x = DAYS[scheduled_date]
+		x = DAYS.get(scheduled_date)
+		if not x and '2014-12-2' in scheduled_date:
+			print 'ERROR',  s, scheduled_date
+			continue
+		elif 'qshot-dev' in __file__:
+			raise Exception(scheduled_date)
+		else:
+			continue
 		week,day = x['week_schedule'], x['date']
 		shots.setdefault(week, {})
 		shots[week].setdefault(day, {})
