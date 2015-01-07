@@ -1,6 +1,9 @@
 # -*- coding: utf-
 
 """
+import qCache.cache_viewer.lighters_tool_boc as l
+test = l.Cache_master()
+
 MERGE CHECK
 C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 

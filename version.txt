@@ -1,4 +1,4 @@
-2.3.6
+2.3.6b
 2.3.6 b
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
