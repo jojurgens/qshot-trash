@@ -331,13 +331,18 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=Fa
 
 			if step in version_by_step:
 				if task['_thumbnail'] != version_by_step[step]['_thumbnail']:
-					#task['_thumbnail'] = version_by_step[step]['_thumbnail']
-					CHANGES.append([task['id'], version_by_step[step]['_thumbnail']])
+					CHANGES.append({'id': task['id'],
+					                '_code': task['code'],
+					                '_record': task,
+					                '_thumbnail': version_by_step[step]['_thumbnail']})
 					if printt:
 						print 'Set version thumbnail on', api_find.repr_(task)
 			elif shot['_thumbnail']:
 				if task['_thumbnail'] != shot['_thumbnail']:
-					#task['_thumbnail'] = shot['_thumbnail']
+					CHANGES.append({'id': task['id'],
+					                '_code': task['code'],
+					                '_record': task,
+					                '_thumbnail': shot['_thumbnail']})
 					CHANGES.append([task['id'], shot['_thumbnail']])
 					if printt:
 						print 'Set shot thumbnail on', api_find.repr_(task)
@@ -751,7 +756,7 @@ def _commit():
 
 if __name__=='__main__':
 	def faen(entity_type, changes):
-		ids = [c[0] for c in changes]
+		ids = [c['id'] for c in changes]
 		tasks = api_find.fancyfind(entity_type, id=ids)
 		tasks
 	changes = task_set_thumbnail_shot()
