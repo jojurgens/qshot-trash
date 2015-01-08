@@ -176,7 +176,7 @@ class ScheduleBoard(QWidget):
 		#print 'addShot', day, unit, shot
 		from qshot.sql.model import Shot
 		shot = Shot.find_one(Shot.id==shot_id)
-		date = days_by_week[self.currentWeek][day_name]
+		date = schedule_weeks.days_by_week[self.currentWeek][day_name]
 		shot.sched_date = date['date']
 		shot.sched_unit = unit
 		shot.commit()
