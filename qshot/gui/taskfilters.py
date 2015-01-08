@@ -452,7 +452,8 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _on_something_selected(self, what, thing):
 		self.__debug('')
-		self.signal_something_changed2.emit(what, self.step, thing)
+		print 'Missing signal: TaskFilterRow.signal_something_changed2'
+		#self.signal_something_changed2.emit(what, self.step, thing)
 
 
 

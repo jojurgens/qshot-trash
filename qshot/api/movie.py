@@ -63,6 +63,13 @@ def create_if(entity, step='', moviefile='', commit=True):
 		movie.age = (NOW - movie.file_date).days
 
 	# copy thumbnail from matching version
+	_set_thumbnail(entity, step, movie)
+
+	if commit:
+		movie.commit()
+	return movie
+
+def _set_thumbnail(entity, step, movie):
 	if entity.projectname=='solan2':
 		if step=='comp':
 			step_versions = [v for v in entity.versions if v.step in ('denoise','cleanup','comp') and v.master]
@@ -91,9 +98,6 @@ def create_if(entity, step='', moviefile='', commit=True):
 		if step_versions:
 			movie._thumbnail = step_versions[-1]._thumbnail
 
-	if commit:
-		movie.commit()
-	return movie
 
 def batch_update_solan():
 	shoot_movs_files = Path(r'C:\QVISTEN\solan2\editorial\bins\shoot').files('*mp4')
@@ -198,6 +202,7 @@ def batch_update_knutsen():
 	        'updated': RECORDS_update,
 	        'unchanged': None,
 	        'orphans': ORPHANS}
+
 
 def set_movie_info(movies, commit=100):
 	import qshot.lib.video as video
