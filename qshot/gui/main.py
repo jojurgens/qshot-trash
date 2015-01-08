@@ -1731,8 +1731,6 @@ class StatusBarContents(object):
 		                     'satan')
 
 	def build(self):
-		QtGui.QApplication.instance().setStyleSheet(
-		    "QStatusBar::item { border: 0px solid black; }");
 
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):
