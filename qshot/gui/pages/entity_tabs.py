@@ -72,6 +72,14 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self.setDocumentMode(False)
 		self.setMouseTracking(True)
 		#self.setContentsMargins(40,0,0,0)
+		
+	def setDisabled(self, state):
+		#super(TearOffableTabWidget, self).setDisabled(state)
+		for code, widget in self.tabs.items():
+			if hasattr(widget, 'clear'):
+				widget.clear()
+			else:
+				print 'tab no clear:', code
 
 	def _clickAreaRect( self ):
 		rect = self.rect()

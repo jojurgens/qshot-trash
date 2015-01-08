@@ -1,6 +1,15 @@
 # -*- coding: utf-
 
 """
+import qCache.cache_viewer.lighters_tool_boc as l
+test = l.Cache_master()
+
+MERGE CHECK
+C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
+
+
+QT ISSUES
+
 rv official
 NotesDemo
     self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)
@@ -95,23 +104,29 @@ _DEFAULT_PROJECTS = {
         'id': 408,
         'name': 'Knutsen & Ludvigsen',
         'project_type': 'Feature Film',
+        'technique': '3d',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Active'},
     'solan2': {
         'code': 'solan2',
         'id': 409,
         'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
         'project_type': 'Feature Film',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
-        'id': 98L,
+        'id': 98,
         'name': 'Big Buck Bunny',
+        'technique': '3d',
         'project_type': 'Commercial',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Test'}
 }
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -653,7 +668,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def closeEvent(self, event):
 		self.__debug('')
-		self.config_global.save()
+		self.settingsWrite()
 		if 'maya' in sys.executable.lower():
 			event.ignore()
 			self.hide()
@@ -681,8 +696,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
-		by Config, which is called directly from closeEvent'''
-		pass
+		by ``Config``'''
+		self.config_global.save()
 
 
 	def restore_settings(self):
@@ -883,6 +898,9 @@ class QshotWindow(qtwindow.MainWindow):
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
 
+		elif what=='page_selected':
+			self.settingsWrite()
+
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
@@ -1013,6 +1031,15 @@ class Config(DictMixin):
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
+		# stupid backwards compatibility fix
+		prj  = settings['initial_project']
+		if prj and 'technique' not in prj:
+			if prj['code'] in ('solan','solan2','hakkebakke'):
+				prj['technique'] = 'Stop Motion'
+			else:
+				prj['technique'] = '3d'
+			prj['hello238'] = '303ke303'
+
 		self._saved_settings = settings
 
 		self.__dict__.update(settings)
@@ -1115,7 +1142,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
-		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 
 

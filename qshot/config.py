@@ -181,10 +181,12 @@ if not IS_DEV:
 ##                    'project_type': 'Feature',
 ##                    'status': 'ip',
 ##                    'id': 408}
-default_project =  {'type': 'Project',
+default_project =  {'type': 'Feature Film',
                     'name': 'Solan og Ludvig 2',
                     'code': 'solan2',
                     'project_type': 'Feature',
+                    'technique': 'Stop Motion',
+                    'hello238': 938983,
                     'status': 'ip',
                     'id': 409}
 default_page = 'Help'

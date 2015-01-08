@@ -2031,7 +2031,7 @@ class Stat(object):
 class ReadWrite(object):
 
 	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
-		          append=False, pickle=None):
+	          append=False, pickle=None):
 		'''Writes data to file.
 
 		If ``pickle`` is ``True``, writes file with cPickle.

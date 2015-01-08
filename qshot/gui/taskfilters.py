@@ -512,7 +512,7 @@ class TaskFilterRow(QtGui.QWidget):
 		try:
 			self.signal_something_changed2.emit(what, self.step, thing)
 		except Exception as err:
-			print repr(err)
+			print 'Missing signal: TaskFilterRow.signal_something_changed2'
 
 
 class MatchOptions(QtGui.QWidget):

@@ -1447,6 +1447,7 @@ class EntityPage(object):
 			self._initial_load()
 			print 'initial load done'
 			self._initial_load_done = True
+		self.widget.signal_command.emit('page_selected', {'page': self})
 
 
 	def _initial_load_ok(self, **kwargs):
