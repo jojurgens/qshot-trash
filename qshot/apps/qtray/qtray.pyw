@@ -144,6 +144,7 @@ class Menu(object):
 
 		if command:
 			self.connect(action, QtCore.SIGNAL('triggered()'), command)
+		self.actions[name] = action
 		return action
 
 
@@ -163,8 +164,10 @@ class Menu(object):
 class StandaloneMenu(QtGui.QMenu, Menu):
 	def __init__(self, parent):
 		QtGui.QMenu.__init__(self, parent)
+		self.DICT = self.__dict__
 		self.menu = self
 		self.menus = {}
+		self.actions = {}
 
 ##		if 'c:' in __file__.lower():
 ##			systray_icon = icons.qvistenBlue
@@ -175,8 +178,8 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 ##		else:
 ##			self.icon = icons.qvistenGreen
 
-		self.icon = self.getIcon().getQIcon()
-		self.setIcon(self.icon)
+##		self.icon = self.getIcon().getQIcon()
+##		self.setIcon(self.icon)
 		self.setTearOffEnabled(True)
 
 		self.createMenuItems(CONTENTS)
@@ -191,6 +194,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.launcher = None
 		self.app = app
 		self.menus = {}
+		self.actions = {}
 		self.setToolTip(__file__)
 
 		self.setIcon(self.getIcon().getQIcon())
