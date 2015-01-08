@@ -347,6 +347,8 @@ class ConfigMenu(QtGui.QMenu):
 	signal_show_task_history = QtCore.pyqtSignal()
 	signal_show_editorial_history = QtCore.pyqtSignal()
 	show_about_qshot = QtCore.pyqtSignal()
+	_tearOff = False # stylesheet issue
+
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
@@ -358,7 +360,11 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent = parent
 		self.owner = owner
 		self.report_window = None
-		#self.setStyleSheet('background-color: rgb(1,121,222)')
+		self.setTearOffEnabled(self._tearOff)
+		self.setStyleSheet("""QMenu::tearoff{
+		background-color: #eaeaea;
+		color: black;
+		}""")
 
 		self.add_items()
 
@@ -446,14 +452,11 @@ class ConfigMenu(QtGui.QMenu):
 			import qshot.gui.history as history
 			self.editorial_history_window = history.show_history('Editorial', standalone=False)
 
-		def show_msproject_sync(*x):
-			pyfile = qshot.ROOT + '/apps/schedule/msproject_sync_gui.py'
+		def run_script(what):
+			pyfile = qshot.ROOT + what
+			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
-		def _export_qshot_csv(what):
-			pyfile = qshot.ROOT + '/apps/schedule/export_qshot_%s_csv.py' % what
-			print pyfile
-			os.startfile(pyfile)
 
 		qth.makeAction(self, 'Show Task History',
 		               lambda *x: self.signal_show_task_history.emit())
@@ -462,8 +465,8 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		apps = QtGui.QMenu(self)
-
 		apps.setTitle('Apps')
+		apps.setTearOffEnabled(self._tearOff)
 		self.addMenu(apps)
 
 		qth.makeAction(apps, 'MovieDrop',
@@ -475,15 +478,28 @@ class ConfigMenu(QtGui.QMenu):
 		           icon=qicons.filetypes.xml)
 		apps.addSeparator()
 
-		qth.makeAction(apps, 'Microsoft Project Sync...',
-		               show_msproject_sync,
+		schedule = QtGui.QMenu(self)
+		schedule.setTitle('Scheduling')
+		schedule.setTearOffEnabled(self._tearOff)
+		apps.addMenu(schedule)
+
+		qth.makeAction(schedule, 'Microsoft Project Sync...',
+		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
 		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Export Assets to MsProject Csv',
-		               lambda *x: _export_qshot_csv('asset'),
-		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Export Shots to MsProject Csv',
-		               lambda *x: _export_qshot_csv('shot'),
-		               icon=qicons.apps.msproject)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
+		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
+		               icon=qicons.filetypes.csv)
+		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
+		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
+		               icon=qicons.filetypes.csv)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Set Bid Days',
+		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
+		               icon=qicons.view.calendar)
+		qth.makeAction(schedule, 'Tripletex Sync',
+		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
+		               icon=qicons.logos.tripletex_16)
 
 		# TaskStatus
 		ac = actions._show_task_status_action(self.mainWindow(),
@@ -563,20 +579,6 @@ class ConfigMenu(QtGui.QMenu):
 		submenu.addSeparator()
 
 
-		submenu.addSeparator()
-		def set_thumbnail_defer(thread, proxy):
-			CONFIG.THUMBNAIL_THREAD = thread
-			CONFIG.THUMBNAIL_PROXY = proxy
-
-		qth.makeAction(submenu, 'Standard Thumbnails',
-		               lambda *x: set_thumbnail_defer(False, False),
-		               qicons2.view.image)
-		qth.makeAction(submenu, 'Deferred Thumbnails',
-		               lambda *x: set_thumbnail_defer(True, False),
-		               qicons2.view.image)
-		qth.makeAction(submenu, 'Proxy/Deferred Thumbnails',
-		               lambda *x: set_thumbnail_defer(True, True),
-		               qicons2.view.image)
 		submenu.addSeparator()
 
 ##		qth.makeAction(submenu, 'Show Database Queries',

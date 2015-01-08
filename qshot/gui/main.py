@@ -3,7 +3,6 @@
 """
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
-
 MERGE CHECK
 C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 
@@ -901,7 +900,6 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what=='page_selected':
 			self.settingsWrite()
 
-
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
 			misc.show_database_error(self, what, err)
@@ -1753,8 +1751,6 @@ class StatusBarContents(object):
 		                     'satan')
 
 	def build(self):
-		QtGui.QApplication.instance().setStyleSheet(
-		    "QStatusBar::item { border: 0px solid black; }");
 
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):

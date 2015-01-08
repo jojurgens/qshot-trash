@@ -355,12 +355,8 @@ PYTHON = {
         '-',
         {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_current/qscripts'},
         {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_beta/qscripts'},
-##        {'label': 'qscripts_jj2',      'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_jj2/qscripts'},
-##        '-',
-##        {'label': 'qShot release',  'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_1/qshot'},
-##        {'label': 'qShot beta',     'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_beta/packages/qshot/qshot_2_1/qshot'},
-##        {'label': 'qShot alpha',    'icon': qicons.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_jj2/packages/qshot/qshot_2_1/qshot'},
-
+        {'label': 'Qshot All Versions','icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qshot'},
+       '-',
         {'label': 'Open pth file',     'icon': qicons.logos.python,
         'func': lambda x: os.system('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe C:/Python26/python_script_paths.pth')}
     ]
@@ -416,10 +412,10 @@ VERSION = {
             'icon': qicons.actions.refresh,
             'children':[
 
-                {'label': 'qScripts Release',  'icon': qicons.qvistenIcons.qvistenGreen,  'func': lambda x: set_qscripts_version(x, 'current')},
-                {'label': 'qScripts Beta',     'icon': qicons.qvistenIcons.qvistenYellow, 'func': lambda x: set_qscripts_version(x, 'beta')},
-##                {'label': 'qScripts Alpha',    'icon': qicons.qvistenIcons.qvistenRed,    'func': lambda x: set_qscripts_version(x, 'jj2')},
-                {'label': 'qScripts Local',    'icon': qicons.qvistenIcons.qvistenBlue,   'func': lambda x: set_qscripts_version(x, 'jj_local'), 'visible': USERNAME=='jo'},
+##                {'label': 'qScripts Release',  'icon': qicons.qvistenIcons.qvistenGreen,  'func': lambda x: set_qscripts_version(x, 'current')},
+##                {'label': 'qScripts Beta',     'icon': qicons.qvistenIcons.qvistenYellow, 'func': lambda x: set_qscripts_version(x, 'beta')},
+####                {'label': 'qScripts Alpha',    'icon': qicons.qvistenIcons.qvistenRed,    'func': lambda x: set_qscripts_version(x, 'jj2')},
+##                {'label': 'qScripts Local',    'icon': qicons.qvistenIcons.qvistenBlue,   'func': lambda x: set_qscripts_version(x, 'jj_local'), 'visible': USERNAME=='jo'},
                 '-',
                 {'label': 'Restore qShot Defaults',
                  'icon': qicons.film.clapper_red,

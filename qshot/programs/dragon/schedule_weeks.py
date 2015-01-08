@@ -76,9 +76,9 @@ def get_shots_by_week():
 ##			print 'ERROR',  s, scheduled_date
 ##			continue
 ##		elif 'qsho2t-dev' in __file__:
-##			raise Exception(scheduled_date)
-##		else:
-##			continue
+		if 'delete' in s.code.lower():
+			print s
+			continue
 		week,day = x['week_schedule'], x['date']
 		shots.setdefault(week, {})
 		shots[week].setdefault(day, {})

@@ -302,25 +302,25 @@ TABWIDGET_STYLESHIT_single_tab = """
 # pretty link style
 _TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */
-             border-top: 1px solid rgb(KAKKA);
-             margin: 0px,0px,0px,10px;
-             border: 3px;
-             border-top: 1px solid rgb(KAKKA);
+            border-top: 1px solid rgb(KAKKA);
+            margin: 0px,0px,0px,10px;
+            border: 3px;
+            border-top: 1px solid rgb(KAKKA);
          }
-         QTabBar::tab {
-             background: transparent;
-             border: 1px solid transparent;
-             border-bottom: 0px;
-             border-top-left-radius: 5px;
-             border-top-right-radius: 5px;
-             min-width: 8ex;
-             font-size: 11px;
+        QTabBar::tab {
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: 0px;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+            min-width: 8ex;
+            font-size: 11px;
 
-             padding: 2px;
-             padding-left: 10px;
-             padding-right: 10px;
-             padding-top: 2px;
-             margin-top: 1px;
+            padding: 2px;
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-top: 2px;
+            margin-top: 1px;
          }
          QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
          QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
@@ -329,7 +329,15 @@ _TABWIDGET_STYLESHIT = """
              /*color:rgb(254,194,58);*/
              color: rgb(TEXT_SELECTED);
              border-bottom: 2px solid grey;
-         }"""
+        }
+
+        /* the following doesnt work:*/
+        QStatusBar::item { border: 0px solid black; }
+        QMenu::tearoff{
+            background-color: yellow;
+            color: black;
+		}
+"""
 TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
                                           .replace('TAB_HOVER','55,55,55')\
                                           .replace('TEXT_NOT_SELECTED','222,222,222')\
