@@ -4,6 +4,8 @@ def drag_to_nuke(entity_type, sourcedata, mimeData):
 	passes = []
 	if entity_type=='Shot':
 		sourcedata = sourcedata['version_latest']
+		if not sourcedata:
+			return
 		if sourcedata['projectname'] == 'solan2':
 			passes = ['X1']
 		else:
