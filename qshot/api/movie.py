@@ -254,11 +254,11 @@ def find_outdated_movies(projectname, step):
 	shots
 
 if __name__=='__main__':
-	if 'qshot-dev' in __file__:
-		find_outdated_movies('solan2', 'comp')
+	#if 'qshot-dev' in __file__:
+	#	find_outdated_movies('solan2', 'comp')
 	if len(sys.argv)>1:
 		if 'solan' in sys.argv[1]:
-			#batch_update_solan()
+			batch_update_solan()
 			movs = Movie.find(Movie._info==None,
 					          or_(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
