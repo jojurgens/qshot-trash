@@ -3,7 +3,6 @@
 """
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
-
 MERGE CHECK
 C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 
@@ -655,7 +654,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def closeEvent(self, event):
 		self.__debug('')
-		self.settingsWrite()
+		self.config_global.save()
 		if 'maya' in sys.executable.lower():
 			event.ignore()
 			self.hide()
@@ -683,8 +682,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
-		by ``Config``'''
-		self.config_global.save()
+		by Config, which is called directly from closeEvent'''
+		pass
 
 
 	def restore_settings(self):
@@ -884,9 +883,6 @@ class QshotWindow(qtwindow.MainWindow):
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
-
-		elif what=='page_selected':
-			self.settingsWrite()
 
 
 	def _setup_database_error_callbacks(self):
@@ -1127,7 +1123,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
-		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
 
 	def save_pages(self, qsettings):
