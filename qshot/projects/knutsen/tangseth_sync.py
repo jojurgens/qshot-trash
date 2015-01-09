@@ -25,13 +25,14 @@ def do_it(source, dest):
 	process = subprocess.Popen(command, shell=True)
 	print process.communicate()
 	print
-
+"""
 if __name__=='__main__':
 	# done = 'q018.0', 'q029.5', 'q049.0', 'q053.0','q067.0', 'q073.0',
-	for seqname in ('q046.0', 'q076.0', 'q086.0'):
+	for seqname in ('q041.0', 'q046.0', 'q076.0'):
 		local  = r'\\STASJON83\n\knutsen\footage\%s' % seqname
 		server = r'\\qfile01\feature\knutsen\footage\%s' % seqname
 		do_it(local, server)
 		do_it(server, local)
 	print 'DONE'
 	sys.exit(0)
+"""

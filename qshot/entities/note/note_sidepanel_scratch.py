@@ -285,7 +285,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 ##	sqh.print_query(joinedquery)
 
 	if link_type=='Task':
-		# fottland request 2014-09-18
+		# fotland request 2014-09-18
 		# show ALL notes when selecting a task
 		notes = find_notes_by_linked_entity(linked_entity['link_type'],
 		                                    linked_entity['linked_entity'], True,

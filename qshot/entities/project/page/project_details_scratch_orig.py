@@ -201,9 +201,6 @@ def on_taskbox_something_changed(self, what, step, data):
 		                            self.current_entity['id'])],
 		                          step, what, data)
 
-##	import qshot.api.task as task_api
-##	reload(task_api)
-##
 ##	if what=='artist':
 ##		if data:
 ##			task_api.update(task, artist=data['id'], commit=False)
