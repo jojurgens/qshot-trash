@@ -110,9 +110,15 @@ class Project(_b.EntityBase, DeclarativeBase):
 	file_count     = sq.Column(sq.Integer, nullable=True)
 	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
 
-	def __repr__(self):
-		return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
+#  too many unicode problems with Project.name
+##	def __repr__(self):
+##		#import qshot.lib.helpers as h
+##		#name = h.unicode_hack(self.name)
+##		#print 'repr', self.code, name
+##		text = u"%s(name='%s', code='%s', id=%s)" \
+##				   % (self.__class__.__name__, self.name, self.code, self.id)
+##		return text
+##	__str__ = __repr__
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
