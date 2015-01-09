@@ -37,7 +37,7 @@ class DatabaseError(BaseException):
 
 # ------------------------------------------------------------------------------
 # debug and beta settings
-
+BETAWHORE = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = False
 IS_DEV2 = 'qshot-dev' in __file__
