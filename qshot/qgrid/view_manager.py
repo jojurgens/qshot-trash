@@ -360,6 +360,8 @@ class ViewManager(object):
 				indexes.append(index)
 				items.append(item)
 
+		# OFF FOR NOW
+		highlight = 0
 		if highlight:
 			for it in items:
 				for cell in it.itemData:
