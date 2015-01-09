@@ -252,6 +252,19 @@ def project_tasks_query(projectname, precommit=True):
 	project_ids = [p['id'] for p in projects]
 	return projects_query, projects, project_ids
 
+
+def get_projects(projectname='', skip_projects=None):
+	if projectname:
+		projects = m.Project.find(m.Project.code==projectname)
+	elif skip_projects:
+		projects = m.Project.find(m.Project.status == 'Active',
+		                                 m.Project.code.notin_(skip_projects))
+	else:
+		projects = m.Project.find(m.Project.status == 'Active') #uc
+	return projects
+
+####
+
 @timing
 def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -275,23 +288,33 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
-
-
 FILTHY_FUCKERS = []
 SHOTS_2,TASKS_2,VERSIONS_2 = [],[],[]
-def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=False):
+def task_set_thumbnail_shot(projectname='', skip_projects=None,
+                            commit=True, events=False, printt=False):
 	#qshot.sql.events.NO_EVENTS2 = not events
-	projects_query, projects, project_ids = project_tasks_query(projectname)
 
-	shots = api_find.fancyfind('Shot', project_id=project_ids)
+# old style: only gets projects that have tasks
+##	projects_query, projects, project_ids = project_tasks_query(projectname)
+
+	# new style, just get specified or active minus skip_projects
+	project_ids = [x.id for x in get_projects(projectname, skip_projects)]
+
+
+	query_shot = api_find.fancyfind('Shot',
+	                                project_id=project_ids)
 	#print 'QUERY 2:\n%s\n\n' % sqh.format_query(shots._queryset.query)
-	shots = shots.execute()
+	shots = query_shot.execute()
 
+	query_tasks = api_find.fancyfind('Task',
+	                                 m.Task.shot_id != None,
+	                                 project_id=project_ids)
+	tasks = query_tasks.execute()
 
-	tasks = api_find.fancyfind('Task',  m.Task.shot_id != None,
-	                           project_id=project_ids).execute()
-	versions = api_find.fancyfind('Version',  m.Version.shot_id != None,
-	                              project_id=project_ids).execute()
+	query_versions = api_find.fancyfind('Version',
+	                                    m.Version.shot_id != None,
+	                                    project_id=project_ids)
+	versions = query_versions.execute()
 	shots_by_id = dict((s['id'],s) for s in shots)
 
 	for s in shots:
@@ -310,6 +333,8 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=Fa
 	SHOTS_2.extend(shots)
 	TASKS_2.extend(tasks)
 	VERSIONS_2.extend(versions)
+
+	# --------------------------------------------------------------------------
 
 	CHANGES = []
 	for shot in shots:
@@ -332,18 +357,19 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=Fa
 			if step in version_by_step:
 				if task['_thumbnail'] != version_by_step[step]['_thumbnail']:
 					CHANGES.append({'id': task['id'],
-					                '_code': task['code'],
-					                '_record': task,
+					                '__code': task['code'],
+					                '__projectname': task['projectname'],
+					                #'__record': task,
 					                '_thumbnail': version_by_step[step]['_thumbnail']})
 					if printt:
 						print 'Set version thumbnail on', api_find.repr_(task)
 			elif shot['_thumbnail']:
 				if task['_thumbnail'] != shot['_thumbnail']:
 					CHANGES.append({'id': task['id'],
-					                '_code': task['code'],
-					                '_record': task,
+					                '__code': task['code'],
+					                '__projectname': task['projectname'],
+					                #'__record': task,
 					                '_thumbnail': shot['_thumbnail']})
-					CHANGES.append([task['id'], shot['_thumbnail']])
 					if printt:
 						print 'Set shot thumbnail on', api_find.repr_(task)
 			elif printt:
@@ -352,12 +378,16 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False, printt=Fa
 				except:
 					print 'NO THUMBNAIL', 'unicode error'
 	print 'LEN CHANGES 2',len(CHANGES)
+
+	from qshot import Path
+	import pprint
+	f = Path(__file__).parent / 'task_set_thumbnail_shot.py'
+	f.write(pprint.pformat(CHANGES))
+
+	if commit:
+		update('Task', CHANGES, events=events)
+
 	return CHANGES
-##	if CHANGES:
-##		statements = []
-##		for id, thumbnail in CHANGES:
-##			statements.append("UPDATE Task set _thumbnail='%s' WHERE id=%i;" % (thumbnail, id))
-##		print '\n'.join(statements)
 
 
 
@@ -451,6 +481,8 @@ def cleanup_files(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = False
 
 
+
+
 @timing
 def note_set_links(projectname='', skip_projects=None,
                    commit=True, events=False, print_=True):
@@ -461,24 +493,16 @@ def note_set_links(projectname='', skip_projects=None,
 
 	import qshot.entities.note.note_edit_scratch as notescratch
 	tm = time.time()
-	active_projects = m.Project.find(m.Project.status == 'Active')
-
-	if projectname:
-		active_projects = m.Project.find(m.Project.code==projectname)
-	elif skip_projects:
-		active_projects = m.Project.find(m.Project.status == 'Active',
-		                                 m.Project.code.notin_(skip_projects))
-	else:
-		active_projects = m.Project.find(m.Project.status == 'Active')
+	projects = get_projects(projectname, skip_projects)
 
 	notes = m.Note.find(
 	    m.Note.type != 'bug',
-	    m.Note.project_id.in_([p.id for p in active_projects]),
+	    m.Note.project_id.in_([p.id for p in projects]),
 	    joinedload=['tasks','shots','assets'])
 
 	print 'GIGA QUERY - %i notes, %s sec - projects: %s' \
 	      % (len(notes), round(time.time()-tm, 3),
-	         ' '.join([p.code for p in active_projects]))
+	         ' '.join([p.code for p in projects]))
 
 	# find notes that are missing links
 	no_entity,no_tasks,no_project = [], [], []
@@ -767,39 +791,51 @@ def __find_dupe_tasks():
 def _commit():
 	m.Project.commit()
 
+def update(entity_type, changes, commit=True, events=True, return_records=False):
+	result = {'columns': [], 'changed': {}, 'unchanged': [], 'records': None}
+	if not changes:
+		return result
+	table = m.TABLES[entity_type]
+
+	ids = sorted(set([c['id'] for c in changes]))
+	query = api_find.fancyfind(entity_type, id=ids)
+	entities_by_id = dict((t.id,t) for t in query.records)
+	result = {'records': None, 'columns': [], 'changed': {}, 'unchanged': []}
+
+	#columns = table.columns().keys()
+	for change in changes:
+		for k, value in change.items():
+			if k == 'id' or k.startswith('__'):# not in columns:
+				continue
+			if getattr(table, k):
+				entity = entities_by_id[change['id']]
+				value_orig = getattr(entity, k)
+				if value_orig != value:
+					print '%s\n%s\n%s\n' % (entity.code, value_orig, value)
+					ID = (entity.projectname, entity.link_type, entity.code)
+					setattr(entity, k, value)
+					#result['records'].append(entity)
+					result['columns'].append([entity.id, k, value_orig, value, ID])
+					result['changed'].setdefault(entity.id, {})
+					result['changed'][entity.id][k] = [value_orig, value, ID]
+			else:
+				result['unchanged'].append([entity.id, k, value_orig, ID])
+
+	if return_records:
+		result['records'] = entities_by_id.values()
+
+	if commit:
+		current_events_setting = qshot.sql.events.NO_EVENTS2
+		qshot.sql.events.NO_EVENTS2 = not events
+		_commit()
+		qshot.sql.events.NO_EVENTS2 = current_events_setting
+	return result
 
 
 if __name__=='__main__':
+	changes = task_set_thumbnail_shot('solan2')
+	update('Task', changes)
+
 ##	note_set_links(projectname='solan2', print_=False)
 ##	note_set_links(projectname='knutsen', print_=False)
 ##	note_set_links(skip_projects=['knutsen','solan2'], print_=False)
-	def faen(entity_type, changes, commit=True, return_records=False):
-		ids = [c['id'] for c in changes]
-		tasks = api_find.fancyfind(entity_type, id=ids)
-		tasks_by_id = dict((t.id,t) for t in tasks.records)
-		result = {'records': None, 'columns': [], 'changed': {}, 'unchanged': []}
-		for change in changes:
-			for k, value in change.items():
-				if k in ('_code', '_record', 'id'):
-					continue
-				if getattr(m.Task, k):
-					task = tasks_by_id[change['id']]
-					value_orig = getattr(task, k)
-					if value_orig != value:
-						print task, k, task[k], value
-						setattr(task, k, value)
-						#result['records'].append(task)
-						result['columns'].append([task.id, task.code, k, value_orig, value])
-						result['changed'].setdefault(task.id, {})
-						result['changed'][task.id][k] = [value_orig, value]
-				else:
-					result['unchanged'].append([task.id, k, value_orig])
-
-		if return_records:
-			result['records'] = tasks
-		if commit:
-			_commit()
-		return result
-
-	changes = task_set_thumbnail_shot()
-	faen('Task', changes)
