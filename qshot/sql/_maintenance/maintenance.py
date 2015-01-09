@@ -452,7 +452,8 @@ def cleanup_files(projectname, commit=True, events=False):
 
 
 @timing
-def note_set_links(commit=True, events=False):
+def note_set_links(projectname='', skip_projects=None,
+                   commit=True, events=False, print_=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 ##	event_id = sqh.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
 ##	                       as_dict=False)
@@ -460,12 +461,24 @@ def note_set_links(commit=True, events=False):
 
 	import qshot.entities.note.note_edit_scratch as notescratch
 	tm = time.time()
-	active_projects = m.Project.find(m.not_(m.Project.status.in_(('done','fin'))))
+	active_projects = m.Project.find(m.Project.status == 'Active')
+
+	if projectname:
+		active_projects = m.Project.find(m.Project.code==projectname)
+	elif skip_projects:
+		active_projects = m.Project.find(m.Project.status == 'Active',
+		                                 m.Project.code.notin_(skip_projects))
+	else:
+		active_projects = m.Project.find(m.Project.status == 'Active')
+
 	notes = m.Note.find(
 	    m.Note.type != 'bug',
 	    m.Note.project_id.in_([p.id for p in active_projects]),
 	    joinedload=['tasks','shots','assets'])
-	print 'GIGA QUERY', time.time()-tm
+
+	print 'GIGA QUERY - %i notes, %s sec - projects: %s' \
+	      % (len(notes), round(time.time()-tm, 3),
+	         ' '.join([p.code for p in active_projects]))
 
 	# find notes that are missing links
 	no_entity,no_tasks,no_project = [], [], []
@@ -498,16 +511,17 @@ def note_set_links(commit=True, events=False):
 			link_type = 'Asset'
 
 		if n.step:
-			print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+			# todo: check if task is already linked
+			# assumes one task per step
+			if print_:
+				print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
 			if n.shots or n.assets:
-				_link_note_to_task(link_type, n)
-		else:
+				_link_note_to_task(link_type, n, print_=print_)
+		elif print_:
 			try:
 				print 'Not linked to task',n
 			except:
 				print 'Not linked to task',n.id
-
-
 
 	for n in no_project:
 		#prinxt n.subject, n.shots, n.assets, n.tasks
@@ -525,7 +539,7 @@ def note_set_links(commit=True, events=False):
 
 
 
-def _link_note_to_task(linked_type, note): # move to api?
+def _link_note_to_task(linked_type, note, print_=True): # move to api?
 	"""Used by note_set_links"""
 	if linked_type=='Task':
 		return
@@ -538,15 +552,16 @@ def _link_note_to_task(linked_type, note): # move to api?
 	if not note.step and linked_type != 'Task':
 		note.tasks = []
 	else:
+		# this fires an absolutely horrible shitload of queries when running maintenance
 		link_attr = getattr(m.Task, '%s_id'%linked_type.lower())
 		tasks = m.Task.find(m.Task.link_type==linked_type,
 	                        link_attr.in_(linked_entitities),
 	                        m.Task.step==note.step)
 		if not tasks:
-			print 'WARNING: No tasks exist for parent entity'
+			if print_:
+				print 'WARNING: No tasks exist for parent entity'
 		else:
 			note.tasks = tasks
-	print note.tasks
 
 
 ##if __name__=='__main__':
