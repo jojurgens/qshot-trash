@@ -98,6 +98,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 		for k,v in rec.items():
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
+		rec['_thumbnail'] = None
 	if self:
 		self.GRID._on_data_loaded(result)
 	return result
