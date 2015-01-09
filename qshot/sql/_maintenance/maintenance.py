@@ -755,9 +755,36 @@ def _commit():
 
 
 if __name__=='__main__':
-	def faen(entity_type, changes):
+##	note_set_links(projectname='solan2', print_=False)
+##	note_set_links(projectname='knutsen', print_=False)
+##	note_set_links(skip_projects=['knutsen','solan2'], print_=False)
+	def faen(entity_type, changes, commit=True, return_records=False):
 		ids = [c['id'] for c in changes]
 		tasks = api_find.fancyfind(entity_type, id=ids)
-		tasks
+		tasks_by_id = dict((t.id,t) for t in tasks.records)
+		result = {'records': None, 'columns': [], 'changed': {}, 'unchanged': []}
+		for change in changes:
+			for k, value in change.items():
+				if k in ('_code', '_record', 'id'):
+					continue
+				if getattr(m.Task, k):
+					task = tasks_by_id[change['id']]
+					value_orig = getattr(task, k)
+					if value_orig != value:
+						print task, k, task[k], value
+						setattr(task, k, value)
+						#result['records'].append(task)
+						result['columns'].append([task.id, task.code, k, value_orig, value])
+						result['changed'].setdefault(task.id, {})
+						result['changed'][task.id][k] = [value_orig, value]
+				else:
+					result['unchanged'].append([task.id, k, value_orig])
+
+		if return_records:
+			result['records'] = tasks
+		if commit:
+			_commit()
+		return result
+
 	changes = task_set_thumbnail_shot()
 	faen('Task', changes)
