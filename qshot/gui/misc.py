@@ -554,7 +554,8 @@ class ConfigMenu(QtGui.QMenu):
 		self.owner.resize(width, height)
 
 	def add_debug_menu(self):
-		submenu = QtGui.QMenu(self.parent)
+		submenu = QtGui.QMenu(self)
+		submenu.setStyleSheet('background-color:yellow')
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 

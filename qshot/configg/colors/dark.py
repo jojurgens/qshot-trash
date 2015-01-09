@@ -330,13 +330,17 @@ _TABWIDGET_STYLESHIT = """
              color: rgb(TEXT_SELECTED);
              border-bottom: 2px solid grey;
         }
-
-        /* the following doesnt work:*/
-        QStatusBar::item { border: 0px solid black; }
-        QMenu::tearoff{
-            background-color: yellow;
-            color: black;
-		}
+"""
+APPLICATION_STYLESHEET = """
+         QStatusBar::item {
+             border: 0px solid black; }
+         /*QMenu{
+             background-color: yellow;
+             color: black;
+         }
+         QMenu::tearoff{
+             background-color: green;
+         }*/
 """
 TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
                                           .replace('TAB_HOVER','55,55,55')\
@@ -346,7 +350,7 @@ TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
 def default_stylesheet():
-	return ''
+	return APPLICATION_STYLESHEET
 	# note that this is defined in a function, not in main namespace, because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
