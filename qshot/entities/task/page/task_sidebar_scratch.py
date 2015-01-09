@@ -255,7 +255,7 @@ class BuildBoxQuery(object):
 				self.filters['conditions']['conditions'].append(
 				    ['link_type', 'is', 'Shot'])
 
-		import qshot.api.task as api_task
+		import qshot.api.find as api_find
 
 		args = dict(conditions = self.filters['conditions'],
 		            columns = columns,
@@ -264,13 +264,13 @@ class BuildBoxQuery(object):
 		            text_search = self.filters['text_search'],
 		            exclude_omitted = False)
 
-		query_result = api_task.find(api_version=1, **args)
+		query_result = api_find.fancyfind('Task', **args)
 
 		if self._debug_printing:# or self.what == 'users':
 			query_result.print_(separator=None)
 
 		if RAW_TASK_QUERY:
-			self.records = query_result.EXECUTE_QUERY_LATENIGHT_HACK()
+			self.records = query_result.execute()
 		else:
 			if isinstance(query_result, dict) and query_result.get('api_version'):
 				self.records = query_result['data']
@@ -284,7 +284,7 @@ class BuildBoxQuery(object):
 			import pprint
 			import qshot.sql.helpers as sqh
 			tip = ('<pre>%s\n\n%s</pre>' \
-			       % (sqh.format_query(query_result.query),
+			       % (sqh.format_query(query_result._queryset.query),
 			          pprint.pformat(self.filters['conditions'])))
 			self.parent_box.setToolTip(tip)
 			self.parent_box.grid.VIEW.setToolTip(tip)

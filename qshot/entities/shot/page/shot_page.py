@@ -275,10 +275,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def set_task_value(self, entities, step, key, value):
-
-		import qshot.api.task as task
 		kwargs = {str(key): value}
-
 		if self.page_type=='Shot' and step=='shoot'\
 		   and value in ('apr','fin'):
 			self._set_shoot_finished(value)

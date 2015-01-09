@@ -24,7 +24,6 @@ import qshot.api.project as api_project
 import qshot.api.user as api_user
 import qshot.api.sequence as api_sequence
 import qshot.api.shot as api_shot
-import qshot.api.task as api_task
 
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.create_take_gui as crui

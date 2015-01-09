@@ -399,7 +399,6 @@ def _assert_find_shots(args, api_query, shotdata_new):
 
 def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 	"""Used by task page"""
-	import qshot.api.task as api_task
 	import qshot.api.find as api_find
 	import qshot.sql.base as base
 	import qshot.api.project as api_project

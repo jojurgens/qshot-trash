@@ -515,7 +515,7 @@ class MsToQshot(TaskList):
 
 	def save(self):
 		tm = time.time()
-		import qshot.api.task as api
+		import qshot.api.task as api_task
 		print 'GO_BABY_GO'
 		taskchanges = odict()
 		TASKS = []
@@ -544,7 +544,7 @@ class MsToQshot(TaskList):
 				changeset[key] = value
 			TASKS.append((entry['db_task'], changeset))
 		for task, changes in TASKS:
-			api.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+			api_task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
 
 		Task.commit()
 		return 'Updated %i values on %i tasks' \
