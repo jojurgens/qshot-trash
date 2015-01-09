@@ -884,7 +884,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
+def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
 	if standalone:
 		app = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
@@ -911,7 +911,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 	    ('attribute_name', 'str', False),
 	    ('old_value', 'str', True),
 	    ('new_value', 'str', True),
-	    ('projectname', 'str', True),
+	    #('projectname', 'str', True),
 	    ('description', 'str', False)
 	    ]:
 		columns.append({
@@ -924,17 +924,30 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 		})
 
 	import qshot.sql.helpers as sqh
-	data = sqh.execute("SELECT * FROM eventlog WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc"
-	                   % (entity_type, entity_id))
+	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
+	         "attribute_name, old_value, new_value, description FROM eventlog "
+	         "WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc") % (entity_type, entity_id)
+	data = sqh.execute(query)
 
-	grid = Controller(None,
+	mainWindow = parent.topLevelWidget()
+	histWindow = QtGui.QMainWindow(mainWindow)
+
+
+	grid = Controller(histWindow,
 		              lazy = False,
 		              name = 'qshot_eventlog',
 		              app_id = ['qshot', 'eventlog'],
 		              columnConfig = columns,
 		              data = data)
-	grid.VIEW.resize(900, 400)
-	grid.VIEW.show()
+	histWindow.setCentralWidget(grid.VIEW)
+
+	import weakref
+	ref = weakref.proxy(histWindow)
+	mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['task_history'].append(ref)
+
+	histWindow.resize(900, 400)
+	histWindow.setWindowTitle('Task History')
+	histWindow.show()
 
 	if standalone:
 		app.exec_()
