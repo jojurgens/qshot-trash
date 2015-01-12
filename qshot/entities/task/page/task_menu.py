@@ -488,7 +488,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 	def SHOW_HISTORY_FUCK_YEAH(self):
 		import qshot.gui.misc as misc
 		if self.first.sourcedata['entity_type']=='Task':
-			misc.SHOW_HISTORY_FUCK_YEAH('Task', self.first.sourcedata['id'])
+			misc.SHOW_HISTORY_FUCK_YEAH(self.parent(), 'Task', self.first.sourcedata['id'])
 		else:
 			step = self.columnConfig['step']
 			tasks = [t for t in self.first.sourcedata['tasks']\

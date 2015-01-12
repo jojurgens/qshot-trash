@@ -679,7 +679,8 @@ def _commit():
 if __name__=='__main__':
 
 	qshot.LoggedInUser.set_user('qclean(solan_set_master)'+qshot.__version__)
-	solan_set_master()
+	while 1:
+		note_set_links()
 	#set_solan_animator_dop()
 ##	#solan_klalal()
 ##	#solan_puppet_count()
