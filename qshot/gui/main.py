@@ -193,7 +193,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# in multiple places; should only use this (I guess). Only used by Qtake
 		# at this point
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {}
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
 
 		if load_entity:
 			# not in use (I think)
@@ -1030,7 +1030,7 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings['initial_project']
+		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
 		if prj and 'technique' not in prj:
 			if prj['code'] in ('solan','solan2','hakkebakke'):
 				prj['technique'] = 'Stop Motion'

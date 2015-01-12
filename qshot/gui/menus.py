@@ -263,8 +263,9 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__debug('')
 		import qshot.gui.misc as misc
 		misc.SHOW_HISTORY_FUCK_YEAH(
-			    self.first.sourcedata['entity_type'],
-			    self.first.sourcedata['id'])
+		    self.parent().topLevelWidget(),
+		    self.first.sourcedata['entity_type'],
+		    self.first.sourcedata['id'])
 
 
 	def setup_rv_actions(self):

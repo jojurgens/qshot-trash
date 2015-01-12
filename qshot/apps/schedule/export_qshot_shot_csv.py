@@ -122,12 +122,12 @@ def qshot_2_ms():
 				username = ''
 			shots = seqStepUsr_shots[key][user]
 
-			summed_status, all_statuses = _get_summed_status(shots, step)
+			summed_status, all_statuses, remaining = _get_summed_status(shots, step)
 			#bid_days = _get_summed_bid_days(shots, step)
 			if summed_status=='rdy':
 				summed_status, all_statuses = _get_summed_status(shots, step)
 			seconds = shots[0].sequence.seconds
-			lines.append('5003s-{seqname}_{step}\t{username}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
+			lines.append('5003s-{seqname}_{step}\t{username}\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
 		else:
 			# separate entries per assigned user
 			for usernames, shots in seqStepUsr_shots[key].items():
@@ -152,13 +152,13 @@ def qshot_2_ms():
 					username = resolve_user(usernames, USERS).name
 				else:
 					username = ''
-				summed_status, all_statuses = _get_summed_status(shots, step)
+				summed_status, all_statuses, remaining = _get_summed_status(shots, step)
 
 				# sum bid days
 				#bid_days = _get_summed_bid_days(shots, step)
 
 				seconds = shots[0].sequence.seconds#'%s-%s' % (STEPS[step].weight, step)
-				lines.append('5003s-{seqname}({shot_ranges})_{step}\t{username}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
+				lines.append('5003s-{seqname}({shot_ranges})_{step}\t{username}\t{remaining}\t{seqname}\t{seconds}\t{step_pretty}\t{summed_status}\t{all_statuses}'.format(**locals()))
 				#print line
 
 		# put this into YET another dict, in order to sort by step
@@ -172,7 +172,7 @@ def qshot_2_ms():
 		else:
 			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = '\n'.join(lines)
 
-	lines = ['Name\tResource_Names\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
+	lines = ['Name\tResource_Names\tRemaining\tSequence\tSeconds\tStep\tStatus\tAll_Statuses']
 	for seqname in sorted(seq_steps_sorted.keys()):
 		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
 			for num in sorted(seq_steps_sorted[seqname][step]):
@@ -195,12 +195,19 @@ def qshot_2_ms():
 
 def _get_summed_status(shots, step):
 	step_tasks = []
+	remaining = []
 	all_statuses = ''
 	for s in shots:
 		step_task = [t for t in s.tasks if t.step==step]
 		if step_task:
 			step_tasks.append(step_task[0].status)
+			remaining.append(step_task[0].remaining)
 	summed_status = list(set(step_tasks))
+	remaining = list(set(remaining))
+	if remaining and remaining[0]:
+		remaining = str(round(remaining[0], 1))
+	else:
+		remaining = ''
 	if not summed_status:
 		summed_status = 'n/a'
 	elif len(summed_status)==1:
@@ -210,10 +217,10 @@ def _get_summed_status(shots, step):
 		all_statuses = ' '.join(step_tasks)
 	if summed_status:
 		if summed_status == 'n/a':
-			return '', all_statuses
-		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses
+			return '', all_statuses, remaining
+		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses, remaining
 	else:
-		return '', all_statuses
+		return '', all_statuses, remaining
 
 
 

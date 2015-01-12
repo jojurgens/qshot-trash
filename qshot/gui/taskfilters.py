@@ -290,9 +290,9 @@ class OperatorButton(QtGui.QPushButton):
 	def setShit(self, force=False):
 		self.__debug('')
 		if self.isChecked():
-			self.setIcon(qicons2.icons.equal_not.QIcon)
+			self.setIcon(qicons2.view.equal_not.QIcon)
 		elif force:
-			self.setIcon(qicons2.icons.equal.QIcon)
+			self.setIcon(qicons2.view.equal.QIcon)
 		else:
 			self.setIcon(qicons2.gui.transparent.QIcon)
 
