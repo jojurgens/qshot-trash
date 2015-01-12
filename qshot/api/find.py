@@ -657,6 +657,7 @@ class QueryResult2(object):
 
 
 def _connect():
+	tm = time.time()
 	import database_config as db
 	import MySQLdb
 	import MySQLdb.cursors
@@ -667,22 +668,21 @@ def _connect():
                          db='qshot3',
                          cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
+	cursor.execute('SELECT 1')
+	print '----CONNECT',round(time.time()-tm, 3)
 	return cursor
-CURSOR = _connect()
+##	if not CURSOR and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+##		cursor.execute('SELECT 1')
+##		cursor.fetchall()
+##		timing['connect']	= time.time()-tm
+##		print 'CONNECT',timing['connect']
 
-def execute_query(querystring, timing=None):
+def execute_query(querystring, cursor=None, timing=None):
 	"""Execute a query using MySQLdb directly.
 	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
 	#print 'host', db.mysql_hostname
 
-	if CURSOR:
-		cursor = CURSOR
-	else:
-		cursor = _connect()
-	if not CURSOR and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-		cursor.execute('SHOW PROCESSLIST')
-		cursor.fetchall()
-		timing['connect']	= time.time()-tm
+	cursor = _connect()
 
 	tm = time.time()
 	cursor.execute(querystring)
