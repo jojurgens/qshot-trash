@@ -1546,13 +1546,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _add_toolMenuButton(self):
 		self.toolButton.setText('Tools')
-		self.toolButton.setStyleSheet('background-color:green')
-		#self.toolButton.setIcon(qicons.actions.config_dark.getQIcon())
-		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
-##		hiddenMenuParent = QtGui.QWidget()
-##		hiddenMenuParent.setObjectName('hiddenMenuParent')
-##		hiddenMenuParent.setStyleSheet('background-color:pink')
-##		self.verticalLayout.addWidget(hiddenMenuParent)
+		self.toolButton.setMaximumWidth(80)
 
 		self.toolMenu = misc.ConfigMenu(self._parent,
 		                                self._parent, self._parent._app_id)

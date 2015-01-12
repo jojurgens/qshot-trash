@@ -361,11 +361,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.owner = owner
 		self.report_window = None
 		self.setTearOffEnabled(self._tearOff)
-		self.setStyleSheet("""QMenu::tearoff{
-		background-color: #eaeaea;
-		color: black;
-		}""")
-
 		self.add_items()
 
 
