@@ -1,5 +1,5 @@
 2.3.6b
-2.3.6 b CRASH WHORE
+2.3.6 b deployed to all except Smunits
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
@@ -44,6 +44,14 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Stupid Christmas mp3 player
 * Solan Week Schedule: Compensate for Christmas vacation; first shooting week of
    2015 is 17. Moved logic from schedule.py to scedule_weeks.py
+* Qshot shottasks csv dump - include remaining day
+* Fixed instacrash when passing reference to page in page_selected signal
+* Submit renders with Nuke 9
+* Parent TaskHistory to MainWindow; index on EventLog.entity_id - add to model!
+* Removed Project.name from repr(); too many unicode problems
+* Cleaned Qtray/Qlaunch
+* Refactored ConfigMenu/scheduling stuff a little; moved to submenu
+* Nuke 9
 
 
 

@@ -1015,7 +1015,7 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings['initial_project']
+		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
 		if prj and 'technique' not in prj:
 			if prj['code'] in ('solan','solan2','hakkebakke'):
 				prj['technique'] = 'Stop Motion'
