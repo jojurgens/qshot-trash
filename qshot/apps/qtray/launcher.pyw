@@ -68,7 +68,11 @@ class QLaunch(_base):
 		        'Nuke 8':  [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
 		        'NukeX 8': [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
+		        'Nuke 9':  [qicons.logos.nuke8,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
+		        'NukeX 9': [qicons.logos.nuke8,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat']
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -155,7 +159,7 @@ class QLaunch(_base):
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8']:
+		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9', 'NukeX 9']:
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -228,8 +232,6 @@ class QLaunch(_base):
 			else:
 				self.gui.l_qshot2.setText(version)
 
-
-
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
@@ -261,11 +263,11 @@ class QLaunch(_base):
 
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
-		puke = {
-		    'Nuke 7':  [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
-		    'NukeX 7': [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
-		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
-		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
+		puke = self.config['nuke']
+##		    'Nuke 7':  [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
+##		    'NukeX 7': [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
+##		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
+##		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
 		os.startfile(puke[version][1])
 		if POPUPWIDGET:
 			self.hide()

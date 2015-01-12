@@ -78,12 +78,7 @@ from qshot import Path
 from qshot.programs.nuke.main import get_nuke_version
 import qshot.programs.nuke.hacks as nuke_hacks
 import qshot.programs.nuke as qnuke
-
 import qrender.submit.shared as shared
-try:
-	from qshot.solan.solan_projectpaths import SolanProjectPaths
-except:
-	print '1.6.5 > 2.0 silliness'
 
 
 #import qshot.loggers as loggers
@@ -131,7 +126,11 @@ def submit_from_nuke(nukefile='',
 ##		return
 
 	#nuke_exe   = qnuke.main.get_nuke_version()
-	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
+	if 'nuke8' in sys.executable.lower():
+		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
+	else:
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9.0v3/Nuke9.0.exe"
+
 	name       = get_jobname(name, nukefile)
 	jobtype    = renderconfig.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	framerange = get_framerange(start, end, UNITTEST)
