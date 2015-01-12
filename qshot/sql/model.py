@@ -842,7 +842,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 	def set_thumbnail(self, attachment=None):
-		import qshot.sql.maintenance as maint
+		#import qshot.sql.maintenance as maint
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -852,19 +852,23 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				attached = eval(attachment)[0][0]
 				if n._thumbnail != str(attached):
 					n._thumbnail = str(attached)
+					#print 'NOTE: thumb1'
 					return
 			except:
 				pass
 		elif n.tasks:
-			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
+			if n.tasks[0]._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
 				n._thumbnail = n.tasks[0]._thumbnail
+				#print 'NOTE: thumb2'
 				return
-		if n.shots:
+		elif n.shots:
 			if n._thumbnail != n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
+				#print 'NOTE: thumb3'
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
+				#print 'NOTE: thumb4'
 
 
 
