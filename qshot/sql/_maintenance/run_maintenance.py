@@ -45,7 +45,12 @@ if __name__=='__main__':
 
 	if 'note_set_thumbnail' in what or what==['all']:
 		#LOG.write('note_set_thumbnail')
-		maint.note_set_thumbnail(events=False)
+		projectname = what[1] if len(what)>1 else None
+		if projectname:
+			maint.note_set_thumbnail(projectname=projectname, events=False)
+		else:
+			maint.note_set_thumbnail(skip_projects=['solan2','knutsen'], events=False)
+
 
 	if 'cleanup_task_users' in what or what==['all']: # ok
 		#LOG.write('cleanup_task_users')

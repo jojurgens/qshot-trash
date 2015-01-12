@@ -50,6 +50,7 @@ for seq in seqs.records:
 
 """
 import time
+import datetime
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
@@ -288,22 +289,24 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
-FILTHY_FUCKERS = []
-SHOTS_2,TASKS_2,VERSIONS_2 = [],[],[]
-def task_set_thumbnail_shot(projectname='', skip_projects=None,
-                            commit=True, events=False, printt=False):
-	#qshot.sql.events.NO_EVENTS2 = not events
-
-# old style: only gets projects that have tasks
+def task_set_thumbnail_shot(projectname='',
+                            skip_projects=None,
+                            declarative=False,
+                            execute_raw_sql=True,
+                            commit=True,
+                            events=None,
+                            printt=False,
+                            return_records=False):
+##	qshot.sql.events.NO_EVENTS2 = not events
+	# old style: only gets projects that have tasks
 ##	projects_query, projects, project_ids = project_tasks_query(projectname)
 
 	# new style, just get specified or active minus skip_projects
 	project_ids = [x.id for x in get_projects(projectname, skip_projects)]
 
-
 	query_shot = api_find.fancyfind('Shot',
 	                                project_id=project_ids)
-	#print 'QUERY 2:\n%s\n\n' % sqh.format_query(shots._queryset.query)
+##	print 'QUERY 2:\n%s\n\n' % sqh.format_query(query_shot)
 	shots = query_shot.execute()
 
 	query_tasks = api_find.fancyfind('Task',
@@ -330,11 +333,14 @@ def task_set_thumbnail_shot(projectname='', skip_projects=None,
 		if v['shot']:
 			v['shot']['versions'].append(v)
 
-	SHOTS_2.extend(shots)
-	TASKS_2.extend(tasks)
-	VERSIONS_2.extend(versions)
-
 	# --------------------------------------------------------------------------
+
+	def eval_thumbstr(text):
+		if text:
+			thumb = eval(text)
+			for k, v in thumb.items():
+				if isinstance(v, Path):
+					v = str(v.normpath())
 
 	CHANGES = []
 	for shot in shots:
@@ -344,9 +350,6 @@ def task_set_thumbnail_shot(projectname='', skip_projects=None,
 		version_by_step = dict((v['step'], v) for v in shot['versions'] if v['master'])
 
 		for (task_id, step), task in tasks_by_step.items():
-			if task['id'] in [25707, 24851, 25057, 45704, 46682]:
-				FILTHY_FUCKERS.append(task)
-
 			if step=='block' and 'block' not in version_by_step\
 			   or step=='setup' and 'setup' not in version_by_step\
 			   or step=='layout' and 'layout' not in version_by_step:
@@ -354,22 +357,43 @@ def task_set_thumbnail_shot(projectname='', skip_projects=None,
 			if step=='vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
+			task_thumb = eval_thumbstr(task['_thumbnail'])
+
 			if step in version_by_step:
-				if task['_thumbnail'] != version_by_step[step]['_thumbnail']:
+				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
+				if task_thumb and version_thumb:
+					for k in task_thumb.keys():
+						if task_thumb[k] != version_thumb[k]:
+							print 'mismatch',task['code'], k
+
+				if version_thumb and task_thumb != version_thumb:
 					CHANGES.append({'id': task['id'],
 					                '__code': task['code'],
 					                '__projectname': task['projectname'],
+					                #'__hello': 'a',
 					                #'__record': task,
+					                #'_thumbnail_old': task['_thumbnail'],
 					                '_thumbnail': version_by_step[step]['_thumbnail']})
 					if printt:
 						print 'Set version thumbnail on', api_find.repr_(task)
+
 			elif shot['_thumbnail']:
-				if task['_thumbnail'] != shot['_thumbnail']:
+				shot_thumb = eval_thumbstr(shot['_thumbnail'])
+
+				if task_thumb and shot_thumb:
+					for k in task_thumb.keys():
+						if task_thumb[k] != shot_thumb[k]:
+							print 'mismatch',task['code'], k
+
+				if task_thumb != shot_thumb:
 					CHANGES.append({'id': task['id'],
 					                '__code': task['code'],
 					                '__projectname': task['projectname'],
 					                #'__record': task,
+					                #'__hello': 'b',
+					                #'_thumbnail_old': task['_thumbnail'],
 					                '_thumbnail': shot['_thumbnail']})
+					print '%s\n%s\n' % (task['_thumbnail'],shot['_thumbnail'])
 					if printt:
 						print 'Set shot thumbnail on', api_find.repr_(task)
 			elif printt:
@@ -379,34 +403,48 @@ def task_set_thumbnail_shot(projectname='', skip_projects=None,
 					print 'NO THUMBNAIL', 'unicode error'
 	print 'LEN CHANGES 2',len(CHANGES)
 
-	from qshot import Path
-	import pprint
-	f = Path(__file__).parent / 'task_set_thumbnail_shot.py'
-	f.write(pprint.pformat(CHANGES))
+##	from qshot import Path
+##	import pprint
+##	f = Path(__file__).parent / 'task_set_thumbnail_shot.py'
+##	f.write(pprint.pformat(CHANGES))
 
-	if commit:
-		update('Task', CHANGES, events=events)
+	if CHANGES and declarative or commit or execute_raw_sql:
+		update('Task', CHANGES, declarative=declarative,
+		       execute_raw_sql=execute_raw_sql,
+		       events=events, return_records=return_records)
 
 	return CHANGES
 
 
 
 #@timing
-def note_set_thumbnail(notes=None, projectname='', commit=True, events=False):
+def note_set_thumbnail(notes=None,
+                       projectname='',
+                       skip_projects=None,
+                       commit=True,
+                       events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
+	if isinstance(projectname, bool):
+		raise TypeError('bool')
 
-	#Note.attachment != None, Note.attachment != '',
+##	#Note.attachment != None, Note.attachment != '',
 	if notes:
 		if not isinstance(notes, (list, tuple)):
 			notes = [notes]
 		notes = api.resolve('Note', notes, precommit=False)
 	else:
-		Note = m.Note
-		notes = Note.find(m.not_(Note.projectname.in_(SKIP_PROJECTS)),
-		                  joinedload=['tasks','assets','shots'],
-		                  precommit=False)
+		project_ids = [x.id for x in get_projects(projectname, skip_projects)]
+		notes = api_find.fancyfind('Note',
+		                           #m.Note.projectname=='big_buck_bunny',
+				                   m.Note.project_id.in_(project_ids),
+		                           joinedload=['tasks','assets','shots'])
+	tm = time.time()
+	tm
+	note_records = notes.records
+	print 'note_set_thumbnail', round(time.time()-tm, 3)
+	#return
 	att = []
-	for n in notes:
+	for n in note_records:
 		n.set_thumbnail()
 
 	if commit:
@@ -791,50 +829,122 @@ def __find_dupe_tasks():
 def _commit():
 	m.Project.commit()
 
-def update(entity_type, changes, commit=True, events=True, return_records=False):
+def update(entity_type, changes,
+           commit=None,
+           declarative=True,
+           execute_raw_sql = False,
+           events=None,
+           return_records=False):
+	if declarative and execute_raw_sql:
+		raise ValueError('declarative and execute_raw_sql cannot both be True')
+	if not declarative and not execute_raw_sql:
+		raise ValueError('declarative and execute_raw_sql cannot both be False')
+	# etc
+
+	if not declarative:
+		if commit or events:
+			raise ValueError('commit and events cannot be used when declarative is False')
+		if events:
+			raise ValueError('commit')
+
 	result = {'columns': [], 'changed': {}, 'unchanged': [], 'records': None}
 	if not changes:
 		return result
+
 	table = m.TABLES[entity_type]
+	columns = table.columns().keys()
 
-	ids = sorted(set([c['id'] for c in changes]))
-	query = api_find.fancyfind(entity_type, id=ids)
-	entities_by_id = dict((t.id,t) for t in query.records)
-	result = {'records': None, 'columns': [], 'changed': {}, 'unchanged': []}
+	if declarative:
+		entities_by_id = _update_declarative(changes, entity_type, columns, result, commit, events)
+	elif execute_raw_sql:
+		_update_raw(changes, columns, table, commit)
 
-	#columns = table.columns().keys()
+##	else:
+##		for change in changes:
+##			for k, value in change.items():
+##				if k == 'id' or k.startswith('__'):# not in columns:
+##					continue
+##				if k in columns:
+##					update = table.__table__.update()\
+##				        .where(table.id==change['id'])\
+##				        .values({'_thumbnail': 'asdasd'})#k: value,
+##						#.values(_thumbnail='asssdd23d')#k: value,
+##						#.values({'_thumbnail': 'asdasd'})#k: value,
+##					print update
+##				else:
+##					print 'Not a column:', k
+
+
+	if return_records:
+		if declarative:
+			result['records'] = entities_by_id.values()
+		else:
+			ids = list(set([x['id'] for x in changes]))
+			result['records'] = api_find.fancyfind(entity_type, id=ids).records
+			print [r._thumbnail for r in result['records']]
+	return result
+
+def _update_raw(changes, columns, table, commit):
+	statements = []
 	for change in changes:
 		for k, value in change.items():
 			if k == 'id' or k.startswith('__'):# not in columns:
 				continue
-			if getattr(table, k):
-				entity = entities_by_id[change['id']]
-				value_orig = getattr(entity, k)
-				if value_orig != value:
-					print '%s\n%s\n%s\n' % (entity.code, value_orig, value)
-					ID = (entity.projectname, entity.link_type, entity.code)
-					setattr(entity, k, value)
-					#result['records'].append(entity)
-					result['columns'].append([entity.id, k, value_orig, value, ID])
-					result['changed'].setdefault(entity.id, {})
-					result['changed'][entity.id][k] = [value_orig, value, ID]
+			if k in columns:
+				statement = ('UPDATE {tablename} SET '
+			                 '{column}="{value}" '
+			                 'WHERE id={id};').format(tablename=table.__tablename__,
+			                                          column=k, value=value,
+			                                          id=change['id'])
+			statements.append(statement)
+	print '\n'.join(statements)
+	if commit:
+		sqh.execute('\n'.join(statements))
+
+def _update_declarative(changes, entity_type, columns, result, commit, events):
+	ids = sorted(set([c['id'] for c in changes]))
+	query = api_find.fancyfind(entity_type, id=ids)
+	entities_by_id = dict((t.id,t) for t in query.records)
+
+	for change in changes:
+		for k, value in change.items():
+			if k == 'id' or k.startswith('__'):# not in columns:
+				continue
+			if k in columns:
+				print '%s\n%s\n%s\n' % (entity.code, value_orig, value)
+				ID = (entity.projectname, entity.link_type, entity.code)
+				setattr(entity, k, value)
+				#result['records'].append(entity)
+				result['columns'].append([entity.id, k, value_orig, value, ID])
+				result['changed'].setdefault(entity.id, {})
+				result['changed'][entity.id][k] = [value_orig, value, ID]
 			else:
 				result['unchanged'].append([entity.id, k, value_orig, ID])
-
-	if return_records:
-		result['records'] = entities_by_id.values()
 
 	if commit:
 		current_events_setting = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not events
 		_commit()
 		qshot.sql.events.NO_EVENTS2 = current_events_setting
-	return result
+	return entities_by_id
 
+
+##
+##for change in changes:
+##	table.__table__.update().where(table.id==change['id'])\
+##	    .values(_thumbnail = 'asdasdasd')#k: value,
+##result['records'] = api_find.fancyfind(entity_type, id=ids).records
+##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	changes = task_set_thumbnail_shot('solan2')
-	update('Task', changes)
+	#note_set_thumbnail(projectname='solan2')
+	#note_set_thumbnail(projectname='knutsen')
+	note_set_thumbnail(skip_projects=['knutsen','solan2'])
+
+##	changes = task_set_thumbnail_shot('solan2',
+##		                              return_records=True,
+##		                              execute_raw_sql=True)
+	#update('Task', changes)
 
 ##	note_set_links(projectname='solan2', print_=False)
 ##	note_set_links(projectname='knutsen', print_=False)
