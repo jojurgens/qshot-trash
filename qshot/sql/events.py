@@ -20,24 +20,28 @@ joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 
 Actually, then we don't need description at all
 
 Nah, less work to search, and readable directly in database.
-Deal with it later when we have a million events
+Deal with it later when we have a million events.
+2015-01-12 - Now we do. Sti8ll haven't dealt with it
 """
 
 """
-SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
-SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
-SELECT * FROM eventlog WHERE description LIKE "%on Media%";
+DELETE FROM EventLog WHERE attribute_name='_thumbnail';
+DELETE FROM EventLog WHERE attribute_name='_metadata';
+DELETE FROM EventLog WHERE attribute_name='projectname';
+DELETE FROM EventLog WHERE attribute_name='_path_meta';
+DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
+/*
+audio_offset
+length_real
+*/
+SELECT entity_type, COUNT(attribute_name), attribute_name FROM EventLog GROUP BY entity_type, attribute_name ORDER BY entity_type, COUNT(attribute_name) DESC
+
 """
 
 # SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
 
 
-import os
+import os, time
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
 import qshot
@@ -47,11 +51,13 @@ from qshot.sql.base import DeclarativeBase, RequiredFieldMissing
 NO_EVENTS2 = False
 PRINT_EVENTS = False
 COUNT_NOTES = False
-
+RAW = False
 
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
 	_SESSION = None
+	if RAW:
+		_ENTITIES = []
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user       = sq.Column(sq.String(128), nullable=True)
@@ -71,6 +77,33 @@ class EventLog(DeclarativeBase):
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	from_shotgun   = sq.Column(sq.Boolean)
 
+	def __init__(self, *args, **kwargs):
+		super(EventLog, self).__init__(*args, **kwargs)
+
+	def add_to_session(self):
+		if RAW:
+			self._ENTITIES.append(self)
+		else:
+			self.session.add(self)
+
+	@classmethod
+	def commit(cls):
+		if not RAW:
+			tm = time.time()
+			cls._SESSION.commit()
+			print 'EVENTLOG COMMIT', round(time.time()-tm, 3)
+		else:
+			entries = []
+			for x in cls._ENTITIES:
+				data = x.__dict__.copy()
+				for k in data.keys():
+					if k not in cls.columns():
+						data.pop(k)
+				entries.append(data)
+			tm = time.time()
+			inserts = cls.__table__.insert(entries)
+			cls._SESSION._ENGINE.execute(inserts)
+			print 'EVENTLOG INSERT', round(time.time()-tm, 3)
 
 	# ---------------------------------------------
 	#@ classproperty
@@ -93,6 +126,13 @@ class EventLog(DeclarativeBase):
 			return self.fget.__get__(None, owner)()
 
 	session = _ClassProperty(_get_session,None)
+
+
+	@classmethod
+	def columns(class_):
+		from sqlalchemy.orm import class_mapper
+		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
+		return columns
 
 	# ---------------------------------------------
 
@@ -344,7 +384,7 @@ def after_commit(session):
 		if hasattr(entity, 'projectname'):
 			event.projectname = entity.projectname
 
-		#EventLog.session.add(event)
+		#EventLog.add_to_session_NO_NOT_REALLY(event)
 
 	for event in pending_events['update']:
 		entity = event.ENTITY
@@ -395,13 +435,13 @@ def after_commit(session):
 			event.projectname = event.ENTITY.projectname
 			event.project_id = event.ENTITY.project_id
 
-		#EventLog.session.add(event)
+		#EventLog.add_to_session_NO_NOT_REALLY(event)
 
 	#events['previous_commits'] = {'update': events['update'],
 	#	                          'create': events['create']}
 	#events['update'] = {}
 	#events['create'] = []
-	EventLog.session.commit()
+	EventLog.commit()
 
 
 ##def eventlog_entry(entity, attribute_name, event_type, old_value,  new_value, meta=None):
@@ -474,7 +514,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 
 	event =  EventLog(**args)
 	event.ENTITY = entity
-	EventLog.session.add(event)
+	event.add_to_session()
 
 	return event
 
@@ -615,10 +655,8 @@ class ChildrenAttributeExtension(AttributeExtension):
 			hello.append(7)
 		"""
 
-		EventLog.session.add_all([event1, event2])
-
-		#EventLog.session.EVENTS['update'][description1] = (child, event1)
-		#EventLog.session.EVENTS['update'][description2] = (child, event2)
+		event1.add_to_session()
+		event2.add_to_session()
 
 		return child
 
@@ -722,7 +760,8 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 ##		event2.CHILD_ENTITY = child
 ##		event2.hello = '2r21d'
 
-		EventLog.session.add_all([event1, event2])
+		event1.add_to_session()
+		event2.add_to_session()
 		return child
 
 def set_count_notes(target):
