@@ -607,6 +607,12 @@ class Controller(QtCore.QObject):
 			self._grouping = grouping
 		return self._grouping
 
+	def groupColumns(self):
+		if self.grouping():
+			return self.grouping()['columns']
+		else:
+			return []
+
 
 	def doGroupingShit(self):
 		"""BUG: data is set in different ways when doing initial construction and
