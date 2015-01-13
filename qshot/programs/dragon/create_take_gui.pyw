@@ -363,8 +363,7 @@ class CreateTakeGui(window2.MainWindow):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
 		   and event.key() == Qt.Key_Enter\
-		   and ('qshot-dev' in __file__\
-		        or 'q666.6' in takename):
+		   and ('qshot-dev' in __file__ or 'q666.6' in takename):
 				self.shoot()
 		elif event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_W:
@@ -411,14 +410,10 @@ class CreateTakeGui(window2.MainWindow):
 			           showCancel=False)
 			return
 
-		for i in range(self.form.gui.shoot_frames_spinBox.value()):
-			self.form.click.play()
-			shoot_test_frame(paths)
+		self.form.click.play()
+		shoot_test_frame(paths)
 
 		# auto refresh qshot's take data
-		if self.form.gui.shoot_frames_refreshCheckBox.isChecked():
-			self.form.scan_scene()
-			self.take_saved.emit(self.form.current_take)
 
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
@@ -684,7 +679,7 @@ class Form(QtCore.QObject, details._FormBase):
 		    self._on_localshoot_button_clicked) # 1.0.3
 
 		#if DEMO:
-		if 'qshot-dev' in __file__:
+		if 'qshot-dev' in __file__ or 'q666.6' in self.DADDY.args['shotname']:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
 			self.gui.button_shoot.clicked[bool].connect(
