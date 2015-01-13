@@ -259,10 +259,10 @@ def get_projects(projectname='', skip_projects=None):
 		projects = m.Project.find(m.Project.code==projectname)
 	elif skip_projects:
 		projects = m.Project.find(m.Project.status == 'Active',
-		                                 m.Project.code.notin_(skip_projects))
+		                          m.Project.code.notin_(skip_projects))
 	else:
 		projects = m.Project.find(m.Project.status == 'Active') #uc
-	return projects
+	return projects # [p.code for p in projects]
 
 ####
 
@@ -538,9 +538,10 @@ def note_set_links(projectname='', skip_projects=None,
 	    m.Note.project_id.in_([p.id for p in projects]),
 	    joinedload=['tasks','shots','assets'])
 
-	print 'GIGA QUERY - %i notes, %s sec - projects: %s' \
-	      % (len(notes), round(time.time()-tm, 3),
-	         ' '.join([p.code for p in projects]))
+	if projectname:
+		print 'GIGA QUERY - %i notes, %s sec - projects: %s' \
+		      % (len(notes), round(time.time()-tm, 3),
+		         ' '.join([p.code for p in projects]))
 
 	# find notes that are missing links
 	no_entity,no_tasks,no_project = [], [], []

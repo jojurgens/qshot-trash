@@ -20,8 +20,9 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_port = 3307
 	mysql_test_database = False
 	print 'QVISTEN USER'
-elif os.getenv('USER', os.getenv('USERNAME'))=='jXo' \
-     and socket.gethostname().lower()=='stasjon70':
+elif os.getenv('USER', os.getenv('USERNAME'))=='jo' \
+     and socket.gethostname().lower()=='stasjon70'\
+	 and 'stable' not in __file__:
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'
 	mysql_password = 'a'

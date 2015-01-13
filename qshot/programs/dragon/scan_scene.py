@@ -28,6 +28,7 @@ import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
+IS_DEV = 'qshot-dev' in __file__ #or 'qshot-stable' in __file__
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
@@ -105,8 +106,8 @@ def scan_takedir(takedata,
 	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
-	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
-	# inside Dragon with virtual, held and hidden frames
+	# Get files on disk. This gives us the *real* number of frames on disk, not
+	# the number inside Dragon with virtual, held and hidden frames
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
 	if exposure_dir.exists():
@@ -123,13 +124,12 @@ def scan_takedir(takedata,
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
 		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
-		refresh_thumbnail = len(files_fullres) > 1
+		refresh_thumbnail = len(files_fullres) > 1 # huh, only thumbnail after shooting more than one frame? 2015-01-13
 	if 'length_xsheet' not in DATA:
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
 
-##	if housekeeping:
 ##		return
 
 	# Real length of take, ie number of jpg frames.
@@ -139,23 +139,34 @@ def scan_takedir(takedata,
 
 	# Auto set status if it hasn't been set already
 	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
+		# set to In Progress if any frames have been shot, else Ready to Start
 		status = ['rdy','ip'][DATA['length_real'] > 0]
+
 		# this ALWAYS commits!
-		if 'qshot-dev' in __file__:
+		if IS_DEV:
 			take_commands.set_take_status(TAKE, status, shot=shot)
 		else:
 			try:
 				take_commands.set_take_status(TAKE, status, shot=shot)
-			except:
+			except Exception as err:
+				print 'ERROR: set_take_status failed'
+				print repr(err)
 				DATA['status'] = status
-		try:
-			# set shoot week if shooting has started for real
+
+		# set shoot week if shooting has started for real
+		def set_shoot_week():
 			if shot.shoot_week in (0,666,None)\
 			   and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
 				import qshot.programs.dragon.schedule_weeks as weeks
 				shot.shoot_week = weeks.CURRENT_WEEK
-		except:
-			pass
+		if IS_DEV:
+			set_shoot_week()
+		else:
+			try:
+				set_shoot_week()
+			except Exception as err:
+				print 'ERROR: set_shoot_week failed'
+				print repr(err)
 
 	_log_dict(2, DATA, vrb)
 

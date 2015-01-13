@@ -43,15 +43,6 @@ if __name__=='__main__':
 		#LOG.write('task_set_thumbnail_shot')
 		maint.task_set_thumbnail_shot(events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 
-	if 'note_set_thumbnail' in what or what==['all']:
-		#LOG.write('note_set_thumbnail')
-		projectname = what[1] if len(what)>1 else None
-		if projectname:
-			maint.note_set_thumbnail(projectname=projectname, events=False)
-		else:
-			maint.note_set_thumbnail(skip_projects=['solan2','knutsen'], events=False)
-
-
 	if 'cleanup_task_users' in what or what==['all']: # ok
 		#LOG.write('cleanup_task_users')
 		maint.cleanup_task_users(events=True)
@@ -73,20 +64,9 @@ if __name__=='__main__':
 		#LOG.write('update_sequence_summaries: '+projectname)
 		maint.update_sequence_summaries(projectname, events=True)
 
-	if 'note_set_links' in what or what==['all']:
-		#LOG.write('note_set_links')
-		maint.note_set_links(events=True)
-
 	if 'cleanup_files' in what or what==['all']:
 		#LOG.write('cleanup_files')
 		maint.cleanup_files('knutsen', events=True)
-
-	if 'set_seq_tasks' in what:# or what==['all']:
-		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
-		print 'Imported module',set_seq_tasks
-		projectname = what[1]
-		#LOG.write('set_seq_tasks: '+projectname)
-		set_seq_tasks.run(projectname)
 
 	if 'set_solan_animator_dop' in what or what==['all']:
 		#LOG.write('set_solan_animator_dop')
@@ -104,6 +84,34 @@ if __name__=='__main__':
 
 	if 'solan_set_master' in what or what==['all']:
 		maint.solan_set_master()
+
+
+	# one project at a time motafuckas
+	if 'note_set_thumbnail' in what:# or what==['all']:
+		#LOG.write('note_set_thumbnail')
+		projectname = what[1] if len(what)>1 else None
+		if projectname:
+			maint.note_set_thumbnail(projectname=projectname, events=False)
+		else:
+			maint.note_set_thumbnail(skip_projects=['solan2','knutsen'], events=False)
+
+	if 'note_set_links' in what or what==['all']:
+		#LOG.write('note_set_links')
+		projectname = what[1] if len(what)>1 else None
+		if projectname:
+			maint.note_set_links(projectname=projectname, events=False)
+		else:
+			maint.note_set_links(skip_projects=['solan2','knutsen'], events=False)
+
+	if 'set_seq_tasks' in what:# or what==['all']:
+		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
+		print 'Imported module',set_seq_tasks
+		projectname = what[1]
+		#LOG.write('set_seq_tasks: '+projectname)
+		set_seq_tasks.run(projectname)
+
+
+
 
 	if what!=['all']:
 		LOG.write(' - %s' % round(time.time()-TM, 3), append=True)
