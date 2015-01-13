@@ -24,6 +24,30 @@ LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
 ##	#LOG.write('\n%s - %s' % dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
 ##	return time.time()
 
+COMMANDS = [
+    'task_set_thumbnail_asset',
+    'task_set_thumbnail_shot',
+    'cleanup_task_users',
+    'cleanup_projectname',
+    'task_set_note_count',
+    'solan_puppet_count',
+    'update_sequence_summaries knutsen',
+    'update_sequence_summaries solan2',
+    'cleanup_files',
+    'set_solan_animator_dop',
+    'set_shoot_dates',
+    'set_main_take',
+    'solan_set_master',
+    'note_set_thumbnail',
+    'note_set_thumbnail knutsen',
+    'note_set_thumbnail solan2',
+    'note_set_links',
+    'note_set_links knutsen',
+    'note_set_links solan2',
+    'set_seq_tasks knutsen',
+    'set_seq_tasks solan2']
+
+
 
 if __name__=='__main__':
 	tm = None
@@ -108,7 +132,7 @@ if __name__=='__main__':
 		print 'Imported module',set_seq_tasks
 		projectname = what[1]
 		#LOG.write('set_seq_tasks: '+projectname)
-		set_seq_tasks.run(projectname)
+		set_seq_tasks.run(projectname, print_=False)
 
 
 
