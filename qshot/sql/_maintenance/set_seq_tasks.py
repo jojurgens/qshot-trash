@@ -47,7 +47,7 @@ def find_tasks(projectname, seqname=None):
 
 
 CHANGES = {}
-def do_the_shit(TASKS, commit=False):
+def do_the_shit(TASKS, commit=False, print_=False):
 	import qshot.lib.prettytable as pretty
 	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	for seqtasks_all in TASKS.values():
@@ -87,7 +87,8 @@ def do_the_shit(TASKS, commit=False):
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
-	print(table)
+	if print_:
+		print(table)
 
 	if commit:
 		Sequence.commit()
@@ -234,7 +235,7 @@ def _get_usernames(stepdata):
 	return usernames
 
 
-def run(projectname, seqname=None):
+def run(projectname, seqname=None, print_=True):
 	import time
 	tm = time.time()
 	TASKS = find_tasks(projectname, seqname)

@@ -50,6 +50,7 @@ COMMANDS = [
 
 
 if __name__=='__main__':
+	print sys.argv
 	tm = None
 	what = sys.argv[1:]
 	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])

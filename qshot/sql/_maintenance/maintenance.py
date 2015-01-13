@@ -10,7 +10,6 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-
 """
 from qshot import Path
 import datetime
@@ -82,7 +81,7 @@ def timing(func):
 	return wrapper
 
 @timing
-def cleanup_task_users(commit=True, events=False):
+def cleanup_task_users(commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	tm = time.time()
 	tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
@@ -93,6 +92,10 @@ def cleanup_task_users(commit=True, events=False):
 	users = m.User.find(precommit=False)
 	users = dict((usr.shortname, usr) for usr in users)
 
+	def prent(x):
+		if print_:
+			print x
+
 	changed = []
 	errors = []
 	for t in tasks:
@@ -102,10 +105,11 @@ def cleanup_task_users(commit=True, events=False):
 					continue
 				if t.usernames and ',' not in t.usernames:
 					if t.usernames not in users:
-						print 'UNKNOWN username', t.projectname, t.usernames
+						prent('UNKNOWN username: %s %s' % (t.projectname, t.usernames))
 						errors.append(t)
 					else:
-						print 'MISMATCH', t.projectname, t.usernames, users.get(t.usernames).shortname, '- was', t.users
+						prent('MISMATCH: %s %s %s - was %s'\
+						      % (t.projectname, t.usernames, users.get(t.usernames).shortname, t.users))
 						user_records = users.get(t.usernames)
 						if user_records:
 							t.users = [user_records]
@@ -113,15 +117,15 @@ def cleanup_task_users(commit=True, events=False):
 							t.users = []
 						changed.append(t)
 				else:
-					print 'ERROR', t.projectname,  t, t.users
+					prent('ERROR: %s %s %s' % (t.projectname,  t, t.users))
 					errors.append(t)
 		elif t.usernames:
 			if 'Day' in t.usernames or t.step=='shoot':
 				continue
 			try:
-				print 'ORPHAN', t, t.usernames, users.get(t.usernames).shortname, '- was', t.users
+				prent('ORPHAN %s %s %s - was %s' % (t, t.usernames, users.get(t.usernames).shortname, t.users))
 			except:
-				print 'ORPHAN', repr(t)
+				prent('ORPHAN: %s' % repr(t))
 
 			user_records = users.get(t.usernames)
 			if user_records:
@@ -523,7 +527,7 @@ def cleanup_files(projectname, commit=True, events=False):
 
 @timing
 def note_set_links(projectname='', skip_projects=None,
-                   commit=True, events=False, print_=True):
+                   commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 ##	event_id = sqh.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
 ##	                       as_dict=False)
@@ -748,7 +752,7 @@ def solan_puppet_count():
 	print sqh.execute(';\n'.join(no_pupp_for_you))
 	print 'done puppy'
 
-def set_solan_animator_dop():
+def set_solan_animator_dop(print_=False):
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
 	import qshot.api.find as api_find
@@ -781,7 +785,8 @@ def set_solan_animator_dop():
 			shot.sched_dop  = animtakes[0].lighting_camera
 			if shoot_task:
 				shoot_task[0].usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
-			print shoot_task[0], shoot_task[0].usernames
+			if print_:
+				print shoot_task[0], shoot_task[0].usernames
 	_commit()
 
 
