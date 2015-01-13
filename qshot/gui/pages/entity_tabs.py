@@ -72,7 +72,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self.setDocumentMode(False)
 		self.setMouseTracking(True)
 		#self.setContentsMargins(40,0,0,0)
-		
+
 	def setDisabled(self, state):
 		#super(TearOffableTabWidget, self).setDisabled(state)
 		for code, widget in self.tabs.items():
@@ -213,7 +213,8 @@ class EntityTabWidget(TearOffableTabWidget):
 		ADD_TAB = self.addTab
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take', 'Assetfile'):
+		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
+		                 'Assetfile', 'Movie'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
@@ -235,10 +236,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['Asset'].setToolTip('LinkedAssetsTab')
 
 		# Version
-		if page_type in ('Shot', 'Task', 'Take'):
-			#if page_type=='Shot' and SOLAN:
-			#	pass
-			#else:
+		if page_type in ('Shot', 'Task', 'Take', 'Movie'):
 			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Version'],
 			        qicons.shotgun.Version.getQIcon(),
@@ -298,15 +296,12 @@ class EntityTabWidget(TearOffableTabWidget):
 				if 'qshot-dev' in __file__:
 					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Shots_Tab')
 
-
 		# LinkedTasks
-		if page_type in ('Assetfile', 'Task'):
+		elif page_type in ('Asset','Shot', 'Take', 'Version', 'Movie',
+		                   'Assetfile', 'Task'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
-
-		elif page_type in ('Asset','Shot'):
-			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
+			label = ['Tasks','Related Tasks'][page_type in ('Assetfile', 'Task')]
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), label)
 
 		# ShotCards
 		if page_type == 'Shot'\
@@ -320,7 +315,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
-
 
 
 		# Shot > Take/Shotcards
@@ -412,6 +406,11 @@ class EntityTabWidget(TearOffableTabWidget):
 			_HELLO = 7
 			self._load_exploretab(page_type, data)
 
+		elif tab_name == 'Explore' and page_type == 'Movie':
+			_HELLO = 7.5
+			self._load_exploretab(page_type, data)
+
+# silly Shot/Explore happens way below
 # Project > Explore/Users/FileSizes
 		elif page_type=='Project':
 			if tab_name=='ProjectUsers':
@@ -669,6 +668,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				if steps:
 					filters['conditions']['conditions'].append(
 					    ['step', 'is', [x['code'] for x in steps]])
+		elif data[0]['entity_type']=='Movie':
+			shot_ids = list(set([d['shot_id'] for d in data]))
+			filters = {'conditions': {
+			    'conditions': [['shot_id', 'is', shot_ids]],
+			    'operator': 'and'}}
+
+			self.setGrouping('shotname', shot_ids)
+
 		else:
 			filters = {'conditions': {
 			    'conditions': [['take_id', 'is', [d['id'] for d in data]]],
@@ -677,6 +684,15 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
+	def setGrouping(self, colName, parentEntityIds):
+		cont = self.content.GRID.CONTROLLER
+		groupColumns = cont.groupColumns()
+
+		if not groupColumns and len(parentEntityIds)>1:
+			cont.setGroupingNEW(colName)
+		elif len(parentEntityIds)==1 \
+	         and (groupColumns==[colName]):
+				cont.setGroupingNEW("turnOffMotherFucker")
 
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
@@ -929,6 +945,14 @@ class LinkedTasksTab(EntityTab):
 				result = fancyfind('Task', Task.asset_id.in_(asset_ids))
 			elif shot_ids:
 				result = fancyfind('Task', Task.shot_id.in_(shot_ids))
+
+		elif page_type=='Movie':
+			shot_ids = set([x['shot_id'] for x in data])
+			result = fancyfind('Task', Task.shot_id.in_(shot_ids))
+
+		elif page_type=='Version':
+			shot_ids = set([x['shot_id'] for x in data])
+			result = fancyfind('Task', Task.shot_id.in_(shot_ids))
 
 		result.limit(666)
 
