@@ -148,6 +148,16 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
+
+		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
+		self.addMenu(self.copyMenu)
+		self.copyMenu.setTitle('Copy')
+
+		self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
+		self.addMenu(self.selectionMenu)
+		self.selectionMenu.setTitle('Selection')
+
+
 	def add_items(self):
 		self.__debug('')
 		data = self.first.sourcedata
@@ -479,3 +489,168 @@ class ViewContextMenu(QtGui.QMenu):
 	def _emit_signal(self, what, signal, *args):
 		self.__signal('GridContextMenu emit '+what)
 		signal.emit(*args)
+
+
+class SelectionMenu(QtGui.QMenu):
+	def __init__(self, parent, config_page):
+		super(SelectionMenu, self).__init__(parent)
+		self.config_page = config_page
+		self.page_type = self.parent().first['sourcedata']['entity_type']
+
+		makeAction(self, 'Show Selected Only', self.showSelectedOnly)
+		makeAction(self, 'Hide Selected')
+		makeAction(self, 'Select All')
+		makeAction(self, 'Select Opposite')
+		self.addSeparator()
+		makeAction(self, 'Save Selection...')
+
+		men = QtGui.QMenu(self)
+		men.setTitle('Saved Selections...')
+		self.addMenu(men)
+
+	def parentPage(self):
+		# hacky
+		return self.parent().parent().CONTROLLER.parent()
+
+	def getData(self):
+		if self.useSelectedRows:
+			return [x.sourcedata for x in self.parent().selected]
+		else:
+			return [it._sourceData_ for it in self.parent().parent().getItems()]
+
+	def showSelectedOnly(self, *x):
+		shot_ids =  [s.sourcedata['id'] for s in self.parent().selected]
+		sidebar = self.parentPage().daddy.sidebar
+		sidebar.custom_search_checkbox.setVisible(True)
+		sidebar.custom_search.setVisible(False)
+		sidebar.custom_search.setText('id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.custom_search.show()
+		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.accordion_widget.setEnabled(False)
+		sidebar._emit_filters_changed()
+
+
+class CopyMenu(QtGui.QMenu):
+	useSelectedRows = True
+	def __init__(self, parent, config_page):
+		super(CopyMenu, self).__init__(parent)
+		self.config_page = config_page
+		self.page_type = self.parent().first['sourcedata']['entity_type']
+
+		makeAction(self, 'Copy %s Names' % self.page_type, self.copyNames)
+		makeAction(self, 'Copy Visible Columns', lambda *x: self.copyColumns(visibleOnly=True))
+		makeAction(self, 'Copy All Columns', lambda *x: self.copyColumns(visibleOnly=False))
+		self.addSeparator()
+		makeAction(self, 'Copy SQL Command', self.copySqlCommand)
+		self.addSeparator()
+
+		self.copyOptions = {}
+		a1 = makeAction(self, 'Use Selected Rows',
+		                lambda *x: self.setUseSelectedRows(True),
+		                checkable=True, checked=self.useSelectedRows)
+		a2 = makeAction(self, 'Use All Rows',
+		                lambda *x: self.setUseSelectedRows(False),
+		                checkable=True, checked=not self.useSelectedRows)
+		self.copyOptions = QtGui.QActionGroup(self, exclusive=True)
+		self.copyOptions.addAction(a1)
+		self.copyOptions.addAction(a2)
+
+	def setClipBoard(self, text):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+
+	def setUseSelectedRows(self, state):
+		self.__class__.useSelectedRows = state
+
+	def getData(self):
+		if self.useSelectedRows:
+			return [x.sourcedata for x in self.parent().selected]
+		else:
+			return [it._sourceData_ for it in self.parent().parent().getItems()]
+
+	def copyNames(self, t):
+		codes = [x['code'] for x in self.getData()]
+		self.setClipBoard('\n'.join(codes))
+		self.showPopupMessage(' You can now paste the names wherever. ')
+
+	def copyColumns(self, visibleOnly):
+		view = self.parent().parent()
+		columnList = view.columns()
+		if visibleOnly:
+			columnConfigs = columnList.getVisible()
+		else:
+			columnConfigs = columnList.getColumns(hidden=True)
+
+##		for c in columnConfigs:
+##			print c.datatype.ljust(10), c.niceName.ljust(10), c.code
+		columns = []
+		for c in columnConfigs:
+			if c.datatype in ('filmstrip','task')\
+			   or c.code in ('version_latest',):
+				continue
+			else:
+				columns.append(c)
+		headers = [c.niceName for c in columns]
+		codes = [c.code for c in columns]
+		rows = []
+
+		for row in self.getData():
+			data = []
+			for c in codes:
+				if c not in row:
+					value = '?'
+				else:
+					value = row[c]
+					if value is None:
+						value = '""'
+					elif value is True:
+						value = '"yes"'
+					elif value is False:
+						value = '"no"'
+					elif isinstance(value, basestring):
+						value = value.replace('"',r'\"')
+						value = '"'+value.decode('latin1')+'"'#.encode('utf8')
+						#value = unicode(value, 'utf8', "strict")
+					else:
+						value = '"%s"' % value
+				data.append(value)
+			rows.append(data)
+
+##		import qshot.lib.prettytable
+##		table = qshot.lib.prettytable.PrettyTable(headers)
+##		for row in rows:
+##			table.add_row(row)
+
+		text = ['\t'.join(headers)]
+		for row in rows:
+			text.extend(['\t'.join(row) for row in rows])
+		text = '\n'.join(text)
+		self.setClipBoard(text)
+##		print table
+		f = Path(__file__).parent / 'kuk.txt'
+		Path.write
+		f.write(text, 'latin1')
+
+
+		#columns = [c for c in columnList.getVisibleColumns()]
+		#self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
+
+	def copySqlCommand(self, *x):
+		ids = [x['id'] for x in self.getData()]
+		if len(ids)==1:
+			where = 'id=%i' % ids[0]
+		else:
+			where = 'id IN (%s)' % ', '.join(map(str, ids))
+
+		statement = 'SELECT * FROM %s WHERE %s ORDER BY code' % (self.page_type, where)
+		print statement
+		self.setClipBoard(statement)
+		self.showPopupMessage(' Copied Sql command - paste it wherever. ')
+
+
+	def showPopupMessage(self, message):
+		view = self.parent().parent()
+		pos = self.mapTo(view, self.pos())
+		view.showPopupMessage(message,
+		                      showWhileMouseDown = False,
+		                      timeout = 1000)
