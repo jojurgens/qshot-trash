@@ -169,8 +169,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 		import qshot.api.shot as api_shot
 		shot = api_shot.find(projectname = take['projectname'],
 		                     code = take['shotname'],
-		                     api2 = True,
-		                     return_new=True)
+		                     called_from='show_qtake__called_from_takepage')
 		shot = shot['data'][0]
 	if getattr(page, 'HACKSHIT_EntityTab', None):
 		page.HACKSHIT_EntityTabWidget_Page.widget.signal_command\

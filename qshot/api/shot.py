@@ -26,14 +26,14 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
-##def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
-##	import qshot.api.find as api_find
-##	return api_find.find('Shot', *args, **kwargs)
-####	if kwargs.get('api2'):
-####		import qshot.api.find as api_find
-####		return api_find.find('Shot', *args, **kwargs)
-####	else:
-####		return _find(*args, **kwargs)
+def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
+	import qshot.api.find as api_find
+	return api_find.fancyfind('Shot', *args, **kwargs)
+##	if kwargs.get('api2'):
+##		import qshot.api.find as api_find
+##		return api_find.find('Shot', *args, **kwargs)
+##	else:
+##		return _find(*args, **kwargs)
 
 
 def create(
