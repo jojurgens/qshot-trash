@@ -25,7 +25,7 @@ NOTE_COUNT_THREAD = True
 SHOW_RELOADBUTT = 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
-NO_CHROME = True
+NO_CHROME = False
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
@@ -126,7 +126,7 @@ _DEFAULT_PROJECTS = {
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-
+SHOW_DB_WARNING = False
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \
@@ -1291,7 +1291,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
-		self._add_test_db_warning()
+		if SHOW_DB_WARNING:
+			self._add_test_db_warning()
 
 		if MP3_PLAYER:
 			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
@@ -1471,42 +1472,43 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
+		restartButtn = misc.setup_restart_button(__file__)
+		newButtn = misc.setup_new_qshot_button(self.parent())
+
+		if SHOW_RELOADBUTT:
+			reloadButtn = misc.setup_reload_button(__file__)
+
+		helpButton = QtGui.QPushButton()
+		helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
+		helpButton.setFlat(True)
+		helpButton.resize(30, 16)
+		helpButton.setToolTip('Show Help')
+		helpButton.setStatusTip('Show Help')
+
+
+		self.horizontalLayout_3.insertWidget(1, helpButton)
+		self.horizontalLayout_3.insertWidget(1, newButtn)
+		self.horizontalLayout_3.insertWidget(1, restartButtn)
+		if SHOW_RELOADBUTT:
+			self.horizontalLayout_3.insertWidget(1, reloadButtn)
+
+		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
+
 		if self.no_chrome:
-			restartButtn = misc.setup_restart_button(__file__)
-			newButtn = misc.setup_new_qshot_button(self.parent())
-
-			if SHOW_RELOADBUTT:
-				reloadButtn = misc.setup_reload_button(__file__)
-
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
 			if qshot.qt.PYSIDE:
 				self.window_closeButton.clicked[bool].connect(self._parent.close)
-
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
 			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
-
-			helpButton = QtGui.QPushButton()
-			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
-			helpButton.setFlat(True)
-			helpButton.resize(30, 16)
-			helpButton.setToolTip('Show Help')
-			helpButton.setStatusTip('Show Help')
-
-
-			self.horizontalLayout_3.insertWidget(1, helpButton)
-			self.horizontalLayout_3.insertWidget(1, newButtn)
-			self.horizontalLayout_3.insertWidget(1, restartButtn)
-			if SHOW_RELOADBUTT:
-				self.horizontalLayout_3.insertWidget(1, reloadButtn)
-
-			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
-
 		else:
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
+
+			self.horizontalLayout_3.insertWidget(5, self.login_button)
+			self.horizontalLayout_3.insertWidget(6, self.toolButton)
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
@@ -1514,7 +1516,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_test_db_warning(self):
-		return
 		import database_config
 		warning = ' '
 
@@ -1606,11 +1607,16 @@ class Header(qshot_ui.Ui_MainWindow):
 				event.ignore()
 				return
 			if widget.moving:
-				parentWindow.move(event.globalPos()-widget.offset)
+				#offset = [QtCore.QPoint(0,0),widget.offset][self.no_chrome]
+				offset = widget.offset
+				if not self.no_chrome:
+					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
+				parentWindow.move(event.globalPos()-offset)
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
-		bar.mouseDoubleClickEvent = self._parent.toggleMaximize
+		if NO_CHROME:
+			bar.mouseDoubleClickEvent = self._parent.toggleMaximize
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
