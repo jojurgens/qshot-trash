@@ -126,7 +126,7 @@ _DEFAULT_PROJECTS = {
 
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_DB_WARNING = False
+SHOW_DB_WARNING = True
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \
@@ -1528,7 +1528,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		elif database_config.mysql_test_database:
 				warning += 'Using test database'
 		if warning:
-			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+			self.test_db_warning.setStyleSheet('color:red; font-size:20; ;margin-right:10px; '
 			                                   'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(warning)
 

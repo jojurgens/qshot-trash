@@ -176,7 +176,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	elif isinstance(widget, QtGui.QComboBox):
 		if combo2:
 			return getComboValue(widget)
-		if not widget.currentText():
+		if widget.lineEdit() is None:
 			print 'combo has no lineEdit; currentText wont work'
 		value = widget.currentText()
 		if isinstance(value, QSTRING):
