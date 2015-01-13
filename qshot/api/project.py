@@ -18,7 +18,7 @@ class ProjectCache(object):
 	_active_projects_with_tasks = []
 	projects = {}
 	_columns = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
-	            'Project.name', 'Project.project_type', Project.technique') # uc
+	            'Project.name', 'Project.project_type', 'Project.technique') # uc
 	_INCLUDE_BUNNY=("", "OR Project.code='big_buck_bunny'")[False]
 
 ##	def __init__(self):

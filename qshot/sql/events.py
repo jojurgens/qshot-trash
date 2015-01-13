@@ -56,8 +56,7 @@ RAW = False
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
 	_SESSION = None
-	if RAW:
-		_ENTITIES = []
+	_ENTITIES = []
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user       = sq.Column(sq.String(128), nullable=True)
@@ -81,13 +80,14 @@ class EventLog(DeclarativeBase):
 		super(EventLog, self).__init__(*args, **kwargs)
 
 	def add_to_session(self):
-		if RAW:
-			self._ENTITIES.append(self)
-		else:
+		self._ENTITIES.append(self)
+		if not RAW:
 			self.session.add(self)
 
 	@classmethod
 	def commit(cls):
+		if not cls._ENTITIES:
+			return
 		if not RAW:
 			tm = time.time()
 			cls._SESSION.commit()
@@ -104,6 +104,7 @@ class EventLog(DeclarativeBase):
 			inserts = cls.__table__.insert(entries)
 			cls._SESSION._ENGINE.execute(inserts)
 			print 'EVENTLOG INSERT', round(time.time()-tm, 3)
+		del(cls._ENTITIES[:])
 
 	# ---------------------------------------------
 	#@ classproperty

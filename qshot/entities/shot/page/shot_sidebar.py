@@ -1183,6 +1183,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 	def clear_selection(self, blockSignals=False):
+		# BUG 2.4
 		self.date_filter = None
 		self.status_ip.blockSignals(True)
 		self.status_ip.setChecked(False)

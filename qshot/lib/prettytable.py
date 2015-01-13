@@ -1,5 +1,5 @@
-#!/usr/bin/env python
-#
+# -*- coding: utf-8-*-
+
 # Copyright (c) 2009-2013, Luke Maurits <luke@maurits.id.au>
 # All rights reserved.
 # With contributions from:

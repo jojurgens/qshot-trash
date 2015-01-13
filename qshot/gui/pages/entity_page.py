@@ -382,7 +382,7 @@ class EntityPage(object):
 				pg._sidebar_layout.addWidget(self.sidebar)
 			else:
 				print 'WARNING: %s has not sidebar' % self.page_type
-		if not self.sidebar:
+		if not self.sidebar: # double huh
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
@@ -537,6 +537,7 @@ class EntityPage(object):
 		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
 
 	def _hide_stuff(self):
+		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
 		if not self.sidebar:
 			self.page_layout.sidebar_widget.hide()
 		if not self.sub_tabs:
@@ -563,7 +564,7 @@ class EntityPage(object):
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
-			# dont load tsubtabs in page that already is in a subtab
+			# dont load subtabs in page that already is in a subtab
 
 			import qshot.gui.pages.entity_tabs as entity_tabs
 			SUBTAB_ARGS = {'projectname': self.projectname,
@@ -1240,7 +1241,7 @@ class EntityPage(object):
 		except Exception as err:
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
-		if self.sub_tabs:
+		if self.sub_tabs is not None:
 			self.__debug('call load on subtabs')
 			self.sub_tabs.load([r.sourcedata for r in rows],
 			                   self.projectname, seqname='', what='',

@@ -158,7 +158,11 @@ def find(entity_type,
 
 	if 1:# ENTITY_TYPE == 'Task':
 		for k, v in ARGS.items():
-			if v != -1:
+			if k not in TABLE.columns():
+				continue
+			if v == -1:
+				v # breakpoint
+			if v not in (NO_VALUE, -1):
 				if k == 'project':
 					if v:
 						# you fuckmonkey; if id is passed, filter by project_id
@@ -175,9 +179,8 @@ def find(entity_type,
 						# huh, doing this again?
 						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 
-				elif k in TABLE.columns()\
-				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
-					if isinstance(ARGS[k], (list,tuple)):
+				elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
+					if isinstance(ARGS[k], (list,tuple,set)):
 						# what the hell is this then
 						QUERY_ARGS['expressions'].append(getattr(TABLE, k).in_(ARGS.pop(k)))
 					else:
@@ -669,7 +672,7 @@ def _connect():
                          cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute('SELECT 1')
-	print '----CONNECT',round(time.time()-tm, 3)
+	print '--CONNECT--',round(time.time()-tm, 3),'\n'
 	return cursor
 ##	if not CURSOR and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
 ##		cursor.execute('SELECT 1')
@@ -687,8 +690,8 @@ def execute_query(querystring, cursor=None, timing=None):
 	tm = time.time()
 	cursor.execute(querystring)
 	records = cursor.fetchall()
-	if not CURSOR:
-		cursor.close()
+##	if not CURSOR:
+	cursor.close()
 
 	if timing is not None:
 		timing['raw']	= time.time()-tm

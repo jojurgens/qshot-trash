@@ -1593,5 +1593,5 @@ proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.i
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
 proj.launch-config = {loc('sql/_maintenance/run_maintenance.py'): ('project',
-        (u'all',
+        (u'note_set_thumbnail',
          ''))}
