@@ -1,3 +1,5 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
 import datetime as dt
 import qshot.ui.icons.qrc
 import qshot.gui.info as info
@@ -11,7 +13,12 @@ def task_summary(task, webpage=False):
 		task.update(read._fetch_more_taskdata(task['id']))
 	if 'metadata' not in task:
 		if task['_metadata']:
-			task['metadata'] = eval(task['_metadata']) # security risk, woohoo
+			try:
+				task['metadata'] = eval(task['_metadata']) # security risk, woohoo
+			except:
+				print 'EVAL METADATA FAIL'
+				print task['_metadata']
+				task['metadata'] = None
 		else:
 			task['metadata'] = None
 

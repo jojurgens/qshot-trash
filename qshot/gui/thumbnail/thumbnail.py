@@ -46,11 +46,11 @@ def SHOT_export_quciktime(self, shots):
 			errors.append(shot['code'])
 			continue
 		#path = Path(shot['version_latest']['path_proxy'])
-		version = shot['version_latest']['name']
-		if '.' in version:# early knutsen bug - .%06d in version name
-			version = version.split('.')[0]
-		if not version:
-			version = 'v000'
+		version = shot['version_latest']['code']
+##		if '.' in version:# early knutsen bug - .%06d in version name
+##			version = version.split('.')[0]
+##		if not version:
+##			version = 'v000'
 		cut = {
 				    #'shot': {
 				    'audio':        shot['audio'],
@@ -69,7 +69,7 @@ def SHOT_export_quciktime(self, shots):
 				    'step':         shot['version_latest']['step'],
 		            'name':         shot['code'],
 		            'code':         shot['code'],
-		            'version':      version,
+		            'version':      'THIS IS A BUG, PLEASE TELL JO',#version,
 		            'version_data': shot['version_latest']
 				}
 		cutlist.append(cut)

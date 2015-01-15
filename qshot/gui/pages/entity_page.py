@@ -227,7 +227,8 @@ class EntityPage(object):
 		    'config_global':config_global,
 		    'initialView': initialView,
 		    'is_subtab':   is_subtab,
-		    'select_initial_entity': select_initial_entity
+		    'select_initial_entity': select_initial_entity,
+		    'hello':       'dkjsiw3u'
 		})
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			self.config_page['widget_name__aug2014'] = self.config_page['name'] # huh?
@@ -1104,6 +1105,7 @@ class EntityPage(object):
 
 	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
 		self.__debug('')
+		#tm = time.time()
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
@@ -1115,6 +1117,8 @@ class EntityPage(object):
 				print err
 
 		rows = self.view2().getSelected() # something selected signal
+		#self.__debug('GOT SELECTED: %s sec' % round(time.time()-tm, 3))
+		#print('GOT SELECTED: %s sec' % round(time.time()-tm, 3))
 		return [row.sourcedata for row in rows]
 
 	#---------------------------------------------------------------------------
@@ -1212,6 +1216,9 @@ class EntityPage(object):
 
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
+		"""Called when Controller.signal_selectionChanged_DATA is emitted.
+		Loads the DetailsTab if required, The same signal is picked up by
+		MainWindow.on_view_selection_changed_DATA"""
 		self.__debug('_on_grid_selection_changed_DATA start')
 		if self.details and self.details.isVisible():
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db

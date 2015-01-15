@@ -128,6 +128,13 @@ class ViewContextMenu(QtGui.QMenu):
 				                lambda *x: self.show_multi_edit_gui(),
 				                icon=qicons.actions.pencil_outline)
 
+		m1 = QtGui.QMenu(self)
+		m1.setTitle("Set Status")
+		self.addMenu(m1)
+		m2 = QtGui.QMenu(self)
+		m2.setTitle("Set User")
+		self.addMenu(m2)
+		self.addSeparator()
 
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task'\
@@ -498,9 +505,10 @@ class SelectionMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
 		makeAction(self, 'Show Selected Only', self.showSelectedOnly)
-		makeAction(self, 'Hide Selected')
-		makeAction(self, 'Select All')
-		makeAction(self, 'Select Opposite')
+		makeAction(self, 'Hide Selected', self.hideSelected)
+		self.addSeparator()
+		makeAction(self, 'Select All', self.selectAll)
+		makeAction(self, 'Select Opposite', self.selectOpposite)
 		self.addSeparator()
 		makeAction(self, 'Save Selection...')
 
@@ -524,6 +532,30 @@ class SelectionMenu(QtGui.QMenu):
 		sidebar.custom_search_checkbox.setVisible(True)
 		sidebar.custom_search.setVisible(False)
 		sidebar.custom_search.setText('id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.custom_search.show()
+		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.accordion_widget.setEnabled(False)
+		sidebar._emit_filters_changed()
+
+	def selectAll(self, *x):
+		views = self.parent().parent().CONTROLLER.viewManager
+		views.selectAll()
+
+	def selectOpposite(self, *x):
+		views = self.parent().parent().CONTROLLER.viewManager
+		slected = views.getSelectedIndexes()
+		indexes = [x for x in views.getIndexes() if x not in slected]
+		views.selectRows(indexes)
+
+
+	def hideSelected(self, *x):
+		selected_ids =  [x.sourcedata['id'] for x in self.parent().selected]
+		ids = [x['id'] for x in self.parentPage().daddy.ENTITY_LIST2\
+		       if x['id'] not in selected_ids]
+		sidebar = self.parentPage().daddy.sidebar
+		sidebar.custom_search_checkbox.setVisible(True)
+		sidebar.custom_search.setVisible(False)
+		sidebar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
 		sidebar.custom_search.show()
 		sidebar.custom_search_checkbox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)

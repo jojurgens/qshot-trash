@@ -117,7 +117,7 @@ class QuerySet(object):
 
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 
-		tm = time.time()
+##		tm = time.time()
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)

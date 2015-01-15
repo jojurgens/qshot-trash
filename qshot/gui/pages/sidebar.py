@@ -151,8 +151,7 @@ class SideBar(stateful.StatefulScrollArea):
 			box.clear_selection(blockSignals=True)
 			self.accordions[code].setShowClearButton(False, repaint=True)
 
-		if hasattr(self, 'custom_search_checkbox')\
-		   and self.custom_search_checkbox.isChecked():
+		if self.custom_search_checkbox.isChecked():
 			qth.setValue(self.custom_search_checkbox, False, True)
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):

@@ -28,7 +28,6 @@
 ⤴ ⤵ ↔ ↕ ➡ ↩ ↪
 """
 
-
 import time
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot.config as QCONFIG
@@ -831,3 +830,20 @@ def AllShitDelegate_paint(self, painter, option, index):
 ##	#painter.drawText(r-80-rightTextOffset, y, 80, 40, Qt.AlignRight|Qt.AlignTop, autor_date)
 ##	painter.drawText(x+18, y+14, w, 15, align, autor_date)
 ##	painter.restore()
+
+
+def setHalfBitch(window, corner):
+	#x,y = QtGui.QCursor().x()
+	desktop = QtGui.QApplication.desktop()
+	geometry = desktop.screenGeometry(window.gui.widget)
+	availableGeometry = desktop.availableGeometry(window.gui.widget)
+	window._unMaximisedSize = window.width(), window.height(), window.x(), window.y()
+
+	window.resize(availableGeometry.width()/2, availableGeometry.height())
+	if corner=='left':
+		window.move(0, 0)
+	else:
+		window.move(availableGeometry.width()/2, 0)
+
+
+
