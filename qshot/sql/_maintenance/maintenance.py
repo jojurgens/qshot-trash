@@ -943,6 +943,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
+	solan_set_master()
 	#note_set_thumbnail(projectname='solan2')
 	#note_set_thumbnail(projectname='knutsen')
 	note_set_thumbnail(skip_projects=['knutsen','solan2'])

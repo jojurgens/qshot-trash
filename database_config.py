@@ -4,6 +4,7 @@ import os, sys, socket
 # MySQL
 mysql_db = 'qshot'
 mysql_test_database = False
+TEST_DB = False
 
 if os.getenv('USERDOMAIN', '').lower() == 'k2nut': # joju at home
 	mysql_hostname = 'localhost'
@@ -22,7 +23,8 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	print 'QVISTEN USER'
 elif os.getenv('USER', os.getenv('USERNAME'))=='jo' \
      and socket.gethostname().lower()=='stasjon70'\
-	 and 'stable' not in __file__:
+	 and 'stable' not in __file__\
+     and TEST_DB:
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'
 	mysql_password = 'a'

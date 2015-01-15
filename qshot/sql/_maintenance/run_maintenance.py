@@ -25,6 +25,7 @@ LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
 ##	return time.time()
 
 COMMANDS = [
+    'refresh_takes_in_progress',
     'task_set_thumbnail_asset',
     'task_set_thumbnail_shot',
     'cleanup_task_users',
@@ -37,7 +38,7 @@ COMMANDS = [
     'set_solan_animator_dop',
     'set_shoot_dates',
     'set_main_take',
-    'solan_set_master',
+##    'solan_set_master',
     'note_set_thumbnail',
     'note_set_thumbnail knutsen',
     'note_set_thumbnail solan2',
@@ -107,8 +108,8 @@ if __name__=='__main__':
 		import qshot.apps.sm_footage.set_main_take as maintake
 		maintake.set_main_take()
 
-	if 'solan_set_master' in what or what==['all']:
-		maint.solan_set_master()
+##	if 'solan_set_master' in what or what==['all']:
+##		maint.solan_set_master()
 
 
 	# one project at a time motafuckas
@@ -134,6 +135,10 @@ if __name__=='__main__':
 		projectname = what[1]
 		#LOG.write('set_seq_tasks: '+projectname)
 		set_seq_tasks.run(projectname, print_=False)
+
+	if 'refresh_takes_in_progress' in what:
+		import qshot.apps.sm_footage.refresh_take_data as refresh
+		refresh.refresh_takes_in_progress(True);
 
 
 

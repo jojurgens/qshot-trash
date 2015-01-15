@@ -3,8 +3,10 @@ import time
 import run_maintenance
 
 FITTE = __file__.replace('_manual','')
-
+i = 1
 while 1:
+    print 'DO BOINK', i
+    i += 1
     for cmd in run_maintenance.COMMANDS:
         print 'Running',cmd
         result = os.system(FITTE+' '+cmd)
@@ -12,4 +14,7 @@ while 1:
         print '\n'
         print '*'*80
         print '\n\n'
-    time.sleep(300)
+
+    for x in range(100):
+        print 'Sleeping', time.time()
+        time.sleep(3)
