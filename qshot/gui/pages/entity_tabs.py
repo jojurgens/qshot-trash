@@ -669,10 +669,10 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
-
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
+		self.content.GRID._current_filters = None
 
 
 # dont need this class
@@ -1117,8 +1117,8 @@ class ProjectUsersTab(QtGui.QWidget):
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
 		self.content.GRID._on_data_loaded(linked_entities, caller='ProjectUsersTab.load')
 
-	def clear(self):
-		self.content.GRID.clear()
+##	def clear(self):
+##		self.content.GRID.clear()
 
 
 
