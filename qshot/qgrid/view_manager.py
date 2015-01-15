@@ -74,6 +74,7 @@ class ViewManager(object):
 		args = {
 			'parent': self._parent,
 			'controller': self.controller,
+			'viewManager': self,
 			'classes': self.classes,
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
@@ -324,11 +325,17 @@ class ViewManager(object):
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
 
+
+	def __view_commands():pass
+
 	def getSelected(self):
 		return self.currentView.getSelected()
 
+	def getIndexes(self):
+		return self.currentView.getIndexes()
 
-	def __view_commands():pass
+	def getSelectedIndexes(self):
+		return self.currentView.getSelectedIndexes()
 
 	def setAcceptDrops(self, *x):
 		[v.setAcceptDrops(*x) for v in self.views()]
@@ -370,6 +377,14 @@ class ViewManager(object):
 
 		view.clearSelection(blockSignals=True)
 		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+
+	def selectAll(self):
+		self.currentView.selectAll()
+
+	def clearSelection(self):
+		if not focusedOnly or self.currentView.hasFocus():
+			self.currentView.clearSelection()
+
 
 
 ##import menus

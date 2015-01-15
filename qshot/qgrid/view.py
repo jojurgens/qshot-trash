@@ -1300,6 +1300,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def __init__(self,
 		         parent = None,
 		         controller = None,
+	             viewManager = None,
 		         classes = None,
 		         model = None,
 
@@ -1324,6 +1325,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.__debug('')
 
 		self.CONTROLLER = controller
+		self.viewManager = viewManager
+
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
 		self.setModel(model)
@@ -1907,6 +1910,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 	def __init__(self, parent,
 	             controller = None,
+	             viewManager = None,
 	             classes = None,
 	             gridConfig = None,
 	             columnConfig = None,
@@ -1946,6 +1950,7 @@ class ListView(QtGui.QListView, ViewBase):
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller
+		self.viewManager = viewManager
 		self.initSlots()
 
 	def setThumbSize(self, size):
