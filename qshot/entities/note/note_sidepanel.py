@@ -65,13 +65,13 @@ class NoteWidget(QtGui.QWidget):
 		self.build()
 
 		if CONFIG.COLOR_WIDGETS:
+			# apply various ugly colors to all widgets for debug purposes
 			self.setStyleSheet('background-color:darkCyan;')
 			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
 			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
 			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
 			self.openClose_buttonsWidget.setStyleSheet('background-color:blue;')
-
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: rgb(111, 79, 64);')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.frame_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
@@ -82,6 +82,53 @@ class NoteWidget(QtGui.QWidget):
 			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
 		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
 		CONFIG._set_color(self, 38, 188, 72)
+
+
+	def add_note(self):
+		self.__debug('')
+		if self.config_page['page_type']=='Note':
+			QtGui.QMessageBox.critical(self, 'Error',
+						               ('Notes cannot be added from the main Note page, because \n'
+						                'they have to connected to a Shot, Asset, Task etc.\n\n'
+						                'Please go to the page for the item you want to add a Note to,\n'
+						                'and do it there'),
+						               QtGui.QMessageBox.Ok)
+			return
+
+		if not self.linked_entity:
+			typ = self.config_page['page_type'].lower()
+			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
+			QtGui.QMessageBox.critical(self, "Nothing selected",
+						               'Please select %s %s before creating a note' % (a_an, typ),
+						               QtGui.QMessageBox.Ok)
+			return
+
+
+		self.title_label.setText(
+			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
+				                          self.linked_entity['code']))
+
+		if RELOAD: reload(sidepanel_scratch)
+
+		view = self.GRID.view()
+		view.blockSignals(True)
+		view.clearSelection()
+		view.blockSignals(False)
+
+		self.edit_area.add_note()
+
+
+	def close_note(self):
+		if RELOAD:reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL_close_note(self)
+
+	def open_note(self):
+		if RELOAD:reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL_open_note(self)
+
+	def reload(self, current_note_id=None, caller_=''):
+		if RELOAD:reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL_reload_all(self, current_note_id)
 
 
 	def build(self):
@@ -179,15 +226,7 @@ class NoteWidget(QtGui.QWidget):
 				    )
 		self.GRID = NoteGrid(**args)
 		self.GRID.HACK_SHOW_CLOSED_NOTES = False
-
-		def on_load_callback(closed_notes_count):
-			self.show_closed_notes_checkBox.setText(
-				'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
-
-			# Make sure the Show closed notes checkBox is visible.
-			# It was being hidden by showhide_all() when all notes are closed
-			self.show_closed_notes_checkBox.setVisible(True)
-		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
+		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
 
 		self.GRID.add_view()
 		if CONFIG.NOTE_REDESIGN:
@@ -202,6 +241,7 @@ class NoteWidget(QtGui.QWidget):
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
 			    self._after_parent_grid_selection_changed_DATA)
+
 
 	def _build_open_close_buttons(self):
 		self.__debug('')
@@ -290,77 +330,6 @@ class NoteWidget(QtGui.QWidget):
 ##		self.self.reload()
 ##		self.signal_request_parentgrid_reload.emit()
 
-	def resizeEvent(self, event):
-		self.__debug('')
-		super(NoteWidget, self).resizeEvent(event)
-		if self.edit_area:
-			self.edit_area.gui.f_content.fitHeight()
-
-
-	def _on_hotkey_pressed(self, hotkey):
-		if RELOAD: reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_on_hotkey_pressed(self, hotkey)
-
-
-	def _after_parent_grid_selection_changed_DATA(self, view, rows):
-		self.__debug('')
-		if RELOAD: reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
-
-	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
-		self.__debug('')
-		if RELOAD: reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
-
-
-	def add_note(self):
-		self.__debug('')
-		if self.config_page['page_type']=='Note':
-			QtGui.QMessageBox.critical(self, 'Error',
-						               ('Notes cannot be added from the main Note page, because \n'
-						                'they have to connected to a Shot, Asset, Task etc.\n\n'
-						                'Please go to the page for the item you want to add a Note to,\n'
-						                'and do it there'),
-						               QtGui.QMessageBox.Ok)
-			return
-
-		if not self.linked_entity:
-			typ = self.config_page['page_type'].lower()
-			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
-			QtGui.QMessageBox.critical(self, "Nothing selected",
-						               'Please select %s %s before creating a note' % (a_an, typ),
-						               QtGui.QMessageBox.Ok)
-			return
-
-
-		self.title_label.setText(
-			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
-				                          self.linked_entity['code']))
-
-		if RELOAD: reload(sidepanel_scratch)
-
-		view = self.GRID.view()
-		view.blockSignals(True)
-		view.clearSelection()
-		view.blockSignals(False)
-
-		self.edit_area.add_note()
-
-
-	def close_note(self):
-		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_close_note(self)
-
-
-	def open_note(self):
-		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_open_note(self)
-
-
-	def reload(self, current_note_id=None, caller_=''):
-		if RELOAD:reload(sidepanel_scratch)
-		sidepanel_scratch.reload_all(self, current_note_id)
-
 
 	def _add_bottom_shit(self):
 		self.__debug('')
@@ -392,6 +361,39 @@ class NoteWidget(QtGui.QWidget):
 		self.edit_area.gui.f_note_id.setText("?")
 
 
+	def resizeEvent(self, event):
+		self.__debug('')
+		super(NoteWidget, self).resizeEvent(event)
+		if self.edit_area:
+			self.edit_area.gui.f_content.fitHeight()
+
+
+	def _on_hotkey_pressed(self, hotkey):
+		if RELOAD: reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL_on_hotkey_pressed(self, hotkey)
+
+
+	def _after_parent_grid_selection_changed_DATA(self, view, rows):
+		self.__debug('')
+		if RELOAD: reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
+
+
+	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
+		self.__debug('')
+		if RELOAD: reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL__after_parent_grid_selection_changed(self, view, rows)
+
+
+	def _grid_on_load_callback_hack(self, closed_notes_count):
+		self.show_closed_notes_checkBox.setText(
+	        'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
+
+		# Make sure the Show closed notes checkBox is visible.
+		# It was being hidden by showhide_all() when all notes are closed
+		#self.show_closed_notes_checkBox.setVisible(closed_notes_count>0)
+		self.show_closed_notes_checkBox.setVisible(True)
+
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
 ##		re load(sidepanel_scratch)
 ##		sidepanel_scratch.PANEL__set_close_reopen_button_visibility
@@ -421,6 +423,7 @@ class NoteWidget(QtGui.QWidget):
 		def set_focus_to_grid(self):
 			print 'focus', self.GRID.CONTROLLER.VIEW
 			self.GRID.CONTROLLER.VIEW.setFocus()
+
 
 class NoteGrid(grid.Grid):
 	__debug = register_logger(_LOGNAME+'.NoteGrid').debug
