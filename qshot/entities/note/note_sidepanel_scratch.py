@@ -61,7 +61,7 @@ def PANEL_close_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = True
 	note.commit()
-	reload_all(self, qshot.NO_VALUE)
+	PANEL_reload_all(self, qshot.NO_VALUE)
 	if self.box._note_values:
 		self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
 	else:
@@ -73,13 +73,13 @@ def PANEL_open_note(self):
 	note = Note.find_one(Note.id==self.box._note_values['id'])
 	note.closed = False
 	note.commit()
-	reload_all(self, note.id)
+	PANEL_reload_all(self, note.id)
 	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
 
 def PANEL_show_hide_closed_notes(self, on_off):
 	LOG('')
 	self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
-	reload_all(self)
+	PANEL_reload_all(self)
 
 
 def PANEL_clear(self, clear_grid=True):
@@ -144,7 +144,7 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 		self.spacerWidgetXXXs.setVisible(True)
 
 
-def reload_all(self, current_note_id=-1):
+def PANEL_reload_all(self, current_note_id=-1):
 	LOG('')
 	if self.config_page['page_type']=='Note':
 		# reload Note SidePanel grid and select same same row, after saving Reply
@@ -382,7 +382,11 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 
 	self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
 	self.ENTITY_LIST2 = filtered_notes
-	self._on_data_loaded(filtered_notes, caller='NONONONONONO.grid_load')
+	if filtered_notes:
+		self._on_data_loaded(filtered_notes, caller='NONONONONONO.grid_load')
+	else:
+		self.CONTROLLER.clear()
+		return
 
 	view = self.view2()
 	rows = view.getRows(indexes=True)
