@@ -25,7 +25,8 @@ NOTE_COUNT_THREAD = True
 SHOW_RELOADBUTT = 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
-NO_CHROME = False
+NO_CHROME = True
+NO_CHROME_HOTSPOTS = True
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
@@ -675,7 +676,7 @@ class QshotWindow(qtwindow.MainWindow):
 			sys.exit(0)
 
 
-	def toggleMaximize(self, *x):
+	def toggleMaximize(self, restorePosition=True):
 		"""Maximize window; taking Windows taskbar into account."""
 		# TODO: move to qt.window
 		desktop = QtGui.QApplication.desktop()
@@ -684,13 +685,20 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if self._unMaximisedSize:
 			siz = self._unMaximisedSize
-			self.move(siz[2], siz[3])
 			self.resize(siz[0], siz[1])
+			if restorePosition:
+				self.move(siz[2], siz[3])
 			self._unMaximisedSize = None
 		else:
 			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.move(geometry.x(), geometry.y())
 			self.resize(availableGeometry.width(), availableGeometry.height())
+			self.move(geometry.x(), geometry.y())
+
+
+	def setHalfBitch(self, corner):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.setHalfBitch(self, corner)
 
 
 	def settingsWrite(self):
@@ -808,6 +816,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self
 
 	def on_view_selection_changed_DATA(self, page, view, selected):
+		"""Called when Controller.signal_selectionChanged_DATA is emitted.
+		Calls ``self.statusbar_contents()`` to set the statusbar text.
+
+		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self.__debug('on_view_selection_changed()')
 		self.statusbar_contents.set_info('', page) #
 
@@ -1604,20 +1616,35 @@ class Header(qshot_ui.Ui_MainWindow):
 			if self._parent._unMaximisedSize:
 				# window is maximized; cancel move for now
 				#self._parent.toggleMaximize()
-				event.ignore()
+				#event.ignore()
+				self._parent.toggleMaximize(restorePosition=False)
 				return
 			if widget.moving:
+				#print event.pos(), QtGui.QCursor.pos()
 				#offset = [QtCore.QPoint(0,0),widget.offset][self.no_chrome]
 				offset = widget.offset
 				if not self.no_chrome:
 					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
 				parentWindow.move(event.globalPos()-offset)
 
+		def _mouseReleaseEvent(widget, event, parentWindow):
+			x,y = QtGui.QCursor.pos().x(), QtGui.QCursor.pos().y()
+			if y==0:
+				self._parent.toggleMaximize()
+			elif x==0:
+				self._parent.setHalfBitch('left')
+			elif x in (1919,1920):
+				self._parent.setHalfBitch('right')
+
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
 		if NO_CHROME:
-			bar.mouseDoubleClickEvent = self._parent.toggleMaximize
-		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
+			bar.mouseDoubleClickEvent = \
+			    lambda *x: self._parent.toggleMaximize(restorePosition=True)
+			if NO_CHROME_HOTSPOTS:
+				bar.mouseReleaseEvent = \
+				    lambda event: _mouseReleaseEvent(bar, event, self._parent)
+
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
