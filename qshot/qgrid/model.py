@@ -1128,84 +1128,91 @@ if __name__=='__main__':
 	import qshot.configg.gui
 	qshot.configg.gui.SCHEME = 'light'
 	from qshot.qgrid.controller import Controller
+	DATA = [{'a': 'Char', 'b': 'Larry',    'c': 'Final'},
+	        {'a': 'Char', 'b': 'Bunny',    'c': 'In Progress'},
+	        {'a': 'Char', 'b': 'Benny',    'c': 'Not Started'},
+	        {'a': 'Char', 'b': 'Bobby',    'c': 'In Progress'},
+	        {'a': 'Char', 'b': 'Billy',    'c': 'Final'},
+	        {'a': 'Prop', 'b': 'House',    'c': 'Final'},
+	        {'a': 'Prop', 'b': 'AnalPlug', 'c': 'Not Started'},
+	        {'a': 'Prop', 'b': 'Thing',    'c': 'Not Started'},
+	        {'a': 'Prop', 'b': 'Stuff',    'c': 'In Progress'},
+	        {'a': 'Set',  'b': 'House',    'c': 'In Progress'},
+	        {'a': 'Set',  'b': 'Car',      'c': 'In Progress'},
+	        {'a': 'Set',  'b': 'Boat',     'c': 'Final'}]
+	for i, row in enumerate(DATA):
+		row['SORT_FIELD'] = i
+		row['id'] = i
+
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
 	                  #grouping_NEW_CONFIG = 'a',
-		              app_id = ['asdfasd', 'asdfasdf'],
-		              columnConfig = [{'code': 'a', 'nicename':'A'},
-	                                  {'code': 'b', 'nicename':'B'}],
-		              data = [{'a': 'a1', 'b': 'b1'},
-		                      {'a': 'a2', 'b': 'b2'},
-		                      {'a': 'a3', 'b': 'b3'},
-		                      {'a': 'a1', 'b': 'c1'},
-		                      {'a': 'a2', 'b': 'c2'},
-		                      {'a': 'a3', 'b': 'c3'},
-	                          {'a': 'x1', 'b': 'b1'},
-		                      {'a': 'x2', 'b': 'b2'},
-		                      {'a': 'a3', 'b': 'b3'},
-		                      {'a': 'x1', 'b': 'c1'},
-		                      {'a': 'x2', 'b': 'c2'},
-		                      {'a': 'x3', 'b': 'c3'},
-		                      ])
+		              app_id_REFACTOR_2015 = ['asdsddasd', 'daas'],
+		              columnConfig = [{'code': 'a', 'nicename':'Type'},
+	                                  {'code': 'b', 'nicename':'Name'},
+	                                  {'code': 'c', 'nicename':'Status'}],
+		              data = DATA)
 	import qshot.qgrid._ModelTest as m
 	# ModelTest doesnt work w grouping
 	#m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)
-	grid.gridView.resize(200,500)
+	grid.gridView.resize(250,380)
 	grid.gridView.show()
 	import qshot.qt.darkscheme
 	qshot.qt.darkscheme.applyScheme(grid.gridView)
+
+	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 	app.exec_()
 
 
-if __name__=='__main__':
-	#app = QtGui.QApplication([])
-	from qshot.qgrid.controller import Controller
-	grid = Controller(None,
-		              lazy = False,
-		              name = 'asdfasf',
-		              app_id = ['asdfasd', 'asdfasdf'],
-		              columnConfig = [{'code': 'a', 'niceName':'A'},
-	                                  {'code': 'b', 'nicename':'B'}],
-		              data = [{'a': 'a1', 'b': 'b1'},
-		                      {'a': 'a2', 'b': 'b2'},
-		                      {'a': 'a3', 'b': 'b3'},
-		                      {'a': 'a1', 'b': 'b1'}])
-	def test_item_getters():
-		model = grid.model()
-
-		item = model.getItems()[0]
-		item.get('a')
-		cell = item.get('a')
-		assert '.Cell' in str(type(cell))
-		assert item.getValue('a') == cell.value == 'a1'
-		assert item.getDisplayValue('a') == cell.value_display == 'a1'
-		assert item.getSortValue('a') == cell.value_sort == None
-
-	def testBang(grid):
-		isinstance(model, TreeModel)
-		indexes = model.getIndexes(0)
-		indexesAll = model.getAllIndexes()
-		index = indexes[0]
-		item = index.internalPointer()
-
-		cell_from_index = item.cell(index)
-		cell_from_colnum= item.cell(0)
-		cell_from_code  = item.cell('a')
-
-		assert cell_from_index is cell_from_colnum is cell_from_code
-
-		get = item.get('a')
-		cell = item.cell(index)
-		getValue = item.getValue('a')
-		getDisplayValue = item.getDisplayValue('a')
-		sourceData = item.sourceData()
-		#item.value()
-
-	test_item_getters(grid)
-	testBang(grid)
-	app.exec_()
+##if __name__=='__main__':
+##	#app = QtGui.QApplication([])
+##	from qshot.qgrid.controller import Controller
+####	grid = Controller(None,
+####		              lazy = False,
+####		              name = 'asdfasf',
+####		              app_id = ['sadasd', 'asdasd'],
+####		              columnConfig = [{'SORT_FIELD':,  'code': 'code', 'niceName':'Name'},
+####	                                  {'SORT_FIELD':,  'code': 'xxx', 'nicename':'B'}],
+####		              data = [{'SORT_FIELD':,  'code': 'a1', 'b': 'b1'},
+####		                      {'SORT_FIELD':,  'code': 'a2', 'b': 'b2'},
+####		                      {'SORT_FIELD':,  'code': 'a3', 'b': 'b3'},
+####		                      {'SORT_FIELD':,  'code': 'a1', 'b': 'b1'}])
+##	def test_item_getters():
+##		model = grid.model()
+##
+##		item = model.getItems()[0]
+##		item.get('code')
+##		cell = item.get('code')
+##		assert '.Cell' in str(type(cell))
+##		assert item.getValue('code') == cell.value == 'a1'
+##		assert item.getDisplayValue('code') == cell.value_display == 'a1'
+##		assert item.getSortValue('code') == cell.value_sort == None
+##
+##	def testBang(grid):
+##		isinstance(model, TreeModel)
+##		indexes = model.getIndexes(0)
+##		indexesAll = model.getAllIndexes()
+##		index = indexes[0]
+##		item = index.internalPointer()
+##
+##		cell_from_index = item.cell(index)
+##		cell_from_colnum= item.cell(0)
+##		cell_from_code  = item.cell('code')
+##
+##		assert cell_from_index is cell_from_colnum is cell_from_code
+##
+##		get = item.get('code')
+##		cell = item.cell(index)
+##		getValue = item.getValue('code')
+##		getDisplayValue = item.getDisplayValue('code')
+##		sourceData = item.sourceData()
+##		#item.value()
+##
+##	test_item_getters(grid)
+##	testBang(grid)
+##	app.exec_()
 
 ##	# extract data from the grid
 ##	data = [row['code'] for row in grid.DATA.sourceData]

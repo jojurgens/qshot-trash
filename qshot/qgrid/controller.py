@@ -87,6 +87,7 @@ class Controller(QtCore.QObject):
 		         classes = None,
 		         name='',
 		         app_id = None,
+	             app_id_REFACTOR_2015 = None,
 		         data = None,
 		         columnConfig = None,
 
@@ -149,12 +150,10 @@ class Controller(QtCore.QObject):
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])
 
-		if not app_id:
-			raise ValueError('app_id')
 		if not name:
 			print ValueError('You must define a unique name for this group of views')
 
-		self._app_id = app_id
+		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self._name = name
 
 		self.gridConfig = {
@@ -223,6 +222,10 @@ class Controller(QtCore.QObject):
 
 		if not lazy:
 			self.build(columnConfig, data)
+
+	@property
+	def _app_id(self):
+		raise Exception('Controller._app_id has beeen deprecated')
 
 
 	def build(self, columnConfig, data):
@@ -562,8 +565,6 @@ class Controller(QtCore.QObject):
 	def __grouping__sorting(): pass
 
 	def getSort(self):
-		if 'SORT_FIELD' in self.COLUMNS:
-			self
 		if hasattr(self, 'MODEL'):
 			return self.MODEL.modelSortConfig
 
@@ -591,7 +592,6 @@ class Controller(QtCore.QObject):
 				'num': 0,
 				'direction':Qt.AscendingOrder}
 
-
 	def grouping(self):
 		# 2014-08-16 grouping
 		if not hasattr(self, '_grouping'):
@@ -605,6 +605,16 @@ class Controller(QtCore.QObject):
 					'sortRows': [['a','asc'], ['b','desc']]
 				}
 			self._grouping = grouping
+
+	def grouping2015(self):
+		# 2014-08-16 grouping
+		if not hasattr(self, '_grouping'):
+			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
+		if self._grouping:
+			if isinstance(self._grouping, basestring):
+				self._grouping = [{'code': self._grouping,
+				                   'sortGroupOrder': 'asc',
+				                   'sortRows': ('code', 'asc')}]
 		return self._grouping
 
 	def groupColumns(self):
@@ -672,7 +682,9 @@ class Controller(QtCore.QObject):
 
 
 	def _qsettings(self):
-		settings = QtCore.QSettings(*qshot.__id__)
+		if not self._app_id_REFACTOR_2015:
+			return {}
+		settings = QtCore.QSettings(*self._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
 		settings.beginGroup('views:'+self._name)
 		return settings
 

@@ -25,24 +25,19 @@ class Grid(object):
 	             page_type = '',
 	             projectname = '',
 	             name = '',
-	             auto_load = False,
-	             app_id = None,
+	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
 	             classes = None,
 	             gridConfig = None
 	             ):
-		#del(fiskefett) #debug
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
-		if auto_load:
-			print 'auto load argument is deprecated'
-		#self.auto_load = auto_load
 		self.page_type = page_type
 		self.projectname = projectname
 		self._name = name
 		self._parent_widget = parent_widget
 		self._classes = classes
-		self._app_id = app_id
+		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._current_filters = qshot.NO_VALUE
@@ -81,7 +76,8 @@ class Grid(object):
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
 		    name = '%s/%s' % (self._name, self.projectname),
-		    app_id = self._app_id,
+		    #app_id = self._app_id,
+		    app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		    parent = self._parent_widget,
 		    classes = self._classes,
 		    columnConfig = columnconfig.columns,

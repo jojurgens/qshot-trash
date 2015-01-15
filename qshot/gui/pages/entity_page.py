@@ -756,11 +756,11 @@ class EntityPage(object):
 		            page_type      = self.config_page['page_type'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
-		            app_id         = self.config_page['app_id'],
+		            app_id_REFACTOR_2015 = self.config_global['app_id_REFACTOR_2015'],
+
 		            parent_widget  = self.widget,
 		            classes        = self.config_page['classes2'],
-		            gridConfig     = gridConfig,
-		            auto_load      = self.config_page['auto_load']
+		            gridConfig     = gridConfig
 		            )
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()

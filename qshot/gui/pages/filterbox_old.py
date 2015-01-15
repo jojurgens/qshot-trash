@@ -86,7 +86,7 @@ class FilterBoxOLD(QtGui.QFrame):
 		from qshot.qgrid.controller import Controller
 		self.grid = Controller(self,
 		                       name = 'asdfasf',
-		                       app_id = ['asdas', 'asd'],
+		                       app_id_REFACTOR_2015 = ['asdas', 'asd'],
 		                       columnConfig = self._columns,
 		                       showGridLines = False,
 		                       prettyBlue = True,

@@ -213,6 +213,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.config_global = Config(self, clear_settings)
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
+		self.config_global['app_id_REFACTOR_2015'] = qshot.__id__
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
@@ -406,7 +407,6 @@ class QshotWindow(qtwindow.MainWindow):
 	def __slots(self): pass
 
 	def initSlots(self):
-		#self.signals_slots = Connections(self)
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 		self.__debug('QshotWindow > super')
