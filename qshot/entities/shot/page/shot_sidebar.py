@@ -201,7 +201,7 @@ class SideBar(sidebar.SideBar):
 		   and self.custom_search_checkbox.isChecked():
 			key, value = self.custom_search.text().split(':')
 			filters['conditions'] = {'operator': 'all',
-			                         'conditions': [[key, 'is', value]]}
+			                         'conditions': [[key, 'is', value.split(',')]]}
 			return filters
 
 		sequences = self.boxes['seqlist'].content.selected_entities()

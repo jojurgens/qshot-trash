@@ -374,9 +374,9 @@ if 1:
 	def _groupHeader_entity_type(rows):
 		entity_types = []
 		s = ['','s'][len(rows)>1]
-		print '_groupHeader_entity_type', len(rows)
+		#print '_groupHeader_entity_type', len(rows)
 		for row in rows:
-			sourcedata = row.values()[0]._rowSourceData
+			sourcedata = row['id']._rowSourceData # ugly bugly - assumes we always have an id row
 			if 'entity_type' in sourcedata:
 				entity_types.append(sourcedata['entity_type'])
 		if len(set(entity_types))==1:

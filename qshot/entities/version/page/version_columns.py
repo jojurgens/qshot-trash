@@ -115,6 +115,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 #'updated_at': 70,
 		                 'thumbnail': 70}
 
+		no_grouping = ['_html_summary_dates','_html_summary_frames','missing_frameranges']
 		self.columns = []
 		columnconfig = []
 		for entry in _columns_config:
@@ -125,7 +126,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				col = {
 				    'code':     code,
 				    'name':     code,
-				    #'grouping': code not in  no_grouping,
+				    'grouping': code not in  no_grouping,
 				    'nicename': name or self.get_nicename(code),
 				    'datatype': datatype,
 				    'editable': editable,

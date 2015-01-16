@@ -3,6 +3,7 @@
 import time
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
+import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qt.qthelpers as qth
@@ -210,18 +211,15 @@ class NoteWidget(QtGui.QWidget):
 
 	def _build_grid(self):
 		self.__debug('')
-##		grid_config = self.config_page['gridConfig'].copy()
-##		grid_config['showGridLines'] = False
-##		grid_config['fiskeFett'] = 38383
 		args = dict(DADDY = self,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
 				    name           = 'TaskNotes',
-				    app_id         = self.config_page['app_id'],
+				    app_id_REFACTOR_2015 = qshot.__id__,
 				    gridConfig     = {
 				        'showGridLines': False,
-				        'fiskeFett': 38383,
+				        'fiskeFett': 234234,
 				        'junior': True}
 				    )
 		self.GRID = NoteGrid(**args)
