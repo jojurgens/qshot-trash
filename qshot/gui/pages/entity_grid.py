@@ -87,6 +87,7 @@ class Grid(object):
 
 		self.CONTROLLER.signal_modelDataEdited.connect(
 		    lambda *x: self._on_data_edited(*x))
+
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			try:
@@ -595,8 +596,12 @@ class Grid(object):
 				self.reload()
 				return
 		#print '_on_data_edited', column['code'], value
-
+		print '\n',('-'*80),'Grid._on_data_edited()\n'
 		import qshot.sql.save
+		if isinstance(rowdata, dict):
+			# Appearently, this is called with list when saving multiple rows, and
+			# just single row otherwise. Clean up later
+			rowdata = [rowdata]
 ##		if isinstance(column, list):
 ##			column = column[0]
 ##		if isinstance(value, dict) and 'VALUE' in value:
@@ -644,8 +649,8 @@ class Grid(object):
 			                                                 column['code'],
 			                                                 value)
 		else:
-			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
-			                                           rowdata['id'],
+			changed_records = qshot.sql.save.set_value(rowdata[0]['entity_type'],
+			                                           rowdata[0]['id'],
 			                                           column['code'],
 			                                           value)
 			changed_records = [changed_records]
@@ -666,6 +671,7 @@ class Grid(object):
 				self.DADDY.HACKSHIT_EntityTabWidget_Page.GRID.reload()
 			except:
 				print 'error d02307'
+		self
 
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
@@ -802,7 +808,12 @@ class Grid(object):
 			print 'WARNING 8751: Controller data mismatch'
 
 		for record in records:
-			entity = [e for e in sourceData if e['id']==record['id']][0]
+			if isinstance(sourceData, list):
+				entity = [e for e in sourceData if e['id']==record['id']][0]
+			else:
+				# 2.4 refactor - sourceData is QueryResult
+				entity = [e for e in sourceData._raw if e['id']==record['id']][0]
+
 			row = self.data().find_one('id', record['id'])
 
 			# Inject the actual cell that was changed
