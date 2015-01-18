@@ -658,23 +658,26 @@ class QueryResult2(object):
 		return link_type
 
 
+DB = {'auto_close': False,
+      'connection': None,
+      'cursor': None}
 
 def _connect():
 	tm = time.time()
 	import database_config as db
 	import MySQLdb
 	import MySQLdb.cursors
-	db = MySQLdb.connect(host = db.mysql_hostname,
-                         port = db.mysql_port,
-                         user = db.mysql_user,
-                         passwd = db.mysql_password,
-                         db='qshot3',
-                         cursorclass=MySQLdb.cursors.DictCursor)
-	cursor = db.cursor()
-	cursor.execute('SELECT 1')
+	DB['connection'] = MySQLdb.connect(host = db.mysql_hostname,
+	                             port = db.mysql_port,
+	                             user = db.mysql_user,
+	                             passwd = db.mysql_password,
+	                             db='qshot3',
+	                             cursorclass=MySQLdb.cursors.DictCursor)
+	DB['cursor'] = DB['connection'].cursor()
+	DB['cursor'].execute('SELECT 1')
 	print '--CONNECT--',round(time.time()-tm, 3),'\n'
-	return cursor
-##	if not CURSOR and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
+	#return connection, cursor
+##	if not DB['cursor'] and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
 ##		cursor.execute('SELECT 1')
 ##		cursor.fetchall()
 ##		timing['connect']	= time.time()-tm
@@ -684,14 +687,22 @@ def execute_query(querystring, cursor=None, timing=None):
 	"""Execute a query using MySQLdb directly.
 	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
 	#print 'host', db.mysql_hostname
+	if DB['connection']:
+		tm = time.time()
+		DB['connection'].commit()
+		DB['connection'] = None
+		print '--COMMIT---',round(time.time()-tm, 3)
+	if not DB['connection']:
+		_connect()
 
-	cursor = _connect()
+	DB['cursor'].execute(querystring)
+	records = DB['cursor'].fetchall()
 
 	tm = time.time()
-	cursor.execute(querystring)
-	records = cursor.fetchall()
-##	if not CURSOR:
-	cursor.close()
+
+##	if AUTO_CLOSE:
+##		DB['connection'].close()
+##		DB['connection'], DB['cursor'] = None, None
 
 	if timing is not None:
 		timing['raw']	= time.time()-tm
