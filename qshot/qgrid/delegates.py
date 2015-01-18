@@ -175,12 +175,16 @@ class HtmlDelegate(BaseDelegate):
 			if colName+'-paint' in TIMING['HtmlDelegate']:
 				tmm = time.time()
 
+		textRect = QtCore.QRect(rect.x() + margin_left,
+		                        rect.y() + 2,
+		                        rectWidth,
+		                        rectHeight) # rectHeight not -10, because the row might not be high enough for this
+		#painter.fillRect(textRect, QtGui.QColor('blue'))
 		painter.drawText(rect.x() + margin_left,
-	                     rect.y() + 2,
-	                     rectWidth,
-	                     rectHeight, # not -10, because the row might not be high enough for this
+		                        rect.y() + 2,
+		                        rectWidth,
+		                        rectHeight,
 	                     vertical_align | horizontal_align,
-	                     #text)
 	                     '\n'.join(LINES))
 		if TIMING:
 			if colName+'-paint' in TIMING['HtmlDelegate']:
@@ -215,7 +219,7 @@ class HtmlDelegate(BaseDelegate):
 			self._doc.setTextWidth(width)
 
 		if data.get('textColor'):
-			raise Exception('Cannot use textColor with html and wordwrap')
+			print Exception('Cannot use textColor with html and wordwrap')
 
 		if 'dialogue' in self.columnSingle['code']:
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'

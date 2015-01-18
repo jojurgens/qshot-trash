@@ -281,6 +281,8 @@ if 1:
 
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
+		if data['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, data)
 		r = option.rect
 		task = data.value
 		entity_type = data._rowSourceData['entity_type']
@@ -297,8 +299,6 @@ if 1:
 								 'None')
 			return
 
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
 
 		self.paintBackground(painter, option, index)
 

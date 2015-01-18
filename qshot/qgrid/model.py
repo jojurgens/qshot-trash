@@ -113,7 +113,7 @@ class TreeItem(object):
 			if default != qshot.NO_VALUE:
 				return default
 			else:
-				raise KeyError(key)
+				raise KeyError('Model.getDisplayValue(%s)' % key)
 		return self.get(key).get('value_display')
 
 	def getSortValue(self, key, default=qshot.NO_VALUE):
@@ -122,7 +122,7 @@ class TreeItem(object):
 			if default != qshot.NO_VALUE:
 				return default
 			else:
-				raise KeyError(key)
+				raise KeyError('Model.getSortValue(%s)' % key)
 		return self.get(key).get('value_sort')
 
 	def cell(self, what):
@@ -148,7 +148,6 @@ class TreeItem(object):
 	def toDict(self): # not touched
 		'''Returns dict of cells keyed by column name'''
 		return dict([(cell._column['name'],cell) for cell in self.itemData])
-
 
 	def sourceData(self):
 		return self.itemData[0]._rowSourceData

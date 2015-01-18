@@ -8,6 +8,7 @@ __debug = register_logger('qshot.sql.save').debug
 __critical = register_logger('qshot.sql.save').critical
 
 def set_value(entity_type, entity_id, key, value):
+	tm = time.time()
 	__debug('set_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
@@ -15,7 +16,10 @@ def set_value(entity_type, entity_id, key, value):
 	entity = cls.find_one(cls.id==entity_id)
 	setattr(entity, key, value)
 	entity.commit()
-	return entity.extract()
+	data = entity.extract()
+	print 'Save (%s sec) %s(%s).%s = %s' % (round(time.time()-tm, 3),
+	                                        entity_type, entity_id, key, value)
+	return data
 
 def set_multi_value(entity_type, ids, key, value, append=False, separator=''):
 	"""Sets given value on matching entity/entities. ``ids`` can be a single int,

@@ -109,7 +109,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			else:
 				return '666' # show last
 		else:
-			raise KeyError(what)
+			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 # BUG #37371 Task display options are broken (show_all_tasks etc)
 SHOW_ALL_TASKS = False

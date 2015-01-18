@@ -24,7 +24,6 @@ class UsersPerStepThread(QtCore.QThread):
 		shit = api_task.get_user_task_count_by_step(self.entity_type,
 		                                            self.projectname,
 		                                            scoped_session=True)
-		print 'UsersPerStepThread', len(shit)
 		self.gotit.emit(shit)
 
 
