@@ -149,7 +149,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 import qshot.lib.helpers as h
 import qshot.ui.icons.qrc
-def SheMale_setDATA(self):
+def SummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 	data = self._rowSourceData.copy()
@@ -179,7 +179,7 @@ def SheMale_setDATA(self):
 	return text
 
 
-def FistFuck_setDATA(self):
+def RenderSummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 	if not self._rowSourceData['data']:
@@ -194,10 +194,14 @@ def FistFuck_setDATA(self):
 	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
 	data['time2'] = data['duration']['total']
 	data['highest'] =  data['memory']['highest']
-	data['sampling'] =  data['package']['arnold_flags']['antialias']
+	if data['highest']:
+		data['highest'] = '%s mb' % data['highest']
+	else:
+		data['highest'] = ''
+	data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
 
 	text = ('{f}Time:{ff} {time2}<br>'
-	        '{f}Memory:{ff} {highest} mb<br>'
+	        '{f}Memory:{ff} {highest}<br>'
 	        '{f}Sampling:{ff} {sampling}<br>'
 	        '{f}Qube id: {ff}{id}').format(**data)
 
