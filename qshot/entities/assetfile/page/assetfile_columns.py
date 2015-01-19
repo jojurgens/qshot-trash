@@ -10,13 +10,13 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 IS_DEV = False
 edit = True
 
-class SheMale(qshot.qgrid.data.Cell):
+class SummaryCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
 
 		import qshot.entities.version.page.version_columns as kuk
 		try:
-			kuk.SheMale_setDATA(self)
+			kuk.SummaryCell_setDATA(self)
 		except Exception as err:
 			if CONFIG.IS_DEV:
 				self.value_display = repr(err)
@@ -27,49 +27,49 @@ class SheMale(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-class FistFuck(qshot.qgrid.data.Cell):
+class RenderSummaryCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
 
 		import qshot.entities.version.page.version_columns as kuk
 ##		if 0:
-##			if not self._rowSourceData['data']:
-##				self.value_display = ''
-##				return ''
-##			data = self._rowSourceData['data'].copy()
-##
-##			data.update({'date':'?', 'ext': '?', 'age': '?'})
-##			if data['file_modified']:
-##				data['date'] = str(data['file_modified']).split(' ')[0]
-##			data['age'] = h.time_ago(data['file_modified'])
-##			if data['path_origin']:
-##				data['ext']  = data['path_origin'].split('.')[-1]
-##			elif data['path']:
-##				data['ext']  = data['path'].split('.')[-1]
-##
-##			data['f'] = '<b><font color=grey>'
-##			data['ff'] = '<font></b>'
-##			text = ' '
-##			if data['status']:
-##				text = '<img src=":/status/{status}"> '.format(**data)
-##			text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
-##			if data['version']:
-##				text += '{f}Version:{ff} {version}<br>'.format(**data)
-##			if  data['type']:
-##				text += '{f}Type:{ff} {type}<br>'.format(**data)
-##			text += ('{f}Date:{ff} {date} ({age})<br>'
-##					 '{f}Added By:{ff} {created_by_str}<br>').format(**data)
-##			self.value = data['code']
-##			self.value_display = text
-##			return text
+####			if not self._rowSourceData['data']:
+####				self.value_display = ''
+####				return ''
+####			data = self._rowSourceData['data'].copy()
+####
+####			data.update({'date':'?', 'ext': '?', 'age': '?'})
+####			if data['file_modified']:
+####				data['date'] = str(data['file_modified']).split(' ')[0]
+####			data['age'] = h.time_ago(data['file_modified'])
+####			if data['path_origin']:
+####				data['ext']  = data['path_origin'].split('.')[-1]
+####			elif data['path']:
+####				data['ext']  = data['path'].split('.')[-1]
+####
+####			data['f'] = '<b><font color=grey>'
+####			data['ff'] = '<font></b>'
+####			text = ' '
+####			if data['status']:
+####				text = '<img src=":/status/{status}"> '.format(**data)
+####			text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
+####			if data['version']:
+####				text += '{f}Version:{ff} {version}<br>'.format(**data)
+####			if  data['type']:
+####				text += '{f}Type:{ff} {type}<br>'.format(**data)
+####			text += ('{f}Date:{ff} {date} ({age})<br>'
+####					 '{f}Added By:{ff} {created_by_str}<br>').format(**data)
+####			self.value = data['code']
+####			self.value_display = text
+####			return text
 		try:
-			kuk.FistFuck_setDATA(self)
+			kuk.RenderSummaryCell_setDATA(self)
 		except Exception as err:
-			if CONFIG.IS_DEV:
-				self.value_display = repr(err)
-			else:
-				self.value_display = self._rowSourceData['code']
-
+			self.value_display = 'RenderSummaryCell error: '+repr(err)
+##			if CONFIG.IS_DEV:
+##				self.value_display = 'RenderSummaryCell error: '+repr(err)
+##			else:
+##				self.value_display = self._rowSourceData['code']
 		self._time = time.time()-tm
 		return self.value_display
 	setGridDatax = set_data
@@ -83,8 +83,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False  , {'hidden':True}),
 		    ('code',          '',          'str',      False  , {'hidden':True}),
-		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SheMale}),
-		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': FistFuck}),
+		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),
+		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': RenderSummaryCell}),
 		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
 		    ('name',          '',          'str',      True   , {'hidden':True}),
 		    ('type',          '',          'str',      True   , {'hidden':True}),
