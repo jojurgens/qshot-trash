@@ -103,10 +103,10 @@ if __name__=='__main__':
 				if task:
 					worked = round(step_entry['total_hours']/7.5,1)
 					if worked != task.worked:
+						#old_value = round(task.worked, 1) if task.worked else None
 						changes[task.code[:6]+'_'+task.step] = [task.worked, worked]
 						task.worked = worked
-					#remaining =
-					#if task.duration:
+
 					#print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
 					if not task.bid_days or not task.worked:
 						continue
@@ -115,7 +115,6 @@ if __name__=='__main__':
 						task.remaining = remaining
 					metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
 					task._metadata = str(metadata)
-					#print task, task.worked
 					combined_work = []
 				else:
 					task
@@ -130,6 +129,18 @@ if __name__=='__main__':
 ##	m.Task.commit()
 ##
 	date = Path(r"S:\Schedule\Timeoversikt.csv").created().datetime
+
+	if changes:
+		print 'CHANGES:'
+		text = []
+		for k in sorted(changes.keys()):
+			print '{0:<15} {1}'.format(k, changes[k])
+		#print pprint.pformat(changes)
+		print '-'*50
+		raw_input('\nPress Enter to submit changes to database')
+	else:
+		raw_input('No changes')
+		sys.exit(0)
 ##
 	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 	                      name = 'Tripletex update task',
@@ -142,8 +153,10 @@ if __name__=='__main__':
 	                              'source_date': date,
 	                              'changes': changes})
 	activity.add_to_session()
-##	activity.commit()
+	activity.commit()
 	m.Task.commit()
+	print '\nDone'
+	time.sleep(1)
 
 
 

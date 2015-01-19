@@ -3,11 +3,8 @@
 SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 """
-import qshot.config as CONFIG
-RELOAD = False#CONFIG.IS_DEV
-if RELOAD:
-	print 'RELOADING TASK_SIDEBAR'
-import os, sys
+
+import os, sys, time
 import datetime as dt
 import itertools
 import pprint
@@ -21,7 +18,10 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-
+import qshot.config as CONFIG
+RELOAD = False#CONFIG.IS_DEV
+if RELOAD:
+	print 'RELOADING TASK_SIDEBAR'
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
@@ -77,21 +77,34 @@ class SideBar(sidebar.SideBar):
 
 	def build(self):
 		super(SideBar, self).build()
-		self.__debug('after super')
+		self._fillBoxesAfterBuild()
 
+	def _fillBoxesAfterBuild(self):
 		#filters = self.get_filters('TaskSideBar.build')
-		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters')
-		if saved_settings:
-			gui_values = dict((str(k),v) for k,v in saved_settings.items())
+		saved_gui_values = self._getSavedGuiSettings()
+		if saved_gui_values:
+			saved_gui_values = dict((str(k),v) for k,v in saved_gui_values.items()) # probably redundant
+			#if not saved_gui_values['status'] and saved_gui_values['initial_load_status_hack']
+			saved_gui_values['saved_gui_values'] = True
+			saved_gui_values.pop('dates', None)
 			for k, box in self.boxes.items():
+				if k == 'dates':
+					coerce
 				if isinstance(box, filterbox.FilterBoxOLD):
 					self.__debug("call load on box '%s'" % k)
-					box.load(gui_values)
+
+					# Load the box contents. Note that we're passing previously
+					# saved gui_values, not the result of self.get_gui_values(),
+					# since not all boxes have loaded yet.
+					box.load(saved_gui_values)
 					if k=='project2':
 						k = 'project'
 					if k=='status2':
 						k = 'status'
-					box.select_rows(gui_values[k])
+					box.select_rows(saved_gui_values[k])
+					if saved_gui_values[k]:
+						self.showAccordionClearButton(k, True)
+
 					self.__debug("finished load on box '%s'" % k)
 
 		else:
@@ -162,7 +175,7 @@ class SideBar(sidebar.SideBar):
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
-				lambda dirty: self.set_sidebar_dirty(self.accordions[code], dirty))
+				lambda dirty: self.showAccordionClearButton(self.accordions[code], dirty))
 			self.accordions[code].clear_selection.connect(BOX.clear_selection)
 			self.accordions[code].clear_selection.connect(self._set_box_height)
 
@@ -207,6 +220,7 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.addLayout(cleaButtonLayout)
 
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
+		saved_settings = saved_settings or {}
 		self.show_what = ShowWhatBoxes(self, self.accordions,
 		                               self.boxes,
 		                               self.FILTERS_CHANGED,
@@ -214,7 +228,8 @@ class SideBar(sidebar.SideBar):
 		                               saved_settings)
 		self.mainLayout.insertWidget(0, self.show_what)
 
-	def set_saved_filters(self, gui_values):
+
+	def __set_saved_filters(self, gui_values):
 		self.__debug('')
 		import pprint
 		print pprint.pformat(gui_values)
@@ -235,7 +250,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
-		self.__signal('')
+		self.__debug('called_from:'+called_from)
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -260,7 +275,18 @@ class SideBar(sidebar.SideBar):
 		self._emit_filters_changed()
 
 		# update the filter boxes
+		self.loadFilterBoxes(called_from, gui_values)
+
+		self.loading = False
+		if resize_boxes_after_load:
+			self._set_box_height()
+
+
+	def loadFilterBoxes(self, called_from, gui_values):
+		"""Update contents of filterboxes after selection has been changed in one
+		of them. This will update all boxes *except* the one that was changed."""
 		# MEGA TODO: Use thread
+		tm = time.time()
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
 				return
@@ -268,10 +294,7 @@ class SideBar(sidebar.SideBar):
 			   and not self.accordions[k].isCollapsed()\
 			   and called_from != k:
 				self.boxes[k].load(gui_values)
-
-		self.loading = False
-		if resize_boxes_after_load:
-			self._set_box_height()
+		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
 
 	def get_filters(self, called_from='', prnt=False, **gui_values):
@@ -285,17 +308,41 @@ class SideBar(sidebar.SideBar):
 		return filth
 
 
+	def _save_gui_settings_on_close_balooba_haha(self):
+		self.__debug('')
+		if RELOAD: reload(task_sidebar_scratch)
+		gui_values = self.get_gui_values(self)
+
+		# Only save selected projects; get_gui_values() will return *all* projects
+		# in list if nothing is selected
+		gui_values['project'] = self.boxes['project2'].get_selected_text()
+		return gui_values
+
+
+	def _getSavedGuiSettings(self):
+		self.__debug('')
+		return self.config_page['config_global']['pages']['Task'].get('filters')
+
+
 	def get_gui_values(self, prnt=False):
 		self.__debug2('')
 		if RELOAD: reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_gui_values(self)
 
+
 	def has_filters(self):
 		self.__debug('')
 		return self.get_filters('TaskSideBar.has_filters') != {}
 
-	def set_sidebar_dirty(self, accordion, state):
+
+	def showAccordionClearButton(self, accordion, state):
 		self.__debug2('')
+		if isinstance(accordion, basestring):
+			if accordion=='project':
+				accordion = 'project2'
+			if accordion=='status':
+				accordion = 'status2'
+			accordion = self.accordions[accordion]
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
@@ -424,6 +471,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 class StatusBox2(filterbox.FilterBoxOLD):
 	signal_show_work_steps = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.StatusBox2').debug
+
+##	def __init__(self, *args, **kwargs):
+##		self.__debug('')
+##		super(StatusBox2, self).__init__(*args, **kwargs)
 
 	def build(self):
 		self.__debug('')

@@ -16,6 +16,7 @@ import MySQLdb
 import MySQLdb.cursors
 
 import database_config as qsconfig
+import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
@@ -61,8 +62,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 		query, result, all_records = _shot_query(ignore, projectname)
 	print 'shotcount query', round(time.time()-tm, 3)
 
-	shots_and_steps = {}
-	all_known_steps = []
+	shots_and_steps, all_known_steps, row = {}, [], None
 	for row in result:
 		shots_and_steps.setdefault(row['code'], {'shot': row, 'steps': []})
 		#if row['step'] not in ('FIST','FUCK'):
@@ -385,14 +385,19 @@ class StatusGrid(Controller):
 		return grid_data
 
 
-class StatusWindow(QtGui.QWidget):
-	__version__ = 'sadasdasdasd'
-	_app_id = ('StatusWindow', str(__version__))
-	windowIcon = qicons2.view.columnChart
-	#columns[1]['nicename']
+class StatusWidget(QtGui.QWidget):
+	#__version__ = 'sadasdasdasd'
+	#_app_id = ('StatusWindow', str(__version__))
+	#windowIcon = qicons2.view.columnChart
+
+##	signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
+##	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+##	signal_afterSelectionChanged_VIEW    = QtCore.pyqtSignal(object)
+
+	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict)
 
 	def __init__(self, parent, entity_type, projectname):
-		super(StatusWindow, self).__init__(parent)
+		super(StatusWidget, self).__init__(parent)
 		set_windows_app_id('TaskStatus')
 		self.setWindowTitle('Task Status')
 		self.setWindowIcon(qicons2.view.bar_chart_grey.QIcon)
@@ -405,7 +410,7 @@ class StatusWindow(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 	def showEvent(self, event):
-		super(StatusWindow, self).showEvent(event)
+		super(StatusWidget, self).showEvent(event)
 		if not self._built:
 			self.parent().setCursor(Qt.BusyCursor)
 			self.data = shotcount(self._entity_type, self._projectname)
@@ -451,7 +456,7 @@ class StatusWindow(QtGui.QWidget):
 		                       self.data,
 		                       self._entity_type,
 		                       self._projectname,
-		                       self._app_id)
+		                       ('StatusWindget', '%s/%s' % (self._entity_type, self._projectname)))
 
 		if GROUPING:
 			self.grid.setGroupingNEW('step')
@@ -510,6 +515,7 @@ class StatusWindow(QtGui.QWidget):
 		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
 		return fc_layout
 
+
 	def _build_ignore_combo(self, ignore_asset_types=False):
 		import qshot.gui.widgetss.statusCombo as combo
 
@@ -555,6 +561,7 @@ class StatusWindow(QtGui.QWidget):
 		fc_layout.addWidget(combo)
 		return fc_layout
 
+
 	def refresh(self, assume_length=None):
 		self.setCursor(Qt.BusyCursor)
 		ignore = [item.code for item in self.ignore_combo.getCheckedData()]
@@ -575,6 +582,7 @@ class StatusWindow(QtGui.QWidget):
 
 		print 'grid refresh', round(time.time()-tm, 3)
 		self.setCursor(Qt.ArrowCursor)
+
 
 	def _update_total_count(self):
 		if self.data['total_frames'] not in (None, ''):
@@ -609,6 +617,15 @@ class StatusWindow(QtGui.QWidget):
 	def initSlots(self):
 		self.grid.VIEW.signal_selectionChanged_DATA.connect(self.selectionChanged)
 
+##		if QCONFIG.EMIT_DATA:
+##		self.grid.signal_afterSelectionChanged_DATA.connect(self.onSelectionChanged)
+##		if QCONFIG.EMIT_INDEXES:
+##			self.grid.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.signal_afterSelectionChanged_INDEXES.emit(*x))
+##		if QCONFIG.EMIT_VIEW:
+##			self.grid.signal_afterSelectionChanged_VIEW.connect(   lambda *x: self.signal_afterSelectionChanged_VIEW.emit(*x))
+
+		self.grid.VIEW.signal_afterSelectionChanged_DATA.connect(self._afterSelectionChanged)
+
 
 	def selectionChanged(self, view, rows):
 		shots, frames, percent = 0,0,0
@@ -635,36 +652,57 @@ class StatusWindow(QtGui.QWidget):
 ##		self.label_shots.setText('%s shots, '% (str(shots).rjust(5)))
 ##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
 
+	def _afterSelectionChanged(self, view, rows): # @2qr21
+		sourcedata = [x.sourcedata for x in rows]
+		steps_statuses = {}
+		for d in sourcedata:
+			steps_statuses.setdefault(d['step'], [])
+			steps_statuses[d['step']].append(d['status'])
+		self.afterSelectionChanged.emit(self._entity_type, self._projectname, steps_statuses)
+
+
+class StatusWindow(MainWindow):
+	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict)
+
+	def __init__(self, parent=None):
+		super(StatusWindow, self).__init__(parent)
+		self.setWindowTitle('Task Status')
+		self.setWindowIcon(qicons2.view.columnChart.QIcon)
+		self._app_id = ('qshot', 'statusWindow')
+		self.tabWidget = QtGui.QTabWidget(self)
+		self.setCentralWidget(self.tabWidget)
+		self.tabs = []
+
+	def addTab(self, entity_type, projectname, label):
+		tab = StatusWidget(self.tabWidget, entity_type, projectname)
+		self.tabWidget.addTab(tab, label)
+		self.tabs.append([label, entity_type, projectname, tab])
+		tab.afterSelectionChanged.connect(lambda *x: self.afterSelectionChanged.emit(*x))
+
+	def selectTab(self, entity_type, projectname):
+		for i, (l, e, prj, tab) in enumerate(self.tabs):
+			if e==entity_type and prj==projectname:
+				self.tabWidget.setCurrentIndex(i)
+				break
+
+def main(parent=None):
+	window = StatusWindow(parent)
+	tabs = [['Asset', 'knutsen', 'Knutsen Assets'],
+	        ['Shot',  'knutsen', 'Knutsen Shots'],
+	        ['Shot',  'solan2',  'Solan Shots', ]]
+
+	for i, (entity_type, projectname, label) in enumerate(tabs):
+		window.addTab(entity_type, projectname, label)
+
+	window.resize(600,800)
+	window.selectTab('Shot', 'solan2')
+	window.show()
+	return window
 
 if __name__=='__main__':
-	#app = QtGui.QApplication([])
-	window = MainWindow()
-	#window.set_windows_app_id('TaskStatus')
-	window.setWindowTitle('Task Status')
-	window.setWindowIcon(qicons2.view.columnChart.QIcon)
-
-	window._app_id = ('qshot', 'statusWindow')
-
-
-	tabWidget_project = QtGui.QTabWidget(window)
-	tabWidget_project.addTab(StatusWindow(tabWidget_project,
-	                                      entity_type='Shot',
-	                                      projectname='knutsen'), 'Knutsen Shots')
-	tabWidget_project.addTab(StatusWindow(tabWidget_project,
-	                                      entity_type='Asset',
-	                                      projectname='knutsen'), 'Knutsen Assets')
-	tabWidget_project.addTab(StatusWindow(tabWidget_project,
-	                                      entity_type='Shot',
-	                                      projectname='kongsberg_uae'), 'Kongsberg Shots')
-	tabWidget_project.addTab(StatusWindow(tabWidget_project,
-	                                      entity_type='Shot',
-	                                      projectname='solan2'), 'Solan Shots')
-	window.setCentralWidget(tabWidget_project)
-
-
-	#MailWindow.launch(dark=True)
+	def on_selection_changed(*x):
+		print 'SELECTION CHANGED', x
+	window = main()
 	from qshot.qt.darkscheme import applyScheme
-	applyScheme(tabWidget_project)
-	window.resize(600,800)
-	window.show()
+	applyScheme(window)
 	app.exec_()

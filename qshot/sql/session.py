@@ -25,19 +25,20 @@ during flush. To begin a new transaction with this Session, first issue
 Session.rollback(). Original exception was: (OperationalError) (1205, 'Lock
 wait timeout exceeded; try restarting transaction'
 
-sqlalchemy.exc.InvalidRequestError: This Session's transaction has been
+InvalidRequestError: This Session's transaction has been
 rolled back due to a previous exception during flush. To begin a new
 transaction with this Session, first issue Session.rollback(). Original
 exception was: (OperationalError) (1048, "Column 'start' cannot be null")
 
-sqlalchemy.exc.StatementError: Can't reconnect until invalid transaction is
+StatementError: Can't reconnect until invalid transaction is
 rolled back (original cause: InvalidRequestError: Can't reconnect until
 invalid transaction is rolled back) 'SELECT `Shot`.id AS `Shot_id`, `Shot`.sg...
 
-sqlalchemy.exc.OperationalError: (OperationalError) (1205, 'Lock wait timeout
+OperationalError: (OperationalError) (1205, 'Lock wait timeout
 exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 
-sqlalchemy.exc.InvalidRequestError: This transaction is inactive
+OperationalError: (OperationalError) (2013, 'Lost connection to MySQL server during query')
+
 '''
 import sys
 import qshot

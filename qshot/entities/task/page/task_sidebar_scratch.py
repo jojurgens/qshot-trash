@@ -8,6 +8,9 @@ import qshot.api.project as api_project
 kPROJECTS = 'project'
 kUSERS = 'users'
 ROW_HEIGHT = 17
+HIDE_STEPS = ['breakdown', 'editorial', 'shoot', 'xsheet']
+NOT_WORK_STATUSES = ['omt', 'hld', 'fin', 'cmpt', '', '-1', 'none'] # 'wtg'
+RAW_TASK_QUERY = True
 
 """
 def add_BREAKDOWN_days_fucketi(self):
@@ -99,18 +102,18 @@ def get_gui_values(self):
 		# If no projects are selected and Show My Tasks only is set, just pass
 		# whichever project are showing in the ProjectBox list, since they've been
 		# filtered by value already.
-		# If showing all tasks, filter by cative projects
+		# If showing all tasks, filter by active projects
 		if my_tasks_only:
 			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
 		else:
-			projects = [p['code'] for p in api_project.ProjectCache().get_active_projects()]
+			projects = restrict_to_active_projects()
 	dates      = self.boxes['date'].get_filters()
 	#my_tasks   = self.show_my_tasks.isChecked()
 
 	result = {kPROJECTS: projects,
 	          'default_projects': default_projects,
 	          kUSERS: users,
-	          'status':status,
+	          'status': status,
 	          'text_search': '',
 	          'step_shot': step_shot,
 	          'step_asset': step_asset,
@@ -125,6 +128,9 @@ def get_gui_values(self):
 		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 	return result
 
+def restrict_to_active_projects():
+	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
+	return projects
 
 def get_filters(self, prnt=False, **gui_values):
 	DEBUG('')
@@ -144,7 +150,6 @@ def get_filters(self, prnt=False, **gui_values):
 	f['my_tasks']    = gui_values.get('my_tasks')
 
 	has_filters = False
-	#filters = {}
 	conditions = {'operator': 'and', 'conditions': []}
 
 	if f[kPROJECTS]:
@@ -156,9 +161,7 @@ def get_filters(self, prnt=False, **gui_values):
 		has_filters = True
 	elif f['work_only']: # and not status dirty?
 		conditions['conditions'].append(
-		    ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '', '-1']])
-		#conditions['conditions'].append(['status', 'is_not', [None]])
-		#filters['work_only'] = True
+		    ['status', 'is_not', NOT_WORK_STATUSES])
 		has_filters = True
 
 	#------------------------------
@@ -178,8 +181,9 @@ def get_filters(self, prnt=False, **gui_values):
 	#------------------------------
 
 	# Restrict what entity types to show.
-	# Note: when radioBoxes are set to All, that currently means all Asset or
-	# Shot tasks, NOT Sequence. Fix Fix Fix #49848
+	# Note: when radioBoxes are set to All, that currently means all Asset and
+	# Shot tasks, NOT Sequence. If we were to have projects with REAL sequence tasks,
+	# that won't work. Fix Fix Fix #49848
 	if gui_values['asset_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Asset'])
 	elif gui_values['shot_only']:
@@ -196,7 +200,7 @@ def get_filters(self, prnt=False, **gui_values):
 		has_filters = True
 
 	# solan hack
-	conditions['conditions'].append(['step', 'is_not', 'breakdown'])
+	conditions['conditions'].append(['step', 'is_not', HIDE_STEPS])
 
 	if conditions:
 		f['conditions'] = conditions
@@ -217,21 +221,15 @@ class BuildBoxQuery(object):
 		self._PROJECTS = dict((p['code'], p) \
 		                      for p in api_project.ProjectCache().get_active_projects())
 
-		if not self._STEPS:
-			steps = qshot.config_tasks.STEPS2.get('Asset')
-			self._STEPS['asset'] = dict((st.code, st) for st in steps)
-
-			steps = qshot.config_tasks.STEPS2.get('Shot')
-			self._STEPS['shot'] = dict((st.code, st) for st in steps)
-
 		self.what = what.replace('2','')
 		self.parent_sidebar = parent_sidebar
 		self.parent_box = parent_box
 		self._debug_printing = _debug_printing
-		#self.projectnames = projectnames
+
 
 	def FIND(self, gui_values):
-		self.__debug('')
+		self.__debug('');
+		_WHAT = self.what
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
@@ -271,20 +269,46 @@ class BuildBoxQuery(object):
 		if self._debug_printing:# or self.what == 'users':
 			query_result.print_(separator=None)
 
-		if isinstance(query_result, dict) and query_result.get('api_version'):
-			self.records = query_result['data']
+		if RAW_TASK_QUERY:
+			self.records = query_result.EXECUTE_QUERY_LATENIGHT_HACK()
 		else:
-			self.records = query_result.extract()
+			if isinstance(query_result, dict) and query_result.get('api_version'):
+				self.records = query_result['data']
+			else:
+				self.records = query_result.extract()
 
 		result = self._cleanup_results(self.records)
-		return result
 
+		import os, pprint
+		if os.getenv('USERNAME') in ('jo','joju'):
+			import pprint
+			import qshot.sql.helpers as sqh
+			tip = ('<pre>%s\n\n%s</pre>' \
+			       % (sqh.format_query(query_result.query),
+			          pprint.pformat(self.filters['conditions'])))
+			self.parent_box.setToolTip(tip)
+			self.parent_box.grid.VIEW.setToolTip(tip)
+
+		return result
 
 
 	def _cleanup_results(self, records):
 		self.__debug('')
 		entries = []
 		nada = 0
+		#if not RAW_TASK_QUERY:
+		for rec in records:
+			if 'count_1' in rec:
+				rec['count'] = int(rec.pop('count_1'))
+			for k,v in rec.items():
+				if k.startswith('count(Task.'):
+					rec['count'] = rec.pop(k)
+				elif k.startswith('Task.'):
+					rec[k.split('.')[1]] = rec.pop(k)
+
+		if self.what=='users':
+			records = sorted(records, key=lambda x: x['usernames'])
+
 		for i, r in enumerate(records):
 			if self.what=='status':
 				nada, entries = self._entry_status(i, r, nada, entries)
@@ -298,38 +322,41 @@ class BuildBoxQuery(object):
 		if nada:
 			self._add_none(entries, nada)
 
+		entries = sorted(entries, key=lambda x: x['weight'])
 		return entries
 
 
 	def _entry_status(self, i, record, nada, entries):
-		self.__debug('')
-		if record['Task.status'] in (None, '', '-1'):
-			nada += record['count(Task.status)']
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		if record['status'] in (None, '', '-1'):
+			nada += record['count']
 		else:
-			if record['Task.status'] not in config_tasks.STATUSES:
-				print 'MEGA ERROR: Unknown Task status: %s' % record['Task.status']
+			if record['status'] not in config_tasks.STATUSES:
+				print 'MEGA ERROR: Unknown Task status: %s' % record['status']
 				return nada, entries
-			status = config_tasks.STATUSES[record['Task.status']]
+			status = config_tasks.STATUSES[record['status']]
 
 			entries.append({
-		        'id': status.code,
-		        'code': status.code, # cheap sort hack
+		        'id': status.code, # silly, this was probably used by some sort hack. SHou ld just be same as weight
+		        'code': status.code,
 		        'name': status.name,
 		        'icon': status.icon,
 		        'weight': status.weight,
-		        'count': int(record['count(Task.status)'])
+		        'count': int(record['count'])
 		    })
 		return nada, entries
 
 
 	def _entry_step(self, i, record, nada, entries):
-		self.__debug('')
-		if record['Task.step'] in (None, '', '-1'):
-			nada += record['count(Task.step)']
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		if record['step'] in (None, '', '-1'):
+			nada += record['count']
 		else:
-			step_code = record['Task.step']
-			steps = self._STEPS[self.what.split('_')[1]]
-			step = steps.get(step_code, {})
+			step_code = record['step']
+			entity_type = self.what.split('_')[1].capitalize()
+			step = config_tasks.STEPS3[entity_type].get(step_code, {})
 
 			if not step:
 				entries.append({
@@ -337,7 +364,7 @@ class BuildBoxQuery(object):
 				    'code': step_code, # cheap sort hack
 				    'name': step_code,
 				    'weight': 0,
-				    'count': int(record['count(Task.step)'])
+				    'count': int(record['count'])
 				})
 			else:
 				entries.append({
@@ -345,17 +372,18 @@ class BuildBoxQuery(object):
 					'code': step.code, # cheap sort hack
 					'name': step.name,
 					'icon': step.icon,
-					'weight': step.id,
-					'count': int(record['count(Task.step)'])
+					'weight': step.weight,
+					'count': int(record['count'])
 				})
 		return nada, entries
 
 
 	def _entry_user(self, i, record, nada, entries):
-		self.__debug('')
-		ent = record['Task.usernames']
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		ent = record['usernames']
 		if ent in (None, '', '-1'):
-			nada += record['count(Task.usernames)']
+			nada += record['count']
 		else:
 			entries.append({
 		        'id': ent,
@@ -363,18 +391,17 @@ class BuildBoxQuery(object):
 		        'name': ent,
 		        'icon': qicons.qshot.User,
 		        'weight': i,
-		        'count': int(record['count(Task.usernames)'])
+		        'count': int(record['count'])
 		    })
 		return nada, entries
 
 
 	def _entry_project(self, i, record, nada, entries):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		PROJECTS = []
 		import qshot.gui.datatypes.project as pp
-		#pp.get_icon('project_type', 'commetrcial')
-		#projects = dict((p['code'], p) for p in self._PROJECTS.
-		prj = self._PROJECTS.get(record['Task.projectname'])
+		prj = self._PROJECTS.get(record['projectname'])
 		if prj:
 			entries.append({
 		        'id': prj['id'],
@@ -382,13 +409,14 @@ class BuildBoxQuery(object):
 		        'name': prj['name'],
 		        'icon': pp.get_icon('project_type', prj['project_type']),
 		        'weight': i,
-		        'count': int(record['count(Task.projectname)'])
+		        'count': int(record['count'])
 		    })
 		return nada, entries
 
 
 	def _add_none(self, entries, count):
-		self.__debug('')
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
 		entries.append({
 	        'id': 'none',
 	        'code': 'none',

@@ -28,7 +28,7 @@ OMNIBAR = False
 POPUPWIDGET = True
 
 if __name__=='__main__':
-	POPUPWIDGET = True
+	POPUPWIDGET = False
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -68,7 +68,11 @@ class QLaunch(_base):
 		        'Nuke 8':  [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
 		        'NukeX 8': [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
+		        'Nuke 9':  [qicons.logos.nuke8,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
+		        'NukeX 9': [qicons.logos.nuke8,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat']
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -155,7 +159,7 @@ class QLaunch(_base):
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8']:
+		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9', 'NukeX 9']:
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -178,24 +182,21 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', 'Qshot Debug', 'Qshot 2.3.3', 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.3.3']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot-dev').exists():
-			qshot_versions.insert(1, 'Qshot Beta')
+			qshot_versions.insert(2, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):
-			if i == 1:
+			if version=='-':
 				self.menu_qshot.addSeparator()
+				continue
 			if version not in self.config['qshot']:
 				continue
 			icon, path = self.config['qshot'][version]
-			if version=='Qshot 2.3.4':
-				self.menu_qshot.addSeparator()
 			if i == 0:
-				action = qth.makeAction(self.menu_qshot, 'Qshot 2.3.5')
+				action = qth.makeAction(self.menu_qshot, 'Qshot '+qshot.__version__)
 			else:
 				if version=='Qshot 2.3.3':
 					label = 'Qshot 2.3.3 (previous version)'
-				elif version=='Qshot 2.3.4':
-					label = 'Qshot 2.3.4 (previous comper version)'
 				else:
 					label = version
 				action = qth.makeAction(self.menu_qshot, label)
@@ -231,8 +232,6 @@ class QLaunch(_base):
 			else:
 				self.gui.l_qshot2.setText(version)
 
-
-
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
@@ -264,11 +263,11 @@ class QLaunch(_base):
 
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
-		puke = {
-		    'Nuke 7':  [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
-		    'NukeX 7': [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
-		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
-		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
+		puke = self.config['nuke']
+##		    'Nuke 7':  [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
+##		    'NukeX 7': [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
+##		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
+##		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
 		os.startfile(puke[version][1])
 		if POPUPWIDGET:
 			self.hide()
@@ -302,10 +301,10 @@ class QLaunch(_base):
 		w,h = self.width(), self.height()
 		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
 		print 'widthh/height    ', w,h
-		chrome_w = [20, 2][POPUPWIDGET]
-		chrome_h = [40, 0][POPUPWIDGET]
-		self.move(availableGeometry.width()  - w - 1,
-		          availableGeometry.height() - h - 1)
+		#chrome_w = [20, 2][POPUPWIDGET]
+		#chrome_h = [40, 0][POPUPWIDGET]
+		self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
+		          availableGeometry.height() - h - [40,1][POPUPWIDGET])
 		self.raise_()
 		self.setFocus()
 
@@ -380,14 +379,27 @@ class QLaunch(_base):
 class ToolsMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ToolsMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		import qshot.apps.qtray.qtray as qtray
+		self._qtrayMenu = qtray.StandaloneMenu(self)
 		import qshot.qt.qthelpers as qth
 		qth.makeAction(self, 'ScreenGrab',
 		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
 		               icon=qicons.film.camera)
+		acs = self._qtrayMenu.actions
+		#self.addAction(acs['Environment Setup'])
+		#self.addAction(acs['Render HealthCheck'])
+		#self.addAction(acs['Create Project'])
 
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
 		self.addSeparator()
+		self.addMenu(self._qtrayMenu.menus['Rv'])
+		self.addMenu(self._qtrayMenu.menus['Programs'])
+		self.addMenu(self._qtrayMenu.menus['Python'])
+		self.addSeparator()
+
+		#self.addAction(self._qtrayMenu.actions['Restart'])
 
 ##		qth.makeAction(self, 'Microsoft Project Sync...',
 ##		               self._show_msproject_sync,

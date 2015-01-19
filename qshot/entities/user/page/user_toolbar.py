@@ -11,19 +11,15 @@ class ToolBar(tb3.ToolBar):
 	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
 
 	def add_items(self):
-		self._add_create_button(True)
-
-		self.label = QtGui.QLabel(self)
-		self.label.setToolTip('debug:23212')
-		self.label.setPixmap(QtGui.QPixmap(str("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/search.png")))
-		self.mainLayout.addWidget(self.label)
+##		self.label = QtGui.QLabel(self)
+##		self.label.setPixmap(qicons.actions.search.QPixmap)
+##		self.mainLayout.addWidget(self.label)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self.flt_search_text = SearchField(self)
 		self.flt_search_text.setDelay(0.1)
 		self.flt_search_text.setPlaceholderText('Search...')
-		self.flt_search_text.setMinimumSize(QtCore.QSize(200, 0))
-		self.flt_search_text.setMaximumSize(QtCore.QSize(200, 16777215))
+		self.flt_search_text.setMaximumSize(QtCore.QSize(150, 16777215))
 		self.mainLayout.addWidget(self.flt_search_text)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 

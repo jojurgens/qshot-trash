@@ -56,38 +56,38 @@ class Project(_b.EntityBase, DeclarativeBase):
 	"""
 	__tablename__ =  cap('Project')
 
-	agency      = sq.Column(sq.Unicode(256), nullable=True)
-	client      = sq.Column(sq.Unicode(256), nullable=True)
-	description = sq.Column(sq.Unicode(2000), nullable=True)
-	status      = sq.Column(sq.String(32), nullable=True)
+	agency      = sq.Column(sq.Unicode(256), nullable=True)    #uc
+	client      = sq.Column(sq.Unicode(256), nullable=True)    #uc
+	description = sq.Column(sq.Unicode(2000), nullable=True)   #uc
+	status      = sq.Column(sq.String(32), nullable=True)      #make lc
 	pitch       = sq.Column(sq.Boolean, nullable=True)
 	due         = sq.Column(sq.Date, nullable=True)
-	name        = sq.Column(sq.Unicode(256), nullable=True)
-	resolution  = sq.Column(sq.String(32), nullable=True)
+	name        = sq.Column(sq.Unicode(256), nullable=True)    #uc
+	resolution  = sq.Column(sq.String(32), nullable=True)      #lc
 	fps         = sq.Column(sq.Integer, nullable=True)
-	shortname   = sq.Column(sq.String(256), nullable=True)
+	shortname   = sq.Column(sq.String(256), nullable=True)     #lc
 	start_date  = sq.Column(sq.Date, nullable=True)
 	due_date    = sq.Column(sq.Date, nullable=True)
 	year        = sq.Column(sq.Integer,    nullable=True)
-	technique   = sq.Column(sq.String(32), nullable=True)
-	project_type= sq.Column(sq.String(32), nullable=True)
+	technique   = sq.Column(sq.String(32), nullable=True)      #make lc
+	project_type= sq.Column(sq.String(32), nullable=True)      #make lc
 	pitch       = sq.Column(sq.Boolean, nullable=True)
 
-	credits       = sq.Column(sq.Unicode(2345), nullable=True)
-	crew_director = sq.Column(sq.Unicode(64), nullable=True)
-	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)
-	crew_producer = sq.Column(sq.Unicode(64), nullable=True)
-	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)
-	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True)
+	credits       = sq.Column(sq.Unicode(2345), nullable=True)  #uc
+	crew_director = sq.Column(sq.Unicode(64), nullable=True)    #uc
+	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)#uc
+	crew_producer = sq.Column(sq.Unicode(64), nullable=True)    #uc
+	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)  #uc
+	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True) #uc
 
 	project_id     = sq.Column(sq.Integer)
-	timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
+	#timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
 	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
 
-	path_root      = sq.Column(sq.Unicode(256), nullable=True)
-	path_movie     = sq.Column(sq.Unicode(256), nullable=True)
-	path_online    = sq.Column(sq.Unicode(256), nullable=True)
-	path_offline   = sq.Column(sq.Unicode(256), nullable=True)
+	path_root      = sq.Column(sq.Unicode(256), nullable=True) #uc
+	path_movie     = sq.Column(sq.Unicode(256), nullable=True) #uc
+	path_online    = sq.Column(sq.Unicode(256), nullable=True) #uc
+	path_offline   = sq.Column(sq.Unicode(256), nullable=True) #uc
 
 	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
 	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
@@ -96,19 +96,19 @@ class Project(_b.EntityBase, DeclarativeBase):
 	_thumbnail_source_exists = sq.Column(sq.Boolean, nullable=True)
 
 	online_verified=sq.Column(sq.Boolean, nullable=True)
-	tag_str        = sq.Column(sq.Unicode(512), nullable=True)
+	tag_str        = sq.Column(sq.Unicode(512), nullable=True) #uc
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
 
 	# still in use (Overview)
 	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 
-	youtube        = sq.Column(sq.String(256),  nullable=True)
-	vimeo          = sq.Column(sq.String(256), nullable=True)
+	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
+	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
 	report         = sq.Column(sq.String(256), nullable=True)
 	size           = sq.Column(sq.Integer, nullable=True)
 	file_count     = sq.Column(sq.Integer, nullable=True)
-	tape           = sq.Column(sq.String(32), nullable=True)
+	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -511,7 +511,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
-	status      = sq.Column(sq.String(64), nullable=True)
+	#status      = sq.Column(sq.String(64), nullable=True)
 	#priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
@@ -1216,8 +1216,8 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	step       = sq.Column(sq.String(32))
 	status     = sq.Column(sq.String(32))
 	link_type  = sq.Column(sq.String(32))
-	date       = sq.Column(sq.DateTime)
-	exists     = sq.Column(sq.Boolean)
+	file_date  = sq.Column(sq.DateTime)
+	file_exists= sq.Column(sq.Boolean)
 	age        = sq.Column(sq.Integer, info={'no_events': True})
 	path_root  = sq.Column(sq.String(64))
 	path_base  = sq.Column(sq.String(256))
@@ -1378,7 +1378,7 @@ Asset.files = sq.orm.relationship(cap('Assetfile'),
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       back_populates='files',
                                       primaryjoin='Assetfile.asset_id==Asset.id',
-                                      lazy=False,
+                                      lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
 Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
@@ -1391,7 +1391,7 @@ Sequence.files = sq.orm.relationship(cap('Assetfile'),
 Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
                                          back_populates='files',
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
-                                         lazy=False)
+                                         lazy=True)
 Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
@@ -1402,7 +1402,7 @@ Shot.files = sq.orm.relationship(cap('Assetfile'),
 Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      back_populates='files',
                                      primaryjoin='Assetfile.shot_id==Shot.id',
-                                     lazy=False)
+                                     lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 

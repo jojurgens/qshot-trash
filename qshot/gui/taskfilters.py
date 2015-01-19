@@ -257,9 +257,9 @@ class OperatorButton(QtGui.QPushButton):
 	def setShit(self, force=False):
 		self.__debug('')
 		if self.isChecked():
-			self.setIcon(qicons2.icons.equal_not.QIcon)
+			self.setIcon(qicons2.view.equal_not.QIcon)
 		elif force:
-			self.setIcon(qicons2.icons.equal.QIcon)
+			self.setIcon(qicons2.view.equal.QIcon)
 		else:
 			self.setIcon(qicons2.gui.transparent.QIcon)
 
@@ -452,7 +452,8 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _on_something_selected(self, what, thing):
 		self.__debug('')
-		self.signal_something_changed2.emit(what, self.step, thing)
+		print 'Missing signal: TaskFilterRow.signal_something_changed2'
+		#self.signal_something_changed2.emit(what, self.step, thing)
 
 
 

@@ -231,7 +231,8 @@ class ViewManager(object):
 				self.toolbar.groupingButton.setEnabled(True)
 
 			if self.controller.grouping():
-				self.controller.setGroupingNEW(self.controller.grouping())
+				self.controller.setGroupingNEW(self.controller.grouping(),
+				                               'ViewManager.setLayout')
 ##				self.controller.MODEL.setGrouping(self.controller.grouping())
 ##				self.controller.MODEL.clear(emitLayoutChanged=False)
 ##				self.controller.MODEL.modelGroupBy = self.controller.grouping()
@@ -338,7 +339,8 @@ class ViewManager(object):
 	def selectRows(self, *args, **kwargs):
 		self.currentView.selectRows(*args, **kwargs)
 
-	def selectRowsById(self, ids, emit_selection_changed=False):
+	def selectRowsById(self, ids, emit_selection_changed=False,
+	                   highlight=0, highlightColor=None):
 		self.__debug('maintain selection: %s'%ids)
 		view = self.currentView
 		if not ids:
@@ -348,7 +350,7 @@ class ViewManager(object):
 		# goddamn bug
 		ids = map(int, ids)
 
-		indexes = []
+		indexes, items = [], []
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()
 			if item.isGroupingRow:
@@ -356,6 +358,15 @@ class ViewManager(object):
 			id = item.get('id')['value']
 			if id in ids:
 				indexes.append(index)
+				items.append(item)
+
+		# OFF FOR NOW
+		highlight = 0
+		if highlight:
+			for it in items:
+				for cell in it.itemData:
+					cell.highlightCell(self.model(), color=highlightColor,
+					                   duration=highlight)
 
 		view.clearSelection(blockSignals=True)
 		view.selectRows(indexes, blockSignals=not emit_selection_changed)

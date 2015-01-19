@@ -96,9 +96,12 @@ class LoadShot(object):
 	def get_shot_compfile(self):
 		return self.projectpaths.get_compfile(self.seqname, self.shotname)
 
+
 class QreadGui(QtGui.QMainWindow):
 	window_width = 199
 	window_height = ((520, 490)[IS_NUKE], (570, 530)[IS_NUKE])['current' not in __file__]
+	if 'nuke9' in sys.executable.lower():
+		window_height = 570
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
 	__info     = qshot.loggers.register_logger('LoadShotGui').info

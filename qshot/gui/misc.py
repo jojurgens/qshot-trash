@@ -9,6 +9,7 @@ import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.project.find as project_find
+import qshot.gui.actions as actions
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
@@ -139,6 +140,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
 			                 'kongsberg_uae',
+			                 'kongsberg_dc',
 			                 'hakkebakke',
 			                 #'solan2_animatic35',
 			                 'solan2_animatic4',
@@ -345,6 +347,8 @@ class ConfigMenu(QtGui.QMenu):
 	signal_show_task_history = QtCore.pyqtSignal()
 	signal_show_editorial_history = QtCore.pyqtSignal()
 	show_about_qshot = QtCore.pyqtSignal()
+	_tearOff = False # stylesheet issue
+
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
@@ -356,7 +360,11 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent = parent
 		self.owner = owner
 		self.report_window = None
-		#self.setStyleSheet('background-color: rgb(1,121,222)')
+		self.setTearOffEnabled(self._tearOff)
+		self.setStyleSheet("""QMenu::tearoff{
+		background-color: #eaeaea;
+		color: black;
+		}""")
 
 		self.add_items()
 
@@ -444,14 +452,11 @@ class ConfigMenu(QtGui.QMenu):
 			import qshot.gui.history as history
 			self.editorial_history_window = history.show_history('Editorial', standalone=False)
 
-		def show_msproject_sync(*x):
-			pyfile = qshot.ROOT + '/apps/schedule/msproject_sync_gui.py'
+		def run_script(what):
+			pyfile = qshot.ROOT + what
+			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
-		def _export_qshot_csv(what):
-			pyfile = qshot.ROOT + '/apps/schedule/export_qshot_%s_csv.py' % what
-			print pyfile
-			os.startfile(pyfile)
 
 		qth.makeAction(self, 'Show Task History',
 		               lambda *x: self.signal_show_task_history.emit())
@@ -460,8 +465,8 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		apps = QtGui.QMenu(self)
-
 		apps.setTitle('Apps')
+		apps.setTearOffEnabled(self._tearOff)
 		self.addMenu(apps)
 
 		qth.makeAction(apps, 'MovieDrop',
@@ -473,18 +478,33 @@ class ConfigMenu(QtGui.QMenu):
 		           icon=qicons.filetypes.xml)
 		apps.addSeparator()
 
-		qth.makeAction(apps, 'Microsoft Project Sync...',
-		               show_msproject_sync,
+		schedule = QtGui.QMenu(self)
+		schedule.setTitle('Scheduling')
+		schedule.setTearOffEnabled(self._tearOff)
+		apps.addMenu(schedule)
+
+		qth.makeAction(schedule, 'Microsoft Project Sync...',
+		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
 		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Export Assets to MsProject Csv',
-		               lambda *x: _export_qshot_csv('asset'),
-		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Export Shots to MsProject Csv',
-		               lambda *x: _export_qshot_csv('shot'),
-		               icon=qicons.apps.msproject)
-		qth.makeAction(apps, 'Task Status...',
-		           lambda: show_tasks_status(),
-		           icon=qicons2.view.bar_chart_grey)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
+		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
+		               icon=qicons.filetypes.csv)
+		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
+		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
+		               icon=qicons.filetypes.csv)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Set Bid Days',
+		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
+		               icon=qicons.view.calendar)
+		qth.makeAction(schedule, 'Tripletex Sync',
+		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
+		               icon=qicons.logos.tripletex_16)
+
+		# TaskStatus
+		ac = actions._show_task_status_action(self.mainWindow(),
+		                                      'action', 'Shot', 'solan2')
+		apps.addAction(ac)
 
 		self.addSeparator()
 
@@ -553,20 +573,6 @@ class ConfigMenu(QtGui.QMenu):
 
 
 		submenu.addSeparator()
-		def set_thumbnail_defer(thread, proxy):
-			CONFIG.THUMBNAIL_THREAD = thread
-			CONFIG.THUMBNAIL_PROXY = proxy
-
-		qth.makeAction(submenu, 'Standard Thumbnails',
-		               lambda *x: set_thumbnail_defer(False, False),
-		               qicons2.view.image)
-		qth.makeAction(submenu, 'Deferred Thumbnails',
-		               lambda *x: set_thumbnail_defer(True, False),
-		               qicons2.view.image)
-		qth.makeAction(submenu, 'Proxy/Deferred Thumbnails',
-		               lambda *x: set_thumbnail_defer(True, True),
-		               qicons2.view.image)
-		submenu.addSeparator()
 
 ##		qth.makeAction(submenu, 'Show Database Queries',
 ##		               lambda x: self.signal_show_database_queries.emit(),
@@ -606,11 +612,8 @@ class ConfigMenu(QtGui.QMenu):
 		self.report_window.signal_saved_report.connect(
 		    lambda note_id: on_saved_bug_report(self.owner, note_id))
 
-
-def show_tasks_status():
-	import subprocess
-	subprocess.Popen('%s %s' % (qshot.PYTHON, qshot.ROOT + '/apps/task_status.pyw'),shell=True)
-
+	def mainWindow(self):
+		return self.parent
 
 def export_solan_shotlist():
 	import qshot.projects.solan2.export_breakdown_shotlist as ex
@@ -881,7 +884,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
+def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
 	if standalone:
 		app = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
@@ -908,7 +911,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 	    ('attribute_name', 'str', False),
 	    ('old_value', 'str', True),
 	    ('new_value', 'str', True),
-	    ('projectname', 'str', True),
+	    #('projectname', 'str', True),
 	    ('description', 'str', False)
 	    ]:
 		columns.append({
@@ -921,17 +924,30 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 		})
 
 	import qshot.sql.helpers as sqh
-	data = sqh.execute("SELECT * FROM eventlog WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc"
-	                   % (entity_type, entity_id))
+	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
+	         "attribute_name, old_value, new_value, description FROM eventlog "
+	         "WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc") % (entity_type, entity_id)
+	data = sqh.execute(query)
 
-	grid = Controller(None,
+	mainWindow = parent.topLevelWidget()
+	histWindow = QtGui.QMainWindow(mainWindow)
+
+
+	grid = Controller(histWindow,
 		              lazy = False,
 		              name = 'qshot_eventlog',
 		              app_id = ['qshot', 'eventlog'],
 		              columnConfig = columns,
 		              data = data)
-	grid.VIEW.resize(900, 400)
-	grid.VIEW.show()
+	histWindow.setCentralWidget(grid.VIEW)
+
+	import weakref
+	ref = weakref.proxy(histWindow)
+	mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['task_history'].append(ref)
+
+	histWindow.resize(900, 400)
+	histWindow.setWindowTitle('Task History')
+	histWindow.show()
 
 	if standalone:
 		app.exec_()

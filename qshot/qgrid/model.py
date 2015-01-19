@@ -795,15 +795,18 @@ class TreeModel(TreeModelCore):
 		         columns,
 		         groupConfig='',
 		         sortConfig='',
+	             GROUPING_2015 = None,
 		         modelGroupByFORFUCKSSAKE = '',
 		         parent=None,
-		         darkScheme = False):
+		         darkScheme = False,
+	             caller = ''):
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
 		self.DICT = self.__dict__
 		self._initial_sort_done = False
 		self._running_modelTest = False
+		self.GROUPING_2015 = GROUPING_2015
 
 		super(TreeModel, self).__init__(parent)
 
@@ -828,16 +831,19 @@ class TreeModel(TreeModelCore):
 
 ##		self.groupable = True
 		self.modelGroupBy = modelGroupByFORFUCKSSAKE
+
 		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
+		caller += 'Mod.__init__ > '
 
-		self._initModel(columns, data)
+		self._initModel(columns, data, caller)
 
 
-	def _initModel(self, columns, data):
+	def _initModel(self, columns, data, caller=''):
 		'''Rebuilds the model (self.rootItem and its children) when grouping changes
 		and buncha other stuff'''
 		self.__debug('')
+		caller += 'Mod._initModel > '
 		self.rows = sdict()
 
 ##		if groupBy:
@@ -850,7 +856,7 @@ class TreeModel(TreeModelCore):
 
 		headers = self.COLUMNS.getColumnNames()
 		self.rootItem = TreeItem(headers, root=True)
-		self.setupModelData()
+		self.setupModelData(caller)
 
 
 	def clear(self, emitLayoutChanged=True):
@@ -863,7 +869,8 @@ class TreeModel(TreeModelCore):
 			self.layoutChanged.emit()
 
 
-	def setGrouping(self, grouping):
+	def setGrouping(self, grouping, caller=''):
+		caller += 'Mod.setGrouping > '
 		self.clear(emitLayoutChanged=False)
 		self.modelGroupBy = grouping
 		self.setupModelData()
@@ -875,23 +882,32 @@ class TreeModel(TreeModelCore):
 			print 'Model.setGrouping() - sort error'
 
 
-	def setupModelData(self):#, data, parent):
-		'''Takes the original data in self.DATA and sets it up with the grouping it
+	def setupModelData(self, caller=''):#, data, parent):
+		"""
+		Takes the original data in self.DATA and sets it up with the grouping it
 		will be shown with.
 
 		No, thats not quite true. This is called twice when using grouping.
-		Or actually model is reset'''
+		Or actually model is reset"""
+
 		self.__debug('')
-		import qshot.qgrid.model_sort as model_sort
+		caller += 'Mod.setupModelData > '
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
-		model_sort.setupModelData(self)
+		model_sort.setupModelData(self, caller)
+
+		if self.modelSortConfig:
+			self.sort(numcol=self.modelSortConfig['num'],
+			          order=self.modelSortConfig['direction'],
+			          _initial_sort=True)
 
 		if self.modelGroupBy:
+			# this sorts the groups themself, not the rows.
 			groupChildrenSorted = {}
 			childItems = sorted(self.rootItem.childItems, key=lambda x:x.groupSortValue)
 			self.rootItem.childItems = childItems
 			for x in self.rootItem.childItems:
 				print x.groupSortValue, x.itemData[0]['value']
+
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
@@ -921,8 +937,6 @@ class TreeModel(TreeModelCore):
 
 		if hasattr(self, 'setting_sortingEnabled'):
 			return
-##		if hasattr(self, 'setting_sortIndicator'):
-##			return
 		if hasattr(self, 'settingModel'):
 			return
 
@@ -930,7 +944,9 @@ class TreeModel(TreeModelCore):
 			raise Exception('Can only call model.sort() with _initial_sort=True once')
 
 		self.layoutAboutToBeChanged.emit()
-		self.beforeSort.emit(numcol, order, _initial_sort)
+		if not _initial_sort:
+			# saves grid selection etc
+			self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
 			print 'Cannot sort by column %i; column count is %s' % (numcol, len(self.COLUMNS))
@@ -950,18 +966,24 @@ class TreeModel(TreeModelCore):
 		else:
 			self._doSort(self.rootItem, numcol, order, is_summary_column)
 
-		self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
-		self.layoutChanged.emit()
+		if not _initial_sort:
+			# saves grid selection etc
+			self.emit(QtCore.SIGNAL("dataChanged()")) # probably not working; takes index, index
+			self.layoutChanged.emit()
 
 		self.modelSortConfig.update({
 			'name': column['name'],
 			'num': column['num'],
-			'direction':Qt.AscendingOrder
+			'direction':order
 		})
-		self.afterSort.emit(numcol, order, _initial_sort)
+		self.modelSortConfig['id'] = id(self.modelSortConfig)
+		if not _initial_sort:
+			# restores grid selection etc
+			self.afterSort.emit(numcol, order, _initial_sort)
 
 		# does nothing:
-		self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
+		if not _initial_sort:
+			self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
 ##		self.DATA_EDITED.emit()
 ##		self.modelSortBy = (numcol, order, key)
 

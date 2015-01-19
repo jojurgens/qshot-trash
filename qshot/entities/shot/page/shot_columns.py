@@ -96,6 +96,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
+		                                                         'cellClass': Seconds,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
@@ -530,6 +531,21 @@ class ListOfThings(qshot.qgrid.data.Cell):
 		if value:
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
 		return value
+
+
+
+class Seconds(qshot.qgrid.data.Cell):
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = rowdata['seconds']
+		self.value_display = rowdata['seconds']
+		if rowdata['cut_duration']:
+			self.value_sort = '%05d' % rowdata['cut_duration']
+		else:
+			self.value_sort = 'zzzz'
 
 
 if __name__=='__main__':

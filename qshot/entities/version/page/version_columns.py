@@ -9,20 +9,22 @@ import qshot.entities.qgrid as qgrid
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
+DEV = 'qshot-dev' in __file__
 #LOGGING = qshot.loggers.annoying_logging['Version.column']
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
+
 		_columns_config = [
-		    # code            name            type     edit     config
+		    # code            name            type          edit      config
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
-		    ('id',            'id',           'id',    False,   {'hidden': True}),
+		    ('id',            'id',           'id',         False,    {'hidden': True}),
 
 
-		    ('master',        '',             'bool',  True,   {
+		    ('master',        '',             'bool',       True,     {
 		        'cellDelegateClass':  VersionMasterDelegate,
 		        'width': 22,
 		        'offsetLeft': 2,
@@ -32,58 +34,52 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    qgrid.StatusColumn(gridConfig=gridConfig,
 		                       progressBar=False),
 
-		    ('shotname',      'Shot',          'str',  False,   {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
+		    ('shotname',      'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
-		    ('step',          '',              'str',  True,    {'hidden': True, 'wordwrap': True}),
-		    ('layer',          '',             'str',  False,   {'hidden': True, 'wordwrap': True}),
-		    ('name',          'Name',          'str',  True,    {'hidden': True,'wordwrap': True}),
+		    ('step',           '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
+		    ('layer',          '',                'str',    False,    {'hidden': True, 'wordwrap': True}),
+		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 
-
-		    ('code',          'Code',          'str',  True,    {
+		    ('code',          'Code',             'str',    True,     {
 		        'html': True,
 		        'cellClass':version_cell.VersionCodeCell,
 		        'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
-		        }),
+		    	}),
 
-		    ('comment',        '',             'str',  True,    {'wordwrap': True,
-		                                                         'hidden': False,
-		                                                         'lineBreaks': True}),
+		    ('comment',        '',                'str',    True,     {'wordwrap': True,
+					                                                   'hidden': False,
+					                                                   'lineBreaks': True}),
 
-		    #version_cell.VersionCodeColumn(),
-		    #('code',        '',               'bool', False,   {'cellDelegateClass':  VersionCodeDelegate}),
-		    #VersionMasterDelegate('master', 'Master')
-
-		    ('_html_summary_dates', 'Dates',   'str',  False,   {'html': True}),
-		    ('_html_summary_frames','Frames',  'str',  False,   {'html': True}),
+		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
+		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
 
-		    ('source_in',     'In',            'int',  True,   {'hidden': False}),
-		    ('source_out',    'Out',           'int',  True,   {'hidden': False}),
-		    ('rotate',        '',              'int',  True,    {'hidden': True}),
-		    ('length',        '',              'int',  False,   {'hidden': True}),
+		    ('source_in',      'In',              'int',    True,     {'hidden': False}),
+		    ('source_out',     'Out',             'int',    True,     {'hidden': False}),
+		    ('length',         '',                'int',    False,    {'hidden': True}),
+		    ('rotate',         '',                'int',    True,     {'hidden': True}),
 
-		    ('oldest',      'Oldest frame',    'str',  False,   {'hidden': False}),
-		    ('newest',      'Newest frame',    'str',  False,   {'hidden': False}),
-		    #('age_difference','Render Time Range', 'str',False,   {'hidden': True}),
-		    #('days',        'Render Days',    'int',  False,   {'hidden': True}),
+		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False}),
+		    ('newest',         'Newest frame',     'datetime', False, {'hidden': False}),
+		    #('age_difference','Render Time Range','str',      False, {'hidden': True}),
+		    #('days',          'Render Days',      'int',      False, {'hidden': True}),
 
-		    ('size',           'Size',         'int',  False,   {'hidden': True,
-		                                                         'cellClass': version_cell2.VersionSizeCell}),
-		    ('missing_frameranges', 'Missing', 'str',  'qshot-dev' in __file__,   {'hidden': True,
-		                                                                           'private': 'qshot-dev' not in __file__}),
-		    ('_render_passes', 'Render Passes','str',  False,   {'hidden': True}),
-		    ('_filetypes',     'File Types',   'str',  False,   {'hidden': True}),
-		    ('_errors',        'Render Errors','str',  'qshot-dev' in __file__,   {'hidden': True,
-		                                                                           'private': 'qshot-dev' not in __file__}),
-		    #('equal_length',  'Equal Length', 'str',  False,   {'hidden': True}),
-		    #('overshoot',     'Overshoot',    'str',  False,   {'hidden': True}),
-		    ('audio_offset',   '',             'int',  True,   {'wordwrap': True, 'hidden': True}),
-		    ('audio',          '',             'str',  True,   {'wordwrap': True, 'hidden': True}),
-		    ('path_root',      '',             'str',  True,   {'wordwrap': True, 'hidden': True}),
-		    ('path_base',      '',             'str',  True,   {'wordwrap': True,
-		                                                         'showTooltip': True,
-		                                                         'hidden': False})
-		]
+		    ('size',           'Size',            'int',    False,    {'hidden': True,
+		                                                               'cellClass': version_cell2.VersionSizeCell}),
+		    ('missing_frameranges', 'Missing',    'str',    DEV,      {'hidden': True,
+		                                                                                 'private': 'qshot-dev' not in __file__}),
+		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True}),
+		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True}),
+		    ('_errors',        'Render Errors',   'str',    DEV,      {'hidden': True,
+		                                                                                 'private': 'qshot-dev' not in __file__}),
+		    #('equal_length',  'Equal Length',    'str',    False,    {'hidden': True}),
+		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
+		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
+		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
+		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
+		    ('path_base',      '',                'str',    True,     {'wordwrap': True,
+		                                                               'showTooltip': True,
+		                                                               'hidden': False})]
 ##		if 'jj' in __file__:
 ##			_columns_config.insert(12, VersionErrorsColumn('errors',
 ##			                                               'Render Errors',

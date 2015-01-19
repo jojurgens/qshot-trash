@@ -1,6 +1,8 @@
 # -*- coding: utf-
 
 """
+import qCache.cache_viewer.lighters_tool_boc as l
+test = l.Cache_master()
 MERGE CHECK
 C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 
@@ -48,7 +50,6 @@ _logger = _loggers.register_logger(_loggers.get_logname(__file__))
 _LOG = _logger.debug
 #print 'TIME LOGGERS', round(time.time()-tm, 3)
 # ------------------------------------------------------------------------------
-
 
 _tm = time.time()
 import qshot.sql.session as sess
@@ -101,23 +102,29 @@ _DEFAULT_PROJECTS = {
         'id': 408,
         'name': 'Knutsen & Ludvigsen',
         'project_type': 'Feature Film',
+        'technique': '3d',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Active'},
     'solan2': {
         'code': 'solan2',
         'id': 409,
         'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
         'project_type': 'Feature Film',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
-        'id': 98L,
+        'id': 98,
         'name': 'Big Buck Bunny',
+        'technique': '3d',
         'project_type': 'Commercial',
+        'hello238': '*^&^%(&%(&%*^%',
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
-SOLAN_KNUTSEN_HEADERCOLOR = 'qshot-dev' in __file__
+SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -185,6 +192,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# in multiple places; should only use this (I guess). Only used by Qtake
 		# at this point
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
 
 		if load_entity:
 			# not in use (I think)
@@ -576,10 +584,12 @@ class QshotWindow(qtwindow.MainWindow):
 		self.signal_project_changed.emit(project)
 
 	def set_page(self, project, page_type, set_project=False,
-	             clear=False, processEvents=None):
+	             clear=False, processEvents=None,
+	             after_switch_args=None):
 		#self.gui.set_link_visibility(projectname)
 		page = self.pages.set_page(project, page_type,
-		                           clear=clear, processEvents=processEvents)
+		                           clear=clear, processEvents=processEvents,
+		                           after_switch_args = after_switch_args)
 		if set_project:
 			self.set_project()
 		return page
@@ -643,7 +653,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def closeEvent(self, event):
 		self.__debug('')
-		self.config_global.save()
+		self.settingsWrite()
 		if 'maya' in sys.executable.lower():
 			event.ignore()
 			self.hide()
@@ -671,8 +681,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
-		by Config, which is called directly from closeEvent'''
-		pass
+		by ``Config``'''
+		self.config_global.save()
 
 
 	def restore_settings(self):
@@ -842,11 +852,11 @@ class QshotWindow(qtwindow.MainWindow):
 				page = self.current_page()
 			else:
 				page = self.set_page(self.project, 'Shot',
-					                 set_project=True,
-					                 processEvents=False,
-					                 clear=True)
-			#page.set_sequence(args)
-			# dirty hack, make this a proper method on shotpage
+					                 set_project = True,
+					                 processEvents = False,
+					                 clear = True,
+				                     after_switch_args = {'cancel_initial_load': True})
+
 			seqs = [q for q in args['sequences']]
 			page.sidebar.clear()
 			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
@@ -854,16 +864,27 @@ class QshotWindow(qtwindow.MainWindow):
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
 			if args.get('shot_ids'):
-				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'])
+				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
+				                                           emit_selection_changed = True,
+				                                           highlight = 1000,
+				                                           highlightColor = (56,132,54))
 				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
-##				page.CONTROLLER.VIEW._emit_AFTER_selectionChanged()
-##				page.CONTROLLER.DATA.highlightRows(modelIndexes)
 
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
+
+		elif what == 'TaskStatuSelectionChanged': # @2qr21
+			entity_type, projectname, steps_statuses = args
+			page = self.current_page()
+			if page.page_type == entity_type and page.projectname==projectname\
+			   and entity_type=='Shot':
+				page.sidebar._change_task_status2(steps_statuses)
+
+		elif what=='page_selected':
+			self.settingsWrite()
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
@@ -993,6 +1014,15 @@ class Config(DictMixin):
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
+		# stupid backwards compatibility fix
+		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
+		if prj and 'technique' not in prj:
+			if prj['code'] in ('solan','solan2','hakkebakke'):
+				prj['technique'] = 'Stop Motion'
+			else:
+				prj['technique'] = '3d'
+			prj['hello238'] = '303ke303'
+
 		self._saved_settings = settings
 
 		self.__dict__.update(settings)
@@ -1094,7 +1124,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
-		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
 
 	def save_pages(self, qsettings):
@@ -1108,10 +1138,12 @@ class Config(DictMixin):
 			page_settings['Shot'][projectname]['step'] = shotpage.step
 
 		# save task filter settings
-		# sidebars are saved differently, on a per box bais, on Shot, Version pages
+		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		task_page = self._parent.pages.pages['MyTasks']
 		if task_page:
-			page_settings['Task']['filters'] = task_page.sidebar.get_gui_values()
+			page_settings['Task']['filters'] \
+			    = task_page.sidebar._save_gui_settings_on_close_balooba_haha()
+			page_settings['Task']['filters']['saved_by_main'] = True
 		qsettings.setValue('pages', page_settings)
 
 
@@ -1249,12 +1281,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
-
-		qth.makeAction(MENU, 'Knutsen Movies (beta)',
-	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['knutsen'], 'Movie'))
-		qth.makeAction(MENU, 'Solan Movies (beta)',
-	                   lambda: self._parent.set_page(_DEFAULT_PROJECTS['solan2'], 'Movie'))
-		MENU.addSeparator()
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',
@@ -1704,8 +1730,6 @@ class StatusBarContents(object):
 		                     'satan')
 
 	def build(self):
-		QtGui.QApplication.instance().setStyleSheet(
-		    "QStatusBar::item { border: 0px solid black; }");
 
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):
