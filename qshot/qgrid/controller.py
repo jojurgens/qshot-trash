@@ -152,7 +152,8 @@ class Controller(QtCore.QObject):
 
 		if not name:
 			print ValueError('You must define a unique name for this group of views')
-
+		if not app_id_REFACTOR_2015:
+			app_id_REFACTOR_2015
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self._name = name
 
@@ -682,9 +683,11 @@ class Controller(QtCore.QObject):
 
 
 	def _qsettings(self):
-		if not self._app_id_REFACTOR_2015:
-			return {}
-		settings = QtCore.QSettings(*self._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
+		if self._app_id_REFACTOR_2015:
+			settings = QtCore.QSettings(*self._app_id_REFACTOR_2015) #qshot.__id__: ('qshot', '2.3.1b')
+		else:
+			print '_app_id_REFACTOR_2015 missing'
+			settings = QtCore.QSettings(*qshot.__id__)# eg ('qshot', '2.3.1b')
 		settings.beginGroup('views:'+self._name)
 		return settings
 
