@@ -148,11 +148,14 @@ _tits_of_day = sqh.execute("SELECT time_of_day FROM shot "
 TIME_OF_DAY = [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
 
-
-ANIMATORS = sqh.execute("SELECT sched_anim FROM shot "
-                           "WHERE projectname='solan2' "
-                           "GROUP BY sched_anim")
-ANIMATORS = [x['sched_anim'] for x in ANIMATORS if x['sched_anim']]
+def get_animators():
+	ANIMATORS = sqh.execute(
+	    "SELECT animator FROM Take "
+	    "WHERE projectname='solan2' AND retired=0 AND animator IS NOT NULL "
+	    "GROUP BY animator ORDER BY animator")
+	ANIMATORS = [x['animator'] for x in ANIMATORS]
+	return ANIMATORS
+ANIMATORS = get_animators()
 
 # ------------------------------------------------------------------------------
 
