@@ -110,10 +110,10 @@ def submit_from_nuke(nukefile='',
 	# import qube api
 	import apps.qube as qb
 
-	if neatvideo is None:
-		neatvideo = has_neatvideo()
-	if sapphire is None:
-		sapphire = has_sapphire()
+##	if neatvideo is None:
+##		neatvideo = has_neatvideo()
+##	if sapphire is None:
+##		sapphire = has_sapphire()
 
 	if not nukefile:
 		if IS_NUKE:
@@ -132,7 +132,8 @@ def submit_from_nuke(nukefile='',
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9.0v3/Nuke9.0.exe"
 
 	name       = get_jobname(name, nukefile)
-	jobtype    = renderconfig.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
+##	jobtype    = renderconfig.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
+	jobtype    = 'nuke'
 	framerange = get_framerange(start, end, UNITTEST)
 	if framerange[0]==framerange[1]:
 		framerange_str = framerange[0]
