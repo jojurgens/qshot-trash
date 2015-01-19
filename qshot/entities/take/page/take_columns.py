@@ -98,7 +98,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			 }),
 		    ('name',          '',           'str',         True,  {}),
 		    #('main',          'Main Take',           'bool',         True,  {}),
-		    ('main',        'Main Take',             'bool',  False,   {
+		    ('main',        'Main Take',             'bool',  True,   {
 		        'cellDelegateClass':  VersionMasterDelegate,
 		        'width': 22,
 		        'offsetLeft': 2,
