@@ -173,7 +173,6 @@ def create(entity, dropped,
 			project_id = entity['project_id']
 			projectname = entity['projectname']
 
-
 		filetype = Path(f).filetype
 
 		args = dict(
@@ -199,14 +198,8 @@ def create(entity, dropped,
 
 		user = None
 		if qube_label:
-			if 'qshot-dev' in __file__:
-				args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
-			else:
-				try:
-					args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
-				except Exception as err:
-					_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-					_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
+
 
 		#if 'approved' in f.lower():
 		#	args['status'] = 'apr'
@@ -325,6 +318,9 @@ def create(entity, dropped,
 				record._thumbnail = str(thumb)
 
 		record.commit()
+	#if not new_files and len(existing_files)==1:
+	#	qube_data = _extract_qube_data(qube_label, start_time, verbosity)
+	#	qube_data
 
 	added_files   = ['file','files'][len(records)>1]
 	skipped_files = ['file','files'][len(existing_files)>1]
@@ -344,31 +340,44 @@ def create(entity, dropped,
 	return records, existing_files, message
 
 def _extract_qube_data(qube_label, start_time, verbosity):
-	sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-	import qshot.programs.qube.query as qq
-	sys.path.pop(0)
-	jobs = qq.jobinfo(fields=['agenda'],
-		              filters={'label': qube_label, 'kind':'arnold'})
-	if jobs:
-		job = jobs[0]
-		dur = qq.calculate_durations(job)
-		ram = qq.get_memory_info(jobs[0])
-		qube_data = {
-			 'duration': qq.calculate_durations(job),
-			 'memory': qq.get_memory_info(job)}
-		for k in ('id','user','label','env','package'):
-			qube_data[k] = job[k]
-		for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-			del(qube_data['package'][k])
+	def DO_EXTRACT(qube_label, start_time, verbosity):
+		sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+		import qshot.programs.qube.query as qq
+		sys.path.pop(0)
+		jobs = qq.jobinfo(fields=['agenda'],
+			              filters={'label': qube_label, 'kind':'arnold'})
+		if jobs:
+			job = jobs[0]
+			dur = qq.calculate_durations(job)
+			ram = qq.get_memory_info(jobs[0])
+			qube_data = {
+				 'duration': qq.calculate_durations(job),
+				 'memory': qq.get_memory_info(job)}
+			for k in ('id','user','label','env','package'):
+				qube_data[k] = job[k]
+			for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
+				del(qube_data['package'][k])
 
-		_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-		_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
-		_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
+			_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
+			_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
+			_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
 
-		# set the LoggedInUser to whoever submitted this job
-		import qshot
-		qshot.LoggedInUser.set_user(job['user'])
-		return qube_data
+			# set the LoggedInUser to whoever submitted this job
+			import qshot
+			qshot.LoggedInUser.set_user(job['user'])
+			return qube_data
+
+	if 'qshot-dev' in __file__:
+		data = DO_EXTRACT(qube_label, start_time, verbosity)
+	else:
+		try:
+			data = DO_EXTRACT(qube_label, start_time, verbosity)
+		except Exception as err:
+			_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+	return data
+
+
 
 
 def _extract_video_thumbnail(f):
@@ -395,7 +404,8 @@ def _exclude_existing(entity, files):
 # comparing by size/date may not work; only compare path - OR only date/hour
 ##	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
 ##	if BETTER_CHECK:
-	assetfiles = [(af.code.lower(), str(af.file_modified)) for af in assetfiles]
+	assetfiles = dict(((af.code.lower(), str(af.file_modified)), af)\
+	                  for af in assetfiles)
 ##	else:
 ##		assetfiles         = [af.path for af in assetfiles if not af.retired]
 
@@ -421,8 +431,9 @@ def _exclude_existing(entity, files):
 ##			continue
 
 ##		if BETTER_CHECK:
-		if (f.stem.lower(), str(file_modified).split('.')[0]) in assetfiles:
-			existing.append(f)
+		key = (f.stem.lower(), str(file_modified).split('.')[0])
+		if key in assetfiles:
+			existing.append([f, assetfiles[key]])
 		else:
 			new.append(f)
 	return new, existing
@@ -546,8 +557,10 @@ if __name__=='__main__':
 	path = __stoopid_path_hackshit(Path, path, start_time, _log)
 	_log(1, 'Qshot party: %s' % path, 1, start_time)
 
-
-	x = create(entity, path, imagetype, version,
+	x = create(entity = entity,
+		       dropped = path,
+		       type = imagetype,
+		       version = version,
 	           framenumber = framenumber,
 	           single_frame=single_frame,
 	           qube_label=qube_label,
