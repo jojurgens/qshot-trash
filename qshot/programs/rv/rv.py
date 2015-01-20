@@ -587,7 +587,7 @@ class PlayList(sdict):
 		else:
 			self.shot_strings = []
 			for shot in INPUT:
-				if self.args['audio']:
+				if self.args['audio'] not in (None,'', False, -666): # blahrrggghh
 					audio_string = self.set_shot_audio(shot)
 				else:
 					audio_string = ''
