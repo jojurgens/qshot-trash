@@ -158,6 +158,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
+		if OPTIONS or PAGE_TYPE:
+			raise ArithmeticError('Cannot pass both self and page_type/options')
 		OPTIONS = self.config_global['playback'].copy()
 		PAGE_TYPE = self.page_type
 
@@ -205,8 +207,9 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				'hello-2sd2': '234122mk'
 			})
 
-		OPTIONS.pop('playback_format', None)
-		OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
+		if OPTIONS:
+			OPTIONS.pop('playback_format', None)
+			OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 		return OPTIONS, playback_shots
 	# --------------------------------------------------------------------------
 	# end take specific hack
@@ -324,7 +327,6 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	#OPTIONS.pop('rvpush', None) # cleanup
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 	return OPTIONS, playback_shots
-
 
 
 IMSEQ_UNC = False
@@ -587,7 +589,7 @@ class PlayList(sdict):
 		else:
 			self.shot_strings = []
 			for shot in INPUT:
-				if self.args['audio']:
+				if self.args['audio'] not in (None,'', False, -666): # blahrrggghh
 					audio_string = self.set_shot_audio(shot)
 				else:
 					audio_string = ''
@@ -954,7 +956,7 @@ class Rv(object):
 		self.playlist = PlayList(**args)
 
 
-	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1):
+	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1, I_MEAN_CONVERT=False):
 		'''Launch shot(s) in Rv'''
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
 		if input_string ==-1: # no_value break
