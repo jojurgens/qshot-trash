@@ -1,5 +1,5 @@
-2.3.6
-2.3.6c - deployed to all except Smunits
+2.3.7
+2.3.7
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
