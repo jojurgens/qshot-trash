@@ -24,20 +24,20 @@ _LOGNAME = get_logname(__file__)
 
 
 class PlaybackMixin(object):
-	__debug = register_logger('.PlaybackMixin').debug
-	__signal = register_logger('.PlaybackMixin.signals').warn
+	_debug = register_logger('.PlaybackMixin').debug
+	_signal = register_logger('.PlaybackMixin.signals').warn
 
 	_rvpush_tag = str(int(time.time()))
 
 	def _mixin__init_slots_after_build(self):
-		self.__debug('')
+		self._debug('')
 
 		def play(*x):
-			self.__signal('call play')
+			self._signal('call play')
 			self.cmd_play(False)
 
 		def play_selected(*x):
-			self.__signal('call play (selected)')
+			self._signal('call play (selected)')
 			self.cmd_play(True)
 
 		def play_both_solan_hack(*x):
@@ -49,45 +49,45 @@ class PlaybackMixin(object):
 				continue
 
 			if hasattr(bar, 'play'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 					bar, 'play', self, '_init_slots_after_build', play))
 
 			if hasattr(bar, 'play_selected'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 			        bar, 'play_selected', self, '_init_slots_after_build', play_selected))
 
 			if hasattr(bar, 'play_both_solan_hack'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 				    bar, 'play_both_solan_hack', self, '_init_slots_after_build', play_both_solan_hack))
 
 			if hasattr(bar, 'export'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 			        bar, 'export', self, 'lambda: cmd_export(True)',
 			        lambda: self.cmd_export(True)))
 
 			if hasattr(bar, 'set_playback_option'):
-				self.__signal('connect set_playback_option')
+				self._signal('connect set_playback_option')
 				bar.set_playback_option.connect(self.set_playback_option)
 
 
 	def _mixin__on_show_contextmenu(self, menu):
-		self.__signal('')
+		self._signal('')
 		if hasattr(menu, 'signal_play'):
-			self.__signal(self.SIGNALS.connect(
+			self._signal(self.SIGNALS.connect(
 				menu, 'signal_play', self, 'self.cmd_play(False)',
 			    lambda: self.cmd_play(False)))
 
-			self.__signal(self.SIGNALS.connect(
+			self._signal(self.SIGNALS.connect(
 				menu, 'signal_play_selected', self, 'self.cmd_play(True)',
 			    lambda: self.cmd_play(True)))
 
 		if hasattr(menu, 'export'):
-			self.__signal(self.SIGNALS.connect(
+			self._signal(self.SIGNALS.connect(
 			        menu, 'export', self, 'cmd_export'))
 
 
 	def _mixin__on_double_clicked(self, view, index):
-		self.__signal('')
+		self._signal('')
 		item = index.internalPointer()
 		if item:
 			cell = item.cell(index)
@@ -97,9 +97,9 @@ class PlaybackMixin(object):
 
 
 	def set_playback_option(self, key, value):
-		self.__debug('')
+		self._debug('')
 		key, value = map(str, (key, value))
-		self.__debug(key+': '+value)
+		self._debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
 		self.config_global['playback'][key] = value
@@ -126,7 +126,7 @@ class PlaybackMixin(object):
 
 
 	def cmd_play(self, slectedOnly=False, step=''):
-		self.__debug('PLAY')
+		self._debug('PLAY')
 		slected = self.get_selected_entities()
 		import qshot.programs.rv.rv as rv
 
@@ -249,7 +249,7 @@ class PlaybackMixin(object):
 			self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
 
 	def cmd_export(self, *x): # deprecated
-		self.__debug('')
+		self._debug('')
 		import qshot.scratch as scratch
 		scratch.SCRATCH_EXPORT(self)
 
@@ -520,8 +520,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 
 class PlaybackButtons(object):
-	__debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
-	__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
+	_debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
+	_signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = tb3.make_iconbutton(owner, layout, label,
@@ -550,15 +550,15 @@ class PlaybackButtons(object):
 ##		return self.play_selected_button
 
 	def _emit_play(self, *x):
-		self.__signal('emit play')
+		self._signal('emit play')
 		self.play.emit()
 
 	def _emit_play_selected(self, *x):
-		self.__signal('emit play_selected')
+		self._signal('emit play_selected')
 		self.play_selected.emit()
 
 	def _emit_play_both_solan_hack(self, *x):
-		self.__signal('emit play_both_solan_hack')
+		self._signal('emit play_both_solan_hack')
 		self.play_both_solan_hack.emit()
 
 
