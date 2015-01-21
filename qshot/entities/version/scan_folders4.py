@@ -383,7 +383,14 @@ def save_versions(projectdir,
 
 	if not isinstance(db_versions, dict):
 		# todo 2014-10-03 normalize, use some qpath.compare function?
-		db_version_dict = dict((v.path_base.lower(), v) for v in db_versions)
+		# fixed Alvaro bug (orphan versions)
+		db_version_dict = {}
+		for v in db_versions:
+			if not v.path_base:	
+				print 'VERSION ERROR', v
+			else:
+				db_version_dict[v.path_base.lower()] = v
+		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
 		db_version_dict = db_versions
 	del(db_versions)
