@@ -9,6 +9,7 @@ def find(conditions = None,
          linked = None,
          text_search = '',
          step = None,
+         layer = None,
          joinedload = qshot.NO_VALUE_WHY,
          execute = False,
          extract = False,
@@ -61,6 +62,14 @@ def find(conditions = None,
 			q = q.filter(m.Version.step==step[0])
 		else:
 			q = q.filter(m.Version.step.in_(step))
+
+	if layer:
+		# just add to query for now, gotta do proper way
+		if len(step) == 1:
+			q = q.filter(m.Version.layer==layer[0])
+		else:
+			q = q.filter(m.Version.layer.in_(layer))
+
 
 ##	if binary_expressions:
 ##		q = q.filter(*binary_expressions)
