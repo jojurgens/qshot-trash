@@ -190,9 +190,10 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 
 	if not path:
 		import os, uuid, datetime
-		tempdirpath = r'S:\pipeline\qube\temp\rv_%s_%s' \
+		now = datetime.datetime.now()
+		tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
 		    % (os.getenv('USER', os.getenv('USERNAME')),
-		       datetime.datetime.now().strftime('%Y-%m-%d'))
+		       now.strftime('%Y-%m-%d'), now.strftime('%H'))
 
 		filename = str(uuid.uuid1()) + '.rv'
 		path = '%s/%s' % (tempdirpath, filename)
