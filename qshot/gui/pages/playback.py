@@ -148,17 +148,10 @@ class PlaybackMixin(object):
 
 		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
 
-		if not I_MEAN_CONVERT:
-			rrvv = do_rv(self.page_type, entities,
-			             playback_settings=self.config_global['playback'],
-			             error_callback=self.show_error)
-			rrvv.play(I_MEAN_CONVERT=False)
-		else:
-			for e in entities:
-				rrvv = do_rv(self.page_type, e,
-				             playback_settings=self.config_global['playback'],
-				             error_callback=self.show_error)
-				rrvv.play(I_MEAN_CONVERT=True)
+		rrvv = do_rv(self.page_type, entities,
+	                 playback_settings=self.config_global['playback'],
+	                 error_callback=self.show_error)
+		rrvv.play()
 
 
 
@@ -593,12 +586,14 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 			error_callback(message, 'No footage found')
 	return options, playlist
 
+
 def do_rv(entity_type, entities, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
 	global RV_PUSH_TAG
-	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
+
+	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
 
 	rvpush_operation = options.pop('rvpush')
 	if rvpush_operation=='':
@@ -613,3 +608,17 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
                  outfps = outfps,
                  **options)
 	return rrvv
+
+def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
+	shits = []
+	for e in entities:
+		playlist = do_rv(entity_type, e, playback_settings, error_callback)
+		shits.append((e, playlist))
+		session = playlist.save_session()
+		submit_rvio_qube(e, playlist)
+
+def submit_rvio_qube(shot, playlist):
+
+	q009.0_s001.0_render_main-Volume_layer
+	q059.0_s026.0_render_main-volumetric
+	q008.7_s011.0_render_main-v001_volumetrics
