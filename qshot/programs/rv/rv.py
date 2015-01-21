@@ -532,10 +532,6 @@ class PlayList(sdict):
 ##		self.__debug("get_first_frame > '%s'" % result)
 ##		return result
 
-	def save_session(self):
-		sessionfile = self.get_input()
-		return sessionfile
-
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
 	              unc=False, rvpush=False):
 		self.__debug('')
@@ -873,6 +869,8 @@ class PlayList(sdict):
 
 
 	def get_output(self, output, tempname=True, unc=True, head=0, tail=0):
+		if head!=0 or tail!=0:
+			print 'Deprecated arguments: head/tail' # breakpoint
 		self.__debug('')
 		output = Path(output)
 		if tempname:
@@ -975,9 +973,8 @@ class Rv(object):
 		return self._boring_play(input_string, get_command=True)
 
 	def save_session(self):
-		input_string = self.playlist.get_input()
-		return input_string
-
+		sessionfile = self.playlist.get_input()
+		return sessionfile
 
 	def _boring_play(self, input_string, get_command=False):
 		rv = qenv.get_rv()

@@ -616,9 +616,3 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 		shits.append((e, playlist))
 		session = playlist.save_session()
 		submit_rvio_qube(e, playlist)
-
-def submit_rvio_qube(shot, playlist):
-
-	q009.0_s001.0_render_main-Volume_layer
-	q059.0_s026.0_render_main-volumetric
-	q008.7_s011.0_render_main-v001_volumetrics
