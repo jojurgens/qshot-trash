@@ -536,7 +536,8 @@ class PlayList(sdict):
 		sessionfile = self.get_input()
 		return sessionfile
 
-	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True, unc=False, rvpush=False):
+	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
+	              unc=False, rvpush=False):
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
@@ -956,7 +957,7 @@ class Rv(object):
 		self.playlist = PlayList(**args)
 
 
-	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1, I_MEAN_CONVERT=False):
+	def play(self, head=0, tail=0, argstring='', rvpush_operation=-1):
 		'''Launch shot(s) in Rv'''
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
 		if input_string ==-1: # no_value break
@@ -972,6 +973,10 @@ class Rv(object):
 			self._boring_play(input_string)
 
 		return self._boring_play(input_string, get_command=True)
+
+	def save_session(self):
+		input_string = self.playlist.get_input()
+		return input_string
 
 
 	def _boring_play(self, input_string, get_command=False):
