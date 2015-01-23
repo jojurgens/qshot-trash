@@ -116,6 +116,26 @@ class Details(QtGui.QWidget):
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 				                % (name, str(widget)))
 
+		"""
+		def on_path_root_changed(*x):
+			import qshot.entities.project.page.project_details_scratch as scratch
+			reload(scratch)
+			scratch.on_path_root_changed(self)
+
+		self._signalProxy_rootChanged = \
+	        qshot.qt.delayedSignalProxy.SignalProxy(fields['path_root'].textChanged,
+		                                            0.2, on_path_root_changed)
+		def on_path_root_changed(self):
+			path_root    = self.gui.f_path_root.text()
+			path_offline = self.gui.f_path_offline.text()
+			path_movie   = self.gui.f_path_root.text()
+			path_online  = self.gui.f_path_root.text()
+			path_online
+			#qth.setValue(self.gui.f_path_offline, path_offline.replace(
+	
+		"""
+
+
 		if hasattr(self.gui, 'button_save'):
 			self.gui.button_save.clicked[bool].connect(self.save)
 			self.gui.button_revert.clicked[bool].connect(self.restore)
@@ -409,6 +429,7 @@ class Details(QtGui.QWidget):
 	def set_values(self, rows, check_for_unsaved_changes=True):
 		self.setCursor(Qt.BusyCursor)
 		self.__debug('')
+		self.INITIAL_VALUES_LALALA = rows
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'set_values')
