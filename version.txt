@@ -5,6 +5,12 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 
 ================================================================================
+2.3.6c
+* Restored 'Load Shots in Sequence' in Knutsen shot contextmenu
+* Fixed a bug that made the tabs at the bottom of the window display the tasks,
+  versions etc from previously selected shot if the newly selected shot had none
+* Fetch animators from database for display in Qtake menu. Added get_animators() function
+
 2.3.6b - January
 
 * TaskStatus:

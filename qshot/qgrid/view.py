@@ -540,7 +540,7 @@ class DragDropMixin(QtCore.QObject):
 		for url in event.mimeData().urls():
 			if isinstance(url, QtCore.QUrl): # probably dont need this
 				url_str = url.toString()
-				if 'http:' in url_str.lower():
+				if 'http:' in url_str.lower() or 'https:' in url_str.lower():
 					filename = self._downloadImage(url_str)
 					if filename:
 						filepaths.append(filename)

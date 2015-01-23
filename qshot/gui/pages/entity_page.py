@@ -2,7 +2,7 @@ import sys, os, time, datetime
 import imp
 from copy import deepcopy
 _now = datetime.datetime.now
-
+import socket
 
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -1456,9 +1456,11 @@ class EntityPage(object):
 			self._initial_load()
 			print 'initial load done'
 			self._initial_load_done = True
-		if CONFIG.BETAWHORE:
-			self.widget.signal_command.emit('page_selected', {'page': self})
-
+##		#if CONFIG.BETAWHORE:
+##		# emitting this will make Qshot save preferences. This makes Qshot crash on some machines
+##		# self.widget.signal_command.emit('page_selected', {'page': self})
+##		if socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
+##			self.widget.signal_command.emit('page_selected', {})
 
 	def _initial_load_ok(self, **kwargs):
 		if kwargs.get('cancel_initial_load'):

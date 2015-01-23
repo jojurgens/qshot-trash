@@ -37,8 +37,20 @@ class SideBar(shot_sidebar.SideBar):
 		                                       self._WIDGETNAMEX+'/box/step',
 		                                       steps3, 130) # used to be 90, with less steps on none-knutsen
 
-		acc = ADD('step', 'Pipeline Step', self.boxes['step'], False)
-		self.accordions['step'] = acc
+		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
+
+
+		# Layers
+		if any([x[0]=='Render' for x in steps3]):
+			query = ("SELECT layer FROM Version WHERE project_id='%i' "
+				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
+				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
+			layers = sqh.execute(query)
+			layers = [x['layer'] for x in layers]
+			self.boxes['layer'] = sidebar.FilterBox(self, 'layer',
+				                                    self._WIDGETNAMEX+'/box/layer',
+				                                    layers, 130) # used to be 90, with less steps on none-knutsen
+			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
 
 # cheap hack to select everything but animatic
 ##		box = self.boxes['step']
@@ -84,12 +96,12 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 
 
-		for name in ('step',):#, 'status'):
-			self.boxes[name].listWidget.signal_selection_changed.connect(
-				self._emit_filters_changed)
-			self.accordions[name].clear_selection.connect(
-				self.boxes[name].listWidget.clearSelection)
-		#self.accordions['status'].setDisabled(True)
+		for name in ('step','layer'):
+			if name in self.boxes:
+				self.boxes[name].listWidget.signal_selection_changed.connect(
+					self._emit_filters_changed)
+				self.accordions[name].clear_selection.connect(
+					self.boxes[name].listWidget.clearSelection)
 
 
 		for name in ('seqlist', 'tasks'):
@@ -122,7 +134,13 @@ class SideBar(shot_sidebar.SideBar):
 		filters = super(SideBar, self).get_filters()
 		if not self.custom_search_checkbox.isChecked():
 			selected = self.boxes['step'].listWidget.selectedItems()
+			# needs to be lowercased; shown capitalized in gui
 			filters['step'] = [x.text().lower() for x in selected]
+
+			if 'layer' in self.boxes:
+				selected = self.boxes['layer'].listWidget.selectedItems()
+				filters['layer'] = [x.text() for x in selected]
+
 		return filters
 
 if __name__ == '__main__':

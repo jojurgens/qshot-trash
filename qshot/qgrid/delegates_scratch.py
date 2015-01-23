@@ -62,6 +62,15 @@ def pretty_date(date, date_format='%B %d'):
 ##class ProjectStatusIcons(ProjectTypeIcons):
 
 
+    'Sequence':  u'''
+    <strong><font size="+1">{code}</strong></font> - {title}<br>
+	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
+        TASK_ROWS
+    </table>
+    </table></td>
+	</tr>
+</table>
+''',
 def paintarooni(data):
 	data = data.copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
@@ -82,7 +91,7 @@ def paintarooni(data):
 	tasks_html = []
 
 	if 'tasks' in data and data['tasks']!='deferred_load':
-		for task in data['tasks']:
+		for task in config_tasks.sort_tasks_by_step(data['tasks']):
 			if task['step'] in ('xsheet','editorial','focus'):
 				continue
 			tasks_html.append(info.task_row(task))

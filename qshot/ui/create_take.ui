@@ -378,46 +378,6 @@ QPushButton::hover {
               <property name="insertPolicy">
                <enum>QComboBox::InsertAtTop</enum>
               </property>
-              <item>
-               <property name="text">
-                <string/>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Danail</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Elodie</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Fabrice</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Kristian</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Manu</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Michael</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Todor</string>
-               </property>
-              </item>
              </widget>
             </item>
             <item row="1" column="0">

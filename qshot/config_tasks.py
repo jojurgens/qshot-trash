@@ -314,11 +314,24 @@ class Steps3(Steps):
 
 		return steps
 
+def get_task_link_type(task):
+	"""Stupid helper function. link_type should always be set on tasks (fix in reader)"""
+	link_type = task.get('link_type')
+	if not link_type:
+		if task.get('sequence_id'):
+			link_type = 'Sequence'
+		elif task.get('asset_id'):
+			link_type = 'Asset'
+		elif task.get('shot_id'):
+			link_type = 'Shot'
+	return link_type
+
 
 def sort_tasks_by_step(entities):
 	sortdict = {}
 	for i, e in enumerate(entities):
-		step = STEPS3[e['link_type']].get(e['step'])
+		link_type = get_task_link_type(e)
+		step = STEPS3[link_type].get(e['step'])
 		if step:
 			key = (step.weight, e['id'],step)
 		else:

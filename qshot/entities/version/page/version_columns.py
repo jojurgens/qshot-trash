@@ -6,11 +6,22 @@ from qshot.entities.version.column import VersionErrorsColumn, EntityCell, Versi
 import qshot.entities.version.column as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
+import qshot.qgrid.delegates
+from qshot import Path
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 DEV = 'qshot-dev' in __file__
 #LOGGING = qshot.loggers.annoying_logging['Version.column']
+
+LAYERS_CACHE = {}
+
+def get_layers(parent, option, index):
+	project = index.internalPointer()._sourceData_['project']
+	import qshot.configg.layers
+	return qshot.configg.layers.get_layer_names(project['path_root'],
+	                                            project['technique'])
+
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
@@ -37,7 +48,18 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('shotname',      'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
 		    ('step',           '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
-		    ('layer',          '',                'str',    False,    {'hidden': True, 'wordwrap': True}),
+		    #('layer',          '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
+		    ('layer', 'Layer', 'str',  True, {
+		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateArgs': {
+		            'listGetter': get_layers,
+		            'allow_custom': False,
+		            'whatsThisThing': 'Asset Type',
+		            #'after_delegate_setvalue': invalidate_layer_cache,
+		            'listWidth': 80
+		        }
+		    }),
+
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 
 		    ('code',          'Code',             'str',    True,     {
@@ -150,7 +172,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 import qshot.lib.helpers as h
 import qshot.ui.icons.qrc
-def SheMale_setDATA(self):
+def SummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 	data = self._rowSourceData.copy()
@@ -180,7 +202,7 @@ def SheMale_setDATA(self):
 	return text
 
 
-def FistFuck_setDATA(self):
+def RenderSummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 	if not self._rowSourceData['data']:
@@ -195,10 +217,14 @@ def FistFuck_setDATA(self):
 	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
 	data['time2'] = data['duration']['total']
 	data['highest'] =  data['memory']['highest']
-	data['sampling'] =  data['package']['arnold_flags']['antialias']
+	if data['highest']:
+		data['highest'] = '%s mb' % data['highest']
+	else:
+		data['highest'] = ''
+	data['sampling'] =  data['package']['arnold_flags'].get('antialias','')
 
 	text = ('{f}Time:{ff} {time2}<br>'
-	        '{f}Memory:{ff} {highest} mb<br>'
+	        '{f}Memory:{ff} {highest}<br>'
 	        '{f}Sampling:{ff} {sampling}<br>'
 	        '{f}Qube id: {ff}{id}').format(**data)
 

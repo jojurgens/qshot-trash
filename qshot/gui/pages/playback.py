@@ -24,20 +24,20 @@ _LOGNAME = get_logname(__file__)
 
 
 class PlaybackMixin(object):
-	__debug = register_logger('.PlaybackMixin').debug
-	__signal = register_logger('.PlaybackMixin.signals').warn
+	_debug = register_logger('.PlaybackMixin').debug
+	_signal = register_logger('.PlaybackMixin.signals').warn
 
 	_rvpush_tag = str(int(time.time()))
 
 	def _mixin__init_slots_after_build(self):
-		self.__debug('')
+		self._debug('')
 
 		def play(*x):
-			self.__signal('call play')
+			self._signal('call play')
 			self.cmd_play(False)
 
 		def play_selected(*x):
-			self.__signal('call play (selected)')
+			self._signal('call play (selected)')
 			self.cmd_play(True)
 
 		def play_both_solan_hack(*x):
@@ -49,45 +49,45 @@ class PlaybackMixin(object):
 				continue
 
 			if hasattr(bar, 'play'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 					bar, 'play', self, '_init_slots_after_build', play))
 
 			if hasattr(bar, 'play_selected'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 			        bar, 'play_selected', self, '_init_slots_after_build', play_selected))
 
 			if hasattr(bar, 'play_both_solan_hack'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 				    bar, 'play_both_solan_hack', self, '_init_slots_after_build', play_both_solan_hack))
 
 			if hasattr(bar, 'export'):
-				self.__signal(self.SIGNALS.connect(
+				self._signal(self.SIGNALS.connect(
 			        bar, 'export', self, 'lambda: cmd_export(True)',
 			        lambda: self.cmd_export(True)))
 
 			if hasattr(bar, 'set_playback_option'):
-				self.__signal('connect set_playback_option')
+				self._signal('connect set_playback_option')
 				bar.set_playback_option.connect(self.set_playback_option)
 
 
 	def _mixin__on_show_contextmenu(self, menu):
-		self.__signal('')
+		self._signal('')
 		if hasattr(menu, 'signal_play'):
-			self.__signal(self.SIGNALS.connect(
+			self._signal(self.SIGNALS.connect(
 				menu, 'signal_play', self, 'self.cmd_play(False)',
 			    lambda: self.cmd_play(False)))
 
-			self.__signal(self.SIGNALS.connect(
+			self._signal(self.SIGNALS.connect(
 				menu, 'signal_play_selected', self, 'self.cmd_play(True)',
 			    lambda: self.cmd_play(True)))
 
 		if hasattr(menu, 'export'):
-			self.__signal(self.SIGNALS.connect(
+			self._signal(self.SIGNALS.connect(
 			        menu, 'export', self, 'cmd_export'))
 
 
 	def _mixin__on_double_clicked(self, view, index):
-		self.__signal('')
+		self._signal('')
 		item = index.internalPointer()
 		if item:
 			cell = item.cell(index)
@@ -97,9 +97,9 @@ class PlaybackMixin(object):
 
 
 	def set_playback_option(self, key, value):
-		self.__debug('')
+		self._debug('')
 		key, value = map(str, (key, value))
-		self.__debug(key+': '+value)
+		self._debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
 		self.config_global['playback'][key] = value
@@ -125,10 +125,9 @@ class PlaybackMixin(object):
 			print prc.communicate()
 
 
-	def cmd_play(self, slectedOnly=False, step=''):
-		self.__debug('PLAY')
+	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False):
+		self._debug('PLAY')
 		slected = self.get_selected_entities()
-		import qshot.programs.rv.rv as rv
 
 		# solan quicktime playback
 		if self.projectname == 'solan2'\
@@ -137,6 +136,25 @@ class PlaybackMixin(object):
 
 			self._solan_play_qucikckc(slected, slectedOnly)
 			return
+		# deprecated hack down below
+
+		if not self.ENTITY_LIST2:
+			self.show_error('No shots loaded')
+			return
+
+		if slectedOnly and not self.get_selected_entities():
+			self.show_error('Nothing selected')
+			return
+
+		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
+
+		rrvv = do_rv(self.page_type, entities,
+	                 playback_settings=self.config_global['playback'],
+	                 error_callback=self.show_error)
+		rrvv.play()
+
+
+
 
 ##		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 ##		   and not self.config_global['playback'].get('quicktime_in_rv'):
@@ -156,70 +174,6 @@ class PlaybackMixin(object):
 ##				os.startfile(clip['source'])
 ##			return
 ##		else:
-		if not self.ENTITY_LIST2:
-			self.show_error('No shots loaded')
-			return
-
-		if slectedOnly and not self.get_selected_entities():
-			self.show_error('Nothing selected')
-			return
-
-		slected_entities = self.get_selected_entities()
-		#get_enabled_entities =self.get_enabled_entities()
-
-		entities = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
-
-##		if self.projectname in ('solan2_animatic','solan2_animatic2'): # solan quicktime hack
-##			options, playlist =\
-##		        rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
-##			playlist
-
-		if self.page_type=='Task':
-			options = self.config_global['playback'].copy()
-			options.pop('playback_format', None)
-			options = dict((str(k), v) for k,v in options.items())
-
-			playlist = rv.get_playlist_from_tasks(entities,
-		                                          options['format']=='proxy')
-		else:
-			options, playlist = rv.get_playlist_from_shotlist(self, entities)
-
-		if self.projectname not in ('solan2_animatic','solan2_animatic2'):
-			if not playlist and self.page_type == 'Sequence':
-				self.show_error('None of the selected sequences appear to have any shots.')
-				return
-
-			elif not any([e['source'] for e in playlist]):
-				if self.page_type == 'Sequence':
-					message = ('None of the shots belonging to the selected sequences have\n'
-				               'associated image sequences. ')
-				elif slectedOnly:
-					message = 'None of the selected shots have associated image sequences. '
-				else:
-					message = 'None of the current shots have associated image sequences. '
-
-				message += '\nChanging to a different pipeline step may help.'
-
-				if options['format'] == 'fullres':
-					message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
-				                'dpx/exr footage exists for this shot. Try switching to Proxy.')
-				self.show_error(message, 'No footage found')
-				return
-
-
-		rvpush_operation = options.pop('rvpush')
-		if rvpush_operation=='':
-			rvpush_operation = 'set'
-			self._rvpush_tag = str(int(time.time()))
-		outfps = 24
-
-		rrvv = rv.Rv(playlist,
-		             rvpush = True,
-		             rvpush_operation = rvpush_operation,
-		             rvpush_tag = self._rvpush_tag,
-		             outfps = outfps,
-		             **options)
-		rrvv.play()
 
 
 	def _solan_play_qucikckc(self, slected, slectedOnly):
@@ -249,7 +203,7 @@ class PlaybackMixin(object):
 			self.show_error("Cannot find\n"+quicktime+'\nTry changing playback settings to Rv')
 
 	def cmd_export(self, *x): # deprecated
-		self.__debug('')
+		self._debug('')
 		import qshot.scratch as scratch
 		scratch.SCRATCH_EXPORT(self)
 
@@ -520,8 +474,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 
 class PlaybackButtons(object):
-	__debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
-	__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
+	_debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
+	_signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = tb3.make_iconbutton(owner, layout, label,
@@ -550,15 +504,15 @@ class PlaybackButtons(object):
 ##		return self.play_selected_button
 
 	def _emit_play(self, *x):
-		self.__signal('emit play')
+		self._signal('emit play')
 		self.play.emit()
 
 	def _emit_play_selected(self, *x):
-		self.__signal('emit play_selected')
+		self._signal('emit play_selected')
 		self.play_selected.emit()
 
 	def _emit_play_both_solan_hack(self, *x):
-		self.__signal('emit play_both_solan_hack')
+		self._signal('emit play_both_solan_hack')
 		self.play_both_solan_hack.emit()
 
 
@@ -587,3 +541,78 @@ class PlaybackButtons(object):
 ##                   tooltip = ("Always play the version that exists for the highest step. "
 ##		                      "If there's a new, approved Anim blast, and an old, "
 ##		                      "rejected render, the render will still be played."))
+
+
+#-------------------------------------------------------------------------------
+
+
+RV_PUSH_TAG = None
+
+def do_playlist(entity_type, entities, playback_settings, error_callback):
+	import qshot.programs.rv.rv as rv
+	options, playlist = None, None
+	self = 1
+	if entity_type=='Task':
+		options = playback_settings.copy()
+		options.pop('playback_format', None)
+		options = dict((str(k), v) for k,v in options.items())
+
+		playlist = rv.get_playlist_from_tasks(entities,
+	                                          options['format']=='proxy')
+	else:
+		options, playlist = rv.get_playlist_from_shotlist(None, entities,
+		                                                  PAGE_TYPE=entity_type,
+		                                                  OPTIONS=playback_settings)
+
+	if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
+		if not playlist and entity_type == 'Sequence':
+			error_callback('None of the selected sequences appear to have any shots.')
+			return
+
+		elif not any([e['source'] for e in playlist]):
+			if entity_type == 'Sequence':
+				message = ('None of the shots belonging to the selected sequences have\n'
+			               'associated image sequences. ')
+			elif slectedOnly:
+				message = 'None of the selected shots have associated image sequences. '
+			else:
+				message = 'None of the current shots have associated image sequences. '
+
+			message += '\nChanging to a different pipeline step may help.'
+
+			if options['format'] == 'fullres':
+				message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
+			                'dpx/exr footage exists for this shot. Try switching to Proxy.')
+			error_callback(message, 'No footage found')
+	return options, playlist
+
+
+def do_rv(entity_type, entities, playback_settings, error_callback):
+	import qshot.programs.rv.rv as rv
+	global RV_PUSH_TAG
+	if not isinstance(entities, (list, tuple,set)):
+		entities = [entities]
+
+	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
+
+	rvpush_operation = options.pop('rvpush')
+	if rvpush_operation=='':
+		rvpush_operation = 'set'
+		RV_PUSH_TAG = str(int(time.time()))
+	outfps = 24
+
+	rrvv = rv.Rv(playlist,
+                 rvpush = True,
+                 rvpush_operation = rvpush_operation,
+                 rvpush_tag = RV_PUSH_TAG,
+                 outfps = outfps,
+                 **options)
+	return rrvv
+
+def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
+	shits = []
+	for e in entities:
+		playlist = do_rv(entity_type, e, playback_settings, error_callback)
+		shits.append((e, playlist))
+		session = playlist.save_session()
+		submit_rvio_qube(e, playlist)

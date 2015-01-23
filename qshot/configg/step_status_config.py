@@ -82,7 +82,7 @@ CONFIG = _(
                             'layout', 'block', 'anim',
                             'focus', 'sim',
                             # sm specific
-                            'breakdown','xsheet','editorial','shoot', 'conform','convert',
+                            'breakdown','xsheet','editorial','shoot', 'denoise',
                             # light/render/comp
                             'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)

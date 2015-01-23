@@ -75,6 +75,7 @@ from qshot.ui.create_take_ui import Ui_MainWindow
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
+import qshot.gui.pages.details_config as details_config
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 ##tm = time.time()
@@ -439,6 +440,8 @@ class CreateTakeGui(window2.MainWindow):
 		if self.form._setting_initial_values:
 			return
 		if not self.form.current_take:
+			#QtGui.QMessageBox.critical(self, 'Error', 'No take loaded',
+			#				  QtGui.QMessageBox.Ok)
 			return
 		self.__debug('')
 ##			AngryBobby(self, message=("Something isn't working.\n"
@@ -567,6 +570,9 @@ class Form(QtCore.QObject, details._FormBase):
 		for x in lenses:
 			self.gui.f_lens.addItem(x)
 
+		self.gui.f_animator.addItem('')
+		for x in details_config.get_animators():
+			self.gui.f_animator.addItem(x)
 
 	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():

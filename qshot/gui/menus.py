@@ -128,13 +128,13 @@ class ViewContextMenu(QtGui.QMenu):
 				                lambda *x: self.show_multi_edit_gui(),
 				                icon=qicons.actions.pencil_outline)
 
-		m1 = QtGui.QMenu(self)
-		m1.setTitle("Set Status")
-		self.addMenu(m1)
-		m2 = QtGui.QMenu(self)
-		m2.setTitle("Set User")
-		self.addMenu(m2)
-		self.addSeparator()
+##		m1 = QtGui.QMenu(self)
+##		m1.setTitle("Set Status")
+##		self.addMenu(m1)
+##		m2 = QtGui.QMenu(self)
+##		m2.setTitle("Set User")
+##		self.addMenu(m2)
+##		self.addSeparator()
 
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task'\
@@ -159,11 +159,12 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
+		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 		self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 		self.addMenu(self.selectionMenu)
 		self.selectionMenu.setTitle('Selection')
-
+		self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
 	def add_items(self):
 		self.__debug('')
@@ -343,15 +344,25 @@ class ViewContextMenu(QtGui.QMenu):
 				        enabled=self.single)
 			self.addSeparator()
 
-		makeAction(submenu, 'Refresh Thumbnail',
-		                lambda x: self.signal_refresh_thumbnails.emit(None),
-				        qicons.gui.thumbnail_refresh,
-		                enabled=True)
+		if self.entity_type=='Sequence':
+			def refresh_seqthumbs(*x):
+				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
+				os.startfile(py)
+
+			makeAction(submenu, 'Refresh Thumbnail',
+			           refresh_seqthumbs,
+				            qicons.gui.thumbnail_refresh,
+				            enabled=True)
+		else:
+			makeAction(submenu, 'Refresh Thumbnail',
+			           lambda x: self.signal_refresh_thumbnails.emit(None),
+			           qicons.gui.thumbnail_refresh,
+			           enabled=True)
 
 		makeAction(submenu, 'Clear Thumbnail',
-		                lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
-		                qicons2.actions.kill,
-		                enabled=True)
+		           lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
+		           qicons2.actions.kill,
+		           enabled=True)
 
 		if self.entity_type == 'Version':
 			makeAction(submenu, 'Clear Filmstrip',
@@ -360,9 +371,9 @@ class ViewContextMenu(QtGui.QMenu):
 			           enabled=True)
 
 		makeAction(submenu, 'Open Thumbnail Folder',
-	                    open_thumbnail_parent,
-	                    qicons.folder_open,
-	                    enabled=True)
+		           open_thumbnail_parent,
+		           qicons.folder_open,
+		           enabled=True)
 
 
 		self.addSeparator()
@@ -510,11 +521,12 @@ class SelectionMenu(QtGui.QMenu):
 		makeAction(self, 'Select All', self.selectAll)
 		makeAction(self, 'Select Opposite', self.selectOpposite)
 		self.addSeparator()
-		makeAction(self, 'Save Selection...')
-
-		men = QtGui.QMenu(self)
-		men.setTitle('Saved Selections...')
-		self.addMenu(men)
+		makeAction(self, 'Save Selection')
+		makeAction(self, 'Restore Selection')
+##
+##		men = QtGui.QMenu(self)
+##		men.setTitle('Saved Selections...')
+##		self.addMenu(men)
 
 	def parentPage(self):
 		# hacky
@@ -569,11 +581,37 @@ class CopyMenu(QtGui.QMenu):
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
-		makeAction(self, 'Copy %s Names' % self.page_type, self.copyNames)
-		makeAction(self, 'Copy Visible Columns', lambda *x: self.copyColumns(visibleOnly=True))
-		makeAction(self, 'Copy All Columns', lambda *x: self.copyColumns(visibleOnly=False))
+		makeAction(self, 'Copy %s Names' % self.page_type,
+		           lambda *x: self.copyNames())
+		makeAction(self, 'Copy %s Names (comma separated)' % self.page_type,
+		           lambda *x: self.copyNames(True))
 		self.addSeparator()
-		makeAction(self, 'Copy SQL Command', self.copySqlCommand)
+		makeAction(self, 'Copy Visible Columns',
+		           lambda *x: self.copyColumns(visibleOnly=True))
+		makeAction(self, 'Copy All Columns',
+		           lambda *x: self.copyColumns(visibleOnly=False))
+		self.addSeparator()
+
+		# tasks
+		if self.page_type in ('Shot','Sequence','Asset'):
+			makeAction(self, 'Copy Task Info',
+				       lambda *x: self.copyTaskInfo(self.page_type))
+		# paths
+		if self.page_type=='Shot':
+			makeAction(self, 'Copy Latest Version Paths',
+				       lambda *x: self.copyPaths('Shot'))
+		if self.page_type in ('Asset',):# 'Sequence', 'Version', 'Project', 'Take'):
+			makeAction(self, 'Copy Paths',
+				       lambda *x: self.copyPaths(self.page_type))
+
+		# tech stuff
+		self.addSeparator()
+		makeAction(self, 'Copy SQL Command',
+		           self.copySqlCommand)
+		makeAction(self, 'Copy Names to Python List',
+		           lambda *x: self.copyPython('code'))
+		makeAction(self, 'Copy Ids to Python List',
+		           lambda *x: self.copyPython('id'))
 		self.addSeparator()
 
 		self.copyOptions = {}
@@ -600,10 +638,13 @@ class CopyMenu(QtGui.QMenu):
 		else:
 			return [it._sourceData_ for it in self.parent().parent().getItems()]
 
-	def copyNames(self, t):
+	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]
-		self.setClipBoard('\n'.join(codes))
-		self.showPopupMessage(' You can now paste the names wherever. ')
+		if comma_separated:
+			self.setClipBoard(', '.join(codes))
+		else:
+			self.setClipBoard('\n'.join(codes))
+		#self.showPopupMessage(' You can now paste the names wherever. ')
 
 	def copyColumns(self, visibleOnly):
 		view = self.parent().parent()
@@ -641,7 +682,10 @@ class CopyMenu(QtGui.QMenu):
 						value = '"no"'
 					elif isinstance(value, basestring):
 						value = value.replace('"',r'\"')
-						value = '"'+value.decode('latin1')+'"'#.encode('utf8')
+						try:
+							value = '"'+value.decode('latin1')+'"'#.encode('utf8')
+						except:
+							value = '#DECODE ERROR#'
 						#value = unicode(value, 'utf8', "strict")
 					else:
 						value = '"%s"' % value
@@ -677,7 +721,75 @@ class CopyMenu(QtGui.QMenu):
 		statement = 'SELECT * FROM %s WHERE %s ORDER BY code' % (self.page_type, where)
 		print statement
 		self.setClipBoard(statement)
-		self.showPopupMessage(' Copied Sql command - paste it wherever. ')
+		#self.showPopupMessage(' Copied Sql command - paste it wherever. ')
+
+	def copyPython(self, key):
+		values = ids = [x[key] for x in self.getData()]
+		self.setClipBoard(str(values))
+
+	def copyPaths(self, what):
+		paths = []
+		if what=='Shot':
+			for shot in self.getData():
+				path = shot.get('version_latest',{}).get('path_proxy')
+				if path:
+					paths.append(path.replace('/','\\'))
+		elif what=='Asset':
+			for ass in self.getData():
+				if ass['path_root'] and ass['path_ref']:
+					path = (ass['path_root'] +'/'+ ass['path_ref']).replace('/','\\')
+					paths.append(path)
+		if paths:
+			self.setClipBoard('\n'.join(paths))
+		else:
+			QtGui.QMessageBox.information(self,
+			                              'Fuck No', 'Blaaaarrgghhmmppfft',
+			                              QtGui.QMessageBox.Ok)
+
+	def copyTaskInfo(self, what):
+		entities = self.getData()
+		task_by_shot_step = {}
+		for e in entities:
+			if e['tasks']:
+				for t in e['tasks']:
+					task_by_shot_step.setdefault(e['code'], {})
+					task_by_shot_step[e['code']][t['step']] = t
+		task_by_shot_step
+
+
+		import qshot.config_tasks as cnft
+		steps = cnft.get_steps3(what, e['projectname'])
+		steps = dict((st.code, st) for st in steps)
+
+		def extract_info(task, step):
+			if not task:
+				return step
+			else:
+				task = task.copy()
+				task['step'] = task['step'].capitalize()
+				task['status'] = cnft.STATUSES.get(task['status']).name
+				if task['remaining']:
+					task['remaining'] = ('%s d' % task['remaining'])#.rjust(10)
+				else:
+					task['remaining'] = ''
+				if self.page_type == 'Shot' and task['projectname']=='knutsen':
+					#return '{step:<10} {status:<10} {usernames:<10} {remaining}'.format(**task)
+					return '{step}\t{status}\t{usernames}\t{remaining}'.format(**task)
+				else:
+					return '{step}\t{status}\t{usernames}'.format(**task)
+		lines = []
+		for s, shotdata in task_by_shot_step.items():
+			for step in steps:
+				if step in ('animatic','denoise','editorial'):
+					continue
+				lines.append([s, steps[step].weight,
+				              extract_info(shotdata.get(step), step)])
+			lines.append(['','',''])
+		text = []
+		for l in sorted(lines):
+			text.append(l[0]+'\t'+l[2])
+		self.setClipBoard('\n'.join(text))
+
 
 
 	def showPopupMessage(self, message):
@@ -686,3 +798,6 @@ class CopyMenu(QtGui.QMenu):
 		view.showPopupMessage(message,
 		                      showWhileMouseDown = False,
 		                      timeout = 1000)
+
+
+

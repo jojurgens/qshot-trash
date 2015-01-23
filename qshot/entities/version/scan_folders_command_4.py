@@ -68,7 +68,7 @@ knutsen render q002.0_s003.0 {'single_frame': '', 'ass_id': 23033, 'projectname'
 if __name__=='__main__':
 	# kongsberg light,comp q001.0_s001.0
 	# knutsen layout q086.0_s001.0
-	# solan2 comp q002.0_s014.0
+	# solan2 comp q009.0_s013.5
 	# self._icons[step]
 	tm = time.time()
 	metadata = None

@@ -50,45 +50,17 @@ def CODE(projectname, step, shotname, path):
 		code = Path(path).name
 		return code, code, ''
 
-	if projectname=='rulletrappen':
-		return CODE2(projectname, step, shotname, path)
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.split('/')[-2]
 	layer = 'main'
 	if '_' in versiondir:
 		layer = '_'.join(versiondir.split('_')[1:])
+	if 'volume' in versiondir.lower() or 'volumetric' in versiondir.lower():
+		layer = 'volume'
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
 	return versiondir, code, layer
-
-##if __name__=='__main__':
-##	print CODE3(u'knutsen', 'layout', u'q005.0_s029.0',
-##	      u'footage/q005.0/shots/q005.0_s029.0/output_layout/v001/q005.0_s029.0_layout_v001.%06d.%s')
-
-def CODE2(projectname, step, shotname, path):
-
-	if step=='anim':
-		dirname = Path(path).parent.name
-		code = shotname+'_anim'
-		name = 'v001'
-		if dirname.startswith('v') and all([x.isdigit() for x in dirname[1:]]):
-			code += '_'+dirname
-			name = dirname
-		if all([x.isdigit() for x in dirname]):
-			code += '_v'+dirname
-			name = 'v'+dirname
-		return name, code, 'main'
-
-	if projectname=='rulletrappen':
-		path = Path(path)
-		version, rendername = path.parent.stem, path.stem
-		layer = 'main'
-		if '_' in version:
-			layer = '_'.join(version.split('_')[1:])
-
-		code = '%s_%s_%s' % (shotname, step, version)
-		return version, code, layer
 
 
 # ------------------------------------------------------------------------------
@@ -411,7 +383,14 @@ def save_versions(projectdir,
 
 	if not isinstance(db_versions, dict):
 		# todo 2014-10-03 normalize, use some qpath.compare function?
-		db_version_dict = dict((v.path_base.lower(), v) for v in db_versions)
+		# fixed Alvaro bug (orphan versions)
+		db_version_dict = {}
+		for v in db_versions:
+			if not v.path_base:	
+				print 'VERSION ERROR', v
+			else:
+				db_version_dict[v.path_base.lower()] = v
+		#dict((v.path_base.lower(), v) for v in db_versions)
 	else:
 		db_version_dict = db_versions
 	del(db_versions)
@@ -441,7 +420,7 @@ def save_versions(projectdir,
 
 		version_args = dict(code = code,
 	                        name = name,
-		                    layer = layer,
+		                    #layer = layer,
 	                        age_difference= v.dates['age_difference'].seconds,
 	                        days         = len(v.dates['days']),
 	                        source_out   = v.end, # clean up!
@@ -460,6 +439,8 @@ def save_versions(projectdir,
 	                        sequence     = sequence,
 	                        shot         = shot,
 	                        take         = take)
+		if not db_version.layer:
+			db_version.layer = layer
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
 		if 'sequence_id' in version_args and not version_args['sequence']:
@@ -706,7 +687,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 
 
 if __name__=='__main__':
-	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
+	scan_shot('knutsen', 'q002.0_s002.0', 'render', None, True, True)
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	print 'scan_shot start'
 	scan_shot(*sys.argv[1:])
