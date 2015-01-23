@@ -3,7 +3,9 @@
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-
+2.3.6e - January 22
+Fixed Alvaro's version scan bugs
+Fixed playback by step on Solan2 (denoise missing from config.Steps)
 ================================================================================
 2.3.6c
 * Restored 'Load Shots in Sequence' in Knutsen shot contextmenu
