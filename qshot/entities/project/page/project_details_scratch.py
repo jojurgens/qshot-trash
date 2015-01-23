@@ -12,6 +12,8 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME).debug
 
+	#qth.setValue(self.gui.f_path_offline, path_offline.replace(
+
 def is_spinBox(widget):
 	return isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))
 
@@ -511,7 +513,10 @@ def get_values(self):
 		del(values['due_date'])
 
 	if values['year']:
-		values['year'] = int(values['year'])
+		try:
+			values['year'] = int(values['year'])
+		except:
+			pass # multiple values
 
 	cleaned = {}
 	for k, v in values.items():
@@ -538,7 +543,7 @@ def get_values(self):
 def create(self, values):
 	LOG('')
 	if not values.get('code') and not values.get('name'):
-		QtGui.QMessageBox.information(self.gui.details_tabWidget,
+		QtGui.QMessageBox.information(self,
 	                    'Error', 'Name and/or Code not set',
 	                    QtGui.QMessageBox.Ok)
 		return

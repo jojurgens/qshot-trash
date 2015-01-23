@@ -58,7 +58,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
 
-		STOP_MOTION = self.config_page['project']['technique'] == 'Stop Motion'
+		STOP_MOTION = self.config_page['project'].get('technique') == 'Stop Motion'
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
 				super(Menu, self).__init__(parent)

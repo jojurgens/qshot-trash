@@ -202,7 +202,6 @@ class PageManager(QtGui.QWidget):
 	        lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
 
 
-
 	def emit_signal(self, name, signal, *args):
 		try:
 			self.__signal(u'emit %s(*%s)' % (name, str(args)[:200]))
