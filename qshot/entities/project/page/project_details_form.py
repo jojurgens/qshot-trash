@@ -1,6 +1,9 @@
 import os
-from qshot.entities.project.page.project_details_form_orig import *
-import qshot.entities.project.page.project_details_form_orig as details
+#from qshot.entities.project.page.project_details_form_orig import *
+#import qshot.entities.project.page.project_details_form_orig as details
+
+from qshot.entities.project.page.project_details import *
+import qshot.entities.project.page.project_details as details
 from qshot.lib.qpath import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
 import qshot.entities.project.page.ui.project_details_ui as project_details_ui

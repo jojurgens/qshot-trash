@@ -10,7 +10,7 @@ import qshot.qt.delayedSignalProxy
 import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
-import qshot.entities.project.page.project_details_scratch_orig as scratch
+import qshot.entities.project.page.project_details_scratch as scratch
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
