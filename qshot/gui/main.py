@@ -21,14 +21,7 @@ import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = True
-SHOW_RELOADBUTT = 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
-NO_CHROME = True
-NO_CHROME_HOTSPOTS = True
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
-	NO_CHROME = False
 
 # remember EntityList selection hack 38k39x
 
@@ -125,9 +118,20 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
+
+NOTE_COUNT_THREAD = True
+SHOW_RELOADBUTT = 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_DB_WARNING = True
+
+NO_CHROME = False
+NO_CHROME_HOTSPOTS = False
+if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
+	NO_CHROME = False
+
+# ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \
@@ -911,6 +915,14 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what=='page_selected':
 			self.settingsWrite()
+			page = self.current_page()
+			projectname = ''
+			if page not in ('Project','Task','Note','People'):
+				projectname = self.project['name']
+			import qshot
+			self.setWindowTitle('Qshot %s - %s %ss' \
+			                    % (qshot.__version_string__.replace('_', ' '),
+			                       projectname, self.current_page().page_type))
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
@@ -1505,18 +1517,18 @@ class Header(qshot_ui.Ui_MainWindow):
 		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
 		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
 
-		maxRightButton = QtGui.QPushButton()
-		helpButton.setToolTip('Maximize window on right side of monitor')
-		helpButton.setStatusTip('Maximize window on right side of monitor')
-		maxRightButton.setFlat(True)
-		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
-		maxRightButton.setIcon(qicons2.gui.maximize_window_right.getQIcon())
-		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
-
-		self.horizontalLayout_3.setSpacing(0)
-		self.horizontalLayout_3.insertWidget(1, QtGui.QLabel(' '))
-		self.horizontalLayout_3.insertWidget(1, maxRightButton)
-		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
+##		maxRightButton = QtGui.QPushButton()
+##		helpButton.setToolTip('Maximize window on right side of monitor')
+##		helpButton.setStatusTip('Maximize window on right side of monitor')
+##		maxRightButton.setFlat(True)
+##		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
+##		maxRightButton.setIcon(qicons2.gui.maximize_window_right.getQIcon())
+##		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
+##
+##		self.horizontalLayout_3.setSpacing(0)
+##		self.horizontalLayout_3.insertWidget(1, QtGui.QLabel(' '))
+##		self.horizontalLayout_3.insertWidget(1, maxRightButton)
+##		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
 		self.horizontalLayout_3.insertWidget(1, newButtn)
 		self.horizontalLayout_3.insertWidget(1, helpButton)
 		self.horizontalLayout_3.insertWidget(1, restartButtn)

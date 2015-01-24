@@ -9,7 +9,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 BASE_COLOR = 65
 NOISY = False
 DARK_WINDOW = False
-a,b, c = 220, 180, 240
+a,b, c = 220, 220, 240
 ##a,b, c = 70, 60, 55
 
 fancy_tooltip = False
