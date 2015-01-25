@@ -2,6 +2,7 @@ import datetime as dt
 
 WEEKS = range(1,45)
 UNITS = range(1,13)
+WEEKS_DAYS = {}
 WEEKDAYS = ('Monday','Tuesday','Wednesday','Thursday','Friday') # projectconfig
 
 def get_weeks(key_by_date=True):
@@ -21,7 +22,7 @@ def get_weeks(key_by_date=True):
 				offset = 15
 			else:
 				offset = -35
-
+			WEEKS_DAYS[weeknum] = days_in_week
 			for d in days_in_week:
 				DAYS[d.strftime('%Y-%m-%d')] = {
 					'week_real': weeknum,
@@ -41,14 +42,16 @@ def get_weeks(key_by_date=True):
 	return DAYS, CURRENT_WEEK, days_by_week
 
 DAYS, CURRENT_WEEK, days_by_week = get_weeks()
-DAYS
+CURRENT_WEEK = 19
 
 def get_shots_by_week():
 	"""Returns dict of units/shots keyed by week"""
 	from qshot.sql.model import Shot
 	SHOTS = Shot.find(Shot.sched_unit!=None,
-	                  Shot.sched_date!=None,
-	                  joinedload=['tasks'])
+	                   Shot.sched_date!=None,
+	                   #Shot.sched_date >= '2015-01-18 00:00:00',
+	                   #Shot.sched_date <= '2015-01-25 23:59:59',
+	                   joinedload=['tasks'])
 	shots = {}
 ##	for i in range(1,7):
 ##		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},
