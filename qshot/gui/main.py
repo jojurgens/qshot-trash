@@ -1362,6 +1362,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
 
+		#self.menuBar.setStyleSheet('color: rgb(40,40,40); background-color:rgb(220,220,220)')
+
 	def _setup_header_contextmenus(self):
 		#self.pageLink_menus = {}
 		class ProjectMenuHackbang(misc.ProjectButtonMenu):

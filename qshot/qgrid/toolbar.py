@@ -127,7 +127,7 @@ class ViewButtonRow(QtGui.QFrame):
 			self.shitWidget.setContentsMargins(0,0,0,0)
 			self.mainLayout.setContentsMargins(0,0,0,0)
 
-			self.add_items(direction)
+			self._addItems(direction)
 			if self.buttons['setView_grid'].isChecked():
 				self.hideSlider()
 
