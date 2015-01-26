@@ -22,17 +22,7 @@ import qshot.config_tasks as config_tasks
 import qshot.apps.sm_schedule.schedule_weeks as chedule_weeks
 STATUSES = config_tasks.STATUSES
 
-SIZE = 2
-DAY_LABEL_HEIGHT = 30
-BOX = {
-    'spacing': 5,
-    'shotSpacing': 15,
-    'width': 138,
-    'height': [65,105,105][SIZE]
-}
-THUMBNAIL = {
-    'height': 72
-}
+
 
 
 HTML_DAY = """
@@ -68,12 +58,36 @@ def _setMargins(*things):
 
 from qshot.ui.scrolly_ui import Ui_MainWindow
 
+SIZE = 2
+DAY_LABEL_HEIGHT = 30
+BOX = {
+    'spacing': 5,
+    'shotSpacing': 15,
+    'width': 138,
+    'height': [65,105,105][SIZE]
+}
+THUMBNAIL = {
+    'height': 72
+}
 
 class ScheduleBoard(QtGui.QMainWindow):
 	def __init__(self, parent=None):
 		super(ScheduleBoard, self).__init__(parent)
 		self.thumbnails = False
 		self.DICT = self.__dict__
+
+		self.config = {
+		    'dayLabelHeight': 30,
+		    'showThumbnails': True,
+
+		    'emptySucker': [20,40][True],
+		    'shotBoxSpacing': 5,
+		    'shotSpacing': [5,15][True],
+		    'shotBoxWidth': 138,
+		    'shotBoxHeight': [20,105][True],
+		    'thumbnailHeight': 72
+		}
+
 		self.html = ['']
 		self.currentWeek = None
 
@@ -82,19 +96,20 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.setFixedWidth(880)
 		toolbar = self._buildToolbar()
 
-		dayLabels = DayLabelRow(self)
+		dayLabels = DayLabelRow(self, self.config)
 		self.gui.verticalLayout.insertWidget(0, dayLabels)
 		sep = Separator()
 		#sep.setFrameShadow(QtGui.QFrame.Plain)
 		self.gui.verticalLayout.insertWidget(1, sep)
 
-		layout = self.gui.scrollAreaWidgetContents.layout()
-		self.unitColumn = UnitColumn(self, self.html)
+		layout = self.gui.shitWidget.layout()
+		layout.setSpacing(0)
+		self.unitColumn = UnitColumn(self, self.html, self.config)
 		layout.insertWidget(2, self.unitColumn)
 		self.dayColumns = {}
 
 		for day in chedule_weeks.WEEKDAYS:
-			dayColumn = DayColumn(self, day, self.html, )
+			dayColumn = DayColumn(self, day, self.html, self.config)
 			layout.addWidget(dayColumn)
 			layout.addWidget(Separator(dark=False))
 			self.dayColumns[day] = dayColumn
@@ -119,7 +134,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.unit_horizontal_rows = {}
 		for x in chedule_weeks.UNITS:
 			self.unit_horizontal_rows[x] = \
-			    UnitHorizontalRow(self, self.unitColumn.labels[x])
+			    UnitHorizontalRow(self, self.unitColumn.labels[x], self.config)
 
 		for day, dayColumn in self.dayColumns.items():
 			for unit, unitBox in dayColumn.units.items():
@@ -149,6 +164,10 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.gui.moveShotsButton = QtGui.QPushButton('Move Shots')
 		self.gui.moveShotsButton.clicked.connect(lambda *x: move_shots(self))
 
+		self.gui.showThumbnails = QtGui.QCheckBox('Show Thumbnails')
+		self.gui.showThumbnails.setChecked(True)
+		self.gui.showThumbnails.clicked.connect(self.toggleThumbnails)
+
 		def show_weekly_output(*x):
 			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
@@ -168,6 +187,8 @@ class ScheduleBoard(QtGui.QMainWindow):
 		layout.addWidget(self.gui.chromeButton)
 		layout.addWidget(QtGui.QLabel('  '))
 		layout.addWidget(self.weeklyButton)
+		layout.addWidget(QtGui.QLabel('  '))
+		layout.addWidget(self.gui.showThumbnails)
 ##		layout.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
 ##			                                  QtGui.QSizePolicy.Minimum))
 		return 1
@@ -236,13 +257,23 @@ class ScheduleBoard(QtGui.QMainWindow):
 		super(ScheduleBoard, self).resizeEvent(event)
 		print self.width()
 
+	def toggleThumbnails(self, show):
+		self.config.update({
+		    'showThumbnails': show,
+		    'shotBoxHeight': [30,105][show],
+		    'shotSpacing': [5,15][show],
+		    'thumbnailHeight': 72
+		})
+		self.reload()
+
 
 
 class UnitColumn(QWidget):
-	def __init__(self, parent=None, html=None):
+	def __init__(self, parent, html, config):
 		super(UnitColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
+		self.config = config
 
 		layout = QVBoxLayout(self)
 		_setMargins(self, layout)
@@ -254,7 +285,7 @@ class UnitColumn(QWidget):
 		self.html.append(HTML_DAY % 'Units')
 		for unit in chedule_weeks.UNITS:
 			self.html.append([])
-			self.labels[unit] = UnitLabel(self, unit, self.html[-1])
+			self.labels[unit] = UnitLabel(self, unit, self.html[-1], self.config)
 			layout.addWidget(self.labels[unit])
 			layout.addWidget(Separator())
 		self.html.append('</div>')
@@ -263,9 +294,10 @@ class UnitColumn(QWidget):
 
 
 class UnitLabel(QWidget):
-	def __init__(self, parent, unit, html):
+	def __init__(self, parent, unit, html, config):
 		super(UnitLabel, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.config = config
 ##		self.setStyleSheet('background-color:orange')
 
 		layout = QVBoxLayout(self)
@@ -301,14 +333,15 @@ class UnitLabel(QWidget):
 		self.setHeight(0)
 
 	def setHeight(self, numShots):
-##		self.setMinimumHeight(40)
-##		self.setMaximumHeight(40)
+		cnf = self.config
 		if numShots==0:
-			self.setMinimumHeight(40)
-			self.setMaximumHeight(40)
+			self.setMinimumHeight(cnf['emptySucker'])
+			self.setMaximumHeight(cnf['emptySucker'])
 		else:
-			self.setMinimumHeight((BOX['height']+BOX['shotSpacing'])*numShots)
-			self.setMaximumHeight((BOX['height']+BOX['shotSpacing'])*numShots)
+			w,sp = cnf['shotBoxHeight'], cnf['shotSpacing']
+			extraHeight = [10,0][cnf['showThumbnails']]
+			self.setMinimumHeight((w+sp+extraHeight)*numShots)
+			self.setMaximumHeight((w+sp+extraHeight)*numShots)
 ##		self.label.setText(str(self.height()))
 
 
@@ -327,9 +360,10 @@ class UnitLabel(QWidget):
 """
 
 class DayLabelRow(QtGui.QFrame):
-	def __init__(self, parent):
+	def __init__(self, parent, config):
 		super(DayLabelRow, self).__init__(parent)
 		layot = QtGui.QHBoxLayout()
+		self.config = config
 		_setMargins(self)
 		_setMargins(layot)
 		self.setLayout(layot)
@@ -343,21 +377,25 @@ class DayLabelRow(QtGui.QFrame):
 			label.setFont(font)
 			label.setMinimumHeight(DAY_LABEL_HEIGHT)
 			label.setMaximumHeight(DAY_LABEL_HEIGHT)
-			label.setMinimumWidth(BOX['width'])
-			label.setMaximumWidth(BOX['width'])
+			label.setMinimumWidth(self.config['shotBoxWidth'])
+			label.setMaximumWidth(self.config['shotBoxWidth'])
 			layot.addWidget(label)
 
-class DayColumn(QtGui.QFrame):
-	def __init__(self, parent, day, html):
+class DayColumn(QtGui.QWidget):
+	def __init__(self, parent, day, html, config):
 		super(DayColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
+		self.config = config
+
+##		self.setFrameShape(QtGui.QFrame.HLine)
+##		self.setFrameShadow(QtGui.QFrame.Sunken)
 
 		self.day = day
 		layout = QVBoxLayout(self)
 		_setMargins(self, layout)
 		self.setLayout(layout)
-		self.setMinimumWidth(BOX['width'])
+		self.setMinimumWidth(self.config['shotBoxWidth'])
 		#self.setMaximumWidth(100)
 ##		label = QLabel('  '+day)
 ##
@@ -373,7 +411,7 @@ class DayColumn(QtGui.QFrame):
 		self.html.append(HTML_DAY % day)
 		for unit in chedule_weeks.UNITS:
 			self.html.append([])
-			box = UnitBox(self, day, unit, self.html[-1])
+			box = UnitBox(self, day, unit, self.html[-1], self.config)
 			layout.addWidget(box)
 			layout.addWidget(Separator())
 			self.units[unit] = box
@@ -389,9 +427,10 @@ from qshot.configg.gui import look
 COLORS = look['colors']['accordion']
 
 class UnitHorizontalRow(object):
-	def __init__(self, parent, label):
+	def __init__(self, parent, label, config):
 		self.parent = parent
 		self.label = label
+		self.config = config
 		self.days = []
 
 	def fitHeight(self):
@@ -408,13 +447,16 @@ class UnitBox(QtGui.QFrame):
 	dragEntered = QtCore.Signal()
 	signal_add_shot = QtCore.Signal(str, int, int)
 
-	def __init__(self, parent, day, unit, html):
+	def __init__(self, parent, day, unit, html, config):
 		super(UnitBox, self).__init__(parent)
 		#self.setStyleSheet('background-color:blue')
 		self.DICT = self.__dict__
+		self.config = config
 		self.setAcceptDrops(True)
 		self._isDragging = False
 		self.html = html
+##		self.defaultColor = ('rgb(50,50,50)','rgb(55,55,55')[day in ('Tuesday', 'Thursday')]
+##		self.setStyleSheet('background-color:%s'%self.defaultColor)
 
 		layout = QVBoxLayout(self)
 		#_setMargins(self, layout)
@@ -423,14 +465,14 @@ class UnitBox(QtGui.QFrame):
 		self.day, self.unit = day, unit
 
 		self.setLayout(layout)
-		self.setMinimumWidth(BOX['width']+10)
+		self.setMinimumWidth(self.config['shotBoxWidth']+10)
 		self.shots = []
 
 		self._boxes = []
 		self.html.append(HTML_UNIT)
 		for i in range(3):
 			self.html.append(['x'])
-			box = ShotBox(self, self.day, self.unit, self.html[-1])
+			box = ShotBox(self, self.day, self.unit, self.html[-1], self.config)
 			self.layout().addWidget(box)#
 			self._boxes.append(box)
 		self.html.append('</div>')
@@ -455,12 +497,14 @@ class UnitBox(QtGui.QFrame):
 			box.repaint()
 
 	def setHeight(self, numShots):
+		cnf = self.config
 		if numShots==0:
-			self.setMinimumHeight(40)
-			self.setMaximumHeight(40)
+			self.setMinimumHeight(cnf['emptySucker'])
+			self.setMaximumHeight(cnf['emptySucker'])
 		else:
-			self.setMinimumHeight((BOX['height']+BOX['shotSpacing'])*numShots)
-			self.setMaximumHeight((BOX['height']+BOX['shotSpacing'])*numShots)
+			extraHeight = [10,0][cnf['showThumbnails']]
+			self.setMinimumHeight((cnf['shotBoxHeight']+cnf['shotSpacing']+extraHeight)*numShots)
+			self.setMaximumHeight((cnf['shotBoxHeight']+cnf['shotSpacing']+extraHeight)*numShots)
 		self._boxes[0].setVisible(numShots>0)
 		self._boxes[1].setVisible(numShots>1)
 		self._boxes[2].setVisible(numShots>2)
@@ -499,16 +543,17 @@ class ShotBox(QWidget):
 	signal_add_shot = QtCore.Signal(str, int, dict)
 	signal_remove_shot = QtCore.Signal(str, int, object)
 
-	def __init__(self, parent, day, unit, html):
+	def __init__(self, parent, day, unit, html, config):
 		super(ShotBox, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
+		self.config = config
 
 		self.setMouseTracking(True)
-		self.setMinimumWidth(BOX['width'])
-		self.setMaximumWidth(BOX['width'])
-		self.setMinimumHeight(BOX['height'])
-		self.setMaximumHeight(BOX['height'])
+		self.setMinimumWidth(self.config['shotBoxWidth'])
+		self.setMaximumWidth(self.config['shotBoxWidth'])
+		self.setMinimumHeight(self.config['shotBoxHeight'])
+		self.setMaximumHeight(self.config['shotBoxHeight'])
 		#self.setStyleSheet('background-color:red')
 
 		self.day = day
@@ -589,13 +634,14 @@ class ShotBox(QWidget):
 		# draw border around title rect
 		#if COLORS['show_border']:
 
-		thumbnail = self.shot.thumbnail
-		if thumbnail:
-			img = thumbnail['thumbnail_path'] % 128
-			pixmap = QtGui.QPixmap(img)
-			painter.drawPixmap(x + BOX['spacing'],
-			                   y + BOX['spacing'],
-			                   pixmap)
+		if self.config['showThumbnails']:
+			thumbnail = self.shot.thumbnail
+			if thumbnail:
+				img = thumbnail['thumbnail_path'] % 128
+				pixmap = QtGui.QPixmap(img)
+				painter.drawPixmap(x + self.config['shotBoxSpacing'],
+					               y + self.config['shotBoxSpacing'],
+					               pixmap)
 		self._paintBorder(painter, x, y, w)
 		painter.end()
 
@@ -603,7 +649,7 @@ class ShotBox(QWidget):
 	def _paintBorder(self, painter, x, y, w):
 		pen = QtGui.QPen(QColor(QtGui.QColor(40,40,40)),1)
 		painter.setPen(pen)
-		yb = y+BOX['height'] - 4
+		yb = y+self.config['shotBoxHeight'] - 4
 		r = w-1
 		painter.drawLine(x,  y, r,  y) # top
 		painter.drawLine(x, yb, r, yb) # bottom
@@ -612,15 +658,19 @@ class ShotBox(QWidget):
 
 
 	def _paintShotName(self, painter, x, y, w):
-		rect = QtCore.QRect( x+1, y+1, w-1, y+BOX['height']-5)
+		cnf = self.config
+		rect = QtCore.QRect( x+1, y+1, w-1, y+cnf['shotBoxHeight']-5)
 		painter.fillRect(rect, QColor(*COLORS['headerColor']))
 		#painter.fillRect(rect, QColor('red'))
-		y = y + THUMBNAIL['height'] + BOX['spacing'] * 2
+		if cnf['showThumbnails']:
+			y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		else:
+			y += cnf['shotBoxSpacing']
 
 		if self.shot._SHOOT_TASK:
 			status = STATUSES[self.shot._SHOOT_TASK.status]
 			pixmap = status.icon.getQPixmap()
-			painter.drawPixmap(x + BOX['spacing'], y, pixmap)
+			painter.drawPixmap(x + cnf['shotBoxSpacing'], y, pixmap)
 
 		pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
 		painter.setPen(pen)
@@ -628,8 +678,13 @@ class ShotBox(QWidget):
 		font = QtGui.QFont()
 		font.setBold(True)
 		painter.setFont(font)
-		painter.drawText(x + BOX['spacing'] + 16, y,  w,  y+16,
-		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
+		#if cnf['showThumbnails']:
+		painter.drawText(x + cnf['shotBoxSpacing'] + 16, y,  w,  y+16,
+	                     Qt.AlignLeft | Qt.AlignTop, self.title() )
+		#else:
+		#	painter.drawText(x + cnf['shotBoxSpacing'], y,  w,  y+16,
+		#		             Qt.AlignLeft | Qt.AlignTop, self.title() )
+
 
 
 
