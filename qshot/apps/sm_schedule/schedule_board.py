@@ -23,8 +23,6 @@ import qshot.apps.sm_schedule.schedule_weeks as chedule_weeks
 STATUSES = config_tasks.STATUSES
 
 
-
-
 HTML_DAY = """
 <div id="day"
     style="background-color: darkGreen;
