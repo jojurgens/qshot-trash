@@ -538,7 +538,6 @@ class UnitBox(QtGui.QFrame):
 ##		painter.drawText(RECT.x(), RECT.y(), RECT.width(), 20, Qt.AlignCenter | Qt.AlignTop,
 ##		                 '%s - %s' % (self.unit, self.day))
 
-
 class ShotBox(QWidget):
 	signal_add_shot = QtCore.Signal(str, int, dict)
 	signal_remove_shot = QtCore.Signal(str, int, object)
@@ -608,8 +607,18 @@ class ShotBox(QWidget):
 
 			if not drag.exec_():
 				pass#self._accordionWidget.emitItemDragFailed(self)
+		super(ShotBox, self).mousePressEvent(event)
 
-		event.accept()
+	def mouseMoveEvent(self, event):
+		if self.shot:
+			if self.labelRect().contains(self.mapFromGlobal(QtGui.QCursor.pos())):
+				self.setCursor(Qt.PointingHandCursor)
+			elif self.thumbnailRect().contains(self.mapFromGlobal(QtGui.QCursor.pos())):
+				self.setCursor(Qt.OpenHandCursor)
+			else:
+				self.setCursor(Qt.ArrowCursor)
+		else:
+			self.setCursor(Qt.ArrowCursor)
 
 	CALLED = 0
 	def paintEvent( self, event ):
@@ -645,6 +654,11 @@ class ShotBox(QWidget):
 		self._paintBorder(painter, x, y, w)
 		painter.end()
 
+	def thumbnailRect(self, rect=None):
+		rect = rect or self.rect()
+		return QtCore.QRect(rect.x() + self.config['shotBoxSpacing'],
+		                    rect.x() + self.config['shotBoxSpacing'],
+		                    128, 77)
 
 	def _paintBorder(self, painter, x, y, w):
 		pen = QtGui.QPen(QColor(QtGui.QColor(40,40,40)),1)
@@ -661,11 +675,11 @@ class ShotBox(QWidget):
 		cnf = self.config
 		rect = QtCore.QRect( x+1, y+1, w-1, y+cnf['shotBoxHeight']-5)
 		painter.fillRect(rect, QColor(*COLORS['headerColor']))
-		#painter.fillRect(rect, QColor('red'))
-		if cnf['showThumbnails']:
-			y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
-		else:
-			y += cnf['shotBoxSpacing']
+##		#painter.fillRect(rect, QColor('red'))
+##		if cnf['showThumbnails']:
+##			y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+##		else:
+##			y += cnf['shotBoxSpacing']
 
 		if self.shot._SHOOT_TASK:
 			status = STATUSES[self.shot._SHOOT_TASK.status]
@@ -679,11 +693,17 @@ class ShotBox(QWidget):
 		font.setBold(True)
 		painter.setFont(font)
 		#if cnf['showThumbnails']:
-		painter.drawText(x + cnf['shotBoxSpacing'] + 16, y,  w,  y+16,
+		painter.drawText(self.labelRect(),
 	                     Qt.AlignLeft | Qt.AlignTop, self.title() )
-		#else:
-		#	painter.drawText(x + cnf['shotBoxSpacing'], y,  w,  y+16,
-		#		             Qt.AlignLeft | Qt.AlignTop, self.title() )
+
+	def labelRect(self, rect=None):
+		rect = rect or self.rect()
+		cnf = self.config
+		if cnf['showThumbnails']:
+			y = rect.y() + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+		else:
+			y = rect.y() + cnf['shotBoxSpacing']
+		return QtCore.QRect(rect.x() + cnf['shotBoxSpacing'] + 16, y,  self.width(),  y+1)
 
 
 
@@ -691,11 +711,20 @@ class ShotBox(QWidget):
 class ShotMenu1(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ShotMenu1, self).__init__(parent)
+		import qshot.icons2 as qicons
 		#box = self.parent()
-		action = qth.makeAction(self, u"Add shot",
-		                        lambda *x: self.parent()._emit_add_shot())
+		#action = qth.makeAction(self, u"Add shot",
+		#                        lambda *x: self.parent()._emit_add_shot())
 		action = qth.makeAction(self, u"Remove shot",
-		                        lambda *x: self.parent()._emit_remove_shot())
+		                        lambda *x: self.parent()._emit_remove_shot(),
+		                        qicons.actions.kill)
+		if 'qshot-dev' in __file__:
+			qth.makeAction(self, u"Add Day",
+			               lambda *x: self.parent()._emit_remove_shot(),
+			               qicons.arrow.thin_right_12)
+			qth.makeAction(self, u"Remove Day",
+			               lambda *x: self.parent()._emit_remove_shot(),
+			               qicons.arrow.thin_left_12)
 
 class ShotMenu2(QtGui.QMenu):
 	def __init__(self, parent):
