@@ -138,35 +138,10 @@ def scan_takedir(takedata,
 	DATA['length_real'] = len(files_fullres)
 
 	# Auto set status if it hasn't been set already
-	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
-		# set to In Progress if any frames have been shot, else Ready to Start
-		status = ['rdy','ip'][DATA['length_real'] > 0]
+	_set_take_status(TAKE, DATA, shot)
 
-		# this ALWAYS commits!
-		if IS_DEV:
-			take_commands.set_take_status(TAKE, status, shot=shot)
-		else:
-			try:
-				take_commands.set_take_status(TAKE, status, shot=shot)
-			except Exception as err:
-				print 'ERROR: set_take_status failed'
-				print repr(err)
-				DATA['status'] = status
-
-		# set shoot week if shooting has started for real
-		def set_shoot_week():
-			if shot.shoot_week in (0,666,None)\
-			   and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
-				import qshot.programs.dragon.schedule_weeks as weeks
-				shot.shoot_week = weeks.CURRENT_WEEK
-		if IS_DEV:
-			set_shoot_week()
-		else:
-			try:
-				set_shoot_week()
-			except Exception as err:
-				print 'ERROR: set_shoot_week failed'
-				print repr(err)
+	# set shoot week if shooting has started for real
+	_set_shoot_week(shot, TAKE)
 
 	_log_dict(2, DATA, vrb)
 
@@ -283,6 +258,41 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
 ##	if 'x1' in takedata.lower():
 ##		print 'x1 error 3939'
+
+
+
+def _set_take_status(TAKE, DATA, shot):
+	"""Auto set status if it hasn't been set already"""
+	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
+		# set to In Progress if any frames have been shot, else Ready to Start
+		status = ['rdy','ip'][DATA['length_real'] > 0]
+
+		# this ALWAYS commits!
+		if IS_DEV:
+			take_commands.set_take_status(TAKE, status, shot=shot)
+		else:
+			try:
+				take_commands.set_take_status(TAKE, status, shot=shot)
+			except Exception as err:
+				print 'ERROR: set_take_status failed'
+				print repr(err)
+				DATA['status'] = status
+
+def _set_shoot_week(shot, TAKE):
+	"""	set shoot week if shooting has started for real"""
+	def do_it():
+		if shot.shoot_week in (0,666,None)\
+	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
+			import qshot.programs.dragon.schedule_weeks as weeks
+			shot.shoot_week = weeks.CURRENT_WEEK
+	if IS_DEV:
+		set_shoot_week()
+	else:
+		try:
+			set_shoot_week()
+		except Exception as err:
+			print 'ERROR: set_shoot_week failed'
+			print repr(err)
 
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
