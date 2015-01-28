@@ -381,8 +381,14 @@ class QueryResult2(object):
 		if not self._count:
 			self._count = int(self._queryset.query.count())
 		return self._count
-##		# temp hack
-##		return len(self.data)
+
+	@property
+	def shit(self):
+		if not self._raw and not self._records:
+			return self.raw
+		if self._raw:
+			return self._raw
+		return self.data
 
 
 	@property
@@ -397,7 +403,7 @@ class QueryResult2(object):
 	@property
 	def raw(self):
 		if self._raw is None:
-			if getattr(self, '_expired'):
+			if getattr(self, '_expired', None):
 				raise Exception('Query has expired')
 			self.execute()
 		return self._raw
@@ -523,12 +529,16 @@ class QueryResult2(object):
 				pass
 
 		if insta_clean:
-			self._queryset = None
-			self._data = None
-			self._records = None
-			self._count = len(self._raw)
-			self._expired = True
+			self.expire()
 		return self._raw
+
+	def expire(self):
+		self._queryset = None
+		self._data = None
+		self._records = None
+		self._count = len(self._raw)
+		self._expired = True
+
 
 	@_cleanup
 	def group_by(self, *columns):
@@ -611,8 +621,7 @@ class QueryResult2(object):
 						elif x['entity_type']=='Version':
 							link_type = self._get_version_linktype(x)
 
-
-							if 'solan' in x['projectname']:
+							if x['projectname'] and 'solan' in x['projectname']:
 								if x['step'] == 'animatic':
 									entry_sortkey = ['z99999'+x['code']]
 								else:
@@ -622,9 +631,6 @@ class QueryResult2(object):
 										     '':666, None:666}
 									entry_sortkey.append('%09d' % steps[x['step']])
 								continue
-
-
-
 						else:
 							raise ArithmeticError('link')
 
