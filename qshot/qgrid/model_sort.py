@@ -377,7 +377,6 @@ if 1:
 		print '_groupHeader_entity_type', len(rows)
 		for row in rows:
 			sourcedata = row.values()[0]._rowSourceData
-			print 'aaa', sourcedata['entity_type']
 			if 'entity_type' in sourcedata:
 				entity_types.append(sourcedata['entity_type'])
 		if len(set(entity_types))==1:
