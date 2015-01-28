@@ -208,7 +208,11 @@ def find(entity_type,
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
 
-	return QueryResult2(queryset, initial_args, columns, load_id, extract_thumbnails)
+	queryresult_class =  QueryResult2
+	if entity_type=='Shot':
+		import qshot.api.shot
+		queryresult_class = qshot.api.shot.ShotQueryResult
+	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
 ##	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
@@ -364,6 +368,7 @@ class QueryResult2(object):
 
 	def __len__(self):
 		# how to do this: return LIMIT length or length without limit?
+		print 'DEPRECATED METHOD: QueryResult2.__len__)'
 		if not self._count:
 			if not self._queryset:
 				self._count = len(self._raw)

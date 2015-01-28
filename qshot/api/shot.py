@@ -7,6 +7,7 @@ import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.api.query as api_query
+import qshot.api.find as api_find
 import qshot.config_tasks as config_tasks
 
 ENTITY_TYPE = 'Shot'
@@ -287,3 +288,8 @@ def _check_records(records):
 		return records
 	else:
 		raise TypeError("'records' must be dict or list")
+
+
+class ShotQueryResult(api_find.QueryResult2):
+	def __init__(self, *args, **kwargs):
+		super(ShotQueryResult, self).__init__(*args, **kwargs)
