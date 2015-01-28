@@ -210,6 +210,22 @@ class SideBar(sidebar.SideBar):
 
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].content.get_values()
+			if linked_tasks \
+			   and 'quickfilters' in self.boxes \
+			   and self.boxes['quickfilters'].has_status_filters():
+				# hacky business - need to use 'any' operator if user has
+				# selected shoot AND clean/comp buttons
+				# Todo: Disable TaskBox while QuickFilters are active
+				# ToDoDo: Have a hidden TaskBox that QuickFilters can use
+				# ToDoDoDo: Don't depend on TaskBox at all
+				# ToDoDoDoDo: Why 'any' queries so goddamn slow
+				if  len(linked_tasks['conditions'])>1:
+					linked_tasks['operator'] = 'any'
+				else:
+					linked_tasks['operator'] = 'all'
+				import pprint
+				pprint.pprint(linked_tasks)
+
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
@@ -1205,6 +1221,9 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 	def has_filters(self):
 		return len(self.get_filters()) > 0 or len(self.status) > 0
+
+	def has_status_filters(self):
+		return any([b.isChecked() for b in self.status_buttons.values()])
 
 
 	def clear_selection(self, blockSignals=False):
