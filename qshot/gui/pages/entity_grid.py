@@ -321,7 +321,10 @@ class Grid(object):
 
 	def _load_progressively__versions(self, entity_list, inject):
 		# add versions
-		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step)
+		#versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step)
+		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
+		                                             all_columns = False,
+		                                             inject = False)
 		if not versions:
 			return
 

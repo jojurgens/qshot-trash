@@ -293,3 +293,14 @@ def _check_records(records):
 class ShotQueryResult(api_find.QueryResult2):
 	def __init__(self, *args, **kwargs):
 		super(ShotQueryResult, self).__init__(*args, **kwargs)
+
+	def fetch_master_versions(self, step, all_columns = True,
+	                          inject=True, inject_thumbnail=None):
+		import qshot.reader_new as rd
+		versions = rd.add_master_version_to_shot(self.raw, step,
+		                                         all_columns = all_columns,
+		                                         inject = inject,
+		                                         inject_thumbnail = inject_thumbnail,
+		                                         caller = 'ShotQueryResult.fetch_master_versions')
+		return versions
+

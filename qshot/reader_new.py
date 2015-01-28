@@ -41,8 +41,13 @@ NO_VALUE = qshot.NO_VALUE
 FLUSH = False
 
 
-def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=None):
+def add_master_version_to_shot(entities, step,
+                               inject=False, inject_thumbnail=None,
+                               all_columns = False,
+                               caller = ''):
 	"""Called by find_shots"""
+	if caller != 'ShotQueryResult.fetch_master_versions':
+		caller # breakpoints
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
 	if inject:
@@ -85,17 +90,20 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 
 	#__speedtest_debug_version_query(fancyfind_args)
 
-	column_names = ['Version.id',
-	                'Version.shot_id',
-	                'Version.code',
-	                'Version.step',
-	                'Version.status',
-	                'Version.newest',
-	                'Version.oldest',
-	                'Version._thumbnail',
-	                'Version.missing_frameranges',
-	                'Version.size',
-	                'Version.length',
+	if all_columns:
+		column_names = None
+	else:
+		column_names = ['Version.id',
+		                'Version.shot_id',
+		                'Version.code',
+		                'Version.step',
+		                'Version.status',
+		                'Version.newest',
+		                'Version.oldest',
+		                'Version._thumbnail',
+		                'Version.missing_frameranges',
+		                'Version.size',
+		                'Version.length',
 # these are needed by tooltip and Rv playback; will be fetched when needed by
 # version.summary.get_tooltip() and whatever plaything
 ##	                    'Version._filetypes',
@@ -160,7 +168,7 @@ def add_master_version_to_shot(entities, step, inject=False, inject_thumbnail=No
 	versions = {}
 	for s in entities:
 		# THIS NEEDS TESTING!!!!
-		version_on_current_shot = versions_by_shot_id.get(s['id'])
+		version_on_current_shot = versions_by_shot_id.get(s['id']) # breakpoint
 		if version_on_current_shot:
 			versions[s['id']] = versions_by_shot_id.get(s['id'])
 			if inject:
@@ -333,6 +341,8 @@ def find_shots(conditions = None,
 		SESSION.flush()
 	import qshot.api.query as api_query
 	import qshot.api.find as api_find
+	if joinedload != qshot.NO_VALUE_WHY:
+		joinedload # breakpoint!
 	if not joinedload or joinedload==qshot.NO_VALUE:
 		joinedload = []
 
