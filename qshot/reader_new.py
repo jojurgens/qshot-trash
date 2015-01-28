@@ -353,7 +353,8 @@ def find_shots(conditions = None,
 
 	# do query
 	shots_query = api_find.fancyfind('Shot', **args)
-	shotdata = shots_query.execute('shots')
+	shots_query.execute('reader_new.find_shots', insta_clean=True)
+	shotdata = shots_query.raw
 
 	if CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:
 		_assert_find_shots(args, api_query, shotdata) # debug
@@ -385,7 +386,8 @@ def find_shots(conditions = None,
 		else:
 			data['seconds'] = h.sec2str(float(data['cut_duration']) / 24, shortname=True, decimals=1)
 
-	return shotdata
+	shots_query._SHITFUCK_ITER_HACK = True
+	return shots_query
 
 
 def _assert_find_shots(args, api_query, shotdata_new):

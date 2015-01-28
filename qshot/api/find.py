@@ -332,6 +332,7 @@ class QueryResult2(object):
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails}
 		self._timing = {'execute':0, 'extract':0}
+		self._SHITFUCK_ITER_HACK = False
 
 		self._data = None
 		self._records = None
@@ -346,13 +347,19 @@ class QueryResult2(object):
 		elif key == 'records':
 			return self.records
 		elif isinstance(key, (int,long)):
+			if self._SHITFUCK_ITER_HACK:
+				return self.raw[key]
 			raise TypeError("'QueryResult2' object does not support indexing. Use QueryResult2.data or QueryResult2.records")
 		elif isinstance(key, slice):
+			if self._SHITFUCK_ITER_HACK:
+				return self.raw[key]
 			raise TypeError("'QueryResult2' object is unsubscriptable. Use QueryResult2.data or QueryResult2.records")
 		else:
 			raise TypeError(str(key))
 
 	def __iter__(self):
+		if self._SHITFUCK_ITER_HACK:
+			return iter(self.raw)
 		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
 	def __len__(self):
