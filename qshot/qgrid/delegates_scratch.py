@@ -62,15 +62,6 @@ def pretty_date(date, date_format='%B %d'):
 ##class ProjectStatusIcons(ProjectTypeIcons):
 
 
-    'Sequence':  u'''
-    <strong><font size="+1">{code}</strong></font> - {title}<br>
-	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
-        TASK_ROWS
-    </table>
-    </table></td>
-	</tr>
-</table>
-''',
 def paintarooni(data):
 	data = data.copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100

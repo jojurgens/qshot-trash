@@ -52,7 +52,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		If entity.tasks is set to 'deferred_load', that means we're still waiting
 		for the task data to arrive.
 		"""
-		if tasks != 'deferred_load':
+		if tasks and tasks != 'deferred_load':
 			step = self._columnConfig.step
 			tasks_by_step = dict((t['step'], t) for t in tasks)
 			task = tasks_by_step.get(step)
