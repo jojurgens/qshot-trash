@@ -8,6 +8,7 @@ startup.startup()
 del(imp, startup)
 
 import qshot.reader2 as r2
+import qshot.api.find as api_find
 from qrender import config as rconfig
 import qshot.programs.rv.rv as qrv
 from qshot import Path
@@ -32,9 +33,9 @@ _OPTIONS = {u'audio_offset': 0,
 def export_sequence_quicktimes(projectname, logfile):
 	reload(r2)
 	LOG = []
-	seqs = r2.GET_FUCKSHIT('Sequence', 'knutsen', None, joinedload=None)
+	seqs = api_find.fancyfind('Sequence', projectname='knutsen')
 	jobs, playlists = [],[]
-	for seq in seqs:
+	for seq in seqs.raw:
 ##		if seq['code'] in ('q001.0','q002.0','q002.5','q003.0','q004.0'):
 ##			continue
 		for step in ('layout','anim','render','comp','sim','date'):

@@ -12,6 +12,13 @@ from qshot.gui.splashscreen import SPLASH
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = True
 
+def listlength(data):
+	if isinstance(data, list):
+		return len(data)
+	else:
+		return len(data.raw) # query iter
+
+
 class Grid(object):
 	__logname = 'qgui.entity_pages.Grid'
 	__debug = register_logger(_LOGNAME+'.Grid').debug
@@ -190,14 +197,14 @@ class Grid(object):
 				return
 
 			tm, xx, msg = self._print_timing2('Grid.load: fetched %i %ss'
-			                                  % (len(entity_list2), self.page_type.lower()), tm)
+			            % (listlength(entity_list2), self.page_type.lower()), tm)
 
 			# Load search results in grid
 			self._on_data_loaded(entity_list2,
 			                     caller='Grid.load',
 			                     emit_selection_changed=emit_selection_changed)
 			self._print_timing2('Grid.load: loaded %i %ss'
-			                    % (len(entity_list2), self.page_type.lower()), tm)
+			            % (listlength(entity_list2), self.page_type.lower()), tm)
 
 
 	def _load_progressively(self, entity_type, filters, emit_selection_changed=False, caller=''):
@@ -224,7 +231,7 @@ class Grid(object):
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
 			    '202: fetched %i {0}s'.format(entity_type.lower())
-			    % len(entity_list), tm, time_load=time_load)
+			    % self.length(entity_list), tm, time_load=time_load)
 			self.__info(message)
 
 		if not entity_list:
@@ -236,7 +243,7 @@ class Grid(object):
 		# (default 100). If it's more, we'll load the main entity data into the
 		# grid first
 		if entity_type=='Shot' and CONFIG.FANCY_FASTLOAD_VERSIONS \
-		   and len(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
+		   and self.length(entity_list) <= CONFIG.FANCY_FASTLOAD_VERSIONS:
 			INSTALOAD_VERSIONS = True
 			self._load_progressively__versions(entity_list, False)
 			tm = time.time()
@@ -273,7 +280,7 @@ class Grid(object):
 
 		if LOAD_LOGGING:
 			tm, time_build, message = self._print_timing2(
-			    'build %i rows' % len(entity_list), tm, time_build=time_build)
+			    'build %i rows' % self.length(entity_list), tm, time_build=time_build)
 			self.__info(message)
 
 		#-----------------------------------------------------------------------
@@ -321,7 +328,10 @@ class Grid(object):
 
 	def _load_progressively__versions(self, entity_list, inject):
 		# add versions
-		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step)
+		#versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step)
+		versions = entity_list.fetch_master_versions(step = self.DADDY.step,
+		                                             all_columns = False,
+		                                             inject = False)
 		if not versions:
 			return
 
@@ -463,7 +473,7 @@ class Grid(object):
 	def _on_data_loaded(self, entitylist=None, inject=False, LOAD_ID=None,
 	                    emit_selection_changed=False, caller='?'):
 		self.__critical('%s._on_data_loaded() - %s entities; called from %s' \
-		                % (self.__class__.__name__, len(entitylist), caller))
+		                % (self.__class__.__name__, listlength(entitylist), caller))
 		self.view().setEnabled(True)
 
 		if not entitylist:
@@ -542,7 +552,7 @@ class Grid(object):
 			print 'data_loaded processEvents', round(time.time()-tm, 3)
 
 		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
-		                                    %(len(entitylist), self.page_type.lower()), tm)
+		                                    %(self.length(entitylist), self.page_type.lower()), tm)
 		self.__info(message)
 
 		if SPLASH.VISIBLE:
@@ -573,6 +583,23 @@ class Grid(object):
 			return time.time(), time_load, message
 		else:
 			return time.time(), 0, message
+
+	def __data(): pass
+
+	def length(self, entity_list=None):
+		entity_list = entity_list or self.ENTITY_LIST2
+		if isinstance(entity_list, list):
+			return len(entity_list)
+		else:
+			return len(entity_list._raw) # query iter
+
+
+	def iter(self, entity_list=None):
+		entity_list = entity_list or self.ENTITY_LIST2
+		if isinstance(entity_list, list):
+			return iter(entity_list)
+		else:
+			return iter(entity_list._raw) # query iter
 
 
 	def __save(): pass
@@ -673,6 +700,24 @@ class Grid(object):
 				print 'error d02307'
 		self
 
+
+	def _after_data_changed(self, colname, value, changed_records):
+		'''Called by _on_data_edited, set_task_value,
+		set_task_comment_status, set_task_artist - after an edit has been
+		saved to the database'''
+		if changed_records:
+			self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
+		else:
+			self.__debug('No changes saved: %s = %s' % (colname, value))
+
+		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
+
+		for record in changed_records:
+			self.inject_update_records(colname, changed_records)
+		self._emit_layoutChanged()
+
+
+	def __inject(): pass
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
@@ -892,22 +937,6 @@ class Grid(object):
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
-
-
-	def _after_data_changed(self, colname, value, changed_records):
-		'''Called by _on_data_edited, set_task_value,
-		set_task_comment_status, set_task_artist - after an edit has been
-		saved to the database'''
-		if changed_records:
-			self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
-		else:
-			self.__debug('No changes saved: %s = %s' % (colname, value))
-
-		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
-
-		for record in changed_records:
-			self.inject_update_records(colname, changed_records)
-		self._emit_layoutChanged()
 
 
 	def __qgrid(): pass

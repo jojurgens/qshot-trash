@@ -7,6 +7,7 @@ import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.api.query as api_query
+import qshot.api.find as api_find
 import qshot.config_tasks as config_tasks
 
 ENTITY_TYPE = 'Shot'
@@ -287,3 +288,35 @@ def _check_records(records):
 		return records
 	else:
 		raise TypeError("'records' must be dict or list")
+
+
+class ShotQueryResult(api_find.QueryResult2):
+	def __init__(self, *args, **kwargs):
+		super(ShotQueryResult, self).__init__(*args, **kwargs)
+
+	def fetch_master_versions(self, step, all_columns = True,
+	                          inject=True, inject_thumbnail=None):
+		import qshot.reader_new as rd
+		versions = rd.add_master_version_to_shot(self.raw, step,
+		                                         all_columns = all_columns,
+		                                         inject = inject,
+		                                         inject_thumbnail = inject_thumbnail,
+		                                         caller = 'ShotQueryResult.fetch_master_versions')
+		return versions
+
+	def fetch_versions(self):
+		versions = api_find.find('Version',
+		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
+		versions_by_shot = {}
+		for v in versions.shit:
+			versions_by_shot.setdefault(v['shot_id'], [])
+			versions_by_shot[v['shot_id']].append(v)
+		for s in self.shit:
+			s['versions'] = versions_by_shot.get(s['id'], [])
+
+
+if __name__=='__main__':
+	shots = api_find.fancyfind('Shot', projectname='solan2')
+	shots.fetch_versions()
+	shots.expire()
+	shots

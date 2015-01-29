@@ -214,6 +214,8 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 					""".format(Anim  = anim,
 					           Photo = photo,
 					           Comp  = tasks.get('comp',{}).get('usernames'))
+			else:
+				cut['hud_bottom_right'] = ''
 
 			cut_text = CUT_TEMPLATE.format(i=i, **cut)
 			cut_text = cut_text.replace('" "" ]', '" ]')

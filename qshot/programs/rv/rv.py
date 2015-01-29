@@ -4,6 +4,7 @@ from random import randint
 import qshot
 import qshot.scratch
 import qshot.config as CONFIG
+import qshot.api.find as api_find
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
@@ -167,15 +168,19 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 		PAGE_TYPE = self.page_type
 
 	if PAGE_TYPE == 'Sequence':
-		import qshot.reader2
+		#import qshot.reader2
 		if STEP_when_called_from_another_script:
 			STEP = STEP_when_called_from_another_script
 		else:
 			print 'force date as playback step with sequence'
 			STEP = 'date'#self.step
 
-		entities = qshot.reader2.get_shots_in_sequences(
-		                                     entities, versions=True, step=STEP)
+		entities = api_find.fancyfind('Shot', sequence_id=[e['id'] for e in entities])
+		entities._SHITFUCK_ITER_HACK = True
+		entities.execute('get_playlist_from_shotlist', insta_clean=True)
+		entities.fetch_master_versions(STEP)
+		#qshot.reader2.get_shots_in_sequences(
+		#                                    entities, versions=True, step=STEP)
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
@@ -270,7 +275,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					else:
 						source = version['path_proxy']
 					"""
-					
+
 					resolve_version_paths(version, OPTIONS['format']) # 2.4
 					source = version['source_path']
 ##					if 'path_proxy' not in version:

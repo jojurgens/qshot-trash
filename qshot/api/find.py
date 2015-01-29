@@ -208,7 +208,11 @@ def find(entity_type,
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
 
-	return QueryResult2(queryset, initial_args, columns, load_id, extract_thumbnails)
+	queryresult_class =  QueryResult2
+	if entity_type=='Shot':
+		import qshot.api.shot
+		queryresult_class = qshot.api.shot.ShotQueryResult
+	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
 ##	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
@@ -332,6 +336,7 @@ class QueryResult2(object):
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails}
 		self._timing = {'execute':0, 'extract':0}
+		self._SHITFUCK_ITER_HACK = False
 
 		self._data = None
 		self._records = None
@@ -346,31 +351,53 @@ class QueryResult2(object):
 		elif key == 'records':
 			return self.records
 		elif isinstance(key, (int,long)):
+			if self._SHITFUCK_ITER_HACK:
+				return self.raw[key]
 			raise TypeError("'QueryResult2' object does not support indexing. Use QueryResult2.data or QueryResult2.records")
 		elif isinstance(key, slice):
+			if self._SHITFUCK_ITER_HACK:
+				return self.raw[key]
 			raise TypeError("'QueryResult2' object is unsubscriptable. Use QueryResult2.data or QueryResult2.records")
 		else:
 			raise TypeError(str(key))
 
 	def __iter__(self):
+		if self._SHITFUCK_ITER_HACK:
+			return iter(self.raw)
 		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
-	def __len__(self):
-		# how to do this: return LIMIT length or length without limit?
-		if not self._count:
-			if not self._queryset:
-				self._count = len(self._raw)
-			else:
-				self._count = int(self._queryset.query.count())
-		return self._count
+##	def __len__(self):
+##		# how to do this: return LIMIT length or length without limit?
+##		print 'DEPRECATED METHOD: QueryResult2.__len__)'
+##		if not self._count:
+##			if not self._queryset:
+##				self._count = len(self._raw)
+##			else:
+##				self._count = int(self._queryset.query.count())
+##		return self._count
 
 	@property
 	def count(self):
-		if not self._count:
-			self._count = int(self._queryset.query.count())
-		return self._count
-##		# temp hack
-##		return len(self.data)
+		"""Total length of query result, without limits applied - NO, WITH, you fuckhead. Note that this is fires an
+		sql count query each time it is called. To get the length of the current
+		resultset, use ``length()``"""
+		return int(self._queryset.query.count())
+
+	def length(self):
+		"""Length of current query result, including limits"""
+		if self._raw is None and self._records is None:
+			raise Exception('quiery has not been executed yet')
+		if self._raw is not None:
+			return len(self._raw)
+		return len(self._records)
+
+	@property
+	def shit(self):
+		if not self._raw and not self._records:
+			return self.raw
+		if self._raw:
+			return self._raw
+		return self.data
 
 
 	@property
@@ -385,7 +412,7 @@ class QueryResult2(object):
 	@property
 	def raw(self):
 		if self._raw is None:
-			if getattr(self, '_expired'):
+			if getattr(self, '_expired', None):
 				raise Exception('Query has expired')
 			self.execute()
 		return self._raw
@@ -511,12 +538,16 @@ class QueryResult2(object):
 				pass
 
 		if insta_clean:
-			self._queryset = None
-			self._data = None
-			self._records = None
-			self._count = len(self._raw)
-			self._expired = True
+			self.expire()
 		return self._raw
+
+	def expire(self):
+		self._queryset = None
+		self._data = None
+		self._records = None
+		self._count = len(self._raw)
+		self._expired = True
+
 
 	@_cleanup
 	def group_by(self, *columns):
@@ -599,8 +630,7 @@ class QueryResult2(object):
 						elif x['entity_type']=='Version':
 							link_type = self._get_version_linktype(x)
 
-
-							if 'solan' in x['projectname']:
+							if x['projectname'] and 'solan' in x['projectname']:
 								if x['step'] == 'animatic':
 									entry_sortkey = ['z99999'+x['code']]
 								else:
@@ -610,9 +640,6 @@ class QueryResult2(object):
 										     '':666, None:666}
 									entry_sortkey.append('%09d' % steps[x['step']])
 								continue
-
-
-
 						else:
 							raise ArithmeticError('link')
 

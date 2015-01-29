@@ -7,22 +7,28 @@ http://qt-project.org/forums/viewthread/24104/#111591
 from PyQt4 import QtGui,QtCore
 Qt = QtCore.Qt
 
+
 class ResizableFrame(QtGui.QFrame):
 	def __init__(self, parent=None,
-	             movable = True, realResize = True,
-	             left=True, right=True, up=True, down=True):
+	             movable = True,
+	             realResize = True,
+	             left = True,
+	             right = True,
+	             top = True,
+	             bottom = True):
 		super(ResizableFrame, self).__init__(parent)
 		self.setMouseTracking(True)
 		self.setMinimumHeight(50)
 		self._leftButtonPressed = False
 		self._left = left
 		self._right = right
-		self._up = up
-		self._down = down
-		self._realResize = realResize
-		self.setFixedWidth(66)
+		self._up = top
+		self._down = bottom
+		self._realResize = 0
+		self.setMinimumWidth(22)
 
 		self._movable = movable
+
 
 	def mousePressEvent(self, event):
 		if event.button() == Qt.LeftButton:
@@ -89,7 +95,6 @@ class ResizableFrame(QtGui.QFrame):
 
 		else:
 			dragStartGeo, dragStartPos = self._dragStartGeometry, self._startPosition
-			print self._startPos
 
 			if self._startPos == 'topleft':
 				self.setGeometry(dragStartGeo.left() - (dragStartPos.x() - event.x()),
@@ -127,17 +132,25 @@ class ResizableFrame(QtGui.QFrame):
 				self._dragStartWidth = self.width()
 
 			if self._startPos == 'right' and self._right:
-
 				if self._realResize:
 					print self._dragStartWidth, (event.x() - self._dragStartWidth)
 					self._dragStartWidth += (event.x() - self._dragStartWidth)
 					self.setFixedWidth(self._dragStartWidth)
 					QtGui.QApplication.processEvents()
 				else:
+					print 'right, setGeometry x/w: %s/%s, geo.left: %s, geo top: %s, h: %s' % (event.x(),
+					                                                                        self.width(),
+					                                                                      dragStartGeo.left(),
+					                                                                      dragStartGeo.top(),
+					                                                                      self.height())
+
 					self.setGeometry(dragStartGeo.left(),
 					                 dragStartGeo.top(),
 					                 event.x(),
 					                 self.height());
+					#self._dragStartGeometry = self.geometry()
+##					QtGui.QApplication.processEvents()
+##				self._dragStartWidth = self.width()
 
 			elif self._startPos == 'top' and self._up:
 				self.setGeometry(dragStartGeo.left(),
@@ -162,9 +175,9 @@ class ResizableFrame(QtGui.QFrame):
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
-	layout = QtGui.QHBoxLayout(mainWidget)
-	frame1 = ResizableFrame(up=False, down=False, realResize=True)
-	frame2 = ResizableFrame(up=False, down=False, realResize=True)
+	layout = QtGui.QHBoxLayout()
+	frame1 = ResizableFrame(left=False, top=False, bottom=False, realResize=True)
+	frame2 = ResizableFrame(left=False, top=False, bottom=False, realResize=True)
 
 	layout.addWidget(QtGui.QLabel('a'))
 	layout.addWidget(frame1)
@@ -173,6 +186,9 @@ if __name__=='__main__':
 	frame1.setStyleSheet('background-color:blue')
 	frame2.setStyleSheet('background-color:green')
 	layout.addWidget(QtGui.QLabel('b'))
+	layoutMain = QtGui.QVBoxLayout(mainWidget)
+	layoutMain.addLayout(layout)
+	layoutMain.addWidget(QtGui.QPushButton('ssss'))
 	mainWidget.resize(400, 100)
 
 	mainWidget.show()

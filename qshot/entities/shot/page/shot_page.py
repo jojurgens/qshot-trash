@@ -184,7 +184,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		if not self.ENTITY_LIST2:
 			return ''
-		count_all = len(self.ENTITY_LIST2)
+		count_all = self.length()
 		items = self.get_selected_entities()
 		count_selected = len(items)
 
@@ -222,7 +222,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		elif self.ENTITY_LIST2:
 			frames = 0
-			for x in self.ENTITY_LIST2:
+			for x in self.iter():
 				if x[length_key]:
 					frames += x[length_key]
 				else:

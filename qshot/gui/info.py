@@ -148,18 +148,12 @@ HTML = {
 ''',
 
     'Sequence':  u'''
-<table border="0">
-  <tr>
-    <!-- TITLE -->
-	<td valign ="top" colspan=2>
-      <strong><font size="+1">{code}</strong></font>
+    <strong><font size="+1">{code}</strong></font> - {title}<br>
+	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
+        TASK_ROWS
+    </table>
+    </table></td>
 	</tr>
-    {title}
-</table>
-<table border="0">
-    <tr><td><b> {c}Length:{/c} </b></td>
-    <td>{seconds} seconds</td></tr>
-    TASK_ROWS
 </table>
 ''',
 

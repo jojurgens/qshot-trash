@@ -275,6 +275,7 @@ class StatusGrid(Controller):
 				{'name': 'Shot Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
 				{'name': 'Sequences',                        'datatype': 'str', 'width': 80},
 				{'name': 'entity_type',                      'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
+				{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
 				#{'name': 'Sequences','datatype': 'str', 'width': 80}
 			]
 		else:
@@ -287,6 +288,7 @@ class StatusGrid(Controller):
 				{'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
 				{'name': 'Types',                             'datatype': 'str', 'width': 80},
 				{'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
+				{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
 				#{'name': 'Sequences','datatype': 'str', 'width': 80},
 			]
 
