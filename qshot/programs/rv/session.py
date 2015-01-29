@@ -191,15 +191,19 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			               version_date = cut['_version']['newest'],
 			               version_step = cut['_version']['step'],
 			               version_length = cut['_version']['length'],
-			               shoot_weeek = cut['_entity']['shoot_week'])
+			               shoot_weeek = cut['_entity'].get('shoot_week', ''))
 
 
 			tasks = cut['_entity'].get('tasks')
 			if tasks:
 				tasks = dict((t['step'],t) for t in tasks)
 				shoot = tasks.get('shoot')
-				if shoot:
-					anim,photo = shoot['usernames'].split(',')
+				if shoot and shoot['usernames']:
+					usernames = shoot['usernames'].split(',')
+					if len(usernames)==1:
+						anim,photo = usernames[0], ''
+					else:
+						anim,photo = usernames[0], usernames[1]
 				else:
 					anim,photo = '',''
 

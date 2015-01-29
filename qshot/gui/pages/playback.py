@@ -148,7 +148,7 @@ class PlaybackMixin(object):
 
 		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
 
-		rrvv = do_rv(self.page_type, entities,
+		rrvv = do_rv(self.page_type, entities, self.step,
 	                 playback_settings=self.config_global['playback'],
 	                 error_callback=self.show_error)
 		rrvv.play()
@@ -587,11 +587,19 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	return options, playlist
 
 
-def do_rv(entity_type, entities, playback_settings, error_callback):
+def do_rv(entity_type, entities, step, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
+	import qshot.reader_new as read
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
+
+	# We only load the most important fields for display in shot grid.
+	# Rv playback needs more, so feth all version data now
+	tm = time.time()
+	read.add_master_version_to_shot(entities, step,
+	                                inject=True, all_columns=True)
+	print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
 
