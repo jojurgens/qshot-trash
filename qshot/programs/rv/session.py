@@ -1,6 +1,7 @@
 import qshot.config as CONFIG
 from qshot import Path
 from random import randint
+import qshot.programs.rv.overlay_hud as overlay_hud
 
 HEADER = 'GTOa (4)'
 MATTE = """
@@ -67,6 +68,7 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
         string movie = [ "{source}" "{audio}" ]
     }}
 
+    {metadata}
     {hud_bottom_left}
     {hud_bottom_right}
 
@@ -143,105 +145,15 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 		if cut.get('format') == 'movie':
 			session_cuts.append(CUT_TEMPLATE__MOVIE.format(i=i, **cut))
 		else:
-			cut = cut.copy()
-			for k in ('audio_offset_seconds', 'audio', 'cut_in', 'cut_out', 'cut_in_out'):
-				if k not in cut or cut[k] is None:
-					cut[k] = ''
-
-			if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
-				cut['audio_offset_seconds'] = 0
-
-			if cut.get('audio') in ('',None, '-1',-1)\
-			   or options.get('play_audio') is False:
-				cut['audio'] = ''
-
-			if not cut['source']:
-				continue
-
-			if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
-			   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
-				cut['source'] = cut['source'].replace('X1','X2')
-
-			if cut.get('rotate') is None:
-				cut['rotate'] = 0
-
-			if cut['source'].startswith('\\\\'):
-				# session files handle double backward slashes incorrectly
-				cut['source'] = str(cut['source'].replace('\\','/'))
-
-			if cut['cut_in'] not in (None,'') and cut['cut_out'] not in (None,''):
-				cut['cut_in_out'] = CUT_IN_OUT_TEMPLATE.format(**cut)
-
-			cut['source'] = cut['source'].replace('\\','/')
-			cut['source'] = cut['source'].replace('%06d','%05d')
-			cut['audio'] = cut['audio'].replace('\\','/')
-			cut['hud_bottom_left'] = """
-			    hud_bottom_left
-			    {{
-			        string keys    = "Name,Version,Week"
-			        string Name    = "{code}"
-			        string Version = "{version_code}"
-			        string Step    = "{version_step}"
-			        string Date    = "{version_date}"
-			        string Length  = "{version_length}"
-			        string Week    = "{shoot_weeek}"
-			    }}
-			    """.format(code = cut['code'],
-			               version_code = cut['_version']['code'],
-			               version_date = cut['_version']['newest'],
-			               version_step = cut['_version']['step'],
-			               version_length = cut['_version']['length'],
-			               shoot_weeek = cut['_entity'].get('shoot_week', ''))
-
-
-			tasks = cut['_entity'].get('tasks')
-			if tasks:
-				tasks = dict((t['step'],t) for t in tasks)
-				shoot = tasks.get('shoot')
-				if shoot and shoot['usernames']:
-					usernames = shoot['usernames'].split(',')
-					if len(usernames)==1:
-						anim,photo = usernames[0], ''
-					else:
-						anim,photo = usernames[0], usernames[1]
-				else:
-					anim,photo = '',''
-
-				cut['hud_bottom_right'] = """
-					hud_bottom_right
-					{{
-					    string keys    = "Anim,Photo,Comp"
-					    string Anim    = "{Anim}"
-					    string Photo   = "{Photo}"
-					    string Comp    = "{Comp}"
-					}}
-					""".format(Anim  = anim,
-					           Photo = photo,
-					           Comp  = tasks.get('comp',{}).get('usernames'))
-			else:
-				cut['hud_bottom_right'] = ''
-
-			cut_text = CUT_TEMPLATE.format(i=i, **cut)
-			cut_text = cut_text.replace('" "" ]', '" ]')
-
-			if CROP_SHIT and 'solan2' in cut['source']\
-			   and ('resize' in cut['source'] or 'plate' in cut['source']):
-				# rv [ "C:\QVISTEN\solan2\footage\q092.0\shots\q092.0_s024.0\plate\anim1_t1\v001\q092.0_s024.0_anim1_t1_X1.#.jpeg"  -crop 0 131 2102 1267  ] -play
-				crop = CROP_TEMPLATE.format(i=i, **cut)
-				cut_text += crop
-			session_cuts.append(cut_text)
+			cut_text = _do_cut(cut, options, i)
+			if cut_text:
+				session_cuts.append(cut_text)
 
 	if not path:
-		import os, uuid, datetime
-		now = datetime.datetime.now()
-		tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
-		    % (os.getenv('USER', os.getenv('USERNAME')),
-		       now.strftime('%Y-%m-%d'), now.strftime('%H'))
-
-		filename = str(uuid.uuid1()) + '.rv'
-		path = '%s/%s' % (tempdirpath, filename)
+		path = _session_path()
 
 	sessionfile = Path(path)
+	sessionfile = Path(r'S:\pipeline\qube\raev.rv')
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER
 	if not CROP_SHIT:
@@ -256,11 +168,72 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			pass
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
-	#if CONFIG.IS_DEV:
-	#	print text
 	sessionfile.write(text)
 
 	return sessionfile
+
+def _session_path():
+	import os, uuid, datetime
+	now = datetime.datetime.now()
+	tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
+	    % (os.getenv('USER', os.getenv('USERNAME')),
+	       now.strftime('%Y-%m-%d'), now.strftime('%H'))
+
+	filename = str(uuid.uuid1()) + '.rv'
+	path = '%s/%s' % (tempdirpath, filename)
+	return path
+
+
+def _do_cut(cut, options, i):
+	cut = cut.copy()
+	for k in ('audio_offset_seconds', 'audio', 'cut_in', 'cut_out', 'cut_in_out'):
+		if k not in cut or cut[k] is None:
+			cut[k] = ''
+
+	if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
+		cut['audio_offset_seconds'] = 0
+
+	if cut.get('audio') in ('',None, '-1',-1)\
+	   or options.get('play_audio') is False:
+		cut['audio'] = ''
+
+	if not cut['source']:
+		return
+
+	if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
+	   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
+		cut['source'] = cut['source'].replace('X1','X2')
+
+	if cut.get('rotate') is None:
+		cut['rotate'] = 0
+
+	if cut['source'].startswith('\\\\'):
+		# session files handle double backward slashes incorrectly
+		cut['source'] = str(cut['source'].replace('\\','/'))
+
+	if cut['cut_in'] not in (None,'') and cut['cut_out'] not in (None,''):
+		cut['cut_in_out'] = CUT_IN_OUT_TEMPLATE.format(**cut)
+
+	cut['source'] = cut['source'].replace('\\','/')
+	cut['source'] = cut['source'].replace('%06d','%05d')
+	cut['audio']  = cut['audio'].replace('\\','/')
+
+	if 'qshot-dev' in __file__:
+		reload(overlay_hud)
+	huds = overlay_hud.Huds(cut)
+	cut.update(huds.text)
+
+	cut_text = CUT_TEMPLATE.format(i=i, **cut)
+	cut_text = cut_text.replace('" "" ]', '" ]')
+
+	if CROP_SHIT and 'solan2' in cut['source']\
+	   and ('resize' in cut['source'] or 'plate' in cut['source']):
+		# rv [ "C:\QVISTEN\solan2\footage\q092.0\shots\q092.0_s024.0\plate\anim1_t1\v001\q092.0_s024.0_anim1_t1_X1.#.jpeg"  -crop 0 131 2102 1267  ] -play
+		crop = CROP_TEMPLATE.format(i=i, **cut)
+		cut_text += crop
+	#session_cuts.append(cut_text)
+	return cut_text
+
 
 if __name__=='__main__':
 	session(cutlist).startfile()
