@@ -366,21 +366,30 @@ class QueryResult2(object):
 			return iter(self.raw)
 		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
-	def __len__(self):
-		# how to do this: return LIMIT length or length without limit?
-		print 'DEPRECATED METHOD: QueryResult2.__len__)'
-		if not self._count:
-			if not self._queryset:
-				self._count = len(self._raw)
-			else:
-				self._count = int(self._queryset.query.count())
-		return self._count
+##	def __len__(self):
+##		# how to do this: return LIMIT length or length without limit?
+##		print 'DEPRECATED METHOD: QueryResult2.__len__)'
+##		if not self._count:
+##			if not self._queryset:
+##				self._count = len(self._raw)
+##			else:
+##				self._count = int(self._queryset.query.count())
+##		return self._count
 
 	@property
 	def count(self):
-		if not self._count:
-			self._count = int(self._queryset.query.count())
-		return self._count
+		"""Total length of query result, without limits applied - NO, WITH, you fuckhead. Note that this is fires an
+		sql count query each time it is called. To get the length of the current
+		resultset, use ``length()``"""
+		return int(self._queryset.query.count())
+
+	def length(self):
+		"""Length of current query result, including limits"""
+		if self._raw is None and self._records is None:
+			raise Exception('quiery has not been executed yet')
+		if self._raw is not None:
+			return len(self._raw)
+		return len(self._records)
 
 	@property
 	def shit(self):

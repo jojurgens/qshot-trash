@@ -7,6 +7,7 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.api.query as api_query
+import qshot.api.find as api_find
 import qshot.api.project as api_project
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
@@ -50,6 +51,23 @@ if 1:
 			                               called_from = caller,
 			                               #LOAD_ID = LOAD_ID,
 			                               **filters)
+		# SEQUENCE
+		elif entity_type=='Sequence':
+			X_queryset = api_query.QuerySet(entity_type,
+		                                  project = projectname,
+		                                  joinedload = joinedload,
+		                                  **filters)
+
+			X_records = X_queryset.query.all()
+			X_result = [e.extract() for e in X_records]
+
+			result = api_find.fancyfind('Sequence', projectname=projectname)
+			result._SHITFUCK_ITER_HACK = True
+			result.execute(caller, insta_clean=True)
+			_fetch_linked_tasks('Sequence', result, inject=True)
+
+			assert len(X_records) == result.length()
+
 		# TAKE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
@@ -124,13 +142,23 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 
-def _fetch_linked_tasks(entity_type, entity_list):
+def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
 		return []
 
-	ids = [s['id'] for s in entity_list]
-	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
+	if isinstance(entity_list, list):
+		ids = [s['id'] for s in entity_list] # iter query
+	else:
+		ids = [s['id'] for s in entity_list.raw] # iter query
+
+	if not ids:
+		if inject:
+			for e in entity_list:
+				e['tasks'] = []
+		return []
+
+	link_id_column = '%s_id' % entity_type.lower()
 
 ##	# /*updated_by_str, updated_at */
 ##	query = ('SELECT id, projectname, step, status, usernames, {link_id_column}, _metadata, '
@@ -170,6 +198,8 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	tasks = {}
 	for e in entity_list:
 		tasks[e['id']] = tasks_by_id.get(e['id'], [])
+		if inject:
+			e['tasks'] = tasks_by_id.get(e['id'], [])
 
 	return tasks
 

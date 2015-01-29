@@ -321,7 +321,7 @@ class DisplayData(QtCore.QObject):
 			if self.DIE:
 				return
 			self.rows.append(self.setRowData(i, row))
-		print 'ADD %i ROWS/%i CELLS in %s seconds' % (len(self.sourceData),
+		print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
 		                                              self.CELL_COUNT,
 		                                              round(self.ROW_TIME,3))
 ##			self.__debug('DisplayData > setRowData %i' % i)
@@ -387,6 +387,13 @@ class DisplayData(QtCore.QObject):
 	@property
 	def data(self):
 		return self.rows
+
+	@property
+	def length(self):
+		if isinstance(self.sourceData, list):
+			return len(self.sourceData)
+		else:
+			return len(self.sourceData._raw) # query iter
 
 	def highlightRows(self, rows):
 		#return

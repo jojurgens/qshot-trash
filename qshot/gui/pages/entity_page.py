@@ -904,6 +904,22 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
+	def length(self, entity_list=None):
+		entity_list = entity_list or self.ENTITY_LIST2
+		if isinstance(entity_list, list):
+			return len(entity_list)
+		else:
+			return len(entity_list._raw) # query iter
+
+
+	def iter(self, entity_list=None):
+		entity_list = entity_list or self.ENTITY_LIST2
+		if isinstance(entity_list, list):
+			return iter(entity_list)
+		else:
+			return iter(entity_list._raw) # query iter
+
+
 	def set_url(self, filters):
 		cnf_page = self.config_page
 		if not cnf_page['is_subtab']:
@@ -997,7 +1013,7 @@ class EntityPage(object):
 	def get_info(self):
 		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''
-		count_all = len(self.sourceDataX(True))
+		count_all = self.length() # len(self.sourceDataX(True))
 		items = self.get_selected_entities()
 		count_selected = len(items)
 
