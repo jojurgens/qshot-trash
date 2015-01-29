@@ -53,20 +53,18 @@ if 1:
 			                               **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
-			X_queryset = api_query.QuerySet(entity_type,
-		                                  project = projectname,
-		                                  joinedload = joinedload,
-		                                  **filters)
-
-			X_records = X_queryset.query.all()
-			X_result = [e.extract() for e in X_records]
+##			X_queryset = api_query.QuerySet(entity_type,
+##			            project = projectname, joinedload = joinedload, **filters)
+##
+##			X_records = X_queryset.query.all()
+##			X_result = [e.extract() for e in X_records]
 
 			result = api_find.fancyfind('Sequence', projectname=projectname)
 			result._SHITFUCK_ITER_HACK = True
 			result.execute(caller, insta_clean=True)
 			_fetch_linked_tasks('Sequence', result, inject=True)
 
-			assert len(X_records) == result.length()
+##			assert len(X_records) == result.length()
 
 		# TAKE
 		elif entity_type=='Take':
