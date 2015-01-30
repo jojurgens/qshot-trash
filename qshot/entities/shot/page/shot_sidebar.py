@@ -1111,6 +1111,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 					butt.blockSignals(True)
 					butt.setChecked(k==what)
 					butt.blockSignals(False)
+				QtGui.QApplication.processEvents()
 				self._on_status_buttons_clicked()
 				return
 
@@ -1227,14 +1228,11 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 	def clear_selection(self, blockSignals=False):
-		# BUG 2.4
 		self.date_filter = None
-		self.status_ip.blockSignals(True)
-		self.status_ip.setChecked(False)
-		self.status_ip.blockSignals(False)
-		self.status_apr_fin.blockSignals(True)
-		self.status_apr_fin.setChecked(False)
-		self.status_apr_fin.blockSignals(False)
+		for k, butt in self.status_buttons.items():
+			butt.blockSignals(True)
+			butt.setChecked(False)
+			butt.blockSignals(False)
 
 		qth.setValue(self.unitCombo, '', True)
 		for l in self.labels.values():
