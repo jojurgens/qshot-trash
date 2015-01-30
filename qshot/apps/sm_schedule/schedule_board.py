@@ -80,7 +80,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		    'showThumbnails': True,
 
 		    'emptySucker': [20,40][True],
-		    'shotBoxSpacing': 5,
+		    'shotBoxSpacing': [2,5][True],
 		    'shotSpacing': [5,15][True],
 		    'shotBoxWidth': 138,
 		    'shotBoxHeight': [20,105][True],
@@ -227,12 +227,15 @@ class ScheduleBoard(QtGui.QMainWindow):
 	def addShot(self, day_name, unit, shot_id):
 		#print 'addShot', day, unit, shot
 		from qshot.sql.model import Shot
+		self.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
 		shot = Shot.find_one(Shot.id==shot_id)
 		date = chedule_weeks.days_by_week[self.currentWeek][day_name]
 		shot.sched_date = date['date']
 		shot.sched_unit = unit
 		shot.commit()
 		self.reload()
+		self.setCursor(Qt.ArrowCursor)
 
 	def removeShot(self, day, unit, shot):
 		print 'removeShot', day, unit, shot
@@ -266,7 +269,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.config.update({
 		    'showThumbnails': show,
 		    'shotBoxHeight': [30,105][show],
-		    'shotSpacing': [5,15][show],
+		    'shotSpacing': [2,15][show],
 		    'thumbnailHeight': 72
 		})
 		self.reload()
@@ -584,7 +587,9 @@ class ShotBox(QWidget):
 
 	def title(self):
 		if self.shot:
-			return self.shot['code']
+			return '%s-%s %s' % (int(self.shot['code'][1:4]),
+			                     int(self.shot['code'][8:11]),
+			                     str(self.shot['sched_date']))
 		return ''
 
 	def _emit_add_shot(self):

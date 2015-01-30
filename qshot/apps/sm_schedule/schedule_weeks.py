@@ -42,7 +42,6 @@ def get_weeks(key_by_date=True):
 	return DAYS, CURRENT_WEEK, days_by_week
 
 DAYS, CURRENT_WEEK, days_by_week = get_weeks()
-CURRENT_WEEK = 19
 
 def get_shots_by_week():
 	"""Returns dict of units/shots keyed by week"""
