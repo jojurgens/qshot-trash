@@ -74,26 +74,30 @@ def move_shots(parent):
 
 	LINKED = {'Task': {'conditions':
 	                       [{'conditions': [
-	                                 ['status', 'is_not', ['fin', None]],
+	                                 ['status', 'is_not', ['fin', 'apr','hld']],
 	                                 ['step', 'is', 'shoot'],
 	                                 ['retired', 'is', 0],
-	                                 ['project_id', 'is', u'solan2'],
+	                                 ['projectname', 'is', u'solan2'],
 	                                 ['link_type', 'is', 'Shot']],
 	                         'operator': 'all'}],
 	                    'operator': 'all'}}
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api_find.find('Shot', linked=LINKED, joinedload=['tasks'])#'takes',
+	shots = api_find.find('Shot',
+	                      linked=LINKED,
+	                      goddamn_linked_task_cocksucker=True,
+	                      joinedload=['tasks'])#'takes',
 	changes = [] # shots['codes'] =
+	shots['query'].print_query()
 	#def has_shoot_task(s):
 	#	return any((t.step=='shoot' for t in s.tasks])
-	oh_but_fuck_this = sorted( [s for s in shots['records']
-	                            if not any([t.step=='shoot' for t in s.tasks]) ])
+	fuckers = sorted( [s for s in shots['records']
+	                   if not any([t.step=='shoot' for t in s.tasks]) ])
 	overdue = sorted( [s for s in shots['records']
 	                   if s.sched_date and s.sched_date < today
 	                   and s.sched_unit is not None
-	                   and any([t.step=='shoot' for t in s.task]) ])
+	                   and any([t.step=='shoot' for t in s.tasks]) ])
 
 	wtf = [(s, s.tasks) for s in shots['records'] if s.code in [u'q004.0_s052.0',
 	                                                 u'q077.0_s001.1',
