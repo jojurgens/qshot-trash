@@ -18,6 +18,7 @@ from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QC
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
+import qshot.icons2 as qicons
 
 import qshot.apps.sm_schedule.schedule_weeks as chedule_weeks
 STATUSES = config_tasks.STATUSES
@@ -159,7 +160,12 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.gui.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
 		self.gui.chromeButton.clicked.connect(self.showWebpage)
 
-		self.gui.moveShotsButton = QtGui.QPushButton('Move Shots')
+		self.gui.moveShotsButton = QtGui.QPushButton(' Move Shots ')
+		self.gui.moveShotsButton.setIcon(qicons.arrow.thin_right_12.QIcon)
+		def move_shots(slef):
+			import qshot.apps.sm_schedule.schedule_board_scratch as scra
+			reload(scra)
+			scra.move_shots(slef)
 		self.gui.moveShotsButton.clicked.connect(lambda *x: move_shots(self))
 
 		self.gui.showThumbnails = QtGui.QCheckBox('Show Thumbnails')
@@ -170,10 +176,11 @@ class ScheduleBoard(QtGui.QMainWindow):
 			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
 
-		self.weeklyButton = QtGui.QPushButton('Weekly Output...')
-		self.weeklyButton.clicked.connect(show_weekly_output)
+		self.gui.weeklyButton = QtGui.QPushButton(' Weekly Output ')
+		self.gui.weeklyButton.setIcon(qicons2.view.bar_chart_grey.QIcon)
+		self.gui.weeklyButton.clicked.connect(show_weekly_output)
 
-		for b in [self.gui.chromeButton, self.gui.moveShotsButton, self.weeklyButton]:
+		for b in [self.gui.chromeButton, self.gui.moveShotsButton, self.gui.weeklyButton]:
 			b.setMinimumHeight(25)
 
 		#toolbar = self.gui()
@@ -184,7 +191,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		layout.addWidget(QtGui.QLabel('  '))
 		layout.addWidget(self.gui.chromeButton)
 		layout.addWidget(QtGui.QLabel('  '))
-		layout.addWidget(self.weeklyButton)
+		layout.addWidget(self.gui.weeklyButton)
 		layout.addWidget(QtGui.QLabel('  '))
 		layout.addWidget(self.gui.showThumbnails)
 ##		layout.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
@@ -682,7 +689,10 @@ class ShotBox(QWidget):
 		if self.shot._SHOOT_TASK:
 			status = STATUSES[self.shot._SHOOT_TASK.status]
 			pixmap = status.icon.getQPixmap()
-			painter.drawPixmap(x + cnf['shotBoxSpacing'], y, pixmap)
+			icon_y = y+5
+			if self.config['showThumbnails']:
+				icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+			painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
 
 		pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
 		painter.setPen(pen)
@@ -701,7 +711,7 @@ class ShotBox(QWidget):
 			y = rect.y() + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
 		else:
 			y = rect.y() + cnf['shotBoxSpacing']
-		return QtCore.QRect(rect.x() + cnf['shotBoxSpacing'] + 16, y,  self.width(),  y+1)
+		return QtCore.QRect(rect.x() + cnf['shotBoxSpacing'] + 16, y,  self.width(),  16)
 
 
 
@@ -709,7 +719,6 @@ class ShotBox(QWidget):
 class ShotMenu1(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ShotMenu1, self).__init__(parent)
-		import qshot.icons2 as qicons
 		#box = self.parent()
 		#action = qth.makeAction(self, u"Add shot",
 		#                        lambda *x: self.parent()._emit_add_shot())
@@ -730,45 +739,18 @@ class ShotMenu2(QtGui.QMenu):
 		action = qth.makeAction(self, u"Add shot", lambda *x: self.parent()._emit_add_shot())
 
 
+	#moveShotsWidget.goBaby.
 
+##	message = 'Do you want to move the following shot%s to today?\n' % ['','s'][len(overdue)>1]
+##	message += '\n'.join(overdue_names)
 
-def move_shots(widget):
-	import datetime as dt
-	today = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
-	#qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
+##	question = QtGui.QMessageBox.question(widget, 'Move Shots', message,
+##	                                      QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##	                                      QtGui.QMessageBox.Yes )
+##	if question==QtGui.QMessageBox.Yes:
+##		print 'YEAH'
+##
 
-	import qshot.api.find as api_find
-	LINKED = {'Task': {'conditions': [{'conditions': [
-		                                     ['status', 'is', ['apr', 'ip', 'rdy']],
-		                                     ['step', 'is', 'shoot'],
-		                                     ['projectname', 'is', u'solan2'],
-		                                     ['link_type', 'is', 'Shot']],
-		                      'operator': 'and'}],
-		      'operator': 'all'}}
-	# ff: [[tasks.status, is, ['apr', 'fin']],
-	#      [tasks.step, is, 'shoot'],
-
-	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
-
-	changes = [] # shots['codes'] =
-	overdue = sorted( [s for s in shots['records'] if s.sched_date and s.sched_date < today])
-	overdue_names = []
-	for s in overdue:
-		overdue_names.append('%s - scheduled %s' % (s.code, s.sched_date.strftime('%A, %b %d')))
-
-	message = 'Do you want to move the following shot%s to today?\n' % ['','s'][len(overdue)>1]
-	message += '\n'.join(overdue_names)
-
-	question = QtGui.QMessageBox.question(widget, 'Move Shots', message,
-	                                      QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                                      QtGui.QMessageBox.Yes )
-	if question==QtGui.QMessageBox.Yes:
-		print 'YEAH'
-
-		for shot in overdue:
-			shot.sched_date = today
-		overdue[0].commit()
-		widget.setWeek('Week %i' % CURRENT_WEEK)
 
 
 def main():
