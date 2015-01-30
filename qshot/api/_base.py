@@ -51,10 +51,10 @@ class FindOneError(BaseException):
 	pass
 class FindNothing(BaseException):
 	pass
-class IntegrityError(BaseException):
-	pass
-class QueryError(BaseException):
-	pass
+##class IntegrityError(BaseException):
+##	pass
+##class QueryError(BaseException):
+##	pass
 
 def _auto_session(func):
 	def wrapper(*args, **kwargs):

@@ -3,6 +3,7 @@ import pprint
 import datetime as dt
 from datetime import date, timedelta
 import qshot
+from qshot import ArgumentError, QueryError, FilterError
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
@@ -74,7 +75,9 @@ class QuerySet(object):
 	             column_names = None,
 	             group_by = None,
 	             order_by = None,
+
 	             linked = None,
+	             goddamn_linked_task_cocksucker = False,
 
 	             text_search = None,
 	             project = None,
@@ -83,6 +86,8 @@ class QuerySet(object):
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 	             sequences = None,
 	             comments = '', # kwargs!
+
+
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
@@ -124,12 +129,12 @@ class QuerySet(object):
 
 		conditions = conditions or {}
 		if not isinstance(conditions, (list, tuple, dict)):
-			raise TypeError('conditions')
+			raise TypeError('conditions (expected list or dict)')
 
 		if fancyfilters == qshot.NO_VALUE:
 			fancyfilters = None
 		if fancyfilters and conditions:
-			raise Exception('Cannot pass both types of conditions')
+			raise ArgumentError('Cannot pass both types of conditions')
 
 		joins = []
 		if fancyfilters==-1:
@@ -158,7 +163,7 @@ class QuerySet(object):
 		elif isinstance(fancyfilters, dict):
 			conditions = fancyfilters
 		elif fancyfilters:
-			raise TypeError('fancyfilters')
+			raise ArgumentError('fancyfilters')
 
 		CLS = self.table = m.TABLES[entity_type]
 
@@ -188,7 +193,7 @@ class QuerySet(object):
 			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
 
 		if linked:
-			self.add_linked(linked, kwargs.get('goddamn_linked_task_cocksucker'))
+			self.add_linked(linked, goddamn_linked_task_cocksucker)
 
 		if joins:
 			self.add_joins(joins)
@@ -317,7 +322,7 @@ class QuerySet(object):
 
 			elif seqnames:
 				if CLS.__tablename__ != 'Shot':
-					raise ValueError('seqnames can only be used with Shot queries')
+					raise FilterError('seqnames can only be used with Shot queries')
 				if len(seqnames)==1:
 					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
 				elif len(seqnames)>1:
@@ -334,7 +339,7 @@ class QuerySet(object):
 
 	def add_joins(self, joins):
 		if len(joins)>1:
-			raise Exception('only one join for now')
+			raise ArgumentError('only one join for now')
 
 		if '>' in joins[0][0]:
 			# many to many
@@ -346,9 +351,9 @@ class QuerySet(object):
 
 			comparison, value = joins[0][1:]
 			if comparison != 'is':
-				raise api.QueryError('only is')
+				raise ArgumentError('only is')
 			if not isinstance(value, list):
-				raise api.QueryError('value must be list')
+				raise ArgumentError('value must be list')
 
 			self.join([attr], [other_attr.in_(value)])
 		else:
@@ -358,11 +363,11 @@ class QuerySet(object):
 
 			comparison, value = joins[0][1:]
 			if comparison != 'is':
-				raise api.QueryError('only is')
+				raise ArgumentError('only is')
 			if not isinstance(value, list):
-				raise api.QueryError('value must be list')
+				raise ArgumentError('value must be list')
 			if not all([isinstance(x['id'], (int,long)) for x in value]):
-				raise api.QueryError('only ints for one to many queries')
+				raise ArgumentError('only ints for one to many queries')
 			self.query = self.query.filter(attr.in_(value))
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
@@ -668,10 +673,16 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 
 		if not goddamn_linked_task_cocksucker:
-			# really have no idea if this is correct. If we group by Shot.id, we only
-			# get ONE task. But Im sure the grouping was put here for some reason in
-			# the first place
+			"""
+			I'm not really sure if this is correct. If we group by Shot.id, we
+			only get ONE task - but query is faster. Should probably use grouping
+			when NOT fetching linked tasks at the same time.
+			No tasks, records, with grouping: 0.5 sec
+			No tasks, records, with grouping: 0.7 sec
+			With tasks, both options are 0.75 sec
+			"""
 			shot_query = shot_query.group_by(table.id)
+			print "Group task query by parent.id"
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 

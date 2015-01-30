@@ -2,6 +2,7 @@
 
 from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
+from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
 
 """
@@ -80,11 +81,11 @@ def do_condition(E, condition):
 			elif comparison == 'is':
 				clause =  field == date
 			else:
-				raise NotImplementedError('fancy date find')
+				raise FilterError('fancy date find')
 
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):
-				raise TypeError('filters contain list inside a list')
+				raise FilterError('filters contain list inside a list')
 			values = []
 			for i, v in enumerate(value):
 				# Slightly different in fancy_find
@@ -111,7 +112,7 @@ def do_condition(E, condition):
 				elif comparison =='is_not':
 					clause = not_(field==values[0])
 				else:
-					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':
@@ -159,7 +160,7 @@ def do_condition(E, condition):
 					value += '%'
 				clause = ~field.like(value)
 			else:
-				raise Exception("Unsupported comparison operator: '%s'"%comparison)
+				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 		return clause
 
@@ -168,7 +169,7 @@ def do_condition(E, condition):
 """
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):
-				raise TypeError('filters contain list inside a list')
+				raise FilterError('filters contain list inside a list')
 			values = []
 			for v in value:
 				try:
@@ -195,7 +196,7 @@ def do_condition(E, condition):
 				elif comparison =='is_not':
 					clause = not_(field==values[0])
 				else:
-					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':

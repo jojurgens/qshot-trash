@@ -1,6 +1,7 @@
 import time
 import datetime as _dt
 import qshot
+from qshot import ArgumentError, QueryError, FilterError
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.api._base as _base
@@ -83,7 +84,7 @@ def find(entity_type,
 	# Resolve fancyfilters
 	for k in ('return_old', 'return_new', 'return2', 'return_query', 'extract_results'):
 		if k in kwargs:
-			raise ArithmeticError('Deprecated argument: '+k)
+			raise ArgumentError('Deprecated argument: '+k)
 	if 'BinaryExpression' in str(magic):
 		expressions = list(expressions)
 		expressions.append(magic)
@@ -98,8 +99,6 @@ def find(entity_type,
 
 	total_time = time.time()
 	query_start_date = _dt.datetime.now()
-##	if (return_old,return_new,return_query,extract_results) == (None,None,None):
-##		raise ArithmeticError('Must specify return2,return_query,extract')
 	expressions = list(expressions)
 	initial_args = locals().copy()
 
@@ -137,9 +136,9 @@ def find(entity_type,
 	if entity_type == 'Task':
 		# TASK SPECIFIC sanity check
 		if ARGS.get('asset') and ARGS.get('link_type', '') not in ('Asset', ''):
-			raise ValueError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
+			raise FilterError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
 		if ARGS.get('shot') and ARGS.get('link_type', '') not in ('Shot', ''):
-			raise ValueError("Cannot filter by shot when 'link_type' is set to '%s'" % link_type)
+			raise FilterError("Cannot filter by shot when 'link_type' is set to '%s'" % link_type)
 
 		# Resolve links. This may fire off separate queries, so lots of optimisation
 		# to do here. We should cache the entities, and use id if that is whats passed.
@@ -224,7 +223,7 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 		conditions   = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
 		if magic:
-			raise ValueError('magic')
+			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
 	elif isinstance(magic, list):
 		fancyfilters = magic
 	del(magic)
@@ -364,7 +363,7 @@ class QueryResult2(object):
 	def __iter__(self):
 		if self._SHITFUCK_ITER_HACK:
 			return iter(self.raw)
-		raise Exception("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
+		raise TypeError("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
 
 ##	def __len__(self):
 ##		# how to do this: return LIMIT length or length without limit?
@@ -386,7 +385,7 @@ class QueryResult2(object):
 	def length(self):
 		"""Length of current query result, including limits"""
 		if self._raw is None and self._records is None:
-			raise Exception('quiery has not been executed yet')
+			raise QueryError('query has not been executed yet')
 		if self._raw is not None:
 			return len(self._raw)
 		return len(self._records)
@@ -413,7 +412,7 @@ class QueryResult2(object):
 	def raw(self):
 		if self._raw is None:
 			if getattr(self, '_expired', None):
-				raise Exception('Query has expired')
+				raise QueryError('Query has expired')
 			self.execute()
 		return self._raw
 
@@ -461,6 +460,8 @@ class QueryResult2(object):
 			print d[keys[0]]
 
 	def execute(self, whats_this='', insta_clean=False):  # 2.4
+		if self._queryset.args['joinedload']:
+			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
 		if CONFIG.OLD_SCHOOL:
 			print 'no no no you cunt'
 		if isinstance(whats_this, bool):
@@ -601,7 +602,7 @@ class QueryResult2(object):
 		if isinstance(keys, basestring):
 			what = [keys]
 		#if what != ['step']:
-		#	raise ArithmeticError('Only step supported')
+		#	raise ArgumentError('Only step supported')
 		entity_type = [e['entity_type'] for e in data][0]
 
 		data_sorted = []
@@ -641,9 +642,7 @@ class QueryResult2(object):
 									entry_sortkey.append('%09d' % steps[x['step']])
 								continue
 						else:
-							raise ArithmeticError('link')
-
-
+							raise QueryError('link')
 
 
 						step = config_tasks.STEPS3[link_type].get(x['step'])
@@ -681,7 +680,7 @@ class QueryResult2(object):
 		elif x['shot_id']:
 			link_type = 'Shot'
 		else:
-			raise ArithmeticError('link_type')
+			raise FilterError('link_type')
 		return link_type
 
 

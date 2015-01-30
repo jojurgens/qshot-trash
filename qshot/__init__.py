@@ -82,6 +82,10 @@ class ShotgunError(Exception):
 	pass
 class DatabaseError(BaseException):
 	pass
+class QueryError(BaseException):
+	pass
+class FilterError(BaseException):
+	pass
 
 # ------------------------------------------------------------------------------
 
