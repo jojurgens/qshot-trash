@@ -24,10 +24,11 @@ class MoveShotsWidget(QtGui.QDialog):
 	def goBaby(self):
 		shots = [s.SHOT for s in self.listWidget.selectedItems()]
 		shots
-##		for shot in shots:
-##			shot.sched_date = today
-##		overdue[0].commit()
-##		self.parent().setWeek('Week %i' % CURRENT_WEEK)
+		for shot in shots:
+			shot.sched_date = today
+		overdue[0].commit()
+		self.parent().reload()
+		#self.parent().setWeek('Week %i' % CURRENT_WEEK)
 
 
 	def _addListWidget(self, shots):
@@ -99,13 +100,7 @@ def move_shots(parent):
 	                   and s.sched_unit is not None
 	                   and any([t.step=='shoot' for t in s.tasks]) ])
 
-	wtf = [(s, s.tasks) for s in shots['records'] if s.code in [u'q004.0_s052.0',
-	                                                 u'q077.0_s001.1',
-	                                                 u'q128.0_s001.0',
-	                                                 u'q127.0_s008.5',
-	                                                 u'q092.0_s001.0',
-	                                                 u'q079.0_s001.1',
-	                                                 u'q069.0_s002.0']]
+	wtf = [(s, s.tasks) for s in shots['records'] if s.code in [ u'q077.0_s001.1']]
 
 ##	                                      [u'q004.0_s021.0',
 ##	                                       u'q004.0_s028.0',

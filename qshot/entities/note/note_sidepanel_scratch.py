@@ -393,7 +393,7 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 			isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
 			view.selectRows([rows[-1]],
 		                blockSignals=isGrouping)
-		self._emit_layoutChanged
+##		self._emit_layoutChanged
 
 
 

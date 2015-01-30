@@ -187,13 +187,13 @@ class ScheduleBoard(QtGui.QMainWindow):
 		layout = self.gui.toolBar#self.gui.toolbarWidget.layout()
 		layout.addWidget(self.gui.weekCombo)
 		layout.addWidget(QtGui.QLabel('  '))
-		layout.addWidget(self.gui.moveShotsButton)
-		layout.addWidget(QtGui.QLabel('  '))
 		layout.addWidget(self.gui.chromeButton)
 		layout.addWidget(QtGui.QLabel('  '))
 		layout.addWidget(self.gui.weeklyButton)
 		layout.addWidget(QtGui.QLabel('  '))
 		layout.addWidget(self.gui.showThumbnails)
+		layout.addWidget(QtGui.QLabel('  '))
+		layout.addWidget(self.gui.moveShotsButton)
 ##		layout.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
 ##			                                  QtGui.QSizePolicy.Minimum))
 		return 1
