@@ -600,6 +600,8 @@ class CopyMenu(QtGui.QMenu):
 		if self.page_type in ('Asset',):# 'Sequence', 'Version', 'Project', 'Take'):
 			makeAction(self, 'Copy Paths',
 				       lambda *x: self.copyPaths(self.page_type))
+		makeAction(self, 'Copy Thumbnails',
+	               lambda *x: self.copyThumbnails())
 
 		# tech stuff
 		self.addSeparator()
@@ -742,6 +744,32 @@ class CopyMenu(QtGui.QMenu):
 			QtGui.QMessageBox.information(self,
 			                              'Fuck No', 'Blaaaarrgghhmmppfft',
 			                              QtGui.QMessageBox.Ok)
+
+	def copyThumbnails(self):
+		from qshot import Path
+		import datetime
+		files = []
+		for entity in self.getData():
+			etype = entity['entity_type']
+			if etype=='Shot':
+				thumb = entity.get('version_latest',{}).get('_thumbnail')
+				if thumb:
+					thumb = eval(thumb)
+					thumb = thumb['thumbnail_path']
+					if os.path.exists(thumb % 720):
+						files.append(thumb % 720)
+					elif os.path.exists(thumb % 320):
+						files.append(thumb % 320)
+					elif os.path.exists(thumb % 240):
+						files.append(thumb % 240)
+		print '\n'.join(files)
+		mime = QtCore.QMimeData()
+		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setMimeData(mime)
+##		QtGui.QMessageBox.information(self, 'Copied Thumbnails',
+##		                              'Paste the files into a older in Windows Explorer',
+##		                              QtGui.QMessageBox.Ok)
 
 	def copyTaskInfo(self, what):
 		entities = self.getData()
