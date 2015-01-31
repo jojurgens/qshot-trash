@@ -32,6 +32,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+
 		if CONFIG.BETA_DELAYED_BUILD:
 			self.CALLBACK_WHEN_BUILT = None
 			self.BUILT = False
@@ -41,6 +42,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.boxes = {}
 		self.accordions = {}
 		self._debug_printing = False
+		self._settings = self.get_saved_settings()
 
 		self._BUILDING = True
 		self.build()
@@ -95,7 +97,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _setup_custom_search_widgets(self):
-		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
+		self.custom_search_checkbox = QtGui.QCheckBox('Custom Filter')
 		self.custom_search_checkbox.setStyleSheet('color:yellow')
 		self.custom_search_checkbox.hide()
 
@@ -111,6 +113,7 @@ class SideBar(stateful.StatefulScrollArea):
 			self.accordion_widget.setEnabled(True)
 			self.custom_search.hide()
 			self.custom_search_checkbox.hide()
+			qth.setValue(self.custom_search, '', True)
 			self._emit_filters_changed()
 
 		self.custom_search_checkbox.clicked.connect(onClicked)

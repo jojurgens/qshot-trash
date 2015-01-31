@@ -49,9 +49,6 @@ class SideBar(sidebar.SideBar):
 
 	def add_items(self, seqlist_height=120):
 		self.__debug2('')
-
-		self._settings = self.get_saved_settings()
-
 		from qshot.lib.dicts import odict
 		boxes = odict()
 		if self.config_page['project']['code'] == 'solan2':
