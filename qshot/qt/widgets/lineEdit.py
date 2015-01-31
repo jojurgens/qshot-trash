@@ -156,7 +156,8 @@ class ClearableLineEdit(QtGui.QLineEdit):
 
 	def updateClearButton(self, text):
 		if self.clearButton:
-			self.clearButton.setVisible(text!='' and not text==self.defaultText)
+			self.clearButton.setVisible(text not in('',None) \
+			                            and text != self.defaultText)
 
 
 	def reset(self):
