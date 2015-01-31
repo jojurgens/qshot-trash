@@ -1361,8 +1361,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 		values = {}
 		if self.date_filter:
 			values['date'] = self.date_filter
-		if self.unitCombo.currentIndex():
-			values['unit'] = self.unitCombo.currentIndex()
+##		if self.unitCombo.currentIndex():
+##			values['unit'] = self.unitCombo.currentIndex()
 		if self.status:
 			values['status'] = self.status
 
@@ -1386,6 +1386,10 @@ class SolanQuickLinks(sidebar_box2.Box):
 				butt.setChecked(k in statuses)
 				butt.blockSignals(False)
 			self._on_status_buttons_clicked()
+		#settings['date']
+		if 'date' in settings:
+			self.labels[settings['date']].setActive(True)
+			self.date_filter = settings['date']
 
 
 
