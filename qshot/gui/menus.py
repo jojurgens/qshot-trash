@@ -349,7 +349,7 @@ class ViewContextMenu(QtGui.QMenu):
 				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
 				os.startfile(py)
 
-			makeAction(submenu, 'Refresh Thumbnail',
+			makeAction(submenu, 'Refresh All Sequence Thumbnails',
 			           refresh_seqthumbs,
 				            qicons.gui.thumbnail_refresh,
 				            enabled=True)

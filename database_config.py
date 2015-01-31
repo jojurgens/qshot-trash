@@ -38,6 +38,7 @@ else:
 
 mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
+print mysql_url
 
 # ------------------------------------------------------------------------------
 
@@ -51,3 +52,11 @@ def force_qvisten():
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 	             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+
+"""
+des 22 - 20 000
+jan 5  - 10 000
+jan 9  -  5 000
+jan 22 - 20 000
+"""
+

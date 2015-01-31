@@ -631,7 +631,6 @@ class AccordionItem(QGroupBox):
 		if repaint:
 			self.repaint()
 
-
 	def setCollapsed( self, state = True ):
 		self.__debug(str(state))
 		if self._collapsible:

@@ -31,9 +31,10 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 			return
 		else:
 			import qshot.programs.dragon.paths as take_paths
-			data = data.copy()
+			data = dict((str(k),v) for k,v in data.items())
 			data['shotname'] = data['code'][:13]
 			data['seqname'] = data['code'][:6]
+
 			paths = take_paths.get_paths(**data)
 
 			comp_files, cleanup_files = [],[]

@@ -70,6 +70,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if not CONFIG.BETA_DELAYED_BUILD:
 			self.build_widgets()
+			self.apply_sidebar_settings()
 
 
 	def build_widgets(self):
@@ -172,15 +173,22 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug('_set_box_height end')
 
 
+	def apply_sidebar_settings(self):
+		# Saved search field text (if any) is applied by EntityPage._build_sidebar()
+		pass
+
 	#if CONFIG.SAVE_SIDEBAR_SETTINGS:
 	def save_settings(self):
 		"""Save filterBox order and collapse state"""
 		self.__debug('')
 		def d0o_it(collapse_state, box_order):
+			save =  {'collapse': collapse_state,
+			         'box_order': box_order}
+			if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+				save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
 			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGETNAMEX,
-				               {'collapse': collapse_state,
-			                    'box_order': box_order})
+			qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
 
 		# save accordion collapse state
 		collapse = {}

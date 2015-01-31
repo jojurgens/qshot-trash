@@ -56,7 +56,8 @@ def get_paths(projectname = '',
 	# - todo: setting for whether to split shotname
 	args['seq-name']       = seqname.replace('.','-')
 	args['seqname']        = seqname.replace('-','.')
-	if shotname:
+
+	if shotname: # failwhale if shot named wrong
 		args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
 		args['scene_name']     = '{seq-name}_{shot_shortname}'.format(**args)
 	else:

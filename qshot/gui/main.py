@@ -1211,7 +1211,7 @@ class Config(DictMixin):
 			return entitylists, widgets
 
 		# Remember EntityList selection hack @38k39x
-		# This is uded to save seqlists and similar in Sidebars.
+		# This is used to save seqlists and similar in Sidebars.
 		# Will be deprecated once we get rid of that ugly old Sidebar
 		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})

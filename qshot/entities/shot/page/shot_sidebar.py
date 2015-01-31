@@ -34,7 +34,7 @@ import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
 
-# Shot
+# Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
@@ -80,12 +80,27 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 
+
+	def apply_sidebar_settings(self):
+		super(SideBar, self).apply_sidebar_settings()
 		if 'quickfilters' in self.boxes:
 			quickf = self.boxes['quickfilters']
 			status = quickf.get_saved_settings().get('status')
 			if status:
-				self.boxes['quickfilters'].apply_settings()
-				self.boxes['tasks'].set_values('shoot', None, status)
+				"""Set QuickFilters box, AND Task box if any relevant status buttons
+				were previously checked. Note that this should NOT fire a filters changed
+				event that will then call grid.load, as that is done no matter what by
+				EntityPage."""
+				quickf.apply_settings()
+
+		# 2.3
+		if 'sm_misc' in self.boxes:
+			has_filers = self.boxes['sm_misc'].apply_settings()
+		if 'sm_shoot_more' in self.boxes:
+			has_filers = self.boxes['sm_shoot_more'].apply_settings()
+
+		self.set_accordion_clearButton()
+
 
 	def _add_box(self, code, title):
 		self.__debug2('')
@@ -140,6 +155,8 @@ class SideBar(sidebar.SideBar):
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
 		self.sidebar_filters_changed.emit()
+		self.set_accordion_clearButton()
+	def set_accordion_clearButton(self):
 		for code, box in self.boxes.items():
 			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
@@ -147,7 +164,8 @@ class SideBar(sidebar.SideBar):
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		#self.boxes['tasks'].set_values('shoot', None, status)
+		# MERGE! Enabled in 2.3, not in 2.4:
+		# self.boxes['tasks'].set_values('shoot', None, status)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		if not blockSignals: # why the hell would we don that?
 			shoot_values, clean_values, comp_values = [],[],[]
@@ -208,6 +226,25 @@ class SideBar(sidebar.SideBar):
 
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].content.get_values()
+			# new from 2.3
+			if linked_tasks \
+			   and 'quickfilters' in self.boxes \
+			   and self.boxes['quickfilters'].has_status_filters():
+				# hacky business - need to use 'any' operator if user has
+				# selected shoot AND clean/comp buttons
+				# Todo: Disable TaskBox while QuickFilters are active
+				# ToDoDo: Have a hidden TaskBox that QuickFilters can use
+				# ToDoDoDo: Don't depend on TaskBox at all
+				# ToDoDoDoDo: Why 'any' queries so goddamn slow
+				if  len(linked_tasks['conditions'])>1:
+					linked_tasks['operator'] = 'any'
+				else:
+					linked_tasks['operator'] = 'all'
+				import pprint
+				print '-'*80
+				print 'shot.Sidebar.get_filters()'
+				pprint.pprint(linked_tasks)
+				print '-'*80
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
@@ -481,7 +518,7 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks.append('666')
 		for code, label, data in [
 		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 20)]),
+		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 37)]),
 		    ('comp_week',   'Comp Week',    [str(i) for i in range(8, 20)]),
 		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
 			combo = self._build_comboBox(data)
@@ -492,7 +529,6 @@ class Box_SolanShoot(Box_FilterRows):
 			self.f_rotate = self._build_comboBox(['','0','180'])
 			self._add_label_widget_pair('Rotate', self.f_rotate)
 
-
 	def get_filters(self, ID=None, _log_it=True):
 		if _log_it:
 			self.__debug('')
@@ -501,7 +537,6 @@ class Box_SolanShoot(Box_FilterRows):
 		    'sched_anim':   ['is', qth.getComboValue(self.f_sched_anim)],
 		    'shoot_week':   ['is', qth.getComboValue(self.f_shoot_week)],
 		    'comp_week':    ['is', qth.getComboValue(self.f_comp_week)],
-		    'sched_unit':   ['is', qth.getComboValue(self.f_sched_unit)],
 		    'sched_unit':   ['is', qth.getComboValue(self.f_sched_unit)],
 		}
 		entries = []
@@ -535,6 +570,44 @@ class Box_SolanShoot(Box_FilterRows):
 		self.__debug('')
 		filters = self.get_filters(_log_it=False)
 		return not all([f[2] == '' for f in filters])
+
+	# 2.3
+	def save_settings(self):
+		def do_it():
+			from qshot.qt.qthelpers import getValue
+			values = {
+				'sched_anim': getValue(self.f_sched_anim),
+				'shoot_week':  getValue(self.f_shoot_week),
+				'comp_week':    getValue(self.f_comp_week),
+			    'sched_unit':   getValue(self.f_sched_unit)}
+			save = {}
+			for k,v in values.items():
+				if v:
+					save[k] = v
+
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///solan_shoot', save)
+
+		if 'qshot-dev' in __file__:
+			do_it()
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
+
+
+	def apply_settings(self):
+		from qshot.qt.qthelpers import getValue
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///solan_shoot', {})
+		for key, widget in {
+				'sched_anim': self.f_sched_anim,
+				'shoot_week':  self.f_shoot_week,
+				'comp_week':    self.f_comp_week,
+			    'sched_unit':   self.f_sched_unit}.items():
+			if settings.get(key) is not None:
+				qth.setValue(widget, settings[key], True)
 
 
 
@@ -670,6 +743,61 @@ class Box_SolanMisc(Box_FilterRows):
 		if ID:
 			self.current_filters = filters
 		return filters
+
+
+	# 2.3
+	def save_settings(self):
+		def do_it():
+			values = {
+					'location':       qth.getValue(self.f_location),
+					'sm_puppet':      qth.getValue(self.f_sm_puppet),
+					'sm_prop_anim':   qth.getValue(self.f_sm_prop_anim),
+					'sm_puppet_count':qth.getValue(self.f_sm_puppet_count),
+					'time_of_day':    qth.getValue(self.f_time_of_day),
+					'tagstr':         qth.getValue(self.f_tagstr),
+			        'text_search_column': qth.getValue(self.textSearchCombo),
+			        'text_search':    qth.getValue(self.textSearch)
+				}
+
+			save = {}
+			for k,v in values.items():
+				if v:
+					save[k] = v
+
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///solan_misc', save)
+
+		if 'qshot-dev' in __file__:
+			do_it()
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
+
+
+	def apply_settings(self):
+		from qshot.qt.qthelpers import getValue
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///solan_misc', {})
+##		if settings.get('text_search'):
+##			#qth.setValue(self.textSearchCombo, settings['text_search_column'], True)
+##			qth.setValue(self.textSearch, settings['text_search'], True)
+
+		for key, widget in {
+					'location':       self.f_location,
+					'sm_puppet':      self.f_sm_puppet,
+					'sm_prop_anim':   self.f_sm_prop_anim,
+					'sm_puppet_count':self.f_sm_puppet_count,
+					'time_of_day':    self.f_time_of_day,
+					'tagstr':         self.f_tagstr,
+		            'text_search': self.textSearch,
+		            'text_search_column': self.textSearchCombo
+				}.items():
+			if settings.get(key) is not None:
+				qth.setValue(widget, settings[key], True)
+		self.textSearch.updateClearButton(settings.get('text_search'))
+
 
 
 
@@ -958,6 +1086,42 @@ class DateEdit(QtGui.QDateEdit):
 		if label.today:
 			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
 		self._isEnabled = state
+# 2.3
+class QuickFilterButton(QtGui.QPushButton):
+	signal_clicked = QtCore.Signal()
+	signal_toggle = QtCore.Signal(str)
+	def __init__(self, parent, what, label, icon):
+		super(QuickFilterButton, self).__init__(parent)
+		self.what = what
+		self.setStyleSheet("""QPushButton {
+				                    padding-top: 4px;
+				                    padding-bottom: 4px;
+				                    padding-left: 5px;
+				                    /*padding-right: 1px;*/
+				                    background: rgb(85,85,85);
+				                    color: #FFF;
+				                    border: solid 1px #20538D;
+				                    border-radius: 4px;
+				                 }
+				                QPushButton::hover {
+				                    background: rgb(99,99,99);
+				                 }
+				                QPushButton::checked {
+				                    background: green;
+				                    color: white;
+				                 }""")
+		self.setIcon(icon)
+		self.setCheckable(True)
+		self.setText(label)
+		self.clicked.connect(self.onClicked)
+
+	def onClicked(self, *x):
+		if QtGui.QApplication.keyboardModifiers() in (Qt.AltModifier, Qt.ControlModifier):
+			print 'ALT KEY DOWN'
+			self.signal_toggle.emit(self.what)
+		else:
+			self.signal_clicked.emit()
+
 
 
 import qshot.qt.qthelpers as qth
@@ -994,46 +1158,20 @@ class SolanQuickLinks(sidebar_box2.Box):
 		vert.addLayout(secondRow)
 
 		if CONFIG.NUKE_FILTERBUTTONS:
-			def statusFilterButton(layout, label, what):
-				b = QtGui.QPushButton(label)
-				b.setCheckable(True)
-				b.clicked.connect(lambda *x: self._on_status_buttons_clicked())
-				icons = {'rdy':   qicons2.shotgun.rdy.getQIcon(),
-				         'dis':   qicons2.gui.transparent.getQIcon(),
-				         'ip':    qicons2.shotgun.ip.getQIcon(),
-				         'fin':   qicons2.qshot.sg_task.getQIcon(),
-				         'clean': qicons2.tasks.cleanup_12.getQIcon(),
-				         'comp':  qicons2.tasks.comp_12.getQIcon(),
-				         'finnnyfin': qicons2.shotgun.fin.getQIcon()}
-				b.setIcon(icons[what])
-				b.setStyleSheet("""QPushButton {
-				                    padding-top: 4px;
-				                    padding-bottom: 4px;
-				                    padding-left: 5px;
-				                    /*padding-right: 1px;*/
-				                    background: rgb(85,85,85);
-				                    color: #FFF;
-				                    border: solid 1px #20538D;
-				                    border-radius: 4px;
-				                 }
-				                QPushButton::hover {
-				                    background: rgb(99,99,99);
-				                 }
-				                QPushButton::checked {
-				                    background: green;
-				                    color: white;
-				                 }""")
-
+			# 2.3
+			def statusFilterButton(layout, label, what, icon):
+				b = QuickFilterButton(self, what, label, icon)
+				b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
+				b.signal_toggle.connect(lambda wat: self._on_status_buttons_clicked(toggle=True, what=wat))
 				layout.addWidget(b)
 				return b
 			self.status_buttons = {
-			    'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'dis'),
-			    'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'ip'),
-			    'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ', 'fin'),
-			    #'no_comp':   statusFilterButton(secondRow, 'NoComp', 'dis'),
-			    'clean_ip':  statusFilterButton(secondRow, 'Clean ', 'clean'),
-			    'comp_ip':   statusFilterButton(secondRow, 'Comp ', 'comp'),
-			    'fin':       statusFilterButton(secondRow, 'Done ', 'finnnyfin')
+			    'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
+			    'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
+			    'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
+			    'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
+			    'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
+			    'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
 			}
 			unitLabel.hide()
 			unitCombo.hide()
@@ -1071,8 +1209,18 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 
-	def _on_status_buttons_clicked(self, blockSignals=False):
+	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
 		if CONFIG.NUKE_FILTERBUTTONS:
+			if toggle: # 2.3
+				for k, butt in self.status_buttons.items():
+					butt.blockSignals(True)
+					butt.setChecked(k==what)
+					butt.blockSignals(False)
+				if processEvents:
+					QtGui.QApplication.processEvents()
+				self._on_status_buttons_clicked()
+				return
+
 			self.status = []
 			for k in self.status_buttons.keys():
 				if self.status_buttons[k].isChecked():
@@ -1181,16 +1329,17 @@ class SolanQuickLinks(sidebar_box2.Box):
 	def has_filters(self):
 		return len(self.get_filters()) > 0 or len(self.status) > 0
 
+	def has_status_filters(self):
+		return any([b.isChecked() for b in self.status_buttons.values()])
+
 
 	def clear_selection(self, blockSignals=False):
 		# BUG 2.4
 		self.date_filter = None
-		self.status_ip.blockSignals(True)
-		self.status_ip.setChecked(False)
-		self.status_ip.blockSignals(False)
-		self.status_apr_fin.blockSignals(True)
-		self.status_apr_fin.setChecked(False)
-		self.status_apr_fin.blockSignals(False)
+		for k, butt in self.status_buttons.items(): # 2.3
+			butt.blockSignals(True)
+			butt.setChecked(False)
+			butt.blockSignals(False)
 
 		qth.setValue(self.unitCombo, '', True)
 		for l in self.labels.values():
@@ -1234,17 +1383,15 @@ class SolanQuickLinks(sidebar_box2.Box):
 		# need the taskfilters box to exist
 		def do_it():
 			settings = self.get_saved_settings()
-			status = settings.get('status') or []
-			if 'ip' in status:
-				self.status_buttons['shoot_ip'].blockSignals(True)
-				self.status_buttons['shoot_ip'].setChecked(True)
-				self.status_buttons['shoot_ip'].blockSignals(False)
-			if 'fin' in status:
-				self.status_buttons['shoot_fin'].blockSignals(True)
-				self.status_buttons['shoot_fin'].setChecked(True)
-				self.status_buttons['shoot_fin'].blockSignals(False)
-			if status:
-				self._on_status_buttons_clicked(True)
+			statuses = settings.get('status', [])
+			for status in statuses: # 2.3
+				for k, butt in self.status_buttons.items():
+					butt.blockSignals(True)
+					butt.setChecked(k in statuses)
+					butt.blockSignals(False)
+				self._on_status_buttons_clicked()
+##			if statuses:
+##				self._on_status_buttons_clicked(True)
 
 
 		if 'qshot-dev' in __file__:
