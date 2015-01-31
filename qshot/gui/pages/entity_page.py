@@ -593,6 +593,12 @@ class EntityPage(object):
 		tm = time.time()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
+
+		saved_text = sidebar._settings.get('text_search')
+		if saved_text:
+			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
+			             saved_text, True)
+			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
 
 		if CONFIG.IS_MAYA:

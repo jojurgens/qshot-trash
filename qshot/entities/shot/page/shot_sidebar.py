@@ -35,7 +35,7 @@ import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
 
-# Shot
+# Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
@@ -81,6 +81,9 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 
+
+	def apply_sidebar_settings(self):
+		super(SideBar, self).apply_sidebar_settings()
 		if 'quickfilters' in self.boxes:
 			quickf = self.boxes['quickfilters']
 			status = quickf.get_saved_settings().get('status')
@@ -89,11 +92,14 @@ class SideBar(sidebar.SideBar):
 				were previously checked. Note that this should NOT fire a filters changed
 				event that will then call grid.load, as that is done no matter what by
 				EntityPage."""
-				self.boxes['quickfilters'].apply_settings()
+				quickf.apply_settings()
 
+		if 'sm_misc' in self.boxes:
+			has_filers = self.boxes['sm_misc'].apply_settings()
 		if 'sm_shoot_more' in self.boxes:
-			self.boxes['sm_shoot_more'].apply_settings()
-		#del(self._dont_load_after_applying_settings_or_you_will_burn_in_hell)
+			has_filers = self.boxes['sm_shoot_more'].apply_settings()
+
+		self.set_accordion_clearButton()
 
 
 	def _add_box(self, code, title):
@@ -149,7 +155,9 @@ class SideBar(sidebar.SideBar):
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
 		self.sidebar_filters_changed.emit()
+		self.set_accordion_clearButton()
 
+	def set_accordion_clearButton(self):
 		for code, box in self.boxes.items():
 			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
@@ -232,8 +240,10 @@ class SideBar(sidebar.SideBar):
 				else:
 					linked_tasks['operator'] = 'all'
 				import pprint
+				print '-'*80
+				print 'shot.Sidebar.get_filters()'
 				pprint.pprint(linked_tasks)
-
+				print '-'*80
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
@@ -740,10 +750,59 @@ class Box_SolanMisc(Box_FilterRows):
 		return filters
 
 
-	def get_saved_settings(self):
-		self
+	def save_settings(self):
+		def do_it():
+			values = {
+					'location':       qth.getValue(self.f_location),
+					'sm_puppet':      qth.getValue(self.f_sm_puppet),
+					'sm_prop_anim':   qth.getValue(self.f_sm_prop_anim),
+					'sm_puppet_count':qth.getValue(self.f_sm_puppet_count),
+					'time_of_day':    qth.getValue(self.f_time_of_day),
+					'tagstr':         qth.getValue(self.f_tagstr),
+			        'text_search_column': qth.getValue(self.textSearchCombo),
+			        'text_search':    qth.getValue(self.textSearch)
+				}
+
+			save = {}
+			for k,v in values.items():
+				if v:
+					save[k] = v
+
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///solan_misc', save)
+
+		if 'qshot-dev' in __file__:
+			do_it()
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
+
+
 	def apply_settings(self):
-		self
+		from qshot.qt.qthelpers import getValue
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///solan_misc', {})
+##		if settings.get('text_search'):
+##			#qth.setValue(self.textSearchCombo, settings['text_search_column'], True)
+##			qth.setValue(self.textSearch, settings['text_search'], True)
+
+		for key, widget in {
+					'location':       self.f_location,
+					'sm_puppet':      self.f_sm_puppet,
+					'sm_prop_anim':   self.f_sm_prop_anim,
+					'sm_puppet_count':self.f_sm_puppet_count,
+					'time_of_day':    self.f_time_of_day,
+					'tagstr':         self.f_tagstr,
+		            'text_search': self.textSearch,
+		            'text_search_column': self.textSearchCombo
+				}.items():
+			if settings.get(key) is not None:
+				qth.setValue(widget, settings[key], True)
+		self.textSearch.updateClearButton(settings.get('text_search'))
+
+
 
 
 class Box_SolanVfx(sidebar_box2.Box):
