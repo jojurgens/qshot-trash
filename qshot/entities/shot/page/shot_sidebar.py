@@ -85,8 +85,13 @@ class SideBar(sidebar.SideBar):
 			quickf = self.boxes['quickfilters']
 			status = quickf.get_saved_settings().get('status')
 			if status:
+				"""Set QuickFilters box, AND Task box if any relevant status buttons
+				were previously checked. Note that this should NOT fire a filters changed
+				event that will then call grid.load, as that is done no matter what by
+				EntityPage."""
 				self.boxes['quickfilters'].apply_settings()
-				self.boxes['tasks'].set_values('shoot', None, status)
+		#del(self._dont_load_after_applying_settings_or_you_will_burn_in_hell)
+
 
 	def _add_box(self, code, title):
 		self.__debug2('')
@@ -1104,14 +1109,15 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 
-	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what=''):
+	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
 		if CONFIG.NUKE_FILTERBUTTONS:
 			if toggle:
 				for k, butt in self.status_buttons.items():
 					butt.blockSignals(True)
 					butt.setChecked(k==what)
 					butt.blockSignals(False)
-				QtGui.QApplication.processEvents()
+				if processEvents:
+					QtGui.QApplication.processEvents()
 				self._on_status_buttons_clicked()
 				return
 
