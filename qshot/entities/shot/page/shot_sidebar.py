@@ -90,6 +90,9 @@ class SideBar(sidebar.SideBar):
 				event that will then call grid.load, as that is done no matter what by
 				EntityPage."""
 				self.boxes['quickfilters'].apply_settings()
+
+		if 'sm_shoot_more' in self.boxes:
+			self.boxes['sm_shoot_more'].apply_settings()
 		#del(self._dont_load_after_applying_settings_or_you_will_burn_in_hell)
 
 
@@ -516,7 +519,6 @@ class Box_SolanShoot(Box_FilterRows):
 			self.f_rotate = self._build_comboBox(['','0','180'])
 			self._add_label_widget_pair('Rotate', self.f_rotate)
 
-
 	def get_filters(self, ID=None, _log_it=True):
 		if _log_it:
 			self.__debug('')
@@ -526,7 +528,6 @@ class Box_SolanShoot(Box_FilterRows):
 		    'sched_anim':   ['is', getValue(self.f_sched_anim)],
 		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
 		    'comp_week':    ['is', getValue(self.f_comp_week)],
-		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
 		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
 		}
 		entries = []
@@ -560,6 +561,43 @@ class Box_SolanShoot(Box_FilterRows):
 		self.__debug('')
 		filters = self.get_filters(_log_it=False)
 		return not all([f[2] == '' for f in filters])
+
+	def save_settings(self):
+		def do_it():
+			from qshot.qt.qthelpers import getValue
+			values = {
+				'sched_anim': getValue(self.f_sched_anim),
+				'shoot_week':  getValue(self.f_shoot_week),
+				'comp_week':    getValue(self.f_comp_week),
+			    'sched_unit':   getValue(self.f_sched_unit)}
+			save = {}
+			for k,v in values.items():
+				if v:
+					save[k] = v
+
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///solan_shoot', save)
+
+		if 'qshot-dev' in __file__:
+			do_it()
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				print 'Failed to save sidebar settings:', repr(err)
+
+
+	def apply_settings(self):
+		from qshot.qt.qthelpers import getValue
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///solan_shoot', {})
+		for key, widget in {
+				'sched_anim': self.f_sched_anim,
+				'shoot_week':  self.f_shoot_week,
+				'comp_week':    self.f_comp_week,
+			    'sched_unit':   self.f_sched_unit}.items():
+			if settings.get(key) is not None:
+				qth.setValue(widget, settings[key], True)
 
 
 
@@ -701,6 +739,11 @@ class Box_SolanMisc(Box_FilterRows):
 			self.current_filters = filters
 		return filters
 
+
+	def get_saved_settings(self):
+		self
+	def apply_settings(self):
+		self
 
 
 class Box_SolanVfx(sidebar_box2.Box):
