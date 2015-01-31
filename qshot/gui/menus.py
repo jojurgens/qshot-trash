@@ -558,17 +558,7 @@ class SelectionMenu(QtGui.QMenu):
 
 
 	def hideSelected(self, *x):
-		selected_ids =  [x.sourcedata['id'] for x in self.parent().selected]
-		ids = [x['id'] for x in self.parentPage().daddy.ENTITY_LIST2\
-		       if x['id'] not in selected_ids]
-		sidebar = self.parentPage().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
-		sidebar.custom_search.show()
-		sidebar.custom_search_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
-		sidebar._emit_filters_changed()
+		self.parentPage().daddy.hideRows(self)
 
 
 class CopyMenu(QtGui.QMenu):

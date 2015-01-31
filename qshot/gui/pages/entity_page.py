@@ -594,7 +594,7 @@ class EntityPage(object):
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 
-		saved_text = sidebar._settings.get('text_search')
+		saved_text = sidebar.get_saved_settings().get('text_search')
 		if saved_text:
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
 			             saved_text, True)
@@ -1118,6 +1118,22 @@ class EntityPage(object):
 		rows = self.view2().getSelected() # something selected signal
 		return [row.sourcedata for row in rows]
 
+
+	def hide_rows(self, ids=None):
+		if not ids:
+			selected_ids =  [x['id'] for x in self.get_selected_entities()]
+			ids = [x['id'] for x in self.ENTITY_LIST2\
+				   if x['id'] not in selected_ids]
+		sidebar = self.sidebar
+		sidebar.custom_search_checkbox.setVisible(True)
+		sidebar.custom_search.setVisible(False)
+		sidebar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+		sidebar.custom_search.show()
+		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.accordion_widget.setEnabled(False)
+		sidebar._emit_filters_changed()
+
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1573,6 +1589,8 @@ class EntityPage(object):
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible whenpressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
+		if hotkey=='Backspace':
+			self.hide_rows()
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
