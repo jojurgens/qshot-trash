@@ -83,6 +83,18 @@ class ShotgunError(Exception):
 class DatabaseError(BaseException):
 	pass
 
+def catch_errors(func):
+	def wrapper(*args, **kw):
+		if 'qshot-dev' in __file__:
+			res = func(*args, **kw)
+		else:
+			try:
+				res = func(*args, **kw)
+			except Exception as err:
+				print 'CAUGHT ERROR: '+repr(err)
+		return res
+	return wrapper
+
 # ------------------------------------------------------------------------------
 
 def __GLOBALS(): pass

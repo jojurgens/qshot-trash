@@ -34,7 +34,6 @@ import qshot.loggers as loggers
 import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
-
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
@@ -86,13 +85,13 @@ class SideBar(sidebar.SideBar):
 		super(SideBar, self).apply_sidebar_settings()
 		if 'quickfilters' in self.boxes:
 			quickf = self.boxes['quickfilters']
-			status = quickf.get_saved_settings().get('status')
-			if status:
-				"""Set QuickFilters box, AND Task box if any relevant status buttons
-				were previously checked. Note that this should NOT fire a filters changed
-				event that will then call grid.load, as that is done no matter what by
-				EntityPage."""
-				quickf.apply_settings()
+			#status = quickf.get_saved_settings().get('status')
+			#if status:
+			"""Set QuickFilters box, AND Task box if any relevant status buttons
+			were previously checked. Note that this should NOT fire a filters changed
+			event that will then call grid.load, as that is done no matter what by
+			EntityPage."""
+			quickf.apply_settings()
 
 		if 'sm_misc' in self.boxes:
 			has_filers = self.boxes['sm_misc'].apply_settings()
@@ -1057,6 +1056,10 @@ class LinkLabel(QtGui.QLabel):
 		super(LinkLabel, self).enterEvent(event)
 		self.setText()
 
+	def setActive(self, state):
+		self._currentColor = 'orange'
+		self.setText()
+
 
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
@@ -1353,56 +1356,36 @@ class SolanQuickLinks(sidebar_box2.Box):
 			self.signal_box2_changed.emit(object)
 
 
+	@qshot.catch_errors
 	def save_settings(self):
-		def do_it():
-			values = {}
-			if self.date_filter:
-				values['date'] = self.date_filter
-			if self.unitCombo.currentIndex():
-				values['unit'] = self.unitCombo.currentIndex()
-			if self.status:
-				values['status'] = self.status
+		values = {}
+		if self.date_filter:
+			values['date'] = self.date_filter
+		if self.unitCombo.currentIndex():
+			values['unit'] = self.unitCombo.currentIndex()
+		if self.status:
+			values['status'] = self.status
 
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_quickLinks', values)
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
-
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///solan_quickLinks', values)
 
 	def get_saved_settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///solan_quickLinks', {})
 
 
+	@qshot.catch_errors
 	def apply_settings(self):
 		# This is called from sidebar after everything has been built, since we
 		# need the taskfilters box to exist
-		def do_it():
-			settings = self.get_saved_settings()
-			statuses = settings.get('status', [])
-			for status in statuses:
-				for k, butt in self.status_buttons.items():
-					butt.blockSignals(True)
-					butt.setChecked(k in statuses)
-					butt.blockSignals(False)
-				self._on_status_buttons_clicked()
-##			if statuses:
-##				self._on_status_buttons_clicked(True)
-
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
+		settings = self.get_saved_settings()
+		statuses = settings.get('status', [])
+		for status in statuses:
+			for k, butt in self.status_buttons.items():
+				butt.blockSignals(True)
+				butt.setChecked(k in statuses)
+				butt.blockSignals(False)
+			self._on_status_buttons_clicked()
 
 
 
