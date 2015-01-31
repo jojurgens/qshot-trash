@@ -1348,22 +1348,23 @@ class SolanQuickLinks(sidebar_box2.Box):
 			l.setText()
 		if self.status:
 			self.signal_change_task_status.emit([], False)
+			self.status = []
 		if not blockSignals:
 			self.signal_box2_changed.emit(object)
 
 
 	def save_settings(self):
 		def do_it():
-			filters = {}
+			values = {}
 			if self.date_filter:
-				filters['date'] = self.date_filter
+				values['date'] = self.date_filter
 			if self.unitCombo.currentIndex():
-				filters['unit'] = self.unitCombo.currentIndex()
+				values['unit'] = self.unitCombo.currentIndex()
 			if self.status:
-				filters['status'] = self.status
+				values['status'] = self.status
 
 			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_quickLinks', filters)
+			qsettings.setValue('widgets///solan_quickLinks', values)
 
 		if 'qshot-dev' in __file__:
 			do_it()
