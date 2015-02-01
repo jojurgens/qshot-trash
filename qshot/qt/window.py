@@ -518,7 +518,8 @@ class MessageDialog(QtGui.QDialog):
 		#self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		import qshot.icons2 as qicons2
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
-		self.gui.plainTextEdit.setVisible(showDetails)
+		self.gui.textEdit.setVisible(showDetails)
+		self.gui.textEdit.setReadOnly(False)
 		self.gui.showDetails.hide()
 		self.gui.showDetails.setChecked(showDetails)
 		self.gui.unicorn.hide()
@@ -526,7 +527,7 @@ class MessageDialog(QtGui.QDialog):
 
 		self.gui.message.setText(message)
 		if text:
-			self.gui.plainTextEdit.setPlainText(text)
+			self.gui.textEdit.setPlainText(text)
 			self.gui.showDetails.show()
 
 		if message2:
