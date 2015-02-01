@@ -491,7 +491,7 @@ class Box_FilterRows(sidebar_box2.Box):
 	def get_rows(self):
 		return []
 
-
+from qshot.gui.taskfilters import ClearableComboWidget
 class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 
@@ -509,6 +509,13 @@ class Box_SolanShoot(Box_FilterRows):
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
 			self._add_label_widget_pair(label, combo)
+
+			comboWidget = ClearableComboWidget(self,
+			                                   label,
+			                                   data)
+			self.mainLayout.addWidget(comboWidget)
+			comboWidget.currentIndexChanged.connect(
+				lambda *x: self.on_changed())
 
 		if 'qshot-dev' in __file__:
 			self.f_rotate = self._build_comboBox(['','0','180'])
@@ -616,17 +623,25 @@ class Box_SolanMisc(Box_FilterRows):
 
 		# MISC SEARCH
 		self.mainLayout.addWidget(Separator())
-		for code, label, data in [
-		    ('location',     'Set',         dconfig.SETS),
-		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
-		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
-		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
-		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY)
+		for code, label, operator, data in [
+		    ('location',       'Set',         ['is','is_not'],             dconfig.SETS),
+		    ('sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY),
+		    ('sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))),
+		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
+		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)
 		    ]:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
+##			combo = self._build_comboBox(data)
+##			setattr(self, 'f_'+code, combo)
+##			self._add_label_widget_pair(label, combo)
+
+			comboWidget = ClearableComboWidget(
+			    self, label, data, comboWidth=None, operator=operator)
+			comboWidget.currentIndexChanged.connect(
+				lambda *x: self.on_changed())
+			self.mainLayout.addWidget(comboWidget)
+			self.widgets.append(comboWidget)
+			setattr(self, 'f_'+code, comboWidget)
+
 
 	def _build_textSearchj_field(self):
 		self.textSearchCombo = QtGui.QComboBox()
@@ -656,6 +671,7 @@ class Box_SolanMisc(Box_FilterRows):
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
 
+
 	def _build_tags_field(self, api_cache, project_id):
 		tags = api_cache.Tags.get('Shot', project_id)
 		self.f_tagstr = self._build_comboBox(tags)
@@ -673,14 +689,26 @@ class Box_SolanMisc(Box_FilterRows):
 		if _log_it:
 			self.__debug('')
 		from qshot.qt.qthelpers import getValue
-		values = {
-		    'location':     ['is',       getValue(self.f_location)],
-		    'sm_puppet':    ['contains', getValue(self.f_sm_puppet)],
-		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
-		    'sm_puppet_count':['is',     getValue(self.f_sm_puppet_count)],
-		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
-		    'tagstr':       ['contains',getValue(self.f_tagstr)]
-		}
+
+		values = {}
+##		    'location':     getValue(self.f_location)],
+##		    'sm_puppet':    getValue(self.f_sm_puppet)],
+##		    'sm_puppet_count':getValue(self.f_sm_puppet_count)],
+##		    'sm_prop_anim': getValue(self.f_sm_prop_anim)],
+##		    'time_of_day':  getValue(self.f_time_of_day)],
+##		    'tagstr':       getValue(self.f_tagstr)]
+##		}
+
+		for k in ('location', 'sm_puppet', 'sm_puppet_count', 'sm_prop_anim',
+				  'time_of_day', 'tagstr'):
+			widget = getattr(self, 'f_'+k)
+			operator = 'is'
+			if hasattr(widget, 'operator'):
+				operator = widget.operator
+			else:
+				operator = 'is'
+			values[k] = [operator, getValue(widget)]
+			print k, [operator, getValue(widget)]
 
 		entries = []
 		url = []
