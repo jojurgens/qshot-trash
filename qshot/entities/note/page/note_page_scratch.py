@@ -49,9 +49,17 @@ def equals_or_like(shitbang, value):
 
 
 
-def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False):
+def load(self, filters=None, columns=COLUMNS, scoped_session=False,
+         print_=False, *args, **kwargs):
 	filters = filters or self.get_filters()
+
+##	if filters.get('conditions'):
+##		ids = filters['conditions']['conditions'][0][2]
+##		query = 'SELECT %s FROM Note WHERE Note.id in (%s)' % (columns, ','.join(ids))
+##		return _do_query(self, query, scoped_session)
+
 	filters = filters.copy()
+
 	for k in ['active_projects', 'project', 'all', 'tasks', 'closed', 'text_search',
 	          'step', 'author', 'type', 'link_code', 'subject', 'sent']:
 		if k not in filters:
@@ -144,6 +152,12 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 
 ##	if not scoped_session and 'jxj' in __file__:
 ##		print '\n'+query
+	result = _do_query(self, query, scoped_session)
+
+	#if not scoped_session and not result and filters['project']=='solan':
+	return result
+
+def _do_query(widget, query, scoped_session):
 	result = sqh.execute(query, scoped_session=scoped_session)
 
 ##	print '-'*80
@@ -156,12 +170,10 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 		for k,v in rec.items():
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
-	if self:
-		self.GRID._on_data_loaded(result, caller='NooNONONONON.load')
-
-	#if not scoped_session and not result and filters['project']=='solan':
-
+	if widget:
+		widget.GRID._on_data_loaded(result, caller='NooNONONONON.load')
 	return result
+
 ##	def __init__(self, *args, **kwargs):
 ##		super(Page, self).__init__(*args, **kwargs)
 ##	def load(self, *args, **kwargs):

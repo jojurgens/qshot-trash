@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import sys
+import sys, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
 import qshot.qt.qthelpers as qth
@@ -114,6 +114,7 @@ class SideBar(stateful.StatefulScrollArea):
 			self.custom_search.hide()
 			self.custom_search_checkbox.hide()
 			qth.setValue(self.custom_search, '', True)
+			QtGui.QApplication.processEvents() # 2015-02-01
 			self._emit_filters_changed()
 
 		self.custom_search_checkbox.clicked.connect(onClicked)
@@ -144,6 +145,36 @@ class SideBar(stateful.StatefulScrollArea):
 				state = box.has_filters()
 				if state:
 					self.accordions[code].setShowClearButton(state, repaint=True)
+
+
+	def get_standard_filters(self, called_from=''):
+		if not isinstance(called_from, basestring):
+			raise TypeError('called_from')
+		self.__critical('%s-SideBar.get_filters() - called from %s' \
+		             % (self.config_page['page_type'], called_from))
+
+		ID = int(time.time())
+		self.LOAD_IDS.append(time.time())
+		filters = {'uid': ID, 'custom_search_filter': False}
+
+		if hasattr(self, 'custom_search_checkbox')\
+		   and self.custom_search_checkbox.isChecked():
+			key, value = self.custom_search.text().split(':')
+			filters.update({
+			    'custom_search_filter': True,
+			    'conditions': {'operator': 'all',
+			                     'conditions': [[key, 'is', value.split(',')]]}
+			               })
+		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
+		   and self.SEARCH_FIELD_UGLY_HACK.text():
+			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		if 'seqlist' in self.boxes:
+			sequences = self.boxes['seqlist'].content.selected_entities()
+			if sequences:
+				filters['sequences'] = sequences
+
+		return filters
 
 
 	def has_filters(self):

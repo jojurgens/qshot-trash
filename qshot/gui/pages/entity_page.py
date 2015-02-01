@@ -1124,14 +1124,14 @@ class EntityPage(object):
 			selected_ids =  [x['id'] for x in self.get_selected_entities()]
 			ids = [x['id'] for x in self.ENTITY_LIST2\
 				   if x['id'] not in selected_ids]
-		sidebar = self.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
-		sidebar.custom_search.show()
-		sidebar.custom_search_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
-		sidebar._emit_filters_changed()
+		bar = self.sidebar
+		bar.custom_search_checkbox.setVisible(True)
+		bar.custom_search.setVisible(False)
+		bar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+		bar.custom_search.show()
+		bar.custom_search_checkbox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
 
 
 	#---------------------------------------------------------------------------
@@ -1163,7 +1163,11 @@ class EntityPage(object):
 
 	def _on_sidebar_filters_changed(self):
 		self.__signal('')
-		filters = self.sidebar.get_filters()
+		try:
+			filters = self.sidebar.get_filters(
+			    called_from='EntityPage._on_sidebar_filters_changed')
+		except:
+			filters = self.sidebar.get_filters()
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load

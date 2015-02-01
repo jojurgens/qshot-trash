@@ -91,6 +91,9 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 	filters = filters or {}
 
 	if filters:
+		if filters.get('conditions'):
+			ids = map(int, filters['conditions']['conditions'][0][2])
+			query = query.filter(m.Project.id.in_(ids))
 		if filters.get('location'):
 			l = filters['location'][0]
 			if l == 'YouTube':

@@ -205,7 +205,7 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 		text_search = magic.pop('text_search', None)
 		conditions   = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
-		if magic:
+		if any([x!='uuid' for x in magic.keys()]):
 			raise ValueError('magic')
 	elif isinstance(magic, list):
 		fancyfilters = magic

@@ -81,7 +81,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self)
+		scratch.load(self, *args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')

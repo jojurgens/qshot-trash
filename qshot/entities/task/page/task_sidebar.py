@@ -297,12 +297,19 @@ class SideBar(sidebar.SideBar):
 		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
 
-	def get_filters(self, called_from='', prnt=False, **gui_values):
-		self.__debug2('')
+	def get_filters(self, called_from='?', prnt=False, **gui_values):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
 		if not isinstance(called_from, basestring):
 			raise TypeError('called_from')
-		self.__debug('get_filters called from: %s'%called_from)
-		self.__critical('get database conditions from sidebar')
+		self.__critical('%s-SideBar.get_filters() - called from: %s' \
+		             % (self.config_page['page_type'], called_from))
+
+		filters = self.get_standard_filters()
+		if filters.pop('custom_search_filter', None):
+			return filters
+
 		if RELOAD: reload(task_sidebar_scratch)
 		filth = task_sidebar_scratch.get_filters(self, prnt=prnt, **gui_values)
 		return filth

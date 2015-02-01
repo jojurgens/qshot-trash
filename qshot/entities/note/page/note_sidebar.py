@@ -138,7 +138,11 @@ class SideBar(sidebar.SideBar):
 			lineEdit.textEditedDelayed.connect(lambda x: self.sidebar_filters_changed.emit())
 
 
-	def get_filters(self, prnt=1):
+	def get_filters(self, prnt=1, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+
 		type = 'all'
 		if self.gui.pushButton_type_info.isChecked():
 			type = 'info'

@@ -111,13 +111,16 @@ class SideBar(sidebar.SideBar):
 			self.load('_on_sidebar_filters_changed', filters)
 
 
-	def get_filters(self):
-		self.__critical('get database conditions from sidebar')
+	def get_filters(self, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+
 		asset_type = self.boxes['asset_type'].get_values()
 		subtype = self.boxes['asset_subtype'].get_values()
 		linked_tasks = self.boxes['taskfilters'].content.get_filters()
 
-		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
+		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		conditions, linked = {}, {}
 		if asset_type or subtype:
@@ -130,13 +133,12 @@ class SideBar(sidebar.SideBar):
 		if linked_tasks:
 			linked = {'Task': linked_tasks}
 
-		filters = {}
 		if conditions:
 			filters['conditions'] = conditions
 		if linked:
 			filters['linked'] = linked
-		if text_search:
-			filters['text_search'] = text_search
+		#if text_search:
+		#	filters['text_search'] = text_search
 
 		filters.update({
 		    'with_thumbnail': self.f_with_thumbnails.isChecked(),

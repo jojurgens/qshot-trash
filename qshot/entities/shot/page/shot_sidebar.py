@@ -204,12 +204,14 @@ class SideBar(sidebar.SideBar):
 		return any([box.has_filters() for box in self.boxes.values()])
 
 
-	def get_filters(self):
-		self.__debug2('')
-		self.__critical('get database filters from sidebar')
-		ID = int(time.time())
-		self.LOAD_IDS.append(time.time())
-		filters = {'uid': ID}
+	def get_filters(self, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+		ID = filters['uid'] # this should be defined elsewhere, just ONE place
+
+		if filters.pop('custom_search_filter', None):
+			return filters
 
 		if hasattr(self, 'custom_search_checkbox')\
 		   and self.custom_search_checkbox.isChecked():
@@ -245,8 +247,8 @@ class SideBar(sidebar.SideBar):
 			linked_tasks = None
 		#filters['deleted'] = not self.hide_deleted.isChecked()
 
-		if sequences:
-			filters['sequences'] = sequences
+##		if sequences:
+##			filters['sequences'] = sequences
 		if linked_tasks:
 			filters['linked'] = {'Task': linked_tasks}
 		del(linked_tasks)
@@ -271,19 +273,6 @@ class SideBar(sidebar.SideBar):
 
 		def solan_lalala(filters):
 			quick_conditions = self.boxes['quickfilters'].get_filters()
-##			quick_conditions = []
-##			for c in ff:
-##				if c[0] == 'SOLAN_STATUS_HACK':
-##					status = c
-##					filters['linked'] = {'Task': {
-##					    'conditions': [{'conditions': [['status', 'is', status[2]],
-##					                                   ['step', 'is', 'shoot'],
-##					                                   ['projectname', 'is', u'solan2'],
-##					                                   ['link_type', 'is', 'Shot']],
-##					                    'operator': 'and'}],
-##					    'operator': 'all'}}
-##				else:
-##					quick_conditions.append(c)
 			if quick_conditions:
 				filters['conditions']['conditions'].extend(quick_conditions)
 

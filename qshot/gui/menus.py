@@ -159,10 +159,12 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
-		self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
-		self.addMenu(self.selectionMenu)
-		self.selectionMenu.setTitle('Selection')
-		self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
+			and not self.parent_is_subtab():
+			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
+			self.addMenu(self.selectionMenu)
+			self.selectionMenu.setTitle('Selection')
+			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
 	def add_items(self):
 		self.__debug('')

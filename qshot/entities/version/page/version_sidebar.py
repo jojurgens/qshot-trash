@@ -125,14 +125,16 @@ class SideBar(shot_sidebar.SideBar):
 
 	def get_filters(self):
 		filters = super(SideBar, self).get_filters()
-		if not self.custom_search_checkbox.isChecked():
-			selected = self.boxes['step'].listWidget.selectedItems()
-			# needs to be lowercased; shown capitalized in gui
-			filters['step'] = [x.text().lower() for x in selected]
+		if filters.pop('custom_search_filter', None):
+			return filters
 
-			if 'layer' in self.boxes:
-				selected = self.boxes['layer'].listWidget.selectedItems()
-				filters['layer'] = [x.text() for x in selected]
+		selected = self.boxes['step'].listWidget.selectedItems()
+		# needs to be lowercased; shown capitalized in gui
+		filters['step'] = [x.text().lower() for x in selected]
+
+		if 'layer' in self.boxes:
+			selected = self.boxes['layer'].listWidget.selectedItems()
+			filters['layer'] = [x.text() for x in selected]
 
 		return filters
 

@@ -81,8 +81,11 @@ class SideBar(shot_sidebar.SideBar):
 			self.accordions[name].clear_selection.connect(self.boxes[name].clear_selection)
 
 
-	def get_filters(self):
-		self.__critical('get database filters from sidebar')
+	def get_filters(self, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+
 		def make_condition(clauses):
 			if clauses:
 				return {
