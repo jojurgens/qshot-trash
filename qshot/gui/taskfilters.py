@@ -264,6 +264,137 @@ class OperatorButton(QtGui.QPushButton):
 			self.setIcon(qicons2.gui.transparent.QIcon)
 
 
+class ClearableComboWidget(QtGui.QWidget):
+	currentIndexChanged = QtCore.Signal(int)
+
+	def __init__(self, parent,
+	             labelText = '',
+	             comboValues=None,
+	             labelWidth = 62,
+	             comboWidth = None,
+	             showClearButton=True,
+	             showOperatorButton=True,
+	             firstEmpty = True,
+	             operator = None):
+		super(ClearableComboWidget, self).__init__(parent)
+		self.is_not = False
+		self._operators = operator or ['is','is_not']
+		self.operator = self._operators[0]
+
+		layout = QtGui.QHBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		layout.setMargin(0)
+		layout.setSpacing(0)
+		self.setLayout(layout)
+
+		self.label = SecretClickLabel(self)
+		self.label.setText(labelText+'  ')
+
+		self.label.setFixedSize(labelWidth, 15)
+		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
+		layout.addWidget(self.label)
+
+		# task assignee combo
+		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
+		self.combo.WIDTH = None
+		#self.combo.currentIndexChanged.connect(
+		#    lambda i: self.currentIndexChanged.emit(i))
+		layout.addWidget(self.combo)
+		#layout.addWidget(QtGui.QLabel(' '))
+
+		self.clearButton = SearchShatButt(self)
+		self.clearButton.hide()
+		#self.clearButton.setStyleSheet('background-color:yellow')
+
+##		self.clearButtonPlaceholder = QtGui.QLabel('')
+##		self.clearButtonPlaceholder.setFixedSize(15, 20)
+		self.clearButton.clicked.connect(self.clearSelection)
+
+		# operator button ( is / is_not )
+		self.operatorButton = OperatorButton(self)
+		self.operatorButton.setCheckable(True)
+		self.operatorButton.clicked.connect(self.setOperator)
+		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
+		#self.operatorButton.setStyleSheet('background-color:blue')
+
+		for but in (self.clearButton, self.operatorButton):
+			but.setFixedSize(15, 20)
+			but.setFlat(True)
+			layout.addWidget(but)
+		#layout.addWidget(QtGui.QLabel(' '))
+		#layout.addWidget(self.operatorButton)
+
+	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+		combo = QtGui.QComboBox(self)
+		combo.setFocusPolicy(Qt.NoFocus)
+		if comboValues:
+			if comboValues[0]!='' and firstEmpty:
+				combo.addItem('')
+			for v in comboValues:
+				combo.addItem(v)
+			height = len(comboValues)*14
+			if height > 666:
+				height = 666
+			combo.view().setMinimumHeight(height)
+		if comboWidth:
+			combo.setMinimumWidth(comboWidth)
+			combo.setMaximumWidth(comboWidth)
+		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
+
+		combo.currentIndexChanged.connect(self.onChanged)
+		combo.currentIndexChanged.connect(self.setClearButtonVisibility)
+##		self.widgets.append(combo)
+		return combo
+
+	def getValue(self):
+		return self.combo.currentText()
+
+	def isActive(self):
+		value = qth.getComboValue(self.combo)
+		return value not in (None, [], '')
+
+
+	def onChanged(self, i=None):
+		if i is None:
+			i = self.combo.currentIndex()
+		self.setClearButtonVisibility()
+		self.currentIndexChanged.emit(i)
+
+
+	def clearSelection(self, *x):
+		self.combo.blockSignals(True)
+		self.combo.setCurrentIndex(0)
+		self.combo.blockSignals(False)
+		self.setClearButtonVisibility()
+		self.onChanged()
+
+
+	def setOperator(self, *x):
+		self.operator = self._operators[self.operatorButton.isChecked()]
+		self.operatorButton.setShit()
+		self.operatorButton.repaint()
+		self.onChanged()
+
+
+	def setClearButtonVisibility(self, *x):
+		if self.isActive():
+			if not self.combo.WIDTH:
+				self.combo.WIDTH = self.combo.width()
+			self.combo.setMaximumWidth(self.combo.WIDTH-19)
+			self.clearButton.setText('x')
+			#self.clearButtonPlaceholder.hide()
+			self.clearButton.show()
+		else:
+			self.clearButton.setText('')
+			#self.clearButtonPlaceholder.show()
+			self.clearButton.hide()
+			self.combo.setMaximumWidth(6666)
+
+	def enterEvent(self, event):
+		self.operatorButton.setShit(True)
+
+	def leaveEvent(self, event):
+		self.operatorButton.setShit()
 
 
 class TaskFilterRow(QtGui.QWidget):
