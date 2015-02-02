@@ -75,7 +75,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def reload(self):
-		filters = self.sidebar.get_filters()
+		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
 

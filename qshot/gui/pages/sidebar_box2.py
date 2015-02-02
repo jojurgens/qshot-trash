@@ -11,7 +11,7 @@ class Box(QtGui.QFrame):
 		super(Box, self).__init__(parent)
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
-		self.current_filters = []
+##		self.current_filters = []
 		self.values = values
 		self.dirty = False
 		self.what = what
@@ -58,7 +58,7 @@ class Box(QtGui.QFrame):
 
 	def set_dirty(self, state=None): # not called?
 		if state is None:
-			filters = self.get_filters()
+			filters = self.get_filters('set_dirty')
 			state = filters != {}
 		self.signal_box2_is_dirty.emit(state)
 
@@ -68,13 +68,12 @@ class Box(QtGui.QFrame):
 		self.signal_box2_changed.emit(self)
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		raise Exception('The get_filters method must be implemented on the subclass')
 
 
 	def has_filters(self):
 		raise Exception('The has_filters method must be implemented on the subclass')
-		filters = filters or self.get_filters()
 
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):

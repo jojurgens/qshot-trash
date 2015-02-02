@@ -35,7 +35,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 ##	def _on_sidebar_filters_changed(self):
 ##		self.__signal('')
-##		filters = self.sidebar.get_filters()
+##		filters = self.sidebar.get_fil ters()
 ##		if not self.empty_filters(filters):
 ##			self.load(filters, _caller='_on_sidebar_filters_changed')
 

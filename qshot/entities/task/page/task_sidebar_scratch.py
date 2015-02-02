@@ -107,7 +107,7 @@ def get_gui_values(self):
 			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
-	dates      = self.boxes['date'].get_filters()
+	dates      = self.boxes['date'].get_filters('get_gui_values')
 	#my_tasks   = self.show_my_tasks.isChecked()
 
 	result = {kPROJECTS: projects,
@@ -132,7 +132,7 @@ def restrict_to_active_projects():
 	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
 	return projects
 
-def get_filters(self, prnt=False, **gui_values):
+def get_filters(self, called_from, **gui_values):
 	DEBUG('')
 	import qshot.entities.task.page.task_sidebar as task_sidebar
 

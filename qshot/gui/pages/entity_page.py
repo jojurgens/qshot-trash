@@ -895,7 +895,7 @@ class EntityPage(object):
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
-		filters = filters or self.get_filters()
+		filters = filters or self.get_filters('load')
 
 		self.GRID.load(filters,
 		               clear=clear,
@@ -945,12 +945,13 @@ class EntityPage(object):
 			self.sub_tabs.clear()
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		self.__debug('')
+		called_from += '/EntityPage.get_filters'
 		if self.sidebar:
-			return self.sidebar.get_filters()
+			return self.sidebar.get_filters(called_from)
 		elif hasattr(self.toolBar, 'get_filters'):
-			return self.toolBar.get_filters()
+			return self.toolBar.get_filters(called_from)
 
 
 	@property
@@ -1151,7 +1152,7 @@ class EntityPage(object):
 
 
 	def empty_filters(self, filters=None):
-		filters = filters or self.sidebar.get_filters()
+		filters = filters or self.sidebar.get_filters('empty_filters')
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -1164,10 +1165,9 @@ class EntityPage(object):
 	def _on_sidebar_filters_changed(self):
 		self.__signal('')
 		try:
-			filters = self.sidebar.get_filters(
-			    called_from='EntityPage._on_sidebar_filters_changed')
+			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		except:
-			filters = self.sidebar.get_filters()
+			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load

@@ -179,7 +179,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	def has_filters(self):
 		self.__debug('')
-		return self.get_filters('SideBar.has_filters') != {}
+		return self.get_filters('has_filters') != {}
 
 	def clear(self):
 		for code, box in self.boxes.items():
@@ -212,23 +212,14 @@ class SideBar(stateful.StatefulScrollArea):
 		# Saved search field text (if any) is applied by EntityPage._build_sidebar()
 		pass
 
-	#if CONFIG.SAVE_SIDEBAR_SETTINGS:
+	@qshot.catch_errors
 	def save_settings(self):
 		"""Save filterBox order and collapse state"""
 		self.__debug('')
-		def d0o_it(collapse_state, box_order):
-			save =  {'collapse': collapse_state,
-			         'box_order': box_order}
-			if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
-				save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
-
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
-
 		# save accordion collapse state
-		collapse = {}
+		collapse_state = {}
 		for code, accordion in self.accordions.items():
-			collapse[code] = accordion.isCollapsed()
+			collapse_state[code] = accordion.isCollapsed()
 
 		# save accordionItem order
 		box_order = []
@@ -239,13 +230,14 @@ class SideBar(stateful.StatefulScrollArea):
 			else:
 				print 'ERROR accordion save'
 
-		if 'qshot-dev' in __file__:
-			d0o_it(collapse, box_order)
-		else:
-			try:
-				d0o_it(collapse, box_order)
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
+		save =  {'collapse': collapse_state,
+	             'box_order': box_order}
+		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
+
 
 	def get_saved_settings(self):
 		#if not CONFIG.SAVE_SIDEBAR_SETTINGS:

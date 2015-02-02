@@ -100,7 +100,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 	if CONFIG.MORE_TASKFILTERS_OPTIONS____is_not:
-		def get_filters(self):
+		def get_filters(self, called_from='?'):
 			self.__debug('')
 			values = []
 
@@ -141,7 +141,7 @@ class TaskFilters(QtGui.QWidget):
 					'conditions': conditions}
 			return result
 	else:
-		def get_filters(self):
+		def get_filters(self, called_from='?'):
 			self.__debug('')
 			values = []
 
@@ -183,11 +183,11 @@ class TaskFilters(QtGui.QWidget):
 			return {}
 
 	def has_filters(self):
-		return len(self.get_filters())>0
+		return len(self.get_filters('has_filters'))>0
 
 
-	def get_values(self):
-		return self.get_filters()
+	def get_values(self, called_from='?'):
+		return self.get_filters('get_values')
 
 
 	def clear(self, blockSignals=True):

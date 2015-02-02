@@ -155,7 +155,7 @@ class SideBar(sidebar.SideBar):
 
 ##		asset_type = self.boxes['asset_type'].get_values()
 ##		subtype = self.boxes['asset_subtype'].get_values()
-##		linked_tasks = self.boxes['taskfilters'].content.get_filters()
+##		linked_tasks = self.boxes['taskfilters'].content.get_fi lters()
 ##
 ##		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 ##
@@ -210,7 +210,7 @@ class SideBar(sidebar.SideBar):
 ##			self.views().clear()
 ##			self.set_sequence('', update_combo=True, update_sidebar=False)
 ##		else:
-##			filters = self.sidebar.get_filters()
+##			filters = self.sidebar.get_fil ters()
 ##			if len(filters['seqnames'])==1:
 ##				self.set_sequence(filters['seqnames'][0], update_combo=True,
 ##					              update_sidebar=False)
@@ -223,7 +223,7 @@ class SideBar(sidebar.SideBar):
 ##		self.__critical('get database conditions from sidebar')
 ##		asset_type = self.boxes['asset_type'].get_values()
 ##		subtype = self.boxes['asset_subtype'].get_values()
-##		linked_tasks = self.boxes['taskfilters'].content.get_filters()
+##		linked_tasks = self.boxes['taskfilters'].content.get _filters()
 ##
 ##		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 ##
@@ -248,9 +248,9 @@ class SideBar(sidebar.SideBar):
 ##
 ##		return filters
 ##
-##	def has_filters(self):
+##	def has_filt ers(self):
 ##		self.__debug('')
-##		return self.get_filters() != {}
+##		return self.g et_filters() != {}
 
 
 #class Box_FilterColumn(sidebar.Box):

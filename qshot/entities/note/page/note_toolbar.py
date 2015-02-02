@@ -74,7 +74,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 ####			f.setChecked(True)
 ####		self.f_recipient.setDisabled(True)
 ##
-####	def get_filters(self):
+####	def get_fi lters(self):
 ####		return P{
 ####		if self.f_show_all.isChecked():
 ####			return {

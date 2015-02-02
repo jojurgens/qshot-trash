@@ -297,7 +297,7 @@ class SideBar(sidebar.SideBar):
 		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
 
-	def get_filters(self, called_from='?', prnt=False, **gui_values):
+	def get_filters(self, called_from='?', **gui_values):
 		filters = self.get_standard_filters(called_from)
 		if filters.pop('custom_search_filter', None):
 			return filters
@@ -311,7 +311,7 @@ class SideBar(sidebar.SideBar):
 			return filters
 
 		if RELOAD: reload(task_sidebar_scratch)
-		filth = task_sidebar_scratch.get_filters(self, prnt=prnt, **gui_values)
+		filth = task_sidebar_scratch.get_filters(self, called_from, **gui_values)
 		return filth
 
 
@@ -339,7 +339,7 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self.__debug('')
-		return self.get_filters('TaskSideBar.has_filters') != {}
+		return self.get_filters('has_filters') != {}
 
 
 	def showAccordionClearButton(self, accordion, state):
@@ -547,7 +547,7 @@ class DateBox(QtGui.QWidget):
 		self.signal_boxfilters2_changed.emit()
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		if not self.gui.enable_filters.isChecked():
 			return {}
 		start = self.gui.start.isChecked()

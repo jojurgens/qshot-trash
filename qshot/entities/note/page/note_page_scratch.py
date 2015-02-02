@@ -51,7 +51,7 @@ def equals_or_like(shitbang, value):
 
 def load(self, filters=None, columns=COLUMNS, scoped_session=False,
          print_=False, *args, **kwargs):
-	filters = filters or self.get_filters()
+	filters = filters or self.get_filters('load')
 
 ##	if filters.get('conditions'):
 ##		ids = filters['conditions']['conditions'][0][2]

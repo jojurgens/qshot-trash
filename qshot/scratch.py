@@ -223,7 +223,7 @@ def after_shoot_finished(self):
 
 
 def Assetfile_build_query(self):
-	filters = self.get_filters()
+	filters = self.get_filters('Assetfile_build_query')
 	if self.current_entities: # self.config_page['is_subtab']
 		entity_type = self.current_entities[0]['entity_type']
 		if entity_type=='Assetfile':

@@ -209,7 +209,7 @@ class SideBar(sidebar.SideBar):
 		filters = self.get_standard_filters(called_from)
 		if filters.pop('custom_search_filter', None):
 			return filters
-		ID = filters['uid'] # this should be defined elsewhere, just ONE place
+##		ID = filters['uid'] # this should be defined elsewhere, just ONE place
 
 		if filters.pop('custom_search_filter', None):
 			return filters
@@ -258,22 +258,22 @@ class SideBar(sidebar.SideBar):
 
 		filters['conditions'] = {'operator': 'all', 'conditions': []}
 		if 'sm_vfx' in self.boxes:
-			vfx_conditions = self.boxes['sm_vfx'].get_filters(ID)
+			vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters')
 			if vfx_conditions:
 				filters['conditions']['conditions'].append(vfx_conditions)
 
 			# SOLAN MISC SHOT SEARCHES
-			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
+			shot_data_conditions = self.boxes['sm_misc'].get_filters('SideBar.get_filters')
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
-			shoot_conditions = self.boxes['sm_shoot_more'].get_filters(ID)
+			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
 
 		def solan_lalala(filters):
-			quick_conditions = self.boxes['quickfilters'].get_filters()
+			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
 			if quick_conditions:
 				filters['conditions']['conditions'].extend(quick_conditions)
 
@@ -591,11 +591,10 @@ class Box_SolanMisc(Box_FilterRows):
 		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
 		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)]
 
-	def get_filters(self, ID=None, _log_it=True):
-		entries = self._getClearableComboFilters(ID, _log_it)
+	def get_filters(self, called_from='?'):
+		entries = self._getClearableComboFilters()
 
 		import qshot.gui.pages.details_config as dconfig
-
 		searchText = self.textSearch.text()
 		if searchText:
 			name = qth.getValue(self.textSearchCombo)
@@ -609,14 +608,13 @@ class Box_SolanMisc(Box_FilterRows):
 		if entries:
 			filters = {
 				'operator': 'all',
-				'uid': ID,
-				'what': 'shot_solan_filters',
+				'hello': 'shot_solan_filters',
 				'conditions': entries
 			}
 		else:
 			filters = {}
-		if ID:
-			self.current_filters = filters
+##		if ID:
+##			self.current_filters = filters
 		return filters
 
 
@@ -737,11 +735,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.widgets.append(self.gui.f_sm_mattepaint)
 
 
-	def get_filters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
-##		import qshot.gui.scratch as scratch
-##		return scratch.shot_solan_vfx_filters(self, ID)
+	def get_filters(self, called_from='?'):
 		comparision = self.gui.combo_comparison.currentText()
 		match_how = 'all'
 		if self.gui.rb_match_any.isChecked():
@@ -765,8 +759,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		if entries:
 			return {
 		        'operator': match_how,
-		        'uid': ID,
-		        'what': 'shot_solan_vfx',
+		        'hello': 'shot_solan_vfx',
 		        'conditions': entries
 		    }
 		return []
@@ -775,7 +768,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 	def has_filters(self):
 		self.__debug('')
-		return len(self.get_filters(_log_it=False)) > 0
+		return len(self.get_filters('has_filters')) > 0
 
 
 
@@ -1208,7 +1201,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		self.signal_box2_changed.emit(object)
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		filters = []
 		if self.date_filter:
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
@@ -1220,7 +1213,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 	def has_filters(self):
-		return len(self.get_filters()) > 0 or len(self.status) > 0
+		return len(self.get_filters('has_filters')) > 0 or len(self.status) > 0
 
 	def has_status_filters(self):
 		return any([b.isChecked() for b in self.status_buttons.values()])

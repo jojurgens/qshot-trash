@@ -138,7 +138,7 @@ class SideBar(sidebar.SideBar):
 			lineEdit.textEditedDelayed.connect(lambda x: self.sidebar_filters_changed.emit())
 
 
-	def get_filters(self, prnt=1, called_from='?'):
+	def get_filters(self, called_from='?'):
 		filters = self.get_standard_filters(called_from)
 		if filters.pop('custom_search_filter', None):
 			return filters
@@ -166,14 +166,6 @@ class SideBar(sidebar.SideBar):
 		    'project':         self.gui.f_project.text(),
 		    'subject':         self.gui.f_subject.text(),
 		}
-
-		""" 'author': self.f_author.isChecked(),
-			#'recipient': self.f_recipient.isChecked(),
-			'tasks': self.f_tasks.isChecked(),
-			'closed': self.f_closed.isChecked()}"""
-
-		if prnt:
-			print filters
 		return filters
 
 

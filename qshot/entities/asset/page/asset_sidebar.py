@@ -118,7 +118,7 @@ class SideBar(sidebar.SideBar):
 
 		asset_type = self.boxes['asset_type'].get_values()
 		subtype = self.boxes['asset_subtype'].get_values()
-		linked_tasks = self.boxes['taskfilters'].content.get_filters()
+		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
 
 		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 
@@ -149,7 +149,7 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self.__debug('')
-		return self.get_filters() != {}
+		return self.get_filters('has_filters') != {}
 
 
 #class Box_FilterColumn(sidebar.Box):

@@ -123,8 +123,8 @@ class SideBar(shot_sidebar.SideBar):
 ##		    lambda: self._emit_signal(self.sidebar_filters_changed))
 
 
-	def get_filters(self):
-		filters = super(SideBar, self).get_filters()
+	def get_filters(self, called_from='?'):
+		filters = super(SideBar, self).get_filters(called_from)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
