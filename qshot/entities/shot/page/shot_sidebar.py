@@ -92,9 +92,9 @@ class SideBar(sidebar.SideBar):
 			quickf.apply_settings()
 
 		if 'sm_misc' in self.boxes:
-			has_filers = self.boxes['sm_misc'].apply_settings()
+			self.boxes['sm_misc'].apply_settings()
 		if 'sm_shoot_more' in self.boxes:
-			has_filers = self.boxes['sm_shoot_more'].apply_settings()
+			self.boxes['sm_shoot_more'].apply_settings()
 
 		self.set_accordion_clearButton()
 
@@ -238,11 +238,11 @@ class SideBar(sidebar.SideBar):
 					linked_tasks['operator'] = 'any'
 				else:
 					linked_tasks['operator'] = 'all'
-				import pprint
-				print '-'*80
-				print 'shot.Sidebar.get_filters()'
-				pprint.pprint(linked_tasks)
-				print '-'*80
+##				import pprint
+##				print '-'*80
+##				print 'shot.Sidebar.get_filters()'
+##				pprint.pprint(linked_tasks)
+##				print '-'*80
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
@@ -399,27 +399,19 @@ class Box_SeqList(sidebar.Box):
 
 
 class Box_FilterRows(sidebar_box2.Box):
+	"""oogga boogaa"""
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 
 	def __init__(self, *args, **kwargs):
 		self.__debug('')
-##		self.rows = self.get_rows()
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 
-##	def build(self):
-##		self.__debug('')
-##		super(Box_FilterRows, self).build()
-##
-##		for datatype, code, label, data in self.rows:
-##			combo = self._build_comboBox(data)
-##			setattr(self, 'f_'+code, combo)
-##			self._add_label_widget_pair(label, combo)
+	def entries(self):
+		return []
 
-	def _getClearableComboFilters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
+	def _getClearableComboFilters(self):
 		from qshot.qt.qthelpers import getValue
 
 		values = {}
@@ -430,21 +422,41 @@ class Box_FilterRows(sidebar_box2.Box):
 				operator = widget.operator
 			else:
 				operator = 'is'
-			values[k] = [operator, widget.getValue()]
+			value = widget.getValue()
+			if value=='yes':
+				value = True
+			elif value == 'no':
+				value = False
+			values[k] = [operator, value]
 
 		entries = []
 		url = []
 
 		for k, (operator, value) in values.items():
-			if value:
+			if value not in ('',None):
 				entries.append([k, operator, value])
 		return entries
 
 
+	def get_filters(self, called_from='?'):
+		entries = self._getClearableComboFilters()
+		if entries:
+			filters = {
+				'operator': 'all',
+				'hello': 'shot_solan_filters',
+				'conditions': entries
+			}
+		else:
+			filters = {}
+		return filters
+
+
 	def has_filters(self):
 		self.__debug('')
-		filters = self.get_filters(_log_it=False)
-		return not all([f[2] == '' for f in filters])
+		filters = self.get_filters('has_filters')
+		if not filters:
+			return False
+		return not all([f[2] == '' for f in filters['conditions']])
 
 
 	def _build_comboBox(self, values):
@@ -470,14 +482,6 @@ class Box_FilterRows(sidebar_box2.Box):
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+code, comboWidget)
-
-##	def get_rows(self):
-##		return []
-
-	def has_filters(self):
-		self.__debug('')
-		filters = self.get_filters()
-		return not all([f[2] == '' for f in filters])
 
 
 	@qshot.catch_errors
@@ -539,24 +543,6 @@ class Box_SolanShoot(Box_FilterRows):
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
 		return entries
-
-
-	def get_filters(self, ID=None, called_from='?'):
-		entries = self._getClearableComboFilters(ID, _log_it)
-		if entries:
-			filters = {
-				'operator': 'all',
-				'uid': ID,
-				'what': 'shot_solan_filters',
-				'conditions': entries
-			}
-		else:
-			filters = {}
-		if ID:
-			self.current_filters = filters
-		return filters
-
-
 
 
 
