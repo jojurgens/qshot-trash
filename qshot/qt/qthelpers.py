@@ -143,10 +143,10 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		QSTRING = basestring # pyside
 
 
-	if hasattr(widget, 'setValue') and not isinstance(widget, QtGui.QSpinBox):
+	if hasattr(widget, 'getValue') and not isinstance(widget, QtGui.QSpinBox):
 		if 'details_widgets.CompletionTextEdit' in str(widget):
 			return widget.getValue()
-		print 'Warning: Widget %s already has a getValue method' % (str(widget))
+		print 'WARNING - qthelpers.getValue(): Widget %s already has a getValue method' % (str(widget))
 ##		if setGetHack:
 ##			return widget.getValue()
 
@@ -175,7 +175,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		if combo2:
 			return getComboValue(widget)
 		if not widget.currentText():
-			print 'combo has no lineEdit; currentText wont work'
+			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
 		value = widget.currentText()
 		if isinstance(value, QSTRING):
 			return unicode(value)
@@ -188,7 +188,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		return widget.text()
 	elif hasattr(widget, 'getValue'):
 		return widget.getValue()
-	raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1])
+	raise TypeError('qthelpers.getValue(): Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 
 
