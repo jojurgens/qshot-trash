@@ -200,7 +200,7 @@ def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='
 	   and not isinstance(widget, QtGui.QSpinBox):
 ##		if setGetHack:
 ##			return widget.setValue(value, blockSignals=blockSignals)
-		print 'Warning: Widget %s already has a getValue method' % (str(widget))
+		print 'Warning: Widget %s already has a setValue method' % (str(widget))
 
 	def to_str(value):
 		if isinstance(value, (int, float, long)):

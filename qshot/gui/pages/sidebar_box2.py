@@ -47,6 +47,8 @@ class Box(QtGui.QFrame):
 				widget.blockSignals(True)
 				widget.setCurrentIndex(0)
 				widget.blockSignals(False)
+			elif hasattr(widget, 'setValue'):
+				widget.setValue(None, blockSignals=True)
 			else:
 				qth.setValue(widget, None, blockSignals=True)
 		self.set_dirty(False)
