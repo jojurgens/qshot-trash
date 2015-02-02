@@ -476,7 +476,7 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def has_filters(self):
 		self.__debug('')
-		filters = self.get_filters(_log_it=False)
+		filters = self.get_filters()
 		return not all([f[2] == '' for f in filters])
 
 
@@ -541,7 +541,7 @@ class Box_SolanShoot(Box_FilterRows):
 		return entries
 
 
-	def get_filters(self, ID=None, _log_it=True):
+	def get_filters(self, ID=None, called_from='?'):
 		entries = self._getClearableComboFilters(ID, _log_it)
 		if entries:
 			filters = {

@@ -189,10 +189,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.classes = classes or {}
 
 		# stores child windows that have been opened. Windows are saved is done
-		# in multiple places; should only use this (I guess). Only used by Qtake
-		# at this point
+		# in multiple places; should only use this (I guess).
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'sm_schedule_board':[]}
 
 		if load_entity:
 			# not in use (I think)
@@ -661,6 +661,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.hide()
 		else:
 			event.accept()
+			sys.exit(0)
 
 
 	def toggleMaximize(self, *x):

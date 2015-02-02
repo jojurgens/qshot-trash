@@ -70,9 +70,12 @@ THUMBNAIL = {
 }
 
 class ScheduleBoard(QtGui.QMainWindow):
+	shown = QtCore.Signal()
+
 	def __init__(self, parent=None):
 		super(ScheduleBoard, self).__init__(parent)
 		self.thumbnails = False
+		self._shown = False
 		self.DICT = self.__dict__
 
 		self.config = {
@@ -261,10 +264,6 @@ class ScheduleBoard(QtGui.QMainWindow):
 		htm = Path().tempfile(suffix='.html').write('\n'.join(text))
 		htm.startfile()
 
-	def resizeEvent(self, event):
-		super(ScheduleBoard, self).resizeEvent(event)
-		print self.width()
-
 	def toggleThumbnails(self, show):
 		self.config.update({
 		    'showThumbnails': show,
@@ -273,6 +272,16 @@ class ScheduleBoard(QtGui.QMainWindow):
 		    'thumbnailHeight': 72
 		})
 		self.reload()
+
+	def resizeEvent(self, event):
+		super(ScheduleBoard, self).resizeEvent(event)
+		print self.width()
+
+	def showEvent(self, event):
+		super(ScheduleBoard, self).showEvent(event)
+		if not self._shown:
+			self._shown = True
+			self.shown.emit()
 
 
 
@@ -758,12 +767,13 @@ class ShotMenu2(QtGui.QMenu):
 
 
 
-def main():
+def main(parent=None, standalone=False):
 	#shot = chedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
-	app = QtGui.QApplication([])
+	if standalone:
+		app = QtGui.QApplication([])
 
-	widget = ScheduleBoard()
+	widget = ScheduleBoard(parent)
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
 	widget.setWeek('Week %i' % chedule_weeks.CURRENT_WEEK)
@@ -772,7 +782,9 @@ def main():
 	widget.setWindowIcon(qicons2.view.calendar_color.getQIcon())
 	widget.resize(800,1000)
 	widget.show()
-	app.exec_()
+	if standalone:
+		app.exec_()
+	return widget
 
 if __name__=='__main__':
 	main()
