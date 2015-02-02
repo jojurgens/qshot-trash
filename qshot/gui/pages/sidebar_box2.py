@@ -6,8 +6,8 @@ class Box(QtGui.QFrame):
 	signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box2_is_dirty = QtCore.pyqtSignal(bool) # DEPRECATE
 
-	def __init__(self, parent, what, values=None, height=None,
-	             show_count=False, lazy=False):
+	def __init__(self, parent=None, what='', values=None, height=None,
+	             show_count=False, lazy=False, **swallow):
 		super(Box, self).__init__(parent)
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__

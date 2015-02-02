@@ -251,7 +251,8 @@ class Box(QtGui.QFrame):
 	changed = QtCore.pyqtSignal()
 	signal_box_changed_NEW_SIGNAL = QtCore.pyqtSignal()
 
-	def __init__(self, parent, entity_type, projectname, what='', config_page=None, **kwargs):
+	def __init__(self, parent=None, entity_type='', projectname='', what='',
+	             config_page=None, **kwargs):
 		super(Box, self).__init__(parent)
 		self.DICT = self.__dict__
 		if projectname in ('Shot','Asset'):
@@ -291,7 +292,7 @@ class EntityListWidget(QtGui.QListWidget):
 	entitylist_selection_changed = QtCore.pyqtSignal(list)
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
 
-	def __init__(self, parent, projectname='', height=None, config_page=None):
+	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
 		self.__debug('')
 		super(EntityListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -420,7 +421,8 @@ class FilterBox(Box):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox').debug
 
-	def __init__(self, parent, what, name, values=None, height=None, show_count=False):
+	def __init__(self, parent=None, what='', name='', values=None, height=None,
+	             show_count=False, **swallow):
 		self.__debug('')
 		#self._column = column
 		assert isinstance(what, basestring)
