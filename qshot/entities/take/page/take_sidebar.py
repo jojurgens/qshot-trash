@@ -119,11 +119,11 @@ class SideBar(shot_sidebar.SideBar):
 			#main_conditions['conditions'].append(['layer','is',layers])
 
 
-		shoot = self.boxes['shoot'].get_filters()
+		shoot = self.boxes['shoot'].get_filters('SideBar.get_filters')
 		if shoot:
 			condition_groups.append(shoot)
 
-		camera = self.boxes['camera'].get_filters()
+		camera = self.boxes['camera'].get_filters('SideBar.get_filters')
 		if camera:
 			condition_groups.append(camera)
 
@@ -135,9 +135,15 @@ class SideBar(shot_sidebar.SideBar):
 		if condition_groups:
 			filters['conditions'] = make_condition(condition_groups)
 
-##		import pprint
-##		print pprint.pformat(filters)
 		return filters
+
+	def apply_sidebar_settings(self):
+		super(SideBar, self).apply_sidebar_settings()
+		print 'no settings haha'
+		return
+		for name in ('shoot', 'camera'):
+			self.boxes[name].apply_settings()
+
 
 class Box_Status(sidebar.FilterBox):
 	def get_selected(self):
@@ -159,25 +165,29 @@ class Box_Layer(sidebar.FilterBox):
 
 
 class Box_Shoot(shot_sidebar.Box_FilterRows):
-
-	def get_rows(self):
+	_settings_name = 'Solane/Take.shoot'
+	def entries(self):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
 		rows = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
-		    ('list', 'main',        'Main Take',    ['yes','no']),
-		    ('list', 'machine',     'Machine',      ['Smunit%02d'%i for i in range(1, 16)]),
-		    ('list', 'moved',       'Moved',        ['yes','no']),
-		    ('list', 'local_purged','Loc. Purged',  ['yes','no'])]
+		    ('main',        'Main Take',    ['is','is_not'], ['yes','no']),
+		    ('machine',     'Machine',      ['is','is_not'], ['Smunit%02d'%i for i in range(1, 16)]),
+		    ('moved',       'Moved',        ['is','is_not'], ['yes','no']),
+		    ('local_purged','Loc. Purged',  ['is','is_not'], ['yes','no'])]
 		return rows
 
 
-class Box_Camera(shot_sidebar.Box_FilterRows):
-	def __init__(self, *args, **kwargs):
-		self.rows = self.get_rows()
-		super(Box_Camera, self).__init__(*args, **kwargs)
+	def build(self):
+		super(Box_Shoot, self).build()
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
 
-	def get_rows(self):
+
+class Box_Camera(shot_sidebar.Box_FilterRows):
+	_settings_name = 'Solane/Take.camera'
+
+	def entries(self):
 		import qshot.programs.dragon.config as take_config
 		lens = sqh.execute("SELECT lens FROM Take WHERE projectname='solan2' "
 		                     "AND retired = 0 GROUP BY lens ORDER BY lens")
@@ -188,12 +198,17 @@ class Box_Camera(shot_sidebar.Box_FilterRows):
 		                       "GROUP BY aperture ORDER BY aperture")
 		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
 		rows = [
-		    ('list', 'lighting_camera', 'DOP',      ['Janne', 'Morten.S']),
-		    ('list', 'camera',          'Camera',   ['%02d - Canon 7d' % i for i in range(2, 18)]),
-		    ('list', 'lens',            'Lens',     lens),
-		    ('list', 'aperture',        'Aperture', aperture),
-		    ('list', 'shutter',         'Shutter',  take_config.SHUTTER)]
+		    ('lighting_camera', 'DOP',     ['is','is_not'], ['Janne', 'Morten.S']),
+		    ('camera',          'Camera',  ['is','is_not'], ['%02d - Canon 7d' % i for i in range(2, 18)]),
+		    ('lens',            'Lens',    ['is','is_not'], lens),
+		    ('aperture',        'Aperture',['is','is_not'], aperture),
+		    ('shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER)]
 		return rows
+
+	def build(self):
+		super(Box_Camera, self).build()
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
 
 
 if __name__ == '__main__':
