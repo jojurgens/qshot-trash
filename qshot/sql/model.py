@@ -551,7 +551,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_anim           = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_set            = sq.Column(sq.Unicode(256),  nullable=True)
 	sm_prop_anim      = sq.Column(sq.Unicode(256),  default='')
-	#sm_prop_special   = sq.Column(sq.Unicode(256), nullable=True)
+	sm_prop_special   = sq.Column(sq.Unicode(256), nullable=True)
 	sm_puppet         = sq.Column(sq.Unicode(256),  default='')
 	sm_puppet_count   = sq.Column(sq.Integer,       default=0)
 	sm_rig            = sq.Column(sq.Unicode(1111), nullable=True)
@@ -572,10 +572,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	vfx_deflicker     = sq.Column(sq.Boolean, nullable=True)
 	vfx_5k            = sq.Column(sq.Boolean, nullable=True)
 
-##	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
-##	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
-##	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
-##	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
+	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
+	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
+	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
+	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
 
 	sched_unit        = sq.Column(sq.Integer)
 	sched_date        = sq.Column(sq.Integer)
