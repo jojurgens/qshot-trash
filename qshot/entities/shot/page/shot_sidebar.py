@@ -405,6 +405,8 @@ class Box_FilterRows(sidebar_box2.Box):
 		self.__debug('')
 ##		self.rows = self.get_rows()
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
+		self.setContentsMargins(0,0,0,0) # l t r b
+		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 
 ##	def build(self):
 ##		self.__debug('')
@@ -428,8 +430,7 @@ class Box_FilterRows(sidebar_box2.Box):
 				operator = widget.operator
 			else:
 				operator = 'is'
-			values[k] = [operator, getValue(widget)]
-			print k, [operator, getValue(widget)]
+			values[k] = [operator, widget.getValue()]
 
 		entries = []
 		url = []
@@ -463,7 +464,7 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def _buildComboWidget(self, code, label, operator, data):
 		comboWidget = ClearableComboWidget(
-	        self, label, data, comboWidth=None, operator=operator)
+	        self, label, data, comboWidth=135, operator=operator)
 		comboWidget.currentIndexChanged.connect(
 	        lambda *x: self.on_changed())
 		self.mainLayout.addWidget(comboWidget)
@@ -478,34 +479,45 @@ class Box_FilterRows(sidebar_box2.Box):
 		filters = self.get_filters(_log_it=False)
 		return not all([f[2] == '' for f in filters])
 
+
 	@qshot.catch_errors
 	def save_settings(self):
-		from qshot.qt.qthelpers import getValue
 		save = {}
 		for k in [x[0] for x in self.entries()]:
 			widget = getattr(self, 'f_'+k)
 			value = widget.getValue()
 			save[k] = [value, widget.operatorButton.isChecked()]
+
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///solan_shoot', save)
+		qsettings.setValue('widgets///'+self._settings_name, save)
+		return qsettings, save
 
 
 	@qshot.catch_errors
 	def apply_settings(self):
-		from qshot.qt.qthelpers import getValue
 		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///solan_shoot', {})
+		    .value('widgets///'+self._settings_name, {})
+		#clerarableCombos = [e[0] for e in self.entries()]
 		for key, (value, operatorButtonChecked) in settings.items():
-			widget = getattr(self, 'f_'+key)
-			widget.setValue(value)
+			#settings.pop(key)
+			widget = getattr(self, 'f_'+key, None)
+			if not widget:
+				widget = getattr(self, key, None)
+			if not widget:
+				continue
+			if hasattr(widget, 'setValue'):
+				widget.setValue(value, True)
+			else:
+				qth.setValue(widget, value, True)
 			if operatorButtonChecked:
-				#widget.operatorButton.blockSignals(True)
-				widget.setOperator(operatorButtonChecked, True)
-				#widget.operatorButton.blockSignals(False)
+				widget.setOperator(operatorButtonChecked,
+				                   blockSignals=True, setChecked=True)
+		return settings
 
 
 class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	_settings_name = 'solan_shoot'
 
 	def build(self):
 		self.__debug('')
@@ -546,8 +558,11 @@ class Box_SolanShoot(Box_FilterRows):
 
 
 
+
+
 class Box_SolanMisc(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
+	_settings_name = 'solan_misc'
 
 	def build(self):
 		self.__debug('')
@@ -583,7 +598,7 @@ class Box_SolanMisc(Box_FilterRows):
 
 		searchText = self.textSearch.text()
 		if searchText:
-			name = getValue(self.textSearchCombo)
+			name = qth.getValue(self.textSearchCombo)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':
@@ -647,56 +662,32 @@ class Box_SolanMisc(Box_FilterRows):
 		row.label.setMaximumWidth(50)
 
 
-
-
-
 	@qshot.catch_errors
 	def save_settings(self):
-		values = {
-	            'location':       qth.getValue(self.f_location),
-	            'sm_puppet':      qth.getValue(self.f_sm_puppet),
-	            'sm_prop_anim':   qth.getValue(self.f_sm_prop_anim),
-	            'sm_puppet_count':qth.getValue(self.f_sm_puppet_count),
-	            'time_of_day':    qth.getValue(self.f_time_of_day),
-	            'tagstr':         qth.getValue(self.f_tagstr),
-	            'text_search_column': qth.getValue(self.textSearchCombo),
-	            'text_search':    qth.getValue(self.textSearch)
-	        }
-
-		save = {}
-		for k,v in values.items():
-			if v:
+		qsettings, save = super(Box_SolanMisc, self).save_settings()
+		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
+		               'textSearch':        [qth.getValue(self.textSearch), None],
+		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
+		for k,v in more_values.items():
+			if v[0]:
 				save[k] = v
-
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///solan_misc', save)
+		qsettings.setValue('widgets///'+self._settings_name, save)
 
 
-	@qshot.catch_errors
-	def apply_settings(self):
-		from qshot.qt.qthelpers import getValue
-		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///solan_misc', {})
-##		if settings.get('text_search'):
-##			#qth.setValue(self.textSearchCombo, settings['text_search_column'], True)
-##			qth.setValue(self.textSearch, settings['text_search'], True)
-
-		for key, widget in {
-					'location':       self.f_location,
-					'sm_puppet':      self.f_sm_puppet,
-					'sm_prop_anim':   self.f_sm_prop_anim,
-					'sm_puppet_count':self.f_sm_puppet_count,
-					'time_of_day':    self.f_time_of_day,
-					'tagstr':         self.f_tagstr,
-		            'text_search': self.textSearch,
-		            'text_search_column': self.textSearchCombo
-				}.items():
-			if settings.get(key) is not None:
-				if hasattr(widget, 'setValue'):
-					widget.setValue(settings[key], True)
-				else:
-					qth.setValue(widget, settings[key], True)
-		self.textSearch.updateClearButton(settings.get('text_search'))
+##	@qshot.catch_errors
+##	def apply_settings(self):
+##		from qshot.qt.qthelpers import getValue
+##		settings = super(Box_SolanMisc, self).apply_settings()
+####		more_widgets = {'tagstr':             [self.f_tagstr, None],
+####		                'text_search':        [self.textSearch, None],
+####		                'text_search_column': [self.textSearchCombo, None]}
+####		for key, widget in more_widgets.items():
+####			if settings.get(key) is not None:
+####				if hasattr(widget, 'setValue'):
+####					widget.setValue(settings[key], True)
+####				else:
+####					qth.setValue(widget, settings[key], True)
+##		self.textSearch.updateClearButton(settings.get('textSearch'))
 
 
 
