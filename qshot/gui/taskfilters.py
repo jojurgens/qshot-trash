@@ -270,7 +270,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	def __init__(self, parent,
 	             labelText = '',
 	             comboValues=None,
-	             labelWidth = 62,
+	             labelWidth = 65,
 	             comboWidth = None,
 	             showClearButton=True,
 	             showOperatorButton=True,
@@ -297,17 +297,10 @@ class ClearableComboWidget(QtGui.QWidget):
 		# task assignee combo
 		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.WIDTH = None
-		#self.combo.currentIndexChanged.connect(
-		#    lambda i: self.currentIndexChanged.emit(i))
 		layout.addWidget(self.combo)
-		#layout.addWidget(QtGui.QLabel(' '))
 
 		self.clearButton = SearchShatButt(self)
 		self.clearButton.hide()
-		#self.clearButton.setStyleSheet('background-color:yellow')
-
-##		self.clearButtonPlaceholder = QtGui.QLabel('')
-##		self.clearButtonPlaceholder.setFixedSize(15, 20)
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
@@ -315,14 +308,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
-		#self.operatorButton.setStyleSheet('background-color:blue')
 
 		for but in (self.clearButton, self.operatorButton):
 			but.setFixedSize(15, 20)
 			but.setFlat(True)
 			layout.addWidget(but)
-		#layout.addWidget(QtGui.QLabel(' '))
-		#layout.addWidget(self.operatorButton)
 
 	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
 		combo = QtGui.QComboBox(self)
@@ -343,8 +333,10 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		combo.currentIndexChanged.connect(self.onChanged)
 		combo.currentIndexChanged.connect(self.setClearButtonVisibility)
-##		self.widgets.append(combo)
 		return combo
+
+	def setValue(self, value, blockSignals=False):
+		qth.setValue(self.combo, value, blockSignals)
 
 	def getValue(self):
 		return self.combo.currentText()
@@ -353,13 +345,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		value = qth.getComboValue(self.combo)
 		return value not in (None, [], '')
 
-
 	def onChanged(self, i=None):
 		if i is None:
 			i = self.combo.currentIndex()
 		self.setClearButtonVisibility()
 		self.currentIndexChanged.emit(i)
-
 
 	def clearSelection(self, *x):
 		self.combo.blockSignals(True)
@@ -368,13 +358,12 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.setClearButtonVisibility()
 		self.onChanged()
 
-
-	def setOperator(self, *x):
-		self.operator = self._operators[self.operatorButton.isChecked()]
+	def setOperator(self, state, blockSignals=False):
+		self.operator = self._operators[state]
 		self.operatorButton.setShit()
 		self.operatorButton.repaint()
-		self.onChanged()
-
+		if not blockSignals:
+			self.onChanged()
 
 	def setClearButtonVisibility(self, *x):
 		if self.isActive():

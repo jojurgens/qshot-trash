@@ -26,6 +26,7 @@ import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
+from qshot.gui.taskfilters import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
@@ -402,54 +403,41 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def __init__(self, *args, **kwargs):
 		self.__debug('')
-		self.rows = self.get_rows()
+##		self.rows = self.get_rows()
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
 
-	def build(self):
-		self.__debug('')
-		super(Box_FilterRows, self).build()
+##	def build(self):
+##		self.__debug('')
+##		super(Box_FilterRows, self).build()
+##
+##		for datatype, code, label, data in self.rows:
+##			combo = self._build_comboBox(data)
+##			setattr(self, 'f_'+code, combo)
+##			self._add_label_widget_pair(label, combo)
 
-		for datatype, code, label, data in self.rows:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
-
-
-	def get_filters(self, ID=None, _log_it=True): # [x[1] for x in self.rows]
+	def _getClearableComboFilters(self, ID=None, _log_it=True):
 		if _log_it:
 			self.__debug('')
 		from qshot.qt.qthelpers import getValue
-		values = {}
-		gui_values = {}
-		for datatype, code, x, y in self.rows:
-			widget = getattr(self, 'f_'+code)
-			value = getValue(widget, combo2=True)
-			if value != '':
-				if value=='yes':
-					value = True
-				elif value=='no':
-					value = False
-				values[code] = ['is', value]
-				gui_values['f_'+code] = value
 
-		clauses = []
+		values = {}
+		for k in [x[0] for x in self.entries()]:
+			widget = getattr(self, 'f_'+k)
+			operator = 'is'
+			if hasattr(widget, 'operator'):
+				operator = widget.operator
+			else:
+				operator = 'is'
+			values[k] = [operator, getValue(widget)]
+			print k, [operator, getValue(widget)]
+
+		entries = []
 		url = []
 
 		for k, (operator, value) in values.items():
-			clauses.append([k, operator, value])
-
-		if clauses:
-			condition_group = {
-				'operator': 'all',
-				'uid': ID,
-				'what': 'Box_FilterRows>'+str(self.__class__.__name__),
-				'conditions': clauses
-			}
-		else:
-			condition_group = {}
-		if ID:
-			self.current_filters = clauses
-		return condition_group
+			if value:
+				entries.append([k, operator, value])
+		return entries
 
 
 	def has_filters(self):
@@ -459,21 +447,7 @@ class Box_FilterRows(sidebar_box2.Box):
 
 
 	def _build_comboBox(self, values):
-		self.__debug('')
-		class COBBO(QtGui.QComboBox):
-			def addItem(self, *args):
-				super(COBBO, self).addItem(*args)
-##				def paintEvent(self, event):
-##					super(COBBO, self).paintEvent(event)\
-##
-##					painter = QtGui.QPainter()
-##					painter.begin(self)
-##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
-##					rect = self.rect()
-##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
-##					painter.end()
-
-		combo = COBBO(self)
+		combo = QtGui.QComboBox(self)
 		combo.setFocusPolicy(Qt.NoFocus)
 		combo.addItem('')
 		for v in values:
@@ -483,15 +457,53 @@ class Box_FilterRows(sidebar_box2.Box):
 		if height > 666:
 			height = 666
 		combo.view().setMinimumHeight(height)
-
 		combo.currentIndexChanged.connect(lambda *x: self.on_changed())
-##		self.widgets.append(combo)
 		return combo
 
-	def get_rows(self):
-		return []
 
-from qshot.gui.taskfilters import ClearableComboWidget
+	def _buildComboWidget(self, code, label, operator, data):
+		comboWidget = ClearableComboWidget(
+	        self, label, data, comboWidth=None, operator=operator)
+		comboWidget.currentIndexChanged.connect(
+	        lambda *x: self.on_changed())
+		self.mainLayout.addWidget(comboWidget)
+		self.widgets.append(comboWidget)
+		setattr(self, 'f_'+code, comboWidget)
+
+##	def get_rows(self):
+##		return []
+
+	def has_filters(self):
+		self.__debug('')
+		filters = self.get_filters(_log_it=False)
+		return not all([f[2] == '' for f in filters])
+
+	@qshot.catch_errors
+	def save_settings(self):
+		from qshot.qt.qthelpers import getValue
+		save = {}
+		for k in [x[0] for x in self.entries()]:
+			widget = getattr(self, 'f_'+k)
+			value = widget.getValue()
+			save[k] = [value, widget.operatorButton.isChecked()]
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///solan_shoot', save)
+
+
+	@qshot.catch_errors
+	def apply_settings(self):
+		from qshot.qt.qthelpers import getValue
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///solan_shoot', {})
+		for key, (value, operatorButtonChecked) in settings.items():
+			widget = getattr(self, 'f_'+key)
+			widget.setValue(value)
+			if operatorButtonChecked:
+				#widget.operatorButton.blockSignals(True)
+				widget.setOperator(operatorButtonChecked, True)
+				#widget.operatorButton.blockSignals(False)
+
+
 class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 
@@ -499,57 +511,30 @@ class Box_SolanShoot(Box_FilterRows):
 		self.__debug('')
 		super(Box_SolanShoot, self).build()
 
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
-		for code, label, data in [
-		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 37)]),
-		    ('comp_week',   'Comp Week',    [str(i) for i in range(8, 20)]),
-		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
-
-			comboWidget = ClearableComboWidget(self,
-			                                   label,
-			                                   data)
-			self.mainLayout.addWidget(comboWidget)
-			comboWidget.currentIndexChanged.connect(
-				lambda *x: self.on_changed())
+		entries = [
+		    ('sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS),
+		    ('shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]),
+		    ('comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]),
+		    ('sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)])]
 
 		if 'qshot-dev' in __file__:
-			self.f_rotate = self._build_comboBox(['','0','180'])
-			self._add_label_widget_pair('Rotate', self.f_rotate)
+			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
+		return entries
+
 
 	def get_filters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
-		# The method in take_sidebar is better than this
-		from qshot.qt.qthelpers import getValue
-		values = {
-		    'sched_anim':   ['is', getValue(self.f_sched_anim)],
-		    'shoot_week':   ['is', getValue(self.f_shoot_week)],
-		    'comp_week':    ['is', getValue(self.f_comp_week)],
-		    'sched_unit':   ['is', getValue(self.f_sched_unit)],
-		}
-		entries = []
-		url = []
-
-		for k, (operator, value) in values.items():
-			if value:
-				entries.append([k, operator, value])
-				# url.append('%s:%s:%s' % (k, operator, value))
-		if 'qshot-dev' in __file__:
-			rotate = getValue(self.f_rotate)
-			if rotate!='':
-				entries.append(['rotate','is',rotate])
-
-		import qshot.gui.pages.details_config as dconfig
+		entries = self._getClearableComboFilters(ID, _log_it)
 		if entries:
 			filters = {
 				'operator': 'all',
 				'uid': ID,
-##			    'url': '&'.join(url),
 				'what': 'shot_solan_filters',
 				'conditions': entries
 			}
@@ -558,48 +543,6 @@ class Box_SolanShoot(Box_FilterRows):
 		if ID:
 			self.current_filters = filters
 		return filters
-
-	def has_filters(self):
-		self.__debug('')
-		filters = self.get_filters(_log_it=False)
-		return not all([f[2] == '' for f in filters])
-
-	def save_settings(self):
-		def do_it():
-			from qshot.qt.qthelpers import getValue
-			values = {
-				'sched_anim': getValue(self.f_sched_anim),
-				'shoot_week':  getValue(self.f_shoot_week),
-				'comp_week':    getValue(self.f_comp_week),
-			    'sched_unit':   getValue(self.f_sched_unit)}
-			save = {}
-			for k,v in values.items():
-				if v:
-					save[k] = v
-
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_shoot', save)
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
-
-
-	def apply_settings(self):
-		from qshot.qt.qthelpers import getValue
-		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///solan_shoot', {})
-		for key, widget in {
-				'sched_anim': self.f_sched_anim,
-				'shoot_week':  self.f_shoot_week,
-				'comp_week':    self.f_comp_week,
-			    'sched_unit':   self.f_sched_unit}.items():
-			if settings.get(key) is not None:
-				qth.setValue(widget, settings[key], True)
 
 
 
@@ -614,33 +557,52 @@ class Box_SolanMisc(Box_FilterRows):
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
 
-		# tags
+		# Tags
 		self._build_tags_field(api_cache, project_id)
-		#row.widget.setMinimumWidth(175)
 
-		# text search combo
+		# Text search combo
 		self._build_textSearchj_field()
-
-		# MISC SEARCH
 		self.mainLayout.addWidget(Separator())
-		for code, label, operator, data in [
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		return  [
 		    ('location',       'Set',         ['is','is_not'],             dconfig.SETS),
 		    ('sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY),
 		    ('sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))),
 		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
-		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)
-		    ]:
-##			combo = self._build_comboBox(data)
-##			setattr(self, 'f_'+code, combo)
-##			self._add_label_widget_pair(label, combo)
+		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)]
 
-			comboWidget = ClearableComboWidget(
-			    self, label, data, comboWidth=None, operator=operator)
-			comboWidget.currentIndexChanged.connect(
-				lambda *x: self.on_changed())
-			self.mainLayout.addWidget(comboWidget)
-			self.widgets.append(comboWidget)
-			setattr(self, 'f_'+code, comboWidget)
+	def get_filters(self, ID=None, _log_it=True):
+		entries = self._getClearableComboFilters(ID, _log_it)
+
+		import qshot.gui.pages.details_config as dconfig
+
+		searchText = self.textSearch.text()
+		if searchText:
+			name = getValue(self.textSearchCombo)
+			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+
+			if searchText=='/':
+				entries.append([code, 'is_null', None])
+			else:
+				entries.append([code, 'contains', searchText])
+
+		if entries:
+			filters = {
+				'operator': 'all',
+				'uid': ID,
+				'what': 'shot_solan_filters',
+				'conditions': entries
+			}
+		else:
+			filters = {}
+		if ID:
+			self.current_filters = filters
+		return filters
 
 
 	def _build_textSearchj_field(self):
@@ -685,114 +647,32 @@ class Box_SolanMisc(Box_FilterRows):
 		row.label.setMaximumWidth(50)
 
 
-	def get_filters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
-		from qshot.qt.qthelpers import getValue
-
-		values = {}
-##		    'location':     getValue(self.f_location)],
-##		    'sm_puppet':    getValue(self.f_sm_puppet)],
-##		    'sm_puppet_count':getValue(self.f_sm_puppet_count)],
-##		    'sm_prop_anim': getValue(self.f_sm_prop_anim)],
-##		    'time_of_day':  getValue(self.f_time_of_day)],
-##		    'tagstr':       getValue(self.f_tagstr)]
-##		}
-
-		for k in ('location', 'sm_puppet', 'sm_puppet_count', 'sm_prop_anim',
-				  'time_of_day', 'tagstr'):
-			widget = getattr(self, 'f_'+k)
-			operator = 'is'
-			if hasattr(widget, 'operator'):
-				operator = widget.operator
-			else:
-				operator = 'is'
-			values[k] = [operator, getValue(widget)]
-			print k, [operator, getValue(widget)]
-
-		entries = []
-		url = []
-
-		for k, (operator, value) in values.items():
-			if value:
-				entries.append([k, operator, value])
-				# url.append('%s:%s:%s' % (k, operator, value))
-
-		if hasattr(self, 'f_has_dialogue'):
-			dialogue = getValue(self.f_has_dialogue)
-			if dialogue=='?':
-				entries.append(['has_dialogue', 'is', None])
-				# url.append('has_dialogue:is:None')
-			if dialogue=='Yes':
-				entries.append(['has_dialogue', 'is', True])
-				# url.append('has_dialogue:is:True')
-			if dialogue=='No':
-				entries.append(['has_dialogue', 'is', False])
-				# url.append('has_dialogue:is:False')
-
-		if hasattr(self, 'f_NOT_PUPPET'):
-			if getValue(self.f_NOT_PUPPET):
-				entries.append(['sm_puppet', 'not_contains', getValue(self.f_NOT_PUPPET)])
-
-		import qshot.gui.pages.details_config as dconfig
-
-		searchText = self.textSearch.text()
-		if searchText:
-			name = getValue(self.textSearchCombo)
-			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is_null', None])
-				# url.append('code:is_null:None')
-			else:
-				entries.append([code, 'contains', searchText])
-				# url.append('code:contains:'+searchText)
-
-		if entries:
-			filters = {
-				'operator': 'all',
-				'uid': ID,
-##			    'url': '&'.join(url),
-				'what': 'shot_solan_filters',
-				'conditions': entries
-			}
-		else:
-			filters = {}
-		if ID:
-			self.current_filters = filters
-		return filters
 
 
+
+	@qshot.catch_errors
 	def save_settings(self):
-		def do_it():
-			values = {
-					'location':       qth.getValue(self.f_location),
-					'sm_puppet':      qth.getValue(self.f_sm_puppet),
-					'sm_prop_anim':   qth.getValue(self.f_sm_prop_anim),
-					'sm_puppet_count':qth.getValue(self.f_sm_puppet_count),
-					'time_of_day':    qth.getValue(self.f_time_of_day),
-					'tagstr':         qth.getValue(self.f_tagstr),
-			        'text_search_column': qth.getValue(self.textSearchCombo),
-			        'text_search':    qth.getValue(self.textSearch)
-				}
+		values = {
+	            'location':       qth.getValue(self.f_location),
+	            'sm_puppet':      qth.getValue(self.f_sm_puppet),
+	            'sm_prop_anim':   qth.getValue(self.f_sm_prop_anim),
+	            'sm_puppet_count':qth.getValue(self.f_sm_puppet_count),
+	            'time_of_day':    qth.getValue(self.f_time_of_day),
+	            'tagstr':         qth.getValue(self.f_tagstr),
+	            'text_search_column': qth.getValue(self.textSearchCombo),
+	            'text_search':    qth.getValue(self.textSearch)
+	        }
 
-			save = {}
-			for k,v in values.items():
-				if v:
-					save[k] = v
+		save = {}
+		for k,v in values.items():
+			if v:
+				save[k] = v
 
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_misc', save)
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///solan_misc', save)
 
 
+	@qshot.catch_errors
 	def apply_settings(self):
 		from qshot.qt.qthelpers import getValue
 		settings = QtCore.QSettings(*qshot.__id__)\
@@ -812,7 +692,10 @@ class Box_SolanMisc(Box_FilterRows):
 		            'text_search_column': self.textSearchCombo
 				}.items():
 			if settings.get(key) is not None:
-				qth.setValue(widget, settings[key], True)
+				if hasattr(widget, 'setValue'):
+					widget.setValue(settings[key], True)
+				else:
+					qth.setValue(widget, settings[key], True)
 		self.textSearch.updateClearButton(settings.get('text_search'))
 
 
