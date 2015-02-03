@@ -680,18 +680,23 @@ class Box_SolanMisc(Box_FilterRows):
 
 class Box_SolanVfx(sidebar_box2.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
+	_settings_name = 'shot_solan_vfx'
 	def build(self):
 		self.__debug('')
 		super(Box_SolanVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
-
-		self.widgets = []
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(Frame)
 		self.gui.f_sm_mattepaint.setInsertPolicy(QtGui.QComboBox.NoInsert)
+
+		self.widgets = []
+		self.statefulWidgets = {
+		    'sm_mattepaint': [self.gui.f_sm_mattepaint, None],
+		    'sm_vfx': [self.gui.f_sm_vfx, '']
+		}
 
 		import qshot.gui.pages.details_config as cnf
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
@@ -702,6 +707,9 @@ class Box_SolanVfx(sidebar_box2.Box):
 			if isinstance(widget, QtGui.QCheckBox):
 				widget.clicked.connect(lambda *x: self.onChanged())
 				self.widgets.append(widget)
+				if name.startswith('f_'):
+					name = name[2:]
+				self.statefulWidgets[name] = [widget, False]
 
 			if isinstance(widget, QtGui.QRadioButton):
 				widget.clicked.connect(lambda *x: self.onChanged())
@@ -722,12 +730,21 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.widgets.append(self.gui.f_sm_vfx)
 		self.widgets.append(self.gui.f_sm_mattepaint)
 
+##		butt1 = QtGui.QPushButton('Save Settings')
+##		butt1.clicked.connect(lambda *x: self.save_settings())
+##		self.mainLayout.addWidget(butt1)
+##
+##		butt2 = QtGui.QPushButton('Apply Settings')
+##		butt2.clicked.connect(lambda *x: self.apply_settings())
+##		self.mainLayout.addWidget(butt2)
+
+
 
 	def get_filters(self, called_from='?'):
-		comparision = self.gui.combo_comparison.currentText()
-		match_how = 'all'
-		if self.gui.rb_match_any.isChecked():
-			match_how = 'any'
+		comparision = self.comparision()
+##		match_how = 'all'
+##		if self.gui.rb_match_any.isChecked():
+##			match_how = 'any'
 
 		entries = []
 		for name, widget in self.gui.__dict__.items():
@@ -743,22 +760,80 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 		if self.gui.f_sm_mattepaint.getValue():
 			entries.append(self.gui.f_sm_mattepaint.getCondition())
-
+		q = qshot
 		if entries:
-			return {
-		        'operator': match_how,
-		        'hello': 'shot_solan_vfx',
-		        'conditions': entries
+			result = {
+		        q.CONDITION_GROUP_OPERATOR: self.operator(),
+		        q.CLAUSES: entries
 		    }
-		return []
+			return result
+		return {}
 	get_values = get_filters
 
+	def operator(self):
+		if self.gui.rb_match_any.isChecked():
+			return 'any'
+		return 'all'
+
+	def setOperator(self, operator, blockSignals=False):
+		if operator is None:
+			return
+		self.gui.rb_match_all.blockSignals(blockSignals)
+		self.gui.rb_match_any.blockSignals(blockSignals)
+		if operator==qshot.CONDITION_GROUP_ALL:
+			self.gui.rb_match_all.setChecked(True)
+		if operator==qshot.CONDITION_GROUP_ANY:
+			self.gui.rb_match_any.setChecked(True)
+		self.gui.rb_match_all.blockSignals(True)
+		self.gui.rb_match_any.blockSignals(True)
+
+	def comparision(self):
+		return self.gui.combo_comparison.currentText()
+
+	def setComparision(self, comparision, blockSignals=False):
+		if comparision not in ('is','is not'):
+			raise ValueError('comparsiosos')
+		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):
 		self.__debug('')
 		return len(self.get_filters('has_filters')) > 0
 
+	@qshot.catch_errors
+	def save_settings(self):
+		q = qshot
+		filters = self.get_filters()
+		data = {
+		    'enabled':     True,
+		    'comparision': self.comparision(), # comparision
+		    'operator':    self.operator(), # operator
+		    'clauses':     filters['conditions'] # conditions
+		}
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._settings_name, data)
+		return qsettings, data
 
+	@qshot.catch_errors
+	def apply_settings(self, blockSignals=True):
+		#reload(qshot.scratch)
+		#qshot.scratch.FUNC_1(self)
+		import qshot.qt.qthelpers as qth
+		settings = QtCore.QSettings(*qshot.__id__)\
+			    .value('widgets///'+self._settings_name, {})
+		clauses = dict((x[0], x[2]) for x in settings['clauses'])
+
+		self.setOperator(settings.get('operator'), True)
+		self.setComparision(settings.get('comparision'), True)
+
+		for name, (widget, default) in self.statefulWidgets.items():
+			if name in clauses:
+				qth.setValue(widget, clauses[name], True, True)
+			else:
+				qth.setValue(widget, default, True, True)
+
+		if not blockSignals:
+			#self.onChanged()
+			raise ArithmeticError('wasnt supposed to happen')
 
 class Box_VersionFilters(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
