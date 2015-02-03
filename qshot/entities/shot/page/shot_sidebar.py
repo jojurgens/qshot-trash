@@ -30,6 +30,7 @@ from qshot.gui.taskfilters import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
+import qshot.scratch as sc
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -74,28 +75,26 @@ class SideBar(sidebar.SideBar):
 				code, title = boxes[code]
 				self._add_box(code, title)
 
-		for code, box in self.boxes.items():
-			self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection())
+##		for code, box in self.boxes.items():
+##			self.accordions[code].clear_selection.connect(
+##				lambda b=box: b.clear_selection())
 
 
 	def apply_sidebar_settings(self):
 		super(SideBar, self).apply_sidebar_settings()
-		if 'quickfilters' in self.boxes:
-			quickf = self.boxes['quickfilters']
-			#status = quickf.get_saved_settings().get('status')
-			#if status:
-			"""Set QuickFilters box, AND Task box if any relevant status buttons
-			were previously checked. Note that this should NOT fire a filters changed
-			event that will then call grid.load, as that is done no matter what by
-			EntityPage."""
-			quickf.apply_settings()
+##		if 'quickfilters' in self.boxes:
+##			quickf = self.boxes['quickfilters']
+##			#status = quickf.get_saved_settings().get('status')
+##			#if status:
+##			"""Set QuickFilters box, AND Task box if any relevant status buttons
+##			were previously checked. Note that this should NOT fire a filters changed
+##			event that will then call grid.load, as that is done no matter what by
+##			EntityPage."""
+##			quickf.apply_settings()
 
-		if 'sm_misc' in self.boxes:
-			self.boxes['sm_misc'].apply_settings()
-		if 'sm_shoot_more' in self.boxes:
-			self.boxes['sm_shoot_more'].apply_settings()
-
+		for box in self.boxes.values():
+			if hasattr(box, 'apply_settings'):
+				box.apply_settings()
 		self.set_accordion_clearButton()
 
 
@@ -137,21 +136,29 @@ class SideBar(sidebar.SideBar):
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
 
-		if code=='seqlist':
-			box.signal_box_changed_2015.connect(self._emit_filters_changed)
+		if code!='quickfilters':
+			#print '>>>>>>>>',code,box
+			box.signal_box_changed_2015.connect(
+			    lambda *x: self._emit_filters_changed(*x))
+		self.accordions[code].clear_selection.connect(
+				lambda b=box: b.clear_selection())
+
+		if code=='tasks':
+			box.signal_box_changed_2015.connect(
+			    lambda *x: self.boxes['quickfilters'].clear_selection(blockSignals=True))
 ##		elif code=='tasks':
-##			box.content.taskfilters_changed.connect(self._emit_filters_changed)
+##			box.content.taskfilters_changed.connect(self._emit_filt ers_changed)
 ##		else:
 ##			for box in self.boxes.values():
-##				box.signal_box_changed_2015.connect(
-##					lambda x: self._emit_filters_changed())
+##				box.signal_box_chan ged_2015.connect(
+##					lambda x: self._emit_filte rs_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
 
 
-	def _emit_filters_changed(self, *x):
+	def _emit_filters_changed(self, *x, **xx):
 		self.__debug('')
-		self.sidebar_filters_changed.emit()
 		self.set_accordion_clearButton()
+		self.sidebar_filters_changed.emit()
 
 	def set_accordion_clearButton(self):
 		for code, box in self.boxes.items():
@@ -162,6 +169,7 @@ class SideBar(sidebar.SideBar):
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
 		#self.boxes['tasks'].set_values('shoot', None, status)
+		status = self.boxes['quickfilters'].status
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		if not blockSignals: # why the hell would we don that?
 			shoot_values, clean_values, comp_values = [],[],[]
@@ -186,17 +194,18 @@ class SideBar(sidebar.SideBar):
 			                     ('cleanup',clean_values),  ('comp',comp_values)]:
 				if values:
 					self.boxes['tasks'].set_values(step, None, values)
-			self._emit_filters_changed()
+			self._emit_filters_changed('_change_task_status')
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
+		"""Only used by task_status window"""
 		self.__debug('')
 		self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
 			self.boxes['tasks'].set_values(step, None, status)
 		if not blockSignals:
-			self._emit_filters_changed()
+			self._emit_filters_changed('_change_task_status2')
 
 
 	def has_filters(self):
@@ -362,7 +371,7 @@ class Box_SeqList(sidebar.Box):
 
 		self.button_clear = widgets.FlatHoverButt('Clear', width=45)
 		self.button_clear.setStyleSheet(stylesheet)
-		self.button_clear.clicked[bool].connect(self.clear_selection)
+		self.button_clear.clicked[bool].connect(lambda *x: self.clear_selection())
 
 		buttLay.addWidget(self.button_selectAll)
 		buttLay.addWidget(self.button_clear)
@@ -501,8 +510,6 @@ class Box_FilterRows(sidebar_box2.Box):
 	def apply_settings(self):
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self._settings_name, {})
-		settings = {}
-		print 'fuck settings'
 		for key, (value, operatorButtonChecked) in settings.items():
 			#settings.pop(key)
 			widget = getattr(self, 'f_'+key, None)
@@ -1264,7 +1271,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 			else:
 				label._currentColor = None
 			label.setText()
-		self.signal_box2_changed.emit(object)
+		self.signal_box_changed_2015.emit(object)
 
 
 	def get_filters(self, called_from='?'):
@@ -1296,13 +1303,13 @@ class SolanQuickLinks(sidebar_box2.Box):
 		for l in self.labels.values():
 			l._currentColor = None
 			l.setText()
-		if self.status:
+		if self.status and not blockSignals:
+			self.status = []
 			self.onChanged()
 ##			self.signal_change_task_status.emit([], False)
-			self.status = []
-		if not blockSignals:
-##			self.signal_box2_changed.emit(object)
-			self.onChanged()
+##		if not blockSignals:
+####			self.signal_box2_changed.emit(object)
+##			self.onChanged()
 
 
 	@qshot.catch_errors
