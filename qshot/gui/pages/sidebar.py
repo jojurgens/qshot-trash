@@ -284,6 +284,8 @@ class Box_TaskFilters(Box):
 		self.content = taskfilters.TaskFilters(self, self._entity_type, None,
 		                                       self._projectname)
 		self.mainLayout.addWidget(self.content)
+		self.content.taskfilters_changed.connect(
+		    lambda *x: self.signal_box_changed_2015.emit(*x))
 
 	def has_filters(self):
 		return self.content.has_filters()
@@ -479,6 +481,12 @@ class FilterBox(Box):
 	def load(self, values):
 		self.__debug('')
 		self.listWidget.load(values)
+
+	def clear_selection(self, blockSignals):
+		self.listWidget.blockSignals(blockSignals)
+		self.listWidget.clearSelection()
+		self.listWidget.blockSignals(False)
+		self.set_box_dirty(False)
 
 	def closeEvent(self, event):
 		self.__debug('')
