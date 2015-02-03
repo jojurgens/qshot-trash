@@ -194,16 +194,19 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
-	widget.blockSignals(blockSignals)
-
 	if hasattr(widget, 'setValue') \
 	   and not isinstance(widget, QtGui.QSpinBox):
 		if useSetValueMethod:
 			return widget.setValue(value, blockSignals)
+		else:
+			print 'Warning: Widget %s already has a setValue method' % (str(widget))
+
+	if blockSignals and not isinstance(widget, QtGui.QComboBox):
+		signalsBlocked = widget.signalsBlocked()
+		widget.blockSignals(True)
 
 ##		if setGetHack:
 ##			return widget.setValue(value, blockSignals=blockSignals)
-		print 'Warning: Widget %s already has a setValue method' % (str(widget))
 
 	def to_str(value):
 		if isinstance(value, (int, float, long)):
@@ -238,6 +241,8 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 		#if value is None:
 		#	widget.setDate(None)
 		if not isinstance(value, (dt.date, dt.datetime, QtCore.QDateTime, QtCore.QDate)):
+			if blockSignals:
+				widget.blockSignals(signalsBlocked)
 			raise TypeError('Value must be instance of datetime, QDateTime or QDate')
 
 		# hack this shit for now (qshot sidebar)
@@ -253,13 +258,16 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 
 	else:
 		if blockSignals:
-			widget.blockSignals(False)
+			widget.blockSignals(signalsBlocked)
 		raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1].split("'")[0])
 
-	if blockSignals:
-		widget.blockSignals(False)
+	if blockSignals and not isinstance(widget, QtGui.QComboBox):
+		widget.blockSignals(signalsBlocked)
 
 def setComboValue(widget, value, blockSignals):
+	if blockSignals:
+		signalsBlocked = widget.signalsBlocked()
+		widget.blockSignals(True)
 	if isinstance(value, int):
 		widget.setCurrentIndex(value)
 	else:
@@ -285,6 +293,8 @@ def setComboValue(widget, value, blockSignals):
 			else:
 				widget.insertItem(len(comboItems), value)
 				widget.setCurrentIndex(len(comboItems))
+	if blockSignals:
+		widget.blockSignals(signalsBlocked)
 ##				# given value doesnt exist in combo. Set it in the lineEdit
 ##				# if combo is editable
 ##				if widget.isEditable():
