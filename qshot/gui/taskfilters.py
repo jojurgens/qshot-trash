@@ -314,15 +314,20 @@ class ClearableComboWidget(QtGui.QWidget):
 			but.setFlat(True)
 			layout.addWidget(but)
 
+
 	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
 		combo = QtGui.QComboBox(self)
 		combo.setFocusPolicy(Qt.NoFocus)
+		count = 0
 		if comboValues:
 			if comboValues[0]!='' and firstEmpty:
 				combo.addItem('')
+				count += 1
 			for v in comboValues:
-				combo.addItem(v)
-			height = len(comboValues)*14
+				if v not in (None,''):
+					combo.addItem(v)
+					count += 1
+			height = count * 13
 			if height > 666:
 				height = 666
 			combo.view().setMinimumHeight(height)
