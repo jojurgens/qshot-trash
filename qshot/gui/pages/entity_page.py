@@ -1164,6 +1164,10 @@ class EntityPage(object):
 
 	def _on_sidebar_filters_changed(self):
 		self.__signal('')
+		if self.page_type=='Take' and not self.sidebar.has_filters():
+			# suddenly got this bug 2015-02-03
+			self.clear()
+			return
 		try:
 			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		except:

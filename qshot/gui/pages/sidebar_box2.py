@@ -3,8 +3,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 
 class Box(QtGui.QFrame):
-	signal_box2_changed = QtCore.pyqtSignal(object)
-	signal_box2_is_dirty = QtCore.pyqtSignal(bool) # DEPRECATE
+##	signal_box2_changed = QtCore.pyqtSignal(object)
+##	signal_box2_is_dirty = QtCore.pyqtSignal(bool) # DEPRECATE
+	signal_box_changed_2015 = QtCore.Signal(object)
 
 	def __init__(self, parent=None, what='', values=None, height=None,
 	             show_count=False, lazy=False, **swallow):
@@ -37,6 +38,16 @@ class Box(QtGui.QFrame):
 	def load(self, gui_values):
 		raise Exception('The load method must be implemented on the subclass')
 
+	def onChanged(self, *x):
+##		self.set_dirty()
+##		self.signal_box2_changed.emit(self)
+		self.signal_box_changed_2015.emit(self)
+
+##	def set_dirty(self, state=None): # not called?
+##		if state is None:
+##			filters = self.get_filters('set_dirty')
+##			state = filters != {}
+##		self.signal_box2_is_dirty.emit(state)
 
 	def clear_selection(self, blockSignals=False):
 		#print 'clear_selection', self
@@ -51,26 +62,13 @@ class Box(QtGui.QFrame):
 				widget.setValue(None, blockSignals=True)
 			else:
 				qth.setValue(widget, None, blockSignals=True)
-		self.set_dirty(False)
+##		self.set_dirty(False)
 		if not blockSignals:
-			self.signal_box2_changed.emit(self)
-
-
-	def set_dirty(self, state=None): # not called?
-		if state is None:
-			filters = self.get_filters('set_dirty')
-			state = filters != {}
-		self.signal_box2_is_dirty.emit(state)
-
-
-	def on_changed(self, *x):
-		self.set_dirty()
-		self.signal_box2_changed.emit(self)
+			self.onChanged()
 
 
 	def get_filters(self, called_from='?'):
 		raise Exception('The get_filters method must be implemented on the subclass')
-
 
 	def has_filters(self):
 		raise Exception('The has_filters method must be implemented on the subclass')

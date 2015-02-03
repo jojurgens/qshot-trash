@@ -92,7 +92,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		for name in ('step','layer'):
 			if name in self.boxes:
-				self.boxes[name].listWidget.signal_selection_changed.connect(
+				self.boxes[name].signal_box_changed_2015.connect(
 					self._emit_filters_changed)
 				self.accordions[name].clear_selection.connect(
 					self.boxes[name].listWidget.clearSelection)

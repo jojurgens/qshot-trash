@@ -88,8 +88,8 @@ class SideBar(shot_sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 
-		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
-		                                             self._emit_filters_changed)
+##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
+##		                                             self._emit_filters_changed)
 
 
 	def _addBoxEntry(self, code, label, height, class_, **kwargs):
@@ -121,6 +121,8 @@ class SideBar(shot_sidebar.SideBar):
 		self.boxes[code] = box
 		self.accordions[code] = \
 		    self.accordion_widget.addItem(code, label, box, collapsed)
+
+		box.signal_box_changed_2015.connect(self._emit_filters_changed)
 		self.accordions[code].clear_selection.connect(
 				lambda b=box: b.clear_selection())
 		#if hasattr(box, 'content') and hasattr(box.content, 'clear_selection')

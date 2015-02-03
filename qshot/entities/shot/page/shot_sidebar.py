@@ -113,7 +113,8 @@ class SideBar(sidebar.SideBar):
 
 		if code == 'quickfilters':
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
-			box.signal_change_task_status.connect(self._change_task_status)
+##			box.signal_change_task_status.connect(self._change_task_status)
+			box.signal_box_changed_2015.connect(self._change_task_status)
 		if code == 'seqlist':
 			box = Box_SeqList(self, self.page_type,
 			                  self._projectname,
@@ -129,23 +130,21 @@ class SideBar(sidebar.SideBar):
 			box = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 
 		self.boxes[code] = box
-		acc = self.accordions[code] = self.accordion_widget.addItem(code, title, box, collapsed)
+		acc = self.accordions[code] = \
+		    self.accordion_widget.addItem(code, title, box, collapsed)
 
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
 
 		if code=='seqlist':
-			box.content.entitylist_selection_changed.connect(self._emit_filters_changed)
-		if code=='tasks':
-			box.content.taskfilters_changed.connect(self._emit_filters_changed)
-##		if code in ('seqlist', 'sm_misc', 'sm_vfx'):
-##			box.signal_box2_is_dirty.connect(
-##				lambda state, c=code: acc.setShowClearButton(state, repaint=True))
-
-		if code in ('quickfilters', 'sm_misc', 'sm_shoot_more', 'sm_vfx'):
-			box.signal_box2_changed.connect(
-				lambda x: self._emit_filters_changed())
+			box.signal_box_changed_2015.connect(self._emit_filters_changed)
+##		elif code=='tasks':
+##			box.content.taskfilters_changed.connect(self._emit_filters_changed)
+##		else:
+##			for box in self.boxes.values():
+##				box.signal_box_changed_2015.connect(
+##					lambda x: self._emit_filters_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
 
 
@@ -345,6 +344,7 @@ class Box_SeqList(sidebar.Box):
 		else:
 			self.content = SeqListWidget(self, self._projectname,
 			                             config_page=self.config_page, **self._kwargs)
+			self.content.entitylist_selectionChanged.connect(self.onChanged)
 ##		self.content.signal_box2_is_dirty.connect(lambda x: self.signal_box2_is_dirty.emit(x))
 		self.mainLayout.addWidget(self.content)
 		self.mainLayout.setSpacing(0)
@@ -382,7 +382,7 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		self.content.selectAll()
 		if not blockSignals:
-			self.content.entitylist_selection_changed.emit([])
+			self.onChanged()
 ##		self.signal_box2_is_dirty.emit(True)
 
 	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
@@ -391,7 +391,7 @@ class Box_SeqList(sidebar.Box):
 			whateverArgumentTestThis # breakpoint
 		self.content.clearSelection()
 		if not blockSignals:
-			self.content.entitylist_selection_changed.emit([])
+			self.onChanged()
 ##		self.signal_box2_is_dirty.emit(False)
 
 	def has_filters(self):
@@ -470,7 +470,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		if height > 666:
 			height = 666
 		combo.view().setMinimumHeight(height)
-		combo.currentIndexChanged.connect(lambda *x: self.on_changed())
+		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
 		return combo
 
 
@@ -478,7 +478,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		comboWidget = ClearableComboWidget(
 	        self, label, data, comboWidth=135, operator=operator)
 		comboWidget.currentIndexChanged.connect(
-	        lambda *x: self.on_changed())
+	        lambda *x: self.onChanged())
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+code, comboWidget)
@@ -501,7 +501,8 @@ class Box_FilterRows(sidebar_box2.Box):
 	def apply_settings(self):
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self._settings_name, {})
-		#clerarableCombos = [e[0] for e in self.entries()]
+		settings = {}
+		print 'fuck settings'
 		for key, (value, operatorButtonChecked) in settings.items():
 			#settings.pop(key)
 			widget = getattr(self, 'f_'+key, None)
@@ -590,7 +591,8 @@ class Box_SolanMisc(Box_FilterRows):
 				entries.append([code, 'is_null', None])
 			else:
 				entries.append([code, 'contains', searchText])
-
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
 		if entries:
 			filters = {
 				'operator': 'all',
@@ -616,13 +618,13 @@ class Box_SolanMisc(Box_FilterRows):
 		self.textSearch = qLineEdit.ClearableLineEdit()
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(lambda *x: self.on_changed())
+		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
 			if self.textSearch.text():
-				self.signal_box2_changed.emit(self)
+				self.onChanged()
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
@@ -698,21 +700,21 @@ class Box_SolanVfx(sidebar_box2.Box):
 		# setValueSignalFactoryThingamaboob function for all widget types
 		for name, widget in self.gui.__dict__.items():
 			if isinstance(widget, QtGui.QCheckBox):
-				widget.clicked.connect(lambda *x: self.on_changed())
+				widget.clicked.connect(lambda *x: self.onChanged())
 				self.widgets.append(widget)
 
 			if isinstance(widget, QtGui.QRadioButton):
-				widget.clicked.connect(lambda *x: self.on_changed())
+				widget.clicked.connect(lambda *x: self.onChanged())
 
 		self.gui.f_sm_mattepaint.valueChanged.connect(
-		    lambda *x: self.on_changed())
+		    lambda *x: self.onChanged())
 
 		self.gui.combo_comparison.currentIndexChanged.connect(
-		    lambda *x: self.on_changed())
+		    lambda *x: self.onChanged())
 
 		self.gui.f_sm_vfx.setDelay(0.3)
 		self.gui.f_sm_vfx.textEditedDelayed.connect(
-		    lambda *x: self.on_changed())
+		    lambda *x: self.onChanged())
 
 		self.gui.f_sm_vfx.setPlaceholderText('Vfx Comments')
 		self.gui.f_sm_mattepaint.lineEdit().setPlaceholderText('Matte Paintings')
@@ -799,7 +801,7 @@ class Box_QubeFilters(sidebar.Box):
 
 ##import qshot.qgrid.simpleGrid as simpleGrid
 ##class NewThang(simpleGrid.View):
-##	entitylist_selection_changed = QtCore.Signal()
+##	entitylist_selectionChanged = QtCore.Signal()
 ##
 ##	def fill(self, sequences):
 ##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
@@ -999,7 +1001,7 @@ class QuickFilterButton(QtGui.QPushButton):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
-	signal_change_task_status = QtCore.Signal(list, bool)
+##	signal_change_task_status = QtCore.Signal(list, bool)
 
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
@@ -1104,7 +1106,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 			if self.status_apr_fin.isChecked():
 				self.status.extend(['apr','fin'])
 		if not blockSignals:
-			self.signal_change_task_status.emit(self.status, False)
+			self.onChanged()
+			#self.signal_change_task_status.emit(self.status, False)
 
 
 	def _biild_unit_combo(self):
@@ -1117,7 +1120,9 @@ class SolanQuickLinks(sidebar_box2.Box):
 		self.unitCombo.view().setMinimumHeight(170)
 		self.unitCombo.setMinimumWidth(40)
 		self.unitCombo.setMaximumWidth(40)
-		self.unitCombo.currentIndexChanged.connect(lambda x:self.signal_box2_changed.emit(object))
+		self.unitCombo.currentIndexChanged.connect(
+		    lambda x: self.onChanged())
+##		    lambda x: self.signal_box2_changed.emit(object))
 		return unitLabel, self.unitCombo
 
 
@@ -1217,10 +1222,12 @@ class SolanQuickLinks(sidebar_box2.Box):
 			l._currentColor = None
 			l.setText()
 		if self.status:
-			self.signal_change_task_status.emit([], False)
+			self.onChanged()
+##			self.signal_change_task_status.emit([], False)
 			self.status = []
 		if not blockSignals:
-			self.signal_box2_changed.emit(object)
+##			self.signal_box2_changed.emit(object)
+			self.onChanged()
 
 
 	@qshot.catch_errors

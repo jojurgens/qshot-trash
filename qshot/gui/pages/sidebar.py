@@ -248,8 +248,9 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 class Box(QtGui.QFrame):
-	changed = QtCore.pyqtSignal()
+	#changed = QtCore.pyqtSignal()
 	signal_box_changed_NEW_SIGNAL = QtCore.pyqtSignal()
+	signal_box_changed_2015 = QtCore.pyqtSignal()
 
 	def __init__(self, parent=None, entity_type='', projectname='', what='',
 	             config_page=None, **kwargs):
@@ -270,6 +271,12 @@ class Box(QtGui.QFrame):
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
 
+	def onChanged(self):
+		self.signal_box_changed_2015.emit()
+
+##	def onChanged_LIST(self):
+##		self.signal_box_changed_2015_LIST.emit()
+
 
 class Box_TaskFilters(Box):
 	def build(self):
@@ -289,7 +296,7 @@ class Box_TaskFilters(Box):
 
 
 class EntityListWidget(QtGui.QListWidget):
-	entitylist_selection_changed = QtCore.pyqtSignal(list)
+	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
 
 	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
@@ -345,7 +352,7 @@ class EntityListWidget(QtGui.QListWidget):
 ##			prinxt 'Qt.RightButton', Qt.RightButton
 ##
 ##		super(EntityListWidget, self).selectionChanged(*x)
-##		self.entitylist_selection_changed.emit(self.selectedNames())
+##		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')
@@ -353,7 +360,7 @@ class EntityListWidget(QtGui.QListWidget):
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
 		if not blockSignals:
-			self.entitylist_selection_changed.emit([])
+			self.entitylist_selectionChanged.emit([])
 
 	def mouseMoveEvent(self, event):
 		item_under_mouse = self.itemAt(event.pos())
@@ -366,9 +373,9 @@ class EntityListWidget(QtGui.QListWidget):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
-		self.__debug('emit entitylist_selection_changed')
+		self.__debug('emit entitylist_selectionChanged')
 		super(EntityListWidget, self).mouseReleaseEvent(event)
-		self.entitylist_selection_changed.emit(self.selectedNames())
+		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 	def wheelEvent(self, event):
 		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
@@ -442,7 +449,7 @@ class FilterBox(Box):
 			self.setMaximumHeight(height)
 
 		try:
-			self.listWidget.signal_selection_changed.connect(self.set_box_dirty)
+			self.listWidget.signal_selectionChanged.connect(self.set_box_dirty)
 		except:
 			print 'LALALALALALALALAL'
 
@@ -463,7 +470,7 @@ class FilterBox(Box):
 		self.__debug('2')
 		#self.grid = FAEN_I_HELVETE(self.values)
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
-		self.listWidget.signal_selection_changed.connect(
+		self.listWidget.signal_selectionChanged.connect(
 		    lambda: self.signal_boxfilters_changed.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
@@ -520,7 +527,7 @@ class FilterBox(Box):
 
 class ListWidget(QtGui.QListWidget):
 	"""This class is just total shit"""
-	signal_selection_changed = QtCore.pyqtSignal(str)
+	signal_selectionChanged = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent, what, values, show_count=False):
 		super(ListWidget, self).__init__(parent)
@@ -582,7 +589,7 @@ class ListWidget(QtGui.QListWidget):
 				print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
 			else:
 				self.model().layoutChanged.emit()
-				self.signal_selection_changed.emit(self.what)
+				self.signal_selectionChanged.emit(self.what)
 			return
 		else:
 			if self.BLOCK_YOU_FUCKER:
@@ -619,7 +626,7 @@ class ListWidget(QtGui.QListWidget):
 ##			self.setSelection(selected_indexes[0])
 ##
 ##		#if len(deselected
-		self.signal_selection_changed.emit(self.what)
+		self.signal_selectionChanged.emit(self.what)
 
 	def selectByValue(self, column, values, blockSignals=True):
 		indexes = []
@@ -694,7 +701,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.sidebar = sidebar_class(self,
 			                        config_page=config_page)
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
-			self.sidebar.sidebar_filters_changed.connect(self.on_changed_filters)
+			self.sidebar.sidebar_filters_changed.connect(self.onChanged_filters)
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
@@ -704,7 +711,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
 
-		def on_changed_filters(self, *x):
+		def onChanged_filters(self, *x):
 			print '-'*80
 			filters = self.sidebar.get_filters()
 			print pprint.pformat(filters)
