@@ -876,7 +876,6 @@ class QshotWindow(qtwindow.MainWindow):
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
-			print 'TISSEFANT'
 			self.show_info_popup(**args)
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21

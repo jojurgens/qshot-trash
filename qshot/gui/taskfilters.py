@@ -86,6 +86,17 @@ class TaskFilters(QtGui.QWidget):
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
 			row.status_combo.setValues('', blockSignals=True)
+			row.clearButton.hide()
+		if not blockSignals:
+			self._emit_changed()
+
+
+	def clear(self, blockSignals=True):
+		self.__debug('')
+		for row in self.rows.values():
+			row.artist_combo.set_value('', blockSignals=True)
+			row.status_combo.set_value('', blockSignals=True)
+			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()
 
@@ -190,15 +201,6 @@ class TaskFilters(QtGui.QWidget):
 		return self.get_filters('get_values')
 
 
-	def clear(self, blockSignals=True):
-		self.__debug('')
-		for row in self.rows.values():
-			row.artist_combo.set_value('', blockSignals=True)
-			row.status_combo.set_value('', blockSignals=True)
-		if not blockSignals:
-			self._emit_changed()
-
-
 	def get_steps(self):
 		steps3 = qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
 		return [st.code for st in steps3]
@@ -300,6 +302,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		layout.addWidget(self.combo)
 
 		self.clearButton = SearchShatButt(self)
+		self.clearButton.setText('x')
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
@@ -512,10 +515,8 @@ class TaskFilterRow(QtGui.QWidget):
 	def setClearButtonVisibility(self, *x):
 		self.__debug('')
 		if self.isActive():
-			self.clearButton.setText('x')
 			self.clearButton.show()
 		else:
-			self.clearButton.setText('')
 			self.clearButton.hide()
 
 

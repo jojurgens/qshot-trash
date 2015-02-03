@@ -104,7 +104,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 				schdboard = board.main()
 				schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
-				schdboard.setModal(True)
 				child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 				child_guis['sm_schedule_board'].append(schdboard)
 

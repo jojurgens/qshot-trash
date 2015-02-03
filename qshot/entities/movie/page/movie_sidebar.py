@@ -63,7 +63,7 @@ class SideBar(SideBar):
 				return {
 				    'operator': 'all',
 				    'uid': 'shutup',
-				    'what': 'take_sidebar.SideBar',
+				    'hello': '30e3j30-'+str(self),
 				    'conditions':  clauses}
 			return {}
 

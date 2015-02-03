@@ -136,16 +136,7 @@ class SideBar(sidebar.SideBar):
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
 
-		if code!='quickfilters':
-			#print '>>>>>>>>',code,box
-			box.signal_box_changed_2015.connect(
-			    lambda *x: self._emit_filters_changed(*x))
-		self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection())
 
-		if code=='tasks':
-			box.signal_box_changed_2015.connect(
-			    lambda *x: self.boxes['quickfilters'].clear_selection(blockSignals=True))
 ##		elif code=='tasks':
 ##			box.content.taskfilters_changed.connect(self._emit_filt ers_changed)
 ##		else:
@@ -495,15 +486,19 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	@qshot.catch_errors
 	def save_settings(self):
-		save = {}
+		data = {}
 		for k in [x[0] for x in self.entries()]:
 			widget = getattr(self, 'f_'+k)
 			value = widget.getValue()
-			save[k] = [value, widget.operatorButton.isChecked()]
+			data[k] = [value, widget.operatorButton.isChecked()]
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._settings_name, save)
-		return qsettings, save
+		qsettings.setValue('widgets///'+self._settings_name, data)
+
+		import pprint
+		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
+		                                         pprint.pformat(data)))
+		return qsettings, data
 
 
 	@qshot.catch_errors
@@ -657,14 +652,20 @@ class Box_SolanMisc(Box_FilterRows):
 
 	@qshot.catch_errors
 	def save_settings(self):
-		qsettings, save = super(Box_SolanMisc, self).save_settings()
+		qsettings, data = super(Box_SolanMisc, self).save_settings()
 		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
 		               'textSearch':        [qth.getValue(self.textSearch), None],
 		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
 		for k,v in more_values.items():
 			if v[0]:
-				save[k] = v
-		qsettings.setValue('widgets///'+self._settings_name, save)
+				data[k] = v
+		qsettings.setValue('widgets///'+self._settings_name, data)
+
+
+		import pprint
+		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
+		                                         pprint.pformat(data)))
+		return qsettings, data
 
 
 ##	@qshot.catch_errors
@@ -799,7 +800,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 	def setComparision(self, comparision, blockSignals=False):
 		if comparision not in ('is','is not'):
-			raise ValueError('comparsiosos')
+			raise ValueError("comparision not in ('is','is not')")
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):
@@ -814,10 +815,13 @@ class Box_SolanVfx(sidebar_box2.Box):
 		    'enabled':     True,
 		    'comparision': self.comparision(), # comparision
 		    'operator':    self.operator(), # operator
-		    'clauses':     filters['conditions'] # conditions
+		    'clauses':     filters.get('conditions',[]) # conditions
 		}
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._settings_name, data)
+
+		import pprint
+		self.setToolTip('<pre>%s</pre>' % pprint.pformat(filters))
 		return qsettings, data
 
 	@qshot.catch_errors
@@ -1341,7 +1345,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				butt.blockSignals(True)
 				butt.setChecked(k in statuses)
 				butt.blockSignals(False)
-			self._on_status_buttons_clicked()
+			#self._on_status_buttons_clicked() # you fuckmonkey
 		#settings['date']
 		if 'date' in settings:
 			self.labels[settings['date']].setActive(True)

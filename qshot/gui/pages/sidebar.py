@@ -73,6 +73,7 @@ class SideBar(stateful.StatefulScrollArea):
 		if not CONFIG.BETA_DELAYED_BUILD:
 			self.build_widgets()
 			self.apply_sidebar_settings()
+			self._setupBoxSignals()
 
 
 	def build_widgets(self):
@@ -473,7 +474,7 @@ class FilterBox(Box):
 		#self.grid = FAEN_I_HELVETE(self.values)
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
-		    lambda: self.signal_boxfilters_changed.emit())
+		    lambda: self.signal_box_changed_2015.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
@@ -500,7 +501,7 @@ class FilterBox(Box):
 	def hideEvent(self, event):
 		self.__debug('')
 		if self._built:
-			self.save_settings_on_this()
+			self.save_settings()
 		super(FilterBox, self).hideEvent(event)
 
 
@@ -508,7 +509,7 @@ class FilterBox(Box):
 		self.__debug('')
 		super(FilterBox, self).destroy()
 
-	def save_settings_on_this(self):
+	def save_settings(self):
 		self.__debug('')
 		import time
 		tm = time.time()
@@ -518,13 +519,12 @@ class FilterBox(Box):
 					               {'selected': slected})
 		print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
 
-
 	def get_saved_settings(self):
 		self.__debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
 
-	def apply_settings_on_this(self):
+	def apply_settings(self):
 		self.__debug('')
 		qsettings = self.get_saved_settings()
 		slected = qsettings.get('selected')

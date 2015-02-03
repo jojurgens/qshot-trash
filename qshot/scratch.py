@@ -3,6 +3,33 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
+
+def setValueBlocked(widget, func, *args):
+	widget.blockSignals(True)
+	func(*args)
+	widget.blockSignals(False)
+
+
+def FUNC_1(self): # not in use
+	import qshot.qt.qthelpers_FUCK_NO as qth
+	settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///'+self._settings_name, {})
+	clauses = dict((x[0], x[2]) for x in settings['clauses'])
+
+	self.setOperator(settings.get('operator'), True)
+	self.setComparision(settings.get('comparision'), True)
+
+	for name, (widget, default) in self.statefulWidgets.items():
+		if name in clauses:
+			qth.setValue(widget, clauses[name], True, True)
+		else:
+			qth.setValue(widget, default, True, True)
+
+	self.onChanged()
+
+
+
+
 def move_to_server(menu):
 	pass
 

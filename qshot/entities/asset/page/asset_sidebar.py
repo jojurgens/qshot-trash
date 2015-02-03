@@ -212,7 +212,7 @@ class Box_FilterColumn(sidebar.Box):
 			self.all_shit.append((lay, cb, spacer, label))
 
 			cb.setText(entry['value'] or '')
-			cb.clicked[bool].connect(self.changed)
+			cb.clicked[bool].connect(lambda *x: self.onChanged(*x))
 
 			self.checkboxes[entry['value']] = cb
 

@@ -41,7 +41,7 @@ class Box(QtGui.QFrame):
 	def onChanged(self, *x):
 ##		self.set_dirty()
 ##		self.signal_box2_changed.emit(self)
-		self.signal_box_changed_2015.emit(self)
+		self.signal_box_changed_2015.emit('abcde')
 
 ##	def set_dirty(self, state=None): # not called?
 ##		if state is None:
