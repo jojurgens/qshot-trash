@@ -192,12 +192,15 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 
 
 
-def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='strict'):
+def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
 	widget.blockSignals(blockSignals)
 
 	if hasattr(widget, 'setValue') \
 	   and not isinstance(widget, QtGui.QSpinBox):
+		if useSetValueMethod:
+			return widget.setValue(value, blockSignals)
+
 ##		if setGetHack:
 ##			return widget.setValue(value, blockSignals=blockSignals)
 		print 'Warning: Widget %s already has a setValue method' % (str(widget))
