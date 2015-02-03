@@ -318,3 +318,11 @@ if __name__=='__main__':
 ####	print qshot.LoggedInUser.user
 
 DEBUG = {}
+
+# CONSTANTS
+CONDITION_GROUP = 'conditions'
+CONDITION_GROUP_OPERATOR = 'operator'
+CONDITION_GROUP_COMPARISION = 'comparision'
+CONDITION_GROUP_ALL = 'all'
+CONDITION_GROUP_ANY = 'any'
+CLAUSES = 'conditions'
