@@ -96,6 +96,9 @@ class SideBar(stateful.StatefulScrollArea):
 			if self.CALLBACK_WHEN_BUILT:
 				self.CALLBACK_WHEN_BUILT()
 
+	def _setupBoxSignals(self):
+		print '_setupBoxSignals NOT IMPLEMENTED'
+
 
 	def _setup_custom_search_widgets(self):
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Filter')
@@ -209,9 +212,29 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug('_set_box_height end')
 
 
+	def set_accordion_clearButton(self):
+		for code, box in self.boxes.items():
+			state = box.has_filters() # use dirty
+			self.accordions[code].setShowClearButton(state, repaint=True)
+
+
 	def apply_sidebar_settings(self):
-		# Saved search field text (if any) is applied by EntityPage._build_sidebar()
-		pass
+		#super(SideBar, self).apply_sidebar_settings()
+##		if 'quickfilters' in self.boxes:
+##			quickf = self.boxes['quickfilters']
+##			#status = quickf.get_saved_settings().get('status')
+##			#if status:
+##			"""Set QuickFilters box, AND Task box if any relevant status buttons
+##			were previously checked. Note that this should NOT fire a filters changed
+##			event that will then call grid.load, as that is done no matter what by
+##			EntityPage."""
+##			quickf.apply_settings()
+
+		for box in self.boxes.values():
+			if hasattr(box, 'apply_settings'):
+				box.apply_settings()
+		self.set_accordion_clearButton()
+
 
 	@qshot.catch_errors
 	def save_settings(self):

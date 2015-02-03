@@ -1164,8 +1164,10 @@ class EntityPage(object):
 
 	def _on_sidebar_filters_changed(self):
 		self.__signal('')
-		if self.page_type=='Take' and not self.sidebar.has_filters():
+		if self.page_type in ('Take','Version','Movie')\
+		   and not self.sidebar.has_filters():
 			# suddenly got this bug 2015-02-03
+			self.__debug('no filters - clear grid')
 			self.clear()
 			return
 		try:

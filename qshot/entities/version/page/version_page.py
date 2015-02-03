@@ -54,7 +54,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if len(seqs) < 15:
 			box.select_all(blockSignals=True)
 			self.load(_caller='_auto_load')
-		elif seqs:
+		elif box.content.selectedItems():
 			# remember EntityList selection hack 38k39x
 			if not hasattr(box.content, '_shit_has_been_selected_hack'):
 				box.content.select_items([seqs[0]['code']])

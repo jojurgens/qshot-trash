@@ -84,9 +84,9 @@ class SideBar(shot_sidebar.SideBar):
 				box = class_(**config)
 				self._addBoxWidget(config['code'], config['label'], box)
 
-		for code, box in self.boxes.items():
-			self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection())
+##		for code, box in self.boxes.items():
+##			self.accordions[code].clear_selection.connect(
+##				lambda b=box: b.clear_selection())
 
 ##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
 ##		                                             self._emit_filters_changed)
@@ -121,10 +121,11 @@ class SideBar(shot_sidebar.SideBar):
 		self.boxes[code] = box
 		self.accordions[code] = \
 		    self.accordion_widget.addItem(code, label, box, collapsed)
-
-		box.signal_box_changed_2015.connect(self._emit_filters_changed)
+		print '>>>>>>>>',code,box
+		box.signal_box_changed_2015.connect(
+		    lambda *x: self._emit_filters_changed(*x))
 		self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection())
+				lambda b=box: b.clear_selection(False))
 		#if hasattr(box, 'content') and hasattr(box.content, 'clear_selection')
 
 
@@ -168,7 +169,7 @@ class SideBar(shot_sidebar.SideBar):
 				return {
 				    'operator': 'all',
 				    'uid': 'shutup',
-				    'what': 'take_sidebar.SideBar',
+				    'hello': '2fo2-'+str(self),
 				    'conditions':  clauses}
 			return {}
 
@@ -214,11 +215,11 @@ class SideBar(shot_sidebar.SideBar):
 
 		return filters
 
-	def apply_sidebar_settings(self):
-		super(SideBar, self).apply_sidebar_settings()
-		print 'no settings haha'
-		for name in ('shoot', 'camera'):
-			self.boxes[name].apply_settings()
+##	def apply_sidebar_settings(self):
+##		super(SideBar, self).apply_sidebar_settings()
+##		print 'no settings haha'
+##		for name in ('shoot', 'camera'):
+##			self.boxes[name].apply_settings()
 
 
 class Box_Status(sidebar.FilterBox):

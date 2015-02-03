@@ -47,11 +47,11 @@ class SideBar(SideBar):
 		                                  statuses, 90)
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
-		for name in ('step','status'):#, 'status'):
-			self.boxes[name].listWidget.signal_selection_changed.connect(
-			    self._emit_filters_changed)
-			self.accordions[name].clear_selection.connect(
-			    self.boxes[name].listWidget.clearSelection)
+##		for name in ('step','status'):#, 'status'):
+##			self.boxes[name].listWidget.signal_selection_changed.connect(
+##			    self._emit_filters_changed)
+##			self.accordions[name].clear_selection.connect(
+##			    self.boxes[name].listWidget.clearSelection)
 
 
 	def get_filters(self, called_from='?'):

@@ -36,6 +36,9 @@ class Page(Page):
 	def get_info(self):
 		return ''
 
+	def _initial_load(self):
+		pass
+
 
 ##	def _initial_load(self):
 ##		self.__debug('')

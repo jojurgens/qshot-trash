@@ -98,11 +98,11 @@ class SideBar(shot_sidebar.SideBar):
 					self.boxes[name].listWidget.clearSelection)
 
 
-		for name in ('seqlist', 'tasks'):
-			accordions[name].clear_selection.connect(
-		            lambda: boxes[name].content.clear_selection())
-		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
-		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+##		for name in ('seqlist', 'tasks'):
+##			accordions[name].clear_selection.connect(
+##		            lambda: boxes[name].content.clear_selection())
+##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
+##		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
 
 		#super(SideBar, self).add_items(seqlist_height=200)
 

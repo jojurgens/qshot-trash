@@ -80,22 +80,22 @@ class SideBar(sidebar.SideBar):
 ##				lambda b=box: b.clear_selection())
 
 
-	def apply_sidebar_settings(self):
-		super(SideBar, self).apply_sidebar_settings()
-##		if 'quickfilters' in self.boxes:
-##			quickf = self.boxes['quickfilters']
-##			#status = quickf.get_saved_settings().get('status')
-##			#if status:
-##			"""Set QuickFilters box, AND Task box if any relevant status buttons
-##			were previously checked. Note that this should NOT fire a filters changed
-##			event that will then call grid.load, as that is done no matter what by
-##			EntityPage."""
-##			quickf.apply_settings()
-
-		for box in self.boxes.values():
-			if hasattr(box, 'apply_settings'):
-				box.apply_settings()
-		self.set_accordion_clearButton()
+##	def apply_sidebar_settings(self):
+##		super(SideBar, self).apply_sidebar_settings()
+####		if 'quickfilters' in self.boxes:
+####			quickf = self.boxes['quickfilters']
+####			#status = quickf.get_saved_settings().get('status')
+####			#if status:
+####			"""Set QuickFilters box, AND Task box if any relevant status buttons
+####			were previously checked. Note that this should NOT fire a filters changed
+####			event that will then call grid.load, as that is done no matter what by
+####			EntityPage."""
+####			quickf.apply_settings()
+##
+##		for box in self.boxes.values():
+##			if hasattr(box, 'apply_settings'):
+##				box.apply_settings()
+##		self.set_accordion_clearButton()
 
 
 	def _add_box(self, code, title):
@@ -145,16 +145,23 @@ class SideBar(sidebar.SideBar):
 ##					lambda x: self._emit_filte rs_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
 
+	def _setupBoxSignals(self):
+		for code, box in self.boxes.items():
+			if code!='quickfilters':
+				#print '>>>>>>>>',code,box
+				box.signal_box_changed_2015.connect(
+					lambda *x: self._emit_filters_changed(*x))
+			self.accordions[code].clear_selection.connect(
+				    lambda b=box: b.clear_selection(False))
+
+		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
+			self.boxes['tasks'].signal_box_changed_2015.connect(
+			    lambda *x: self.boxes['quickfilters'].clear_selection(blockSignals=True))
 
 	def _emit_filters_changed(self, *x, **xx):
 		self.__debug('')
 		self.set_accordion_clearButton()
 		self.sidebar_filters_changed.emit()
-
-	def set_accordion_clearButton(self):
-		for code, box in self.boxes.items():
-			state = box.has_filters() # use dirty
-			self.accordions[code].setShowClearButton(state, repaint=True)
 
 
 	def _change_task_status(self, status, blockSignals=False):
