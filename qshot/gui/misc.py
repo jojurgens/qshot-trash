@@ -607,7 +607,11 @@ class ConfigMenu(QtGui.QMenu):
 		return self.parent
 
 def report_bug(self, window):
+	import database_config
 	import qshot.apps.bug_report.bug_report as bug_report
+	if database_config.mysql_hostname == 'localhost':
+		Path(qshot.apps.bug_report.bug_report.__file__).startfile()
+		return
 	self.report_window = bug_report.MainWindow(window, window)
 	windowPos = window.pos()
 	self.report_window.move(windowPos.x()+(window.width()-300),
