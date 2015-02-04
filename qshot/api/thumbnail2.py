@@ -137,18 +137,14 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			#from qshot.sql.model import Assetfile
 			#record = Assetfile.find(Assetfile.id==ent['id'])
 
-		source_origin = Path(thumb_db.get('thumbnail_origin',
-		                                         thumb_db.get('thumbnail_origin',
-		                                                             thumb_db.get('source'))))
-		source_path   = Path(thumb_db.get('thumb_db',
-		                                         thumb_db.get('thumb_db',
-		                                                             thumb_db.get('thumbnail_path'))))
+		source_origin = Path(thumb_db['thumbnail_origin'])
+		source_path   = Path(thumb_db['thumbnail_source'])
 
 		if fit:
 			source = source_path
 		else:
-			if '%' in source_origin and 'thumb_dbframe' in thumb_db:
-				source_origin = Path(source_origin % (thumb_db['thumb_dbframe'],
+			if '%' in source_origin and 'thumbnail_sourceframe' in thumb_db:
+				source_origin = Path(source_origin % (thumb_db['thumbnail_sourceframe'],
 				                                      thumb_db['ext']))
 			if source_origin.exists():
 				source = source_origin
@@ -159,7 +155,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		if not fit:
 			if 'thumbnail_fit' in thumb_db:
-				fit = thumbnail['thumbnail_fit']
+				fit = thumb_db['thumbnail_fit']
 			else:
 				fit = ('','square')[entity_type in ('Asset','User')]# move to config
 				if entity_type=='Project':
@@ -170,13 +166,14 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		#reload(qthumb)
 
 		from qshot.api.thumbnail import create
-		create(None,
-		       entity_type = entity_type,
-		       entity_id = ent['id'],
-		       source = source,
-		       fit = fit,
-		       rotate = rotate,
-		       thumbnail_data = thumbnail)
+		thumbnail_data = create(None,
+		                        entity_type = entity_type,
+		                        entity_id = ent['id'],
+		                        source = source,
+		                        fit = fit,
+		                        rotate = rotate,
+		                        thumbnail_data = thumb_db)
+		return thumbnail_data
 ##		except OSError as err:
 ##			prinxt err
 
