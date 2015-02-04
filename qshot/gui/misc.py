@@ -14,20 +14,6 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
-def audioPrompt(self):
-	text, ok = QtGui.QInputDialog.getText(self, 'Audio Offset',
-	                                      'Enter number of frames:')
-	if ok:
-		self.config_global['playback']['audio_offset'] = int(text)
-
-
-def handlesPrompt(self):
-	text, ok = QtGui.QInputDialog.getText(self, 'Handles Length',
-	                                      'Enter number of frames:')
-	if ok:
-		playback = self.config_global['playback']\
-				['handle_length'][self.config_page['projectname']]
-		playback['default'] = (int(text),int(text))
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
