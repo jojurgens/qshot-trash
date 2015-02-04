@@ -37,11 +37,6 @@ class Ui_Form(object):
 		self.message.setObjectName(_fromUtf8("message"))
 
 		self.verticalLayout_2.addWidget(self.message)
-		self.textEdit = QtGui.QTextEdit(Form)
-		self.textEdit.setCursorWidth(0)
-		self.textEdit.setObjectName(_fromUtf8("textEdit"))
-
-		self.verticalLayout_2.addWidget(self.textEdit)
 		self.message2 = QtGui.QLabel(Form)
 		font = QtGui.QFont()
 		font.setPointSize(10)
@@ -54,6 +49,10 @@ class Ui_Form(object):
 		self.verticalLayout_2.addWidget(self.message2)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_2)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
+		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
+		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
+
+		self.verticalLayout.addWidget(self.plainTextEdit)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 

@@ -53,13 +53,6 @@
         </widget>
        </item>
        <item>
-        <widget class="QTextEdit" name="textEdit">
-         <property name="cursorWidth">
-          <number>0</number>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QLabel" name="message2">
          <property name="font">
           <font>
@@ -83,6 +76,9 @@
       </layout>
      </item>
     </layout>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="plainTextEdit"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
