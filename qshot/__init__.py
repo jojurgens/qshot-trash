@@ -85,13 +85,14 @@ class DatabaseError(BaseException):
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		if 'qshot-2dev' in __file__:
 			res = func(*args, **kw)
 		else:
 			try:
 				res = func(*args, **kw)
 			except Exception as err:
 				print 'CAUGHT ERROR: '+repr(err)
+				return
 		return res
 	return wrapper
 

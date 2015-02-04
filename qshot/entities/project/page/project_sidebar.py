@@ -133,7 +133,7 @@ class SideBar(sidebar.SideBar):
 			box = self.boxes[name]
 			accordion = self.accordions[name]
 			accordion.clear_selection.connect(box.listWidget.clearSelection)
-			box.listWidget.signal_selection_changed.connect(self._emit_filters_changed)
+			box.signal_box_changed_2015.connect(self._emit_filters_changed)
 
 
 	def _emit_filters_changed(self):

@@ -142,7 +142,7 @@ class ExplorerWidget(QtGui.QWidget):
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
 	sig_open_file = QtCore.Signal(str)
-	signal_selection_changed = QtCore.Signal(list)
+##	signal_selection_changed = QtCore.Signal(list)
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent=None,

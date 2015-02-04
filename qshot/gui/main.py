@@ -17,6 +17,7 @@ NotesDemo
     QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
 
 """
+print 'come on, you fuck'
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
@@ -359,7 +360,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if self._shown:
 			# avoid multiple calls during startup
 			return
-		# stylesheet error
+		# stylesheet errora
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 		self.showNormal()

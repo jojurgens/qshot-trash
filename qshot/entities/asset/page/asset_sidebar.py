@@ -72,20 +72,16 @@ class SideBar(sidebar.SideBar):
 ##		self.box_taskfilters.content.taskfilters_changed.connect(
 ##		    lambda: self._emit_signal(self.sidebar_filters_changed))
 
-		for box in self.boxes.values():
-##			self.boxes['asset_type'].changed.connect(
+##		for box in self.boxes.values():
+####			self.boxes['asset_type'].changed.connect(
+####			    lambda: self.sidebar_filters_changed.emit())
+##			self.boxes['asset_subtype'].signal_box_changed_2015.connect(
 ##			    lambda: self.sidebar_filters_changed.emit())
-			self.boxes['asset_subtype'].changed.connect(
-			    lambda: self.sidebar_filters_changed.emit())
-			self.boxes['taskfilters'].content.taskfilters_changed.connect(
-			    lambda: self.sidebar_filters_changed.emit())
+##			self.boxes['taskfilters'].signal_box_changed_2015.connect(
+##			    lambda: self.sidebar_filters_changed.emit())
 
-		def pung(*x):
-			selected_types = self.boxes['asset_type'].get_values()
-			self.boxes['asset_subtype'].load(selected_types)
-			self.sidebar_filters_changed.emit()
 
-		self.boxes['asset_type'].changed.connect(pung)
+##		self.boxes['asset_type'].changed.connect(pung)
 
 		self.f_with_thumbnails = QtGui.QCheckBox('Only Assets with Thumbnails')
 		self.f_with_paths = QtGui.QCheckBox('Only Assets with Path')
@@ -93,6 +89,22 @@ class SideBar(sidebar.SideBar):
 		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
 			layout.insertWidget(i+3, cb)
 			cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
+
+
+	def _setupBoxSignals(self):
+		super(SideBar, self)._setupBoxSignals()
+
+		def pung(*x):
+			selected_types = self.boxes['asset_type'].get_values()
+			self.boxes['asset_subtype'].load(selected_types)
+			self.sidebar_filters_changed.emit()
+		self.boxes['asset_type'].signal_box_changed_2015.connect(pung)
+
+##		for code, box in self.boxes.items():
+##			box.signal_box_changed_2015.connect(
+##					lambda *x: self._emit_filters_changed(*x))
+##			self.accordions[code].clear_selection.connect(
+##				    lambda b=box: b.clear_selection(False))
 
 
 
@@ -233,6 +245,9 @@ class Box_FilterColumn(sidebar.Box):
 			if checkbox.isChecked():
 				checked.append(key)
 		return checked
+
+	def has_filters(self):
+		return self.get_values() != []
 
 
 def demo(sidebar_class):

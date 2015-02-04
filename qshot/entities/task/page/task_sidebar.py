@@ -198,6 +198,9 @@ class SideBar(sidebar.SideBar):
 			BOX.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
 
 
+	def _setupBoxSignals(self):
+		pass
+
 	def _add_checkBoxes(self):
 		self.__debug2('')
 		def set_debug_printing(state):

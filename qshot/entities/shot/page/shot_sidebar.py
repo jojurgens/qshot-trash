@@ -150,9 +150,9 @@ class SideBar(sidebar.SideBar):
 			if code!='quickfilters':
 				#print '>>>>>>>>',code,box
 				box.signal_box_changed_2015.connect(
-					lambda *x: self._emit_filters_changed(*x))
-			self.accordions[code].clear_selection.connect(
-				    lambda b=box: b.clear_selection(False))
+				    lambda *x: self._emit_filters_changed(*x))
+				self.accordions[code].clear_selection.connect(
+					    lambda b=box: b.clear_selection(False))
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			self.boxes['tasks'].signal_box_changed_2015.connect(
@@ -193,6 +193,7 @@ class SideBar(sidebar.SideBar):
 				if values:
 					self.boxes['tasks'].set_values(step, None, values)
 			self._emit_filters_changed('_change_task_status')
+
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21

@@ -97,7 +97,14 @@ class SideBar(stateful.StatefulScrollArea):
 				self.CALLBACK_WHEN_BUILT()
 
 	def _setupBoxSignals(self):
-		print '_setupBoxSignals NOT IMPLEMENTED'
+		for code, box in self.boxes.items():
+			box.signal_box_changed_2015.connect(
+					lambda *x: self._emit_filters_changed(*x))
+			if code in self.accordions:
+				self.accordions[code].clear_selection.connect(
+				    lambda b=box: b.clear_selection(False))
+			else:
+				print 'Missing accordion:',code
 
 
 	def _setup_custom_search_widgets(self):
@@ -211,13 +218,13 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self.__debug('_set_box_height end')
 
-
+	@qshot.catch_errors
 	def set_accordion_clearButton(self):
 		for code, box in self.boxes.items():
 			state = box.has_filters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
-
+	@qshot.catch_errors
 	def apply_sidebar_settings(self):
 		#super(SideBar, self).apply_sidebar_settings()
 ##		if 'quickfilters' in self.boxes:
@@ -295,7 +302,7 @@ class Box(QtGui.QFrame):
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
 
-	def onChanged(self):
+	def onChanged(self, *x):
 		self.signal_box_changed_2015.emit()
 
 ##	def onChanged_LIST(self):
