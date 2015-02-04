@@ -1277,7 +1277,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
-		#self._add_test_db_warning()
+		self._add_test_db_warning()
 
 		if MP3_PLAYER:
 			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
@@ -1510,18 +1510,32 @@ class Header(qshot_ui.Ui_MainWindow):
 		import database_config
 		warning = ' '
 
-		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+		path = __file__.replace('\\','/')
+		dev = ''
+		if 'qshot/qshot/' in path:
+			pass
+		elif 'qshot/qshot-dev/' in path:
+			pass
+		else:
+			dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
 
-		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()+' '+qshot.__version__
+		if dev:
+			warning = '%s %s' % (qshot.__version__, dev)
+		if database_config.mysql_test_database:
+			warning += '\nUsing test database'
+
+		if database_config.mysql_test_database:
 			if database_config.mysql_test_database:
-				warning += '\nUsing test database'
-		elif database_config.mysql_test_database:
-				warning += 'Using test database'
-		if warning:
-			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-			                                   'font-weight:bold; text-align:right')
+				self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+				                                   'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(warning)
+		elif dev:
+			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+			self.test_db_warning.setText(warning)
+
+		if dev or database_config.mysql_test_database:
+			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment())
+
 
 
 	def _add_projectMenu(self):
