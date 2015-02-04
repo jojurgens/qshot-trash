@@ -1277,7 +1277,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
-		self._add_test_db_warning()
+		#self._add_test_db_warning()
 
 		if MP3_PLAYER:
 			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
@@ -1470,7 +1470,6 @@ class Header(qshot_ui.Ui_MainWindow):
 			if qshot.qt.PYSIDE:
 				self.window_closeButton.clicked[bool].connect(self._parent.close)
 
-
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
 			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
@@ -1478,14 +1477,15 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton = QtGui.QPushButton()
 			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
 			helpButton.setFlat(True)
-			helpButton.resize(30, 16)
+			#helpButton.resize(30, 16)
+			#helpButton.setText('Help')
+			#helpButton.setStyleSheet('color:rgb(100,100,100)')
 			if CONFIG.IS_DEV:
 				self.horizontalLayout_3.insertWidget(3, helpButton)
 			else:
 				self.horizontalLayout_3.insertWidget(1, helpButton)
 
 			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
-
 		else:
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
@@ -1494,6 +1494,16 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
+
+
+		bugButton = QtGui.QPushButton()
+		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
+		bugButton.setFlat(True)
+		bugButton.resize(30, 36)
+		bugButton.setText('Report Bug')
+		bugButton.setStyleSheet('color:rgb(100,100,100)')
+		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
+		self.horizontalLayout_3.insertWidget(1, bugButton)
 
 
 	def _add_test_db_warning(self):

@@ -600,20 +600,21 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: self.resize_window(1680,1050))
 
-		qth.makeAction(self,
-	                   'Report Bug',
-	                   self.report_bug,
-	                   qicons.firebug.getQIcon())
-
-	def report_bug(self):
-		import qshot.apps.bug_report.bug_report as bug_report
-		self.report_window = bug_report.MainWindow(None, self.owner)
-		self.report_window.show()
-		self.report_window.signal_saved_report.connect(
-		    lambda note_id: on_saved_bug_report(self.owner, note_id))
+		qth.makeAction(self, 'Report Bug',
+	                   lambda *x: report_bug(self, self.owner), qicons.firebug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent
+
+def report_bug(self, window):
+	import qshot.apps.bug_report.bug_report as bug_report
+	self.report_window = bug_report.MainWindow(window, window)
+	windowPos = window.pos()
+	self.report_window.move(windowPos.x()+(window.width()-300),
+	                        windowPos.y() + 100)
+	self.report_window.show()
+	self.report_window.signal_saved_report.connect(
+        lambda note_id: on_saved_bug_report(window, note_id))
 
 def export_solan_shotlist():
 	import qshot.projects.solan2.export_breakdown_shotlist as ex

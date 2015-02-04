@@ -16,6 +16,7 @@ from qshot.qt import QtCore, QtGui, set_windows_app_id
 #import qlib.mail
 #from qshot import LoggedInUser
 import qshot.qt.window
+import qshot.icons2 as qicons
 import qshot
 #import qshot.api.note as api_note
 import qshot.apps.bug_report.ui.bug_report_ui as bug_report_ui
@@ -47,6 +48,7 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.send_mail_thread = None
 		self.built = False
 		self.popup = None
+		self.setWindowIcon(qicons.icons.firebug_16.getQIcon())
 		self.raise_()
 
 
