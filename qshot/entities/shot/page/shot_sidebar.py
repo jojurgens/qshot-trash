@@ -148,15 +148,16 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
 			if code!='quickfilters':
-				#print '>>>>>>>>',code,box
+				print '>>>>>>>>',code,box
 				box.signal_box_changed_2015.connect(
 				    lambda *x: self._emit_filters_changed(*x))
-				self.accordions[code].clear_selection.connect(
-					    lambda b=box: b.clear_selection(False))
+			self.accordions[code].clear_selection.connect(
+		            lambda b=box: b.clear_selection(False))
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
-			self.boxes['tasks'].signal_box_changed_2015.connect(
-			    lambda *x: self.boxes['quickfilters'].clear_selection(blockSignals=True))
+			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \
+			    self.boxes['quickfilters'].clear_selection(blockSignals=True,
+			                                               clearDateFilters=False))
 
 	def _emit_filters_changed(self, *x, **xx):
 		self.__debug('')
@@ -1304,24 +1305,23 @@ class SolanQuickLinks(sidebar_box2.Box):
 		return any([b.isChecked() for b in self.status_buttons.values()])
 
 
-	def clear_selection(self, blockSignals=False):
-		self.date_filter = None
+	def clear_selection(self, blockSignals=False, clearDateFilters=True):
 		for k, butt in self.status_buttons.items():
 			butt.blockSignals(True)
 			butt.setChecked(False)
 			butt.blockSignals(False)
+		self.status = []
 
 		qth.setValue(self.unitCombo, '', True)
-		for l in self.labels.values():
-			l._currentColor = None
-			l.setText()
-		if self.status and not blockSignals:
-			self.status = []
+
+		if clearDateFilters:
+			self.date_filter = None
+			for l in self.labels.values():
+				l._currentColor = None
+				l.setText()
+
+		if not blockSignals:
 			self.onChanged()
-##			self.signal_change_task_status.emit([], False)
-##		if not blockSignals:
-####			self.signal_box2_changed.emit(object)
-##			self.onChanged()
 
 
 	@qshot.catch_errors

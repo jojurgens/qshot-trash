@@ -101,7 +101,9 @@ class SideBar(sidebar.SideBar):
 						k = 'project'
 					if k=='status2':
 						k = 'status'
-					box.select_rows(saved_gui_values[k])
+					#if k == 'step_shot':
+					#print '#x', k, saved_gui_values[k]
+					box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
 					if saved_gui_values[k]:
 						self.showAccordionClearButton(k, True)
 

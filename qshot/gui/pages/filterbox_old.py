@@ -186,7 +186,7 @@ class FilterBoxOLD(QtGui.QFrame):
 		self.set_box_dirty(None, None, [])
 
 
-	def select_rows(self, ids):
+	def select_rows(self, ids, shitfuckbangbanana='debug'):
 		self.__debug('maintain selection: %s' % ids)
 
 		indexes = []
@@ -210,6 +210,10 @@ class FilterBoxOLD(QtGui.QFrame):
 			if id in ids:
 				select_indexes.append(index)
 
+		#if shitfuckbangbanana=='step_shot':
+			#print '@sdsd', select_indexes
+		#else:
+			#return
 		view.selectRows(select_indexes, blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
 
 

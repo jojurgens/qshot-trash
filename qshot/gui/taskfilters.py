@@ -242,6 +242,7 @@ class SearchShatButt(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(SearchShatButt, self).__init__(parent)
 		self.setMouseTracking(True)
+		self.setText('x')
 
 	def enterEvent(self, event):
 		self.setStyleSheet('color:orange')
@@ -301,9 +302,10 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.combo.WIDTH = comboWidth
 		layout.addWidget(self.combo)
 
-		self.clearButton = SearchShatButt(self)
-		self.clearButton.setText('x')
-		self.clearButton.hide()
+		self.clearButton = QtGui.QPushButton(self)
+		self.clearButton_ID = id(self.clearButton)
+		self.clearButton.setText('xXx')
+		#self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
@@ -314,7 +316,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		for but in (self.clearButton, self.operatorButton):
 			but.setFixedSize(15, 20)
-			but.setFlat(True)
+			but.setFlat(False)
 			layout.addWidget(but)
 
 
@@ -385,15 +387,11 @@ class ClearableComboWidget(QtGui.QWidget):
 				self.combo.WIDTH = self.combo.width()
 			self.combo.setMinimumWidth(self.combo.WIDTH-17)
 			self.combo.setMaximumWidth(self.combo.WIDTH-17)
-			self.clearButton.setText('x')
-			#self.clearButtonPlaceholder.hide()
 			self.clearButton.show()
 		else:
-			self.clearButton.setText('')
-			#self.clearButtonPlaceholder.show()
-			self.clearButton.hide()
 			self.combo.setMinimumWidth(self.combo.WIDTH)
 			self.combo.setMaximumWidth(self.combo.WIDTH)
+			self.clearButton.hide()
 
 	def enterEvent(self, event):
 		self.operatorButton.setShit(True)
