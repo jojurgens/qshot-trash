@@ -519,9 +519,9 @@ class SelectionMenu(QtGui.QMenu):
 		self.addSeparator()
 		makeAction(self, 'Select All', self.selectAll)
 		makeAction(self, 'Select Opposite', self.selectOpposite)
-		self.addSeparator()
-		makeAction(self, 'Save Selection')
-		makeAction(self, 'Restore Selection')
+##		self.addSeparator()
+##		makeAction(self, 'Save Selection')
+##		makeAction(self, 'Restore Selection')
 ##
 ##		men = QtGui.QMenu(self)
 ##		men.setTitle('Saved Selections...')

@@ -619,6 +619,7 @@ def restart_command(menu):
 	menu.owner.config_global.save()
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
+	qshot._update_session_info('result','restart')
 	sys.exit(0)
 
 def restart(window):
@@ -628,6 +629,7 @@ def restart(window):
 		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
+	qshot._update_session_info('result','restart')
 	sys.exit(0)
 
 def setup_restart_button(pyfile):
@@ -640,7 +642,8 @@ def setup_restart_button(pyfile):
 	def command(*x):
 		import os, sys, time
 		os.startfile(pyfile)
-		sys.exit()
+		qshot._update_session_info('result','restart')
+		sys.exit(0)
 	button.clicked[bool].connect(command)
 	return button
 
@@ -845,7 +848,7 @@ def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 
 
 def show_about_qshot(parent):
-	message = qshot.get_environment()
+	message = qshot.get_environment()['text']
 	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
 	message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = Message(parent, 'Environment', message)

@@ -652,6 +652,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
+		qshot._update_session_info('result', 'started')
 
 
 	def closeEvent(self, event):
@@ -662,6 +663,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.hide()
 		else:
 			event.accept()
+			qshot._update_session_info('result', 'closed')
 			sys.exit(0)
 
 
@@ -1534,7 +1536,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.test_db_warning.setText(warning)
 
 		if dev or database_config.mysql_test_database:
-			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment())
+			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 
 
@@ -1919,6 +1921,7 @@ class StatusBarContents(object):
 
 _INSTANCE = None
 def main(*args):
+	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
@@ -1941,7 +1944,7 @@ def main(*args):
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings='clear_settings' in args)
-		return gui
+	return gui
 
 
 def _run_with_rollbar():

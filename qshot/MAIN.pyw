@@ -58,10 +58,7 @@ def main(no_chrome=True, dark=True):
 		except:
 			pass
 
-	qshot.gui.main.QshotWindow.launch(step = 'block',
-	                                  dark = dark,
-	                                  no_chrome = no_chrome,
-	                                  error_log = error_log)
+	qshot.gui.main.main()
 
 
 if __name__=='__main__':
