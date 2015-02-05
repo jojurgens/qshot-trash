@@ -37,6 +37,7 @@ class DatabaseError(BaseException):
 
 # ------------------------------------------------------------------------------
 # debug and beta settings
+RAISE_ON_THUMBNAIL_FAIL = False
 BETAWHORE = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = False
