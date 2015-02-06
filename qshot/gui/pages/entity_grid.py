@@ -936,6 +936,9 @@ class Grid(object):
 						taskcell.set_data(task)
 
 		self._emit_layoutChanged()
+		if data == []:
+			data = {}
+			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 
 

@@ -25,9 +25,11 @@ import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
+from qshot.gui.taskfilters import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
+import qshot.scratch as sc
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -76,30 +78,27 @@ class SideBar(sidebar.SideBar):
 				code, title = boxes[code]
 				self._add_box(code, title)
 
-		for code, box in self.boxes.items():
-			self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection())
+##		for code, box in self.boxes.items():
+##			self.accordions[code].clear_selection.connect(
+##				lambda b=box: b.clear_selection())
 
 
-	def apply_sidebar_settings(self):
-		super(SideBar, self).apply_sidebar_settings()
-		if 'quickfilters' in self.boxes:
-			quickf = self.boxes['quickfilters']
-			status = quickf.get_saved_settings().get('status')
-			if status:
-				"""Set QuickFilters box, AND Task box if any relevant status buttons
-				were previously checked. Note that this should NOT fire a filters changed
-				event that will then call grid.load, as that is done no matter what by
-				EntityPage."""
-				quickf.apply_settings()
-
-		# 2.3
-		if 'sm_misc' in self.boxes:
-			has_filers = self.boxes['sm_misc'].apply_settings()
-		if 'sm_shoot_more' in self.boxes:
-			has_filers = self.boxes['sm_shoot_more'].apply_settings()
-
-		self.set_accordion_clearButton()
+##	def apply_sidebar_settings(self):
+##		super(SideBar, self).apply_sidebar_settings()
+####		if 'quickfilters' in self.boxes:
+####			quickf = self.boxes['quickfilters']
+####			#status = quickf.get_saved_settings().get('status')
+####			#if status:
+####			"""Set QuickFilters box, AND Task box if any relevant status buttons
+####			were previously checked. Note that this should NOT fire a filters changed
+####			event that will then call grid.load, as that is done no matter what by
+####			EntityPage."""
+####			quickf.apply_settings()
+##
+##		for box in self.boxes.values():
+##			if hasattr(box, 'apply_settings'):
+##				box.apply_settings()
+##		self.set_accordion_clearButton()
 
 
 	def _add_box(self, code, title):
@@ -116,7 +115,8 @@ class SideBar(sidebar.SideBar):
 
 		if code == 'quickfilters':
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
-			box.signal_change_task_status.connect(self._change_task_status)
+##			box.signal_change_task_status.connect(self._change_task_status)
+			box.signal_box_changed_2015.connect(self._change_task_status)
 		if code == 'seqlist':
 			box = Box_SeqList(self, self.page_type,
 			                  self._projectname,
@@ -132,40 +132,46 @@ class SideBar(sidebar.SideBar):
 			box = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 
 		self.boxes[code] = box
-		acc = self.accordions[code] = self.accordion_widget.addItem(code, title, box, collapsed)
+		acc = self.accordions[code] = \
+		    self.accordion_widget.addItem(code, title, box, collapsed)
 
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
 
-		if code=='seqlist':
-			box.content.entitylist_selection_changed.connect(self._emit_filters_changed)
-		if code=='tasks':
-			box.content.taskfilters_changed.connect(self._emit_filters_changed)
-##		if code in ('seqlist', 'sm_misc', 'sm_vfx'):
-##			box.signal_box2_is_dirty.connect(
-##				lambda state, c=code: acc.setShowClearButton(state, repaint=True))
 
-		if code in ('quickfilters', 'sm_misc', 'sm_shoot_more', 'sm_vfx'):
-			box.signal_box2_changed.connect(
-				lambda x: self._emit_filters_changed())
+##		elif code=='tasks':
+##			box.content.taskfilters_changed.connect(self._emit_filt ers_changed)
+##		else:
+##			for box in self.boxes.values():
+##				box.signal_box_chan ged_2015.connect(
+##					lambda x: self._emit_filte rs_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
 
-
-	def _emit_filters_changed(self, *x):
-		self.__debug('')
-		self.sidebar_filters_changed.emit()
-		self.set_accordion_clearButton()
-	def set_accordion_clearButton(self):
+	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
-			state = box.has_filters() # use dirty
-			self.accordions[code].setShowClearButton(state, repaint=True)
+			if code!='quickfilters':
+				print '>>>>>>>>',code,box
+				box.signal_box_changed_2015.connect(
+				    lambda *x: self._emit_filters_changed(*x))
+			self.accordions[code].clear_selection.connect(
+		            lambda b=box: b.clear_selection(False))
+
+		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
+			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \
+			    self.boxes['quickfilters'].clear_selection(blockSignals=True,
+			                                               clearDateFilters=False))
+
+	def _emit_filters_changed(self, *x, **xx):
+		self.__debug('')
+		self.set_accordion_clearButton()
+		self.sidebar_filters_changed.emit()
 
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		# MERGE! Enabled in 2.3, not in 2.4:
-		# self.boxes['tasks'].set_values('shoot', None, status)
+		#self.boxes['tasks'].set_values('shoot', None, status)
+		status = self.boxes['quickfilters'].status
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		if not blockSignals: # why the hell would we don that?
 			shoot_values, clean_values, comp_values = [],[],[]
@@ -190,17 +196,18 @@ class SideBar(sidebar.SideBar):
 			                     ('cleanup',clean_values),  ('comp',comp_values)]:
 				if values:
 					self.boxes['tasks'].set_values(step, None, values)
-			self._emit_filters_changed()
+			self._emit_filters_changed('_change_task_status')
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
+		"""Only used by task_status window"""
 		self.__debug('')
 		self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
 			self.boxes['tasks'].set_values(step, None, status)
 		if not blockSignals:
-			self._emit_filters_changed()
+			self._emit_filters_changed('_change_task_status2')
 
 
 	def has_filters(self):
@@ -208,12 +215,14 @@ class SideBar(sidebar.SideBar):
 		return any([box.has_filters() for box in self.boxes.values()])
 
 
-	def get_filters(self):
-		self.__debug2('')
-		self.__critical('get database filters from sidebar')
-		ID = int(time.time())
-		self.LOAD_IDS.append(time.time())
-		filters = {'uid': ID}
+	def get_filters(self, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+##		ID = filters['uid'] # this should be defined elsewhere, just ONE place
+
+		if filters.pop('custom_search_filter', None):
+			return filters
 
 		if hasattr(self, 'custom_search_checkbox')\
 		   and self.custom_search_checkbox.isChecked():
@@ -240,18 +249,18 @@ class SideBar(sidebar.SideBar):
 					linked_tasks['operator'] = 'any'
 				else:
 					linked_tasks['operator'] = 'all'
-				import pprint
-				print '-'*80
-				print 'shot.Sidebar.get_filters()'
-				pprint.pprint(linked_tasks)
-				print '-'*80
+##				import pprint
+##				print '-'*80
+##				print 'shot.Sidebar.get_filters()'
+##				pprint.pprint(linked_tasks)
+##				print '-'*80
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
 		#filters['deleted'] = not self.hide_deleted.isChecked()
 
-		if sequences:
-			filters['sequences'] = sequences
+##		if sequences:
+##			filters['sequences'] = sequences
 		if linked_tasks:
 			filters['linked'] = {'Task': linked_tasks}
 		del(linked_tasks)
@@ -260,22 +269,22 @@ class SideBar(sidebar.SideBar):
 
 		filters['conditions'] = {'operator': 'all', 'conditions': []}
 		if 'sm_vfx' in self.boxes:
-			vfx_conditions = self.boxes['sm_vfx'].get_filters(ID)
+			vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters')
 			if vfx_conditions:
 				filters['conditions']['conditions'].append(vfx_conditions)
 
 			# SOLAN MISC SHOT SEARCHES
-			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
+			shot_data_conditions = self.boxes['sm_misc'].get_filters('SideBar.get_filters')
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
-			shoot_conditions = self.boxes['sm_shoot_more'].get_filters(ID)
+			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
 
 		def solan_lalala(filters):
-			quick_conditions = self.boxes['quickfilters'].get_filters()
+			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
 ##			quick_conditions = []
 ##			for c in ff:
 ##				if c[0] == 'SOLAN_STATUS_HACK':
@@ -360,6 +369,7 @@ class Box_SeqList(sidebar.Box):
 		else:
 			self.content = SeqListWidget(self, self._projectname,
 			                             config_page=self.config_page, **self._kwargs)
+			self.content.entitylist_selectionChanged.connect(self.onChanged)
 ##		self.content.signal_box2_is_dirty.connect(lambda x: self.signal_box2_is_dirty.emit(x))
 		self.mainLayout.addWidget(self.content)
 		self.mainLayout.setSpacing(0)
@@ -377,7 +387,7 @@ class Box_SeqList(sidebar.Box):
 
 		self.button_clear = widgets.FlatHoverButt('Clear', width=45)
 		self.button_clear.setStyleSheet(stylesheet)
-		self.button_clear.clicked[bool].connect(self.clear_selection)
+		self.button_clear.clicked[bool].connect(lambda *x: self.clear_selection())
 
 		buttLay.addWidget(self.button_selectAll)
 		buttLay.addWidget(self.button_clear)
@@ -397,7 +407,7 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		self.content.selectAll()
 		if not blockSignals:
-			self.content.entitylist_selection_changed.emit([])
+			self.onChanged()
 ##		self.signal_box2_is_dirty.emit(True)
 
 	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
@@ -406,7 +416,7 @@ class Box_SeqList(sidebar.Box):
 			whateverArgumentTestThis # breakpoint
 		self.content.clearSelection()
 		if not blockSignals:
-			self.content.entitylist_selection_changed.emit([])
+			self.onChanged()
 ##		self.signal_box2_is_dirty.emit(False)
 
 	def has_filters(self):
@@ -414,81 +424,68 @@ class Box_SeqList(sidebar.Box):
 
 
 class Box_FilterRows(sidebar_box2.Box):
+	"""oogga boogaa"""
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 
 	def __init__(self, *args, **kwargs):
 		self.__debug('')
-		self.rows = self.get_rows()
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
+		self.setContentsMargins(0,0,0,0) # l t r b
+		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 
-	def build(self):
-		self.__debug('')
-		super(Box_FilterRows, self).build()
+	def entries(self):
+		return []
 
-		for datatype, code, label, data in self.rows:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
+	def _getClearableComboFilters(self):
+		from qshot.qt.qthelpers import getValue
 
-
-	def get_filters(self, ID=None, _log_it=True): # [x[1] for x in self.rows]
-		if _log_it:
-			self.__debug('')
 		values = {}
-		gui_values = {}
-		for datatype, code, x, y in self.rows:
-			widget = getattr(self, 'f_'+code)
-			value = qth.getValue(widget, combo2=True)
-			if value != '':
-				if value=='yes':
-					value = True
-				elif value=='no':
-					value = False
-				values[code] = ['is', value]
-				gui_values['f_'+code] = value
+		for k in [x[0] for x in self.entries()]:
+			widget = getattr(self, 'f_'+k)
+			operator = 'is'
+			if hasattr(widget, 'operator'):
+				operator = widget.operator
+			else:
+				operator = 'is'
+			value = widget.getValue()
+			if value=='yes':
+				value = True
+			elif value == 'no':
+				value = False
+			values[k] = [operator, value]
 
-		clauses = []
+		entries = []
 		url = []
 
 		for k, (operator, value) in values.items():
-			clauses.append([k, operator, value])
+			if value not in ('',None):
+				entries.append([k, operator, value])
+		return entries
 
-		if clauses:
-			condition_group = {
+
+	def get_filters(self, called_from='?'):
+		entries = self._getClearableComboFilters()
+		if entries:
+			filters = {
 				'operator': 'all',
-				'uid': ID,
-				'what': 'Box_FilterRows>'+str(self.__class__.__name__),
-				'conditions': clauses
+				'hello': 'shot_solan_filters',
+				'conditions': entries
 			}
 		else:
-			condition_group = {}
-		if ID:
-			self.current_filters = clauses
-		return condition_group
+			filters = {}
+		return filters
 
 
 	def has_filters(self):
 		self.__debug('')
-		filters = self.get_filters(_log_it=False)
-		return not all([f[2] == '' for f in filters])
+		filters = self.get_filters('has_filters')
+		if not filters:
+			return False
+		return not all([f[2] == '' for f in filters['conditions']])
 
 
 	def _build_comboBox(self, values):
-		self.__debug('')
-		class COBBO(QtGui.QComboBox):
-			def addItem(self, *args):
-				super(COBBO, self).addItem(*args)
-##				def paintEvent(self, event):
-##					super(COBBO, self).paintEvent(event)\
-##
-##					painter = QtGui.QPainter()
-##					painter.begin(self)
-##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
-##					rect = self.rect()
-##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
-##					painter.end()
-
-		combo = COBBO(self)
+		combo = QtGui.QComboBox(self)
 		combo.setFocusPolicy(Qt.NoFocus)
 		combo.addItem('')
 		for v in values:
@@ -498,121 +495,89 @@ class Box_FilterRows(sidebar_box2.Box):
 		if height > 666:
 			height = 666
 		combo.view().setMinimumHeight(height)
-
-		combo.currentIndexChanged.connect(lambda *x: self.on_changed())
-##		self.widgets.append(combo)
+		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
 		return combo
 
-	def get_rows(self):
-		return []
+
+	def _buildComboWidget(self, code, label, operator, data):
+		comboWidget = ClearableComboWidget(
+	        self, label, data, comboWidth=135, operator=operator)
+		comboWidget.currentIndexChanged.connect(
+	        lambda *x: self.onChanged())
+		self.mainLayout.addWidget(comboWidget)
+		self.widgets.append(comboWidget)
+		setattr(self, 'f_'+code, comboWidget)
+
+
+	@qshot.catch_errors
+	def save_settings(self):
+		data = {}
+		for k in [x[0] for x in self.entries()]:
+			widget = getattr(self, 'f_'+k)
+			value = widget.getValue()
+			data[k] = [value, widget.operatorButton.isChecked()]
+
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._settings_name, data)
+
+		import pprint
+		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
+		                                         pprint.pformat(data)))
+		return qsettings, data
+
+
+	@qshot.catch_errors
+	def apply_settings(self):
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///'+self._settings_name, {})
+		for key, (value, operatorButtonChecked) in settings.items():
+			#settings.pop(key)
+			widget = getattr(self, 'f_'+key, None)
+			if not widget:
+				widget = getattr(self, key, None)
+			if not widget:
+				continue
+			if hasattr(widget, 'setValue'):
+				widget.setValue(value, True)
+			else:
+				qth.setValue(widget, value, True)
+			if operatorButtonChecked:
+				widget.setOperator(operatorButtonChecked,
+				                   blockSignals=True, setChecked=True)
+		return settings
 
 
 class Box_SolanShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
+	_settings_name = 'solan_shoot'
 
 	def build(self):
 		self.__debug('')
 		super(Box_SolanShoot, self).build()
 
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
-		for code, label, data in [
-		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 37)]),
-		    ('comp_week',   'Comp Week',    [str(i) for i in range(8, 20)]),
-		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
+		entries = [
+		    ('sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS),
+		    ('shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]),
+		    ('comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]),
+		    ('sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)])]
 
 		if 'qshot-dev' in __file__:
-			self.f_rotate = self._build_comboBox(['','0','180'])
-			self._add_label_widget_pair('Rotate', self.f_rotate)
+			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
+		return entries
 
-	def get_filters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
-		# The method in take_sidebar is better than this
-		values = {
-		    'sched_anim':   ['is', qth.getComboValue(self.f_sched_anim)],
-		    'shoot_week':   ['is', qth.getComboValue(self.f_shoot_week)],
-		    'comp_week':    ['is', qth.getComboValue(self.f_comp_week)],
-		    'sched_unit':   ['is', qth.getComboValue(self.f_sched_unit)],
-		}
-		entries = []
-		url = []
-
-		for k, (operator, value) in values.items():
-			if value:
-				entries.append([k, operator, value])
-				# url.append('%s:%s:%s' % (k, operator, value))
-		if 'qshot-dev' in __file__:
-			rotate = qth.getComboValue(self.f_rotate)
-			if rotate!='':
-				entries.append(['rotate','is',rotate])
-
-		import qshot.gui.pages.details_config as dconfig
-		if entries:
-			filters = {
-				'operator': 'all',
-				'uid': ID,
-##			    'url': '&'.join(url),
-				'what': 'shot_solan_filters',
-				'conditions': entries
-			}
-		else:
-			filters = {}
-		if ID:
-			self.current_filters = filters
-		return filters
-
-	def has_filters(self):
-		self.__debug('')
-		filters = self.get_filters(_log_it=False)
-		return not all([f[2] == '' for f in filters])
-
-	# 2.3
-	def save_settings(self):
-		def do_it():
-			from qshot.qt.qthelpers import getValue
-			values = {
-				'sched_anim': getValue(self.f_sched_anim),
-				'shoot_week':  getValue(self.f_shoot_week),
-				'comp_week':    getValue(self.f_comp_week),
-			    'sched_unit':   getValue(self.f_sched_unit)}
-			save = {}
-			for k,v in values.items():
-				if v:
-					save[k] = v
-
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_shoot', save)
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
-
-
-	def apply_settings(self):
-		from qshot.qt.qthelpers import getValue
-		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///solan_shoot', {})
-		for key, widget in {
-				'sched_anim': self.f_sched_anim,
-				'shoot_week':  self.f_shoot_week,
-				'comp_week':    self.f_comp_week,
-			    'sched_unit':   self.f_sched_unit}.items():
-			if settings.get(key) is not None:
-				qth.setValue(widget, settings[key], True)
 
 
 
 class Box_SolanMisc(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
+	_settings_name = 'solan_misc'
 
 	def build(self):
 		self.__debug('')
@@ -622,26 +587,52 @@ class Box_SolanMisc(Box_FilterRows):
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
 
-		# tags
+		# Tags
 		self._build_tags_field(api_cache, project_id)
-		#row.widget.setMinimumWidth(175)
 
-		# text search combo
+		# Text search combo
 		self._build_textSearchj_field()
-
-		# MISC SEARCH
 		self.mainLayout.addWidget(Separator())
-		for code, label, data in [
-		    ('location',     'Set',         dconfig.SETS),
-		    ('sm_puppet',    'Puppet',      dconfig.PUPPETS_ONLY),
-		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
-		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
-		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY)
-		    ]:
-			combo = self._build_comboBox(data)
-			setattr(self, 'f_'+code, combo)
-			self._add_label_widget_pair(label, combo)
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		return  [
+		    ('location',       'Set',         ['is','is_not'],             dconfig.SETS),
+		    ('sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY),
+		    ('sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))),
+		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
+		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)]
+
+	def get_filters(self, called_from='?'):
+		entries = self._getClearableComboFilters()
+
+		import qshot.gui.pages.details_config as dconfig
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchCombo)
+			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+
+			if searchText=='/':
+				entries.append([code, 'is_null', None])
+			else:
+				entries.append([code, 'contains', searchText])
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+		if entries:
+			filters = {
+				'operator': 'all',
+				'hello': 'shot_solan_filters',
+				'conditions': entries
+			}
+		else:
+			filters = {}
+##		if ID:
+##			self.current_filters = filters
+		return filters
+
 
 	def _build_textSearchj_field(self):
 		self.textSearchCombo = QtGui.QComboBox()
@@ -655,13 +646,13 @@ class Box_SolanMisc(Box_FilterRows):
 		self.textSearch = qLineEdit.ClearableLineEdit()
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(lambda *x: self.on_changed())
+		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
 		self.mainLayout.addWidget(self.textSearch)
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
 			if self.textSearch.text():
-				self.signal_box2_changed.emit(self)
+				self.onChanged()
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
@@ -670,6 +661,7 @@ class Box_SolanMisc(Box_FilterRows):
 	           'Enter / to search for all shots with no text in given field.')
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
+
 
 	def _build_tags_field(self, api_cache, project_id):
 		tags = api_cache.Tags.get('Shot', project_id)
@@ -684,137 +676,61 @@ class Box_SolanMisc(Box_FilterRows):
 		row.label.setMaximumWidth(50)
 
 
-	def get_filters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
-		values = {
-		    'location':     ['is',       qth.getComboValue(self.f_location)],
-		    'sm_puppet':    ['contains', qth.getComboValue(self.f_sm_puppet)],
-		    'sm_prop_anim': ['contains', qth.getComboValue(self.f_sm_prop_anim)],
-		    'sm_puppet_count':['is',     qth.getComboValue(self.f_sm_puppet_count)],
-		    'time_of_day':  ['is',       qth.getComboValue(self.f_time_of_day)],
-		    'tagstr':       ['contains', qth.getComboValue(self.f_tagstr)]
-		}
-
-		entries = []
-		url = []
-
-		for k, (operator, value) in values.items():
-			if value:
-				entries.append([k, operator, value])
-				# url.append('%s:%s:%s' % (k, operator, value))
-
-		if hasattr(self, 'f_has_dialogue'):
-			dialogue = qth.getValue(self.f_has_dialogue)
-			if dialogue=='?':
-				entries.append(['has_dialogue', 'is', None])
-				# url.append('has_dialogue:is:None')
-			if dialogue=='Yes':
-				entries.append(['has_dialogue', 'is', True])
-				# url.append('has_dialogue:is:True')
-			if dialogue=='No':
-				entries.append(['has_dialogue', 'is', False])
-				# url.append('has_dialogue:is:False')
-
-		import qshot.gui.pages.details_config as dconfig
-
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchCombo)
-			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is_null', None])
-				# url.append('code:is_null:None')
-			else:
-				entries.append([code, 'contains', searchText])
-				# url.append('code:contains:'+searchText)
-
-		if entries:
-			filters = {
-				'operator': 'all',
-				'uid': ID,
-##			    'url': '&'.join(url),
-				'what': 'shot_solan_filters',
-				'conditions': entries
-			}
-		else:
-			filters = {}
-		if ID:
-			self.current_filters = filters
-		return filters
-
-
-	# 2.3
+	@qshot.catch_errors
 	def save_settings(self):
-		def do_it():
-			values = {
-					'location':       qth.getValue(self.f_location),
-					'sm_puppet':      qth.getValue(self.f_sm_puppet),
-					'sm_prop_anim':   qth.getValue(self.f_sm_prop_anim),
-					'sm_puppet_count':qth.getValue(self.f_sm_puppet_count),
-					'time_of_day':    qth.getValue(self.f_time_of_day),
-					'tagstr':         qth.getValue(self.f_tagstr),
-			        'text_search_column': qth.getValue(self.textSearchCombo),
-			        'text_search':    qth.getValue(self.textSearch)
-				}
-
-			save = {}
-			for k,v in values.items():
-				if v:
-					save[k] = v
-
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_misc', save)
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
+		qsettings, data = super(Box_SolanMisc, self).save_settings()
+		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
+		               'textSearch':        [qth.getValue(self.textSearch), None],
+		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
+		for k,v in more_values.items():
+			if v[0]:
+				data[k] = v
+		qsettings.setValue('widgets///'+self._settings_name, data)
 
 
-	def apply_settings(self):
-		from qshot.qt.qthelpers import getValue
-		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///solan_misc', {})
-##		if settings.get('text_search'):
-##			#qth.setValue(self.textSearchCombo, settings['text_search_column'], True)
-##			qth.setValue(self.textSearch, settings['text_search'], True)
+		import pprint
+		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
+		                                         pprint.pformat(data)))
+		return qsettings, data
 
-		for key, widget in {
-					'location':       self.f_location,
-					'sm_puppet':      self.f_sm_puppet,
-					'sm_prop_anim':   self.f_sm_prop_anim,
-					'sm_puppet_count':self.f_sm_puppet_count,
-					'time_of_day':    self.f_time_of_day,
-					'tagstr':         self.f_tagstr,
-		            'text_search': self.textSearch,
-		            'text_search_column': self.textSearchCombo
-				}.items():
-			if settings.get(key) is not None:
-				qth.setValue(widget, settings[key], True)
-		self.textSearch.updateClearButton(settings.get('text_search'))
+
+##	@qshot.catch_errors
+##	def apply_settings(self):
+##		from qshot.qt.qthelpers import getValue
+##		settings = super(Box_SolanMisc, self).apply_settings()
+####		more_widgets = {'tagstr':             [self.f_tagstr, None],
+####		                'text_search':        [self.textSearch, None],
+####		                'text_search_column': [self.textSearchCombo, None]}
+####		for key, widget in more_widgets.items():
+####			if settings.get(key) is not None:
+####				if hasattr(widget, 'setValue'):
+####					widget.setValue(settings[key], True)
+####				else:
+####					qth.setValue(widget, settings[key], True)
+##		self.textSearch.updateClearButton(settings.get('textSearch'))
 
 
 
 
 class Box_SolanVfx(sidebar_box2.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
+	_settings_name = 'shot_solan_vfx'
 	def build(self):
 		self.__debug('')
 		super(Box_SolanVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
-
-		self.widgets = []
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(Frame)
 		self.gui.f_sm_mattepaint.setInsertPolicy(QtGui.QComboBox.NoInsert)
+
+		self.widgets = []
+		self.statefulWidgets = {
+		    'sm_mattepaint': [self.gui.f_sm_mattepaint, None],
+		    'sm_vfx': [self.gui.f_sm_vfx, '']
+		}
 
 		import qshot.gui.pages.details_config as cnf
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
@@ -823,21 +739,24 @@ class Box_SolanVfx(sidebar_box2.Box):
 		# setValueSignalFactoryThingamaboob function for all widget types
 		for name, widget in self.gui.__dict__.items():
 			if isinstance(widget, QtGui.QCheckBox):
-				widget.clicked.connect(lambda *x: self.on_changed())
+				widget.clicked.connect(lambda *x: self.onChanged())
 				self.widgets.append(widget)
+				if name.startswith('f_'):
+					name = name[2:]
+				self.statefulWidgets[name] = [widget, False]
 
 			if isinstance(widget, QtGui.QRadioButton):
-				widget.clicked.connect(lambda *x: self.on_changed())
+				widget.clicked.connect(lambda *x: self.onChanged())
 
 		self.gui.f_sm_mattepaint.valueChanged.connect(
-		    lambda *x: self.on_changed())
+		    lambda *x: self.onChanged())
 
 		self.gui.combo_comparison.currentIndexChanged.connect(
-		    lambda *x: self.on_changed())
+		    lambda *x: self.onChanged())
 
 		self.gui.f_sm_vfx.setDelay(0.3)
 		self.gui.f_sm_vfx.textEditedDelayed.connect(
-		    lambda *x: self.on_changed())
+		    lambda *x: self.onChanged())
 
 		self.gui.f_sm_vfx.setPlaceholderText('Vfx Comments')
 		self.gui.f_sm_mattepaint.lineEdit().setPlaceholderText('Matte Paintings')
@@ -845,16 +764,21 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.widgets.append(self.gui.f_sm_vfx)
 		self.widgets.append(self.gui.f_sm_mattepaint)
 
+##		butt1 = QtGui.QPushButton('Save Settings')
+##		butt1.clicked.connect(lambda *x: self.save_settings())
+##		self.mainLayout.addWidget(butt1)
+##
+##		butt2 = QtGui.QPushButton('Apply Settings')
+##		butt2.clicked.connect(lambda *x: self.apply_settings())
+##		self.mainLayout.addWidget(butt2)
 
-	def get_filters(self, ID=None, _log_it=True):
-		if _log_it:
-			self.__debug('')
-##		import qshot.gui.scratch as scratch
-##		return scratch.shot_solan_vfx_filters(self, ID)
-		comparision = self.gui.combo_comparison.currentText()
-		match_how = 'all'
-		if self.gui.rb_match_any.isChecked():
-			match_how = 'any'
+
+
+	def get_filters(self, called_from='?'):
+		comparision = self.comparision()
+##		match_how = 'all'
+##		if self.gui.rb_match_any.isChecked():
+##			match_how = 'any'
 
 		entries = []
 		for name, widget in self.gui.__dict__.items():
@@ -870,23 +794,83 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 		if self.gui.f_sm_mattepaint.getValue():
 			entries.append(self.gui.f_sm_mattepaint.getCondition())
-
+		q = qshot
 		if entries:
-			return {
-		        'operator': match_how,
-		        'uid': ID,
-		        'what': 'shot_solan_vfx',
-		        'conditions': entries
+			result = {
+		        q.CONDITION_GROUP_OPERATOR: self.operator(),
+		        q.CLAUSES: entries
 		    }
-		return []
+			return result
+		return {}
 	get_values = get_filters
 
+	def operator(self):
+		if self.gui.rb_match_any.isChecked():
+			return 'any'
+		return 'all'
+
+	def setOperator(self, operator, blockSignals=False):
+		if operator is None:
+			return
+		self.gui.rb_match_all.blockSignals(blockSignals)
+		self.gui.rb_match_any.blockSignals(blockSignals)
+		if operator==qshot.CONDITION_GROUP_ALL:
+			self.gui.rb_match_all.setChecked(True)
+		if operator==qshot.CONDITION_GROUP_ANY:
+			self.gui.rb_match_any.setChecked(True)
+		self.gui.rb_match_all.blockSignals(True)
+		self.gui.rb_match_any.blockSignals(True)
+
+	def comparision(self):
+		return self.gui.combo_comparison.currentText()
+
+	def setComparision(self, comparision, blockSignals=False):
+		if comparision not in ('is','is not'):
+			raise ValueError("comparision not in ('is','is not')")
+		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):
 		self.__debug('')
-		return len(self.get_filters(_log_it=False)) > 0
+		return len(self.get_filters('has_filters')) > 0
 
+	@qshot.catch_errors
+	def save_settings(self):
+		q = qshot
+		filters = self.get_filters()
+		data = {
+		    'enabled':     True,
+		    'comparision': self.comparision(), # comparision
+		    'operator':    self.operator(), # operator
+		    'clauses':     filters.get('conditions',[]) # conditions
+		}
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._settings_name, data)
 
+		import pprint
+		self.setToolTip('<pre>%s</pre>' % pprint.pformat(filters))
+		return qsettings, data
+
+	@qshot.catch_errors
+	def apply_settings(self, blockSignals=True):
+		#reload(qshot.scratch)
+		#qshot.scratch.FUNC_1(self)
+		import qshot.qt.qthelpers as qth
+		settings = QtCore.QSettings(*qshot.__id__)\
+			    .value('widgets///'+self._settings_name, {})
+		clauses = dict((x[0], x[2]) for x in settings['clauses'])
+
+		self.setOperator(settings.get('operator'), True)
+		self.setComparision(settings.get('comparision'), True)
+
+		for name, (widget, default) in self.statefulWidgets.items():
+			if name in clauses:
+				qth.setValue(widget, clauses[name], True, True)
+			else:
+				qth.setValue(widget, default, True, True)
+
+		if not blockSignals:
+			#self.onChanged()
+			raise ArithmeticError('wasnt supposed to happen')
 
 class Box_VersionFilters(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
@@ -1054,6 +1038,9 @@ class LinkLabel(QtGui.QLabel):
 		super(LinkLabel, self).enterEvent(event)
 		self.setText()
 
+	def setActive(self, state):
+		self._currentColor = 'orange'
+		self.setText()
 
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
@@ -1126,7 +1113,7 @@ class QuickFilterButton(QtGui.QPushButton):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
-	signal_change_task_status = QtCore.Signal(list, bool)
+##	signal_change_task_status = QtCore.Signal(list, bool)
 
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
@@ -1232,7 +1219,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 			if self.status_apr_fin.isChecked():
 				self.status.extend(['apr','fin'])
 		if not blockSignals:
-			self.signal_change_task_status.emit(self.status, False)
+			self.onChanged()
+			#self.signal_change_task_status.emit(self.status, False)
 
 
 	def _biild_unit_combo(self):
@@ -1245,7 +1233,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 		self.unitCombo.view().setMinimumHeight(170)
 		self.unitCombo.setMinimumWidth(40)
 		self.unitCombo.setMaximumWidth(40)
-		self.unitCombo.currentIndexChanged.connect(lambda x:self.signal_box2_changed.emit(object))
+		self.unitCombo.currentIndexChanged.connect(
+		    lambda x: self.onChanged())
 		return unitLabel, self.unitCombo
 
 
@@ -1312,10 +1301,10 @@ class SolanQuickLinks(sidebar_box2.Box):
 			else:
 				label._currentColor = None
 			label.setText()
-		self.signal_box2_changed.emit(object)
+		self.signal_box_changed_2015.emit(object)
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		filters = []
 		if self.date_filter:
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
@@ -1327,80 +1316,65 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 	def has_filters(self):
-		return len(self.get_filters()) > 0 or len(self.status) > 0
+		return len(self.get_filters('has_filters')) > 0 or len(self.status) > 0
 
 	def has_status_filters(self):
 		return any([b.isChecked() for b in self.status_buttons.values()])
 
 
-	def clear_selection(self, blockSignals=False):
-		# BUG 2.4
-		self.date_filter = None
-		for k, butt in self.status_buttons.items(): # 2.3
+	def clear_selection(self, blockSignals=False, clearDateFilters=True):
+		for k, butt in self.status_buttons.items():
 			butt.blockSignals(True)
 			butt.setChecked(False)
 			butt.blockSignals(False)
+		self.status = []
 
 		qth.setValue(self.unitCombo, '', True)
-		for l in self.labels.values():
-			l._currentColor = None
-			l.setText()
-		if self.status:
-			self.signal_change_task_status.emit([], False)
+
+		if clearDateFilters:
+			self.date_filter = None
+			for l in self.labels.values():
+				l._currentColor = None
+				l.setText()
+
 		if not blockSignals:
-			self.signal_box2_changed.emit(object)
+			self.onChanged()
 
 
+	@qshot.catch_errors
 	def save_settings(self):
-		def do_it():
-			filters = {}
-			if self.date_filter:
-				filters['date'] = self.date_filter
-			if self.unitCombo.currentIndex():
-				filters['unit'] = self.unitCombo.currentIndex()
-			if self.status:
-				filters['status'] = self.status
+		values = {}
+		if self.date_filter:
+			values['date'] = self.date_filter
+##		if self.unitCombo.currentIndex():
+##			values['unit'] = self.unitCombo.currentIndex()
+		if self.status:
+			values['status'] = self.status
 
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///solan_quickLinks', filters)
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
-
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///solan_quickLinks', values)
 
 	def get_saved_settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///solan_quickLinks', {})
 
 
+	@qshot.catch_errors
 	def apply_settings(self):
 		# This is called from sidebar after everything has been built, since we
 		# need the taskfilters box to exist
-		def do_it():
-			settings = self.get_saved_settings()
-			statuses = settings.get('status', [])
-			for status in statuses: # 2.3
-				for k, butt in self.status_buttons.items():
-					butt.blockSignals(True)
-					butt.setChecked(k in statuses)
-					butt.blockSignals(False)
-				self._on_status_buttons_clicked()
-##			if statuses:
-##				self._on_status_buttons_clicked(True)
-
-
-		if 'qshot-dev' in __file__:
-			do_it()
-		else:
-			try:
-				do_it()
-			except Exception as err:
-				print 'Failed to save sidebar settings:', repr(err)
+		settings = self.get_saved_settings()
+		statuses = settings.get('status', [])
+		for status in statuses:
+			for k, butt in self.status_buttons.items():
+				butt.blockSignals(True)
+				butt.setChecked(k in statuses)
+				butt.blockSignals(False)
+			#self._on_status_buttons_clicked() # you fuckmonkey
+		#settings['date']
+		if 'date' in settings:
+			self.labels[settings['date']].setActive(True)
+			self.date_filter = settings['date']
 
 
 
