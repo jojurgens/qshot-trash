@@ -135,14 +135,14 @@ def set_main_take(shotname=None):
 		activity.add_to_session()
 		m.Take.commit()
 
-# CHECK q027.0_s019.0
+# CHECK q027.0_s019.0 q048.0_s001.0
 
 def set_master_versions(takes, CHANGES=None, TEXT=None, commit=False):
 	CHANGES = CHANGES or []
 	TEXT = TEXT or []
 	for take in takes:
 		for version in take.versions:
-			if version.master != take.main:
+			if version.master != take.main: #
 				version.master = take.main
 				TEXT.append('Set Version.master to %s on %s' % (version.master, version))
 				print TEXT[-1]

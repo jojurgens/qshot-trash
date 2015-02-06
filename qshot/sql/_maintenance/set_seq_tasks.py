@@ -209,7 +209,7 @@ def status_shit(step):
 def _get_usernames(stepdata):
 	usernames = []
 
-	# solan hack - put the cinematograpohers at the end of shoot task users
+	# solan hack - put the cinematographers at the end of shoot task users
 	morten, janne = False, False
 	usernamess = []
 	for x in [x for x in stepdata['users'] if x]:

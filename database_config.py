@@ -6,7 +6,7 @@ mysql_db = 'qshot'
 mysql_test_database = False
 TEST_DB = False
 
-if os.getenv('USERDOMAIN', '').lower() == 'k2nut': # joju at home
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'
