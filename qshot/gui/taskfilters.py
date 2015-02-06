@@ -79,7 +79,10 @@ class TaskFilters(QtGui.QWidget):
 
 	def set_values(self, step, user, status):
 		row = self.rows[step]
-		row.status_combo.setValues2(status)
+		if user:
+			user
+		#row.status_combo.setValues2(status)
+		row.setStatus(status)
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')
@@ -304,7 +307,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		self.clearButton = QtGui.QPushButton(self)
 		self.clearButton_ID = id(self.clearButton)
-		self.clearButton.setText('xXx')
+		self.clearButton.setText('x')
 		#self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
@@ -316,7 +319,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		for but in (self.clearButton, self.operatorButton):
 			but.setFixedSize(15, 20)
-			but.setFlat(False)
+			but.setFlat(True)
 			layout.addWidget(but)
 
 
@@ -500,6 +503,18 @@ class TaskFilterRow(QtGui.QWidget):
 		self.status_combo.blockSignals(True)
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
+
+
+	def setStatus(self, status, blockSignals=False, setClearButton=True):
+		self.status_combo.setValues2(status, blockSignals=blockSignals)
+		if setClearButton:
+			self.setClearButtonVisibility()
+
+	def status(self):
+		value = self.status_combo.getCheckedData()
+		if value is None:
+			value = []
+		return value
 
 
 	def setOperator(self, *x):

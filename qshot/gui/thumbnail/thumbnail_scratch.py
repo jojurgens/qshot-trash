@@ -77,7 +77,8 @@ def convert_thumbnail(self, source, target, fit='16:9',
 			if rotate:
 				flagstring += ' -rotate 180'
 
-			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+			image.convert(source, target, define = 'jpeg:size=720x720',
+			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
 ##		elif fit in ('height', 'none','',None,'longest'):
