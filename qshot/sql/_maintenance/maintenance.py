@@ -111,9 +111,9 @@ def cleanup_task_users(commit=True, events=False, print_=False):
 						prent('MISMATCH: %s %s %s - was %s'\
 						      % (t.projectname, t.usernames, users.get(t.usernames).shortname, t.users))
 						user_records = users.get(t.usernames)
-						if user_records:
+						if user_records and t.users != [user_records]:
 							t.users = [user_records]
-						else:
+						elif t.users != []:
 							t.users = []
 						changed.append(t)
 				else:
@@ -128,9 +128,9 @@ def cleanup_task_users(commit=True, events=False, print_=False):
 				prent('ORPHAN: %s' % repr(t))
 
 			user_records = users.get(t.usernames)
-			if user_records:
+			if user_records and t.users != [user_records]:
 				t.users = [user_records]
-			else:
+			elif t.users != []:
 				t.users = []
 			changed.append(t)
 
@@ -186,11 +186,11 @@ def cleanup_projectname(events=False, commit=True):
 #@timing
 def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
 	qshot.sql.events.NO_EVENTS2 = not events
-
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	if not tasks:
-		projects_query, projects, project_ids = project_tasks_query('', precommit=precommit)
+		projects_query, projects, project_ids = \
+		    project_tasks_query('', precommit=precommit)
 		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
 			                joinedload=['notes'],
 			                precommit=False)
@@ -750,9 +750,9 @@ def solan_puppet_count():
 
 	print sqh.execute(';\n'.join(shots_w_puppets.values()))
 	print sqh.execute(';\n'.join(no_pupp_for_you))
-	print 'done puppy'
 
-def set_solan_animator_dop(print_=False):
+
+def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
 	import qshot.api.find as api_find
@@ -781,14 +781,19 @@ def set_solan_animator_dop(print_=False):
 				animtakes = [t for t in takes['records'] if t.animator]
 		if animtakes:
 			shoot_task = [t for t in shot.tasks if t.step=='shoot']
-			shot.sched_anim = animtakes[0].animator
-			shot.sched_dop  = animtakes[0].lighting_camera
+			if shot.sched_anim != animtakes[0].animator:
+				shot.sched_anim = animtakes[0].animator
+			if shot.sched_dop != animtakes[0].lighting_camera:
+				shot.sched_dop  = animtakes[0].lighting_camera
 			if shoot_task:
-				shoot_task[0].usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
-			if print_:
-				print shoot_task[0], shoot_task[0].usernames
+				usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
+				if usernames != shoot_task[0].usernames:
+					shoot_task[0].usernames = usernames
+					if print_:
+						print shoot_task[0], shoot_task[0].usernames
 	_commit()
 
+#print '%s > %s\n, %s > %s\n%s > %s' % (shot.sched_anim , animtakes[0].animator, shot.sched_dop, animtakes[0].lighting_camera, shoot_task[0].usernames, usernames)
 
 # q019.0_s003.0
 # q2 s16 TAKES NOT SHOWING
