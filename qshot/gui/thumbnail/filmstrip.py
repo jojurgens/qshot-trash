@@ -35,6 +35,19 @@ def _add_error_message(what, entry, err):
 
 V = m.Version
 
+def catch_errors(func):
+	def wrapper(*args, **kw):
+		if not CONFIG.RAISE_ON_THUMBNAIL_FAIL:
+			res = func(*args, **kw)
+		else:
+			try:
+				res = func(*args, **kw)
+			except Exception as err:
+				print 'THUMBNAIL ERROR: '+repr(err)
+				return
+		return res
+	return wrapper
+
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
@@ -47,7 +60,6 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		print 'Warning: create_thumbnail and create_filmstrip are both False'
 		return
 	v = resolve_entity('Version', version)
-	del(version)
 
 	# if rotate is None, use same value as has previosly been set on the Version (if any)
 	if rotate is None:
@@ -87,14 +99,15 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		if isinstance(thumb_created, datetime.datetime):
 			thumb_created = str(thumb_created).split('.')[0]
 
-		try:
+		@catch_errors
+		def date_is_same(thumb_created):
 			thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
 			if thumb_created > v.newest and not refresh:
 				if print_:
 					print 'Thumbnail up to date', version
-				return
-		except:
-			pass
+				return True
+		if date_is_same(thumb_created):
+			return
 
 	tmm = time.time()
 
@@ -192,21 +205,11 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				else:
 					source = Path(frames[int(len(frames)/2)])
 
-				def do():
-					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-					                                source_width=1280, source_height=720,
-					                                target_width=w, target_height=h,
-					                                rotate=rotate)
-					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
-				if CONFIG.IS_DEV2==22:
-					do()
-				else:
-					try:
-						do()
-					except Exception as err:
-						# frame probably didnt exist. Strip existing thumbnail
-						# todo: maybe convert the old ones to bw?
-						_add_error_message('filmstrip', entry, err)
+				result = _do_create_thumbnail(v, entry, source, path_thumbnail, w, h, rotate)
+				if result is not True:
+					# frame probably didnt exist. Strip existing thumbnail
+					# todo: maybe convert the old ones to bw?
+					_add_error_message('filmstrip', entry, result)
 # shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
 ##		else:
 ##			entry.update({'thumbnail_path':'',
@@ -239,6 +242,19 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 			#RESULT.append(entry)
 	return entry
+
+
+def _do_create_thumbnail(version, entry, source, path_thumbnail, w, h, rotate):
+	try:
+		thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
+			                            source_width=1280, source_height=720,
+			                            target_width=w, target_height=h,
+			                            rotate=rotate)
+		entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
+		return True
+	except Exception as err:
+		version.comment = repr(err)
+		return err
 
 def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	"""
