@@ -259,10 +259,8 @@ def _assert_add_master_version(ids, entities, step, versions_new):
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  layer = 'NOT IMPLEMENTED',
+                  layer = None,
                   joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
-	if layer != 'NOT IMPLEMENTED':
-		print 'reader.find_versions() layer argument not implemented'
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 
