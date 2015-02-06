@@ -421,13 +421,18 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.addAction(formatMenu.menuAction())
 
 	def set_audio_offset(self, *x):
-		import qshot.gui.misc as misc
-		misc.audioPrompt(self)
+		text, ok = QtGui.QInputDialog.getText(self, 'Audio Offset',
+	                                          'Enter number of frames:')
+		if ok:
+			self.config_global['playback']['audio_offset'] = int(text)
 
 	def set_handles(self):
-		import qshot.gui.misc as misc
-		reload(misc)
-		misc.handlesPrompt(self)
+		text, ok = QtGui.QInputDialog.getText(self, 'Handles Length',
+			                                  'Enter number of frames:')
+		if ok:
+			playback = self.config_global['playback']\
+				['handle_length'][self.config_page['projectname']]
+			playback['default'] = (int(text),int(text))
 
 	def set_playback_range(self, what, projectname):
 		playback_range = self.config_global['playback']['playback_range']

@@ -509,6 +509,7 @@ class MessageDialog(QtGui.QDialog):
 		  'Yes': QtGui.QDialogButtonBox.Yes,
 		}
 		self.exitOnClose = exitOnClose
+		self.defaultHeight = None
 
 		from qshot.ui.message_with_details_ui import Ui_Form
 		self.gui = Ui_Form()
@@ -563,7 +564,17 @@ class MessageDialog(QtGui.QDialog):
 
 		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
+		self.gui.showDetails.clicked.connect(self.toggleDetails)
 
+	def toggleDetails(self, onOff):
+		if not self.defaultHeight:
+			self.defaultHeight = self.height()
+		if onOff:
+			self.gui.plainTextEdit.show()
+			self.resize(self.width(), self.defaultHeight + 200)
+		else:
+			self.gui.plainTextEdit.hide()
+			self.resize(self.width(), self.defaultHeight)
 	def onClicked(self, what):
 		#self.clicked.emit(what)
 		#print what, self.resultCodes[what]

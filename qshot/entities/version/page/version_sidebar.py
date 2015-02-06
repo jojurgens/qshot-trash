@@ -96,19 +96,19 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 
 
-		for name in ('step','layer'):
-			if name in self.boxes:
-				self.boxes[name].listWidget.signal_selection_changed.connect(
-					self._emit_filters_changed)
-				self.accordions[name].clear_selection.connect(
-					self.boxes[name].listWidget.clearSelection)
+##		for name in ('step','layer'):
+##			if name in self.boxes:
+##				self.boxes[name].signal_box_changed_2015.connect(
+##					self._emit_filters_changed)
+##				self.accordions[name].clear_selection.connect(
+##					self.boxes[name].listWidget.clearSelection)
 
 
-		for name in ('seqlist', 'tasks'):
-			accordions[name].clear_selection.connect(
-		            lambda: boxes[name].content.clear_selection())
-		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
-		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+##		for name in ('seqlist', 'tasks'):
+##			accordions[name].clear_selection.connect(
+##		            lambda: boxes[name].content.clear_selection())
+##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
+##		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
 
 		#super(SideBar, self).add_items(seqlist_height=200)
 
@@ -130,16 +130,18 @@ class SideBar(shot_sidebar.SideBar):
 ##		    lambda: self._emit_signal(self.sidebar_filters_changed))
 		"""
 
-	def get_filters(self):
-		filters = super(SideBar, self).get_filters()
-		if not self.custom_search_checkbox.isChecked():
-			selected = self.boxes['step'].listWidget.selectedItems()
-			# needs to be lowercased; shown capitalized in gui
-			filters['step'] = [x.text().lower() for x in selected]
+	def get_filters(self, called_from='?'):
+		filters = super(SideBar, self).get_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
 
-			if 'layer' in self.boxes:
-				selected = self.boxes['layer'].listWidget.selectedItems()
-				filters['layer'] = [x.text() for x in selected]
+		selected = self.boxes['step'].listWidget.selectedItems()
+		# needs to be lowercased; shown capitalized in gui
+		filters['step'] = [x.text().lower() for x in selected]
+
+		if 'layer' in self.boxes:
+			selected = self.boxes['layer'].listWidget.selectedItems()
+			filters['layer'] = [x.text() for x in selected]
 
 		return filters
 

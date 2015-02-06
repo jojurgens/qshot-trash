@@ -70,7 +70,6 @@ class Box(QtGui.QFrame):
 	def get_filters(self, called_from='?'):
 		raise Exception('The get_filters method must be implemented on the subclass')
 
-
 	def has_filters(self):
 		raise Exception('The has_filters method must be implemented on the subclass')
 

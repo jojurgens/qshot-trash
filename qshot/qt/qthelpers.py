@@ -145,10 +145,10 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		QSTRING = basestring # pyside
 
 
-	if hasattr(widget, 'setValue') and not isinstance(widget, QtGui.QSpinBox):
+	if hasattr(widget, 'getValue') and not isinstance(widget, QtGui.QSpinBox):
 		if 'details_widgets.CompletionTextEdit' in str(widget):
 			return widget.getValue()
-		print 'Warning: Widget %s already has a getValue method' % (str(widget))
+		print 'WARNING - qthelpers.getValue(): Widget %s already has a getValue method' % (str(widget))
 ##		if setGetHack:
 ##			return widget.getValue()
 
@@ -177,7 +177,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		if combo2:
 			return getComboValue(widget)
 		if widget.lineEdit() is None:
-			print 'combo has no lineEdit; currentText wont work'
+			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
 		value = widget.currentText()
 		if isinstance(value, QSTRING):
 			return unicode(value)
@@ -190,19 +190,25 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 		return widget.text()
 	elif hasattr(widget, 'getValue'):
 		return widget.getValue()
-	raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1])
+	raise TypeError('qthelpers.getValue(): Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 
 
-def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='strict'):
+def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
 	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
-	widget.blockSignals(blockSignals)
-
 	if hasattr(widget, 'setValue') \
 	   and not isinstance(widget, QtGui.QSpinBox):
+		if useSetValueMethod:
+			return widget.setValue(value, blockSignals)
+		else:
+			print 'Warning: Widget %s already has a setValue method' % (str(widget))
+
+	if blockSignals and not isinstance(widget, QtGui.QComboBox):
+		signalsBlocked = widget.signalsBlocked()
+		widget.blockSignals(True)
+
 ##		if setGetHack:
 ##			return widget.setValue(value, blockSignals=blockSignals)
-		print 'Warning: Widget %s already has a getValue method' % (str(widget))
 
 	def to_str(value):
 		if isinstance(value, (int, float, long)):
@@ -237,6 +243,8 @@ def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='
 		#if value is None:
 		#	widget.setDate(None)
 		if not isinstance(value, (dt.date, dt.datetime, QtCore.QDateTime, QtCore.QDate)):
+			if blockSignals:
+				widget.blockSignals(signalsBlocked)
 			raise TypeError('Value must be instance of datetime, QDateTime or QDate')
 
 		# hack this shit for now (qshot sidebar)
@@ -252,13 +260,16 @@ def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='
 
 	else:
 		if blockSignals:
-			widget.blockSignals(False)
+			widget.blockSignals(signalsBlocked)
 		raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1].split("'")[0])
 
-	if blockSignals:
-		widget.blockSignals(False)
+	if blockSignals and not isinstance(widget, QtGui.QComboBox):
+		widget.blockSignals(signalsBlocked)
 
 def setComboValue(widget, value, blockSignals):
+	if blockSignals:
+		signalsBlocked = widget.signalsBlocked()
+		widget.blockSignals(True)
 	if isinstance(value, int):
 		widget.setCurrentIndex(value)
 	else:
@@ -284,6 +295,8 @@ def setComboValue(widget, value, blockSignals):
 			else:
 				widget.insertItem(len(comboItems), value)
 				widget.setCurrentIndex(len(comboItems))
+	if blockSignals:
+		widget.blockSignals(signalsBlocked)
 ##				# given value doesnt exist in combo. Set it in the lineEdit
 ##				# if combo is editable
 ##				if widget.isEditable():

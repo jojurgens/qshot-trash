@@ -32,6 +32,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+
 		if CONFIG.BETA_DELAYED_BUILD:
 			self.CALLBACK_WHEN_BUILT = None
 			self.BUILT = False
@@ -104,6 +105,7 @@ class SideBar(stateful.StatefulScrollArea):
 				    lambda b=box: b.clear_selection(False))
 			else:
 				print 'Missing accordion:',code
+
 
 	def _setup_custom_search_widgets(self):
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Filter')
@@ -239,7 +241,7 @@ class SideBar(stateful.StatefulScrollArea):
 				box.apply_settings()
 		self.set_accordion_clearButton()
 
-	#if CONFIG.SAVE_SIDEBAR_SETTINGS:
+
 	@qshot.catch_errors
 	def save_settings(self):
 		"""Save filterBox order and collapse state"""
@@ -304,6 +306,8 @@ class Box(QtGui.QFrame):
 
 ##	def onChanged_LIST(self):
 ##		self.signal_box_changed_2015_LIST.emit()
+
+
 class Box_TaskFilters(Box):
 	def build(self):
 		super(Box_TaskFilters, self).build()
@@ -380,7 +384,7 @@ class EntityListWidget(QtGui.QListWidget):
 ##			prinxt 'Qt.RightButton', Qt.RightButton
 ##
 ##		super(EntityListWidget, self).selectionChanged(*x)
-##		self.entitylist_selection_changed.emit(self.selectedNames())
+##		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')
@@ -507,6 +511,7 @@ class FilterBox(Box):
 	def load(self, values):
 		self.__debug('')
 		self.listWidget.load(values)
+
 	def clear_selection(self, blockSignals):
 		self.listWidget.blockSignals(blockSignals)
 		self.listWidget.clearSelection()
@@ -542,7 +547,6 @@ class FilterBox(Box):
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX,
 					               {'selected': slected})
 		print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
-
 
 	def get_saved_settings(self):
 		self.__debug('')

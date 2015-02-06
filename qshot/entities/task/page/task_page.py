@@ -43,7 +43,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##	def load(self, filters=None, clear=True, force=False, inject=None,
 ##		     maintain_selection=True, _caller='MyTasks-page', **kwargs):
 ##		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-##		filters = filters or self.get_filters()
+##		filters = filters or self.get_filters('load')
 ##
 ##		self.GRID.load(filters,
 ##		               clear=clear,

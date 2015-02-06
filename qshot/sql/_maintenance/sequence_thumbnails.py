@@ -47,3 +47,4 @@ def go_baby(projectname):
 if __name__=='__main__':
 	go_baby('solan2')
 	go_baby('knutsen')
+	print 'Done'

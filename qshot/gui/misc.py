@@ -14,20 +14,6 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
-def audioPrompt(self):
-	text, ok = QtGui.QInputDialog.getText(self, 'Audio Offset',
-	                                      'Enter number of frames:')
-	if ok:
-		self.config_global['playback']['audio_offset'] = int(text)
-
-
-def handlesPrompt(self):
-	text, ok = QtGui.QInputDialog.getText(self, 'Handles Length',
-	                                      'Enter number of frames:')
-	if ok:
-		playback = self.config_global['playback']\
-				['handle_length'][self.config_page['projectname']]
-		playback['default'] = (int(text),int(text))
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
@@ -603,20 +589,25 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: self.resize_window(1680,1050))
 
-		qth.makeAction(self,
-	                   'Report Bug',
-	                   self.report_bug,
-	                   qicons.firebug.getQIcon())
-
-	def report_bug(self):
-		import qshot.apps.bug_report.bug_report as bug_report
-		self.report_window = bug_report.MainWindow(None, self.owner)
-		self.report_window.show()
-		self.report_window.signal_saved_report.connect(
-		    lambda note_id: on_saved_bug_report(self.owner, note_id))
+		qth.makeAction(self, 'Report Bug',
+	                   lambda *x: report_bug(self, self.owner), qicons.firebug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent
+
+def report_bug(self, window):
+	import database_config
+	import qshot.apps.bug_report.bug_report as bug_report
+	if database_config.mysql_hostname == 'localhost':
+		Path(qshot.apps.bug_report.bug_report.__file__).startfile()
+		return
+	self.report_window = bug_report.MainWindow(window, window)
+	windowPos = window.pos()
+	self.report_window.move(windowPos.x()+(window.width()-300),
+	                        windowPos.y() + 100)
+	self.report_window.show()
+	self.report_window.signal_saved_report.connect(
+        lambda note_id: on_saved_bug_report(window, note_id))
 
 def export_solan_shotlist():
 	import qshot.projects.solan2.export_breakdown_shotlist as ex
@@ -633,8 +624,8 @@ def restart_command(window, exit=True):
 		qsettings.setValue('OVERRIDE_offset_window', True)
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
-	if exit:
-		sys.exit(0)
+	qshot._update_session_info('result','restart')
+	sys.exit(0)
 
 def restart(window):
 	try:
@@ -643,6 +634,7 @@ def restart(window):
 		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
+	qshot._update_session_info('result','restart')
 	sys.exit(0)
 
 def setup_new_qshot_button(parent):
@@ -663,15 +655,12 @@ def setup_restart_button(pyfile):
 	button.resize(30, 16)
 	button.setToolTip('Restart')
 	button.setStatusTip('Restart')
-	if 'qshot-dev' in __file__:
-		# restart without saving preferences
-		def command(*x):
-			import os, sys, time
-			os.startfile(pyfile)
-			sys.exit()
-		button.clicked[bool].connect(command)
-	else:
-		button.clicked[bool].connect(restart_command)
+	def command(*x):
+		import os, sys, time
+		os.startfile(pyfile)
+		qshot._update_session_info('result','restart')
+		sys.exit(0)
+	button.clicked[bool].connect(command)
 	return button
 
 def setup_reload_button(pyfile):
@@ -875,7 +864,7 @@ def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 
 
 def show_about_qshot(parent):
-	message = qshot.get_environment()
+	message = qshot.get_environment()['text']
 	release_log = Path(qshot.ROOT_PACKAGE+'/version.txt').read().split('=====\n')[1]+'\n\n\n\n\n\n'
 	message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = Message(parent, 'Environment', message)

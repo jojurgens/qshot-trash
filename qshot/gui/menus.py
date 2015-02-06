@@ -161,10 +161,12 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
-		self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
-		self.addMenu(self.selectionMenu)
-		self.selectionMenu.setTitle('Selection')
-		self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
+			and not self.parent_is_subtab():
+			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
+			self.addMenu(self.selectionMenu)
+			self.selectionMenu.setTitle('Selection')
+			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
 	def add_items(self):
 		self.__debug('')
@@ -520,9 +522,9 @@ class SelectionMenu(QtGui.QMenu):
 		self.addSeparator()
 		makeAction(self, 'Select All', self.selectAll)
 		makeAction(self, 'Select Opposite', self.selectOpposite)
-		self.addSeparator()
-		makeAction(self, 'Save Selection')
-		makeAction(self, 'Restore Selection')
+##		self.addSeparator()
+##		makeAction(self, 'Save Selection')
+##		makeAction(self, 'Restore Selection')
 ##
 ##		men = QtGui.QMenu(self)
 ##		men.setTitle('Saved Selections...')
@@ -561,17 +563,7 @@ class SelectionMenu(QtGui.QMenu):
 
 
 	def hideSelected(self, *x):
-		selected_ids =  [x.sourcedata['id'] for x in self.parent().selected]
-		ids = [x['id'] for x in self.parentPage().daddy.ENTITY_LIST2\
-		       if x['id'] not in selected_ids]
-		sidebar = self.parentPage().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
-		sidebar.custom_search.show()
-		sidebar.custom_search_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
-		sidebar._emit_filters_changed()
+		self.parentPage().daddy.hideRows(self)
 
 
 class CopyMenu(QtGui.QMenu):
@@ -603,6 +595,8 @@ class CopyMenu(QtGui.QMenu):
 		if self.page_type in ('Asset',):# 'Sequence', 'Version', 'Project', 'Take'):
 			makeAction(self, 'Copy Paths',
 				       lambda *x: self.copyPaths(self.page_type))
+		makeAction(self, 'Copy Thumbnails',
+	               lambda *x: self.copyThumbnails())
 
 		# tech stuff
 		self.addSeparator()
@@ -745,6 +739,32 @@ class CopyMenu(QtGui.QMenu):
 			QtGui.QMessageBox.information(self,
 			                              'Fuck No', 'Blaaaarrgghhmmppfft',
 			                              QtGui.QMessageBox.Ok)
+
+	def copyThumbnails(self):
+		from qshot import Path
+		import datetime
+		files = []
+		for entity in self.getData():
+			etype = entity['entity_type']
+			if etype=='Shot':
+				thumb = entity.get('version_latest',{}).get('_thumbnail')
+				if thumb:
+					thumb = eval(thumb)
+					thumb = thumb['thumbnail_path']
+					if os.path.exists(thumb % 720):
+						files.append(thumb % 720)
+					elif os.path.exists(thumb % 320):
+						files.append(thumb % 320)
+					elif os.path.exists(thumb % 240):
+						files.append(thumb % 240)
+		print '\n'.join(files)
+		mime = QtCore.QMimeData()
+		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setMimeData(mime)
+##		QtGui.QMessageBox.information(self, 'Copied Thumbnails',
+##		                              'Paste the files into a older in Windows Explorer',
+##		                              QtGui.QMessageBox.Ok)
 
 	def copyTaskInfo(self, what):
 		entities = self.getData()

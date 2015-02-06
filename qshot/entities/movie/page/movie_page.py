@@ -38,6 +38,9 @@ class Page(Page):
 	def set_step(self, x):
 		pass
 
+	def _initial_load(self):
+		pass
+
 
 ##	def _initial_load(self):
 ##		self.__debug('')

@@ -24,7 +24,7 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.co
 def load(self, filters=None, columns=COLUMNS, scoped_session=False,
          print_=False, force=None, **swallow):
 	LOG('LOAD VERSIONS (vanilla sql)')
-	filters = filters or self.get_filters()
+	filters = filters or self.get_filters('load')
 	user = qshot.LoggedInUser.name
 
 	if filters['author'] or filters['all']:

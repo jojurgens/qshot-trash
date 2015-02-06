@@ -17,6 +17,7 @@ NotesDemo
     QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
 
 """
+print 'come on, you fuck'
 import os, sys, time
 TOTAL_TIME = time.time()
 print __file__ + '\n'
@@ -195,10 +196,10 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self.classes = classes or {}
 
 		# stores child windows that have been opened. Windows are saved is done
-		# in multiple places; should only use this (I guess). Only used by Qtake
-		# at this point
+		# in multiple places; should only use this (I guess).
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'sm_schedule_board':[]}
 
 		if load_entity:
 			# not in use (I think)
@@ -372,7 +373,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if self._shown:
 			# avoid multiple calls during startup
 			return
-		# stylesheet error
+		# stylesheet errora
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 
@@ -527,7 +528,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 		    ('Esc', clear_grid_selection, 'Deselect rows'),
-		    ('Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+		    ('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+
+		    #('Backspace', lambda: hotkey_pressed('Backspace'), 'Export Quicktime'),
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
@@ -668,6 +671,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
+		qshot._update_session_info('result', 'started')
 
 
 	def closeEvent(self, event):
@@ -677,6 +681,8 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
+			sys.exit(0)
+			qshot._update_session_info('result', 'closed')
 			sys.exit(0)
 
 
@@ -903,7 +909,6 @@ class QshotWindow(qtwindow.MainWindow):
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
-			print 'TISSEFANT'
 			self.show_info_popup(**args)
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
@@ -1547,6 +1552,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
 			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
+			#helpButton.setText('Help')
+			#helpButton.setStyleSheet('color:rgb(100,100,100)')
 		else:
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
@@ -1560,22 +1567,46 @@ class Header(qshot_ui.Ui_MainWindow):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
 
+		bugButton = QtGui.QPushButton()
+		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
+		bugButton.setFlat(True)
+		bugButton.resize(30, 36)
+		bugButton.setText('Report Bug')
+		bugButton.setStyleSheet('color:rgb(100,100,100)')
+		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
+		self.horizontalLayout_3.insertWidget(1, bugButton)
+
+
 	def _add_test_db_warning(self):
 		import database_config
 		warning = ' '
 
-		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+		path = __file__.replace('\\','/')
+		dev = ''
+		if 'qshot/qshot/' in path:
+			pass
+		elif 'qshot/qshot-dev/' in path:
+			pass
+		else:
+			dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
 
-		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()+' '+qshot.__version__
+		if dev:
+			warning = '%s %s' % (qshot.__version__, dev)
+		if database_config.mysql_test_database:
+			warning += '\nUsing test database'
+
+		if database_config.mysql_test_database:
 			if database_config.mysql_test_database:
-				warning += '\nUsing test database'
-		elif database_config.mysql_test_database:
-				warning += 'Using test database'
-		if warning:
-			self.test_db_warning.setStyleSheet('color:red; font-size:20; ;margin-right:10px; '
-			                                   'font-weight:bold; text-align:right')
+				self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+				                                   'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(warning)
+		elif dev:
+			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+			self.test_db_warning.setText(warning)
+
+		if dev or database_config.mysql_test_database:
+			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
+
 
 
 	def _add_projectMenu(self):
@@ -1978,6 +2009,7 @@ class StatusBarContents(object):
 
 _INSTANCE = None
 def main(*args):
+	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
@@ -2000,7 +2032,7 @@ def main(*args):
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings = 'clear_settings' in args)
-		return gui
+	return gui
 
 
 def _run_with_rollbar():

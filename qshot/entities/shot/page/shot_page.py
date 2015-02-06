@@ -324,7 +324,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.widget.signal_command.emit('after_shoot_finished',{})
 ##			try:
 ##				# need to clear saved filters on Take tab in order to force reload to happen
-##				self.sub_tabs.tabs['Take'].content.GRID._current_filters = None
+##				self.sub_tabs.tabs['Take'].content.GRID._curr ent_filters = None
 ##			except:
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
 ##			self.GRID.reload('after shoot fin',

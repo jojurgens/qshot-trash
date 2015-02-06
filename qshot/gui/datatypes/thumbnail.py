@@ -62,6 +62,9 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			TIMING['count'] += 1
 			TIMING['calls'] += 1
 		value = self._row_sourcedata.get('_thumbnail')
+		#if value=='deferred':
+		#	return None
+
 		if not value:
 			self.value, self.value_display, self.value_sort = {},'',''
 			return {}

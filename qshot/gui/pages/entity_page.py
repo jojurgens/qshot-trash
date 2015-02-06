@@ -596,7 +596,7 @@ class EntityPage(object):
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 
-		saved_text = sidebar._settings.get('text_search')
+		saved_text = sidebar.get_saved_settings().get('text_search')
 		if saved_text:
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
 			             saved_text, True)
@@ -899,7 +899,7 @@ class EntityPage(object):
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
-		filters = filters or self.get_filters()
+		filters = filters or self.get_filters('load')
 
 		self.GRID.load(filters,
 		               clear=clear,
@@ -970,12 +970,13 @@ class EntityPage(object):
 			self.sub_tabs.clear()
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		self.__debug('')
+		called_from += '/EntityPage.get_filters'
 		if self.sidebar:
-			return self.sidebar.get_filters()
+			return self.sidebar.get_filters(called_from)
 		elif hasattr(self.toolBar, 'get_filters'):
-			return self.toolBar.get_filters()
+			return self.toolBar.get_filters(called_from)
 
 
 	@property
@@ -1143,6 +1144,22 @@ class EntityPage(object):
 		#print('GOT SELECTED: %s sec' % round(time.time()-tm, 3))
 		return [row.sourcedata for row in rows]
 
+
+	def hide_rows(self, ids=None):
+		if not ids:
+			selected_ids =  [x['id'] for x in self.get_selected_entities()]
+			ids = [x['id'] for x in self.ENTITY_LIST2\
+				   if x['id'] not in selected_ids]
+		bar = self.sidebar
+		bar.custom_search_checkbox.setVisible(True)
+		bar.custom_search.setVisible(False)
+		bar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+		bar.custom_search.show()
+		bar.custom_search_checkbox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
+
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1160,7 +1177,7 @@ class EntityPage(object):
 
 
 	def empty_filters(self, filters=None):
-		filters = filters or self.sidebar.get_filters()
+		filters = filters or self.sidebar.get_filters('empty_filters')
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -1172,8 +1189,15 @@ class EntityPage(object):
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		self.__signal('')
-		caller += 'EntityPage._on_sidebar_filters_changed > '
-		filters = self.sidebar.get_filters()
+		   and not self.sidebar.has_filters():
+			# suddenly got this bug 2015-02-03
+			self.__debug('no filters - clear grid')
+			self.clear()
+			return
+		try:
+			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+		except:
+			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load
@@ -1605,6 +1629,8 @@ class EntityPage(object):
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible whenpressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
+		if hotkey=='Backspace':
+			self.hide_rows()
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)

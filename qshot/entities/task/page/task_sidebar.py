@@ -101,7 +101,9 @@ class SideBar(sidebar.SideBar):
 						k = 'project'
 					if k=='status2':
 						k = 'status'
-					box.select_rows(saved_gui_values[k])
+					#if k == 'step_shot':
+					#print '#x', k, saved_gui_values[k]
+					box.select_rows(saved_gui_values[k], shitfuckbangbanana=k)
 					if saved_gui_values[k]:
 						self.showAccordionClearButton(k, True)
 
@@ -197,6 +199,9 @@ class SideBar(sidebar.SideBar):
 			self.accordions[code].clear_selection.connect(BOX.listWidget.clearSelection)
 			BOX.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
 
+
+	def _setupBoxSignals(self):
+		pass
 
 	def _add_checkBoxes(self):
 		self.__debug2('')
@@ -297,14 +302,21 @@ class SideBar(sidebar.SideBar):
 		print 'Refresh filterboxes:', round(time.time()-tm, 3)
 
 
-	def get_filters(self, called_from='', prnt=False, **gui_values):
-		self.__debug2('')
+	def get_filters(self, called_from='?', **gui_values):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
 		if not isinstance(called_from, basestring):
 			raise TypeError('called_from')
-		self.__debug('get_filters called from: %s'%called_from)
-		self.__critical('get database conditions from sidebar')
+		self.__critical('%s-SideBar.get_filters() - called from: %s' \
+		             % (self.config_page['page_type'], called_from))
+
+		filters = self.get_standard_filters()
+		if filters.pop('custom_search_filter', None):
+			return filters
+
 		if RELOAD: reload(task_sidebar_scratch)
-		filth = task_sidebar_scratch.get_filters(self, prnt=prnt, **gui_values)
+		filth = task_sidebar_scratch.get_filters(self, called_from, **gui_values)
 		return filth
 
 
@@ -332,7 +344,7 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self.__debug('')
-		return self.get_filters('TaskSideBar.has_filters') != {}
+		return self.get_filters('has_filters') != {}
 
 
 	def showAccordionClearButton(self, accordion, state):
@@ -540,7 +552,7 @@ class DateBox(QtGui.QWidget):
 		self.signal_boxfilters2_changed.emit()
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		if not self.gui.enable_filters.isChecked():
 			return {}
 		start = self.gui.start.isChecked()

@@ -1,5 +1,6 @@
 # @sx
 import os, sys, time
+import datetime as dt
 import warnings # avoid annoying decrepation warning from MySqlDb in Python 2.6
 warnings.filterwarnings('ignore', '.*the sets module is deprecated.*',
                         DeprecationWarning, 'MySQLdb')
@@ -166,6 +167,7 @@ def setup_database(database = config.DATABASE,
 	return session
 
 
+CONNECTION = {}
 
 def init(database = config.DATABASE,
          in_memory = config.IN_MEMORY,
@@ -225,6 +227,13 @@ def init(database = config.DATABASE,
 		import qshot.sql.events
 		sqlalchemy.event.listen(session, 'after_commit',
 		                        qshot.sql.events.after_commit)
+
+	try:
+		session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
+		session._OPENED = dt.datetime.now()
+	except Exception as err:
+		session._CONNECTION_ID = repr(err)
+		session._OPENED = dt.datetime.now()
 
 	return session
 

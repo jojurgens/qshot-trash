@@ -320,38 +320,46 @@ class CreateTakeGui(window2.MainWindow):
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
-			new_take = create.create_take_db(self.args['projectname'],
-			                                 self.args['seqname'],
-			                                 self.args['shotname'],
-			                                 layer        = self.form.gui.f_layer.currentText(),
-			                                 takenum      = self.form.gui.f_takenum.value(),
+			def do_create():
+				new_take = create.create_take_db(
+				    self.args['projectname'],
+				    self.args['seqname'],
+				    self.args['shotname'],
+				    layer        = self.form.gui.f_layer.currentText(),
+				    takenum      = self.form.gui.f_takenum.value(),
 
-			                                 # 1.3.4
-			                                 animator         = self.form.get('animator'),
-			                                 lighting_camera  = self.form.get('lighting_camera'),
-			                                 camera_assistant = self.form.get('camera_assistant'),
+				    # 1.3.4
+				    animator         = self.form.get('animator'),
+				    lighting_camera  = self.form.get('lighting_camera'),
+				    camera_assistant = self.form.get('camera_assistant'),
 
-			                                 lens             = self.form.get('lens'),
-			                                 camera           = self.form.get('camera'),
-			                                 comment          = self.form.get('comment'),
-			                                 aperture         = self.form.get('aperture'),
-			                                 shutter          = self.form.get('shutter'),
-			                                 iso              = self.form.get('iso'),
+				    lens             = self.form.get('lens'),
+				    camera           = self.form.get('camera'),
+				    comment          = self.form.get('comment'),
+				    aperture         = self.form.get('aperture'),
+				    shutter          = self.form.get('shutter'),
+				    iso              = self.form.get('iso'),
 
-			                                 create_files = create_files,
-			                                 paths        = paths,
-			                                 copy_xsheet  = paths['xsheet'].exists(),
-			                                 local_shoot  = local_shoot, # 1.1
+				    create_files = create_files,
+				    paths        = paths,
+				    copy_xsheet  = paths['xsheet'].exists(),
+				    local_shoot  = local_shoot, # 1.1
 
-			                                 error_callback=_on_error)
+				    error_callback=_on_error)
+				return new_take
+
+			try:
+				new_take = do_create()
+			except Exception as err:
+				self.show_proper_error(err)
+				return
+
 			if not new_take:
 				return
 
 			self.take_created.emit(new_take)
-
 			self.form.set_edit_mode('edit', reload_takes=True,
 			                        select_take=new_take)
-
 			if self.args['_show_messageboxes']:
 				self.showInformation('Happy', 'Take created')
 
@@ -473,6 +481,36 @@ class CreateTakeGui(window2.MainWindow):
 		reload(take_commands)
 		take_commands.FinishShoot(self.args['shot_id'], widget=self)
 		self.take_apr_fin.emit('apr/fin')
+
+	def show_proper_error(self, err):
+		if str(err).startswith('edit_in and/or edit_out not set'):
+			message = ('Some shots in sequence %s are missing\nframe numbers '
+			          ' in the Edit In/Out fields.\nPlease fix this.')\
+			    % err.SEQNAME
+			QtGui.QMessageBox.warning(self, 'Qtake Error', message,
+			                              QtGui.QMessageBox.Ok)
+			return
+		message = ('An error has ocurred. The original error message was:<br><br>'
+		           '<font color=yellow><b>%s</b></font><br><br>'
+		           'Please note that the take <i>may</i> have been created on disk, <br>'
+		           'but submitting it to the database failed. If so, you can go on<br>'
+		           'shooting, but please alert Jo immediately.<br><br>'
+		           '\nIn either case, please email the complete message below to jo@qvisten.no')\
+		    % str(err)
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+
+		import qshot.qt.window as qtwin
+		self.errorMessage = qtwin.MessageDialog(self,
+                                                title='Qtake Error',
+                                                message = message,
+                                                message2 = '',
+                                                text='\n'.join(trace),
+                                                exitOnClose = False,
+                                                showDetails=True,
+                                                showYes = False, showCancel=False, showOk=True)
+		self.errorMessage.show()
 
 
 

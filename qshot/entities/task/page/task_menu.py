@@ -50,6 +50,9 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				qth.makeAction(menu, "Launch Nuke Comp",
 				               lambda *x: solan_nukeshit('open_nukecomp', None, comp_files[-1]),
 				               icon = qicons2.apps.nuke)
+				qth.makeAction(menu, "Launch NukeX Comp",
+				               lambda *x: solan_nukeshit('open_nukeXcomp', None, comp_files[-1]),
+				               icon = qicons2.apps.nuke)
 			else:
 				qth.makeAction(menu, "Create Nuke Comp",
 				               lambda *x: solan_create_compshit('comp', data, paths),
@@ -103,9 +106,15 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 		_launch_nukecomp(target)
 		target.touch()
 
-	def _launch_nukecomp(path):
+	def _launch_nukecomp(path, x=False):
 		#bat = Path().tempfile(suffix='.bat')
-		path.startfile()
+		x = ['', ' -nukex '][x]
+		#if x:
+		import subprocess
+		cmd = r'C:\qvisten_pipeline\programfiles\Nuke8\Nuke8.0.exe %s "%s"' % (x, path)
+		subprocess.Popen(cmd)
+		#else:
+		#	path.startfile()
 ##		#import subprocess
 ##		#subprocess = subprocess.Popen(cmd)
 ##		cmd = """
@@ -145,6 +154,8 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 		if what in ('open_nukecleanup', 'open_nukecomp'):
 			_launch_nukecomp(paths)
+		elif what=='open_nukeXcomp':
+			_launch_nukecomp(paths, x=True)
 		elif what=='open_compdir':
 			open_dir(paths['comp_dir'])
 		elif what=='open_comp_outdir':

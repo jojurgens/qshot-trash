@@ -77,10 +77,8 @@ _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
 del(opd)
 
-# ------------------------------------------------------------------------------
+# ==============================================================================
 def __EXCEPTIONS(): pass
-
-# ------------------------------------------------------------------------------
 
 class ArgumentError(Exception):
 	pass
@@ -113,7 +111,7 @@ def catch_errors(func):
 
 def __CONSTANTS(): pass
 
-NO_VALUE = -666.12345
+NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 DEBUG = {}
 MODULES = {}
@@ -186,6 +184,7 @@ def find(*args, **kwargs):
 
 
 def __SESSION():pass
+
 def get_page_module(page_type, projectname, what):
 	import imp
 	page_type = page_type.lower()
@@ -338,6 +337,7 @@ USER_SIGNATURES = {
 	'marius.j': 'mj',
 	'martin':  'mask'
 }
+
 class LoggedInUser(object):
 	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 	if _USERNAME=='joju':
@@ -403,5 +403,3 @@ class LoggedInUser(object):
 ##	print qshot.LoggedInUser.user
 ####	print qshot.LoggedInUser.name
 ####	print qshot.LoggedInUser.user
-
-DEBUG = {}

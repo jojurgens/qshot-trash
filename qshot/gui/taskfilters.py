@@ -546,6 +546,8 @@ class TaskFilterRow(QtGui.QWidget):
 		if value is None:
 			value = []
 		return value
+
+
 	def setOperator(self, *x):
 		self.__debug('')
 		self.is_not = self.operatorButton.isChecked()
@@ -557,10 +559,8 @@ class TaskFilterRow(QtGui.QWidget):
 	def setClearButtonVisibility(self, *x):
 		self.__debug('')
 		if self.isActive():
-			self.clearButton.setText('x')
 			self.clearButton.show()
 		else:
-			self.clearButton.setText('')
 			self.clearButton.hide()
 
 

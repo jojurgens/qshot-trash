@@ -44,7 +44,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		filters = {
 		    'search_text': self.toolBar.flt_search_text.text(),
 		    'active': self.toolBar.flt_active_only.isChecked(),

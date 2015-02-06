@@ -199,7 +199,7 @@ class ToolBar(tb3.ToolBar):
 		return combo
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
 		type = self.filter_type.get_value()
 		status = self.status_combo.get_value()
 		if type:
@@ -258,7 +258,7 @@ class ToolBar(tb3.ToolBar):
 
 	def save_settings(self):
 		def d0o_it():
-			filters = self.get_filters()
+			filters = self.get_filters('save_settings')
 			filters['date_checkbox'] = self.date_added_checkbox.isChecked()
 			filters['show_latest_version'] = self.show_latest_version.isChecked()
 			#filters['type'] = self.filter_type.get_value()

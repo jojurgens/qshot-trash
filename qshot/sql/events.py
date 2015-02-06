@@ -287,10 +287,11 @@ def set(target, new_value, old_value, initiator):
 		if target.__tablename__=='Task':
 			if key in ('usernames', 'status'):
 				new_value = ''
-			else:
-				new_value = None
-		else:
-			new_value = None
+# how insanely stupid 2015-02-01
+##			else:
+##				new_value = None
+##		else:
+##			new_value = None
 
 	if old_value.__class__.__name__== 'symbol': # huh?
 		old_value = None
@@ -310,7 +311,7 @@ def set(target, new_value, old_value, initiator):
 ##		if target.tasks:
 ##			#maintenance.task_set_note_count(target.tasks, commit=False)
 
-	if old_value == new_value: # todo: possible mismatches with datetime ma register a new event even if that is not the case
+	if old_value == new_value: # todo: possible mismatches with datetime may register a new event even if that is not the case
 		# dont generate event when value hasnt changed
 		# todo: set obj.changed
 		return new_value

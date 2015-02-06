@@ -1,3 +1,4 @@
+
 import os, sys, time, socket
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
@@ -61,7 +62,7 @@ else:
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 50, y + h -15,  45, 15,
+			painter.drawText(x + w - 60, y + h -15,  55, 15,
 		                     Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
 			painter.end()
 

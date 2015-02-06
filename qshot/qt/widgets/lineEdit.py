@@ -44,6 +44,14 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self._setupClearButton()
 		self.textEdited.connect(self.onTextEdited)
 
+	def setValue(self, text, blockSignals=True, setClearButton=True):
+		self.blockSignals(blockSignals)
+		self.setText(text)
+		self.blockSignals(False)
+		if setClearButton:
+			self.updateClearButton(text)
+
+
 
 	def setDelay(self, delay):
 		if not isinstance(delay, (int, float)):

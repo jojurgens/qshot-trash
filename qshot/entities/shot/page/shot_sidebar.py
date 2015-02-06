@@ -35,7 +35,6 @@ import qshot.loggers as loggers
 import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
-
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
@@ -51,9 +50,7 @@ class SideBar(sidebar.SideBar):
 
 	def add_items(self, seqlist_height=120):
 		self.__debug2('')
-
 		self._settings = self.get_saved_settings()
-
 		from qshot.lib.dicts import odict
 		boxes = odict()
 		if self.config_page['project']['code'] == 'solan2':
@@ -198,6 +195,7 @@ class SideBar(sidebar.SideBar):
 					self.boxes['tasks'].set_values(step, None, values)
 			self._emit_filters_changed('_change_task_status')
 
+
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
 		"""Only used by task_status window"""
@@ -285,19 +283,6 @@ class SideBar(sidebar.SideBar):
 
 		def solan_lalala(filters):
 			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
-##			quick_conditions = []
-##			for c in ff:
-##				if c[0] == 'SOLAN_STATUS_HACK':
-##					status = c
-##					filters['linked'] = {'Task': {
-##					    'conditions': [{'conditions': [['status', 'is', status[2]],
-##					                                   ['step', 'is', 'shoot'],
-##					                                   ['projectname', 'is', u'solan2'],
-##					                                   ['link_type', 'is', 'Shot']],
-##					                    'operator': 'and'}],
-##					    'operator': 'all'}}
-##				else:
-##					quick_conditions.append(c)
 			if quick_conditions:
 				filters['conditions']['conditions'].extend(quick_conditions)
 
@@ -571,7 +556,6 @@ class Box_SolanShoot(Box_FilterRows):
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
 		return entries
-
 
 
 
@@ -913,7 +897,7 @@ class Box_QubeFilters(sidebar.Box):
 
 ##import qshot.qgrid.simpleGrid as simpleGrid
 ##class NewThang(simpleGrid.View):
-##	entitylist_selection_changed = QtCore.Signal()
+##	entitylist_selectionChanged = QtCore.Signal()
 ##
 ##	def fill(self, sequences):
 ##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
@@ -1041,6 +1025,7 @@ class LinkLabel(QtGui.QLabel):
 	def setActive(self, state):
 		self._currentColor = 'orange'
 		self.setText()
+
 
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
@@ -1235,6 +1220,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		self.unitCombo.setMaximumWidth(40)
 		self.unitCombo.currentIndexChanged.connect(
 		    lambda x: self.onChanged())
+##		    lambda x: self.signal_box2_changed.emit(object))
 		return unitLabel, self.unitCombo
 
 

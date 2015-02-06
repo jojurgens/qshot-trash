@@ -1,4 +1,5 @@
 import time
+import qshot
 from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -91,6 +92,9 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 	filters = filters or {}
 
 	if filters:
+		if filters.get('conditions'):
+			ids = map(int, filters['conditions']['conditions'][0][2])
+			query = query.filter(m.Project.id.in_(ids))
 		if filters.get('location'):
 			l = filters['location'][0]
 			if l == 'YouTube':
@@ -128,8 +132,12 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 				else:
 					query = query.filter(attr==filters[k][0])
 
-		if filters.get('search_text'):# and len(filters['search_text'])>2:
-			clauses, text = [], filters['search_text'].replace('*', '%')
+		if 'search_text' in filters:
+			if 'text_search' in filters:
+				raise ArithmeticError('search_text and text_search')
+			filters['text_search'] = filters.pop('search_text')
+		if filters.get('text_search'):# and len(filters['search_text'])>2:
+			clauses, text = [], filters['text_search'].replace('*', '%')
 			columns = ('name', 'client', 'agency',  'description', 'tag_str',
 		              'crew_director', 'crew_art_director',
 		              'path_root', 'path_online', 'path_movie')

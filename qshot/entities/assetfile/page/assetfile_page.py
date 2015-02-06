@@ -116,7 +116,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return toolbar
 
 
-	def get_filters(self):
+	def get_filters(self, called_from='?'):
+		#x = self.get_standard_filters(called_from)
+		#if x['custom_search_filter']:
+		#	return x
 		return self.toolBar.get_filters()
 ##		type = self.toolBar.filter_type.get_value()
 ##		status = self.toolBar.status_combo.get_value()
@@ -151,8 +154,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		   or os.name=='nt' and dropped[0].startswith('//'):
 			self.show_error(r"Can't handle UNC paths (\\qfile01, etc)", 'Error')
 			return
+		link_type = self.get_filters('_on_received_drop').get('link_type')
+
 		if not self.config_page['is_subtab']\
-		   and not (self.get_filters().get('link_type') == 'Project'\
+		   and not (link_type == 'Project'\
 		            or self.widget.topLevelWidget().current_page().page_type == 'Overview'):
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
@@ -164,7 +169,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			return
 
 		if (not self.current_entities or len(self.current_entities) != 1)\
-		   and not self.get_filters().get('link_type') == 'Project':
+		   and not link_type == 'Project':
 			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
 			message += 'Select a single asset before adding files'
 			self.show_error(message, 'Nope, can\'t do, sorry')
@@ -176,7 +181,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# todo: receive cell or index?
 		reload(qshot.gui.thumbnail.thumbnail)#r
 
-		if self.get_filters().get('link_type')=='Project':
+		if link_type=='Project':
 			entity = self.config_page['project'].copy()
 			entity.update({'entity_type': 'Project',
 			               'projectname': entity['name']})
