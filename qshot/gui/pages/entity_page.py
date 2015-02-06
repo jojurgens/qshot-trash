@@ -943,7 +943,7 @@ class EntityPage(object):
 			bottomBar = self.CONTROLLER.viewManager.bottomBar
 			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
 			if hasattr(sourceData, 'total_count'):
-				if sourceData.count == sourceData.total_count:
+				if sourceData.length() == sourceData.total_count:
 					bottomBar.hide()
 				else:#if sourceData.limit:
 					bottomLabel.setText(('Showing %i of %i items - '
@@ -1189,6 +1189,7 @@ class EntityPage(object):
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		self.__signal('')
+		if self.page_type in ('Take','Version','Movie')\
 		   and not self.sidebar.has_filters():
 			# suddenly got this bug 2015-02-03
 			self.__debug('no filters - clear grid')

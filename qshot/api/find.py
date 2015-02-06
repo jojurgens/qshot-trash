@@ -389,6 +389,7 @@ class QueryResult2(object):
 		if self._raw is not None:
 			return len(self._raw)
 		return len(self._records)
+	len = length
 
 	@property
 	def shit(self):
@@ -460,6 +461,9 @@ class QueryResult2(object):
 			print d[keys[0]]
 
 	def execute(self, whats_this='', insta_clean=False):  # 2.4
+		if self._queryset.args['joinedload']==qshot.NO_VALUE:
+			self._queryset.args['joinedload'] = False # breakpoint
+
 		if self._queryset.args['joinedload']:
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
 		if CONFIG.OLD_SCHOOL:
