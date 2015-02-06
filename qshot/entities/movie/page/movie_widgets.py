@@ -152,10 +152,6 @@ class MovieView(QtWebKit.QWebView):
 ##			self._webView_current_size = (width, height)
 
 		#print 'web ',width, height
-		if width is None:
-			width = 0
-		if height is None:
-			height = 0
-		if resized is None:
-			resized = 0
+		if any([x is none for x in (width, height, resized)]):
+			return 0,0,0
 		return width, height, resized
