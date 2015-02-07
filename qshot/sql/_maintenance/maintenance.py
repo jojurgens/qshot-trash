@@ -766,27 +766,39 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api_find.find('Shot', linked=LINKED, joinedload=['takes','tasks'])
+	shots = api_find.fancyfind('Shot',
+	                           linked=LINKED,
+	                           #seqname='q002.0',
+	                           joinedload=['takes','tasks'],
+	                           goddamn_linked_task_cocksucker=True)
+	shot_records = shots.records
 
 	changes = []
-	for shot in shots['records']:
+	for shot in shot_records:
 		#if not shot.sched_anim:
 		take_dates = []
-		takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]])
-		#for take in takes['records']:
-		animtakes = [t for t in takes['records'] if t.layer=='anim1']
+		shot_id = shot.id
+		takes = api_find.fancyfind('Take',
+		                           ['shots>Shot.id', 'is', [shot_id]],
+		                           precommit=False) # precommit no good
+		takes = takes.execute(True)
+
+		animtakes = [t for t in takes if t['layer']=='anim1']
 		if not animtakes:
-			animtakes = [t for t in takes['records'] if t.layer=='anim2']
+			animtakes = [t for t in takes if t['layer']=='anim2']
 			if not animtakes:
-				animtakes = [t for t in takes['records'] if t.animator]
+				animtakes = [t for t in takes if t['animator']]
 		if animtakes:
-			shoot_task = [t for t in shot.tasks if t.step=='shoot']
-			if shot.sched_anim != animtakes[0].animator:
-				shot.sched_anim = animtakes[0].animator
-			if shot.sched_dop != animtakes[0].lighting_camera:
-				shot.sched_dop  = animtakes[0].lighting_camera
+			# this fires a cocksucking query for tasks on every goddamn shot
+			shoot_task = [t for t in shot.tasks if t['step']=='shoot']
+
+			if shot.sched_anim != animtakes[0]['animator']:
+				shot.sched_anim = animtakes[0]['animator']
+			if shot.sched_dop != animtakes[0]['lighting_camera']:
+				shot.sched_dop  = animtakes[0]['lighting_camera']
 			if shoot_task:
-				usernames = '%s, %s' % (animtakes[0].animator,animtakes[0].lighting_camera)
+				usernames = '%s, %s' % (animtakes[0]['animator'],
+				                        animtakes[0]['lighting_camera'])
 				if usernames != shoot_task[0].usernames:
 					shoot_task[0].usernames = usernames
 					if print_:
