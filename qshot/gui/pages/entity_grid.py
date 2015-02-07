@@ -308,22 +308,18 @@ class Grid(object):
 					    'inject %i tasks' % len(tasks), tm, time_build=time_build)
 					self.__info(message)
 
-##				if PROCESS_EVENTS:
-##					QtGui.QApplication.processEvents()
-
 					if LOAD_LOGGING:
 						tm, time_build, message = self._print_timing2(
 						    'processEvents', tm, time_build=time_build)
 						self.__info(message)
 
-			print '      load', time_load
-			print '     build', time_build
-			print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
-			print entity_type+' TOTAL', time.time()-TM
-			print '#'*80
-
-		if CONFIG.debug['print_query_timing']:
-			print ('-'*80) + '# 8788','\n'
+			if CONFIG.debug['print_query_timing']:
+				print '      load', time_load
+				print '     build', time_build
+				print 'thumbnails', round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3)
+				print entity_type+' TOTAL', time.time()-TM
+				if CONFIG.debug['print_query_timing']:
+					print ('-'*80) + '# 8788','\n'
 
 
 	def _load_progressively__versions(self, entity_list, inject):

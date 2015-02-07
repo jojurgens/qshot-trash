@@ -111,15 +111,6 @@ def add_master_version_to_shot_DEPRECATED(shots, step, inject=False):
 
 	return versions
 
-def _check_records(records):
-	if not records:
-		return {}
-	elif isinstance(user_records, (list, tuple)):
-		return dict((x.id, x) for x in records)
-	elif isinstance(records, dict):
-		return records
-	else:
-		raise TypeError("'records' must be dict or list")
 
 
 class ShotQueryResult(api_find.QueryResult2):

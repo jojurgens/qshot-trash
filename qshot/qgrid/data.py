@@ -321,9 +321,11 @@ class DisplayData(QtCore.QObject):
 			if self.DIE:
 				return
 			self.rows.append(self.setRowData(i, row))
-		print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
-		                                              self.CELL_COUNT,
-		                                              round(self.ROW_TIME,3))
+
+		if qshotConfig.debug['print_query_timing']:
+			print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
+				                                          self.CELL_COUNT,
+				                                          round(self.ROW_TIME,3))
 ##			self.__debug('DisplayData > setRowData %i' % i)
 
 ##		else:

@@ -100,7 +100,8 @@ Yes, yes, I'm sure there's a better way
 ##		try:
 ##			statement_str = (statement % parameters).replace('`','')
 ##			if ECHO:
-##				print '\n', statement_str + ';'
+##				if 'count(*)' not in statement_str:
+##					print '\n', statement_str + ';'
 ##		except:
 ##			statement_str = 'TypeError: not all arguments converted during string formatting'
 ##

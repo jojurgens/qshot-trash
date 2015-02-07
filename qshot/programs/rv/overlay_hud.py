@@ -9,8 +9,10 @@ class Huds(object):
 		self.projectname = self.entity['projectname']
 		self.step = self.version['step']
 
-		self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
-		self.task = self.task[0] if self.task else {}
+		self.task = {}
+		if 'tasks' in self.entity:
+			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
+			self.task = self.task[0] if self.task else {}
 
 		self.text = {
 		    'metadata': self.get_metadata(),

@@ -3,6 +3,30 @@ import re
 import qshot.sql.model as m
 
 
+def __check_records(records):
+	if not records:
+		return {}
+	elif isinstance(user_records, (list, tuple)):
+		return dict((x.id, x) for x in records)
+	elif isinstance(records, dict):
+		return records
+	else:
+		raise TypeError("'records' must be dict or list")
+##	entity_ids = None
+##	if all([[isinstance(x, DeclarativeBase) for x in entities]]):
+##		pass
+##	elif all([[isinstance(x, (int, long)) for x in entities]]):
+##		entity_ids = entities
+##	elif all([[isinstance(x, dict) for x in entities]]):
+##		entity_ids = [x['id'] for x in entities]
+##	else:
+##		raise TypeError("All members of 'entities' msy be SqlAlchemy record, int or dict")
+##	if entity_ids:
+##		table = TABLES[link_type]
+##		entities = table.find(getattr(table, 'id').in_(entity_ids))
+##	return entities
+
+
 # 2.2.7-hotfix
 def solan_quicklink(shot_query, condition):
 	import datetime as dt
