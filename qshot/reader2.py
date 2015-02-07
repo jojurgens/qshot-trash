@@ -113,8 +113,8 @@ if 1:
 		return result
 
 
-
-def get_seqnames(projectname, title=False, status=False, caller=''):
+"""
+def get_seqnames_OLD(projectname, title=False, status=False, caller=''):
 	# onl used by EntityPage.get_sequences()
 	Q = m.Sequence
 	fields = [Q.id, Q.code]
@@ -125,55 +125,83 @@ def get_seqnames(projectname, title=False, status=False, caller=''):
 	if projectname=='solan2':
 		fields.append(Q.old_name)
 	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
-
-
-# DONT THINK ANY OF THIS IS USED NOW:
-'''
-# this was in dev
 """
-def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
-	# Only used by Sequence>Rv
-	# quick and ugly and hacky.
-	shots = find_shots(
-	              project = sequences[0]['projectname'],
-	              step = step,
-	              seqnames = [e['code'] for e in sequences],
-	              joinedload=['versions'])
-	return shots
+
+def get_seqnames(projectname, title=False, status=False, caller=''):
+	# onl used by EntityPage.get_sequences()
+
+	columns = ['id', 'code']
+	if title:
+		columns.append('title')
+	if status:
+		columns.append('status')
+	if projectname=='solan2':
+		columns.append('old_name')
+	query = "SELECT %s FROM Sequence WHERE retired=0 and projectname='%s'"\
+	    % (', '.join(columns), projectname)
+	import api.find as api_find
+	seqs = api_find.execute_query(query)
+	return seqs
 """
-# copied over from stable
-def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
-	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
-	# quick and ugly and hacky AND FUCKING BROKEN
+if __name__=='__main__':
+	q1 = get_seqnames_OLD('solan2', True, True)
+	q2 = get_seqnames_OLD('solan2', True, True)
+	tm = time.time()
+	q1 = get_seqnames_OLD('solan2', True, True)
+	print round(time.time()-tm, 3)
+	tm = time.time()
+	q2 = get_seqnames_OLD('solan2', True, True)
+	print round(time.time()-tm, 3)
+	q1
+"""
 
-	sequences = sequences or []
-	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
-
-	shots = read3.find_shots(
-	              fancyfilters =fancyfilters,
-	              project = sequences[0]['projectname'],
-	              step = step,
-	              #seqnames = [e['code'] for e in sequences],
-	              joinedload=['versions'])
-	return shots
-
-
-def get_shots_in_sequences_NOT_SO_BROKEN(sequences):
-	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
-	# quick and ugly and hacky AND FUCKING BROKEN
-
-	sequences = sequences or []
-	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
-
-	shots = read3.find_shots(
-	              fancyfilters =fancyfilters,
-	              project = sequences[0]['projectname'],
-	              step = step,
-	              #seqnames = [e['code'] for e in sequences],
-	              joinedload=['versions'])
-	return shots
-'''
-
+### DONT THINK ANY OF THIS IS USED NOW:
+##'''
+### this was in dev
+##"""
+##def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
+##	# Only used by Sequence>Rv
+##	# quick and ugly and hacky.
+##	shots = find_shots(
+##	              project = sequences[0]['projectname'],
+##	              step = step,
+##	              seqnames = [e['code'] for e in sequences],
+##	              joinedload=['versions'])
+##	return shots
+##"""
+### copied over from stable
+##def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
+##	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
+##	# quick and ugly and hacky AND FUCKING BROKEN
+##
+##	sequences = sequences or []
+##	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
+##
+##	shots = read3.find_shots(
+##	              fancyfilters =fancyfilters,
+##	              project = sequences[0]['projectname'],
+##	              step = step,
+##	              #seqnames = [e['code'] for e in sequences],
+##	              joinedload=['versions'])
+##	return shots
+##
+##
+##def get_shots_in_sequences_NOT_SO_BROKEN(sequences):
+##	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
+##	# quick and ugly and hacky AND FUCKING BROKEN
+##
+##	sequences = sequences or []
+##	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
+##
+##	shots = read3.find_shots(
+##	              fancyfilters =fancyfilters,
+##	              project = sequences[0]['projectname'],
+##	              step = step,
+##	              #seqnames = [e['code'] for e in sequences],
+##	              joinedload=['versions'])
+##	return shots
+##'''
+##
 def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
@@ -212,7 +240,8 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	                                            link_id_column = link_id_column,
 	                                            ids = ','.join(map(str, ids)))
 	tm = time.time()
-	tasks = sqh.execute(query)
+	tasks = api_find.execute_query(query,
+	                               called_from='reader._fetch_linked_tasks #348239')
 ##	print round(time.time()-tm, 3)
 
 	tasks_by_id = {}
