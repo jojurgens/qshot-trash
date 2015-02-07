@@ -127,7 +127,10 @@ def get_seqnames(projectname, title=False, status=False, caller=''):
 	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
 
 
-
+# DONT THINK ANY OF THIS IS USED NOW:
+'''
+# this was in dev
+"""
 def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
 	# Only used by Sequence>Rv
 	# quick and ugly and hacky.
@@ -137,8 +140,39 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 	              seqnames = [e['code'] for e in sequences],
 	              joinedload=['versions'])
 	return shots
+"""
+# copied over from stable
+def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
+	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
+	# quick and ugly and hacky AND FUCKING BROKEN
+
+	sequences = sequences or []
+	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
+
+	shots = read3.find_shots(
+	              fancyfilters =fancyfilters,
+	              project = sequences[0]['projectname'],
+	              step = step,
+	              #seqnames = [e['code'] for e in sequences],
+	              joinedload=['versions'])
+	return shots
 
 
+def get_shots_in_sequences_NOT_SO_BROKEN(sequences):
+	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
+	# quick and ugly and hacky AND FUCKING BROKEN
+
+	sequences = sequences or []
+	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
+
+	shots = read3.find_shots(
+	              fancyfilters =fancyfilters,
+	              project = sequences[0]['projectname'],
+	              step = step,
+	              #seqnames = [e['code'] for e in sequences],
+	              joinedload=['versions'])
+	return shots
+'''
 
 def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	# used by EntityGrid._load_progressively()
