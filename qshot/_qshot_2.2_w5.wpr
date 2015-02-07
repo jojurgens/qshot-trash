@@ -1517,7 +1517,6 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('entities/version/scan_folders_command_4.py'): ('p'\
-        'roject',
-        (u'solan2 comp',
+proj.launch-config = {loc('sql/_maintenance/run_maintenance.py'): ('project',
+        (u'all',
          ''))}

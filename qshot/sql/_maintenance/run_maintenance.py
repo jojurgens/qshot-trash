@@ -61,47 +61,47 @@ if __name__=='__main__':
 		LOG.write('\n%s - %s'  % (now, ' '.join(what)), append=True)
 
 	TM = time.time()
-##	if 'task_set_thumbnail_asset' in what or what==['all']:
-##		#LOG.write('task_set_thumbnail_asset')
-##		maint.task_set_thumbnail_asset(events=False)
-##
-##	if 'task_set_thumbnail_shot' in what or what==['all']: # q092.0_s005.5
-##		#LOG.write('task_set_thumbnail_shot')
-##		maint.task_set_thumbnail_shot(events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+	if 'task_set_thumbnail_asset' in what or what==['all']:
+		#LOG.write('task_set_thumbnail_asset')
+		maint.task_set_thumbnail_asset(events=False)
 
-##	if 'cleanup_task_users' in what or what==['all']: # ok
-##		#LOG.write('cleanup_task_users')
-##		maint.cleanup_task_users(events=True)
-##
-##	if 'cleanup_projectname' in what or what==['all']:
-##		#LOG.write('cleanup_projectname')
-##		maint.cleanup_projectname(events=True)
-##
-##	if 'task_set_note_count' in what or what==['all']:
-##		#LOG.write('task_set_note_count')
-##		maint.task_set_note_count(events=True)
-##
-##	if 'solan_puppet_count' in what or what==['all']:
-##		#LOG.write('solan_puppet_count')
-##		maint.solan_puppet_count()
-##
-##	if 'update_sequence_summaries' in what:# or what==['all']:
-##		projectname = what[1]
-##		#LOG.write('update_sequence_summaries: '+projectname)
-##		maint.update_sequence_summaries(projectname, events=True)
-##
-##	if 'cleanup_files' in what or what==['all']:
-##		#LOG.write('cleanup_files')
-##		maint.cleanup_files('knutsen', events=True)
-##
-##	if 'set_solan_animator_dop' in what or what==['all']:
-##		#LOG.write('set_solan_animator_dop')
-##		maint.set_solan_animator_dop()
-##
-##	if 'set_shoot_dates' in what or what==['all']:
-##		#LOG.write('set_shoot_dates')
-##		import qshot.apps.sm_footage.set_shoot_dates as dates
-##		dates.main()
+	if 'task_set_thumbnail_shot' in what or what==['all']: # q092.0_s005.5
+		#LOG.write('task_set_thumbnail_shot')
+		maint.task_set_thumbnail_shot(events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+
+	if 'cleanup_task_users' in what or what==['all']: # ok
+		#LOG.write('cleanup_task_users')
+		maint.cleanup_task_users(events=True)
+
+	if 'cleanup_projectname' in what or what==['all']:
+		#LOG.write('cleanup_projectname')
+		maint.cleanup_projectname(events=True)
+
+	if 'task_set_note_count' in what or what==['all']:
+		#LOG.write('task_set_note_count')
+		maint.task_set_note_count(events=True)
+
+	if 'solan_puppet_count' in what or what==['all']:
+		#LOG.write('solan_puppet_count')
+		maint.solan_puppet_count()
+
+	if 'update_sequence_summaries' in what:# or what==['all']:
+		projectname = what[1]
+		#LOG.write('update_sequence_summaries: '+projectname)
+		maint.update_sequence_summaries(projectname, events=True)
+
+	if 'cleanup_files' in what or what==['all']:
+		#LOG.write('cleanup_files')
+		maint.cleanup_files('knutsen', events=True)
+
+	if 'set_solan_animator_dop' in what or what==['all']:
+		#LOG.write('set_solan_animator_dop')
+		maint.set_solan_animator_dop()
+
+	if 'set_shoot_dates' in what or what==['all']:
+		#LOG.write('set_shoot_dates')
+		import qshot.apps.sm_footage.set_shoot_dates as dates
+		dates.main()
 
 	if 'set_main_take' in what or what==['all']:
 		#LOG.write('set_main_take')
