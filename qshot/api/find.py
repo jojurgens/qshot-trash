@@ -163,8 +163,8 @@ def find(entity_type,
 				v # breakpoint
 			if v not in (NO_VALUE, -1):
 				if k == 'project':
-					import qshot.api.scratch
-					project_id = qshot.api.scratch._resolve_project_argument(v)
+					import qshot.api.query_helpers as qh
+					project_id = qh._resolve_project_argument(v)
 					QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
 ##					if v:
 ##						# you fuckmonkey; if id is passed, filter by project_id
