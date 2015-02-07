@@ -128,6 +128,7 @@ class Controller(QtCore.QObject):
 
 		         colors = None, # not implemented
 	             dark = True,
+	             focusShit = True,
 
 		         lazy = False,
 
@@ -160,13 +161,14 @@ class Controller(QtCore.QObject):
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
-			'hasGrid':    True,
+##			'hasGrid':    True,
 			'hasCards':   True,
-			'hasBoxes':   True,
+##			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
 		    'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
 			'sortable':   False,
 			'editable':   None,
+		    'focusShit':  focusShit,
 
 			'delegates':  {
 				'cardWidth': cardWidth,

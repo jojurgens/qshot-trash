@@ -426,6 +426,10 @@ class NoteWidget(QtGui.QWidget):
 class NoteGrid(grid.Grid):
 	__debug = register_logger(_LOGNAME+'.NoteGrid').debug
 
+	def __init__(self, *args, **kwargs):
+		super(NoteGrid, self).__init__(*args, **kwargs)
+		kwargs['gridConfig']['focusShit']=False
+
 	def load_notes(self, notes, select_row=True):
 		self.__debug('')
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
@@ -433,7 +437,6 @@ class NoteGrid(grid.Grid):
 	def load(self, notes, select_row=True):
 		print 'DEPRECATEd: NoteGrid.load'
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
-
 
 
 if __name__=='__main__':

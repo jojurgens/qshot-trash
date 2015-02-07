@@ -751,6 +751,17 @@ class ViewBase(DragDropMixin):
 
 	#_timers = {'getSelected':[0,0,0],
 	#           'selectionChanged':[0,0,0]}
+	_styleSheets = {
+	    'focused': """
+	         QTreeView{
+	            border: 1px solid rgb(50,50,50);
+	            border-radius: 5px;}""",
+	    'noFocus': """
+	        QTreeView {
+	            border: 1px solid transparent;
+	            border-radius: 5px;}""",
+	    'header': 'QTreeView QHeaderView:section{}'
+	}
 
 	def __init__(self, gridConfig):
 		self.DICT = self.__dict__
@@ -760,6 +771,8 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
+		if gridConfig['focusShit']:
+			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
 		self._drag = {
@@ -776,6 +789,13 @@ class ViewBase(DragDropMixin):
 ##		self.flickCharm = flick.FlickCharm()
 ##		self.flickCharm.activateOn(self)
 
+	def enterEvent(self, event):
+		if self.gridConfig['focusShit']:
+			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+
+	def leaveEvent(self, event):
+		if self.gridConfig['focusShit']:
+			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
@@ -1211,6 +1231,9 @@ _DOUBLE_HEADER = False
 class TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)
 
+##	def __init__(self, *x):
+##		super(TreeViewHeader, self).__init__(*x)
+
 	def mousePressEvent(self, event):
 		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
 		if modifiers != Qt.ControlModifier \
@@ -1385,34 +1408,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		self.viewport().setAttribute(QtCore.Qt.WA_Hover)
 		self.viewport().setMouseTracking(True) # delegate hover?
-		#self.setAttribute(Qt.WA_AlwaysShowToolTips)
-
-		self.setStyleSheet('QTreeView{show-decoration-selected: 0}')
-		self.setStyleSheet('QTreeView{outline: 0}')
-
-		self.setStyleSheet("""
-				QTreeView{
-		            outline: 0;
-		            show-decoration-selected: 0;
-		        }
-		        QTreeView:item {
-		            outline: 0;
-		            show-decoration-selected: 0;
-		        }
-		        QTreeView:item:selected {
-		            outline: 0;
-                    border: red solid 1px;
-		            show-decoration-selected: 0;
-		        }
-
-				QToolTip {
-                    background-color: rgb(245,234,178);
-                    color: black;
-                    white-space:pre;
-                    border: black solid 1px
-		        }
-		        """)
-
 
 	def setDefaults(self):
 		self.__debug('')
@@ -1946,7 +1941,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)	# custom signal - received by window
-		self.setFocusPolicy(Qt.NoFocus)
+		self.setFocusPolicy(Qt.ClickFocus)
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller
