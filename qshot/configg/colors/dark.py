@@ -29,12 +29,12 @@ look = sdict(**{
         'header_subBar': 'background-color: rgb(43,43,43);', # 185
 
         'header_buttons': '''
-                QPushButton{color: rgb(66,66,66);
-                            background-color: transparent;
-                            border-color: transparent;}
-                QPushButton:hover{color: orange}
-                QPushButton:checked{color: rgb(255,255,255);
-                                    font-weight: bold}''',
+                QPushButton{color:rgb(64,64,64);
+                            background-color: transparent;}
+               QPushButton:hover{color:orange;}
+               QPushButton:checked{color:blue;}
+               QPushButton:focus:pressed {color:orange;}
+               ''',
 
         'subheader_buttons': '''
                 QPushButton{color: rgb(180,180,180);

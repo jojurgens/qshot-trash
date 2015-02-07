@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1003</width>
+    <width>1069</width>
     <height>363</height>
    </rect>
   </property>
@@ -71,9 +71,7 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
 border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="styleSheet">
-          <string notr="true">background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
-                                                               stop:0 rgba(220, 220, 220, 255),
-                                                               stop:1 rgba(180, 180, 180, 255));
+          <string notr="true">background-color: rgb(220,220,220);
  border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="frameShape">
@@ -93,7 +91,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1003</width>
+            <width>1069</width>
             <height>62</height>
            </rect>
           </property>
@@ -256,23 +254,12 @@ border-bottom-color: rgb(0, 0, 0);</string>
                      </brush>
                     </colorrole>
                     <colorrole role="Button">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Light">
@@ -339,43 +326,21 @@ border-bottom-color: rgb(0, 0, 0);</string>
                      </brush>
                     </colorrole>
                     <colorrole role="Base">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Window">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Shadow">
@@ -426,23 +391,12 @@ border-bottom-color: rgb(0, 0, 0);</string>
                      </brush>
                     </colorrole>
                     <colorrole role="Button">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Light">
@@ -509,43 +463,21 @@ border-bottom-color: rgb(0, 0, 0);</string>
                      </brush>
                     </colorrole>
                     <colorrole role="Base">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Window">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Shadow">
@@ -596,23 +528,12 @@ border-bottom-color: rgb(0, 0, 0);</string>
                      </brush>
                     </colorrole>
                     <colorrole role="Button">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Light">
@@ -679,43 +600,21 @@ border-bottom-color: rgb(0, 0, 0);</string>
                      </brush>
                     </colorrole>
                     <colorrole role="Base">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Window">
-                     <brush brushstyle="LinearGradientPattern">
-                      <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
-                       <gradientstop position="0.000000000000000">
-                        <color alpha="255">
-                         <red>220</red>
-                         <green>220</green>
-                         <blue>220</blue>
-                        </color>
-                       </gradientstop>
-                       <gradientstop position="1.000000000000000">
-                        <color alpha="255">
-                         <red>180</red>
-                         <green>180</green>
-                         <blue>180</blue>
-                        </color>
-                       </gradientstop>
-                      </gradient>
+                     <brush brushstyle="SolidPattern">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </brush>
                     </colorrole>
                     <colorrole role="Shadow">
@@ -770,15 +669,12 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-               color:rgb(64,64,64);}
-QPushButton:hover{
-               color:orange;}
-QPushButton:checked{
-               color:rgb(232,232,232);
-               background-color: transparent}
-QPushButton:focus:pressed {
-              color:orange;
-              background-color: transparent}
+               color:rgb(64,64,64);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}
+QPushButton:checked{color:blue;}
+QPushButton:focus:pressed {color:orange;}
 </string>
                  </property>
                  <property name="text">
@@ -1269,14 +1165,9 @@ background-color: transparent</string>
                color:rgb(64,64,64);
                background-color: transparent;
 }
-QPushButton:hover{
-               color:orange;
-}
-QPushButton:checked{
-               color:rgb(232,232,232);}
-QPushButton:focus:pressed {
-              color:orange;
-}
+QPushButton:hover{color:orange;}
+QPushButton:checked{color:blue;}
+QPushButton:focus:pressed {color:orange;}
 </string>
                  </property>
                  <property name="text">
@@ -1764,14 +1655,9 @@ background-color: transparent</string>
                color:rgb(64,64,64);
                background-color: transparent;
 }
-QPushButton:hover{
-               color:orange;
-}
-QPushButton:checked{
-               color:rgb(232,232,232);}
-QPushButton:focus:pressed {
-              color:orange;
-}
+QPushButton:hover{color:orange;}
+QPushButton:checked{color:blue;}
+QPushButton:focus:pressed {color:orange;}
 </string>
                  </property>
                  <property name="text">
@@ -2259,14 +2145,9 @@ background-color: transparent</string>
                color:rgb(64,64,64);
                background-color: transparent;
 }
-QPushButton:hover{
-               color:orange;
-}
-QPushButton:checked{
-               color:rgb(232,232,232);}
-QPushButton:focus:pressed {
-              color:orange;
-}
+QPushButton:hover{color:orange;}
+QPushButton:checked{color:blue;}
+QPushButton:focus:pressed {color:orange;}
 </string>
                  </property>
                  <property name="text">
@@ -2759,14 +2640,9 @@ background-color: transparent</string>
                color:rgb(64,64,64);
                background-color: transparent;
 }
-QPushButton:hover{
-               color:orange;
-}
-QPushButton:checked{
-               color:rgb(232,232,232);}
-QPushButton:focus:pressed {
-              color:orange;
-}
+QPushButton:hover{color:orange;}
+QPushButton:checked{color:blue;}
+QPushButton:focus:pressed {color:orange;}
 </string>
                    </property>
                    <property name="text">
@@ -3297,14 +3173,9 @@ background-color: transparent</string>
                color:rgb(64,64,64);
                background-color: transparent;
 }
-QPushButton:hover{
-               color:orange;
-}
-QPushButton:checked{
-               color:rgb(232,232,232);}
-QPushButton:focus:pressed {
-              color:orange;
-}
+QPushButton:hover{color:orange;}
+QPushButton:checked{color:blue;}
+QPushButton:focus:pressed {color:orange;}
 </string>
                  </property>
                  <property name="text">
@@ -3319,6 +3190,9 @@ QPushButton:focus:pressed {
                  <property name="flat">
                   <bool>true</bool>
                  </property>
+                 <attribute name="buttonGroup">
+                  <string>buttonGroup</string>
+                 </attribute>
                 </widget>
                </item>
               </layout>
@@ -3646,6 +3520,12 @@ QPushButton:hover{color:orange;}</string>
        </item>
        <item>
         <widget class="QFrame" name="subTopBar">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>29</height>
+          </size>
+         </property>
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -9179,6 +9059,9 @@ QPushButton:focus:pressed {
             <property name="flat">
              <bool>true</bool>
             </property>
+            <attribute name="buttonGroup">
+             <string>buttonGroup</string>
+            </attribute>
            </widget>
           </item>
           <item>

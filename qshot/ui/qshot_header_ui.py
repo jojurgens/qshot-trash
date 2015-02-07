@@ -36,9 +36,7 @@ class Ui_MainWindow(object):
 
 		self.top_navBar_scrollArea = QtGui.QScrollArea(self.widget)
 		self.top_navBar_scrollArea.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.top_navBar_scrollArea.setStyleSheet(_fromUtf8("background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,\n"
-"                                                               stop:0 rgba(220, 220, 220, 255),\n"
-"                                                               stop:1 rgba(180, 180, 180, 255));\n"
+		self.top_navBar_scrollArea.setStyleSheet(_fromUtf8("background-color: rgb(220,220,220);\n"
 " border-bottom-color: rgb(0, 0, 0);"))
 		self.top_navBar_scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		self.top_navBar_scrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -47,7 +45,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1003, 62))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1069, 62))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -98,12 +96,8 @@ class Ui_MainWindow(object):
 		brush = QtGui.QBrush(QtGui.QColor(64, 64, 64))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
 		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -126,19 +120,11 @@ class Ui_MainWindow(object):
 		brush = QtGui.QBrush(QtGui.QColor(64, 64, 64))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
 		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -155,12 +141,8 @@ class Ui_MainWindow(object):
 		brush = QtGui.QBrush(QtGui.QColor(64, 64, 64))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
 		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -183,19 +165,11 @@ class Ui_MainWindow(object):
 		brush = QtGui.QBrush(QtGui.QColor(64, 64, 64))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
 		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -212,12 +186,8 @@ class Ui_MainWindow(object):
 		brush = QtGui.QBrush(QtGui.QColor(64, 64, 64))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
 		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -240,19 +210,11 @@ class Ui_MainWindow(object):
 		brush = QtGui.QBrush(QtGui.QColor(64, 64, 64))
 		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
-		gradient = QtGui.QLinearGradient(0.0, 0.0, 0.0, 1.0)
-		gradient.setSpread(QtGui.QGradient.PadSpread)
-		gradient.setCoordinateMode(QtGui.QGradient.ObjectBoundingMode)
-		gradient.setColorAt(0.0, QtGui.QColor(220, 220, 220))
-		gradient.setColorAt(1.0, QtGui.QColor(180, 180, 180))
-		brush = QtGui.QBrush(gradient)
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
 		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
 		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -274,15 +236,12 @@ class Ui_MainWindow(object):
 		self.pageLink_Home.setFont(font)
 		self.pageLink_Home.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Home.setStyleSheet(_fromUtf8("QPushButton{\n"
-"               color:rgb(64,64,64);}\n"
-"QPushButton:hover{\n"
-"               color:orange;}\n"
-"QPushButton:checked{\n"
-"               color:rgb(232,232,232);\n"
-"               background-color: transparent}\n"
-"QPushButton:focus:pressed {\n"
-"              color:orange;\n"
-"              background-color: transparent}\n"
+"               color:rgb(64,64,64);\n"
+"               background-color: transparent;\n"
+"}\n"
+"QPushButton:hover{color:orange;}\n"
+"QPushButton:checked{color:blue;}\n"
+"QPushButton:focus:pressed {color:orange;}\n"
 ""))
 		self.pageLink_Home.setCheckable(True)
 		self.pageLink_Home.setChecked(False)
@@ -457,14 +416,9 @@ class Ui_MainWindow(object):
 "               color:rgb(64,64,64);\n"
 "               background-color: transparent;\n"
 "}\n"
-"QPushButton:hover{\n"
-"               color:orange;\n"
-"}\n"
-"QPushButton:checked{\n"
-"               color:rgb(232,232,232);}\n"
-"QPushButton:focus:pressed {\n"
-"              color:orange;\n"
-"}\n"
+"QPushButton:hover{color:orange;}\n"
+"QPushButton:checked{color:blue;}\n"
+"QPushButton:focus:pressed {color:orange;}\n"
 ""))
 		self.pageLink_Project.setCheckable(True)
 		self.pageLink_Project.setChecked(False)
@@ -635,14 +589,9 @@ class Ui_MainWindow(object):
 "               color:rgb(64,64,64);\n"
 "               background-color: transparent;\n"
 "}\n"
-"QPushButton:hover{\n"
-"               color:orange;\n"
-"}\n"
-"QPushButton:checked{\n"
-"               color:rgb(232,232,232);}\n"
-"QPushButton:focus:pressed {\n"
-"              color:orange;\n"
-"}\n"
+"QPushButton:hover{color:orange;}\n"
+"QPushButton:checked{color:blue;}\n"
+"QPushButton:focus:pressed {color:orange;}\n"
 ""))
 		self.pageLink_User.setCheckable(True)
 		self.pageLink_User.setChecked(False)
@@ -813,14 +762,9 @@ class Ui_MainWindow(object):
 "               color:rgb(64,64,64);\n"
 "               background-color: transparent;\n"
 "}\n"
-"QPushButton:hover{\n"
-"               color:orange;\n"
-"}\n"
-"QPushButton:checked{\n"
-"               color:rgb(232,232,232);}\n"
-"QPushButton:focus:pressed {\n"
-"              color:orange;\n"
-"}\n"
+"QPushButton:hover{color:orange;}\n"
+"QPushButton:checked{color:blue;}\n"
+"QPushButton:focus:pressed {color:orange;}\n"
 ""))
 		self.pageLink_MyTasks.setCheckable(True)
 		self.pageLink_MyTasks.setChecked(False)
@@ -995,14 +939,9 @@ class Ui_MainWindow(object):
 "               color:rgb(64,64,64);\n"
 "               background-color: transparent;\n"
 "}\n"
-"QPushButton:hover{\n"
-"               color:orange;\n"
-"}\n"
-"QPushButton:checked{\n"
-"               color:rgb(232,232,232);}\n"
-"QPushButton:focus:pressed {\n"
-"              color:orange;\n"
-"}\n"
+"QPushButton:hover{color:orange;}\n"
+"QPushButton:checked{color:blue;}\n"
+"QPushButton:focus:pressed {color:orange;}\n"
 ""))
 		self.pageLink_Note.setCheckable(True)
 		self.pageLink_Note.setChecked(False)
@@ -1195,20 +1134,16 @@ class Ui_MainWindow(object):
 "               color:rgb(64,64,64);\n"
 "               background-color: transparent;\n"
 "}\n"
-"QPushButton:hover{\n"
-"               color:orange;\n"
-"}\n"
-"QPushButton:checked{\n"
-"               color:rgb(232,232,232);}\n"
-"QPushButton:focus:pressed {\n"
-"              color:orange;\n"
-"}\n"
+"QPushButton:hover{color:orange;}\n"
+"QPushButton:checked{color:blue;}\n"
+"QPushButton:focus:pressed {color:orange;}\n"
 ""))
 		self.pageLink_Pages.setCheckable(True)
 		self.pageLink_Pages.setChecked(False)
 		self.pageLink_Pages.setFlat(True)
 		self.pageLink_Pages.setObjectName(_fromUtf8("pageLink_Pages"))
 
+		self.buttonGroup.addButton(self.pageLink_Pages)
 		self.horizontalLayout_2.addWidget(self.pageLink_Pages)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_2)
 		spacerItem4 = QtGui.QSpacerItem(20, 6, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
@@ -1328,6 +1263,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setWidget(self.top_navBar_scrollAreaWidgetContents)
 		self.verticalLayout_3.addWidget(self.top_navBar_scrollArea)
 		self.subTopBar = QtGui.QFrame(self.widget)
+		self.subTopBar.setMinimumSize(QtCore.QSize(0, 29))
 		self.subTopBar.setMaximumSize(QtCore.QSize(16777215, 29))
 		self.subTopBar.setStyleSheet(_fromUtf8("background-color: rgb(45,45,45);"))
 		self.subTopBar.setFrameShape(QtGui.QFrame.NoFrame)
@@ -3299,6 +3235,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Movie.setFlat(True)
 		self.pageLink_Movie.setObjectName(_fromUtf8("pageLink_Movie"))
 
+		self.buttonGroup.addButton(self.pageLink_Movie)
 		self.horizontalLayout_4.addWidget(self.pageLink_Movie)
 		spacerItem11 = QtGui.QSpacerItem(147, 44, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_4.addItem(spacerItem11)
@@ -3581,7 +3518,6 @@ class Ui_MainWindow(object):
 		self.actionQubeLocker.setText(QtGui.QApplication.translate("MainWindow", "QubeLocker", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
-
 
 if __name__ == "__main__":
 	import sys
