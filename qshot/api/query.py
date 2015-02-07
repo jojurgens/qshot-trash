@@ -69,15 +69,16 @@ class QuerySet(object):
 	             fancyfilters = None,
 	             expressions = None,
 	             include_ids = None,
-	             joinedload = None,
-	             lazyload = None,
+
 	             columns = None,
 	             column_names = None,
-	             group_by = None,
-	             order_by = None,
-
+	             precommit = 123456,
+	             joinedload = None,
+	             lazyload = None,
 	             linked = None,
 	             goddamn_linked_task_cocksucker = False,
+	             group_by = None,
+	             order_by = None,
 
 	             text_search = None,
 	             project = None,
@@ -167,7 +168,10 @@ class QuerySet(object):
 
 		CLS = self.table = m.TABLES[entity_type]
 
-		self.query = CLS.query(*columns, joinedload=joinedload, lazyload=lazyload)
+		self.query = CLS.query(*columns,
+		                       joinedload=joinedload,
+		                       lazyload=lazyload,
+		                       precommit=precommit)
 
 		if expressions:
 			self.add_expressions(*expressions)

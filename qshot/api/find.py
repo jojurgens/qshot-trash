@@ -127,7 +127,7 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'fancyfilters', 'text_search', 'sequences',
+	for k in ('conditions', 'precommit', 'fancyfilters', 'text_search', 'sequences',
 	          'columns', 'column_names', 'group_by', 'order_by', 'exclude_omitted',
 	          'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
