@@ -137,7 +137,6 @@ def text_search(self, entity_type, text):
 				q = q.filter(m.Shot.code.like('%%%s%%' % text))
 
 		else:
-
 			text = text.replace('*','%').replace('%%','%')
 			text = expand_shotname(text)
 			text = '%{0}%'.format(text)
@@ -238,6 +237,28 @@ def make_project_clause(table, project):
 
 	return condition
 
+
+def _resolve_project_argument(project):
+	if isinstance(project, (int,long)):
+		return project
+	if isinstance(project, basestring):
+		from qshot.api.find import execute_query
+		project_id = execute_query("SELECT id from Project where code='%s'" % project)
+		if not project_id:
+			raise ArithmeticError('found nada')
+		if len(project_id)>1:
+			raise ArithmeticError('More than one')
+		return project_id[0]['id']
+	elif isinstance(project, dict) or hasattr(project, '__tablename__'):
+		return project['id']
+
+
+if __name__=='__main__':
+	print _resolve_project_argument('solan2')
+	print _resolve_project_argument({'id': 12342})
+	print _resolve_project_argument('knutsen')
+	print _resolve_project_argument(123)
+	print
 
 def _test_make_project_clause():
 

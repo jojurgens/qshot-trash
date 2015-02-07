@@ -163,20 +163,28 @@ def find(entity_type,
 				v # breakpoint
 			if v not in (NO_VALUE, -1):
 				if k == 'project':
-					if v:
-						# you fuckmonkey; if id is passed, filter by project_id
-						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
-						"""
-						something really isnt working here:
-						DOESNT WORK:
-						   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-						WORKS:
-						   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-						"""
-						QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-
-						# huh, doing this again?
-						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
+					import qshot.api.scratch
+					project_id = qshot.api.scratch._resolve_project_argument(v)
+					QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
+##					if v:
+##						# you fuckmonkey; if id is passed, filter by project_id
+####						if isinstance(project, dict):
+####							project_id =
+##						project = _base.resolve_entity('Project', ARGS['project'])
+##						del(ARGS['project'])
+##
+####						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
+##						"""
+##						something really isnt working here:
+##						DOESNT WORK:
+##						   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##						WORKS:
+##						   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##						"""
+##						QUERY_ARGS['expressions'].append(TABLE.project_id==project.id)
+##
+####						# huh, doing this again?
+####						ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 
 				elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 					if isinstance(ARGS[k], (list,tuple,set)):
@@ -717,7 +725,11 @@ def _connect():
 ##		timing['connect']	= time.time()-tm
 ##		print 'CONNECT',timing['connect']
 
-def execute_query(querystring, cursor=None, timing=None):
+"""
+queries:
+reader._fetch_linked_tasks #348239
+"""
+def execute_query(querystring, cursor=None, timing=None, called_from=''):
 	"""Execute a query using MySQLdb directly.
 	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
 	#print 'host', db.mysql_hostname
@@ -725,7 +737,7 @@ def execute_query(querystring, cursor=None, timing=None):
 		tm = time.time()
 		DB['connection'].commit()
 		DB['connection'] = None
-		print '--COMMIT---',round(time.time()-tm, 3)
+		print ' --COMMIT---',round(time.time()-tm, 3)
 	if not DB['connection']:
 		_connect()
 
