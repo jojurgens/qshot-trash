@@ -15,6 +15,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
+import qshot.api.query_helpers as qh
 import qshot.sql.model as m
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
@@ -218,7 +219,7 @@ class QuerySet(object):
 					solan_cond = conditions['conditions']#.pop(i)
 					import qshot.api.scratch as scratch
 					reload(scratch)
-					self.query = scratch.solan_quicklink(self.query, c)
+					self.query = qh.solan_quicklink(self.query, c)
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
 
@@ -265,12 +266,11 @@ class QuerySet(object):
 		return self
 
 	def add_text_search(self, entity_type, text):
-		self.query = api_scratch.text_search(self, entity_type, text)
+		self.query = qh.text_search(self, entity_type, text)
 		return self
 
 	def add_project(self, project):
-		import qshot.api.scratch
-		clause = qshot.api.scratch.make_project_clause(self.table, project)
+		clause = qh.make_project_clause(self.table, project)
 		self.query = self.query.filter(clause)
 		return self
 
