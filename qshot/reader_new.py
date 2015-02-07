@@ -361,7 +361,7 @@ def find_shots(conditions = None,
 
 	# do query
 	shots_query = api_find.fancyfind('Shot', **args)
-	shots_query.execute('reader_new.find_shots', insta_clean=True)
+	shots_query.execute(True, 'reader_new.find_shots')
 	shotdata = shots_query.raw
 
 	if CONFIG.FANCY_FIND_SHOT__COMPARE_TO_OLD:

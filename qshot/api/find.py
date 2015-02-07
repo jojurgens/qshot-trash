@@ -460,7 +460,7 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
-	def execute(self, whats_this='', insta_clean=False):  # 2.4
+	def execute(self, expire=False, whats_this=''):  # 2.4
 		if self._queryset.args['joinedload']==qshot.NO_VALUE:
 			self._queryset.args['joinedload'] = False # breakpoint
 
@@ -468,9 +468,13 @@ class QueryResult2(object):
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
 		if CONFIG.OLD_SCHOOL:
 			print 'no no no you cunt'
-		if isinstance(whats_this, bool):
-			insta_clean = whats_this
-			whats_this = ''
+		if isinstance(whats_this, bool) or isinstance(expire, basestring):
+			raise TypeError('expire/whats_this')
+##			insta_clean = whats_this
+##			isinstance(insta_clean, bool):
+##				whats_this = insta_clean
+##			else:
+##				whats_this = ''
 		tm = time.time()
 		querystring = sqh.format_query(self._queryset.query)
 		#self._raw = sqh.execute(querystring,
@@ -542,7 +546,7 @@ class QueryResult2(object):
 			except KeyError:
 				pass
 
-		if insta_clean:
+		if expire:
 			self.expire()
 		return self._raw
 

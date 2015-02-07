@@ -61,7 +61,7 @@ if 1:
 
 			result = api_find.fancyfind('Sequence', projectname=projectname)
 			result._SHITFUCK_ITER_HACK = True
-			result.execute(caller, insta_clean=True)
+			result.execute(True, caller)
 			_fetch_linked_tasks('Sequence', result, inject=True)
 
 ##			assert len(X_records) == result.length()

@@ -177,7 +177,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 		entities = api_find.fancyfind('Shot', sequence_id=[e['id'] for e in entities])
 		entities._SHITFUCK_ITER_HACK = True
-		entities.execute('get_playlist_from_shotlist', insta_clean=True)
+		entities.execute(True, 'get_playlist_from_shotlist')
 		entities.fetch_master_versions(STEP)
 		#qshot.reader2.get_shots_in_sequences(
 		#                                    entities, versions=True, step=STEP)
