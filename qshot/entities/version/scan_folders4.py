@@ -507,23 +507,39 @@ def save_versions(projectdir,
 	versions = db_versions_new + db_versions_updated
 	if not versions:
 		return [],[]
+	set_master(versions, step, take)
+
+	if commit:
+		Version.session.commit()
+	return db_versions_new, db_versions_updated
+
+
+def set_master(versions, step, take=None, commit=False):
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
 	if step == 'render':
 		# todo, master per layer
 		found_master = False
 		for v in versions:
-			if v.layer == 'main' and not found_master:
+			if v.layer == 'main':
 				if v.status in ('purge','purged','omt'):
 					if v.master:
 						print 'REMOVE      %s (status/master: %s/%s)' % (v, v.status,v.master)
+						v.master = False
 					else:
 						print 'IGNORE      %s (status/master: %s/%s)' % (v, v.status,v.master)
 				else:
-					print 'MASTER      %s (status/master: %s/%s)' % (v, v.status,v.master)
-					v.master = True
+					if found_master:
+						print 'not master:     %s (status/master: %s/%s)' % (v, v.status,v.master)
+						v.master = False
+					else:
+						# first decent version
+						# todo: check length
+						print 'MASTER      %s (status/master: %s/%s)' % (v, v.status,v.master)
+						v.master = True
+						found_master = True
 			else:
-				print 'not master: %s (status/master: %s/%s)' % (v, v.status,v.master)
+				print 'not main:   %s (status/master: %s/%s)' % (v, v.status,v.master)
 				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
@@ -535,10 +551,8 @@ def save_versions(projectdir,
 			#	versions[0].master = True
 		else:
 			versions[0].master = True # hnggggh, takes
-
 	if commit:
-		Version.session.commit()
-	return db_versions_new, db_versions_updated
+		Version.commit()
 
 
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
