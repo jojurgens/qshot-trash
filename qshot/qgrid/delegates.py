@@ -746,28 +746,12 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
-		projectname = rowdata.get('projectname')
-		entity_type = rowdata.get('entity_type')
-
-		if entity_type=='Version':
+		if rowdata.get('entity_type')=='Version':
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
-			addWidth=100
-		elif entity_type=='Assetfile' \
+		elif rowdata.get('entity_type')=='Assetfile' \
 		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
 			addWidth = self.ADD_WIDTH_FUCKER
-		elif entity_type == 'Sequence' \
-			 and projectname in ('knutsen','solan2')\
-		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
-			minimumHeight = {'knutsen':170, 'solan2':115}
-			if self.totalHeight < minimumHeight[projectname]:
-				addHeight = minimumHeight[projectname] - self.totalHeight
-		elif entity_type == 'Shot' \
-			 and projectname in ('knutsen','solan2')\
-		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
-			minimumHeight = {'knutsen':190, 'solan2':142}
-			if self.totalHeight < minimumHeight[projectname]:
-				addHeight = minimumHeight[projectname] - self.totalHeight
 
 		if self.FISKEFEST:
 			width = self.totalWidth + self.delegateConfig['cardWidth'] + self.ADD_WIDTH_FUCKER
@@ -776,8 +760,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		if self.imageWidth < 80:
 			#FIXME self.gridXConfig['showColumnBorders'] = False
-			return QtCore.QSize(self.totalWidth-4 + addWidth,
-			                    self.totalHeight - 24 + addHeight)
+			return QtCore.QSize(self.totalWidth-4, self.totalHeight - 24 + addHeight)
 
 		try:
 			if  'ExportMovieWindow' in self.parent().topLevelWidget()\
@@ -786,8 +769,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		except:
 			pass
 
-		return QtCore.QSize(self.totalWidth + addWidth,
-		                    self.totalHeight + addHeight)
+		return QtCore.QSize(self.totalWidth, self.totalHeight + addHeight)
 
 
 

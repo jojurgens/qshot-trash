@@ -326,25 +326,15 @@ class ViewContextMenu(QtGui.QMenu):
 				        enabled=self.single)
 			self.addSeparator()
 
-		if self.entity_type=='Sequence':
-			def refresh_seqthumbs(*x):
-				py = qshot.rootdir + '/sql/_maintenance/sequence_thumbnails.py'
-				os.startfile(py)
-
-			makeAction(submenu, 'Refresh Thumbnail',
-			           refresh_seqthumbs,
-				            qicons.gui.thumbnail_refresh,
-				            enabled=True)
-		else:
-			makeAction(submenu, 'Refresh Thumbnail',
-			           lambda x: self.signal_refresh_thumbnails.emit(None),
-			           qicons.gui.thumbnail_refresh,
-			           enabled=True)
+		makeAction(submenu, 'Refresh Thumbnail',
+		                lambda x: self.signal_refresh_thumbnails.emit(None),
+				        qicons.gui.thumbnail_refresh,
+		                enabled=True)
 
 		makeAction(submenu, 'Clear Thumbnail',
-		           lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
-		           qicons2.actions.kill,
-		           enabled=True)
+		                lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
+		                qicons2.actions.kill,
+		                enabled=True)
 
 		if self.entity_type == 'Version':
 			makeAction(submenu, 'Clear Filmstrip',
@@ -353,9 +343,9 @@ class ViewContextMenu(QtGui.QMenu):
 			           enabled=True)
 
 		makeAction(submenu, 'Open Thumbnail Folder',
-		           open_thumbnail_parent,
-		           qicons.folder_open,
-		           enabled=True)
+	                    open_thumbnail_parent,
+	                    qicons.folder_open,
+	                    enabled=True)
 
 
 		self.addSeparator()

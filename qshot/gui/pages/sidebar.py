@@ -516,13 +516,7 @@ class ListWidget(QtGui.QListWidget):
 		self.values = values
 		if not values:
 			return
-		for entry in values:
-			if isinstance(entry,basestring):
-				name = entry
-				iconpath = None
-			else:
-				name, iconpath = entry
-
+		for name, iconpath in values:
 			item = QtGui.QListWidgetItem(self)
 			item.setText(name)
 			if iconpath:
