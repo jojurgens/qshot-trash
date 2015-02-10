@@ -43,6 +43,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self.defaultText = ''
 		self._setupClearButton()
 		self.textEdited.connect(self.onTextEdited)
+		self._minimumLength = 1
 
 	def setValue(self, text, blockSignals=True, setClearButton=True):
 		self.blockSignals(blockSignals)
@@ -50,8 +51,6 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self.blockSignals(False)
 		if setClearButton:
 			self.updateClearButton(text)
-
-
 
 	def setDelay(self, delay):
 		if not isinstance(delay, (int, float)):
@@ -66,9 +65,9 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self._signalProxy_textEdited = \
 	        SignalProxy(self.textEdited, delay=delay,
 		                slot=self.onTextEditedDelayed)
-##		self.signalProxy_textEdited = \
-##	        SignalProxy(self.textEdited, delay=delay, slot=self.onTextEdited)
 
+	def setMinimumLength(self, value):
+		self._minimumLength = value
 
 	def focusInEvent(self, event):
 		super(ClearableLineEdit, self).focusInEvent(event)
@@ -77,10 +76,14 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	def onTextEdited(self, text):
 		self.updateClearButton(text)
 
-
 	def onTextEditedDelayed(self, text):
-		self.updateClearButton(text[0])
-		self.textEditedDelayed.emit(text[0])
+		if isinstance(text, tuple):# oh, whatever
+			text = text[0]
+		# qshot shot search hackbang - search on first char if digit
+		if len(text) < self._minimumLength and all([x.isdigit() for x in text])\
+		   or len(text) >= self._minimumLength:
+			self.updateClearButton(text)
+			self.textEditedDelayed.emit(text)
 
 ##	def onTextEditedDelayed(self, text):
 ##		self.updateClearButton(text[0])
