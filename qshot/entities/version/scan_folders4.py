@@ -58,13 +58,74 @@ def CODE(projectname, step, shotname, path):
 	layer = 'main'
 	if '_' in versiondir:
 		layer = '_'.join(versiondir.split('_')[1:])
+	llayer = layer
+
+	if projectname=='knutsen':
+		layer = extract_layer_name(versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
+
+##		if layer=='main' and not versiondir[-1].isdigit()\
+##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
+##			print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
+
+##	if layer=='main':
+##		print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 	return versiondir, code, layer
 
-##if __name__=='__main__':
-##	print CODE3(u'knutsen', 'layout', u'q005.0_s029.0',
-##	      u'footage/q005.0/shots/q005.0_s029.0/output_layout/v001/q005.0_s029.0_layout_v001.%06d.%s')
+def extract_layer_name(versiondir):
+	if 'fog'in versiondir.lower():
+		layer = 'fog'
+	elif 'cloud' in versiondir.lower():
+		layer = 'cloud'
+	elif 'rain'in versiondir.lower():
+		layer = 'rain'
+	elif 'fx'in versiondir.lower():
+		layer = 'fx'
+	elif 'fix'in versiondir.lower():
+		layer = 'fix'
+	elif 'volum'in versiondir.lower():
+		layer = 'volume'
+	elif 'smoke'in versiondir.lower():
+		layer = 'smoke'
+	elif 'preview' in versiondir.lower():
+		layer = 'preview'
+	elif 'test' in versiondir.lower():
+		layer = 'test'
+	elif 'part' in versiondir.lower():
+		layer = 'test'
+	elif '-v0'in versiondir:
+		layer = versiondir[:versiondir.find('-v0')]
+	elif layer.endswith('-layer'):
+		layer = versiondir[:versiondir.find('-layer')]
+	elif layer.endswith('-Layer'):
+		layer = versiondir[:versiondir.find('-Layer')]
+	elif layer.endswith('_layer'):
+		layer = versiondir[:versiondir.find('-layer')]
+	elif layer.endswith('_Layer'):
+		layer = versiondir[:versiondir.find('-layer')]
+
+	# only used once or twice:
+	for x,y in (('Vol','volume'),('main_v011','main'),('final','main')):
+		if versiondir.endswith(x):
+			layer = y
+	return layer
+
+if __name__=='__main__':
+	versions = Version.find(Version.projectname=='knutsen',
+	                        Version.step=='render')
+##	                        Version.code.like('q009.0%'))
+	for v in versions:
+		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
+
+		if v.layer != layer:
+			print versiondir.ljust(20), v.layer.ljust(15), '>', layer
+			v.layer = layer
+		if v.code != code:
+			print versiondir.ljust(20), v.code.ljust(15), '>',  code
+			v.code != code
+	Version.commit()
+
 
 def CODE2(projectname, step, shotname, path):
 
@@ -498,7 +559,7 @@ def save_versions(projectdir,
 				elif db_version[key] is not None:
 					db_version[key] = None
 			else:
-				value_db = db_version[key]
+				value_db = db_version[key];SARDIN=key,value
 				if key=='size':
 					key
 				if value_db != value:
