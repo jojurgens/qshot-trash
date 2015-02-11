@@ -495,20 +495,29 @@ class Qread(object):
 
 
 
-def get_readnodes(): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
+def get_readnodes(as_list=False): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
 	#if disabled:
-	readnodes = nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
+	readnodes = nuke.allNodes('Read') + nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
 ##	else:
 ##		readnodes = [n for n in nuke.allNodes('qRead') \
 ##		             if not n['disable'].value()]
+
+	nodelist = []
 	for n in readnodes:
-		key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
-		nodes.setdefault(key, [])
-		nodes[key].append(n)
+		if 'q_layer' not in [x.name() for x in n.allKnobs()]:
+			print ('WARNING: Node %s has not Qshot layer/pass knobs, and so will '
+			       'not work with Qread') % n.name()
+		else:
+			key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
+			nodes.setdefault(key, [])
+			nodes[key].append(n)
+			nodelist.append(n)
 	#nodes = dict([(n['q_renderpass'].value().lower(), n) for n in nodes])
 	print '8975: get_readnodes() - readNodes:',nodes.keys()
+	if as_list:
+		return nodelist
 	return nodes
 
 
