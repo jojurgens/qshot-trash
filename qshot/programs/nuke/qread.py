@@ -151,28 +151,55 @@ class Qread(object):
 		return values
 
 
-	def get_version(self, layer='main'):
-		#if not self._version:
-		print '2215: get versions'
-		self._versions = get_versions(PROJECTNAME, self.shotname)
-		if not self._versions:
-			return None
-		versions = [v for v in self._versions if v.layer==layer]
-		versions = sorted(versions, key=lambda v: v.newest)
-		#self._version = self._versions[-1]
-		if versions:
-			return versions[-1]
-		return None
+##	def get_version(self):#, layer='main'):
+##		#if not self._version:
+##		print '2215: get versions'
+##		self._versions = get_versions(PROJECTNAME, self.shotname)
+##		if not self._versions:
+##			return None
+##		#versions = [v for v in self._versions if v.layer==layer]
+##		versions = sorted(versions, key=lambda v: v.newest)
+##		#self._version = self._versions[-1]
+##		if versions:
+##			return versions[-1]
+##		return None
 
+##	def apply(self, quiet=False): # do the magic
+##		print '3922: apply()'
+##		mainlayer = self.get_version()
+##		if not mainlayer:
+##			print '\n'.join(self.warnings)
+##			return -18
+##			#raise Exception('Could not find any render footage for shot')
+##		self.set_all_reader_paths(mainlayer, quiet=quiet)
+##		self.set_root_framerange()
+##		self.set_writer_paths()
+##		self.set_postage_stamp()
+##		if SET_RENDER_INFO:
+##			self.set_render_info()
+##
+##		if self.warnings:
+##			print '\n'.join(self.warnings)
+##		return True
+
+##	@property
+##	def version(self):
+##		if not self._version:
+##			print '2215: get versions'
+##			self._versions = get_versions(PROJECTNAME, self.shotname)
+##			if not self._versions:
+##				return None
+##			self._version = self._versions[-1]
+##		return self._version
 
 	def apply(self, quiet=False): # do the magic
 		print '3922: apply()'
-		mainlayer = self.get_version()
-		if not mainlayer:
-			print '\n'.join(self.warnings)
-			return -18
-			#raise Exception('Could not find any render footage for shot')
-		self.set_all_reader_paths(mainlayer, quiet=quiet)
+		all_versions = get_versions(PROJECTNAME, self.shotname)
+##		if not mainlayer:
+##			print '\n'.join(self.warnings)
+##			return -18
+##			#raise Exception('Could not find any render footage for shot')
+		self.set_all_reader_paths(all_versions, quiet=quiet)
 		self.set_root_framerange()
 		self.set_writer_paths()
 		self.set_postage_stamp()
