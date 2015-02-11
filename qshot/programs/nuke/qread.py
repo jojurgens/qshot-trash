@@ -183,31 +183,6 @@ class Qread(object):
 			print '\n'.join(self.warnings)
 		return True
 
-##	@property
-##	def version(self):
-##		if not self._version:
-##			print '2215: get versions'
-##			self._versions = get_versions(PROJECTNAME, self.shotname)
-##			if not self._versions:
-##				return None
-##			self._version = self._versions[-1]
-##		return self._version
-
-	def get_output_paths(self):
-		print '9230: get_output_paths()'
-		path_highres = self.highres_output_path \
-			or self.projectpaths.get('image_sequence_comp',
-				                     version=self.version_name,
-				                     format=self.highres_format)
-
-		path_lowres = self.lowres_output_path \
-			or self.projectpaths.get('image_sequence_comp',
-				                     version=self.version_name,
-				                     format=self.lowres_format)
-		print '9231: get_output_paths()', path_highres
-		print '9232: get_output_paths()', path_lowres
-		return path_highres, path_lowres
-
 
 	def set_all_reader_paths(self, version, quiet=False):
 		print '7416: set_all_reader_paths()'
@@ -423,6 +398,23 @@ class Qread(object):
 ##			return self.readnodes.get('beauty')
 ##		else:
 ##			return self.readnodes.get('animation')
+
+
+
+	def get_output_paths(self):
+		print '9230: get_output_paths()'
+		path_highres = self.highres_output_path \
+			or self.projectpaths.get('image_sequence_comp',
+				                     version=self.version_name,
+				                     format=self.highres_format)
+
+		path_lowres = self.lowres_output_path \
+			or self.projectpaths.get('image_sequence_comp',
+				                     version=self.version_name,
+				                     format=self.lowres_format)
+		print '9231: get_output_paths()', path_highres
+		print '9232: get_output_paths()', path_lowres
+		return path_highres, path_lowres
 
 
 	def set_writer_paths(self):
