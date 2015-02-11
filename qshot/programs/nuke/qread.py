@@ -323,25 +323,25 @@ class Qread(object):
 			idPassReader = idPassReader[0]
 
 
-	def cheap_idpass_hack(self):
-		print '3431: cheap_idpass_hack()'
-
-		id_layer = self.get_version('id')
-		if id_layer:
-			readnodes = self.readnodes.get(('id','beauty'), [])
-			for read in readnodes:
-				self.set_reader_paths(read, id_layer, 'beauty')
-
-
-		setExtension_version = self.get_version('setExtension')
-		if setExtension_version:
-			passes = setExtension_version.passes
-			if 'beauty' not in passes:
-				passes.append('beauty')
-			for rpass in passes:
-				readnodes = self.readnodes.get(('setextension',rpass), [])
-				for read in readnodes:
-					self.set_reader_paths(read, setExtension_version, rpass)
+##	def cheap_idpass_hack(self):
+##		print '3431: cheap_idpass_hack()'
+##
+##		id_layer = self.get_version('id')
+##		if id_layer:
+##			readnodes = self.readnodes.get(('id','beauty'), [])
+##			for read in readnodes:
+##				self.set_reader_paths(read, id_layer, 'beauty')
+##
+##
+##		setExtension_version = self.get_version('setExtension')
+##		if setExtension_version:
+##			passes = setExtension_version.passes
+##			if 'beauty' not in passes:
+##				passes.append('beauty')
+##			for rpass in passes:
+##				readnodes = self.readnodes.get(('setextension',rpass), [])
+##				for read in readnodes:
+##					self.set_reader_paths(read, setExtension_version, rpass)
 
 # 2014: deprecated set_background_HACK
 # 2014: deprecated set_id_passes_HACK
