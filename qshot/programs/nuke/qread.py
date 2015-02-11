@@ -555,24 +555,30 @@ def get_writenodes():
 	return nodes
 
 
-
-def get_versions(projectname, shotname):
+def get_versions(projectname, shotname, as_list=False):
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
 	query = m.Version.query()\
                         .filter(m.Version.projectname==projectname,
                                 m.Version.step=='render',
+                                m.or_(~m.Version.status.in_(['purge','purged','omt']),
+	                                 m.Version.status==None),
                                 m.Version.code.like(shotname+'%'))\
                         .order_by(m.Version.newest)
 	print '\n'+'='*80
 	sqh.print_query(query)
 	versions = query.all()
+	versions = sorted(versions, key=lambda v: v.newest)
 	print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
 
-	#self._versions = versions
-	#self._version = versions[-1]
-	#print self._version
-	return versions
+	if as_list:
+		return versions
+
+	version_dict = {}
+	for v in versions:
+		version_dict.setdefault(v.layer, [])
+		version_dict[v.layer].append(v)
+	return version_dict
 
 # 2014 disabled
 ##def set_denoise_framerange():
