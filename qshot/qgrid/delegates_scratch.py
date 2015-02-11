@@ -206,33 +206,11 @@ HTML = {
 ''',
 
     'Sequence':  u'''
-<table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{code}</strong></font>
-                  <br>{title}
-	          </td>
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Description:{/c}</strong> {description}<br />
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
+    <strong><font size="+1">{code}</strong></font> - {title}<br>
+	<!--<b> {c}Length:{/c} </b> -->{cut_duration} frames/{seconds} sec
+        TASK_ROWS
+    </table>
+    </table></td>
 	</tr>
 </table>
 ''',
