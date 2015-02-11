@@ -481,7 +481,7 @@ class Qread(object):
 
 
 	def reset(self):
-		for node in nuke.allNodes('qRead'):
+		for node in get_readnodes(as_list=True):
 			node['file'].setValue('')
 			node['proxy'].setValue('')
 			node['label'].setValue('')
@@ -499,7 +499,7 @@ class Qread(object):
 		if SET_RENDER_INFO and self.render_info_node:
 			self.render_info_node['label'].setValue('')
 
-		for writeNode in nuke.allNodes('Write'):
+		for writeNode in get_writenodes().values():
 			writeNode['file'].setValue('')
 			writeNode['file_type'].setValue('exr')
 			writeNode['beforeRender'].setValue('')
