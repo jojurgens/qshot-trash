@@ -35,7 +35,7 @@ else:
 
 mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
-
+print 'mysql_hostname',mysql_hostname
 # ------------------------------------------------------------------------------
 
 def force_qvisten():
