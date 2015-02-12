@@ -508,10 +508,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl-R',     self.reload_page, 'Reload'),
 		    ('-','-','-'),
 
-		    ('Esc', clear_grid_selection, 'Deselect rows'),
-		    ('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+		    ('Esc', lambda: hotkey_pressed('Escape'), 'xxx'),
+		    #('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Backspace', lambda: hotkey_pressed('Backspace'), 'Export Quicktime'),
+		    ('Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
+		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
