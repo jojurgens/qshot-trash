@@ -120,15 +120,15 @@ class SideBar(stateful.StatefulScrollArea):
 		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
 		                    'shot_sidebar 02w2js')
 
-		def onClicked(*x):
-			self.accordion_widget.setEnabled(True)
-			self.custom_search.hide()
-			self.custom_search_checkbox.hide()
-			qth.setValue(self.custom_search, '', True)
-			QtGui.QApplication.processEvents() # 2015-02-01
-			self._emit_filters_changed()
+##		def onClicked(*x):
+##			self.accordion_widget.setEnabled(True)
+##			self.custom_search.hide()
+##			self.custom_search_checkbox.hide()
+##			qth.setValue(self.custom_search, '', True)
+##			QtGui.QApplication.processEvents() # 2015-02-01
+##			self._emit_filters_changed()
 
-		self.custom_search_checkbox.clicked.connect(onClicked)
+		self.custom_search_checkbox.clicked.connect(self.clear_custom_search)
 ##		self.solan_quickLinks = SolanQuickLinks(self)
 ##		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
 ##		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
@@ -139,6 +139,15 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(1, self.custom_search)
 		#self.mainLayout.insertWidget(2, Separator())
 ##		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
+
+	def clear_custom_search(self, *x):
+		self.accordion_widget.setEnabled(True)
+		self.custom_search.hide()
+		self.custom_search_checkbox.hide()
+		self.custom_search_checkbox.setChecked(False)
+		qth.setValue(self.custom_search, '', True)
+		QtGui.QApplication.processEvents() # 2015-02-01
+		self._emit_filters_changed()
 
 
 	def _after_build(self):
