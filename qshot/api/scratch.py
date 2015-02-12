@@ -117,7 +117,7 @@ def expand_shotname(text):
 		words = [w.strip() for w in text.split(' ') if w]
 
 	if len(words)==1 and is_num(text):
-		return format_num(text)
+		return 'q'+format_num(text)
 
 	elif len(words)==1 and is_num(words[0]):
 		return 'q'+format_num(text)
@@ -152,6 +152,10 @@ def expand_shotname(text):
 if __name__=='__main__':
 	#for value in ('1 2','1_2','q1_s2','1.5 2','1.5 2.5','q1s1','q1 s1','q1s1'
 	#              'q1s1','q001.0_s001.0','q001-0_s001-0.dgn'):	print expand_shotname('1 2')
+	x = '1';    print x.rjust(16), expand_shotname(x)
+	x = '001';    print x.rjust(16), expand_shotname(x)
+	x = 'q1';    print x.rjust(16), expand_shotname(x)
+	x = 'q001';    print x.rjust(16), expand_shotname(x)
 	x = '1_2';    print x.rjust(16), expand_shotname(x)
 	x = 'q1_s2';  print x.rjust(16), expand_shotname(x)
 	x = '1.5 2';  print x.rjust(16), expand_shotname(x)
@@ -160,6 +164,10 @@ if __name__=='__main__':
 	x = 'q1s1';   print x.rjust(16), expand_shotname(x)
 	x = 'q01s01';   print x.rjust(16), expand_shotname(x)
 	x = 'q1 s1';  print x.rjust(16), expand_shotname(x)
+	x = 'q1_s1';  print x.rjust(16), expand_shotname(x)
+	x = 'q001_s01';  print x.rjust(16), expand_shotname(x)
+	x = 'q001.5_s01';  print x.rjust(16), expand_shotname(x)
+	x = 'q001.5_s01.5';  print x.rjust(16), expand_shotname(x)
 	x = 'q1s1';   print x.rjust(16), expand_shotname(x)
 	x = 'q001.0_s001.0'; print x.rjust(16), expand_shotname(x)
 	x = 'q001-0_s001-0'; print x.rjust(16), expand_shotname(x)

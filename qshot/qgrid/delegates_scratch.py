@@ -304,7 +304,7 @@ def _paintCardText(self, img, index, doc):
 	tasks_html = []
 
 	if 'tasks' in data and data['tasks']!='deferred_load':
-		for task in data['tasks']:
+		for task in config_tasks.sort_tasks_by_step(data['tasks']):
 			tasks_html.append(task_row(self, task, doc))
 
 	if 'entity_type' in data:

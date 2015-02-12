@@ -6,11 +6,22 @@ from qshot.entities.version.column import VersionErrorsColumn, EntityCell, Versi
 import qshot.entities.version.column as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.qgrid as qgrid
+import qshot.qgrid.delegates
+from qshot import Path
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 DEV = 'qshot-dev' in __file__
 #LOGGING = qshot.loggers.annoying_logging['Version.column']
+
+LAYERS_CACHE = {}
+
+def get_layers(parent, option, index):
+	project = index.internalPointer()._sourceData_['project']
+	import qshot.configg.layers
+	return qshot.configg.layers.get_layer_names(project['path_root'],
+	                                            project['technique'])
+
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
@@ -37,7 +48,18 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('shotname',      'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
 		    ('step',           '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
-		    ('layer',          '',                'str',    True,    {'hidden': True, 'wordwrap': True}),
+		    #('layer',          '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
+		    ('layer', 'Layer', 'str',  True, {
+		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateArgs': {
+		            'listGetter': get_layers,
+		            'allow_custom': False,
+		            'whatsThisThing': 'Asset Type',
+		            #'after_delegate_setvalue': invalidate_layer_cache,
+		            'listWidth': 80
+		        }
+		    }),
+
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 
 		    ('code',          'Code',             'str',    True,     {
