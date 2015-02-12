@@ -712,9 +712,10 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
 			try:
-				slected = map(int, [x.sourcedata['id'] \
-				                    for x in self.VIEW.getSelected()])
-				qsettings.setValue('selected',       slected)
+				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
+				if all([isinstance(x, (int,long)) for x in slected]):				       
+				       slected = map(int, slected)
+				       qsettings.setValue('selected',       slected)
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])

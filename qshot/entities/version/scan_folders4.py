@@ -50,17 +50,111 @@ def CODE(projectname, step, shotname, path):
 		code = Path(path).name
 		return code, code, ''
 
+	if projectname=='rulletrappen':
+		return CODE2(projectname, step, shotname, path)
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.split('/')[-2]
 	layer = 'main'
 	if '_' in versiondir:
 		layer = '_'.join(versiondir.split('_')[1:])
-	if 'volume' in versiondir.lower() or 'volumetric' in versiondir.lower():
-		layer = 'volume'
+	llayer = layer
+
+	if projectname=='knutsen':
+		layer = extract_layer_name(versiondir)
 
 	code = '%s_%s_%s' % (shotname, step, versiondir)
+
+##		if layer=='main' and not versiondir[-1].isdigit()\
+##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
+##			print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
+
+##	if layer=='main':
+##		print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 	return versiondir, code, layer
+
+
+def extract_layer_name(versiondir):
+	if 'fog'in versiondir.lower():
+		layer = 'fog'
+	elif 'cloud' in versiondir.lower():
+		layer = 'cloud'
+	elif 'rain'in versiondir.lower():
+		layer = 'rain'
+	elif 'fx'in versiondir.lower():
+		layer = 'fx'
+	elif 'fix'in versiondir.lower():
+		layer = 'fix'
+	elif 'volum'in versiondir.lower():
+		layer = 'volume'
+	elif 'smoke'in versiondir.lower():
+		layer = 'smoke'
+	elif 'preview' in versiondir.lower():
+		layer = 'preview'
+	elif 'test' in versiondir.lower():
+		layer = 'test'
+	elif 'part' in versiondir.lower():
+		layer = 'test'
+	elif '-v'in versiondir:
+		layer = versiondir[:versiondir.find('-v')]
+	else:
+		layer = versiondir
+
+	# only used once or twice:
+	for x,y in (('Vol','volume'),('main_v011','main'),('final','main'),
+	            ('lightElement','unknown'),('amandaPass','fix'),
+	            ('tankPass','fix'), ('v002-main','main')):
+		if versiondir.endswith(x):
+			layer = y
+	for x,y in (('v001','main'),):
+		if layer == x:
+			layer = y
+
+	for end in ('-layer', '-Layer', '-layer', '_v001'):
+		if layer.endswith(end):
+			layer = layer[:layer.find(end)]
+
+	return layer
+
+##if __name__=='__main__':
+##	versions = Version.find(Version.projectname=='knutsen',
+##	                        Version.step=='render',
+##	                        Version.layer.like('main-amandaPass'))
+##	for v in versions:
+##		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
+##
+##		if v.layer != layer:
+##			print v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
+##			v.layer = layer
+##		if v.code != code:
+##			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
+##			v.code != code
+##	Version.commit()
+
+
+def CODE2(projectname, step, shotname, path):
+
+	if step=='anim':
+		dirname = Path(path).parent.name
+		code = shotname+'_anim'
+		name = 'v001'
+		if dirname.startswith('v') and all([x.isdigit() for x in dirname[1:]]):
+			code += '_'+dirname
+			name = dirname
+		if all([x.isdigit() for x in dirname]):
+			code += '_v'+dirname
+			name = 'v'+dirname
+		return name, code, 'main'
+
+	if projectname=='rulletrappen':
+		path = Path(path)
+		version, rendername = path.parent.stem, path.stem
+		layer = 'main'
+		if '_' in version:
+			layer = '_'.join(version.split('_')[1:])
+
+		code = '%s_%s_%s' % (shotname, step, version)
+		return version, code, layer
 
 
 # ------------------------------------------------------------------------------
@@ -163,59 +257,59 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                        render_subdirs,
-                        metadata=None,
-                        cut_in = None,
-                        cut_out = None,
-                        minimum_length = 6, # project config
-                        get_dates=True,
-                        get_size=True,
-                        prnt=True,
-                        exclude_filetypes=None,
-                        **swallow):
+                             render_subdirs,
+                             metadata=None,
+                             cut_in = None,
+                             cut_out = None,
+                             minimum_length = 6, # project config
+                             get_dates=True,
+                             get_size=True,
+                             prnt=True,
+                             exclude_filetypes=None,
+                             **swallow):
 
-		if not render_subdirs:
-			return []
+	if not render_subdirs:
+		return []
 
-		if isinstance(render_subdirs, basestring):
-			render_subdirs = [render_subdirs]
-		render_subdirs = map(Path, render_subdirs)
-		versions = []
+	if isinstance(render_subdirs, basestring):
+		render_subdirs = [render_subdirs]
+	render_subdirs = map(Path, render_subdirs)
+	versions = []
 
-		for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-			LOG('\nscanning %i of %i subdirs: %s' \
-		        % (i+1, len(render_subdirs), subdir), prnt=prnt)
-			if not subdir.exists():
-				print 'Missing folder: %s' % subdir
-				continue
-			files = subdir.files()
+	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
+		LOG('\nscanning %i of %i subdirs: %s' \
+		    % (i+1, len(render_subdirs), subdir), prnt=prnt)
+		if not subdir.exists():
+			print 'Missing folder: %s' % subdir
+			continue
+		files = subdir.files()
 
-			if not files:
-				# Add to list of too short imseqs. This isnt't returned; deal with it yourself
-				print 'empty:', subdir
-				EMPTY_DIRS.append(subdir)
-				continue
+		if not files:
+			# Add to list of too short imseqs. This isnt't returned; deal with it yourself
+			print 'empty:', subdir
+			EMPTY_DIRS.append(subdir)
+			continue
 
-			# extract image sequences from list of files
-			imseqs = qpath_imseq.extract_sequences(files,
-			                                       minimum_length=minimum_length,
-			                                       get_size=get_size,
-			                                       get_date=get_dates,
-			                                       exclude_filetypes=exclude_filetypes)
+		# extract image sequences from list of files
+		imseqs = qpath_imseq.extract_sequences(files,
+		                                       minimum_length=minimum_length,
+		                                       get_size=get_size,
+		                                       get_date=get_dates,
+		                                       exclude_filetypes=exclude_filetypes)
 
-			if not imseqs:
-				#LOG('no imseqs found (%i files)'  % len(files))
-				continue
-			version = extract_filesystem_version(imseqs, step, metadata)
+		if not imseqs:
+			#LOG('no imseqs found (%i files)'  % len(files))
+			continue
+		version = extract_filesystem_version(imseqs, step, metadata)
 
-			if version:
-				versions.append(version)
-				message = ('%i files - fullres: %i, proxy: %i' \
-			               % (len(files),
-			                  version._fullres and len(version._fullres[0].files) or 0,
-			                  version._proxy   and len(version._proxy[0].files)   or 0))
-				print message
-				LOG(message)
+		if version:
+			versions.append(version)
+			message = ('%i files - fullres: %i, proxy: %i' \
+			           % (len(files),
+			              version._fullres and len(version._fullres[0].files) or 0,
+			              version._proxy   and len(version._proxy[0].files)   or 0))
+			print message
+			LOG(message)
 
 ##		check_errors = [v for v in versions \
 ##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
@@ -231,11 +325,11 @@ def	find_versions_on_disk(step,
 ####			for v in versions:
 ####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
 
-		return versions
+	return versions
 
 
 def extract_filesystem_version(imseqs, step='',
-                    metadata=None, version_class=None, extract_passes=True):
+                               metadata=None, version_class=None, extract_passes=True):
 	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
 
@@ -277,12 +371,12 @@ def extract_filesystem_version(imseqs, step='',
 			# probably some strangely named shot, so use whichever files were found
 			beauty = [imseqs[0]] # damnit
 		version = qversion.FileSystemVersion('code', 'name',
-	                                         beauty, render_passes,
-	                                         metadata=metadata)
+		                                     beauty, render_passes,
+		                                     metadata=metadata)
 
 	else:
 		version = qversion.FileSystemVersion('CODE', name, imseqs,
-	                                         metadata=metadata)
+		                                     metadata=metadata)
 
 	if not version.equal_length: # all imseqs inside folder are same length
 		# TODO: Missing frames when length mismatch
@@ -386,7 +480,7 @@ def save_versions(projectdir,
 		# fixed Alvaro bug (orphan versions)
 		db_version_dict = {}
 		for v in db_versions:
-			if not v.path_base:	
+			if not v.path_base:
 				print 'VERSION ERROR', v
 			else:
 				db_version_dict[v.path_base.lower()] = v
@@ -405,7 +499,7 @@ def save_versions(projectdir,
 		name, code,layer = args['name'],args['code'],args['layer']
 		if (name,code,layer) == (None, None, None):
 			name, code, layer = CODE(v.metadata['projectname'], step,
-				                     v.metadata['shotname'], v.path_base)
+			                         v.metadata['shotname'], v.path_base)
 		step = step or v.step
 
 		if db_version is None:
@@ -419,28 +513,26 @@ def save_versions(projectdir,
 			db_versions_updated.append(db_version)
 
 		version_args = dict(code = code,
-	                        name = name,
-		                    #layer = layer,
-	                        age_difference= v.dates['age_difference'].seconds,
-	                        days         = len(v.dates['days']),
-	                        source_out   = v.end, # clean up!
-	                        equal_length = v.equal_length,
-	                        _errors      = v.errors,
-	                        _filetypes   = v.filetypes, #!!!
-	                        length       = v.length, #!
-	                        missing_frameranges = v.missing_frameranges,
-	                        path_root    = v.path_root,
-	                        path_base    = v.path_base,
-	                        source_in    = v.start,
-	                        size         = v.size,
-	                        step         = step,
-	                        #type        = v.type
-	                        project      = project,
-	                        sequence     = sequence,
-	                        shot         = shot,
-	                        take         = take)
-		if not db_version.layer:
-			db_version.layer = layer
+		                    name = name,
+		                    layer = layer,
+		                    age_difference= v.dates['age_difference'].seconds,
+		                    days         = len(v.dates['days']),
+		                    source_out   = v.end, # clean up!
+		                    equal_length = v.equal_length,
+		                    _errors      = v.errors,
+		                    _filetypes   = v.filetypes, #!!!
+		                    length       = v.length, #!
+		                    missing_frameranges = v.missing_frameranges,
+		                    path_root    = v.path_root,
+		                    path_base    = v.path_base,
+		                    source_in    = v.start,
+		                    size         = v.size,
+		                    step         = step,
+		                    #type        = v.type
+		                    project      = project,
+		                    sequence     = sequence,
+		                    shot         = shot,
+		                    take         = take)
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
 		if 'sequence_id' in version_args and not version_args['sequence']:
@@ -472,7 +564,7 @@ def save_versions(projectdir,
 				elif db_version[key] is not None:
 					db_version[key] = None
 			else:
-				value_db = db_version[key]
+				value_db = db_version[key];SARDIN=key,value
 				if key=='size':
 					key
 				if value_db != value:
@@ -481,18 +573,69 @@ def save_versions(projectdir,
 	versions = db_versions_new + db_versions_updated
 	if not versions:
 		return [],[]
+	set_master(versions, step, take)
+
+	if commit:
+		Version.session.commit()
+	return db_versions_new, db_versions_updated
+
+
+def set_master(versions, step, take=None, commit=False):
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
+	if 'q666' in versions[0].code:
+		return
+
 	if step == 'render':
 		# todo, master per layer
 		found_master = False
-		for v in versions:
-			if v.layer == 'main' and not found_master:
-				print 'MASTER    ', v
-				v.master = True
-				found_master = True
-			else:
-				print 'not master', v
+		main_versions = [v for v in versions if v.layer == 'main']
+		extra_layers = [v for v in versions if v.layer != 'main']
+
+		if any([v.master is True for v in extra_layers]):
+			print 'Not a master layer'
+			v
+
+		real_versions = [v for v in main_versions
+		                 if v.status not in ('purge','purged','omt')]
+		if real_versions and not real_versions[0].master:
+			print 'Last not master',v
+			v
+		del(real_versions)
+
+
+		if all([v.status in ('purge','purged','omt') for v in main_versions]):
+			# all versions are purge/omit
+			if all([v.master in (False, None) for v in main_versions]):
+				# master NOT set on any existing versions; set it on last one
+				print 'MASTER      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
+				main_versions[0].master = True
+				if commit:
+					Version.commit()
+			return
+		for v in main_versions:
+			if v.layer == 'main':
+				if v.status in ('purge','purged','omt'):
+					if v.master is True:
+						print 'REMOVE      %s (status/master: %s/%s>False)' % (v, v.status,v.master)
+						v.master = False
+					else:
+						pass
+					#print 'IGNORE      %s (status/master: %s/%s)' % (v, v.status,v.master)
+				else:
+					if found_master:
+						if v.master is True:
+							print 'not master:     %s (status/master: %s/%s>False)' % (v, v.status,v.master)
+							v.master = False
+					else:
+						# first decent version
+						# todo: check length
+						if v.master in (False, None):
+							print 'MASTER      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
+							v.master = True
+						found_master = True
+			elif v.master is True:
+				print 'not main:   %s (status/master: %s/%s>False)' % (v, v.status,v.master)
 				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
@@ -504,10 +647,118 @@ def save_versions(projectdir,
 			#	versions[0].master = True
 		else:
 			versions[0].master = True # hnggggh, takes
-
 	if commit:
-		Version.session.commit()
-	return db_versions_new, db_versions_updated
+		Version.commit()
+
+# hmmm
+"""
+q006.0_s007.0
+q009.0_s004.0
+q012.0_s003.0
+q015.5_s002.0
+q015.5_s017.0
+q006.0_s002.0
+
+q002.5_s029.0 padding
+q046.0_x last version no bg
+q071.0_s005.0_render_main-amandaPass
+
+"""
+
+
+##if __name__=='__main__':
+##	allversions = Version.find(Version.projectname=='knutsen',
+##	                           Version.code.like('q059.0_s006.0%'),
+##	                           Version.step=='render')
+##	versions = {}
+##	for v in allversions:
+##		versions.setdefault(v.shot_id, [])
+##		versions[v.shot_id].append(v)
+##	for shot_id, versions in versions.items():
+##		set_master(versions, 'render', False)
+##	Version.commit()
+
+##	versions = {}
+##	for v in allversions:
+##		versions.setdefault(v.code, [])
+##		versions[v.code].append(v)
+##	dupes = [vers for k, vers in versions.items() if len(vers)>1]
+##	for v in allversions:
+##		versions.setdefault(v.shot_id, [])
+##		versions[v.shot_id].append(v)
+"""
+[Version(code='q001.0_s001.0_render_main-v007', id=22044), Version(code='q001.0_s001.0_render_main-v007', id=21620)]
+[Version(code='q005.0_s028.0_render_main-v005', id=27720), Version(code='q005.0_s028.0_render_main-v005', id=26601)]
+[Version(code='q009.0_s002.0_render_fx_rain-v011', id=28221), Version(code='q009.0_s002.0_render_fx_rain-v011', id=28222)]
+[Version(code='q011.0_s007.0_render_main-v001_beauty', id=26252), Version(code='q011.0_s007.0_render_main-v001_beauty', id=24760)]
+[Version(code='q011.0_s008.0_render_main-v002', id=26253), Version(code='q011.0_s008.0_render_main-v002', id=26088)]
+[Version(code='q011.0_s009.0_render_main-v001_beauty', id=26254), Version(code='q011.0_s009.0_render_main-v001_beauty', id=24768)]
+[Version(code='q011.0_s010.0_render_main-v001_beauty', id=26255), Version(code='q011.0_s010.0_render_main-v001_beauty', id=24772)]
+[Version(code='q011.0_s011.0_render_main-v001_beauty', id=26256), Version(code='q011.0_s011.0_render_main-v001_beauty', id=24776)]
+[Version(code='q011.0_s012.0_render_main-v001_beauty', id=26257), Version(code='q011.0_s012.0_render_main-v001_beauty', id=24780)]
+[Version(code='q011.0_s013.0_render_main-v001_beauty', id=26258), Version(code='q011.0_s013.0_render_main-v001_beauty', id=24783)]
+[Version(code='q011.0_s014.0_render_main-v001_beauty', id=26259), Version(code='q011.0_s014.0_render_main-v001_beauty', id=24786)]
+[Version(code='q011.0_s015.0_render_main-v001_beauty', id=26260), Version(code='q011.0_s015.0_render_main-v001_beauty', id=24789)]
+[Version(code='q011.0_s016.0_render_main-v003', id=26261), Version(code='q011.0_s016.0_render_main-v003', id=26089)]
+[Version(code='q011.0_s017.0_render_main-v001_beauty', id=26262), Version(code='q011.0_s017.0_render_main-v001_beauty', id=24795)]
+[Version(code='q011.0_s018.0_render_main-v001_beauty', id=26263), Version(code='q011.0_s018.0_render_main-v001_beauty', id=24798)]
+[Version(code='q011.0_s019.0_render_main-v003', id=26264), Version(code='q011.0_s019.0_render_main-v003', id=26090)]
+[Version(code='q011.0_s020.0_render_main-v003', id=26265), Version(code='q011.0_s020.0_render_main-v003', id=26091)]
+[Version(code='q011.0_s021.0_render_main-v003', id=26266), Version(code='q011.0_s021.0_render_main-v003', id=26092)]
+[Version(code='q011.0_s022.0_render_main-v003', id=26267), Version(code='q011.0_s022.0_render_main-v003', id=26093)]
+[Version(code='q011.0_s023.0_render_main-v001_beauty', id=26268), Version(code='q011.0_s023.0_render_main-v001_beauty', id=24813)]
+[Version(code='q011.0_s024.0_render_main-v003', id=26269), Version(code='q011.0_s024.0_render_main-v003', id=26094)]
+[Version(code='q011.0_s025.0_render_main-v003', id=26270), Version(code='q011.0_s025.0_render_main-v003', id=26099)]
+[Version(code='q011.0_s026.0_render_main-v001_beauty', id=26271), Version(code='q011.0_s026.0_render_main-v001_beauty', id=24822)]
+[Version(code='q011.0_s027.0_render_main-v003', id=26272), Version(code='q011.0_s027.0_render_main-v003', id=26096), Version(code='q011.0_s027.0_render_main-v003', id=26097)]
+[Version(code='q011.0_s028.0_render_main-v001_beauty', id=26273), Version(code='q011.0_s028.0_render_main-v001_beauty', id=24828)]
+[Version(code='q011.0_s029.0_render_main-v001_beauty', id=26274), Version(code='q011.0_s029.0_render_main-v001_beauty', id=24831)]
+
+
+MASTER      Version(code='q059.0_s001.0_render_main-v002', id=26797) (status/master: purge/False>True)
+REMOVE      Version(code='q009.0_s001.0_render_main-v009', id=26419) (status/master: omt/True>False)
+MASTER      Version(code='q009.0_s001.0_render_main-v008', id=25936) (status/master: None/False>True)
+REMOVE      Version(code='q009.0_s004.0_render_main-v009', id=25616) (status/master: omt/True>False)
+MASTER      Version(code='q009.0_s004.0_render_main-v008', id=25944) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s001.0_render_main-v013', id=27491) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s002.0_render_main-v004', id=27353) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s003.0_render_main-v004', id=27379) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s004.0_render_main-v004', id=27380) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s005.0_render_main-v004', id=27345) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s006.0_render_main-v004', id=27387) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s007.0_render_main-v004', id=27364) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s008.0_render_main-v004', id=27388) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s009.0_render_main-v004', id=27402) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s010.0_render_main-v004', id=27394) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s011.0_render_main-v004', id=27418) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s012.0_render_main-v004', id=27403) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s013.0_render_main-v004', id=27419) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s014.0_render_main-v004', id=27365) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s015.0_render_main-v004', id=27420) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s016.0_render_main-v004', id=27470) (status/master: None/False>True)
+MASTER      Version(code='q046.0_s017.0_render_main-v004', id=27594) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s002.0_render_main-v002', id=26535) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s003.0_render_main-v002', id=26536) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s004.0_render_main-v002', id=26553) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s005.0_render_main-v002', id=26537) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s006.0_render_main-v002', id=26560) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s008.0_render_main-v003', id=26819) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s009.0_render_main-v003', id=26832) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s010.0_render_main-v003', id=26828) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s011.0_render_main-v003', id=26875) (status/master: None/False>True)
+MASTER      Version(code='q008.7_s011.0_render_main-v003', id=27722) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s008.5_render_main-v003', id=26825) (status/master: None/False>True)
+MASTER      Version(code='q071.0_s014.0_render_main-v003', id=26821) (status/master: None/False>True)
+MASTER      Version(code='q017.0_s015.0_render_main-v010', id=27741) (status/master: None/False>True)
+not master:     Version(code='q017.0_s015.0_render_main-v008', id=27153) (status/master: None/True>False)
+MASTER      Version(code='q047.0_s002.0_render_main-v003', id=25730) (status/master: None/False>True)
+MASTER      Version(code='q047.0_s003.0_render_main-v003', id=25744) (status/master: None/False>True)
+MASTER      Version(code='q047.0_s010.0_render_main-v003', id=25864) (status/master: None/False>True)
+MASTER      Version(code='q059.0_s006.0_render_main-v002', id=25568) (status/master: purge/False>True)
+
+
+"""
+
 
 
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
@@ -533,7 +784,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	# find ALL seqs belonging to project. TODO: Restrict to given shots
 	seqs = m.Sequence.query(joinedload=['shots'])\
-	                     .filter(m.Sequence.project==project)
+	    .filter(m.Sequence.project==project)
 	if seqname:
 		seqs = seqs.filter(m.Sequence.code==seqname)
 	# todo: limit seq query if shotnames
@@ -632,19 +883,19 @@ def _VERSION_DROP_HACK_(shot, dropped):
 
 	for f in folders:
 		versions_on_disk = find_versions_on_disk(
-		                              step = 'unknown',
-		                              render_subdirs = [f],
-		                              metadata={'projectname':   shot['projectname'],
-		                                        'seqname':       shot['seqname'],
-		                                        'shotname':      shot['code'],
-		                                        'cut_in':        shot['cut_in'],
-		                                        'cut_out':       shot['cut_out'],
-		                                        'path_template': '',
-		                                        'step':          'unknown'},
-		                              minimum_length = 1,
-		                              get_dates=True,
-		                              get_size=True,
-		                              prnt=True)
+		    step = 'unknown',
+		    render_subdirs = [f],
+		    metadata={'projectname':   shot['projectname'],
+		              'seqname':       shot['seqname'],
+		              'shotname':      shot['code'],
+		              'cut_in':        shot['cut_in'],
+		              'cut_out':       shot['cut_out'],
+		              'path_template': '',
+		              'step':          'unknown'},
+		    minimum_length = 1,
+		    get_dates=True,
+		    get_size=True,
+		    prnt=True)
 		versions_on_disk
 
 		if versions_on_disk:
@@ -657,10 +908,10 @@ def _VERSION_DROP_HACK_(shot, dropped):
 			if 'output_comp' in f:
 				step = 'comp'
 			db_versions_new, db_versions_updated = \
-				save_versions(project.path_root,
+			    save_versions(project.path_root,
 			                  versions_on_disk,
 			                  shot.versions,
-					          step = step,
+			                  step = step,
 			                  project = project,
 			                  sequence = shot.sequence,
 			                  shot = shot)
@@ -687,7 +938,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 
 
 if __name__=='__main__':
-	scan_shot('knutsen', 'q002.0_s002.0', 'render', None, True, True)
+	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	print 'scan_shot start'
 	scan_shot(*sys.argv[1:])

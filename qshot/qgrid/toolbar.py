@@ -127,8 +127,7 @@ class ViewButtonRow(QtGui.QFrame):
 			self.mainLayout.setContentsMargins(0,0,0,0)
 
 			self.add_items(direction)
-			if self.buttons['setView_grid'].isChecked():
-				self.hideSlider()
+		self.hideSlider()
 
 
 	def showSlider(self):
@@ -174,8 +173,6 @@ class ViewButtonRow(QtGui.QFrame):
 				  'cardView': self.buttons['setView_cards']}[state]
 		button.blockSignals(blockSignals)
 		button.setChecked(True)
-		if state != 'gridView':
-			self.showSlider()
 		button.blockSignals(False)
 
 
@@ -220,19 +217,15 @@ class ViewButton(QtGui.QPushButton):
 		set_view_icon(self, icon)
 
 
-##	def enterEvent(self, e):
-##		super(ViewButton, self).enterEvent(e)
-##		if self._flat:
-##			self.setFlat(False)
-##
-##	def leaveEvent(self, e):
-##		super(ViewButton, self).leaveEvent(e)
-##		if self._flat:
-##			self.setFlat(True)
-##
-##	def setChecked(self, state):
-##		super(ViewButton, self).setChecked(state)
+	def enterEvent(self, e):
+		super(ViewButton, self).enterEvent(e)
+		if self._flat:
+			self.setFlat(False)
 
+	def leaveEvent(self, e):
+		super(ViewButton, self).leaveEvent(e)
+		if self._flat:
+			self.setFlat(True)
 
 
 
