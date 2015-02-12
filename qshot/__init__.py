@@ -82,11 +82,15 @@ def __EXCEPTIONS(): pass
 
 class ArgumentError(Exception):
 	pass
+class FilterError(Exception):
+	pass
 class UserError(Exception):
 	pass
 class ShotgunError(Exception):
 	pass
 class DatabaseError(BaseException):
+	pass
+class QueryError(BaseException):
 	pass
 
 def catch_errors(func):

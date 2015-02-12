@@ -62,6 +62,12 @@ def find(conditions = None,
 		else:
 			q = q.filter(m.Version.step.in_(step))
 
+	if layer:
+		# just add to query for now, gotta do proper way
+		if len(layer) == 1:
+			q = q.filter(m.Version.layer==layer[0])
+		else:
+			q = q.filter(m.Version.layer.in_(layer))
 ##	if binary_expressions:
 ##		q = q.filter(*binary_expressions)
 

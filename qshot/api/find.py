@@ -1,6 +1,7 @@
 import time
 import datetime as _dt
 import qshot
+from qshot import ArgumentError, QueryError, FilterError
 import qshot.config as CONFIG
 import qshot.api._base as _base
 import qshot.sql.model as m
@@ -206,7 +207,7 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 		conditions   = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
 		if any([x!='uuid' for x in magic.keys()]):
-			raise ValueError('magic')
+			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
 	elif isinstance(magic, list):
 		fancyfilters = magic
 	del(magic)
