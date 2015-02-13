@@ -46,11 +46,24 @@ class SideBar(shot_sidebar.SideBar):
 			query = ("SELECT layer FROM Version WHERE project_id='%i' "
 				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
 				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
-			layers = sqh.execute(query)
-			layers = [x['layer'] for x in layers]
+			all_layers = sqh.execute(query)
+
+			layers = []
+			for lay in all_layers:
+				if 'fix' in lay['layer']:
+					if 'fix*' not in layers:
+						layers.append('fix*')
+				elif 'custom' in lay['layer']:
+					if 'custom*' not in layers:
+						layers.append('custom*')
+				else:
+					layers.append(lay['layer'])
+			if 'main' in layers:
+				layers.insert(0, layers.pop(layers.index('main')))
+
 			self.boxes['layer'] = sidebar.FilterBox(self, 'layer',
-				                                    self._WIDGETNAMEX+'/box/layer',
-				                                    layers, 130) # used to be 90, with less steps on none-knutsen
+			                                        self._WIDGETNAMEX+'/box/layer',
+			                                        layers, 205)
 			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
 
 		#self.boxes['step'].listWidget.signal_selection_changed.connect(
@@ -138,6 +151,8 @@ class SideBar(shot_sidebar.SideBar):
 
 		return filters
 
+##class LayerBox(sidebar.FilterBox):
+##	pass
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
 	                        'project': {'code':'solan2','id':409},
