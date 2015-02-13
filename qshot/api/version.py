@@ -64,11 +64,25 @@ def find(conditions = None,
 			q = q.filter(m.Version.step.in_(step))
 
 	if layer:
-		# just add to query for now, gotta do proper way
-		if len(layer) == 1:
-			q = q.filter(m.Version.layer==layer[0])
+		layers_equal = []
+		layers_like = []
+		for lay in layer:
+			if 	'*' in lay:
+				layers_like.append(lay)
+			else:
+				layers_equal.append(lay)
+		if layers_like and layers_equal:
+			clauses = [m.Version.layer.in_(layers_equal)]
+			for like in layers_like:
+				clauses.append(m.Version.layer.like(like.replace('*','%')))
+			q = q.filter(m.or_(*clauses))
+		elif layers_like:
+			clauses = [m.Version.layer.like(like.replace('*','%'))
+			           for like in layers_like]
+			q = q.filter(m.or_(*clauses))
 		else:
 			q = q.filter(m.Version.layer.in_(layer))
+
 ##	if binary_expressions:
 ##		q = q.filter(*binary_expressions)
 
