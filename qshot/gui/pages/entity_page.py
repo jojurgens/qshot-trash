@@ -1610,7 +1610,7 @@ class EntityPage(object):
 			if self.custom_filter():
 				bar.clear_custom_search()
 			else:
-				self.current_page().GRID.CONTROLLER.clearSelection(True)
+				self.GRID.CONTROLLER.clearSelection(True)
 
 		elif hotkey=='Backspace':
 			if self.custom_filter():

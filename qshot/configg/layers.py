@@ -19,7 +19,7 @@ q001.0_s001.0_render-fix_ludvigsen-v002
 """
 import os
 
-LAYER_NAMES    = ['main', 'bg', 'volume','fog', 'rain', 'cloud', 'smoke']
+LAYER_NAMES    = ['main', 'bg', 'volume','fog', 'rain', 'cloud', 'smoke', 'fix', 'fx']
 LAYER_PREFIXES = ['bg_', 'fix_', 'fx_', 'custom_']
 
 SM_LAYER_NAMES    = ['anim1','anim2','clean1','fg1','bg1']

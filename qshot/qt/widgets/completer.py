@@ -421,6 +421,9 @@ class CompleterWidget(QtGui.QWidget):
 		# Up and down arrow handling
 		self.input.pressed_arrow.connect(self.move_selection)
 
+	def lineEdit(self):
+		return self.input
+
 	def under_cursor(self):
 		return
 		def clamp(val, mi, ma):
