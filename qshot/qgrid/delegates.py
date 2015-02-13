@@ -1163,38 +1163,13 @@ class ComboDelegate(BaseDelegate):
 
 
 
-class ComboView(QtGui.QListView):
-	def __init__(self, parent):
-		super(ComboView, self).__init__(parent)
-		self.forceHide = False
-		self.setMinimumWidth(50)
-
-	def showEvent(self, event):
-		super(ComboView, self).showEvent(event)
-##		self.move(self.rect().x(), self.rect().y()-100)
-##
-##	def hideEvent(self, event):
-##		if not self.forceHide:
-##			print 'KEEP SHOWING', self.forceHide
-##			event.ignore()
-##		else:
-##			print 'HIDE SUCKER', self.forceHide
-##			super(ComboView, self).hideEvent(event)
-class ShitWHore(QtGui.QLineEdit):
-	pass
-##	def mousePressEvent(self, event):
-##		super(ShitWHore, self).mousePressEvent(event)
-##		self.parent().showPopup()
-
 class FuckDolly(QtGui.QComboBox):
 	fuckYeah = QtCore.Signal(str)
 	def __init__(self, parent):
 		super(FuckDolly, self).__init__(parent)
-		self.setView(ComboView(self))
 		self.setEditable(True)
-		self.setLineEdit(ShitWHore(self))
 		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
-		self.currentIndexChanged.connect(self.onIndexChanged)
+		self.currentIndexChanged.connect(lambda *x: self.close())
 		self.setStyleSheet("""
 	    QComboBox  {
 	        border: 1px solid transparent;
@@ -1212,15 +1187,20 @@ class FuckDolly(QtGui.QComboBox):
 
 	    """)
 
+	def close(self):
+		"""Can be closed by TreeView.clickEvent, or self.keyReleaseEvent"""
+		super(FuckDolly, self).close()
+		self.fuckYeah.emit(self.lineEdit().text())
+
+
 	def showEvent(self, event):
 		super(FuckDolly, self).showEvent(event)
 		self.setFocus(True)
 		self.lineEdit().selectAll()
-##		self.showPopup()
 
-	def closeEvent(self, event):
-		self.deleteLater()
-		super(FuckDolly, self).closeEvent(event)
+##	def closeEvent(self, event):
+##		self.deleteLater()
+##		super(FuckDolly, self).closeEvent(event)
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
@@ -1229,24 +1209,10 @@ class FuckDolly(QtGui.QComboBox):
 			self.hide()
 		if e.key() == QtCore.Qt.Key_Tab:
 			print 'TAB', self.lineEdit().text()
-			self.fuckYeah.emit(self.lineEdit().text())
 			self.close()
-			self.hide()
 		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
 			print 'ENTER', self.lineEdit().text()
-			self.fuckYeah.emit(self.lineEdit().text())
 			self.close()
-			self.hide()
-
-##	def mousePressEvent(self, event):
-##		super(FuckDolly, self).mousePressEvent(event)
-##		self.showPopup()
-
-	def onIndexChanged(self, value):
-		print 'ENTER', self.lineEdit().text()
-		self.fuckYeah.emit(self.lineEdit().text())
-		self.close()
-		self.hide()
 
 	def event(self, event):
 		"""Make tab trigger returnPressed
