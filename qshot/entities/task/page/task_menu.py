@@ -46,26 +46,53 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				cleanup_files = [f for f in paths['comp_dir'].files('*.nk') \
 				                 if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
 
+			def nukeActions(parent, what, icon, nuke_versions):
+				for v in nuke_versions:
+					if not v:
+						parent.addSeparator()
+					else:
+						nuke_version, nukeX, assist = v
+						nukeXstr = ['','X'][nukeX]
+						label = 'Nuke'
+						if assist:
+							label = 'Nuke {nuke_version} Assist'.format(**locals())
+						else:
+							label = 'Nuke{nukeXstr} {nuke_version}'.format(**locals())
+
+##						args = {'nv': nuke_version, 'nx': nukeX, 'ass': assist, 'ff'=comp_files[-1]}
+##						qth.makeAction(parent, label,
+##						    lambda nv=nuke_version, nx=nukeX, ass=assist, ff=comp_files[-1]: \
+##						    solan_nukeshit('open_nukecomp', nv, nx, ass, ff),
+##							           icon = icon)
+						args = [nuke_version, nukeX, assist, comp_files[-1]]
+						qth.makeAction(parent, label,
+						    lambda x, args=args: solan_nukeshit('startfile', *args),
+						    icon = icon)
+
 			if comp_files:
-				qth.makeAction(menu, "Launch Nuke Comp",
-				               lambda *x: solan_nukeshit('open_nukecomp', None, comp_files[-1]),
-				               icon = qicons2.apps.nuke)
-				qth.makeAction(menu, "Launch NukeX Comp",
-				               lambda *x: solan_nukeshit('open_nukeXcomp', None, comp_files[-1]),
-				               icon = qicons2.apps.nuke)
+				nukeMenu = QtGui.QMenu(self)
+				nukeMenu.setTitle('Launch Nuke Comp')
+				nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
+				menu.addMenu(nukeMenu)
+				nukeActions(nukeMenu, 'open_nukecomp', qicons2.logos.nuke8,
+				            ((8,False, False), (8,True,False), None,
+				             (8,False, False), (8,True,False)))
 			else:
 				qth.makeAction(menu, "Create Nuke Comp",
 				               lambda *x: solan_create_compshit('comp', data, paths),
 				               icon = qicons2.apps.nuke_new)
 
-			if cleanup_files:
-				qth.makeAction(menu, "Launch Nuke Cleanup",
-				               lambda *x: solan_nukeshit('open_nukecleanup', None, cleanup_files[-1]),
-				               icon = qicons2.apps.nuke_green)
-			else:
-				qth.makeAction(menu, "Create Nuke Cleanup",
-				               lambda *x: solan_create_compshit('cleanup', data, paths),
-				               icon = qicons2.apps.nuke_green_new)
+##			if cleanup_files:
+##				nukeMenu = QtGui.QMenu(self)
+##				nukeMenu.setTitle('Launch Nuke Cleanup')
+##				nukeMenu.setIcon(qicons2.apps.nuke_green_new.QIcon)
+##				menu.addMenu(nukeMenu)
+##				nukeActions(nukeMenu, 'open_nukecomp', qicons2.apps.nuke_green,
+##				            (' 8', 'X 8', '', ' Assist', ' 9', 'X 9'))
+##			else:
+##				qth.makeAction(menu, "Create Nuke Cleanup",
+##				               lambda *x: solan_create_compshit('cleanup', data, paths),
+##				               icon = qicons2.apps.nuke_green_new)
 
 			menu.addSeparator()
 			qth.makeAction(menu, "Open Comp Folder",
@@ -106,12 +133,14 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 		_launch_nukecomp(target)
 		target.touch()
 
-	def _launch_nukecomp(path, x=False):
-		#bat = Path().tempfile(suffix='.bat')
-		x = ['', ' -nukex '][x]
+	def _launch_nukecomp(filepath, nukeversion, nukeX, assist):
+		nukeX = ['', ' -nukex '][nukeX]
+		cmd = (r'C:\qvisten_pipeline\programfiles\Nuke{nukeversion}'
+		            '\Nuke{nukeversion}.0.exe {nukeX} "{filepath}"').format(**locals())
+
 		#if x:
 		import subprocess
-		cmd = r'C:\qvisten_pipeline\programfiles\Nuke8\Nuke8.0.exe %s "%s"' % (x, path)
+		#cmd = r'C:\qvisten_pipeline\programfiles\Nuke8\Nuke8.0.exe %s "%s"' % (x, path)
 		subprocess.Popen(cmd)
 		#else:
 		#	path.startfile()
@@ -138,7 +167,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 ##				             path)
 ##			subprocess = subprocess.Popen(cmd)
 
-	def solan_nukeshit(what, task, paths):
+	def solan_nukeshit(what, filepath, nukeversion, nukeX, assist):
 		def open_dir(path):
 			if not path.exists():
 				reply = QtGui.QMessageBox.question(parent(),
@@ -151,11 +180,11 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				else:
 					return
 			path.startfile()
-
-		if what in ('open_nukecleanup', 'open_nukecomp'):
-			_launch_nukecomp(paths)
-		elif what=='open_nukeXcomp':
-			_launch_nukecomp(paths, x=True)
+		print locals()
+		if what in ('startfile'):
+			_launch_nukecomp(nukeversion, nukeX, assist, filepath)
+		#elif what=='open_nukeXcomp':
+		#	_launch_nukecomp(paths, x=True)
 		elif what=='open_compdir':
 			open_dir(paths['comp_dir'])
 		elif what=='open_comp_outdir':
