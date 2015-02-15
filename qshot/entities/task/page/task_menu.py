@@ -46,7 +46,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				cleanup_files = [f for f in paths['comp_dir'].files('*.nk') \
 				                 if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
 
-			def nukeActions(parent, what, icon, nuke_versions):
+			def nukeActions(parent, what, icon, files, nuke_versions):
 				for v in nuke_versions:
 					if not v:
 						parent.addSeparator()
@@ -64,7 +64,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 ##						    lambda nv=nuke_version, nx=nukeX, ass=assist, ff=comp_files[-1]: \
 ##						    solan_nukeshit('open_nukecomp', nv, nx, ass, ff),
 ##							           icon = icon)
-						args = [comp_files[-1], nuke_version, nukeX, assist]
+						args = [files[-1], nuke_version, nukeX, assist]
 						qth.makeAction(parent, label,
 						    lambda x, args=args: solan_nukeshit('startfile', *args),
 						    icon = icon)
@@ -78,7 +78,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				nukeMenu.setTitle('Launch Nuke Comp')
 				nukeMenu.setIcon(qicons2.logos.nuke8.QIcon)
 				menu.addMenu(nukeMenu)
-				nukeActions(nukeMenu, 'open_nukecomp', qicons2.logos.nuke8,
+				nukeActions(nukeMenu, 'open_nukecomp', qicons2.logos.nuke8, comp_files,
 				            ((8,False, False), (8,True,False), None,
 				             (9,False, False), (9,True,False)))
 			else:
@@ -91,7 +91,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				nukeMenu.setTitle('Launch Nuke Cleanup')
 				nukeMenu.setIcon(qicons2.apps.nuke_green.QIcon)
 				menu.addMenu(nukeMenu)
-				nukeActions(nukeMenu, 'open_nukecomp', qicons2.apps.nuke_green,
+				nukeActions(nukeMenu, 'open_nukecomp', qicons2.apps.nuke_green, cleanup_files,
 				            ((8,False, False), (8,True,False), None,
 				             (9,False, False), (9,True,False), (9,False,True)))
 			else:
@@ -101,15 +101,15 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 			menu.addSeparator()
 			qth.makeAction(menu, "Open Comp Folder",
-			               lambda *x: solan_nukeshit('open_compdir', data, paths),
+			               lambda *x: solan_nukeshit('open_compdir', paths),
 			               icon = qicons2.folders.folder_nuke,
 			               enabled = comp_dir_exists)
 			qth.makeAction(menu, "Open Comp Output",
-			               lambda *x: solan_nukeshit('open_comp_outdir', data, paths),
+			               lambda *x: solan_nukeshit('open_comp_outdir', paths),
 			               icon = qicons2.folders.folder_imseq,
 			               enabled = paths['output_comp_root'].exists())
 			qth.makeAction(menu, "Open Plate Folder",
-			               lambda *x: solan_nukeshit('open_platedir', data, paths),
+			               lambda *x: solan_nukeshit('open_platedir', paths),
 			               icon = qicons2.folders.folder_imseq,
 			               enabled = paths['plate_dir'].parent.parent.exists())
 
@@ -138,7 +138,7 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 		_launch_nukecomp(target)
 		target.touch()
 
-	def _launch_nukecomp(filepath, nukeversion, nukeX, assist):
+	def _launch_nukecomp(filepath, nukeversion=8, nukeX=False, assist=False):
 		nukeX = ['', ' --nukex '][nukeX]
 		assist = ['', ' --nukeassist '][assist]
 		cmd = ('set NUKE_PATH=S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke\n'
