@@ -1,3 +1,4 @@
+from qshot.qt import Qg, Qc, Qt
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
@@ -5,14 +6,14 @@ import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
-STATUSES = [('Rendering',  qicons.shotgun.ip),
-            ('Error',      qicons.shotgun.error),
-            ('To Approval',qicons.shotgun.apr),
-            ('Approved',   qicons.shotgun.rev),
-            ('Test',       qicons.shotgun.firebug_16),
-            ('Obsolete',   qicons.shotgun.na),
-            ('Purged',     qicons.shotgun.purged),
-            ('Deleted',    qicons.shotgun.deleted),]
+##STATUSES = [('Rendering',  qicons.shotgun.ip),
+##            ('Error',      qicons.shotgun.error),
+##            ('To Approval',qicons.shotgun.apr),
+##            ('Approved',   qicons.shotgun.rev),
+##            ('Test',       qicons.shotgun.firebug_16),
+##            ('Obsolete',   qicons.shotgun.na),
+##            ('Pur ged',     qicons.shotgun.purged),
+##            ('Deleted',    qicons.shotgun.deleted),]
 
 
 class SideBar(shot_sidebar.SideBar):
@@ -68,26 +69,59 @@ class SideBar(shot_sidebar.SideBar):
 			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
 
 		# ----------------------------------------------------------------------
+		# status
+		statuses = cnf_tasks.get_statuses('Version', self.config_page['projectname'])
+		statuses = [(st.name, st.icon) for st in statuses]
+
+		self.boxes['status'] = StatusBox(self, 'status',
+		                                 self._WIDGETNAMEX+'/box/status',
+		                                 statuses, 140) # used to be 90, with less steps on none-knutsen
+
+		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+		# ----------------------------------------------------------------------
 		# tasks
 		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		self.accordions['tasks'].setTitle('Shot Tasks')
-
 
 	def get_filters(self, called_from='?'):
 		filters = super(SideBar, self).get_filters(called_from)
 		if filters.pop('custom_search_filter', None):
 			return filters
 
-		selected = self.boxes['step'].listWidget.selectedItems()
+		steps = self.boxes['step'].listWidget.selectedItems()
 		# needs to be lowercased; shown capitalized in gui
-		filters['step'] = [x.text().lower() for x in selected]
+		filters['step'] = [x.text().lower() for x in steps]
 
 		if 'layer' in self.boxes:
-			selected = self.boxes['layer'].listWidget.selectedItems()
-			filters['layer'] = [x.text() for x in selected]
+			filters['layer'] = [x.text() \
+			            for x in self.boxes['layer'].listWidget.selectedItems()]
+
+		if 'status' in self.boxes:
+			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+			            for x in self.boxes['status'].listWidget.selectedItems()]
+			statuses
+			#23796 OMT OMIT
+			for i, st in enumerate(statuses):
+				if st == 'Omit':
+					statuses[i] = 'omt'
+			if statuses:
+				filters['status'] = statuses
+			elif not statuses and hasattr(self.boxes['status'], 'hidePurged')\
+			   and self.boxes['status'].hidePurged.isChecked():
+				filters['status'] = 'NOT PURGED'
 
 		return filters
+
+
+class StatusBox(sidebar.FilterBox):
+	def build(self):
+		super(StatusBox, self).build()
+		self.hidePurged = Qg.QCheckBox('Hide purge/omit')
+		self.mainLayout.addWidget(self.hidePurged)
+		self.hidePurged.clicked.connect(
+		    lambda *x: self.signal_box_changed_2015.emit())
+
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
