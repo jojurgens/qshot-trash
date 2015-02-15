@@ -193,7 +193,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 
 
 def submit_denoise(takes):
-##	import qshot.apps.sm_raw_to_exr.denoise as denoise
+	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
 	result = []
@@ -206,17 +206,18 @@ def submit_denoise(takes):
 			except:
 				status = 'something wrong'
 			errors.append('Skipped %s - The take status is %s.' % (take['code'], status))
+			continue
 		elif take['Shoot Status'] not in ('fin','apr','omt'):
 			errors.append('Skipped %s - The shoot does not appear to be finished.' % take['code'])
+			continue
 		elif not take['moved']:
 			errors.append('Skipped %s - The footage has not been copied to the server.' % take['code'])
-		else:
-			result.append('1,2,3')
+			continue
 
-##		take_db = scan.scan_takedir(take)
+		take_db = scan.scan_takedir(take)
 ##		jobs = [take['id']]
-####		jobs = denoise.submit(take)
-##		result.extend(map(str, jobs))
+		jobs = denoise.submit(take)
+		result.extend(map(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
 		          % (len(result), ', '.join(result)))

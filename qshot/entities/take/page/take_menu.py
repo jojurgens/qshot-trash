@@ -206,5 +206,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def move_to_server(self, *x):
 		import qshot.programs.dragon.move_takes_qube as move
-		move.submit_move_job(self.first.sourcedata['code'][:13])
+		shotnames = set([row.sourcedata['code'][:13] \
+		                      for row in self.selected])
+		for shotname in shotnames:
+			move.submit_move_job(shotname)
 
