@@ -10,6 +10,7 @@ def find(conditions = None,
          text_search = '',
          step = None,
          layer = None,
+         status = None,
          joinedload = qshot.NO_VALUE_WHY,
          execute = False,
          extract = False,
@@ -83,11 +84,21 @@ def find(conditions = None,
 		else:
 			q = q.filter(m.Version.layer.in_(layer))
 
+	if status:
+		if status=='NOT PURGED':
+			q = q.filter(m.Version.status.notin_(['purge','purged','omt']))
+		else:
+			# just add to query for now, gotta do proper way
+			if len(status) == 1:
+				q = q.filter(m.Version.status==status[0])
+			else:
+				q = q.filter(m.Version.status.in_(status))
+
 ##	if binary_expressions:
 ##		q = q.filter(*binary_expressions)
 
 	queryset.query = q
-	#queryset.print_()
+	queryset.print_()
 
 	if ARGS['extract']:
 		return [t.extract() for t in queryset.all()]

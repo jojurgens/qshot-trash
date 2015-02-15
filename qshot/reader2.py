@@ -457,19 +457,11 @@ def count_notes(task_ids): # not in use
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
                   joinedload=qshot.NO_VALUE_WHY, conditions=None,
-                  step=None, layer=None, uid=None):
+                  step=None, layer=None, status='', uid=None):
 	import qshot.api.version as version
 	import qshot.entities.version.summary as summary
 
-
 	versions = version.find(extract=True, **locals())
-
-
-##	tm = time.time()
-##
-##	# OH MY GOD WHAT THE FUCK
-##	#versions = version.find(extract=True, **locals())
-##	#print 'VERSION QUERY',round(time.time()-tm, 4)
 
 	if CONFIG.IS_DEV:
 		versions = map(summary.get_version_summary2, versions)
