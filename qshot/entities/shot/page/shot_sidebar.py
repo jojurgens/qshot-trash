@@ -420,6 +420,11 @@ class Box_FilterRows(sidebar_box2.Box):
 	def entries(self):
 		return []
 
+	def _add_any_none_to_entries(self, entries):
+		for i, x in enumerate(entries):
+			entries[i][3] = ['- None','- Any'] + entries[i][3]
+		return entries
+
 	def _getClearableComboFilters(self):
 		from qshot.qt.qthelpers import getValue
 
@@ -547,14 +552,13 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-		    ('sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]),
-		    ('comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]),
-		    ('sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)])]
-
+		    ['sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS],
+		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]],
+		    ['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
+		    ['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]]]
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
-		return entries
+		return self._add_any_none_to_entries(entries)
 
 
 
@@ -582,13 +586,14 @@ class Box_SolanMisc(Box_FilterRows):
 			self._buildComboWidget(*entry)
 
 	def entries(self):
-		return  [
-		    ('location',       'Set',         ['is','is_not'],             dconfig.SETS),
-		    ('sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))),
-		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
-		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY),
-		    ('splitscreen',    'Splitscreen', ['is','is_not'],             ['(Any)', '(None)', 'Tv Split','Extra Shot'])]
+		entries =  [
+		    ['location',       'Set',         ['is','is_not'],             dconfig.SETS],
+		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY],
+		    ['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
+		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP],
+		    ['time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY],
+		    ['splitscreen',    'Splitscreen', ['is','is_not'],             ['Tv Split','Extra Shot']]]
+		return self._add_any_none_to_entries(entries)
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()

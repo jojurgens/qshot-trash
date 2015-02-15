@@ -3,6 +3,8 @@
 from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
 import qshot.sql.model as m
+from qshot import FilterError
+##from qshot.api.config import *
 
 """
 api suggestions
@@ -14,8 +16,20 @@ find(tasks__status='ip')
 
 find(tasks__users__firstname='jo')
 find(['tasks.users.firstname','is','jo'])
-"""
 
+clause:
+   x=1, y=2
+predicate:
+   x=1
+   column  comparison  value
+   COLUMN   =     x
+   COLUMN   LIKE  x
+   COLUMN   IN    x
+
+clause_operator
+predicate_operator
+
+"""
 def do_condition(E, condition):
 	"""
 	``condition`` can either be a complete ENTRY: ::
@@ -58,13 +72,17 @@ def do_condition(E, condition):
 		"""Single condition EXPRESSION - for example ['usernames', 'is', [u'Jo']"""
 		clause = None
 
-		# eg field='usernames', comparision='is', value=['Jo']
-		field, comparison , value = condition
+		# eg field='usernames', comparison='is', value=['Jo']
+		field, comparison, value = condition
 
 ##		# Values are expected to be passed as lists - if not, just fix quietly.
 ##		if not isinstance(value, list):
 ##			value = list(value)
 		field = getattr(E, field)
+
+		any_or_none_predicate = any_or_none(field, comparison, value)
+		if any_or_none_predicate is not None:
+			return any_or_none_predicate
 
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
 		# april 2014 Assetfile, move to api
@@ -121,7 +139,7 @@ def do_condition(E, condition):
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
-				print 'comparision error on dict value'
+				print 'comparison error on dict value'
 			clause = field==value['code'] # haha
 
 		else:
@@ -164,6 +182,26 @@ def do_condition(E, condition):
 		return clause
 
 
+def any_or_none(field, comparison, value):
+	if value in ('- Any', ['- Any']):
+		if comparison in ('is','contains'):
+			return m.and_(field != '',  field != None) #1
+		elif comparison in ('is_not', 'not_contains'):
+			return m.or_(field == '',  field == None) #2
+		else:
+			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
+
+	elif value in ('- None', ['- None']):
+		if comparison in ('is','contains'):
+			return m.or_(field == '',  field == None) #2
+		elif comparison in ('is_not', 'not_contains'):
+			return m.and_(field != '',  field != None) #1
+		else:
+			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
+
+	elif value in ('- All', ['- All']):
+		raise FilterError("Use 'Any', not 'All'")
+	return
 
 """
 		if isinstance(value, (list,tuple)):

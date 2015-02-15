@@ -58,7 +58,7 @@ produces a join query
 
 """
 
-PRINT = False
+PRINT = True
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
