@@ -84,21 +84,25 @@ def do_condition(E, condition):
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
 
+		#-----------------------------------------------------------------------
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
-			# temp Assetfile: only search by full date
-			date = str(value) # for printing
-			a = ' 00:00:00'
-			b = ' 23:59:99'
-			if comparison in ('>=', 'larger_or_equal'):
-				clause =  field >= (date+a)
-				return clause
-			elif comparison == 'is':
-				clause =  field == date
-			else:
-				raise NotImplementedError('fancy date find')
+			return date(field, comparison, value)
+##			date = date_predicate(field, comparison, value)
+##			def date_predicate(field, comparison, value)
+##			# temp Assetfile: only search by full date
+##			date = str(value) # for printing
+##			a = ' 00:00:00'
+##			b = ' 23:59:99'
+##			if comparison in ('>=', 'larger_or_equal'):
+##				clause =  field >= (date+a)
+##				return clause
+##			elif comparison == 'is':
+##				return field == date # breakpoint; wasnt returning before
+##			else:
+##				raise NotImplementedError('fancy date find')
 
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):
@@ -202,6 +206,20 @@ def any_or_none(field, comparison, value):
 	elif value in ('- All', ['- All']):
 		raise FilterError("Use 'Any', not 'All'")
 	return
+
+
+def date(field, comparison, value):
+	# temp Assetfile: only search by full date
+	date = str(value) # for printing
+	a = ' 00:00:00'
+	b = ' 23:59:99'
+	if comparison in ('>=', 'larger_or_equal'):
+		return field >= (date+a)
+	elif comparison == 'is':
+		return field == date # breakpoint; wasnt returning before
+	else:
+		raise NotImplementedError('fancy date find')
+
 
 """
 		if isinstance(value, (list,tuple)):
