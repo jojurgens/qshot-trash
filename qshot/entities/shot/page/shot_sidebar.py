@@ -587,7 +587,8 @@ class Box_SolanMisc(Box_FilterRows):
 		    ('sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY),
 		    ('sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))),
 		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
-		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)]
+		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY),
+		    ('splitscreen',    'Splitscreen', ['is','is_not'],             ['(Any)', '(None)', 'Tv Split','Extra Shot'])]
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()
