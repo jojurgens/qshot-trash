@@ -86,16 +86,31 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		shot_actions.solan_search_for_comp_versions(self)
 
 	def submit_denoise(self, *x):
-		import qshot.apps.sm_raw_to_exr.denoise as denoise
-		ids = []
-		for slected in self.selected:
-			take = slected.sourcedata
-			jobs = denoise.submit(take)
-			ids.extend(map(str, jobs))
-		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
-		                              'Submitted %i Qube job(s) %s'\
-		                              % (len(ids), ', '.join(ids)),
-							  QtGui.QMessageBox.Ok)
+		takes = [slected.sourcedata for slected in self.selected]
+		import qshot.entities.take.page.take_actions as ac
+		errors, result = ac.submit_denoise(takes)
+		text = ''
+		if errors:
+			text = (errors + '\n\n' + result) if result else errors
+			QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
+			                          QtGui.QMessageBox.Ok)
+		elif result:
+			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
+			                          QtGui.QMessageBox.Ok)
+##		if err:
+##			QtGui.QMessageBox.warning(self, 'Error', errors,
+##			                          QtGui.QMessageBox.Ok)
+##
+##		import qshot.apps.sm_raw_to_exr.denoise as denoise
+##		ids = []
+##		for slected in self.selected:
+##			take = slected.sourcedata
+##			jobs = denoise.submit(take)
+##			ids.extend(map(str, jobs))
+##		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
+##		                              'Submitted %i Qube job(s) %s'\
+##		                              % (len(ids), ', '.join(ids)),
+##							  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
