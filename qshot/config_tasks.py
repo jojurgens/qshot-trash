@@ -66,6 +66,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.processing
 		elif code == 'missing':
 			self.icon = _qicons2.qshot.movie_missing
+		elif code == 'wish':
+			self.icon = _qicons2.qshot.wish
 		elif code == 'new':
 			self.icon = _qicons2.icons.star
 		else:
@@ -388,15 +390,23 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
 
 	if entity_type=='Task':
-		if projectname not in ('pelle2','solan','solan2'):
+
+##		if projectname in ('knutsen','solan2') and step=='comp':
+##			st = CONFIG.tasks.knutsen_REFACTOR.status.Shot
+##			task_step_statuses = st.get(step, st.default)
+##			status_list = map_statuslist(task_step_statuses, step=step)
+
+		if projectname not in ('pelle2','solan','solan2','knutsen'):
 			codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes)
-		if step:
-			status = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
-			codes = status.get(step)
+		elif step:
+			task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+			codes = task_statuses.get(step)
 			if not codes:
 				codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes, step=step)
+
+
 
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
@@ -519,6 +529,10 @@ if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
 
+	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
+	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
+	task_statuses_knutsen_rf_comp  = get_statuses('Task', 'knutsen_REFACTOR', 'comp')
+	task_statuses_solan    = get_statuses('Task', 'solan2')
 	take_statuses_solan    = get_statuses('Take', 'solan2')
 	shot_statuses_solan    = get_statuses('Shot', 'solan2')
 	version_statuses_solan = get_statuses('Version', 'solan2')
