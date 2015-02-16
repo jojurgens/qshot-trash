@@ -140,10 +140,13 @@ def submit_from_nuke(nukefile='',
 	else:
 		framerange_str = '%s-%s' % (framerange[0],framerange[1])
 
-	writenodes = get_writeNodes(selected_only)
-	if not writenodes:
-		return
-	writeNodes_str = ','.join([n.name() for n in writenodes])
+	if selected_only:
+		writenodes = get_writeNodes(selected_only)
+		if not writenodes:
+			return
+		writeNodes_str = ','.join([n.name() for n in writenodes])
+	else:
+		writeNodes_str = ''
 
 	env = {'NUKE_PATH': NUKE_PATH,
 	       'FOUNDRY_LICENSE': qconfig.getenv('FOUNDRY_LICENSE_FILE'),
