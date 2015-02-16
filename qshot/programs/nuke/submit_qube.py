@@ -140,10 +140,13 @@ def submit_from_nuke(nukefile='',
 	else:
 		framerange_str = '%s-%s' % (framerange[0],framerange[1])
 
-	writenodes = get_writenodes()
-	if not writenodes:
-		return
-	writenodes_str = ','.join(writenodes)
+	if selected_only:
+		writenodes = get_writeNodes(selected_only)
+		if not writenodes:
+			return
+		writeNodes_str = ','.join([n.name() for n in writenodes])
+	else:
+		writeNodes_str = ''
 
 	env = {'NUKE_PATH': NUKE_PATH,
 	       'FOUNDRY_LICENSE': qconfig.getenv('FOUNDRY_LICENSE_FILE'),
@@ -152,10 +155,10 @@ def submit_from_nuke(nukefile='',
 	env.update(get_meta(submitted_from))
 
 
-	#"%(writenodes_str)s -X "
-	cmd = str((r'"%(nuke_exe)s" -t -x '
-	           '-- "%(nukefile)s"  '
-	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
+##	#"%(writeNodes_str)s -X "
+##	cmd = (r'"{nuke_exe}" -t -x {writenodes}'
+##	       '-- "{nukefile}"  '
+##	       'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP').format(**locals())
 
 	qube_args = {
 	    'agenda':    qb.genchunks(10, framerange_str),
@@ -166,25 +169,26 @@ def submit_from_nuke(nukefile='',
 		#'hosts':     'stasjon70',
 		'package' : {
 		    'executable':     nuke_exe,
-		    'cmdline':        cmd,
+		    #'cmdline':        cmd,
 		    'simpleCmdType':  'Nuke (cmdline)',
 		    'script':         nukefile,
 		    'rangeChunkSize': 10,
 		    'rangeExecution': 'chunks:10',
 		    'range':          framerange_str,
-		    'allNodes_Write': writenodes_str, # whats this?
+		    'executeNodes':    writeNodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
-		    #'executeNodes' : writenodes_str,
+		    #'executeNodes' : writeNodes_str,
 		    #'regex_errors': renderconfig.get_regex_errors('nuke'),
 		    #'regex_highlights': renderconfig.get_regex_highlights('nuke'),
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
 
-	for i in (1,2):
+	for i in (1,2): # why running this twice?
 		getset = renderconfig.get_setting
 		qube_args.update({'priority':     getset(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       getset(jobtype, 'groups', **qube_args)})
+		qube_args.update({'omitgroups':   ['sm','hq']['solan2' in nukefile]})
 		qube_args.update({'reservations': getset(jobtype, 'reservations', **qube_args)})
 
 	for k,v in qube_args.items():
@@ -213,12 +217,12 @@ def submit_from_nuke(nukefile='',
 	print '-'*80
 
 	if not UNITTEST:
-		writepaths = [n['file'].value() for n in nuke.allNodes('Write') if not n['disable'].value()]
+		writepaths = [n['file'].value() for n in writenodes]
 		for w in writepaths:
 			print 'mkdir', Path(w).parent.mkdir()
 
 	if gui:
-		del(qube_args['agenda'], qube_args['package']['cmdline'])
+		del(qube_args['agenda'])#, qube_args['package']['cmdline'])
 		launchgui(submitDict=qube_args)
 	elif UNITTEST:
 		return qube_args
@@ -302,22 +306,31 @@ def has_sapphire():
 	return len(nodes)>0
 
 
-def get_writenodes():
-	#if IS_NUKE:
-	#allNodes = nuke.allNodes()
+def get_writeNodes(selected_only=False):
 	if not nuke.allNodes('Write'):
 		nuke.message('No Write nodes found')
 		return
-	allEnabledNodes  = [str(n.name()) for n in nuke.allNodes('Write') \
-                       if not n['disable'].value()]
-	if not allEnabledNodes:
-		nuke.message('No enabled Write nodes found')
+	if selected_only:
+		writenodes = nuke.selectedNodes('Write')
+		disabled = [n.name() for n in writenodes if n['disable'].value()]
+		if disabled:
+			nuke.message('%s %s disabled. Please fix.' \
+			             % (', '.join(disabled),
+			                ['is','are'][len(disabled)>1]))
 		return
 
-	#allNodes_Viewer = [str(i.name()) for i in allNodes if i.Class() == 'Viewer']
-	return allEnabledNodes
-	#return ['writeNode1','writeNode2']
+		if not writenodes:
+			nuke.message('No Write nodes selected')
+			return
+		return writenodes
 
+	allEnabledWrites  = [n for n in nuke.allNodes('Write') \
+	                     if not n['disable'].value()]
+
+	if not allEnabledWrites:
+		nuke.message('No enabled Write nodes found')
+		return
+	return allEnabledWrites
 
 def get_jobname(name, nukefile):
 	if not name:

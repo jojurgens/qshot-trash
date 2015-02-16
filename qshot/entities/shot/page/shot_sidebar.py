@@ -461,8 +461,8 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks.append('666')
 		for code, label, data in [
 		    ('sched_anim',  'Animator',     dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 20)]),
-		    ('comp_week',   'Comp Week',    [str(i) for i in range(8, 20)]),
+		    ('shoot_week',  'Shoot Week',   [str(i) for i in range(1, 37)]),
+		    ('comp_week',   'Comp Week',    [str(i) for i in range(8, 37)]),
 		    ('sched_unit',  'Unit',         [str(i) for i in range(1, 12)])]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
@@ -545,7 +545,8 @@ class Box_SolanMisc(Box_FilterRows):
 		    #('sm_',   'Not Puppet',      dconfig.PUPPETS_ONLY),
 		    ('sm_puppet_count', 'Pup. Count',map(str, range(0,15))),
 		    ('sm_prop_anim', 'Prop',        dconfig.PROP),
-		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY)
+		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
+		    ('splitscreen',  'Splitscreen', ['Tv Split','Extra Shot'])
 		    ]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
@@ -602,6 +603,7 @@ class Box_SolanMisc(Box_FilterRows):
 		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
 		    'sm_puppet_count':['is',     getValue(self.f_sm_puppet_count)],
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
+		    'splitscreen':  ['is',       getValue(self.f_splitscreen)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)]
 		}
 
@@ -642,6 +644,12 @@ class Box_SolanMisc(Box_FilterRows):
 			else:
 				entries.append([code, 'contains', searchText])
 				# url.append('code:contains:'+searchText)
+		splitscreen = getValue(self.f_splitscreen)
+##		if splitscreen:
+##			if splitscreen=='(none)':
+##				entries.append(['splitscreen', 'is_null', None])
+##			else:
+##				entries.append(['splitscreen', 'is', splitscreen])
 
 		if entries:
 			filters = {

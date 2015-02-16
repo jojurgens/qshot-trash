@@ -151,37 +151,36 @@ class Qread(object):
 		return values
 
 
-	def get_version(self, layer='main'):
-		#if not self._version:
-		print '2215: get versions'
-		self._versions = get_versions(PROJECTNAME, self.shotname)
-		if not self._versions:
-			return None
-		versions = [v for v in self._versions if v.layer==layer]
-		versions = sorted(versions, key=lambda v: v.newest)
-		#self._version = self._versions[-1]
-		if versions:
-			return versions[-1]
-		return None
+##	def get_version(self):#, layer='main'):
+##		#if not self._version:
+##		print '2215: get versions'
+##		self._versions = get_versions(PROJECTNAME, self.shotname)
+##		if not self._versions:
+##			return None
+##		#versions = [v for v in self._versions if v.layer==layer]
+##		versions = sorted(versions, key=lambda v: v.newest)
+##		#self._version = self._versions[-1]
+##		if versions:
+##			return versions[-1]
+##		return None
 
-
-	def apply(self, quiet=False): # do the magic
-		print '3922: apply()'
-		mainlayer = self.get_version()
-		if not mainlayer:
-			print '\n'.join(self.warnings)
-			return -18
-			#raise Exception('Could not find any render footage for shot')
-		self.set_all_reader_paths(mainlayer, quiet=quiet)
-		self.set_root_framerange()
-		self.set_writer_paths()
-		self.set_postage_stamp()
-		if SET_RENDER_INFO:
-			self.set_render_info()
-
-		if self.warnings:
-			print '\n'.join(self.warnings)
-		return True
+##	def apply(self, quiet=False): # do the magic
+##		print '3922: apply()'
+##		mainlayer = self.get_version()
+##		if not mainlayer:
+##			print '\n'.join(self.warnings)
+##			return -18
+##			#raise Exception('Could not find any render footage for shot')
+##		self.set_all_reader_paths(mainlayer, quiet=quiet)
+##		self.set_root_framerange()
+##		self.set_writer_paths()
+##		self.set_postage_stamp()
+##		if SET_RENDER_INFO:
+##			self.set_render_info()
+##
+##		if self.warnings:
+##			print '\n'.join(self.warnings)
+##		return True
 
 ##	@property
 ##	def version(self):
@@ -193,20 +192,23 @@ class Qread(object):
 ##			self._version = self._versions[-1]
 ##		return self._version
 
-	def get_output_paths(self):
-		print '9230: get_output_paths()'
-		path_highres = self.highres_output_path \
-			or self.projectpaths.get('image_sequence_comp',
-				                     version=self.version_name,
-				                     format=self.highres_format)
+	def apply(self, quiet=False): # do the magic
+		print '3922: apply()'
+		all_versions = get_versions(PROJECTNAME, self.shotname)
+##		if not mainlayer:
+##			print '\n'.join(self.warnings)
+##			return -18
+##			#raise Exception('Could not find any render footage for shot')
+		self.set_all_reader_paths(all_versions, quiet=quiet)
+		self.set_root_framerange()
+		self.set_writer_paths()
+		self.set_postage_stamp()
+		if SET_RENDER_INFO:
+			self.set_render_info()
 
-		path_lowres = self.lowres_output_path \
-			or self.projectpaths.get('image_sequence_comp',
-				                     version=self.version_name,
-				                     format=self.lowres_format)
-		print '9231: get_output_paths()', path_highres
-		print '9232: get_output_paths()', path_lowres
-		return path_highres, path_lowres
+		if self.warnings:
+			print '\n'.join(self.warnings)
+		return True
 
 
 	def set_all_reader_paths(self, version, quiet=False):
@@ -348,25 +350,25 @@ class Qread(object):
 			idPassReader = idPassReader[0]
 
 
-	def cheap_idpass_hack(self):
-		print '3431: cheap_idpass_hack()'
-
-		id_layer = self.get_version('id')
-		if id_layer:
-			readnodes = self.readnodes.get(('id','beauty'), [])
-			for read in readnodes:
-				self.set_reader_paths(read, id_layer, 'beauty')
-
-
-		setExtension_version = self.get_version('setExtension')
-		if setExtension_version:
-			passes = setExtension_version.passes
-			if 'beauty' not in passes:
-				passes.append('beauty')
-			for rpass in passes:
-				readnodes = self.readnodes.get(('setextension',rpass), [])
-				for read in readnodes:
-					self.set_reader_paths(read, setExtension_version, rpass)
+##	def cheap_idpass_hack(self):
+##		print '3431: cheap_idpass_hack()'
+##
+##		id_layer = self.get_version('id')
+##		if id_layer:
+##			readnodes = self.readnodes.get(('id','beauty'), [])
+##			for read in readnodes:
+##				self.set_reader_paths(read, id_layer, 'beauty')
+##
+##
+##		setExtension_version = self.get_version('setExtension')
+##		if setExtension_version:
+##			passes = setExtension_version.passes
+##			if 'beauty' not in passes:
+##				passes.append('beauty')
+##			for rpass in passes:
+##				readnodes = self.readnodes.get(('setextension',rpass), [])
+##				for read in readnodes:
+##					self.set_reader_paths(read, setExtension_version, rpass)
 
 # 2014: deprecated set_background_HACK
 # 2014: deprecated set_id_passes_HACK
@@ -425,6 +427,23 @@ class Qread(object):
 ##			return self.readnodes.get('animation')
 
 
+
+	def get_output_paths(self):
+		print '9230: get_output_paths()'
+		path_highres = self.highres_output_path \
+			or self.projectpaths.get('image_sequence_comp',
+				                     version=self.version_name,
+				                     format=self.highres_format)
+
+		path_lowres = self.lowres_output_path \
+			or self.projectpaths.get('image_sequence_comp',
+				                     version=self.version_name,
+				                     format=self.lowres_format)
+		print '9231: get_output_paths()', path_highres
+		print '9232: get_output_paths()', path_lowres
+		return path_highres, path_lowres
+
+
 	def set_writer_paths(self):
 		path_highres, path_lowres = self.get_output_paths()
 
@@ -462,7 +481,7 @@ class Qread(object):
 
 
 	def reset(self):
-		for node in nuke.allNodes('qRead'):
+		for node in get_readnodes(as_list=True):
 			node['file'].setValue('')
 			node['proxy'].setValue('')
 			node['label'].setValue('')
@@ -480,7 +499,7 @@ class Qread(object):
 		if SET_RENDER_INFO and self.render_info_node:
 			self.render_info_node['label'].setValue('')
 
-		for writeNode in nuke.allNodes('Write'):
+		for writeNode in get_writenodes().values():
 			writeNode['file'].setValue('')
 			writeNode['file_type'].setValue('exr')
 			writeNode['beforeRender'].setValue('')
@@ -503,20 +522,29 @@ class Qread(object):
 
 
 
-def get_readnodes(): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
+def get_readnodes(as_list=False): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
 	#if disabled:
-	readnodes = nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
+	readnodes = nuke.allNodes('Read') + nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
 ##	else:
 ##		readnodes = [n for n in nuke.allNodes('qRead') \
 ##		             if not n['disable'].value()]
+
+	nodelist = []
 	for n in readnodes:
-		key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
-		nodes.setdefault(key, [])
-		nodes[key].append(n)
+		if 'q_layer' not in [x.name() for x in n.allKnobs()]:
+			print ('WARNING: Node %s has not Qshot layer/pass knobs, and so will '
+			       'not work with Qread') % n.name()
+		else:
+			key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
+			nodes.setdefault(key, [])
+			nodes[key].append(n)
+			nodelist.append(n)
 	#nodes = dict([(n['q_renderpass'].value().lower(), n) for n in nodes])
 	print '8975: get_readnodes() - readNodes:',nodes.keys()
+	if as_list:
+		return nodelist
 	return nodes
 
 
@@ -527,24 +555,30 @@ def get_writenodes():
 	return nodes
 
 
-
-def get_versions(projectname, shotname):
+def get_versions(projectname, shotname, as_list=False):
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
 	query = m.Version.query()\
                         .filter(m.Version.projectname==projectname,
                                 m.Version.step=='render',
+                                m.or_(~m.Version.status.in_(['purge','purged','omt']),
+	                                 m.Version.status==None),
                                 m.Version.code.like(shotname+'%'))\
                         .order_by(m.Version.newest)
 	print '\n'+'='*80
 	sqh.print_query(query)
 	versions = query.all()
+	versions = sorted(versions, key=lambda v: v.newest)
 	print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
 
-	#self._versions = versions
-	#self._version = versions[-1]
-	#print self._version
-	return versions
+	if as_list:
+		return versions
+
+	version_dict = {}
+	for v in versions:
+		version_dict.setdefault(v.layer, [])
+		version_dict[v.layer].append(v)
+	return version_dict
 
 # 2014 disabled
 ##def set_denoise_framerange():
