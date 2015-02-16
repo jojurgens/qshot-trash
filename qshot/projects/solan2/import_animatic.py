@@ -22,17 +22,28 @@ def get_paths(seqname,
               animatic_name = '',
               version_number = 1,
               audio_version_number = 1):
-	_animatic_name = '_'+animatic_name if animatic_name else ''
 
 	paths = {}
 	paths['root']      = 'C:/QVISTEN/solan2/'
-	paths['edl']       = paths['root']+"editorial/publish/edl/%s_v%03d.edl" % (seqname, version_number)
-	paths['imseq_path']= paths['root']+"editorial/animatic/{0}/{0}_%04d.%s".format(seqname)
-	paths['imseq_dest']= paths['root']+"editorial/animatic/{seqname}/v{version_number:03d}/{code}/{code}{_animatic_name}.%05d.%s"
-	paths['audio']     = (paths['root']+"editorial/sequences/{seqname}/"
-	                      "audio/{seqname}_{audio_version_number:03d}.wav").format(**locals())
+
+	# edl - eg C:/QVISTEN/solan2/editorial/publish/edl/q082.0_v001.edl
+	paths['edl']       = "editorial/publish/edl/%s_v%03d.edl" % (seqname, version_number)
 	if not Path(paths['edl']).exists():
 		paths['root'] + "editorial/publish/edl/%s.edl" % (seqname)
+
+	# audio - eg C:/QVISTEN/solan2/editorial/sequences/q082.0/audio/q082.0_v002.wav
+	paths['audio']     = ("editorial/sequences/{seqname}/"
+		                  "audio/{seqname}_v{audio_version_number:03d}.wav").format(**locals())
+
+	# imseq_path - C:/QVISTEN/solan2/editorial/animatic/q082.0/q082.0_%04d.%s
+	paths['imseq_path'] = paths['root']+"editorial/animatic/{0}/{0}_%04d.%s".format(seqname)
+
+	# C:/QVISTEN/solan2/editorial/animatic/{seqname}/v{version_number:03d}/{shotname}/{shotname}_animatic5.%05d.%s
+	imq = ("editorial/animatic/{seqname}/{shotname}/"
+	       "v{version_number:03d}/{shotname}ANIMATIC_NAME_v{version_number:03d}.%05d.%s")
+	paths['imseq_dest'] = imq.replace('ANIMATIC_NAME',
+	                                  '_'+animatic_name if animatic_name else '')
+
 
 	# printing
 	def exists(k, v):
@@ -43,61 +54,67 @@ def get_paths(seqname,
 	for k, v in paths.items():
 		if k != 'imseq_dest':
 			print '%s%s - (exists: %s)' % (k.ljust(16,'.'), v,
-			                               (Path(v).exists() if k in ('root','edl','audio')\
-			                                else Path(v).parent.exists()))
+						                   (Path(v).exists() if k in ('root','edl','audio')\
+						                    else Path(v).parent.exists()))
 		else:
 			print '%s%s' % (k.ljust(16,'.'), v)
-  	return paths
+	return paths
 
 
 def create_animatic_versions(projectname, seqname,
                              animatic_name = 'animatic',
-                             version_number=1,
+                             version_number = 1,
                              replace_audio = True,
-                             audio_version_number=1):
+                             audio_version_number = 1,
+                             create_versions = True,
+                             move_to_subfolders = True):
 	# TODO: assert that version doesnt exist
 	# Get the required paths from the path template system
 	paths = get_paths(seqname,
-	                  version_number=version_number,
-	                  audio_version_number=audio_version_number)
+	                  animatic_name = animatic_name,
+		              version_number = version_number,
+		              audio_version_number = audio_version_number)
 
 	# Fetch shots from db
-	shots = Shot.find_by(projectname=projectname, seqname=seqname)
+	shots = Shot.find(Shot.projectname==projectname,
+	                  Shot.seqname==seqname,
+	                  joinedload=['versions', 'sequence'])
 
-	for i, shot in enumerate(shots):
-		# Move imseqs from animatic/sequence to shot subfolder
-		for i in range(shot.edit_in, shot.edit_out+1):
-			dest = _copy_footage(i, seqname, shot.code, paths)
+	if move_to_subfolders:
+		for i, shot in enumerate(shots):
+			# Move imseqs from animatic/sequence to shot subfolder
+			for i in range(shot.edit_in, shot.edit_out+1):
+				dest = _copy_footage(i, seqname, shot.code,
+					                 version_number, paths)
 
-		# update shot audio
-		if replace_audio:
-			SHOT.audio = paths['audio']
+	# update shot audio
+	if replace_audio:
+		for shot in shots:
+			shot.audio = r'C:/qvisten/solan2/editorial/sequences/q082.0/audio/q082.0_v002.wav'
+			#shot.audio_offset = shot.edit_in
 
-
-		if SHOT:
-			if overwrite_data:
-				SHOT.values_in =   values.edit_in.frame
-				SHOT.values_out =  values.edit_out.frame-1
-				SHOT.edit_in =  values.edit_in.frame
-				SHOT.edit_out = values.edit_out.frame-1
-				SHOT.audio =    paths['audio']
-				SHOT.audio_offset = values.edit_in.frame
-
-			all_shots.append(SHOT)
-			continue
+	if create_versions:
+		for shot in shots:
+			create_version(shot, animatic_name, version_number, paths)
+		Version.commit()
 
 
 def _copy_footage(i, seqname, shotname, version_number, paths):
 	source = Path(paths['imseq_path'] % (i, 'jpg'))
-	dest = paths['imseq_dest'].format(seqname=seqname, code=shotname)
+	dest = paths['root'] + paths['imseq_dest'].format(**locals())
 	dest_path =  dest % (i, 'jpg')
+	#print source,'\n',dest
 
 	if not Path(dest_path).exists():
 		if source.exists():
+			print '   ',source
+			print ' ->',dest_path
 			source.copy(dest_path, errors='warn')
 		else:
 			source = source.replace('0_0','0_')
 			if source.exists():
+				print '   ',source
+				print ' ->',dest_path
 				source.copy(dest_path)
 			else:
 				source
@@ -121,68 +138,44 @@ def _copy_footage(i, seqname, shotname, version_number, paths):
 ##		ex = ExportMovies(**EXPORT_ARGS)
 ##		ex.submit()
 
-def create_version(cut, code, SHOT, sequence, dest, PROJECT, version_name, audio_path, path_root):
-	version_args = dict(code = '%s_animatic35_%s' % (code, version_name),
-		                name = version_name,
+def create_version(shot, animatic_name, version_number, paths):
+	name = '%s_%s_v%03d' % (shot.code, animatic_name, version_number)
+	imseq_dest = paths['imseq_dest'].format(shotname = shot.code,
+	                                        seqname = shot.seqname,
+	                                        version_number = version_number)
+
+	version_args = dict(code = name,
+		                name = name,
 		                layer = 'main',
-		                #age_difference= 0,
-		                #days          = 0,
 		                master        = True,
-		                source_in     = cut.edit_in.frame,
-		                source_out    = cut.edit_out.frame-1,
-		                length        = cut.edit_length,
-		                #equal_length  = None,
-		                #_errors       = v.errors,
+		                source_in     = shot.edit_in,
+		                source_out    = shot.edit_out-1,
+		                length        = shot.cut_duration,
 		                _filetypes    = 'jpg',
 		                oldest        = dt.datetime.now(),
 		                newest        = dt.datetime.now(),
-		                #missing_frameranges = v.missing_frameranges,
-		                path_root     = path_root,
-		                path_base     = dest,
-		                #size          = v.size,
+		                path_root     = paths['root'],
+		                path_base     = imseq_dest,
 		                step          = 'animatic',
-		                #type          = v.type
-		                shot          = SHOT,
-		                sequence      = sequence,
-		                project       = PROJECT,
-		                audio         = audio_path,
-		                audio_offset = cut.edit_in.frame
+		                shot          = shot,
+		                sequence      = shot.sequence,
+		                project       = shot.project,
+		                audio         = 'C:/qvisten/solan2/editorial/sequences/q082.0/audio/q082.0_v002.wav',
+		                audio_offset = shot.edit_in
 		                )
 	VERSION = Version(**version_args)
 	VERSION.add_to_session()
+	print VERSION
+	return VERSION
 
-def create_shot(cut, project, sequence, code, audio):
-	shot_args = {
-	   'code':     code,
-	   'project':  project,
-	   'sequence': sequence,
-	   'cut_in':   cut.edit_in.frame,
-	   'cut_out':  cut.edit_out.frame-1,
-	   'edit_in':  cut.edit_in.frame,
-	   'edit_out': cut.edit_out.frame-1,
-	   'audio':    audio,
-	   'audio_offset': cut.edit_in.frame
-	}
-	SHOT = Shot(**shot_args)
-	SHOT.add_to_session()
-	return SHOT
-
-
-def copy_breakdown_data(source, dest):
-	keys, skip = [],[]
-	keys = sorted([k for k in source.columns() if k.startswith('sm_') or k.startswith('vfx_')])
-	skip = sorted([k for k in source.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
-	keys.extend(['title','time_of_day','location','has_dialogue'])
-	for k in keys:
-		if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
-			continue
-		#print k, getattr(source, k)
-		setattr(dest, k, getattr(source, k))
 
 
 if __name__=='__main__':
 	create_animatic_versions(projectname='solan2',
-	                seqname='q082.0',
-	                animatic_name = 'animatic5',
-	                version_number = 1,
-	                audio_version_number = 2)
+		                     seqname='q082.0',
+		                     animatic_name = 'animatic5',
+		                     version_number = 2,
+		                     audio_version_number = 2,
+	                         replace_audio = True,
+	                         move_to_subfolders = False,
+	                         create_versions = True)
