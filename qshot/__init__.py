@@ -1,3 +1,15 @@
+"""
+#UPDATE Version set audio='' where audio is NULL;
+UPDATE Version set step='' where step is NULL;
+UPDATE Version set layer='' where layer is NULL;
+UPDATE Version set status='' where status is NULL;
+
+SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week IS NOT NULL AND projectname='solan2'
+SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='solan2'
+
+UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
+
+"""
 import os as _os
 import sys as _sys
 import subprocess as _subproces
