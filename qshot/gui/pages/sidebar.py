@@ -548,15 +548,17 @@ class FilterBox(Box):
 		self.__debug('')
 		super(FilterBox, self).destroy()
 
-	def save_settings(self):
+	def save_settings(self, settings=None):
 		self.__debug('')
 		import time
 		tm = time.time()
+		settings = settings or {}
 		slected = [x.data(0) for x in self.listWidget.selectedItems()]
+		if 'selected' not in settings:
+			settings['selected'] = slected
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._WIDGETNAMEX,
-					               {'selected': slected})
-		print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
+		qsettings.setValue('widgets///'+self._WIDGETNAMEX, settings)
+		#print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
 
 	def get_saved_settings(self):
 		self.__debug('')

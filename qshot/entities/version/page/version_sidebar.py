@@ -1,4 +1,5 @@
 from qshot.qt import Qg, Qc, Qt
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
@@ -107,8 +108,8 @@ class SideBar(shot_sidebar.SideBar):
 					statuses[i] = 'omt'
 			if statuses:
 				filters['status'] = statuses
-			elif not statuses and hasattr(self.boxes['status'], 'hidePurged')\
-			   and self.boxes['status'].hidePurged.isChecked():
+			elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
+			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
 				filters['status'] = 'NOT PURGED'
 
 		return filters
@@ -117,10 +118,20 @@ class SideBar(shot_sidebar.SideBar):
 class StatusBox(sidebar.FilterBox):
 	def build(self):
 		super(StatusBox, self).build()
-		self.hidePurged = Qg.QCheckBox('Hide purge/omit')
-		self.mainLayout.addWidget(self.hidePurged)
-		self.hidePurged.clicked.connect(
+		self.hidePurgedCheckbox = Qg.QCheckBox('Hide purge/omit')
+		self.mainLayout.addWidget(self.hidePurgedCheckbox)
+		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())
+
+	def save_settings(self):
+		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
+		super(StatusBox, self).save_settings(settings)
+
+	def apply_settings(self):
+		super(StatusBox, self).apply_settings()
+		settings = self.get_saved_settings()
+		if 'hide_purged' in settings:
+			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
 
 if __name__ == '__main__':
