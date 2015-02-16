@@ -9,10 +9,21 @@ del(imp, startup)
 from qshot.api.find import fancyfind
 
 """
-TAKE > SHOT ERRORS
+CHECK
+q039.0_s006.0  (old man conform)
+q009.0_s013.5 (extra shot)
+q124.0_s002.0 wrong take
 """
-
+ERRORS = {
+    'denoise': [],
+    'denoise_ignore': [],
+    'comp_ignore': [],
+    'comp': [],
+    'dupes': [],
+}
 def do_shotBANG(t):
+	if t['code'].startswith('q20'):
+		return
 	shoot    = [v for v in t['versions'] if v['step'] == 'shoot']
 	if not shoot:
 		if t['status'] not in ('omt','rdy'):
@@ -35,11 +46,19 @@ def do_shotBANG(t):
 	shot_length = t['shots'][0]['cut_duration']
 	if len(shoot)>1:
 		print 'DUPE', t['code']
+		ERRORS['dupes'].append(t['code'])
 
 	if shoot and denoised:
 		shoot, denoised = shoot[0], denoised[0]
 		if shoot['length'] != denoised['length']:
-			print 'LENGTH shoot/denoise', t['code']
+			comment = (' (%s)' % shoot['comment'] if shoot['comment'] else '')
+			message = '%s - shoot/denoise: %s/%s%s' \
+			      % (t['code'].ljust(17), shoot['length'], denoised['length'], comment)
+			if comment == ' (1 frame diff)':
+				ERRORS['denoise_ignore'].append(message)
+			else:
+				ERRORS['denoise_ignore'].append(message)
+
 		elif shoot['source_in'] != denoised['source_in']:
 			print 'IN', t['code'], shoot['source_in'] != denoised['source_in']
 		elif shoot['source_out'] != denoised['source_out']:
@@ -51,8 +70,14 @@ def do_shotBANG(t):
 		anim = anim[0]
 		comp = comped[-1]
 		if anim['length'] != comp['length']:
-			print 'COMP LENGTH: %s - %s/%s' % (t['code'], anim['length'], comp['length'])
-			t
+			comment = (' (%s)' % comp['comment'] if comp['comment'] else '')
+			message = '%s - %s/%s%s' % (t['code'], anim['length'],
+			                            comp['length'], comment)
+			if 'ignore' in comment:
+				ERRORS['comp_ignore'].append(message)
+			else:
+				ERRORS['comp'].append(message)
+
 		elif anim['source_in'] != comp['source_in']:
 			print 'COMP IN   : %s - %s/%s' % (t['code'], anim['source_in'], comp['source_in'])
 			t
@@ -74,6 +99,7 @@ def check_version_length():
 ##	                   ['project_id', 'is', 409]],
 ##	                  joinedload=['versions','shots'])
 	takes = m.Take.find(m.Take.project_id==409,
+	                    m.Take.status.notin_(['omt','rej']),
 	                    joinedload=['versions','shots'])
 	shots = m.Shot.find(m.Shot.project_id==409,
 	                    joinedload=['versions'],
@@ -81,9 +107,17 @@ def check_version_length():
 	for t in takes:
 		do_shotBANG(t)
 
+	for k in ('dupes', 'denoise', 'comp', 'denoise_ignore', 'comp_ignore'):
+		print '-'*80
+		print k+':'
+		if ERRORS[k]:
+			print '\t'+'\n\t'.join(ERRORS[k])
+		else:
+			print 'None'
+
 if __name__=='__main__':
 	check_version_length()
-
+	1
 """
 q002.0_s007.0 (even, apr)
 anim1_t1: 209 (omitted)
