@@ -67,8 +67,9 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          comp = _STATUS_DEFAULT[:])
 #comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
-##_TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
-##_TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
+_TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
+_TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
+_TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 
 # pelle slap/prw status
 _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
