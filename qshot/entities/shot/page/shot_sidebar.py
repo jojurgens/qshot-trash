@@ -936,7 +936,26 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.items = []
 		self.sequences = []
 
+	colorSettings = dict(
+	    color_wtg  = (180,180,180),
+	    color_ip   = (194,235,197),
+	    #color_hld  = (189,209,190),
+	    color_hld  = (231,226,181),
+	    color_fin  = (185,209,243),
+	    show_text_color = True,
+	    show_wtg  = True,
+	    show_ip   = True,
+	    show_hld  = True,
+	    show_fin  = True,
+	    show_separate_ip_hld = True,
+	    show_apr_as_fin = True,
+	    show_status_icons = True
+	)
+
+
 	def fill(self, sequences):
+		c = self.colorSettings
+		import qshot.config_tasks as cnf
 		self.__debug('')
 		self.clear()
 		self.sequences =  sequences
@@ -944,13 +963,35 @@ class SeqListWidget(sidebar.EntityListWidget):
 		for i, seq in enumerate(sequences):
 			item = QtGui.QListWidgetItem(self)
 			item.DATA = seq
+			status = seq.get('status')
+
+			if c['show_text_color']:
+				if c['show_wtg'] and status in ('wtg','rdy','omt'):
+					#if self.show_text_color:
+					item.setForeground(QtGui.QColor(180,180,180))
+				elif c['show_ip'] and status in ('ip'):
+					item.setForeground(QtGui.QColor(*c['color_ip']))
+				elif status == ('hld') and c['show_hld'] :
+					color = (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
+					item.setForeground(QtGui.QColor(*color))
+				elif status == ('fin') and c['show_fin'] :
+					item.setForeground(QtGui.QColor(*c['color_fin']))
+				elif status == ('apr'):
+					color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
+					item.setForeground(QtGui.QColor(*color))
+
+			if c['show_status_icons']:
+				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
+
 			self.items.append(item)
 
 			if self.config_page['projectname'] == 'solan2':
 				# TEMP HACK FOR HUGO 2014-08-18
+				old_name = ' (%s)' % seq['old_name']
+				old_name = ''
 				if seq['title']:
-					self.item(i).setText('%s (%s) - %s'\
-					                     % (seq['code'], seq['old_name'], seq['title']))
+					self.item(i).setText('%s%s - %s'\
+					                     % (seq['code'], old_name, seq['title']))
 				else:
 					self.item(i).setText('%s (%s)' % (seq['code'], seq['old_name']))
 
