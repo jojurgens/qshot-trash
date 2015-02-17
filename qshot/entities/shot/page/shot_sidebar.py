@@ -313,24 +313,24 @@ class SideBar(sidebar.SideBar):
 		self.sidebar_filters_changed.emit()
 
 
-	def fill_seqlist(self, seqnames):
+	def fill_seqlist(self, sequences):
 		self.__debug2('')
 		if CONFIG.BETA_DELAYED_BUILD:
 			if not self.boxes: # delayed load
-				self.SEQUENCES = seqnames
+				self.SEQUENCES = sequences
 			else:
-				self.boxes['seqlist'].content.fill(seqnames)
+				self.boxes['seqlist'].content.fill(sequences)
 		else:
-			self.boxes['seqlist'].content.fill(seqnames)
+			self.boxes['seqlist'].content.fill(sequences)
 			if self.boxes['seqlist'].has_filters():
 				# ugly hacking to get accordion highlight to work
 				# refactor needed
 				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 
-	def set_seqnames(self, seqnames, blockSignals=True):
-		self.__debug2('')
-		self.boxes['seqlist'].set_value(seqnames, blockSignals)
+##	def set_seqnames(self, sequences, blockSignals=True):
+##		self.__debug2('')
+##		self.boxes['seqlist'].set_value(sequences, blockSignals)
 
 
 	def add_comments_filter(self):
@@ -339,7 +339,6 @@ class SideBar(sidebar.SideBar):
 		self.field_comments = PlainTextEdit(self)
 		self.field_comments.setFixedHeight(40)
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
-
 
 
 class Box_SeqList(sidebar.Box):
@@ -365,6 +364,7 @@ class Box_SeqList(sidebar.Box):
 
 		buttLay = QtGui.QHBoxLayout()
 		buttLay.setMargin(0)
+		self.mainLayout.addLayout(buttLay)
 
 		import qshot.gui.widgets as widgets
 		stylesheet = """QPushButton {color: grey;}
@@ -377,11 +377,18 @@ class Box_SeqList(sidebar.Box):
 		self.button_clear.setStyleSheet(stylesheet)
 		self.button_clear.clicked[bool].connect(lambda *x: self.clear_selection())
 
+		from qshot.qt.widgets.splitterWidget import SplitterWidget
+		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
+
 		buttLay.addWidget(self.button_selectAll)
 		buttLay.addWidget(self.button_clear)
 		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		self.mainLayout.addWidget(self.button_resize)
 
-		self.mainLayout.addLayout(buttLay)
+
+
+
+
 
 	def set_value(self, seqs, blockSignals=True):
 		self.__debug('')
@@ -409,6 +416,7 @@ class Box_SeqList(sidebar.Box):
 
 	def has_filters(self):
 		return len(self.content.selectedItems())>0
+
 
 
 class Box_FilterRows(sidebar_box2.Box):
