@@ -981,7 +981,8 @@ class EntityPage(object):
 		tm = time.time()
 
 		import qshot.reader2
-		self.sequences = qshot.reader2.get_seqnames(projectname, title=True, caller='Shotpage.get_sequences')
+		self.sequences = qshot.reader2.get_seqnames(projectname, status=True,
+		                                            title=True, caller='Shotpage.get_sequences')
 
 		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(time.time()-tm, 4))
 		self.__critical(message)
