@@ -293,9 +293,12 @@ class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
 	def __init__(self, parent=None, entity_type='', projectname='', what='',
-	             config_page=None, **kwargs):
+	             config_page=None, objectName='', **kwargs):
 		super(Box, self).__init__(parent)
 		self.DICT = self.__dict__
+		self._WIDGETNAMEX = objectName
+		self.setObjectName(objectName)
+
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
 		self._projectname = projectname

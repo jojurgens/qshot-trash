@@ -118,7 +118,8 @@ class SideBar(sidebar.SideBar):
 			box = Box_SeqList(self, self.page_type,
 			                  self._projectname,
 			                  height=250,
-			                  config_page=self.config_page)
+			                  config_page=self.config_page,
+			                  _WIDGETNAMEX = self._WIDGETNAMEX)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -148,7 +149,7 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
 			if code!='quickfilters':
-				print '>>>>>>>>',code,box
+				#print '>>>>>>>>',code,box
 				box.signal_box_changed_2015.connect(
 				    lambda *x: self._emit_filters_changed(*x))
 			self.accordions[code].clear_selection.connect(
@@ -344,6 +345,9 @@ class SideBar(sidebar.SideBar):
 class Box_SeqList(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 	#signal_box2_is_dirty = QtCore.Signal(bool)
+	def __init__(self, *args, **kwargs):
+		super(Box_SeqList, self).__init__(*args, **kwargs)
+
 
 	def build(self):
 		self.__debug('')
