@@ -946,7 +946,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.sequences = []
 
 	def fill(self, sequences):
-		c = self.colorSettings
 		import qshot.config_tasks as cnf
 		c = cnf.status_colors
 
@@ -964,14 +963,14 @@ class SeqListWidget(sidebar.EntityListWidget):
 					#if self.show_text_color:
 					item.setForeground(QtGui.QColor(180,180,180))
 				elif c['show_ip'] and status in ('ip'):
-					item.setForeground(QtGui.QColor(*c['color_ip']))
+					item.setForeground(QtGui.QColor(*c['ip']))
 				elif status == ('hld') and c['show_hld'] :
-					color = (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
+					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
 					item.setForeground(QtGui.QColor(*color))
 				elif status == ('fin') and c['show_fin'] :
-					item.setForeground(QtGui.QColor(*c['color_fin']))
+					item.setForeground(QtGui.QColor(*c['fin']))
 				elif status == ('apr'):
-					color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
+					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
 					item.setForeground(QtGui.QColor(*color))
 
 			if c['show_status_icons']:

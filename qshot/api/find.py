@@ -284,7 +284,7 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 				for d in data:
 					d['load_id'] = '%s\n%s' % (round(timed,3), return_settings['load_id'])
 			result = {
-			    'api_version': qshot.__api_version__,
+			    #'api_version': qshot.__version_number__,
 		        'query':      queryset,
 		        'load_id':    return_settings['load_id'],
 		        'datatype':   'dict',
