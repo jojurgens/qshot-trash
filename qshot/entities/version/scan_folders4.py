@@ -75,16 +75,20 @@ def CODE(projectname, step, shotname, path):
 
 
 def extract_layer_name(versiondir):
-	if 'fog'in versiondir.lower():
+	if versiondir.startswith('custom'):
+		layer = versiondir.split('-v')[0]
+	if versiondir.startswith('main-custom'):
+		layer = versiondir.split('main-')[1].split('-v')[0]
+	elif 'fog'in versiondir.lower():
 		layer = 'fog'
 	elif 'cloud' in versiondir.lower():
 		layer = 'cloud'
 	elif 'rain'in versiondir.lower():
 		layer = 'rain'
-	elif 'fx'in versiondir.lower():
-		layer = 'fx'
-	elif 'fix'in versiondir.lower():
-		layer = 'fix'
+##	elif 'fx'in versiondir.lower():
+##		layer = 'fx'
+##	elif 'fix'in versiondir.lower():
+##		layer = 'fix'
 	elif 'volum'in versiondir.lower():
 		layer = 'volume'
 	elif 'smoke'in versiondir.lower():
@@ -95,6 +99,12 @@ def extract_layer_name(versiondir):
 		layer = 'test'
 	elif 'part' in versiondir.lower():
 		layer = 'test'
+	elif versiondir.startswith('fx_'):
+		layer = versiondir.split('-v')[0]
+	elif versiondir.startswith('fix_'):
+		layer = versiondir.split('-v')[0]
+	elif versiondir.startswith('main-fix_'):
+		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif '-v'in versiondir:
 		layer = versiondir[:versiondir.find('-v')]
 	else:
@@ -102,8 +112,8 @@ def extract_layer_name(versiondir):
 
 	# only used once or twice:
 	for x,y in (('Vol','volume'),('main_v011','main'),('final','main'),
-	            ('lightElement','unknown'),('amandaPass','fix'),
-	            ('tankPass','fix'), ('v002-main','main')):
+	            ('lightElement','custom_lightElement'),('amandaPass','fix_amandaPass'),
+	            ('tankPass','fix_tankPass'), ('v002-main','main')):
 		if versiondir.endswith(x):
 			layer = y
 	for x,y in (('v001','main'),):
@@ -116,20 +126,19 @@ def extract_layer_name(versiondir):
 
 	return layer
 
-##if __name__=='__main__':
-##	versions = Version.find(Version.projectname=='knutsen',
-##	                        Version.step=='render',
-##	                        Version.layer.like('main-amandaPass'))
-##	for v in versions:
-##		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
-##
-##		if v.layer != layer:
-##			print v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
-##			v.layer = layer
-##		if v.code != code:
-##			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
-##			v.code != code
-##	Version.commit()
+if __name__=='__main__':
+	versions = Version.find(Version.projectname=='knutsen',
+	                        Version.step=='render')
+	for v in versions:
+		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
+
+		if v.layer != layer:
+			print v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
+			v.layer = layer
+		if v.code != code:
+			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
+			v.code != code
+	Version.commit()
 
 
 def CODE2(projectname, step, shotname, path):
