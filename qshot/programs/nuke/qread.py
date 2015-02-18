@@ -215,68 +215,82 @@ class Qread(object):
 		print '7416: set_all_reader_paths()'
 		# match layers to readNodes
 		readnodes = get_readnodes(by_layer=True)
-		layer_read = {}
-		no_read = {}
+		layers_w_read = {}
+		layers_no_read = {}
 		for layer, layerversions in versions.items():
 			if layer in readnodes.keys():
 				#layer_read.setdefault(layer, [])
-				layer_read[layer] = layerversions
+				layers_w_read[layer] = [layerversions,
+				                        readnodes[layer]]
 			else:
-				no_read[layer] =
-		render_passes = version._render_passes or []
-		# some fucking bug
-		if isinstance(render_passes, basestring):
-			render_passes = [render_passes]
+				layers_no_read[layer] = layerversions
 
-		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
-			# HACK HACK; should save beauty w render passes on version
-			render_passes.append('beauty')
+		for layer, (versions,readnodes) in layers_w_read.items():
+			if len(versions)>1:
+				versions
+			self.set_reader_paths(readnodes[0], versions, '')
 
-		# hikk hokkety; check for beauty
-		if not render_passes:
-			print '7416: set_all_reader_paths() - NO RENDER PASSES'
-			self.reset() # nothing to do here
-			if not quiet:
-				nuke.message('No footage found')
-			#self.errors.append('No footage found')
-			return
-		#render_passes = map(unicode.lower, render_passes.split(','))
+
+##		#for layer,
+##		render_passes = version._render_passes or []
+##		# some fucking bug
+##		if isinstance(render_passes, basestring):
+##			render_passes = [render_passes]
+##
+##		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
+##			# HACK HACK; should save beauty w render passes on version
+##			render_passes.append('beauty')
+##
+##		# hikk hokkety; check for beauty
+##		if not render_passes:
+##			print '7416: set_all_reader_paths() - NO RENDER PASSES'
+##			self.reset() # nothing to do here
+##			if not quiet:
+##				nuke.message('No footage found')
+##			#self.errors.append('No footage found')
+##			return
+##		#render_passes = map(unicode.lower, render_passes.split(','))
+##
+### 2014: deprecated set_background_HACK
+##
+##		for passname in render_passes:
+##			# todo: refactor so we have RenderPass class
+##			key = ('main', passname)
+##			if key not in self.readnodes:
+##				key = ('master', passname)
+##
+##			if key not in self.readnodes:
+##				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
+##			else:
+##				for node in self.readnodes[key]:
+##					#node = self.readnodes[passname]
+##					self.set_reader_paths(node, version, passname)
+##
+##
+##		# 2014
+##		# cheap id pass hack for rulletrappen goes here
+##		self.cheap_idpass_hack()
 
 # 2014: deprecated set_background_HACK
 
-		for passname in render_passes:
-			# todo: refactor so we have RenderPass class
-			key = ('main', passname)
-			if key not in self.readnodes:
-				key = ('master', passname)
-
-			if key not in self.readnodes:
-				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
-			else:
-				for node in self.readnodes[key]:
-					#node = self.readnodes[passname]
-					self.set_reader_paths(node, version, passname)
-
-
-		# 2014
-		# cheap id pass hack for rulletrappen goes here
-		self.cheap_idpass_hack()
-
-# 2014: deprecated set_background_HACK
-
-	def set_reader_paths(self, node, version, passname):
+	def set_reader_paths(self, node, versions, passname):
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
 		print '-'*80
 		print '8791: set_reader_paths()'
-		#V = self.version
-		#passfiles = Path(self.version.pathXX()).parent.files('*%s*exr'%passname)
-		# passfiles HACK: ONLY DO EXR
-		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
-		#pass_files = {'ex
-		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
-		exr_tpl = exr_tpl.fslash
+		version = versions[-1]
+
+		# let's just assume these fuckers are exr
+		path = version.pathXX('exr').replace('\\','/')
+
+		# get list of files on disk *for now( rather than using Version
+		#files = path.parent.files('*%s*exr'%passname)
+##		# passfiles HACK: ONLY DO EXR
+##		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
+##		#pass_files = {'ex
+##		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
+##		exr_tpl = exr_tpl.fslash
 
 
 # disabled 2014 rulletrappen
@@ -299,15 +313,15 @@ class Qread(object):
 
 		# --------------------------------------------------------------
 		# get frame range from pass files
-		cut_in, cut_out = 1,1
-		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
-			if ext in passfiles.keys():
-				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
-				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
-				break
-		else:
-			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
-			print self.warnings[-1]
+##		cut_in, cut_out = 1,1
+##		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
+##			if ext in passfiles.keys():
+##				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
+##				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
+##				break
+##		else:
+##			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
+##			print self.warnings[-1]
 		"""
 
 ##		if exr_tpl: #move to RenderPass class
@@ -326,38 +340,50 @@ class Qread(object):
 
 		# **************************************************************
 
-		# use proxy if no exr
-		if not exr_tpl:
-			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
-			exr_tpl = proxy_tpl
+##		# use proxy if no exr
+##		if not exr_tpl:
+##			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
+##			exr_tpl = proxy_tpl
 
-		print '         node:    ',node.name()
-		print '         passname:',passname
-		print '         exr_tpl: ', exr_tpl
-		print '         cut_in:  ', cut_in
-		print '         cut_out: ', cut_out
+		print '    node:    ', node.name()
+		print '    path:    ', path
+		print '    version: ', version
+		for k in ['layer',
+		          'source_in',
+		          'source_out',
+		          'length',
+		          'master',
+		          'oldest',
+		          'newest',
+		          'size',
+		          'status',
+		          'missing_frameranges',]:
+			print '         '+k.ljust(10),version[k]
+##		print '         version: ', version
+##		print '         cut_in:  ', version.source_in
+##		print '         cut_out: ', version.source_out
 
-		if self.prnt:
-			print "node('%s')['file'].setValue('%s')" % (node.name(), exr_tpl)
+##		if self.prnt:
+##			print "node('%s')['file'].setValue('%s')" % (node.name(), exr_tpl)
 
-		node['file'].setValue(exr_tpl)
+		node['file'].setValue(path)
 		node['label'].setValue('[value q_version] [value q_renderpass]')
 
-		node['first'].setValue(cut_in)
-		node['last'].setValue(cut_out)
-		node['origfirst'].setValue(cut_in)
-		node['origlast'].setValue(cut_out)
+		node['first'].setValue(version.source_in)
+		node['last'].setValue(version.source_out)
+		node['origfirst'].setValue(version.source_in)
+		node['origlast'].setValue(version.source_out)
 
 		#node['q_layer'].setValue('master') # if not layername blah blah blah
 		#node['q_version'].setValue(V.versionname)
-		if passname=='beauty':
-			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
+##		if passname=='beauty':
+##			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
 
-		# find id pass reader node
-		idPassReader = [n for n in nuke.allNodes('qRead') \
-	                    if n['q_renderpass'].value()=='idPass']
-		if idPassReader:
-			idPassReader = idPassReader[0]
+##		# find id pass reader node
+##		idPassReader = [n for n in nuke.allNodes('qRead') \
+##	                    if n['q_renderpass'].value()=='idPass']
+##		if idPassReader:
+##			idPassReader = idPassReader[0]
 
 
 ##	def cheap_idpass_hack(self):
