@@ -1,12 +1,40 @@
 2.3.6
-2.3.6f
+2.3.6g
+doc:2.3.6f
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+
+
+================================================================================
+2.3.6g - January 18
+* Fixed Alvaro's Copy/Paste note bug
+* Finish shoot - only set Shoot Done on InProgress/Approved takes
+* Status cell delegates not lazy
+* The bug report had a bug
+
+2.3.6f - February 16
+* Much improved auto set layers on Knutsen
+* Refactored get_environment()
+* Added session table; save each session to db
+* Nuke submit render: Submit selected writeNodes to Nuke
+* Importing new animatic versions on Solan
+* Submit denoise refactor - refresh take before submitting
+* Refactored Nuke launching on Solan - support more versions
+* Added Shot.splitscreen column
+* get_versions() - filter out omt purge statuses, include NULL status
+* refresh sequence thumbnail command
+* Show correct shotweeks
+* Added denoise to Steps3 so they sort correctly
+* Much prettier sequence cards
+* Fix audio fail when playing from MovieDrop
+* Fix box/card size slider showing on load
+* Repaired Gallery render summary column
+* Nuke: Deprecated neatvideo and sapphire render groups
 
 2.3.6e - January 22
 Fixed Alvaro's version scan bugs
 Fixed playback by step on Solan2 (denoise missing from config.Steps)
-================================================================================
+
 2.3.6c
 * Restored 'Load Shots in Sequence' in Knutsen shot contextmenu
 * Fixed a bug that made the tabs at the bottom of the window display the tasks,

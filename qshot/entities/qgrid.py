@@ -173,7 +173,7 @@ class StatusColumn(qshot.qgrid.columns.Column):
 
 class StatusCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
-	_lazy = True
+	_lazy = False
 	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
