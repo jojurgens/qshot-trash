@@ -1122,7 +1122,8 @@ class EntityPage(object):
 
 
 	def custom_filter(self):
-		return self.sidebar.custom_search.text()
+		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
+			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
 		if not ids:

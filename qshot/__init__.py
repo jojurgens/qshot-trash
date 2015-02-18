@@ -234,8 +234,12 @@ def get_environment():
 	import sqlalchemy
 	import database_config
 
-	syspath = sorted([p for p in sys.path if 'python26' not in p.lower()])
+	syspath= sorted([p for p in sys.path if 'python26' not in p.lower()
+	                  and p.lower() not in ('c:/','c:\\')])
 	syspath = '\n'.join(syspath)
+
+	syspath2= sorted([p for p in sys.path if 'python26' in p.lower()])
+	syspath2 = '\n'.join(syspath2)
 
 	version1 = __version__
 	version2 = __detailed_version__
@@ -262,10 +266,13 @@ def get_environment():
 	            sqlalchemy_path       = _os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            #env = env,
 	            syspath               = syspath,
+	            syspath2              = syspath2,
 	            session_id            = SESSION_ID,
 	            mysql_host            = database_config.mysql_hostname,
 	            connection_id         = SESSION._CONNECTION_ID,
-	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,)
+	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
+	            hostname              = HOSTNAME,
+	            username              = _os.getenv('USERNAME', _os.getenv('USER')))
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
@@ -276,15 +283,18 @@ def get_environment():
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
 	           'Qshot Session id: {session_id}'
+	           'Host Name: {hostname}'
+	           'User Name: {username}'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
-	           'Python {python_version}\n\n'
+	           'Python {python_version}\n'
+	           '\nPATHS:\n'
 	           '{qshot_path}\n'
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
-	           '\n\n{syspath}'
+	           'SYS.PATH:\n{syspath}'
 	           ).format(**data)
 
 	if qshot.qt.QtCore.PYSIDE:
@@ -321,7 +331,11 @@ def _save_session_info():
 			values.append(str(value))
 	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
 	    % (','.join(cols), ','.join(values))
-	result = sqh.execute(statement)
+	try:
+		result = sqh.execute(statement)
+	except Exception as err:
+		print 'Save db session error:',repr(err)
+		return
 	print round(time.time()-tm, 3), result.lastrowid, statement
 
 	global SESSION_ID
@@ -329,14 +343,17 @@ def _save_session_info():
 	return result.lastrowid
 
 def _update_session_info(column, value):
-	import qshot.sql.helpers as sqh
-	closed = ''
-	if value in ('closed','restart'):
-		closed = ", closed='%s'" % _datetime.datetime.now()
-	statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
-	    % (column, value, closed, SESSION_ID)
-	print statement
-	sqh.execute(statement)
+	try:
+		import qshot.sql.helpers as sqh
+		closed = ''
+		if value in ('closed','restart'):
+			closed = ", closed='%s'" % _datetime.datetime.now()
+			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
+				% (column, value, closed, SESSION_ID)
+		print statement
+		sqh.execute(statement)
+	except:
+		pass
 
 
 USER_SIGNATURES = {
@@ -404,8 +421,8 @@ class LoggedInUser(object):
 				raise TypeError('user must be string, dict or dadatabase record')
 
 
-##if __name__=='__main__':
-##	print get_environment()
+if __name__=='__main__':
+	print get_environment()['text']
 ##	import qshot
 ##	print qshot.LoggedInUser.name
 ##	print qshot.LoggedInUser.user
