@@ -754,12 +754,14 @@ class ViewBase(DragDropMixin):
 	_styleSheets = {
 	    'focused': """
 	         QTreeView{
-	            border: 1px solid rgb(50,50,50);
-	            border-radius: 5px;}""",
+	            border: 1px solid rgb(87,102,124);
+	            padding:2px;
+	            border-radius: 3px;}""",
 	    'noFocus': """
 	        QTreeView {
 	            border: 1px solid transparent;
-	            border-radius: 5px;}""",
+	            padding:2px;
+	            border-radius: 3px;}""",
 	    'header': 'QTreeView QHeaderView:section{}'
 	}
 

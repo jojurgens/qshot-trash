@@ -937,6 +937,20 @@ def setupView(parent):
 
 class SeqListWidget(sidebar.EntityListWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
+	_styleSheets = {
+	    'focused': """
+	         QListWidget{
+	            border: 1px solid rgb(87,102,124);
+	            padding:2px;
+	            border-radius: 3px;}""",
+	    'noFocus': """
+	        QListWidget {
+	            border: 1px solid transparent;
+	            padding:2px;
+	            border-radius: 3px;}""",
+	    'header': 'QListWidget QHeaderView:section{}'
+	}
+
 
 	def __init__(self, *args, **kwargs):
 		self.__debug('')
@@ -944,6 +958,7 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
+		self.setMouseTracking(True)
 
 	def fill(self, sequences):
 		import qshot.config_tasks as cnf
@@ -1025,6 +1040,11 @@ class SeqListWidget(sidebar.EntityListWidget):
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
 
+	def enterEvent(self, event):
+		self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+
+	def leaveEvent(self, event):
+		self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 class LinkLabel(QtGui.QLabel):
 	linkColor = 'rgb(200,200,200)'
