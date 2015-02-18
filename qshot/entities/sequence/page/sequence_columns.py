@@ -19,6 +19,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
+		    qgrid.StatusColumn(width=20, gridConfig = gridConfig),
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
@@ -31,7 +32,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig),
+		    qgrid.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
 
 ##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,

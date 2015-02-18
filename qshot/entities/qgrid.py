@@ -144,6 +144,8 @@ def paint(self, painter, option, index):
 	self.drawGrid(painter, option, index)
 
 
+
+
 # ==============================================================================
 
 def __status(): pass
@@ -173,7 +175,15 @@ class StatusColumn(qshot.qgrid.columns.Column):
 
 class StatusCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
-	_lazy = True
+	_lazy = False
+	#pixmaps = {}
+
+	def __init__(self, *args, **kwargs):
+		self.pixmap = ''
+		super(StatusCell, self).__init__(*args, **kwargs)
+		#import qshot.config_tasks
+		#st = qshot.config_tasks.STATUSES
+
 
 	def set_data(self):
 		tm = time.time()
@@ -195,7 +205,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
-		if qshot.scratch.RELOAD_STATUS_PAINT:
+		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 			reload(qshot.scratch)
 		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
 
@@ -247,6 +257,114 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 StatusColumn._defaults['cellClass'] = StatusCell
 StatusColumn._defaults['cellDelegateClass'] = StatusDelegate
 StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
+
+
+# ==============================================================================
+
+def __currentStep(): pass
+
+
+
+
+class CurrentStepColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'status',
+	    'name': 'current_step',
+	    'nicename': 'Current Step',
+	    'cellClass': 123, # defined below
+	    'cellDelegateClass': 123, # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'showMenuOnDoubleClick': True,
+	    'width': 25,
+	    'copyable': False,
+	    'progressBar': True
+	}
+	def __init__(self, *args, **kwargs):
+		super(CurrentStepColumn, self).__init__(*args, **kwargs)
+
+	def contextmenu(self):
+		return None
+
+	def save(self):
+		pass
+
+
+class CurrentStepCell(qshot.qgrid.data.Cell):
+	_icons = qshot.config_tasks.STATUSES._icons
+	_lazy = True
+
+	def set_data(self):
+		tm = time.time()
+
+		import qshot.scratch
+		#reload(qshot.scratch)
+		qshot.scratch.CurrentStepCell_set_data(self)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+	def PIXMAP(self, img):
+		if img not in self.pixmaps:
+			self.pixmaps[img] = QtGui.QPixmap(img)
+		return self.pixmaps[img]
+
+
+class CurrentStepDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def paint(self, painter, option, index, data=None):
+		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
+			reload(qshot.scratch)
+		qshot.scratch.CurrentStepDelegate__paint(self, painter, option, index, data)
+
+
+
+class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
+	set_status = QtCore.pyqtSignal(unicode, list, unicode)
+	#column_config = StatusColumn()
+
+	__debug = qshot.loggers.register_logger('CurrentContextMenu').debug
+
+	def __init__(self, parent, position, selected, columnConfig):
+		self.__debug('')
+		super(CurrentContextMenu, self).__init__(parent, position)
+
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
+
+	def add_items(self):
+		self.__debug('')
+		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		                                           self.data['projectname'])
+
+		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
+			self.makeAction(status.name,
+			                lambda x, status_code=status.code: self.emit_set_status(status_code),
+			                icon)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Status',
+		               lambda x: self.emit_set_status(''))
+	setup_menu = add_items
+
+	def emit_set_status(self, status_code):
+		self.__debug('emit_set_status %s' % (status_code))
+		#self.set_status.emit(ids, status_code)
+		ids = [e.sourcedata['id'] for e in self.selected]
+
+		self.signal_command.emit('save_multiple', {'colname': 'status',
+		                                           'ids': ids,
+		                                           'value':status_code})
+
+
+CurrentStepColumn._defaults['cellClass'] = CurrentStepCell
+CurrentStepColumn._defaults['cellDelegateClass'] = CurrentStepDelegate
+CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
 
 
 # ==============================================================================

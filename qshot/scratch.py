@@ -564,6 +564,56 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	if data['isGroupingRow']:
 		return self.paintGroupRow(painter, option, index, data)
 
+	self.paintBackground(painter, option, index)
+	r = option.rect
+	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
+
+	DRAW_CENTERED = True
+
+	# todo; Statuses on  Solan1 takes
+	if QCONFIG.NEW_STYLE_STATUSES\
+	   and data.value \
+	   and self.columnSingle.progressBar\
+	   and not isinstance(data.value, basestring)\
+	   and data.value.code not in ('rej', 'omt','hld'):
+		draw_progress_bar(painter, data, x, y+16, w, 2)
+
+	fontColor = QtGui.QColor(*COLORS['text'][1])
+	painter.setPen(fontColor.toRgb())
+
+	if data['pixmap']:
+		if w > 30:
+			painter.drawPixmap(x+3, y+2, data['pixmap'])
+			painter.drawText(x + 20,
+			                 y + 2,
+			                 w - 6,
+			                 h - 2,
+			                 Qt.AlignLeft | Qt.AlignTop,
+			                 data.value_display)
+		elif DRAW_CENTERED:
+			# narrow column; draw icon centered
+			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
+			                   y + 3,
+			                   data['pixmap'])
+		else:
+			painter.drawPixmap(x+2, y+2, data['pixmap'])
+	else:
+		painter.drawText(x + 2,
+		                 y + 2,
+		                 w - 6,
+		                 h - 2,
+		                 Qt.AlignLeft | Qt.AlignTop,
+		                 data.value_display)
+
+
+
+RELOAD_CURRENTSTEP_PAINT = False
+def CurrentStepDelegate__paint(self, painter, option, index, data):
+	data = data or index.internalPointer().itemData[index.column()]
+
+	if data['isGroupingRow']:
+		return self.paintGroupRow(painter, option, index, data)
+
 	step, progress, stepStatus = calculate_shot_status(data._rowSourceData)
 	if not step:
 		self.paintBackground(painter, option, index)
