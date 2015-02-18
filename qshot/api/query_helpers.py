@@ -1,6 +1,7 @@
 import time
 import re
 import qshot.sql.model as m
+from qshot.api.scratch import *
 
 
 def __check_records(records):
@@ -27,7 +28,8 @@ def __check_records(records):
 ##	return entities
 
 
-# 2.2.7-hotfix
+
+# Not in use - use api.scratch
 def solan_quicklink(shot_query, condition):
 	import datetime as dt
 	from qshot.api.query import get_days_in_week
@@ -68,6 +70,7 @@ def solan_quicklink(shot_query, condition):
 	return shot_query
 
 
+# Not in use - use api.scratch
 def text_search(self, entity_type, text):
 	q = self.query
 	text = text.replace('*', '%').replace(' ', '%')

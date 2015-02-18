@@ -234,7 +234,6 @@ class SideBar(sidebar.SideBar):
 
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].content.get_values()
-			# new from 2.3
 			if linked_tasks \
 			   and 'quickfilters' in self.boxes \
 			   and self.boxes['quickfilters'].has_status_filters():
@@ -1102,7 +1101,7 @@ class DateEdit(QtGui.QDateEdit):
 		if label.today:
 			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
 		self._isEnabled = state
-# 2.3
+
 class QuickFilterButton(QtGui.QPushButton):
 	signal_clicked = QtCore.Signal()
 	signal_toggle = QtCore.Signal(str)
@@ -1174,7 +1173,6 @@ class SolanQuickLinks(sidebar_box2.Box):
 		vert.addLayout(secondRow)
 
 		if CONFIG.NUKE_FILTERBUTTONS:
-			# 2.3
 			def statusFilterButton(layout, label, what, icon):
 				b = QuickFilterButton(self, what, label, icon)
 				b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
@@ -1227,7 +1225,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
 		if CONFIG.NUKE_FILTERBUTTONS:
-			if toggle: # 2.3
+			if toggle:
 				for k, butt in self.status_buttons.items():
 					butt.blockSignals(True)
 					butt.setChecked(k==what)

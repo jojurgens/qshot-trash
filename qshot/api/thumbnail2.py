@@ -8,9 +8,6 @@ import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.api.thumbnail as api_thumbnail
 
-"""
-"""
-
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True):

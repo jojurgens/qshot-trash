@@ -30,17 +30,17 @@ def solan_quicklink(shot_query, condition):
 	elif what in ('prev_week','previous_week'):
 		days = get_days_in_week(offset=-1)
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-				                       m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 
 	elif what=='this_week':
 		days = get_days_in_week()
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-				                       m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 
 	elif what=='next_week':
 		days = get_days_in_week(offset=1)
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-				                       m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 	return shot_query
 def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
@@ -177,6 +177,17 @@ if __name__=='__main__':
 def text_search(self, entity_type, text, hacky_args=None):
 	q = self.query
 	text_orig = text
+
+	if entity_type=='Asset':
+		text = text.replace('*', '%').replace(' ', '%')
+		if all([x.isdigit() for x in text]):
+			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+		else:
+			if len(text) < 3:
+				text = text+'%'
+			else:
+				text = '%'+text+'%'
+
 			q = q.filter(m.or_(
 				m.Asset.code.like(text),
 				m.Asset.description.like(text)))
