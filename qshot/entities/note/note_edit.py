@@ -216,12 +216,19 @@ class NoteEditArea(QtGui.QScrollArea):
 						                          QtGui.QMessageBox.Ok)
 
 			from qshot import Path
-			pastefile = Path.gettempdir().mkfile('qshot_note_paste').write(self._copied_note, pickle=True)
+			copied_note = self._copied_note.copy()
+			if copied_note['step'] and not isinstance(copied_note['step'], basestring):
+				# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
+				copied_note['step'] = copied_note['step'].code
+			#for k,v in copied_note.items():
+			#	#if v is not None and not isinstance(v, (basestring,int,float,long)
+			pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
+			    .write(copied_note, pickle=True)
 
 			check_paste = pastefile.read(pickle=True)
-			if check_paste != self._copied_note:
-				qshot.DEBUG['copy_note'] = locals()
-				raise Exception('saved paste doesnt match copied note')
+			if check_paste != copied_note:
+				qshot.DEBUG['copy_note'] = copied_note
+				print Exception('saved paste doesnt match copied note')
 		try:
 			do_it()
 		except Exception as err:
