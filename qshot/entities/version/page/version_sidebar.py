@@ -57,9 +57,15 @@ class SideBar(shot_sidebar.SideBar):
 				if 'fix' in lay['layer']:
 					if 'fix*' not in layers:
 						layers.append('fix*')
+					continue
+				if 'fx' in lay['layer']:
+					if 'fx*' not in layers:
+						layers.append('fx*')
+					continue
 				elif 'custom' in lay['layer']:
 					if 'custom*' not in layers:
 						layers.append('custom*')
+					continue
 				else:
 					layers.append(lay['layer'])
 			if 'main' in layers:
