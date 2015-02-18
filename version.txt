@@ -1,7 +1,7 @@
 2.4 alpha
 2.4
 api:24000
-doc:2.4
+doc:2.4 alpha
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 

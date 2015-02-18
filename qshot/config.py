@@ -146,7 +146,7 @@ debug = {
 
     'reload_details_scratch': False,
     'reload_notes':        False,
-    'reload_model_sort':   True,
+    'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,
     'reload_exploretab':   False,

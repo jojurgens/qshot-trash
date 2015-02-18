@@ -600,8 +600,9 @@ class _FilmStripMixin(BaseDelegate):
 ##			self.parent().model().layoutChanged.emit()
 ##		else:
 ##			self.parent().repaint()
-##			index = self.parent().model().index(row, column)
-##			self.parent().model().dataChanged.emit(index, index)
+		#print '_onPixmapLoaded', row, column, pathTemplate
+		#index = self.parent().model().index(row, column)
+		#self.parent().model().dataChanged.emit(index, index)
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView

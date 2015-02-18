@@ -746,7 +746,7 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
-				if all([isinstance(x, (int,long)) for x in slected]):				       
+				if all([isinstance(x, (int,long)) for x in slected]):
 				       slected = map(int, slected)
 				       qsettings.setValue('selected',       slected)
 			except Exception as err:

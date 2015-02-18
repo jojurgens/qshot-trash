@@ -792,12 +792,12 @@ class ViewBase(DragDropMixin):
 ##		self.flickCharm.activateOn(self)
 
 	def enterEvent(self, event):
-		if self.gridConfig['focusShit']:
-			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+		#if self.gridConfig['focusShit']:
+		self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 
 	def leaveEvent(self, event):
-		if self.gridConfig['focusShit']:
-			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+		#if self.gridConfig['focusShit']:
+		self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 	def _emitDelayedSignal(self):
 		self.__debug('')

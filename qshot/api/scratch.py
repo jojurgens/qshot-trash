@@ -42,6 +42,9 @@ def solan_quicklink(shot_query, condition):
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
 		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 	return shot_query
+
+
+
 def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1

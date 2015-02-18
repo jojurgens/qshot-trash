@@ -276,7 +276,7 @@ if 1:
 		if index:
 			if VIEW_TYPE=='boxView' and entity_type == 'Shot'\
 			   and QCONFIG.NEW_STYLE_STATUSES:
-				if qshot.scratch.RELOAD_STATUS_PAINT:
+				if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 					reload(qshot.scratch)
 				qshot.scratch.draw_progress_bar(painter,
 				                                item.get('status'),
