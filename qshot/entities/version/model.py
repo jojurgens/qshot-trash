@@ -14,15 +14,6 @@ import qconfig as qenv
 _ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
 
 
-"""
-/*
-TRUNCATE TABLE `qshot3`.`x_version_media`;
-TRUNCATE TABLE `qshot3`.`x_shot_version`;
-TRUNCATE TABLE `qshot3`.`version`;
-TRUNCATE TABLE `qshot3`.`media`;
-*/
-"""
-
 class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	__tablename__ = whore('Version')
 	_auto_set_code = False
@@ -32,10 +23,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
-	step      = sq.Column(sq.String(16))
+	step      = sq.Column(sq.String(16), default='')
 	master    = sq.Column(sq.Boolean)
-	layer     = sq.Column(sq.String(64), nullable=True)
-	status    = sq.Column(sq.String(16))
+	layer     = sq.Column(sq.String(64), default='')
+	status    = sq.Column(sq.String(16), default='')
 	current   = sq.Column(sq.Boolean)
 	source_in = sq.Column(sq.Integer)
 	source_out= sq.Column(sq.Integer)
@@ -48,7 +39,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#path_thumbnail = sq.Column(sq.VARCHAR(256))
 	#path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
-	audio        = sq.Column(sq.String(128), nullable=True)
+	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 
 	oldest    = sq.Column(sq.DateTime)

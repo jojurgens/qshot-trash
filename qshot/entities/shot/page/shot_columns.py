@@ -112,8 +112,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'private': not SOLAN2,
 		                                                         'cellClass': qgrid.HideZeroCell,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('audio',         'Audio',         'str',  True,    {'hidden':True,
-		                                                         'wordwrap': WORDWRAP,
+		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Editorial'}),
+##			('fps',           '',          'int',      False,   {'align': 'right',
+##		                                                         'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
+		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
+		                                                         'hidden':True,
 		                                                         'showTooltip': True,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
@@ -531,7 +537,7 @@ class ListOfThings(qshot.qgrid.data.Cell):
 	def validate(self, value):
 		if value:
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
-		return value
+		return True, value, ''
 
 
 

@@ -849,7 +849,7 @@ def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 	_LOG('show_stacktrace')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
-	from qlib.error_handling import stacktrace
+	from qshot.lib.error_handling import stacktrace
 	trace = stacktrace(err)
 	print '\n'.join(trace)
 

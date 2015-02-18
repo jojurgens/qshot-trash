@@ -534,8 +534,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				})
 		elif data._columnConfig.datatype == 'task':
 			if 'task' not in self._CACHED_COLORS:
-				color = Color2((69,92,67))
-				color = Color2((54,64,53))
+				import qshot.configg.gui
+				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+
+##				color = Color2((69,92,67))
+##				color = Color2((54,64,53))
+				color = Color2(colorConfig)
 
 				self._CACHED_COLORS.update({
 					'rowLight':        color,

@@ -120,15 +120,15 @@ class SideBar(stateful.StatefulScrollArea):
 		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
 		                    'shot_sidebar 02w2js')
 
-		def onClicked(*x):
-			self.accordion_widget.setEnabled(True)
-			self.custom_search.hide()
-			self.custom_search_checkbox.hide()
-			qth.setValue(self.custom_search, '', True)
-			QtGui.QApplication.processEvents() # 2015-02-01
-			self._emit_filters_changed()
+##		def onClicked(*x):
+##			self.accordion_widget.setEnabled(True)
+##			self.custom_search.hide()
+##			self.custom_search_checkbox.hide()
+##			qth.setValue(self.custom_search, '', True)
+##			QtGui.QApplication.processEvents() # 2015-02-01
+##			self._emit_filters_changed()
 
-		self.custom_search_checkbox.clicked.connect(onClicked)
+		self.custom_search_checkbox.clicked.connect(self.clear_custom_search)
 ##		self.solan_quickLinks = SolanQuickLinks(self)
 ##		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
 ##		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
@@ -139,6 +139,15 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(1, self.custom_search)
 		#self.mainLayout.insertWidget(2, Separator())
 ##		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
+
+	def clear_custom_search(self, *x):
+		self.accordion_widget.setEnabled(True)
+		self.custom_search.hide()
+		self.custom_search_checkbox.hide()
+		self.custom_search_checkbox.setChecked(False)
+		qth.setValue(self.custom_search, '', True)
+		QtGui.QApplication.processEvents() # 2015-02-01
+		self._emit_filters_changed()
 
 
 	def _after_build(self):
@@ -283,9 +292,12 @@ class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
 	def __init__(self, parent=None, entity_type='', projectname='', what='',
-	             config_page=None, **kwargs):
+	             config_page=None, objectName='', **kwargs):
 		super(Box, self).__init__(parent)
 		self.DICT = self.__dict__
+		self._WIDGETNAMEX = objectName
+		self.setObjectName(objectName)
+
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
 		self._projectname = projectname
@@ -538,15 +550,17 @@ class FilterBox(Box):
 		self.__debug('')
 		super(FilterBox, self).destroy()
 
-	def save_settings(self):
+	def save_settings(self, settings=None):
 		self.__debug('')
 		import time
 		tm = time.time()
+		settings = settings or {}
 		slected = [x.data(0) for x in self.listWidget.selectedItems()]
+		if 'selected' not in settings:
+			settings['selected'] = slected
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._WIDGETNAMEX,
-					               {'selected': slected})
-		print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
+		qsettings.setValue('widgets///'+self._WIDGETNAMEX, settings)
+		#print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
 
 	def get_saved_settings(self):
 		self.__debug('')

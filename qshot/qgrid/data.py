@@ -242,7 +242,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		return ''
 
 	def validate(self, value):
-		return value
+		return True, value, ''
 
 
 ##	def highlight(self, settings=None):

@@ -599,6 +599,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue           = sq.Column(sq.Unicode(512), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
 
+	splitscreen        = sq.Column(sq.String(64), default='')
+
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
 ##	@sq.orm.validates('project')

@@ -226,7 +226,7 @@ class FinishShoot(object):
 		self.shoot_tasks[0].status = 'fin'
 
 		for take in self.takes:
-			if take.status not in ('rej','omt','Planned','planned'):
+			if take.status in ('apr','ip'):
 				take.status = 'Shoot Done'
 
 		# do qube

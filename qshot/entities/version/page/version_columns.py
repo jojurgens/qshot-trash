@@ -22,6 +22,13 @@ def get_layers(parent, option, index):
 	return qshot.configg.layers.get_layer_names(project['path_root'],
 	                                            project['technique'])
 
+class LayerCell(qshot.qgrid.data.Cell):
+	def validate(self, value):
+		#projectname = self._rowSourceData['project']['code']
+		import qshot.configg.layers
+		valid, message = qshot.configg.layers.validate_layer_name(value)
+		return valid, value, message
+
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
@@ -50,7 +57,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('step',           '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    #('layer',          '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    ('layer', 'Layer', 'str',  True, {
-		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellClass': LayerCell,
+		        'cellDelegateClass': qshot.qgrid.delegates.ComboDelegate,
 		        'cellDelegateArgs': {
 		            'listGetter': get_layers,
 		            'allow_custom': False,

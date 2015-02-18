@@ -246,13 +246,13 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 	def entries(self):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
-		rows = [
+		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
-		    ('main',        'Main Take',    ['is','is_not'], ['yes','no']),
-		    ('machine',     'Machine',      ['is','is_not'], ['Smunit%02d'%i for i in range(1, 16)]),
-		    ('moved',       'Moved',        ['is','is_not'], ['yes','no']),
-		    ('local_purged','Loc. Purged',  ['is','is_not'], ['yes','no'])]
-		return rows
+		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],
+		    ['machine',     'Machine',      ['is','is_not'], ['Smunit%02d'%i for i in range(1, 16)]],
+		    ['moved',       'Moved',        ['is','is_not'], ['yes','no']],
+		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
+		return self._add_any_none_to_entries(entries)
 
 
 	def build(self):
@@ -274,13 +274,13 @@ class Box_Camera(shot_sidebar.Box_FilterRows):
 		                       "AND retired = 0 and aperture!='' and aperture is not null "
 		                       "GROUP BY aperture ORDER BY aperture")
 		aperture = map(str, sorted(map(float, [x['aperture'] for x in aperture])))
-		rows = [
-		    ('lighting_camera', 'DOP',     ['is','is_not'], ['Janne', 'Morten.S']),
-		    ('camera',          'Camera',  ['is','is_not'], ['%02d - Canon 7d' % i for i in range(2, 18)]),
-		    ('lens',            'Lens',    ['is','is_not'], lens),
-		    ('aperture',        'Aperture',['is','is_not'], aperture),
-		    ('shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER)]
-		return rows
+		entries = [
+		    ['lighting_camera', 'DOP',     ['is','is_not'], ['Janne', 'Morten.S']],
+		    ['camera',          'Camera',  ['is','is_not'], ['%02d - Canon 7d' % i for i in range(2, 18)]],
+		    ['lens',            'Lens',    ['is','is_not'], lens],
+		    ['aperture',        'Aperture',['is','is_not'], aperture],
+		    ['shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER]]
+		return self._add_any_none_to_entries(entries)
 
 	def build(self):
 		super(Box_Camera, self).build()

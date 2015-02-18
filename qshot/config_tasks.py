@@ -66,8 +66,12 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.processing
 		elif code == 'missing':
 			self.icon = _qicons2.qshot.movie_missing
+		elif code == 'wish':
+			self.icon = _qicons2.qshot.wish
 		elif code == 'new':
 			self.icon = _qicons2.icons.star
+		elif code == 'test':
+			self.icon = _qicons2.qshot.watermark
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -388,15 +392,23 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
 
 	if entity_type=='Task':
-		if projectname not in ('pelle2','solan','solan2'):
+
+##		if projectname in ('knutsen','solan2') and step=='comp':
+##			st = CONFIG.tasks.knutsen_REFACTOR.status.Shot
+##			task_step_statuses = st.get(step, st.default)
+##			status_list = map_statuslist(task_step_statuses, step=step)
+
+		if projectname not in ('pelle2','solan','solan2','knutsen'):
 			codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes)
-		if step:
-			status = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
-			codes = status.get(step)
+		elif step:
+			task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+			codes = task_statuses.get(step)
 			if not codes:
 				codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes, step=step)
+
+
 
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
@@ -434,8 +446,6 @@ STEPS2 = Steps2()
 STEPS3 = Steps3()
 
 
-
-
 def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	## first see if a specific list of statuses have been defined for entities of given type on given project
 	cached_statuses = STATUSES.__class__._projects
@@ -461,11 +471,6 @@ def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really 
 	cached_statuses.setdefault(projectname, sdict())
 	cached_statuses[projectname][entity_type] = status_list
 	return status_list
-
-
-
-
-
 
 def map_statuslist(status_list, step='', unique=False):
 	for i, st in enumerate(status_list):
@@ -515,10 +520,32 @@ def map_statuslist(status_list, step='', unique=False):
 	return status_list
 
 
+import qshot.configg.colors.dark as _scheme
+status_colors = _scheme.look['colors']['task_status']
+
+def get_status_color(status):
+	c = status_colors
+	if status in ('wtg','rdy','omt'):
+		return 180,180,180
+	elif status in ('ip','rev'):
+		return c['ip']
+	elif status == 'hld':
+		return (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
+	elif status == 'fin':
+		c['color_fin']
+	elif status == ('apr'):
+		color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
+		return color
+
+
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
 
+	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
+	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
+	task_statuses_knutsen_rf_comp  = get_statuses('Task', 'knutsen_REFACTOR', 'comp')
+	task_statuses_solan    = get_statuses('Task', 'solan2')
 	take_statuses_solan    = get_statuses('Take', 'solan2')
 	shot_statuses_solan    = get_statuses('Shot', 'solan2')
 	version_statuses_solan = get_statuses('Version', 'solan2')

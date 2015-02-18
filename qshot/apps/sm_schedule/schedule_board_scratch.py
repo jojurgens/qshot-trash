@@ -1,8 +1,10 @@
-from qshot.qt import QtCore,QtGui,Qt
+from qshot.qt import Qc,Qg,Qt
 import qshot.api.find as api_find
 import qshot.apps.sm_schedule.schedule_weeks as chedule_weeks
+import qshot.config_tasks as cnf_tasks
+reload(cnf_tasks)
 
-class MoveShotsWidget(QtGui.QDialog):
+class MoveShotsWidget(Qg.QDialog):
 	def __init__(self, parent=None, shots=None):
 		super(MoveShotsWidget, self).__init__(parent)
 		#----------------------------------------------------------------------
@@ -10,13 +12,13 @@ class MoveShotsWidget(QtGui.QDialog):
 
 		message = 'Do you want to move the following\n shot%s to today?\n' % ['','s'][len(shots)>1]
 
-		layout = QtGui.QVBoxLayout(self)
-		layout.addWidget(QtGui.QLabel("Select shots to move to today"))
+		layout = Qg.QVBoxLayout(self)
+		layout.addWidget(Qg.QLabel("Select shots to move to today"))
 
 		self.listWidget = self._addListWidget(shots)
 		layout.addWidget(self.listWidget)
 
-		button = QtGui.QPushButton('Do It!')
+		button = Qg.QPushButton('Do It!')
 		button.clicked.connect(self.goBaby)
 		layout.addWidget(button)
 		self.resize(300, 400)
@@ -32,20 +34,20 @@ class MoveShotsWidget(QtGui.QDialog):
 
 
 	def _addListWidget(self, shots):
-		class ListWidget(QtGui.QTreeWidget):
+		class ListWidget(Qg.QTreeWidget):
 			''' A specialized QListWidget that displays the
 			    list of all image files in a given directory. '''
 
 			def __init__(self, parent, shots):
 				super(ListWidget, self).__init__(parent)
 				self.setColumnCount(4)
-				self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+				self.setSelectionMode(Qg.QAbstractItemView.ExtendedSelection)
 				self.setIndentation(10)
 				self.setAlternatingRowColors(True)
 
-				for i, (label, width) in enumerate([('Week',30), ('Date',80),
-				                                    ('Unit',30), ('Shot',80),
-				                                    ('Status',30)]):
+				for i, (label, width) in enumerate([('Status',30),('Week',30),
+				                                    ('Date',80), ('Unit',30),
+				                                    ('Shot',80)]):
 					self.headerItem().setText(i, label)
 					self.header().resizeSection(i, width)
 
@@ -57,13 +59,18 @@ class MoveShotsWidget(QtGui.QDialog):
 					    .get(d.strftime('%Y-%m-%d'), {})\
 					    .get('week_schedule', '')
 
-					item = QtGui.QTreeWidgetItem(self)
-					item.setText(0, str(week))
-					item.setText(1, d.strftime('%a, %b %d'))
-					item.setText(2, '%02d' % s.sched_unit)
-					item.setText(3, s.code)
-					if task:
-						item.setText(4, task[0].status)
+					item = Qg.QTreeWidgetItem(self)
+					item.setText(1, str(week))
+					item.setText(2, d.strftime('%a, %b %d'))
+					item.setText(3, '%02d' % s.sched_unit)
+					item.setText(4, s.code)
+					#if task:
+					#	item.setText(0, task[0].status)
+					if task and task[0].status:
+						item.setIcon(0, cnf_tasks.STATUSES.get(task[0].status).icon.QIcon)
+						for i in range(0,5):
+							color = cnf_tasks.get_status_color(task[0].status)
+							item.setForeground(i, Qg.QBrush(Qg.QColor(*color)))
 					item.SHOT = s
 		return ListWidget(self, shots)
 

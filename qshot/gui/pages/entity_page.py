@@ -1003,7 +1003,8 @@ class EntityPage(object):
 		tm = time.time()
 
 		import qshot.reader2
-		self.sequences = qshot.reader2.get_seqnames(projectname, title=True, caller='Shotpage.get_sequences')
+		self.sequences = qshot.reader2.get_seqnames(projectname, status=True,
+		                                            title=True, caller='Shotpage.get_sequences')
 
 		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(time.time()-tm, 4))
 		self.__critical(message)
@@ -1145,7 +1146,11 @@ class EntityPage(object):
 		return [row.sourcedata for row in rows]
 
 
-	def hide_rows(self, ids=None):
+	def custom_filter(self):
+		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
+			return self.sidebar.custom_search.text()
+
+	def hide_rows(self, ids=None, selected=False):
 		if not ids:
 			selected_ids =  [x['id'] for x in self.get_selected_entities()]
 			ids = [x['id'] for x in self.ENTITY_LIST2\
@@ -1153,7 +1158,10 @@ class EntityPage(object):
 		bar = self.sidebar
 		bar.custom_search_checkbox.setVisible(True)
 		bar.custom_search.setVisible(False)
-		bar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+		if selected:
+			bar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+		else:
+			bar.custom_search.setText('id:%s' % ','.join(map(str,selected_ids)))
 		bar.custom_search.show()
 		bar.custom_search_checkbox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
@@ -1626,12 +1634,25 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
+		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
-			# todo: ensure note_widget is visible whenpressing Control-N
+			# todo: ensure note_widget is visible when pressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
-		if hotkey=='Backspace':
-			self.hide_rows()
+		elif hotkey=='Escape':
+			if self.custom_filter():
+				bar.clear_custom_search()
+			else:
+				self.GRID.CONTROLLER.clearSelection(True)
+
+		elif hotkey=='Backspace':
+			if self.custom_filter():
+				bar.clear_custom_search()
+			else:
+				self.hide_rows()
+
+		elif hotkey=='Ctrl+Backspace':
+			self.hide_rows(selected=False)
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)

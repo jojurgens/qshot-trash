@@ -27,7 +27,11 @@ default_page_config = {
     'has_subtabs': 0,
     'has_notes':   0,
     'sidebar_width': 250,
-    'textsearch_delay': 0.6
+    'textsearch_delay': {'default': 0.6,
+                         'Shot': 1},
+    'textsearch_minimumLength': {'default': 2,
+                                 'Asset': 1,
+                                 'User': 1}
 }
 
 pages = {

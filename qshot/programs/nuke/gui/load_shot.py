@@ -924,6 +924,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.__debug('')
 		if not self.assert_comp():
 			return
+		reload(qread)
 		qread.Qread().reset()
 
 

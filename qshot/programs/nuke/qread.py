@@ -151,37 +151,36 @@ class Qread(object):
 		return values
 
 
-	def get_version(self, layer='main'):
-		#if not self._version:
-		print '2215: get versions'
-		self._versions = get_versions(PROJECTNAME, self.shotname)
-		if not self._versions:
-			return None
-		versions = [v for v in self._versions if v.layer==layer]
-		versions = sorted(versions, key=lambda v: v.newest)
-		#self._version = self._versions[-1]
-		if versions:
-			return versions[-1]
-		return None
+##	def get_version(self):#, layer='main'):
+##		#if not self._version:
+##		print '2215: get versions'
+##		self._versions = get_versions(PROJECTNAME, self.shotname)
+##		if not self._versions:
+##			return None
+##		#versions = [v for v in self._versions if v.layer==layer]
+##		versions = sorted(versions, key=lambda v: v.newest)
+##		#self._version = self._versions[-1]
+##		if versions:
+##			return versions[-1]
+##		return None
 
-
-	def apply(self, quiet=False): # do the magic
-		print '3922: apply()'
-		mainlayer = self.get_version()
-		if not mainlayer:
-			print '\n'.join(self.warnings)
-			return -18
-			#raise Exception('Could not find any render footage for shot')
-		self.set_all_reader_paths(mainlayer, quiet=quiet)
-		self.set_root_framerange()
-		self.set_writer_paths()
-		self.set_postage_stamp()
-		if SET_RENDER_INFO:
-			self.set_render_info()
-
-		if self.warnings:
-			print '\n'.join(self.warnings)
-		return True
+##	def apply(self, quiet=False): # do the magic
+##		print '3922: apply()'
+##		mainlayer = self.get_version()
+##		if not mainlayer:
+##			print '\n'.join(self.warnings)
+##			return -18
+##			#raise Exception('Could not find any render footage for shot')
+##		self.set_all_reader_paths(mainlayer, quiet=quiet)
+##		self.set_root_framerange()
+##		self.set_writer_paths()
+##		self.set_postage_stamp()
+##		if SET_RENDER_INFO:
+##			self.set_render_info()
+##
+##		if self.warnings:
+##			print '\n'.join(self.warnings)
+##		return True
 
 ##	@property
 ##	def version(self):
@@ -193,78 +192,105 @@ class Qread(object):
 ##			self._version = self._versions[-1]
 ##		return self._version
 
-	def get_output_paths(self):
-		print '9230: get_output_paths()'
-		path_highres = self.highres_output_path \
-			or self.projectpaths.get('image_sequence_comp',
-				                     version=self.version_name,
-				                     format=self.highres_format)
+	def apply(self, quiet=False): # do the magic
+		print '3922: apply()'
+		all_versions = get_versions(PROJECTNAME, self.shotname)
+##		if not mainlayer:
+##			print '\n'.join(self.warnings)
+##			return -18
+##			#raise Exception('Could not find any render footage for shot')
+		self.set_all_reader_paths(all_versions, quiet=quiet)
+		self.set_root_framerange()
+		self.set_writer_paths()
+		self.set_postage_stamp()
+		if SET_RENDER_INFO:
+			self.set_render_info()
 
-		path_lowres = self.lowres_output_path \
-			or self.projectpaths.get('image_sequence_comp',
-				                     version=self.version_name,
-				                     format=self.lowres_format)
-		print '9231: get_output_paths()', path_highres
-		print '9232: get_output_paths()', path_lowres
-		return path_highres, path_lowres
+		if self.warnings:
+			print '\n'.join(self.warnings)
+		return True
 
 
-	def set_all_reader_paths(self, version, quiet=False):
+	def set_all_reader_paths(self, versions, quiet=False):
 		print '7416: set_all_reader_paths()'
-		render_passes = version._render_passes or []
-		# some fucking bug
-		if isinstance(render_passes, basestring):
-			render_passes = [render_passes]
-
-		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
-			# HACK HACK; should save beauty w render passes on version
-			render_passes.append('beauty')
-
-		# hikk hokkety; check for beauty
-		if not render_passes:
-			print '7416: set_all_reader_paths() - NO RENDER PASSES'
-			self.reset() # nothing to do here
-			if not quiet:
-				nuke.message('No footage found')
-			#self.errors.append('No footage found')
-			return
-		#render_passes = map(unicode.lower, render_passes.split(','))
-
-# 2014: deprecated set_background_HACK
-
-		for passname in render_passes:
-			# todo: refactor so we have RenderPass class
-			key = ('main', passname)
-			if key not in self.readnodes:
-				key = ('master', passname)
-
-			if key not in self.readnodes:
-				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
+		# match layers to readNodes
+		readnodes = get_readnodes(by_layer=True)
+		layers_w_read = {}
+		layers_no_read = {}
+		for layer, layerversions in versions.items():
+			if layer in readnodes.keys():
+				#layer_read.setdefault(layer, [])
+				layers_w_read[layer] = [layerversions,
+				                        readnodes[layer]]
 			else:
-				for node in self.readnodes[key]:
-					#node = self.readnodes[passname]
-					self.set_reader_paths(node, version, passname)
+				layers_no_read[layer] = layerversions
+
+		for layer, (versions,readnodes) in layers_w_read.items():
+			if len(versions)>1:
+				versions
+			self.set_reader_paths(readnodes[0], versions, '')
 
 
-		# 2014
-		# cheap id pass hack for rulletrappen goes here
-		self.cheap_idpass_hack()
+##		#for layer,
+##		render_passes = version._render_passes or []
+##		# some fucking bug
+##		if isinstance(render_passes, basestring):
+##			render_passes = [render_passes]
+##
+##		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
+##			# HACK HACK; should save beauty w render passes on version
+##			render_passes.append('beauty')
+##
+##		# hikk hokkety; check for beauty
+##		if not render_passes:
+##			print '7416: set_all_reader_paths() - NO RENDER PASSES'
+##			self.reset() # nothing to do here
+##			if not quiet:
+##				nuke.message('No footage found')
+##			#self.errors.append('No footage found')
+##			return
+##		#render_passes = map(unicode.lower, render_passes.split(','))
+##
+### 2014: deprecated set_background_HACK
+##
+##		for passname in render_passes:
+##			# todo: refactor so we have RenderPass class
+##			key = ('main', passname)
+##			if key not in self.readnodes:
+##				key = ('master', passname)
+##
+##			if key not in self.readnodes:
+##				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
+##			else:
+##				for node in self.readnodes[key]:
+##					#node = self.readnodes[passname]
+##					self.set_reader_paths(node, version, passname)
+##
+##
+##		# 2014
+##		# cheap id pass hack for rulletrappen goes here
+##		self.cheap_idpass_hack()
 
 # 2014: deprecated set_background_HACK
 
-	def set_reader_paths(self, node, version, passname):
+	def set_reader_paths(self, node, versions, passname):
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
 		print '-'*80
 		print '8791: set_reader_paths()'
-		#V = self.version
-		#passfiles = Path(self.version.pathXX()).parent.files('*%s*exr'%passname)
-		# passfiles HACK: ONLY DO EXR
-		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
-		#pass_files = {'ex
-		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
-		exr_tpl = exr_tpl.fslash
+		version = versions[-1]
+
+		# let's just assume these fuckers are exr
+		path = version.pathXX('exr').replace('\\','/')
+
+		# get list of files on disk *for now( rather than using Version
+		#files = path.parent.files('*%s*exr'%passname)
+##		# passfiles HACK: ONLY DO EXR
+##		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
+##		#pass_files = {'ex
+##		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
+##		exr_tpl = exr_tpl.fslash
 
 
 # disabled 2014 rulletrappen
@@ -287,15 +313,15 @@ class Qread(object):
 
 		# --------------------------------------------------------------
 		# get frame range from pass files
-		cut_in, cut_out = 1,1
-		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
-			if ext in passfiles.keys():
-				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
-				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
-				break
-		else:
-			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
-			print self.warnings[-1]
+##		cut_in, cut_out = 1,1
+##		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
+##			if ext in passfiles.keys():
+##				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
+##				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
+##				break
+##		else:
+##			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
+##			print self.warnings[-1]
 		"""
 
 ##		if exr_tpl: #move to RenderPass class
@@ -314,59 +340,71 @@ class Qread(object):
 
 		# **************************************************************
 
-		# use proxy if no exr
-		if not exr_tpl:
-			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
-			exr_tpl = proxy_tpl
+##		# use proxy if no exr
+##		if not exr_tpl:
+##			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
+##			exr_tpl = proxy_tpl
 
-		print '         node:    ',node.name()
-		print '         passname:',passname
-		print '         exr_tpl: ', exr_tpl
-		print '         cut_in:  ', cut_in
-		print '         cut_out: ', cut_out
+		print '    node:    ', node.name()
+		print '    path:    ', path
+		print '    version: ', version
+		for k in ['layer',
+		          'source_in',
+		          'source_out',
+		          'length',
+		          'master',
+		          'oldest',
+		          'newest',
+		          'size',
+		          'status',
+		          'missing_frameranges',]:
+			print '         '+k.ljust(10),version[k]
+##		print '         version: ', version
+##		print '         cut_in:  ', version.source_in
+##		print '         cut_out: ', version.source_out
 
-		if self.prnt:
-			print "node('%s')['file'].setValue('%s')" % (node.name(), exr_tpl)
+##		if self.prnt:
+##			print "node('%s')['file'].setValue('%s')" % (node.name(), exr_tpl)
 
-		node['file'].setValue(exr_tpl)
+		node['file'].setValue(path)
 		node['label'].setValue('[value q_version] [value q_renderpass]')
 
-		node['first'].setValue(cut_in)
-		node['last'].setValue(cut_out)
-		node['origfirst'].setValue(cut_in)
-		node['origlast'].setValue(cut_out)
+		node['first'].setValue(version.source_in)
+		node['last'].setValue(version.source_out)
+		node['origfirst'].setValue(version.source_in)
+		node['origlast'].setValue(version.source_out)
 
 		#node['q_layer'].setValue('master') # if not layername blah blah blah
 		#node['q_version'].setValue(V.versionname)
-		if passname=='beauty':
-			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
+##		if passname=='beauty':
+##			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
 
-		# find id pass reader node
-		idPassReader = [n for n in nuke.allNodes('qRead') \
-	                    if n['q_renderpass'].value()=='idPass']
-		if idPassReader:
-			idPassReader = idPassReader[0]
-
-
-	def cheap_idpass_hack(self):
-		print '3431: cheap_idpass_hack()'
-
-		id_layer = self.get_version('id')
-		if id_layer:
-			readnodes = self.readnodes.get(('id','beauty'), [])
-			for read in readnodes:
-				self.set_reader_paths(read, id_layer, 'beauty')
+##		# find id pass reader node
+##		idPassReader = [n for n in nuke.allNodes('qRead') \
+##	                    if n['q_renderpass'].value()=='idPass']
+##		if idPassReader:
+##			idPassReader = idPassReader[0]
 
 
-		setExtension_version = self.get_version('setExtension')
-		if setExtension_version:
-			passes = setExtension_version.passes
-			if 'beauty' not in passes:
-				passes.append('beauty')
-			for rpass in passes:
-				readnodes = self.readnodes.get(('setextension',rpass), [])
-				for read in readnodes:
-					self.set_reader_paths(read, setExtension_version, rpass)
+##	def cheap_idpass_hack(self):
+##		print '3431: cheap_idpass_hack()'
+##
+##		id_layer = self.get_version('id')
+##		if id_layer:
+##			readnodes = self.readnodes.get(('id','beauty'), [])
+##			for read in readnodes:
+##				self.set_reader_paths(read, id_layer, 'beauty')
+##
+##
+##		setExtension_version = self.get_version('setExtension')
+##		if setExtension_version:
+##			passes = setExtension_version.passes
+##			if 'beauty' not in passes:
+##				passes.append('beauty')
+##			for rpass in passes:
+##				readnodes = self.readnodes.get(('setextension',rpass), [])
+##				for read in readnodes:
+##					self.set_reader_paths(read, setExtension_version, rpass)
 
 # 2014: deprecated set_background_HACK
 # 2014: deprecated set_id_passes_HACK
@@ -425,6 +463,23 @@ class Qread(object):
 ##			return self.readnodes.get('animation')
 
 
+
+	def get_output_paths(self):
+		print '9230: get_output_paths()'
+		path_highres = self.highres_output_path \
+			or self.projectpaths.get('image_sequence_comp',
+				                     version=self.version_name,
+				                     format=self.highres_format)
+
+		path_lowres = self.lowres_output_path \
+			or self.projectpaths.get('image_sequence_comp',
+				                     version=self.version_name,
+				                     format=self.lowres_format)
+		print '9231: get_output_paths()', path_highres
+		print '9232: get_output_paths()', path_lowres
+		return path_highres, path_lowres
+
+
 	def set_writer_paths(self):
 		path_highres, path_lowres = self.get_output_paths()
 
@@ -462,7 +517,7 @@ class Qread(object):
 
 
 	def reset(self):
-		for node in nuke.allNodes('qRead'):
+		for node in get_readnodes(as_list=True):
 			node['file'].setValue('')
 			node['proxy'].setValue('')
 			node['label'].setValue('')
@@ -480,7 +535,7 @@ class Qread(object):
 		if SET_RENDER_INFO and self.render_info_node:
 			self.render_info_node['label'].setValue('')
 
-		for writeNode in nuke.allNodes('Write'):
+		for writeNode in get_writenodes().values():
 			writeNode['file'].setValue('')
 			writeNode['file_type'].setValue('exr')
 			writeNode['beforeRender'].setValue('')
@@ -503,20 +558,31 @@ class Qread(object):
 
 
 
-def get_readnodes(): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
+def get_readnodes(as_list=False, by_layer=False): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
 	#if disabled:
-	readnodes = nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
+	readnodes = nuke.allNodes('Read') + nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
 ##	else:
 ##		readnodes = [n for n in nuke.allNodes('qRead') \
 ##		             if not n['disable'].value()]
+
+	nodelist = []
 	for n in readnodes:
-		key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
-		nodes.setdefault(key, [])
-		nodes[key].append(n)
+		if 'q_layer' not in [x.name() for x in n.allKnobs()]:
+			print ('WARNING: Node %s has not Qshot layer/pass knobs, and so will '
+			       'not work with Qread') % n.name()
+		else:
+			key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
+			if by_layer:
+				key = n['q_layer'].value().lower()
+			nodes.setdefault(key, [])
+			nodes[key].append(n)
+			nodelist.append(n)
 	#nodes = dict([(n['q_renderpass'].value().lower(), n) for n in nodes])
 	print '8975: get_readnodes() - readNodes:',nodes.keys()
+	if as_list:
+		return nodelist
 	return nodes
 
 
@@ -527,24 +593,30 @@ def get_writenodes():
 	return nodes
 
 
-
-def get_versions(projectname, shotname):
+def get_versions(projectname, shotname, as_list=False):
 	import qshot.sql.model as m
 	import qshot.sql.helpers as sqh
 	query = m.Version.query()\
                         .filter(m.Version.projectname==projectname,
                                 m.Version.step=='render',
+                                m.or_(~m.Version.status.in_(['purge','purged','omt']),
+	                                 m.Version.status==None),
                                 m.Version.code.like(shotname+'%'))\
                         .order_by(m.Version.newest)
 	print '\n'+'='*80
 	sqh.print_query(query)
 	versions = query.all()
+	versions = sorted(versions, key=lambda v: v.newest)
 	print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
 
-	#self._versions = versions
-	#self._version = versions[-1]
-	#print self._version
-	return versions
+	if as_list:
+		return versions
+
+	version_dict = {}
+	for v in versions:
+		version_dict.setdefault(v.layer, [])
+		version_dict[v.layer].append(v)
+	return version_dict
 
 # 2014 disabled
 ##def set_denoise_framerange():

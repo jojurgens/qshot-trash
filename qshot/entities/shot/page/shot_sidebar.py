@@ -118,7 +118,8 @@ class SideBar(sidebar.SideBar):
 			box = Box_SeqList(self, self.page_type,
 			                  self._projectname,
 			                  height=250,
-			                  config_page=self.config_page)
+			                  config_page=self.config_page,
+			                  _WIDGETNAMEX = self._WIDGETNAMEX)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -313,24 +314,24 @@ class SideBar(sidebar.SideBar):
 		self.sidebar_filters_changed.emit()
 
 
-	def fill_seqlist(self, seqnames):
+	def fill_seqlist(self, sequences):
 		self.__debug2('')
 		if CONFIG.BETA_DELAYED_BUILD:
 			if not self.boxes: # delayed load
-				self.SEQUENCES = seqnames
+				self.SEQUENCES = sequences
 			else:
-				self.boxes['seqlist'].content.fill(seqnames)
+				self.boxes['seqlist'].content.fill(sequences)
 		else:
-			self.boxes['seqlist'].content.fill(seqnames)
+			self.boxes['seqlist'].content.fill(sequences)
 			if self.boxes['seqlist'].has_filters():
 				# ugly hacking to get accordion highlight to work
 				# refactor needed
 				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 
-	def set_seqnames(self, seqnames, blockSignals=True):
-		self.__debug2('')
-		self.boxes['seqlist'].set_value(seqnames, blockSignals)
+##	def set_seqnames(self, sequences, blockSignals=True):
+##		self.__debug2('')
+##		self.boxes['seqlist'].set_value(sequences, blockSignals)
 
 
 	def add_comments_filter(self):
@@ -341,10 +342,12 @@ class SideBar(sidebar.SideBar):
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
 
-
 class Box_SeqList(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 	#signal_box2_is_dirty = QtCore.Signal(bool)
+	def __init__(self, *args, **kwargs):
+		super(Box_SeqList, self).__init__(*args, **kwargs)
+
 
 	def build(self):
 		self.__debug('')
@@ -362,6 +365,7 @@ class Box_SeqList(sidebar.Box):
 
 		buttLay = QtGui.QHBoxLayout()
 		buttLay.setMargin(0)
+		self.mainLayout.addLayout(buttLay)
 
 		import qshot.gui.widgets as widgets
 		stylesheet = """QPushButton {color: grey;}
@@ -374,11 +378,18 @@ class Box_SeqList(sidebar.Box):
 		self.button_clear.setStyleSheet(stylesheet)
 		self.button_clear.clicked[bool].connect(lambda *x: self.clear_selection())
 
+		from qshot.qt.widgets.splitterWidget import SplitterWidget
+		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
+
 		buttLay.addWidget(self.button_selectAll)
 		buttLay.addWidget(self.button_clear)
 		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		self.mainLayout.addWidget(self.button_resize)
 
-		self.mainLayout.addLayout(buttLay)
+
+
+
+
 
 	def set_value(self, seqs, blockSignals=True):
 		self.__debug('')
@@ -408,6 +419,7 @@ class Box_SeqList(sidebar.Box):
 		return len(self.content.selectedItems())>0
 
 
+
 class Box_FilterRows(sidebar_box2.Box):
 	"""oogga boogaa"""
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
@@ -420,6 +432,11 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def entries(self):
 		return []
+
+	def _add_any_none_to_entries(self, entries):
+		for i, x in enumerate(entries):
+			entries[i][3] = ['- None','- Any'] + entries[i][3]
+		return entries
 
 	def _getClearableComboFilters(self):
 		from qshot.qt.qthelpers import getValue
@@ -548,14 +565,13 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		entries = [
-		    ('sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS),
-		    ('shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]),
-		    ('comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]),
-		    ('sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)])]
-
+		    ['sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS],
+		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]],
+		    ['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
+		    ['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]]]
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
-		return entries
+		return self._add_any_none_to_entries(entries)
 
 
 
@@ -583,12 +599,14 @@ class Box_SolanMisc(Box_FilterRows):
 			self._buildComboWidget(*entry)
 
 	def entries(self):
-		return  [
-		    ('location',       'Set',         ['is','is_not'],             dconfig.SETS),
-		    ('sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY),
-		    ('sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))),
-		    ('sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP),
-		    ('time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY)]
+		entries =  [
+		    ['location',       'Set',         ['is','is_not'],             dconfig.SETS],
+		    ['sm_puppet',      'Puppet',      ['contains','not_contains'], dconfig.PUPPETS_ONLY],
+		    ['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
+		    ['sm_prop_anim',   'Prop',        ['contains','not_contains'], dconfig.PROP],
+		    ['time_of_day',    'Time of Day', ['is','is_not'],             dconfig.TIME_OF_DAY],
+		    ['splitscreen',    'Splitscreen', ['is','is_not'],             ['Tv Split','Extra Shot']]]
+		return self._add_any_none_to_entries(entries)
 
 	def get_filters(self, called_from='?'):
 		entries = self._getClearableComboFilters()
@@ -917,6 +935,7 @@ def setupView(parent):
 	return view
 
 
+
 class SeqListWidget(sidebar.EntityListWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
@@ -928,6 +947,9 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.sequences = []
 
 	def fill(self, sequences):
+		import qshot.config_tasks as cnf
+		c = cnf.status_colors
+
 		self.__debug('')
 		self.clear()
 		self.sequences =  sequences
@@ -935,13 +957,35 @@ class SeqListWidget(sidebar.EntityListWidget):
 		for i, seq in enumerate(sequences):
 			item = QtGui.QListWidgetItem(self)
 			item.DATA = seq
+			status = seq.get('status')
+
+			if c['show_text_color']:
+				if c['show_wtg'] and status in ('wtg','rdy','omt'):
+					#if self.show_text_color:
+					item.setForeground(QtGui.QColor(180,180,180))
+				elif c['show_ip'] and status == 'ip':
+					item.setForeground(QtGui.QColor(*c['ip']))
+				elif status == ('hld') and c['show_hld'] :
+					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+					item.setForeground(QtGui.QColor(*color))
+				elif status == ('fin') and c['show_fin'] :
+					item.setForeground(QtGui.QColor(*c['fin']))
+				elif status == ('apr'):
+					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
+					item.setForeground(QtGui.QColor(*color))
+
+			if c['show_status_icons'] and status:
+				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
+
 			self.items.append(item)
 
 			if self.config_page['projectname'] == 'solan2':
 				# TEMP HACK FOR HUGO 2014-08-18
+				old_name = ' (%s)' % seq['old_name']
+				old_name = ''
 				if seq['title']:
-					self.item(i).setText('%s (%s) - %s'\
-					                     % (seq['code'], seq['old_name'], seq['title']))
+					self.item(i).setText('%s%s - %s'\
+					                     % (seq['code'], old_name, seq['title']))
 				else:
 					self.item(i).setText('%s (%s)' % (seq['code'], seq['old_name']))
 
