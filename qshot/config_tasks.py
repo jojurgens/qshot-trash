@@ -70,6 +70,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.wish
 		elif code == 'new':
 			self.icon = _qicons2.icons.star
+		elif code == 'test':
+			self.icon = _qicons2.qshot.watermark
 		else:
 			self.icon = icon or _status_icons(code)
 

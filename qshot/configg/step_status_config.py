@@ -106,7 +106,7 @@ CONFIG = _(
          default = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'purge', 'purged'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'rdy', 'ip', 'apr', 'fin','hld','omt']
