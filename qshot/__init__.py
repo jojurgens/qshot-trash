@@ -47,16 +47,19 @@ try:
 	_text = _FILE.read().split('\n')
 	_FILE.close()
 	__version__	 = _text[0]
-	__detailed_version__	 = _text[1]
+	__detailed_version__  = _text[1]
+	__version_number__  = _text[2].split(':')[-1]
+	__doc_version__  = int(_text[3].split(':')[-1])
 except:
 	__version__ = '2.3.7'
+	__detailed_version__  = '2.3.7'
+	__doc_version__ = '2.3.7'
+	__api_version__  = 23702
 del(_version)
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.3.7'
-__api_version__ = 2.37
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ('qshot', '2.3.1b')
