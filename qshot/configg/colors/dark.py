@@ -7,6 +7,7 @@ SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
 BASE_COLOR = 65
+TEXT = 220,220,220
 NOISY = False
 DARK_WINDOW = False
 a,b, c = 220, 180, 240
@@ -126,7 +127,7 @@ look = sdict(**{
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': BASE_COLOR,
-        'text': (220,220,220),
+        'text': TEXT,
         'text_grid': (220,220,220),
         'view_background': 60, # QTreeView, part with no rows
 
@@ -152,6 +153,12 @@ look = sdict(**{
             'textColor':       200, # w (93,174,90)
             'highlightColor':  (110,192,255),
             'textColor_disabled': 150
+        },
+
+        'taskSummary': {
+            'gridBackground': (54,64,53),
+            'textGrey': (175,175,175),
+            'text': TEXT
         },
 
         'task_status': dict(

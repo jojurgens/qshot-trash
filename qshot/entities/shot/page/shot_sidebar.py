@@ -962,7 +962,7 @@ class SeqListWidget(sidebar.EntityListWidget):
 				if c['show_wtg'] and status in ('wtg','rdy','omt'):
 					#if self.show_text_color:
 					item.setForeground(QtGui.QColor(180,180,180))
-				elif c['show_ip'] and status in ('ip'):
+				elif c['show_ip'] and status == 'ip':
 					item.setForeground(QtGui.QColor(*c['ip']))
 				elif status == ('hld') and c['show_hld'] :
 					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
@@ -973,7 +973,7 @@ class SeqListWidget(sidebar.EntityListWidget):
 					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
 					item.setForeground(QtGui.QColor(*color))
 
-			if c['show_status_icons']:
+			if c['show_status_icons'] and status:
 				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)

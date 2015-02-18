@@ -1,7 +1,8 @@
 from qshot.configg.colors.dark import *
 import qshot.configg.colors.dark as dark
 
-a,b = 240,200
+a,b = 230,230
+TEXT = 22
 look['stylesheets'].update({
             'header': '''
             background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
@@ -72,7 +73,7 @@ look['colors'].update({
             'MainWindow': '',#'background-color:rgb(38,38,38)',
 
             'base': BASE,
-            'text': (22,22,22),
+            'text': TEXT,
             'view_background': 240, # QTreeView, part with no rows
 
             'grid': {
@@ -87,9 +88,15 @@ look['colors'].update({
 
 look['colors']['accordion'].update({
                 'headerColor': (95,150,223),
-                'textColor': (22,22,22),
+                'textColor': (240,240,240),
                 'highlightColor': (255,245,130), # (68, 121, 186))
-                'textColor_disabled': 150
+                'textColor_disabled': 150,
+                'collapseIcon': (111,111,111)
+            })
+
+look['colors']['taskSummary'].update({'gridBackground': (209,255,221),
+                                      'textGrey': (100,100,100),
+                                      'text': (100,100,100)
             })
 
 

@@ -81,9 +81,16 @@ class AccordionItem(QGroupBox):
 
 		from qshot.qt.QtGui import QPixmap
 		import os.path
-		self._pixmap = QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
+
+		if qshot.scheme()=='light':
+			img = QtGui.QImage(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
+			img.invertPixels()
+			self._pixmap = QPixmap.fromImage(img)
+		else:
+			self._pixmap = QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
+
 		self._default_close_icon = self._pixmap
-		self._icon = QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
+##		self._icon = QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
 		self._clear = QPixmap( os.path.split( __file__ )[0] + '/icons/clear.png' )
 		self._config = QPixmap( os.path.split( __file__ )[0] + '/icons/config10.png' )
 

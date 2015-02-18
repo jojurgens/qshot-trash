@@ -196,6 +196,10 @@ def find(*args, **kwargs):
 	kwargs['return2'] = True
 	return api_find.find(*args, **kwargs)
 
+def scheme():
+	import qshot.configg.gui as gnfgui
+	return gnfgui.SCHEME
+
 
 def __SESSION():pass
 

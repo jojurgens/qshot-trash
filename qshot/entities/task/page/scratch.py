@@ -276,8 +276,11 @@ def show_dates(status, start_date, due_date):
 
 
 if 1:
+	import qshot.configg.gui
+	colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
 	PAINT_DATES = False
 	PAINT_DAYS_REMAINING = True
+	PAINT_EMPTY = False
 
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
@@ -287,7 +290,9 @@ if 1:
 
 		if not task:
 			self.paintEmptyCell(painter, option, index)
-			if CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju','georg'):
+			if PAINT_EMPTY and \
+			   (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
+			    in ('jo','joju','georg')):
 				painter.setPen(QtGui.QColor(32,95,66).toRgb())
 				painter.drawText(r.x() + 5,
 								 r.y() + 2,
@@ -368,21 +373,23 @@ if 1:
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
-		grey = QtGui.QColor(120,120,120)
 
-		GREY = {
-			'default': (166,166,166),
-			'blue': (99,99,99),
-			'blueSelected':  (155,155,155),
-		}
+##		grey = QtGui.QColor(120,120,120)
 
-		if data._rowSourceData['projectname'] == 'solan2':
-			GREY = {
-				'default': (188,188,188),
-				'blue': (200,200,200),
-				'blueSelected': (200,200,200)
-			}
 
+##		GREY = {
+##			'default': (166,166,166),
+##			'blue': (99,99,99),
+##			'blueSelected':  (155,155,155),
+##		}
+##
+##		if data._rowSourceData['projectname'] == 'solan2':
+##			GREY = {
+##				'default': (188,188,188),
+##				'blue': (200,200,200),
+##				'blueSelected': (200,200,200)
+##			}
+		GREY = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
 		scheme = 'default'
 ##		if CONFIG2.PRETTY_BLUE:
 ##			scheme = 'blue'
@@ -394,20 +401,20 @@ if 1:
 
 		if r.width() > 30:
 			if status in ('fin','omt'):
-				fontColor = QtGui.QColor(*GREY[scheme])
+				fontColor = QtGui.QColor(*GREY)
 				#if data._rowSourceData['projectname'] == 'solan2'
 				painter.setPen(fontColor.toRgb())
 			else:
 				GREY_WTG = False
 				try:
 					if status in ('wtg','rdy', '', None) and due != THIS_WEEK[1]:
-						fontColor = QtGui.QColor(*GREY[scheme])
+						fontColor = QtGui.QColor(*GREY)
 						GREY_WTG = True
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
 					   and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
-						fontColor = QtGui.QColor(*GREY[scheme])
+						fontColor = QtGui.QColor(*GREY)
 						GREY_WTG = True
 
 				if not GREY_WTG:
