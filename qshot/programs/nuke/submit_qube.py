@@ -140,8 +140,8 @@ def submit_from_nuke(nukefile='',
 	else:
 		framerange_str = '%s-%s' % (framerange[0],framerange[1])
 
+	writenodes = get_writeNodes(selected_only)
 	if selected_only:
-		writenodes = get_writeNodes(selected_only)
 		if not writenodes:
 			return
 		writeNodes_str = ','.join([n.name() for n in writenodes])
@@ -154,7 +154,7 @@ def submit_from_nuke(nukefile='',
 	                            qconfig.getenv('FOUNDRY_LICENSE_FILE'))
 
 	# Sometimes backslashes fail in qube when we have \f in the string:
-	# foundry_license = licenseserver.replace('\\','/')
+	foundry_license = licenseserver.replace('\\','/')
 
 	env = {'NUKE_PATH': NUKE_PATH,
 	       'FOUNDRY_LICENSE': foundry_license,
