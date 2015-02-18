@@ -16,14 +16,13 @@ del(imp, startup)
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-#if 'qshot-dev' in __file__:from PyQt4 import QtGui,QtCore # wing code completion
-
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
 from qshot.gui.taskfilters import ClearableComboWidget
@@ -149,7 +148,7 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
 			if code!='quickfilters':
-				#print '>>>>>>>>',code,box
+##				print '>>>>>>>>',code,box
 				box.signal_box_changed_2015.connect(
 				    lambda *x: self._emit_filters_changed(*x))
 			self.accordions[code].clear_selection.connect(

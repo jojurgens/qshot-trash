@@ -35,6 +35,8 @@ class Page(Page):
 
 	def get_info(self):
 		return ''
+	def set_step(self, x):
+		pass
 
 	def _initial_load(self):
 		pass

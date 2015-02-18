@@ -51,7 +51,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         inject=None,
 		     maintain_selection=True,
 	         _caller='Assetfile-page',
-	         step=''):
+	         step='',
+	         LOAD_ID = 'not implemented'):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 
 		# Current entities are whichever entities were selected in the parent grid.

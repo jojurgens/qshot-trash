@@ -1,7 +1,7 @@
 import time
 import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
-TIMING_QUERY = [] # just for compatibility w 2.x
+from qshot.loggers import TIMING_QUERY
 
 
 class Sequence(object):

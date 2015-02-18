@@ -99,7 +99,7 @@ def _set_thumbnail(entity, step, movie):
 			movie._thumbnail = step_versions[-1]._thumbnail
 
 
-def batch_update_solan():
+def _batch_update_solan():
 	shoot_movs_files = Path(r'C:\QVISTEN\solan2\editorial\bins\shoot').files('*mp4')
 	shoot_movs = {}
 	for mov in shoot_movs_files:
@@ -109,8 +109,6 @@ def batch_update_solan():
 
 	shots = Shot.find(Shot.projectname=='solan2',
 	                  joinedload=['sequence','versions'])
-	#versions = Version.find(Version.projectname=='solan2',
-	#                        joinedload=['shot'])
 
 	MOVIES = []
 	for i, s in enumerate(shots):
@@ -134,8 +132,7 @@ def batch_update_solan():
 	return MOVIES
 
 
-
-def batch_update_knutsen():
+def _batch_update_knutsen():
 	import time
 	tm = TM = time.time()
 	# todo: join along path; shot.movies
@@ -258,20 +255,20 @@ if __name__=='__main__':
 	#	find_outdated_movies('solan2', 'comp')
 	if len(sys.argv)>1:
 		if 'solan' in sys.argv[1]:
-			batch_update_solan()
+			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
 					          or_(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
-			batch_update_knutsen()
+			_batch_update_knutsen()
 			movs = Movie.find(Movie._info==None,
 					          or_(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='knutsen')
 	else:
-		batch_update_solan()
-		batch_update_knutsen()
+		_batch_update_solan()
+		_batch_update_knutsen()
 		print 'Set info on %i movies' % len(movs)
 		movs = Movie.find(Movie._info==None,
 			              or_(Movie.info_date==None,

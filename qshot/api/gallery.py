@@ -125,7 +125,6 @@ def create(entity, dropped,
 			project_id = entity['project_id']
 			projectname = entity['projectname']
 
-
 		filetype = Path(f).filetype
 
 		args = dict(

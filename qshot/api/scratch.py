@@ -30,20 +30,18 @@ def solan_quicklink(shot_query, condition):
 	elif what in ('prev_week','previous_week'):
 		days = get_days_in_week(offset=-1)
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-				                       m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 
 	elif what=='this_week':
 		days = get_days_in_week()
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-				                       m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 
 	elif what=='next_week':
 		days = get_days_in_week(offset=1)
 		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-				                       m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 	return shot_query
-
-
 def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1
