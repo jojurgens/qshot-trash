@@ -152,7 +152,23 @@ look = sdict(**{
             'textColor':       200, # w (93,174,90)
             'highlightColor':  (110,192,255),
             'textColor_disabled': 150
-        }
+        },
+
+        'task_status': dict(
+            wtg  = (180,180,180),
+            ip   = (194,235,197),
+            #color_hld  = (189,209,190),
+            hld  = (231,226,181),
+            fin  = (185,209,243),
+            show_text_color = True,
+            show_wtg  = True,
+            show_ip   = True,
+            show_hld  = True,
+            show_fin  = True,
+            show_separate_ip_hld = True,
+            show_apr_as_fin = True,
+            show_status_icons = True
+	)
     }
 })
 look['colors']['grid']['text'] = look['colors']['text']

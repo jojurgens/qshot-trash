@@ -934,6 +934,7 @@ def setupView(parent):
 	return view
 
 
+
 class SeqListWidget(sidebar.EntityListWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
@@ -944,26 +945,11 @@ class SeqListWidget(sidebar.EntityListWidget):
 		self.items = []
 		self.sequences = []
 
-	colorSettings = dict(
-	    color_wtg  = (180,180,180),
-	    color_ip   = (194,235,197),
-	    #color_hld  = (189,209,190),
-	    color_hld  = (231,226,181),
-	    color_fin  = (185,209,243),
-	    show_text_color = True,
-	    show_wtg  = True,
-	    show_ip   = True,
-	    show_hld  = True,
-	    show_fin  = True,
-	    show_separate_ip_hld = True,
-	    show_apr_as_fin = True,
-	    show_status_icons = True
-	)
-
-
 	def fill(self, sequences):
 		c = self.colorSettings
 		import qshot.config_tasks as cnf
+		c = cnf.status_colors
+
 		self.__debug('')
 		self.clear()
 		self.sequences =  sequences

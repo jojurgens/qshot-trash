@@ -444,8 +444,6 @@ STEPS2 = Steps2()
 STEPS3 = Steps3()
 
 
-
-
 def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	## first see if a specific list of statuses have been defined for entities of given type on given project
 	cached_statuses = STATUSES.__class__._projects
@@ -471,11 +469,6 @@ def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really 
 	cached_statuses.setdefault(projectname, sdict())
 	cached_statuses[projectname][entity_type] = status_list
 	return status_list
-
-
-
-
-
 
 def map_statuslist(status_list, step='', unique=False):
 	for i, st in enumerate(status_list):
@@ -523,6 +516,24 @@ def map_statuslist(status_list, step='', unique=False):
 			status_list[i].progress = pr
 
 	return status_list
+
+
+import qshot.configg.colors.dark as _scheme
+status_colors = _scheme.look['colors']['task_status']
+
+def get_status_color(status):
+	c = status_colors
+	if status in ('wtg','rdy','omt'):
+		return 180,180,180
+	elif status in ('ip','rev'):
+		return c['ip']
+	elif status == 'hld':
+		return (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
+	elif status == 'fin':
+		c['color_fin']
+	elif status == ('apr'):
+		color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
+		return color
 
 
 if __name__=='__main__':
