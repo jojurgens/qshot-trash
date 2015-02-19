@@ -152,7 +152,7 @@ def submit_from_nuke(nukefile='',
 	                            qconfig.getenv('FOUNDRY_LICENSE_FILE'))
 
 	# Sometimes backslashes fail in Qube when we have \f in the string:
-	foundry_license = licenseserver.replace('\\','/')
+	foundry_license = foundry_license.replace('\\','/')
 
 	env = {'NUKE_PATH': NUKE_PATH,
 	       'FOUNDRY_LICENSE': foundry_license,
