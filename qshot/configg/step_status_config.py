@@ -237,7 +237,7 @@ STATUS_CODES_NAMES = [
         ('missing','Missing'),
         ('new','New'),
         ('in_edit','In Edit'),
-        ('wishlist','Wishlist')
+        ('wish','Wishlist')
 	]
 
 #-------------------------------------------------------------------------------

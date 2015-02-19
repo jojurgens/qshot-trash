@@ -66,6 +66,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.processing
 		elif code == 'missing':
 			self.icon = _qicons2.qshot.movie_missing
+		elif code == 'wish':
+			self.icon = _qicons2.qshot.wish
 		elif code == 'new':
 			self.icon = _qicons2.icons.star
 		else:
