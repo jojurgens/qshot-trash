@@ -236,7 +236,8 @@ STATUS_CODES_NAMES = [
         ('tv_crowd','Tv/Crowd'),
         ('missing','Missing'),
         ('new','New'),
-        ('in_edit','In Edit')
+        ('in_edit','In Edit'),
+        ('wishlist','Wishlist')
 	]
 
 #-------------------------------------------------------------------------------
@@ -297,3 +298,4 @@ def get_step_icon(step): # deprecate this
 	if not step:
 		return icons
 	return icons.get(step, qicons2.shotgun.Task)
+
