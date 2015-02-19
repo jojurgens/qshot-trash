@@ -29,8 +29,11 @@ import pprint
 
 if 'nuke' in sys.executable.lower():
 	import nuke
+	import nukescripts
 else:
 	import dummy_nuke as nuke
+	import dummy_nuke as nukescripts
+
 from main import get_projectname, get_shotname, get_seqname
 from qshot.lib.qpath import Path
 # ------------------------------------------------------------------------------
@@ -106,7 +109,7 @@ class Qread(object):
 ##			self._version = self.imseqs.get_image_sequence()
 
 		# get list of qRead/qDeepRead nodes, *except* id pass nodes
-		self.readnodes = get_readnodes()
+		self.readnodes = get_readnodes(warnings=self.warnings, errors=self.errors)
 		self.writenodes = get_writenodes()
 
 		self.id_nodes = [] # not in use
@@ -203,18 +206,22 @@ class Qread(object):
 		self.set_root_framerange()
 		self.set_writer_paths()
 		self.set_postage_stamp()
+		self.set_focus_locator()
 		if SET_RENDER_INFO:
 			self.set_render_info()
 
 		if self.warnings:
+			self.warnings = sorted(set(self.warnings))
 			print '\n'.join(self.warnings)
+			#nuke.message('\n'.join(self.warnings))
 		return True
 
 
 	def set_all_reader_paths(self, versions, quiet=False):
 		print '7416: set_all_reader_paths()'
 		# match layers to readNodes
-		readnodes = get_readnodes(by_layer=True)
+		readnodes = get_readnodes(by_layer=True,
+		                          warnings=self.warnings, errors=self.errors)
 		layers_w_read = {}
 		layers_no_read = {}
 		for layer, layerversions in versions.items():
@@ -223,13 +230,28 @@ class Qread(object):
 				layers_w_read[layer] = [layerversions,
 				                        readnodes[layer]]
 			else:
-				layers_no_read[layer] = layerversions
+				self.warnings.append("Found no matching read node for layer '%s'" % layer)
+				"""
+				readnode = self.create_orphan_readnode(layer, layerversions)
+				layers_w_read[layer] = [layerversions,
+				                        readnode]
+				"""
 
 		for layer, (versions,readnodes) in layers_w_read.items():
 			if len(versions)>1:
 				versions
 			self.set_reader_paths(readnodes[0], versions, '')
 
+		#self.create_orphan_readnode(layers_no_read)
+		"""
+	def create_orphan_readnode(self, layername, versions):
+		version = versions[-1]
+		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
+		paste = DEEPREAD % {'layer': layername,
+	                        'xpos': -235.0 -100,
+	                        'ypos': -5206.0 - 100}
+		nukescripts.dropData('text/plain', '''# Result: ''')
+		"""
 
 ##		#for layer,
 ##		render_passes = version._render_passes or []
@@ -409,6 +431,33 @@ class Qread(object):
 # 2014: deprecated set_background_HACK
 # 2014: deprecated set_id_passes_HACK
 
+
+	def set_focus_locator(self):
+		seq = self.seqname
+		shot = self.shotname.replace('.','_')
+		path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
+		              'focus_loc/l_focus_{shot}.abc').format(**locals())
+
+		path_camera = 'N:/knutsen/footage/{seq}/anim/cache/{seq}_anim/camera_{seq}_anim.fbx'
+
+		def nodeCheck(nodeType, nodes):
+			if not nodes:
+				nuke.message('No '+nodeType)
+			elif len(nodes)>1:
+				nuke.message('Too many '+nodeType)
+			else:
+				return True
+
+		axisNodes = nuke.allNodes('Axis2')
+		if nodeCheck('Axis2', axisNodes):
+			axisNodes[0]['file'].setValue(path_axis)
+
+		cameraNodes = nuke.allNodes('Camera2')
+		if nodeCheck('Camera2', cameraNodes):
+			cameraNodes[0]['file'].setValue(path_camera)
+
+
+
 	def print_all(self):
 		print 'root.first_frame', nuke.root().knob('first_frame').value()
 		print 'root.last_frame', nuke.root().knob('first_frame').value()
@@ -558,8 +607,10 @@ class Qread(object):
 
 
 
-def get_readnodes(as_list=False, by_layer=False): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
+def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
+	warnings = warnings or []
+	errors = errors or []
 	nodes = {}
 	#if disabled:
 	readnodes = nuke.allNodes('Read') + nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
@@ -570,8 +621,8 @@ def get_readnodes(as_list=False, by_layer=False): # todo: key by passname AND cu
 	nodelist = []
 	for n in readnodes:
 		if 'q_layer' not in [x.name() for x in n.allKnobs()]:
-			print ('WARNING: Node %s has not Qshot layer/pass knobs, and so will '
-			       'not work with Qread') % n.name()
+			warnings.append(('Node %s has no layer/pass knobs, and so will '
+			                 'not work with Qread') % n.name())
 		else:
 			key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
 			if by_layer:
@@ -628,6 +679,59 @@ def get_versions(projectname, shotname, as_list=False):
 ##	readNode['first'].setValue(int(os.environ['NUKE_STARTFRAME']))
 ##	readNode['last'].setValue(int(os.environ['NUKE_ENDFRAME']))
 ##	print '[qread] - Set framerange: %s-%s' % (os.environ['NUKE_STARTFRAME'], os.environ['NUKE_ENDFRAME'])
+
+
+
+
+
+DEEPREAD = """
+set cut_paste_input [stack 0]
+version 9.0 v4
+DeepRead {
+   inputs 0
+   format "1440 778 0 0 1440 778 1 "
+   origset true
+   name DeepRead_%(layer)s
+   selected true
+   xpos %(xpos)s
+   ypos %(ypos)s
+   addUserKnob {20 User}
+   addUserKnob {26 q_divider l "Qshot Path Template"}
+   addUserKnob {1 q_layer l layer}
+   q_layer "%(layer)s"
+   addUserKnob {1 q_renderpass l renderpass}
+   q_renderpass beauty
+   addUserKnob {1 q_version l version}
+   addUserKnob {1 q_custom l Custom}
+   addUserKnob {22 q_clear_paths l "Clear Paths" T "\"\"\" \nfor knob in \[kn for kn in nuke.thisNode().allKnobs() \\\nif kn.name().startswith('q_') and kn.name()!='q_custom']:\nknob.setValue('')\n\"\"\"\nnuke.thisNode().knob('file').setValue('')\nnuke.thisNode().knob('proxy').setValue('')\n#nuke.thisNode().knob('q_layer').setValue('')\n#nuke.thisNode().knob('q_version').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)" +STARTLINE}
+   addUserKnob {22 ClearTemplatefields l "Clear Template" -STARTLINE T "nuke.thisNode().knob('q_layer').setValue('')\nnuke.thisNode().knob('q_version').setValue('')\nnuke.thisNode().knob('q_custom').setValue('')\nnuke.thisNode().knob('q_renderpass').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)"}
+}"""
+
+READ = """
+set cut_paste_input [stack 0]
+version 9.0 v4
+Read {
+   inputs 0
+   format "1440 778 0 0 1440 778 1 "
+   origset true
+   name Read_%(layer)s
+   selected true
+   xpos -604
+   ypos -4287
+   postage_stamp false
+   addUserKnob {20 User}
+   addUserKnob {26 q_divider l "Qshot Path Template"}
+   addUserKnob {1 q_layer l layer}
+   q_layer %(layer)s
+   addUserKnob {1 q_renderpass l renderpass}
+   q_renderpass beauty
+   addUserKnob {1 q_version l version}
+   addUserKnob {1 q_custom l Custom}
+   addUserKnob {22 q_clear_paths l "Clear Paths" T "\"\"\" \nfor knob in \[kn for kn in nuke.thisNode().allKnobs() \\\nif kn.name().startswith('q_') and kn.name()!='q_custom']:\nknob.setValue('')\n\"\"\"\nnuke.thisNode().knob('file').setValue('')\nnuke.thisNode().knob('proxy').setValue('')\n#nuke.thisNode().knob('q_layer').setValue('')\n#nuke.thisNode().knob('q_version').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)" +STARTLINE}
+   addUserKnob {22 ClearTemplatefields l "Clear Template" -STARTLINE T "nuke.thisNode().knob('q_layer').setValue('')\nnuke.thisNode().knob('q_version').setValue('')\nnuke.thisNode().knob('q_custom').setValue('')\nnuke.thisNode().knob('q_renderpass').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)"}
+}
+"""
+
 
 if __name__=='__main__':
 	qread = Qread(**{'lazy': True, 'seqname': u'q001.0', 'highres_format': '', 'prnt': False,
