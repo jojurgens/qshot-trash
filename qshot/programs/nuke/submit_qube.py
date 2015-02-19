@@ -127,9 +127,9 @@ def submit_from_nuke(nukefile='',
 
 	#nuke_exe   = qnuke.main.get_nuke_version()
 	if 'nuke8' in sys.executable.lower():
-		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
+		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
 	else:
-		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9.0v3/Nuke9.0.exe"
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 
 	name       = get_jobname(name, nukefile)
 ##	jobtype    = renderconfig.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
@@ -140,16 +140,22 @@ def submit_from_nuke(nukefile='',
 	else:
 		framerange_str = '%s-%s' % (framerange[0],framerange[1])
 
+	writenodes = get_writeNodes(selected_only)
 	if selected_only:
-		writenodes = get_writeNodes(selected_only)
 		if not writenodes:
 			return
 		writeNodes_str = ','.join([n.name() for n in writenodes])
 	else:
 		writeNodes_str = ''
 
+	foundry_license = os.getenv('FOUNDRY_LICENSE',
+	                            qconfig.getenv('FOUNDRY_LICENSE_FILE'))
+
+	# Sometimes backslashes fail in Qube when we have \f in the string:
+	foundry_license = licenseserver.replace('\\','/')
+
 	env = {'NUKE_PATH': NUKE_PATH,
-	       'FOUNDRY_LICENSE': qconfig.getenv('FOUNDRY_LICENSE_FILE'),
+	       'FOUNDRY_LICENSE': foundry_license,
 	       'jobtype': jobtype,
 	       'gui': gui}
 	env.update(get_meta(submitted_from))
@@ -187,7 +193,7 @@ def submit_from_nuke(nukefile='',
 	for i in (1,2): # why running this twice?
 		getset = renderconfig.get_setting
 		qube_args.update({'priority':     getset(jobtype, 'priority', **qube_args)})
-		qube_args.update({'groups':       getset(jobtype, 'groups', **qube_args)})
+		qube_args.update({'groups':       'nuke'}) # getset(jobtype, 'groups', **qube_args)
 		qube_args.update({'omitgroups':   ['sm','hq']['solan2' in nukefile]})
 		qube_args.update({'reservations': getset(jobtype, 'reservations', **qube_args)})
 
