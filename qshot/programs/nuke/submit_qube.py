@@ -156,12 +156,16 @@ def submit_from_nuke(nukefile='',
 	import qshot
 
 	env = {'NUKE_PATH': NUKE_PATH,
-	       'FOUNDRY_LICENSE': foundry_license,
+	       'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
+	       'goddamnit_1_qconfig': foundry_license,
+	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
 	       'gui': gui,
-	       'do_we_have_enough_licenses_for_nuke': 'no_way'
+	       'FAEN_I_HELVETE': 'weougrq37849rtpo'
 	       }
 	env.update(get_meta(submitted_from))
+	import pprint
+	pprint.pprint(env)
 
 
 ##	#"%(writeNodes_str)s -X "
