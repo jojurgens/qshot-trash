@@ -336,6 +336,16 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__debug(str(visibletab))
 		return visibletab
 
+	def focusInEvent(self):
+		tab = self.get_visible_tab()
+		if hasattr(tab, 'content'):
+			tab.content.setFocus()
+		else:
+			tab.setFocus()
+
+	def setFocus(self):
+		self
+
 
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
@@ -623,6 +633,17 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			is_subtab = True
 		)
 		self.build()
+
+
+
+	def setFocus(self):
+		self
+
+	def focusInEvent(self):
+		if hasattr(self, 'content'):
+			self.content.setFocus()
+		else:
+			self.setFocus()
 
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)

@@ -15,6 +15,7 @@ class SplitterWidget(QtGui.QPushButton):
 		self.setObjectName(objectName)
 		self.setFlat(True)
 		self.setFixedHeight(10)
+		self.setFocusPolicy(Qt.NoFocus)
 
 	def paintEvent(self, event):
 		super(SplitterWidget, self).paintEvent(event)
