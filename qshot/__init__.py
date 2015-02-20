@@ -24,6 +24,8 @@ import uuid as _uuid
 UUID = str(_uuid.uuid1())
 SESSION_ID = None
 
+ERROR_LOG = None # set by qshot/main.pyw
+
 # Qvisten specific - are we in Oslo or at the stop motion studio
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
    and HOSTNAME.lower() not in ('sm01','sm05','sm06','sm04','smunit11','stasjon76'):
@@ -263,6 +265,7 @@ def get_environment():
 	            uptime                = (_datetime.datetime.now() - STARTED).seconds,
 	            uptime_pretty         = time_ago(STARTED, suffix=''),
 	            qshot_version_details = version2,
+	            error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            pysideqt_version      = qshot.qt.__version__[0],
 	            qt_version            = qshot.qt.__version__[1],
@@ -286,6 +289,8 @@ def get_environment():
 	           '\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
+	           'Error Log: {error_log}\n'
+	           '\n'
 	           'Database Server: {mysql_host}\n'
 	           'Main Connection id: {connection_id}\n'
 	           'EventLog Connection id: {eventlog_connection_id}\n'
@@ -321,6 +326,7 @@ def _save_session_info():
 	import qshot.sql.session as sess
 	shitbang = [('code', 'qshot'),
 	            ('version', __detailed_version__),
+	            ('error_log', ERROR_LOG),
 	            ('hostname', HOSTNAME),
 	            ('username', _os.getenv('USERNAME', _os.getenv('USER'))),
 	            ('started', str(STARTED)),

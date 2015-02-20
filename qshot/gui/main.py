@@ -1920,7 +1920,7 @@ class StatusBarContents(object):
 """
 
 _INSTANCE = None
-def main(*args):
+def main(*args, **kwargs):
 	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
@@ -1943,7 +1943,8 @@ def main(*args):
 		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
-		                         clear_settings='clear_settings' in args)
+		                         clear_settings='clear_settings' in args,
+								**kwargs)
 	return gui
 
 
