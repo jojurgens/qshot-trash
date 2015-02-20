@@ -435,26 +435,7 @@ class Qread(object):
 	def set_focus_locator(self):
 		seq = self.seqname
 		shot = self.shotname.replace('.','_')
-		path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
-		              'focus_loc/l_focus_{shot}.abc').format(**locals())
-
-		path_camera = 'N:/knutsen/footage/{seq}/anim/cache/{seq}_anim/camera_{seq}_anim.fbx'
-
-		def nodeCheck(nodeType, nodes):
-			if not nodes:
-				nuke.message('No '+nodeType)
-			elif len(nodes)>1:
-				nuke.message('Too many '+nodeType)
-			else:
-				return True
-
-		axisNodes = nuke.allNodes('Axis2')
-		if nodeCheck('Axis2', axisNodes):
-			axisNodes[0]['file'].setValue(path_axis)
-
-		cameraNodes = nuke.allNodes('Camera2')
-		if nodeCheck('Camera2', cameraNodes):
-			cameraNodes[0]['file'].setValue(path_camera)
+		set_focus_locator(seq, shot)
 
 
 
@@ -680,7 +661,35 @@ def get_versions(projectname, shotname, as_list=False):
 ##	readNode['last'].setValue(int(os.environ['NUKE_ENDFRAME']))
 ##	print '[qread] - Set framerange: %s-%s' % (os.environ['NUKE_STARTFRAME'], os.environ['NUKE_ENDFRAME'])
 
+def set_focus_locator(seq, shot, warnings=None, errors=None):
+	"""Import the camera focus locator/camera data.
+	Possibly project specific - this one works with Knutsen"""
+	warnings = warnings or []
+	errors = errors or []
+	path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
+                  'focus_loc/l_focus_{shot}.abc').format(**locals())
 
+	path_camera = 'N:/knutsen/footage/{seq}/anim/cache/{seq}_anim/camera_{seq}_anim.fbx'.format(**locals())
+
+	def nodeCheck(nodeType, nodes):
+		if not nodes:
+			nuke.message('No '+nodeType)
+		elif len(nodes)>1:
+			nuke.message('Too many '+nodeType)
+		else:
+			return True
+
+	axisNodes = nuke.allNodes('Axis2')
+	if nodeCheck('Axis2', axisNodes):
+		axisNodes[0]['file'].setValue(path_axis)
+
+	cameraNodes = nuke.allNodes('Camera2')
+	if nodeCheck('Camera2', cameraNodes):
+		cameraNodes[0]['file'].setValue(path_camera)
+		#try:
+		cameraName = shot[7:].replace('_0','')
+		cameraNodes[0]['fbx_node_name'].setValue(str(cameraName)+'_cam')
+		#except Exception as err
 
 
 
