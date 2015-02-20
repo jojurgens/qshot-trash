@@ -157,6 +157,7 @@ def submit_from_nuke(nukefile='',
 
 	env = {'NUKE_PATH': NUKE_PATH,
 	       'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
+	       #'stupid_var': os.getenv('STUPID_VAR'),
 	       'goddamnit_1_qconfig': foundry_license,
 	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
