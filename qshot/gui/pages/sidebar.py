@@ -386,18 +386,14 @@ class EntityListWidget(QtGui.QListWidget):
 		self.__debug('')
 		return [x.DATA for x in self.selectedItems()]
 
-##	def selectionChanged(self, *x):
-##		mouse_state = QtGui.QApplication.instance().mouseButtons()
-##
-##		if mouse_state==Qt.NoButton:
-##			prinxt 'Qt.NoButton', Qt.NoButton
-##		if mouse_state==Qt.LeftButton:
-##			prinxt 'Qt.LeftButton', Qt.LeftButton
-##		if mouse_state==Qt.RightButton:
-##			prinxt 'Qt.RightButton', Qt.RightButton
-##
-##		super(EntityListWidget, self).selectionChanged(*x)
-##		self.entitylist_selectionChanged.emit(self.selectedNames())
+	def selectionChanged(self, *x):
+		mouse_state = QtGui.QApplication.instance().mouseButtons()
+		if mouse_state==Qt.LeftButton:
+			# user is probably drag selecting, so shouldnt update nowm but deal w that later
+			print 'Qt.LeftButton', Qt.LeftButton
+
+		super(EntityListWidget, self).selectionChanged(*x)
+		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')
@@ -414,13 +410,13 @@ class EntityListWidget(QtGui.QListWidget):
 			self.setToolTip(item_under_mouse.text())
 		super(EntityListWidget, self).mouseMoveEvent(event)
 
-	def mouseReleaseEvent(self, event):
-		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-		of ``selectionChanged`` to avoid firing while the user is drag selecting
-		multiple rows.'''
-		self.__debug('emit entitylist_selectionChanged')
-		super(EntityListWidget, self).mouseReleaseEvent(event)
-		self.entitylist_selectionChanged.emit(self.selectedNames())
+##	def mouseReleaseEvent(self, event):
+##		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
+##		of ``selectionChanged`` to avoid firing while the user is drag selecting
+##		multiple rows.'''
+##		self.__debug('emit entitylist_selectionChanged')
+##		super(EntityListWidget, self).mouseReleaseEvent(event)
+##		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 	def wheelEvent(self, event):
 		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
