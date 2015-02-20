@@ -1303,7 +1303,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		         sortingEnabled = True,
 		         alternatingRowColors = False,
-		         allColumnsShowFocus = True,
 		         expandsOnDoubleClick = True,
 		         uniformRowHeights = True,
 
@@ -1419,7 +1418,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		#	self.header().setClickable(True)
 		self.model().initialLoad = False
 
-		#self.setAllColumnsShowFocus(kw['allColumnsShowFocus'])
 		#self.setIndentation(0)
 
 		self.setMouseTracking(True)
@@ -1936,7 +1934,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)	# custom signal - received by window
-		self.setFocusPolicy(Qt.NoFocus)
+##		self.setFocusPolicy(Qt.NoFocus)
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller

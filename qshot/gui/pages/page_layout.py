@@ -496,10 +496,7 @@ class SidebarWidget(qWidget):
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 
 		if not self.config_page['has_text_search']:
-			if 'qshot-dev' in __file__:
-				self.search_lineedit_UGLY.setStyleSheet('background-color:red')
-			else:
-				self.search_lineedit_UGLY.setDisabled(True)
+			self.search_lineedit_UGLY.setDisabled(True)
 
 
 	def _buildBookmarkButtonDemo(self):

@@ -121,7 +121,7 @@ class SideBar(shot_sidebar.SideBar):
 		self.boxes[code] = box
 		self.accordions[code] = \
 		    self.accordion_widget.addItem(code, label, box, collapsed)
-		print '>>>>>>>>',code,box
+##		print '>>>>>>>>',code,box
 		box.signal_box_changed_2015.connect(
 		    lambda *x: self._emit_filters_changed(*x))
 		self.accordions[code].clear_selection.connect(

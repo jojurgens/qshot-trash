@@ -1944,7 +1944,7 @@ def main(*args, **kwargs):
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings='clear_settings' in args,
-								**kwargs)
+		                         **kwargs)
 	return gui
 
 

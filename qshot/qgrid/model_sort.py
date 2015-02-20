@@ -374,7 +374,6 @@ if 1:
 	def _groupHeader_entity_type(rows):
 		entity_types = []
 		s = ['','s'][len(rows)>1]
-		print '_groupHeader_entity_type', len(rows)
 		for row in rows:
 			sourcedata = row.values()[0]._rowSourceData
 			if 'entity_type' in sourcedata:
