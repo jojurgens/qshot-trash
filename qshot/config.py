@@ -76,6 +76,7 @@ MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
+TAB_NAVIGATION = True
 #NOTE_HORIZONTAL  = True
 
 ##THUMBNAIL_CLEANUP = True

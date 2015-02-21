@@ -320,8 +320,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
-
-
 		# Shot > Take/Shotcards
 		# add takes last, easy to confuse with versions
 		if page_type == 'Shot'\
@@ -343,9 +341,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		else:
 			tab.setFocus()
 
-	def setFocus(self):
-		self
-
+	def mainShitWidget(self):
+		tab = self.get_visible_tab()
+		if tab:
+			return tab.mainShitWidget()
 
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
@@ -694,6 +693,16 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
 		self.content.GRID._current_filters = None
+
+	def mainShitWidget(self):
+		if hasattr(self, 'content'):
+			try:
+				return self.content.GRID.view2()
+			except:
+				return self.content
+
+		else:
+			return self
 
 
 # dont need this class

@@ -86,35 +86,23 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			steps = config_tasks.get_steps3('Shot', self.projectname, playable=True)
 			if steps:
 				self.set_step(steps[0])
-		try:
-			self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
-			                        self.sidebar.boxes['seqlist'].content)
-			self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-				                    self.GRID.view())
-			self.widget.setTabOrder(self.GRID.view(),
-				                   self.sub_tabs)
-			#self.widget.setTabOrder(self.GRID.view(),
-			#                        self.sidebar.SEARCH_FIELD_UGLY_HACK)
-		except:
-			pass
 
-##		from random import randint
-##		def recurseWidgets(topWidget):
-##			try:
-##				for c in topWidget.children():
-##					try:
-##						if isinstance(c, QtGui.QWidget):
-##							if c.focusPolicy() != QtCore.Qt.NoFocus:
-##								c.setFocusPolicy(QtCore.Qt.NoFocus)
-##								#c.setStyleSheet('background-color:rgb(%i,%i,%i)' \
-##								#	            % (randint(0,255),randint(0,255),randint(0,255)))
-##					except:
-##						pass
-##					recurseWidgets(c)
-##			except:
-##				pass
-##		recurseWidgets(self.widget)
+		if CONFIG.TAB_NAVIGATION:
+			self._setCustomTabOrder()
 
+	if CONFIG.TAB_NAVIGATION:
+		def _setCustomTabOrder(self):
+			if self.page_type == 'Shot':
+				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+					                    self.sidebar.boxes['seqlist'].content)
+				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+					                    self.GRID.view())
+				subTabWhat = self.sub_tabs.mainShitWidget()
+				if subTabWhat:
+					kuk = self.GRID.view()
+					fitte = self.sub_tabs.mainShitWidget()
+					self.widget.setTabOrder(self.GRID.view(),
+					                        self.sub_tabs.mainShitWidget())
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()

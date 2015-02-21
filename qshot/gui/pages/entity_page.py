@@ -579,6 +579,8 @@ class EntityPage(object):
 			    lambda: on_subtabs_tearoff(parent_widget))
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
+			if CONFIG.TAB_NAVIGATION:
+				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
 			loggers.time_build(tm, 'EntityTabWidget done')
 			return sub_tabs
@@ -858,6 +860,10 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()
 
+
+	if CONFIG.TAB_NAVIGATION:
+		def _setCustomTabOrder(self):
+			pass
 
 	def tear_off_grid(self, parent=None):
 		if parent:

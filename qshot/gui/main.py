@@ -1228,6 +1228,16 @@ class Config(DictMixin):
 		self._RESTORED_DEFAULTS = True
 
 
+##		def recurseWidgets(topWidget):
+##			try:
+##				for c in topWidget.children():
+##					try:
+##						if isinstance(c, QtGui.QWidget):
+##					recurseWidgets(c)
+##			except:
+##				pass
+##		recurseWidgets(self.widget)
+
 class NoteCountThread(QtCore.QThread):
 	got_count = QtCore.pyqtSignal(list, list)
 
