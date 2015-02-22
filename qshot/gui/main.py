@@ -35,10 +35,6 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 SHOW_DEBUG_TEXT = False
 
-NO_CHROME = True
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
-	NO_CHROME = False
-
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
@@ -123,9 +119,19 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
+extra_header_shit = True # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+NOTE_COUNT_THREAD = True
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
+SHOW_RELOADBUTT = extra_header_shit
+SHOW_RESTARTBUTT = True
+SHOW_SAVEBUTT = extra_header_shit
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
+SHOW_DB_WARNING = extra_header_shit
+
+NO_CHROME = CONFIG.NO_CHROME
+if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
+	NO_CHROME = False
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \
@@ -362,6 +368,12 @@ class QshotWindow(qtwindow.MainWindow):
 		# stylesheet errora
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
+
+		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
+			from random import randint
+			self.move(self.pos().x() + randint(1, 200),
+			          self.pos().y() + randint(1, 100))
+			#delattr(self.config_global, 'OVERRIDE_offset_window')
 		self.showNormal()
 		self._shown = True # deprecate?
 
@@ -671,7 +683,7 @@ class QshotWindow(qtwindow.MainWindow):
 			sys.exit(0)
 
 
-	def toggleMaximize(self, *x):
+	def toggleMaximize(self, restorePosition=True):
 		"""Maximize window; taking Windows taskbar into account."""
 		# TODO: move to qt.window
 		desktop = QtGui.QApplication.desktop()
@@ -680,13 +692,20 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if self._unMaximisedSize:
 			siz = self._unMaximisedSize
-			self.move(siz[2], siz[3])
 			self.resize(siz[0], siz[1])
+			if restorePosition:
+				self.move(siz[2], siz[3])
 			self._unMaximisedSize = None
 		else:
 			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.move(geometry.x(), geometry.y())
 			self.resize(availableGeometry.width(), availableGeometry.height())
+			self.move(geometry.x(), geometry.y())
+
+
+	def setHalfBitch(self, corner):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.setHalfBitch(self, corner)
 
 
 	def settingsWrite(self):
@@ -804,6 +823,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self
 
 	def on_view_selection_changed_DATA(self, page, view, selected):
+		"""Called when Controller.signal_selectionChanged_DATA is emitted.
+		Calls ``self.statusbar_contents()`` to set the statusbar text.
+
+		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self.__debug('on_view_selection_changed()')
 		self.statusbar_contents.set_info('', page) #
 
@@ -893,6 +916,14 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar._change_task_status2(steps_statuses)
 
 		elif what=='page_selected':
+			page = self.current_page()
+			projectname = ''
+			if page not in ('Project','Task','Note','People'):
+				projectname = self.project['name']
+			import qshot
+			self.setWindowTitle('Qshot %s - %s %ss' \
+			                    % (qshot.__version_string__.replace('_', ' '),
+			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
 
 	def _setup_database_error_callbacks(self):
@@ -1123,17 +1154,19 @@ class Config(DictMixin):
 		self.main_window['state'] = self._parent.saveState(1)
 
 		for k, v in self.items():
-			if k.startswith('_'):
-				continue
+			if k.startswith('_') or k.startswith('OVERRIDE'):
+				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
-			qsettings.setValue(k, v)
+			else:
+				qsettings.setValue(k, v)
 
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		return qsettings
 
 
 	def save_pages(self, qsettings):
@@ -1293,7 +1326,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
-		self._add_test_db_warning()
+		if SHOW_DB_WARNING:
+			self._add_test_db_warning()
 
 		if MP3_PLAYER:
 			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
@@ -1463,7 +1497,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			QPushButton:hover{color:orange;}''')
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
-			# ask daddy to change page that depend on which user is selected
+			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.current_page().page_type in ('Note', 'Task'):
@@ -1473,44 +1507,76 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-		if self.no_chrome:
-			if SHOW_RELOADBUTT:
-				restartButtn = misc.setup_restart_button(__file__)
-				self.horizontalLayout_3.insertWidget(1, restartButtn)
-				if 'beta' not in __file__:
-					reloadButtn = misc.setup_reload_button(__file__)
-					self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
+		if CONFIG.SHOW_DUPE_BUTTON:
+			newButtn = misc.setup_new_qshot_button(self.parent())
+			self.horizontalLayout_3.insertWidget(1, newButtn)
+
+		if SHOW_RESTARTBUTT:
+			restartButtn = misc.setup_restart_button(__file__)
+			self.horizontalLayout_3.insertWidget(1, restartButtn)
+
+		helpButton = QtGui.QPushButton()
+		helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
+		helpButton.setFlat(True)
+		helpButton.resize(30, 16)
+		helpButton.setToolTip('Show Help')
+		helpButton.setStatusTip('Show Help')
+		self.horizontalLayout_3.insertWidget(1, helpButton)
+
+##		maxLeftButton = QtGui.QPushButton()
+##		helpButton.setToolTip('Maximize window on left side of monitor')
+##		helpButton.setStatusTip('Maximize window on left side of monitor')
+##		maxLeftButton.setFlat(True)
+##		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
+##		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
+##		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
+
+##		maxRightButton = QtGui.QPushButton()
+##		helpButton.setToolTip('Maximize window on right side of monitor')
+##		helpButton.setStatusTip('Maximize window on right side of monitor')
+##		maxRightButton.setFlat(True)
+##		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
+##		maxRightButton.setIcon(qicons2.gui.maximize_window_right.getQIcon())
+##		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
+##
+##		self.horizontalLayout_3.setSpacing(0)
+##		self.horizontalLayout_3.insertWidget(1, QtGui.QLabel(' '))
+##		self.horizontalLayout_3.insertWidget(1, maxRightButton)
+##		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
+		if SHOW_SAVEBUTT:
+			savButt = QtGui.QPushButton()
+			savButt.setFlat(True)
+			savButt.setIcon(qicons2.actions.save_grey.QIcon)
+			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
+			self.horizontalLayout_3.insertWidget(1, savButt)
+		if SHOW_RELOADBUTT:
+			reloadButtn = misc.setup_reload_button(__file__)
+			self.horizontalLayout_3.insertWidget(1, reloadButtn)
+
+		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
+
+		if self.no_chrome:
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
 			if qshot.qt.PYSIDE:
 				self.window_closeButton.clicked[bool].connect(self._parent.close)
-
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
 			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
-
-			helpButton = QtGui.QPushButton()
-			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
-			helpButton.setFlat(True)
-			#helpButton.resize(30, 16)
 			#helpButton.setText('Help')
 			#helpButton.setStyleSheet('color:rgb(100,100,100)')
-			if CONFIG.IS_DEV:
-				self.horizontalLayout_3.insertWidget(3, helpButton)
-			else:
-				self.horizontalLayout_3.insertWidget(1, helpButton)
-
-			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 		else:
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
 
+			self.horizontalLayout_3.insertWidget(7, self.login_button)
+			self.horizontalLayout_3.insertWidget(8, self.toolButton)
+
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
-
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
@@ -1629,7 +1695,12 @@ class Header(qshot_ui.Ui_MainWindow):
 				event.ignore()
 				return
 			if widget.moving:
-				parentWindow.move(event.globalPos()-widget.offset)
+				#print event.pos(), QtGui.QCursor.pos()
+				#offset = [QtCore.QPoint(0,0),widget.offset][self.no_chrome]
+				offset = widget.offset
+				if not self.no_chrome:
+					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
+				parentWindow.move(event.globalPos()-offset)
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False

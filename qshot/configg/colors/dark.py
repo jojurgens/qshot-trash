@@ -1,5 +1,5 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
-
+NO_CHROME = True
 from qshot.lib.dicts import sdict
 RED, GREEN, BLUE = (255,1,1), (1,255,1), (1,1,255)
 LIGHT_SLATE_GREY = (119, 136, 153)
@@ -11,7 +11,8 @@ TEXT = 220,220,220
 NOISY = False
 DARK_WINDOW = False
 a,b, c = 220, 180, 240
-##a,b, c = 70, 60, 55
+if not NO_CHROME:
+	a,b, c = 220, 220, 240
 
 fancy_tooltip = False
 fancy_tooltip2 = False
@@ -29,13 +30,20 @@ look = sdict(**{
 
         'header_subBar': 'background-color: rgb(43,43,43);', # 185
 
-        'header_buttons': '''
+        'header_buttons': ['''
                 QPushButton{color: rgb(66,66,66);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color: orange}
                 QPushButton:checked{color: rgb(255,255,255);
                                     font-weight: bold}''',
+               '''
+                QPushButton{color: rgb(66,66,66);
+                            background-color: transparent;
+                            border-color: transparent;}
+                QPushButton:hover{color: orange}
+                QPushButton:checked{color: rgb(255,255,255);
+                                    font-weight: bold}'''][NO_CHROME],
 
         'subheader_buttons': '''
                 QPushButton{color: rgb(180,180,180);

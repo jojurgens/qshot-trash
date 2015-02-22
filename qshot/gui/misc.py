@@ -347,11 +347,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.owner = owner
 		self.report_window = None
 		self.setTearOffEnabled(self._tearOff)
-		self.setStyleSheet("""QMenu::tearoff{
-		background-color: #eaeaea;
-		color: black;
-		}""")
-
 		self.add_items()
 
 
@@ -491,26 +486,33 @@ class ConfigMenu(QtGui.QMenu):
 		ac = actions._show_task_status_action(self.mainWindow(),
 		                                      'action', 'Shot', 'solan2')
 		apps.addAction(ac)
-
 		self.addSeparator()
 
 		self.add_debug_menu()
-
 		self.addSeparator()
 
 		qth.makeAction(self,
 				    'Restore Defaults',
-				    lambda *x: self._emit_restore_defaults(),
-				    qicons.actions.undo_blue_16)
+				    lambda *x: self._emit_restore_defaults())
 
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
 				    qicons2.actions.save)
 
+		self.addSeparator()
+
+		if CONFIG.SHOW_DUPE_BUTTON:
+			qth.makeAction(self,
+				    'Start New Qshot',
+				    lambda *x: restart_command(self.owner, False),
+		            qicons.actions.new)
+
 		qth.makeAction(self,
-				    'Restart qShot',
-				    lambda *x: restart_command(self))
+				    'Restart Qshot',
+				    lambda *x: restart_command(self.owner, True),
+				    qicons.actions.undo_grey_16)
+		self.addSeparator()
 
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
@@ -615,22 +617,39 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-def restart_command(menu):
-	menu.owner.config_global.save()
-	pyfile = qshot.ROOT + "/MAIN.pyw"
-	os.startfile(pyfile)
-	qshot._update_session_info('result','restart')
-	sys.exit(0)
+##def restart_command(window, exit=True):
+##	qsettings = window.config_global.save()
+##	if not exit:
+##		qsettings.setValue('OVERRIDE_offset_window', True)
+##	pyfile = qshot.ROOT + "/MAIN.pyw"
+##	os.startfile(pyfile)
+##	qshot._update_session_info('result','restart')
+##	sys.exit(0)
 
-def restart(window):
+def restart_command(window, exit=True):
 	try:
-		window.config_global.save()
+		qsettings = window.config_global.save()
+		if not exit:
+			qsettings.setValue('OVERRIDE_offset_window', True)
+		qshot._update_session_info('result','restart')
 	except:
 		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
-	qshot._update_session_info('result','restart')
-	sys.exit(0)
+	if exit:
+		sys.exit(0)
+restart = restart_command
+
+def setup_new_qshot_button(parent):
+	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.new.getQIcon())
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip('Start new Qshot')
+	button.setStatusTip('Start new Qshot')
+	button.clicked.connect(lambda *x: restart_command(parent, False))
+	return button
+
 
 def setup_restart_button(pyfile):
 	button = QtGui.QPushButton()
