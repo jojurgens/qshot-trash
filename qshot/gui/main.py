@@ -466,7 +466,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.current_page().GRID.CONTROLLER.clearSelection(True)
 
 
-		self._hotkeyActions = (
+		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 
@@ -519,7 +519,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
-		)
+		]
+		if CONFIG.TAB_NAVIGATION:
+			self._hotkeyActions.extend([
+			    ('Ctrl+Tab',       lambda: self.pages.cyclePages(1),'Cycle pages'),
+			    ('Ctrl+Shift+Tab', lambda: self.pages.cyclePages(-1),'Cycle pages')])
 
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:

@@ -71,11 +71,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _after_build(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
 		self.__debug('')
-		self.get_sequences(self.projectname)
+		super(Page, self)._after_build()
 
-		page_settings = self.config_global.pages['Shot']
-		page_settings = page_settings.get(self.projectname)
-		#
+		self.get_sequences(self.projectname)
+		page_settings = self.config_global.pages['Shot'].get(self.projectname)
 
 		if page_settings:
 			if self.projectname=='solan2' and page_settings['step']=='anim':
@@ -87,22 +86,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			if steps:
 				self.set_step(steps[0])
 
-		if CONFIG.TAB_NAVIGATION:
-			self._setCustomTabOrder()
-
-	if CONFIG.TAB_NAVIGATION:
-		def _setCustomTabOrder(self):
-			if self.page_type == 'Shot':
-				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
-					                    self.sidebar.boxes['seqlist'].content)
-				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-					                    self.GRID.view())
-				subTabWhat = self.sub_tabs.mainShitWidget()
-				if subTabWhat:
-					kuk = self.GRID.view()
-					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
-					                        self.sub_tabs.mainShitWidget())
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()

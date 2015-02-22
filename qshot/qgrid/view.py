@@ -773,7 +773,8 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
-		self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
+		if qshotConfig.TAB_NAVIGATION:
+			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
 		self._drag = {
@@ -790,11 +791,12 @@ class ViewBase(DragDropMixin):
 ##		self.flickCharm = flick.FlickCharm()
 ##		self.flickCharm.activateOn(self)
 
-	def focusInEvent(self, event):
-		self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+	if qshotConfig.TAB_NAVIGATION:
+		def focusInEvent(self, event):
+			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 
-	def focusOutEvent(self, event):
-		self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+		def focusOutEvent(self, event):
+			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 	def _emitDelayedSignal(self):
 		self.__debug('')

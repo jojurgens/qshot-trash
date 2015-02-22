@@ -32,24 +32,34 @@ import qshot.gui.pages.entity_page
 
 class PageManager(QtGui.QWidget):
 	pages = {'Help': None,
+
+	         'Note':{},
+	         'Cut':{},
+	         'Task':{},
+	         'Project': None,
+	         'MyTasks': None,
+	         'Ticket': None,
+	         'User': None,
+
 	         'Overview': {},
 	         'Asset':{},
 	         'Sequence': {},
 	         'Scene':{},
 	         'Shot':{},
 	         'Take':{},
-	         'Assetfile':{},
-	         'Note':{},
-	         'Cut':{},
-	         'Task':{},
 	         'Version':{},
 	         'Movie':{},
-	         'Project': None,
-	         'MyTasks': None,
-	         'Ticket': None,
-	         'User': None}
+	         'Assetfile':{}}
 
-	__debug = loggers.register_logger(_LOGNAME).debug
+
+	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
+	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
+	              'Assetfile', 'Movie']
+
+	#__debug = loggers.register_logger(_LOGNAME).debug
+	__debug = loggers.make_logger(_LOGNAME)
+	__debug2 = loggers.make_logger(_LOGNAME, 2)
+
 	__signal = loggers.register_logger(_LOGNAME+'.signals').warn
 	__error = loggers.register_logger(_LOGNAME+'.signals').error
 
@@ -251,8 +261,6 @@ class PageManager(QtGui.QWidget):
 	             add_to_history=True, clear=False, processEvents=None,
 	             select_initial_entity=None):
 		self.__debug('')
-		headerWidget = self.parent().parent().gui#.widget
-		headerWidget.setActive(False)
 
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -307,6 +315,8 @@ class PageManager(QtGui.QWidget):
 
 			page = self.pages[page_type][project['code']]
 
+		headerWidget = self.parent().parent().gui#.widget
+		headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
 
 		if page_type=='Help':
@@ -343,7 +353,39 @@ class PageManager(QtGui.QWidget):
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
 		headerWidget.setActive(True)
+
+		try:
+			page.GRID.view().setFocus()
+		except:
+			pass
 		return page
+
+	def cyclePages(self, direction):
+		currentPage =  self.current_page()
+		if currentPage.page_type in self._topShitBangs:
+			self.__debug('Top links selected; go to shot')
+			self.set_page(currentPage.project, 'Shot')
+			return
+		widget = QtGui.QApplication.focusWidget()
+		subtabHasFocus = False
+		i = 0
+		while i<50:
+			i += 1
+			if hasattr(widget, 'IS_SUBTAB_HACKBANG'):
+				subtabHasFocus = True
+				break
+		if subtabHasFocus:
+			self.__debug('Go to subtab')
+			currentTabIndex = currentPage.sub_tabs.currentIndex()
+			if currentTabIndex == len(currentPage.sub_tabs)-1:
+				currentTabIndex = -1
+			currentPage.sub_tabs.setCurrentIndex(currentTabIndex+direction)
+			return
+		goTo = self._pageOrder[self._pageOrder.index(currentPage.page_type)+direction]
+		if goTo == 'Take' and currentPage.project.get('technique') != 'Stop Motion':
+			goTo = 'Shot' if direction==-1 else 'Version'
+		self.__debug('Go to page %s/%s' % (currentPage.project['code'], goTo))
+		self.set_page(currentPage.project, goTo)
 
 
 ##	if CONFIG.SOLAN_SUBPAGE:
@@ -358,7 +400,7 @@ class PageManager(QtGui.QWidget):
 
 
 	def current_page(self):
-		self.__debug('')
+		self.__debug2('')
 		try:
 			return self.stackedLayout.currentWidget().daddy
 		except Exception as err:

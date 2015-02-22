@@ -182,6 +182,36 @@ class EntityPage(object):
 	if CONFIG.NEW_WIDGETNAME_HACKS:
 		_PAGES_BY_NAMES = {}
 
+	if CONFIG.TAB_NAVIGATION:
+		def _setCustomTabOrder(self):
+			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+			   and self.page_type == 'Shot':
+				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+				                        self.sidebar.boxes['seqlist'].content)
+				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+				                        self.GRID.view())
+				subTabWhat = self.sub_tabs.mainShitWidget()
+				if subTabWhat:
+					kuk = self.GRID.view()
+					fitte = self.sub_tabs.mainShitWidget()
+					self.widget.setTabOrder(self.GRID.view(),
+					                        self.sub_tabs.mainShitWidget())
+
+		def focused(self):
+			mainShit = self.sub_tabs.mainShitWidget()
+			if mainShit and mainShit.hasFocus():
+				return mainShit
+			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+				return self.sidebar.SEARCH_FIELD_UGLY_HACK
+			elif self.GRID.view().hasFocus():
+				return self.GRID.view()
+			else:
+				mainShit = self.sub_tabs.mainShitWidget()
+				if mainShit and mainShit.hasFocus():
+					return self.sub_tabs.mainShitWidget()
+
+
 	def __init__(self, parent,
 	             project = None,
 		         projectname = '',
@@ -776,8 +806,13 @@ class EntityPage(object):
 
 	def _after_build(self): # signal?
 		self.__debug('')
-		self._after_build__apply_settings()
+		#self._after_build__apply_settings()
 		#self._init_slots()
+		if CONFIG.TAB_NAVIGATION:
+			try:
+				self._setCustomTabOrder()
+			except:
+				pass
 
 
 	def _init_slots_after_build(self):
@@ -859,11 +894,6 @@ class EntityPage(object):
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()
-
-
-	if CONFIG.TAB_NAVIGATION:
-		def _setCustomTabOrder(self):
-			pass
 
 	def tear_off_grid(self, parent=None):
 		if parent:
@@ -1492,8 +1522,8 @@ class EntityPage(object):
 ##		#if CONFIG.BETAWHORE:
 ##		# emitting this will make Qshot save preferences. This makes Qshot crash on some machines
 ##		# self.widget.signal_command.emit('page_selected', {'page': self})
-##		if socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
-##			self.widget.signal_command.emit('page_selected', {})
+		if socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
+			self.widget.signal_command.emit('page_selected', {})
 
 	def _initial_load_ok(self, **kwargs):
 		if kwargs.get('cancel_initial_load'):

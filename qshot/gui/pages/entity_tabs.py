@@ -202,7 +202,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		except:
 			pass
 
-
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2',
                       u'solan2_animatic35', u'test_project']
@@ -344,7 +343,11 @@ class EntityTabWidget(TearOffableTabWidget):
 	def mainShitWidget(self):
 		tab = self.get_visible_tab()
 		if tab:
-			return tab.mainShitWidget()
+			try:
+				return tab.mainShitWidget()
+			except:
+				print 'FOUND NO MAIN TAB'
+				return tab
 
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
@@ -592,6 +595,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 		self._built = False
+		#self.setFocusPolicy(Qt.StrongFocus)
 
 		try:
 			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
@@ -634,15 +638,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.build()
 
 
-
-	def setFocus(self):
-		self
-
-	def focusInEvent(self):
-		if hasattr(self, 'content'):
-			self.content.setFocus()
-		else:
-			self.setFocus()
+##	def setFocus(self):
+##		self
+##
+##	def focusInEvent(self):
+##		if hasattr(self, 'content'):
+##			self.content.setFocus()
+##		else:
+##			self.setFocus()
 
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)
@@ -697,10 +700,11 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
 			try:
-				return self.content.GRID.view2()
+				x = self.content.GRID.view2()
 			except:
-				return self.content
-
+				x = self.content
+			x.IS_SUBTAB_HACKBANG = True
+			return x
 		else:
 			return self
 
