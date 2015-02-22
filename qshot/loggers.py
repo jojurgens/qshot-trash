@@ -2,9 +2,10 @@ import time, sys, os
 #import qshot.config
 import qshot.config as CONFIG
 
-LOGGING = False
+LOGGING = True
 LOCALS = False
 LOG_TO_STDOUT = False
+LOGLEVEL = 1
 
 TIMING_BUILD = []
 TIMING_QUERY = []
@@ -50,6 +51,15 @@ annoying_logging = {
     'Version.column': DEFAULT,
     'qtlib.widgets.CheckBoxCombo': False
 }
+
+def nada(*x):
+	pass
+
+def make_logger(name, level=1):
+	if level <= LOGLEVEL:
+		return register_logger(name).debug
+	else:
+		return nada
 
 def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	"""
