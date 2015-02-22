@@ -1,6 +1,6 @@
 import time, os, sys
 import socket as _socket
-from configg.gui import look
+from configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -36,9 +36,12 @@ class DatabaseError(BaseException):
 	pass
 
 # ------------------------------------------------------------------------------
+# 2.3.7
+TAB_NAVIGATION = False
+SHOW_DUPE_BUTTON = False
+BETAWHORE = False
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
-BETAWHORE = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = 'qshot-dev' in __file__
 IS_DEV2 = 'qshot-dev' in __file__
@@ -92,7 +95,7 @@ else:
 	FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB = False
 	FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD = True
 
-
+SHOW_DUPE_BUTTON = True
 LAZY_TABWIDGETS = True
 NOTE_REDESIGN = True
 NUKE_FILTERBUTTONS = True

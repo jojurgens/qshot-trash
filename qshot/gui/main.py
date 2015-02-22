@@ -118,18 +118,16 @@ _DEFAULT_PROJECTS = {
 }
 
 
-extra_header_shit = True # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+extra_header_shit = False # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = extra_header_shit
-SHOW_DUPEBUTT = extra_header_shit
+SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_DB_WARNING = extra_header_shit
 
-NO_CHROME = False
-NO_CHROME_HOTSPOTS = False
+NO_CHROME = CONFIG.NO_CHROME
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
@@ -683,7 +681,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
-			sys.exit(0)
+			event.accept()
 			qshot._update_session_info('result', 'closed')
 			sys.exit(0)
 
@@ -921,7 +919,6 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar._change_task_status2(steps_statuses)
 
 		elif what=='page_selected':
-			self.settingsWrite()
 			page = self.current_page()
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
@@ -930,6 +927,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setWindowTitle('Qshot %s - %s %ss' \
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
+			self.settingsWrite()
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
@@ -1271,6 +1269,16 @@ class Config(DictMixin):
 		self._RESTORED_DEFAULTS = True
 
 
+##		def recurseWidgets(topWidget):
+##			try:
+##				for c in topWidget.children():
+##					try:
+##						if isinstance(c, QtGui.QWidget):
+##					recurseWidgets(c)
+##			except:
+##				pass
+##		recurseWidgets(self.widget)
+
 class NoteCountThread(QtCore.QThread):
 	got_count = QtCore.pyqtSignal(list, list)
 
@@ -1368,8 +1376,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
-
-		#self.menuBar.setStyleSheet('color: rgb(40,40,40); background-color:rgb(220,220,220)')
 
 	def _setup_header_contextmenus(self):
 		#self.pageLink_menus = {}
@@ -1506,9 +1512,13 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _setup_chrome(self):
 
-		if SHOW_DUPEBUTT:
+		if CONFIG.SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			self.horizontalLayout_3.insertWidget(1, newButtn)
+
+		if SHOW_RESTARTBUTT:
+			restartButtn = misc.setup_restart_button(__file__)
+			self.horizontalLayout_3.insertWidget(1, restartButtn)
 
 		helpButton = QtGui.QPushButton()
 		helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
@@ -1517,10 +1527,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		helpButton.setToolTip('Show Help')
 		helpButton.setStatusTip('Show Help')
 		self.horizontalLayout_3.insertWidget(1, helpButton)
-
-		if SHOW_RESTARTBUTT:
-			restartButtn = misc.setup_restart_button(__file__)
-			self.horizontalLayout_3.insertWidget(1, restartButtn)
 
 ##		maxLeftButton = QtGui.QPushButton()
 ##		helpButton.setToolTip('Maximize window on left side of monitor')
