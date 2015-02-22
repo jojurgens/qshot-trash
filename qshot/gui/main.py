@@ -118,12 +118,15 @@ _DEFAULT_PROJECTS = {
 }
 
 
+extra_header_shit = True # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 NOTE_COUNT_THREAD = True
-SHOW_RELOADBUTT = 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
+SHOW_RELOADBUTT = extra_header_shit
+SHOW_RESTARTBUTT = extra_header_shit
+SHOW_DUPEBUTT = extra_header_shit
+SHOW_SAVEBUTT = extra_header_shit
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_DB_WARNING = True
+SHOW_DB_WARNING = extra_header_shit
 
 NO_CHROME = False
 NO_CHROME_HOTSPOTS = False
@@ -1502,11 +1505,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-		restartButtn = misc.setup_restart_button(__file__)
-		newButtn = misc.setup_new_qshot_button(self.parent())
 
-		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button(__file__)
+		if SHOW_DUPEBUTT:
+			newButtn = misc.setup_new_qshot_button(self.parent())
+			self.horizontalLayout_3.insertWidget(1, newButtn)
 
 		helpButton = QtGui.QPushButton()
 		helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
@@ -1514,14 +1516,19 @@ class Header(qshot_ui.Ui_MainWindow):
 		helpButton.resize(30, 16)
 		helpButton.setToolTip('Show Help')
 		helpButton.setStatusTip('Show Help')
+		self.horizontalLayout_3.insertWidget(1, helpButton)
 
-		maxLeftButton = QtGui.QPushButton()
-		helpButton.setToolTip('Maximize window on left side of monitor')
-		helpButton.setStatusTip('Maximize window on left side of monitor')
-		maxLeftButton.setFlat(True)
-		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
-		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
-		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
+		if SHOW_RESTARTBUTT:
+			restartButtn = misc.setup_restart_button(__file__)
+			self.horizontalLayout_3.insertWidget(1, restartButtn)
+
+##		maxLeftButton = QtGui.QPushButton()
+##		helpButton.setToolTip('Maximize window on left side of monitor')
+##		helpButton.setStatusTip('Maximize window on left side of monitor')
+##		maxLeftButton.setFlat(True)
+##		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
+##		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
+##		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
 
 ##		maxRightButton = QtGui.QPushButton()
 ##		helpButton.setToolTip('Maximize window on right side of monitor')
@@ -1535,10 +1542,14 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		self.horizontalLayout_3.insertWidget(1, QtGui.QLabel(' '))
 ##		self.horizontalLayout_3.insertWidget(1, maxRightButton)
 ##		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
-		self.horizontalLayout_3.insertWidget(1, newButtn)
-		self.horizontalLayout_3.insertWidget(1, helpButton)
-		self.horizontalLayout_3.insertWidget(1, restartButtn)
+		if SHOW_SAVEBUTT:
+			savButt = QtGui.QPushButton()
+			savButt.setFlat(True)
+			savButt.setIcon(qicons2.actions.save_grey.QIcon)
+			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
+			self.horizontalLayout_3.insertWidget(1, savButt)
 		if SHOW_RELOADBUTT:
+			reloadButtn = misc.setup_reload_button(__file__)
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
 		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
@@ -1558,13 +1569,12 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
 
-			self.horizontalLayout_3.insertWidget(5, self.login_button)
-			self.horizontalLayout_3.insertWidget(6, self.toolButton)
+			self.horizontalLayout_3.insertWidget(7, self.login_button)
+			self.horizontalLayout_3.insertWidget(8, self.toolButton)
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
-
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())

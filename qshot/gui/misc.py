@@ -618,24 +618,28 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-def restart_command(window, exit=True):
-	qsettings = window.config_global.save()
-	if not exit:
-		qsettings.setValue('OVERRIDE_offset_window', True)
-	pyfile = qshot.ROOT + "/MAIN.pyw"
-	os.startfile(pyfile)
-	qshot._update_session_info('result','restart')
-	sys.exit(0)
+##def restart_command(window, exit=True):
+##	qsettings = window.config_global.save()
+##	if not exit:
+##		qsettings.setValue('OVERRIDE_offset_window', True)
+##	pyfile = qshot.ROOT + "/MAIN.pyw"
+##	os.startfile(pyfile)
+##	qshot._update_session_info('result','restart')
+##	sys.exit(0)
 
-def restart(window):
+def restart_command(window, exit=True):
 	try:
-		window.config_global.save()
+		qsettings = window.config_global.save()
+		if not exit:
+			qsettings.setValue('OVERRIDE_offset_window', True)
+		qshot._update_session_info('result','restart')
 	except:
 		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
 	os.startfile(pyfile)
-	qshot._update_session_info('result','restart')
-	sys.exit(0)
+	if exit:
+		sys.exit(0)
+restart = restart_command
 
 def setup_new_qshot_button(parent):
 	button = QtGui.QPushButton()
