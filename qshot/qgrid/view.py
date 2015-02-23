@@ -773,7 +773,7 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
-		if qshotConfig.TAB_NAVIGATION:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
@@ -791,7 +791,7 @@ class ViewBase(DragDropMixin):
 ##		self.flickCharm = flick.FlickCharm()
 ##		self.flickCharm.activateOn(self)
 
-	if qshotConfig.TAB_NAVIGATION:
+	if qshotConfig.SHOW_GRID_FOCUS:
 		def focusInEvent(self, event):
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 
@@ -1455,7 +1455,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.setRootIsDecorated(False)
 
 		# no frame
-		self.setFrameShape(QtGui.QFrame.NoFrame)
+##		self.setFrameShape(QtGui.QFrame.NoFrame)
 
 
 	def initSlots(self):
@@ -1957,7 +1957,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)	# custom signal - received by window
-##		self.setFocusPolicy(Qt.NoFocus)
+		self.setFocusPolicy(Qt.StrongFocus)
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller
