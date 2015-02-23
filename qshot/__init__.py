@@ -326,7 +326,7 @@ def _save_session_info():
 	import qshot.sql.session as sess
 	shitbang = [('code', 'qshot'),
 	            ('version', __detailed_version__),
-	            ('error_log', ERROR_LOG),
+	            #('error_log', ERROR_LOG),
 	            ('hostname', HOSTNAME),
 	            ('username', _os.getenv('USERNAME', _os.getenv('USER'))),
 	            ('started', str(STARTED)),
@@ -348,6 +348,7 @@ def _save_session_info():
 		result = sqh.execute(statement)
 	except Exception as err:
 		print 'Save db session error:',repr(err)
+		print '   '+statement
 		return
 	print round(time.time()-tm, 3), result.lastrowid, statement
 

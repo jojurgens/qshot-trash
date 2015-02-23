@@ -38,10 +38,10 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 
 # 2.3.7
-TAB_NAVIGATION = False
-SHOW_DUPE_BUTTON = False
-BETAWHORE = False
-
+TAB_NAVIGATION = True
+SHOW_DUPE_BUTTON = True
+CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
+SHOW_GRID_FOCUS = False
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False

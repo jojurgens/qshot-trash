@@ -1,5 +1,6 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
-NO_CHROME = True
+import socket
+NO_CHROME = socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
 from qshot.lib.dicts import sdict
 RED, GREEN, BLUE = (255,1,1), (1,255,1), (1,1,255)
 LIGHT_SLATE_GREY = (119, 136, 153)
@@ -131,7 +132,6 @@ look = sdict(**{
     'colors': {
         'fuckShot': '',#'background-color:rgb(38,38,38)',
         'pissShot': '',#'background-color:rgb(48,48,48)',
-        'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': BASE_COLOR,

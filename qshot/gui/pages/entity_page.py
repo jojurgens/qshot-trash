@@ -1481,12 +1481,6 @@ class EntityPage(object):
 
 			loggers.time_build(tm, '%s %s' % (self.projectname,
 			                                  self.config_page['page_type']))
-##			try:
-##				window = self.widget.parent().parent().parent()
-##				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?
-##					return
-##			except:
-##				pass
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
@@ -1517,13 +1511,15 @@ class EntityPage(object):
 			print 'force widget position hack', round(time.time()-tm, 3)
 
 			self._initial_load()
-			print 'initial load done'
-			self._initial_load_done = True
-##		#if CONFIG.BETAWHORE:
-##		# emitting this will make Qshot save preferences. This makes Qshot crash on some machines
-##		# self.widget.signal_command.emit('page_selected', {'page': self})
-		if socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
+			if CONFIG.debug['print_build_timing']:
+				print 'initial load done'
+
+		# emitting this will make Qshot save preferences. This makes Qshot
+		# crash on some machines
+		if CONFIG.CRASH_BANG_BOOM and self._initial_load_done:
+			#socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
 			self.widget.signal_command.emit('page_selected', {})
+		self._initial_load_done = True
 
 	def _initial_load_ok(self, **kwargs):
 		if kwargs.get('cancel_initial_load'):

@@ -504,9 +504,9 @@ class ConfigMenu(QtGui.QMenu):
 
 		if CONFIG.SHOW_DUPE_BUTTON:
 			qth.makeAction(self,
-				    'Start New Qshot',
+				    'Start new Qshot',
 				    lambda *x: restart_command(self.owner, False),
-		            qicons.actions.new)
+		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
@@ -642,7 +642,7 @@ restart = restart_command
 
 def setup_new_qshot_button(parent):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.new.getQIcon())
+	button.setIcon(qicons.actions.duplicate_window.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Start new Qshot')

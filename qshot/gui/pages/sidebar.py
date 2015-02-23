@@ -392,6 +392,7 @@ class EntityListWidget(QtGui.QListWidget):
 			# user is probably drag selecting, so shouldnt update nowm but deal w that later
 			print 'Qt.LeftButton', Qt.LeftButton
 
+		#self.setCurrentRow(self.selectedIndexes()[0].row())
 		super(EntityListWidget, self).selectionChanged(*x)
 		self.entitylist_selectionChanged.emit(self.selectedNames())
 

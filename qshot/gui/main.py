@@ -120,7 +120,7 @@ _DEFAULT_PROJECTS = {
 }
 
 
-extra_header_shit = True # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+extra_header_shit = False # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
@@ -1582,7 +1582,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
 		bugButton.setFlat(True)
 		bugButton.resize(30, 36)
-		bugButton.setText('Report Bug')
+		#bugButton.setText('Report Bug')
+		bugButton.setToolTip('Report Bug')
+		bugButton.setStatusTip('Report Bug')
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 		self.horizontalLayout_3.insertWidget(1, bugButton)

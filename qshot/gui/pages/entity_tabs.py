@@ -201,14 +201,15 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.current_sequence = ''
 		self.tabs = {}
 
-		# store the arguments to each call to self.load, so that we can auto load
-		# the correct content whenever user changes tab
+		# store the arguments to each call to self.load(), so that we can
+		# auto load the correct content whenever user changes tab
 		self._last_load_data = {}
 		self.currentChanged.connect(self._on_current_changed)
 
 		tm = time.time()
 		self.build_tabs(page_type)
-		print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
+		if CONFIG.debug['print_build_timing']:
+			print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
 
 		# preselect tabs
 		if page_type == 'Project':
@@ -225,6 +226,9 @@ class EntityTabWidget(TearOffableTabWidget):
 					self.setCurrentIndex(2)
 		except:
 			pass
+
+	def setGeometry(self, *x):
+		super(EntityTabWidget, self).setGeometry(*x)
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2',
@@ -243,7 +247,6 @@ class EntityTabWidget(TearOffableTabWidget):
 						"File Browser")
 			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
-			self
 
 		# Shot/Asset
 		if page_type == 'Shot':
@@ -357,12 +360,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__debug(str(visibletab))
 		return visibletab
 
-	def focusInEvent(self):
-		tab = self.get_visible_tab()
-		if hasattr(tab, 'content'):
-			tab.content.setFocus()
-		else:
-			tab.setFocus()
+##	def focusInEvent(self):
+##		tab = self.get_visible_tab()
+##		if hasattr(tab, 'content'):
+##			tab.content.setFocus()
+##		else:
+##			tab.setFocus()
 
 	def mainShitWidget(self):
 		tab = self.get_visible_tab()
@@ -381,6 +384,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def _on_current_changed(self, *x):
+		"""Load data after switching tabs."""
+		# TODO 2015-02-23: This isn't actually needed once initial load is done
+		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
 		if self._last_load_data:
 			self.load(**self._last_load_data)
 
