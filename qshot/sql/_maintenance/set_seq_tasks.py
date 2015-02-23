@@ -51,9 +51,16 @@ def do_the_shit(TASKS, commit=False):
 	import qshot.lib.prettytable as pretty
 	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	for seqtasks_all in TASKS.values():
+		wish = False
+		comp_statuses = []
+		for status, whatev in seqtasks_all.get('comp', {}).get('status'):
+			comp_statuses.append(status.code)
+		WISH = 'wish' in comp_statuses
+		all_shot_statuses = []
+
 		for step_code, stepdata in seqtasks_all.items():
 			# sort statuses within stepdata entry by status weight
-			# (step_code=='focus' and step['_seq'].code=='q086.0')
+			all_shot_statuses.extend([st[0].code for st in stepdata['status']])
 			status_count, status_sorted, lowest_step = status_shit(stepdata)
 
 			due, start = start_due_shit(stepdata, status_count)
@@ -70,11 +77,12 @@ def do_the_shit(TASKS, commit=False):
 			    usernames  = usernames,
 			    start_date = start[0],
 			    due_date   = due[0],
-			    status     = lowest_step,
+			    status     = lowest_step, # 'wish' if WISH else
 			    _metadata  = str(status_sorted),
 			    bid_days   = stepdata['_bid_days'],
 			    duration   = stepdata['_duration'],
 			)
+
 			changelist_entry = {}
 			for k, new_value in values.items():
 				old_value = getattr(seqtask, k)
@@ -87,10 +95,34 @@ def do_the_shit(TASKS, commit=False):
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
+		set_sequence_status(seqtasks_all, all_shot_statuses)
+
+
 	print(table)
 
 	if commit:
 		Sequence.commit()
+
+
+def set_sequence_status(seqtasks_all, comp_statuses):
+	seq = seqtasks_all.values()[0]['_seq']
+	if 'wish' in comp_statuses:
+		seq.status = 'wish'
+	elif len(set(comp_statuses))==1:
+		seq.status = comp_statuses[0]
+	elif all([x in ('wtg','rdy') for x in comp_statuses]):
+		seq.status = 'rdy'
+	elif all([x in ('apr','omt','fin') for x in comp_statuses]):
+		if 'apr' in comp_statuses:
+			seq.status = 'apr'
+		else:
+			seq.status = 'fin'
+	elif any([x=='ip' for x in comp_statuses]):
+		seq.status = 'ip'
+	else:
+		seq.status = 'hld'
+	PIKK = seq.status
+	return seq.status
 
 
 def start_due_shit(step, status_count):
@@ -255,8 +287,8 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen')
-	run('solan2')
+	run('knutsen', 'q019.0')
+	#run('solan2')
 
 
 
