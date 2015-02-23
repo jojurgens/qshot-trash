@@ -664,6 +664,7 @@ def get_versions(projectname, shotname, as_list=False):
 def set_focus_locator(seq, shot, warnings=None, errors=None):
 	"""Import the camera focus locator/camera data.
 	Possibly project specific - this one works with Knutsen"""
+	print 'FOKKING NUKE WHORE'
 	warnings = warnings or []
 	errors = errors or []
 	path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
