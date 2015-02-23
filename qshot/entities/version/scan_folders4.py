@@ -613,7 +613,8 @@ def set_master(versions, step, take=None, commit=False):
 		del(real_versions)
 
 
-		if all([v.status in ('purge','purged','omt') for v in main_versions]):
+		if main_versions \
+		   and all([v.status in ('purge','purged','omt') for v in main_versions]):
 			# all versions are purge/omit
 			if all([v.master in (False, None) for v in main_versions]):
 				# master NOT set on any existing versions; set it on last one

@@ -67,7 +67,7 @@ knutsen render q002.0_s003.0 {'single_frame': '', 'ass_id': 23033, 'projectname'
 
 if __name__=='__main__':
 	# kongsberg light,comp q001.0_s001.0
-	# knutsen layout q086.0_s001.0
+	# knutsen render q059.0_s001.0
 	# solan2 comp q009.0_s013.5
 	# self._icons[step]
 	tm = time.time()
@@ -120,7 +120,7 @@ if __name__=='__main__':
 ##		m.Shot.commit()
 ##		print 'Updated Quicktimes in', round(time.time()-tm, 3)
 
-##	#versions_anim = scan.main('kongsberg',  'anim',  shotname='q001.0_s001.0')
+##	#versions_anim = scan.main('knutsen',  'anim',  shotname='q001.0_s001.0')
 ##	versions_light = scan.main('kongsberg', 'light', shotnames='q001.0_s001.0')
 ##	versions_comp = main('kongsberg', 'comp', shotnames='q001.0_s001.0')
 

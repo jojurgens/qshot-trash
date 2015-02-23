@@ -332,7 +332,7 @@ class DarkScheme(object):
 
 		# Focus border color rgb(87,102,124)
 		#palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
-		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(87,102,124)))
+		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(68,74,90)))
 
 		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text_grid']))
 		palette.setBrush(QPalette.Text, TEXTCOLOR)
