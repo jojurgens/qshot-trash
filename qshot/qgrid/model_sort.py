@@ -125,7 +125,11 @@ if 1:
 				status_icon = ''
 				if what=='status':
 					import qshot.config_tasks
-					st_icon_path = qshot.config_tasks.STATUSES.get(groupValue).icon
+					# BUG 2015-02-24 - oh what the hell
+					if groupValue=='Omit':
+						st_icon_path = qshot.config_tasks.STATUSES.get('omt').icon
+					else:
+						st_icon_path = qshot.config_tasks.STATUSES.get(groupValue).icon
 					if st_icon_path:
 						status_icon = '<img src="%s"> ' % st_icon_path
 

@@ -9537,9 +9537,7 @@ QPushButton:hover{color:orange;}</string>
    </property>
   </action>
  </widget>
- <resources>
-  <include location="icons_gui/gui.qrc"/>
- </resources>
+ <resources/>
  <connections>
   <connection>
    <sender>window_closeButton</sender>
