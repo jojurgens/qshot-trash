@@ -385,10 +385,6 @@ class Box_SeqList(sidebar.Box):
 		self.mainLayout.addWidget(self.button_resize)
 
 
-
-
-
-
 	def set_value(self, seqs, blockSignals=True):
 		self.__debug('')
 		self.content.select_items(seqs, blockSignals)
@@ -933,7 +929,6 @@ def setupView(parent):
 	return view
 
 
-
 class SeqListWidget(sidebar.EntityListWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
@@ -957,23 +952,28 @@ class SeqListWidget(sidebar.EntityListWidget):
 			item.DATA = seq
 			status = seq.get('status')
 
-			if c['show_text_color']:
-				if c['show_wtg'] and status in ('wtg','rdy','omt'):
-					#if self.show_text_color:
-					item.setForeground(QtGui.QColor(180,180,180))
-				elif c['show_ip'] and status == 'ip':
-					item.setForeground(QtGui.QColor(*c['ip']))
-				elif status == ('hld') and c['show_hld'] :
-					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
-					item.setForeground(QtGui.QColor(*color))
-				elif status == ('fin') and c['show_fin'] :
-					item.setForeground(QtGui.QColor(*c['fin']))
-				elif status == ('apr'):
-					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
-					item.setForeground(QtGui.QColor(*color))
+			color = cnf.get_status_color(status, self.config_page['projectname'])
+			item.setForeground(QtGui.QColor(*color))
+##			if c['show_text_color']:
+##				if c['show_wtg'] and status in ('wtg','rdy','omt'):
+##					#if self.show_text_color:
+##					item.setForeground(QtGui.QColor(180,180,180))
+##				elif c['show_ip'] and status == 'ip':
+##					item.setForeground(QtGui.QColor(*c['ip']))
+##				elif status == ('hld') and c['show_hld'] :
+##					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+##					item.setForeground(QtGui.QColor(*color))
+##				elif status == ('fin') and c['show_fin'] :
+##					item.setForeground(QtGui.QColor(*c['fin']))
+##				elif status == ('apr'):
+##					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
+##					item.setForeground(QtGui.QColor(*color))
 
 			if c['show_status_icons'] and status:
-				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
+				if status=='hld':
+					item.setIcon(qicons2.qshot.paused.QIcon)
+				else:
+					item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
 
@@ -1022,6 +1022,20 @@ class SeqListWidget(sidebar.EntityListWidget):
 		elif items:
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
+
+	def reload(self):
+		sequences = qshot.reader2.get_seqnames(self.config_page['projectname'],
+		                                       status=True,
+		                                       title=True,
+		                                       caller='SeqlistWidget.reload')
+		self.clear()
+		self.fill(sequences)
+		self.clearSelection()
+
+	def contextMenuEvent(self, event):
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, "Reload", lambda *x: self.reload())
+		menu.exec_(event.globalPos())
 
 
 class LinkLabel(QtGui.QLabel):

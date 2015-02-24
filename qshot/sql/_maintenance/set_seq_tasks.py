@@ -61,7 +61,7 @@ def do_the_shit(TASKS, commit=False):
 		debug_shit = []
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if step_code == 'fx':
+			if step_code in ('fx','editorial','xsheet'):
 				# should look up some central config
 				continue
 			stepdata = seqtasks_all[step_code]
@@ -115,18 +115,24 @@ def get_sequence_status(projectname, seqtasks_all, all_shot_statuses):
 	all_shot_statuses = list(set(all_shot_statuses))
 	seq = seqtasks_all.values()[0]['_seq']
 
-	WORKING = ['ip','rev','tchk','tfix', 'rev', 'apr']
+	WAITING = ['wtg','rdy','omt']
+	WORKING = ['ip','rev','tchk','tfix', 'rev', 'apr', 'omt']
 	FINAL = ['fin','omt']
 	if projectname=='solan2':
-		WORKING = ['ip','rev','tchk','tfix', 'rev']
+		WORKING = ['ip','rev','tchk','tfix', 'rev', 'omt']
 		FINAL = ['apr','fin','omt']
 
 	if 'wish' in all_shot_statuses:
 		seq.status = 'wish'
 	elif len(set(all_shot_statuses))==1:
 		seq.status = all_shot_statuses[0]
-	elif all([x in ('wtg','rdy') for x in all_shot_statuses]):
-		seq.status = 'rdy'
+	elif all([x in WAITING for x in all_shot_statuses]):
+		if 'rdy' in all_shot_statuses:
+			seq.status = 'rdy'
+		elif 'wtg' in all_shot_statuses:
+			seq.status = 'wtg'
+		else:
+			seq.status = 'omt'
 	elif all([x in FINAL for x in all_shot_statuses]):
 		if 'apr' in all_shot_statuses:
 			seq.status = 'apr'
@@ -135,8 +141,10 @@ def get_sequence_status(projectname, seqtasks_all, all_shot_statuses):
 	elif any([x in WORKING for x in all_shot_statuses]):
 		seq.status = 'ip'
 	else:
-		seq.status = 'hld'
-	PIKK = seq.status
+		seq.status = 'paused'
+	_x = seq.status
+	return seq.status
+
 
 
 def start_due_shit(step, status_count):
@@ -204,7 +212,10 @@ def status_shit(step):
 	# have status, this may result in the sequence task being set to Not Ready
 	lowest_step = ''
 	all_statuses = sorted(set([st[0] for st in status_sorted]))
-	if all_statuses == ['fin','omt']:
+	if all_statuses == ['fin','omt','wish']:
+		# If all shots are Final or Omited, use Final
+		lowest_step = 'wish'
+	elif all_statuses == ['fin','omt']:
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'fin'
 	elif all_statuses in (['fin', 'rdy', 'wtg'],['fin', 'omt', 'rdy', 'wtg'],
@@ -301,8 +312,8 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen', 'q011.0')
-	#run('solan2')
+	run('knutsen')
+	run('solan2')
 
 
 

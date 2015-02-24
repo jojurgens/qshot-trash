@@ -72,6 +72,8 @@ class Status(sdict):
 			self.icon = _qicons2.icons.star
 		elif code == 'test':
 			self.icon = _qicons2.qshot.watermark
+		elif code == 'paused':
+			self.icon = _qicons2.qshot.paused
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -523,19 +525,23 @@ def map_statuslist(status_list, step='', unique=False):
 import qshot.configg.colors.dark as _scheme
 status_colors = _scheme.look['colors']['task_status']
 
-def get_status_color(status):
+def get_status_color(status, projectname=''):
 	c = status_colors
+	show_apr_as_fin = projectname != 'solan2'
 	if status in ('wtg','rdy','omt'):
 		return 180,180,180
 	elif status in ('ip','rev'):
 		return c['ip']
-	elif status == 'hld':
-		return (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
+	elif status in ('hld','paused'):
+		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
 	elif status in ('wish','fin'):
-		c['color_fin']
+		return c['fin']
 	elif status == ('apr'):
-		color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
+		color = (c['ip'], c['fin'])[show_apr_as_fin]
 		return color
+	else:
+		c = _scheme.look['colors']['text']
+		return c,c,c
 
 
 if __name__=='__main__':

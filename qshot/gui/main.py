@@ -224,7 +224,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
+		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
 		if CONFIG.look['colors']['MainWindow']:
 			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
