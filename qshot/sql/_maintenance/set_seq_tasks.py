@@ -50,19 +50,26 @@ CHANGES = {}
 def do_the_shit(TASKS, commit=False):
 	import qshot.lib.prettytable as pretty
 	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
-	for seqtasks_all in TASKS.values():
+	for q in sorted(TASKS.keys()):
+		seqtasks_all = TASKS[q]
 		wish = False
 		comp_statuses = []
 		for status, whatev in seqtasks_all.get('comp', {}).get('status'):
 			comp_statuses.append(status.code)
 		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
+		debug_shit = []
 
-		for step_code, stepdata in seqtasks_all.items():
+		for step_code in sorted(seqtasks_all.keys()):
+			if step_code == 'fx':
+				# should look up some central config
+				continue
+			stepdata = seqtasks_all[step_code]
 			# sort statuses within stepdata entry by status weight
 			all_shot_statuses.extend([st[0].code for st in stepdata['status']])
 			status_count, status_sorted, lowest_step = status_shit(stepdata)
-
+			debug_shit.append((lowest_step, stepdata['_seq'].code, step_code,
+			                   [st[0].code for st in stepdata['status']]))
 			due, start = start_due_shit(stepdata, status_count)
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
@@ -95,8 +102,8 @@ def do_the_shit(TASKS, commit=False):
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
-		set_sequence_status(seqtasks_all, all_shot_statuses)
-
+		seq = seqtasks_all.values()[0]['_seq']
+		seq.status = get_sequence_status(seq.projectname, seqtasks_all, all_shot_statuses)
 
 	print(table)
 
@@ -104,25 +111,32 @@ def do_the_shit(TASKS, commit=False):
 		Sequence.commit()
 
 
-def set_sequence_status(seqtasks_all, comp_statuses):
+def get_sequence_status(projectname, seqtasks_all, all_shot_statuses):
+	all_shot_statuses = list(set(all_shot_statuses))
 	seq = seqtasks_all.values()[0]['_seq']
-	if 'wish' in comp_statuses:
+
+	WORKING = ['ip','rev','tchk','tfix', 'rev', 'apr']
+	FINAL = ['fin','omt']
+	if projectname=='solan2':
+		WORKING = ['ip','rev','tchk','tfix', 'rev']
+		FINAL = ['apr','fin','omt']
+
+	if 'wish' in all_shot_statuses:
 		seq.status = 'wish'
-	elif len(set(comp_statuses))==1:
-		seq.status = comp_statuses[0]
-	elif all([x in ('wtg','rdy') for x in comp_statuses]):
+	elif len(set(all_shot_statuses))==1:
+		seq.status = all_shot_statuses[0]
+	elif all([x in ('wtg','rdy') for x in all_shot_statuses]):
 		seq.status = 'rdy'
-	elif all([x in ('apr','omt','fin') for x in comp_statuses]):
-		if 'apr' in comp_statuses:
+	elif all([x in FINAL for x in all_shot_statuses]):
+		if 'apr' in all_shot_statuses:
 			seq.status = 'apr'
 		else:
 			seq.status = 'fin'
-	elif any([x=='ip' for x in comp_statuses]):
+	elif any([x in WORKING for x in all_shot_statuses]):
 		seq.status = 'ip'
 	else:
 		seq.status = 'hld'
 	PIKK = seq.status
-	return seq.status
 
 
 def start_due_shit(step, status_count):
@@ -287,7 +301,7 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen', 'q019.0')
+	run('knutsen', 'q011.0')
 	#run('solan2')
 
 
