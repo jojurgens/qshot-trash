@@ -531,7 +531,7 @@ def get_status_color(status):
 		return c['ip']
 	elif status == 'hld':
 		return (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
-	elif status == 'fin':
+	elif status in ('wish','fin'):
 		c['color_fin']
 	elif status == ('apr'):
 		color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
