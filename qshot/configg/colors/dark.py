@@ -1,6 +1,6 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
 import socket
-NO_CHROME = socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
+NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
 from qshot.lib.dicts import sdict
 RED, GREEN, BLUE = (255,1,1), (1,255,1), (1,1,255)
 LIGHT_SLATE_GREY = (119, 136, 153)
