@@ -120,7 +120,7 @@ _DEFAULT_PROJECTS = {
 }
 
 
-extra_header_shit = False # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit

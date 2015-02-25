@@ -627,6 +627,9 @@ def on_saved_bug_report(mainwindow, note_id):
 ##	sys.exit(0)
 
 def restart_command(window, exit=True):
+	window.setCursor(Qt.BusyCursor)
+	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+	QtGui.QApplication.processEvents()
 	try:
 		qsettings = window.config_global.save()
 		if not exit:

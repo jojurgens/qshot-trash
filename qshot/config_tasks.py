@@ -540,8 +540,7 @@ def get_status_color(status, projectname=''):
 		color = (c['ip'], c['fin'])[show_apr_as_fin]
 		return color
 	else:
-		c = _scheme.look['colors']['text']
-		return c,c,c
+		return _scheme.look['colors']['text']
 
 
 if __name__=='__main__':
