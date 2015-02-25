@@ -113,13 +113,15 @@ class SideBar(sidebar.SideBar):
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
 ##			box.signal_change_task_status.connect(self._change_task_status)
 			box.signal_box_changed_2015.connect(self._change_task_status)
+
 		if code == 'seqlist':
-			box = Box_SeqList(self, self.page_type,
-			                  self._projectname,
-			                  height=250,
-			                  config_page=self.config_page,
-			                  _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
-			                  objectName = self._WIDGETNAMEX+'/seqlist')
+			import qshot.gui.pages.sidebar_seqlist as sb
+			box = sb.Box_SeqList(self, self.page_type,
+			                     self._projectname,
+			                     height=250,
+			                     config_page=self.config_page,
+			                     _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
+			                     objectName = self._WIDGETNAMEX+'/seqlist')
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -343,7 +345,7 @@ class SideBar(sidebar.SideBar):
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
 
-class Box_SeqList(sidebar.Box):
+class __Box_SeqList(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 	#signal_box2_is_dirty = QtCore.Signal(bool)
 	def __init__(self, *args, **kwargs):
@@ -368,12 +370,12 @@ class Box_SeqList(sidebar.Box):
 		self.mainLayout.addLayout(self.buttonLayout)
 
 		self.button_selectAll = self._makeButton('Select All', 60,
-		                               lambda *x: self.select_all(),
-		                               tip='Select all sequences in list')
+		                                         lambda *x: self.select_all(),
+		                                         tip='Select all sequences in list')
 
 		self.button_clear = self._makeButton('Clear', 35,
-		                           lambda *x: self.clear_selection(),
-		                           'Clear list selection')
+		                                     lambda *x: self.clear_selection(),
+		                                     'Clear list selection')
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
@@ -388,7 +390,7 @@ class Box_SeqList(sidebar.Box):
 
 	def _build_showWhatButton(self):
 		self.button_show = self._makeButton('Layout', 55, None,
-	                              'Set what statuses to show')
+		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		if self.config_page['projectname'] == 'solan2':
 			for st in ('Xsheet','Shoot','Clean','Vfx','Comp'):
@@ -397,7 +399,7 @@ class Box_SeqList(sidebar.Box):
 			qth.makeAction(menu, 'All')
 			menu.addSeparator()
 			for st in ('Layout','Block','Anim','Sim','Focus',
-		               'Light','Render', 'Vfx','Comp'):
+			           'Light','Render', 'Vfx','Comp'):
 				qth.makeAction(menu, st)
 		self.button_show.setMenu(menu)
 		#self.button_show.setIcon(qicons2.qshot.sg_task.QIcon)
