@@ -367,25 +367,63 @@ class Box_SeqList(sidebar.Box):
 		buttLay.setMargin(0)
 		self.mainLayout.addLayout(buttLay)
 
-		import qshot.gui.widgets as widgets
-		stylesheet = """QPushButton {color: grey;}
-		                QPushButton::hover {color: rgb(200,200,200);}"""
-		self.button_selectAll = widgets.FlatHoverButt('Select All', width=55)
-		self.button_selectAll.setStyleSheet(stylesheet)
-		self.button_selectAll.clicked.connect(lambda *x: self.select_all())
+		self.button_selectAll = self._makeButton('Select All', 60,
+		                               lambda *x: self.select_all(),
+		                               tip='Select all sequences in list')
 
-		self.button_clear = widgets.FlatHoverButt('Clear', width=45)
-		self.button_clear.setStyleSheet(stylesheet)
-		self.button_clear.clicked[bool].connect(lambda *x: self.clear_selection())
+		self.button_clear = self._makeButton('Clear', 45,
+		                           lambda *x: self.clear_selection(),
+		                           'Clear list selection')
+
+		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+
+
+		self._build_showWhatButton()
+		self._build_sortButton()
 
 		from qshot.qt.widgets.splitterWidget import SplitterWidget
 		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
 
-		buttLay.addWidget(self.button_selectAll)
-		buttLay.addWidget(self.button_clear)
-		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 		self.mainLayout.addWidget(self.button_resize)
 
+	def _build_sortButton(self):
+		self.button_sort = self._makeButton('Name', 45, None, 'Order list by name or status')
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Name')
+		qth.makeAction(menu, 'Status')
+		self.button_sort.setMenu(menu)
+
+	def _build_showWhatButton(self):
+		self.button_show = self._makeButton('All', 45, None,
+	                              'Set what statuses to show')
+		menu = QtGui.QMenu(self)
+		if self.config_page['projectname'] == 'solan2':
+			for st in ('Xsheet','Shoot','Clean','Vfx','Comp'):
+				qth.makeAction(menu, st)
+		else:
+			qth.makeAction(menu, 'All')
+			menu.addSeparator()
+			for st in ('Layout','Block','Anim','Sim','Focus',
+		               'Light','Render', 'Vfx','Comp'):
+				qth.makeAction(menu, st)
+		self.button_show.setMenu(menu)
+
+
+	def _makeButton(self, label, width, callback, tip=''):
+		import qshot.gui.widgets as widgets
+		stylesheet = """QPushButton {color: grey;}
+	                    QPushButton::hover {color: rgb(200,200,200);}"""
+		butt = widgets.FlatHoverButt(label, width=width)
+		butt.setStyleSheet(stylesheet)
+		if callback:
+			butt.clicked.connect(callback)
+		if tip:
+			butt.setToolTip(tip)
+			butt.setStatusTip(tip)
+		buttLay.addWidget(butt)
+		return butt
+
+	def __get_set(): pass
 
 	def set_value(self, seqs, blockSignals=True):
 		self.__debug('')
