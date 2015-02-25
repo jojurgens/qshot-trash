@@ -59,8 +59,12 @@ def do_the_shit(TASKS, commit=False):
 		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
 		debug_shit = []
+		seq = seqtasks_all.values()[0]['_seq']
+		projectname = seq.projectname
 
 		for step_code in sorted(seqtasks_all.keys()):
+			if projectname=='solan2': and step_code != 'shoot':
+				continue
 			if step_code in ('fx','editorial','xsheet'):
 				# should look up some central config
 				continue
@@ -102,8 +106,7 @@ def do_the_shit(TASKS, commit=False):
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
-		seq = seqtasks_all.values()[0]['_seq']
-		seq.status = get_sequence_status(all_shot_statuses, seq.projectname)
+		seq.status = get_sequence_status(all_shot_statuses, projectname)
 
 	print(table)
 
@@ -382,7 +385,7 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen', 'q085.0')
+	#run('knutsen', 'q085.0')
 	run('solan2')
 
 
