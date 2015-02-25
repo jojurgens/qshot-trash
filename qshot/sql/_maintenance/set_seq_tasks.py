@@ -165,23 +165,24 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 			result = 'paused'
 	return result
 
-if __name__=='__main__':
-	KABOOHM = {}
-	for expect, statuses in [
-	    ['fin',    ('omt','fin')],
-	    ['wish',   ('omt','fin','wish')],
-	    ['paused', ('rdy', 'omt','fin','wish')],
-	    ['hld',   ('rdy', 'hld')],
-	    ['hld',   ('fin', 'hld')],
-	    ['hld',   ('wish', 'hld')],
-	    ['rev',   ('rev', 'hld')],
-	    ['rev',   ('rev', 'rdy')],
-	    ['rev',   ('rev', 'ip')],
-	    ['rev',   ('rev', 'wish','ip')],
-	    ['ip',     ('ip', 'omt','fin','wish')],
-	    ['ip',     ('ip', 'omt','fin','wish')]]:
-		result = get_sequence_status(statuses)
-		KABOOHM[statuses] = [expect==result, expect, result]
+##if __name__=='__main__':
+##	KABOOHM = {}
+##	for expect, statuses in [
+##	    ['fin',    ('omt','fin')],
+##	    ['wish',   ('omt','fin','wish')],
+##	    ['paused', ('rdy', 'omt','fin','wish')],
+##	    ['hld',   ('rdy', 'hld')],
+##	    ['hld',   ('fin', 'hld')],
+##	    ['hld',   ('wish', 'hld')],
+##	    ['hld',   ('apr', 'hld')],
+##	    ['rev',   ('rev', 'hld')],
+##	    ['rev',   ('rev', 'rdy')],
+##	    ['rev',   ('rev', 'ip')],
+##	    ['rev',   ('rev', 'wish','ip')],
+##	    ['ip',     ('ip', 'omt','fin','wish')],
+##	    ['ip',     ('ip', 'omt','fin','wish')]]:
+##		result = get_sequence_status(statuses)
+##		KABOOHM[statuses] = [expect==result, expect, result]
 
 def start_due_shit(step, status_count):
 	# deadline is the FIRST deadline on any shot/step in seq
@@ -381,7 +382,7 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen')
+	run('knutsen', 'q085.0')
 	run('solan2')
 
 
