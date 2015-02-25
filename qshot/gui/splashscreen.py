@@ -63,7 +63,7 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 70, y + h -15,  65, 15,
-		                     Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
+		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			painter.end()
 
 		def hideEvent(self, event):

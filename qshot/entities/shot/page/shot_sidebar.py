@@ -363,19 +363,19 @@ class Box_SeqList(sidebar.Box):
 		self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(9,9,9,0) # ltrb
 
-		buttLay = QtGui.QHBoxLayout()
-		buttLay.setMargin(0)
-		self.mainLayout.addLayout(buttLay)
+		self.buttonLayout = QtGui.QHBoxLayout()
+		self.buttonLayout.setMargin(0)
+		self.mainLayout.addLayout(self.buttonLayout)
 
 		self.button_selectAll = self._makeButton('Select All', 60,
 		                               lambda *x: self.select_all(),
 		                               tip='Select all sequences in list')
 
-		self.button_clear = self._makeButton('Clear', 45,
+		self.button_clear = self._makeButton('Clear', 35,
 		                           lambda *x: self.clear_selection(),
 		                           'Clear list selection')
 
-		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
 
 		self._build_showWhatButton()
@@ -386,15 +386,8 @@ class Box_SeqList(sidebar.Box):
 
 		self.mainLayout.addWidget(self.button_resize)
 
-	def _build_sortButton(self):
-		self.button_sort = self._makeButton('Name', 45, None, 'Order list by name or status')
-		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, 'Name')
-		qth.makeAction(menu, 'Status')
-		self.button_sort.setMenu(menu)
-
 	def _build_showWhatButton(self):
-		self.button_show = self._makeButton('All', 45, None,
+		self.button_show = self._makeButton('Layout', 55, None,
 	                              'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		if self.config_page['projectname'] == 'solan2':
@@ -407,12 +400,21 @@ class Box_SeqList(sidebar.Box):
 		               'Light','Render', 'Vfx','Comp'):
 				qth.makeAction(menu, st)
 		self.button_show.setMenu(menu)
+		#self.button_show.setIcon(qicons2.qshot.sg_task.QIcon)
+
+	def _build_sortButton(self):
+		self.button_sort = self._makeButton('Status', 55, None, 'Order list by name or status')
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Name')
+		qth.makeAction(menu, 'Status')
+		self.button_sort.setMenu(menu)
+		#self.button_sort.setIcon(qicons2.actions.sort_az.QIcon)
 
 
 	def _makeButton(self, label, width, callback, tip=''):
 		import qshot.gui.widgets as widgets
-		stylesheet = """QPushButton {color: grey;}
-	                    QPushButton::hover {color: rgb(200,200,200);}"""
+		stylesheet = """QPushButton {color: rgb(180,180,180);}
+	                    QPushButton::hover {color: orange;}"""
 		butt = widgets.FlatHoverButt(label, width=width)
 		butt.setStyleSheet(stylesheet)
 		if callback:
@@ -420,7 +422,7 @@ class Box_SeqList(sidebar.Box):
 		if tip:
 			butt.setToolTip(tip)
 			butt.setStatusTip(tip)
-		buttLay.addWidget(butt)
+		self.buttonLayout.addWidget(butt)
 		return butt
 
 	def __get_set(): pass
