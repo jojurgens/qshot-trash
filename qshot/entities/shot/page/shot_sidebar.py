@@ -956,26 +956,12 @@ class SeqListWidget(sidebar.EntityListWidget):
 
 			color = cnf.get_status_color(status, self.config_page['projectname'])
 			item.setForeground(QtGui.QColor(*color))
-##			if c['show_text_color']:
-##				if c['show_wtg'] and status in ('wtg','rdy','omt'):
-##					#if self.show_text_color:
-##					item.setForeground(QtGui.QColor(180,180,180))
-##				elif c['show_ip'] and status == 'ip':
-##					item.setForeground(QtGui.QColor(*c['ip']))
-##				elif status == ('hld') and c['show_hld'] :
-##					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
-##					item.setForeground(QtGui.QColor(*color))
-##				elif status == ('fin') and c['show_fin'] :
-##					item.setForeground(QtGui.QColor(*c['fin']))
-##				elif status == ('apr'):
-##					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
-##					item.setForeground(QtGui.QColor(*color))
 
 			if c['show_status_icons'] and status:
-				if status=='hld':
-					item.setIcon(qicons2.qshot.paused.QIcon)
-				else:
-					item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
+				#if status=='hld':
+				#	item.setIcon(qicons2.qshot.paused.QIcon)
+				#else:
+				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
 
@@ -1421,8 +1407,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409},
+	sidebar._demo(SideBar, {'projectname': 'knutsen',
+	                        'project': {'code':'solan2','id':408},
 	                        'name':'solan2',
 	                        'page_type':'Shot'},
 	              )

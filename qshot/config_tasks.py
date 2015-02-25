@@ -24,6 +24,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.waiting_to_start
 		elif code=='ip':
 			self.icon = _qicons2.qshot.sg_ip
+		elif code=='hld':
+			self.icon = _qicons2.qshot.stop
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		elif code in ('shoot_done','denoised','resized'):

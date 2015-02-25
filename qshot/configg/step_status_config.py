@@ -264,7 +264,7 @@ STATUS_CODES_NAMES = [
     ('prw',  'Preview'),
     ('prw_apr', 'Preview Approved'),
     ('ip',   'In Progress'),
-    ('hld',  'On Hold'),
+    ('hld',  'Stopped'),
     ('view',  'View'),
     ('rev',  'To Approval'),
     ('apr',  'Approved'),
