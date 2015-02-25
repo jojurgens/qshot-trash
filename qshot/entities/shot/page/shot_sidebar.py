@@ -973,7 +973,7 @@ def setupView(parent):
 	return view
 
 
-class SeqListWidget(sidebar.EntityListWidget):
+class __SeqListWidget(object):
 	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
 	def __init__(self, *args, **kwargs):

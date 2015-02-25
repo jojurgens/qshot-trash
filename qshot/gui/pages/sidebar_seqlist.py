@@ -1,6 +1,98 @@
 from qshot.entities.shot.page.shot_sidebar import *
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.gui.widgets as widgets
+from qshot.qt.widgets.splitterWidget import SplitterWidget
+
+
+
+class EntityListWidget(QtGui.QListWidget):
+	entitylist_selectionChanged = QtCore.pyqtSignal(list)
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
+
+	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
+		self.__debug('')
+		super(EntityListWidget, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.config_page = config_page
+		CONFIG._set_tooltip(self, '0653 - EntityListWidget')
+
+		if height:
+			self.setMinimumSize(QtCore.QSize(0, height))
+			self.setMaximumSize(QtCore.QSize(6666, height))
+		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+
+		self.setMouseTracking(True)
+
+	def fill(self, items):
+		pass
+
+	def get_previously_selected(self):
+		self.__debug('')
+		# Remember EntityList selection hack @38k39x
+		cnf = self.config_page
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		previously_selected = qsettings.value('entitylist_selections', {})
+		key = (cnf['project']['id'], cnf['page_type'])
+		previously_selected = previously_selected.get(key)
+		if previously_selected is not None:
+			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
+			# that this page is shown
+			self._shit_has_been_selected_hack = True
+		return previously_selected
+
+	def selectedNames(self):
+		self.__debug('')
+		return map(unicode, self.selectedItems())
+
+	def selected_entities(self):
+		self.__debug('')
+		return [x.DATA for x in self.selectedItems()]
+
+	def selectionChanged(self, *x):
+		mouse_state = QtGui.QApplication.instance().mouseButtons()
+		if mouse_state==Qt.LeftButton:
+			# user is probably drag selecting, so shouldnt update nowm but deal w that later
+			print 'Qt.LeftButton', Qt.LeftButton
+
+		#self.setCurrentRow(self.selectedIndexes()[0].row())
+		super(EntityListWidget, self).selectionChanged(*x)
+		self.entitylist_selectionChanged.emit(self.selectedNames())
+
+	def clear_selection(self, blockSignals=False):
+		self.__debug('')
+		self.blockSignals(blockSignals)
+		self.setCurrentIndex(self.rootIndex())
+		self.blockSignals(False)
+		if not blockSignals:
+			self.entitylist_selectionChanged.emit([])
+
+	def mouseMoveEvent(self, event):
+		item_under_mouse = self.itemAt(event.pos())
+		if item_under_mouse:
+			self.setStatusTip(item_under_mouse.text())
+			self.setToolTip(item_under_mouse.text())
+		super(EntityListWidget, self).mouseMoveEvent(event)
+
+##	def mouseReleaseEvent(self, event):
+##		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
+##		of ``selectionChanged`` to avoid firing while the user is drag selecting
+##		multiple rows.'''
+##		self.__debug('emit entitylist_selectionChanged')
+##		super(EntityListWidget, self).mouseReleaseEvent(event)
+##		self.entitylist_selectionChanged.emit(self.selectedNames())
+
+	def wheelEvent(self, event):
+		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
+		# this sucks
+		verticalScrollBar = self.verticalScrollBar()
+		minimum = verticalScrollBar.minimum()
+		maximum = verticalScrollBar.maximum()
+		value = verticalScrollBar.value()
+
+		if value >= maximum and event.delta()==-120:
+			return
+
+		super(EntityListWidget, self).wheelEvent(event)
 
 
 class Box_SeqList(sidebar.Box):
@@ -37,14 +129,12 @@ class Box_SeqList(sidebar.Box):
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-
 		self._build_showWhatButton()
 		self._build_sortButton()
 
-		from qshot.qt.widgets.splitterWidget import SplitterWidget
 		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
-
 		self.mainLayout.addWidget(self.button_resize)
+
 
 	def _build_showWhatButton(self):
 		self.button_show = self._makeButton('Layout', 55, None,
@@ -114,8 +204,18 @@ class Box_SeqList(sidebar.Box):
 		return len(self.content.selectedItems())>0
 
 
+	def saveSettings(self):
+		"""Saves the selected status (in the bottom combo) and sorting.
+		Saving/restoring selected list items is handled by SeqListWidget."""
+		self
+	save_settings = saveSettings
 
-class SeqListWidget(sidebar.EntityListWidget):
+	def applySettings(self):
+		self
+
+
+
+class SeqListWidget(EntityListWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
 	def __init__(self, *args, **kwargs):
@@ -142,24 +242,11 @@ class SeqListWidget(sidebar.EntityListWidget):
 			item.setForeground(QtGui.QColor(*color))
 
 			if c['show_status_icons'] and status:
-				#if status=='hld':
-				#	item.setIcon(qicons2.qshot.paused.QIcon)
-				#else:
 				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
 
-			if self.config_page['projectname'] == 'solan2':
-				# TEMP HACK FOR HUGO 2014-08-18
-				old_name = ' (%s)' % seq['old_name']
-				old_name = ''
-				if seq['title']:
-					self.item(i).setText('%s%s - %s'\
-					                     % (seq['code'], old_name, seq['title']))
-				else:
-					self.item(i).setText('%s (%s)' % (seq['code'], seq['old_name']))
-
-			elif seq['title']:
+			if seq['title']:
 				self.item(i).setText('%s - %s' % (seq['code'], seq['title']))
 			else:
 				self.item(i).setText(seq['code'])

@@ -359,7 +359,7 @@ class Box_TaskFilters(Box):
 		self.content.saveSettings()
 
 
-class EntityListWidget(QtGui.QListWidget):
+class __EntityListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
 
