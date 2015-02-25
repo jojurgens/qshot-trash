@@ -118,7 +118,8 @@ class SideBar(sidebar.SideBar):
 			                  self._projectname,
 			                  height=250,
 			                  config_page=self.config_page,
-			                  _WIDGETNAMEX = self._WIDGETNAMEX)
+			                  _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
+			                  objectName = self._WIDGETNAMEX+'/seqlist')
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -126,7 +127,9 @@ class SideBar(sidebar.SideBar):
 		elif code == 'sm_vfx':
 			box = Box_SolanVfx(self, self.page_type, self._projectname)
 		elif code=='tasks':
-			box = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+			box = sidebar.Box_TaskFilters(self, self.page_type,
+			                              self._projectname,
+			                              objectName = self._WIDGETNAMEX+'/tasks')
 
 		self.boxes[code] = box
 		acc = self.accordions[code] = \
@@ -345,7 +348,6 @@ class Box_SeqList(sidebar.Box):
 	#signal_box2_is_dirty = QtCore.Signal(bool)
 	def __init__(self, *args, **kwargs):
 		super(Box_SeqList, self).__init__(*args, **kwargs)
-
 
 	def build(self):
 		self.__debug('')

@@ -247,8 +247,11 @@ class SideBar(stateful.StatefulScrollArea):
 ##			quickf.apply_settings()
 
 		for box in self.boxes.values():
-			if hasattr(box, 'apply_settings'):
+			if hasattr(box, 'applySettings'):
+				box.applySettings()
+			elif hasattr(box, 'apply_settings'):
 				box.apply_settings()
+
 		self.set_accordion_clearButton()
 
 
@@ -295,6 +298,8 @@ class Box(QtGui.QFrame):
 	def __init__(self, parent=None, entity_type='', projectname='', what='',
 	             config_page=None, objectName='', **kwargs):
 		super(Box, self).__init__(parent)
+		if 'objectname' in kwargs:
+			raise ArithmeticError('Argument should be objectName, not objectname')
 		self.DICT = self.__dict__
 		self._WIDGETNAMEX = objectName
 		self.setObjectName(objectName)
@@ -317,15 +322,26 @@ class Box(QtGui.QFrame):
 	def onChanged(self, *x):
 		self.signal_box_changed_2015.emit()
 
+	def getSettings(self): # new qt naming
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self.objectName(), {})
+
 ##	def onChanged_LIST(self):
 ##		self.signal_box_changed_2015_LIST.emit()
 
 
 class Box_TaskFilters(Box):
+	def __init__(self, *args, **kwargs):
+		super(Box_TaskFilters, self).__init__(*args, **kwargs)
+
 	def build(self):
 		super(Box_TaskFilters, self).build()
-		self.content = taskfilters.TaskFilters(self, self._entity_type, None,
-		                                       self._projectname)
+		self.content = \
+		    taskfilters.TaskFilters(self,
+		                            entity_type = self._entity_type,
+		                            steps = None,
+		                            projectname = self._projectname,
+		                            objectName = self.objectName()+'/taskfilters')
 		self.mainLayout.addWidget(self.content)
 		self.content.taskfilters_changed.connect(
 		    lambda *x: self.signal_box_changed_2015.emit(*x))
@@ -338,6 +354,9 @@ class Box_TaskFilters(Box):
 
 	def clear_selection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
+
+	def save_settings(self):
+		self.content.saveSettings()
 
 
 class EntityListWidget(QtGui.QListWidget):
