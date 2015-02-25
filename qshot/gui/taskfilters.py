@@ -260,11 +260,12 @@ class TaskFilters(QtGui.QWidget):
 			self.matchOptions.setClauseOperator(settings['clause_operator'])
 		if 'group_operator' in settings:
 			self.matchOptions.setGroupOperator(settings['group_operator'])
-		for clause in settings['clauses']:
-			widget = self.rows[clause['step']]
-			widget.setValues(status=clause['status'],
-			                 artist=clause['user'],
-			                 operator=clause['operator'])
+		if 'clauses' in settings:
+			for clause in settings['clauses']:
+				widget = self.rows[clause['step']]
+				widget.setValues(status=clause['status'],
+					             artist=clause['user'],
+					             operator=clause['operator'])
 
 
 

@@ -153,6 +153,7 @@ if __name__=='__main__':
 	x = '1';    print x.rjust(16), expand_shotname(x)
 	x = '001';    print x.rjust(16), expand_shotname(x)
 	x = 'q1';    print x.rjust(16), expand_shotname(x)
+	x = 'q01';    print x.rjust(16), expand_shotname(x)
 	x = 'q001';    print x.rjust(16), expand_shotname(x)
 	x = '1_2';    print x.rjust(16), expand_shotname(x)
 	x = 'q1_s2';  print x.rjust(16), expand_shotname(x)

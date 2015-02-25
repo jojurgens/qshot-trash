@@ -106,6 +106,30 @@ FISK FJERT KUK
 <h3>Copy commands</h3>
 <p><img src="images/menu_copy.PNG" width="280" height="238"></p>
 <p>Added a menu with Copy commands. When you use any of these, Qshot puts the relevant data into the Windows clipboard, so that you can paste it into any other application. When you use the Copy Columns commands, the result can be pasted straight into Excel.</p>
+<p>Improved Shot Search</p>
+<p>Qshot tries to help ytou when searching for shots and sequences in the search box. There are now several ways of typing seq/shot numbers that will be expanded to the correctly formatted shot name. For example, typing 1 2 (with spaces) will make Qshot search for q001.0_s002.0. A few more examples:</p>
+<table width="20%" border="0" 
+	style="font-size:80%; font-family:'Courier New', Courier, monospace; text-align:left">
+  <tr>
+    <th width="34%" scope="row">1</th>
+    <td width="66%">- q001.0</td>
+  </tr>
+  <tr>
+    <th scope="row">1.5</th>
+    <td> - q001.0_s001.0</td>
+  </tr>
+  <tr>
+    <th scope="row">2.5 1</th>
+    <td>- q002.5_s001.0</td>
+  </tr>
+  <tr>
+    <th scope="row">q1_s2</th>
+    <td>- q001.0_s002.0</td>
+  </tr>
+
+</table>
+<p>You can also use Dragonframe folder names, so <em>q001-0_s001-0.dgn</em> is converted to <em>q001.0_s001.0</em> automatically when searching.</p>
+<p>&nbsp;</p>
 <h3>Restore filters</h3>
 <p>Saving filter settings in the  sidebars has been improved. When restarting Qshot, the previous search settings are restored to <em>almost</em> all filter boxes on most pages.
 <h3>Report bugs</h3>

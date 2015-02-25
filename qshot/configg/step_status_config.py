@@ -110,7 +110,7 @@ CONFIG = _(
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'rdy', 'ip', 'apr', 'wish', 'fin','hld','paused','omt']
+             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',

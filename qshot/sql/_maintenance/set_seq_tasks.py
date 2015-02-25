@@ -67,7 +67,7 @@ def do_the_shit(TASKS, commit=False):
 			stepdata = seqtasks_all[step_code]
 			# sort statuses within stepdata entry by status weight
 			all_shot_statuses.extend([st[0].code for st in stepdata['status']])
-			status_count, status_sorted, lowest_step = status_shit(stepdata)
+			status_count, status_sorted, lowest_step = get_seqtask_data(stepdata)
 			debug_shit.append((lowest_step, stepdata['_seq'].code, step_code,
 			                   [st[0].code for st in stepdata['status']]))
 			due, start = start_due_shit(stepdata, status_count)
@@ -103,7 +103,7 @@ def do_the_shit(TASKS, commit=False):
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
 		seq = seqtasks_all.values()[0]['_seq']
-		seq.status = get_sequence_status(seq.projectname, seqtasks_all, all_shot_statuses)
+		seq.status = get_sequence_status(all_shot_statuses, seq.projectname)
 
 	print(table)
 
@@ -111,41 +111,77 @@ def do_the_shit(TASKS, commit=False):
 		Sequence.commit()
 
 
-def get_sequence_status(projectname, seqtasks_all, all_shot_statuses):
+
+WAITING = ['wtg','rdy','omt']
+WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
+FINAL = ['fin','omt']
+NOT_FINAL = WAITING + WORKING + ['rev']
+
+
+def ALL(require, statuses):
+	return all([x in require for x in statuses])
+def ANY(require, statuses):
+	return any([x in require for x in statuses])
+
+def get_sequence_status(all_shot_statuses, projectname=''):
 	all_shot_statuses = list(set(all_shot_statuses))
-	seq = seqtasks_all.values()[0]['_seq']
-
-	WAITING = ['wtg','rdy','omt']
-	WORKING = ['ip','rev','tchk','tfix', 'rev', 'apr', 'omt']
-	FINAL = ['fin','omt']
+	#seq = seqtasks_all.values()[0]['_seq']
+	_WAITING, _WORKING, _FINAL,_NOT_FINAL = WAITING, WORKING, FINAL, NOT_FINAL
 	if projectname=='solan2':
-		WORKING = ['ip','rev','tchk','tfix', 'rev', 'omt']
-		FINAL = ['apr','fin','omt']
+		_WORKING = ['ip', 'rev','tchk','tfix', 'rev']
+		_FINAL = ['apr','fin','omt']
+		_NOT_FINAL = _WORKING + _FINAL + ['rev']
+	WISHLIST = _FINAL + ['wish']
 
-	if 'wish' in all_shot_statuses:
-		seq.status = 'wish'
-	elif len(set(all_shot_statuses))==1:
-		seq.status = all_shot_statuses[0]
-	elif all([x in WAITING for x in all_shot_statuses]):
+	if ALL(_FINAL, all_shot_statuses):#([x in _FINAL for x in all_shot_statuses]):
+		result = 'fin'
+
+	elif ALL(WISHLIST, all_shot_statuses):#all([x in WISHLIST for x in all_shot_statuses]):
+		result = 'wish'
+
+	elif ALL(_WAITING, all_shot_statuses):#all([x in _WAITING for x in all_shot_statuses]):
 		if 'rdy' in all_shot_statuses:
-			seq.status = 'rdy'
+			result = 'rdy'
 		elif 'wtg' in all_shot_statuses:
-			seq.status = 'wtg'
+			result = 'wtg'
 		else:
-			seq.status = 'omt'
-	elif all([x in FINAL for x in all_shot_statuses]):
+			result = 'omt'
+
+	elif ANY(['rev'], all_shot_statuses):
+		result = 'rev'
+
+	elif ANY(_WORKING, all_shot_statuses):#([x in _WORKING for x in all_shot_statuses]):
+		result = 'ip'
+
+	elif ALL(_FINAL, all_shot_statuses):#all([x in _FINAL for x in all_shot_statuses]):
 		if 'apr' in all_shot_statuses:
-			seq.status = 'apr'
+			result = 'apr'
 		else:
-			seq.status = 'fin'
-	elif any([x in WORKING for x in all_shot_statuses]):
-		seq.status = 'ip'
+			result = 'fin'
 	else:
-		seq.status = 'paused'
-	_x = seq.status
-	return seq.status
+		if 'hld' in all_shot_statuses:
+			result = 'hld'
+		else:
+			result = 'paused'
+	return result
 
-
+if __name__=='__main__':
+	KABOOHM = {}
+	for expect, statuses in [
+	    ['fin',    ('omt','fin')],
+	    ['wish',   ('omt','fin','wish')],
+	    ['paused', ('rdy', 'omt','fin','wish')],
+	    ['hld',   ('rdy', 'hld')],
+	    ['hld',   ('fin', 'hld')],
+	    ['hld',   ('wish', 'hld')],
+	    ['rev',   ('rev', 'hld')],
+	    ['rev',   ('rev', 'rdy')],
+	    ['rev',   ('rev', 'ip')],
+	    ['rev',   ('rev', 'wish','ip')],
+	    ['ip',     ('ip', 'omt','fin','wish')],
+	    ['ip',     ('ip', 'omt','fin','wish')]]:
+		result = get_sequence_status(statuses)
+		KABOOHM[statuses] = [expect==result, expect, result]
 
 def start_due_shit(step, status_count):
 	# deadline is the FIRST deadline on any shot/step in seq
@@ -172,12 +208,46 @@ def start_due_shit(step, status_count):
 	return due, start
 
 
-def status_shit(step):
-	#	count the number of statuses for given step on sequence
+##def check_status(statuses, status_is, status_is_not):
+####	if isinstance(what, basestring):
+####		what = [what]
+####	if statuses == what:
+####		return what
+####	if status_is and status_is_not:
+####		if all([x in status_is for x in statuses])\
+####			and all([x not in status_is_not for x in statuses])
+####		return True
+##	if status_is\
+##	     and all([x in status_is for x in statuses]):
+##		return True
+##	else:
+##		return all([x not in status_is_not for x in statuses])
+
+##def status_is(values, statuses, check_against):
+##	if isinstance(values, basestring):
+##		values = [values]
+##	return all([x in check_against for x in values)
+
+
+##	elif what in statuses \
+##	   and all([x not in is_not for x in statuses]):
+##		return what
+##		return 'hld'
+##		#and all([x in ['fin','omt','wish','hld','hld','hld'] for x in all_statuses]):
+##		# If all shots are Final or Omited, use Final
+##		if 'hld' in statuses:
+##			lowest_step = 'hld'
+##		elif 'wish' in statuses:
+##			lowest_step = 'wish'
+##		else:
+##			lowest_step = 'fin'
+
+def get_seqtask_data(stepdata):
+	#	count the number of statuses for given stepdata on sequence
 	# {STEP: [ocurrence_count, frame_count]}
 	# {{'entity_type': 'Status', 'code'='wtg', 'id': 0}: [6, 201L]}
 	status_count = {}
-	for status, frames in step['status']:
+	for status, frames in stepdata['status']:
 		status_count.setdefault(status, [0,0])
 		status_count[status][0] += 1 # count
 		status_count[status][1] += frames # total framecount per status
@@ -191,9 +261,9 @@ def status_shit(step):
 	# calculate percentage of frames for each status
 	frames = None
 	for st in status_sorted:
-		if step['_seq'].cut_duration:
+		if stepdata['_seq'].cut_duration:
 			frames = float(st[2])
-			st.append((frames / step['_seq'].cut_duration) * 100)
+			st.append((frames / stepdata['_seq'].cut_duration) * 100)
 		else:
 			st.append('?')
 	del(frames)
@@ -207,12 +277,12 @@ def status_shit(step):
 ##		elif lowest_step=='rdy' and len(status_sorted)>1:
 ##			lowest_step = status_sorted[2][0]
 
-	# The LOWEST status on any shot/step decides what the seq/step status is
+	# The LOWEST status on any shot/stepdata decides what the seq/stepdata status is
 	# Note: This assumes that all tasks have status set. If some tasks don't
 	# have status, this may result in the sequence task being set to Not Ready
 	lowest_step = ''
 	all_statuses = sorted(set([st[0] for st in status_sorted]))
-	if all_statuses == ['fin','omt','wish']:
+	if all_statuses in (['wish'],['omt','wish'],['fin','omt','wish']):
 		# If all shots are Final or Omited, use Final
 		lowest_step = 'wish'
 	elif all_statuses == ['fin','omt']:
@@ -230,7 +300,7 @@ def status_shit(step):
 		# All statuses are Final
 		lowest_step = 'fin'
 	else:
-		# Statuses: All statuses on tasks with given step on shots in sequence.
+		# Statuses: All statuses on tasks with given stepdata on shots in sequence.
 		# this excludes Omit and Final; we only set those if ALL tasks have that
 		statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
 		if len(statuses)==1:
@@ -238,7 +308,7 @@ def status_shit(step):
 			lowest_step = statuses[0]
 		elif 'rev' in statuses:
 			# Whenever any shot in sequence is awaiting approval,
-			# the entire seq/step counts as To Approval
+			# the entire seq/stepdata counts as To Approval
 			lowest_step = 'rev'
 		elif statuses == ['tchk','tfix']:
 			lowest_step = 'tfix'
@@ -260,7 +330,6 @@ def status_shit(step):
 	##			if not lowest_step:
 	##				lowest_step = status_sorted[0][0]
 	return status_count, status_sorted, lowest_step
-
 
 def _get_usernames(stepdata):
 	usernames = []
