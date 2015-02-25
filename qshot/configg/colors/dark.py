@@ -171,9 +171,12 @@ look = sdict(**{
 
         'task_status': dict(
             wtg  = (180,180,180),
-            ip   = (194,235,197),
-            #color_hld  = (189,209,190),
-            hld  = (231,226,181),
+            #ip   = (194,235,197), #beta2
+            #ip   = (143,246,132), # strong
+            ip   = (180,237,174),
+            #hld  = (231,226,181), beta2
+            #hld  = (255,247,125),
+            hld  = (253,247,145),
             fin  = (185,209,243),
             show_text_color = True,
             show_wtg  = True,
