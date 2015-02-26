@@ -1,6 +1,6 @@
 import datetime as dt
 import qshot.api.shot as api_shot
-from qshot.config_tasks import STATUSES
+from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity
 
 """
@@ -63,7 +63,7 @@ def do_the_shit(TASKS, commit=False):
 		projectname = seq.projectname
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if projectname=='solan2': and step_code != 'shoot':
+			if projectname=='solan2' and step_code != 'shoot':
 				continue
 			if step_code in ('fx','editorial','xsheet'):
 				# should look up some central config
@@ -113,12 +113,6 @@ def do_the_shit(TASKS, commit=False):
 	if commit:
 		Sequence.commit()
 
-
-
-WAITING = ['wtg','rdy','omt']
-WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
-FINAL = ['fin','omt']
-NOT_FINAL = WAITING + WORKING + ['rev']
 
 
 def ALL(require, statuses):
@@ -385,7 +379,7 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	#run('knutsen', 'q085.0')
+	run('knutsen')
 	run('solan2')
 
 
