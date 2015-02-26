@@ -5,99 +5,9 @@ from qshot.qt.widgets.splitterWidget import SplitterWidget
 
 
 
-class EntityListWidget(QtGui.QListWidget):
-	entitylist_selectionChanged = QtCore.pyqtSignal(list)
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
-
-	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
-		self.__debug('')
-		super(EntityListWidget, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.config_page = config_page
-		CONFIG._set_tooltip(self, '0653 - EntityListWidget')
-
-		if height:
-			self.setMinimumSize(QtCore.QSize(0, height))
-			self.setMaximumSize(QtCore.QSize(6666, height))
-		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
-
-		self.setMouseTracking(True)
-
-	def fill(self, items):
-		pass
-
-	def get_previously_selected(self):
-		self.__debug('')
-		# Remember EntityList selection hack @38k39x
-		cnf = self.config_page
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		previously_selected = qsettings.value('entitylist_selections', {})
-		key = (cnf['project']['id'], cnf['page_type'])
-		previously_selected = previously_selected.get(key)
-		if previously_selected is not None:
-			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
-			# that this page is shown
-			self._shit_has_been_selected_hack = True
-		return previously_selected
-
-	def selectedNames(self):
-		self.__debug('')
-		return map(unicode, self.selectedItems())
-
-	def selected_entities(self):
-		self.__debug('')
-		return [x.DATA for x in self.selectedItems()]
-
-	def selectionChanged(self, *x):
-		mouse_state = QtGui.QApplication.instance().mouseButtons()
-		if mouse_state==Qt.LeftButton:
-			# user is probably drag selecting, so shouldnt update nowm but deal w that later
-			print 'Qt.LeftButton', Qt.LeftButton
-
-		#self.setCurrentRow(self.selectedIndexes()[0].row())
-		super(EntityListWidget, self).selectionChanged(*x)
-		self.entitylist_selectionChanged.emit(self.selectedNames())
-
-	def clear_selection(self, blockSignals=False):
-		self.__debug('')
-		self.blockSignals(blockSignals)
-		self.setCurrentIndex(self.rootIndex())
-		self.blockSignals(False)
-		if not blockSignals:
-			self.entitylist_selectionChanged.emit([])
-
-	def mouseMoveEvent(self, event):
-		item_under_mouse = self.itemAt(event.pos())
-		if item_under_mouse:
-			self.setStatusTip(item_under_mouse.text())
-			self.setToolTip(item_under_mouse.text())
-		super(EntityListWidget, self).mouseMoveEvent(event)
-
-##	def mouseReleaseEvent(self, event):
-##		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-##		of ``selectionChanged`` to avoid firing while the user is drag selecting
-##		multiple rows.'''
-##		self.__debug('emit entitylist_selectionChanged')
-##		super(EntityListWidget, self).mouseReleaseEvent(event)
-##		self.entitylist_selectionChanged.emit(self.selectedNames())
-
-	def wheelEvent(self, event):
-		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
-		# this sucks
-		verticalScrollBar = self.verticalScrollBar()
-		minimum = verticalScrollBar.minimum()
-		maximum = verticalScrollBar.maximum()
-		value = verticalScrollBar.value()
-
-		if value >= maximum and event.delta()==-120:
-			return
-
-		super(EntityListWidget, self).wheelEvent(event)
-
-
 class Box_SeqList(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
-	#signal_box2_is_dirty = QtCore.Signal(bool)
+
 	def __init__(self, *args, **kwargs):
 		super(Box_SeqList, self).__init__(*args, **kwargs)
 
@@ -110,7 +20,7 @@ class Box_SeqList(sidebar.Box):
 			self.content = SeqListWidget(self, self._projectname,
 			                             config_page=self.config_page, **self._kwargs)
 			self.content.entitylist_selectionChanged.connect(self.onChanged)
-##		self.content.signal_box2_is_dirty.connect(lambda x: self.signal_box2_is_dirty.emit(x))
+
 		self.mainLayout.addWidget(self.content)
 		self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(9,9,9,0) # ltrb
@@ -144,11 +54,12 @@ class Box_SeqList(sidebar.Box):
 			for st in ('Xsheet','Shoot','Clean','Vfx','Comp'):
 				qth.makeAction(menu, st)
 		else:
-			qth.makeAction(menu, 'All')
+			qth.makeAction(menu, 'All', lambda *x: self.load(what='All'))
 			menu.addSeparator()
 			for st in ('Layout','Block','Anim','Sim','Focus',
 			           'Light','Render', 'Vfx','Comp'):
-				qth.makeAction(menu, st)
+				qth.makeAction(menu, st,
+				               lambda x, status=st: self.load(status))
 		self.button_show.setMenu(menu)
 		#self.button_show.setIcon(qicons2.qshot.sg_task.QIcon)
 
@@ -173,6 +84,11 @@ class Box_SeqList(sidebar.Box):
 			butt.setStatusTip(tip)
 		self.buttonLayout.addWidget(butt)
 		return butt
+
+	# --------------------------------------------------------------------------
+
+	def load(self, what):
+		print 'SEQLIST LOAD',what
 
 	def __get_set(): pass
 
@@ -215,23 +131,93 @@ class Box_SeqList(sidebar.Box):
 
 
 
-class SeqListWidget(EntityListWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
+class SeqListWidget(QtGui.QListWidget):
+	entitylist_selectionChanged = QtCore.pyqtSignal(list)
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
 		self.__debug('')
-		super(SeqListWidget, self).__init__(*args, **kwargs)
+		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
+		self.config_page = config_page
+		CONFIG._set_tooltip(self, '0653 - SeqListWidget')
+
+		if height:
+			self.setMinimumSize(QtCore.QSize(0, height))
+			self.setMaximumSize(QtCore.QSize(6666, height))
+		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+
+		self.setMouseTracking(True)
+		self.load()
+
+	def fill(self, items):
+		pass
+
+	def get_previously_selected(self):
+		self.__debug('')
+		# Remember EntityList selection hack @38k39x
+		cnf = self.config_page
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		previously_selected = qsettings.value('entitylist_selections', {})
+		key = (cnf['project']['id'], cnf['page_type'])
+		previously_selected = previously_selected.get(key)
+		if previously_selected is not None:
+			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
+			# that this page is shown
+			self._shit_has_been_selected_hack = True
+		return previously_selected
+
+	def selectedNames(self):
+		self.__debug('')
+		return map(unicode, self.selectedItems())
+
+	def selected_entities(self):
+		self.__debug('')
+		return [x.DATA for x in self.selectedItems()]
+
+	def selectionChanged(self, *x):
+		mouse_state = QtGui.QApplication.instance().mouseButtons()
+		if mouse_state==Qt.LeftButton:
+			# user is probably drag selecting, so shouldnt update nowm but deal w that later
+			print 'Qt.LeftButton', Qt.LeftButton
+
+		#self.setCurrentRow(self.selectedIndexes()[0].row())
+		super(SeqListWidget, self).selectionChanged(*x)
+		self.entitylist_selectionChanged.emit(self.selectedNames())
+
+	def clear_selection(self, blockSignals=False):
+		self.__debug('')
+		self.blockSignals(blockSignals)
+		self.setCurrentIndex(self.rootIndex())
+		self.blockSignals(False)
+		if not blockSignals:
+			self.entitylist_selectionChanged.emit([])
+
 
 	def fill(self, sequences):
+		print 'SeqList.fill() has been deprecated'
+		self.load(sequences)
+
+	def _getSequences(self, status, sort):
+		import qshot.reader2 as qr
+		status = status.lower()
+		seqs = qr.get_seqnames(self.config_page['projectname'],
+		                       status=True,
+		                       title=True,
+		                       task_status = status,
+		                       caller='SeqListWidget.fetch')
+		return seqs
+
+
+	def load(self, sequences=None, status='all', sort='name'):
 		import qshot.config_tasks as cnf
 		c = cnf.status_colors
+		sequences = sequences or self._getSequences(status, sort)
 
 		self.__debug('')
 		self.clear()
-		self.sequences =  sequences
 		self.items = []
 		for i, seq in enumerate(sequences):
 			item = QtGui.QListWidgetItem(self)
@@ -252,9 +238,10 @@ class SeqListWidget(EntityListWidget):
 				self.item(i).setText(seq['code'])
 
 		# remember EntityList selection hack 38k39x
-		select = self.get_previously_selected()
-		if select:
-			self.select_items([x['code'] for x in select])
+		slected = self.get_previously_selected()
+		if slected:
+			self.select_items([x['code'] for x in slected])
+
 
 	def select_items(self, seqnames, blockSignals=True):
 		self.__debug('')
@@ -296,6 +283,32 @@ class SeqListWidget(EntityListWidget):
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		menu.exec_(event.globalPos())
 
+	def wheelEvent(self, event):
+		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
+		# this sucks
+		verticalScrollBar = self.verticalScrollBar()
+		minimum = verticalScrollBar.minimum()
+		maximum = verticalScrollBar.maximum()
+		value = verticalScrollBar.value()
+
+		if value >= maximum and event.delta()==-120:
+			return
+		super(SeqListWidget, self).wheelEvent(event)
+
+##	def mouseMoveEvent(self, event):
+##		item_under_mouse = self.itemAt(event.pos())
+##		if item_under_mouse:
+##			self.setStatusTip(item_under_mouse.text())
+##			self.setToolTip(item_under_mouse.text())
+##		super(SeqListWidget, self).mouseMoveEvent(event)
+
+##	def mouseReleaseEvent(self, event):
+##		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
+##		of ``selectionChanged`` to avoid firing while the user is drag selecting
+##		multiple rows.'''
+##		self.__debug('emit entitylist_selectionChanged')
+##		super(SeqListWidget, self).mouseReleaseEvent(event)
+##		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 class LinkLabel(QtGui.QLabel):
 	linkColor = 'rgb(200,200,200)'

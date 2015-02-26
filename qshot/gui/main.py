@@ -1195,13 +1195,13 @@ class Config(DictMixin):
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
-			import qshot.gui.pages.sidebar as sb
+			import qshot.gui.pages.sidebar_seqlist as sb
 			entitylists = []
 			widgets = []
 			def recurse_children(widget):
 				if hasattr(widget, 'save_settings'):
 					widgets.append(widget)
-				if isinstance(widget, sb.EntityListWidget):
+				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
 				try:
 					for c in widget.children():

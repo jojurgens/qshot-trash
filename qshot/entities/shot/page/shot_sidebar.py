@@ -116,7 +116,7 @@ class SideBar(sidebar.SideBar):
 
 		if code == 'seqlist':
 			import qshot.gui.pages.sidebar_seqlist as sb
-			box = sb.Box_SeqList(self, self.page_type,
+			box = sb.Box_SeqList(self,
 			                     self._projectname,
 			                     height=250,
 			                     config_page=self.config_page,
