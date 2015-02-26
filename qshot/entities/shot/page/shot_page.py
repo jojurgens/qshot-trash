@@ -93,21 +93,24 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
 
 
-	def _initial_load(self):
-		self.__debug('')
-		box = self.sidebar.boxes['seqlist']
-		seqs = box.get_sequences()
-
-		# @29393: This doesnt work with restoring previous filters if SeqList was
-		# NOT selected last time and other filters were active.
-		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
-			if len(seqs) < 15:
-				box.select_all(blockSignals=True)
-				self.load(_caller='_auto_load')
-			elif seqs:
-				if not hasattr(box.content, '_shit_has_been_selected_hack'):
-					box.content.select_items([seqs[0]['code']])
-				self.load(_caller='_auto_load')
+##	def _initial_load(self):
+##		self.__debug('')
+##		box = self.sidebar.boxes['seqlist']
+##		seqs = box.get_sequences()
+##
+##		# @29393: This doesnt work with restoring previous filters if SeqList was
+##		# NOT selected last time and other filters were active.
+##		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
+##			if len(seqs) < 15:
+##				box.select_all(blockSignals=True)
+##				self.load(_caller='_auto_load')
+##			elif seqs:
+##				# this messes up in Take
+##				if self.page_type == 'Take':
+##					self
+##				if not hasattr(box.content, '_shit_has_been_selected_hack'):
+##					box.content.select_items([seqs[0]['code']])
+##				self.load(_caller='_auto_load')
 
 	#---------------------------------------------------------------------------
 
