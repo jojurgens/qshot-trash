@@ -162,9 +162,9 @@ if 1:
 
 
 
-def get_seqnames(projectname, title=False, status=False, caller=''):
+def get_seqnames(projectname, title=False, status=False, task_status='', caller=''):
 	# onl used by EntityPage.get_sequences()
-	Q = m.Sequence
+	Q, T = m.Sequence, m.Task
 	fields = [Q.id, Q.code]
 	if title:
 		fields.append(Q.title)
@@ -172,7 +172,13 @@ def get_seqnames(projectname, title=False, status=False, caller=''):
 		fields.append(Q.status)
 	if projectname=='solan2':
 		fields.append(Q.old_name)
-	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
+
+	seqs = Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
+
+	if task_status:
+		tasks = T.find_columns([T.sequence_id, T.status],
+		                       [T.projectname==projectname,
+		                        T.sequence_id != None])
 
 
 

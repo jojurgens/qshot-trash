@@ -1009,6 +1009,7 @@ class EntityPage(object):
 		'''Returns list of sequence names for current project.
 		Used by Shot, Task, Version pages.
 		Fills the sidebar seqlist'''
+		return
 		# Note: we end up here in a rather roundabout weay. Check the trace
 		if not projectname:
 			self.__debug('get_sequences > no projectname')

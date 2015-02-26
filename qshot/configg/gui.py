@@ -7,6 +7,7 @@ class DatabaseError(BaseException):
 
 
 CUSTOM_STYLESHEETS = True
+SCHEME = 'dark'
 
 print_calls = {
     'startup': False,
@@ -88,7 +89,6 @@ permissions = sdict(
 thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
-SCHEME = 'dark'
 
 if SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *
