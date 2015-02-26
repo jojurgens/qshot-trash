@@ -303,6 +303,8 @@ class Box(QtGui.QFrame):
 		self.DICT = self.__dict__
 		self._WIDGETNAMEX = objectName
 		self.setObjectName(objectName)
+		self.settingsId = 'widgets///'+objectName
+		#self.settings = self.getSettings()
 
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
@@ -322,9 +324,15 @@ class Box(QtGui.QFrame):
 	def onChanged(self, *x):
 		self.signal_box_changed_2015.emit()
 
-	def getSettings(self): # new qt naming
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self.objectName(), {})
+	def qsettings(self, values=False):
+		return QtCore.QSettings(*qshot.__id__)
+
+	def Xsettings(self): # new qt naming
+		return self.qsettings().value(self.settingsId, {})
+
+	def saveSettings(self, values):
+		if values:
+			self.qsettings().setValue(self.settingsId, values)
 
 ##	def onChanged_LIST(self):
 ##		self.signal_box_changed_2015_LIST.emit()
@@ -826,7 +834,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 			if config_page['page_type'] == 'Shot':
-				self.sidebar.boxes['seqlist'].content.fill(SEQS)
+				self.sidebar.boxes['seqlist'].content.load(SEQS)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)

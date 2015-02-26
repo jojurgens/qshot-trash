@@ -15,12 +15,15 @@ class Box_SeqList(sidebar.Box):
 	def build(self):
 		self.__debug('')
 		super(Box_SeqList, self).build()
+		settings = self.Xsettings()
 		if NEW_THANHG:
 			self.content = setupView(self)
 		else:
 			self.content = SeqListWidget(self, self._projectname,
 			                             config_page=self.config_page, **self._kwargs)
 			self.content.entitylist_selectionChanged.connect(self.onChanged)
+			self.content._previousSelection = settings.get('selected')
+
 
 		self.mainLayout.addWidget(self.content)
 		self.mainLayout.setSpacing(0)
@@ -40,14 +43,14 @@ class Box_SeqList(sidebar.Box):
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-		self._build_showWhatButton()
-		self._build_sortButton()
+		self._buildStepButton(settings.get('step'))
+		self._build_sortButton(settings.get('selected'))
 
 		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
 		self.mainLayout.addWidget(self.button_resize)
 
 
-	def _build_showWhatButton(self):
+	def _buildStepButton(self):
 		self.button_step = self._makeButton('All', 55, None,
 		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
@@ -136,7 +139,15 @@ class Box_SeqList(sidebar.Box):
 	def saveSettings(self):
 		"""Saves the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
-		self
+		values = {
+		    'selected': [x['id'] for x in self.content.selectedEntities()],
+		    'step': self.content.step,
+		    'order_by': self.content.order_by
+		}
+		super(Box_SeqList, self).saveSettings(values)
+##		qsettings = QtCore.QSettings(*qshot.__id__)
+##		qsettings.setValue('widgets///'+self._settings_name, data)
+
 	save_settings = saveSettings
 
 	def applySettings(self):
@@ -158,7 +169,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self.items = []
 		self.sequences = []
 		self.config_page = config_page
-		self.SELECTION_OVERRIDE_HACK = None
+		self._previousSelection = None
 		CONFIG._set_tooltip(self, '0653 - SeqListWidget')
 
 		if height:
@@ -264,9 +275,8 @@ class SeqListWidget(QtGui.QListWidget):
 				self.item(i).setText(seq['code'])
 
 		# remember EntityList selection hack 38k39x
-		slected = self.get_previously_selected()
-		if slected:
-			self.select_items([x['code'] for x in slected])
+		if self._previousSelection:
+			self.select(self._previousSelection)
 
 
 	def select_items(self, seqnames, blockSignals=True):
@@ -295,7 +305,39 @@ class SeqListWidget(QtGui.QListWidget):
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
 
+
+	def select(self, sequences, blockSignals=True, saveSelection=True):
+		self.__debug('')
+		if blockSignals:
+			self.blockSignals(True)
+
+		if isinstance(seqnames[0], dict):
+			seqnames = [q['code'] for q in seqnames]
+		elif seqnames and isinstance(seqnames[0], (int,long)):
+			seqs_by_id = dict((q['id'],q) for q in self.sequences)
+			codes = []
+			for seq_id in seqnames:
+				if seq_id in seqs_by_id:
+					codes.append(seqs_by_id[seq_id]['code'])
+			seqnames = codes
+		seqnames = map(unicode, seqnames)
+
+		items = []
+		for item in self.items:
+			text = unicode(item.text()).split(' ')[0]
+			item.setSelected(text in seqnames)
+			if text in seqnames:
+				items.append(item)
+
+		if not seqnames or seqnames==['']:
+			self.clear_selection()
+		elif items:
+			self.scrollToItem(items[0])
+
+		self.blockSignals(False)
+
 	def reload(self):
+
 		sequences = qshot.reader2.get_seqnames(self.config_page['projectname'],
 		                                       caller='SeqlistWidget.reload')
 		self.clear()
