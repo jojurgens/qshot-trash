@@ -2,6 +2,7 @@ from qshot.entities.shot.page.shot_sidebar import *
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget
+from qshot.config_tasks import STEPS3
 
 
 
@@ -47,27 +48,33 @@ class Box_SeqList(sidebar.Box):
 
 
 	def _build_showWhatButton(self):
-		self.button_show = self._makeButton('Layout', 55, None,
+		self.button_step = self._makeButton('All', 55, None,
 		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		if self.config_page['projectname'] == 'solan2':
 			for st in ('Xsheet','Shoot','Clean','Vfx','Comp'):
 				qth.makeAction(menu, st)
 		else:
-			qth.makeAction(menu, 'All', lambda *x: self.load(what='All'))
+			qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
 			menu.addSeparator()
 			for st in ('Layout','Block','Anim','Sim','Focus',
 			           'Light','Render', 'Vfx','Comp'):
 				qth.makeAction(menu, st,
-				               lambda x, status=st: self.load(status))
-		self.button_show.setMenu(menu)
-		#self.button_show.setIcon(qicons2.qshot.sg_task.QIcon)
+				               lambda x, step=st: self.load('step', step.lower()),
+				               STEPS3.Shot.get(st.lower()).icon)
+		self.button_step.setMenu(menu)
+		#self.button_step.setIcon(qicons2.qshot.sg_task.QIcon)
+
 
 	def _build_sortButton(self):
-		self.button_sort = self._makeButton('Status', 55, None, 'Order list by name or status')
+		self.button_sort = self._makeButton('Name', 55, None, 'Order list by name or status')
 		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, 'Name')
-		qth.makeAction(menu, 'Status')
+		qth.makeAction(menu, 'Name',
+		               lambda *x: self.load('order_by', 'name'),
+		               qicons2.actions.sort_az)
+		qth.makeAction(menu, 'Status',
+		               lambda *x: self.load('order_by', 'status'),
+		               qicons2.actions.sort_az)
 		self.button_sort.setMenu(menu)
 		#self.button_sort.setIcon(qicons2.actions.sort_az.QIcon)
 
@@ -87,8 +94,14 @@ class Box_SeqList(sidebar.Box):
 
 	# --------------------------------------------------------------------------
 
-	def load(self, what):
-		print 'SEQLIST LOAD',what
+	def load(self, key, value):
+		if key=='step':
+			self.button_step.setText(value.capitalize())
+			self.content.step = value
+		else:
+			self.button_sort.setText(value.capitalize())
+			self.content.order_by = value
+		self.content.load(slection_overide_shithack=True)
 
 	def __get_set(): pass
 
@@ -121,7 +134,7 @@ class Box_SeqList(sidebar.Box):
 
 
 	def saveSettings(self):
-		"""Saves the selected status (in the bottom combo) and sorting.
+		"""Saves the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
 		self
 	save_settings = saveSettings
@@ -135,13 +148,17 @@ class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
-	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
+	def __init__(self, parent, projectname='', height=None, config_page=None,
+	             step='all', order_by='name', **swallow):
 		self.__debug('')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.step = step
+		self.order_by = order_by
 		self.items = []
 		self.sequences = []
 		self.config_page = config_page
+		self.SELECTION_OVERRIDE_HACK = None
 		CONFIG._set_tooltip(self, '0653 - SeqListWidget')
 
 		if height:
@@ -157,6 +174,8 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def get_previously_selected(self):
 		self.__debug('')
+		if self.SELECTION_OVERRIDE_HACK:
+			return self.SELECTION_OVERRIDE_HACK
 		# Remember EntityList selection hack @38k39x
 		cnf = self.config_page
 		qsettings = QtCore.QSettings(*qshot.__id__)
@@ -173,9 +192,10 @@ class SeqListWidget(QtGui.QListWidget):
 		self.__debug('')
 		return map(unicode, self.selectedItems())
 
-	def selected_entities(self):
+	def selectedEntities(self):
 		self.__debug('')
 		return [x.DATA for x in self.selectedItems()]
+	selected_entities = selectedEntities
 
 	def selectionChanged(self, *x):
 		mouse_state = QtGui.QApplication.instance().mouseButtons()
@@ -198,23 +218,29 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def fill(self, sequences):
 		print 'SeqList.fill() has been deprecated'
-		self.load(sequences)
+		#self.load(sequences)
 
-	def _getSequences(self, status, sort):
+	def _getSequences(self, step='', order_by=''):
 		import qshot.reader2 as qr
-		status = status.lower()
+		step = step.lower()
 		seqs = qr.get_seqnames(self.config_page['projectname'],
-		                       status=True,
-		                       title=True,
-		                       task_status = status,
+		                       task_status = step,
+		                       order_by = order_by,
 		                       caller='SeqListWidget.fetch')
 		return seqs
 
 
-	def load(self, sequences=None, status='all', sort='name'):
+	def load(self, sequences=None, step='', order_by='', slection_overide_shithack=False):
+		if slection_overide_shithack:
+			self.SELECTION_OVERRIDE_HACK = self.selectedEntities()
+		else:
+			self.SELECTION_OVERRIDE_HACK = None
+
 		import qshot.config_tasks as cnf
 		c = cnf.status_colors
-		sequences = sequences or self._getSequences(status, sort)
+		step = step or self.step
+		order_by = order_by or self.order_by
+		sequences = sequences or self._getSequences(step, order_by)
 
 		self.__debug('')
 		self.clear()
@@ -271,8 +297,6 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def reload(self):
 		sequences = qshot.reader2.get_seqnames(self.config_page['projectname'],
-		                                       status=True,
-		                                       title=True,
 		                                       caller='SeqlistWidget.reload')
 		self.clear()
 		self.fill(sequences)

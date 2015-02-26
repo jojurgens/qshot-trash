@@ -25,6 +25,7 @@ import qshot.sql.model as m
 from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
 import qshot.config as CONFIG
+import qshot.config_tasks as cnft
 import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
@@ -162,7 +163,8 @@ if 1:
 
 
 
-def get_seqnames(projectname, title=False, status=False, task_status='', caller=''):
+def get_seqnames(projectname, title=True, status=True, task_status='',
+                 order_by='code', caller=''):
 	# onl used by EntityPage.get_sequences()
 	Q, T = m.Sequence, m.Task
 	fields = [Q.id, Q.code]
@@ -174,13 +176,27 @@ def get_seqnames(projectname, title=False, status=False, task_status='', caller=
 		fields.append(Q.old_name)
 
 	seqs = Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
-
-	if task_status:
+	if task_status and task_status!='all':
 		tasks = T.find_columns([T.sequence_id, T.status],
 		                       [T.projectname==projectname,
+		                        T.step==task_status,
 		                        T.sequence_id != None])
+		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
+		for q in seqs:
+			q['status'] = tasks.get(q['id'], {})
+
+	if order_by == 'status':
+		ordered = []
+		for q in seqs:
+			status = cnft.STATUSES.get(q['status'])
+			ordered.append([status.weight, q])
+		seqs = [x[1] for x in sorted(ordered)]
+	return seqs
 
 
+
+if __name__=='__main__':
+	get_seqnames('solan2', task_status='shoot')
 
 def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
 	# Only used by Sequence>Rv
