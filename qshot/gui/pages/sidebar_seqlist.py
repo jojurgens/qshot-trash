@@ -16,13 +16,10 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		super(Box_SeqList, self).build()
 		settings = self.Xsettings()
-		if NEW_THANHG:
-			self.content = setupView(self)
-		else:
-			self.content = SeqListWidget(self, self._projectname,
-			                             config_page=self.config_page, **self._kwargs)
-			self.content.entitylist_selectionChanged.connect(self.onChanged)
-			self.content._previousSelection = settings.get('selected')
+		self.content = SeqListWidget(self, self._projectname,
+	                                 config_page=self.config_page, **self._kwargs)
+		self.content.entitylist_selectionChanged.connect(self.onChanged)
+		self.content._previousSelection = settings.get('selected')
 
 
 		self.mainLayout.addWidget(self.content)
@@ -54,17 +51,17 @@ class Box_SeqList(sidebar.Box):
 		self.button_step = self._makeButton(step.capitalize(), 55, None,
 		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
+		steps = ('Layout','Block','Anim','Sim','Focus',
+		         'Light','Render', 'Vfx','Comp')
 		if self.config_page['projectname'] == 'solan2':
-			for st in ('Xsheet','Shoot','Clean','Vfx','Comp'):
-				qth.makeAction(menu, st)
-		else:
-			qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
-			menu.addSeparator()
-			for st in ('Layout','Block','Anim','Sim','Focus',
-			           'Light','Render', 'Vfx','Comp'):
-				qth.makeAction(menu, st,
-				               lambda x, step=st: self.load('step', step.lower()),
-				               STEPS3.Shot.get(st.lower()).icon)
+			steps = ('Xsheet','Shoot','Cleanup','Vfx','Comp')
+
+		qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
+		menu.addSeparator()
+		for st in steps:
+			qth.makeAction(menu, st,
+		                   lambda x, step=st: self.load('step', step.lower()),
+		                   STEPS3.Shot.get(st.lower()).icon)
 		self.button_step.setMenu(menu)
 		#self.button_step.setIcon(qicons2.qshot.sg_task.QIcon)
 
@@ -86,7 +83,7 @@ class Box_SeqList(sidebar.Box):
 	def _makeButton(self, label, width, callback, tip=''):
 		stylesheet = """QPushButton {color: rgb(180,180,180);}
 	                    QPushButton::hover {color: orange;}"""
-		butt = StatefulMenuButton(label, width=width)
+		butt = widgets.FlatHoverButt(label, width=width)
 		butt.setStyleSheet(stylesheet)
 		if callback:
 			butt.clicked.connect(callback)
@@ -97,6 +94,7 @@ class Box_SeqList(sidebar.Box):
 		return butt
 
 	# --------------------------------------------------------------------------
+	def __load(): pass
 
 	def load(self, key, value):
 		if key=='step':
@@ -122,7 +120,6 @@ class Box_SeqList(sidebar.Box):
 		self.content.selectAll()
 		if not blockSignals:
 			self.onChanged()
-##		self.signal_box2_is_dirty.emit(True)
 
 	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
 		self.__debug('')
@@ -131,7 +128,9 @@ class Box_SeqList(sidebar.Box):
 		self.content.clearSelection()
 		if not blockSignals:
 			self.onChanged()
-##		self.signal_box2_is_dirty.emit(False)
+
+	def __misc(): pass
+
 
 	def has_filters(self):
 		return len(self.content.selectedItems())>0
@@ -312,25 +311,25 @@ class SeqListWidget(QtGui.QListWidget):
 		if blockSignals:
 			self.blockSignals(True)
 
-		if isinstance(seqnames[0], dict):
-			seqnames = [q['code'] for q in seqnames]
-		elif seqnames and isinstance(seqnames[0], (int,long)):
+		if isinstance(sequences[0], dict):
+			sequences = [q['code'] for q in sequences]
+		elif sequences and isinstance(sequences[0], (int,long)):
 			seqs_by_id = dict((q['id'],q) for q in self.sequences)
 			codes = []
-			for seq_id in seqnames:
+			for seq_id in sequences:
 				if seq_id in seqs_by_id:
 					codes.append(seqs_by_id[seq_id]['code'])
-			seqnames = codes
-		seqnames = map(unicode, seqnames)
+			sequences = codes
+		sequences = map(unicode, sequences)
 
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]
-			item.setSelected(text in seqnames)
-			if text in seqnames:
+			item.setSelected(text in sequences)
+			if text in sequences:
 				items.append(item)
 
-		if not seqnames or seqnames==['']:
+		if not sequences or sequences==['']:
 			self.clear_selection()
 		elif items:
 			self.scrollToItem(items[0])
@@ -338,11 +337,9 @@ class SeqListWidget(QtGui.QListWidget):
 		self.blockSignals(False)
 
 	def reload(self):
-
-		sequences = qshot.reader2.get_seqnames(self.config_page['projectname'],
-		                                       caller='SeqlistWidget.reload')
+		self._getSequences()
 		self.clear()
-		self.fill(sequences)
+		self.fill(self.sequences)
 		self.clearSelection()
 
 	def contextMenuEvent(self, event):
@@ -377,52 +374,8 @@ class SeqListWidget(QtGui.QListWidget):
 ##		super(SeqListWidget, self).mouseReleaseEvent(event)
 ##		self.entitylist_selectionChanged.emit(self.selectedNames())
 
-class LinkLabel(QtGui.QLabel):
-	linkColor = 'rgb(200,200,200)'
-	def __init__(self, parent, url, text, width):
-		super(LinkLabel, self).__init__(parent)
-		self._selected = False
-		#self.setAttribute(Qt.WA_Hover)
-		self.setMouseTracking(True)
-		#self.linkActivated.connect(self.magickLINKSclickeddd)
-		self._url = url
-		self._text = text
-		self._currentColor = None
-		self.setText()
-		self.setMaximumWidth(width)
-		#self.setFlat(True)
-
-	def setText(self, color=None):
-		if self._url == 'clear':
-			color = 'yellow'
-		elif self._currentColor:
-			color = self._currentColor
-		else:
-			color = color or self.linkColor
-		#decoration = ('decoration:none','')[color=='lightBlue']
-		super(LinkLabel, self).setText('<a href="%s" style="color:%s;">%s</a>' \
-		                               % (self._url,color,self._text))# background-color:blue
-
-	def mousePressEvent(self,event):
-		super(LinkLabel, self).mousePressEvent(event)
-		self._currentColor = 'orange'
-		self.setText()
-
-	def enterEvent(self,event):
-		super(LinkLabel, self).enterEvent(event)
-		self.setText('lightBlue')
-
-	def leaveEvent(self,event):
-		super(LinkLabel, self).enterEvent(event)
-		self.setText()
-
-	def setActive(self, state):
-		self._currentColor = 'orange'
-		self.setText()
 
 
-class StatefulMenuButton(widgets.FlatHoverButt):
-	pass
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'knutsen',
 	                        'project': {'code':'solan2','id':408},
