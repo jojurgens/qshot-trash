@@ -3,6 +3,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
@@ -27,10 +28,10 @@ class SideBar(shot_sidebar.SideBar):
 		boxes, accordions = self.boxes, self.accordions
 
 		# Sequences
-		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
-		                                            self._projectname, height=250,
-		                                            config_page=self.config_page,
-		                                            objectName = self._WIDGETNAMEX+'/seqlist')
+		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(self, self.page_type,
+		                                               self._projectname, height=250,
+		                                               config_page=self.config_page,
+		                                               objectName = self._WIDGETNAMEX+'/seqlist')
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		# ----------------------------------------------------------------------

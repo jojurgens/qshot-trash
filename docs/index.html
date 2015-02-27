@@ -99,15 +99,15 @@ FISK FJERT KUK
 <h1>February x</h1>
 <p><strong>Qshot 2.3.7</strong></p>
 <p>
-<h3>Selection commands</h3>
-<p><img src="images/menu_selection.png" width="272" height="171">
-<p>Added a menu with a few useful selection command. You can also use hotkeys for these commands: Press <em>Backspace</em> to hide the currently selected rows, and <em>Control-Backspace</em> to hide any unselected rows. Press <em>Escape</em>, or use the checkbox that shows up in the upper left corner of the Qshot window to remove selection filters.
-
+<h3>Sequence Status</h3>
+<p>The sequence filters box in the Shot, Take and Version pages has been improved. It now displays the status of each sequence, with different text colors for different statuses</p>
+<p>By default, Qshot shows an overall status for each sequence, which is calcluated automatically based on the status of tasks on the shots in the sequence. For example, whenever any task on any shot in the sequence has statuses such as <em><img src="../icons/shotgun/status/icon_ip.png" width="14" height="14">In Progress, <img src="../icons/shotgun/status/icon_rev.png" width="14" height="14">To Approval</em> or <em><img src="../icons/qshot/status/techFix.png" width="14" height="14">TechFix</em>, the sequence itself is set to <img src="../icons/shotgun/status/icon_ip.png" width="14" height="14"><em>In Progress</em>. When work has started on any shot in the sequnence, but no one is actively working on it at the moment, it is set to <img src="../icons/qshot/status/paused.png" width="14" height="14"><em>Paused</em>.</p>
 <h3>Copy commands</h3>
 <p><img src="images/menu_copy.PNG" width="280" height="238"></p>
 <p>Added a menu with Copy commands. When you use any of these, Qshot puts the relevant data into the Windows clipboard, so that you can paste it into any other application. When you use the Copy Columns commands, the result can be pasted straight into Excel.</p>
-<p>Improved Shot Search</p>
-<p>Qshot tries to help ytou when searching for shots and sequences in the search box. There are now several ways of typing seq/shot numbers that will be expanded to the correctly formatted shot name. For example, typing 1 2 (with spaces) will make Qshot search for q001.0_s002.0. A few more examples:</p>
+<h3>Improved Shotname Search</h3>
+<p>When searching for sequences and shots by name, there are several ways of  typing seq/shot numbers that will be expanded to the correctly formatted shot name. For example, typing <em>1 2</em> (with spaces) will make Qshot search for <em>q001.0_s002.0</em>. </p>
+<p>A few more examples:</p>
 <table width="20%" border="0" 
 	style="font-size:80%; font-family:'Courier New', Courier, monospace; text-align:left">
   <tr>
@@ -129,7 +129,6 @@ FISK FJERT KUK
 
 </table>
 <p>You can also use Dragonframe folder names, so <em>q001-0_s001-0.dgn</em> is converted to <em>q001.0_s001.0</em> automatically when searching.</p>
-<p>&nbsp;</p>
 <h3>Restore filters</h3>
 <p>Saving filter settings in the  sidebars has been improved. When restarting Qshot, the previous search settings are restored to <em>almost</em> all filter boxes on most pages.
 <h3>Report bugs</h3>

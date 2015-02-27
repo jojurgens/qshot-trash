@@ -5,6 +5,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 import qshot.sql.helpers as sqh
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as cnf_tasks
 import qshot.gui.pages.sidebar as sidebar
 
@@ -40,7 +41,7 @@ class SideBar(shot_sidebar.SideBar):
 ##		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		boboxes.seqlist = self._addBoxEntry('seqlist', 'Sequence', seqlist_height,
-		                                shot_sidebar.Box_SeqList)
+		                                    sidebar_seqlist.Box_SeqList)
 
 		# layers
 ##		self.boxes['layer'] = Box_Layer(self, 'layer',

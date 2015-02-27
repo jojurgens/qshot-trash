@@ -43,15 +43,15 @@ class Box_SeqList(sidebar.Box):
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-		self._buildStepButton(settings.get('step'))
-		self._build_sortButton(settings.get('selected'))
+		self._buildStepButton(settings.get('step', 'all'))
+		self._build_sortButton(settings.get('order_by', 'name'))
 
 		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
 		self.mainLayout.addWidget(self.button_resize)
 
 
-	def _buildStepButton(self):
-		self.button_step = self._makeButton('All', 55, None,
+	def _buildStepButton(self, step):
+		self.button_step = self._makeButton(step.capitalize(), 55, None,
 		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		if self.config_page['projectname'] == 'solan2':
@@ -69,8 +69,9 @@ class Box_SeqList(sidebar.Box):
 		#self.button_step.setIcon(qicons2.qshot.sg_task.QIcon)
 
 
-	def _build_sortButton(self):
-		self.button_sort = self._makeButton('Name', 55, None, 'Order list by name or status')
+	def _build_sortButton(self, order_by):
+		self.button_sort = self._makeButton(order_by.capitalize(), 55, None,
+		                                    'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
 		               lambda *x: self.load('order_by', 'name'),
