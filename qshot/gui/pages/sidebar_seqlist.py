@@ -103,7 +103,7 @@ class Box_SeqList(sidebar.Box):
 		else:
 			self.button_sort.setText(value.capitalize())
 			self.content.order_by = value
-		self.content.load(slection_overide_shithack=True)
+		self.content.load()
 
 	def __get_set(): pass
 
@@ -231,27 +231,25 @@ class SeqListWidget(QtGui.QListWidget):
 		print 'SeqList.fill() has been deprecated'
 		#self.load(sequences)
 
+
 	def _getSequences(self, step='', order_by=''):
 		import qshot.reader2 as qr
-		step = step.lower()
-		seqs = qr.get_seqnames(self.config_page['projectname'],
-		                       task_status = step,
-		                       order_by = order_by,
-		                       caller='SeqListWidget.fetch')
-		return seqs
+		step = step.lower() or self.step
+		order_by = order_by.lower() or self.order_by
+		self.sequences = qr.get_seqnames(self.config_page['projectname'],
+		                                 task_status = step,
+		                                 order_by = order_by,
+		                                 caller='SeqListWidget.fetch')
+		return self.sequences
 
 
-	def load(self, sequences=None, step='', order_by='', slection_overide_shithack=False):
-		if slection_overide_shithack:
-			self.SELECTION_OVERRIDE_HACK = self.selectedEntities()
-		else:
-			self.SELECTION_OVERRIDE_HACK = None
-
+	def load(self, sequences=None, step='', order_by=''):
 		import qshot.config_tasks as cnf
 		c = cnf.status_colors
 		step = step or self.step
 		order_by = order_by or self.order_by
 		sequences = sequences or self._getSequences(step, order_by)
+		self._previousSelection = self.selectedEntities()
 
 		self.__debug('')
 		self.clear()
