@@ -183,7 +183,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 		                        T.sequence_id != None])
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
-			q['status'] = tasks.get(q['id'], {})
+			q['status'] = tasks.get(q['id'])
 
 	if order_by == 'status':
 		ordered = []

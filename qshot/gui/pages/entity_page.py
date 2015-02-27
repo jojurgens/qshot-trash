@@ -24,29 +24,10 @@ SPLASH.showMessage('Loaded color', True)
 import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 
-
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 SPLASH.showMessage('Loaded loggers', True)
 
-"""
-tm_qgrid = time.time()
-if 0: # testing import load speed
-	import qshot.qgrid.model
-	SPLASH.showMessage('Loaded qgrid.model', True)
-	import qshot.qgrid.data as _data
-	SPLASH.showMessage('Loaded qgrid.data', True)
-	import qshot.qgrid.columns as _columns
-	SPLASH.showMessage('Loaded qgrid.columns', True)
-	import qshot.qgrid.menus
-	SPLASH.showMessage('Loaded qgrid.menus', True)
-	import qshot.qgrid.delegates
-	SPLASH.showMessage('Loaded qgrid.delegates', True)
-	import qshot.qgrid.view
-	SPLASH.showMessage('Loaded qgrid.view', True)
-	import qshot.qgrid.view_manager
-	SPLASH.showMessage('Loaded qgrid.view_manager', True)
-"""
 import qshot.qgrid.controller
 SPLASH.showMessage('Loaded qgrid.controller', True)
 
@@ -324,8 +305,6 @@ class EntityPage(object):
 
 
 	def _set_config(self, config_global, config_page):
-		#if config_global:
-		#	print ValueError('config_global') # huh?
 		self.config_global = config_global
 
 		for k, v in self._defaults.items():
@@ -386,17 +365,11 @@ class EntityPage(object):
 
 	def __build():pass
 
+	def objectName(self):
+		return self._NAME
+
 	def _build_pagelayout(self):
 		self.__debug('')
-		"""
-		deprecated separate page_layout classes - for now, anyway
-		module = qshot._get_page_module(self.page_type, self.projectname, 'page_layout')
-		if module is None:
-			import qshot.gui.pages.page_layout as module
-		#if self.page_type=='Shot': # get_module
-		#	#from qshot.entities.shot.page.page_layout import PageLayout
-		self.page_layout = module.PageLayout(self.widget, 'Project', self.config_page)
-		"""
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
@@ -429,8 +402,6 @@ class EntityPage(object):
 		   or config.get('has_movie'):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
-			#from qshot.configg.colors.dark import HORIZONTAL_TABS
-			#self.sidebar_right_tabwidget.setStyleSheet(HORIZONTAL_TABS)
 		else:
 			pg._widget_right.hide()
 			return
@@ -456,9 +427,9 @@ class EntityPage(object):
 				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.noteHeaderWidget)
-			#notewidget.noteHeaderWidget.setFixedHeight(27)
+##			notewidget.noteHeaderWidget.setFixedHeight(27)
+##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 
-			#pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 			TAB.addTab(notewidget,
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
@@ -471,6 +442,7 @@ class EntityPage(object):
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
+	# DEPRECATE
 	def _solan_shot_sidebar_hack(self):
 		if self.config_page['projectname'] == 'solan2_animatic4':
 			other_project = {
@@ -497,6 +469,7 @@ class EntityPage(object):
 
 
 	def _hacky_sidebar_right_tabs(self, pg):
+		"""Make NoteWidget tearoffable"""
 		self.__debug('')
 		sillyHackFrame = QtGui.QWidget(self.widget)
 		pg._layout_right.addWidget(sillyHackFrame)
@@ -573,6 +546,7 @@ class EntityPage(object):
 		self._hide_stuff()
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
 		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
+
 
 	def _hide_stuff(self):
 		if not self.sidebar:
@@ -665,9 +639,6 @@ class EntityPage(object):
 			    sidebar.FILTERS_CHANGED)
 
 		return sidebar
-
-	def objectName(self):
-		return self._NAME
 
 
 	def _build_sidebar_details_form(self):
@@ -1689,8 +1660,6 @@ class EntityPage(object):
 				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs[args['tab']].reload()
 			else:
 				self.sub_tabs.tabs[args['tab']].reload()
-			#if args.get('processEvents'):
-			#	QtGui.QApplication.processEvents()
 
 		elif what == 'play':
 			self.cmd_play(**args)
@@ -1738,22 +1707,6 @@ class EntityPage(object):
 			args.update({'shot_record': shot, 'hello': 'sd203',
 			             'what_was_passed':what_was_passed})
 			self.widget.signal_command.emit('show_qtake', args)
-			return
-##			import qshot.entities.take.page.take_actions as take_actions
-##			# The take page is child of the Shot > Take subtab page, so it's the same
-##			# when CreateTake is launched from Details form, from the Take subtab or when
-##			# right clicking a shot
-##			if self.page_type == 'Shot':
-##				if self.sub_tabs:
-##					take_subtab_page = self.sub_tabs.tabs['Take'].content
-##				else:
-##					# If this is called from a Shot right click menu, BUT it's in the
-##					# Details tab shot list grid, then go fuck a silly duck
-##					take_subtab_page = self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
-##			else:
-##				take_subtab_page = self
-##
-##			take_subtab_page.show_create_gui2(args)
 
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1774,9 +1727,6 @@ class EntityPage(object):
 			                                galleryButton=what=='gallery_screengrab')
 		else:
 			self.widget.signal_command.emit(what, args)
-			#w = self.tankthumb.centralWidget()
-			#self.tankthumb.centralWidget().thumbnail_changed.connect(
-			#                                    lambda: grabbed(self, w.path, selected))
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
@@ -1786,11 +1736,6 @@ class EntityPage(object):
 		print 'RELOAD api_thumbnail2'
 		reload(api_thumbnail2)
 		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-##		else:
-##			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-##			print 'RELOAD thumbnail_scratch'
-##			reload(thumbnail_scratch)
-##			thumbnail_scratch.refresh_thumbnails(self, entities, fit)
 		self.GRID.reload('cmd_refresh_thumbnails')
 
 
@@ -1912,6 +1857,7 @@ class EntityPage(object):
 
 from qshot.qt.widgets.tearoffWidget import TearoffWidget
 
+# DEPRECATE
 class SolanAnimaticTab(QtGui.QWidget):
 	def __init__(self, parent, parent_page, other_project):
 		super(SolanAnimaticTab, self).__init__(parent)

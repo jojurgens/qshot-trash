@@ -56,7 +56,6 @@ class PageManager(QtGui.QWidget):
 	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
 	              'Assetfile', 'Movie']
 
-	#__debug = loggers.register_logger(_LOGNAME).debug
 	__debug = loggers.make_logger(_LOGNAME)
 	__debug2 = loggers.make_logger(_LOGNAME, 2)
 
@@ -70,7 +69,6 @@ class PageManager(QtGui.QWidget):
 	signal_set_dirty              = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
-	#signal_show_takes		      = QtCore.pyqtSignal(bool)
 
 	set_pagebuttons_checkstate = QtCore.pyqtSignal(str)
 
@@ -331,18 +329,6 @@ class PageManager(QtGui.QWidget):
 		window.resize(window.width()+1, window.height()+1)
 		window.resize(window.width()-1, window.height()-1)
 
-
-##		if self.current_page().config_page['main_area_tabs_for_fucks_sake']:
-##			if not hasattr(page, 'BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs'):
-##				if hasattr(page, 'CONTROLLER'):
-##					page.CONTROLLER.signal_load_called.connect(self.SYNC_HACKBANG)
-##				#	    lambda x: self.SYNC_HACKBANG(page, x))
-##				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
-
-		#page.clear()
-##		if before_page_show:
-##			before_page_show()
-
 		if clear:
 			page.clear()
 		self.stackedLayout.currentWidget().show()
@@ -386,11 +372,6 @@ class PageManager(QtGui.QWidget):
 			goTo = 'Shot' if direction==-1 else 'Version'
 		self.__debug('Go to page %s/%s' % (currentPage.project['code'], goTo))
 		self.set_page(currentPage.project, goTo)
-
-
-##	if CONFIG.SOLAN_SUBPAGE:
-##		def SYNC_HACKBANG(self, page, filters):
-##			page
 
 
 	def history_go(self, where):

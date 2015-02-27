@@ -8,15 +8,6 @@ import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
-##STATUSES = [('Rendering',  qicons.shotgun.ip),
-##            ('Error',      qicons.shotgun.error),
-##            ('To Approval',qicons.shotgun.apr),
-##            ('Approved',   qicons.shotgun.rev),
-##            ('Test',       qicons.shotgun.firebug_16),
-##            ('Obsolete',   qicons.shotgun.na),
-##            ('Pur ged',     qicons.shotgun.purged),
-##            ('Deleted',    qicons.shotgun.deleted),]
-
 
 class SideBar(shot_sidebar.SideBar):
 	def __init__(self, *args, **kwargs):
@@ -87,12 +78,9 @@ class SideBar(shot_sidebar.SideBar):
 		                                 statuses, 140) # used to be 90, with less steps on none-knutsen
 
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+
 		# ----------------------------------------------------------------------
 		# tasks
-		"""
-parent=None, entity_type='', projectname='', what='',
-	             config_page=None, objectName=''
-"""
 		boxes['tasks'] = sidebar.Box_TaskFilters(self,
 		                                entity_type = self.page_type,
 		                                projectname = self._projectname,
@@ -100,6 +88,7 @@ parent=None, entity_type='', projectname='', what='',
 		                                objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		self.accordions['tasks'].setTitle('Shot Tasks')
+
 
 	def get_filters(self, called_from='?'):
 		filters = super(SideBar, self).get_filters(called_from)

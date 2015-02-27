@@ -63,8 +63,8 @@ def do_the_shit(TASKS, commit=False):
 		projectname = seq.projectname
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if projectname=='solan2' and step_code != 'shoot':
-				continue
+			#if projectname=='solan2' and step_code not in ('shoot','clean','cleanup','comp'):
+			#	continue
 			if step_code in ('fx','editorial','xsheet'):
 				# should look up some central config
 				continue

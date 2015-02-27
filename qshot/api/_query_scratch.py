@@ -40,8 +40,6 @@ table_user u , table_country c WHERE u.user_email = 'abc@def.com'
 
 user, country = session.query(User, Country.country).join(Country).filter(User.user_email == 'abc@def.com').first()
 """
-# shot.Shot.retired==1
-
 
 
 
@@ -58,33 +56,3 @@ use a blank any() for that.
 filter(Reservation.newhosts.any()) /
 filter(~Reservation.newhosts.any())
 """
-
-
-"""
-import sqlalchemy.orm
-import qshot.sql.model as m
-import qshot.api._base as base
-
-def retire(entity_type, ids):
-	table = n.TABLES[entity_type]
-	if entity_type=='Asset':
-		joinedload = ['tasks', 'notes']
-"""
-
-
-
-
-##query_shots = Task.query(joinedload=['shot','asset'])\
-##    .join(Shot).filter(Shot.retired==True)
-##tasks_w_retired_shots = query_shots.all()
-##query_assets = Task.query(joinedload=['asset']).join(Asset).filter(Asset.retired==True)
-##tasks_w_retired_assets = query_assets.all()
-
-##for t in tasks_w_retired_shots:
-##	print 'retire shot task', t.projectname, t.code, t.shot
-##	t.code = t.code + ' RETIRED SHOT'
-##for t in tasks_w_retired_assets:
-##	print 'retire asset task', t.projectname, t.code, t.asset
-##	t.code = t.code + ' RETIRED ASSET'
-##
-##Task.commit()
