@@ -300,8 +300,17 @@ class Box(QtGui.QFrame):
 		super(Box, self).__init__(parent)
 		if 'objectname' in kwargs:
 			raise ArithmeticError('Argument should be objectName, not objectname')
+##		if not objectName:
+##			assert parent.objectName() != ''
+##			objectName = parent.objectName() + '/' + self.__class__.__name__
+		if '_WIDGETNAMEX' in kwargs:
+			kwargs # breakpoint 2015-02-27
+			if kwargs['_WIDGETNAMEX'] != objectName:
+				objectName # breakpoint
+
+
 		self.DICT = self.__dict__
-		self._WIDGETNAMEX = objectName
+		self._WIDGETNAMEX = self.NAME = objectName
 		self.setObjectName(objectName)
 		self.settingsId = 'widgets///'+objectName
 		#self.settings = self.getSettings()

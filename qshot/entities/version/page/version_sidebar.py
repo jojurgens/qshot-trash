@@ -89,7 +89,15 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 		# ----------------------------------------------------------------------
 		# tasks
-		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+		"""
+parent=None, entity_type='', projectname='', what='',
+	             config_page=None, objectName=''
+"""
+		boxes['tasks'] = sidebar.Box_TaskFilters(self,
+		                                entity_type = self.page_type,
+		                                projectname = self._projectname,
+		                                config_page = self.config_page,
+		                                objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		self.accordions['tasks'].setTitle('Shot Tasks')
 

@@ -131,7 +131,7 @@ class SideBar(sidebar.SideBar):
 		elif code=='tasks':
 			box = sidebar.Box_TaskFilters(self, self.page_type,
 			                              self._projectname,
-			                              objectName = self._WIDGETNAMEX+'/tasks')
+			                              objectName = self._WIDGETNAMEX+'/TaskBox')
 
 		self.boxes[code] = box
 		acc = self.accordions[code] = \

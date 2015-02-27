@@ -23,6 +23,7 @@ class TaskFilters(QtGui.QWidget):
 		self.DICT = self.__dict__
 		self.__debug('')
 		self.setObjectName(objectName)
+		self
 
 		self.projectname = projectname
 		self.entity_type = entity_type
@@ -230,7 +231,6 @@ class TaskFilters(QtGui.QWidget):
 	def has_filters(self):
 		return len(self.get_filters('has_filters'))>0
 
-
 	def get_values(self, called_from='?'):
 		return self.get_filters('get_values')
 
@@ -247,9 +247,6 @@ class TaskFilters(QtGui.QWidget):
 
 	def saveSettings(self):
 		settings = self.get_filters(newStyleBitch=True)
-		import pprint
-		pprint.pprint(settings['gui'])
-
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 

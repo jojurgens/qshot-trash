@@ -98,7 +98,7 @@ process_events = False
 process_events_on_row_select = False # DEPRECATED AND DEAD 2014-10-04
 
 SAVE_SIDEBAR_SETTINGS = True
-NEW_WIDGETNAME_HACKS = True
+NEW_WIDGETNAME_HACKS = True # deprecate
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False

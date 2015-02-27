@@ -159,6 +159,8 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		super(EntityPage_mainWidget, self).__init__(parent)
 		self.config_page = page.config_page# or self.__class__.__name__
 		self.page = page
+		self._NAME = page.objectName()+'/widget'
+		self.setObjectName(self._NAME)
 
 
 
@@ -233,9 +235,13 @@ class EntityPage(object):
 		self._initial_load_done = False
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			if project:
-				self._NAME_REALLY_REALLY = '%s-%s' % (project['code'], self.page_type)
+				self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
+				self._NAME = '%s-%s' % (projectname, self.page_type)
 			else:
 				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
+				self._NAME = 'x-%s' % (self.page_type)
+		if widget_name:
+			print 'widget_name passed',widget_name
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -250,8 +256,9 @@ class EntityPage(object):
 		self.config_page.update({
 		    'page_type':    self.page_type,
 		    'app_id':       app_id,
-		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-		                                    if projectname else self.page_type),
+		    'name':         self._NAME,
+##		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
+##		                                    if projectname else self.page_type),
 		    'project':      project,
 		    'projectname':  projectname,
 		    'config_global':config_global,
@@ -275,6 +282,7 @@ class EntityPage(object):
 				self.config_page['gridConfig']['enableDragXXX'] = True
 		except:
 			pass
+
 		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
 		self.movie_view = None
@@ -499,7 +507,7 @@ class EntityPage(object):
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
 		TAB = TearOffableTabWidget(self.widget,
-		                           self._NAME_REALLY_REALLY+'/rightSidebarBaby',
+		                           self.objectName()+'/rightSidebarBaby',
 		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(config2.look['documentMode'])
@@ -657,6 +665,9 @@ class EntityPage(object):
 			    sidebar.FILTERS_CHANGED)
 
 		return sidebar
+
+	def objectName(self):
+		return self._NAME
 
 
 	def _build_sidebar_details_form(self):
