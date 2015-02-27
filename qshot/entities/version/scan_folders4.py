@@ -85,16 +85,20 @@ def extract_layer_name(versiondir):
 		layer = 'cloud'
 	elif 'rain'in versiondir.lower():
 		layer = 'rain'
+	elif 'splash'in versiondir.lower():
+		layer = 'splash'
 ##	elif 'fx'in versiondir.lower():
 ##		layer = 'fx'
 ##	elif 'fix'in versiondir.lower():
 ##		layer = 'fix'
+	elif 'main-bg'in versiondir.lower():
+		layer = 'bg'
 	elif 'volum'in versiondir.lower():
 		layer = 'volume'
 	elif 'smoke'in versiondir.lower():
 		layer = 'smoke'
 	elif 'preview' in versiondir.lower():
-		layer = 'preview'
+		layer = 'test'
 	elif 'test' in versiondir.lower():
 		layer = 'test'
 	elif 'part' in versiondir.lower():
@@ -111,7 +115,7 @@ def extract_layer_name(versiondir):
 		layer = versiondir
 
 	# only used once or twice:
-	for x,y in (('Vol','volume'),('main_v011','main'),('final','main'),
+	for x,y in (('Vol','volume'),('old','test'),('main_v011','main'),('final','main'),
 	            ('lightElement','custom_lightElement'),('amandaPass','fix_amandaPass'),
 	            ('tankPass','fix_tankPass'), ('v002-main','main')):
 		if versiondir.endswith(x):
@@ -503,16 +507,22 @@ def save_versions(projectdir,
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())
-
-		#if (args['name, code, layer) == (None, None, None):
-		name, code,layer = args['name'],args['code'],args['layer']
-		if (name,code,layer) == (None, None, None):
-			name, code, layer = CODE(v.metadata['projectname'], step,
-			                         v.metadata['shotname'], v.path_base)
 		step = step or v.step
 
 		if db_version is None:
-			db_version = Version(code = code)
+			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
+			name, code,layer = args['name'],args['code'],args['layer']
+			if (name,code,layer) == (None, None, None):
+				name, code, layer = CODE(v.metadata['projectname'], step,
+					                     v.metadata['shotname'], v.path_base)
+			db_version = Version(code = code,
+			                     name = name,
+			                     layer = layer,
+			                     step = step,
+			                     project = project,
+			                     sequence = sequence,
+			                     shot = shot,
+			                     take = take)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
 			if commit:
@@ -521,11 +531,7 @@ def save_versions(projectdir,
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
-		version_args = dict(code = code,
-		                    name = name,
-		                    layer = layer,
-		                    age_difference= v.dates['age_difference'].seconds,
-		                    days         = len(v.dates['days']),
+		version_args = dict(days         = len(v.dates['days']),
 		                    source_out   = v.end, # clean up!
 		                    equal_length = v.equal_length,
 		                    _errors      = v.errors,
@@ -536,12 +542,8 @@ def save_versions(projectdir,
 		                    path_base    = v.path_base,
 		                    source_in    = v.start,
 		                    size         = v.size,
-		                    step         = step,
-		                    #type        = v.type
-		                    project      = project,
-		                    sequence     = sequence,
-		                    shot         = shot,
-		                    take         = take)
+		                    age_difference = v.dates['age_difference'].seconds)
+
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
 		if 'sequence_id' in version_args and not version_args['sequence']:

@@ -18,7 +18,8 @@ DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
 
-def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS):
+def go_baby(projects, steps=None, shotnames=None,
+            do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS):
 	tm = time.time()
 	found_versions = []
 	if do_scan:
@@ -91,6 +92,10 @@ if __name__=='__main__':
 
 	elif len(args)==5:
 		projects, steps, shots, metadata = sys.argv[1:]
+		try:
+			metadata = eval(metadata)
+		except:
+			pass
 	elif len(args)==4:
 		projects, steps, shots = sys.argv[1:]
 	elif len(args)==3:
@@ -102,6 +107,9 @@ if __name__=='__main__':
 	projects = projects.split(',')
 	steps = steps and steps.split(',')
 	shotnames = shots.replace(' ','').split(',')
+
+##	if metadata and len(shotnames)>1:
+##		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
 
 	go_baby(projects, steps, shotnames)
 		#version_cleanup_master()
