@@ -270,16 +270,16 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                             render_subdirs,
-                             metadata=None,
-                             cut_in = None,
-                             cut_out = None,
-                             minimum_length = 1, # project config
-                             get_dates=True,
-                             get_size=True,
-                             prnt=True,
-                             exclude_filetypes=None,
-                             **swallow):
+                            render_subdirs,
+                            metadata=None,
+                            cut_in = None,
+                            cut_out = None,
+                            minimum_length = 1, # project config
+                            get_dates=True,
+                            get_size=True,
+                            prnt=True,
+                            exclude_filetypes=None,
+                            **swallow):
 
 	if not render_subdirs:
 		return []
@@ -546,15 +546,16 @@ def save_versions(projectdir,
 
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
-		if 'sequence_id' in version_args and not version_args['sequence']:
-			del(version_args['sequence']) # haha, a bug
+		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
+			# old bugfix - what the hell is this for
+			del(version_args['sequence'])
 
-		if v.dates['newest']:
+		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
 				db_version.newest = v.dates['newest']
-				print str(v.dates['newest']).split('.')[0] , str(db_version.newest)
+				#print str(v.dates['newest']).split('.')[0] , str(db_version.newest)
 
-		if v.dates['oldest']:
+		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
 			if str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
 				db_version.oldest = v.dates['oldest']
 				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
