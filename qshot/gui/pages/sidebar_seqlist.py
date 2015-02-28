@@ -1,54 +1,83 @@
-from qshot.entities.shot.page.shot_sidebar import *
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+
+import qshot.icons2 as qicons2
+import qshot.gui.pages.sidebar as sidebar
+import qshot.qt.qthelpers as qth
+import qshot.config as CONFIG
+##import qshot.qt.widgets.lineEdit as qLineEdit
+##import qshot.qt.qtwidgets as qtwidgets
+##
+##from qshot.qt.widgets.separator import Separator
+##import qshot.gui.taskfilters as taskfilters
+##from qshot.gui.taskfilters import ClearableComboWidget
+##import qshot.gui.pages.sidebar_box2 as sidebar_box2
+##import qshot.gui.pages.details_config as dconfig
+##
+import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget
 from qshot.config_tasks import STEPS3
 
 
+class Gui(object):
+	def __getitem__(self, key):
+		return self.__dict__[key]
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
 
 class Box_SeqList(sidebar.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 
 	def __init__(self, *args, **kwargs):
+		self._built = False
+		self.gui = Gui()
 		super(Box_SeqList, self).__init__(*args, **kwargs)
 
 	def build(self):
 		self.__debug('')
 		super(Box_SeqList, self).build()
 		settings = self.Xsettings()
-		self.content = SeqListWidget(self, self._projectname,
-	                                 config_page=self.config_page, **self._kwargs)
+		self.content = SeqListWidget(self,
+	                                 config_page=self.config_page,
+		                             select = settings.get('selected'),
+		                             order_by = settings.get('order_by'),
+		                             step = settings.get('step'))
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content._previousSelection = settings.get('selected')
 
+		gui = self.gui
+		gui['mainLayout'] = self.mainLayout
+		gui['mainLayout'].addWidget(self.content)
+		gui['mainLayout'].setSpacing(0)
+		gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
 
-		self.mainLayout.addWidget(self.content)
-		self.mainLayout.setSpacing(0)
-		self.mainLayout.setContentsMargins(9,9,9,0) # ltrb
+		gui['buttonLayout'] = QtGui.QHBoxLayout()
+		gui['buttonLayout'].setMargin(0)
+		gui['mainLayout'].addLayout(gui['buttonLayout'])
 
-		self.buttonLayout = QtGui.QHBoxLayout()
-		self.buttonLayout.setMargin(0)
-		self.mainLayout.addLayout(self.buttonLayout)
-
-		self.button_selectAll = self._makeButton('Select All', 60,
+		gui['button_selectAll'] = self._makeButton('Select All', 60,
 		                                         lambda *x: self.select_all(),
 		                                         tip='Select all sequences in list')
 
-		self.button_clear = self._makeButton('Clear', 35,
+		gui['button_clear'] = self._makeButton('Clear', 35,
 		                                     lambda *x: self.clear_selection(),
 		                                     'Clear list selection')
 
-		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
 		self._buildStepButton(settings.get('step', 'all'))
-		self._build_sortButton(settings.get('order_by', 'name'))
+		self._buildSortButton(settings.get('order_by', 'name'))
 
-		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
-		self.mainLayout.addWidget(self.button_resize)
+		gui['button_resize'] = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
+		gui['mainLayout'].addWidget(self.gui['button_resize'])
 
 
 	def _buildStepButton(self, step):
-		self.button_step = self._makeButton(step.capitalize(), 55, None,
+		step = step or 'All'
+		self.gui['button_step'] = self._makeButton(step.capitalize(), 55, None,
 		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		steps = ('Layout','Block','Anim','Sim','Focus',
@@ -62,12 +91,12 @@ class Box_SeqList(sidebar.Box):
 			qth.makeAction(menu, st,
 		                   lambda x, step=st: self.load('step', step.lower()),
 		                   STEPS3.Shot.get(st.lower()).icon)
-		self.button_step.setMenu(menu)
-		#self.button_step.setIcon(qicons2.qshot.sg_task.QIcon)
+		self.gui['button_step'].setMenu(menu)
+		#self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
 
 
-	def _build_sortButton(self, order_by):
-		self.button_sort = self._makeButton(order_by.capitalize(), 55, None,
+	def _buildSortButton(self, order_by):
+		self.gui['button_sort'] = self._makeButton(order_by.capitalize(), 55, None,
 		                                    'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
@@ -76,8 +105,8 @@ class Box_SeqList(sidebar.Box):
 		qth.makeAction(menu, 'Status',
 		               lambda *x: self.load('order_by', 'status'),
 		               qicons2.actions.sort_az)
-		self.button_sort.setMenu(menu)
-		#self.button_sort.setIcon(qicons2.actions.sort_az.QIcon)
+		self.gui['button_sort'].setMenu(menu)
+		#self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
 
 
 	def _makeButton(self, label, width, callback, tip=''):
@@ -90,7 +119,7 @@ class Box_SeqList(sidebar.Box):
 		if tip:
 			butt.setToolTip(tip)
 			butt.setStatusTip(tip)
-		self.buttonLayout.addWidget(butt)
+		self.gui['buttonLayout'].addWidget(butt)
 		return butt
 
 	# --------------------------------------------------------------------------
@@ -98,10 +127,10 @@ class Box_SeqList(sidebar.Box):
 
 	def load(self, key, value):
 		if key=='step':
-			self.button_step.setText(value.capitalize())
+			self.gui['button_step'].setText(value.capitalize())
 			self.content.step = value
 		else:
-			self.button_sort.setText(value.capitalize())
+			self.gui['button_sort'].setText(value.capitalize())
 			self.content.order_by = value
 		self.content.load()
 
@@ -145,13 +174,13 @@ class Box_SeqList(sidebar.Box):
 		    'order_by': self.content.order_by
 		}
 		super(Box_SeqList, self).saveSettings(values)
-##		qsettings = QtCore.QSettings(*qshot.__id__)
-##		qsettings.setValue('widgets///'+self._settings_name, data)
 
-	save_settings = saveSettings
+	def save_settings(self):
+		self.saveSettings() # breakpoint
 
 	def applySettings(self):
-		self
+		# does nothing, that shit is all done by build() when building SeqListWidget
+		pass
 
 
 
@@ -159,13 +188,17 @@ class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
-	def __init__(self, parent, projectname='', height=None, config_page=None,
-	             step='all', order_by='name', **swallow):
+	def __init__(self, parent,
+	             config_page=None,
+	             step='all',
+	             order_by='name',
+	             select=None,
+	             height=None):
 		self.__debug('')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.step = step
-		self.order_by = order_by
+		self.step = step or ''
+		self.order_by = order_by or ''
 		self.items = []
 		self.sequences = []
 		self.config_page = config_page
@@ -178,26 +211,11 @@ class SeqListWidget(QtGui.QListWidget):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
 		self.setMouseTracking(True)
-		self.load()
 
-	def fill(self, items):
-		pass
+		self.load(step=step, order_by=order_by)
+		if select:
+			self.select(select)
 
-	def get_previously_selected(self):
-		self.__debug('')
-		if self.SELECTION_OVERRIDE_HACK:
-			return self.SELECTION_OVERRIDE_HACK
-		# Remember EntityList selection hack @38k39x
-		cnf = self.config_page
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		previously_selected = qsettings.value('entitylist_selections', {})
-		key = (cnf['project']['id'], cnf['page_type'])
-		previously_selected = previously_selected.get(key)
-		if previously_selected is not None:
-			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
-			# that this page is shown
-			self._shit_has_been_selected_hack = True
-		return previously_selected
 
 	def selectedNames(self):
 		self.__debug('')
@@ -208,17 +226,18 @@ class SeqListWidget(QtGui.QListWidget):
 		return [x.DATA for x in self.selectedItems()]
 	selected_entities = selectedEntities
 
+
 	def selectionChanged(self, *x):
 		mouse_state = QtGui.QApplication.instance().mouseButtons()
 		if mouse_state==Qt.LeftButton:
-			# user is probably drag selecting, so shouldnt update nowm but deal w that later
+			# user is probably drag selecting, so shouldnt update now, but deal w that later
 			print 'Qt.LeftButton', Qt.LeftButton
 
-		#self.setCurrentRow(self.selectedIndexes()[0].row())
 		super(SeqListWidget, self).selectionChanged(*x)
 		self.entitylist_selectionChanged.emit(self.selectedNames())
 
-	def clear_selection(self, blockSignals=False):
+
+	def clearSelection(self, blockSignals=False):
 		self.__debug('')
 		self.blockSignals(blockSignals)
 		self.setCurrentIndex(self.rootIndex())
@@ -226,13 +245,16 @@ class SeqListWidget(QtGui.QListWidget):
 		if not blockSignals:
 			self.entitylist_selectionChanged.emit([])
 
+	def clear_selection(self, blockSignals=False):
+		self.clearSelection(blockSignals) # breakpoint
+
 
 	def fill(self, sequences):
-		print 'SeqList.fill() has been deprecated'
+		print 'SeqList.fill() has been deprecated' # breakpoint
 		#self.load(sequences)
 
 
-	def _getSequences(self, step='', order_by=''):
+	def fetchSequences(self, step='', order_by=''):
 		import qshot.reader2 as qr
 		step = step.lower() or self.step
 		order_by = order_by.lower() or self.order_by
@@ -248,10 +270,11 @@ class SeqListWidget(QtGui.QListWidget):
 		c = cnf.status_colors
 		step = step or self.step
 		order_by = order_by or self.order_by
-		sequences = sequences or self._getSequences(step, order_by)
+		sequences = sequences or self.fetchSequences(step, order_by)
 		self._previousSelection = self.selectedEntities()
 
 		self.__debug('')
+		self.blockSignals(True)
 		self.clear()
 		self.items = []
 		for i, seq in enumerate(sequences):
@@ -275,10 +298,11 @@ class SeqListWidget(QtGui.QListWidget):
 		# remember EntityList selection hack 38k39x
 		if self._previousSelection:
 			self.select(self._previousSelection)
+		self.blockSignals(False)
 
 
 	def select_items(self, seqnames, blockSignals=True):
-		self.__debug('')
+		self.__debug('') # breakpoint
 		if blockSignals:
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):
@@ -330,15 +354,18 @@ class SeqListWidget(QtGui.QListWidget):
 		if not sequences or sequences==['']:
 			self.clear_selection()
 		elif items:
+			# todo: dont scroll if alreadu visible
+			#top = self.indexAt(self.rect().topLeft()).row()
+			#bottom =
 			self.scrollToItem(items[0])
 
 		self.blockSignals(False)
 
 	def reload(self):
-		self._getSequences()
+		self.fetchSequences()
 		self.clear()
-		self.fill(self.sequences)
-		self.clearSelection()
+		self.load(self.sequences)
+		#self.clearSelection()
 
 	def contextMenuEvent(self, event):
 		menu = QtGui.QMenu(self)
@@ -356,21 +383,6 @@ class SeqListWidget(QtGui.QListWidget):
 		if value >= maximum and event.delta()==-120:
 			return
 		super(SeqListWidget, self).wheelEvent(event)
-
-##	def mouseMoveEvent(self, event):
-##		item_under_mouse = self.itemAt(event.pos())
-##		if item_under_mouse:
-##			self.setStatusTip(item_under_mouse.text())
-##			self.setToolTip(item_under_mouse.text())
-##		super(SeqListWidget, self).mouseMoveEvent(event)
-
-##	def mouseReleaseEvent(self, event):
-##		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-##		of ``selectionChanged`` to avoid firing while the user is drag selecting
-##		multiple rows.'''
-##		self.__debug('emit entitylist_selectionChanged')
-##		super(SeqListWidget, self).mouseReleaseEvent(event)
-##		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 
 
