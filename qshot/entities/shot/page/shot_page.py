@@ -21,6 +21,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'GridContextMenuX_module': shot_menu
 	    },
 	    'config': {
+	        'auto_load123': True,
 	        'viewLayout_box': True,
 	        'viewLayout_card': True,
 	        'has_toolbar': True,
@@ -94,7 +95,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 ##	def _initial_load(self):
+##		if self.page_type != 'Shot':
+##			# seq page etc, just call EntityPage._initial_load, which will then call Grid.load
+##			super(Page, self)._initial_load()
+##
 ##		self.__debug('')
+##		self.load(_caller='_initial_load')
 ##		box = self.sidebar.boxes['seqlist']
 ##		seqs = box.get_sequences()
 ##

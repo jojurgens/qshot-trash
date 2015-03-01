@@ -382,6 +382,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_window_shown():
 			page = self.current_page()
 			if hasattr(page, '_initial_load'):
+				# probably redundant; also called by EntityPage._after_page_selected()
 				page._initial_load()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True

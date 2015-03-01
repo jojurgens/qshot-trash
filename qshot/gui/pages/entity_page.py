@@ -1500,7 +1500,6 @@ class EntityPage(object):
 		# emitting this will make Qshot save preferences. This makes Qshot
 		# crash on some machines
 		if CONFIG.CRASH_BANG_BOOM and self._initial_load_done:
-			#socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
 			self.widget.signal_command.emit('page_selected', {})
 		self._initial_load_done = True
 
@@ -1519,13 +1518,16 @@ class EntityPage(object):
 
 
 	def _initial_load(self):
+		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
+		(signal_window_shown signal)"""
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
 			          _caller='_initial_load()')
 
-		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+		if self.config_page['auto_load']\
+		   or self.config_page.get('auto_load123') is True:# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
