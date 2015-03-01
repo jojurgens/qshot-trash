@@ -414,7 +414,7 @@ class FilterBox(Box):
 
 	def __init__(self, parent=None,
 	             what = '',
-	             name = '',
+	             name = '', # deprecate
 	             values = None,
 	             height = None,
 	             show_count = False,

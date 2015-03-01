@@ -26,7 +26,6 @@ from qshot.gui.taskfilters import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
-import qshot.scratch as sc
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -137,14 +136,6 @@ class SideBar(sidebar.SideBar):
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
-
-
-##		elif code=='tasks':
-##			box.content.taskfilters_changed.connect(self._emit_filt ers_changed)
-##		else:
-##			for box in self.boxes.values():
-##				box.signal_box_chan ged_2015.connect(
-##					lambda x: self._emit_filte rs_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
 
 	def _setupBoxSignals(self):

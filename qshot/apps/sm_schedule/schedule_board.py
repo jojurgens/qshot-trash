@@ -332,7 +332,7 @@ class UnitLabel(QWidget):
 
 		layout.addWidget(self.label)
 		spacerItem = Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
-				                       Qg.QSizePolicy.Expanding)
+		                            Qg.QSizePolicy.Expanding)
 		layout.addItem(spacerItem)
 		html.append("""
 <div id="unit_label" '
@@ -612,7 +612,7 @@ class ShotBox(QWidget):
 		if not self.shot:
 			return False
 		if event.button() == Qt.MiddleButton:
-		   return True
+			return True
 		return self.thumbnailRect(upperEnd=True).contains(self.mapFromGlobal(Qg.QCursor.pos()))
 
 
@@ -642,7 +642,7 @@ class ShotBox(QWidget):
 			if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.PointingHandCursor)
 			elif self.thumbnailRect(upperEnd=True)\
-				 .contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			     .contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.OpenHandCursor)
 			else:
 				self.setCursor(Qt.ArrowCursor)
@@ -673,8 +673,8 @@ class ShotBox(QWidget):
 				img = thumbnail['thumbnail_path'] % 128
 				pixmap = Qg.QPixmap(img)
 				painter.drawPixmap(x + self.config['shotBoxSpacing'],
-					               y + self.config['shotBoxSpacing'],
-					               pixmap)
+				                   y + self.config['shotBoxSpacing'],
+				                   pixmap)
 		self._paintBorder(painter, x, y, w)
 		painter.end()
 
@@ -682,8 +682,8 @@ class ShotBox(QWidget):
 	def thumbnailRect(self, rect=None, upperEnd=False):
 		rect = rect or self.rect()
 		return Qc.QRect(rect.x() + self.config['shotBoxSpacing'],
-				        rect.x() + self.config['shotBoxSpacing'],
-				        128, [77,20][upperEnd])
+		                rect.x() + self.config['shotBoxSpacing'],
+		                128, [77,20][upperEnd])
 
 
 	def _paintBorder(self, painter, x, y, w):
@@ -723,7 +723,7 @@ class ShotBox(QWidget):
 		painter.setFont(font)
 		#if cnf['showThumbnails']:
 		painter.drawText(self.labelRect(),
-	                     Qt.AlignLeft | Qt.AlignTop, self.title() )
+		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
 
 	def labelRect(self, rect=None):
 		rect = rect or self.rect()

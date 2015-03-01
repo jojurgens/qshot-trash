@@ -25,12 +25,12 @@ def get_weeks(key_by_date=True):
 			WEEKS_DAYS[weeknum] = days_in_week
 			for d in days_in_week:
 				DAYS[d.strftime('%Y-%m-%d')] = {
-					'week_real': weeknum,
-					'week_schedule': weeknum + offset,
-					'days_in_week': days_in_week,
-					'name': d.strftime('%A'),
-					'offset': offset,
-					'date': d}
+				    'week_real': weeknum,
+				    'week_schedule': weeknum + offset,
+				    'days_in_week': days_in_week,
+				    'name': d.strftime('%A'),
+				    'offset': offset,
+				    'date': d}
 		monday = days_in_week[-1] + dt.timedelta(days=1)
 		if now >= days_in_week[0] and now <= days_in_week[-1]:
 			CURRENT_WEEK = weeknum + offset
@@ -47,10 +47,10 @@ def get_shots_by_week():
 	"""Returns dict of units/shots keyed by week"""
 	from qshot.sql.model import Shot
 	SHOTS = Shot.find(Shot.sched_unit!=None,
-	                   Shot.sched_date!=None,
-	                   #Shot.sched_date >= '2015-01-18 00:00:00',
-	                   #Shot.sched_date <= '2015-01-25 23:59:59',
-	                   joinedload=['tasks'])
+	                  Shot.sched_date!=None,
+	                  #Shot.sched_date >= '2015-01-18 00:00:00',
+	                  #Shot.sched_date <= '2015-01-25 23:59:59',
+	                  joinedload=['tasks'])
 	shots = {}
 ##	for i in range(1,7):
 ##		shots[i] = {'Monday':{},'Tuesday':{},'Wednesday':{},'Thursday':{},

@@ -31,8 +31,9 @@ class SideBar(shot_sidebar.SideBar):
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		self.boxes['step'] = sidebar.FilterBox(self, 'step',
-		                                       self._WIDGETNAMEX+'/box/step',
-		                                       steps3, 130) # used to be 90, with less steps on none-knutsen
+		                                       objectName = self._WIDGETNAMEX+'/box/step',
+		                                       values = steps3,
+		                                       height = 130) # used to be 90, with less steps on none-knutsen
 
 		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 
@@ -74,8 +75,9 @@ class SideBar(shot_sidebar.SideBar):
 		statuses = [(st.name, st.icon) for st in statuses]
 
 		self.boxes['status'] = StatusBox(self, 'status',
-		                                 self._WIDGETNAMEX+'/box/status',
-		                                 statuses, 140) # used to be 90, with less steps on none-knutsen
+		                                 objectName = self._WIDGETNAMEX+'/box/status',
+		                                 values = statuses,
+		                                 height = 140)
 
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
