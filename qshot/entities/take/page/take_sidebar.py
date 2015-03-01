@@ -17,7 +17,6 @@ class SideBar(shot_sidebar.SideBar):
 
 
 	def add_items(self, seqlist_height=120):
-		# very ugly code: gonna refactor this, baby
 		self.__debug2('')
 		seqlist_height = 250
 
@@ -55,7 +54,8 @@ class SideBar(shot_sidebar.SideBar):
 		standard_args = {'parent': self,
 	                     'entity_type': self.page_type,
 	                     'projectname': self._projectname,
-	                     'config_page': self.config_page}
+	                     'config_page': self.config_page,
+		                 'objectName': self.objectName()+'/'+code}
 		for k,v in standard_args.items():
 			if k not in kwargs:
 				kwargs[k] = v
@@ -63,7 +63,9 @@ class SideBar(shot_sidebar.SideBar):
 		kwargs['label'] = label
 		kwargs['height'] = height
 		kwargs['class_'] = class_
-		kwargs['name'] = self._WIDGETNAMEX+'/box/'+code
+##		kwargs['name'] = self._WIDGETNAMEX+'/box/'+code
+##		if kwargs['name'] != kwargs['objectName']:
+##			kwargs
 		return kwargs
 
 
