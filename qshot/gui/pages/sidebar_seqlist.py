@@ -189,11 +189,11 @@ class SeqListWidget(QtGui.QListWidget):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
 
 	def __init__(self, parent,
-	             config_page=None,
-	             step='all',
-	             order_by='name',
-	             select=None,
-	             height=None):
+	             config_page = None,
+	             step = 'all',
+	             order_by = 'name',
+	             select = None,
+	             height = None):
 		self.__debug('')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -208,8 +208,8 @@ class SeqListWidget(QtGui.QListWidget):
 		if height:
 			self.setMinimumSize(QtCore.QSize(0, height))
 			self.setMaximumSize(QtCore.QSize(6666, height))
-		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
+		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setMouseTracking(True)
 
 		self.load(step=step, order_by=order_by)
@@ -232,10 +232,20 @@ class SeqListWidget(QtGui.QListWidget):
 		if mouse_state==Qt.LeftButton:
 			# user is probably drag selecting, so shouldnt update now, but deal w that later
 			print 'Qt.LeftButton', Qt.LeftButton
+			super(SeqListWidget, self).selectionChanged(*x)
+			return
 
 		super(SeqListWidget, self).selectionChanged(*x)
 		self.entitylist_selectionChanged.emit(self.selectedNames())
 
+
+	def mouseReleaseEvent(self, event):
+		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
+		of ``selectionChanged`` to avoid firing while the user is drag selecting
+		multiple rows.'''
+		self.__debug('emit entitylist_selectionChanged')
+		super(SeqListWidget, self).mouseReleaseEvent(event)
+		self.entitylist_selectionChanged.emit(self.selectedNames())
 
 	def clearSelection(self, blockSignals=False):
 		self.__debug('')
@@ -347,6 +357,7 @@ class SeqListWidget(QtGui.QListWidget):
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]
+			print text in sequences, text
 			item.setSelected(text in sequences)
 			if text in sequences:
 				items.append(item)
@@ -354,9 +365,8 @@ class SeqListWidget(QtGui.QListWidget):
 		if not sequences or sequences==['']:
 			self.clear_selection()
 		elif items:
-			# todo: dont scroll if alreadu visible
-			#top = self.indexAt(self.rect().topLeft()).row()
-			#bottom =
+			# todo: dont scroll if already visible
+			# top = self.indexAt(self.rect().topLeft()).row()
 			self.scrollToItem(items[0])
 
 		self.blockSignals(False)
