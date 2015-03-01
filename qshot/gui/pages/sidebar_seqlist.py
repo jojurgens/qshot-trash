@@ -5,20 +5,13 @@ import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-##import qshot.qt.widgets.lineEdit as qLineEdit
-##import qshot.qt.qtwidgets as qtwidgets
-##
-##from qshot.qt.widgets.separator import Separator
-##import qshot.gui.taskfilters as taskfilters
-##from qshot.gui.taskfilters import ClearableComboWidget
-##import qshot.gui.pages.sidebar_box2 as sidebar_box2
-##import qshot.gui.pages.details_config as dconfig
-##
+import qshot.reader2 as qr
+from qshot.qt.widgets.splitterWidget import SplitterWidget
+from qshot.config_tasks import STEPS3
+
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.gui.widgets as widgets
-from qshot.qt.widgets.splitterWidget import SplitterWidget
-from qshot.config_tasks import STEPS3
 
 
 class Gui(object):
@@ -71,7 +64,7 @@ class Box_SeqList(sidebar.Box):
 		self._buildStepButton(settings.get('step', 'all'))
 		self._buildSortButton(settings.get('order_by', 'name'))
 
-		gui['button_resize'] = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
+		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
 
 
@@ -203,6 +196,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self.sequences = []
 		self.config_page = config_page
 		self._previousSelection = None
+		self._previousEmit = None
 		CONFIG._set_tooltip(self, '0653 - SeqListWidget')
 
 		if height:
@@ -217,35 +211,48 @@ class SeqListWidget(QtGui.QListWidget):
 			self.select(select)
 
 
-	def selectedNames(self):
-		self.__debug('')
-		return map(unicode, self.selectedItems())
+##	def selectedNames(self):
+##		self.__debug('')
+##		return map(x['code'], self.selectedItems())
 
-	def selectedEntities(self):
+	def selectedEntities(self, allData=True):
 		self.__debug('')
-		return [x.DATA for x in self.selectedItems()]
+		if allData:
+			return [x.DATA for x in self.selectedItems()]
+		else:
+			slected = []
+			for x in self.selectedItems():
+				slected.append({
+				    'entity_type': self.config_page['page_type'],
+				    'code': x.DATA['code'],
+				    'id': x.DATA['id']})
+			return slected
 	selected_entities = selectedEntities
 
 
 	def selectionChanged(self, *x):
 		mouse_state = QtGui.QApplication.instance().mouseButtons()
 		if mouse_state==Qt.LeftButton:
-			# user is probably drag selecting, so shouldnt update now, but deal w that later
-			print 'Qt.LeftButton', Qt.LeftButton
+			# user is probably drag selecting, so dont emit anything
 			super(SeqListWidget, self).selectionChanged(*x)
 			return
-
 		super(SeqListWidget, self).selectionChanged(*x)
-		self.entitylist_selectionChanged.emit(self.selectedNames())
+		slected = self.selectedEntities(False)
+		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
 
 
 	def mouseReleaseEvent(self, event):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
-		self.__debug('emit entitylist_selectionChanged')
+		self.__debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
-		self.entitylist_selectionChanged.emit(self.selectedNames())
+		slected = self.selectedEntities(False)
+##		slected_names = [x['code'] for x in slected]
+##		if self._previousEmit != slected_names: # self._previousEmit, [x['id'] for x in slected]
+		self.entitylist_selectionChanged.emit(slected)
+##		print 'mouseReleaseEvent', self._previousEmit, slected_names
+##		self._previousEmit = slected_names
 
 	def clearSelection(self, blockSignals=False):
 		self.__debug('')
@@ -265,7 +272,6 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def fetchSequences(self, step='', order_by=''):
-		import qshot.reader2 as qr
 		step = step.lower() or self.step
 		order_by = order_by.lower() or self.order_by
 		self.sequences = qr.get_seqnames(self.config_page['projectname'],
@@ -357,7 +363,7 @@ class SeqListWidget(QtGui.QListWidget):
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]
-			print text in sequences, text
+##			print text in sequences, text
 			item.setSelected(text in sequences)
 			if text in sequences:
 				items.append(item)
