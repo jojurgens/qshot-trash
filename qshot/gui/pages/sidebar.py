@@ -291,8 +291,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 class Box(QtGui.QFrame):
-	#changed = QtCore.pyqtSignal()
-	signal_box_changed_NEW_SIGNAL = QtCore.pyqtSignal()
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
 	def __init__(self, parent=None, entity_type='', projectname='', what='',
@@ -300,23 +298,23 @@ class Box(QtGui.QFrame):
 		super(Box, self).__init__(parent)
 		if 'objectname' in kwargs:
 			raise ArithmeticError('Argument should be objectName, not objectname')
-##		if not objectName:
-##			assert parent.objectName() != ''
-##			objectName = parent.objectName() + '/' + self.__class__.__name__
+		if not objectName:
+			objectName
+
 		if '_WIDGETNAMEX' in kwargs:
 			kwargs # breakpoint 2015-02-27
 			if kwargs['_WIDGETNAMEX'] != objectName:
 				objectName # breakpoint
 
-
 		self.DICT = self.__dict__
-		self._WIDGETNAMEX = self.NAME = objectName
 		self.setObjectName(objectName)
 		self.settingsId = 'widgets///'+objectName
-		#self.settings = self.getSettings()
+		self._built = False
 
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
+
+		# who needs projectname etc?
 		self._projectname = projectname
 		self._entity_type = entity_type
 		self._kwargs = kwargs
@@ -325,6 +323,10 @@ class Box(QtGui.QFrame):
 		self.build()
 
 		CONFIG._set_frame(self, '9392 - sidebar.Box')
+
+	@property
+	def _WIDGETNAMEX(self):
+		return self.NAME
 
 	def build(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
@@ -343,8 +345,6 @@ class Box(QtGui.QFrame):
 		if values:
 			self.qsettings().setValue(self.settingsId, values)
 
-##	def onChanged_LIST(self):
-##		self.signal_box_changed_2015_LIST.emit()
 
 
 class Box_TaskFilters(Box):
@@ -374,100 +374,6 @@ class Box_TaskFilters(Box):
 
 	def save_settings(self):
 		self.content.saveSettings()
-
-
-class __EntityListWidget(QtGui.QListWidget):
-	entitylist_selectionChanged = QtCore.pyqtSignal(list)
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityListWidget').debug
-
-	def __init__(self, parent, projectname='', height=None, config_page=None, **swallow):
-		self.__debug('')
-		super(EntityListWidget, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.config_page = config_page
-		CONFIG._set_tooltip(self, '0653 - EntityListWidget')
-
-		if height:
-			self.setMinimumSize(QtCore.QSize(0, height))
-			self.setMaximumSize(QtCore.QSize(6666, height))
-		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
-
-		self.setMouseTracking(True)
-
-	def fill(self, items):
-		pass
-
-	def get_previously_selected(self):
-		self.__debug('')
-		# Remember EntityList selection hack @38k39x
-		if PYSIDE and not PYSIDE_QSETTINGS:
-			return
-		cnf = self.config_page
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		previously_selected = qsettings.value('entitylist_selections', {})
-		key = (cnf['project']['id'], cnf['page_type'])
-		previously_selected = previously_selected.get(key)
-		if previously_selected is not None:
-			# @29393: Avoid auto selecting first sequence unless this is the FIRST time ever
-			# that this page is shown
-			self._shit_has_been_selected_hack = True
-		return previously_selected
-
-
-	def selectedNames(self):
-		self.__debug('')
-		return map(unicode, self.selectedItems())
-
-	def selected_entities(self):
-		self.__debug('')
-		return [x.DATA for x in self.selectedItems()]
-
-	def selectionChanged(self, *x):
-		mouse_state = QtGui.QApplication.instance().mouseButtons()
-		if mouse_state==Qt.LeftButton:
-			# user is probably drag selecting, so shouldnt update nowm but deal w that later
-			print 'Qt.LeftButton', Qt.LeftButton
-
-		#self.setCurrentRow(self.selectedIndexes()[0].row())
-		super(EntityListWidget, self).selectionChanged(*x)
-		self.entitylist_selectionChanged.emit(self.selectedNames())
-
-	def clear_selection(self, blockSignals=False):
-		self.__debug('')
-		self.blockSignals(blockSignals)
-		self.setCurrentIndex(self.rootIndex())
-		self.blockSignals(False)
-		if not blockSignals:
-			self.entitylist_selectionChanged.emit([])
-
-	def mouseMoveEvent(self, event):
-		item_under_mouse = self.itemAt(event.pos())
-		if item_under_mouse:
-			self.setStatusTip(item_under_mouse.text())
-			self.setToolTip(item_under_mouse.text())
-		super(EntityListWidget, self).mouseMoveEvent(event)
-
-##	def mouseReleaseEvent(self, event):
-##		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-##		of ``selectionChanged`` to avoid firing while the user is drag selecting
-##		multiple rows.'''
-##		self.__debug('emit entitylist_selectionChanged')
-##		super(EntityListWidget, self).mouseReleaseEvent(event)
-##		self.entitylist_selectionChanged.emit(self.selectedNames())
-
-	def wheelEvent(self, event):
-		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
-		# this sucks
-		verticalScrollBar = self.verticalScrollBar()
-		minimum = verticalScrollBar.minimum()
-		maximum = verticalScrollBar.maximum()
-		value = verticalScrollBar.value()
-
-		if value >= maximum and event.delta()==-120:
-			return
-
-		super(EntityListWidget, self).wheelEvent(event)
-
 
 
 
@@ -506,22 +412,30 @@ class FilterBox(Box):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox').debug
 
-	def __init__(self, parent=None, what='', name='', values=None, height=None,
-	             show_count=False, **swallow):
+	def __init__(self, parent=None,
+	             what = '',
+	             name = '',
+	             values = None,
+	             height = None,
+	             show_count = False,
+	             objectName = '', **swallow):
 		self.__debug('')
 		#self._column = column
 		assert isinstance(what, basestring)
-		self.DATA = self.__dict__
+		#self.DATA = self.__dict__
 		self.values = values
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
-		self._WIDGETNAMEX = name
-		self._built = False
+		if name:
+			# deprecating
+			name
+##		self._NAME = objectName
+##		self.setObjectName(objectName)
 		#self.content = self
 		#self.checkboxes = {}
 		#self.all_shit = []
-		super(FilterBox, self).__init__(parent, '', '')
+		super(FilterBox, self).__init__(parent, objectName=objectName)
 		if height:
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
@@ -593,13 +507,13 @@ class FilterBox(Box):
 		if 'selected' not in settings:
 			settings['selected'] = slected
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._WIDGETNAMEX, settings)
+		qsettings.setValue('widgets///'+self.objectName(), settings)
 		#print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
 
 	def get_saved_settings(self):
 		self.__debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+		return qsettings.value('widgets///'+self.objectName(), {})
 
 	def apply_settings(self):
 		self.__debug('')
