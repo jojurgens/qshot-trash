@@ -80,11 +80,13 @@ class SideBar(shot_sidebar.SideBar):
 		self.boxes[code] = box
 		self.accordions[code] = \
 		    self.accordion_widget.addItem(code, label, box, collapsed)
+# 2015-03-01 - double load fix
+# signals are connected by self._setupBoxSignals()
 ##		print '>>>>>>>>',code,box
-		box.signal_box_changed_2015.connect(
-		    lambda *x: self._emit_filters_changed(*x))
-		self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection(False))
+##		box.signal_box_changed_2015.connect(
+##		    lambda *x: self._emit_filters_changed(*x))
+##		self.accordions[code].clear_selection.connect(
+##				lambda b=box: b.clear_selection(False))
 
 
 	def get_filters(self, called_from='?'):
