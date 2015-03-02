@@ -42,6 +42,7 @@ class QLaunch(_base):
 	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
+		self.DICT = self.__dict__
 		#POPUPWIDGET = standalone
 
 ##		self.paths = read_config()
@@ -92,7 +93,9 @@ class QLaunch(_base):
 		        'Qshot 2.3.3':    [qicons.launcher.qshot,
 		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
 		        'Qshot 2.3.4':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"]
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
+		        'Qshot 2.3.6':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
@@ -117,7 +120,6 @@ class QLaunch(_base):
 		    'maya': settings.value('maya', 'Maya 2014'),
 		    'qshot': settings.value('qshot', 'Qshot')
 		}
-
 
 		"""
 		palette = self.gui.centralwidget().palette()
@@ -252,7 +254,9 @@ class QLaunch(_base):
 	def _launch_qshot(self, *x):
 		version = self.versions['qshot']
 		puke = self.config['qshot'][version]
-		print puke[1]
+		if not Path(puke[1].replace('"','')).exists():
+			# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
+			puke = self.config['qshot']['Qshot']
 		os.startfile(puke[1])
 		if POPUPWIDGET:
 			self.hide()
