@@ -101,7 +101,7 @@ class TaskFilters(QtGui.QWidget):
 		                                      operator: is/is_not}
 		NO IT DOESNT, BITCH
 		"""
-		pass
+		self
 
 
 	def clear_selection(self, blockSignals=False):
@@ -250,9 +250,9 @@ class TaskFilters(QtGui.QWidget):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
-	def applySettings(self):
+	def applySettings(self, settings=None):
 		#self.clear_selection(True)
-		settings = self.getSettings()
+		settings = settings or self.getSettings()
 		if 'clause_operator' in settings:
 			self.matchOptions.setClauseOperator(settings['clause_operator'])
 		if 'group_operator' in settings:
@@ -260,9 +260,10 @@ class TaskFilters(QtGui.QWidget):
 		if 'clauses' in settings:
 			for clause in settings['clauses']:
 				widget = self.rows[clause['step']]
-				widget.setValues(status=clause['status'],
-					             artist=clause['user'],
-					             operator=clause['operator'])
+				widget.setValues(status = clause['status'],
+					             artist = clause['user'],
+					             operator = clause['operator'])
+		self
 
 
 

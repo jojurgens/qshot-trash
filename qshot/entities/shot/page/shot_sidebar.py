@@ -160,33 +160,36 @@ class SideBar(sidebar.SideBar):
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		#self.boxes['tasks'].set_values('shoot', None, status)
-		status = self.boxes['quickfilters'].status
-		self.boxes['tasks'].clear_selection(blockSignals=True)
-		if not blockSignals: # why the hell would we don that?
-			shoot_values, clean_values, comp_values = [],[],[]
-			if 'shoot_wtg' in status:
-				shoot_values.extend(['wtg','rdy'])
-			if 'shoot_ip' in status:
-				shoot_values.extend(['ip','hld'])
-			if 'shoot_fin' in status:
-				shoot_values.extend(['apr','fin'])
-
-			if 'clean_ip' in status:
-				clean_values = ['ip','rdy',]
-			if 'comp_ip' in status:
-				comp_values = ['ip']
-
-			if 'fin' in status:
-				shoot_values.extend(['omt','fin'])
-				clean_values.extend(['apr','omt','fin'])
-				comp_values.extend(['apr','omt','fin'])
-
-			for step, values in [('shoot',shoot_values),
-			                     ('cleanup',clean_values),  ('comp',comp_values)]:
-				if values:
-					self.boxes['tasks'].set_values(step, None, values)
-			self._emit_filters_changed('_change_task_status')
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.quickFilters_change_task_status(self, status, blockSignals)
+##		#self.boxes['tasks'].set_values('shoot', None, status)
+##		status = self.boxes['quickfilters'].status
+##		self.boxes['tasks'].clear_selection(blockSignals=True)
+##		if not blockSignals: # why the hell would we don that?
+##			shoot_values, clean_values, comp_values = [],[],[]
+##			if 'shoot_wtg' in status:
+##				shoot_values.extend(['wtg','rdy'])
+##			if 'shoot_ip' in status:
+##				shoot_values.extend(['ip','hld'])
+##			if 'shoot_fin' in status:
+##				shoot_values.extend(['apr','fin'])
+##
+##			if 'clean_ip' in status:
+##				clean_values = ['ip','rdy',]
+##			if 'comp_ip' in status:
+##				comp_values = ['ip']
+##
+##			if 'fin' in status:
+##				shoot_values.extend(['omt','fin'])
+##				clean_values.extend(['apr','omt','fin'])
+##				comp_values.extend(['apr','omt','fin'])
+##
+##			for step, values in [('shoot',shoot_values),
+##			                     ('cleanup',clean_values),  ('comp',comp_values)]:
+##				if values:
+##					self.boxes['tasks'].set_values(step, None, values)
+##			self._emit_filters_changed('_change_task_status')
 
 
 	def _change_task_status2(self, steps_statuses,
@@ -931,6 +934,7 @@ class QuickFilterButton(QtGui.QPushButton):
 		self.setCheckable(True)
 		self.setText(label)
 		self.clicked.connect(self.onClicked)
+		self.setFocusPolicy(Qt.NoFocus)
 
 	def onClicked(self, *x):
 		if QtGui.QApplication.keyboardModifiers() in (Qt.AltModifier, Qt.ControlModifier):

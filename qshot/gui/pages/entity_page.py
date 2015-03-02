@@ -1145,18 +1145,19 @@ class EntityPage(object):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
-		if not ids:
-			selected_ids =  [x['id'] for x in self.get_selected_entities()]
-			ids = [x['id'] for x in self.ENTITY_LIST2\
-				   if x['id'] not in selected_ids]
+		if ids:
+			print 'hide_rows() sksdkjskjskjskjf'
+		selected_ids =  [x['id'] for x in self.get_selected_entities()]
+		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
+	                      if x['id'] not in selected_ids]
 		bar = self.sidebar
 		bar.custom_search_checkbox.setVisible(True)
-		bar.custom_search.setVisible(False)
+		#bar.custom_search.setVisible(False)
 		if selected:
-			bar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+			bar.custom_search.setText('id:%s' % ','.join(map(str,unselected_ids)))
 		else:
 			bar.custom_search.setText('id:%s' % ','.join(map(str,selected_ids)))
-		bar.custom_search.show()
+##		bar.custom_search.show()
 		bar.custom_search_checkbox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
@@ -1635,7 +1636,7 @@ class EntityPage(object):
 			if self.custom_filter():
 				bar.clear_custom_search()
 			else:
-				self.hide_rows()
+				self.hide_rows(selected=True)
 
 		elif hotkey=='Ctrl+Backspace':
 			self.hide_rows(selected=False)
