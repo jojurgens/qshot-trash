@@ -38,6 +38,8 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 
 # 2.3.7
+MENU_TOP_LEVEL_SELECTION_ACTIONS = True
+MENU_SHOW_RV_ACTIONS = True
 TAB_NAVIGATION = True
 SHOW_DUPE_BUTTON = True
 CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
