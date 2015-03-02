@@ -299,11 +299,12 @@ class Box(QtGui.QFrame):
 		if 'objectname' in kwargs:
 			raise ArithmeticError('Argument should be objectName, not objectname')
 		if not objectName:
-			objectName
+			objectName # breakpoint 2015-02-27
 
 		if '_WIDGETNAMEX' in kwargs:
 			kwargs # breakpoint 2015-02-27
 			if kwargs['_WIDGETNAMEX'] != objectName:
+				print "kwargs['_WIDGETNAMEX'] != objectName", kwargs['_WIDGETNAMEX'], objectName
 				objectName # breakpoint
 
 		self.DICT = self.__dict__
