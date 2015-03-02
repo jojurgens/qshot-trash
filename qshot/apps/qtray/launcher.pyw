@@ -14,6 +14,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
+import qshot.apps.qtray.stuff as stuff
 
 PYTHON = 'c:/python26/python.exe'
 PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
@@ -82,18 +83,18 @@ class QLaunch(_base):
 		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py"'],
 		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
-		        'Qshot 2.2.4':  [qicons.launcher.qshot,
-		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
+##		        'Qshot 2.2.4':  [qicons.launcher.qshot,
+##		                         r"S:\pipeline\qscripts\qshot\qshot_2_2_4\qshot\MAIN.pyw"],
 ##		        'Qshot 2.2.9':  [qicons.launcher.qshot,
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_2_9\qshot\MAIN.pyw"],
 ##		        'Qshot 2.3.0':    [qicons.launcher.qshot,
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_0\qshot\MAIN.pyw"],
 ##		        'Qshot 2.3.2':    [qicons.launcher.qshot,
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
-		        'Qshot 2.3.3':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
-		        'Qshot 2.3.4':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
+##		        'Qshot 2.3.3':    [qicons.launcher.qshot,
+##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
+##		        'Qshot 2.3.4':    [qicons.launcher.qshot,
+##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
 		        'Qshot 2.3.6':    [qicons.launcher.qshot,
 		                         "S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\MAIN.pyw"]
 		        },
@@ -110,32 +111,22 @@ class QLaunch(_base):
 		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_jj.bat"],
 		        'No Scripts': [qicons.logos.maya,
 		                           r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qtools\maya2014_no_scripts.bat"],
-		        }
-
+		        },
+		    'qube': {
+		        'WranglerView': [qicons.logos.qube,
+		                          'sldslklskd'],
+		        'ArtistView': [qicons.logos.qube_artistview,
+		                          'sldslklskd'],
+		    }
 		}
 
 		settings = QtCore.QSettings('qscripts', 'qtray')
 		self.versions = {
 		    'nuke': settings.value('nuke', 'Nuke 8'),
 		    'maya': settings.value('maya', 'Maya 2014'),
-		    'qshot': settings.value('qshot', 'Qshot')
+		    'qshot': settings.value('qshot', 'Qshot'),
+		    'qube': settings.value('qube', 'ArtistView')
 		}
-
-		"""
-		palette = self.gui.centralwidget().palette()
-		brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.WindowText, brush)
-		palette.setBrush(QtGui.QPalette.Text, brush)
-		self.gui.centralwidget().setPalette(palette)
-		#/*\nQWidget#centralwidget {\n	border: 1px solid black;\n}\n*/
-		"""
-		#self.gui.widget.setStyleSheet('background-color:rgb(45,45,45)')
-		#self.setStyleSheet('background-color:rgb(62,62,62); color:white')
 
 		if POPUPWIDGET:
 			self.setAnchor(self.Anchor.BottomCenter)
@@ -181,10 +172,20 @@ class QLaunch(_base):
 		self.set_app_version('maya', self.versions['maya'])
 		self.gui.l_maya.setMenu(self.menu_maya)
 
+		# qube
+		self.menu_qube = QtGui.QMenu(self)
+		for version in ['WranglerView', 'ArtistView']:
+			icon, path = self.config['qube'][version]
+			action = qth.makeAction(self.menu_qube, version, icon=icon)
+			action.triggered[bool].connect(lambda x, v=version: \
+				                           self.set_app_version('qube', v))
+		self.set_app_version('qube', self.versions['qube'])
+		self.gui.l_qube.setMenu(self.menu_qube)
+
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.3.3']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.3.6']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot-dev').exists():
 			qshot_versions.insert(2, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):
@@ -197,8 +198,8 @@ class QLaunch(_base):
 			if i == 0:
 				action = qth.makeAction(self.menu_qshot, 'Qshot '+qshot.__version__)
 			else:
-				if version=='Qshot 2.3.3':
-					label = 'Qshot 2.3.3 (previous version)'
+				if version=='Qshot 2.3.6':
+					label = 'Qshot 2.3.6 (previous version)'
 				else:
 					label = version
 				action = qth.makeAction(self.menu_qshot, label)
@@ -233,6 +234,13 @@ class QLaunch(_base):
 				self.gui.l_qshot2.setText('')
 			else:
 				self.gui.l_qshot2.setText(version)
+		if what == 'qube':
+			self.versions['qube'] = version
+			settings = QtCore.QSettings('qscripts', 'qtray')
+			settings.setValue('qube', version)
+			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
+			self.gui.l_qube2.setText(version)
 
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
@@ -260,24 +268,10 @@ class QLaunch(_base):
 		os.startfile(puke[1])
 		if POPUPWIDGET:
 			self.hide()
-##	def _launch_qshot(self, *x):
-##		os.startfile(QSHOT+'/MAIN.pyw')
-##		if POPUPWIDGET: self.hide()
 
-
-	def _launch_nuke(self, *x):
-		version = self.versions['nuke']
-		puke = self.config['nuke']
-##		    'Nuke 7':  [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
-##		    'NukeX 7': [qicons.logos.nuke7, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
-##		    'Nuke 8':  [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
-##		    'NukeX 8': [qicons.logos.nuke8, r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat']}
-		os.startfile(puke[version][1])
-		if POPUPWIDGET:
-			self.hide()
 
 	def _setup_app_buttons(self):
-		for thing in ('qshot','qtake','status',
+		for thing in ('qshot','qtake','status','qwiki',
 	                  'moviedrop', 'create_project', 'qsubmit',
 	                  'maya', 'rv', 'nuke'):
 			try:
@@ -377,6 +371,11 @@ class QLaunch(_base):
 
 	def _launch_dragonframe(self, *x):
 		os.startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
+		if POPUPWIDGET: self.hide()
+
+	def _launch_qwiki(self, *x):
+		import webbrowser
+		webbrowser.open_new_tab('http://qwiki')
 		if POPUPWIDGET: self.hide()
 
 

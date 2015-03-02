@@ -1,4 +1,5 @@
 import os, sys, time
+import subprocess
 import socket
 def _start(x):
 	os.startfile(x)
@@ -120,7 +121,7 @@ def set_qscripts_version(qtray, what):
 	QtGui.QApplication.processEvents()
 	time.sleep(3)
 	sys.exit(0)
-
+"""
 def qube(debug=True):
 	'''Start Qube. Todo: SysTray use thread rather than starting pyw.'''
 	try:
@@ -141,6 +142,7 @@ def qube(debug=True):
 
 	except:
 		pass
+"""
 
 def rv(x32, revolver=False):
 	import qconfig.environment as qenv
@@ -160,14 +162,6 @@ def qwiki(*x):
 	import webbrowser
 	webbrowser.open_new_tab('http://qwiki')
 
-
-class __ICONS: # ide navigation hack
-	pass
-
-
-##ICONS = {
-##    'qShot': qicons.qshot_logo
-##}
 
 class __PATHS: # ide navigation hack
 	pass
@@ -224,7 +218,6 @@ def show_qshot_dev():
 	return 'qshot-dev' in __file__
 
 
-#pyw = ('.pyw','.py')[os.getenv('USERNAME')=='jo']
 QVISTEN_TOOLS =  {
         'group': 'Qvisten Pipeline',
         'children': [
@@ -232,15 +225,10 @@ QVISTEN_TOOLS =  {
                  'icon': qicons.film.clapper_blue,
                  'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw'
                 },
-##                {'label': 'Qshot Dev',
-##                 'icon': qicons.film.clapper_red,
-##                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py',
-##                 'visible': show_qshot_dev()
-##                },
                 '-',
-                {'label': 'QubeLocker',            'icon': qicons.actions.lock,           'start': PATHS['app_qube_locker']},
-                {'label': 'Qube Artist View',      'icon': qicons.apps.qube_grey,           'start': PATHS['app_qube_artistView']},
-                {'label': 'Qube WranglerView',     'icon': qicons.apps.qube,           'start': PATHS['app_qube_wrangler']},
+                {'label': 'QubeLocker',            'icon': ICONS2+'lock.png',     'start': PATHS['app_qube_locker']},
+                {'label': 'Qube Artist View',      'icon': qicons.apps.qube_grey, 'start': PATHS['app_qube_artistView']},
+                {'label': 'Qube WranglerView',     'icon': qicons.apps.qube,      'start': PATHS['app_qube_wrangler']},
 
                 '-',
                 {'label': 'qWiki', 'icon': qicons.apps.wiki, 'func': qwiki},
@@ -249,11 +237,11 @@ QVISTEN_TOOLS =  {
                     'submenu': True,
                     'icon': qicons.qvisten.qvisten_black.str,
                     'children':[
-                        {'label': 'MovieDrop',          'icon': qicons.launcher.QuickTime,         'start': PATHS['MovieDrop']},
-                        {'label': 'Submit Render',      'icon': qicons.qRender,        'start': PATHS['qRender']},
-                        {'label': 'ScreenGrab',         'icon': qicons.film.camera,    'start': PATHS['screenGrab']},
-                        {'label': 'Render HealthCheck', 'icon': qicons.healthCheck,    'start': PATHS['healthCheck']},
-                        {'label': 'Create Project',     'icon': qicons.sg_project,     'start': PATHS['qProject'],    'visible': USERNAME in ('jo','jo')},
+                        {'label': 'MovieDrop',          'icon': qicons.launcher.QuickTime,'start': PATHS['MovieDrop']},
+                        {'label': 'Submit Render',      'icon': qicons.qRender,           'start': PATHS['qRender']},
+                        {'label': 'ScreenGrab',         'icon': qicons.film.camera,       'start': PATHS['screenGrab']},
+                        {'label': 'Render HealthCheck', 'icon': qicons.healthCheck,       'start': PATHS['healthCheck']},
+                        {'label': 'Create Project',     'icon': qicons.sg_project,        'start': PATHS['qProject'],    'visible': USERNAME in ('jo','jo')},
                         '-',
                         #{'label': 'Nuke Licenses',     'icon': qicons.apps.nuke, 'start': r"S:\pipeline\qscripts\qscripts_jj2\qscripts\apps\nuke\util\print_licenses.py"},
                         #'-',
@@ -367,7 +355,7 @@ PYTHON = {
         {'label': 'Qshot All Versions','icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qshot'},
        '-',
         {'label': 'Open pth file',     'icon': qicons.logos.python,
-        'func': lambda x: os.system('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe C:/Python26/python_script_paths.pth')}
+        'func': lambda x: subprocess.Popen('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe C:/Python26/python_script_paths.pth')}
     ]
 }
 
