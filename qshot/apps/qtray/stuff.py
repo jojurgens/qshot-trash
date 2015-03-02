@@ -173,6 +173,9 @@ class __PATHS: # ide navigation hack
 	pass
 
 PROG = 'S:/pipeline/programfiles/'
+_QUBE = r"C:\Program Files\pfx\qube\bin\qube.exe"
+if not Path(_QUBE).exists():
+	_QUBE = r"C:\Program Files (x86)\pfx\qube\bin\qube.exe"
 PATHS = {
     'MovieDrop':          qshot.rootdir  + '/apps/export_movie/gui.pyw',
     'screenGrab':         qshot.rootdir + '/qt/tank/launch.pyw',
@@ -192,8 +195,9 @@ PATHS = {
     'app_beyond_compare': PROG + 'applications/Beyond Compare 3/BCompare.exe',
     'app_blender':        PROG + 'applications/Blender2.62/blender.exe',
     'app_wingIDE':        PROG + 'applications/Wing IDE 5.0/bin/wing.exe',
-    'app_qube_artistView':r'S:\pipeline\programfiles\applications\qube_artistview\bin\qubeArtistView.exe',
-    'app_qube_locker':    r"S:\installers\render_setup\beta\qubeLocker\qubeLocker.exe",
+    'app_qube_artistView':r"C:\Program Files\pfx\qube\bin\qubeArtistView.exe",
+    'app_qube_locker':    r"C:\Program Files\pfx\qube\bin\qubeLocker.exe",
+    'app_qube_wrangler':  _QUBE,
     'app_lupas_rename':   PROG + 'util/rename/LupasRename/LupasRename.exe',
     'app_ReNamer':        PROG + 'util/rename/Renamer/ReNamer.exe',
     'maya2012':           HERE + '/maya2012_mtoa_0.22.0_2013_25_02.bat',
@@ -228,13 +232,18 @@ QVISTEN_TOOLS =  {
                  'icon': qicons.film.clapper_blue,
                  'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw'
                 },
-                {'label': 'Qshot Dev',
-                 'icon': qicons.film.clapper_red,
-                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py',
-                 'visible': show_qshot_dev()
-                },
+##                {'label': 'Qshot Dev',
+##                 'icon': qicons.film.clapper_red,
+##                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py',
+##                 'visible': show_qshot_dev()
+##                },
                 '-',
-                {'label': 'qWiki', 'icon': ICONDIR+"/icons/help.jpg", 'func': qwiki},
+                {'label': 'QubeLocker',            'icon': qicons.actions.lock,           'start': PATHS['app_qube_locker']},
+                {'label': 'Qube Artist View',      'icon': qicons.apps.qube_grey,           'start': PATHS['app_qube_artistView']},
+                {'label': 'Qube WranglerView',     'icon': qicons.apps.qube,           'start': PATHS['app_qube_wrangler']},
+
+                '-',
+                {'label': 'qWiki', 'icon': qicons.apps.wiki, 'func': qwiki},
                 {
                     'label': 'Qvisten Tools',
                     'submenu': True,
@@ -251,14 +260,14 @@ QVISTEN_TOOLS =  {
                         {'label': 'Environment Setup',
                          'icon': qicons.icons.command_prompt_16,
                          'start': QENV},
-                        '-',
-                        {'label': 'qShot debug',
-                         'icon': qicons.film.clapper_blue,
-                         'start': r'C:\qvisten_pipeline\qshot\qshot\gui\main.bat'},
-
-                        {'label': 'qShot 1.6.5',
-                         'icon': qicons.Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/icons/film/clapper.png'),
-                         'start': r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_1_6_5\qshot\main.pyw"}
+##                        '-',
+##                        {'label': 'qShot debug',
+##                         'icon': qicons.film.clapper_blue,
+##                         'start': r'C:\qvisten_pipeline\qshot\qshot\gui\main.bat'},
+##
+##                        {'label': 'qShot 1.6.5',
+##                         'icon': qicons.Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/icons/film/clapper.png'),
+##                         'start': r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_1_6_5\qshot\main.pyw"}
                         ]
                     }
             ]
@@ -374,8 +383,6 @@ PROGRAM_FILES = {
         #{'label': 'Qube',                   'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=False)},
         #'start': HERE + '/rv.pyw'
         #{'label': 'Qube (debug mode)',      'icon': qicons.apps.qube,           'func': lambda *x: qube(debug=True)},
-        {'label': 'Qube Artist View beta',  'icon': qicons.apps.qube,           'start': PATHS['app_qube_artistView']},
-        {'label': 'QubeLocker',             'icon': qicons.apps.qube,           'start': PATHS['app_qube_locker']},
         '-',
         {'label': 'Context',                'icon': ICONS2+'context.png',        'start': PATHS['app_context']},
         {'label': 'NotePad++',              'icon': ICONS2+'notepadpp.png',      'start': PATHS['app_notepad_pp']},
