@@ -134,6 +134,8 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def get_filters(self, called_from='?', newStyleBitch=False):
+		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
+		# if Solan QuickFilters are being used
 		self.__debug('')
 		values = []
 

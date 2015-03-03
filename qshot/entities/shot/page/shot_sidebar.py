@@ -229,6 +229,7 @@ class SideBar(sidebar.SideBar):
 
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].content.get_values()
+			#WHAT THE FLYING FUCK!
 			if linked_tasks \
 			   and 'quickfilters' in self.boxes \
 			   and self.boxes['quickfilters'].has_status_filters():
@@ -238,15 +239,22 @@ class SideBar(sidebar.SideBar):
 				# ToDoDo: Have a hidden TaskBox that QuickFilters can use
 				# ToDoDoDo: Don't depend on TaskBox at all
 				# ToDoDoDoDo: Why 'any' queries so goddamn slow
-				if  len(linked_tasks['conditions'])>1:
+				values = self.boxes['quickfilters'].status
+				status_shoot = [x for x in values \
+				                if x in ('shoot_wtg','shoot_ip','shoot_fin')]
+				if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
+				   or sorted(values)==['clean_ip', 'comp_ip']:
 					linked_tasks['operator'] = 'any'
 				else:
 					linked_tasks['operator'] = 'all'
+
+
 ##				import pprint
 ##				print '-'*80
 ##				print 'shot.Sidebar.get_filters()'
 ##				pprint.pprint(linked_tasks)
 ##				print '-'*80
+
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
