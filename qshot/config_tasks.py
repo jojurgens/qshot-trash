@@ -6,6 +6,10 @@ import qshot.config
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
 
+WAITING = ['wtg','rdy','omt']
+WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
+FINAL = ['fin','omt']
+NOT_FINAL = WAITING + WORKING + ['rev']
 
 class Status(sdict):
 	entity_type = 'Status'
@@ -24,6 +28,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.waiting_to_start
 		elif code=='ip':
 			self.icon = _qicons2.qshot.sg_ip
+		elif code=='hld':
+			self.icon = _qicons2.qshot.stop
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		elif code in ('shoot_done','denoised','resized'):
@@ -72,6 +78,8 @@ class Status(sdict):
 			self.icon = _qicons2.icons.star
 		elif code == 'test':
 			self.icon = _qicons2.qshot.watermark
+		elif code == 'paused':
+			self.icon = _qicons2.qshot.paused
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -523,19 +531,23 @@ def map_statuslist(status_list, step='', unique=False):
 import qshot.configg.colors.dark as _scheme
 status_colors = _scheme.look['colors']['task_status']
 
-def get_status_color(status):
+def get_status_color(status, projectname=''):
 	c = status_colors
-	if status in ('wtg','rdy','omt'):
-		return 180,180,180
-	elif status in ('ip','rev'):
-		return c['ip']
-	elif status == 'hld':
-		return (c['color_ip'],c['color_hld'])[c['show_separate_ip_hld']]
-	elif status == 'fin':
-		c['color_fin']
+	show_apr_as_fin = projectname != 'solan2'
+
+	if status in ('hld','paused'):
+		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+	elif status in ('wish','fin'):
+		return c['fin']
 	elif status == ('apr'):
-		color = (c['color_ip'], c['color_fin'])[c['show_apr_as_fin']]
+		color = (c['ip'], c['fin'])[show_apr_as_fin]
 		return color
+	elif status in WAITING or status=='omt':
+		return 180,180,180
+	elif status in WORKING:
+		return c['ip']
+	else:
+		return _scheme.look['colors']['text']
 
 
 if __name__=='__main__':

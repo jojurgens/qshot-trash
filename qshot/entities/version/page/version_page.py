@@ -45,20 +45,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.get_sequences(self.projectname)
 
 
-	def _initial_load(self):
-		if not self.sidebar.boxes: # delayed load
-			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
-			return
-		box = self.sidebar.boxes['seqlist']
-		seqs = box.get_sequences()
-		if len(seqs) < 15:
-			box.select_all(blockSignals=True)
-			self.load(_caller='_auto_load')
-		elif box.content.selectedItems():
-			# remember EntityList selection hack 38k39x
-			if not hasattr(box.content, '_shit_has_been_selected_hack'):
-				box.content.select_items([seqs[0]['code']])
-			self.load(_caller='_auto_load')
+##	def _initial_load(self):
+##		if not self.sidebar.boxes: # delayed load
+##			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
+##			return
+##		box = self.sidebar.boxes['seqlist']
+##		seqs = box.get_sequences()
+##		if len(seqs) < 15:
+##			box.select_all(blockSignals=True)
+##			self.load(_caller='_auto_load')
+##		elif box.content.selectedItems():
+##			# remember EntityList selection hack 38k39x
+##			if not hasattr(box.content, '_shit_has_been_selected_hack'):
+##				box.content.select_items([seqs[0]['code']])
+##			self.load(_caller='_auto_load')
 
 	def get_info(self):
 		if not self.ENTITY_LIST2:

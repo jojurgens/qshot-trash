@@ -36,10 +36,15 @@ class DatabaseError(BaseException):
 	pass
 
 # ------------------------------------------------------------------------------
+
 # 2.3.7
-TAB_NAVIGATION = False
-SHOW_DUPE_BUTTON = False
-BETAWHORE = False
+MENU_TOP_LEVEL_SELECTION_ACTIONS = True
+MENU_SHOW_RV_ACTIONS = True
+TAB_NAVIGATION = True
+SHOW_DUPE_BUTTON = True
+CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
+SHOW_GRID_FOCUS = False
+
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
@@ -119,7 +124,7 @@ EMIT_VIEW    = False
 INJECT = True
 INFINITE_TASK_LOAD_FIX = True
 
-NEW_WIDGETNAME_HACKS = True
+NEW_WIDGETNAME_HACKS = True # deprecate
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False

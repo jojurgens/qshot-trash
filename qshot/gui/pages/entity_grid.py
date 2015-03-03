@@ -122,6 +122,7 @@ class Grid(object):
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'Grid.load > '
 
 		if SPLASH.VISIBLE:
@@ -143,6 +144,7 @@ class Grid(object):
 
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
+			self.__debug('filters havent changed- abort load')
 			print('filters havent changed- abort load')
 			return
 		else:
@@ -171,7 +173,7 @@ class Grid(object):
 			self._load_progressively(self.page_type, filters,
 			                         emit_selection_changed=emit_selection_changed,
 			                         caller=_caller)
-##		elif self.page_type == 'Asset':
+##		elif self.page_type == 'Asset': # removed in 2.4
 ##			self._load_progressively(self.page_type, filters,
 ##			                         emit_selection_changed=emit_selection_changed)
 

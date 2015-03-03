@@ -218,7 +218,7 @@ def _get_summed_status(shots, step):
 	if summed_status:
 		if summed_status == 'n/a':
 			return '', all_statuses, remaining
-		return '%02d-%s' % (STATUSES[summed_status].weight, summed_status), all_statuses, remaining
+		return '%02d-%s' % (STATUSES.get(summed_status).weight, summed_status), all_statuses, remaining
 	else:
 		return '', all_statuses, remaining
 

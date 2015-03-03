@@ -13,6 +13,7 @@ import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
 from qshot.sql.session import SESSION
+import qshot.config_tasks as cnft
 import qshot.sql.helpers as sqh
 import qshot.reader_new as read3
 
@@ -127,33 +128,42 @@ def get_seqnames_OLD(projectname, title=False, status=False, caller=''):
 	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
 """
 
-def get_seqnames(projectname, title=False, status=False, caller=''):
+def get_seqnames(projectname, title=True, status=True, task_status='',
+                 order_by='code', caller=''):
 	# onl used by EntityPage.get_sequences()
-
-	columns = ['id', 'code']
+	Q, T = m.Sequence, m.Task
+	fields = [Q.id, Q.code]
 	if title:
-		columns.append('title')
+		fields.append(Q.title)
 	if status:
-		columns.append('status')
+		fields.append(Q.status)
 	if projectname=='solan2':
-		columns.append('old_name')
-	query = "SELECT %s FROM Sequence WHERE retired=0 and projectname='%s'"\
-	    % (', '.join(columns), projectname)
-	import api.find as api_find
-	seqs = api_find.execute_query(query)
+		fields.append(Q.old_name)
+
+	seqs = Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
+	if task_status and task_status!='all':
+		tasks = T.find_columns([T.sequence_id, T.status],
+		                       [T.projectname==projectname,
+		                        T.step==task_status,
+		                        T.sequence_id != None])
+		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
+		for q in seqs:
+			q['status'] = tasks.get(q['id'])
+
+	if order_by == 'status':
+		ordered = []
+		for q in seqs:
+			status = cnft.STATUSES.get(q['status'])
+			ordered.append([status.weight, q])
+		seqs = [x[1] for x in sorted(ordered)]
+	for q in seqs:
+		q['entity_type'] = 'Sequence'
 	return seqs
-"""
-if __name__=='__main__':
-	q1 = get_seqnames_OLD('solan2', True, True)
-	q2 = get_seqnames_OLD('solan2', True, True)
-	tm = time.time()
-	q1 = get_seqnames_OLD('solan2', True, True)
-	print round(time.time()-tm, 3)
-	tm = time.time()
-	q2 = get_seqnames_OLD('solan2', True, True)
-	print round(time.time()-tm, 3)
 	q1
 """
+
+if __name__=='__main__':
+	get_seqnames('solan2', task_status='shoot')
 
 ### DONT THINK ANY OF THIS IS USED NOW:
 ##'''

@@ -94,17 +94,19 @@ knerten2
 			ROMPEPURT(shot, [footroot], 'comp')
 """
 if __name__=='__main__':
-	project = Project.find_one(Project.code=='knerten_03')
+	project = Project.find_one(Project.code=='Kongsberg_DC')
 	seq = project.sequences[0]
-	for shot in project.shots:
-		seq = shot.seqname
-		shotshort = shot.code.split('_')[1]
-		shotroot = r'R:\feature\knerten_03\footage\{seq}\{shotshort}'.format(**locals())
-		footroot = r'R:\feature\knerten_03\footage\{seq}\{shotshort}\output_comp\png'.format(**locals())
-		shot.path_root = shotroot
+	for seq in project.sequences:
+		for shot in seq.shots:
+			seqname = seq.code
+			shotname = shot.code
+			shotshort = shot.code.split('_')[1]
+			shotroot = r'P:\Kongsberg_DC\footage\{seqname}\shots\{shotname}'.format(**locals())
+			for step in ('render','comp'):
+				footroot = Path(shotroot + r'\output_{step}'.format(**locals()))
 
-		if Path(footroot).exists():
-			ROMPEPURT(shot, [footroot], 'comp')
+				if footroot.exists():
+					ROMPEPURT(shot, footroot.dirs(), step)
 
 	#seq  = Sequence('q001.0', project=project)
 	#seq.add_to_session()

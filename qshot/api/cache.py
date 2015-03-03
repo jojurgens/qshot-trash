@@ -128,29 +128,5 @@ class Tags(object):
 		class_._tags[entity_type][project_id] = sorted(set(class_._tags[project_id]))
 		return class_._tags[entity_type][project_id]
 
-#refresh_tags()
-##TAGS = '''aardvark alligator anteater antelope ape armadillo ass
-##badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
-##canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-##coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-##elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-##gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
-##hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-##jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-##llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-##mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
-##newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-##peccary pig platypus polar pony porcupine porpoise prairie@dog puma
-##puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-##sheep silver@fox skunk sloth snake springbok squirrel stallion steer
-##tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-##wolf wolverine wombat woodchuck'''
-##TAGS = TAGS.replace('\n', ' ').split(' ')
-##TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
-
-
-	# ------------------------------------------------------------------------------
-
-
 if __name__=='__main__':
 	ShotCache.shots(409, scoped_session=True)

@@ -8,11 +8,15 @@ _LOGNAME = get_logname(__file__)
 
 class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
+	_STATEFUL_WIDGETS = []
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug(_WIDGETNAMEX)
 		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
+##		if not config_page:
+##			print 'StatefulWidget WARNING: config_page not passed'
+
 		if not hasattr(self, 'config_page'):
 			# already setting this on subclasses. refactor schmaxctor
 			self.config_page = config_page
@@ -21,6 +25,11 @@ class StatefulWidget(object):
 			if not _WIDGETNAMEX:
 				raise ValueError('widget name not specified')
 			self._WIDGETNAMEX = _WIDGETNAMEX
+			self._NAME = _WIDGETNAMEX
+			self.setObjectName(_WIDGETNAMEX)
+			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
+				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
+				self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
 
 ##		if _WIDGETNAMEX:
 ##			self._WIDGETNAMEX = _WIDGETNAMEX

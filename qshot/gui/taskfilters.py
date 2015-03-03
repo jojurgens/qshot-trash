@@ -1,6 +1,7 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
+import qshot.loggers
 import qshot.loggers as loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
@@ -35,10 +36,12 @@ class TaskFilters(QtGui.QWidget):
 ##	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
 
 	def __init__(self, parent, entity_type, steps, projectname='',
-	             useBoringCombo=False, lazy=False):
+	             useBoringCombo=False, lazy=False, objectName=''):
 		super(TaskFilters, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
+		self.setObjectName(objectName)
+		self
 
 		self.projectname = projectname
 		self.entity_type = entity_type
@@ -107,12 +110,30 @@ class TaskFilters(QtGui.QWidget):
 		self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
 
 
+		self.applySettings()
+
+		if 'qshot-dev' in __file__:
+			butt1 = QtGui.QPushButton('Save Settings')
+			butt1.clicked.connect(lambda *x: self.saveSettings())
+			self.layout().addWidget(butt1)
+
+			butt2 = QtGui.QPushButton('Apply Settings')
+			butt2.clicked.connect(lambda *x: self.applySettings())
+			self.layout().addWidget(butt2)
+
+
 	def set_values(self, step, user, status):
-		row = self.rows[step]
-		if user:
-			user
-		#row.status_combo.setValues2(status)
-		row.setStatus(status)
+		self.rows[step].setStatus(status)
+
+	def setValues(self, values):
+		"""New style: Takes a dict of {step: {enabled: True/False,
+		                                      users: [str, str, str],
+		                                      status: [str, str, str],
+		                                      operator: is/is_not}
+		NO IT DOESNT, BITCH
+		"""
+		self
+
 
 	def clear_selection(self, blockSignals=False):
 		self.__debug('')
@@ -143,101 +164,99 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 
-	if CONFIG.MORE_TASKFILTERS_OPTIONS____is_not:
-		def get_filters(self, called_from='?'):
-			self.__debug('')
-			values = []
+	def get_filters(self, called_from='?', newStyleBitch=False):
+		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
+		# if Solan QuickFilters are being used
+		self.__debug('')
+		values = []
 
-			# all/any, is/is_not
-			operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
-			default_status_operator = self.matchOptions.combo_comparison.currentText()
-			default_status_operator = ['is_not','is'][default_status_operator=='Status is']
+		operator = ['any','all'][self.matchOptions.rb_groupOperator_all.isChecked()]
+		clause_operator = self.matchOptions.combo_comparison.currentText()
+		clause_operator = ['is_not','is'][clause_operator=='Status is']
 
-			conditions = []
-			for step, row in self.rows.items():
-				condition = []
-				ass = row.artist_combo.get_value()
-				status = row.status_combo.getCheckedData(key='code')
-				status_operator = [default_status_operator, 'is_not'][row.is_not is True]
+		guishit = {
+	        'group_operator': operator,
+	        'clause_operator': clause_operator,
+	        'clauses': []
+	    }
+		shit = guishit['clauses']
 
-				if ass:
-					condition.append(['task_assignees', 'is', [ass]])
+		conditions = []
+		for step, row in self.rows.items():
+			condition = []
+			ass = row.artist_combo.get_value()
+			status = row.status_combo.getCheckedData(key='code')
+			status_operator = [clause_operator, 'is_not'][row.is_not is True]
+			shit.append({'step': step,
+		                 'user': ass,
+		                 'status': status,
+		                 'operator': status_operator,
+		                 'enabled': True})
+			if ass:
+				condition.append(['task_assignees', 'is', [ass]])
 
-				if status:
-					condition.append(['status', status_operator, status])
+			if status:
+				condition.append(['status', status_operator, status])
 
-				if condition:
-					condition.extend([
-						['step',       'is', step],
-						#['project_id', 'is', 213],
-						['projectname', 'is', self.projectname],
-						['link_type',  'is', self.entity_type]])
-					conditions.append({
-						'operator': 'and',
-						'conditions': condition})
+			if condition:
+				condition.extend([
+			        ['step',       'is', step],
+			        #['project_id', 'is', 213],
+			        ['projectname', 'is', self.projectname],
+			        ['link_type',  'is', self.entity_type]])
+				conditions.append({
+			        'operator': 'and',
+			        'conditions': condition})
 
-			result = {}
-			if conditions:
-				print conditions
-				# operator is OR, since we're looking for entities whose tasks
-				# have value A or B or C etc
-				result = {
-					'operator': operator,
-					'conditions': conditions}
-			return result
-	else:
-		def get_filters(self, called_from='?'):
-			self.__debug('')
-			values = []
+		result = {}
+		if conditions:
+			# operator is OR, since we're looking for entities whose tasks
+			# have value A or B or C etc
+			result = {
+		        'operator': operator,
+		        'conditions': conditions}
+		if newStyleBitch:
+			result['gui'] = guishit
+		return result
 
-			if CONFIG.MORE_TASKFILTERS_OPTIONS:
-				operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
-				comparision = self.matchOptions.combo_comparison.currentText()
-				comparision = ['is_not','is'][comparision=='Status is']
-			else:
-				comparision = 'is'
-
-			conditions = []
-			for step, row in self.rows.items():
-				condition = []
-				ass = row.artist_combo.get_value()
-				status = row.status_combo.getCheckedData(key='code')
-
-				if ass:
-					condition.append(['task_assignees', 'is', [ass]])
-
-				if status:
-					condition.append(['status', comparision, status])
-
-				if condition:
-					condition.extend([
-				        ['step',       'is', step],
-				        #['project_id', 'is', 213],
-				        ['projectname', 'is', self.projectname],
-				        ['link_type',  'is', self.entity_type]])
-					conditions.append({
-				        'operator': 'and',
-				        'conditions': condition})
-
-			if conditions:
-				# operator is OR, since we're looking for entities whose tasks
-				# have value A or B or C etc
-				return {
-			        'operator': operator,
-			        'conditions': conditions}
-			return {}
 
 	def has_filters(self):
 		return len(self.get_filters('has_filters'))>0
 
-
 	def get_values(self, called_from='?'):
 		return self.get_filters('get_values')
 
+	def getSettings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		values = qsettings.value('widgets///'+self.objectName(), {})
+		for k,v in qsettings.value('widgets///'+self.objectName(), {}).items():
+			values[str(k)] = v # wtf
+		return values
 
 	def get_steps(self):
 		steps3 = qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
 		return [st.code for st in steps3]
+
+	def saveSettings(self):
+		settings = self.get_filters(newStyleBitch=True)
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
+
+	def applySettings(self, settings=None):
+		#self.clear_selection(True)
+		settings = settings or self.getSettings()
+		if 'clause_operator' in settings:
+			self.matchOptions.setClauseOperator(settings['clause_operator'])
+		if 'group_operator' in settings:
+			self.matchOptions.setGroupOperator(settings['group_operator'])
+		if 'clauses' in settings:
+			for clause in settings['clauses']:
+				widget = self.rows[clause['step']]
+				widget.setValues(status = clause['status'],
+					             artist = clause['user'],
+					             operator = clause['operator'])
+		self
+
 
 
 
@@ -535,6 +554,27 @@ class TaskFilterRow(QtGui.QWidget):
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
 
+	def setValues(self, artist=qshot.NO_VALUE, status=qshot.NO_VALUE,
+	              operator=qshot.NO_VALUE,
+	              setClearButton=True, blockSignals=True, **swallow):
+		if artist != qshot.NO_VALUE:
+			if isinstance(artist, dict):
+				artist_text = artist['shortname']
+			elif isinstance(artist, basestring) and artist:
+				print 'ERROR: ARtsist should be dict, not string'
+				artist_text = artist
+			else:
+				artist_text = ''
+
+			qth.setValue(self.artist_combo, artist_text, blockSignals)
+		if status != qshot.NO_VALUE:
+			status = status or ''
+			self.status_combo.setValues2(status, blockSignals=blockSignals)
+		if operator != qshot.NO_VALUE:
+			self.is_not = operator=='is_not'
+			self.operatorButton.setChecked(operator=='is_not')
+			self.operatorButton.setShit()
+
 
 	def setStatus(self, status, blockSignals=False, setClearButton=True):
 		self.status_combo.setValues2(status, blockSignals=blockSignals)
@@ -548,7 +588,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return value
 
 
-	def setOperator(self, *x):
+	def setOperator(self, *x): # hnggh, rename this method, or merge with setValues
 		self.__debug('')
 		self.is_not = self.operatorButton.isChecked()
 		self.operatorButton.setShit()
@@ -667,48 +707,71 @@ class MatchOptions(QtGui.QWidget):
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
 
 		self.label_2 = QtGui.QLabel(self)
 		self.label_2.setText("Match:")
-
 		self.verticalLayout.addWidget(self.label_2)
-		self.verticalLayout.addLayout(self.horizontalLayout_2)
 
-		self.rb_match_all = QtGui.QRadioButton(self)
-		self.rb_match_all.setChecked(True)
+		self.rb_groupOperator_all = QtGui.QRadioButton(self)
+		self.rb_groupOperator_all.setChecked(True)
 
-		self.horizontalLayout_2.addWidget(self.rb_match_all)
-		self.rb_match_any = QtGui.QRadioButton(self)
+		self.horizontalLayout_2.addWidget(self.rb_groupOperator_all)
+		self.rb_groupOperator_any = QtGui.QRadioButton(self)
 
-		self.horizontalLayout_2.addWidget(self.rb_match_any)
+		self.horizontalLayout_2.addWidget(self.rb_groupOperator_any)
 		self.combo_comparison = QtGui.QComboBox(self)
 
 		self.combo_comparison.addItem('Status is')
 		self.combo_comparison.addItem('Status is not')
 		self.horizontalLayout_2.addWidget(self.combo_comparison)
 
-		self.rb_match_all.setText("All")
-		self.rb_match_all.setStatusTip('Find shots matching ALL of the selected statuses')
-		self.rb_match_all.setToolTip(("Find shots matching ALL of the selected statuses. "
-		                              "For example, if you search for shots with Anim <i>On Hold</i> "
-		                              "and Light <i>In Progress</i>, you will only get the shots "
+		self.rb_groupOperator_all.setText("All")
+		self.rb_groupOperator_all.setStatusTip('Find items matching ALL of the selected statuses')
+		self.rb_groupOperator_all.setToolTip(("Find items matching ALL of the selected statuses. "
+		                              "For example, if you search for items with Anim <i>On Hold</i> "
+		                              "and Light <i>In Progress</i>, you will only those "
 		                              "where both tasks have the selected statuses."))
 
 
-		self.rb_match_any.setText("Any")
-		self.rb_match_any.setStatusTip('Find shots matching ANY of the selected statuses')
-		self.rb_match_any.setToolTip(("Find shots matching ANY of the selected statuses. "
-		                              "For example, if you search for shots with Anim <i>On Hold</i> "
-		                              "and Light <i>In Progress</i>, you will get all shots where "
-		                              "Anim is <i>On Hold</i>, as well as all shots where Light is "
+		self.rb_groupOperator_any.setText("Any")
+		self.rb_groupOperator_any.setStatusTip('Find items matching ANY of the selected statuses')
+		self.rb_groupOperator_any.setToolTip(("Find items matching ANY of the selected statuses. "
+		                              "For example, if you search for items with Anim <i>On Hold</i> "
+		                              "and Light <i>In Progress</i>, you will get all items where "
+		                              "Anim is <i>On Hold</i>, as well as those where Light is "
 		                              "<i>In Progress</i>, regardless of what the other task's status is"))
 
-		self.combo_comparison.setToolTip("<b>is:</b> Find shots matching the selected statuses. <br><b>is not:</b>  Find shots NOT matching selected boxes.")
-		self.combo_comparison.setStatusTip("IS: Find shots matching the selected statuses. IS NOT: Find shots NOT matching selected boxes.")
+		self.combo_comparison.setToolTip("<b>is:</b> Find items matching the selected statuses. <br><b>is not:</b>  Find items NOT matching selected boxes.")
+		self.combo_comparison.setStatusTip("IS: Find items matching the selected statuses. IS NOT: Find items NOT matching selected boxes.")
 
-		self.rb_match_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
-		self.rb_match_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+		self.rb_groupOperator_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+		self.rb_groupOperator_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
 		self.combo_comparison.currentIndexChanged.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+
+	def groupOperator(self):
+		return ['any','all'][self.rb_groupOperator_all.isChecked()]
+
+	def setGroupOperator(self, value):
+		if value=='all':
+			self.rb_groupOperator_all.setChecked(True)
+		elif value=='any':
+			self.rb_groupOperator_any.setChecked(True)
+		else:
+			raise qshot.ArgumentError('setGroupOperator: %s'%value)
+
+	def clauseOperator(self):
+		value = qth.getValue(self.combo_comparison)
+		return ['is','is_not'][value=='Status is']
+
+	def setClauseOperator(self, value, blockSignals=True):
+		if value in ('is','Status is'):
+			qth.setComboValue(self.combo_comparison, 0, blockSignals)
+		else:
+			qth.setComboValue(self.combo_comparison, 1, blockSignals)
+
+
+
 if __name__ == '__main__':
 	from qshot.qgrid._dependencies.window2 import launch
 	launch(TaskFilters, None, entity_type='Shot', steps=None,

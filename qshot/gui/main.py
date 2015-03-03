@@ -54,15 +54,6 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
-##try:
-##	if qshot.ROOT_EXTERNAL not in sys.path:
-##		sys.path.append(qshot.ROOT_EXTERNAL)
-##	from QAmp import player
-##	MP3_PLAYER = player.PhoPlay()
-##	MP3_PLAYER.play()
-##except:
-MP3_PLAYER = None
-
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
@@ -118,7 +109,7 @@ _DEFAULT_PROJECTS = {
 }
 
 
-extra_header_shit = False # 'qshot-dev' in __file__ or os.getenv('USERNAME')=='jo'
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
@@ -225,7 +216,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
+		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
 		if CONFIG.look['colors']['MainWindow']:
 			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
@@ -399,6 +390,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_window_shown():
 			page = self.current_page()
 			if hasattr(page, '_initial_load'):
+				# probably redundant; also called by EntityPage._after_page_selected()
 				page._initial_load()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
@@ -485,7 +477,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.current_page().GRID.CONTROLLER.clearSelection(True)
 
 
-		self._hotkeyActions = (
+		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 
@@ -538,7 +530,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
-		)
+		]
+		if CONFIG.TAB_NAVIGATION:
+			self._hotkeyActions.extend([
+			    ('Ctrl+Tab',       lambda: self.pages.cyclePages(1),'Cycle pages'),
+			    ('Ctrl+Shift+Tab', lambda: self.pages.cyclePages(-1),'Cycle pages')])
 
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:
@@ -1199,13 +1195,13 @@ class Config(DictMixin):
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
-			import qshot.gui.pages.sidebar as sb
+			import qshot.gui.pages.sidebar_seqlist as sb
 			entitylists = []
 			widgets = []
 			def recurse_children(widget):
 				if hasattr(widget, 'save_settings'):
 					widgets.append(widget)
-				if isinstance(widget, sb.EntityListWidget):
+				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
 				try:
 					for c in widget.children():
@@ -1332,9 +1328,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._adjust_button_widths()
 		if SHOW_DB_WARNING:
 			self._add_test_db_warning()
-
-		if MP3_PLAYER:
-			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
@@ -1581,12 +1574,13 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
-
 		bugButton = QtGui.QPushButton()
-		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
+		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)
 		bugButton.resize(30, 36)
-		bugButton.setText('Report Bug')
+		#bugButton.setText('Report Bug')
+		bugButton.setToolTip('Report Bug')
+		bugButton.setStatusTip('Report Bug')
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 		self.horizontalLayout_3.insertWidget(1, bugButton)
@@ -2023,7 +2017,7 @@ class StatusBarContents(object):
 """
 
 _INSTANCE = None
-def main(*args):
+def main(*args, **kwargs):
 	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
@@ -2046,7 +2040,8 @@ def main(*args):
 		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
-		                         clear_settings = 'clear_settings' in args)
+		                         clear_settings='clear_settings' in args,
+		                         **kwargs)
 	return gui
 
 

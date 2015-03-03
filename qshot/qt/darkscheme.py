@@ -1,3 +1,4 @@
+
 import os, sys, time
 
 from qshot.qt import QtCore as Qc
@@ -313,7 +314,8 @@ class DarkScheme(object):
 		# self.__debug('')
 		WHERES_MY_FUCKING_COLOR = True
 		#return
-		palette = self.palette
+		palette = widget.palette()
+
 
 		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 		brush.setStyle(Qt.SolidPattern)
@@ -329,10 +331,9 @@ class DarkScheme(object):
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
-		# God, this is annoying. Setting HighLight to 200 or somewhere around there
-		# removes the godamn focus border, BUT it won't work with grouping.
-		# no, baby, we solved that. Keeping this for reference
-		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
+		# Focus border color rgb(87,102,124)
+		#palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
+		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(72,78,94)))
 
 		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text_grid']))
 		palette.setBrush(QPalette.Text, TEXTCOLOR)

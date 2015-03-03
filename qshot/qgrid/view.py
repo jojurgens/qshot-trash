@@ -773,7 +773,7 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
-		if gridConfig['focusShit']:
+		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
@@ -791,13 +791,12 @@ class ViewBase(DragDropMixin):
 ##		self.flickCharm = flick.FlickCharm()
 ##		self.flickCharm.activateOn(self)
 
-	def enterEvent(self, event):
-		#if self.gridConfig['focusShit']:
-		self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+	if qshotConfig.SHOW_GRID_FOCUS:
+		def focusInEvent(self, event):
+			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 
-	def leaveEvent(self, event):
-		#if self.gridConfig['focusShit']:
-		self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
+		def focusOutEvent(self, event):
+			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
@@ -858,7 +857,6 @@ class ViewBase(DragDropMixin):
 				self._popupMessage.showWhileMouseDown = False
 			return True
 		return False
-
 
 	def selectRows(self, indexes, blockSignals=False):
 		self.__debug('')
@@ -1335,7 +1333,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		         sortingEnabled = True,
 		         alternatingRowColors = False,
-		         allColumnsShowFocus = True,
 		         expandsOnDoubleClick = True,
 		         uniformRowHeights = True,
 
@@ -1425,7 +1422,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		#	self.header().setClickable(True)
 		self.model().initialLoad = False
 
-		#self.setAllColumnsShowFocus(kw['allColumnsShowFocus'])
 		#self.setIndentation(0)
 
 		self.setMouseTracking(True)
@@ -1661,6 +1657,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		super(TreeView, self).keyPressEvent(event)
 
 	def keyReleaseEvent(self, event):
+##		if event.key() == QtCore.Qt.Key_Tab \
+##		   and self.hasFocus:
+##			print 'TAB', self
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
@@ -1943,7 +1942,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)	# custom signal - received by window
-		self.setFocusPolicy(Qt.ClickFocus)
+		self.setFocusPolicy(Qt.StrongFocus)
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller

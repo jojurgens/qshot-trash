@@ -1,5 +1,6 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
-NO_CHROME = False
+import socket
+NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
 from qshot.lib.dicts import sdict
 RED, GREEN, BLUE = (255,1,1), (1,255,1), (1,1,255)
 LIGHT_SLATE_GREY = (119, 136, 153)
@@ -13,7 +14,6 @@ DARK_WINDOW = False
 a,b, c = 220, 180, 240
 if not NO_CHROME:
 	a,b, c = 220, 220, 240
-##a,b, c = 70, 60, 55
 
 fancy_tooltip = False
 fancy_tooltip2 = False
@@ -132,7 +132,6 @@ look = sdict(**{
     'colors': {
         'fuckShot': '',#'background-color:rgb(38,38,38)',
         'pissShot': '',#'background-color:rgb(48,48,48)',
-        'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': BASE_COLOR,
@@ -172,9 +171,12 @@ look = sdict(**{
 
         'task_status': dict(
             wtg  = (180,180,180),
-            ip   = (194,235,197),
-            #color_hld  = (189,209,190),
-            hld  = (231,226,181),
+            #ip   = (194,235,197), #beta2
+            #ip   = (143,246,132), # strong
+            ip   = (180,237,174),
+            #hld  = (231,226,181), beta2
+            #hld  = (255,247,125),
+            hld  = (253,247,145),
             fin  = (185,209,243),
             show_text_color = True,
             show_wtg  = True,

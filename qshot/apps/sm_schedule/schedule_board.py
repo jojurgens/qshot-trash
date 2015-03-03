@@ -14,7 +14,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 from qshot.qt import Qg,Qc,Qt
 import qshot.qt.qthelpers as qth
-from qshot.qt.Qg import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
+from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
 from qshot.qt.widgets.separator import Separator
 import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
@@ -332,7 +332,7 @@ class UnitLabel(QWidget):
 
 		layout.addWidget(self.label)
 		spacerItem = Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
-				                       Qg.QSizePolicy.Expanding)
+		                            Qg.QSizePolicy.Expanding)
 		layout.addItem(spacerItem)
 		html.append("""
 <div id="unit_label" '
@@ -608,8 +608,16 @@ class ShotBox(QWidget):
 	def _emit_remove_shot(self):
 		self.signal_remove_shot.emit(self.day, self.unit, self.shot)
 
+	def isDraggable(self, event):
+		if not self.shot:
+			return False
+		if event.button() == Qt.MiddleButton:
+			return True
+		return self.thumbnailRect(upperEnd=True).contains(self.mapFromGlobal(Qg.QCursor.pos()))
+
+
 	def mousePressEvent(self, event):
-		if event.button() == Qt.MiddleButton and self.shot:
+		if self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
 
@@ -633,7 +641,8 @@ class ShotBox(QWidget):
 		if self.shot:
 			if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.PointingHandCursor)
-			elif self.thumbnailRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			elif self.thumbnailRect(upperEnd=True)\
+			     .contains(self.mapFromGlobal(Qg.QCursor.pos())):
 				self.setCursor(Qt.OpenHandCursor)
 			else:
 				self.setCursor(Qt.ArrowCursor)
@@ -664,17 +673,17 @@ class ShotBox(QWidget):
 				img = thumbnail['thumbnail_path'] % 128
 				pixmap = Qg.QPixmap(img)
 				painter.drawPixmap(x + self.config['shotBoxSpacing'],
-					               y + self.config['shotBoxSpacing'],
-					               pixmap)
+				                   y + self.config['shotBoxSpacing'],
+				                   pixmap)
 		self._paintBorder(painter, x, y, w)
 		painter.end()
 
 
-	def thumbnailRect(self, rect=None):
+	def thumbnailRect(self, rect=None, upperEnd=False):
 		rect = rect or self.rect()
 		return Qc.QRect(rect.x() + self.config['shotBoxSpacing'],
-		                    rect.x() + self.config['shotBoxSpacing'],
-		                    128, 77)
+		                rect.x() + self.config['shotBoxSpacing'],
+		                128, [77,20][upperEnd])
 
 
 	def _paintBorder(self, painter, x, y, w):
@@ -714,7 +723,7 @@ class ShotBox(QWidget):
 		painter.setFont(font)
 		#if cnf['showThumbnails']:
 		painter.drawText(self.labelRect(),
-	                     Qt.AlignLeft | Qt.AlignTop, self.title() )
+		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
 
 	def labelRect(self, rect=None):
 		rect = rect or self.rect()

@@ -186,6 +186,13 @@ def do_condition(E, condition):
 
 
 def any_or_none(field, comparison, value):
+	if value in (None,''):
+		if comparison=='is':
+			return m.or_(field==None, field=='')
+		elif comparison=='is_not':
+			return m.and_(field==None, field=='')
+		else:
+			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
 	if value in ('- Any', ['- Any']):
 		if comparison in ('is','contains'):
 			return m.and_(field != '',  field != None) #1

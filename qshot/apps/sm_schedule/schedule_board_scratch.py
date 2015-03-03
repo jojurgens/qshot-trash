@@ -4,6 +4,9 @@ import qshot.apps.sm_schedule.schedule_weeks as chedule_weeks
 import qshot.config_tasks as cnf_tasks
 reload(cnf_tasks)
 
+import datetime as dt
+TODAY = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
+
 class MoveShotsWidget(Qg.QDialog):
 	def __init__(self, parent=None, shots=None):
 		super(MoveShotsWidget, self).__init__(parent)
@@ -15,7 +18,7 @@ class MoveShotsWidget(Qg.QDialog):
 		layout = Qg.QVBoxLayout(self)
 		layout.addWidget(Qg.QLabel("Select shots to move to today"))
 
-		self.listWidget = self._addListWidget(shots)
+		self.listWidget = self._addMoveShots_ListWidget(shots)
 		layout.addWidget(self.listWidget)
 
 		button = Qg.QPushButton('Do It!')
@@ -24,71 +27,79 @@ class MoveShotsWidget(Qg.QDialog):
 		self.resize(300, 400)
 
 	def goBaby(self):
+		self.setCursor(Qt.BusyCursor)
 		shots = [s.SHOT for s in self.listWidget.selectedItems()]
 		shots
 		for shot in shots:
-			shot.sched_date = today
-		overdue[0].commit()
+			shot.sched_date = TODAY
+
+		shots[0].commit()
+
 		self.parent().reload()
+		self.setCursor(Qt.ArrowCursor)
+		self.close()
+##		self.listWidget.load()
 		#self.parent().setWeek('Week %i' % CURRENT_WEEK)
 
 
-	def _addListWidget(self, shots):
-		class ListWidget(Qg.QTreeWidget):
-			''' A specialized QListWidget that displays the
-			    list of all image files in a given directory. '''
-
-			def __init__(self, parent, shots):
-				super(ListWidget, self).__init__(parent)
-				self.setColumnCount(4)
-				self.setSelectionMode(Qg.QAbstractItemView.ExtendedSelection)
-				self.setIndentation(10)
-				self.setAlternatingRowColors(True)
-
-				for i, (label, width) in enumerate([('Status',30),('Week',30),
-				                                    ('Date',80), ('Unit',30),
-				                                    ('Shot',80)]):
-					self.headerItem().setText(i, label)
-					self.header().resizeSection(i, width)
-
-				shots = sorted(shots, key=lambda x: (x.sched_date,x.code))
-				for i, s in enumerate(shots):
-					task = [t for t in s.tasks if t.step=='shoot']
-					d = s.sched_date
-					week = chedule_weeks.DAYS\
-					    .get(d.strftime('%Y-%m-%d'), {})\
-					    .get('week_schedule', '')
-
-					item = Qg.QTreeWidgetItem(self)
-					item.setText(1, str(week))
-					item.setText(2, d.strftime('%a, %b %d'))
-					item.setText(3, '%02d' % s.sched_unit)
-					item.setText(4, s.code)
-					#if task:
-					#	item.setText(0, task[0].status)
-					if task and task[0].status:
-						item.setIcon(0, cnf_tasks.STATUSES.get(task[0].status).icon.QIcon)
-						for i in range(0,5):
-							color = cnf_tasks.get_status_color(task[0].status)
-							item.setForeground(i, Qg.QBrush(Qg.QColor(*color)))
-					item.SHOT = s
-		return ListWidget(self, shots)
+	def _addMoveShots_ListWidget(self, shots):
+		return MoveShots_ListWidget(self, shots)
 
 
-def move_shots(parent):
-	import datetime as dt
-	today = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
-	#qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
+class MoveShots_ListWidget(Qg.QTreeWidget):
+	def __init__(self, parent, shots):
+		super(MoveShots_ListWidget, self).__init__(parent)
+		self.setColumnCount(4)
+		self.setSelectionMode(Qg.QAbstractItemView.ExtendedSelection)
+		self.setIndentation(10)
+		self.setAlternatingRowColors(True)
 
+		for i, (label, width) in enumerate([('Status',30),('Week',30),
+		                                    ('Date',80), ('Unit',30),
+		                                    ('Shot',80)]):
+			self.headerItem().setText(i, label)
+			self.header().resizeSection(i, width)
+
+		self.load(shots)
+
+
+	def load(self, shots=None):
+		if not shots:
+			shots = get_overdue_shots()
+
+		shots = sorted(shots, key=lambda x: (x.sched_date,x.code))
+		for i, s in enumerate(shots):
+			task = [t for t in s.tasks if t.step=='shoot']
+			d = s.sched_date
+			week = chedule_weeks.DAYS\
+			    .get(d.strftime('%Y-%m-%d'), {})\
+			    .get('week_schedule', '')
+
+			item = Qg.QTreeWidgetItem(self)
+			item.setText(1, str(week))
+			item.setText(2, d.strftime('%a, %b %d'))
+			item.setText(3, '%02d' % s.sched_unit)
+			item.setText(4, s.code)
+			#if task:
+			#	item.setText(0, task[0].status)
+			if task and task[0].status:
+				item.setIcon(0, cnf_tasks.STATUSES.get(task[0].status).icon.QIcon)
+				for i in range(0,5):
+					color = cnf_tasks.get_status_color(task[0].status)
+					item.setForeground(i, Qg.QBrush(Qg.QColor(*color)))
+			item.SHOT = s
+
+
+def get_overdue_shots():
 	LINKED = {'Task': {'conditions':
-	                       [{'conditions': [
-	                                 ['status', 'is_not', ['fin', 'apr','hld']],
-	                                 ['step', 'is', 'shoot'],
-	                                 ['retired', 'is', 0],
-	                                 ['projectname', 'is', u'solan2'],
-	                                 ['link_type', 'is', 'Shot']],
-	                         'operator': 'all'}],
-	                    'operator': 'all'}}
+	                   [{'conditions': [
+	                       ['status', 'is_not', ['fin', 'apr','hld']],
+	                       ['step', 'is', 'shoot'],
+	                       ['retired', 'is', 0],
+	                       ['projectname', 'is', u'solan2'],
+	                       ['link_type', 'is', 'Shot']],
+	                     'operator': 'all'}],
+	                   'operator': 'all'}}
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
@@ -103,37 +114,13 @@ def move_shots(parent):
 	fuckers = sorted( [s for s in shots['records']
 	                   if not any([t.step=='shoot' for t in s.tasks]) ])
 	overdue = sorted( [s for s in shots['records']
-	                   if s.sched_date and s.sched_date < today
+	                   if s.sched_date and s.sched_date < TODAY
 	                   and s.sched_unit is not None
 	                   and any([t.step=='shoot' for t in s.tasks]) ])
+	return overdue
 
-	wtf = [(s, s.tasks) for s in shots['records'] if s.code in [ u'q077.0_s001.1']]
-
-##	                                      [u'q004.0_s021.0',
-##	                                       u'q004.0_s028.0',
-##
-##	                                       u'q013.0_s002.0',
-##	                                       u'q017.0_s003.0',
-##	                                       u'q033.0_s001.0',
-##	                                       u'q036.0_s039.0',
-##	                                       u'q040.0_s007.0',
-##	                                       u'q040.0_s008.0',
-##	                                       u'q042.0_s005.0',
-##	                                       u'q049.0_s001.0',
-##	                                       u'q069.0_s001.0',
-##	                                       u'q069.0_s002.0',
-##	                                       u'q069.0_s003.0',
-##
-##
-##	                                       u'q106.0_s003.0',
-##	                                       u'q126.0_s012.0',
-##	                                       u'q126.0_s020.0',
-##	                                       u'q126.0_s034.5',
-##	                                       u'q127.0_s005.0',
-##
-##	                                       u'q127.0_s028.0',
-##	                                       u'q128.0_s001.0']
-
+def move_shots(parent):
+	overdue = get_overdue_shots()
 	moveShotsWidget = MoveShotsWidget(parent, overdue)
 	moveShotsWidget.show()
 	moveShotsWidget

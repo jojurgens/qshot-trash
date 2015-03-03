@@ -3,18 +3,10 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
-
-##STATUSES = [('Rendering',  qicons.shotgun.ip),
-##            ('Error',      qicons.shotgun.error),
-##            ('To Approval',qicons.shotgun.apr),
-##            ('Approved',   qicons.shotgun.rev),
-##            ('Test',       qicons.shotgun.firebug_16),
-##            ('Obsolete',   qicons.shotgun.na),
-##            ('Pur ged',     qicons.shotgun.purged),
-##            ('Deleted',    qicons.shotgun.deleted),]
 
 
 class SideBar(shot_sidebar.SideBar):
@@ -27,10 +19,10 @@ class SideBar(shot_sidebar.SideBar):
 		boxes, accordions = self.boxes, self.accordions
 
 		# Sequences
-		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
-		                                            self._projectname, height=250,
-		                                            config_page=self.config_page,
-		                                            objectName = self._WIDGETNAMEX+'/seqlist')
+		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(self, self.page_type,
+		                                               self._projectname, height=250,
+		                                               config_page=self.config_page,
+		                                               objectName = self._WIDGETNAMEX+'/seqlist')
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		# ----------------------------------------------------------------------
@@ -39,8 +31,9 @@ class SideBar(shot_sidebar.SideBar):
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		self.boxes['step'] = sidebar.FilterBox(self, 'step',
-		                                       self._WIDGETNAMEX+'/box/step',
-		                                       steps3, 130) # used to be 90, with less steps on none-knutsen
+		                                       objectName = self._WIDGETNAMEX+'/box/step',
+		                                       values = steps3,
+		                                       height = 130) # used to be 90, with less steps on none-knutsen
 
 		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 
@@ -82,15 +75,22 @@ class SideBar(shot_sidebar.SideBar):
 		statuses = [(st.name, st.icon) for st in statuses]
 
 		self.boxes['status'] = StatusBox(self, 'status',
-		                                 self._WIDGETNAMEX+'/box/status',
-		                                 statuses, 140) # used to be 90, with less steps on none-knutsen
+		                                 objectName = self._WIDGETNAMEX+'/box/status',
+		                                 values = statuses,
+		                                 height = 140)
 
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+
 		# ----------------------------------------------------------------------
 		# tasks
-		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+		boxes['tasks'] = sidebar.Box_TaskFilters(self,
+		                                entity_type = self.page_type,
+		                                projectname = self._projectname,
+		                                config_page = self.config_page,
+		                                objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		self.accordions['tasks'].setTitle('Shot Tasks')
+
 
 	def get_filters(self, called_from='?'):
 		filters = super(SideBar, self).get_filters(called_from)

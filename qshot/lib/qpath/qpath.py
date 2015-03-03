@@ -3114,7 +3114,6 @@ class Path(orendorff_path,
 		    assert tmp.exists()
 		  assert tmp.exists() is False
 		'''
-
 		import tempfile
 		tmp = tempfile.NamedTemporaryFile(mode='w+b', bufsize=-1,
 		                              suffix=suffix, prefix=prefix, delete=delete)

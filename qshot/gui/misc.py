@@ -486,11 +486,9 @@ class ConfigMenu(QtGui.QMenu):
 		ac = actions._show_task_status_action(self.mainWindow(),
 		                                      'action', 'Shot', 'solan2')
 		apps.addAction(ac)
-
 		self.addSeparator()
 
 		self.add_debug_menu()
-
 		self.addSeparator()
 
 		qth.makeAction(self,
@@ -504,10 +502,11 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		qth.makeAction(self,
-				    'Start New Qshot',
+		if CONFIG.SHOW_DUPE_BUTTON:
+			qth.makeAction(self,
+				    'Start new Qshot',
 				    lambda *x: restart_command(self.owner, False),
-		            qicons.film.clapper_blue)
+		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
@@ -590,7 +589,7 @@ class ConfigMenu(QtGui.QMenu):
 	                lambda x: self.resize_window(1680,1050))
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.owner), qicons.firebug.getQIcon())
+	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent
@@ -628,6 +627,9 @@ def on_saved_bug_report(mainwindow, note_id):
 ##	sys.exit(0)
 
 def restart_command(window, exit=True):
+	window.setCursor(Qt.BusyCursor)
+	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+	QtGui.QApplication.processEvents()
 	try:
 		qsettings = window.config_global.save()
 		if not exit:
@@ -643,7 +645,6 @@ restart = restart_command
 
 def setup_new_qshot_button(parent):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.new.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Start new Qshot')

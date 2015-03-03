@@ -70,6 +70,7 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
 _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
+_TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
 
 # pelle slap/prw status
 _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
@@ -109,7 +110,7 @@ CONFIG = _(
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'rdy', 'ip', 'apr', 'fin','hld','omt']
+             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -263,7 +264,7 @@ STATUS_CODES_NAMES = [
     ('prw',  'Preview'),
     ('prw_apr', 'Preview Approved'),
     ('ip',   'In Progress'),
-    ('hld',  'On Hold'),
+    ('hld',  'Stopped'),
     ('view',  'View'),
     ('rev',  'To Approval'),
     ('apr',  'Approved'),
@@ -294,6 +295,7 @@ STATUS_CODES_NAMES = [
     ('new','New'),
     ('in_edit','In Edit'),
     ('wish','Wishlist'),
+    ('paused','Paused'),
 
 	('purge','Purge'),
 	('purged','Purged')

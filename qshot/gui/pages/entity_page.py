@@ -24,29 +24,10 @@ SPLASH.showMessage('Loaded color', True)
 import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 
-
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 #SPLASH.showMess_onDataLoadedage('Loaded loggers', True)
 
-"""
-tm_qgrid = time.time()
-if 0: # testing import load speed
-	import qshot.qgrid.model
-	SPLASH.showMessage('Loaded qgrid.model', True)
-	import qshot.qgrid.data as _data
-	SPLASH.showMessage('Loaded qgrid.data', True)
-	import qshot.qgrid.columns as _columns
-	SPLASH.showMessage('Loaded qgrid.columns', True)
-	import qshot.qgrid.menus
-	SPLASH.showMessage('Loaded qgrid.menus', True)
-	import qshot.qgrid.delegates
-	SPLASH.showMessage('Loaded qgrid.delegates', True)
-	import qshot.qgrid.view
-	SPLASH.showMessage('Loaded qgrid.view', True)
-	import qshot.qgrid.view_manager
-	SPLASH.showMessage('Loaded qgrid.view_manager', True)
-"""
 import qshot.qgrid.controller
 SPLASH.showMessage('Loaded qgrid.controller', True)
 
@@ -159,6 +140,8 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		super(EntityPage_mainWidget, self).__init__(parent)
 		self.config_page = page.config_page# or self.__class__.__name__
 		self.page = page
+		self._NAME = page.objectName()+'/widget'
+		self.setObjectName(self._NAME)
 
 
 
@@ -182,6 +165,36 @@ class EntityPage(object):
 	if CONFIG.NEW_WIDGETNAME_HACKS:
 		_PAGES_BY_NAMES = {}
 
+	if CONFIG.TAB_NAVIGATION:
+		def _setCustomTabOrder(self):
+			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+			   and self.page_type == 'Shot':
+				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+				                        self.sidebar.boxes['seqlist'].content)
+				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+				                        self.GRID.view())
+				subTabWhat = self.sub_tabs.mainShitWidget()
+				if subTabWhat:
+					kuk = self.GRID.view()
+					fitte = self.sub_tabs.mainShitWidget()
+					self.widget.setTabOrder(self.GRID.view(),
+					                        self.sub_tabs.mainShitWidget())
+
+		def focused(self):
+			mainShit = self.sub_tabs.mainShitWidget()
+			if mainShit and mainShit.hasFocus():
+				return mainShit
+			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+				return self.sidebar.SEARCH_FIELD_UGLY_HACK
+			elif self.GRID.view().hasFocus():
+				return self.GRID.view()
+			else:
+				mainShit = self.sub_tabs.mainShitWidget()
+				if mainShit and mainShit.hasFocus():
+					return self.sub_tabs.mainShitWidget()
+
+
 	def __init__(self, parent,
 	             project = None,
 		         projectname = '',
@@ -203,9 +216,13 @@ class EntityPage(object):
 		self._initial_load_done = False
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			if project:
-				self._NAME_REALLY_REALLY = '%s-%s' % (project['code'], self.page_type)
+				self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
+				self._NAME = '%s-%s' % (projectname, self.page_type)
 			else:
 				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
+				self._NAME = 'x-%s' % (self.page_type)
+		if widget_name:
+			print 'widget_name passed',widget_name
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -220,8 +237,9 @@ class EntityPage(object):
 		self.config_page.update({
 		    'page_type':    self.page_type,
 		    'app_id':       app_id,
-		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-		                                    if projectname else self.page_type),
+		    'name':         self._NAME,
+##		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
+##		                                    if projectname else self.page_type),
 		    'project':      project,
 		    'projectname':  projectname,
 		    'config_global':config_global,
@@ -246,6 +264,7 @@ class EntityPage(object):
 				self.config_page['gridConfig']['enableDragXXX'] = True
 		except:
 			pass
+
 		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
 		self.movie_view = None
@@ -287,8 +306,6 @@ class EntityPage(object):
 
 
 	def _set_config(self, config_global, config_page):
-		#if config_global:
-		#	print ValueError('config_global') # huh?
 		self.config_global = config_global
 
 		for k, v in self._defaults.items():
@@ -349,17 +366,11 @@ class EntityPage(object):
 
 	def __build():pass
 
+	def objectName(self):
+		return self._NAME
+
 	def _build_pagelayout(self):
 		self.__debug('')
-		"""
-		deprecated separate page_layout classes - for now, anyway
-		module = qshot._get_page_module(self.page_type, self.projectname, 'page_layout')
-		if module is None:
-			import qshot.gui.pages.page_layout as module
-		#if self.page_type=='Shot': # get_module
-		#	#from qshot.entities.shot.page.page_layout import PageLayout
-		self.page_layout = module.PageLayout(self.widget, 'Project', self.config_page)
-		"""
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
@@ -392,8 +403,6 @@ class EntityPage(object):
 		   or config.get('has_movie'):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
-			#from qshot.configg.colors.dark import HORIZONTAL_TABS
-			#self.sidebar_right_tabwidget.setStyleSheet(HORIZONTAL_TABS)
 		else:
 			pg._widget_right.hide()
 			return
@@ -419,9 +428,9 @@ class EntityPage(object):
 				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.noteHeaderWidget)
-			#notewidget.noteHeaderWidget.setFixedHeight(27)
+##			notewidget.noteHeaderWidget.setFixedHeight(27)
+##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 
-			#pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 			TAB.addTab(notewidget,
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
@@ -434,6 +443,7 @@ class EntityPage(object):
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
+	# DEPRECATE
 	def _solan_shot_sidebar_hack(self):
 		if self.config_page['projectname'] == 'solan2_animatic4':
 			other_project = {
@@ -460,6 +470,7 @@ class EntityPage(object):
 
 
 	def _hacky_sidebar_right_tabs(self, pg):
+		"""Make NoteWidget tearoffable"""
 		self.__debug('')
 		sillyHackFrame = QtGui.QWidget(self.widget)
 		pg._layout_right.addWidget(sillyHackFrame)
@@ -470,7 +481,7 @@ class EntityPage(object):
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
 		TAB = TearOffableTabWidget(self.widget,
-		                           self._NAME_REALLY_REALLY+'/rightSidebarBaby',
+		                           self.objectName()+'/rightSidebarBaby',
 		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(config2.look['documentMode'])
@@ -537,6 +548,7 @@ class EntityPage(object):
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
 		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
 
+
 	def _hide_stuff(self):
 		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
 		if not self.sidebar:
@@ -581,6 +593,8 @@ class EntityPage(object):
 			    lambda: on_subtabs_tearoff(parent_widget))
 			sub_tabs.signal_restore_panel.connect(
 			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
+			if CONFIG.TAB_NAVIGATION:
+				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
 			loggers.time_build(tm, 'EntityTabWidget done')
 			return sub_tabs
@@ -776,8 +790,13 @@ class EntityPage(object):
 
 	def _after_build(self): # signal?
 		self.__debug('')
-		self._after_build__apply_settings()
+		#self._after_build__apply_settings()
 		#self._init_slots()
+		if CONFIG.TAB_NAVIGATION:
+			try:
+				self._setCustomTabOrder()
+			except:
+				pass
 
 
 	def _init_slots_after_build(self):
@@ -859,7 +878,6 @@ class EntityPage(object):
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()
-
 
 	def tear_off_grid(self, parent=None):
 		if parent:
@@ -995,6 +1013,7 @@ class EntityPage(object):
 		'''Returns list of sequence names for current project.
 		Used by Shot, Task, Version pages.
 		Fills the sidebar seqlist'''
+		return
 		# Note: we end up here in a rather roundabout weay. Check the trace
 		if not projectname:
 			self.__debug('get_sequences > no projectname')
@@ -1151,18 +1170,19 @@ class EntityPage(object):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
-		if not ids:
-			selected_ids =  [x['id'] for x in self.get_selected_entities()]
-			ids = [x['id'] for x in self.ENTITY_LIST2\
-				   if x['id'] not in selected_ids]
+		if ids:
+			print 'hide_rows() sksdkjskjskjskjf'
+		selected_ids =  [x['id'] for x in self.get_selected_entities()]
+		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
+	                      if x['id'] not in selected_ids]
 		bar = self.sidebar
 		bar.custom_search_checkbox.setVisible(True)
-		bar.custom_search.setVisible(False)
+		#bar.custom_search.setVisible(False)
 		if selected:
-			bar.custom_search.setText('id:%s' % ','.join(map(str,ids)))
+			bar.custom_search.setText('id:%s' % ','.join(map(str,unselected_ids)))
 		else:
 			bar.custom_search.setText('id:%s' % ','.join(map(str,selected_ids)))
-		bar.custom_search.show()
+##		bar.custom_search.show()
 		bar.custom_search_checkbox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
@@ -1473,12 +1493,6 @@ class EntityPage(object):
 
 			loggers.time_build(tm, '%s %s' % (self.projectname,
 			                                  self.config_page['page_type']))
-##			try:
-##				window = self.widget.parent().parent().parent()
-##				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?
-##					return
-##			except:
-##				pass
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
@@ -1509,13 +1523,14 @@ class EntityPage(object):
 			print 'force widget position hack', round(time.time()-tm, 3)
 
 			self._initial_load()
-			print 'initial load done'
-			self._initial_load_done = True
-##		#if CONFIG.BETAWHORE:
-##		# emitting this will make Qshot save preferences. This makes Qshot crash on some machines
-##		# self.widget.signal_command.emit('page_selected', {'page': self})
-		if socket.gethostname().lower() in ('knut','stasjon70','stasjon50'):
+			if CONFIG.debug['print_build_timing']:
+				print 'initial load done'
+
+		# emitting this will make Qshot save preferences. This makes Qshot
+		# crash on some machines
+		if CONFIG.CRASH_BANG_BOOM and self._initial_load_done:
 			self.widget.signal_command.emit('page_selected', {})
+		self._initial_load_done = True
 
 	def _initial_load_ok(self, **kwargs):
 		if kwargs.get('cancel_initial_load'):
@@ -1532,6 +1547,8 @@ class EntityPage(object):
 
 
 	def _initial_load(self):
+		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
+		(signal_window_shown signal)"""
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
@@ -1539,10 +1556,9 @@ class EntityPage(object):
 					  LOAD_ID='EntityPage._initial_load-#78851-%i' % time.time(),
 			          _caller='_initial_load()')
 
-		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None,
-					  LOAD_ID='EntityPage._initial_load-#9685-%i' % time.time(),
-			          _caller='_initial_load()')
+		if self.config_page['auto_load']\
+		   or self.config_page.get('auto_load123') is True:# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+			self.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
@@ -1649,7 +1665,7 @@ class EntityPage(object):
 			if self.custom_filter():
 				bar.clear_custom_search()
 			else:
-				self.hide_rows()
+				self.hide_rows(selected=True)
 
 		elif hotkey=='Ctrl+Backspace':
 			self.hide_rows(selected=False)
@@ -1676,8 +1692,6 @@ class EntityPage(object):
 				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs[args['tab']].reload()
 			else:
 				self.sub_tabs.tabs[args['tab']].reload()
-			#if args.get('processEvents'):
-			#	QtGui.QApplication.processEvents()
 
 		elif what == 'play':
 			self.cmd_play(**args)
@@ -1725,22 +1739,6 @@ class EntityPage(object):
 			args.update({'shot_record': shot, 'hello': 'sd203',
 			             'what_was_passed':what_was_passed})
 			self.widget.signal_command.emit('show_qtake', args)
-			return
-##			import qshot.entities.take.page.take_actions as take_actions
-##			# The take page is child of the Shot > Take subtab page, so it's the same
-##			# when CreateTake is launched from Details form, from the Take subtab or when
-##			# right clicking a shot
-##			if self.page_type == 'Shot':
-##				if self.sub_tabs:
-##					take_subtab_page = self.sub_tabs.tabs['Take'].content
-##				else:
-##					# If this is called from a Shot right click menu, BUT it's in the
-##					# Details tab shot list grid, then go fuck a silly duck
-##					take_subtab_page = self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
-##			else:
-##				take_subtab_page = self
-##
-##			take_subtab_page.show_create_gui2(args)
 
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1761,9 +1759,6 @@ class EntityPage(object):
 			                                galleryButton=what=='gallery_screengrab')
 		else:
 			self.widget.signal_command.emit(what, args)
-			#w = self.tankthumb.centralWidget()
-			#self.tankthumb.centralWidget().thumbnail_changed.connect(
-			#                                    lambda: grabbed(self, w.path, selected))
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
@@ -1773,11 +1768,6 @@ class EntityPage(object):
 		print 'RELOAD api_thumbnail2'
 		reload(api_thumbnail2)
 		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-##		else:
-##			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-##			print 'RELOAD thumbnail_scratch'
-##			reload(thumbnail_scratch)
-##			thumbnail_scratch.refresh_thumbnails(self, entities, fit)
 		self.GRID.reload('cmd_refresh_thumbnails')
 
 
@@ -1899,6 +1889,7 @@ class EntityPage(object):
 
 from qshot.qt.widgets.tearoffWidget import TearoffWidget
 
+# DEPRECATE
 class SolanAnimaticTab(QtGui.QWidget):
 	def __init__(self, parent, parent_page, other_project):
 		super(SolanAnimaticTab, self).__init__(parent)

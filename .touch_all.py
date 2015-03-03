@@ -9,7 +9,7 @@ def main():
 	count = 0
 	errors = 0
 	for f in files:
-		if f.ext == '.pyc' or '.git' in f:
+		if f.ext in ('.pyc','.pyd') or '.git' in f:
 			continue
 		count += 1
 		EXTS.setdefault(f.ext, 0)

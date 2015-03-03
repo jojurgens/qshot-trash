@@ -44,7 +44,6 @@ def solan_quicklink(shot_query, condition):
 	return shot_query
 
 
-
 def get_next_shotnumber(shots, insert_after=None):
 	if not shots:
 		return 1
@@ -156,6 +155,7 @@ if __name__=='__main__':
 	x = '1';    print x.rjust(16), expand_shotname(x)
 	x = '001';    print x.rjust(16), expand_shotname(x)
 	x = 'q1';    print x.rjust(16), expand_shotname(x)
+	x = 'q01';    print x.rjust(16), expand_shotname(x)
 	x = 'q001';    print x.rjust(16), expand_shotname(x)
 	x = '1_2';    print x.rjust(16), expand_shotname(x)
 	x = 'q1_s2';  print x.rjust(16), expand_shotname(x)
@@ -175,6 +175,9 @@ if __name__=='__main__':
 	x = 'q001-0_s001-0.dgn'; print x.rjust(16), expand_shotname(x)
 	x = '1a2323d1s.0_s02d';  print x.rjust(16), expand_shotname(x)
 	1
+"""FAIL:
+q082_007
+"""
 
 
 def text_search(self, entity_type, text, hacky_args=None):

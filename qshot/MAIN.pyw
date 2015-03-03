@@ -55,10 +55,11 @@ def main(no_chrome=True, dark=True):
 
 			sys.stdout = SwallowStdOut()
 			sys.stderr = open(error_log, 'a')
+			qshot.ERROR_LOG = error_log
 		except:
 			pass
 
-	qshot.gui.main.main()
+	qshot.gui.main.main(error_log=error_log)
 
 
 if __name__=='__main__':

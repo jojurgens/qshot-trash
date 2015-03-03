@@ -149,24 +149,30 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_thumbnail_actions(submenu=True)
 			self.addSeparator()
 
-		if data['entity_type'] in ('Shot', 'Version')\
-		   or (data['entity_type'] == 'Task' \
-		       and data['link_type']=='Shot'):
+		if CONFIG.MENU_SHOW_RV_ACTIONS\
+			and (data['entity_type'] in ('Shot', 'Version')\
+		         or (data['entity_type'] == 'Task' \
+		             and data['link_type']=='Shot')):
 			self.setup_rv_actions()
 			self.addSeparator()
 
 
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
-		self.addMenu(self.copyMenu)
-		self.copyMenu.setTitle('Copy')
-		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
 			and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
+			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
+				self.addAction(self.selectionMenu.actions['showSelectedOnly'])
+				self.addAction(self.selectionMenu.actions['hideSelected'])
+				self.selectionMenu.removeAction(self.selectionMenu.actions['showSelectedOnly'])
+				self.selectionMenu.removeAction(self.selectionMenu.actions['hideSelected'])
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+		self.addMenu(self.copyMenu)
+		self.copyMenu.setTitle('Copy')
+		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 	def add_items(self):
 		self.__debug('')
@@ -517,11 +523,16 @@ class SelectionMenu(QtGui.QMenu):
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
-		makeAction(self, 'Show Selected Only', self.showSelectedOnly)
-		makeAction(self, 'Hide Selected', self.hideSelected)
+		self.actions = {
+		    'showSelectedOnly': makeAction(self, 'Show Selected Only',
+		                                   self.showSelectedOnly,
+		                                   qicons2.actions.select_row_plus.getQIcon()),
+		    'hideSelected': makeAction(self, 'Hide Selected',
+		                               self.hideSelected,
+		                                   qicons2.actions.select_row_x.getQIcon())}
 		self.addSeparator()
-		makeAction(self, 'Select All', self.selectAll)
-		makeAction(self, 'Select Opposite', self.selectOpposite)
+		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
+		self.actions['selectOpposite'] = makeAction(self, 'Select Opposite', self.selectOpposite)
 ##		self.addSeparator()
 ##		makeAction(self, 'Save Selection')
 ##		makeAction(self, 'Restore Selection')
@@ -561,9 +572,8 @@ class SelectionMenu(QtGui.QMenu):
 		indexes = [x for x in views.getIndexes() if x not in slected]
 		views.selectRows(indexes)
 
-
 	def hideSelected(self, *x):
-		self.parentPage().daddy.hideRows(self)
+		self.parentPage().daddy.hide_rows(selected=True)
 
 
 class CopyMenu(QtGui.QMenu):

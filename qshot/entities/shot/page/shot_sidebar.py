@@ -1,7 +1,4 @@
 # -*- coding: utf-8 -*-
-
-NEW_THANHG = False
-
 import os, sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -29,7 +26,6 @@ from qshot.gui.taskfilters import ClearableComboWidget
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
-import qshot.scratch as sc
 
 import qshot.loggers as loggers
 import qshot.config as CONFIG
@@ -114,12 +110,15 @@ class SideBar(sidebar.SideBar):
 			box = SolanQuickLinks(self, 'solan2_quickfilters')
 ##			box.signal_change_task_status.connect(self._change_task_status)
 			box.signal_box_changed_2015.connect(self._change_task_status)
+
 		if code == 'seqlist':
-			box = Box_SeqList(self, self.page_type,
-			                  self._projectname,
-			                  height=250,
-			                  config_page=self.config_page,
-			                  _WIDGETNAMEX = self._WIDGETNAMEX)
+			import qshot.gui.pages.sidebar_seqlist as sb
+			box = sb.Box_SeqList(self,
+			                     self._projectname,
+			                     height=250,
+			                     config_page=self.config_page,
+			                     _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
+			                     objectName = self._WIDGETNAMEX+'/seqlist')
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -127,7 +126,9 @@ class SideBar(sidebar.SideBar):
 		elif code == 'sm_vfx':
 			box = Box_SolanVfx(self, self.page_type, self._projectname)
 		elif code=='tasks':
-			box = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+			box = sidebar.Box_TaskFilters(self, self.page_type,
+			                              self._projectname,
+			                              objectName = self._WIDGETNAMEX+'/TaskBox')
 
 		self.boxes[code] = box
 		acc = self.accordions[code] = \
@@ -136,14 +137,6 @@ class SideBar(sidebar.SideBar):
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
-
-
-##		elif code=='tasks':
-##			box.content.taskfilters_changed.connect(self._emit_filt ers_changed)
-##		else:
-##			for box in self.boxes.values():
-##				box.signal_box_chan ged_2015.connect(
-##					lambda x: self._emit_filte rs_changed())
 		loggers.time_build(tm, '   Sidebar added box '+code)
 
 	def _setupBoxSignals(self):
@@ -168,33 +161,36 @@ class SideBar(sidebar.SideBar):
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		#self.boxes['tasks'].set_values('shoot', None, status)
-		status = self.boxes['quickfilters'].status
-		self.boxes['tasks'].clear_selection(blockSignals=True)
-		if not blockSignals: # why the hell would we don that?
-			shoot_values, clean_values, comp_values = [],[],[]
-			if 'shoot_wtg' in status:
-				shoot_values.extend(['wtg','rdy'])
-			if 'shoot_ip' in status:
-				shoot_values.extend(['ip','hld'])
-			if 'shoot_fin' in status:
-				shoot_values.extend(['apr','fin'])
-
-			if 'clean_ip' in status:
-				clean_values = ['ip','rdy',]
-			if 'comp_ip' in status:
-				comp_values = ['ip']
-
-			if 'fin' in status:
-				shoot_values.extend(['omt','fin'])
-				clean_values.extend(['apr','omt','fin'])
-				comp_values.extend(['apr','omt','fin'])
-
-			for step, values in [('shoot',shoot_values),
-			                     ('cleanup',clean_values),  ('comp',comp_values)]:
-				if values:
-					self.boxes['tasks'].set_values(step, None, values)
-			self._emit_filters_changed('_change_task_status')
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.quickFilters_change_task_status(self, status, blockSignals)
+##		#self.boxes['tasks'].set_values('shoot', None, status)
+##		status = self.boxes['quickfilters'].status
+##		self.boxes['tasks'].clear_selection(blockSignals=True)
+##		if not blockSignals: # why the hell would we don that?
+##			shoot_values, clean_values, comp_values = [],[],[]
+##			if 'shoot_wtg' in status:
+##				shoot_values.extend(['wtg','rdy'])
+##			if 'shoot_ip' in status:
+##				shoot_values.extend(['ip','hld'])
+##			if 'shoot_fin' in status:
+##				shoot_values.extend(['apr','fin'])
+##
+##			if 'clean_ip' in status:
+##				clean_values = ['ip','rdy',]
+##			if 'comp_ip' in status:
+##				comp_values = ['ip']
+##
+##			if 'fin' in status:
+##				shoot_values.extend(['omt','fin'])
+##				clean_values.extend(['apr','omt','fin'])
+##				comp_values.extend(['apr','omt','fin'])
+##
+##			for step, values in [('shoot',shoot_values),
+##			                     ('cleanup',clean_values),  ('comp',comp_values)]:
+##				if values:
+##					self.boxes['tasks'].set_values(step, None, values)
+##			self._emit_filters_changed('_change_task_status')
 
 
 	def _change_task_status2(self, steps_statuses,
@@ -234,6 +230,7 @@ class SideBar(sidebar.SideBar):
 
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].content.get_values()
+			#WHAT THE FLYING FUCK!
 			if linked_tasks \
 			   and 'quickfilters' in self.boxes \
 			   and self.boxes['quickfilters'].has_status_filters():
@@ -243,15 +240,22 @@ class SideBar(sidebar.SideBar):
 				# ToDoDo: Have a hidden TaskBox that QuickFilters can use
 				# ToDoDoDo: Don't depend on TaskBox at all
 				# ToDoDoDoDo: Why 'any' queries so goddamn slow
-				if  len(linked_tasks['conditions'])>1:
+				values = self.boxes['quickfilters'].status
+				status_shoot = [x for x in values \
+				                if x in ('shoot_wtg','shoot_ip','shoot_fin')]
+				if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
+				   or sorted(values)==['clean_ip', 'comp_ip']:
 					linked_tasks['operator'] = 'any'
 				else:
 					linked_tasks['operator'] = 'all'
+
+
 ##				import pprint
 ##				print '-'*80
 ##				print 'shot.Sidebar.get_filters()'
 ##				pprint.pprint(linked_tasks)
 ##				print '-'*80
+
 		else:
 			# no tasks in movie page, which inherits this
 			linked_tasks = None
@@ -339,83 +343,6 @@ class SideBar(sidebar.SideBar):
 		self.field_comments = PlainTextEdit(self)
 		self.field_comments.setFixedHeight(40)
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
-
-
-class Box_SeqList(sidebar.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
-	#signal_box2_is_dirty = QtCore.Signal(bool)
-	def __init__(self, *args, **kwargs):
-		super(Box_SeqList, self).__init__(*args, **kwargs)
-
-
-	def build(self):
-		self.__debug('')
-		super(Box_SeqList, self).build()
-		if NEW_THANHG:
-			self.content = setupView(self)
-		else:
-			self.content = SeqListWidget(self, self._projectname,
-			                             config_page=self.config_page, **self._kwargs)
-			self.content.entitylist_selectionChanged.connect(self.onChanged)
-##		self.content.signal_box2_is_dirty.connect(lambda x: self.signal_box2_is_dirty.emit(x))
-		self.mainLayout.addWidget(self.content)
-		self.mainLayout.setSpacing(0)
-		self.mainLayout.setContentsMargins(9,9,9,0) # ltrb
-
-		buttLay = QtGui.QHBoxLayout()
-		buttLay.setMargin(0)
-		self.mainLayout.addLayout(buttLay)
-
-		import qshot.gui.widgets as widgets
-		stylesheet = """QPushButton {color: grey;}
-		                QPushButton::hover {color: rgb(200,200,200);}"""
-		self.button_selectAll = widgets.FlatHoverButt('Select All', width=55)
-		self.button_selectAll.setStyleSheet(stylesheet)
-		self.button_selectAll.clicked.connect(lambda *x: self.select_all())
-
-		self.button_clear = widgets.FlatHoverButt('Clear', width=45)
-		self.button_clear.setStyleSheet(stylesheet)
-		self.button_clear.clicked[bool].connect(lambda *x: self.clear_selection())
-
-		from qshot.qt.widgets.splitterWidget import SplitterWidget
-		self.button_resize = SplitterWidget(self, self._WIDGETNAMEX+'/resizeButton')
-
-		buttLay.addWidget(self.button_selectAll)
-		buttLay.addWidget(self.button_clear)
-		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-		self.mainLayout.addWidget(self.button_resize)
-
-
-
-
-
-
-	def set_value(self, seqs, blockSignals=True):
-		self.__debug('')
-		self.content.select_items(seqs, blockSignals)
-
-	def get_sequences(self):
-		self.__debug('')
-		return self.content.sequences
-
-	def select_all(self, blockSignals=False):
-		self.__debug('')
-		self.content.selectAll()
-		if not blockSignals:
-			self.onChanged()
-##		self.signal_box2_is_dirty.emit(True)
-
-	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
-		self.__debug('')
-		if whateverArgumentTestThis is not None:
-			whateverArgumentTestThis # breakpoint
-		self.content.clearSelection()
-		if not blockSignals:
-			self.onChanged()
-##		self.signal_box2_is_dirty.emit(False)
-
-	def has_filters(self):
-		return len(self.content.selectedItems())>0
 
 
 
@@ -912,139 +839,6 @@ class Box_QubeFilters(sidebar.Box):
 		ui.setupUi(Frame)
 
 
-##import qshot.qgrid.simpleGrid as simpleGrid
-##class NewThang(simpleGrid.View):
-##	entitylist_selectionChanged = QtCore.Signal()
-##
-##	def fill(self, sequences):
-##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
-##
-##	def selectionChanged(self, *x):
-##		x
-
-
-def setupView(parent):
-	model = simpleGrid.Model(parent)
-	seqs = ['q%03d.0'%i for i in range(20)]
-	model.setupData(['gaga'], seqs)
-	view = NewThang()
-	view.setRootIsDecorated(False)
-	view.setModel(model)
-	view.header().hide()
-	return view
-
-
-
-class SeqListWidget(sidebar.EntityListWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
-	_styleSheets = {
-	    'focused': """
-	         QListWidget{
-	            border: 1px solid rgb(87,102,124);
-	            padding:2px;
-	            border-radius: 3px;}""",
-	    'noFocus': """
-	        QListWidget {
-	            border: 1px solid transparent;
-	            padding:2px;
-	            border-radius: 3px;}""",
-	    'header': 'QListWidget QHeaderView:section{}'
-	}
-
-
-	def __init__(self, *args, **kwargs):
-		self.__debug('')
-		super(SeqListWidget, self).__init__(*args, **kwargs)
-		self.DICT = self.__dict__
-		self.items = []
-		self.sequences = []
-		self.setMouseTracking(True)
-
-	def fill(self, sequences):
-		import qshot.config_tasks as cnf
-		c = cnf.status_colors
-
-		self.__debug('')
-		self.clear()
-		self.sequences =  sequences
-		self.items = []
-		for i, seq in enumerate(sequences):
-			item = QtGui.QListWidgetItem(self)
-			item.DATA = seq
-			status = seq.get('status')
-
-			if c['show_text_color']:
-				if c['show_wtg'] and status in ('wtg','rdy','omt'):
-					#if self.show_text_color:
-					item.setForeground(QtGui.QColor(180,180,180))
-				elif c['show_ip'] and status == 'ip':
-					item.setForeground(QtGui.QColor(*c['ip']))
-				elif status == ('hld') and c['show_hld'] :
-					color = (c['ip'],c['hld'])[c['show_separate_ip_hld']]
-					item.setForeground(QtGui.QColor(*color))
-				elif status == ('fin') and c['show_fin'] :
-					item.setForeground(QtGui.QColor(*c['fin']))
-				elif status == ('apr'):
-					color = (c['ip'], c['fin'])[c['show_apr_as_fin']]
-					item.setForeground(QtGui.QColor(*color))
-
-			if c['show_status_icons'] and status:
-				item.setIcon(cnf.STATUSES.get(status).icon.QIcon)
-
-			self.items.append(item)
-
-			if self.config_page['projectname'] == 'solan2':
-				# TEMP HACK FOR HUGO 2014-08-18
-				old_name = ' (%s)' % seq['old_name']
-				old_name = ''
-				if seq['title']:
-					self.item(i).setText('%s%s - %s'\
-					                     % (seq['code'], old_name, seq['title']))
-				else:
-					self.item(i).setText('%s (%s)' % (seq['code'], seq['old_name']))
-
-			elif seq['title']:
-				self.item(i).setText('%s - %s' % (seq['code'], seq['title']))
-			else:
-				self.item(i).setText(seq['code'])
-
-		# remember EntityList selection hack 38k39x
-		select = self.get_previously_selected()
-		if select:
-			self.select_items([x['code'] for x in select])
-			self._shit_has_been_selected_hack = True # was in previous 2.4, but removed in 2.3
-
-	def select_items(self, seqnames, blockSignals=True):
-		self.__debug('')
-		if blockSignals:
-			self.blockSignals(True)
-		if isinstance(seqnames[0], dict):
-			seqnames = [q['code'] for q in seqnames]
-		elif seqnames and isinstance(seqnames[0], (int,long)):
-			seqs_by_id = dict((q['id'],q) for q in self.sequences)
-			codes = []
-			for seq_id in seqnames:
-				if seq_id in seqs_by_id:
-					codes.append(seqs_by_id[seq_id]['code'])
-			seqnames = codes
-		seqnames = map(unicode, seqnames)
-		items = []
-		for item in self.items:
-			text = unicode(item.text()).split(' ')[0]
-			item.setSelected(text in seqnames)
-			if text in seqnames:
-				items.append(item)
-		if not seqnames or seqnames==['']:
-			self.clear_selection()
-		elif items:
-			self.scrollToItem(items[0])
-		self.blockSignals(False)
-
-	def enterEvent(self, event):
-		self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
-
-	def leaveEvent(self, event):
-		self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 class LinkLabel(QtGui.QLabel):
 	linkColor = 'rgb(200,200,200)'
@@ -1149,6 +943,7 @@ class QuickFilterButton(QtGui.QPushButton):
 		self.setCheckable(True)
 		self.setText(label)
 		self.clicked.connect(self.onClicked)
+		self.setFocusPolicy(Qt.NoFocus)
 
 	def onClicked(self, *x):
 		if QtGui.QApplication.keyboardModifiers() in (Qt.AltModifier, Qt.ControlModifier):
@@ -1427,8 +1222,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409},
+	sidebar._demo(SideBar, {'projectname': 'knutsen',
+	                        'project': {'code':'solan2','id':408},
 	                        'name':'solan2',
 	                        'page_type':'Shot'},
 	              )

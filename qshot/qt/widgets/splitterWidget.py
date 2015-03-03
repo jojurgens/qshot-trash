@@ -15,6 +15,7 @@ class SplitterWidget(QtGui.QPushButton):
 		self.setObjectName(objectName)
 		self.setFlat(True)
 		self.setFixedHeight(10)
+		self.setFocusPolicy(Qt.NoFocus)
 
 	def paintEvent(self, event):
 		super(SplitterWidget, self).paintEvent(event)
@@ -71,7 +72,7 @@ class SplitterWidget(QtGui.QPushButton):
 			self.setParentHeight(parentHeight)
 
 	def save_settings(self):
-		data = {'parentHeight': self.parent().height()}
+		data = {'parentHeight': self.parent().content.height()}
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		QtCore.QSettings(*qshot.__id__)\
 		    .setValue('widgets///'+self.objectName(),  data)

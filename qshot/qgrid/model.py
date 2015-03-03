@@ -1001,8 +1001,8 @@ class TreeModel(TreeModelCore):
 			groupChildrenSorted = {}
 			childItems = sorted(self.rootItem.childItems, key=lambda x:x.groupSortValue)
 			self.rootItem.childItems = childItems
-			for x in self.rootItem.childItems:
-				print x.groupSortValue, x.itemData[0]['value']
+##			for x in self.rootItem.childItems:
+##				print x.groupSortValue, x.itemData[0]['value']
 
 
 

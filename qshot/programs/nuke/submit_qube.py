@@ -148,19 +148,25 @@ def submit_from_nuke(nukefile='',
 	else:
 		writeNodes_str = ''
 
+	foundry_license = qconfig.getenv('FOUNDRY_LICENSE_FILE')#os.getenv('FOUNDRY_LICENSE',
 
-	# set environment variables
-	foundry_license = os.getenv('FOUNDRY_LICENSE',
-	                            qconfig.getenv('FOUNDRY_LICENSE_FILE'))
-
-	# Sometimes backslashes fail in qube when we have \f in the string:
+	# Sometimes backslashes fail in Qube when we have \f in the string:
 	foundry_license = foundry_license.replace('\\','/')
 
+	import qshot
+
 	env = {'NUKE_PATH': NUKE_PATH,
-	       'FOUNDRY_LICENSE': foundry_license,
+	       'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
+	       #'stupid_var': os.getenv('STUPID_VAR'),
+	       'goddamnit_1_qconfig': foundry_license,
+	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
-	       'gui': gui}
+	       'gui': gui,
+	       'FAEN_I_HELVETE': 'weougrq37849rtpo'
+	       }
 	env.update(get_meta(submitted_from))
+	import pprint
+	pprint.pprint(env)
 
 
 ##	#"%(writeNodes_str)s -X "
@@ -185,7 +191,6 @@ def submit_from_nuke(nukefile='',
 		    'range':          framerange_str,
 		    'executeNodes':    writeNodes_str, # whats this?
 		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
-		    #'executeNodes' : writeNodes_str,
 		    #'regex_errors': renderconfig.get_regex_errors('nuke'),
 		    #'regex_highlights': renderconfig.get_regex_highlights('nuke'),
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
@@ -370,6 +375,7 @@ def get_meta(submitted_from):
 		'hostname': socket.gethostname(),
 		'qrender': qrender.__package_name__,
 		'qshot': 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
+	    'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
 		'output': write_path
 	}
 	return meta
