@@ -1,16 +1,16 @@
-.. |edlDiff| replace:: :mod:`qShot.edl.edlDiff`
-.. |update| replace:: :mod:`qShot.edl.update`
-.. |exportShotGun| replace:: :mod:`qShot.q.tools.exportData_shotgun`
+.. |edlDiff| replace:: :mod:`Qshot.edl.edlDiff`
+.. |update| replace:: :mod:`Qshot.edl.update`
+.. |exportShotGun| replace:: :mod:`Qshot.q.tools.exportData_shotgun`
 
 
 EDL
 *****
-    
-qShot provides a number of tools for converting data from EDLs into sequence and shots with timecode. 
+
+Qshot provides a number of tools for converting data from EDLs into sequence and shots with timecode.
 
 .. contents::
     :local:
-    
+
 
 Introduction
 ===================
@@ -19,17 +19,17 @@ An edit decision list - or EDL - is a way of representing a film or video edit. 
 
 EDLs only contain a limited amount of information compared to other formats such as FinalCut XML. The latter includes information that's not available in EDLs, such as footage file paths, non linear blending and speed changes, and what clips are used in what tracks. While FinalCut Xml is a lot more useful in a lot of cases, EDL is the most universal format, and is enough for our purposes.
 
-The qShot EDL module supports Final Cut and Adobe Premiere, and should work with Avid as well.
+The Qshot EDL module supports Final Cut and Adobe Premiere, and should work with Avid as well.
 
 
 The Structure of an EDL
 --------------------------
 
-The most important columns are the timecode columns. 
+The most important columns are the timecode columns.
 
-* The source timecode IN column is the in-point of the shot on the master source reels. 
-* Source timecode OUT is the out-point on master source reels. 
-* Edit timecode IN is the in-point in your edit sequence followed by the out-point in the edit. 
+* The source timecode IN column is the in-point of the shot on the master source reels.
+* Source timecode OUT is the out-point on master source reels.
+* Edit timecode IN is the in-point in your edit sequence followed by the out-point in the edit.
 
 .. image:: ../../images/EDL01.jpg
 
@@ -37,10 +37,10 @@ Above is an EDL exported from Final Cut Pro*
 
 * The first column is an auto-numbered column that tracks the edit number... known as events.
 * The Reel Number column is the master source reel that the shot is pulled from.
- 
+
 .. note ::
   The maximum length of the Reel number in Final Cut is 8 digits. It is VERY IMPORTANT when onlining that the reel numbers are kept small and unique. If you have duplicated reel numbers, you'll have a lot of trouble if you have duplicate timecodes as well.
-  
+
 * The first of the middle two columns represents the kind of edit: video or audio.
 * The second is the type of edit or transition: cut, dissolve or other. EDLs only support a limited number of transitions, so you can't be certain that all effects that you apply will come across.
 
@@ -56,21 +56,21 @@ A dissolve looks like this:
 .. warning ::
    Make sure you *always* get a video of the animatic/edit with the timecode burned into the image, and *always* provide another one of the final movie to the online facility.
 
-For more than you'd ever want to know about EDLs, see `Guide to EDL management : Cleaning, Tracing and EDL Compatibilities. <http://www.edlmax.com/EdlMaxHelp/Edl/maxguide.html1>`_ 
+For more than you'd ever want to know about EDLs, see `Guide to EDL management : Cleaning, Tracing and EDL Compatibilities. <http://www.edlmax.com/EdlMaxHelp/Edl/maxguide.html1>`_
 
 The above section has been adapted from http://www.scottsimmons.tv/blog/2006/10/12/how-to-read-an-edl and http://en.wikipedia.org/wiki/Edit_decision_list.
 
-  
+
 
 API
 ====
 
-Here's an overview of the Python modules that make up qShot's EDL package. For detailed documentation of classes and methods, see each module's API doumentation:
+Here's an overview of the Python modules that make up Qshot's EDL package. For detailed documentation of classes and methods, see each module's API doumentation:
 
-* :mod:`qShot.core.edl.parse`
-* :mod:`qShot.core.edl.timecode`
-* :mod:`qShot.core.edl.update`
-* :mod:`qShot.core.edl.util` 
+* :mod:`Qshot.core.edl.parse`
+* :mod:`Qshot.core.edl.timecode`
+* :mod:`Qshot.core.edl.update`
+* :mod:`Qshot.core.edl.util`
 
 
 Parsing EDLs
@@ -79,33 +79,33 @@ Parsing EDLs
 The |EditList| class reads an EDL and converts it to list of separate edits. Each edit is a |EditDecision| object, with in/out time codes and other data extracted from the edl.
 
 .. warning ::
-   qShot defaults to 24 frames per seconds. For GODS SAKE remember to specify alternative frame rates when first instancing |EditList|.
+   Qshot defaults to 24 frames per seconds. For GODS SAKE remember to specify alternative frame rates when first instancing |EditList|.
 
-Example 
+Example
 ...................
 ::
 
-   >>> edlFile = r'S:\scripts\jjScripts_beta\qShot\unittests\testfiles\knerten_new.edl'
+   >>> edlFile = r'S:\scripts\jjScripts_beta\Qshot\unittests\testfiles\knerten_new.edl'
    >>> edl = EditList(edlFile)
    >>> for edit in edl[:3]:
    ...    print edit.lines[0]
    001  A004C003 V     C        16:58:14:15 16:58:20:15 10:00:23:23 10:00:29:23
    002  A004C003 V     C        16:58:22:10 16:58:26:08 10:00:31:18 10:00:35:16
    003  A110C060 V     C        16:28:31:19 16:28:37:05 10:00:49:16 10:00:55:02
-  
-   >>> edl[0].editIn, edl[0].editOut 
+
+   >>> edl[0].editIn, edl[0].editOut
    (u'10:00:23:23', u'10:00:29:23')
 
 EditDecisions
-....................... 
+.......................
 
 For example, a cut that looks like this in the EDL: ::
 
   001  A004C003 V     C        16:58:14:15 16:58:20:15 10:00:23:23 10:00:29:23
   * FROM CLIP NAME:  A004_C003_05032N.MOV
   * COMMENT: 00200010
-  FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003 
-  
+  FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
+
 Will be converted to this (abbreviated): ::
 
   {'comment': '00200010',
@@ -162,7 +162,7 @@ wipe_type           ``int``     Position of entry in edl line.
 Technical terror
 -----------------
 
-Comments can appear at the beginning of the EDL file (header) or between the edit lines in the EDL. The first block of comments in the file is defined to be the header comments and they are associated with the EDL as a whole. Subsequent comments in the EDL file are associated with the first edit line that appears after them. 
+Comments can appear at the beginning of the EDL file (header) or between the edit lines in the EDL. The first block of comments in the file is defined to be the header comments and they are associated with the EDL as a whole. Subsequent comments in the EDL file are associated with the first edit line that appears after them.
 
 Edit Entries: ::
 
@@ -209,8 +209,8 @@ Edit Entries: ::
   * [editOut]: Rec out.
     If no editOut is given, then it is calculated based on its position in the EDL
     and the length of its input. first frame of the video.
-    
-    
+
+
 Timecodes
 -------------------
 
@@ -238,8 +238,8 @@ Solan example
     import datetime as dt
     from qshot.edl.EDL import EditList
     import qshot.gui.thumbnail.filmstrip as filmstrip
-    
-    
+
+
     SEQNAME   = 'q005.0'
     VERSION_NAME   = 'v001'
     STEP = 'animatic2'
@@ -248,19 +248,19 @@ Solan example
     IMSEQ_PATH= "editorial/animatic/{0}/{1}/{1}_%04d.%s".format(STEP, SEQNAME)
     IMSEQ_DEST= "editorial/animatic/{step}/{seqname}/{code}/{code}.%05d.%s"
     AUDIO     = "N:/solan2/editorial/sequences/%s/audio/%s_%s.wav" % (SEQNAME, SEQNAME, 'v001')
-    
+
     from qshot.sql.model import Project, Sequence, Shot, Version
     PROJECT = Project.find_one(Project.code=='solan2')
     SEQUENCE = Sequence.find_one(Sequence.project==PROJECT,
                                  Sequence.code==SEQNAME)
-    
+
     cuts = EditList(EDL)
     VERSIONS = []
     SHOTS = []
     for i, c in enumerate(cuts):
         code = '%s_s%03d.0' % (SEQNAME, (i+1))
         version = 'v001'
-    
+
         shot_args = {
            'code': code,
            'project': PROJECT,
@@ -274,13 +274,13 @@ Solan example
         }
         SHOT = Shot(**shot_args)
         SHOT.add_to_session()
-    
+
         for i in range(c.edit_in.frame, c.edit_out.frame):
             source = Path(ROOT, IMSEQ_PATH % (i, 'jpg'))
             dest = IMSEQ_DEST.format(step=STEP, seqname=SEQNAME, code=code)
             dest_path =  ROOT + '/' + dest % (i, 'jpg')
             source.copy(dest_path)
-            
+
         VERSION = Version(code = '%s_animatic2_%s' % (code, VERSION_NAME),
                           name          = VERSION_NAME,
                           layer         = 'main',
@@ -298,9 +298,9 @@ Solan example
                           audio_offset = c.edit_in.frame)
         VERSION.add_to_session()
         SHOTS.append(SHOT)
-    
+
     Project.commit()
-    
+
     submit_shots = []
     for s in SHOTS:
         filmstrip.do_filmstrip_lalala('solan2', True, s.versions, True)
@@ -314,9 +314,9 @@ Solan example
             'image_sequence': s.versions[0].pathXX(),
             'output_dir':     'N:/solan2/editorial/sequences/%s/shots/animatic2'  % SEQNAME,
             'output_name':    '%s_animatic2.mov' % s.code})
-    
+
     from qshot.apps.export_movie.export import ExportMovies
-    
+
     ex = ExportMovies(**{
                  'individual_files': True,
                  'rv_max_height':    720,

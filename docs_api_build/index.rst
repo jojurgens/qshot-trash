@@ -8,12 +8,9 @@ Tutorials
 ===========================================================
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 3
 
-   text/sql.rst
-   text/model.rst
-   text/submit_arnold.rst
-   text/edl.rst
+   text/toc_database_api
    text/path.rst
 
 
@@ -25,16 +22,11 @@ Api
 
    generated/packages/install.rst
    generated/packages/qshot.api.rst
-   generated/packages/qshot.apps.export_movie.rst
-   generated/packages/qshot.apps.schedule.rst
-   generated/packages/qshot.gui.rst
-   generated/packages/qshot.gui.pages.rst
    generated/packages/qshot.lib.rst
    generated/packages/qshot.lib.qpath.rst
    generated/packages/qshot.programs.maya.rst
    generated/packages/qshot.projectpaths.rst
    generated/packages/qshot.sql.rst
-   generated/packages/qrender.rst
 
 
 

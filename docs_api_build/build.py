@@ -2,12 +2,15 @@ import os, sys, time
 from sphinx import main
 sys.path.append(r'C:\Program Files\Autodesk\Maya2014\Python\lib\site-packages')
 print sys.version
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+import qshot
+
 from qshot.lib.qpath import Path
 docroot = os.path.dirname(__file__)
-import _build_model_doc
 
 SOURCE = docroot
-TARGET = docroot+ r'\output'
+TARGET = qshot.ROOT_PACKAGE + '/docs_api'
 
 """
 c:\Python26\Lib\site-packages\docutils-0.7-py2.6.egg\docutils\parsers\rst\__init__.py
@@ -55,7 +58,11 @@ def build(**kwargs):
 	  * with -a, write all files.
 	  * with filenames, write these."""
 	tm = time.time()
-	_build_model_doc.build()
+	try:
+		import _build_model_doc
+		_build_model_doc.build()
+	except:
+		print 'Failed to build sql moel docs'
 	os.chdir(docroot)
 	#mkdir -p build/html build/doctrees
 

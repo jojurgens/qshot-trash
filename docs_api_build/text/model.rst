@@ -32,7 +32,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 name                type            info                                                                                                         nullable
 ==================  ==============  ===========================================================================================================  ==========
 **_path_meta**      *VARCHAR*       Decrepating                                                                                                  True
-**_thumbnail**      *VARCHAR*       Decrepating                                                                                                  True
+**_thumbnail**      *VARCHAR*                                                                                                                    True
 **code**            *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
 **created_at**      *DateTime*                                                                                                                   True
 **created_by**      *one_to_many*   ['Asset.created_by_id', 'User.id']                                                                           True
@@ -53,9 +53,10 @@ name                type            info                                        
 **sequences**       *many_to_many*  Relationship between ``Asset.sequences`` and ``Sequence.assets``                                             False
 **set_reuse**       *VARCHAR*                                                                                                                    True
 **sg**              *Integer*                                                                                                                    True
+**shortname**       *String*                                                                                                                     True
 **shots**           *many_to_many*  Relationship between ``Asset.shots`` and ``Shot.assets``                                                     False
 **status**          *String*        Takes a standard list of ``status``es (in Progress, To Approval, etc). Not in use in gui                     True
-**subtype**         *Unicode*       This will  probably be decrepated in favour of using *tags*.                                                 True
+**subtype**         *Unicode*       This will  probably be deprecated in favour of using *tags*.                                                 True
 **tags**            *many_to_many*  Relationship between ``Asset.tags`` and ``Tag.assets``                                                       False
 **tasks**           *one_to_many*   ['Asset.id', 'Task.asset_id']                                                                                False
 **technique**       *String*        3d, 3d rig, stop motion, etc                                                                                 True
@@ -84,11 +85,13 @@ name                         type            info                               
 **created_by**               *one_to_many*   ['Assetfile.created_by_id', 'User.id']                                                                       True
 **created_by_id**            *Integer*                                                                                                                    True
 **created_by_str**           *String*                                                                                                                     True
+**data**                     *PickleType*                                                                                                                 True
 **file_created**             *DateTime*                                                                                                                   True
 **file_modified**            *DateTime*                                                                                                                   True
 **file_size**                *Integer*                                                                                                                    True
 **file_size_pretty**         *Unicode*                                                                                                                    True
 **format**                   *Unicode*                                                                                                                    True
+**frame**                    *Integer*                                                                                                                    True
 **id**                       *Integer*       The record's primary key                                                                                     False
 **link_code**                *Unicode*                                                                                                                    True
 **link_type**                *Unicode*                                                                                                                    True
@@ -113,7 +116,49 @@ name                         type            info                               
 **updated_by**               *one_to_many*   ['Assetfile.updated_by_id', 'User.id']                                                                       True
 **updated_by_id**            *Integer*                                                                                                                    True
 **updated_by_str**           *String*                                                                                                                     True
+**version**                  *Unicode*                                                                                                                    True
 ===========================  ==============  ===========================================================================================================  ==========
+
+
+Audiofile
+====================================================================================================================================================================================
+
+
+
+Represents an audio file connected to a shot
+
+
+=======================  =============  ===========================================================================================================  ==========
+name                     type           info                                                                                                         nullable
+=======================  =============  ===========================================================================================================  ==========
+**code**                 *String*       The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**created_at**           *DateTime*                                                                                                                  True
+**created_by**           *one_to_many*  ['Audiofile.created_by_id', 'User.id']                                                                       True
+**created_by_id**        *Integer*                                                                                                                   True
+**created_by_str**       *String*                                                                                                                    True
+**data**                 *PickleType*                                                                                                                True
+**file_created**         *DateTime*                                                                                                                  True
+**fps**                  *Integer*                                                                                                                   True
+**head**                 *Integer*                                                                                                                   True
+**id**                   *Integer*      The record's primary key                                                                                     False
+**length**               *Integer*                                                                                                                   True
+**offset_microseconds**  *Integer*                                                                                                                   True
+**offset_seconds**       *Float*                                                                                                                     True
+**path_base**            *String*                                                                                                                    True
+**path_root**            *String*                                                                                                                    True
+**retired**              *Boolean*      Record is deleted                                                                                            False
+**sg**                   *Integer*                                                                                                                   True
+**shot**                 *one_to_many*  ['Shot.id', 'Audiofile.shot_id']                                                                             True
+**shot_id**              *Integer*                                                                                                                   True
+**sourcefile**           *String*                                                                                                                    True
+**tail**                 *Integer*                                                                                                                   True
+**take**                 *one_to_many*  ['Take.id', 'Audiofile.take_id']                                                                             True
+**take_id**              *Integer*                                                                                                                   True
+**updated_at**           *DateTime*                                                                                                                  True
+**updated_by**           *one_to_many*  ['Audiofile.updated_by_id', 'User.id']                                                                       True
+**updated_by_id**        *Integer*                                                                                                                   True
+**updated_by_str**       *String*                                                                                                                    True
+=======================  =============  ===========================================================================================================  ==========
 
 
 Element
@@ -196,6 +241,49 @@ name                     type           info                                    
 =======================  =============  ===========================================================================================================  ==========
 
 
+Movie
+====================================================================================================================================================================================
+
+
+==================  =============  ===========================================================================================================  ==========
+name                type           info                                                                                                         nullable
+==================  =============  ===========================================================================================================  ==========
+**_info**           *Unicode*                                                                                                                   True
+**_thumbnail**      *VARCHAR*                                                                                                                   True
+**age**             *Integer*                                                                                                                   True
+**code**            *String*       The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**created_at**      *DateTime*                                                                                                                  True
+**created_by**      *one_to_many*  ['Movie.created_by_id', 'User.id']                                                                           True
+**created_by_id**   *Integer*                                                                                                                   True
+**created_by_str**  *String*                                                                                                                    True
+**file_date**       *DateTime*                                                                                                                  True
+**file_exists**     *Boolean*                                                                                                                   True
+**id**              *Integer*      The record's primary key                                                                                     False
+**info_date**       *DateTime*                                                                                                                  True
+**link_type**       *String*                                                                                                                    True
+**path_base**       *String*                                                                                                                    True
+**path_root**       *String*                                                                                                                    True
+**project**         *one_to_many*  ['Movie.project_id', 'Project.id']                                                                           True
+**project_id**      *Integer*                                                                                                                   True
+**projectname**     *Unicode*                                                                                                                   True
+**retired**         *Boolean*      Record is deleted                                                                                            False
+**seqname**         *Unicode*                                                                                                                   True
+**sequence**        *one_to_many*  ['Movie.sequence_id', 'Sequence.id']                                                                         True
+**sequence_id**     *Integer*                                                                                                                   True
+**sg**              *Integer*                                                                                                                   True
+**shot**            *one_to_many*  ['Movie.shot_id', 'Shot.id']                                                                                 True
+**shot_id**         *Integer*                                                                                                                   True
+**shotname**        *Unicode*                                                                                                                   True
+**size_bytes**      *Integer*                                                                                                                   True
+**status**          *String*                                                                                                                    True
+**step**            *String*                                                                                                                    True
+**updated_at**      *DateTime*                                                                                                                  True
+**updated_by**      *one_to_many*  ['Movie.updated_by_id', 'User.id']                                                                           True
+**updated_by_id**   *Integer*                                                                                                                   True
+**updated_by_str**  *String*                                                                                                                    True
+==================  =============  ===========================================================================================================  ==========
+
+
 Note
 ====================================================================================================================================================================================
 
@@ -219,6 +307,8 @@ name                    type            info                                    
 **id**                  *Integer*       The record's primary key                                                                                     False
 **link_code**           *String*                                                                                                                     True
 **linked_entity_type**  *String*                                                                                                                     True
+**playlists**           *many_to_many*  Relationship between ``Note.playlists`` and ``Playlist.notes``                                               False
+**priority**            *Integer*                                                                                                                    True
 **project**             *one_to_many*   ['Note.project_id', 'Project.id']                                                                            True
 **project_id**          *Integer*                                                                                                                    True
 **projectname**         *Unicode*                                                                                                                    True
@@ -237,8 +327,79 @@ name                    type            info                                    
 **updated_by**          *one_to_many*   ['Note.updated_by_id', 'User.id']                                                                            True
 **updated_by_id**       *Integer*                                                                                                                    True
 **updated_by_str**      *String*                                                                                                                     True
+**versions**            *many_to_many*  Relationship between ``Note.versions`` and ``Version.notes``                                                 False
 **written_by**          *String*                                                                                                                     True
 ======================  ==============  ===========================================================================================================  ==========
+
+
+Playlist
+====================================================================================================================================================================================
+
+
+===================  ==============  ===========================================================================================================  ==========
+name                 type            info                                                                                                         nullable
+===================  ==============  ===========================================================================================================  ==========
+**_thumbnail**       *VARCHAR*                                                                                                                    True
+**code**             *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**count**            *Integer*                                                                                                                    True
+**created_at**       *DateTime*                                                                                                                   True
+**created_by**       *one_to_many*   ['Playlist.created_by_id', 'User.id']                                                                        True
+**created_by_id**    *Integer*                                                                                                                    True
+**created_by_str**   *String*                                                                                                                     True
+**description**      *VARCHAR*                                                                                                                    True
+**id**               *Integer*       The record's primary key                                                                                     False
+**length**           *Integer*                                                                                                                    True
+**link_type**        *String*                                                                                                                     True
+**name**             *String*                                                                                                                     True
+**notes**            *many_to_many*  Relationship between ``Playlist.notes`` and ``Note.playlists``                                               False
+**playlistentries**  *one_to_many*   ['Playlistentry.playlist_id', 'Playlist.id']                                                                 False
+**project**          *one_to_many*   ['Playlist.project_id', 'Project.id']                                                                        True
+**project_id**       *Integer*                                                                                                                    True
+**projectname**      *Unicode*                                                                                                                    True
+**retired**          *Boolean*       Record is deleted                                                                                            False
+**sg**               *Integer*                                                                                                                    True
+**shots**            *many_to_many*  Relationship between ``Playlist.shots`` and ``Shot.playlists``                                               False
+**type**             *String*                                                                                                                     True
+**updated_at**       *DateTime*                                                                                                                   True
+**updated_by**       *one_to_many*   ['Playlist.updated_by_id', 'User.id']                                                                        True
+**updated_by_id**    *Integer*                                                                                                                    True
+**updated_by_str**   *String*                                                                                                                     True
+===================  ==============  ===========================================================================================================  ==========
+
+
+Playlistentry
+====================================================================================================================================================================================
+
+
+==================  =============  ===========================================================================================================  ==========
+name                type           info                                                                                                         nullable
+==================  =============  ===========================================================================================================  ==========
+**code**            *String*       The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**created_at**      *DateTime*                                                                                                                  True
+**created_by**      *one_to_many*  ['Playlistentry.created_by_id', 'User.id']                                                                   True
+**created_by_id**   *Integer*                                                                                                                   True
+**created_by_str**  *String*                                                                                                                    True
+**id**              *Integer*      The record's primary key                                                                                     False
+**length**          *Integer*                                                                                                                   True
+**link_code**       *String*                                                                                                                    True
+**link_type**       *String*                                                                                                                    True
+**order**           *Integer*                                                                                                                   True
+**playlist**        *one_to_many*  One to many: ``Playlist.playlistentries`` / ``Playlistentry.playlist`` (relationship)                        True
+**playlist_id**     *Integer*      One to many: ``Playlist.playlistentries`` / ``Playlistentry.playlist`` (foreign key)                         True
+**project**         *one_to_many*  ['Playlistentry.project_id', 'Project.id']                                                                   True
+**project_id**      *Integer*                                                                                                                   True
+**projectname**     *Unicode*                                                                                                                   True
+**retired**         *Boolean*      Record is deleted                                                                                            False
+**sg**              *Integer*                                                                                                                   True
+**shot**            *one_to_many*  One to many: ``Shot.playlistentries`` / ``Playlistentry.shot`` (relationship)                                True
+**shot_id**         *Integer*      One to many: ``Shot.playlistentries`` / ``Playlistentry.shot`` (foreign key)                                 True
+**updated_at**      *DateTime*                                                                                                                  True
+**updated_by**      *one_to_many*  ['Playlistentry.updated_by_id', 'User.id']                                                                   True
+**updated_by_id**   *Integer*                                                                                                                   True
+**updated_by_str**  *String*                                                                                                                    True
+**version**         *one_to_many*  One to many: ``Version.playlistentries`` / ``Playlistentry.version`` (relationship)                          True
+**version_id**      *Integer*      One to many: ``Version.playlistentries`` / ``Playlistentry.version`` (foreign key)                           True
+==================  =============  ===========================================================================================================  ==========
 
 
 Project
@@ -276,9 +437,11 @@ name                          type            info                              
 **due**                       *Date*                                                                                                                       True
 **due_date**                  *Date*                                                                                                                       True
 **elements**                  *one_to_many*   ['Element.project_id', 'Project.id']                                                                         False
+**file_count**                *Integer*                                                                                                                    True
 **fps**                       *Integer*                                                                                                                    True
 **id**                        *Integer*       The record's primary key                                                                                     False
 **medias**                    *one_to_many*   ['Media.project_id', 'Project.id']                                                                           False
+**movies**                    *one_to_many*   ['Movie.project_id', 'Project.id']                                                                           False
 **name**                      *Unicode*                                                                                                                    True
 **notes**                     *one_to_many*   ['Note.project_id', 'Project.id']                                                                            False
 **online_verified**           *Boolean*                                                                                                                    True
@@ -293,23 +456,28 @@ name                          type            info                              
 **path_thumbnail**            *String*                                                                                                                     True
 **path_thumbnail_source**     *Unicode*                                                                                                                    True
 **pitch**                     *Boolean*                                                                                                                    True
+**playlistentries**           *one_to_many*   ['Playlistentry.project_id', 'Project.id']                                                                   False
+**playlists**                 *one_to_many*   ['Playlist.project_id', 'Project.id']                                                                        False
 **project_id**                *Integer*                                                                                                                    True
 **project_type**              *String*                                                                                                                     True
+**report**                    *String*                                                                                                                     True
 **resolution**                *String*                                                                                                                     True
 **retired**                   *Boolean*       Record is deleted                                                                                            False
 **scenes**                    *one_to_many*   ['Scene.project_id', 'Project.id']                                                                           False
 **sequences**                 *one_to_many*   ['Sequence.project_id', 'Project.id']                                                                        False
 **sg**                        *Integer*                                                                                                                    True
 **shortname**                 *String*                                                                                                                     True
+**shotgroups**                *one_to_many*   ['Shotgroup.project_id', 'Project.id']                                                                       False
 **shots**                     *one_to_many*   ['Shot.project_id', 'Project.id']                                                                            False
+**size**                      *Integer*                                                                                                                    True
 **start_date**                *Date*                                                                                                                       True
 **status**                    *String*                                                                                                                     True
 **tag_str**                   *Unicode*                                                                                                                    True
 **tags**                      *many_to_many*  Relationship between ``Project.tags`` and ``Tag.projects``                                                   False
 **takes**                     *one_to_many*   ['Take.project_id', 'Project.id']                                                                            False
+**tape**                      *String*                                                                                                                     True
 **tasks**                     *one_to_many*   ['Task.project_id', 'Project.id']                                                                            False
 **technique**                 *String*                                                                                                                     True
-**timetracker_id**            *Integer*                                                                                                                    True
 **updated_at**                *DateTime*                                                                                                                   True
 **updated_by**                *one_to_many*   ['Project.updated_by_id', 'User.id']                                                                         True
 **updated_by_id**             *Integer*                                                                                                                    True
@@ -425,6 +593,7 @@ name                type            info                                        
 ==================  ==============  ===========================================================================================================  ==========
 **_thumbnail**      *VARCHAR*                                                                                                                    True
 **assets**          *many_to_many*  Relationship between ``Sequence.assets`` and ``Asset.sequences``                                             False
+**char_names**      *String*                                                                                                                     True
 **code**            *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
 **created_at**      *DateTime*                                                                                                                   True
 **created_by**      *one_to_many*   ['Sequence.created_by_id', 'User.id']                                                                        True
@@ -438,7 +607,9 @@ name                type            info                                        
 **int_ext**         *String*                                                                                                                     True
 **location**        *String*                                                                                                                     True
 **movie_date**      *Integer*                                                                                                                    True
+**movies**          *one_to_many*   ['Movie.sequence_id', 'Sequence.id']                                                                         False
 **notes**           *many_to_many*  Relationship between ``Sequence.notes`` and ``Note.sequences``                                               False
+**old_name**        *String*                                                                                                                     True
 **path_root**       *Unicode*                                                                                                                    True
 **project**         *one_to_many*   ['Sequence.project_id', 'Project.id']                                                                        True
 **project_id**      *Integer*                                                                                                                    True
@@ -452,6 +623,7 @@ name                type            info                                        
 **shots**           *one_to_many*   ['Shot.sequence_id', 'Sequence.id']                                                                          False
 **status**          *String*                                                                                                                     True
 **tags**            *many_to_many*  Relationship between ``Sequence.tags`` and ``Tag.sequences``                                                 False
+**takes**           *one_to_many*   ['Take.sequence_id', 'Sequence.id']                                                                          False
 **tasks**           *one_to_many*   ['Sequence.id', 'Task.sequence_id']                                                                          False
 **time_of_day**     *Unicode*                                                                                                                    True
 **title**           *Unicode*                                                                                                                    True
@@ -467,82 +639,138 @@ Shot
 ====================================================================================================================================================================================
 
 
-=====================  ==============  ===========================================================================================================  ==========
-name                   type            info                                                                                                         nullable
-=====================  ==============  ===========================================================================================================  ==========
-**_thumbnail**         *VARCHAR*                                                                                                                    True
-**aspect_ratio**       *Float*                                                                                                                      True
-**assets**             *many_to_many*  Relationship between ``Shot.assets`` and ``Asset.shots``                                                     False
-**audio**              *String*                                                                                                                     True
-**audio_file**         *one_to_many*   ['Shot.id', 'Audiofile.shot_id']                                                                             False
-**audio_offset**       *Integer*                                                                                                                    True
-**code**               *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
-**created_at**         *DateTime*                                                                                                                   True
-**created_by**         *one_to_many*   ['Shot.created_by_id', 'User.id']                                                                            True
-**created_by_id**      *Integer*                                                                                                                    True
-**created_by_str**     *String*                                                                                                                     True
-**cut_duration**       *Integer*                                                                                                                    True
-**cut_in**             *Integer*                                                                                                                    True
-**cut_order**          *Integer*                                                                                                                    True
-**cut_out**            *Integer*                                                                                                                    True
-**description**        *Unicode*                                                                                                                    True
-**edit_in**            *Integer*                                                                                                                    True
-**edit_out**           *Integer*                                                                                                                    True
-**elements**           *many_to_many*  Relationship between ``Shot.elements`` and ``Element.shots``                                                 False
-**files**              *one_to_many*   ['Shot.id', 'Assetfile.shot_id']                                                                             False
-**fps**                *Integer*                                                                                                                    True
-**has_dialogue**       *Boolean*                                                                                                                    True
-**id**                 *Integer*       The record's primary key                                                                                     False
-**int_ext**            *String*                                                                                                                     True
-**location**           *String*                                                                                                                     True
-**media**              *one_to_many*   ['Shot.id', 'Media.shot_id']                                                                                 False
-**movie_date**         *Date*                                                                                                                       True
-**notes**              *many_to_many*  Relationship between ``Shot.notes`` and ``Note.shots``                                                       False
-**path_root**          *Unicode*                                                                                                                    True
-**priority**           *Integer*                                                                                                                    True
-**project**            *one_to_many*   ['Shot.project_id', 'Project.id']                                                                            True
-**project_id**         *Integer*                                                                                                                    True
-**projectname**        *String*                                                                                                                     True
-**retired**            *Boolean*       Record is deleted                                                                                            False
-**scene**              *one_to_many*   One to many: ``Scene.shots`` / ``Shot.scene`` (relationship)                                                 True
-**scene_id**           *Integer*       One to many: ``Scene.shots`` / ``Shot.scene`` (foreign key)                                                  True
-**scenename**          *String*                                                                                                                     True
-**screenplay**         *Unicode*                                                                                                                    True
-**seqname**            *String*                                                                                                                     True
-**sequence**           *one_to_many*   One to many: ``Sequence.shots`` / ``Shot.sequence`` (relationship)                                           True
-**sequence_id**        *Integer*       One to many: ``Sequence.shots`` / ``Shot.sequence`` (foreign key)                                            True
-**sg**                 *Integer*                                                                                                                    True
-**sm_anim**            *Unicode*                                                                                                                    True
-**sm_camera**          *Unicode*                                                                                                                    True
-**sm_cheese**          *Unicode*                                                                                                                    True
-**sm_moco**            *Unicode*                                                                                                                    True
-**sm_notes**           *Unicode*                                                                                                                    True
-**sm_passes**          *Unicode*                                                                                                                    True
-**sm_prop_anim**       *Unicode*                                                                                                                    True
-**sm_prop_special**    *Unicode*                                                                                                                    True
-**sm_puppet**          *Unicode*                                                                                                                    True
-**sm_rig**             *Unicode*                                                                                                                    True
-**sm_set**             *Unicode*                                                                                                                    True
-**sm_vfx**             *Unicode*                                                                                                                    True
-**status**             *String*                                                                                                                     True
-**tags**               *many_to_many*  Relationship between ``Shot.tags`` and ``Tag.shots``                                                         False
-**takes**              *many_to_many*  Relationship between ``Shot.takes`` and ``Take.shots``                                                       False
-**tasks**              *one_to_many*   ['Shot.id', 'Task.shot_id']                                                                                  False
-**time_of_day**        *String*                                                                                                                     True
-**title**              *String*                                                                                                                     True
-**updated_at**         *DateTime*                                                                                                                   True
-**updated_by**         *one_to_many*   ['Shot.updated_by_id', 'User.id']                                                                            True
-**updated_by_id**      *Integer*                                                                                                                    True
-**updated_by_str**     *String*                                                                                                                     True
-**versions**           *one_to_many*   ['Shot.id', 'Version.shot_id']                                                                               False
-**vfx_cg**             *Boolean*                                                                                                                    True
-**vfx_chromakey**      *Boolean*                                                                                                                    True
-**vfx_mattepainting**  *Boolean*                                                                                                                    True
-**vfx_rigremoval**     *Boolean*                                                                                                                    True
-**vfx_roto**           *Boolean*                                                                                                                    True
-**vfx_setextension**   *Boolean*                                                                                                                    True
-**vfx_tracking**       *Boolean*                                                                                                                    True
-=====================  ==============  ===========================================================================================================  ==========
+=======================  ==============  ===========================================================================================================  ==========
+name                     type            info                                                                                                         nullable
+=======================  ==============  ===========================================================================================================  ==========
+**_color**               *String*                                                                                                                     True
+**_thumbnail**           *VARCHAR*                                                                                                                    True
+**aspect_ratio**         *Float*                                                                                                                      True
+**assets**               *many_to_many*  Relationship between ``Shot.assets`` and ``Asset.shots``                                                     False
+**audio**                *String*                                                                                                                     True
+**audio_file**           *one_to_many*   ['Shot.id', 'Audiofile.shot_id']                                                                             False
+**audio_offset**         *Integer*                                                                                                                    True
+**code**                 *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**comp_week**            *Integer*                                                                                                                    True
+**created_at**           *DateTime*                                                                                                                   True
+**created_by**           *one_to_many*   ['Shot.created_by_id', 'User.id']                                                                            True
+**created_by_id**        *Integer*                                                                                                                    True
+**created_by_str**       *String*                                                                                                                     True
+**cut_duration**         *Integer*                                                                                                                    True
+**cut_in**               *Integer*                                                                                                                    True
+**cut_order**            *Integer*                                                                                                                    True
+**cut_out**              *Integer*                                                                                                                    True
+**description**          *Unicode*                                                                                                                    True
+**dialogue**             *Unicode*                                                                                                                    True
+**dialogue_english**     *Unicode*                                                                                                                    True
+**edit_in**              *Integer*                                                                                                                    True
+**edit_out**             *Integer*                                                                                                                    True
+**elements**             *many_to_many*  Relationship between ``Shot.elements`` and ``Element.shots``                                                 False
+**files**                *one_to_many*   ['Shot.id', 'Assetfile.shot_id']                                                                             False
+**fps**                  *Integer*                                                                                                                    True
+**has_dialogue**         *Boolean*                                                                                                                    True
+**id**                   *Integer*       The record's primary key                                                                                     False
+**int_ext**              *String*                                                                                                                     True
+**location**             *String*                                                                                                                     True
+**media**                *one_to_many*   ['Shot.id', 'Media.shot_id']                                                                                 False
+**movies**               *one_to_many*   ['Movie.shot_id', 'Shot.id']                                                                                 False
+**notes**                *many_to_many*  Relationship between ``Shot.notes`` and ``Note.shots``                                                       False
+**old_name**             *String*                                                                                                                     True
+**path_root**            *Unicode*                                                                                                                    True
+**playlistentries**      *one_to_many*   ['Playlistentry.shot_id', 'Shot.id']                                                                         False
+**playlists**            *many_to_many*  Relationship between ``Shot.playlists`` and ``Playlist.shots``                                               False
+**project**              *one_to_many*   ['Shot.project_id', 'Project.id']                                                                            True
+**project_id**           *Integer*                                                                                                                    True
+**projectname**          *String*                                                                                                                     True
+**retired**              *Boolean*       Record is deleted                                                                                            False
+**rotate**               *Integer*                                                                                                                    True
+**scene**                *one_to_many*   One to many: ``Scene.shots`` / ``Shot.scene`` (relationship)                                                 True
+**scene_id**             *Integer*       One to many: ``Scene.shots`` / ``Shot.scene`` (foreign key)                                                  True
+**scenename**            *String*                                                                                                                     True
+**sched_anim**           *String*                                                                                                                     True
+**sched_date**           *Integer*                                                                                                                    True
+**sched_dop**            *String*                                                                                                                     True
+**sched_unit**           *Integer*                                                                                                                    True
+**seqname**              *String*                                                                                                                     True
+**sequence**             *one_to_many*   One to many: ``Sequence.shots`` / ``Shot.sequence`` (relationship)                                           True
+**sequence_id**          *Integer*       One to many: ``Sequence.shots`` / ``Shot.sequence`` (foreign key)                                            True
+**sg**                   *Integer*                                                                                                                    True
+**shoot_finished**       *DateTime*                                                                                                                   True
+**shoot_started**        *DateTime*                                                                                                                   True
+**shoot_week**           *Integer*                                                                                                                    True
+**shortname**            *String*                                                                                                                     True
+**shotgroup**            *one_to_many*   One to many: ``Shotgroup.shots`` / ``Shot.shotgroup`` (relationship)                                         True
+**shotgroup_id**         *Integer*       One to many: ``Shotgroup.shots`` / ``Shot.shotgroup`` (foreign key)                                          True
+**sm_anim**              *Unicode*                                                                                                                    True
+**sm_anm_cuts**          *Unicode*                                                                                                                    True
+**sm_anm_source**        *Unicode*                                                                                                                    True
+**sm_breakdown_status**  *Unicode*                                                                                                                    True
+**sm_camera**            *Unicode*                                                                                                                    True
+**sm_cheese**            *Unicode*                                                                                                                    True
+**sm_match**             *Unicode*                                                                                                                    True
+**sm_mattepaint**        *Unicode*                                                                                                                    True
+**sm_moco**              *Unicode*                                                                                                                    True
+**sm_notes**             *Unicode*                                                                                                                    True
+**sm_passes**            *Unicode*                                                                                                                    True
+**sm_prop_anim**         *Unicode*                                                                                                                    True
+**sm_prop_special**      *Unicode*                                                                                                                    True
+**sm_puppet**            *Unicode*                                                                                                                    True
+**sm_puppet_count**      *Integer*                                                                                                                    True
+**sm_rig**               *Unicode*                                                                                                                    True
+**sm_set**               *Unicode*                                                                                                                    True
+**sm_vfx**               *Unicode*                                                                                                                    True
+**splitscreen**          *String*                                                                                                                     True
+**tags**                 *many_to_many*  Relationship between ``Shot.tags`` and ``Tag.shots``                                                         False
+**tagstr**               *Unicode*                                                                                                                    True
+**takes**                *many_to_many*  Relationship between ``Shot.takes`` and ``Take.shots``                                                       False
+**tasks**                *one_to_many*   ['Shot.id', 'Task.shot_id']                                                                                  False
+**time_of_day**          *String*                                                                                                                     True
+**title**                *String*                                                                                                                     True
+**updated_at**           *DateTime*                                                                                                                   True
+**updated_by**           *one_to_many*   ['Shot.updated_by_id', 'User.id']                                                                            True
+**updated_by_id**        *Integer*                                                                                                                    True
+**updated_by_str**       *String*                                                                                                                     True
+**versions**             *one_to_many*   ['Shot.id', 'Version.shot_id']                                                                               False
+**vfx_5k**               *Boolean*                                                                                                                    True
+**vfx_cg**               *Boolean*                                                                                                                    True
+**vfx_chromakey**        *Boolean*                                                                                                                    True
+**vfx_comp**             *Boolean*                                                                                                                    True
+**vfx_deflicker**        *Boolean*                                                                                                                    True
+**vfx_mattepainting**    *Boolean*                                                                                                                    True
+**vfx_prep**             *Boolean*                                                                                                                    True
+**vfx_rigremoval**       *Boolean*                                                                                                                    True
+**vfx_roto**             *Boolean*                                                                                                                    True
+**vfx_setextension**     *Boolean*                                                                                                                    True
+**vfx_tracking**         *Boolean*                                                                                                                    True
+=======================  ==============  ===========================================================================================================  ==========
+
+
+Shotgroup
+====================================================================================================================================================================================
+
+
+==================  =============  ===========================================================================================================  ==========
+name                type           info                                                                                                         nullable
+==================  =============  ===========================================================================================================  ==========
+**code**            *String*       The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**count**           *Integer*                                                                                                                   True
+**created_at**      *DateTime*                                                                                                                  True
+**created_by**      *one_to_many*  ['Shotgroup.created_by_id', 'User.id']                                                                       True
+**created_by_id**   *Integer*                                                                                                                   True
+**created_by_str**  *String*                                                                                                                    True
+**id**              *Integer*      The record's primary key                                                                                     False
+**name**            *String*                                                                                                                    True
+**project**         *one_to_many*  ['Shotgroup.project_id', 'Project.id']                                                                       True
+**project_id**      *Integer*                                                                                                                   True
+**projectname**     *Unicode*                                                                                                                   True
+**retired**         *Boolean*      Record is deleted                                                                                            False
+**sg**              *Integer*                                                                                                                   True
+**shotnames**       *String*                                                                                                                    True
+**shots**           *one_to_many*  ['Shot.shotgroup_id', 'Shotgroup.id']                                                                        False
+**updated_at**      *DateTime*                                                                                                                  True
+**updated_by**      *one_to_many*  ['Shotgroup.updated_by_id', 'User.id']                                                                       True
+**updated_by_id**   *Integer*                                                                                                                   True
+**updated_by_str**  *String*                                                                                                                    True
+==================  =============  ===========================================================================================================  ==========
 
 
 Tag
@@ -581,21 +809,28 @@ Take
 ====================  ==============  ======================================================  ==========
 name                  type            info                                                    nullable
 ====================  ==============  ======================================================  ==========
+**_overrides**        *String*                                                                True
 **_thumbnail**        *VARCHAR*                                                               True
 **animator**          *Unicode*                                                               True
 **aperture**          *String*                                                                True
 **aspect**            *Float*                                                                 True
 **audio**             *String*                                                                True
+**audio_file**        *one_to_many*   ['Take.id', 'Audiofile.take_id']                        False
+**audio_offset**      *Integer*                                                               True
 **camera**            *String*                                                                True
 **camera_assistant**  *Unicode*                                                               True
 **camera_motion**     *String*                                                                True
 **code**              *String*                                                                True
 **comment**           *Unicode*                                                               True
+**created**           *Boolean*                                                               True
 **created_at**        *DateTime*                                                              True
 **created_by**        *one_to_many*   ['Take.created_by_id', 'User.id']                       True
 **created_by_id**     *Integer*                                                               True
 **created_by_str**    *String*                                                                True
-**exposure_num**      *Integer*                                                               True
+**cut_in**            *Integer*                                                               True
+**cut_out**           *Integer*                                                               True
+**description**       *Unicode*                                                               True
+**exposures**         *Integer*                                                               True
 **finished**          *DateTime*                                                              True
 **head**              *Integer*                                                               True
 **id**                *Integer*       The record's primary key                                False
@@ -604,19 +839,29 @@ name                  type            info                                      
 **layer**             *String*                                                                True
 **length_full**       *Integer*                                                               True
 **length_real**       *Integer*                                                               True
+**length_xsheet**     *Integer*                                                               True
 **lens**              *String*                                                                True
 **lighting_camera**   *Unicode*                                                               True
+**local_purged**      *Boolean*                                                               True
+**local_shoot**       *Boolean*                                                               True
+**machine**           *VARCHAR*                                                               True
+**main**              *Boolean*                                                               True
+**moved**             *Boolean*                                                               True
 **name**              *String*                                                                True
-**path_root**         *String*                                                                True
+**path_base**         *String*                                                                True
 **project**           *one_to_many*   ['Take.project_id', 'Project.id']                       True
 **project_id**        *Integer*                                                               True
 **projectname**       *Unicode*                                                               True
 **retired**           *Boolean*       Record is deleted                                       False
+**rotate**            *Integer*                                                               True
 **seqname**           *String*                                                                True
+**sequence**          *one_to_many*   ['Take.sequence_id', 'Sequence.id']                     True
+**sequence_id**       *Integer*                                                               True
 **sg**                *Integer*                                                               True
 **shotname**          *String*                                                                True
 **shots**             *many_to_many*  Relationship between ``Take.shots`` and ``Shot.takes``  False
 **shutter**           *String*                                                                True
+**started**           *DateTime*                                                              True
 **status**            *String*                                                                True
 **tail**              *Integer*                                                               True
 **takenum**           *Integer*                                                               True
@@ -625,7 +870,6 @@ name                  type            info                                      
 **updated_by_id**     *Integer*                                                               True
 **updated_by_str**    *String*                                                                True
 **versions**          *one_to_many*   ['Take.id', 'Version.take_id']                          False
-**xml**               *PickleType*                                                            True
 ====================  ==============  ======================================================  ==========
 
 
@@ -656,6 +900,7 @@ name                type            info                                        
 **project**         *one_to_many*   ['Task.project_id', 'Project.id']                                                                            True
 **project_id**      *Integer*                                                                                                                    True
 **projectname**     *Unicode*                                                                                                                    True
+**remaining**       *Float*                                                                                                                      True
 **retired**         *Boolean*       Record is deleted                                                                                            False
 **scene**           *one_to_many*   ['Scene.id', 'Task.scene_id']                                                                                True
 **scene_id**        *Integer*                                                                                                                    True
@@ -699,6 +944,7 @@ name                type            info                                        
 **id**              *Integer*       The record's primary key                                                                                     False
 **info**            *String*                                                                                                                     True
 **lastname**        *Unicode*                                                                                                                    True
+**location**        *String*                                                                                                                     True
 **login**           *String*                                                                                                                     True
 **long_gone**       *Boolean*                                                                                                                    True
 **name**            *Unicode*                                                                                                                    True
@@ -710,7 +956,6 @@ name                type            info                                        
 **shotgun_status**  *String*                                                                                                                     True
 **tags**            *many_to_many*  Relationship between ``User.tags`` and ``Tag.users``                                                         False
 **tasks**           *many_to_many*  Relationship between ``User.tasks`` and ``Task.users``                                                       False
-**timetracker_id**  *Integer*                                                                                                                    True
 **updated_at**      *DateTime*                                                                                                                   True
 **updated_by**      *one_to_many*   ['User.updated_by_id', 'User.id']                                                                            False
 **updated_by_id**   *Integer*                                                                                                                    True
@@ -722,58 +967,61 @@ Version
 ====================================================================================================================================================================================
 
 
-=========================  =============  ===========================================================================================================  ==========
-name                       type           info                                                                                                         nullable
-=========================  =============  ===========================================================================================================  ==========
-**_errors**                *VARCHAR*                                                                                                                   True
-**_filetypes**             *String*                                                                                                                    True
-**_id_passes**             *VARCHAR*                                                                                                                   True
-**_render_passes**         *VARCHAR*                                                                                                                   True
-**_thumbnail**             *VARCHAR*                                                                                                                   True
-**age_difference**         *Integer*                                                                                                                   True
-**audio**                  *String*                                                                                                                    True
-**audio_offset**           *Integer*                                                                                                                   True
-**code**                   *String*       The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
-**comment**                *VARCHAR*                                                                                                                   True
-**created_at**             *DateTime*                                                                                                                  True
-**created_by**             *one_to_many*  ['Version.created_by_id', 'User.id']                                                                         True
-**created_by_id**          *Integer*                                                                                                                   True
-**created_by_str**         *String*                                                                                                                    True
-**current**                *Boolean*                                                                                                                   True
-**days**                   *Integer*                                                                                                                   True
-**equal_length**           *Boolean*                                                                                                                   True
-**id**                     *Integer*      The record's primary key                                                                                     False
-**layer**                  *String*                                                                                                                    True
-**length**                 *Integer*                                                                                                                   True
-**master**                 *Boolean*                                                                                                                   True
-**media**                  *one_to_many*  ['Version.id', 'Media.version_id']                                                                           False
-**missing_frameranges**    *String*                                                                                                                    True
-**name**                   *VARCHAR*                                                                                                                   True
-**newest**                 *DateTime*                                                                                                                  True
-**oldest**                 *DateTime*                                                                                                                  True
-**overshoot**              *Boolean*                                                                                                                   True
-**path_base**              *VARCHAR*                                                                                                                   True
-**path_root**              *VARCHAR*                                                                                                                   True
-**path_thumbnail**         *VARCHAR*                                                                                                                   True
-**path_thumbnail_source**  *VARCHAR*                                                                                                                   True
-**project**                *one_to_many*  ['Version.project_id', 'Project.id']                                                                         True
-**project_id**             *Integer*                                                                                                                   True
-**projectname**            *Unicode*                                                                                                                   True
-**retired**                *Boolean*      Record is deleted                                                                                            False
-**sequence**               *one_to_many*  ['Sequence.id', 'Version.sequence_id']                                                                       True
-**sequence_id**            *Integer*                                                                                                                   True
-**sg**                     *Integer*                                                                                                                   True
-**shot**                   *one_to_many*  ['Shot.id', 'Version.shot_id']                                                                               True
-**shot_id**                *Integer*                                                                                                                   True
-**size**                   *Integer*                                                                                                                   True
-**source_in**              *Integer*                                                                                                                   True
-**source_out**             *Integer*                                                                                                                   True
-**status**                 *String*                                                                                                                    True
-**step**                   *String*                                                                                                                    True
-**take**                   *one_to_many*  ['Take.id', 'Version.take_id']                                                                               True
-**take_id**                *Integer*                                                                                                                   True
-**updated_at**             *DateTime*                                                                                                                  True
-**updated_by**             *one_to_many*  ['Version.updated_by_id', 'User.id']                                                                         True
-**updated_by_id**          *Integer*                                                                                                                   True
-**updated_by_str**         *String*                                                                                                                    True
-=========================  =============  ===========================================================================================================  ==========
+=========================  ==============  ===========================================================================================================  ==========
+name                       type            info                                                                                                         nullable
+=========================  ==============  ===========================================================================================================  ==========
+**_errors**                *VARCHAR*                                                                                                                    True
+**_filetypes**             *String*                                                                                                                     True
+**_id_passes**             *VARCHAR*                                                                                                                    True
+**_render_passes**         *VARCHAR*                                                                                                                    True
+**_thumbnail**             *VARCHAR*                                                                                                                    True
+**age_difference**         *Integer*                                                                                                                    True
+**audio**                  *String*                                                                                                                     True
+**audio_offset**           *Integer*                                                                                                                    True
+**code**                   *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**comment**                *VARCHAR*                                                                                                                    True
+**created_at**             *DateTime*                                                                                                                   True
+**created_by**             *one_to_many*   ['Version.created_by_id', 'User.id']                                                                         True
+**created_by_id**          *Integer*                                                                                                                    True
+**created_by_str**         *String*                                                                                                                     True
+**current**                *Boolean*                                                                                                                    True
+**days**                   *Integer*                                                                                                                    True
+**equal_length**           *Boolean*                                                                                                                    True
+**id**                     *Integer*       The record's primary key                                                                                     False
+**layer**                  *String*                                                                                                                     True
+**length**                 *Integer*                                                                                                                    True
+**master**                 *Boolean*                                                                                                                    True
+**media**                  *one_to_many*   ['Version.id', 'Media.version_id']                                                                           False
+**missing_frameranges**    *String*                                                                                                                     True
+**name**                   *VARCHAR*                                                                                                                    True
+**newest**                 *DateTime*                                                                                                                   True
+**notes**                  *many_to_many*  Relationship between ``Version.notes`` and ``Note.versions``                                                 False
+**oldest**                 *DateTime*                                                                                                                   True
+**overshoot**              *Boolean*                                                                                                                    True
+**path_base**              *VARCHAR*                                                                                                                    True
+**path_root**              *VARCHAR*                                                                                                                    True
+**path_thumbnail**         *VARCHAR*                                                                                                                    True
+**path_thumbnail_source**  *VARCHAR*                                                                                                                    True
+**playlistentries**        *one_to_many*   ['Playlistentry.version_id', 'Version.id']                                                                   False
+**project**                *one_to_many*   ['Version.project_id', 'Project.id']                                                                         True
+**project_id**             *Integer*                                                                                                                    True
+**projectname**            *Unicode*                                                                                                                    True
+**retired**                *Boolean*       Record is deleted                                                                                            False
+**rotate**                 *Integer*                                                                                                                    True
+**sequence**               *one_to_many*   ['Sequence.id', 'Version.sequence_id']                                                                       True
+**sequence_id**            *Integer*                                                                                                                    True
+**sg**                     *Integer*                                                                                                                    True
+**shot**                   *one_to_many*   ['Shot.id', 'Version.shot_id']                                                                               True
+**shot_id**                *Integer*                                                                                                                    True
+**size**                   *Integer*                                                                                                                    True
+**source_in**              *Integer*                                                                                                                    True
+**source_out**             *Integer*                                                                                                                    True
+**status**                 *String*                                                                                                                     True
+**step**                   *String*                                                                                                                     True
+**take**                   *one_to_many*   ['Take.id', 'Version.take_id']                                                                               True
+**take_id**                *Integer*                                                                                                                    True
+**updated_at**             *DateTime*                                                                                                                   True
+**updated_by**             *one_to_many*   ['Version.updated_by_id', 'User.id']                                                                         True
+**updated_by_id**          *Integer*                                                                                                                    True
+**updated_by_str**         *String*                                                                                                                     True
+=========================  ==============  ===========================================================================================================  ==========
