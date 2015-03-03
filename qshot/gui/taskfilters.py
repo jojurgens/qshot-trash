@@ -525,8 +525,15 @@ class TaskFilterRow(QtGui.QWidget):
 	              operator=qshot.NO_VALUE,
 	              setClearButton=True, blockSignals=True, **swallow):
 		if artist != qshot.NO_VALUE:
-			artist = artist or ''
-			qth.setValue(self.artist_combo, artist, blockSignals)
+			if isinstance(artist, dict):
+				artist_text = artist['shortname']
+			elif isinstance(artist, basestring) and artist:
+				print 'ERROR: ARtsist should be dict, not string'
+				artist_text = artist
+			else:
+				artist_text = ''
+
+			qth.setValue(self.artist_combo, artist_text, blockSignals)
 		if status != qshot.NO_VALUE:
 			status = status or ''			self.status_combo.setValues2(status, blockSignals=blockSignals)
 		if operator != qshot.NO_VALUE:
