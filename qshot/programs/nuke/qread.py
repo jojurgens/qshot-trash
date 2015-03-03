@@ -29,8 +29,11 @@ import pprint
 
 if 'nuke' in sys.executable.lower():
 	import nuke
+	import nukescripts
 else:
 	import dummy_nuke as nuke
+	import dummy_nuke as nukescripts
+
 from main import get_projectname, get_shotname, get_seqname
 from qshot.lib.qpath import Path
 # ------------------------------------------------------------------------------
@@ -106,7 +109,7 @@ class Qread(object):
 ##			self._version = self.imseqs.get_image_sequence()
 
 		# get list of qRead/qDeepRead nodes, *except* id pass nodes
-		self.readnodes = get_readnodes()
+		self.readnodes = get_readnodes(warnings=self.warnings, errors=self.errors)
 		self.writenodes = get_writenodes()
 
 		self.id_nodes = [] # not in use
@@ -203,70 +206,113 @@ class Qread(object):
 		self.set_root_framerange()
 		self.set_writer_paths()
 		self.set_postage_stamp()
+		self.set_focus_locator()
 		if SET_RENDER_INFO:
 			self.set_render_info()
 
 		if self.warnings:
+			self.warnings = sorted(set(self.warnings))
 			print '\n'.join(self.warnings)
+			#nuke.message('\n'.join(self.warnings))
 		return True
 
 
-	def set_all_reader_paths(self, version, quiet=False):
+	def set_all_reader_paths(self, versions, quiet=False):
 		print '7416: set_all_reader_paths()'
-		render_passes = version._render_passes or []
-		# some fucking bug
-		if isinstance(render_passes, basestring):
-			render_passes = [render_passes]
-
-		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
-			# HACK HACK; should save beauty w render passes on version
-			render_passes.append('beauty')
-
-		# hikk hokkety; check for beauty
-		if not render_passes:
-			print '7416: set_all_reader_paths() - NO RENDER PASSES'
-			self.reset() # nothing to do here
-			if not quiet:
-				nuke.message('No footage found')
-			#self.errors.append('No footage found')
-			return
-		#render_passes = map(unicode.lower, render_passes.split(','))
-
-# 2014: deprecated set_background_HACK
-
-		for passname in render_passes:
-			# todo: refactor so we have RenderPass class
-			key = ('main', passname)
-			if key not in self.readnodes:
-				key = ('master', passname)
-
-			if key not in self.readnodes:
-				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
+		# match layers to readNodes
+		readnodes = get_readnodes(by_layer=True,
+		                          warnings=self.warnings, errors=self.errors)
+		layers_w_read = {}
+		layers_no_read = {}
+		for layer, layerversions in versions.items():
+			if layer in readnodes.keys():
+				#layer_read.setdefault(layer, [])
+				layers_w_read[layer] = [layerversions,
+				                        readnodes[layer]]
 			else:
-				for node in self.readnodes[key]:
-					#node = self.readnodes[passname]
-					self.set_reader_paths(node, version, passname)
+				self.warnings.append("Found no matching read node for layer '%s'" % layer)
+				"""
+				readnode = self.create_orphan_readnode(layer, layerversions)
+				layers_w_read[layer] = [layerversions,
+				                        readnode]
+				"""
 
+		for layer, (versions,readnodes) in layers_w_read.items():
+			if len(versions)>1:
+				versions
+			self.set_reader_paths(readnodes[0], versions, '')
 
-		# 2014
-		# cheap id pass hack for rulletrappen goes here
-		self.cheap_idpass_hack()
+		#self.create_orphan_readnode(layers_no_read)
+		"""
+	def create_orphan_readnode(self, layername, versions):
+		version = versions[-1]
+		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
+		paste = DEEPREAD % {'layer': layername,
+	                        'xpos': -235.0 -100,
+	                        'ypos': -5206.0 - 100}
+		nukescripts.dropData('text/plain', '''# Result: ''')
+		"""
+
+##		#for layer,
+##		render_passes = version._render_passes or []
+##		# some fucking bug
+##		if isinstance(render_passes, basestring):
+##			render_passes = [render_passes]
+##
+##		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
+##			# HACK HACK; should save beauty w render passes on version
+##			render_passes.append('beauty')
+##
+##		# hikk hokkety; check for beauty
+##		if not render_passes:
+##			print '7416: set_all_reader_paths() - NO RENDER PASSES'
+##			self.reset() # nothing to do here
+##			if not quiet:
+##				nuke.message('No footage found')
+##			#self.errors.append('No footage found')
+##			return
+##		#render_passes = map(unicode.lower, render_passes.split(','))
+##
+### 2014: deprecated set_background_HACK
+##
+##		for passname in render_passes:
+##			# todo: refactor so we have RenderPass class
+##			key = ('main', passname)
+##			if key not in self.readnodes:
+##				key = ('master', passname)
+##
+##			if key not in self.readnodes:
+##				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
+##			else:
+##				for node in self.readnodes[key]:
+##					#node = self.readnodes[passname]
+##					self.set_reader_paths(node, version, passname)
+##
+##
+##		# 2014
+##		# cheap id pass hack for rulletrappen goes here
+##		self.cheap_idpass_hack()
 
 # 2014: deprecated set_background_HACK
 
-	def set_reader_paths(self, node, version, passname):
+	def set_reader_paths(self, node, versions, passname):
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
 		print '-'*80
 		print '8791: set_reader_paths()'
-		#V = self.version
-		#passfiles = Path(self.version.pathXX()).parent.files('*%s*exr'%passname)
-		# passfiles HACK: ONLY DO EXR
-		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
-		#pass_files = {'ex
-		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
-		exr_tpl = exr_tpl.fslash
+		version = versions[-1]
+
+		# let's just assume these fuckers are exr
+		path = version.pathXX('exr').replace('\\','/')
+
+		# get list of files on disk *for now( rather than using Version
+		#files = path.parent.files('*%s*exr'%passname)
+##		# passfiles HACK: ONLY DO EXR
+##		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
+##		#pass_files = {'ex
+##		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
+##		exr_tpl = exr_tpl.fslash
 
 
 # disabled 2014 rulletrappen
@@ -289,15 +335,15 @@ class Qread(object):
 
 		# --------------------------------------------------------------
 		# get frame range from pass files
-		cut_in, cut_out = 1,1
-		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
-			if ext in passfiles.keys():
-				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
-				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
-				break
-		else:
-			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
-			print self.warnings[-1]
+##		cut_in, cut_out = 1,1
+##		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
+##			if ext in passfiles.keys():
+##				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
+##				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
+##				break
+##		else:
+##			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
+##			print self.warnings[-1]
 		"""
 
 ##		if exr_tpl: #move to RenderPass class
@@ -316,38 +362,50 @@ class Qread(object):
 
 		# **************************************************************
 
-		# use proxy if no exr
-		if not exr_tpl:
-			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
-			exr_tpl = proxy_tpl
+##		# use proxy if no exr
+##		if not exr_tpl:
+##			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
+##			exr_tpl = proxy_tpl
 
-		print '         node:    ',node.name()
-		print '         passname:',passname
-		print '         exr_tpl: ', exr_tpl
-		print '         cut_in:  ', cut_in
-		print '         cut_out: ', cut_out
+		print '    node:    ', node.name()
+		print '    path:    ', path
+		print '    version: ', version
+		for k in ['layer',
+		          'source_in',
+		          'source_out',
+		          'length',
+		          'master',
+		          'oldest',
+		          'newest',
+		          'size',
+		          'status',
+		          'missing_frameranges',]:
+			print '         '+k.ljust(10),version[k]
+##		print '         version: ', version
+##		print '         cut_in:  ', version.source_in
+##		print '         cut_out: ', version.source_out
 
-		if self.prnt:
-			print "node('%s')['file'].setValue('%s')" % (node.name(), exr_tpl)
+##		if self.prnt:
+##			print "node('%s')['file'].setValue('%s')" % (node.name(), exr_tpl)
 
-		node['file'].setValue(exr_tpl)
+		node['file'].setValue(path)
 		node['label'].setValue('[value q_version] [value q_renderpass]')
 
-		node['first'].setValue(cut_in)
-		node['last'].setValue(cut_out)
-		node['origfirst'].setValue(cut_in)
-		node['origlast'].setValue(cut_out)
+		node['first'].setValue(version.source_in)
+		node['last'].setValue(version.source_out)
+		node['origfirst'].setValue(version.source_in)
+		node['origlast'].setValue(version.source_out)
 
 		#node['q_layer'].setValue('master') # if not layername blah blah blah
 		#node['q_version'].setValue(V.versionname)
-		if passname=='beauty':
-			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
+##		if passname=='beauty':
+##			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
 
-		# find id pass reader node
-		idPassReader = [n for n in nuke.allNodes('qRead') \
-	                    if n['q_renderpass'].value()=='idPass']
-		if idPassReader:
-			idPassReader = idPassReader[0]
+##		# find id pass reader node
+##		idPassReader = [n for n in nuke.allNodes('qRead') \
+##	                    if n['q_renderpass'].value()=='idPass']
+##		if idPassReader:
+##			idPassReader = idPassReader[0]
 
 
 ##	def cheap_idpass_hack(self):
@@ -372,6 +430,14 @@ class Qread(object):
 
 # 2014: deprecated set_background_HACK
 # 2014: deprecated set_id_passes_HACK
+
+
+	def set_focus_locator(self):
+		seq = self.seqname
+		shot = self.shotname.replace('.','_')
+		set_focus_locator(seq, shot)
+
+
 
 	def print_all(self):
 		print 'root.first_frame', nuke.root().knob('first_frame').value()
@@ -522,8 +588,10 @@ class Qread(object):
 
 
 
-def get_readnodes(as_list=False): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
+def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
+	warnings = warnings or []
+	errors = errors or []
 	nodes = {}
 	#if disabled:
 	readnodes = nuke.allNodes('Read') + nuke.allNodes('qRead') + nuke.allNodes('DeepRead')
@@ -534,10 +602,12 @@ def get_readnodes(as_list=False): # todo: key by passname AND custom; id passes 
 	nodelist = []
 	for n in readnodes:
 		if 'q_layer' not in [x.name() for x in n.allKnobs()]:
-			print ('WARNING: Node %s has not Qshot layer/pass knobs, and so will '
-			       'not work with Qread') % n.name()
+			warnings.append(('Node %s has no layer/pass knobs, and so will '
+			                 'not work with Qread') % n.name())
 		else:
 			key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
+			if by_layer:
+				key = n['q_layer'].value().lower()
 			nodes.setdefault(key, [])
 			nodes[key].append(n)
 			nodelist.append(n)
@@ -590,6 +660,88 @@ def get_versions(projectname, shotname, as_list=False):
 ##	readNode['first'].setValue(int(os.environ['NUKE_STARTFRAME']))
 ##	readNode['last'].setValue(int(os.environ['NUKE_ENDFRAME']))
 ##	print '[qread] - Set framerange: %s-%s' % (os.environ['NUKE_STARTFRAME'], os.environ['NUKE_ENDFRAME'])
+
+def set_focus_locator(seq, shot, warnings=None, errors=None):
+	"""Import the camera focus locator/camera data.
+	Possibly project specific - this one works with Knutsen"""
+	print 'FOKKING NUKE WHORE'
+	warnings = warnings or []
+	errors = errors or []
+	path_axis = ('N:/knutsen/footage/{seq}/anim/cache/{seq}_focus/{shot}/'
+                  'focus_loc/l_focus_{shot}.abc').format(**locals())
+
+	path_camera = 'N:/knutsen/footage/{seq}/anim/cache/{seq}_anim/camera_{seq}_anim.fbx'.format(**locals())
+
+	def nodeCheck(nodeType, nodes):
+		if not nodes:
+			nuke.message('No '+nodeType)
+		elif len(nodes)>1:
+			nuke.message('Too many '+nodeType)
+		else:
+			return True
+
+	axisNodes = nuke.allNodes('Axis2')
+	if nodeCheck('Axis2', axisNodes):
+		axisNodes[0]['file'].setValue(path_axis)
+
+	cameraNodes = nuke.allNodes('Camera2')
+	if nodeCheck('Camera2', cameraNodes):
+		cameraNodes[0]['file'].setValue(path_camera)
+		#try:
+		cameraName = shot[7:].replace('_0','')
+		cameraNodes[0]['fbx_node_name'].setValue(str(cameraName)+'_cam')
+		#except Exception as err
+
+
+
+DEEPREAD = """
+set cut_paste_input [stack 0]
+version 9.0 v4
+DeepRead {
+   inputs 0
+   format "1440 778 0 0 1440 778 1 "
+   origset true
+   name DeepRead_%(layer)s
+   selected true
+   xpos %(xpos)s
+   ypos %(ypos)s
+   addUserKnob {20 User}
+   addUserKnob {26 q_divider l "Qshot Path Template"}
+   addUserKnob {1 q_layer l layer}
+   q_layer "%(layer)s"
+   addUserKnob {1 q_renderpass l renderpass}
+   q_renderpass beauty
+   addUserKnob {1 q_version l version}
+   addUserKnob {1 q_custom l Custom}
+   addUserKnob {22 q_clear_paths l "Clear Paths" T "\"\"\" \nfor knob in \[kn for kn in nuke.thisNode().allKnobs() \\\nif kn.name().startswith('q_') and kn.name()!='q_custom']:\nknob.setValue('')\n\"\"\"\nnuke.thisNode().knob('file').setValue('')\nnuke.thisNode().knob('proxy').setValue('')\n#nuke.thisNode().knob('q_layer').setValue('')\n#nuke.thisNode().knob('q_version').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)" +STARTLINE}
+   addUserKnob {22 ClearTemplatefields l "Clear Template" -STARTLINE T "nuke.thisNode().knob('q_layer').setValue('')\nnuke.thisNode().knob('q_version').setValue('')\nnuke.thisNode().knob('q_custom').setValue('')\nnuke.thisNode().knob('q_renderpass').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)"}
+}"""
+
+READ = """
+set cut_paste_input [stack 0]
+version 9.0 v4
+Read {
+   inputs 0
+   format "1440 778 0 0 1440 778 1 "
+   origset true
+   name Read_%(layer)s
+   selected true
+   xpos -604
+   ypos -4287
+   postage_stamp false
+   addUserKnob {20 User}
+   addUserKnob {26 q_divider l "Qshot Path Template"}
+   addUserKnob {1 q_layer l layer}
+   q_layer %(layer)s
+   addUserKnob {1 q_renderpass l renderpass}
+   q_renderpass beauty
+   addUserKnob {1 q_version l version}
+   addUserKnob {1 q_custom l Custom}
+   addUserKnob {22 q_clear_paths l "Clear Paths" T "\"\"\" \nfor knob in \[kn for kn in nuke.thisNode().allKnobs() \\\nif kn.name().startswith('q_') and kn.name()!='q_custom']:\nknob.setValue('')\n\"\"\"\nnuke.thisNode().knob('file').setValue('')\nnuke.thisNode().knob('proxy').setValue('')\n#nuke.thisNode().knob('q_layer').setValue('')\n#nuke.thisNode().knob('q_version').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)" +STARTLINE}
+   addUserKnob {22 ClearTemplatefields l "Clear Template" -STARTLINE T "nuke.thisNode().knob('q_layer').setValue('')\nnuke.thisNode().knob('q_version').setValue('')\nnuke.thisNode().knob('q_custom').setValue('')\nnuke.thisNode().knob('q_renderpass').setValue('')\n#nuke.thisNode().knob('q_footage_loaded').setValue(0)"}
+}
+"""
+
 
 if __name__=='__main__':
 	qread = Qread(**{'lazy': True, 'seqname': u'q001.0', 'highres_format': '', 'prnt': False,

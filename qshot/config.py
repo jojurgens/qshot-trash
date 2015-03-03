@@ -1,6 +1,6 @@
 import time, os, sys
 import socket as _socket
-from configg.gui import look
+from configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -36,8 +36,17 @@ class DatabaseError(BaseException):
 	pass
 
 # ------------------------------------------------------------------------------
+
+# 2.3.7
+MENU_TOP_LEVEL_SELECTION_ACTIONS = True
+MENU_SHOW_RV_ACTIONS = True
+TAB_NAVIGATION = True
+SHOW_DUPE_BUTTON = True
+CRASH_BANG_BOOM = _socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
+SHOW_GRID_FOCUS = False
+
 # debug and beta settings
-BETAWHORE = False
+RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
 IS_DEV = False
 IS_DEV2 = 'qshot-dev' in __file__
@@ -66,12 +75,11 @@ LAZY_TABWIDGETS = False
 DEPRECATE_OLD_FIND = True
 ##DEPRECATE_OLD_FIND___ensure_it_works = True
 
-NUKE_FILTERBUTTONS = False
+NUKE_FILTERBUTTONS = True
 TAKE_STATUS_SAVE = True
 DELEGATE_COLOR_REFACTOR = 'qshot-dev' in __file__
 NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS = True
-MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,1000][True]
 SET_FOCUS_NOTE_GRID = False
 NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
@@ -91,7 +99,7 @@ process_events = False
 process_events_on_row_select = False # DEPRECATED AND DEAD 2014-10-04
 
 SAVE_SIDEBAR_SETTINGS = True
-NEW_WIDGETNAME_HACKS = True
+NEW_WIDGETNAME_HACKS = True # deprecate
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False

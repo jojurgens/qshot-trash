@@ -1,5 +1,6 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
-
+import socket
+NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
 from qshot.lib.dicts import sdict
 RED, GREEN, BLUE = (255,1,1), (1,255,1), (1,1,255)
 LIGHT_SLATE_GREY = (119, 136, 153)
@@ -7,10 +8,12 @@ SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
 BASE_COLOR = 65
+TEXT = 220,220,220
 NOISY = False
 DARK_WINDOW = False
 a,b, c = 220, 180, 240
-##a,b, c = 70, 60, 55
+if not NO_CHROME:
+	a,b, c = 220, 220, 240
 
 fancy_tooltip = False
 fancy_tooltip2 = False
@@ -28,13 +31,20 @@ look = sdict(**{
 
         'header_subBar': 'background-color: rgb(43,43,43);', # 185
 
-        'header_buttons': '''
+        'header_buttons': ['''
                 QPushButton{color: rgb(66,66,66);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color: orange}
                 QPushButton:checked{color: rgb(255,255,255);
                                     font-weight: bold}''',
+               '''
+                QPushButton{color: rgb(66,66,66);
+                            background-color: transparent;
+                            border-color: transparent;}
+                QPushButton:hover{color: orange}
+                QPushButton:checked{color: rgb(255,255,255);
+                                    font-weight: bold}'''][NO_CHROME],
 
         'subheader_buttons': '''
                 QPushButton{color: rgb(180,180,180);
@@ -122,11 +132,10 @@ look = sdict(**{
     'colors': {
         'fuckShot': '',#'background-color:rgb(38,38,38)',
         'pissShot': '',#'background-color:rgb(48,48,48)',
-        'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': BASE_COLOR,
-        'text': (220,220,220),
+        'text': TEXT,
         'text_grid': (220,220,220),
         'view_background': 60, # QTreeView, part with no rows
 
@@ -152,7 +161,32 @@ look = sdict(**{
             'textColor':       200, # w (93,174,90)
             'highlightColor':  (110,192,255),
             'textColor_disabled': 150
-        }
+        },
+
+        'taskSummary': {
+            'gridBackground': (54,64,53),
+            'textGrey': (175,175,175),
+            'text': TEXT
+        },
+
+        'task_status': dict(
+            wtg  = (180,180,180),
+            #ip   = (194,235,197), #beta2
+            #ip   = (143,246,132), # strong
+            ip   = (180,237,174),
+            #hld  = (231,226,181), beta2
+            #hld  = (255,247,125),
+            hld  = (253,247,145),
+            fin  = (185,209,243),
+            show_text_color = True,
+            show_wtg  = True,
+            show_ip   = True,
+            show_hld  = True,
+            show_fin  = True,
+            show_separate_ip_hld = True,
+            show_apr_as_fin = True,
+            show_status_icons = True
+	)
     }
 })
 look['colors']['grid']['text'] = look['colors']['text']
@@ -330,13 +364,17 @@ _TABWIDGET_STYLESHIT = """
              color: rgb(TEXT_SELECTED);
              border-bottom: 2px solid grey;
         }
-
-        /* the following doesnt work:*/
-        QStatusBar::item { border: 0px solid black; }
-        QMenu::tearoff{
-            background-color: yellow;
-            color: black;
-		}
+"""
+APPLICATION_STYLESHEET = """
+         QStatusBar::item {
+             border: 0px solid black; }
+         /*QMenu{
+             background-color: yellow;
+             color: black;
+         }
+         QMenu::tearoff{
+             background-color: green;
+         }*/
 """
 TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
                                           .replace('TAB_HOVER','55,55,55')\
@@ -346,7 +384,7 @@ TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
 def default_stylesheet():
-	return ''
+	return APPLICATION_STYLESHEET
 	# note that this is defined in a function, not in main namespace, because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc

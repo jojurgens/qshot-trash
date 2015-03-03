@@ -540,7 +540,7 @@ class DragDropMixin(QtCore.QObject):
 		for url in event.mimeData().urls():
 			if isinstance(url, QtCore.QUrl): # probably dont need this
 				url_str = url.toString()
-				if 'http:' in url_str.lower():
+				if 'http:' in url_str.lower() or 'https:' in url_str.lower():
 					filename = self._downloadImage(url_str)
 					if filename:
 						filepaths.append(filename)
@@ -751,6 +751,19 @@ class ViewBase(DragDropMixin):
 
 	#_timers = {'getSelected':[0,0,0],
 	#           'selectionChanged':[0,0,0]}
+	_styleSheets = {
+	    'focused': """
+	         QTreeView{
+	            border: 1px solid rgb(87,102,124);
+	            padding:2px;
+	            border-radius: 3px;}""",
+	    'noFocus': """
+	        QTreeView {
+	            border: 1px solid transparent;
+	            padding:2px;
+	            border-radius: 3px;}""",
+	    'header': 'QTreeView QHeaderView:section{}'
+	}
 
 	def __init__(self, gridConfig):
 		self.DICT = self.__dict__
@@ -760,6 +773,8 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
+		if qshotConfig.SHOW_GRID_FOCUS:
+			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
 		self._drag = {
@@ -776,6 +791,12 @@ class ViewBase(DragDropMixin):
 ##		self.flickCharm = flick.FlickCharm()
 ##		self.flickCharm.activateOn(self)
 
+	if qshotConfig.SHOW_GRID_FOCUS:
+		def focusInEvent(self, event):
+			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
+
+		def focusOutEvent(self, event):
+			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
@@ -836,7 +857,6 @@ class ViewBase(DragDropMixin):
 				self._popupMessage.showWhileMouseDown = False
 			return True
 		return False
-
 
 	def selectRows(self, indexes, blockSignals=False):
 		self.__debug('')
@@ -1303,7 +1323,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		         sortingEnabled = True,
 		         alternatingRowColors = False,
-		         allColumnsShowFocus = True,
 		         expandsOnDoubleClick = True,
 		         uniformRowHeights = True,
 
@@ -1378,31 +1397,31 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.viewport().setMouseTracking(True) # delegate hover?
 		#self.setAttribute(Qt.WA_AlwaysShowToolTips)
 
-		self.setStyleSheet('QTreeView{show-decoration-selected: 0}')
-		self.setStyleSheet('QTreeView{outline: 0}')
-
-		self.setStyleSheet("""
-				QTreeView{
-		            outline: 0;
-		            show-decoration-selected: 0;
-		        }
-		        QTreeView:item {
-		            outline: 0;
-		            show-decoration-selected: 0;
-		        }
-		        QTreeView:item:selected {
-		            outline: 0;
-                    border: red solid 1px;
-		            show-decoration-selected: 0;
-		        }
-
-				QToolTip {
-                    background-color: rgb(245,234,178);
-                    color: black;
-                    white-space:pre;
-                    border: black solid 1px
-		        }
-		        """)
+##		self.setStyleSheet('QTreeView{show-decoration-selected: 0}')
+##		self.setStyleSheet('QTreeView{outline: 0}')
+##
+##		self.setStyleSheet("""
+##				QTreeView{
+##		            outline: 0;
+##		            show-decoration-selected: 0;
+##		        }
+##		        QTreeView:item {
+##		            outline: 0;
+##		            show-decoration-selected: 0;
+##		        }
+##		        QTreeView:item:selected {
+##		            outline: 0;
+##                    border: red solid 1px;
+##		            show-decoration-selected: 0;
+##		        }
+##
+##				QToolTip {
+##                    background-color: rgb(245,234,178);
+##                    color: black;
+##                    white-space:pre;
+##                    border: black solid 1px
+##		        }
+##		        """)
 
 
 	def setDefaults(self):
@@ -1419,7 +1438,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		#	self.header().setClickable(True)
 		self.model().initialLoad = False
 
-		#self.setAllColumnsShowFocus(kw['allColumnsShowFocus'])
 		#self.setIndentation(0)
 
 		self.setMouseTracking(True)
@@ -1437,7 +1455,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.setRootIsDecorated(False)
 
 		# no frame
-		self.setFrameShape(QtGui.QFrame.NoFrame)
+##		self.setFrameShape(QtGui.QFrame.NoFrame)
 
 
 	def initSlots(self):
@@ -1655,6 +1673,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		super(TreeView, self).keyPressEvent(event)
 
 	def keyReleaseEvent(self, event):
+##		if event.key() == QtCore.Qt.Key_Tab \
+##		   and self.hasFocus:
+##			print 'TAB', self
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
@@ -1936,7 +1957,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)	# custom signal - received by window
-		self.setFocusPolicy(Qt.NoFocus)
+		self.setFocusPolicy(Qt.StrongFocus)
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller

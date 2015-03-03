@@ -470,62 +470,55 @@ class SidebarWidget(qWidget):
 				#else:
 				self.spacer(qHbox, 1, 15)
 
-			self.search_lineedit_UGLY = SearchField(self)
-			self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
-			self.search_lineedit_UGLY.setDelay(CONFIG2.default_page_config['textsearch_delay'])
+			self._buildSearchField(config_page)
+
 			qHbox.addWidget(self.search_lineedit_UGLY)
-			TIP(self.search_lineedit_UGLY, 'debug:928132')
 
 			if CONFIG.DEMO:
-				bookmarks_button = QtGui.QPushButton('')
-				TIP(bookmarks_button, 'debug:2092')
+				self._buildBookmarkButtonDemo()
 
-				bookmarks_button.setMaximumWidth(16)
-				bookmarks_button.setMaximumHeight(16)
-				bookmarks_button.setFlat(True)
-				bookmarks_button.setIcon(qicons.view.bookmark.getQIcon())
-				qHbox.addWidget(bookmarks_button)
 
-				menu = QtGui.QMenu()
-				qth.makeAction(menu, 'Save Filters...')
-				qth.makeAction(menu, 'Edit Saved Filters...')
-				menu.addSeparator()
-				qth.makeAction(menu, 'My Tasks')
-				qth.makeAction(menu, 'My happy filter')
-				qth.makeAction(menu, 'Some shit I saved')
+	def _buildSearchField(self, config_page):
+		cnf = CONFIG2.default_page_config
+		prj = config_page['projectname']
 
-				bookmarks_button.setMenu(menu)
+		self.search_lineedit_UGLY = SearchField(self)
 
-			if not self.config_page['has_text_search']:
-				self.search_lineedit_UGLY.setDisabled(True)
+		delay = cnf['textsearch_delay']
+		self.search_lineedit_UGLY.setDelay(
+	            delay.get(prj, delay['default']))
 
-"""
-Spacing is all fucked
-	self.tab_shots.main_layoutX.setContentsMargins(0,0,0,0)
-	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout.kakkakak.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-	self.tab_shots.page_layout.kakkakak_widget.setContentsMargins(0,0,0,0)
-	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout.splitter_main_vertical.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout._widget_left.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout.main_tabWidget.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout.main_tabWidget.layout().setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-	self.tab_shots.page_layout._splitter_center.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout._layout_left.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout._splitter_center__top_frame.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-##	self.tab_shots.page_layout._splitter_center__top_layout.setContentsMargins(0,0,0,0)
-##	QtGui.QApplication.process Events()
-"""
+		minLength = cnf['textsearch_minimumLength']
+		self.search_lineedit_UGLY.setMinimumLength(
+	            minLength.get(prj, minLength['default']))
+
+		TIP(self.search_lineedit_UGLY, 'debug:928132')
+		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
+
+		if not self.config_page['has_text_search']:
+			self.search_lineedit_UGLY.setDisabled(True)
+
+
+	def _buildBookmarkButtonDemo(self):
+		bookmarks_button = QtGui.QPushButton('')
+		TIP(bookmarks_button, 'debug:2092')
+
+		bookmarks_button.setMaximumWidth(16)
+		bookmarks_button.setMaximumHeight(16)
+		bookmarks_button.setFlat(True)
+		bookmarks_button.setIcon(qicons.view.bookmark.getQIcon())
+		qHbox.addWidget(bookmarks_button)
+
+		menu = QtGui.QMenu()
+		qth.makeAction(menu, 'Save Filters...')
+		qth.makeAction(menu, 'Edit Saved Filters...')
+		menu.addSeparator()
+		qth.makeAction(menu, 'My Tasks')
+		qth.makeAction(menu, 'My happy filter')
+		qth.makeAction(menu, 'Some shit I saved')
+
+		bookmarks_button.setMenu(menu)
+
 
 if __name__=='__main__':
 	def demo():

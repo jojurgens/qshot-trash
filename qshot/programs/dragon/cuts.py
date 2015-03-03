@@ -181,6 +181,15 @@ def get_cutlist(projectname='', seqname='', shots=None):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname)
 	cutlist = []
+	no_framenums = []
+	for s in shots:
+		if s.edit_in is None or s.edit_out is None:
+			no_framenums.append(s.code)
+	if no_framenums:
+		err = Exception('edit_in and/or edit_out not set on %s' % ', '.join(no_framenums))
+		err.SEQNAME = s.seqname
+		raise(err)
+
 	for i, s in enumerate(shots):
 		project_root = s.project.path_root
 		if not project_root:
@@ -195,7 +204,7 @@ def get_cutlist(projectname='', seqname='', shots=None):
 		                    is_first = (i==0),
 		                    is_last = (i==len(shots)-1))
 		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();
-		# we wnat that to be completely independent of database
+		# we want that to be completely independent of database
 		cut['shot'] = s
 		cutlist.append(cut)
 	return cutlist

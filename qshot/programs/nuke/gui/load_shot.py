@@ -116,7 +116,7 @@ class QreadGui(QtGui.QMainWindow):
 			parent = QtGui.QApplication.activeWindow()
 		super(QreadGui, self).__init__(parent)
 
-		self.setWindowTitle('qRead %s' % qshot.__version__)
+		self.setWindowTitle('qRead %s' % qshot.__detailed_version__)
 
 		self.centralwidget = QtGui.QWidget(self)
 		self.setupUi()
@@ -924,6 +924,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.__debug('')
 		if not self.assert_comp():
 			return
+		reload(qread)
 		qread.Qread().reset()
 
 

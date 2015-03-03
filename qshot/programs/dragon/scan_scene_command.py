@@ -22,10 +22,10 @@ if __name__=='__main__':
 		for take in takes:
 			if not take.status or take.status.lower() in ('omt','planned'):
 				continue
-			if what=='cleanup_shot':
-				scan.scan_cleanupdir(take)
-			else:
-				scan.scan_denoisedir(take, refresh_thumbnail=False)
+			#if what=='cleanup_shot':
+			scan.scan_cleanupdir(take)
+			#else:
+			scan.scan_denoisedir(take, refresh_thumbnail=False)
 
 
 	else:

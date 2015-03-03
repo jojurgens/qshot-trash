@@ -533,7 +533,7 @@ class ListOfThings(qshot.qgrid.data.Cell):
 	def validate(self, value):
 		if value:
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
-		return value
+		return True, value, ''
 
 
 

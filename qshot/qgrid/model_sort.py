@@ -125,7 +125,11 @@ if 1:
 				status_icon = ''
 				if what=='status':
 					import qshot.config_tasks
-					st_icon_path = qshot.config_tasks.STATUSES.get(groupValue).icon
+					# BUG 2015-02-24 - oh what the hell
+					if groupValue=='Omit':
+						st_icon_path = qshot.config_tasks.STATUSES.get('omt').icon
+					else:
+						st_icon_path = qshot.config_tasks.STATUSES.get(groupValue).icon
 					if st_icon_path:
 						status_icon = '<img src="%s"> ' % st_icon_path
 
@@ -374,10 +378,8 @@ if 1:
 	def _groupHeader_entity_type(rows):
 		entity_types = []
 		s = ['','s'][len(rows)>1]
-		print '_groupHeader_entity_type', len(rows)
 		for row in rows:
 			sourcedata = row.values()[0]._rowSourceData
-			print 'aaa', sourcedata['entity_type']
 			if 'entity_type' in sourcedata:
 				entity_types.append(sourcedata['entity_type'])
 		if len(set(entity_types))==1:

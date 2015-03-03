@@ -21,6 +21,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'GridContextMenuX_module': shot_menu
 	    },
 	    'config': {
+	        'auto_load123': True,
 	        'viewLayout_box': True,
 	        'viewLayout_card': True,
 	        'has_toolbar': True,
@@ -71,11 +72,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _after_build(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
 		self.__debug('')
-		self.get_sequences(self.projectname)
+		super(Page, self)._after_build()
 
-		page_settings = self.config_global.pages['Shot']
-		page_settings = page_settings.get(self.projectname)
-		#
+		self.get_sequences(self.projectname)
+		page_settings = self.config_global.pages['Shot'].get(self.projectname)
 
 		if page_settings:
 			if self.projectname=='solan2' and page_settings['step']=='anim':
@@ -94,21 +94,29 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
 
 
-	def _initial_load(self):
-		self.__debug('')
-		box = self.sidebar.boxes['seqlist']
-		seqs = box.get_sequences()
-
-		# @29393: This doesnt work with restoring previous filters if SeqList was
-		# NOT selected last time and other filters were active.
-		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
-			if len(seqs) < 15:
-				box.select_all(blockSignals=True)
-				self.load(_caller='_auto_load')
-			elif seqs:
-				if not hasattr(box.content, '_shit_has_been_selected_hack'):
-					box.content.select_items([seqs[0]['code']])
-				self.load(_caller='_auto_load')
+##	def _initial_load(self):
+##		if self.page_type != 'Shot':
+##			# seq page etc, just call EntityPage._initial_load, which will then call Grid.load
+##			super(Page, self)._initial_load()
+##
+##		self.__debug('')
+##		self.load(_caller='_initial_load')
+##		box = self.sidebar.boxes['seqlist']
+##		seqs = box.get_sequences()
+##
+##		# @29393: This doesnt work with restoring previous filters if SeqList was
+##		# NOT selected last time and other filters were active.
+##		if not not hasattr(box.content, '_shit_has_been_selected_hack'):
+##			if len(seqs) < 15:
+##				box.select_all(blockSignals=True)
+##				self.load(_caller='_auto_load')
+##			elif seqs:
+##				# this messes up in Take
+##				if self.page_type == 'Take':
+##					self
+##				if not hasattr(box.content, '_shit_has_been_selected_hack'):
+##					box.content.select_items([seqs[0]['code']])
+##				self.load(_caller='_auto_load')
 
 	#---------------------------------------------------------------------------
 
@@ -235,9 +243,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _on_hotkey_pressed(self, hotkey):
 		super(Page, self)._on_hotkey_pressed(hotkey)
 		if hotkey == 'Ctrl+E':
-			import qshot.gui.thumbnail.thumbnail as thumb
-			reload(thumb)
-			thumb.SHOT_export_quciktime(self, self.get_selected_entities())
+			#import qshot.gui.thumbnail.thumbnail as thumb
+			#reload(thumb)
+			#thumb.SHOT_export_quciktime(self, self.get_selected_entities())
+			import qshot.gui.pages.playback as playback
+			reload(playback)
+			def error_callback(text):
+				self.show_error(text)
+			playback.export_quicktime_command('Shot',
+			                                  self.get_selected_entities(),
+			                                  self.config_global['playback'],
+			                                  error_callback)
 		if hotkey == 'Ctrl+Alt+E':
 			import qshot.gui.thumbnail.thumbnail as thumb
 			reload(thumb)
@@ -312,7 +328,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.widget.signal_command.emit('after_shoot_finished',{})
 ##			try:
 ##				# need to clear saved filters on Take tab in order to force reload to happen
-##				self.sub_tabs.tabs['Take'].content.GRID._current_filters = None
+##				self.sub_tabs.tabs['Take'].content.GRID._curr ent_filters = None
 ##			except:
 ##				print 'FAIL need to clear saved filters on Take ta in order to force reload to happen'
 ##			self.GRID.reload('after shoot fin',

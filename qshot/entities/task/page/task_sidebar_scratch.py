@@ -107,7 +107,7 @@ def get_gui_values(self):
 			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
 		else:
 			projects = restrict_to_active_projects()
-	dates      = self.boxes['date'].get_filters()
+	dates      = self.boxes['date'].get_filters('get_gui_values')
 	#my_tasks   = self.show_my_tasks.isChecked()
 
 	result = {kPROJECTS: projects,
@@ -132,7 +132,7 @@ def restrict_to_active_projects():
 	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
 	return projects
 
-def get_filters(self, prnt=False, **gui_values):
+def get_filters(self, called_from, **gui_values):
 	DEBUG('')
 	import qshot.entities.task.page.task_sidebar as task_sidebar
 
@@ -264,6 +264,18 @@ class BuildBoxQuery(object):
 		            text_search = self.filters['text_search'],
 		            exclude_omitted = False)
 
+		# Goddamn wrong query
+		"""
+		SELECT count(`Task`.projectname) AS count_1, `Task`.projectname
+		FROM `Task`
+		WHERE (`Task`.retired != 1 OR `Task`.retired IS NULL)
+			AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '', '-1', `Task`.status != ''
+!				AND `Task`.status IS NOT NULL)
+			AND `Task`.link_type IN ('Asset', 'Shot')
+			AND `Task`.step NOT IN ('breakdown', 'editorial', 'shoot', 'xsheet')
+			GROUP BY `Task`.projectname
+			ORDER BY `Task`.code
+		"""
 		query_result = api_task.find(api_version=1, **args)
 
 		if self._debug_printing:# or self.what == 'users':

@@ -1,18 +1,12 @@
+from qshot.qt import Qg, Qc, Qt
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
-
-STATUSES = [('Rendering',  qicons.shotgun.ip),
-            ('Error',      qicons.shotgun.error),
-            ('To Approval',qicons.shotgun.apr),
-            ('Approved',   qicons.shotgun.rev),
-            ('Test',       qicons.shotgun.firebug_16),
-            ('Obsolete',   qicons.shotgun.na),
-            ('Purged',     qicons.shotgun.purged),
-            ('Deleted',    qicons.shotgun.deleted),]
 
 
 class SideBar(shot_sidebar.SideBar):
@@ -25,98 +19,127 @@ class SideBar(shot_sidebar.SideBar):
 		boxes, accordions = self.boxes, self.accordions
 
 		# Sequences
-		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
-		                                            self._projectname, height=250,
-		                                            config_page=self.config_page)
+		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(self, self.page_type,
+		                                               self._projectname, height=250,
+		                                               config_page=self.config_page,
+		                                               objectName = self._WIDGETNAMEX+'/seqlist')
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
+		# ----------------------------------------------------------------------
 		# Step
 		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		self.boxes['step'] = sidebar.FilterBox(self, 'step',
-		                                       self._WIDGETNAMEX+'/box/step',
-		                                       steps3, 130) # used to be 90, with less steps on none-knutsen
+		                                       objectName = self._WIDGETNAMEX+'/box/step',
+		                                       values = steps3,
+		                                       height = 130) # used to be 90, with less steps on none-knutsen
 
-		acc = ADD('step', 'Pipeline Step', self.boxes['step'], False)
-		self.accordions['step'] = acc
+		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 
-		#self.boxes['step'].listWidget.signal_selection_changed.connect(
-			#self._emit_filters_changed)
-		#self.accordions['step'].clear_selection.connect(
-			#self.boxes['step'].listWidget.clearSelection)
+		# ----------------------------------------------------------------------
+		# Layers
+		if any([x[0]=='Render' for x in steps3]):
+			query = ("SELECT layer FROM Version WHERE project_id='%i' "
+				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
+				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
+			all_layers = sqh.execute(query)
 
-##		# ----------------------------------------------------------------------
-##		# layer
-##		projectname = self.config_page['projectname']
-##		if projectname not in self.layers:
-##			layers = sqh.execute(("SELECT layer from `Version` "
-##			                      "WHERE projectname='%s' and retired!=1 "
-##			                      "GROUP BY layer ORDER BY layer")%projectname)
-##			self.layers[projectname] = [(l, None) for l in layers.values() if l]
-##
-##		self.boxes['layer'] = sidebar.FilterBox(self, 'layer', self.layers[projectname], 90)
-##		acc = self.accordion_widget.addItem('Layer', self.boxes['layer'], False)
-##
-##		# ----------------------------------------------------------------------
+			layers = []
+			for lay in all_layers:
+				if 'fix' in lay['layer']:
+					if 'fix*' not in layers:
+						layers.append('fix*')
+					continue
+				if 'fx' in lay['layer']:
+					if 'fx*' not in layers:
+						layers.append('fx*')
+					continue
+				elif 'custom' in lay['layer']:
+					if 'custom*' not in layers:
+						layers.append('custom*')
+					continue
+				else:
+					layers.append(lay['layer'])
+			if 'main' in layers:
+				layers.insert(0, layers.pop(layers.index('main')))
 
+			self.boxes['layer'] = sidebar.FilterBox(self, 'layer',
+			                                        self._WIDGETNAMEX+'/box/layer',
+			                                        layers, 205)
+			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
+
+		# ----------------------------------------------------------------------
 		# status
-##		self.boxes['status'] = sidebar.FilterBox(self, 'status',
-##		                                         self._WIDGETNAMEX+'/box/status',
-##		                                         STATUSES, 155)
-##		acc = ADD('status', 'Status', self.boxes['status'], False)
-##		self.accordions['status'] = acc
-##		#self.accordions['status'].hide()
+		statuses = cnf_tasks.get_statuses('Version', self.config_page['projectname'])
+		statuses = [(st.name, st.icon) for st in statuses]
 
-		# Render
-##		self.boxes['render_status'] = shot_sidebar.Box_VersionFilters(self, self.page_type, self._projectname)
-##		self.accordions['render_status'] = \
-##			self.accordion_widget.addItem('Render', self.boxes['render_status'], True)
-##		self.accordions['render_status'].hide()
+		self.boxes['status'] = StatusBox(self, 'status',
+		                                 objectName = self._WIDGETNAMEX+'/box/status',
+		                                 values = statuses,
+		                                 height = 140)
 
-		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
+
+		# ----------------------------------------------------------------------
+		# tasks
+		boxes['tasks'] = sidebar.Box_TaskFilters(self,
+		                                entity_type = self.page_type,
+		                                projectname = self._projectname,
+		                                config_page = self.config_page,
+		                                objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
-
-
-		for name in ('step',):#, 'status'):
-			self.boxes[name].listWidget.signal_selection_changed.connect(
-				self._emit_filters_changed)
-			self.accordions[name].clear_selection.connect(
-				self.boxes[name].listWidget.clearSelection)
-		#self.accordions['status'].setDisabled(True)
-
-
-		for name in ('seqlist', 'tasks'):
-			accordions[name].clear_selection.connect(
-		            lambda: boxes[name].content.clear_selection())
-		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
-		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
-
-		#super(SideBar, self).add_items(seqlist_height=200)
-
-		#self.box_seqlist_accordionItem.setTitle('kuk')
-		#self.boxes['seqlist'].setMaximumHeight(200)
-		#self.boxes['seqlist'].content.setMaximumHeight(100)
 		self.accordions['tasks'].setTitle('Shot Tasks')
-##		self.accordions['step'].clear_selection.connect(
-##	        lambda: self.box_seqlist.content.clear_selection())
-##
-##		self.box_taskfilters_accordionItem.clear_selection.connect(
-##	        lambda: self.box_taskfilters.content.clear_selection())
-##
-##		self.box_seqlist.content.entitylist_selection_changed.connect(
-##		    lambda x: self.sidebar_filters_changed.emit())
-##
-##		self.box_taskfilters.content.taskfilters_changed.connect(
-##		    lambda: self._emit_signal(self.sidebar_filters_changed))
 
 
-	def get_filters(self):
-		filters = super(SideBar, self).get_filters()
-		if not self.custom_search_checkbox.isChecked():
-			selected = self.boxes['step'].listWidget.selectedItems()
-			filters['step'] = [x.text().lower() for x in selected]
+	def get_filters(self, called_from='?'):
+		filters = super(SideBar, self).get_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+
+		steps = self.boxes['step'].listWidget.selectedItems()
+		# needs to be lowercased; shown capitalized in gui
+		filters['step'] = [x.text().lower() for x in steps]
+
+		if 'layer' in self.boxes:
+			filters['layer'] = [x.text() \
+			            for x in self.boxes['layer'].listWidget.selectedItems()]
+
+		if 'status' in self.boxes:
+			statuses = [cnf_tasks.STATUSES.get(x.text()).code \
+			            for x in self.boxes['status'].listWidget.selectedItems()]
+			statuses
+			#23796 OMT OMIT
+			for i, st in enumerate(statuses):
+				if st == 'Omit':
+					statuses[i] = 'omt'
+			if statuses:
+				filters['status'] = statuses
+			elif not statuses and hasattr(self.boxes['status'], 'hidePurgedCheckbox')\
+			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
+				filters['status'] = 'NOT PURGED'
+
 		return filters
+
+
+class StatusBox(sidebar.FilterBox):
+	def build(self):
+		super(StatusBox, self).build()
+		self.hidePurgedCheckbox = Qg.QCheckBox('Hide purge/omit')
+		self.mainLayout.addWidget(self.hidePurgedCheckbox)
+		self.hidePurgedCheckbox.clicked.connect(
+		    lambda *x: self.signal_box_changed_2015.emit())
+
+	def save_settings(self):
+		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
+		super(StatusBox, self).save_settings(settings)
+
+	def apply_settings(self):
+		super(StatusBox, self).apply_settings()
+		settings = self.get_saved_settings()
+		if 'hide_purged' in settings:
+			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
+
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',

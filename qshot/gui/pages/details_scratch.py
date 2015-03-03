@@ -150,7 +150,7 @@ def _after_grid_selection_changed(self, view, rows):
 def load_shitbang(self, data):
 	if not self.isVisible():
 		return
-	daddy_filters = self.parent_page.get_filters()
+	daddy_filters = self.parent_page.get_filters('load_shitbang')
 	if daddy_filters.get('fancyfilters') or daddy_filters.get('text_search'):
 		shotnames = [s['code'] for s in self.parent_page.ENTITY_LIST2]
 		self.page.load({'fancyfilters': ['code','is', shotnames]})

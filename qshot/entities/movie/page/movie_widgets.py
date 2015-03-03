@@ -47,7 +47,7 @@ class MovieView(QtWebKit.QWebView):
 		    'volume': 50,
 		    'autoplay': 0,
 		    'width': width-20,
-		    'aspect': float(width-20)/height,
+		    'aspect': float(width-20)/height if width and height else 0,
 		    'height': height,
 		    'starttime': '',
 		    'video_info': '\n'.join(video_info),
@@ -128,7 +128,7 @@ class MovieView(QtWebKit.QWebView):
 			parent_w, parent_h = rect.width(), rect.height()
 			if parent_w == 0 or parent_w == 0:
 				print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-				return None, None, None
+				return 0,0,0
 
 			width = parent_w - 20 # is scrollbar visible
 			if width > 720:
@@ -152,4 +152,6 @@ class MovieView(QtWebKit.QWebView):
 ##			self._webView_current_size = (width, height)
 
 		#print 'web ',width, height
+		if any([x is none for x in (width, height, resized)]):
+			return 0,0,0
 		return width, height, resized

@@ -37,12 +37,6 @@ class Ui_Form(object):
 		self.message.setObjectName(_fromUtf8("message"))
 
 		self.verticalLayout_2.addWidget(self.message)
-		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
-		self.plainTextEdit.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.plainTextEdit.setReadOnly(True)
-		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
-
-		self.verticalLayout_2.addWidget(self.plainTextEdit)
 		self.message2 = QtGui.QLabel(Form)
 		font = QtGui.QFont()
 		font.setPointSize(10)
@@ -55,6 +49,10 @@ class Ui_Form(object):
 		self.verticalLayout_2.addWidget(self.message2)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_2)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
+		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
+		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
+
+		self.verticalLayout.addWidget(self.plainTextEdit)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -82,13 +80,11 @@ class Ui_Form(object):
 		self.verticalLayout.addLayout(self.horizontalLayout)
 
 		self.retranslateUi(Form)
-		QtCore.QObject.connect(self.showDetails, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.plainTextEdit.setVisible)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "No no, Bobby", None, QtGui.QApplication.UnicodeUTF8))
 		self.message.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
-		self.plainTextEdit.setPlainText(QtGui.QApplication.translate("Form", "sdadfaf", None, QtGui.QApplication.UnicodeUTF8))
 		self.message2.setText(QtGui.QApplication.translate("Form", "x", None, QtGui.QApplication.UnicodeUTF8))
 		self.showDetails.setText(QtGui.QApplication.translate("Form", "Show Details", None, QtGui.QApplication.UnicodeUTF8))
 

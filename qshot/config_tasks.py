@@ -6,6 +6,10 @@ import qshot.config
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
 
+WAITING = ['wtg','rdy','omt']
+WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
+FINAL = ['fin','omt']
+NOT_FINAL = WAITING + WORKING + ['rev']
 
 class Status(sdict):
 	entity_type = 'Status'
@@ -24,6 +28,8 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.waiting_to_start
 		elif code=='ip':
 			self.icon = _qicons2.qshot.sg_ip
+		elif code=='hld':
+			self.icon = _qicons2.qshot.stop
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		elif code in ('shoot_done','denoised','resized'):
@@ -70,6 +76,10 @@ class Status(sdict):
 			self.icon = _qicons2.qshot.wish
 		elif code == 'new':
 			self.icon = _qicons2.icons.star
+		elif code == 'test':
+			self.icon = _qicons2.qshot.watermark
+		elif code == 'paused':
+			self.icon = _qicons2.qshot.paused
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -316,11 +326,24 @@ class Steps3(Steps):
 
 		return steps
 
+def get_task_link_type(task):
+	"""Stupid helper function. link_type should always be set on tasks (fix in reader)"""
+	link_type = task.get('link_type')
+	if not link_type:
+		if task.get('sequence_id'):
+			link_type = 'Sequence'
+		elif task.get('asset_id'):
+			link_type = 'Asset'
+		elif task.get('shot_id'):
+			link_type = 'Shot'
+	return link_type
+
 
 def sort_tasks_by_step(entities):
 	sortdict = {}
 	for i, e in enumerate(entities):
-		step = STEPS3[e['link_type']].get(e['step'])
+		link_type = get_task_link_type(e)
+		step = STEPS3[link_type].get(e['step'])
 		if step:
 			key = (step.weight, e['id'],step)
 		else:
@@ -377,15 +400,23 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
 
 	if entity_type=='Task':
-		if projectname not in ('pelle2','solan','solan2'):
+
+##		if projectname in ('knutsen','solan2') and step=='comp':
+##			st = CONFIG.tasks.knutsen_REFACTOR.status.Shot
+##			task_step_statuses = st.get(step, st.default)
+##			status_list = map_statuslist(task_step_statuses, step=step)
+
+		if projectname not in ('pelle2','solan','solan2','knutsen'):
 			codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes)
-		if step:
-			status = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
-			codes = status.get(step)
+		elif step:
+			task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+			codes = task_statuses.get(step)
 			if not codes:
 				codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes, step=step)
+
+
 
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
@@ -423,8 +454,6 @@ STEPS2 = Steps2()
 STEPS3 = Steps3()
 
 
-
-
 def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	## first see if a specific list of statuses have been defined for entities of given type on given project
 	cached_statuses = STATUSES.__class__._projects
@@ -450,11 +479,6 @@ def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really 
 	cached_statuses.setdefault(projectname, sdict())
 	cached_statuses[projectname][entity_type] = status_list
 	return status_list
-
-
-
-
-
 
 def map_statuslist(status_list, step='', unique=False):
 	for i, st in enumerate(status_list):
@@ -504,10 +528,36 @@ def map_statuslist(status_list, step='', unique=False):
 	return status_list
 
 
+import qshot.configg.colors.dark as _scheme
+status_colors = _scheme.look['colors']['task_status']
+
+def get_status_color(status, projectname=''):
+	c = status_colors
+	show_apr_as_fin = projectname != 'solan2'
+
+	if status in ('hld','paused'):
+		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+	elif status in ('wish','fin'):
+		return c['fin']
+	elif status == ('apr'):
+		color = (c['ip'], c['fin'])[show_apr_as_fin]
+		return color
+	elif status in WAITING or status=='omt':
+		return 180,180,180
+	elif status in WORKING:
+		return c['ip']
+	else:
+		return _scheme.look['colors']['text']
+
+
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
 
+	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
+	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
+	task_statuses_knutsen_rf_comp  = get_statuses('Task', 'knutsen_REFACTOR', 'comp')
+	task_statuses_solan    = get_statuses('Task', 'solan2')
 	take_statuses_solan    = get_statuses('Take', 'solan2')
 	shot_statuses_solan    = get_statuses('Shot', 'solan2')
 	version_statuses_solan = get_statuses('Version', 'solan2')

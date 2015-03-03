@@ -3,6 +3,8 @@
 from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
 import qshot.sql.model as m
+from qshot import FilterError
+##from qshot.api.config import *
 
 """
 api suggestions
@@ -14,8 +16,20 @@ find(tasks__status='ip')
 
 find(tasks__users__firstname='jo')
 find(['tasks.users.firstname','is','jo'])
-"""
 
+clause:
+   x=1, y=2
+predicate:
+   x=1
+   column  comparison  value
+   COLUMN   =     x
+   COLUMN   LIKE  x
+   COLUMN   IN    x
+
+clause_operator
+predicate_operator
+
+"""
 def do_condition(E, condition):
 	"""
 	``condition`` can either be a complete ENTRY: ::
@@ -58,29 +72,37 @@ def do_condition(E, condition):
 		"""Single condition EXPRESSION - for example ['usernames', 'is', [u'Jo']"""
 		clause = None
 
-		# eg field='usernames', comparision='is', value=['Jo']
-		field, comparison , value = condition
+		# eg field='usernames', comparison='is', value=['Jo']
+		field, comparison, value = condition
 
 ##		# Values are expected to be passed as lists - if not, just fix quietly.
 ##		if not isinstance(value, list):
 ##			value = list(value)
 		field = getattr(E, field)
 
+		any_or_none_predicate = any_or_none(field, comparison, value)
+		if any_or_none_predicate is not None:
+			return any_or_none_predicate
+
+		#-----------------------------------------------------------------------
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
-			# temp Assetfile: only search by full date
-			date = str(value) # for printing
-			a = ' 00:00:00'
-			b = ' 23:59:99'
-			if comparison in ('>=', 'larger_or_equal'):
-				clause =  field >= (date+a)
-				return clause
-			elif comparison == 'is':
-				clause =  field == date
-			else:
-				raise NotImplementedError('fancy date find')
+			return date(field, comparison, value)
+##			date = date_predicate(field, comparison, value)
+##			def date_predicate(field, comparison, value)
+##			# temp Assetfile: only search by full date
+##			date = str(value) # for printing
+##			a = ' 00:00:00'
+##			b = ' 23:59:99'
+##			if comparison in ('>=', 'larger_or_equal'):
+##				clause =  field >= (date+a)
+##				return clause
+##			elif comparison == 'is':
+##				return field == date # breakpoint; wasnt returning before
+##			else:
+##				raise NotImplementedError('fancy date find')
 
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):
@@ -121,7 +143,7 @@ def do_condition(E, condition):
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
-				print 'comparision error on dict value'
+				print 'comparison error on dict value'
 			clause = field==value['code'] # haha
 
 		else:
@@ -163,6 +185,47 @@ def do_condition(E, condition):
 
 		return clause
 
+
+def any_or_none(field, comparison, value):
+	if value in (None,''):
+		if comparison=='is':
+			return m.or_(field==None, field=='')
+		elif comparison=='is_not':
+			return m.and_(field==None, field=='')
+		else:
+			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
+	if value in ('- Any', ['- Any']):
+		if comparison in ('is','contains'):
+			return m.and_(field != '',  field != None) #1
+		elif comparison in ('is_not', 'not_contains'):
+			return m.or_(field == '',  field == None) #2
+		else:
+			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
+
+	elif value in ('- None', ['- None']):
+		if comparison in ('is','contains'):
+			return m.or_(field == '',  field == None) #2
+		elif comparison in ('is_not', 'not_contains'):
+			return m.and_(field != '',  field != None) #1
+		else:
+			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
+
+	elif value in ('- All', ['- All']):
+		raise FilterError("Use 'Any', not 'All'")
+	return
+
+
+def date(field, comparison, value):
+	# temp Assetfile: only search by full date
+	date = str(value) # for printing
+	a = ' 00:00:00'
+	b = ' 23:59:99'
+	if comparison in ('>=', 'larger_or_equal'):
+		return field >= (date+a)
+	elif comparison == 'is':
+		return field == date # breakpoint; wasnt returning before
+	else:
+		raise NotImplementedError('fancy date find')
 
 
 """

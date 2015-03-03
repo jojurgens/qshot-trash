@@ -58,7 +58,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
 
-		STOP_MOTION = self.config_page['project']['technique'] == 'Stop Motion'
+		STOP_MOTION = self.config_page['project'].get('technique') == 'Stop Motion'
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
 				super(Menu, self).__init__(parent)
@@ -81,16 +81,32 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 				if STOP_MOTION:
 					self.addSeparator()
 					qth.makeAction(self, 'Schedule Editor...',
-						           self.show_scedule,
+						           self.show_schedule,
+						           qicons2.view.calendar.getQIcon())
+					qth.makeAction(self, 'Schedule Board Beta',
+						           self.show_schedule2,
 						           qicons2.view.calendar.getQIcon())
 					qth.makeAction(self, 'Weekly Output...',
 						           self.show_weekly_output,
 						           qicons2.view.bar_chart_grey.getQIcon())
 
-			def show_scedule(self):
+			def show_schedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule
 				schedule = _launch_schedule.__file__.replace('.pyc','.pyw')
 				os.startfile(schedule)
+
+			def show_schedule2(self):
+				import qshot.apps.sm_schedule.schedule_board as board
+				window = self.parent().parent().topLevelWidget()
+				window.setCursor(Qt.BusyCursor) # no workie
+				QtGui.QApplication.processEvents()
+				QtCore.QTimer.singleShot(5000, lambda: window.setCursor(Qt.ArrowCursor))
+
+				schdboard = board.main()
+				schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
+				child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
+				child_guis['sm_schedule_board'].append(schdboard)
+
 
 			def show_weekly_output(self):
 				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui

@@ -75,13 +75,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def reload(self):
-		filters = self.sidebar.get_filters()
+		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.note.page.note_page_scratch as scratch
-		scratch.load(self)
+		scratch.load(self, *args, **kwargs)
 
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug(str(len(rows))+' rows')

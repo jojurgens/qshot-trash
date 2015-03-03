@@ -103,7 +103,10 @@ class SideBar(note_sidebar.SideBar):
 		self.iconButton.setIconSize(QtCore.QSize(110,110))
 		self.mainLayout.addWidget(self.iconButton)
 
-	def get_filters(self, prnt=1):
+	def get_filters(self, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
 
 		filters = {
 		    'text_search': self.SEARCH_FIELD_UGLY_HACK.text(),
@@ -113,14 +116,6 @@ class SideBar(note_sidebar.SideBar):
 		    'tasks':  True,
 		    'all': self.gui.button_allNotes.isChecked()
 		}
-
-		""" 'author': self.f_author.isChecked(),
-			#'recipient': self.f_recipient.isChecked(),
-			'tasks': self.f_tasks.isChecked(),
-			'closed': self.f_closed.isChecked()}"""
-
-		if prnt:
-			print filters
 		return filters
 
 

@@ -158,6 +158,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
+		if OPTIONS or PAGE_TYPE:
+			raise ArithmeticError('Cannot pass both self and page_type/options')
 		OPTIONS = self.config_global['playback'].copy()
 		PAGE_TYPE = self.page_type
 
@@ -205,8 +207,9 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				'hello-2sd2': '234122mk'
 			})
 
-		OPTIONS.pop('playback_format', None)
-		OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
+		if OPTIONS:
+			OPTIONS.pop('playback_format', None)
+			OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 		return OPTIONS, playback_shots
 	# --------------------------------------------------------------------------
 	# end take specific hack
@@ -324,7 +327,6 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	#OPTIONS.pop('rvpush', None) # cleanup
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 	return OPTIONS, playback_shots
-
 
 
 IMSEQ_UNC = False
@@ -530,11 +532,8 @@ class PlayList(sdict):
 ##		self.__debug("get_first_frame > '%s'" % result)
 ##		return result
 
-	def save_session(self):
-		sessionfile = self.get_input()
-		return sessionfile
-
-	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True, unc=False, rvpush=False):
+	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
+	              unc=False, rvpush=False):
 		self.__debug('')
 		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
@@ -870,6 +869,8 @@ class PlayList(sdict):
 
 
 	def get_output(self, output, tempname=True, unc=True, head=0, tail=0):
+		if head!=0 or tail!=0:
+			print 'Deprecated arguments: head/tail' # breakpoint
 		self.__debug('')
 		output = Path(output)
 		if tempname:
@@ -971,6 +972,9 @@ class Rv(object):
 
 		return self._boring_play(input_string, get_command=True)
 
+	def save_session(self):
+		sessionfile = self.playlist.get_input()
+		return sessionfile
 
 	def _boring_play(self, input_string, get_command=False):
 		rv = qenv.get_rv()

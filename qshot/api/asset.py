@@ -66,12 +66,14 @@ def create(
 
 	return ENTITY
 
+
 def columns():
 	from sqlalchemy.orm import RelationshipProperty
 	columns = {}
 	for n,c in m.Asset.columns().items():
 		columns[n] = c.columns[0].type
 	return columns
+
 
 class AssetCache(object):
 	'''Holds various asset data. Fetches data the first time it is requested, then

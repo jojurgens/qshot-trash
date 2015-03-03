@@ -35,10 +35,6 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 SHOW_DEBUG_TEXT = False
 
-NO_CHROME = True
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
-	NO_CHROME = False
-
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
@@ -59,15 +55,6 @@ del(sess)
 _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
-
-##try:
-##	if qshot.ROOT_EXTERNAL not in sys.path:
-##		sys.path.append(qshot.ROOT_EXTERNAL)
-##	from QAmp import player
-##	MP3_PLAYER = player.PhoPlay()
-##	MP3_PLAYER.play()
-##except:
-MP3_PLAYER = None
 
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
@@ -123,9 +110,19 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+NOTE_COUNT_THREAD = True
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
+SHOW_RELOADBUTT = extra_header_shit
+SHOW_RESTARTBUTT = True
+SHOW_SAVEBUTT = extra_header_shit
+SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
+SHOW_DB_WARNING = extra_header_shit
+
+NO_CHROME = CONFIG.NO_CHROME
+if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
+	NO_CHROME = False
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \
@@ -189,10 +186,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.classes = classes or {}
 
 		# stores child windows that have been opened. Windows are saved is done
-		# in multiple places; should only use this (I guess). Only used by Qtake
-		# at this point
+		# in multiple places; should only use this (I guess).
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
-		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'sm_schedule_board':[]}
 
 		if load_entity:
 			# not in use (I think)
@@ -218,7 +215,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__version_string__.replace('_', ' '))
+		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
 		if CONFIG.look['colors']['MainWindow']:
 			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
@@ -359,9 +356,15 @@ class QshotWindow(qtwindow.MainWindow):
 		if self._shown:
 			# avoid multiple calls during startup
 			return
-		# stylesheet error
+		# stylesheet errora
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
+
+		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
+			from random import randint
+			self.move(self.pos().x() + randint(1, 200),
+			          self.pos().y() + randint(1, 100))
+			#delattr(self.config_global, 'OVERRIDE_offset_window')
 		self.showNormal()
 		self._shown = True # deprecate?
 
@@ -379,6 +382,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_window_shown():
 			page = self.current_page()
 			if hasattr(page, '_initial_load'):
+				# probably redundant; also called by EntityPage._after_page_selected()
 				page._initial_load()
 				self.setCursor(Qt.ArrowCursor)
 				page._initial_load_done = True
@@ -466,7 +470,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.current_page().GRID.CONTROLLER.clearSelection(True)
 
 
-		self._hotkeyActions = (
+		self._hotkeyActions = [
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 
@@ -507,8 +511,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl-R',     self.reload_page, 'Reload'),
 		    ('-','-','-'),
 
-		    ('Esc', clear_grid_selection, 'Deselect rows'),
-		    ('Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+		    ('Esc', lambda: hotkey_pressed('Escape'), 'xxx'),
+		    #('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+
+		    ('Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
+		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
@@ -516,7 +523,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
-		)
+		]
+		if CONFIG.TAB_NAVIGATION:
+			self._hotkeyActions.extend([
+			    ('Ctrl+Tab',       lambda: self.pages.cyclePages(1),'Cycle pages'),
+			    ('Ctrl+Shift+Tab', lambda: self.pages.cyclePages(-1),'Cycle pages')])
 
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:
@@ -649,6 +660,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
+		qshot._update_session_info('result', 'started')
 
 
 	def closeEvent(self, event):
@@ -659,9 +671,11 @@ class QshotWindow(qtwindow.MainWindow):
 			self.hide()
 		else:
 			event.accept()
+			qshot._update_session_info('result', 'closed')
+			sys.exit(0)
 
 
-	def toggleMaximize(self, *x):
+	def toggleMaximize(self, restorePosition=True):
 		"""Maximize window; taking Windows taskbar into account."""
 		# TODO: move to qt.window
 		desktop = QtGui.QApplication.desktop()
@@ -670,13 +684,20 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if self._unMaximisedSize:
 			siz = self._unMaximisedSize
-			self.move(siz[2], siz[3])
 			self.resize(siz[0], siz[1])
+			if restorePosition:
+				self.move(siz[2], siz[3])
 			self._unMaximisedSize = None
 		else:
 			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.move(geometry.x(), geometry.y())
 			self.resize(availableGeometry.width(), availableGeometry.height())
+			self.move(geometry.x(), geometry.y())
+
+
+	def setHalfBitch(self, corner):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.setHalfBitch(self, corner)
 
 
 	def settingsWrite(self):
@@ -794,6 +815,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self
 
 	def on_view_selection_changed_DATA(self, page, view, selected):
+		"""Called when Controller.signal_selectionChanged_DATA is emitted.
+		Calls ``self.statusbar_contents()`` to set the statusbar text.
+
+		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self.__debug('on_view_selection_changed()')
 		self.statusbar_contents.set_info('', page) #
 
@@ -873,7 +898,6 @@ class QshotWindow(qtwindow.MainWindow):
 			QtGui.QApplication.processEvents()
 
 		elif what in ('popupMessage', 'show_info_popup'):
-			print 'TISSEFANT'
 			self.show_info_popup(**args)
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
@@ -884,6 +908,14 @@ class QshotWindow(qtwindow.MainWindow):
 				page.sidebar._change_task_status2(steps_statuses)
 
 		elif what=='page_selected':
+			page = self.current_page()
+			projectname = ''
+			if page not in ('Project','Task','Note','People'):
+				projectname = self.project['name']
+			import qshot
+			self.setWindowTitle('Qshot %s - %s %ss' \
+			                    % (qshot.__version_string__.replace('_', ' '),
+			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
 
 	def _setup_database_error_callbacks(self):
@@ -1114,17 +1146,19 @@ class Config(DictMixin):
 		self.main_window['state'] = self._parent.saveState(1)
 
 		for k, v in self.items():
-			if k.startswith('_'):
-				continue
+			if k.startswith('_') or k.startswith('OVERRIDE'):
+				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
-			qsettings.setValue(k, v)
+			else:
+				qsettings.setValue(k, v)
 
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		return qsettings
 
 
 	def save_pages(self, qsettings):
@@ -1153,13 +1187,13 @@ class Config(DictMixin):
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
-			import qshot.gui.pages.sidebar as sb
+			import qshot.gui.pages.sidebar_seqlist as sb
 			entitylists = []
 			widgets = []
 			def recurse_children(widget):
 				if hasattr(widget, 'save_settings'):
 					widgets.append(widget)
-				if isinstance(widget, sb.EntityListWidget):
+				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
 				try:
 					for c in widget.children():
@@ -1170,7 +1204,7 @@ class Config(DictMixin):
 			return entitylists, widgets
 
 		# Remember EntityList selection hack @38k39x
-		# This is uded to save seqlists and similar in Sidebars.
+		# This is used to save seqlists and similar in Sidebars.
 		# Will be deprecated once we get rid of that ugly old Sidebar
 		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
@@ -1223,6 +1257,16 @@ class Config(DictMixin):
 		self._RESTORED_DEFAULTS = True
 
 
+##		def recurseWidgets(topWidget):
+##			try:
+##				for c in topWidget.children():
+##					try:
+##						if isinstance(c, QtGui.QWidget):
+##					recurseWidgets(c)
+##			except:
+##				pass
+##		recurseWidgets(self.widget)
+
 class NoteCountThread(QtCore.QThread):
 	got_count = QtCore.pyqtSignal(list, list)
 
@@ -1274,10 +1318,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
-		self._add_test_db_warning()
-
-		if MP3_PLAYER:
-			self.top_navBar_scrollAreaWidgetContents.layout().insertWidget(3, MP3_PLAYER)
+		if SHOW_DB_WARNING:
+			self._add_test_db_warning()
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
@@ -1444,7 +1486,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			QPushButton:hover{color:orange;}''')
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
-			# ask daddy to change page that depend on which user is selected
+			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
 				if self._parent.current_page().page_type in ('Note', 'Task'):
@@ -1454,61 +1496,119 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-		if self.no_chrome:
-			if SHOW_RELOADBUTT:
-				restartButtn = misc.setup_restart_button(__file__)
-				self.horizontalLayout_3.insertWidget(1, restartButtn)
-				if 'beta' not in __file__:
-					reloadButtn = misc.setup_reload_button(__file__)
-					self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
+		if CONFIG.SHOW_DUPE_BUTTON:
+			newButtn = misc.setup_new_qshot_button(self.parent())
+			self.horizontalLayout_3.insertWidget(1, newButtn)
+
+		if SHOW_RESTARTBUTT:
+			restartButtn = misc.setup_restart_button(__file__)
+			self.horizontalLayout_3.insertWidget(1, restartButtn)
+
+		helpButton = QtGui.QPushButton()
+		helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
+		helpButton.setFlat(True)
+		helpButton.resize(30, 16)
+		helpButton.setToolTip('Show Help')
+		helpButton.setStatusTip('Show Help')
+		self.horizontalLayout_3.insertWidget(1, helpButton)
+
+##		maxLeftButton = QtGui.QPushButton()
+##		helpButton.setToolTip('Maximize window on left side of monitor')
+##		helpButton.setStatusTip('Maximize window on left side of monitor')
+##		maxLeftButton.setFlat(True)
+##		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
+##		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
+##		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
+
+##		maxRightButton = QtGui.QPushButton()
+##		helpButton.setToolTip('Maximize window on right side of monitor')
+##		helpButton.setStatusTip('Maximize window on right side of monitor')
+##		maxRightButton.setFlat(True)
+##		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
+##		maxRightButton.setIcon(qicons2.gui.maximize_window_right.getQIcon())
+##		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
+##
+##		self.horizontalLayout_3.setSpacing(0)
+##		self.horizontalLayout_3.insertWidget(1, QtGui.QLabel(' '))
+##		self.horizontalLayout_3.insertWidget(1, maxRightButton)
+##		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
+		if SHOW_SAVEBUTT:
+			savButt = QtGui.QPushButton()
+			savButt.setFlat(True)
+			savButt.setIcon(qicons2.actions.save_grey.QIcon)
+			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
+			self.horizontalLayout_3.insertWidget(1, savButt)
+		if SHOW_RELOADBUTT:
+			reloadButtn = misc.setup_reload_button(__file__)
+			self.horizontalLayout_3.insertWidget(1, reloadButtn)
+
+		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
+
+		if self.no_chrome:
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
 			if qshot.qt.PYSIDE:
 				self.window_closeButton.clicked[bool].connect(self._parent.close)
-
-
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
 			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
-
-			helpButton = QtGui.QPushButton()
-			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
-			helpButton.setFlat(True)
-			helpButton.resize(30, 16)
-			if CONFIG.IS_DEV:
-				self.horizontalLayout_3.insertWidget(3, helpButton)
-			else:
-				self.horizontalLayout_3.insertWidget(1, helpButton)
-
-			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
-
+			#helpButton.setText('Help')
+			#helpButton.setStyleSheet('color:rgb(100,100,100)')
 		else:
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
 
+			self.horizontalLayout_3.insertWidget(7, self.login_button)
+			self.horizontalLayout_3.insertWidget(8, self.toolButton)
+
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
+
+		bugButton = QtGui.QPushButton()
+		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
+		bugButton.setFlat(True)
+		bugButton.resize(30, 36)
+		#bugButton.setText('Report Bug')
+		bugButton.setToolTip('Report Bug')
+		bugButton.setStatusTip('Report Bug')
+		bugButton.setStyleSheet('color:rgb(100,100,100)')
+		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
+		self.horizontalLayout_3.insertWidget(1, bugButton)
 
 
 	def _add_test_db_warning(self):
 		import database_config
 		warning = ' '
 
-		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+		path = __file__.replace('\\','/')
+		dev = ''
+		if 'qshot/qshot/' in path:
+			pass
+		elif 'qshot/qshot-dev/' in path:
+			pass
+		else:
+			dev = Path(qshot.rootdir).up(1).name.replace('qshot-','')
 
-		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()+' '+qshot.__version__
+		if dev:
+			warning = '%s %s' % (qshot.__version__, dev)
+		if database_config.mysql_test_database:
+			warning += '\nUsing test database'
+
+		if database_config.mysql_test_database:
 			if database_config.mysql_test_database:
-				warning += '\nUsing test database'
-		elif database_config.mysql_test_database:
-				warning += 'Using test database'
-		if warning:
-			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-			                                   'font-weight:bold; text-align:right')
+				self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+				                                   'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(warning)
+		elif dev:
+			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+			self.test_db_warning.setText(warning)
+
+		if dev or database_config.mysql_test_database:
+			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
+
 
 
 	def _add_projectMenu(self):
@@ -1586,7 +1686,12 @@ class Header(qshot_ui.Ui_MainWindow):
 				event.ignore()
 				return
 			if widget.moving:
-				parentWindow.move(event.globalPos()-widget.offset)
+				#print event.pos(), QtGui.QCursor.pos()
+				#offset = [QtCore.QPoint(0,0),widget.offset][self.no_chrome]
+				offset = widget.offset
+				if not self.no_chrome:
+					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
+				parentWindow.move(event.globalPos()-offset)
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
@@ -1891,7 +1996,8 @@ class StatusBarContents(object):
 """
 
 _INSTANCE = None
-def main(*args):
+def main(*args, **kwargs):
+	qshot._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
@@ -1913,8 +2019,9 @@ def main(*args):
 		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
-		                         clear_settings='clear_settings' in args)
-		return gui
+		                         clear_settings='clear_settings' in args,
+		                         **kwargs)
+	return gui
 
 
 def _run_with_rollbar():

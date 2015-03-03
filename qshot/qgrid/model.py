@@ -339,7 +339,11 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		cell = treeItem.getCell(index)
 		cellData = self.getItem(index).itemData[index.column()]
 
-		newValue = cell.validate(newValue)
+		valid, newValue, message = cell.validate(newValue)
+		if not valid:
+			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
+			                          message, QtGui.QMessageBox.Ok)
+			return
 
 		if cellData['value_edit'] == newValue:
 			return False
@@ -807,6 +811,7 @@ class TreeModel(TreeModelCore):
 		self._initial_sort_done = False
 		self._running_modelTest = False
 		self.GROUPING_2015 = GROUPING_2015
+		self.controller = controller
 
 		super(TreeModel, self).__init__(parent)
 
@@ -905,8 +910,8 @@ class TreeModel(TreeModelCore):
 			groupChildrenSorted = {}
 			childItems = sorted(self.rootItem.childItems, key=lambda x:x.groupSortValue)
 			self.rootItem.childItems = childItems
-			for x in self.rootItem.childItems:
-				print x.groupSortValue, x.itemData[0]['value']
+##			for x in self.rootItem.childItems:
+##				print x.groupSortValue, x.itemData[0]['value']
 
 
 

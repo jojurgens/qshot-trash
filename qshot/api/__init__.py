@@ -48,14 +48,3 @@ def _equals_or_in(entity_type, key, value, joinedload, extract):
 	if extract:
 		return [r.extract() for r in records]
 	return records
-
-
-##def find_tasks(**kwargs):
-##	import qshot.api.task
-##	return qshot.api.task.find(**kwargs)
-##
-##
-##def find(entity_type, **kwargs):
-##	if entity_type=='Task':
-##		return find_tasks(**kwargs)
-

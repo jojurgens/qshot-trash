@@ -4,6 +4,7 @@ import os, sys, socket
 # MySQL
 mysql_db = 'qshot'
 mysql_test_database = False
+TEST_DB = False
 
 if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
@@ -20,8 +21,10 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_port = 3307
 	mysql_test_database = False
 	print 'QVISTEN USER'
-elif os.getenv('USER', os.getenv('USERNAME'))=='josasasa' \
-     and socket.gethostname().lower()=='stasjon70':
+elif os.getenv('USER', os.getenv('USERNAME'))=='jo' \
+     and socket.gethostname().lower()=='stasjon70'\
+	 and 'stable' not in __file__\
+     and TEST_DB:
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'
 	mysql_password = 'a'
@@ -48,3 +51,11 @@ def force_qvisten():
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 	             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+
+"""
+des 22 - 20 000
+jan 5  - 10 000
+jan 9  -  5 000
+jan 22 - 20 000
+"""
+

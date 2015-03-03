@@ -60,7 +60,7 @@ def refresh_takes_in_progress(in_progress=True):
 	for i, s in enumerate(shots.records):
 		if s.seqname=='q200.0':
 			continue
-		print 'Shot %i of %i' % (i+1, len(shots.records))
+		print 'Shot %i of %i: %s' % (i+1, len(shots.records), s.code)
 		takes = sorted([t for t in s.takes], key=lambda x: x.code)
 		for t in takes:
 			if t.status in ('Planned','planned',None,''):
@@ -72,7 +72,7 @@ def refresh_takes_in_progress(in_progress=True):
                   database_records={'project': s.project,
                                     'shot': s,
                                     'take': t},
-                  refresh_thumbnail=False,
+                  refresh_thumbnail=None,
                   thumbnail_subprocess=False,
                   housekeeping=True)
 			try:

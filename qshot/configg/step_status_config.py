@@ -1,3 +1,48 @@
+"""
+fps:
+    default:  24
+page:
+    default:  Shot
+playable_steps:  ['animatic', 'animatic1', 'animatic2', 'animatic3', 'layout', 'block', 'anim', 'sim', 'light', 'render', 'cleanup', 'denoise', 'fx', 'vfx', 'comp', 'shoot', 'clean', 'slap']
+playable_steps_2:
+    knutsen:  ('layout', 'block', 'anim', 'sim', 'render', 'comp')
+status:
+    default:
+        Asset:  ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
+        Movie:  ['missing', 'new', 'in_edit', 'omt']
+        Take:  ['rdy', 'ip', 'rej', 'apr', 'Shoot Done', 'Denoised', 'omt', 'hld']
+        Version:  ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'purge', 'purged']
+    solan2:
+        Shot:  ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed', 'Converted', 'Argentina', 'Cleaned', 'Comp', 'fin', 'omt', 'hld']
+tasks:
+    knutsen:
+        status:
+            Task:
+                anim:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
+                comp:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
+                default:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
+        steps:
+            Asset:  ('design', 'model', 'proxy', 'texture', 'shading', 'shapes', 'rig', 'sim', 'setdress')
+            Sequence:  ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+            Shot:  ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'vfx', 'comp')
+    solan2:
+        status:
+            Shot:  ['rdy', 'Shooting', 'Shoot Done', 'Converted', 'Argentina', 'Cleaned', 'Comp', 'fin', 'omt', 'hld']
+            Task:
+                breakdown:  ['rdy', 'ip', 'apr', 'rej', 'fin', 'omt', 'hld']
+                comp:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
+                convert:  ['urg', 'ip', 'rej', 'fin', 'omt', 'hld']
+                default:  ['wtg', 'rdy', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'hld', 'omt']
+                editorial:  ['audio_error', 'audio_skip', 'audio_fx', 'edit_error', 'conform_error', 'conform_error_fixed', 'retime', 'merge', 'tv_crowd']
+                shoot:  ['wtg', 'rdy', 'ip', 'apr', 'fin', 'omt', 'hld']
+                xsheet:  ['urg', 'rdy', 'rev', 'rej', 'fin', 'omt', 'hld']
+        steps:
+            Asset:  ('design', 'func_rig', 'maipo/aukrust', 'turnaround', 'action_pose', 'model', 'block_out', 'sendoff', 'pedri', 'john_wright', 'semafor')
+            Sequence:  ('shoot', 'cleanup', 'vfx', 'comp')
+            Shot:  ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp')
+
+"""
+
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 
@@ -5,23 +50,33 @@ CLEAN = 'cleanup'
 VFX = 'vfx'
 
 # ------------------------------------------------------------------------------
-_status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
+_STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _solan_task_statuses_2 = {'clean':   _status_defaults[:],
-                               'xsheet':    ['urg','rdy','rev','rej','fin','omt','hld'],
-                               'editorial': ['audio_error','audio_skip','audio_fx','edit_error','conform_error','conform_error_fixed','retime','merge','tv_crowd'],
-                               'shoot':     ['wtg','rdy','ip','apr','fin','omt','hld'],
-                               'convert':   ['urg','ip','rej','fin','omt','hld'],
-                               'breakdown': ['rdy','ip','apr','rej','fin','omt','hld']}
-_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
+_t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
+                            comp  =   _STATUS_DEFAULT[:],
+                            xsheet  =   ['urg','rdy','rev','rej','fin','omt','hld'],
+                            editorial = ['audio_error','audio_skip','audio_fx','edit_error','conform_error','conform_error_fixed','retime','merge','tv_crowd'],
+                            shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
+                            convert =   ['urg','ip','rej','fin','omt','hld'],
+                            breakdown = ['rdy','ip','apr','rej','fin','omt','hld'])
+#_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
+_TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
+                         anim = _STATUS_DEFAULT[:],
+                         comp = _STATUS_DEFAULT[:])
+#comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
+#       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
+_TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
+_TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
+_TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
+_TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
 
 # pelle slap/prw status
-_t = _pelle2_task_statuses_2 = {'render': _status_defaults[:],
-                                'comp': _status_defaults[:]}
+_t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
+                                'comp': _STATUS_DEFAULT[:]}
 
-_t['comp'].insert(_t['comp'].index('ip'), 'slap')
+#_t['comp'].insert(_t['comp'].index('ip'), 'slap')
 _t['render'].insert(_t['render'].index('ip'), 'prw')
 _t['render'].insert(_t['render'].index('ip'), 'prw_apr')
 
@@ -52,9 +107,10 @@ CONFIG = _(
          default = _(
              Take = ['rdy', 'ip', 'rej', 'apr',
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'Purge', 'Purged'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'purge', 'purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready'],
-             Movie = ['missing', 'new', 'in_edit', 'omt']
+             Movie = ['missing', 'new', 'in_edit', 'omt'],
+             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt']
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -66,7 +122,7 @@ CONFIG = _(
     # TASKS
     tasks = _(
         all = _(
-            status = _status_defaults,
+            status = _STATUS_DEFAULT,
             # The following is used to set the weight on each step, so that
             # they're sorted chronologically:
             steps = _(
@@ -90,7 +146,7 @@ CONFIG = _(
         ),
         # DEFAULT TASKS
         default = _(
-            status = _status_defaults,
+            status = _STATUS_DEFAULT,
             steps = _(
                 Asset    = ('design', 'model', 'shading', 'rig'),
                 Shot     = ('anim', 'light', 'render', 'comp')
@@ -106,7 +162,7 @@ CONFIG = _(
         solan = _(
             steps = _(
                 Shot = ('anim', 'light', 'denoise', 'cleanup', 'comp')),
-            status = _solan_task_statuses_2
+            status = _TASK_STATUS_SOLAN
         ),
 
         solan2 = _(
@@ -123,9 +179,19 @@ CONFIG = _(
                 Shot = ['rdy', 'Shooting', 'Shoot Done',
                         'Converted', 'Argentina', 'Cleaned', 'Comp',
                         'fin', 'omt', 'hld'],
-                Task = _solan_task_statuses_2
+                Task = _TASK_STATUS_SOLAN
             ),
         ),
+
+        knutsen = _(
+            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+                               'shapes', 'rig', 'sim', 'setdress'),
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
+                               'render', 'vfx', 'comp'),
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+                      ),
+            status = _(Task = _TASK_STATUS_KNUTSEN)
+            ),
 
         aukrust_maaneferd = _(
             steps = _(
@@ -133,22 +199,22 @@ CONFIG = _(
                 Asset = ('design', 'proxy', 'model', 'rig',
                          'texture', 'shading', 'mattepaint')
                 ),
-            status = _solan_task_statuses_2
+            status = _TASK_STATUS_SOLAN
         ),
 
 ##        solan2_animatic2 = _(
 ##            steps = _(Shot = ('anim',)),
-##            status = _solan_task_statuses_2
+##            status = _TASK_STATUS_SOLAN
 ##        ),
 ##
 ##        solan2_animatic3 = _(
 ##            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
-##            status = _solan_task_statuses_2
+##            status = _TASK_STATUS_SOLAN
 ##        ),
 
         solan2_animatic35 = _(
             steps = _(Shot = ('shoot',)),
-            status = _solan_task_statuses_2
+            status = _TASK_STATUS_SOLAN
         ),
 
         hakkebakke_pilot = _(
@@ -173,15 +239,6 @@ CONFIG = _(
             steps = _(Asset = ('design', 'model', 'texture', 'shading', 'shapes', 'rig'),
                       Shot  = ('layout','block','anim','light','render','comp'))),
 
-        knutsen = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
-                               'render', 'vfx', 'comp'),
-                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
-                      )
-            ),
-
         kongsberg_uae = _(
             steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
                       Shot  = ('block', 'anim', 'light', 'render', 'vfx', 'comp'))
@@ -194,52 +251,56 @@ CONFIG = _(
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',]
 for prj in NO_TASKS:
-	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
-del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
+	CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
+del(NO_TASKS, prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------
 
 STATUS_CODES_NAMES = [
-		('wtg',  'Not Ready'),
-		('rdy',  'Ready'),
-		('dlvr', 'Delivered'),
-		('slap', 'Slap', {'steps': ['comp']}),
-		('prw',  'Preview'),
-		('prw_apr', 'Preview Approved'),
-		('ip',   'In Progress'),
-		('hld',  'On Hold'),
-	    ('view',  'View'),
-	    ('rev',  'To Approval'),
-		('apr',  'Approved'),
-		('rej',  'Rejected'),
-		('cmpt', 'Complete'),
-		('tchk', 'TechCheck'),
-		('tfix', 'TechFix'),
-		('cmpt', 'Complete'),
-		('fin',  'Final'),
-		('omt',  'Omit'),
-		('Omit',  'Omit'), # error, just not risking anything
-		('ign',  'Ignore'),
-		('vwd',  'Viewed'),
-        ('urg',  'Urgent'),
-        ('shoot_done', 'Shoot Done'),
-        ('resized', 'Resized'),
-        ('denoised', 'Denoised'),
-        ('audio_error','Audio Error'),
-        ('audio_skip','Audio Skip'),
-        ('audio_fx','Sound Effects'),
-        ('edit_error','Edit Error'),
-        ('conform_error','Conform Error'),
-        ('conform_error_fixed','Conform Error Fixed'),
-        ('merge', 'Merge Shots'),
-        ('retime','Retime'),
-        ('tv_crowd','Tv/Crowd'),
-        ('missing','Missing'),
-        ('new','New'),
-        ('in_edit','In Edit'),
-        ('wish','Wishlist')
-	]
+    ('wtg',  'Not Ready'),
+    ('rdy',  'Ready'),
+    ('dlvr', 'Delivered'),
+    ('slap', 'Slap', {'steps': ['comp']}),
+    ('prw',  'Preview'),
+    ('prw_apr', 'Preview Approved'),
+    ('ip',   'In Progress'),
+    ('hld',  'Stopped'),
+    ('view',  'View'),
+    ('rev',  'To Approval'),
+    ('apr',  'Approved'),
+    ('rej',  'Rejected'),
+    ('cmpt', 'Complete'),
+    ('tchk', 'TechCheck'),
+    ('tfix', 'TechFix'),
+    ('cmpt', 'Complete'),
+    ('fin',  'Final'),
+    ('omt',  'Omit'),
+    ('Omit',  'Omit'), # error, just not risking anything
+    ('ign',  'Ignore'),
+    ('vwd',  'Viewed'),
+    ('urg',  'Urgent'),
+    ('shoot_done', 'Shoot Done'),
+    ('resized', 'Resized'),
+    ('denoised', 'Denoised'),
+    ('audio_error','Audio Error'),
+    ('audio_skip','Audio Skip'),
+    ('audio_fx','Sound Effects'),
+    ('edit_error','Edit Error'),
+    ('conform_error','Conform Error'),
+    ('conform_error_fixed','Conform Error Fixed'),
+    ('merge', 'Merge Shots'),
+    ('retime','Retime'),
+    ('tv_crowd','Tv/Crowd'),
+    ('missing','Missing'),
+    ('new','New'),
+    ('in_edit','In Edit'),
+    ('wish','Wishlist'),
+    ('paused','Paused'),
 
+	('purge','Purge'),
+	('purged','Purged')
+]
+#23796 OMT OMIT
 #-------------------------------------------------------------------------------
 
 def get_step_icon(step): # deprecate this
@@ -299,3 +360,16 @@ def get_step_icon(step): # deprecate this
 		return icons
 	return icons.get(step, qicons2.shotgun.Task)
 
+
+if __name__=='__main__':
+	def print_config(data, level=0):
+		tabs = '    ' * level
+		if not data:
+			return
+		if not isinstance(data, (dict, sdict)):
+			print data,
+		else:
+			for k, v in data.items():
+				print "\n%s%s: " % (tabs,k),
+				print_config(v, level+1)
+	print_config(CONFIG)

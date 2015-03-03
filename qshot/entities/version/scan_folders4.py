@@ -85,16 +85,20 @@ def extract_layer_name(versiondir):
 		layer = 'cloud'
 	elif 'rain'in versiondir.lower():
 		layer = 'rain'
+	elif 'splash'in versiondir.lower():
+		layer = 'splash'
 ##	elif 'fx'in versiondir.lower():
 ##		layer = 'fx'
 ##	elif 'fix'in versiondir.lower():
 ##		layer = 'fix'
+	elif 'main-bg'in versiondir.lower():
+		layer = 'bg'
 	elif 'volum'in versiondir.lower():
 		layer = 'volume'
 	elif 'smoke'in versiondir.lower():
 		layer = 'smoke'
 	elif 'preview' in versiondir.lower():
-		layer = 'preview'
+		layer = 'test'
 	elif 'test' in versiondir.lower():
 		layer = 'test'
 	elif 'part' in versiondir.lower():
@@ -111,7 +115,7 @@ def extract_layer_name(versiondir):
 		layer = versiondir
 
 	# only used once or twice:
-	for x,y in (('Vol','volume'),('main_v011','main'),('final','main'),
+	for x,y in (('Vol','volume'),('old','test'),('main_v011','main'),('final','main'),
 	            ('lightElement','custom_lightElement'),('amandaPass','fix_amandaPass'),
 	            ('tankPass','fix_tankPass'), ('v002-main','main')):
 		if versiondir.endswith(x):
@@ -247,7 +251,7 @@ class SearchShotFolder(object):
 	def find_versions_on_disk(self,
 	                          cut_in = None,
 	                          cut_out = None,
-	                          minimum_length = 6, # project config
+	                          minimum_length = 1, # project config
 	                          get_dates=True,
 	                          get_size=True,
 	                          prnt=True):
@@ -266,16 +270,16 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                             render_subdirs,
-                             metadata=None,
-                             cut_in = None,
-                             cut_out = None,
-                             minimum_length = 6, # project config
-                             get_dates=True,
-                             get_size=True,
-                             prnt=True,
-                             exclude_filetypes=None,
-                             **swallow):
+                            render_subdirs,
+                            metadata=None,
+                            cut_in = None,
+                            cut_out = None,
+                            minimum_length = 1, # project config
+                            get_dates=True,
+                            get_size=True,
+                            prnt=True,
+                            exclude_filetypes=None,
+                            **swallow):
 
 	if not render_subdirs:
 		return []
@@ -503,16 +507,22 @@ def save_versions(projectdir,
 
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())
-
-		#if (args['name, code, layer) == (None, None, None):
-		name, code,layer = args['name'],args['code'],args['layer']
-		if (name,code,layer) == (None, None, None):
-			name, code, layer = CODE(v.metadata['projectname'], step,
-			                         v.metadata['shotname'], v.path_base)
 		step = step or v.step
 
 		if db_version is None:
-			db_version = Version(code = code)
+			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
+			name, code,layer = args['name'],args['code'],args['layer']
+			if (name,code,layer) == (None, None, None):
+				name, code, layer = CODE(v.metadata['projectname'], step,
+					                     v.metadata['shotname'], v.path_base)
+			db_version = Version(code = code,
+			                     name = name,
+			                     layer = layer,
+			                     step = step,
+			                     project = project,
+			                     sequence = sequence,
+			                     shot = shot,
+			                     take = take)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
 			if commit:
@@ -521,11 +531,7 @@ def save_versions(projectdir,
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
-		version_args = dict(code = code,
-		                    name = name,
-		                    layer = layer,
-		                    age_difference= v.dates['age_difference'].seconds,
-		                    days         = len(v.dates['days']),
+		version_args = dict(days         = len(v.dates['days']),
 		                    source_out   = v.end, # clean up!
 		                    equal_length = v.equal_length,
 		                    _errors      = v.errors,
@@ -536,23 +542,20 @@ def save_versions(projectdir,
 		                    path_base    = v.path_base,
 		                    source_in    = v.start,
 		                    size         = v.size,
-		                    step         = step,
-		                    #type        = v.type
-		                    project      = project,
-		                    sequence     = sequence,
-		                    shot         = shot,
-		                    take         = take)
+		                    age_difference = v.dates['age_difference'].seconds)
+
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
-		if 'sequence_id' in version_args and not version_args['sequence']:
-			del(version_args['sequence']) # haha, a bug
+		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
+			# old bugfix - what the hell is this for
+			del(version_args['sequence'])
 
-		if v.dates['newest']:
+		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
 				db_version.newest = v.dates['newest']
-				print str(v.dates['newest']).split('.')[0] , str(db_version.newest)
+				#print str(v.dates['newest']).split('.')[0] , str(db_version.newest)
 
-		if v.dates['oldest']:
+		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
 			if str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
 				db_version.oldest = v.dates['oldest']
 				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
@@ -613,7 +616,8 @@ def set_master(versions, step, take=None, commit=False):
 		del(real_versions)
 
 
-		if all([v.status in ('purge','purged','omt') for v in main_versions]):
+		if main_versions \
+		   and all([v.status in ('purge','purged','omt') for v in main_versions]):
 			# all versions are purge/omit
 			if all([v.master in (False, None) for v in main_versions]):
 				# master NOT set on any existing versions; set it on last one

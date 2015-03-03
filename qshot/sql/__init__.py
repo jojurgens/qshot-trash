@@ -9,7 +9,7 @@ elif 'nuke' in sys.executable.lower():
 	sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten')
 else:
 	import qshot
-	if not any(['external/sqlalchemy' in x.replace('\\','/') for x in sys.path]):
+	if 'external/sqlalchemy' not in sys.path[0]:
 		if os.name=='nt':
 			sys.path.insert(0, (qshot.shitdir+'/external/sqlalchemy').replace('/','\\'))
 		else:

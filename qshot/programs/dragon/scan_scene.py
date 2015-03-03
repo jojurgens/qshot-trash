@@ -80,7 +80,7 @@ def scan_takedir(takedata,
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
 
-	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
+##	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
@@ -129,7 +129,7 @@ def scan_takedir(takedata,
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
 
-##	if housekeeping:
+##	if housekeeping: # q104.0_s003.5
 ##		return
 
 	# Real length of take, ie number of jpg frames.
@@ -141,32 +141,33 @@ def scan_takedir(takedata,
 	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
-		if 'qshot-dev' in __file__:
-			take_commands.set_take_status(TAKE, status, shot=shot)
-		else:
-			try:
+		if status != TAKE.status:
+			if 'qshot-dev' in __file__:
 				take_commands.set_take_status(TAKE, status, shot=shot)
-			except:
-				DATA['status'] = status
-		try:
-			# set shoot week if shooting has started for real
-			if shot.shoot_week in (0,666,None)\
-			   and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned'):
-				import qshot.programs.dragon.schedule_weeks as weeks
-				shot.shoot_week = weeks.CURRENT_WEEK
-		except:
-			pass
+			else:
+				try:
+					take_commands.set_take_status(TAKE, status, shot=shot)
+				except:
+					DATA['status'] = status
+	try:
+		# set shoot week if shooting has started for real
+		if shot.shoot_week in (0,666,None)\
+	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
+			import qshot.programs.dragon.schedule_weeks as weeks
+			shot.shoot_week = weeks.CURRENT_WEEK
+	except:
+		pass
 
-	_log_dict(2, DATA, vrb)
+##	_log_dict(2, DATA, vrb)
 
 	# Update take record
 	api_take.update(TAKE, commit=False, **DATA)
 
 	# commit to database
-	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
+##	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
 	TAKE.commit()
-	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
-	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
+##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
+##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
 	if len(files_fullres):
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
@@ -174,6 +175,8 @@ def scan_takedir(takedata,
 		TAKE.commit()
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
+		if any([getattr(v, '__NEW__', False) for v in db_versions]):
+			print 'NEW VERSIONS', db_versions
 		if db_versions:
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
@@ -406,7 +409,8 @@ def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
 	                              exposure_dir,
 	                              'cleanup', vrb, st)
 
-	if db_versions:
+	if not db_versions:
+		return TAKE
 		"""
 		(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True,
@@ -416,7 +420,7 @@ def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
 		TAKE.status = 'Cleanup'
 		TAKE.commit()
 
-
+	refresh_thumbnail = False
 	if refresh_thumbnail or not db_versions[0]._thumbnail:
 		_create_thumbnail(project, TAKE, db_versions,
 			              refresh_thumbnail = True,

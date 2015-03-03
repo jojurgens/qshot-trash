@@ -746,12 +746,28 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
-		if rowdata.get('entity_type')=='Version':
+		projectname = rowdata.get('projectname')
+		entity_type = rowdata.get('entity_type')
+
+		if entity_type=='Version':
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
-		elif rowdata.get('entity_type')=='Assetfile' \
+			addWidth=100
+		elif entity_type=='Assetfile' \
 		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
 			addWidth = self.ADD_WIDTH_FUCKER
+		elif entity_type == 'Sequence' \
+			 and projectname in ('knutsen','solan2')\
+		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
+			minimumHeight = {'knutsen':170, 'solan2':115}
+			if self.totalHeight < minimumHeight[projectname]:
+				addHeight = minimumHeight[projectname] - self.totalHeight
+		elif entity_type == 'Shot' \
+			 and projectname in ('knutsen','solan2')\
+		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
+			minimumHeight = {'knutsen':190, 'solan2':142}
+			if self.totalHeight < minimumHeight[projectname]:
+				addHeight = minimumHeight[projectname] - self.totalHeight
 
 		if self.FISKEFEST:
 			width = self.totalWidth + self.delegateConfig['cardWidth'] + self.ADD_WIDTH_FUCKER
@@ -760,7 +776,8 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		if self.imageWidth < 80:
 			#FIXME self.gridXConfig['showColumnBorders'] = False
-			return QtCore.QSize(self.totalWidth-4, self.totalHeight - 24 + addHeight)
+			return QtCore.QSize(self.totalWidth-4 + addWidth,
+			                    self.totalHeight - 24 + addHeight)
 
 		try:
 			if  'ExportMovieWindow' in self.parent().topLevelWidget()\
@@ -769,7 +786,8 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		except:
 			pass
 
-		return QtCore.QSize(self.totalWidth, self.totalHeight + addHeight)
+		return QtCore.QSize(self.totalWidth + addWidth,
+		                    self.totalHeight + addHeight)
 
 
 
@@ -956,7 +974,6 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-
 class CompleterDelegate(BaseDelegate):
 	def __init__(self, parent,
 	             allow_custom = True,
@@ -1014,6 +1031,103 @@ class CompleterDelegate(BaseDelegate):
 	def onUnknownEntered(self, text):
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(self.parent(),
+			                           'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
+			                           QtGui.QMessageBox.Ok)
+			return
+
+		message = ("No previous entry for %s '%s' exists. Do you want to add it?" \
+		           % (self.whatsThisThing,text))
+		reply = QtGui.QMessageBox.question(self.parent(),
+		                                   'Unknown Value', message,
+		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                   QtGui.QMessageBox.No)
+
+		self.parent().DELEGATE_WITH_EDITOR = None
+		message = "Added new %s: '%s" % (self.whatsThisThing, text)
+		if CONFIG.IS_DEV:
+			message += ' (CompleterDelegate.onUnknownEntered)'
+		show_message(self.parent(), message)
+		if reply==QtGui.QMessageBox.Yes:
+			self.commitData
+			self.closeEditor
+			self.setModelData(text)
+
+			if self.after_delegate_setvalue is not None:
+				# this will just delete subtype from cached queries, so that
+				# we'll fetch it again next time
+				# should we pass the modelIndex? It ain't persistent
+				self.after_delegate_setvalue(text)
+			# todo: post commit action?
+
+	def setModelData(self, value):
+		self.model.setData(self.index, value, QtCore.Qt.EditRole)
+
+
+
+
+class ComboDelegate(BaseDelegate):
+	def __init__(self, parent,
+	             allow_custom = True,
+	             listGetter = None,
+	             listWidth = None, # not used?
+	             after_delegate_setvalue = None,
+	             whatsThisThing='', **kwargs):
+		super(ComboDelegate, self).__init__(parent, **kwargs)
+		self.listGetter = listGetter
+		self.after_delegate_setvalue = after_delegate_setvalue
+		self.allow_custom = allow_custom
+		self.whatsThisThing = whatsThisThing
+
+	def createEditor(self, parent, option, index):
+		import qshot.qt.widgets.completer as cmpl
+##		self.model = self.parent().model()
+		self.index = index
+
+##		import qshot.qt.qthelpers as qth
+		combo = self.widget = FuckDolly(parent)
+
+		entries = [x for x in self.listGetter(parent, option, index) if x!='']
+		value = index.internalPointer().itemData[index.column()]['value']
+		if value != '' and value not in entries:
+			entries.insert(0, value)
+		entries.insert(0, '')
+##		print entries
+
+		for it in self.listGetter(parent, option, index):
+			combo.addItem(it)
+		if value != '':
+			combo.lineEdit().setText(value)
+
+		coords = option.rect.getCoords()
+		combo.move(coords[0],coords[1])
+		combo.resize(option.rect.width(), option.rect.height())
+		combo.show()
+##		combo.showPopup()
+
+		combo.fuckYeah.connect(self.setModelData)
+##		def currentIndexChanged(i):
+##			print 'CURRENT INDEX', i, combo.lineEdit().text(), combo.currentText()
+##		combo.currentIndexChanged.connect(currentIndexChanged)
+
+		self._editorShowing = True
+
+		# Once the user clicks on a different cell, the view will know that
+		# it should close the current editor
+		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
+		return None
+
+
+##	def onItemSelected(self, text):
+##		self._editorShowing = False
+##		self.parent().DELEGATE_WITH_EDITOR = None
+##		show_message(self.parent(), 'onItemSelected: '+ text)
+##		self.commitData
+##		self.setModelData(text)
+
+
+	def onUnknownEntered(self, text):
+		if not self.allow_custom:
+			QtGui.QMessageBox.question(self.parent(),
 		                        'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
 		                        QtGui.QMessageBox.Ok)
 			return
@@ -1043,7 +1157,88 @@ class CompleterDelegate(BaseDelegate):
 			# todo: post commit action?
 
 	def setModelData(self, value):
-		self.model.setData(self.index, value, QtCore.Qt.EditRole)
+		print 'GO BITCH setModelData', value
+		self.parent().model().setData(self.index, value, QtCore.Qt.EditRole)
+
+
+
+
+class FuckDolly(QtGui.QComboBox):
+	fuckYeah = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(FuckDolly, self).__init__(parent)
+		self.setEditable(True)
+		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
+		self.currentIndexChanged.connect(lambda *x: self.close())
+		self.setStyleSheet("""
+	    QComboBox  {
+	        border: 1px solid transparent;
+	        border-radius: 3px;
+	        padding: 1px 1px 1px 1px;
+	        min-width: 50px;
+	        height: 20px;
+	    }
+	    QComboBox::drop-down  {
+	                subcontrol-origin: padding;
+	                subcontrol-position: top right;
+	                width: 15px;
+	                height:15px
+	            }
+
+	    """)
+
+	def close(self):
+		"""Can be closed by TreeView.clickEvent, or self.keyReleaseEvent"""
+		super(FuckDolly, self).close()
+		self.fuckYeah.emit(self.lineEdit().text())
+
+
+	def showEvent(self, event):
+		super(FuckDolly, self).showEvent(event)
+		self.setFocus(True)
+		self.lineEdit().selectAll()
+
+##	def closeEvent(self, event):
+##		self.deleteLater()
+##		super(FuckDolly, self).closeEvent(event)
+
+	def keyReleaseEvent(self, e):
+		"""Closes if the user hits escape"""
+		if e.key() == QtCore.Qt.Key_Escape:
+			self.close()
+			self.hide()
+		if e.key() == QtCore.Qt.Key_Tab:
+			print 'TAB', self.lineEdit().text()
+			self.close()
+		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
+			print 'ENTER', self.lineEdit().text()
+			self.close()
+
+	def event(self, event):
+		"""Make tab trigger returnPressed
+
+		Also emit signals for the up/down arrows, and escape.
+		"""
+
+		is_keypress = event.type() == QtCore.QEvent.KeyPress
+
+		if is_keypress and event.key() == QtCore.Qt.Key_Tab:
+			# Can't access tab key in keyPressedEvent
+			self.fuckYeah.emit(self.lineEdit().text())
+			return True
+
+		elif is_keypress and event.key() == QtCore.Qt.Key_Escape:
+			print 'ESCAPE'
+			self.hide()
+			return True
+
+		else:
+			return super(FuckDolly, self).event(event)
+
+
+
+
+
 
 
 def show_message(widget, text, timeout=2000):

@@ -13,7 +13,7 @@ class Separator(QtGui.QFrame):
 				dark = True
 
 		#if dark:
-		if 'dark' in qshot.configg.gui.SCHEME:
+		if (dark or 'dark' in qshot.configg.gui.SCHEME) and dark is not False:
 			self.setPalette(self.getPalette())
 
 		self.setFrameShape(QtGui.QFrame.HLine)

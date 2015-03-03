@@ -672,6 +672,10 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
 		str(source)
 	except Exception as err:
 		# TODO: DO ÆØÅ  HANDLING HERE!
+		if not isinstance(widget, QtGui.QWidget):
+			if hasattr(self, 'widget'):
+				widget = self.widget
+
 		if widget:
 			QtGui.QMessageBox.critical(widget, u'ÆØÅ',
 				    (u'The selected image or a parent folder contains silly characters,\n'

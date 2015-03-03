@@ -20,20 +20,18 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
 
+		    qgrid.StatusColumn(gridConfig = gridConfig),
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
 			('old_name',     ['Old Name','Sec per Day'][projectname=='knutsen'],
 		     'str',  True, {'visible': projectname=='solan2',
-		                     'private': projectname not in ('solan2','knutsen')}),
+		                    'private': projectname not in ('solan2','knutsen')}),
 
 		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
-		#    qgrid.StatusColumn(gridConfig = gridConfig,
-		#                       hidden = (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2'),
-		#                       private= (not CONFIG.NEW_STYLE_STATUSES or projectname!='solan2')),
 
 
 ##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
@@ -50,9 +48,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
-			('movie_date',     '',          'int',  False, {'wordwrap': True,
-		                                                    'hidden': 'solan2_animatic' not in projectname}),
-			('asset_count',    '',          'int',  False, {'hidden': True}),
+##			('movie_date',     '',          'int',  False, {'wordwrap': True,
+##		                                                    'hidden': 'solan2_animatic' not in projectname}),
+##			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),

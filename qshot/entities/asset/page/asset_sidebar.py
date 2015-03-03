@@ -72,20 +72,16 @@ class SideBar(sidebar.SideBar):
 ##		self.box_taskfilters.content.taskfilters_changed.connect(
 ##		    lambda: self._emit_signal(self.sidebar_filters_changed))
 
-		for box in self.boxes.values():
-##			self.boxes['asset_type'].changed.connect(
+##		for box in self.boxes.values():
+####			self.boxes['asset_type'].changed.connect(
+####			    lambda: self.sidebar_filters_changed.emit())
+##			self.boxes['asset_subtype'].signal_box_changed_2015.connect(
 ##			    lambda: self.sidebar_filters_changed.emit())
-			self.boxes['asset_subtype'].changed.connect(
-			    lambda: self.sidebar_filters_changed.emit())
-			self.boxes['taskfilters'].content.taskfilters_changed.connect(
-			    lambda: self.sidebar_filters_changed.emit())
+##			self.boxes['taskfilters'].signal_box_changed_2015.connect(
+##			    lambda: self.sidebar_filters_changed.emit())
 
-		def pung(*x):
-			selected_types = self.boxes['asset_type'].get_values()
-			self.boxes['asset_subtype'].load(selected_types)
-			self.sidebar_filters_changed.emit()
 
-		self.boxes['asset_type'].changed.connect(pung)
+##		self.boxes['asset_type'].changed.connect(pung)
 
 		self.f_with_thumbnails = QtGui.QCheckBox('Only Assets with Thumbnails')
 		self.f_with_paths = QtGui.QCheckBox('Only Assets with Path')
@@ -93,6 +89,22 @@ class SideBar(sidebar.SideBar):
 		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
 			layout.insertWidget(i+3, cb)
 			cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
+
+
+	def _setupBoxSignals(self):
+		super(SideBar, self)._setupBoxSignals()
+
+		def pung(*x):
+			selected_types = self.boxes['asset_type'].get_values()
+			self.boxes['asset_subtype'].load(selected_types)
+			self.sidebar_filters_changed.emit()
+		self.boxes['asset_type'].signal_box_changed_2015.connect(pung)
+
+##		for code, box in self.boxes.items():
+##			box.signal_box_changed_2015.connect(
+##					lambda *x: self._emit_filters_changed(*x))
+##			self.accordions[code].clear_selection.connect(
+##				    lambda b=box: b.clear_selection(False))
 
 
 
@@ -111,13 +123,16 @@ class SideBar(sidebar.SideBar):
 			self.load('_on_sidebar_filters_changed', filters)
 
 
-	def get_filters(self):
-		self.__critical('get database conditions from sidebar')
+	def get_filters(self, called_from='?'):
+		filters = self.get_standard_filters(called_from)
+		if filters.pop('custom_search_filter', None):
+			return filters
+
 		asset_type = self.boxes['asset_type'].get_values()
 		subtype = self.boxes['asset_subtype'].get_values()
-		linked_tasks = self.boxes['taskfilters'].content.get_filters()
+		linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
 
-		text_search = self.SEARCH_FIELD_UGLY_HACK.text()
+		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		conditions, linked = {}, {}
 		if asset_type or subtype:
@@ -130,13 +145,12 @@ class SideBar(sidebar.SideBar):
 		if linked_tasks:
 			linked = {'Task': linked_tasks}
 
-		filters = {}
 		if conditions:
 			filters['conditions'] = conditions
 		if linked:
 			filters['linked'] = linked
-		if text_search:
-			filters['text_search'] = text_search
+		#if text_search:
+		#	filters['text_search'] = text_search
 
 		filters.update({
 		    'with_thumbnail': self.f_with_thumbnails.isChecked(),
@@ -147,7 +161,7 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self.__debug('')
-		return self.get_filters() != {}
+		return self.get_filters('has_filters') != {}
 
 
 #class Box_FilterColumn(sidebar.Box):
@@ -210,7 +224,7 @@ class Box_FilterColumn(sidebar.Box):
 			self.all_shit.append((lay, cb, spacer, label))
 
 			cb.setText(entry['value'] or '')
-			cb.clicked[bool].connect(self.changed)
+			cb.clicked[bool].connect(lambda *x: self.onChanged(*x))
 
 			self.checkboxes[entry['value']] = cb
 
@@ -231,6 +245,9 @@ class Box_FilterColumn(sidebar.Box):
 			if checkbox.isChecked():
 				checked.append(key)
 		return checked
+
+	def has_filters(self):
+		return self.get_values() != []
 
 
 def demo(sidebar_class):

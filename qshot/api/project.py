@@ -17,8 +17,8 @@ class ProjectCache(object):
 	_active_projects2 = []
 	_active_projects_with_tasks = []
 	projects = {}
-	_columns = ('project.id', 'project.code', 'project.status',
-	            'project.name', 'project.project_type, project.technique')
+	_columns = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
+	            'Project.name', 'Project.project_type', 'Project.technique') # uc
 	_INCLUDE_BUNNY=("", "OR Project.code='big_buck_bunny'")[False]
 
 ##	def __init__(self):
@@ -131,7 +131,7 @@ class ProjectCache(object):
 				assert len(query)==1
 				cls.projects[query[0]['id']] = query[0]
 				return query[0]
-		raise('Failed to figure out project')
+		raise ArithmeticError('Failed to figure out project')
 
 	@classmethod
 	def clear(cls):

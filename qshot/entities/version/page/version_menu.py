@@ -27,6 +27,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            self.load_siblings,
 				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
+		self.makeAction("Purge Files",
+	                    self.purge,
+	                    icon = qicons2.actions.kill)
+		self.addSeparator()
 ##		self.makeAction('Rvio: Exr to jpg',
 ##		                lambda *x: self.rvio_command('exr_to_jpg'),
 ##		                icon = qicons2.apps.rv)
@@ -40,6 +44,37 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal_command.emit('jump_to', {'what': 'Shot',
 		                                     'shot_ids': shot_ids,
 		                                     'sequences': sequence_ids})
+
+	def purge(self, *x):
+		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
+		                            ('Are you absolutely sure about this?\n'
+		                             'The files will be REMOVED from the server!'),
+		                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                            QtGui.QMessageBox.No)
+		if reply==QtGui.QMessageBox.Yes:
+			versions = [s.sourcedata for s in self.selected]
+			commands = []
+			bat = Path('R:/purgatory/history/purge_versions.bat')
+			bat = bat.append_date(now=True)
+
+			for v in versions:
+				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
+				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
+				sourcedir = Path(source).parent
+				destdir = Path(dest).parent
+				print source
+				print dest
+
+##				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
+##				log = log.append_date().replace('--_','--').write('')
+##				log
+				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
+				                .format(**locals()))
+##				                '/E /LOG:"{log}"').format(**locals()))
+			print '\n'.join(commands)
+			bat.write('\n'.join(commands))
+			#import os
+			#os.system.startfile()
 
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]

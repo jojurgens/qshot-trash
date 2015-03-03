@@ -1,3 +1,4 @@
+
 import os, sys, time, socket
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
@@ -61,8 +62,8 @@ else:
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 50, y + h -15,  45, 15,
-		                     Qt.AlignRight | Qt.AlignTop, qshot.__version_string__)
+			painter.drawText(x + w - 70, y + h -15,  65, 15,
+		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			painter.end()
 
 		def hideEvent(self, event):
@@ -83,7 +84,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.3.6.jpg'
+		f = 'qshot_2.3.7.jpg'
 ##		if qshot.LOCATION == 'grini' \
 ##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
 ##			f = 'wagner.jpg'

@@ -48,13 +48,16 @@ if 1:
 		#	text.append('\nWhen:\n'+when)
 
 		env = qshot.get_environment()
-##		text.append('<br><hr><br>')
-##		text.append(env.split('\n')[0])
-##		text.append('<pre><br><hr><br><pre>')
-##		text.append('%s - %s' % (socket.gethostname(), str(dt.datetime.now()).split('.')[0]))
-		if self.qshot_instance and self.qshot_instance.config_global.error_log:
-			text.append(self.qshot_instance.config_global.error_log)
-			attachments.append(self.qshot_instance.config_global.error_log)
+		#text.append('<br><hr><br>')
+		#text.append('%s - %s' % (socket.gethostname(), str(dt.datetime.now()).split('.')[0]))
+		text.append('<br><hr><br>')
+		text.append(env['text'].replace('\n','<br>'))
+##		if self.qshot_instance and self.qshot_instance.config_global.error_log:
+##			log = Path(self.qshot_instance.config_global.error_log)
+##			text.append(log)
+##			error_log = Path().tempdir().mkfile(log.name)
+##			error_log.write(log.read())
+##			attachments.append(error_log)
 
 		screengrab_file = None
 		if self.qshot_instance:
@@ -64,13 +67,13 @@ if 1:
 			attachments.append(screengrab_file.str)
 
 		data.append(('<br><br>'
-		            '<b>Qshot:</b> %s<br>'
-		            '<b>User:</b> %s<br>'
-		            '<b>Hostname: </b>%s<br>'
-		            '<b>Date: </b>%s<br>') \
-				    % (env.split('\n')[0],
-		               os.getenv('USER',os.getenv('USERNAME')),
-		               socket.gethostname(),
+		             '<b>Qshot:</b> %s<br>'
+		             '<b>User:</b> %s<br>'
+		             '<b>Hostname: </b>%s<br>'
+		             '<b>Date: </b>%s<br>') \
+				    % (env['qshot_version_details'],
+		               env['username'],
+		               env['hostname'],
 		               str(dt.datetime.now()).split('.')[0]))
 
 		self.setCursor(QtCore.Qt.BusyCursor)
@@ -95,7 +98,7 @@ if 1:
 
 		#print note.id
 
-		data.append(qshot.get_environment())
+		data.append(env['text'])
 		data.append('-'*100)
 		data.append('\n'.join(sys.path))
 		data.append('-'*100)

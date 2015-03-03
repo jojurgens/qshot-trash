@@ -327,8 +327,11 @@ class ViewManager(object):
 	def getSelected(self):
 		return self.currentView.getSelected()
 
+	def getIndexes(self):
+		return self.currentView.getIndexes()
 
-	def __view_commands():pass
+	def getSelectedIndexes(self):
+		return self.currentView.getSelectedIndexes()
 
 	def setAcceptDrops(self, *x):
 		[v.setAcceptDrops(*x) for v in self.views()]

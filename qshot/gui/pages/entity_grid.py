@@ -109,7 +109,7 @@ class Grid(object):
 	         LOAD_ID = None,
 	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		print("#45454 %s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
@@ -129,6 +129,7 @@ class Grid(object):
 
 		if filters == self._current_filters and not force:
 			self.__debug('filters havent changed- abort load')
+			print ('filters havent changed- abort load')
 			return
 		else:
 			self._current_filters = filters
@@ -339,7 +340,7 @@ class Grid(object):
 	           limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear: Clear grid before reloading. Default ``False``.
-		:param list dict: Usually none, the we use current_filters.
+		:param list filters: Usually none, then we use ``self._current_filters``.
 		:param list force_load: Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
 		:param list include_ids: List of ids for shit that MUST be loaded. Useful if change excludes filters haha
 		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected

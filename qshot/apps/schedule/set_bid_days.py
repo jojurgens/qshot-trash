@@ -36,7 +36,7 @@ def set_bid_days(shots):
 
 	for s in shots:
 		if not s.sequence.old_name:
-			print 'Sequendce sec per day not set on',s.seqname
+			print 'Sequence sec per day not set on',s.seqname
 			return []
 		for t in s.tasks:
 			tasks.setdefault(t.step,[])
@@ -52,7 +52,7 @@ def set_bid_days(shots):
 		bid_days = round((sequence_seconds / sec_per_day), 1)
 
 		if t.bid_days != bid_days:
-			print t, bid_days, t.bid_days
+			print '%s - old: %s, new: %s' % (t.code, t.bid_days, bid_days)
 			changes.append((t.code, 'anim', t.id, t.bid_days, bid_days))
 			t.bid_days = bid_days
 
@@ -61,7 +61,7 @@ def set_bid_days(shots):
 ##			continue
 		bid_days = round(len(shots) * 1.2 / 7.5, 1)
 		if t.bid_days != bid_days:
-			print t, bid_days, t.bid_days
+			print '%s - old: %s, new: %s' % (t.code, t.bid_days, bid_days)
 			changes.append((t.code, 'comp', t.id, t.bid_days, bid_days))
 			t.bid_days = bid_days
 
@@ -73,13 +73,14 @@ def set_bid_days(shots):
 		#if bid_days < 1:
 		#	bid_days = 1.0
 		if t.bid_days != bid_days:
-			print t, bid_days, t.bid_days
-			changes.append((t.code, 'light', t.id, round(t.bid_days, 1), bid_days))
+			print '%s - old: %s, new: %s' % (t.code, t.bid_days, bid_days)
+			previous_bid_days = round(t.bid_days, 1) if t.bid_days else 0
+			changes.append((t.code, 'light', t.id, previous_bid_days, bid_days))
 			t.bid_days = bid_days
 
-	if changes:
-		print s.seqname+': 4.75 + (%s * 0.62) + (%s / 10.0) = %s ' % (len(shots), sequence_seconds, t.bid_days)
-	else:
+	#if changes:
+	#	print s.seqname+': 4.75 + (%s * 0.62) + (%s / 10.0) = %s ' % (len(shots), sequence_seconds, t.bid_days)
+	if not changes:
 		print 'No changes on', s.seqname
 	return changes
 	# LIGHT

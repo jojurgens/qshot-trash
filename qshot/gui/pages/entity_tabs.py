@@ -42,21 +42,57 @@ _LOGNAME = loggers.get_logname(__file__)
 
 
 
-
+SAVE_TEAROFF_POS = False
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
+	def __init__(self, parent, name, defaultSize=None, defaultPosition=None):
+		super(TornOffPanelWindow, self).__init__(parent)
+		self.DICT = self.__dict__
+		self._WIDGETNAMEX = name+'/TearOffWindow'
+		self._defaultSize = defaultSize
+		self._defaultPosition = defaultPosition
+
+	def showEvent(self, event):
+		if SAVE_TEAROFF_POS:
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			settings = qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+
+			size = settings.get('size', self._defaultSize)
+			pos  = settings.get('position', self._defaultPosition)
+		else:
+			size = self._defaultSize
+			pos  = self._defaultPosition
+
+
+		# todo: Assert that saved position won't be outosde visible desktop
+		self.move(pos)
+		self.resize(size)
+		super(TornOffPanelWindow, self).showEvent(event)
 
 	def closeEvent(self, event):
 		self.hide()
 		self.signal_closed.emit()
+		if SAVE_TEAROFF_POS:
+			self.saveSettings()
 		event.ignore()
 
+	if SAVE_TEAROFF_POS:
+		def saveSettings(self):
+				qsettings = QtCore.QSettings(*qshot.__id__)
+				#size, position =
+				values = {'size': self.size(),
+						  'position': self.mapToGlobal(self.pos())}
+				qsettings.setValue('widgets///'+self._WIDGETNAMEX, values)
+
+
+
 class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
+	"""Tabwidget that can be torn off to a new window. Has a tearoff button
+	in the upper right corner."""
 	signal_window_torn_off = QtCore.pyqtSignal()
 	signal_restore_panel = QtCore.pyqtSignal()
 
 	def __init__(self, parent, *args, **kwargs):
-		#self._default_parent = parent
 		self._window = None
 		self._is_torn_off = False
 		self._icon = qicons.gui.open_in_new_window.QPixmap
@@ -64,22 +100,18 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
 		self.setDocumentMode(False)
 		self.setMouseTracking(True)
-		#self.setContentsMargins(40,0,0,0)
 
 	def setEnabled(self, state):
 		super(TearOffableTabWidget, self).setEnabled(state)
 
-#   2.3 > 2.4 ------------------------------------------------------------------
 	def setDisabled(self, state):
-		#super(TearOffableTabWidget, self).setDisabled(state)
 		for code, widget in self.tabs.items():
 			if hasattr(widget, 'clear'):
 				widget.clear()
 			else:
 				print 'tab no clear:', code
-#   /---------------------------------------------------------------------------
 
-	def _clickAreaRect( self ):
+	def _clickAreaRect(self):
 		rect = self.rect()
 		if self.tabPosition() == QtGui.QTabWidget.East:
 			return QtCore.QRect(rect.width() - 45, rect.y(), 30, 50)
@@ -97,27 +129,21 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		super(TearOffableTabWidget, self).paintEvent(event)
 
 	def mouseReleaseEvent(self, event):
-		print 'mouseReleaseEvent', event.pos()
 		if self._paintTearoffButton and self._clickAreaRect().contains(event.pos()):
 			print 'mouseReleaseEvent', event.pos()
-			self.tearOff()#(event.pos())
+			self.tearOff()
 			event.accept()
 		else:
 			event.ignore()
 
-##	def mouseMoveEvent(self, event):
-##		print 'mouseMoveEvent', event.pos()
-##		super(TearOffableTabWidget, self).mouseMoveEvent(event)
-
 	def tearOff(self):
 		self._beingTornOff = True
 		if not self._window:
-			self._window = TornOffPanelWindow(self.parent())
+			self._window = TornOffPanelWindow(self.parent(),
+			                                  self._WIDGETNAMEX,
+			                                  self.size(),
+			                                  self.mapToGlobal(self.pos()))
 			self._window.signal_closed.connect(self.restore)
-		pos = self.mapToGlobal(self.pos())
-		self._window.move(pos)
-		self._window.resize(self.size())
-		#self._window.closeEvent = self.restore
 		self._is_torn_off = True
 		self._window.setCentralWidget(self)
 		self._window.show()
@@ -165,8 +191,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent)
 
-##		if look['colors']['EntityTabWidget']:
-##			self.setStyleSheet(look['colors']['EntityTabWidget'])
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
 
@@ -177,14 +201,15 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.current_sequence = ''
 		self.tabs = {}
 
-		# store the arguments to each call to self.load, so that we can auto load
-		# the correct content whenever user changes tab
+		# store the arguments to each call to self.load(), so that we can
+		# auto load the correct content whenever user changes tab
 		self._last_load_data = {}
 		self.currentChanged.connect(self._on_current_changed)
 
 		tm = time.time()
 		self.build_tabs(page_type)
-		print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
+		if CONFIG.debug['print_build_timing']:
+			print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
 
 		# preselect tabs
 		if page_type == 'Project':
@@ -202,6 +227,8 @@ class EntityTabWidget(TearOffableTabWidget):
 		except:
 			pass
 
+	def setGeometry(self, *x):
+		super(EntityTabWidget, self).setGeometry(*x)
 
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
                       u'pombar_2010_watermonster', u'solan', u'solan2',
@@ -220,7 +247,6 @@ class EntityTabWidget(TearOffableTabWidget):
 						"File Browser")
 			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
-			self
 
 		# Shot/Asset
 		if page_type == 'Shot':
@@ -320,8 +346,6 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
-
-
 		# Shot > Take/Shotcards
 		# add takes last, easy to confuse with versions
 		if page_type == 'Shot'\
@@ -336,6 +360,21 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.__debug(str(visibletab))
 		return visibletab
 
+##	def focusInEvent(self):
+##		tab = self.get_visible_tab()
+##		if hasattr(tab, 'content'):
+##			tab.content.setFocus()
+##		else:
+##			tab.setFocus()
+
+	def mainShitWidget(self):
+		tab = self.get_visible_tab()
+		if tab:
+			try:
+				return tab.mainShitWidget()
+			except:
+				print 'FOUND NO MAIN TAB'
+				return tab
 
 	def clear(self):
 		self.__debug('EntityTabWidget.clear() start')
@@ -345,6 +384,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def _on_current_changed(self, *x):
+		"""Load data after switching tabs."""
+		# TODO 2015-02-23: This isn't actually needed once initial load is done
+		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
 		if self._last_load_data:
 			self.load(**self._last_load_data)
 
@@ -583,6 +625,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 		self._built = False
+		#self.setFocusPolicy(Qt.StrongFocus)
 
 		try:
 			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
@@ -623,6 +666,16 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			is_subtab = True
 		)
 		self.build()
+
+
+##	def setFocus(self):
+##		self
+##
+##	def focusInEvent(self):
+##		if hasattr(self, 'content'):
+##			self.content.setFocus()
+##		else:
+##			self.setFocus()
 
 	def showEvent(self, event):
 		super(EntityTab, self).showEvent(event)
@@ -673,6 +726,17 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
 		self.content.GRID._current_filters = None
+
+	def mainShitWidget(self):
+		if hasattr(self, 'content'):
+			try:
+				x = self.content.GRID.view2()
+			except:
+				x = self.content
+			x.IS_SUBTAB_HACKBANG = True
+			return x
+		else:
+			return self
 
 
 # dont need this class
