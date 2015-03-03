@@ -1568,7 +1568,7 @@ class Header(qshot_ui.Ui_MainWindow):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
 		bugButton = QtGui.QPushButton()
-		bugButton.setIcon(qicons.icons.firebug_16.getQIcon())
+		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)
 		bugButton.resize(30, 36)
 		#bugButton.setText('Report Bug')

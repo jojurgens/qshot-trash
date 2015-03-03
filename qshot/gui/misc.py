@@ -589,7 +589,7 @@ class ConfigMenu(QtGui.QMenu):
 	                lambda x: self.resize_window(1680,1050))
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.owner), qicons.firebug.getQIcon())
+	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent
