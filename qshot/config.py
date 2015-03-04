@@ -151,6 +151,7 @@ debug = {
 
     'print_query_timing':  PRINT_TIMING,
     'print_load_time':     PRINT_TIMING,
+    'print_build_timing':  PRINT_TIMING, # deprecated in 2.4
 
     'reload_details_scratch': False,
     'reload_notes':        False,

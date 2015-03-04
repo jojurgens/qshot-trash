@@ -1,3 +1,5 @@
+"""The ProjectPaths module is used by Qshot, but it is partly out of date and
+will need a major redseign omnce Knutsen wraps."""
 import os, time
 import datetime as dt
 

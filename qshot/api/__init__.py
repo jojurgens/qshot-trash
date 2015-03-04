@@ -47,8 +47,4 @@ def _equals_or_in(entity_type, key, value, joinedload, extract):
 
 	if extract:
 		return [r.extract() for r in records]
-<<<<<<< HEAD
 	return records
-=======
-	return records
->>>>>>> 2_3_3
