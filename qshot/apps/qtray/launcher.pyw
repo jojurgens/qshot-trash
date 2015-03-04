@@ -334,6 +334,7 @@ class QLaunch(_base):
 			super(QLaunch, self).keyPressEvent(event)
 
 	def startfile(self, path):
+		path = path.replace('"','')
 		if not os.path.exists(path):
 			QtGui.QMessageBox.critical(self, 'Missing',
 			                              'Can\'t find '+path,
