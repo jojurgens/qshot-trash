@@ -1498,6 +1498,17 @@ _install_events()
 # ------------------------------------------------------------------------------
 
 
+P = Project
+U = User
+A = Asset
+# G = Assetfile / G = Tag, Y = Gallery
+Q = Sequence
+S = Shot
+N = Note
+K = Take
+T = Task
+V = Version
+
 
 def unicode_hell():
 	X = Project
