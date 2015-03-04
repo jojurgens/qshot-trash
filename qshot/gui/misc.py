@@ -377,7 +377,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+			sys.path.insert(1, r'C:\qvisten_pipeline\qshot\external\spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
 		settings = self.owner.config_global._saved_settings
