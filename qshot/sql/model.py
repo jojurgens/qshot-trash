@@ -1109,15 +1109,34 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return {}
 
 	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
-	@sq.orm.validates('asset')
-	def _validate_asset(self, key, value):
-		self.link_type = (None,'Asset')[value is not None]
+	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
+	def _set_linktype(self, key, value):
+		entity_type = key.split('_')[0].capitalize()
+		if not value and self.link_type==entity_type:
+			self.link_type = ''
+		elif value:
+			self.link_type = entity_type
 		return value
 
-	@sq.orm.validates('shot')
-	def _validate_shot(self, key, value):
-		self.link_type = (None,'Shot')[value is not None]
-		return value
+
+##	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
+##	@sq.orm.validates('asset','asset_id')
+##	def _validate_asset(self, key, value):
+##		self.link_type = ('','Asset')[value not in (None,'')]
+##		return value
+##
+##	@sq.orm.validates('shot','shot_id')
+##	def _validate_shot(self, key, value):
+##		self.link_type = ('','Shot')[value not in (None,'')]
+##		return value
+##
+##	@sq.orm.validates('sequence','sequence_id')
+##	def _validate_sequence(self, key, value):
+##		if not value and self.link_type=='Sequence':
+##			self.link_type = ''
+##		elif value:
+##			self.link_type = 'Sequence'
+##		return value
 
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
