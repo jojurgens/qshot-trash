@@ -62,6 +62,12 @@ def recurse_tree(startDir, excludes, opts):
 	# dir path/import path
 	packages = [
 	    ('qshot/api', 'qshot.api'),
+	    ('qshot/lib', 'qshot.lib'),
+	    ('qshot/lib/qpath', 'qpath'),
+	    ('qshot/programs/dragon', 'qshot.programs.dragon'),
+	    ('qshot/programs/maya', 'qshot.programs.maya'),
+	    ('qshot/programs/rv', 'qshot.programs.rv'),
+	    ('qshot/programs/subversion', 'qshot.programs.subversion'),
 	    ('qshot/sql', 'qshot.sql')]
 
 	for file_path, import_path in packages:
@@ -465,9 +471,6 @@ Note: By default this script will not overwrite already created files.""")
 				print '%s is not a valid output destination directory.' % opts.destdir
 		else:
 			print '%s is not a valid directory.' % args
-
-
-INCLUDE = ['api','lib/qpath','lib']
 
 
 if __name__ == '__main__':

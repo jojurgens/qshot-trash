@@ -58,11 +58,12 @@ def build(**kwargs):
 	  * with -a, write all files.
 	  * with filenames, write these."""
 	tm = time.time()
-	try:
-		import _build_model_doc
-		_build_model_doc.build()
-	except:
-		print 'Failed to build sql moel docs'
+	#try:
+	import tabulate
+	import _build_model_doc
+	_build_model_doc.build()
+	#except:
+	#	print 'Failed to build sql moel docs'
 	os.chdir(docroot)
 	#mkdir -p build/html build/doctrees
 

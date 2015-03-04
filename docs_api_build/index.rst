@@ -8,26 +8,30 @@ Tutorials
 ===========================================================
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 1
 
    text/toc_database_api
    text/path.rst
+   text/edl.rst
+   external/misc.rst
 
 
 Api
 ===========================================================
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 3
 
-   generated/packages/install.rst
    generated/packages/qshot.api.rst
-   generated/packages/qshot.lib.rst
-   generated/packages/qshot.lib.qpath.rst
-   generated/packages/qshot.programs.maya.rst
-   generated/packages/qshot.projectpaths.rst
    generated/packages/qshot.sql.rst
-
+   generated/packages/qshot.sql.util.rst
+   generated/packages/qshot.lib.rst
+   generated/packages/qshot.lib.edl.rst
+   generated/packages/qpath.rst
+   generated/packages/qshot.programs.dragon.rst
+   generated/packages/qshot.programs.maya.rst
+   generated/packages/qshot.programs.rv.rst
+   generated/packages/qshot.programs.subversion.rst
 
 
 Indices and tables

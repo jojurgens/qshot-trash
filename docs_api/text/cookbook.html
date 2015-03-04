@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Cookbook &mdash; qShot 2.2 documentation</title>
+  <title>Cookbook &mdash; Qshot 2.3x documentation</title>
   
 
   
@@ -28,7 +28,7 @@
   
 
   
-    <link rel="top" title="qShot 2.2 documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 2.3x documentation" href="../index.html"/>
         <link rel="up" title="Database &amp; API" href="toc_database_api.html"/>
         <link rel="next" title="SqlAlchemysdsds" href="sqlalchemy.html"/>
         <link rel="prev" title="Database Model Classes" href="model.html"/> 
@@ -45,7 +45,7 @@
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-nav-search">
-        <a href="../index.html" class="fa fa-home"> qShot</a>
+        <a href="../index.html" class="fa fa-home"> Qshot</a>
         <div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -66,6 +66,12 @@
 <li class="toctree-l2"><a class="reference internal" href="sqlalchemy.html">SqlAlchemysdsds</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
 </ul>
 <ul class="simple">
 </ul>
@@ -80,7 +86,7 @@
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
         <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">qShot</a>
+        <a href="../index.html">Qshot</a>
       </nav>
 
 
@@ -117,9 +123,9 @@
 </div></blockquote>
 <p>If you only pass a single string as argument to <tt class="docutils literal"><span class="pre">create</span></tt>, Qshot will set that as the project&#8217;s name, and convert the string into a properly formatted code.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="kn">as</span> <span class="nn">api</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s">&#39;My Pr?&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s">&#39;My Pr?ject&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
-<span class="go">Project(name=&#39;My Pr?&#39;, code=&#39;my_project&#39;, id=897)</span>
+<span class="go">Project(name=&#39;My Pr?ject&#39;, code=&#39;my_project&#39;, id=897)</span>
 </pre></div>
 </div>
 <p>When you create anything with the api, it is saved to the database automatically. The returned <tt class="docutils literal"><span class="pre">Project</span></tt> object is an SqlAlchemy object that represents a single record in the database - in this case the Project table. It has many more attributes (database columns), which you can set directly:</p>
@@ -284,7 +290,7 @@
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'2.2',
+            VERSION:'2.3x',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true
