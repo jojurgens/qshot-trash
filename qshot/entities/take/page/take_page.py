@@ -16,6 +16,7 @@ class Page(shot_page.Page):
 	        'GridContextMenuX_module': take_menu
 	    },
 	    'config': {
+	        'auto_load123': True,
 	        'viewLayout_box': True,
 	        'viewLayout_card': True,
 	        'has_toolbar': True,
@@ -38,6 +39,12 @@ class Page(shot_page.Page):
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 		self._create_take_guis = []
+
+
+	def _initial_load(self):
+		"""Buggy cocksucker - load a lot of takes if no filters"""
+		if self.sidebar.has_filters():
+			self.load(None, _caller='TakePage._initial_load()')
 
 
 	def _get_module(self, projectname, what):
