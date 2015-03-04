@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>SQL &mdash; qShot 2.2 documentation</title>
+  <title>Database Model &mdash; Qshot 2.3x documentation</title>
   
 
   
@@ -28,9 +28,10 @@
   
 
   
-    <link rel="top" title="qShot 2.2 documentation" href="../index.html"/>
+    <link rel="top" title="Qshot 2.3x documentation" href="../index.html"/>
+        <link rel="up" title="Database &amp; API" href="toc_database_api.html"/>
         <link rel="next" title="Database Model Classes" href="model.html"/>
-        <link rel="prev" title="qShot Documentation" href="../index.html"/> 
+        <link rel="prev" title="Database &amp; API" href="toc_database_api.html"/> 
 
   
   <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
@@ -44,7 +45,7 @@
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-nav-search">
-        <a href="../index.html" class="fa fa-home"> qShot</a>
+        <a href="../index.html" class="fa fa-home"> Qshot</a>
         <div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -58,39 +59,13 @@
         
         
             <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="">SQL</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#introduction">Introduction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#sqlalchemy">SqlAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#setting-up-a-qshot-project">Setting up a qShot project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#misc">Misc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#advanced">Advanced</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="toc_database_api.html">Database &amp; API</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="">Database Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sqlalchemy.html">SqlAlchemysdsds</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="model.html#asset">Asset</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#assetfile">Assetfile</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#element">Element</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#media">Media</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#note">Note</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#project">Project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#reply">Reply</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#scene">Scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#sequence">Sequence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#shot">Shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#tag">Tag</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#take">Take</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#task">Task</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#user">User</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#version">Version</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html#usage">Usage</a></li>
-<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html#advanced">Advanced</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
 <li class="toctree-l1"><a class="reference internal" href="edl.html">EDL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="edl.html#introduction">Introduction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="edl.html#api">API</a></li>
@@ -98,120 +73,7 @@
 </ul>
 </li>
 </ul>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/install.html">install</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.api.html">qshot.api</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api._base">_base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.html">qshot.gui</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.html">qshot.lib</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#events">events</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.sql.html">qshot.sql</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#base">base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#create">create</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
-</ul>
-</li>
+<ul class="simple">
 </ul>
 
         
@@ -224,7 +86,7 @@
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
         <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">qShot</a>
+        <a href="../index.html">Qshot</a>
       </nav>
 
 
@@ -235,7 +97,9 @@
   <ul class="wy-breadcrumbs">
     <li><a href="../index.html">Docs</a> &raquo;</li>
       
-    <li>SQL</li>
+          <li><a href="toc_database_api.html">Database &amp; API</a> &raquo;</li>
+      
+    <li>Database Model</li>
       <li class="wy-breadcrumbs-aside">
         
           <a href="../_sources/text/sql.txt" rel="nofollow"> View page source</a>
@@ -246,226 +110,361 @@
 </div>
           <div role="main">
             
-  <div class="section" id="sql">
-<h1>SQL<a class="headerlink" href="#sql" title="Permalink to this headline">¶</a></h1>
-<div class="section" id="introduction">
-<h2>Introduction<a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
-<p>This article covers working directly with qShot&#8217;s SqlAlchemy package. It assumes that you are already familiar with how SqlAlchemy works. For normal usage, it is recomended that you use the API.</p>
+  <div class="section" id="database-model">
+<h1>Database Model<a class="headerlink" href="#database-model" title="Permalink to this headline">¶</a></h1>
+<p>Qshot offers two layers of control for interacting with the database. The top level is the api, which provides a number of functions for finding, creating and updating database records. The lower level is the database model.</p>
+<p>The api interacts with the model, but hides most of the database related functionality from the user. It is designed to work with Qshot&#8217;s gui, and is in most cases significantly faster than the model.</p>
+<p>The model gives us much more fine grained control than the api, but requires a greater understanding of SqlAlchemy in particular, and databases design in general.</p>
+<p>A lot of tasks are far easier to achieve with the api than with the model, but the design of the api has not been finished yet - and there are many areas that are incomplete - so it is bound to change a great deal in the near future. The model will largely remain as it is now, so ensuring forward compatibility is a lot easier with it than with the api.</p>
+<p>In this article, we&#8217;ll give a basic introduction to the model and certain parts of SqlAlchemy. SqlAchemy is a gigantic system - one of the largest and most complex ever wrtten in Python - and can be quite dificult to learn. While Qshot&#8217;s model makes things a lite easier, you should still expect to spend quite a lot of time figuring out how it works. Reading the <a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html">documentation</a> - which is very good and quite incomprehensible at times ;-) - is a must.</p>
+<div class="contents local topic" id="contents">
+<ul class="simple">
+<li><a class="reference internal" href="#using-sqllite-for-testing" id="id2">Using SqlLite for testing</a></li>
+<li><a class="reference internal" href="#sqlalchemy" id="id3">SqlAlchemy</a><ul>
+<li><a class="reference internal" href="#qshot-sqlalchemy-documentation-differences" id="id4">Qshot/SqlAlchemy documentation differences</a></li>
+<li><a class="reference internal" href="#database-tables" id="id5">Database tables</a></li>
+<li><a class="reference internal" href="#sessions" id="id6">Sessions</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#using-the-model" id="id7">Using the model</a><ul>
+<li><a class="reference internal" href="#creating-records" id="id8">Creating Records</a></li>
+<li><a class="reference internal" href="#relationships" id="id9">Relationships</a></li>
+<li><a class="reference internal" href="#complete-example" id="id10">Complete example</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#querying" id="id11">Querying</a><ul>
+<li><a class="reference internal" href="#and-or" id="id12">And/or</a></li>
+<li><a class="reference internal" href="#common-filter-operators" id="id13">Common Filter Operators</a></li>
+<li><a class="reference internal" href="#relational-queries" id="id14">Relational queries</a></li>
+<li><a class="reference internal" href="#session-query-methods" id="id15">Session query methods</a></li>
+<li><a class="reference internal" href="#lazy-loading" id="id16">Lazy loading</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#more-sqlalchemy" id="id17">More SqlAlchemy</a><ul>
+<li><a class="reference internal" href="#tables-and-relationships" id="id18">Tables and relationships</a><ul>
+<li><a class="reference internal" href="#creating-tables" id="id19">Creating Tables</a></li>
+<li><a class="reference internal" href="#id1" id="id20">Relationships</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#sqlalchemy-without-qshot" id="id21">SqlAlchemy without Qshot</a></li>
+<li><a class="reference internal" href="#advanced" id="id22">Advanced</a><ul>
+<li><a class="reference internal" href="#introspection" id="id23">Introspection</a></li>
+<li><a class="reference internal" href="#session-state" id="id24">Session state</a></li>
+<li><a class="reference internal" href="#precommit" id="id25">Precommit</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#threading" id="id26">Threading</a></li>
+</ul>
+</div>
+<div class="section" id="using-sqllite-for-testing">
+<h2><a class="toc-backref" href="#id2">Using SqlLite for testing</a><a class="headerlink" href="#using-sqllite-for-testing" title="Permalink to this headline">¶</a></h2>
+<div class="admonition warning">
+<p class="first admonition-title">Warning</p>
+<p class="last">If you dont&#8217;t read the following, you may DESTROY Qshot. Seriously. So please read it:</p>
+</div>
+<p>When using the model, by default, you are interacting directly with Qshot&#8217;s official database. So any mistake you make while learning how to use SqlALchemy and Qshot could potentially lead to a lot of data being overwritten!</p>
+<p>The solution is to either have a local install of MySQL, and work with a mirror of the Qshot database, or to simply use an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.</p>
+<p>Whereas a local MySQL setup will let you interact with all the data that exists in Qshot, every time you run a script while using SqLite, it starts with an empty database. It only exists in memory, and disappears into the ether, never to be seen again, the moment the script finishes.</p>
+<p>To switch from MySQL to SqLite, simply change the standard import statement</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qshot.sql.model</span>
+</pre></div>
+</div>
+<p>to</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qshot.sql.model_sqlite</span>
+</pre></div>
+</div>
 </div>
 <div class="section" id="sqlalchemy">
-<h2>SqlAlchemy<a class="headerlink" href="#sqlalchemy" title="Permalink to this headline">¶</a></h2>
-<p>qShot uses SqlAlchemy for all database functionality. SqlALchemy is an Object-Relational mapper, which allows us to construct the database tables as Python classes, and to write queries in an object oriented - &#8216;Pythonic&#8217; - manner.</p>
-<div class="section" id="creating-an-sqlalchemy-model">
-<h3>1. Creating an SqlAlchemy model<a class="headerlink" href="#creating-an-sqlalchemy-model" title="Permalink to this headline">¶</a></h3>
-<p>Let&#8217;s start by setting up a simple production database with SqlAlchemy. This initial example uses several SqlAlchemy conepts - <tt class="docutils literal"><span class="pre">declarative_base</span></tt> and <tt class="docutils literal"><span class="pre">session</span></tt> that are normally taken care of automatically by qShot, so we won&#8217;t go into detail abou the meaning of these here,</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">sqlalchemy.ext.declarative</span> <span class="kn">import</span> <span class="n">declarative_base</span>
-<span class="kn">from</span> <span class="nn">sqlalchemy</span> <span class="kn">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">Integer</span><span class="p">,</span> <span class="n">String</span><span class="p">,</span> <span class="n">ForeignKey</span>
-<span class="kn">from</span> <span class="nn">sqlalchemy.orm</span> <span class="kn">import</span> <span class="n">relationship</span><span class="p">,</span> <span class="n">backref</span>
+<h2><a class="toc-backref" href="#id3">SqlAlchemy</a><a class="headerlink" href="#sqlalchemy" title="Permalink to this headline">¶</a></h2>
+<p>SQLAlchemy is an Object Relational Mapper (ORM), which lets us associate Python classes with database tables. Each table is represented by a Python class, and each column in the table has a corresponding property on the class. It includes a system that transparently synchronizes all changes in state between objects and their related rows, as well as a system for writing database queries in a more Pythonic way.</p>
+<div class="section" id="qshot-sqlalchemy-documentation-differences">
+<h3><a class="toc-backref" href="#id4">Qshot/SqlAlchemy documentation differences</a><a class="headerlink" href="#qshot-sqlalchemy-documentation-differences" title="Permalink to this headline">¶</a></h3>
+<p>Qshot provides a few helper methods to ease writing queries. So most examples in the SqlAlchemy documentation can be written in a slightly easier way:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="c"># sqlalchemy</span>
+<span class="n">session</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">User</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s">&#39;bobby&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 
-<span class="n">Base</span> <span class="o">=</span> <span class="n">declarative_base</span><span class="p">()</span>
+<span class="c"># qshot query</span>
+<span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s">&#39;bobby&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 
-<span class="k">class</span> <span class="nc">Project</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
+<span class="c"># qshot find</span>
+<span class="n">users</span> <span class="o">=</span> <span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s">&#39;bobby&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The <tt class="docutils literal"><span class="pre">query</span></tt> and <tt class="docutils literal"><span class="pre">find</span></tt> methods are explained in greater detail below.</p>
+</div>
+<div class="section" id="database-tables">
+<h3><a class="toc-backref" href="#id5">Database tables</a><a class="headerlink" href="#database-tables" title="Permalink to this headline">¶</a></h3>
+<p>With standard SQL, in order to create a database table, we can run an SQL statement like this:</p>
+<div class="highlight-python"><div class="highlight"><pre>CREATE TABLE `Project` (
+   `id` int(11) NOT NULL AUTO_INCREMENT,
+   `code` varchar(64),
+   `status` varchar(16),
+   `description` varchar(512),
+PRIMARY KEY (`id`))
+</pre></div>
+</div>
+<p>This table can be represented in SqlAlchemy by writing a class such as:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="k">class</span> <span class="nc">Project</span><span class="p">(</span><span class="n">EntityBase</span><span class="p">):</span>
     <span class="n">__tablename__</span> <span class="o">=</span> <span class="s">&#39;Project&#39;</span>
     <span class="nb">id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">64</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
-    <span class="nb">type</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">64</span><span class="p">))</span>
+    <span class="n">status</span><span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+    <span class="n">description</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="mi">512</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>When the code above is run, SqlAlchemy will create a database table with columns corresplonding to the <tt class="docutils literal"><span class="pre">Column</span></tt> attributes above. We can then start adding projects to the database. But before we do that, let&#8217;s also create a shot class/table and set up a relationship between <tt class="docutils literal"><span class="pre">Project</span></tt> and <tt class="docutils literal"><span class="pre">Shot</span></tt>, so that shots can belong to a project.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="k">class</span> <span class="nc">Shot</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
-    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s">&#39;Shot&#39;</span>
+<p>When this is run for the first time, SqlAlchemy creates a table in the database with columns for id, code and status. Once we have this class, we can then create new database records by creating instances of it, setting some property values, and commiting them to the database. We don&#8217;t have to write any sql code; that is all taken care of behind the scenes.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">The above example, and many of the examples that follow, leave out a few crucial details, in order to make this tutorial easier to follow. As long as you&#8217;re using Qhot&#8217;s model, it already takes care of things like declarative classes, engines and sessions. Please see the standard SqlAlchemy documentation for more about those subjects: <a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html">http://docs.sqlalchemy.org/en/rel_0_9/orm/tutorial.html</a></p>
+</div>
+</div>
+<div class="section" id="sessions">
+<h3><a class="toc-backref" href="#id6">Sessions</a><a class="headerlink" href="#sessions" title="Permalink to this headline">¶</a></h3>
+<p>A session represents a connection between the Python SqlAlchemy model and the actual database. An instance of the above <tt class="docutils literal"><span class="pre">Project</span></tt> class doesn&#8217;t do anything on its own. It is only when it is bound to a session and the session is committed, that any data is actually written to the database.</p>
+<p>Sessions are a fairly complex subject, but most of the time, you can leave Qshot to handle it. Qshot automatically creates one the moment you import <tt class="docutils literal"><span class="pre">qshot.sql.model</span></tt>. The one thing to kep in mind is that you MUST bind the instance you&#8217;ve created to the session before you commit it.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="kn">import</span> <span class="o">*</span>
 
-    <span class="nb">id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">String</span><span class="p">)</span>
-    <span class="n">cut_in</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">)</span>
-    <span class="n">cut_out</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">)</span>
-    <span class="n">project_id</span> <span class="o">=</span> <span class="n">Column</span><span class="p">(</span><span class="n">Integer</span><span class="p">,</span> <span class="n">ForeignKey</span><span class="p">(</span><span class="s">&#39;Project.id&#39;</span><span class="p">))</span>
-    <span class="n">project</span> <span class="o">=</span> <span class="n">relationship</span><span class="p">(</span><span class="s">&quot;Project&quot;</span><span class="p">,</span>
-                           <span class="n">backref</span><span class="o">=</span><span class="n">backref</span><span class="p">(</span><span class="s">&#39;shots&#39;</span><span class="p">,</span> <span class="n">order_by</span><span class="o">=</span><span class="n">code</span><span class="p">))</span>
+<span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s">&#39;MyHappyProject&#39;</span><span class="p">)</span>
+<span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s">&#39;shot1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
+<span class="n">shot</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
+<span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Finally, SqlAlchemy needs to set up the session.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s">&#39;sqlite:///sqlalchemy_example.db&#39;</span><span class="p">)</span>
-<span class="n">Base</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">create_all</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span>
-</pre></div>
+<p>The database records are created the moment you call <tt class="docutils literal"><span class="pre">commit</span></tt>. Note that this acts upon <em>all</em> members of the model, not just the specific instance you call it on. So in this case, both the project and the shot will be committed.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">The way that sessions curently work in Qshot has several limitations. The session system is being redesigned, but that is going to take quite a while. The most important ting to know is that by default, every single database interaction will fire a commit call. So if you create a new record and add it to the session, it will usually be  committed automatically if you - for example - search for another record that you want to link to the record you just created.</p>
 </div>
 </div>
-<div class="section" id="creating-an-qshot-model">
-<h3>2. Creating an qShot model<a class="headerlink" href="#creating-an-qshot-model" title="Permalink to this headline">¶</a></h3>
-<p>qShot does a lot of behind the scenes magic when setting up the model, so here&#8217;s the same shit the qshot way.</p>
-<div class="highlight-python"><div class="highlight"><pre>from sqlalchemy import Column, Integer, String, ForeignKey
-from sqlalchemy.orm import relationship, backref
-from qshot.sql.base EntityBase, ProjectLink_mixin
-
-class Project(Base):
-    __tablename__ = &#39;Project&#39;
-    type = Column(String(16))
-
-class Shot(Base, ProjectLink_mixin):
-    __tablename__ = &#39;Shot&#39;
-    cut_in = Column(Integer)
-    cut_out = Column(Integer)
-</pre></div>
 </div>
-<p>This takes care of setting up the session and creating the tables. Also, by having each table inherit from qShot&#8217;s <tt class="docutils literal"><span class="pre">EntityBase</span></tt>, certain columns are added automaticaly - including <tt class="docutils literal"><span class="pre">id</span></tt> and <tt class="docutils literal"><span class="pre">code</span></tt>. Finally, by having the Shot class inherit from <tt class="docutils literal"><span class="pre">ProjectLink_mixin</span></tt>, the relationship yto the <tt class="docutils literal"><span class="pre">Project</span></tt> table is set up automatically.</p>
-</div>
-</div>
-<div class="section" id="setting-up-a-qshot-project">
-<h2>Setting up a qShot project<a class="headerlink" href="#setting-up-a-qshot-project" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="using-the-model">
+<h2><a class="toc-backref" href="#id7">Using the model</a><a class="headerlink" href="#using-the-model" title="Permalink to this headline">¶</a></h2>
 <div class="section" id="creating-records">
-<h3>1. Creating records<a class="headerlink" href="#creating-records" title="Permalink to this headline">¶</a></h3>
-<p>Let&#8217;s begin by creating a new project.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s">&#39;test&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
-<span class="go">Project(code=&#39;test&#39;, id=None)</span>
+<h3><a class="toc-backref" href="#id8">Creating Records</a><a class="headerlink" href="#creating-records" title="Permalink to this headline">¶</a></h3>
+<p>In order to create a new database record, you need to do the following:</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li>Instance one of the model classes</li>
+<li>Set values on any of its properties</li>
+<li>Add the instance to Qshot&#8217;s default session</li>
+<li>Commit the session</li>
+</ol>
+</div></blockquote>
+<p>Here&#8217;s how to do it:</p>
+<div class="highlight-python"><div class="highlight"><pre>from qshot.sql.model_sqlite import Project
+prj = Project(code=&#39;test_project&#39;,
+              description=&#39;Our nice movie&#39;
+              status=&#39;In Progress&#39;)
+prj.add_to_session()
+prj.commit()
 </pre></div>
 </div>
-<p>The project record hasn&#8217;t been added to the session yet, which means that it will seize to exist once your script stops running. To save it to the database, you need to add it to the session and commit it.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
+<p>is equivalent to executing this SQL statement:</p>
+<div class="highlight-python"><div class="highlight"><pre>INSERT INTO `qshot3`.`project` (`code`, `status`, `description`)
+VALUES (&#39;test_project&#39;, &#39;done&#39;, &#39;Our nice movie&#39;);
+</pre></div>
+</div>
+<p>You can set additional properties after creating the instance.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s">&#39;test_project&#39;</span><span class="p">)</span>
+<span class="n">prj</span><span class="o">.</span><span class="n">description</span><span class="o">=</span><span class="s">&#39;Our nice movie&#39;</span>
+<span class="n">prj</span><span class="o">.</span><span class="n">status</span><span class="o">=</span><span class="s">&#39;In Progress&#39;</span>
+</pre></div>
+</div>
+<p>When the session is committed, the record we just created is written to the database. At that point, it is automatically assigned a primary key:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="kn">import</span> <span class="n">Project</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s">&#39;happy_test&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
+<span class="go">Project(name=&#39;None&#39;, code=&#39;happy_test&#39;, id=None)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s">&#39;Happy Test&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
+<span class="go">Project(name=&#39;Happy Test&#39;, code=&#39;happy_test&#39;, id=None)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
-<span class="go">[Project(code=&#39;test&#39;, id=1)</span>
+<span class="go">Project(name=&#39;Happy Test&#39;, code=&#39;happy_test&#39;, id=962)</span>
 </pre></div>
 </div>
-<p>Let&#8217;s add a few shots and assets to the project:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="p">[</span><span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s1&#39;</span><span class="p">),</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s2&#39;</span><span class="p">)]</span>
+</div>
+<div class="section" id="relationships">
+<h3><a class="toc-backref" href="#id9">Relationships</a><a class="headerlink" href="#relationships" title="Permalink to this headline">¶</a></h3>
+<p>A relationship means connecting one database record on one table to another one on another table. There are two main types of relationships: &#8216;one to many&#8217; and &#8216;many to many&#8217;:</p>
+<ul class="simple">
+<li><strong>One to Many:</strong> These are relationships where <em>one</em> record is connected to <em>many</em> other records of another type. For example, a project can have many child sequences and shots, and a sequence can have many shots. But a sequence can only be connected to <em>one</em> project and a shot can only be conneted to one sequence and one project</li>
+<li><strong>Many to Many:</strong> These are relationships where multiple relations are possible on each side. For example, a shot can have many assets, and an asset can be assigned to many shots.</li>
+</ul>
+<p>Qshot sets up a lot of standard relationships. A few examples:</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="39%" />
+<col width="11%" />
+<col width="39%" />
+<col width="11%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Column 1</th>
+<th class="head">Type</th>
+<th class="head">Column 2</th>
+<th class="head">Type</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>Project.shots</td>
+<td>many</td>
+<td>Shot.project</td>
+<td>one</td>
+</tr>
+<tr class="row-odd"><td>Project.users</td>
+<td>many</td>
+<td>User.projects</td>
+<td>many</td>
+</tr>
+<tr class="row-even"><td>Sequence.project</td>
+<td>one</td>
+<td>Project.sequences</td>
+<td>many</td>
+</tr>
+<tr class="row-odd"><td>Shot.project</td>
+<td>one</td>
+<td>Project.shots</td>
+<td>many</td>
+</tr>
+<tr class="row-even"><td>Shot.versions</td>
+<td>many</td>
+<td>Version.shot</td>
+<td>one</td>
+</tr>
+<tr class="row-odd"><td>Shot.tasks</td>
+<td>many</td>
+<td>Task.shot</td>
+<td>one</td>
+</tr>
+<tr class="row-even"><td>Task.users</td>
+<td>many</td>
+<td>User.tasks</td>
+<td>many</td>
+</tr>
+</tbody>
+</table>
+<p>Here are a few examples of how to create relationships between records with SqlAlchemy:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">myproject</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s">&#39;test_project&#39;</span><span class="p">)</span>
+
+<span class="n">shot1</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;shot1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">myproject</span><span class="p">)</span>
+
+<span class="n">shot2</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;shot2&#39;</span><span class="p">)</span>
+<span class="n">shot2</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="n">myproject</span>
+
+<span class="n">shot3</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;shot3&#39;</span><span class="p">)</span>
+<span class="n">myproject</span><span class="o">.</span><span class="n">shots</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">shot3</span><span class="p">)</span>
+
+<span class="n">myproject</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
+<span class="n">myproject</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><strong>shot1</strong>: We pass the project instance to the shot&#8217;s constructor (the <tt class="docutils literal"><span class="pre">__init__</span></tt> method), which is all Qshot needs to set up the relationship.</li>
+<li><strong>shot2</strong>: We set the <tt class="docutils literal"><span class="pre">project</span></tt> property on <tt class="docutils literal"><span class="pre">shot2</span></tt> to the <tt class="docutils literal"><span class="pre">Project</span></tt> instance.</li>
+<li><strong>shot3</strong>: Here we append the shot to <tt class="docutils literal"><span class="pre">project</span></tt>&#8216;s list of shots.</li>
+</ul>
+<p>These different ways all have the same result - each shot is linked to <tt class="docutils literal"><span class="pre">myproject</span></tt>.</p>
+<p>PS: Note that in this case we only add <tt class="docutils literal"><span class="pre">myproject</span></tt> to the session. All the shots are added to the session automatically, since they&#8217;re all connected to <tt class="docutils literal"><span class="pre">myproject</span></tt>.</p>
+</div>
+<div class="section" id="complete-example">
+<h3><a class="toc-backref" href="#id10">Complete example</a><a class="headerlink" href="#complete-example" title="Permalink to this headline">¶</a></h3>
+<p>More of the same, using what we&#8217;ve learned so far</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="kn">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">Asset</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s">&#39;test&#39;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s">&#39;Test&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
+<span class="go">Project(name=&#39;Test&#39;, code=&#39;test&#39;, id=None)</span>
+<span class="gp">...</span>
+<span class="go"># Add project to session and commit</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
+<span class="go">Project(name=&#39;Test&#39;, code=&#39;test&#39;, id=962)</span>
+<span class="gp">...</span>
+<span class="go"># Create a few shots</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span> <span class="o">=</span> <span class="p">[</span><span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s1&#39;</span><span class="p">),</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s2&#39;</span><span class="p">)]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
 <span class="go">[Shot(code=&#39;s1&#39;, id=None), Shot(code=&#39;s2&#39;, id=None)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c"># Add some assets</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="n">Asset</span><span class="p">(</span><span class="s">&#39;a1&#39;</span><span class="p">),</span> <span class="n">Asset</span><span class="p">(</span><span class="s">&#39;a2&#39;</span><span class="p">),</span> <span class="n">Asset</span><span class="p">(</span><span class="s">&#39;a3&#39;</span><span class="p">)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c"># Link the shots and assets to the project, and then link the first</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c"># two assets to the first shot</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">shots</span> <span class="o">=</span> <span class="n">shots</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="n">assets</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="n">assets</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">assets</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
-</pre></div>
-</div>
-<p>Again, you need to add the records to the session and commit to the database. We can call commit on any of our records; commit always applies to all new and updated records that are members of the session</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">shots</span> <span class="o">+</span> <span class="n">assets</span><span class="p">:</span>
-<span class="go">        x.add_to__session()</span>
-<span class="go"> shots[0].commit()</span>
-</pre></div>
-</div>
-</div>
-<div class="section" id="finding-records">
-<h3>2. Finding records<a class="headerlink" href="#finding-records" title="Permalink to this headline">¶</a></h3>
-<p>If you want to, you can access the database using raw SQL:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.helpers</span> <span class="kn">import</span> <span class="n">execute</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">execute</span><span class="p">(</span><span class="s">&#39;SELECT code, id FROM Project&#39;</span><span class="p">)</span>
-<span class="go">[{u&#39;code&#39;: u&#39;test&#39;, u&#39;id&#39;: 1}]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">execute</span><span class="p">(</span><span class="s">&#39;SELECT code, id FROM Shot WHERE id=1&#39;</span><span class="p">)</span>
-<span class="go">[{u&#39;code&#39;: u&#39;s1&#39;, u&#39;id&#39;: 1}]</span>
-</pre></div>
-</div>
-<p>Although normally, you would want to do this using either qShot&#8217;s API, or standard SqlAlchemy queries:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">()</span>
-<span class="go">[Project(code=&#39;test&#39;, id=1)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">id</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span>
-<span class="go">[Shot(code=&#39;s1&#39;, id=1)]</span>
-</pre></div>
-</div>
-<p>Using SqlAlchemy objects also have the advantage of relations being resolved automatically. So instead of writing...</p>
-<div class="highlight-python"><div class="highlight"><pre>SELECT * FROM Shot INNER LEFT JON LALALA WHERE Project.id=Shot.project_id
-</pre></div>
-</div>
-<p>You can simply write:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">shots</span>
-<span class="go">[Shot(code=&#39;s1&#39;, id=1), Shot(code=&#39;s2&#39;, id=2)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">assets</span>
-<span class="go">[Asset(code=&#39;a1&#39;, id=1), Asset(code=&#39;a2&#39;, id=2)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">project</span>
-<span class="go">Project(code=&#39;test&#39;, id=1)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;s1&#39;, id=None), Shot(code=&#39;s2&#39;, id=None)]</span>
+<span class="gp">...</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span>
-<span class="go">[Asset(code=&#39;a1&#39;, id=1), Asset(code=&#39;a2&#39;, id=2)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">project</span>
-<span class="go">Project(code=&#39;test&#39;, id=1)</span>
-</pre></div>
-</div>
-<p>And so on</p>
-<p>So... To sum everything up, here&#8217;s a complete script for setting up a new project and adding a few shots and assets to it.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot.sql.examples.model_sqlite</span> <span class="kn">import</span> <span class="o">*</span>
-
-<span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s">&#39;test&#39;</span><span class="p">)</span>
-<span class="n">sequence</span> <span class="o">=</span> <span class="n">Sequence</span><span class="p">(</span><span class="s">&#39;q1&#39;</span><span class="p">)</span>
-<span class="n">shots</span> <span class="o">=</span> <span class="p">[</span><span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">prj</span><span class="p">,</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">),</span>
-         <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s2&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">prj</span><span class="p">,</span> <span class="n">sequence</span><span class="o">=</span><span class="n">sequence</span><span class="p">)]</span>
-<span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="n">Asset</span><span class="p">(</span><span class="s">&#39;a1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">prj</span><span class="p">),</span>
-          <span class="n">Asset</span><span class="p">(</span><span class="s">&#39;a2&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">prj</span><span class="p">)]</span>
-<span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="n">assets</span>
-<span class="n">shots</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="n">assets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">prj</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="n">assets</span>
-
-<span class="n">prj</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
-<span class="n">prj</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+<span class="go">[Asset(code=&#39;a1&#39;, id=None), Asset(code=&#39;a2&#39;, id=None)]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;s1&#39;, id=23999)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;s1&#39;, id=23999)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">shots</span>
+<span class="go">[]</span>
+<span class="gp">...</span>
+<span class="go"># Since all assets and shots are connected to a project that already has been</span>
+<span class="go"># committed, we don&#39;t need to add them to the session.</span>
+<span class="go">Shot.commit()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shots</span>
+<span class="go">[Shot(code=&#39;s1&#39;, id=1), Shot(code=&#39;s2&#39;, id=2)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span>
+<span class="go">[Asset(code=&#39;a1&#39;, id=1), Asset(code=&#39;a2&#39;, id=2), Asset(code=&#39;a3&#39;, id=3)]</span>
 </pre></div>
 </div>
 </div>
 </div>
 <div class="section" id="querying">
-<h2>Querying<a class="headerlink" href="#querying" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="session-query-methods">
-<h3>Session query methods<a class="headerlink" href="#session-query-methods" title="Permalink to this headline">¶</a></h3>
-<p>The qShot SqlAlchemy session provides a couple of helper classes to make writing queries easier:</p>
-<blockquote>
-<div><p><strong>query()</strong></p>
-<p>Returns an SqlAlchemy <tt class="docutils literal"><span class="pre">Query</span></tt> instance. This function takes the same arguments as the standard query method, but in addition it takes:</p>
-<ul class="simple">
-<li><tt class="docutils literal"><span class="pre">scoped</span></tt>
-Opens a separate session to execute the query in. This is off by default. This is mainly useful when doing database queries from threads - SqlAlchemy will crash in no time if several threads are using the same session.</li>
-<li><tt class="docutils literal"><span class="pre">retired</span></tt>
-Include retired records in query result</li>
-<li><tt class="docutils literal"><span class="pre">joined_load</span></tt>
-List of relation columns to include.</li>
-<li><tt class="docutils literal"><span class="pre">lazy_load</span></tt>
-Whatever</li>
-<li><tt class="docutils literal"><span class="pre">order_by</span></tt>
-Adds an <tt class="docutils literal"><span class="pre">order_by</span></tt> clause to the query</li>
-</ul>
-<p><strong>find()</strong></p>
-<p>Behaves just like the <tt class="docutils literal"><span class="pre">query</span></tt> method, but also extracts the result set by issuing <tt class="docutils literal"><span class="pre">all()</span></tt> on the query.</p>
-<p><strong>find_one()</strong></p>
-<p>Same as <tt class="docutils literal"><span class="pre">find</span></tt>, but raises an exception if the result isn&#8217;t exactly one record.</p>
-<p><strong>find_columns()</strong>
-Lalala</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
-<span class="gp">... </span>               <span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<h2><a class="toc-backref" href="#id11">Querying</a><a class="headerlink" href="#querying" title="Permalink to this headline">¶</a></h2>
+<p>Here are a few quick examples to give a basic idea of how querying works:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="kn">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Shot</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">projects</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">knutsen</span> <span class="o">=</span> <span class="n">projects</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">knutsen</span>
+<span class="go">Project(name=&#39;Knutsen &amp; Ludvigsen&#39;, code=&#39;knutsen&#39;, id=408)</span>
 <span class="gp">...</span>
-<span class="go">[u&#39;08_a-team&#39;, u&#39;09_tree_trunk&#39;]</span>
-<span class="gp">...</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">([</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">title</span><span class="p">],</span>
-<span class="gp">... </span>               <span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">,</span>
-<span class="go">                    Q.code.like(&#39;%08%&#39;)])</span>
-<span class="gp">...</span>
-<span class="go">[{&#39;code&#39;: u&#39;08_a-team&#39;, &#39;title&#39;: None}]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seqs</span> <span class="o">=</span> <span class="n">knutsen</span><span class="o">.</span><span class="n">sequences</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c"># or</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seqs</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Sequence</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="n">knutsen</span><span class="p">)</span>
 </pre></div>
 </div>
-</div></blockquote>
-</div>
-<div class="section" id="svette-baller">
-<h3>Svette baller<a class="headerlink" href="#svette-baller" title="Permalink to this headline">¶</a></h3>
-<p>Straight SQL:</p>
-<div class="highlight-python"><div class="highlight"><pre>SELECT * FROM users WHERE description=&#39;animator&#39;  ORDER BY name
+<p>Did you notice that we use &#8216;==&#8217; instead of &#8216;=&#8217;? This is because writing <tt class="docutils literal"><span class="pre">Sequence.project==knutsen</span></tt> is NOT the same as passing a keyword argument - as in <tt class="docutils literal"><span class="pre">project=knutsen</span></tt>. It creates a single <tt class="docutils literal"><span class="pre">BinaryExpression</span></tt> which is passed as a positional argument. Gettit?</p>
+<p>You can use standard keyword arguments with the <tt class="docutils literal"><span class="pre">find_by</span></tt> method. The following will give the same results - all shots with a frame length of 100:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">==</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">cut_duration</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>SqlALchemy Standard</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">session</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">User</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">description</span><span class="o">==</span><span class="s">&#39;animator&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<p>However, using <tt class="docutils literal"><span class="pre">find</span></tt> allows you to do a lot of advanced operations that are impossible to write with standard keyword arguments:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">)</span> <span class="c"># Shots that are *less than* 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">)</span> <span class="c"># More than 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">!=</span> <span class="mi">100</span><span class="p">)</span><span class="c"># More than 100 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span><span class="c"># Shots that are 100, 200 or 300 frames</span>
+<span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span><span class="o">.</span><span class="n">notin_</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="mi">200</span><span class="p">,</span><span class="mi">300</span><span class="p">))</span><span class="c"># Shots that are NOT 100, 200 or 300 frames</span>
 </pre></div>
 </div>
-<p>qShot Model</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">description</span><span class="o">==</span><span class="s">&#39;animator&#39;</span><span class="p">,</span> <span class="n">order_by</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;name&#39;</span><span class="p">])</span>
-</pre></div>
-</div>
-<p>or, using the session:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">query</span><span class="p">()</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">description</span><span class="o">==</span><span class="s">&#39;animator&#39;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>And finally, using the api</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">find_user</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s">&#39;animator&#39;</span><span class="p">)</span>
-<span class="c"># or</span>
-<span class="n">find</span><span class="p">(</span><span class="s">&#39;User&#39;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s">&#39;animator&#39;</span><span class="p">)</span>
+<div class="section" id="and-or">
+<h3><a class="toc-backref" href="#id12">And/or</a><a class="headerlink" href="#and-or" title="Permalink to this headline">¶</a></h3>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="kn">import</span> <span class="n">Task</span><span class="p">,</span> <span class="n">and_</span><span class="p">,</span> <span class="n">or_</span>
+<span class="n">Task</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span>
+          <span class="n">and_</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s">&#39;render&#39;</span><span class="p">,</span>
+                    <span class="n">Task</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">notin_</span><span class="p">([</span><span class="s">&#39;fin&#39;</span><span class="p">,</span><span class="s">&#39;omt&#39;</span><span class="p">])),</span>
+               <span class="n">and_</span><span class="p">(</span><span class="n">Task</span><span class="o">.</span><span class="n">step</span><span class="o">==</span><span class="s">&#39;comp&#39;</span><span class="p">,</span> <span class="n">Task</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s">&#39;ip&#39;</span><span class="p">)))</span>
 </pre></div>
 </div>
 </div>
 <div class="section" id="common-filter-operators">
-<h3>Common Filter Operators<a class="headerlink" href="#common-filter-operators" title="Permalink to this headline">¶</a></h3>
+<h3><a class="toc-backref" href="#id13">Common Filter Operators</a><a class="headerlink" href="#common-filter-operators" title="Permalink to this headline">¶</a></h3>
 <p>Here&#8217;s a rundown of some of the most common operators used by the find and filter methods</p>
 <p><strong>equals</strong></p>
 <div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s">&#39;ed&#39;</span><span class="p">)</span>
@@ -498,26 +497,31 @@ Lalala</p>
 <span class="n">find_user</span><span class="p">([</span><span class="s">&#39;name&#39;</span><span class="p">,</span> <span class="s">&#39;not in&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s">&#39;ed&#39;</span><span class="p">,</span> <span class="s">&#39;wendy&#39;</span><span class="p">,</span> <span class="s">&#39;jack&#39;</span><span class="p">]])</span>
 </pre></div>
 </div>
-<ul>
-<li><p class="first">IS NULL:</p>
+<p><strong>IS NULL</strong></p>
 <div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="bp">None</span><span class="p">)</span>
 <span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s">&#39;None&#39;</span><span class="p">)</span> <span class="c"># or &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
 </pre></div>
 </div>
-</li>
-</ul>
 <p><strong>IS NOT NULL</strong></p>
 <div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">)</span>
 <span class="n">find_user</span><span class="p">([</span><span class="s">&#39;name&#39;</span><span class="p">,</span> <span class="s">&#39;is not&#39;</span><span class="p">,</span> <span class="bp">None</span><span class="p">])</span>  <span class="c"># or &#39;None&#39;, &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
 </pre></div>
 </div>
+<p><strong>IS NULL or =&#8221;&#8220;</strong></p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">or_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="bp">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span><span class="o">==</span><span class="s">&#39;&#39;</span><span class="p">))</span>
+<span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s">&#39;None&#39;</span><span class="p">)</span> <span class="c"># or &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
+</pre></div>
+</div>
+<p><strong>IS NOT NULL and !=&#8221;&#8220;</strong></p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s">&#39;&#39;</span><span class="p">)</span>
+<span class="n">find_user</span><span class="p">([</span><span class="s">&#39;name&#39;</span><span class="p">,</span> <span class="s">&#39;is not&#39;</span><span class="p">,</span> <span class="bp">None</span><span class="p">])</span>  <span class="c"># or &#39;None&#39;, &#39;none&#39;, &#39;NULL&#39;, &#39;null&#39;</span>
+</pre></div>
+</div>
 <p><strong>AND</strong></p>
-<div class="highlight-python"><div class="highlight"><pre><span class="c"># use and_()</span>
-<span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="kn">import</span> <span class="n">and_</span>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot.sql.model</span> <span class="kn">import</span> <span class="n">and_</span>
 <span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">and_</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s">&#39;Ed Jones&#39;</span><span class="p">))</span>
 <span class="n">find_user</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s">&#39;ed&#39;</span><span class="p">,</span> <span class="n">fullname</span><span class="o">=</span><span class="s">&#39;ed jones&#39;</span><span class="p">)</span>
 <span class="n">find_user</span><span class="p">([</span><span class="s">&#39;name&#39;</span><span class="p">,</span> <span class="s">&#39;is&#39;</span><span class="p">,</span> <span class="s">&#39;ed&#39;</span><span class="p">],</span> <span class="p">[</span><span class="s">&#39;fullname&#39;</span><span class="p">,</span> <span class="s">&#39;is not&#39;</span><span class="p">,</span> <span class="s">&#39;Ed Jones&#39;</span><span class="p">])</span>
-
 
 <span class="c"># or send multiple expressions to .filter()</span>
 <span class="n">User</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">User</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s">&#39;ed&#39;</span><span class="p">,</span> <span class="n">User</span><span class="o">.</span><span class="n">fullname</span> <span class="o">==</span> <span class="s">&#39;Ed Jones&#39;</span><span class="p">)</span>
@@ -540,68 +544,249 @@ fuck_user([&#39;or&#39;, &#39;name=ed, name=wendy&#39;])
 </pre></div>
 </div>
 </div>
-</div>
-<div class="section" id="misc">
-<h2>Misc<a class="headerlink" href="#misc" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="using-raw-sql">
-<h3>Using raw Sql<a class="headerlink" href="#using-raw-sql" title="Permalink to this headline">¶</a></h3>
-<p>While using SqlAlchemy makes life a lot easier for a developer (most of the time), it is also many times slower than using raw SQL queries. So you may find that it?s better to query the database directly in some cases.</p>
-<p>However, modifying records directly may cause inconsistencies. qShot?s SqlAlchemy classes perform a lot of &#8216;magic&#8217; when creating and updating records. For example, the EventLog depends on all changes being made through SqlALchemy. There are also a few &#8216;cache&#8217; columns - such as Sequence.shot_count, Task.note_count that are set automatically by SqlAlchemy&#8217;s event triggers. Most of the time, though, using raw Sql should work fine.</p>
-</div>
-<div class="section" id="using-sqllite-for-testing">
-<h3>Using SqlLite for testing<a class="headerlink" href="#using-sqllite-for-testing" title="Permalink to this headline">¶</a></h3>
-<p>By default, qshot will use a MySql server, but you can also use it with an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.</p>
-<p>Usually the connection to the MySql server is established the moment you import  :module:qshot.sql.model. To set up an in-memory SqLite database, just import <tt class="docutils literal"><span class="pre">qshot.sql.examples.model_sqlite</span></tt> instead of <tt class="docutils literal"><span class="pre">qshot.sql.model</span></tt>. Once you&#8217;ve done that, you&#8217;ll have a database that&#8217;s ready for testing, but with no data in it.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">qshot.sql.model_sqlite</span> <span class="kn">import</span> <span class="o">*</span>
-<span class="go">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c"># This database has no data:</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">()</span>
+<div class="section" id="relational-queries">
+<h3><a class="toc-backref" href="#id14">Relational queries</a><a class="headerlink" href="#relational-queries" title="Permalink to this headline">¶</a></h3>
+<p>These are painful. Gonna write more later.</p>
+<div class="highlight-python"><div class="highlight"><pre># model:
+ Shot.query(Shot).filter(Shot.projectname==&#39;knutsen&#39;,
+                         Task.shot_id==Shot.id,
+                         Task.step==&#39;comp&#39;,
+                         Task.status==&#39;ip&#39;)
 
-<span class="gp">&gt;&gt;&gt; </span><span class="c"># This database has no data:</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">()</span>
-<span class="go">[]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="s">&#39;test&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
-<span class="go">Project(code=&#39;test&#39;, id=None)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Add</span> <span class="n">the</span> <span class="n">project</span> <span class="n">to</span> <span class="n">the</span> <span class="n">session</span> <span class="ow">and</span> <span class="n">commit</span> <span class="n">it</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Project</span><span class="o">.</span><span class="n">find</span><span class="p">()</span>
-<span class="go">[Project(code=&#39;test&#39;, id=1)</span>
+# sql
+SELECT `Shot`.id, `Shot`.code, ...
+ FROM `Shot`, `Task`
+ WHERE `Shot`.retired = 0
+     AND `Shot`.projectname = &#39;knutsen&#39;
+     AND `Task`.shot_id = `Shot`.id
+     AND `Task`.step = &#39;comp&#39;
+     AND `Task`.status = &#39;ip&#39;
 </pre></div>
 </div>
-<p>And so on</p>
 </div>
+<div class="section" id="session-query-methods">
+<h3><a class="toc-backref" href="#id15">Session query methods</a><a class="headerlink" href="#session-query-methods" title="Permalink to this headline">¶</a></h3>
+<p>The Qshot SqlAlchemy session provides a couple of helper classes to make writing queries easier:</p>
+<p>By default, the way to do a query in SqlAlchemy is to create a query object and then apply filters to it. The database isnt hit until you call <tt class="docutils literal"><span class="pre">all()</span></tt> or <tt class="docutils literal"><span class="pre">one()</span></tt> on the query object:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">query</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">])</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span>
+                                                       <span class="n">Shot</span><span class="o">.</span><span class="n">seqname</span><span class="o">==</span><span class="s">&#39;q001.0&#39;</span><span class="p">)</span>
+<span class="n">query</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">shots</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+</pre></div>
 </div>
-<div class="section" id="advanced">
-<h2>Advanced<a class="headerlink" href="#advanced" title="Permalink to this headline">¶</a></h2>
+<p>The <tt class="docutils literal"><span class="pre">find()</span></tt> method simply wraps this in a single function call, with no need to call <tt class="docutils literal"><span class="pre">all()</span></tt>:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span>
+                  <span class="n">Shot</span><span class="o">.</span><span class="n">seqname</span><span class="o">==</span><span class="s">&#39;q001.0&#39;</span><span class="p">,</span>
+                  <span class="n">Shot</span><span class="o">.</span><span class="n">cut_duration</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>If you need more control over how the query is constructed, you should use <tt class="docutils literal"><span class="pre">query()</span></tt>, while most of the time, <tt class="docutils literal"><span class="pre">find()</span></tt> should be enough.</p>
+<p><tt class="docutils literal"><span class="pre">find()</span></tt> and <tt class="docutils literal"><span class="pre">query()</span></tt> take a couple of arguments:</p>
+<ul class="simple">
+<li><strong>joined_load</strong> - Fetch related records. Described below.</li>
+<li><strong>order_by</strong> - Adds an <tt class="docutils literal"><span class="pre">order_by</span></tt> clause to the query.</li>
+<li><strong>retired</strong> - Include retired records in the result set</li>
+</ul>
+<dl class="docutils">
+<dt><strong>find_one()</strong></dt>
+<dd>Same as <tt class="docutils literal"><span class="pre">find</span></tt>, but raises an exception if the result isn&#8217;t exactly one record.</dd>
+<dt><strong>find_by()</strong></dt>
+<dd><p class="first">Similar to <tt class="docutils literal"><span class="pre">find()</span></tt>, but takes keyword arguments instead of positional arguments:</p>
+<div class="last highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find_by</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">seqname</span><span class="o">==</span><span class="s">&#39;q001.0&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd>
+<dt><strong>find_columns()</strong></dt>
+<dd><p class="first">Specify which database columns to return. Result is a dict, rather than a comlete record instance:</p>
+<div class="last highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
+<span class="gp">&gt;&gt;&gt; </span>               <span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="go">[u&#39;08_a-team&#39;, u&#39;09_tree_trunk&#39;]</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">([</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">title</span><span class="p">],</span>
+<span class="gp">&gt;&gt;&gt; </span>               <span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">,</span>
+<span class="go">                    Q.code.like(&#39;%08%&#39;)])</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="go">[{&#39;code&#39;: u&#39;08_a-team&#39;, &#39;title&#39;: None}]</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</div>
 <div class="section" id="lazy-loading">
-<h3>Lazy loading<a class="headerlink" href="#lazy-loading" title="Permalink to this headline">¶</a></h3>
+<h3><a class="toc-backref" href="#id16">Lazy loading</a><a class="headerlink" href="#lazy-loading" title="Permalink to this headline">¶</a></h3>
 <p>By default, all relationships (except <tt class="docutils literal"><span class="pre">project</span></tt>) are lazy loading. The attribute associated with a relationship - such as <tt class="docutils literal"><span class="pre">Project.shots</span></tt>, <tt class="docutils literal"><span class="pre">Shot.tasks</span></tt>, etc - contains a trigger which fires the first time the attribute is accessed. This issues a SQL call in order to load the related object or objects:</p>
 <p>This makes loading data much faster, but has one major pitfall - since the related records are fetched when they&#8217;re first acessed, you may end up sending hundreds of database calls if you do things like acessing the lazy attributes inside a loop.</p>
-<p>For example:</p>
+<p>For example, when looping over a bunch of shots:</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s">&#39;my_project&#39;</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
     <span class="k">print</span> <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
 </pre></div>
 </div>
-<p>will make SqlAlchemy fetch the assets for one shot at at time.</p>
+<p>When you make the initial query, the assets that are linked to each shot are not loaded. So when accessing them inside the loop, SqlAlchemy issue a new database query for every single loop interation. This can make things quite slow when looping through possibly several hundred or even thousands of shots.</p>
 <p>To specify what related columns to load, pass a list of attributes to fetch data for:</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s">&#39;my_project&#39;</span><span class="p">,</span>
                   <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
-<p><strong>TODO:</strong> Or pass <tt class="docutils literal"><span class="pre">eager_load=True</span></tt> to feth <em>all</em> relations in one go.</p>
-<p><strong>TODO:</strong> You can also load relations that are more than one level deep. The following will load all assets on the returned shots, as well as the tasks on each asset.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s">&#39;my_project&#39;</span><span class="p">,</span>
-                  <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">,</span> <span class="s">&#39;assets.tasks&#39;</span><span class="p">])</span>
-</pre></div>
-</div>
 <p><a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html">http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html</a></p>
 </div>
+</div>
+<div class="section" id="more-sqlalchemy">
+<h2><a class="toc-backref" href="#id17">More SqlAlchemy</a><a class="headerlink" href="#more-sqlalchemy" title="Permalink to this headline">¶</a></h2>
+<p>A more detailed explanation of how Qshot&#8217;s implementation of SqlAlhemy works. This elaorates on some of the subjects covered above.</p>
+<div class="section" id="tables-and-relationships">
+<h3><a class="toc-backref" href="#id18">Tables and relationships</a><a class="headerlink" href="#tables-and-relationships" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="creating-tables">
+<h4><a class="toc-backref" href="#id19">Creating Tables</a><a class="headerlink" href="#creating-tables" title="Permalink to this headline">¶</a></h4>
+<div class="highlight-python"><div class="highlight"><pre>from sqlalchemy import Column, Integer, String, Date
+from qshot.sql.base EntityBase
+
+class Project(EntityBase):
+    __tablename__ = &#39;Project&#39;
+    project_type = Column(String(16))
+    start_date = Column(Date)
+</pre></div>
+</div>
+<p>Each Qshot table class inherits from <tt class="docutils literal"><span class="pre">EntityBase</span></tt>. This adds certain default columns to each table - including <em>code</em>, <em>id</em> (the primary key) and a few columns that track when each record was created or updated and by who.</p>
+<p>When the model is executed the first time, all the database tables are created in the database. The above example is more or less similar to the following sql statement:</p>
+<div class="highlight-python"><div class="highlight"><pre>CREATE TABLE `project` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(256) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by_id` int(11) DEFAULT NULL,
+  `created_by_id` int(11) DEFAULT NULL,
+  `retired` tinyint(1) NOT NULL,
+  `project_type ` varchar(16) DEFAULT NULL
+  PRIMARY KEY (`id`),
+  KEY `Project.updated_by_id` (`updated_by_id`),
+  KEY `Project.created_by_id` (`created_by_id`),
+  CONSTRAINT `Project?created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
+  CONSTRAINT `Project?updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=896 DEFAULT CHARSET=latin1;
+</pre></div>
+</div>
+</div>
+<div class="section" id="id1">
+<h4><a class="toc-backref" href="#id20">Relationships</a><a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h4>
+<p>Instead of setting up the link between Shot and Project explicitely, we simply let Shot inherit from <tt class="docutils literal"><span class="pre">ProjectLink_mixin</span></tt>, which takes care of creating the Project.shots and Shot.project columns and setting up the relation between them:</p>
+<div class="highlight-python"><div class="highlight"><pre>from qshot.sql.base ProjectLink_mixin
+
+class Shot(EntityBase, ProjectLink_mixin):
+    __tablename__ = &#39;Shot&#39;
+</pre></div>
+</div>
+<p>Again, this table will get several standard columns added automatically. Also, because it inherits from <tt class="docutils literal"><span class="pre">ProjectLink_mixin</span></tt>, a One to Many relationship between the <tt class="docutils literal"><span class="pre">Project</span></tt> and <tt class="docutils literal"><span class="pre">Shot</span></tt> tables is set up automatically:</p>
+<div class="highlight-python"><div class="highlight"><pre>CREATE TABLE `shot` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(256) DEFAULT NULL,
+  `projectname` varchar(64) DEFAULT NULL,
+  `project_id` int(11) DEFAULT NULL,
+  ...
+  KEY `fk_Shot_project_id` (`project_id`),
+  ...
+)
+</pre></div>
+</div>
+<p>Finally, we&#8217;ll create an Asset class. This too has a <em>one to many</em> relationship to Project, as well as a <em>many to many</em> relationship to Shot (each asset may be linked to several shots, and each shot to several assets): The many to many relationship is set up using the <tt class="docutils literal"><span class="pre">setup_many_to_many</span></tt> helper function.</p>
+<blockquote>
+<div><div class="highlight-python"><div class="highlight"><pre> from qshot.sql.helpers import setup_many_to_many
+ class Asset(Base, ProjectLink_mixin):
+     __tablename__ = &#39;Shot&#39;
+     cut_in = Column(Integer)
+     cut_out = Column(Integer)
+
+x_Shot_Asset = setup_many_to_many(Shot, Asset, lazy=&#39;select&#39;)
+</pre></div>
+</div>
+</div></blockquote>
+<p>Which is equivalent to...</p>
+<div class="highlight-python"><div class="highlight"><pre>CREATE TABLE `asset` (
+   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(256) DEFAULT NULL,
+...
+
+CREATE TABLE `x_shot_asset` (
+  `Shot_id` int(11) DEFAULT NULL,
+  `Asset_id` int(11) DEFAULT NULL,
+  KEY `Shot_id` (`Shot_id`),
+  KEY `Asset_id` (`Asset_id`),
+  CONSTRAINT `x_shot_asset_ibfk_1` FOREIGN KEY (`Shot_id`) REFERENCES `shot` (`id`),
+  CONSTRAINT `x_shot_asset_ibfk_2` FOREIGN KEY (`Asset_id`) REFERENCES `asset` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+</pre></div>
+</div>
+<p><tt class="docutils literal"><span class="pre">x_Shot_Asset</span></tt> represents a relational join table. With all relationships, SqlAlchemy provides various behind the scenes magic that lets us access each side of the relationship from corresponding attributes on the other side, while the joining of the two tables happens transparently to the user:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;shot1&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">asset</span> <span class="o">=</span> <span class="n">Asset</span><span class="p">(</span><span class="s">&#39;ass1&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span><span class="o">.</span><span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="n">asset</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shot</span><span class="o">.</span><span class="n">assets</span>
+<span class="go">[Asset(code=&#39;ass1&#39;, id=None)]</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="section" id="sqlalchemy-without-qshot">
+<h2><a class="toc-backref" href="#id21">SqlAlchemy without Qshot</a><a class="headerlink" href="#sqlalchemy-without-qshot" title="Permalink to this headline">¶</a></h2>
+<p>So far, we&#8217;ve let some of the heavy lifting to the model&#8217;s behind the scenes magic. Here&#8217;s a barebones version of the above examples using nothing but default SqlALchemy. Please see the SqlAlchemy documentation for further explanation of what all this means.</p>
+<div class="highlight-python"><div class="highlight"><pre> from sqlalchemy.ext.declarative import declarative_base
+ from sqlalchemy import Column, Integer, String, ForeignKey
+ from sqlalchemy.orm import relationship, backref
+ import sqlalchemy.orm as orm
+
+ # Create an declarative base class, wich will then be inherited by all table classes.
+ # Qshot usually handles this behind the scenes:
+ Base = declarative_base()
+
+ # Create the table classes
+ class Project(Base):
+     __tablename__ = &#39;Project&#39;
+     id = Column(Integer, primary_key=True)
+     code = Column(String(64), nullable=False)
+     project_type = Column(String(16))
+     status = Column(String(16))
+     description = Column(String(512))
+     start_date = Column(Date)
+     due_date = Column(Date)
+
+ class Shot(Base):
+     __tablename__ = &#39;Shot&#39;
+
+     id = Column(Integer, primary_key=True)
+     code = Column(String)
+     cut_in = Column(Integer)
+     cut_out = Column(Integer)
+     project_id = Column(Integer, ForeignKey(&#39;Project.id&#39;))
+     project = relationship(&quot;Project&quot;,
+                            backref=backref(&#39;shots&#39;, order_by=code))
+
+# This is where the angels get their wings. Again, Qshot usually does this automatically.
+engine = create_engine(&#39;sqlite:///sqlalchemy_example.db&#39;)
+Base.metadata.create_all(engine)
+
+# create the session
+sessionmaker = orm.sessionmaker(bind=engine)
+session = sessionmaker()
+</pre></div>
+</div>
+<p>When the code above is run, SqlAlchemy will create a database table with columns corresponding to the <tt class="docutils literal"><span class="pre">Column</span></tt> attributes above, and a session that we can then use to interact with the database:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shot</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">(</span><span class="s">&#39;shot1&#39;</span><span class="p">)</span>
+<span class="n">session</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">shot</span><span class="p">)</span>
+<span class="n">session</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="n">query</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">Shot</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s">&#39;shot1&#39;</span><span class="p">)</span>
+<span class="n">shot</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="n">one</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="advanced">
+<h2><a class="toc-backref" href="#id22">Advanced</a><a class="headerlink" href="#advanced" title="Permalink to this headline">¶</a></h2>
 <div class="section" id="introspection">
-<h3>Introspection<a class="headerlink" href="#introspection" title="Permalink to this headline">¶</a></h3>
-<p>The qShot model classes provide basic introspection through the <tt class="docutils literal"><span class="pre">get_metadata</span></tt> helper method on each table class.</p>
+<h3><a class="toc-backref" href="#id23">Introspection</a><a class="headerlink" href="#introspection" title="Permalink to this headline">¶</a></h3>
+<p>The Qshot model classes provide basic introspection through the <tt class="docutils literal"><span class="pre">get_metadata</span></tt> helper method on each table class.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s">&#39;code&#39;</span><span class="p">)</span>
 <span class="go">{&#39;name&#39;: &#39;code&#39;, &#39;type&#39;: &#39;String&#39;}</span>
 <span class="gp">...</span>
@@ -625,12 +810,45 @@ fuck_user([&#39;or&#39;, &#39;name=ed, name=wendy&#39;])
 </pre></div>
 </div>
 </div>
-<div class="section" id="flushing-the-session">
-<h3>Flushing the session<a class="headerlink" href="#flushing-the-session" title="Permalink to this headline">¶</a></h3>
-<p>The following is a lot of shit:</p>
-<p>SqlAlchemy keeps previously fetched records in memory and reuses them whenever they&#8217;re accessed later. Unfortunately, this means that we may not get the latest data from the database, if other users have made changes to those records. Use session.commit() - <em>OR IS IT flush()?</em> - before fetching data where you must be certain that you have the latest version of each record.</p>
-<p>This isn&#8217;t on by default, as there are a lot of situation where auto committing will result in hundreds or thousands of database queries being issued when looping through a previously fetched result set.</p>
+<div class="section" id="session-state">
+<h3><a class="toc-backref" href="#id24">Session state</a><a class="headerlink" href="#session-state" title="Permalink to this headline">¶</a></h3>
+<p>When you fetch a shot from the database, the class instance for that shot will <em>always</em> remain the same as long as your script is running. This means that if you fetch a record in several places, and then update and commit it in one place, all other references to the shot are updated imediately - since they&#8217;re all pointing to the same Python object.</p>
+<p>The drawback with this is that once a record has been fetched from the database, it usually won&#8217;t be updated with changes made in the database other users.</p>
+<p>The solution is to call <tt class="docutils literal"><span class="pre">commit()</span></tt> explicitely on the session. Once that is done, all record objects will update themself. By default, this is done automatically by Qshot, so you don; have to think about it</p>
 </div>
+<div class="section" id="precommit">
+<h3><a class="toc-backref" href="#id25">Precommit</a><a class="headerlink" href="#precommit" title="Permalink to this headline">¶</a></h3>
+<p>As explained above, Qshot performs a commit for every single query. This gurantees that you always have the latest data, but it can make things a lot slower. <em>A lot</em>. It has been designed that way to ensure that the latest data from the database is always shown in the Qshot gui.</p>
+<p>The auto-commit functionality will eventually be removed, so you should always issue <tt class="docutils literal"><span class="pre">commit()</span></tt> when you want to be 100% certain that you have the latest data if you&#8217;re writing a long-running script, such as a gui.</p>
+<p>For example, normally this would be nice and fast:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+   <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
+</pre></div>
+</div>
+<p>Here, the Asset records are fetched as part of the shot query. When you access them in the loop, they&#8217;re already in memory, so SqlALchemy doesn&#8217;t need to fetch them.</p>
+<p>But if you perform any other query after fetching the shots...</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">])</span>
+<span class="n">sequences</span> <span class="o">=</span> <span class="n">Sequence</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;knutsen&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+   <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
+</pre></div>
+</div>
+<p>When you do the sequence query, the session is committed. Once this is done, SqlALchemy will fire off new database querues for every single iteration of the loop when you access <tt class="docutils literal"><span class="pre">shot.assets</span></tt>.</p>
+<p>To avoid this, perform all subsequent queries with <tt class="docutils literal"><span class="pre">precommit=False</span></tt>.</p>
+<blockquote>
+<div><p>shots = Shot.find(Shot.projectname==&#8217;knutsen&#8217;, joinedload=[&#8216;assets&#8217;])
+sequences = Sequence.find(Shot.projectname==&#8217;knutsen&#8217;, precommit=False)
+for s in shots:</p>
+<blockquote>
+<div>s.assets</div></blockquote>
+</div></blockquote>
+<p>But, like I said, automatic commit will be removed in the future.</p>
+</div>
+</div>
+<div class="section" id="threading">
+<h2><a class="toc-backref" href="#id26">Threading</a><a class="headerlink" href="#threading" title="Permalink to this headline">¶</a></h2>
+<p>By default, Qshot uses the same session all the time - meaning it establishes a single database connection, and each record only exists as a single instance in memory. This means that you can expect Python to crash pretty much IMMEDIATELY if you try to use SqlALchemy classes in a thread. There are ways to avoid this, but let&#8217;s leave that for another day</p>
 </div>
 </div>
 
@@ -643,7 +861,7 @@ fuck_user([&#39;or&#39;, &#39;name=ed, name=wendy&#39;])
         <a href="model.html" class="btn btn-neutral float-right" title="Database Model Classes">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="../index.html" class="btn btn-neutral" title="qShot Documentation"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="toc_database_api.html" class="btn btn-neutral" title="Database &amp; API"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -672,7 +890,7 @@ fuck_user([&#39;or&#39;, &#39;name=ed, name=wendy&#39;])
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'2.2',
+            VERSION:'2.3x',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

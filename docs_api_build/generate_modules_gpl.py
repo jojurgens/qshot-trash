@@ -28,14 +28,19 @@ It also create a modules index.
 """
 
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+import qshot
+print qshot
 import optparse
-
 
 # automodule options
 OPTIONS = ['members',
            'undoc-members',
            #'inherited-members', # disable because there's a bug in sphinx
            'show-inheritance']
+
+#PACKAGES = ['/qshot/api',
 
 
 
@@ -56,8 +61,14 @@ def recurse_tree(startDir, excludes, opts):
 	#excludes = format_excludes(startDir, excludes)
 	# dir path/import path
 	packages = [
-	    ('packages/qshot/qshot_2_2/qshot', 'qshot'),
-	    ('install', '')]
+	    ('qshot/api', 'qshot.api'),
+	    ('qshot/lib', 'qshot.lib'),
+	    ('qshot/lib/qpath', 'qpath'),
+	    ('qshot/programs/dragon', 'qshot.programs.dragon'),
+	    ('qshot/programs/maya', 'qshot.programs.maya'),
+	    ('qshot/programs/rv', 'qshot.programs.rv'),
+	    ('qshot/programs/subversion', 'qshot.programs.subversion'),
+	    ('qshot/sql', 'qshot.sql')]
 
 	for file_path, import_path in packages:
 		# walk source dir, looking for .py files
@@ -90,15 +101,15 @@ def recurse_tree(startDir, excludes, opts):
 			if import_path:
 				package_name = import_path + package_name.split(import_path)[-1]
 
-			toc.extend(goFuuckYourself(root, package_name, py_files, startDir, subs, opts))
+			toc.extend(doPackage(root, package_name, py_files, startDir, subs, opts))
 
 		# create the module's index
 		if not opts.notoc:
 			write_modules_toc(toc, opts)
 
-def goFuuckYourself(root, package_name, py_files, startDir, subs, opts):
+def doPackage(root, package_name, py_files, startDir, subs, opts):
 	'''Go through files in package and create one package file, and separate module files'''
-	print 'goFuuckYourself', package_name, len(py_files)
+	print 'doPackage', package_name, len(py_files)
 
 	toc = []
 	subroot = root[len(startDir):].lstrip(os.path.sep).replace(os.path.sep, '.')
@@ -462,17 +473,20 @@ Note: By default this script will not overwrite already created files.""")
 			print '%s is not a valid directory.' % args
 
 
-
-
 if __name__ == '__main__':
+	import qshot
 	from qshot.lib.dicts import sdict
-	for pth in (r'C:\qvisten_pipeline\qshot-dev\qshot',):
-		recurse_tree(pth, [],
-			         sdict(
-			             dryrun = None,
-			             suffix = 'rst',
-			             destdir = r'c:\docs',
-			             header = 'qScripts',
-			             maxdepth = 4,
-			             force = None,
-			             notoc = None))
+	destdir = os.path.dirname(__file__)+'/individual_modules'
+	if not os.path.exists(destdir):
+		os.mkdir(destdir)
+
+	#for pth in [qshotINCLUDE:
+	recurse_tree(qshot.ROOT_PACKAGE, [],
+                 sdict(
+                     dryrun = None,
+                     suffix = 'rst',
+                     destdir = destdir,
+                     header = 'Qshot',
+                     maxdepth = 4,
+                     force = None,
+                     notoc = None))

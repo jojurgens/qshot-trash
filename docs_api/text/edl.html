@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>EDL &mdash; qShot 2.2 documentation</title>
+  <title>EDL &mdash; Qshot 2.3x documentation</title>
   
 
   
@@ -28,9 +28,9 @@
   
 
   
-    <link rel="top" title="qShot 2.2 documentation" href="../index.html"/>
-        <link rel="next" title="install" href="../generated/packages/install.html"/>
-        <link rel="prev" title="Submitting Renders" href="submit_arnold.html"/> 
+    <link rel="top" title="Qshot 2.3x documentation" href="../index.html"/>
+        <link rel="next" title="Misc" href="../external/misc.html"/>
+        <link rel="prev" title="Cookbook" href="cookbook.html"/> 
 
   
   <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
@@ -44,7 +44,7 @@
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-nav-search">
-        <a href="../index.html" class="fa fa-home"> qShot</a>
+        <a href="../index.html" class="fa fa-home"> Qshot</a>
         <div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -58,129 +58,122 @@
         
         
             <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="sql.html">SQL</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#introduction">Introduction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#sqlalchemy">SqlAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#misc">Misc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#advanced">Advanced</a></li>
+<li class="toctree-l1"><a class="reference internal" href="toc_database_api.html">Database &amp; API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="sql.html">Database Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html">Database Model Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cookbook.html">Cookbook</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="model.html#asset">Asset</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#assetfile">Assetfile</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#element">Element</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#media">Media</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#note">Note</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#project">Project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#reply">Reply</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#scene">Scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#sequence">Sequence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#shot">Shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#tag">Tag</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#take">Take</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#task">Task</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#user">User</a></li>
-<li class="toctree-l2"><a class="reference internal" href="model.html#version">Version</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html#usage">Usage</a></li>
-<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html#advanced">Advanced</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="">EDL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#introduction">Introduction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#api">API</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#solan-example">Solan example</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../external/misc.html">Misc</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html">SQLAlchemy examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#getting-started">Getting Started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#engines-and-metadata">Engines and MetaData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#sqlalchemy-type-engines">SQLAlchemy Type Engines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#running-queries-and-updates">Running Queries and Updates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#building-an-object-mapper">Building an Object Mapper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#querying-and-updating-at-the-orm-level">Querying and Updating at the ORM Level</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#inheritance-mapping">Inheritance Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#elixir-a-declarative-extension-to-sqlalchemy">Elixir: A Declarative Extension to SQLAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#sqlsoup-an-automatic-mapper-for-sqlalchemy">SqlSoup: An Automatic Mapper for SQLAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/sqla.html#other-sqlalchemy-extensions">Other SQLAlchemy Extensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../external/rst-cheatsheet.html">Rst CheatSheet</a></li>
+</ul>
+</li>
 </ul>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/install.html">install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.api.html">qshot.api</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api._base">_base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.cache">cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.find">find</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.gallery">gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.movie">movie</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query_helpers">query_helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.shot_collection">shot_collection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.take">take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.thumbnail">thumbnail</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.thumbnail2">thumbnail2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#web-api">web_api</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.model_sqlite">model_sqlite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.html">qshot.gui</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.sql.util.html">qshot.sql.util</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.util.html#module-qshot.sql.util.introspect">introspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.util.html#sg-sync">sg_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.util.html#sg-sync2">sg_sync2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.util.html#sqlalchemy-schemadisplay">sqlalchemy_schemadisplay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.util.html#module-qshot.sql.util.write_csv">write_csv</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.html">qshot.lib</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.prettytable">prettytable</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.refresh">refresh</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qpath.html">qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qpath.html#imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qpath.html#index-files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qpath.html#pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qpath.html#id1">qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qpath.html#qpath-orig">qpath_orig</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html">qshot.programs.dragon</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#workflow">Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.config">config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.create_take">create_take</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.cuts">cuts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.dragon_callback">dragon_callback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.move_takes">move_takes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.move_takes_qube">move_takes_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.paths">paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.path_template">path_template</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.scan_scene">scan_scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.scan_scene_denoise">scan_scene_denoise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.schedule">schedule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.schedule_weeks">schedule_weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.solan_audio">solan_audio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.untangle_xml">untangle_xml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.xml_read">xml_read</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.dragon.html#module-qshot.programs.dragon.xml_template">xml_template</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
@@ -195,21 +188,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.rv.html">qshot.programs.rv</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.rv.html#module-qshot.programs.rv.rv">rv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.rv.html#module-qshot.programs.rv.session">session</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.sql.html">qshot.sql</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#base">base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#create">create</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.subversion.html">qshot.programs.subversion</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.subversion.html#module-qshot.programs.subversion.svn_log">svn_log</a></li>
 </ul>
 </li>
 </ul>
@@ -224,7 +209,7 @@
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
         <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../index.html">qShot</a>
+        <a href="../index.html">Qshot</a>
       </nav>
 
 
@@ -248,7 +233,7 @@
             
   <div class="section" id="edl">
 <h1>EDL<a class="headerlink" href="#edl" title="Permalink to this headline">¶</a></h1>
-<p>qShot provides a number of tools for converting data from EDLs into sequence and shots with timecode.</p>
+<p>Qshot provides a number of tools for converting data from EDLs into sequence and shots with timecode.</p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
 <li><a class="reference internal" href="#introduction" id="id19">Introduction</a><ul>
@@ -272,7 +257,7 @@
 <h2><a class="toc-backref" href="#id19">Introduction</a><a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
 <p>An edit decision list - or EDL - is a way of representing a film or video edit. It contains an ordered list of reel and timecode data representing where each video clip can be obtained in order to conform the final cut. It is the most widely supported way of transferring editing information between different editing programs.</p>
 <p>EDLs only contain a limited amount of information compared to other formats such as FinalCut XML. The latter includes information that&#8217;s not available in EDLs, such as footage file paths, non linear blending and speed changes, and what clips are used in what tracks. While FinalCut Xml is a lot more useful in a lot of cases, EDL is the most universal format, and is enough for our purposes.</p>
-<p>The qShot EDL module supports Final Cut and Adobe Premiere, and should work with Avid as well.</p>
+<p>The Qshot EDL module supports Final Cut and Adobe Premiere, and should work with Avid as well.</p>
 <div class="section" id="the-structure-of-an-edl">
 <h3><a class="toc-backref" href="#id20">The Structure of an EDL</a><a class="headerlink" href="#the-structure-of-an-edl" title="Permalink to this headline">¶</a></h3>
 <p>The most important columns are the timecode columns.</p>
@@ -309,23 +294,23 @@
 </div>
 <div class="section" id="api">
 <h2><a class="toc-backref" href="#id21">API</a><a class="headerlink" href="#api" title="Permalink to this headline">¶</a></h2>
-<p>Here&#8217;s an overview of the Python modules that make up qShot&#8217;s EDL package. For detailed documentation of classes and methods, see each module&#8217;s API doumentation:</p>
+<p>Here&#8217;s an overview of the Python modules that make up Qshot&#8217;s EDL package. For detailed documentation of classes and methods, see each module&#8217;s API doumentation:</p>
 <ul class="simple">
-<li><tt class="xref py py-mod docutils literal"><span class="pre">qShot.core.edl.parse</span></tt></li>
-<li><tt class="xref py py-mod docutils literal"><span class="pre">qShot.core.edl.timecode</span></tt></li>
-<li><tt class="xref py py-mod docutils literal"><span class="pre">qShot.core.edl.update</span></tt></li>
-<li><tt class="xref py py-mod docutils literal"><span class="pre">qShot.core.edl.util</span></tt></li>
+<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.parse</span></tt></li>
+<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.timecode</span></tt></li>
+<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.update</span></tt></li>
+<li><tt class="xref py py-mod docutils literal"><span class="pre">Qshot.core.edl.util</span></tt></li>
 </ul>
 <div class="section" id="parsing-edls">
 <h3><a class="toc-backref" href="#id22">Parsing EDLs</a><a class="headerlink" href="#parsing-edls" title="Permalink to this headline">¶</a></h3>
 <p>The <a href="#id1"><span class="problematic" id="id2">|EditList|</span></a> class reads an EDL and converts it to list of separate edits. Each edit is a <a href="#id3"><span class="problematic" id="id4">|EditDecision|</span></a> object, with in/out time codes and other data extracted from the edl.</p>
 <div class="admonition warning">
 <p class="first admonition-title">Warning</p>
-<p class="last">qShot defaults to 24 frames per seconds. For GODS SAKE remember to specify alternative frame rates when first instancing <a href="#id5"><span class="problematic" id="id6">|EditList|</span></a>.</p>
+<p class="last">Qshot defaults to 24 frames per seconds. For GODS SAKE remember to specify alternative frame rates when first instancing <a href="#id5"><span class="problematic" id="id6">|EditList|</span></a>.</p>
 </div>
 <div class="section" id="example">
 <h4><a class="toc-backref" href="#id23">Example</a><a class="headerlink" href="#example" title="Permalink to this headline">¶</a></h4>
-<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="s">r&#39;S:\scripts\jjScripts_beta\qShot\unittests\testfiles\knerten_new.edl&#39;</span>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="s">r&#39;S:\scripts\jjScripts_beta\Qshot\unittests\testfiles\knerten_new.edl&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">edl</span> <span class="o">=</span> <span class="n">EditList</span><span class="p">(</span><span class="n">edlFile</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">edit</span> <span class="ow">in</span> <span class="n">edl</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
 <span class="gp">... </span>   <span class="k">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -648,10 +633,10 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="../generated/packages/install.html" class="btn btn-neutral float-right" title="install">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="../external/misc.html" class="btn btn-neutral float-right" title="Misc">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="submit_arnold.html" class="btn btn-neutral" title="Submitting Renders"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="cookbook.html" class="btn btn-neutral" title="Cookbook"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -680,7 +665,7 @@ FINAL CUT PRO REEL: A004_C003_05032N REPLACED BY: A004C003
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'2.2',
+            VERSION:'2.3x',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

@@ -7,19 +7,16 @@ qshot.sql
 
 **Modules:**
 
-.. toctree::
-   :maxdepth: 1
+.. contents::
+    :local:
 
-   ../modules/qshot.sql.base
-   ../modules/qshot.sql.create
-   ../modules/qshot.sql.events
-   ../modules/qshot.sql.helpers
-   ../modules/qshot.sql.maintenance
-   ../modules/qshot.sql.maintenance_files
-   ../modules/qshot.sql.save
-   ../modules/qshot.sql.sessionapi
----
+-----
 
+
+.. automodule:: qshot.sql.api
+    :members:
+    :undoc-members:
+    :show-inheritance:
 
 
 base
@@ -62,25 +59,24 @@ helpers
     :show-inheritance:
 
 
-maintenance
------------
+model
+-----
 
 
-.. automodule:: qshot.sql.maintenance
+.. automodule:: qshot.sql.model
     :members:
     :undoc-members:
     :show-inheritance:
 
 
-maintenance_files
------------------
+model_sqlite
+------------
 
 
-.. automodule:: qshot.sql.maintenance_files
+.. automodule:: qshot.sql.model_sqlite
     :members:
     :undoc-members:
     :show-inheritance:
-
 
 
 save

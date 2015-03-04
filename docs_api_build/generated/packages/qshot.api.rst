@@ -7,37 +7,53 @@ qshot.api
 
 **Modules:**
 
-.. toctree::
-   :maxdepth: 1
+.. contents::
+    :local:
 
-   ../modules/qshot.api._base
-   ../modules/qshot.api.asset
-   ../modules/qshot.api.note
-   ../modules/qshot.api.project
-   ../modules/qshot.api.query
-   ../modules/qshot.api.query_condition
-   ../modules/qshot.api.retire
-   ../modules/qshot.api.scratch
-   ../modules/qshot.api.sequence
-   ../modules/qshot.api.shot
-   ../modules/qshot.api.task
-   ../modules/qshot.api.user
-   ../modules/qshot.api.versionasset
 -----
 
 
-_base
------
-
-.. automodule:: qshot.api._base
+.. automodule:: qshot.api.asset
     :members:
     :undoc-members:
     :show-inheritance:
 
-asset
+
+cache
 -----
 
-.. automodule:: qshot.api.asset
+
+.. automodule:: qshot.api.cache
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+find
+----
+
+
+.. automodule:: qshot.api.find
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+gallery
+-------
+
+
+.. automodule:: qshot.api.gallery
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+movie
+-----
+
+
+.. automodule:: qshot.api.movie
     :members:
     :undoc-members:
     :show-inheritance:
@@ -48,6 +64,16 @@ note
 
 
 .. automodule:: qshot.api.note
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+playlist
+--------
+
+
+.. automodule:: qshot.api.playlist
     :members:
     :undoc-members:
     :show-inheritance:
@@ -78,6 +104,16 @@ query_condition
 
 
 .. automodule:: qshot.api.query_condition
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+query_helpers
+-------------
+
+
+.. automodule:: qshot.api.query_helpers
     :members:
     :undoc-members:
     :show-inheritance:
@@ -123,11 +159,51 @@ shot
     :show-inheritance:
 
 
+shot_collection
+---------------
+
+
+.. automodule:: qshot.api.shot_collection
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+take
+----
+
+
+.. automodule:: qshot.api.take
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 task
 ----
 
 
 .. automodule:: qshot.api.task
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+thumbnail
+---------
+
+
+.. automodule:: qshot.api.thumbnail
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+thumbnail2
+----------
+
+
+.. automodule:: qshot.api.thumbnail2
     :members:
     :undoc-members:
     :show-inheritance:
@@ -148,6 +224,16 @@ version
 
 
 .. automodule:: qshot.api.version
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+web_api
+-------
+
+
+.. automodule:: qshot.api.web_api
     :members:
     :undoc-members:
     :show-inheritance:
