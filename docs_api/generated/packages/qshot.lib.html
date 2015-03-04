@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>qshot.lib &mdash; qShot 2.2 documentation</title>
+  <title>qshot.lib &mdash; Qshot 2.3x documentation</title>
   
 
   
@@ -28,9 +28,9 @@
   
 
   
-    <link rel="top" title="qShot 2.2 documentation" href="../../index.html"/>
-        <link rel="next" title="qshot.lib.qpath" href="qshot.lib.qpath.html"/>
-        <link rel="prev" title="qshot.gui.pages" href="qshot.gui.pages.html"/> 
+    <link rel="top" title="Qshot 2.3x documentation" href="../../index.html"/>
+        <link rel="next" title="qpath" href="qpath.html"/>
+        <link rel="prev" title="qshot.sql.util" href="qshot.sql.util.html"/> 
 
   
   <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
@@ -44,7 +44,7 @@
     
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-nav-search">
-        <a href="../../index.html" class="fa fa-home"> qShot</a>
+        <a href="../../index.html" class="fa fa-home"> Qshot</a>
         <div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
     <input type="text" name="q" placeholder="Search docs" />
@@ -58,147 +58,58 @@
         
         
             <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#sqlalchemy">SqlAlchemy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#misc">Misc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#advanced">Advanced</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/toc_database_api.html">Database &amp; API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html">Database Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html">Database Model Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/cookbook.html">Cookbook</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#media">Media</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#scene">Scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#take">Take</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#usage">Usage</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#advanced">Advanced</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#introduction">Introduction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#api">API</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#solan-example">Solan example</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../external/misc.html">Misc</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html">SQLAlchemy examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#getting-started">Getting Started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#engines-and-metadata">Engines and MetaData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#sqlalchemy-type-engines">SQLAlchemy Type Engines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#running-queries-and-updates">Running Queries and Updates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#building-an-object-mapper">Building an Object Mapper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#querying-and-updating-at-the-orm-level">Querying and Updating at the ORM Level</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#inheritance-mapping">Inheritance Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#elixir-a-declarative-extension-to-sqlalchemy">Elixir: A Declarative Extension to SQLAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#sqlsoup-an-automatic-mapper-for-sqlalchemy">SqlSoup: An Automatic Mapper for SQLAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/sqla.html#other-sqlalchemy-extensions">Other SQLAlchemy Extensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../external/rst-cheatsheet.html">Rst CheatSheet</a></li>
+</ul>
+</li>
 </ul>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api._base">_base</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.cache">cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.find">find</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.gallery">gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.movie">movie</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query">query</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query_helpers">query_helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.retire">retire</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.scratch">scratch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.sequence">sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.shot_collection">shot_collection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.take">take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.thumbnail">thumbnail</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.thumbnail2">thumbnail2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.user">user</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.version">version</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.gui.html">qshot.gui</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.history">history</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main">main</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus">menus</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.misc">misc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
-</ul>
-</li>
-<li class="toctree-l1 current"><a class="current reference internal" href="">qshot.lib</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.dicts">dicts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.qrender_util">qrender_util</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#events">events</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#web-api">web_api</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a><ul>
@@ -206,10 +117,84 @@
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#create">create</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model_sqlite">model_sqlite</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.sql.util.html">qshot.sql.util</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.util.html#introspect">introspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.util.html#sg-sync">sg_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.util.html#sg-sync2">sg_sync2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.util.html#sqlalchemy-schemadisplay">sqlalchemy_schemadisplay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.util.html#module-qshot.sql.util.write_csv">write_csv</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.prettytable">prettytable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.refresh">refresh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qpath.html">qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qpath.html#imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qpath.html#index-files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qpath.html#pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qpath.html#id1">qpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qpath.html#qpath-orig">qpath_orig</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.dragon.html">qshot.programs.dragon</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#workflow">Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.config">config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.create_take">create_take</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.cuts">cuts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.dragon_callback">dragon_callback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.move_takes">move_takes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.move_takes_qube">move_takes_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.paths">paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.path_template">path_template</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.scan_scene">scan_scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.scan_scene_denoise">scan_scene_denoise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.schedule">schedule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.schedule_weeks">schedule_weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.solan_audio">solan_audio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.untangle_xml">untangle_xml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.xml_read">xml_read</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.dragon.html#module-qshot.programs.dragon.xml_template">xml_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.rv.html">qshot.programs.rv</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.rv.html#module-qshot.programs.rv.rv">rv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.rv.html#module-qshot.programs.rv.session">session</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.subversion.html">qshot.programs.subversion</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.subversion.html#module-qshot.programs.subversion.svn_log">svn_log</a></li>
 </ul>
 </li>
 </ul>
@@ -224,7 +209,7 @@
       
       <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
         <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-        <a href="../../index.html">qShot</a>
+        <a href="../../index.html">Qshot</a>
       </nav>
 
 
@@ -249,14 +234,25 @@
   <div class="section" id="module-qshot.lib.__init__">
 <span id="qshot-lib"></span><h1>qshot.lib<a class="headerlink" href="#module-qshot.lib.__init__" title="Permalink to this headline">¶</a></h1>
 <p><strong>Modules:</strong></p>
-<div class="toctree-wrapper compound">
+<div class="contents local topic" id="contents">
 <ul class="simple">
+<li><a class="reference internal" href="#module-qshot.lib.error_handling" id="id9">error_handling</a></li>
+<li><a class="reference internal" href="#module-qshot.lib.helpers" id="id10">helpers</a></li>
+<li><a class="reference internal" href="#module-qshot.lib.image" id="id11">image</a></li>
+<li><a class="reference internal" href="#module-qshot.lib.prettytable" id="id12">prettytable</a></li>
+<li><a class="reference internal" href="#module-qshot.lib.qrender_util" id="id13">qrender_util</a></li>
+<li><a class="reference internal" href="#module-qshot.lib.refresh" id="id14">refresh</a><ul>
+<li><a class="reference internal" href="#how-it-works" id="id15">How It works</a></li>
+<li><a class="reference internal" href="#caveats" id="id16">Caveats</a></li>
+<li><a class="reference internal" href="#questions" id="id17">Questions</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-qshot.lib.timedate" id="id18">timedate</a></li>
+<li><a class="reference internal" href="#module-qshot.lib.video" id="id19">video</a></li>
 </ul>
 </div>
 <hr class="docutils" />
-<div class="section" id="module-qshot.lib.dicts">
-<span id="dicts"></span><h2>dicts<a class="headerlink" href="#module-qshot.lib.dicts" title="Permalink to this headline">¶</a></h2>
-<p>Custom dict class where everything is always returned alphabetized case insensitively by key.</p>
+<span class="target" id="module-qshot.lib.dicts"></span><p>Custom dict class where everything is always returned alphabetized case insensitively by key.</p>
 <p>This is about three times slower than calling standard dicts, so avoid for
 <em>really</em> intensive stuff. When creating 100 000 instances, we get the following results:</p>
 <ul class="simple">
@@ -469,9 +465,8 @@ this order. This works similarly to the array type in PHP.</p>
 
 </dd></dl>
 
-</div>
 <div class="section" id="module-qshot.lib.error_handling">
-<span id="error-handling"></span><h2>error_handling<a class="headerlink" href="#module-qshot.lib.error_handling" title="Permalink to this headline">¶</a></h2>
+<span id="error-handling"></span><h2><a class="toc-backref" href="#id9">error_handling</a><a class="headerlink" href="#module-qshot.lib.error_handling" title="Permalink to this headline">¶</a></h2>
 <p>Based on <tt class="docutils literal"><span class="pre">print_exc_plus()</span></tt></p>
 <p><a class="reference external" href="http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks">http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks</a></p>
 <p>Python&#8217;s standard Exception traceback provides a lot of useful information about
@@ -598,7 +593,7 @@ exception is raised.</p>
 
 </div>
 <div class="section" id="module-qshot.lib.helpers">
-<span id="helpers"></span><h2>helpers<a class="headerlink" href="#module-qshot.lib.helpers" title="Permalink to this headline">¶</a></h2>
+<span id="helpers"></span><h2><a class="toc-backref" href="#id10">helpers</a><a class="headerlink" href="#module-qshot.lib.helpers" title="Permalink to this headline">¶</a></h2>
 <p>Bunch of general purpose tools. Usually imported straight into the global namespace</p>
 <dl class="class">
 <dt id="qshot.lib.helpers.TimeFloat">
@@ -720,15 +715,45 @@ relative to the current one. Default is current week.</p>
 </dd></dl>
 
 <dl class="function">
-<dt id="qshot.lib.helpers.import_module">
-<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">import_module</tt><big>(</big><em>name</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.import_module" title="Permalink to this definition">¶</a></dt>
-<dd><p>Import module of given name.</p>
-<p><a class="reference external" href="http://stackoverflow.com/questions/211100/pythons-import-doesnt-work-as-expected">http://stackoverflow.com/questions/211100/pythons-import-doesnt-work-as-expected</a></p>
+<dt id="qshot.lib.helpers.extract_sys_argv">
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">extract_sys_argv</tt><big>(</big><em>lst</em>, <em>dct=None</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.extract_sys_argv" title="Permalink to this definition">¶</a></dt>
+<dd><p>Ugly hack to extract keyword arguments from commandline call.</p>
+<div class="highlight-python"><div class="highlight"><pre>&gt;&gt; $ hello.py -arg1 val1 -arg2 val2
+{&#39;arg1&#39;: &#39;val1&#39;, &#39;arg2&#39;: &#39;val2&#39;}
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.helpers.flatten">
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">flatten</tt><big>(</big><em>x</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.flatten" title="Permalink to this definition">¶</a></dt>
+<dd><p>Flatten a list of lists recursively.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">flatten</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[[</span><span class="mi">7</span><span class="p">]]])</span>
+<span class="go">[1, 2, 3, 3, 4, 5, 6, 7]</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="http://stackoverflow.com/questions/2158395/flatten-an-irregular-list-of-lists-in-python">http://stackoverflow.com/questions/2158395/flatten-an-irregular-list-of-lists-in-python</a></p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.helpers.group_ranges">
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">group_ranges</tt><big>(</big><em>numbers</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.group_ranges" title="Permalink to this definition">¶</a></dt>
+<dd><p>Groups a series of numbers into ranges.:</p>
+<div class="highlight-python"><div class="highlight"><pre>  &gt;&gt;&gt; group_ranges([1,2,3,6,7,8,11])
+  [[1, 2, 3], [6, 7, 8], [11]]
+
+If ``string``, returns a string formatted like this: ::
+&#39;1-3,6-8,11
+</pre></div>
+</div>
+<ul class="simple">
+<li></li>
+</ul>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.helpers.list_cleanup">
-<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">list_cleanup</tt><big>(</big><em>data</em>, <em>unique=True</em>, <em>delNone=True</em>, <em>sort=True</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.list_cleanup" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">list_cleanup</tt><big>(</big><em>data</em>, <em>unique=True</em>, <em>remove_none=True</em>, <em>sort=True</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.list_cleanup" title="Permalink to this definition">¶</a></dt>
 <dd><p>Cleans a <tt class="docutils literal"><span class="pre">list</span></tt> of duplicates and items with value None or &#8216;&#8217;</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -737,7 +762,7 @@ relative to the current one. Default is current week.</p>
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>data</strong> (<em>list</em>) &#8211; The <tt class="docutils literal"><span class="pre">list</span></tt> to act upon.</li>
 <li><strong>unique</strong> (<em>bool</em>) &#8211; Remove duplicate entries. Default True.</li>
-<li><strong>delNone</strong> (<em>bool</em>) &#8211; Remove items with value <tt class="docutils literal"><span class="pre">None</span></tt> or <tt class="docutils literal"><span class="pre">&quot;&quot;</span></tt>. Default True.</li>
+<li><strong>remove_none</strong> (<em>bool</em>) &#8211; Remove items with value <tt class="docutils literal"><span class="pre">None</span></tt> or <tt class="docutils literal"><span class="pre">&quot;&quot;</span></tt>. Default True.</li>
 <li><strong>sort</strong> (<em>bool</em>) &#8211; Sort list. Default True.</li>
 </ul>
 </td>
@@ -797,6 +822,46 @@ The plural form of the word. If None, an <em>s</em> is just added to the word.</
 </dd></dl>
 
 <dl class="function">
+<dt id="qshot.lib.helpers.raises">
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">raises</tt><big>(</big><em>exception</em>, <em>function</em>, <em>*args</em>, <em>**kw</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.raises" title="Permalink to this definition">¶</a></dt>
+<dd><p>Assert that calling <tt class="docutils literal"><span class="pre">function</span></tt> with given arguments results in the
+expected Exception and (optionally) error message.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="k">def</span> <span class="nf">do_something</span><span class="p">(</span><span class="n">arg1</span><span class="p">,</span> <span class="n">args2</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s">&#39;Total Fail&#39;</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">do_something2</span><span class="p">():</span>
+        <span class="k">return</span>
+
+<span class="n">assert_raises</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">,</span> <span class="n">do_something</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">error_message</span><span class="o">=</span><span class="s">&#39;Total Fail&#39;</span><span class="p">)</span>
+<span class="c"># result: True</span>
+
+<span class="n">assert_raises</span><span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="n">do_something</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">error_message</span><span class="o">=</span><span class="s">&#39;Bad Stuff&#39;</span><span class="p">)</span>
+<span class="c"># Result:</span>
+<span class="c"># AssertionError: Wrong error message: Got &quot;Total Fail&quot;; expected &quot;Bad Stuff&quot;</span>
+
+
+<span class="n">assert_raises</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">,</span> <span class="n">do_something2</span><span class="p">)</span>
+<span class="c"># Result:</span>
+<span class="c"># AssertionError: Expected RuntimeError; got TypeError</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.helpers.range_str">
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">range_str</tt><big>(</big><em>*numbers</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.range_str" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a list containing lists of numbers, returns a formatted string.::
+&gt;&gt;&gt; range_str([1,7], 11,12, [18,19,20])
+&#8216;1, 7, 11-12, 18-20&#8217;
+&gt;&gt;&gt; range_str([1,2,3,4,10,11,12])
+&#8216;1-4, 10-12&#8217;
+&gt;&gt;&gt; range_str(1,4, [2,3], [5, 11,10)
+&#8216;1-5, 10-11&#8217;
+&gt;&gt;&gt; range_str(1,6, [2,3], [5, [11,10]])
+&#8216;1-3, 5-6, 10-11&#8217;</p>
+</dd></dl>
+
+<dl class="function">
 <dt id="qshot.lib.helpers.run_test">
 <tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">run_test</tt><big>(</big><em>module</em>, <em>verbosity=1</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.run_test" title="Permalink to this definition">¶</a></dt>
 <dd><p>Execute the tests in a <tt class="docutils literal"><span class="pre">unittest</span></tt> class.</p>
@@ -829,7 +894,7 @@ The plural form of the word. If None, an <em>s</em> is just added to the word.</
 <dl class="function">
 <dt id="qshot.lib.helpers.str_safe">
 <tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">str_safe</tt><big>(</big><em>text</em>, <em>replace='_'</em>, <em>allow='_.'</em>, <em>scandinavian=False</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.str_safe" title="Permalink to this definition">¶</a></dt>
-<dd><p>Return string with all evil characters removed. Allows <a href="#id9"><span class="problematic" id="id10">azAZ_</span></a>.09</p>
+<dd><p>Return string with all evil characters removed. Allows <a href="#id20"><span class="problematic" id="id21">azAZ_</span></a>.09</p>
 </dd></dl>
 
 <dl class="function">
@@ -840,7 +905,7 @@ The plural form of the word. If None, an <em>s</em> is just added to the word.</
 
 <dl class="function">
 <dt id="qshot.lib.helpers.time_ago">
-<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">time_ago</tt><big>(</big><em>when</em>, <em>suffix='ago'</em>, <em>shitFuck_on_one=True</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.time_ago" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.lib.helpers.</tt><tt class="descname">time_ago</tt><big>(</big><em>when</em>, <em>suffix='ago'</em>, <em>shitFuck_on_one=True</em>, <em>now=None</em><big>)</big><a class="headerlink" href="#qshot.lib.helpers.time_ago" title="Permalink to this definition">¶</a></dt>
 <dd><p>Get a datetime object or an Epoch timestamp and return a
 pretty string like <em>&#8216;an hour ago&#8217;, &#8216;Yesterday&#8217;, &#8216;3 months ago&#8217;,
 &#8216;just now&#8217;</em>, etc</p>
@@ -871,7 +936,7 @@ the text. Expects that existing line breaks are posix newlines (</div></blockquo
 
 </div>
 <div class="section" id="module-qshot.lib.image">
-<span id="image"></span><h2>image<a class="headerlink" href="#module-qshot.lib.image" title="Permalink to this headline">¶</a></h2>
+<span id="image"></span><h2><a class="toc-backref" href="#id11">image</a><a class="headerlink" href="#module-qshot.lib.image" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.lib.image.batch_convert">
 <tt class="descclassname">qshot.lib.image.</tt><tt class="descname">batch_convert</tt><big>(</big><em>sourcedir</em>, <em>destdir</em>, <em>resize=None</em>, <em>prnt=2</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.image.batch_convert" title="Permalink to this definition">¶</a></dt>
@@ -890,7 +955,7 @@ is passed, the image&#8217;s longest side is fitted to given value.</p>
 <p>Photoshop only - convert <em>all</em> layers rather than just the first flattened one.</p>
 </li>
 </ul>
-<p>Note that resizing with ImageMagick is significantky faster than using PIL,
+<p>Note that resizing with ImageMagick is significantly faster than using PIL,
 at least on Linux.</p>
 </dd></dl>
 
@@ -921,8 +986,375 @@ pil.</p>
 <dd></dd></dl>
 
 </div>
+<div class="section" id="module-qshot.lib.prettytable">
+<span id="prettytable"></span><h2><a class="toc-backref" href="#id12">prettytable</a><a class="headerlink" href="#module-qshot.lib.prettytable" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.lib.prettytable.PrettyTable">
+<em class="property">class </em><tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">PrettyTable</tt><big>(</big><em>field_names=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.add_column">
+<tt class="descname">add_column</tt><big>(</big><em>fieldname</em>, <em>column</em>, <em>align='c'</em>, <em>valign='t'</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.add_column" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a column to the table.</p>
+<p>Arguments:</p>
+<p>fieldname - name of the field to contain the new column of data
+column - column of data, should be a list with as many elements as the
+table has rows
+align - desired alignment for this column - &#8220;l&#8221; for left, &#8220;c&#8221; for centre and &#8220;r&#8221; for right
+valign - desired vertical alignment for new columns - &#8220;t&#8221; for top, &#8220;m&#8221; for middle and &#8220;b&#8221; for bottom</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.add_row">
+<tt class="descname">add_row</tt><big>(</big><em>row</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.add_row" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a row to the table</p>
+<p>Arguments:</p>
+<p>row - row of data, should be a list with as many elements as the table
+has fields</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.align">
+<tt class="descname">align</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.align" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.attributes">
+<tt class="descname">attributes</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.attributes" title="Permalink to this definition">¶</a></dt>
+<dd><p>A dictionary of HTML attribute name/value pairs to be included in the &lt;table&gt; tag when printing HTML</p>
+<p>Arguments:</p>
+<p>attributes - dictionary of attributes</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.border">
+<tt class="descname">border</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.border" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls printing of border around table</p>
+<p>Arguments:</p>
+<p>border - print a border around the table (True or False)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.clear">
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.clear" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete all rows and field names from the table, maintaining nothing but styling options</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.clear_rows">
+<tt class="descname">clear_rows</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.clear_rows" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete all rows from the table but keep the current field names</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.copy">
+<tt class="descname">copy</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.copy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.del_row">
+<tt class="descname">del_row</tt><big>(</big><em>row_index</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.del_row" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete a row to the table</p>
+<p>Arguments:</p>
+<p>row_index - The index of the row you want to delete.  Indexing starts at 0.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.end">
+<tt class="descname">end</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.end" title="Permalink to this definition">¶</a></dt>
+<dd><p>End index of the range of rows to print</p>
+<p>Arguments:</p>
+<p>end - index of last data row to include in output PLUS ONE (list slice style)</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.field_names">
+<tt class="descname">field_names</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.field_names" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.fields">
+<tt class="descname">fields</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.fields" title="Permalink to this definition">¶</a></dt>
+<dd><p>List or tuple of field names to include in displays</p>
+<p>Arguments:</p>
+<p>fields - list or tuple of field names to include in displays</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.float_format">
+<tt class="descname">float_format</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.float_format" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls formatting of floating point data
+Arguments:</p>
+<p>float_format - floating point format string</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.format">
+<tt class="descname">format</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.format" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls whether or not HTML tables are formatted to match styling options</p>
+<p>Arguments:</p>
+<p>format - True or False</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.get_html_string">
+<tt class="descname">get_html_string</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.get_html_string" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return string representation of HTML formatted version of table in current state.</p>
+<p>Arguments:</p>
+<p>start - index of first data row to include in output
+end - index of last data row to include in output PLUS ONE (list slice style)
+fields - names of fields (columns) to include
+header - print a header showing field names (True or False)
+border - print a border around the table (True or False)
+hrules - controls printing of horizontal rules after rows.  Allowed values: ALL, FRAME, HEADER, NONE
+vrules - controls printing of vertical rules between columns.  Allowed values: FRAME, ALL, NONE
+int_format - controls formatting of integer data
+float_format - controls formatting of floating point data
+padding_width - number of spaces on either side of column data (only used if left and right paddings are None)
+left_padding_width - number of spaces on left hand side of column data
+right_padding_width - number of spaces on right hand side of column data
+sortby - name of field to sort rows by
+sort_key - sorting key function, applied to data points before sorting
+attributes - dictionary of name/value pairs to include as HTML attributes in the &lt;table&gt; tag
+xhtml - print &lt;br/&gt; tags if True, &lt;br&gt; tags if false</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.get_string">
+<tt class="descname">get_string</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.get_string" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return string representation of table in current state.</p>
+<p>Arguments:</p>
+<p>start - index of first data row to include in output
+end - index of last data row to include in output PLUS ONE (list slice style)
+fields - names of fields (columns) to include
+header - print a header showing field names (True or False)
+border - print a border around the table (True or False)
+hrules - controls printing of horizontal rules after rows.  Allowed values: ALL, FRAME, HEADER, NONE
+vrules - controls printing of vertical rules between columns.  Allowed values: FRAME, ALL, NONE
+int_format - controls formatting of integer data
+float_format - controls formatting of floating point data
+padding_width - number of spaces on either side of column data (only used if left and right paddings are None)
+left_padding_width - number of spaces on left hand side of column data
+right_padding_width - number of spaces on right hand side of column data
+vertical_char - single character string used to draw vertical lines
+horizontal_char - single character string used to draw horizontal lines
+junction_char - single character string used to draw line junctions
+sortby - name of field to sort rows by
+sort_key - sorting key function, applied to data points before sorting
+reversesort - True or False to sort in descending or ascending order
+print empty - if True, stringify just the header for an empty table, if False return an empty string</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.header">
+<tt class="descname">header</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.header" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls printing of table header with field names</p>
+<p>Arguments:</p>
+<p>header - print a header showing field names (True or False)</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.header_style">
+<tt class="descname">header_style</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.header_style" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls stylisation applied to field names in header</p>
+<p>Arguments:</p>
+<p>header_style - stylisation to apply to field names in header (&#8220;cap&#8221;, &#8220;title&#8221;, &#8220;upper&#8221;, &#8220;lower&#8221; or None)</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.horizontal_char">
+<tt class="descname">horizontal_char</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.horizontal_char" title="Permalink to this definition">¶</a></dt>
+<dd><p>The charcter used when printing table borders to draw horizontal lines</p>
+<p>Arguments:</p>
+<p>horizontal_char - single character string used to draw horizontal lines</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.hrules">
+<tt class="descname">hrules</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.hrules" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls printing of horizontal rules after rows</p>
+<p>Arguments:</p>
+<p>hrules - horizontal rules style.  Allowed values: FRAME, ALL, HEADER, NONE</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.int_format">
+<tt class="descname">int_format</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.int_format" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls formatting of integer data
+Arguments:</p>
+<p>int_format - integer format string</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.junction_char">
+<tt class="descname">junction_char</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.junction_char" title="Permalink to this definition">¶</a></dt>
+<dd><p>The charcter used when printing table borders to draw line junctions</p>
+<p>Arguments:</p>
+<p>junction_char - single character string used to draw line junctions</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.left_padding_width">
+<tt class="descname">left_padding_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.left_padding_width" title="Permalink to this definition">¶</a></dt>
+<dd><p>The number of empty spaces between a column&#8217;s left edge and its content</p>
+<p>Arguments:</p>
+<p>left_padding - number of spaces, must be a positive integer</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.max_width">
+<tt class="descname">max_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.max_width" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.padding_width">
+<tt class="descname">padding_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.padding_width" title="Permalink to this definition">¶</a></dt>
+<dd><p>The number of empty spaces between a column&#8217;s edge and its content</p>
+<p>Arguments:</p>
+<p>padding_width - number of spaces, must be a positive integer</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.print_empty">
+<tt class="descname">print_empty</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.print_empty" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls whether or not empty tables produce a header and frame or just an empty string</p>
+<p>Arguments:</p>
+<p>print_empty - True or False</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.reversesort">
+<tt class="descname">reversesort</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.reversesort" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls direction of sorting (ascending vs descending)</p>
+<p>Arguments:</p>
+<p>reveresort - set to True to sort by descending order, or False to sort by ascending order</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.right_padding_width">
+<tt class="descname">right_padding_width</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.right_padding_width" title="Permalink to this definition">¶</a></dt>
+<dd><p>The number of empty spaces between a column&#8217;s right edge and its content</p>
+<p>Arguments:</p>
+<p>right_padding - number of spaces, must be a positive integer</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.PrettyTable.set_style">
+<tt class="descname">set_style</tt><big>(</big><em>style</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.set_style" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.sort_key">
+<tt class="descname">sort_key</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.sort_key" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sorting key function, applied to data points before sorting</p>
+<p>Arguments:</p>
+<p>sort_key - a function which takes one argument and returns something to be sorted</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.sortby">
+<tt class="descname">sortby</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.sortby" title="Permalink to this definition">¶</a></dt>
+<dd><p>Name of field by which to sort rows</p>
+<p>Arguments:</p>
+<p>sortby - field name to sort by</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.start">
+<tt class="descname">start</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.start" title="Permalink to this definition">¶</a></dt>
+<dd><p>Start index of the range of rows to print</p>
+<p>Arguments:</p>
+<p>start - index of first data row to include in output</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.valign">
+<tt class="descname">valign</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.valign" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.vertical_char">
+<tt class="descname">vertical_char</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.vertical_char" title="Permalink to this definition">¶</a></dt>
+<dd><p>The charcter used when printing table borders to draw vertical lines</p>
+<p>Arguments:</p>
+<p>vertical_char - single character string used to draw vertical lines</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.lib.prettytable.PrettyTable.vrules">
+<tt class="descname">vrules</tt><a class="headerlink" href="#qshot.lib.prettytable.PrettyTable.vrules" title="Permalink to this definition">¶</a></dt>
+<dd><p>Controls printing of vertical rules between columns</p>
+<p>Arguments:</p>
+<p>vrules - vertical rules style.  Allowed values: FRAME, ALL, NONE</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.lib.prettytable.TableHandler">
+<em class="property">class </em><tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">TableHandler</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">HTMLParser.HTMLParser</span></tt></p>
+<dl class="method">
+<dt id="qshot.lib.prettytable.TableHandler.generate_table">
+<tt class="descname">generate_table</tt><big>(</big><em>rows</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.generate_table" title="Permalink to this definition">¶</a></dt>
+<dd><p>Generates from a list of rows a PrettyTable object.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.TableHandler.handle_data">
+<tt class="descname">handle_data</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.handle_data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.TableHandler.handle_endtag">
+<tt class="descname">handle_endtag</tt><big>(</big><em>tag</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.handle_endtag" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.TableHandler.handle_starttag">
+<tt class="descname">handle_starttag</tt><big>(</big><em>tag</em>, <em>attrs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.handle_starttag" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.lib.prettytable.TableHandler.make_fields_unique">
+<tt class="descname">make_fields_unique</tt><big>(</big><em>fields</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.TableHandler.make_fields_unique" title="Permalink to this definition">¶</a></dt>
+<dd><p>iterates over the row and make each field unique</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.prettytable.from_csv">
+<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_csv</tt><big>(</big><em>fp</em>, <em>field_names=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_csv" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.prettytable.from_db_cursor">
+<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_db_cursor</tt><big>(</big><em>cursor</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_db_cursor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.prettytable.from_html">
+<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_html</tt><big>(</big><em>html_code</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_html" title="Permalink to this definition">¶</a></dt>
+<dd><p>Generates a list of PrettyTables from a string of HTML code. Each &lt;table&gt; in
+the HTML becomes one PrettyTable object.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.prettytable.from_html_one">
+<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">from_html_one</tt><big>(</big><em>html_code</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.from_html_one" title="Permalink to this definition">¶</a></dt>
+<dd><p>Generates a PrettyTables from a string of HTML code which contains only a
+single &lt;table&gt;</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.prettytable.main">
+<tt class="descclassname">qshot.lib.prettytable.</tt><tt class="descname">main</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.prettytable.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
 <div class="section" id="module-qshot.lib.qrender_util">
-<span id="qrender-util"></span><h2>qrender_util<a class="headerlink" href="#module-qshot.lib.qrender_util" title="Permalink to this headline">¶</a></h2>
+<span id="qrender-util"></span><h2><a class="toc-backref" href="#id13">qrender_util</a><a class="headerlink" href="#module-qshot.lib.qrender_util" title="Permalink to this headline">¶</a></h2>
 <p>Various utility functions for submitting renders. Note that more such
 functions are available in <tt class="xref py py-mod docutils literal"><span class="pre">renderargs</span></tt></p>
 <dl class="function">
@@ -938,14 +1370,14 @@ functions are available in <tt class="xref py py-mod docutils literal"><span cla
 <dl class="function">
 <dt id="qshot.lib.qrender_util.get_reservations">
 <tt class="descclassname">qshot.lib.qrender_util.</tt><tt class="descname">get_reservations</tt><big>(</big><em>project=''</em>, <em>reservations=None</em>, <em>**args</em><big>)</big><a class="headerlink" href="#qshot.lib.qrender_util.get_reservations" title="Permalink to this definition">¶</a></dt>
-<dd><p>Project specific overrides for Knerten and Jotun. <strong>Decrepated</strong>.</p>
+<dd><p>Project specific overrides for Knerten and Jotun. <strong>DEPRECATEd</strong>.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.lib.qrender_util.notes">
 <tt class="descclassname">qshot.lib.qrender_util.</tt><tt class="descname">notes</tt><big>(</big><em>source</em>, <em>dest</em>, <em>cmd=''</em>, <em>notes=''</em><big>)</big><a class="headerlink" href="#qshot.lib.qrender_util.notes" title="Permalink to this definition">¶</a></dt>
 <dd><p>Append source and output paths to the notes. Just to make the Qube properties
-panel easier to use. <strong>Decrepated</strong>.</p>
+panel easier to use. <strong>DEPRECATEd</strong>.</p>
 </dd></dl>
 
 <dl class="function">
@@ -993,8 +1425,236 @@ digit when given a range string.:</p>
 </dd></dl>
 
 </div>
+<div class="section" id="module-qshot.lib.refresh">
+<span id="refresh"></span><h2><a class="toc-backref" href="#id14">refresh</a><a class="headerlink" href="#module-qshot.lib.refresh" title="Permalink to this headline">¶</a></h2>
+<p>Live updating of objects in system from module reloads.</p>
+<p>The main function exposed by this module is:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">refresh</span><span class="p">(</span><span class="n">logger</span><span class="o">=</span><span class="bp">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Check for edited python files for modules that are live in the
+system.  If one or more are found, reload the module in such
+a way that its new class and function definitions are used
+by all pre-existing objects in the system.  This differs from
+a simple reload(module) which makes no attempt to provide the
+freshly loaded implementations of classes to objects created
+with a previous (outdated) version of the class.</p>
+<p>This feature allows you to make edits to a module
+while a program is running and not have to restart the
+program to get the new behavior in the system.  It is
+particularly handy when working on large GUI applications
+where you want to update the core code in the system
+without a lengthy restart.</p>
+<p>Example:</p>
+<div class="highlight-python"><div class="highlight"><pre># foo.py
+class Foo:
+    def method(self):
+        print &quot;hello&quot;
+
+$ python
+&gt;&gt;&gt; from foo import Foo
+&gt;&gt;&gt; obj = Foo()
+&gt;&gt;&gt; obj.method()
+hello
+#&lt;edit file&gt;
+# foo.py
+class Foo:
+    def method(self):
+        print &quot;goodbye&quot;
+#&lt;end edit&gt;
+&gt;&gt;&gt; import refresh
+&gt;&gt;&gt; refresh.refresh()
+# obj will now have the behavior of the updated Foo classes.
+&gt;&gt;&gt; obj.method()
+goodbye
+</pre></div>
+</div>
+<div class="section" id="how-it-works">
+<h3><a class="toc-backref" href="#id15">How It works</a><a class="headerlink" href="#how-it-works" title="Permalink to this headline">¶</a></h3>
+<p>In python, classes and functions are mutable objects.  Importing
+a module instantiates an instance of all the classes and functions
+defined in the module.</p>
+<p>Any objects instantiated from the classes have a obj.__class__
+attribute the points to the class they are based upon.  When
+you call a method on the object in your code like so:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">obj</span><span class="o">.</span><span class="n">method</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>python actually calls the method othe __class__ object like so:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">obj</span><span class="o">.</span><span class="n">__class__</span><span class="o">.</span><span class="n">method</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>with obj passed in as the &#8220;self&#8221; argument.  This indirection allows
+us to dynamically change the implementation of method().</p>
+<p>When you edit a python module and then reload it in a python session,
+any classes within the module are reinstantiated within that module
+and any newly created objects created with a call to module.class()
+will have the behavior and methods of your freshly edited code.  But
+what about objects that are already &#8220;live&#8221; in the system that were
+created with a previous version of module.class?  Their __class__
+attribute is still pointing at the old version of the class, and so
+they will have the old behavior.  The quickest way to fix this is
+to find the old class object in the system and replace its attributes
+and methods with those of the freshly imported class.  This will
+instantly give all old objects in the system the new behavior.</p>
+<p>Functions are updated in a similar way.  All old versions of
+functions have their internals (func_code, etc.) replaced with
+those of the freshly loaded implementation.</p>
+</div>
+<div class="section" id="caveats">
+<h3><a class="toc-backref" href="#id16">Caveats</a><a class="headerlink" href="#caveats" title="Permalink to this headline">¶</a></h3>
+<p>Their are multiple issues with trying insert a new class definition
+back into classes.  Doing this clobbers and class scope variables that
+were set at runtime.  Also, this implementation cleans out old classes
+completely before inserting new method/attributes.  That means that
+any methods dynamically added to a class are also clobbered.  There
+are ways to potentially get around this, but it isn&#8217;t clear that
+it is worth the effort (at least for Enthought applications) as such
+tricks are not used very often in classes that are often edited.  When
+you do (or anytime you notice suspicious behavior), restart your
+application.</p>
+<p>Enthought people: While refresh() can save you time for working with
+applications, ALWAYS do a fresh restart and check that everything is
+working properly before checking edited code in.</p>
+</div>
+<div class="section" id="questions">
+<h3><a class="toc-backref" href="#id17">Questions</a><a class="headerlink" href="#questions" title="Permalink to this headline">¶</a></h3>
+<ul>
+<li><p class="first">Check out why traits classes aren&#8217;t cleaned up correctly.</p>
+</li>
+<li><p class="first">Should we get rid of functions/classes that were in old version of module
+but aren&#8217;t in new one?  This could prevent problems with stale functions
+left around that really weren&#8217;t meant to be, but it might also delete
+functions that &#8220;hooked&#8221; into a module...</p>
+<p>fix me: I think we should to prevent refactor errors.</p>
+</li>
+</ul>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">copyright:</th><td class="field-body">2005, Enthought, Inc.</td>
+</tr>
+<tr class="field-even field"><th class="field-name">author:</th><td class="field-body">Eric Jones</td>
+</tr>
+<tr class="field-odd field"><th class="field-name">license:</th><td class="field-body">BSD</td>
+</tr>
+</tbody>
+</table>
+<dl class="class">
+<dt id="qshot.lib.refresh.Refresher">
+<em class="property">class </em><tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">Refresher</tt><big>(</big><em>logger=None</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.Refresher" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<p>Implementation of refresh().  See referesher.refresh() function for
+more information.</p>
+<dl class="method">
+<dt id="qshot.lib.refresh.Refresher.refresh">
+<tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.refresh.Refresher.refresh" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find all out-of-date modules and reload functions and classes.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.filter_classes">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">filter_classes</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.filter_classes" title="Permalink to this definition">¶</a></dt>
+<dd><p>Filter items for all class objects (not instances mind you)</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.filter_functions">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">filter_functions</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.filter_functions" title="Permalink to this definition">¶</a></dt>
+<dd><p>Filter items for all function objects (not instances mind you)</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.filter_functions_and_classes">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">filter_functions_and_classes</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.filter_functions_and_classes" title="Permalink to this definition">¶</a></dt>
+<dd><p>Filter items for all class and functions objects.</p>
+<p>Returns two lists: (functions, classes)</p>
+<p>This function is faster than calling filter_functions
+and filter_classes separately because it only traverses
+the entire list once to create a sub-list containing
+both functions and classes.  This (usually much shorter)
+sublist is then traversed again to divide it into functions
+and classes</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.function_and_class_names_in_file">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">function_and_class_names_in_file</tt><big>(</big><em>file_name</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.function_and_class_names_in_file" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find the names of classes contained within a file.</p>
+<p>fix me: This currently only finds top level classes.  Nested
+classes are ignored. ?? Does this really matter much ??</p>
+<p>Example:</p>
+<div class="highlight-python"><div class="highlight"><pre># foo.py
+class Foo:
+    pass
+
+class Bar:
+    pass
+
+&gt;&gt;&gt; import enthought.util.refresh
+&gt;&gt;&gt; refresh.function_and_class_names_in_file(&#39;foo.py&#39;)
+[], [&#39;Foo&#39;, &#39;Bar&#39;]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.function_and_class_names_in_module">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">function_and_class_names_in_module</tt><big>(</big><em>mod</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.function_and_class_names_in_module" title="Permalink to this definition">¶</a></dt>
+<dd><p>Parse .py file associated with module for class names (full path).</p>
+<p>The returned list contains class names without their module name
+prefix.  For example if the foo module contains a Bar class, this
+method would return [&#8216;Bar&#8217;]</p>
+<p>Nested classes are not currently supported.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.new_functions_and_classes_for_module">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">new_functions_and_classes_for_module</tt><big>(</big><em>mod</em>, <em>logger=None</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.new_functions_and_classes_for_module" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a list of the new class within a module</p>
+<p>Note that this reloads the module in the process.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.out_of_date_modules">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">out_of_date_modules</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.lib.refresh.out_of_date_modules" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find loaded modules that have been modified since they were loaded.</p>
+<p>Searches the modules in sys.modules looks for py files that have
+a newer timestamp than the associated pyc file.  Extension modules
+are ignored.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.refresh">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">refresh</tt><big>(</big><em>logger=None</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.refresh" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reload edited modules &amp; update existing objects to new versions</p>
+<p>Check for edited python files for modules that are live in the
+system.  If one or more are found, reload the module in such a way
+that its new class and function definitions are used by all
+pre-existing objects in the system.  This differs from a simple
+reload(module) which makes no attempt to provide the freshly loaded
+implementations of classes to objects created with a
+previous (outdated) version of the class.</p>
+<p>This feature allows you to make edits to a module while a program is
+running and not have to restart the program to get the new behavior in
+the system.  It is particularly handy when working on large GUI
+applications where you want to update the core code in the system
+without a lengthy restart.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.lib.refresh.source_file_for_module">
+<tt class="descclassname">qshot.lib.refresh.</tt><tt class="descname">source_file_for_module</tt><big>(</big><em>module</em><big>)</big><a class="headerlink" href="#qshot.lib.refresh.source_file_for_module" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find the .py file that cooresponds to the module.</p>
+</dd></dl>
+
+</div>
+</div>
 <div class="section" id="module-qshot.lib.timedate">
-<span id="timedate"></span><h2>timedate<a class="headerlink" href="#module-qshot.lib.timedate" title="Permalink to this headline">¶</a></h2>
+<span id="timedate"></span><h2><a class="toc-backref" href="#id18">timedate</a><a class="headerlink" href="#module-qshot.lib.timedate" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.lib.timedate.datetime_to_epoch">
 <tt class="descclassname">qshot.lib.timedate.</tt><tt class="descname">datetime_to_epoch</tt><big>(</big><em>datetime_</em><big>)</big><a class="headerlink" href="#qshot.lib.timedate.datetime_to_epoch" title="Permalink to this definition">¶</a></dt>
@@ -1104,7 +1764,7 @@ For example <tt class="docutils literal"><span class="pre">'1</span> <span class
 
 </div>
 <div class="section" id="module-qshot.lib.video">
-<span id="video"></span><h2>video<a class="headerlink" href="#module-qshot.lib.video" title="Permalink to this headline">¶</a></h2>
+<span id="video"></span><h2><a class="toc-backref" href="#id19">video</a><a class="headerlink" href="#module-qshot.lib.video" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.lib.video.MediaInfo">
 <em class="property">class </em><tt class="descclassname">qshot.lib.video.</tt><tt class="descname">MediaInfo</tt><big>(</big><em>path</em><big>)</big><a class="headerlink" href="#qshot.lib.video.MediaInfo" title="Permalink to this definition">¶</a></dt>
@@ -1157,7 +1817,7 @@ For example <tt class="docutils literal"><span class="pre">'1</span> <span class
 
 <dl class="function">
 <dt id="qshot.lib.video.create_video_thumbnail">
-<tt class="descclassname">qshot.lib.video.</tt><tt class="descname">create_video_thumbnail</tt><big>(</big><em>video</em>, <em>imagePath=None</em>, <em>imageFileName=None</em>, <em>appendDate_created=False</em>, <em>appendDate_now=False</em>, <em>overwrite=False</em><big>)</big><a class="headerlink" href="#qshot.lib.video.create_video_thumbnail" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.lib.video.</tt><tt class="descname">create_video_thumbnail</tt><big>(</big><em>video</em>, <em>imagePath=None</em>, <em>imageFileName=None</em>, <em>appendDate_created=False</em>, <em>appendDate_now=False</em>, <em>overwrite=False</em>, <em>timecode='00:00:01'</em><big>)</big><a class="headerlink" href="#qshot.lib.video.create_video_thumbnail" title="Permalink to this definition">¶</a></dt>
 <dd><p>Builds and executes ffmpeg command to make single png file from an avi or mov file.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -1203,10 +1863,10 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="qshot.lib.qpath.html" class="btn btn-neutral float-right" title="qshot.lib.qpath">Next <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="qpath.html" class="btn btn-neutral float-right" title="qpath">Next <span class="fa fa-arrow-circle-right"></span></a>
       
       
-        <a href="qshot.gui.pages.html" class="btn btn-neutral" title="qshot.gui.pages"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+        <a href="qshot.sql.util.html" class="btn btn-neutral" title="qshot.sql.util"><span class="fa fa-arrow-circle-left"></span> Previous</a>
       
     </div>
   
@@ -1235,7 +1895,7 @@ thumbnails for videos that are newer than the existing thumbnails.</li>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'2.2',
+            VERSION:'2.3x',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

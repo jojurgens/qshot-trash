@@ -173,6 +173,9 @@ if __name__=='__main__':
 	x = 'q001-0_s001-0.dgn'; print x.rjust(16), expand_shotname(x)
 	x = '1a2323d1s.0_s02d';  print x.rjust(16), expand_shotname(x)
 	1
+"""FAIL:
+q082_007
+"""
 
 
 

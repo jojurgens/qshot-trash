@@ -7,21 +7,11 @@ qshot.lib
 
 **Modules:**
 
-.. toctree::
-   :maxdepth: 1
+.. contents::
+    :local:
 
-   ../modules/qshot.lib.dicts
-   ../modules/qshot.lib.error_handling
-   ../modules/qshot.lib.helpers
-   ../modules/qshot.lib.image
-   ../modules/qshot.lib.qrender_util
-   ../modules/qshot.lib.timedate
-   ../modules/qshot.lib.videodicts
 -----
 
-
-dicts
------
 
 .. automodule:: qshot.lib.dicts
     :members:
@@ -59,11 +49,31 @@ image
     :show-inheritance:
 
 
+prettytable
+-----------
+
+
+.. automodule:: qshot.lib.prettytable
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 qrender_util
 ------------
 
 
 .. automodule:: qshot.lib.qrender_util
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+refresh
+-------
+
+
+.. automodule:: qshot.lib.refresh
     :members:
     :undoc-members:
     :show-inheritance:

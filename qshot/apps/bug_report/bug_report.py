@@ -48,7 +48,7 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 		self.send_mail_thread = None
 		self.built = False
 		self.popup = None
-		self.setWindowIcon(qicons.icons.firebug_16.getQIcon())
+		self.setWindowIcon(qicons.icons.bug.getQIcon())
 		self.raise_()
 
 
