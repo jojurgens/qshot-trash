@@ -24,7 +24,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		SESSION_COUNT += 1
 		#session.execute('show processlist')
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
-	else:
+	elif not session:
 		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
 		# know about changes made in the database to already loaded records
 		session = SESSION
