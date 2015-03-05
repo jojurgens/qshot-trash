@@ -156,7 +156,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
-
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 
 		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\

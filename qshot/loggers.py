@@ -20,7 +20,7 @@ EXCLUDE = []
 ##    '.main_pages',
 ##]
 
-def time_build(tm, x):
+def time_build(tm, x): # 2.4 only
 	TIMING_BUILD.append(x)
 	print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
 

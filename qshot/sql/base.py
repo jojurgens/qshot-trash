@@ -518,7 +518,7 @@ class Base(object):
 
 	"""
 	@classmethod
-	def find_fields(cls, fields, filters, order_by=None): # NOT IN USE!
+	def find_fields(cls, fields, filters, order_by=None): # NOT IN MUCH USE!
 		"""Returns a list of dict with column names/values from records matching filters.
 
 		::

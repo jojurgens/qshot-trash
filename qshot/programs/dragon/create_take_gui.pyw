@@ -372,7 +372,8 @@ class CreateTakeGui(window2.MainWindow):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
 		   and event.key() == Qt.Key_Enter\
-		   and ('qshot-dev' in __file__ or 'q666.6' in takename):
+		   and ('qshot-dev' in __file__\
+		        or 'q666.6' in takename):
 				self.shoot()
 		elif event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_W:

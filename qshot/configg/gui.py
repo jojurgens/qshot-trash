@@ -90,7 +90,7 @@ thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
 
-if SCHEME in ('dark'):
+if SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *
 	import qshot.configg.colors.dark as scheme
 elif SCHEME == 'light':

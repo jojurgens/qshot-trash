@@ -535,7 +535,6 @@ class ConfigMenu(QtGui.QMenu):
 
 	def add_debug_menu(self):
 		submenu = QtGui.QMenu(self)
-		submenu.setStyleSheet('background-color:yellow')
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 
@@ -645,6 +644,7 @@ restart = restart_command
 
 def setup_new_qshot_button(parent):
 	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.duplicate_window.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Start new Qshot')

@@ -70,7 +70,7 @@ if 1:
 			set_thing = set_take(self, what, data, step=step, **kwargs)
 		elif entity_type=='Assetfile':
 			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
-		elif entity_type=='Movie':
+		elif entity_type=='Movie': # 2.4 only
 			set_thing = set_movie(self, what, data)
 
 		if set_thing:
@@ -132,7 +132,7 @@ if 1:
 		path = Path(data[0]['path_origin']).parent
 		return self.chdir(path)
 
-	def set_movie(self, what, data):
+	def set_movie(self, what, data):# 2.4 only
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
 		self.chdir(Path(path).parent)

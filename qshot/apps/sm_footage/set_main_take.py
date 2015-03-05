@@ -203,25 +203,3 @@ def check_shotname():
 if __name__=='__main__':
 	#check_shotname()
 	set_main_take()
-
-"""
-C:/qvisten_pipeline/qshot-dev/external/sqlalchemy\sqlalchemy\engine\default.py:573: SAWarning: Unicode type received non-unicode bind param value
-  param.append(processors[key](compiled_params[key]))
-Found no main take q026.0_s022.0 {'layers': {u'clean1': [Take(code='q026.0_s022.0_clean1_t1', id=2850)]}, 'takes': [Take(code='q026.0_s022.0_clean1_t1', id=2850)], 'main_take': []}
-Found no main take q100.0_s003.0 {'layers': {u'anim1': [Take(code='q100.0_s003.0_anim1_t1', id=2942)]}, 'takes': [Take(code='q100.0_s003.0_anim1_t1', id=2942)], 'main_take': []}
-Found no main take q110.0_s001.0 {'layers': {u'anim1': [Take(code='q110.0_s001.0_anim1_t1', id=3038)]}, 'takes': [Take(code='q110.0_s001.0_anim1_t1', id=3038)], 'main_take': []}
-Found no main take q050.0_s004.5 {'layers': {u'clean1': [Take(code='q050.0_s004.5_clean1_t1', id=3415)]}, 'takes': [Take(code='q050.0_s004.5_clean1_t1', id=3415)], 'main_take': []}
-Found no main take q100.0_s008.0 {'layers': {u'clean1': [Take(code='q100.0_s008.0_clean1_t1', id=3427)]}, 'takes': [Take(code='q100.0_s008.0_clean1_t1', id=3427)], 'main_take': []}
-Set Version.master to None on Version(code='q020.0_s007.5_anim1_t1_denoise', id=25072)
-Set Version.master to True on Version(code='q020.0_s007.5_anim2_t1_denoise', id=25093)
-Set Version.master to True on Version(code='q027.0_s019.0_anim2_t1_denoise', id=25798)
-Set Version.master to None on Version(code='q027.0_s019.0_anim1_t1_denoise', id=25799)
-Set Version.master to True on Version(code='q027.0_s022.0_anim2_t1_denoise', id=25801)
-Set Version.master to None on Version(code='q027.0_s022.0_anim1_t1_denoise', id=25802)
-Set Version.master to None on Version(code='q045.0_s011.0_anim1_t1_denoise', id=25949)
-Set Version.master to True on Version(code='q045.0_s011.0_anim2_t1_denoise', id=25950)
-Set Version.master to True on Version(code='q100.0_s006.0_anim1_t1_shoot', id=26607)
-Set Version.master to True on Version(code='q019.0_s005.1_anim1_t1_shoot', id=26612)
-Set Version.master to True on Version(code='q020.0_s006.1_anim1_t1_shoot', id=26628)
-
-"""
