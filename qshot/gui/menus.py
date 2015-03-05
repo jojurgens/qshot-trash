@@ -155,6 +155,7 @@ class ViewContextMenu(QtGui.QMenu):
 		             and data['link_type']=='Shot')):
 			self.setup_rv_actions()
 			self.addSeparator()
+
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 
 		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
@@ -513,6 +514,7 @@ class ViewContextMenu(QtGui.QMenu):
 	def _emit_signal(self, what, signal, *args):
 		self.__signal('GridContextMenu emit '+what)
 		signal.emit(*args)
+
 
 class SelectionMenu(QtGui.QMenu):
 	def __init__(self, parent, config_page):

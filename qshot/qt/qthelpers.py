@@ -132,6 +132,8 @@ def setTip(widget, tip):
 
 
 def getComboValue(combo):
+	"""Returns the text of the currently selected combo menu item. This does *not*
+	give us whatever is written in the combo's lineEdit (if any)."""
 	return combo.itemText(combo.currentIndex())
 
 def getValue(widget, combo2=False):#, setGetHack=False):
@@ -174,6 +176,8 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 	elif isinstance(widget, QtGui.QComboBox):
 		if combo2:
 			return getComboValue(widget)
+		# 2.3: 	if not widget.currentText():
+		# 2.4: if widget.lineEdit() is None:
 		if not widget.currentText():
 			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
 		value = widget.currentText()

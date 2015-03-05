@@ -316,6 +316,7 @@ class Base(object):
 		return session
 
 	# ---------------------------------------------
+	def __session(): pass
 
 	@classmethod
 	def commit(cls):
@@ -354,6 +355,7 @@ class Base(object):
 		#self._ADDED_HACK.append(self)
 		self.session.add(self)
 
+	def __query(): pass
 
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
@@ -516,7 +518,7 @@ class Base(object):
 
 	"""
 	@classmethod
-	def find_fields(cls, fields, filters, order_by=None):
+	def find_fields(cls, fields, filters, order_by=None): # NOT IN MUCH USE!
 		"""Returns a list of dict with column names/values from records matching filters.
 
 		::
@@ -558,6 +560,8 @@ class Base(object):
 
 		return result
 	find_columns = find_fields
+
+	def __bah(): pass
 
 	@classmethod
 	def columns(class_):

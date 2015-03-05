@@ -1223,13 +1223,13 @@ class orendorff_path(PathStr):
 	def rename(self, new, remove_existing=False):
 		'''Renames and/or moves file.
 
-		TODO: Save renamed file where it already is.
+		TODO: Save renamed file where it already is. Check if ``new`` is a dir path or just a filename
 
 		TODO: Compare to renames
 		TODO: working dir
 		TODO: Try to detect error if user is only passing name?
 		'''
-		#if '/' not in new and '/'
+		#if '/' not in new:raise Exception('Expecting whole path. This is stupid')
 		if remove_existing and os_path.exists(new):
 			os.remove(new)
 		self.mkdir(os_path.dirname(new))
