@@ -871,6 +871,14 @@ class QshotWindow(qtwindow.MainWindow):
 ##			import qshot.scratch
 ##			reload(qshot.scratch)
 ##			qshot.scratch.approve_shoot(self, args)
+		elif what=='loadScheduleBoardClickBitch':
+			#self._loadScheduleBoardClickBitch(args)
+			shot = args['shot']
+			aaargs = {'sequences': [shot.seqname],
+			          'shot_id': [shot.id]}
+			self._command_delegator('jump_to', aaargs)
+			return
+
 
 		elif what == 'jump_to':
 			if self.current_page().page_type == 'Shot':
@@ -917,6 +925,7 @@ class QshotWindow(qtwindow.MainWindow):
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
+
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
