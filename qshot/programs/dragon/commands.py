@@ -18,7 +18,7 @@ import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
 from qshot.sql.model import Shot
 
-def error_callback(x):
+def _error_callback(x):
 	print x
 
 def _too_bool(x):
@@ -64,7 +64,7 @@ def create_xsheets(projectname, seqname, callback=None,
 	return paths['xsheet']
 
 
-def create_xsheets_command(projectname, seqname, callback=None, bat=False):
+def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``create_xsheets``'''
 ##	dragondir = Path(__file__).parent
 	import qshot.programs.dragon.commands as dommand
@@ -106,8 +106,11 @@ def export_audio(projectname, seqname,
 	         overwrite=overwrite,
 	         skip_existing=skip_existing,
 	         callback=callback)
+##if __name__=='__main__':
+##	create_xsheets('solan_temp', 'q001.0', overwrite=False)
 
-def export_audio_command(projectname, seqname, callback=None, bat=False):
+
+def _export_audio_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``export_audio``'''
 	dragondir = Path(__file__).parent
 
@@ -467,6 +470,6 @@ if __name__=='__main__':
 	elif what == 'create_xsheets':
 		create_xsheets(**kwargs)
 	else:
-		error_callback('Unknown arguments %s' %  what)
+		_error_callback('Unknown arguments %s' %  what)
 
 	raw_input('Done')
