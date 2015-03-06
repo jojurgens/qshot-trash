@@ -154,7 +154,7 @@ columns = mapper.all_orm_descriptors
 # mapped_table - The Table or other selectable to which this mapper is mapped.
 mapped_table = mapper.mapped_table
 
-# local_table - The Table that is “local” to this mapper; this differs
+# local_table - The Table that is "local" to this mapper; this differs
 # from Mapper.mapped_table in the case of a mapper mapped using inheritance
 # to a composed selectable.
 local_table = mapper.local_table

@@ -55,7 +55,32 @@ SqlAlchemy Introduction
 
 SQLAlchemy is an Object Relational Mapper (ORM), which lets us associate Python classes with database tables. Each table is represented by a Python class, and each column in the table has a corresponding property on the class. It includes a system that transparently synchronizes all changes in state between objects and their related rows, as well as a system for writing database queries in a more Pythonic way.
 
-Qshot/SqlAlchemy documentation differences
+So anyway... Normally, we would access the database using some kind of system based on the standard MySQLdb Python module. This takes sytandard SQL statements and returns dicts of data
+
+    >>> shot = my_query_function("SELECT * FROM Shot WHERE projectname='my_movie' AND code='seq1_shot1''")[0]
+    >>> if shot['length'] > 800:
+    ...     my_query_function("UPDATE SHOT SET description='A very long shot' WHERE id=%i" % shot['id'])
+
+With SqlAlchemy, tables are represented by classes, and all SQL statements can be written in a much more Pythonic, object oriented way: ::
+
+   >>> shot = Shot.find_by(projectname='my_movie', code='seq1_shot1')[0]
+   >>> if shot.length > 800:
+   ...     shot.description = 'A very long shot'
+   ...     shot.commit()
+
+We can use standard Python operators in queries: ::
+
+   Shot.find(Shot.projectname='my_movie', Shot.length != 800)
+   Shot.find(Shot.projectname='my_movie', Shot.length > 800)
+   Shot.find(Shot.projectname='my_movie', Shot.length.in_(800, 900))
+
+And we can explore database relationship in an object oriented manner: ::
+
+   >>> shot.assets[0].tasks[0].users
+   [User('bobby', 21), User('benny', 21)]
+
+
+Qshot/SqlAlchemy differences
 --------------------------------------------------
 
 Qshot provides a few helper methods to ease writing queries. So most examples in the SqlAlchemy documentation can be written in a slightly easier way: ::

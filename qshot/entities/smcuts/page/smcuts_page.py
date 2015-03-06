@@ -10,6 +10,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_subtabs': False,
 	    }
 	}
+
 	def load(self, projectname, seqname):
 		import qshot.programs.dragon.cuts as cuts
 		cutlist = cuts.get_cutlist(projectname, seqname)

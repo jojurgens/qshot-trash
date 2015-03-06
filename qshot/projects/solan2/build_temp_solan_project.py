@@ -201,24 +201,35 @@ def create_version(shot, animatic_name, version_number, paths):
 
 
 
-if __name__=='__main__':
-	create_shots()
-##	create_animatic_versions(projectname = 'solan_temp',
-##		                     seqname = 'q001.0',
-##		                     animatic_name = 'animatic6',
-##	                         replace_audio = True,
-##	                         move_to_subfolders = True,
-##	                         create_versions = True)
-##	#do_thumbnails()
+##if __name__=='__main__':
+##	create_shots()
+####	create_animatic_versions(projectname = 'solan_temp',
+####		                     seqname = 'q001.0',
+####		                     animatic_name = 'animatic6',
+####	                         replace_audio = True,
+####	                         move_to_subfolders = True,
+####	                         create_versions = True)
+####	#do_thumbnails()
 
 ##so2 = Shot.find_by(projectname='solan2')
 ##so6 = Shot.find_by(projectname='solan_temp')
 ##
-##so2names =  [s.code for s in so2]
+##so2 =  dict((s.code,s) for s in so2)
 ##
 ##for s in so6:
-##	if s.code not in so2names:
+##	if s.code not in so2.keys():
 ##		s.title = 'NEW SHOT'
-##		print s
+##	else:
+##		difference = s.cut_duration - so2[s.code].cut_duration
+##		if difference > 0:
+##			s.title = 'old/new: %i/%i' % (so2[s.code].cut_duration, s.cut_duration)
+##			s.description = ('+' * difference)
+##			print s.code, s.title, s.description
+##		elif difference < 0:
+##			s.title = 'old/new: %i/%i' % (so2[s.code].cut_duration, s.cut_duration)
+##			difference *= -1
+##			s.description = '-' * difference
+##			print s.code, s.title, s.description
+##
 ##
 ##Shot.commit()

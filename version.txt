@@ -1,10 +1,15 @@
 2.3.7
-2.3.7-beta6
+2.3.7-beta7
 api:23701
 doc:2.3.7
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+2.3.7 beta 7
+
+
+2.3.7x
+A shitload of stuff
 
 ================================================================================
 2.3.6g - January 18

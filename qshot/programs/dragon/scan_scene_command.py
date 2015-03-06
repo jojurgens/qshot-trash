@@ -37,4 +37,18 @@ if __name__=='__main__':
 			scan.scan_denoisedir(take=False)
 	what
 
+##
+##SHOTS = """q004.0_s0""".split('\n')
+##from qshot.api.all import resolve
+##shots = resolve('Shot', SHOTS, project='solan2')
+##
+##def set_tag(self, value):
+##	if self.tagstr:
+##		self.tagstr += '#'+value
+##	else:
+##		self.tagstr = value
+##for s in shots:
+##	set_tag(s, 'new_cleanup')
+##
+##s.commit()
 
