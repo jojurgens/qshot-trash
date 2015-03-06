@@ -48,11 +48,12 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		#self.addWidget(self.content.widget)
 		self.addWidget(fileTabParent)
 
-	def load(self, seqname):
-		self.content.load('solan2', seqname)
-		self.audioFileView.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % seqname)
-		self.xsheetFileView.setRoot(CONFIG.FEATURE+'solan2/footage/%s/xsheets/xsheet_%s.dgn' % (seqname,seqname))
-		self.content.toolBar.PROJECTNAME = 'solan2'
+	def load(self, projectname, seqname):
+		self.content.load(projectname, seqname)
+		# bug 2015-03-06 show correct projectdir from db
+		self.audioFileView.setRoot(CONFIG.FEATURE+'%s/editorial/sequences/%s/audio/shots' % (projectname,seqname))
+		self.xsheetFileView.setRoot(CONFIG.FEATURE+'%s/footage/%s/xsheets/xsheet_%s.dgn' % (projectname,seqname,seqname))
+		self.content.toolBar.PROJECTNAME = projectname
 		self.content.toolBar.SEQNAME = seqname
 
 
