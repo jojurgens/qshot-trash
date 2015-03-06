@@ -1325,7 +1325,39 @@ class Activity(_b.EntityBase, DeclarativeBase):
 
 
 
+class Cut:
+	"""Just trying this out"""
+	shot_id =  0
+	shotname = ''
 
+	start =  0
+	end =  0
+	cut_in =  0
+	cut_out =  0
+
+	length =  0
+	head = 0
+	tail = 0
+
+	seqStart =  0
+	seqEnd =  0
+	reelStart =  0
+	reelEnd =  0
+
+	seq_in =  0
+	seq_out =  0
+	reel_in =  0
+	reel_out =  0
+
+	movie_in =  0
+	movie_out =  0
+
+	overlap = True
+	face_in = 0
+	fade_out = 0
+	fps = 24
+	edl = 'eijdsjkdjs'
+	master = True
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
