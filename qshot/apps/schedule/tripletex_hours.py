@@ -92,39 +92,49 @@ if __name__=='__main__':
 
 	seqs = read_csv("S:/Schedule/Timeoversikt.csv")
 	changes = {}
+	# Fetch shots and tasks from database.
+	# To only load specific shots/seqs, add m.Shot.code=='xx' or m.Shot.seqname=='xx'
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
+##	                    m.Shot.code=='q023.0_s006.0',
 	                    joinedload=['tasks'])
 	for s in shots:
-		seqhours = seqs.get(s.seqname)
-		if seqhours:
-			tasks = dict((t.step, t) for t in s.tasks)
-			for step, step_entry in seqhours.items():
-				task = tasks.get(step)
-				if task:
-					worked = round(step_entry['total_hours']/7.5,1)
-					if worked != task.worked:
-						#old_value = round(task.worked, 1) if task.worked else None
-						changes[task.code[:6]+'_'+task.step] = [task.worked, worked]
-						task.worked = worked
+		seqhours = seqs.get(s.seqname, {})
+		#if seqhours:
+		tasks = dict((t.step, t) for t in s.tasks)
+		for step in ('anim','light','comp'):
+			step_entry = seqhours.get(step)
+			task = tasks.get(step)
+			if task and step_entry:
+				worked = round(step_entry['total_hours']/7.5,1)
+				if worked != task.worked:
+					#old_value = round(task.worked, 1) if task.worked else None
+					changes[task.code[:6]+'_'+task.step] = [task.worked, worked]
+					task.worked = worked
 
-					#print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
-					if not task.bid_days or not task.worked:
-						continue
-					remaining = round(task.bid_days - task.worked, 1)
-					if task.remaining != remaining:
-						task.remaining = remaining
-					metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
-					task._metadata = str(metadata)
-					combined_work = []
-				else:
-					task
-		else:
-			# no tripletex data exists, so just copy bid_days value to remaining,
-			# since appearently no work has been done
-			for t in s.tasks:
-				if t.remaining!=t.bid_days and t.status not in ('fin','omt'):
-					t.remaining=t.bid_days
+				#print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
+				if not task.bid_days or not task.worked:
+					continue
+				remaining = round(task.bid_days - task.worked, 1)
+				if task.remaining != remaining:
+					task.remaining = remaining
+				metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
+				task._metadata = str(metadata)
+				combined_work = []
+			elif task:
+				# No tripletex data exists, so just copy bid_days value to remaining,
+				# since appearently no work has been done
+				t = task #t, t.remaining, t.bid_days
+				if t.remaining != t.bid_days and t.status not in ('fin','omt'):
+					t.remaining = t.bid_days
 					changes[t.code[:6]+'_'+t.step] = 'Copied bid_days to remaining'
+
+##		else:
+##			# No tripletex data exists, so just copy bid_days value to remaining,
+##			# since appearently no work has been done
+##			for t in s.tasks:
+##				if t.remaining != t.bid_days and t.status not in ('fin','omt'):
+##					t.remaining = t.bid_days
+##					changes[t.code[:6]+'_'+t.step] = 'Copied bid_days to remaining'
 
 ##	m.Task.commit()
 ##

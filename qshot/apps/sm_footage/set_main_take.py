@@ -201,5 +201,8 @@ def check_shotname():
 
 
 if __name__=='__main__':
+<<<<<<< HEAD
 	#check_shotname()
+=======
+>>>>>>> 2_3_3
 	set_main_take()

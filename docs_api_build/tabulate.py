@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 
-"""Pretty-print tabular data."""
+"""Pretty-print tabular data.
+
+* https://pypi.python.org/pypi/tabulate
+* https://bitbucket.org/astanin/python-tabulate
+
+* Author: Sergey Astanin
+* License: MIT
+"""
 
 from __future__ import print_function
 from __future__ import unicode_literals
@@ -537,7 +544,7 @@ def _normalize_tabular_data(tabular_data, headers):
     return rows, headers
 
 
-def tabulate(tabular_data, headers=[], tablefmt="simple",
+def tabulate(tabular_data, headers=[], tablefmt="rst",
              floatfmt="g", numalign="decimal", stralign="left",
              missingval=""):
     """Format a fixed width table for pretty printing.

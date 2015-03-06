@@ -18,7 +18,7 @@ import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
 from qshot.sql.model import Shot
 
-def error_callback(x):
+def _error_callback(x):
 	print x
 
 def _too_bool(x):
@@ -30,6 +30,30 @@ def _too_bool(x):
 
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False):
+	"""
+	Qshot creates a single Dragon project with one take for each shot, in which
+	some poor schmuck can write the x-sheet info and english translation of the
+	dialogue.
+
+	Later, when the actual animation takes are created for the shot in question,
+	Qshot copies the *take.xml* belonging to the corresponding xsheet into the
+	anim take folder.
+
+	**Qshot gui:** Right click a sequence in the Sequence page and select *Create
+	X-Sheet*. The audio will be generated first for all shots in the sequence,
+	then the x-sheets. ::
+
+	   >>> import qshot.dragon as dr
+	   >>> dr.create_xsheet('solan2', 'q001.0', 'q001.0_s001.0', overwrite=False)
+	   'N:/solan2/footage/q001.0/xsheet/q001.0_xsheet']
+
+	The xsheet project contains one take for each shot:
+	::
+
+	   PROJECTDIR/footage/SEQ/xsheets/xsheet_SEQ.dgn/xsheet_SEQ_Take_s001-0
+	   PROJECTDIR/footage/SEQ/xsheets/xsheet_SEQ.dgn/xsheet_SEQ_Take_s002-0
+
+	"""
 	from qshot.sql.model import Shot
 	shots = Shot.find(Shot.projectname==projectname,
 	                  Shot.seqname==seqname,
@@ -44,6 +68,11 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	for cut in cutlist:
 		paths = take_paths.get_paths(projectname, seqname, **cut)
+		if projectname=='solan_temp':
+			cut['audio_shot'] = cut['shot'].audio
+			paths['xsheet'] = paths['xsheet'].replace(
+			                            'C:/qvisten/solan_temp/',
+			                            'C:/QVISTEN/solan2/editorial/solan_temp_qshot_project/')
 		crt.create_xsheets(xsheet_path = paths['xsheet'],
 		                  overwrite = overwrite,
 		                  callback = callback,
@@ -64,7 +93,7 @@ def create_xsheets(projectname, seqname, callback=None,
 	return paths['xsheet']
 
 
-def create_xsheets_command(projectname, seqname, callback=None, bat=False):
+def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``create_xsheets``'''
 ##	dragondir = Path(__file__).parent
 	import qshot.programs.dragon.commands as dommand
@@ -106,8 +135,11 @@ def export_audio(projectname, seqname,
 	         overwrite=overwrite,
 	         skip_existing=skip_existing,
 	         callback=callback)
+##if __name__=='__main__':
+##	create_xsheets('solan_temp', 'q001.0', overwrite=False)
 
-def export_audio_command(projectname, seqname, callback=None, bat=False):
+
+def _export_audio_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``export_audio``'''
 	dragondir = Path(__file__).parent
 
@@ -467,6 +499,6 @@ if __name__=='__main__':
 	elif what == 'create_xsheets':
 		create_xsheets(**kwargs)
 	else:
-		error_callback('Unknown arguments %s' %  what)
+		_error_callback('Unknown arguments %s' %  what)
 
 	raw_input('Done')

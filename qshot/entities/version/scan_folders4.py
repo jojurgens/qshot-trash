@@ -1,6 +1,6 @@
 """Creates versions in qSHot by scanning a folder strucvture, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
-
+SAVED_NEW = []
 import os, sys, time
 import datetime as dt
 import socket
@@ -589,6 +589,7 @@ def save_versions(projectdir,
 
 	if commit:
 		Version.session.commit()
+	SAVED_NEW.extend(db_versions_new)
 	return db_versions_new, db_versions_updated
 
 

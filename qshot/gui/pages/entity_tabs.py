@@ -340,7 +340,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Sequence > SmCuts
 		if page_type == 'Sequence':
-			if self.config_page['projectname'] == 'solan2':
+			if self.config_page['projectname'] == 'solan2'\
+			   or self.config_page['projectname'] == 'solan_temp':
+				# todo 2015-03-06 make sure tecchnique is included in project dict
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
 				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
@@ -558,7 +560,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			elif tab_name == 'SmCutsTab':
 				_HELLO = 20
 				seqname = data[-1]['code']
-				self.tabs['SmCuts'].load(seqname)
+				self.tabs['SmCuts'].load(self.config_page['projectname'], seqname)
 
 		# temp page hack
 		elif page_type=='Shot':

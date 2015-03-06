@@ -270,7 +270,8 @@ class PageManager(QtGui.QWidget):
 			if self.history_current != -1:
 				self.history = self.history[:self.history_current+1]
 				self.history_current = -1
-			self.history.append((project, page_type))
+			if not self.history or self.history[-1] != (project, page_type):
+				self.history.append((project, page_type))
 		previous_page = self.current_page()
 
 		if previous_page:

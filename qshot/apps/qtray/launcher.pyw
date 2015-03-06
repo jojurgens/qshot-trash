@@ -245,7 +245,7 @@ class QLaunch(_base):
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
-		os.startfile(puke[version][1])
+		self.startfile(puke[1])
 		if POPUPWIDGET:
 			self.hide()
 
@@ -254,7 +254,7 @@ class QLaunch(_base):
 		version = self.versions['maya']
 		puke = self.config['maya'][version]
 		print puke[1]
-		os.startfile(puke[1])
+		self.startfile(puke[1])
 		if POPUPWIDGET:
 			self.hide()
 
@@ -265,15 +265,15 @@ class QLaunch(_base):
 		if not Path(puke[1].replace('"','')).exists():
 			# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
 			puke = self.config['qshot']['Qshot']
-		os.startfile(puke[1])
+		self.startfile(puke[1])
 		if POPUPWIDGET:
 			self.hide()
 
 
 	def _setup_app_buttons(self):
-		for thing in ('qshot','qtake','status','qwiki',
+		for thing in ('qshot','qtake','status','qwiki', 'qube', 'qubelocker',
 	                  'moviedrop', 'create_project', 'qsubmit',
-	                  'maya', 'rv', 'nuke'):
+		              'maya', 'rv', 'nuke'):
 			try:
 				button = getattr(self.gui, 'b_'+thing)
 				func   = getattr(self, '_launch_'+thing)
@@ -284,7 +284,7 @@ class QLaunch(_base):
 				pass
 
 	def tearoff(self, *x):
-		os.startfile(__file__.replace('.pyc','.pyw'))
+		self.startfile(__file__.replace('.pyc','.pyw'))
 		self.hide()
 
 
@@ -333,44 +333,65 @@ class QLaunch(_base):
 		else:
 			super(QLaunch, self).keyPressEvent(event)
 
+	def startfile(self, path):
+		path = path.replace('"','')
+		if not os.path.exists(path):
+			QtGui.QMessageBox.critical(self, 'Missing',
+			                              'Can\'t find '+path,
+			                              QtGui.QMessageBox.Ok)
+		else:
+			os.startfile(path)
+
+	def _launch_qube(self, *x):
+		import qshot.apps.qtray.stuff as stuff
+		if self.versions['qube']=='ArtistView':
+			self.startfile(stuff.PATHS['app_qube_artistView'])
+		else:
+			self.startfile(stuff.PATHS['app_qube_wrangler'])
+		if POPUPWIDGET: self.hide()
+
+	def _launch_qubelocker(self, *x):
+		import qshot.apps.qtray.stuff as stuff
+		self.startfile(stuff.PATHS['app_qube_locker'])
+		if POPUPWIDGET: self.hide()
 
 	def _launch_qtake(self, *x):
-		os.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
+		self.startfile(QSHOT+'/programs/dragon/create_take_gui.pyw')
 		if POPUPWIDGET: self.hide()
 
 	def _launch_schedule(self, *x):
-		os.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
+		self.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
 		if POPUPWIDGET: self.hide()
 
 	def _launch_status(self, *x):
-		os.startfile(QSHOT+'/apps/task_status.pyw')
+		self.startfile(QSHOT+'/apps/task_status.pyw')
 		if POPUPWIDGET: self.hide()
 
 	def _launch_moviedrop(self, *x):
-		os.startfile(QSHOT+'/apps/export_movie/gui.pyw')
+		self.startfile(QSHOT+'/apps/export_movie/gui.pyw')
 		if POPUPWIDGET: self.hide()
 
 	def _launch_create_project(self, *x):
-		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
+		self.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
 
 	def _launch_qsubmit(self, *x):
-		os.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
+		self.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
 		if POPUPWIDGET: self.hide()
 
 	def _launch_hiero(self, *x):
-		os.startfile(r"C:/Program Files/The Foundry/Hiero1.8v1/hiero.exe")
+		self.startfile(r"C:/Program Files/The Foundry/Hiero1.8v1/hiero.exe")
 		if POPUPWIDGET: self.hide()
 
 	def _launch_rv(self, *x):
-		os.startfile(r"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe")
+		self.startfile(r"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe")
 		if POPUPWIDGET: self.hide()
 
 	def _launch_maya_knutsen(self, *x):
-		os.startfile(r"N:/knutsen/maya2014_Knutsen.bat")
+		self.startfile(r"N:/knutsen/maya2014_Knutsen.bat")
 		if POPUPWIDGET: self.hide()
 
 	def _launch_dragonframe(self, *x):
-		os.startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
+		self.startfile(r"C:/Program Files (x86)/DZED/Dragonframe/Dragonframe.exe")
 		if POPUPWIDGET: self.hide()
 
 	def _launch_qwiki(self, *x):
