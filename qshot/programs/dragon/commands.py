@@ -30,6 +30,30 @@ def _too_bool(x):
 
 def create_xsheets(projectname, seqname, callback=None,
                    overwrite=False, _swallow=False):
+	"""
+	Qshot creates a single Dragon project with one take for each shot, in which
+	some poor schmuck can write the x-sheet info and english translation of the
+	dialogue.
+
+	Later, when the actual animation takes are created for the shot in question,
+	Qshot copies the *take.xml* belonging to the corresponding xsheet into the
+	anim take folder.
+
+	**Qshot gui:** Right click a sequence in the Sequence page and select *Create
+	X-Sheet*. The audio will be generated first for all shots in the sequence,
+	then the x-sheets. ::
+
+	   >>> import qshot.dragon as dr
+	   >>> dr.create_xsheet('solan2', 'q001.0', 'q001.0_s001.0', overwrite=False)
+	   'N:/solan2/footage/q001.0/xsheet/q001.0_xsheet']
+
+	The xsheet project contains one take for each shot:
+	::
+
+	   PROJECTDIR/footage/SEQ/xsheets/xsheet_SEQ.dgn/xsheet_SEQ_Take_s001-0
+	   PROJECTDIR/footage/SEQ/xsheets/xsheet_SEQ.dgn/xsheet_SEQ_Take_s002-0
+
+	"""
 	from qshot.sql.model import Shot
 	shots = Shot.find(Shot.projectname==projectname,
 	                  Shot.seqname==seqname,
@@ -44,6 +68,11 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	for cut in cutlist:
 		paths = take_paths.get_paths(projectname, seqname, **cut)
+		if projectname=='solan_temp':
+			cut['audio_shot'] = cut['shot'].audio
+			paths['xsheet'] = paths['xsheet'].replace(
+			                            'C:/qvisten/solan_temp/',
+			                            'C:/QVISTEN/solan2/editorial/solan_temp_qshot_project/')
 		crt.create_xsheets(xsheet_path = paths['xsheet'],
 		                  overwrite = overwrite,
 		                  callback = callback,
