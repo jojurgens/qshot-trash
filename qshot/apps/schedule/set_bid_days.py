@@ -59,7 +59,8 @@ def set_bid_days(shots):
 	for t in tasks['comp']:
 ##		if (s.seqname, 'comp') in EXCLUDE:
 ##			continue
-		bid_days = round(len(shots) * 1.2 / 7.5, 1)
+		#bid_days = round(len(shots) * 1.2 / 7.5, 1)
+		bid_days = round(len(shots) * 1.07 / 7.5, 1)
 		if t.bid_days != bid_days:
 			print '%s - old: %s, new: %s' % (t.code, t.bid_days, bid_days)
 			changes.append((t.code, 'comp', t.id, t.bid_days, bid_days))
