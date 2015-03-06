@@ -2,8 +2,12 @@ import sys, os
 from random import randint
 
 import qshot
+BETA = qshot.__version__.startswith('2.4')
+
 import qshot.scratch
 import qshot.config as CONFIG
+if BETA:
+	import qshot.api.find as api_find
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
@@ -134,7 +138,10 @@ def DO_VERSION_BANG(e, proxy=True):
 		audio_offset = e['audio_offset']
 	elif e.get('shot'):
 		audio = e['shot']['audio']
-		audio_offset = e['shot']['audio_offset'] - (e['shot']['cut_in']-e['source_in'])
+		# 2.4
+		audio_offset = e['shot']['audio_offset'] or 0
+		audio_offset = audio_offset - (e['shot']['cut_in']-e['source_in'])
+		# /2.4
 	else:
 		audio, audio_offset = None,None
 	# / 2.2.9
@@ -164,15 +171,22 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 		PAGE_TYPE = self.page_type
 
 	if PAGE_TYPE == 'Sequence':
-		import qshot.reader2
+		if not BETA:
+			import qshot.reader2
 		if STEP_when_called_from_another_script:
 			STEP = STEP_when_called_from_another_script
 		else:
 			print 'force date as playback step with sequence'
 			STEP = 'date'#self.step
 
-		entities = qshot.reader2.get_shots_in_sequences(
-		                                     entities, versions=True, step=STEP)
+		if BETA:
+			entities = api_find.fancyfind('Shot', sequence_id=[e['id'] for e in entities])
+			entities._SHITFUCK_ITER_HACK = True
+			entities.execute(True, 'get_playlist_from_shotlist')
+			entities.fetch_master_versions(STEP)
+		else:
+			entities = qshot.reader2.get_shots_in_sequences(
+			                                     entities, versions=True, step=STEP)
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
@@ -247,7 +261,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 						})
 					continue
 
-				if version['step'] == 'animatic' and version['projectname'] == 'solan2':
+				if version['step'] == 'animatic' and version['project']['code'] == 'solan2':
 					# PROJECT OVERRIDE
 					audio, audio_offset = version['audio'], version['audio_offset']
 					print 'solan animatic:', version['code'], audio_offset, audio
@@ -255,10 +269,15 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				if version['step'] == 'shoot':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
+					if BETA:
+						resolve_version_paths(version, 'proxy') # 2.4
 					takepath = Path(version['path_proxy']).parent.parent
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
+				elif BETA:
+					resolve_version_paths(version, OPTIONS['format']) # 2.4
+					source = version['source_path']
 				elif OPTIONS['format']=='fullres':
 					source = version['path_fullres']
 				else:
@@ -288,9 +307,14 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
+					if BETA:
+						listlength = len(entities) if isinstance(entities, list) \
+						    else entities.length()
+					else:
+						listlength = len(entities)
 					cut_in, cut_out, audio_offset = \
 					    scratch.handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-					                    single_cut=len(entities)==1)
+					                    single_cut = listlength==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
@@ -309,13 +333,15 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 
 		elif PAGE_TYPE == 'Version':
+			if BETA:
+				resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e,
 				'code':    e['shot']['code'],
 				'cut_in':  e['source_in'],
 				'cut_out': e['source_out'],
-				'source':  e['path_proxy'],
+				'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
 				'audio':   e['audio'],
 				'audio_offset_frames': e['audio_offset'],
 				'hello-2sd2': '23-dmk'
@@ -328,7 +354,23 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 	return OPTIONS, playback_shots
 
-
+# 2.4
+if BETA:
+	def resolve_version_paths(version, playback_format='proxy'):
+		if playback_format=='fullres':
+			if 'path_fullres' not in version:
+				# resolve paths and add to each version entry
+				import qshot.entities.version.model as versionmodel
+				version['path_fullres'] = versionmodel.pathXX(version, True)
+			version['source_path'] = version['path_fullres']
+		elif playback_format=='proxy':
+			if 'path_proxy' not in version:
+				# resolve paths and add to each version entry
+				import qshot.entities.version.model as versionmodel
+				version['path_proxy'] = versionmodel.pathXX(version, False)
+			version['source_path'] = version['path_proxy']
+		return version
+# /2.4
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 

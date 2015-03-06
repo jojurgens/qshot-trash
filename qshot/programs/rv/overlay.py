@@ -1,0 +1,111 @@
+from qshot import odict
+import qshot.lib.helpers as h
+
+class Huds(object):
+	def __init__(self, cut):
+		self.cut = cut
+		self.entity = cut['_entity']
+		self.version = cut['_version']
+		self.projectname = self.entity['projectname']
+		self.step = self.version['step']
+
+		self.task = {}
+		if 'tasks' in self.entity:
+			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
+			self.task = self.task[0] if self.task else {}
+
+		self.text = {
+		    'metadata': self.get_metadata(),
+		    'hud_bottom_left': self.get_bottom_left(),
+		    'hud_bottom_right': self.get_bottom_right(),
+		    'positions': self.get_positions()
+		}
+		self
+
+	def compile(self, name, values):
+		properties = [
+		    'string keys = "%s"' % ','.join(values.keys())
+		]
+		for key, value in values.items():
+			value = '' if value is None else value
+			properties.append('string %s = "%s"' % (key, value))
+
+		text = '\n\t\t\t'.join(properties)
+
+		text = """
+		{name}
+		{{
+		    {text}
+		}}
+		""".format(**locals())
+		return text
+
+	def get_metadata(self):
+		self.metadata = {
+		    'projectname': self.projectname,
+		    'banana': 'kuke'
+		}
+		return self.compile('metadata', self.metadata)
+
+
+	def get_bottom_left(self):
+		d = self.hud_bottom_left = odict()
+		#d['Name']    = '%s (%s/%s)' % (self.cut['code'], self.step, self.task['status'])
+		d['Name']    = self.cut['code']
+		if self.task.get('status'):
+			d['Step']  = '%s (%s)' % (self.step, self.task['status'])
+		else:
+			d['Step']  = self.step
+		d['Version'] = self.version['code']
+		age = h.time_ago(self.version['newest'])
+		d['Date']    = '%s (%s)' % (self.version['newest'], age)
+		#d['Length']  = self.version['length']
+		#d['Week']    = self.entity.get('shoot_week', '')
+		return self.compile('hud_bottom_left', d)
+
+
+	def get_bottom_right(self):
+		#if not self.task:
+		#	return ''
+		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
+		shoot = tasks.get('shoot')
+		if shoot and shoot['usernames']:
+			usernames = shoot['usernames'].split(',')
+			if len(usernames)==1:
+				anim,photo = usernames[0], ''
+			else:
+				anim,photo = usernames[0], usernames[1]
+		else:
+			anim,photo = '',''
+
+
+		d = self.hud_bottom_right = odict()
+		d['Anim'] = anim
+		d['Photo'] = photo
+		d['Clean'] = tasks.get('cleanup',{}).get('usernames')
+		d['Comp'] = tasks.get('comp',{}).get('usernames')
+		d['Week'] = self.entity.get('shoot_week', '')
+		return self.compile('hud_bottom_right', d)
+
+		text = """
+		hud_bottom_right
+		{{
+		    string keys    = "Anim,Photo,Comp"
+		    string Anim    = "{Anim}"
+		    string Photo   = "{Photo}"
+		    string Comp    = "{Comp}"
+		}}
+		""".format(Anim  = anim,
+		           Photo = photo,
+		           Comp  = tasks.get('comp',{}).get('usernames'))
+		return text
+
+
+	def get_positions(self):
+		return {
+	        'bottom_left_x': -0.88,
+	        'bottom_left_y': -0.49,
+	        'bottom_right_x': 0.6,
+	        #'bottom_right_y':-0.49,
+	        'bottom_right_y':-0.49,
+	    }
