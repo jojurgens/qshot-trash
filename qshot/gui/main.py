@@ -525,9 +525,14 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
 		]
 		if CONFIG.TAB_NAVIGATION:
+			# Control-tab navigation between pages. Don't do it while gui is
+			# disabled (meaning another page is already loading).
+			def cyclePages(direction):
+				if self.gui._active:
+					self.pages.cyclePages(direction)
 			self._hotkeyActions.extend([
-			    ('Ctrl+Tab',       lambda: self.pages.cyclePages(1),'Cycle pages'),
-			    ('Ctrl+Shift+Tab', lambda: self.pages.cyclePages(-1),'Cycle pages')])
+			    ('Ctrl+Tab',       lambda: cyclePages(1),'Cycle pages'),
+			    ('Ctrl+Shift+Tab', lambda: cyclePages(-1),'Cycle pages')])
 
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:
@@ -1296,6 +1301,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self = self
 		self.no_chrome = no_chrome
 		self._note_count = None,None
+		self._active = True
 
 		if NOTE_COUNT_THREAD:
 			self.note_count_thread = NoteCountThread(parent)
@@ -1305,6 +1311,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		return self._parent
 
 	def setActive(self, state):
+		self._active = state
 		if not state:
 			self.widget.setCursor(Qt.BusyCursor)
 			self.widget.setEnabled(False)
