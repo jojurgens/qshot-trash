@@ -1,5 +1,6 @@
 import qshot
 BETA = qshot.__version__.startswith('2.4')
+OVERLAY = True
 import qshot.config as CONFIG
 from qshot import Path
 from random import randint
@@ -17,6 +18,10 @@ rv : RVSession (4)
         float heightVisible = -1
         float[2] centerPoint = [ [ 0 0 ] ]
     }}
+
+    tiss:
+    {{
+       string kuk = "allala"
 }}
 """
 
@@ -69,7 +74,7 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
     {{
         string movie = [ "{source}" "{audio}" ]
     }}"""
-if BETA:
+if OVERLAY:
 	CUT_TEMPLATE += """
 
     {metadata}

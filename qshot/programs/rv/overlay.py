@@ -24,7 +24,7 @@ class Huds(object):
 
 	def compile(self, name, values):
 		properties = [
-		    'string keys = "%s"' % ','.join(values.keys())
+		    'string keys = "%s"' % ','.join([x for x in values.keys() if x!='pos'])
 		]
 		for key, value in values.items():
 			value = '' if value is None else value
@@ -51,6 +51,7 @@ class Huds(object):
 	def get_bottom_left(self):
 		d = self.hud_bottom_left = odict()
 		#d['Name']    = '%s (%s/%s)' % (self.cut['code'], self.step, self.task['status'])
+		d['pos'] = '-0.91,-0.49'
 		d['Name']    = self.cut['code']
 		if self.task.get('status'):
 			d['Step']  = '%s (%s)' % (self.step, self.task['status'])
@@ -59,15 +60,54 @@ class Huds(object):
 		d['Version'] = self.version['code']
 		age = h.time_ago(self.version['newest'])
 		d['Date']    = '%s (%s)' % (self.version['newest'], age)
-		#d['Length']  = self.version['length']
-		#d['Week']    = self.entity.get('shoot_week', '')
+
 		return self.compile('hud_bottom_left', d)
 
 
 	def get_bottom_right(self):
+		if self.projectname == 'solan2':
+			return self.get_bottom_right_stopmotion()
+
+		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
+		d = self.hud_bottom_right = odict()
+		d['pos'] = '0.73,-0.49'
+
+		# todo: lame to show animator if we're looking at layout
+##		anim_label = 'Anim'
+##		anim_artist = tasks.get('anim',{}).get('usernames', '')
+##		if not anim_artist:
+##			anim_artist = tasks.get('block',{}).get('usernames', '')
+##			if anim_artist:
+##				anim_label = 'Block'
+##			else:
+##				anim_artist = tasks.get('layout',{}).get('usernames', '')
+##				if anim_artist:
+##					anim_label = 'Layout'
+##					anim_artist += ' (layout)'
+
+		STEPS = ['anim','light','rend','vfx','comp']
+		data = {}
+		for step in STEPS:
+			Step = step.capitalize()
+			if step=='rend':
+				task = tasks.get('render')
+			else:
+				task = tasks.get(step)
+			if task:
+				user,status = task['usernames'],task['status']
+##				if user=='Raymond':
+##					user = 'Raym'
+				d[Step] = '%s (%s)' % (user,status)
+			else:
+				d[Step] = ''
+
+		return self.compile('hud_bottom_right', d)
+
+	def get_bottom_right_stopmotion(self):
 		#if not self.task:
 		#	return ''
 		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
+
 		shoot = tasks.get('shoot')
 		if shoot and shoot['usernames']:
 			usernames = shoot['usernames'].split(',')
@@ -80,25 +120,14 @@ class Huds(object):
 
 
 		d = self.hud_bottom_right = odict()
+		d['pos'] = '0.75,-0.49'
+
 		d['Anim'] = anim
 		d['Photo'] = photo
 		d['Clean'] = tasks.get('cleanup',{}).get('usernames')
 		d['Comp'] = tasks.get('comp',{}).get('usernames')
 		d['Week'] = self.entity.get('shoot_week', '')
 		return self.compile('hud_bottom_right', d)
-
-		text = """
-		hud_bottom_right
-		{{
-		    string keys    = "Anim,Photo,Comp"
-		    string Anim    = "{Anim}"
-		    string Photo   = "{Photo}"
-		    string Comp    = "{Comp}"
-		}}
-		""".format(Anim  = anim,
-		           Photo = photo,
-		           Comp  = tasks.get('comp',{}).get('usernames'))
-		return text
 
 
 	def get_positions(self):
