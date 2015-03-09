@@ -45,7 +45,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 ##		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True,
 ##		                                                         'private': 'qshot-dev' not in __file__}),
-			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
+			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': True,
 		                                                         'private': SOLAN2,
 		                                                         'columnGroup': 'Main'}),
