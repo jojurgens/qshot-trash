@@ -55,6 +55,23 @@ from qshot.sql.model import Sequence, Asset, Shot
 ##Shot.commit()
 ##print 823783287
 
+
+def link_shots_scenes():
+	from qshot.sql.model import Shot,Scene
+	SHOTS = Shot.find(Shot.projectname=='knutsen')
+	##                 , Shot.seqname=='q098.0')
+	SCENES = Scene.find(Scene.projectname=='knutsen')
+	SCENES = dict((c.code,c) for c in SCENES)
+	for s in SHOTS:
+		scene = SCENES.get(s.scenename)
+		if not scene:
+			print 'MISSING',s.code, s.scenename
+		s.scene = scene
+		#scenes = dict((scene.code,scene) for scene in s.sequence.scene
+		#print s.scenename, s.scene
+	Shot.commit()
+
+
 def resolve_asset_from_path(path):
 	#from qshot import Path
 	if os.path.isfile(path):
