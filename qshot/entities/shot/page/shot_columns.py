@@ -107,6 +107,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
+			('cut_order',     '',           'int',     True   , {'hidden': True,
+		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'cellClass': qgrid.HideZeroCell,
