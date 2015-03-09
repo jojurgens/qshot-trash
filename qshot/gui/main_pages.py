@@ -264,9 +264,12 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 
 		if page_type=='Take' and project['code'] not in config_gui.projects['has_takes']:
+			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 		self.__debug('')
+
 		if add_to_history:
+			# this may have some issues with double entries, but i dont remember how it works
 			if self.history_current != -1:
 				self.history = self.history[:self.history_current+1]
 				self.history_current = -1
@@ -275,8 +278,9 @@ class PageManager(QtGui.QWidget):
 		previous_page = self.current_page()
 
 		if previous_page:
+			# dont try to load page if it is already selected
 			top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
-			if previous_page.page_type=='Task' and page_type=='MyTasks':#blahhrgggh
+			if previous_page.page_type=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				self.__debug('same page 0')
 				return
 			if previous_page.page_type in top_pages:
@@ -290,6 +294,7 @@ class PageManager(QtGui.QWidget):
 			else:
 				self.__debug('Previous page is emptyWidget')
 
+		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'assetlib', 'assetlib_demo')\
 		   and page_type not in ('Project','User','MyTasks', 'Note'):
 			self.__debug('HACK: only show Asset page on AssetLib')
@@ -326,6 +331,7 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page.widget)
 
 		# darn ugly hack to fix problem with disappearing sideBar layouts
+		# no idea if we still need this
 		window = self.parent().parent()
 		window.resize(window.width()+1, window.height()+1)
 		window.resize(window.width()-1, window.height()-1)
@@ -346,6 +352,8 @@ class PageManager(QtGui.QWidget):
 		except:
 			pass
 		return page
+
+	setPage = set_page
 
 	def cyclePages(self, direction):
 		currentPage =  self.current_page()
