@@ -880,7 +880,7 @@ class QshotWindow(qtwindow.MainWindow):
 			#self._loadScheduleBoardClickBitch(args)
 			shot = args['shot']
 			aaargs = {'sequences': [shot.seqname],
-			          'shot_id': [shot.id]}
+			          'shot_ids': [shot.id]}
 			self._command_delegator('jump_to', aaargs)
 			return
 
