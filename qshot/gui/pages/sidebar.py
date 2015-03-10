@@ -421,6 +421,9 @@ class FilterBox(Box):
 	             show_count = False,
 	             objectName = '', **swallow):
 		self.__debug('')
+		if name and not objectName:
+			print 'FilterBox: Got name, not objectName argument'
+			objectName = name
 		#self._column = column
 		assert isinstance(what, basestring)
 		#self.DATA = self.__dict__
@@ -428,11 +431,11 @@ class FilterBox(Box):
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
-		if name:
-			# deprecating
-			name
-##		self._NAME = objectName
-##		self.setObjectName(objectName)
+##		if name:
+##			# deprecating
+##			name
+####		self._NAME = objectName
+####		self.setObjectName(objectName)
 		#self.content = self
 		#self.checkboxes = {}
 		#self.all_shit = []

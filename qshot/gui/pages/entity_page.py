@@ -1527,8 +1527,10 @@ class EntityPage(object):
 			self.load(None, projectname=self.projectname,
 			          _caller='_initial_load()')
 
-		if self.config_page['auto_load']\
-		   or self.config_page.get('auto_load123') is True:# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+		if self.config_page['auto_load'] \
+		   or self.config_page.get('auto_load123') is True \
+		   or (self.config_page.get('auto_load_if_filters') is True\
+		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
