@@ -257,6 +257,13 @@ if 1:
 				pass
 			elif isinstance(value, (int, float, long)):
 				pass
+			elif isinstance(value, dict):
+				print 'argument is dict, you fick'
+				# HATE
+				try:
+					value = str(value)
+				except:
+					value = 'faen i helvete'
 ##			elif isinstance(value, (dt.date, dt.datetime)):
 ##				pass
 ##				#value = str(value)  # nononono
