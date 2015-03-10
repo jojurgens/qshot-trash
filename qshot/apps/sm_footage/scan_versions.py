@@ -11,7 +11,6 @@
 ##	qth.makeAction(menu, 'Search for Comp Versions',
 ##	                lambda *x: scan_versions(menu),
 ##	                qicons2.actions.search)
-
 import sys
 import qshot.programs.dragon.scan_scene as scan
 from qshot.sql.model import Take, or_

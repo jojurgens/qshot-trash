@@ -30,12 +30,17 @@ import qshot.api.project as api_project
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
 FLUSH = False
+COUNT_CALLS = 0
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 joinedload=None,
 	                 step='',
 	                 LOAD_ID=None,
 	                 limit=CONFIG.TASK_TOTAL):
+		global COUNT_CALLS
+		COUNT_CALLS += 1
+		print "\n%s  GET_FUCKSHIT" % COUNT_CALLS
+
 		tm = time.time()
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'

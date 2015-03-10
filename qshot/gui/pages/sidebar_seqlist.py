@@ -33,11 +33,14 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		super(Box_SeqList, self).build()
 		settings = self.Xsettings()
+		step = settings.get('step')
+		if not step and self.config_page['projectname'] == 'solan2':
+			step = 'shoot'
 		self.content = SeqListWidget(self,
 	                                 config_page=self.config_page,
 		                             select = settings.get('selected'),
 		                             order_by = settings.get('order_by'),
-		                             step = settings.get('step'))
+		                             step = step)
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content._previousSelection = settings.get('selected')
 
@@ -52,12 +55,12 @@ class Box_SeqList(sidebar.Box):
 		gui['mainLayout'].addLayout(gui['buttonLayout'])
 
 		gui['button_selectAll'] = self._makeButton('Select All', 60,
-		                                         lambda *x: self.select_all(),
-		                                         tip='Select all sequences in list')
+		                                           lambda *x: self.select_all(),
+		                                           tip='Select all sequences in list')
 
 		gui['button_clear'] = self._makeButton('Clear', 35,
-		                                     lambda *x: self.clear_selection(),
-		                                     'Clear list selection')
+		                                       lambda *x: self.clear_selection(),
+		                                       'Clear list selection')
 
 		gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
@@ -69,7 +72,14 @@ class Box_SeqList(sidebar.Box):
 
 
 	def _buildStepButton(self, step):
-		step = step or 'All'
+		if not step:
+			if self.config_page['projectname'] == 'solan2':
+				step = 'Shoot'
+			else:
+				step
+		elif step=='all' and self.config_page['projectname'] == 'solan2':
+			step = 'shoot'
+
 		self.gui['button_step'] = self._makeButton(step.capitalize(), 55, None,
 		                                    'Set what statuses to show')
 		menu = QtGui.QMenu(self)
@@ -77,8 +87,9 @@ class Box_SeqList(sidebar.Box):
 		         'Light','Render', 'Vfx','Comp')
 		if self.config_page['projectname'] == 'solan2':
 			steps = ('Xsheet','Shoot','Cleanup','Vfx','Comp')
-
-		qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
+			qth.makeAction(menu, 'All', lambda *x: self.load('step', 'shoot'))
+		else:
+			qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
 		menu.addSeparator()
 		for st in steps:
 			qth.makeAction(menu, st,
@@ -139,7 +150,9 @@ class Box_SeqList(sidebar.Box):
 
 	def select_all(self, blockSignals=False):
 		self.__debug('')
+		self.content.blockSignals(True)
 		self.content.selectAll()
+		self.content.blockSignals(False)
 		if not blockSignals:
 			self.onChanged()
 
@@ -232,12 +245,15 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def selectionChanged(self, *x):
 		mouse_state = QtGui.QApplication.instance().mouseButtons()
+		print 'super selectionChanged'
+		super(SeqListWidget, self).selectionChanged(*x)
+		print 'super selectionChanged done'
 		if mouse_state==Qt.LeftButton:
 			# user is probably drag selecting, so dont emit anything
-			super(SeqListWidget, self).selectionChanged(*x)
+			#super(SeqListWidget, self).selectionChanged(*x)
 			return
-		super(SeqListWidget, self).selectionChanged(*x)
 		slected = self.selectedEntities(False)
+		print 'emit entitylist_selectionChanged'
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
 
 
@@ -247,11 +263,14 @@ class SeqListWidget(QtGui.QListWidget):
 		multiple rows.'''
 		self.__debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
+		#self.selectionChanged()
 		slected = self.selectedEntities(False)
+
+##		# goddamn double load if SELECT ALL true and then we click
 ##		slected_names = [x['code'] for x in slected]
 ##		if self._previousEmit != slected_names: # self._previousEmit, [x['id'] for x in slected]
 		self.entitylist_selectionChanged.emit(slected)
-##		print 'mouseReleaseEvent', self._previousEmit, slected_names
+####		print 'mouseReleaseEvent', self._previousEmit, slected_names
 ##		self._previousEmit = slected_names
 
 	def clearSelection(self, blockSignals=False):
@@ -403,8 +422,13 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'knutsen',
-	                        'project': {'code':'solan2','id':408},
-	                        'name':'solan2',
-	                        'page_type':'Shot'},
-	              )
+	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+	import qshot.gui.pages.sidebar as sidebar
+	sidebar._demo(shot_sidebar.SideBar,{'projectname': 'solan2',
+	                                    'project': {'code':'solan2','id':408},
+	                                    'name':'solan2',
+	                                    'page_type':'Shot'})
+##	sidebar.SideBar, {'projectname': 'solan2',
+##	                                'project': {'code':'solan2','id':408},
+##	                                'name':'solan2',
+##	                                'page_type':'Shot'})
