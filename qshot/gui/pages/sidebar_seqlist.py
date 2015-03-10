@@ -150,7 +150,9 @@ class Box_SeqList(sidebar.Box):
 
 	def select_all(self, blockSignals=False):
 		self.__debug('')
+		self.content.blockSignals(True)
 		self.content.selectAll()
+		self.content.blockSignals(False)
 		if not blockSignals:
 			self.onChanged()
 
@@ -243,12 +245,15 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def selectionChanged(self, *x):
 		mouse_state = QtGui.QApplication.instance().mouseButtons()
+		print 'super selectionChanged'
+		super(SeqListWidget, self).selectionChanged(*x)
+		print 'super selectionChanged done'
 		if mouse_state==Qt.LeftButton:
 			# user is probably drag selecting, so dont emit anything
-			super(SeqListWidget, self).selectionChanged(*x)
+			#super(SeqListWidget, self).selectionChanged(*x)
 			return
-		super(SeqListWidget, self).selectionChanged(*x)
 		slected = self.selectedEntities(False)
+		print 'emit entitylist_selectionChanged'
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
 
 
@@ -258,11 +263,14 @@ class SeqListWidget(QtGui.QListWidget):
 		multiple rows.'''
 		self.__debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
+		#self.selectionChanged()
 		slected = self.selectedEntities(False)
+
+##		# goddamn double load if SELECT ALL true and then we click
 ##		slected_names = [x['code'] for x in slected]
 ##		if self._previousEmit != slected_names: # self._previousEmit, [x['id'] for x in slected]
 		self.entitylist_selectionChanged.emit(slected)
-##		print 'mouseReleaseEvent', self._previousEmit, slected_names
+####		print 'mouseReleaseEvent', self._previousEmit, slected_names
 ##		self._previousEmit = slected_names
 
 	def clearSelection(self, blockSignals=False):
