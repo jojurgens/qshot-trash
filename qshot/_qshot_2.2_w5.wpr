@@ -1603,6 +1603,12 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'filter': '*',
                         'include_hidden': False,
                         'recursive': True,
+                        'watch_for_changes': True},
+                       {'dirloc': loc('ui'),
+                        'excludes': (),
+                        'filter': u'*',
+                        'include_hidden': False,
+                        'recursive': True,
                         'watch_for_changes': True}]
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
