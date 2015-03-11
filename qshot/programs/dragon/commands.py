@@ -29,7 +29,9 @@ def _too_bool(x):
 	return x
 
 def create_xsheets(projectname, seqname, callback=None,
-                   overwrite=False, _swallow=False):
+                   overwrite=False, _swallow=False,
+                   shotname='', backup=False,
+                   return_created_xsheets = False):
 	"""
 	Qshot creates a single Dragon project with one take for each shot, in which
 	some poor schmuck can write the x-sheet info and english translation of the
@@ -55,9 +57,12 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	"""
 	from qshot.sql.model import Shot
-	shots = Shot.find(Shot.projectname==projectname,
-	                  Shot.seqname==seqname,
-	                  joinedload=['tasks'])
+	query = Shot.query(joinedload=['tasks']).filter(
+	    Shot.projectname==projectname,
+	    Shot.seqname==seqname)
+	if shotname:
+		query = query.filter(Shot.code==shotname)
+	shots = query.all()
 	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
 
 	cuts.print_table(cutlist)
@@ -66,6 +71,7 @@ def create_xsheets(projectname, seqname, callback=None,
 	if overwrite in ('1','True'):
 		overwrite = True
 
+	created = []
 	for cut in cutlist:
 		paths = take_paths.get_paths(projectname, seqname, **cut)
 		if projectname=='solan_temp':
@@ -73,24 +79,29 @@ def create_xsheets(projectname, seqname, callback=None,
 			paths['xsheet'] = paths['xsheet'].replace(
 			                            'C:/qvisten/solan_temp/',
 			                            'C:/QVISTEN/solan2/editorial/solan_temp_qshot_project/')
-		crt.create_xsheets(xsheet_path = paths['xsheet'],
-		                  overwrite = overwrite,
-		                  callback = callback,
-		                  **cut)
+		xml = crt.create_xsheets(xsheet_path = paths['xsheet'],
+		                         overwrite = overwrite,
+		                         callback = callback,
+		                         backup = backup,
+		                         **cut)
+		created.append(xml)
 
+	# set xsheet task to ready (create if it doesnt exist)
 	import qshot.api.task as api_task
 	for s in shots:
 		xtask = [t for t in s.tasks if t.step=='xsheet']
 		if not xtask:
 			api_task.create(s, 'xsheet', 'rdy', commit=False)
 		else:
-			if not xtask[0].status:
+			if xtask[0].status in ('',None,'wtg'):
 				xtask[0].status = 'rdy'
 
 	Shot.commit()
 	print 'Created %i xsheet takes' % len(cutlist)
-
-	return paths['xsheet']
+	if return_created_xsheets:
+		return created
+	else:
+		return paths['xsheet']
 
 
 def _create_xsheets_command(projectname, seqname, callback=None, bat=False):

@@ -446,6 +446,7 @@ def create_xsheets(xsheet_path=None,
                    fps = 24,
                    #paths = None,
                    overwrite=False,
+                   backup= False,
                    callback=None,
                    **swallow):
 
@@ -471,7 +472,7 @@ def create_xsheets(xsheet_path=None,
 ##	                    soundFile   = audio_shot,
 ##	                    microsecondOffset = pre_silence_ms)
 ##	xml.write(text)
-	return xml
+##	return xml
 
 
 def create_xsheet_tasks(shots):
@@ -501,6 +502,7 @@ def write_take_xml(xsheet_path,
                    fps = 24,
                    #paths = None,
                    #overwrite=False,
+                   backup = False,
                    callback=None,
                    **swallow):
 	if length_audio:
@@ -519,7 +521,7 @@ def write_take_xml(xsheet_path,
 				xsheet_path.rename(backupfile)
 		elif callback:
 			callback('warning', 'Already exists: %s' % xsheet_path.parent.name)
-		return xsheet_path
+			return xsheet_path
 	#reload(xsheet_path_template)
 	text = xml_template.take_xml(endFrame    = take_out,
 	                             clipLength  = length_audio_ms,
