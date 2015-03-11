@@ -32,10 +32,14 @@ class Box_SeqList(sidebar.Box):
 	def build(self):
 		self.__debug('')
 		super(Box_SeqList, self).build()
+
 		settings = self.Xsettings()
 		step = settings.get('step')
-		if not step and self.config_page['projectname'] == 'solan2':
+		if not step:
+			step = 'all'
+		if step == 'all' and self.config_page['projectname'] == 'solan2':
 			step = 'shoot'
+
 		self.content = SeqListWidget(self,
 	                                 config_page=self.config_page,
 		                             select = settings.get('selected'),
@@ -64,7 +68,7 @@ class Box_SeqList(sidebar.Box):
 
 		gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-		self._buildStepButton(settings.get('step', 'all'))
+		self._buildStepButton(settings.get('step', step))
 		self._buildSortButton(settings.get('order_by', 'name'))
 
 		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
@@ -72,16 +76,8 @@ class Box_SeqList(sidebar.Box):
 
 
 	def _buildStepButton(self, step):
-		if not step:
-			if self.config_page['projectname'] == 'solan2':
-				step = 'Shoot'
-			else:
-				step
-		elif step=='all' and self.config_page['projectname'] == 'solan2':
-			step = 'shoot'
-
 		self.gui['button_step'] = self._makeButton(step.capitalize(), 55, None,
-		                                    'Set what statuses to show')
+		                                           'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		steps = ('Layout','Block','Anim','Sim','Focus',
 		         'Light','Render', 'Vfx','Comp')
@@ -96,7 +92,7 @@ class Box_SeqList(sidebar.Box):
 		                   lambda x, step=st: self.load('step', step.lower()),
 		                   STEPS3.Shot.get(st.lower()).icon)
 		self.gui['button_step'].setMenu(menu)
-		#self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
+##		self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
 
 
 	def _buildSortButton(self, order_by):
@@ -110,7 +106,7 @@ class Box_SeqList(sidebar.Box):
 		               lambda *x: self.load('order_by', 'status'),
 		               qicons2.actions.sort_az)
 		self.gui['button_sort'].setMenu(menu)
-		#self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
+##		self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
 
 
 	def _makeButton(self, label, width, callback, tip=''):
