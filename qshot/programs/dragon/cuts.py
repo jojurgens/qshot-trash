@@ -196,6 +196,11 @@ def get_cutlist(projectname='', seqname='', shots=None):
 		if not project_root:
 			# what the fuckbang. investigate later
 			project_root = s.project.rootdir
+		edit_in, edit_out = s.edit_in, s.edit_out
+		if s.tagstr and 'Edit-03' in s.tagstr:
+			edit_in = s.description.split('\n')[0].replace(' ','')[6:].split('>')[0]
+			edit_out = s.description.split('\n')[1].replace(' ','')[7:].split('>')[0]
+			edit_in, edit_out = map(int,[edit_in,edit_out])
 		cut = get_frameshit(s.projectname,
 		                    s.seqname,
 		                    s.code,
