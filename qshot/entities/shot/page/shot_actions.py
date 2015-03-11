@@ -99,7 +99,34 @@ def _create_take_action(menu):
 	qth.makeAction(menu, u'Force Open Shot in DragonFrame',
 	               lambda *x: kill_dragonframe(menu),
 	               qicons2.actions.kill)
+
+	def create_xsheet(*x):
+		shot = menu.first.sourcedata
+		# only show this if the sheet actually exists
+		reply = QtGui.QMessageBox.question(menu,
+		                        'Create Xsheet for %s' % shot['code'],
+			                    "If the xsheet already exists, it will be saved to a subfolder named '_xsheet_backup'",
+		                        QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+		                        QtGui.QMessageBox.Ok)
+		if reply==QtGui.QMessageBox.Cancel:
+			return
+		import qshot.programs.dragon.commands as dcmd
+		paths = dcmd.create_xsheets(shot['projectname'],
+		                           shot['seqname'],
+		                           shotname = shot['code'],
+		                           overwrite=True, # hmmm, isnt this redundant when backup is True
+		                           backup=True,
+		                           return_created_xsheets=True)
+		QtGui.QMessageBox.information(menu, 'Created Xsheet',
+		                              'Created %s' '\n'.join(paths),
+		                              QtGui.QMessageBox.Ok)
+
+
+	qth.makeAction(menu, u'Create Xsheet',
+	               create_xsheet,
+	               qicons2.qshot.xsheet)
 	menu.addSeparator()
+
 	menu.makeAction("Rotate",
                 lambda *x: menu.signal_command.emit('ROTATE:180', {}),
                 icon = qicons2.actions.undo_grey_16)
