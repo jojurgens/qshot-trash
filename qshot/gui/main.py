@@ -111,7 +111,7 @@ _DEFAULT_PROJECTS = {
 }
 
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = False#os.getenv('USERNAME') in ('jo','joju')
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
@@ -466,6 +466,12 @@ class QshotWindow(qtwindow.MainWindow):
 			# pass on to current page
 			self.current_page()._on_hotkey_pressed(key)
 
+		def escPressed(*x):
+			if self.gui.launcher and self.gui.launcher.isVisible():
+				self.gui.launcher.hide()
+			else:
+				hotkey_pressed('esc')
+
 		def clear_grid_selection():
 			self.current_page().GRID.CONTROLLER.clearSelection(True)
 
@@ -511,7 +517,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl-R',     self.reload_page, 'Reload'),
 		    ('-','-','-'),
 
-		    ('Esc', lambda: hotkey_pressed('Escape'), 'xxx'),
+		    ('Esc', escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
 		    #('Ctrl+Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
 		    ('Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
@@ -551,6 +557,11 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.current_page())
+
+##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
+##		super(QshotWindow, self).mousePressEvent(event)
+##		if self.gui.launcher and self.gui.launcher.isVisible():
+##			self.gui.launcher.hide()
 
 	def __pages(self):
 		pass
@@ -1302,6 +1313,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.no_chrome = no_chrome
 		self._note_count = None,None
 		self._active = True
+		self.launcher = None
 
 		if NOTE_COUNT_THREAD:
 			self.note_count_thread = NoteCountThread(parent)
@@ -1399,8 +1411,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		              'Version', 'Assetfile', 'Take'):
 			button = getattr(self, 'pageLink_'+thing)
 			button.contextMenuEvent = lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
-			#menu = misc.ProjectButtonMenu(self.widget, self._parent, button)
-			#button.setMenu(menu)
 
 
 	def _open_projectdir(self):
@@ -1583,16 +1593,38 @@ class Header(qshot_ui.Ui_MainWindow):
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
+
+		def show_qtray_man(parent, button):
+			import qshot.scratch
+			reload(qshot.scratch)
+			qshot.scratch.qtrayGAGA(parent, button)
+
+		qtrayIcon = qicons.qvistenIcons.qvisten_bw
+##		if 'qshot-dev' in __file__.lower():
+##			qtrayIcon = qicons.qvistenIcons.qvistenRed
+##		elif '/qshot/' not in __file__:
+##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
 		bugButton.setFlat(True)
 		bugButton.resize(30, 36)
-		#bugButton.setText('Report Bug')
+##		bugButton.setText('Report Bug')
 		bugButton.setToolTip('Report Bug')
 		bugButton.setStatusTip('Report Bug')
 		bugButton.setStyleSheet('color:rgb(100,100,100)')
 		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 		self.horizontalLayout_3.insertWidget(1, bugButton)
+
+		qtrayButton = QtGui.QPushButton()
+		qtrayButton.setIcon(qtrayIcon.getQIcon())
+		qtrayButton.setFlat(True)
+		qtrayButton.resize(30, 36)
+		qtrayButton.setToolTip('Show Qlaunch')
+		qtrayButton.setStatusTip('Show Qlaunch')
+		qtrayButton.setStyleSheet('color:rgb(100,100,100)')
+		qtrayButton.clicked.connect(lambda *x: show_qtray_man(self, qtrayButton))
+		self.horizontalLayout_3.insertWidget(1, qtrayButton)
 
 
 	def _add_test_db_warning(self):
@@ -1829,6 +1861,11 @@ class Header(qshot_ui.Ui_MainWindow):
 				self.subTopBar.setStyleSheet('background-color: rgb(43,43,143);')
 			else:
 				self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
+
+##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
+##		super(QshotWindow, self).mousePressEvent(event)
+##		if self.launcher and self.launcher.isVisible():
+##			self.launcher.hide()
 
 
 class StatusBarContents(object):

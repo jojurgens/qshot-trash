@@ -83,9 +83,9 @@ def map_shots_to_cuts(cutlist):
 		    'cut': c,
 		    'code': shotname,
 		    'cut_in':   c.source_in.frame,
-		    'cut_out':  c.source_out.frame,
+		    'cut_out':  c.source_out.frame-1,
 		    'edit_in':  c.edit_in.frame-OFFSET,
-		    'edit_out': c.edit_out.frame-OFFSET,
+		    'edit_out': c.edit_out.frame-OFFSET-1,
 		    'timecode': '%s - %s' % (c.edit_in,c.edit_out),
 		    'frame': paths['imseq_path'] % (c.edit_in.frame - OFFSET, DEST_FILETYPE)
 		})
@@ -210,26 +210,30 @@ def create_version(shot, animatic_name, version_number, paths):
 ####	                         move_to_subfolders = True,
 ####	                         create_versions = True)
 ####	#do_thumbnails()
+"""
+so2 = Shot.find_by(projectname='solan2')
+so6 = Shot.find_by(projectname='solan_temp')
 
-##so2 = Shot.find_by(projectname='solan2')
-##so6 = Shot.find_by(projectname='solan_temp')
+so2 =  dict((s.code,s) for s in so2)
+
+for s in so6:
+	if s.code not in so2.keys():
+		s.title = 'NEW SHOT'
+	else:
+		difference = s.cut_duration - so2[s.code].cut_duration
+		if difference > 0:
+			s.title = 'old/new: %i/%i' % (so2[s.code].cut_duration, s.cut_duration)
+			s.description = ('+' * difference)
+			print s.code, s.title, s.description
+		elif difference < 0:
+			s.title = 'old/new: %i/%i' % (so2[s.code].cut_duration, s.cut_duration)
+			difference *= -1
+			s.description = '-' * difference
+			print s.code, s.title, s.description
+		else:
+			s.title = ''
+			s.description = ''
 ##
-##so2 =  dict((s.code,s) for s in so2)
 ##
-##for s in so6:
-##	if s.code not in so2.keys():
-##		s.title = 'NEW SHOT'
-##	else:
-##		difference = s.cut_duration - so2[s.code].cut_duration
-##		if difference > 0:
-##			s.title = 'old/new: %i/%i' % (so2[s.code].cut_duration, s.cut_duration)
-##			s.description = ('+' * difference)
-##			print s.code, s.title, s.description
-##		elif difference < 0:
-##			s.title = 'old/new: %i/%i' % (so2[s.code].cut_duration, s.cut_duration)
-##			difference *= -1
-##			s.description = '-' * difference
-##			print s.code, s.title, s.description
-##
-##
-##Shot.commit()
+Shot.commit()
+"""

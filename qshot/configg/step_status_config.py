@@ -56,7 +56,8 @@ _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'f
 _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
                             comp  =   _STATUS_DEFAULT[:],
                             xsheet  =   ['urg','rdy','rev','rej','fin','omt','hld'],
-                            editorial = ['audio_error','audio_skip','audio_fx','edit_error','conform_error','conform_error_fixed','retime','merge','tv_crowd'],
+                            editorial = ['audio_error','audio_skip','audio_fx','edit_error','conform_error',
+										'conform_error_fixed','retime','merge','tv_crowd','rev','apr','rej'],
                             shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
                             convert =   ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'])

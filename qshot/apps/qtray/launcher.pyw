@@ -40,10 +40,11 @@ else:
 		pass
 
 class QLaunch(_base):
-	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True):
+	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True, moveStuffLala=True):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
+		self._moveStuffLala = moveStuffLala
 		#POPUPWIDGET = standalone
 
 ##		self.paths = read_config()
