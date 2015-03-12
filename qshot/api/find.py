@@ -270,13 +270,13 @@ def _cleanup(func):
 	return wrapper
 
 class QueryResult2(object):
-	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails):
+	def __init__(self, queryset, initial_args, columns, load_id, extract_thumbnails, _timing=None):
 		self.load_id = load_id
 		self._initial_args = initial_args
 		self._queryset = queryset
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails}
-		self._timing = {'execute':0, 'extract':0}
+		self._timing = _timing or {'execute':0, 'extract':0}
 		self._SHITFUCK_ITER_HACK = False
 
 		self._data = None
@@ -285,6 +285,8 @@ class QueryResult2(object):
 		self._cunts = None
 		self._count = None
 		self._cunt = None
+
+		self.connection = None
 
 	def __getitem__(self, key):
 		if key == 'data':
@@ -402,26 +404,61 @@ class QueryResult2(object):
 		for d in self.data:
 			print d[keys[0]]
 
-	def execute(self, expire=False, whats_this='', session=None):
-		if isinstance(whats_this, bool) or isinstance(expire, basestring):
-			raise TypeError('expire/whats_this')
-		executer = ExecuteQuerySet(self._queryset, whats_this, session)
-		self._raw = executer.result
+	def execute2(self, connection, expire=False):
+		self.connection = connection
+		self.execute(expire=expire, connection=connection)
 
-		if self._queryset.entity_type in ['Version', 'Task']:
+	def execute(self, expire=False, whats_this='', session=None, connection=None):
+		self._errorcheck(expire, whats_this)
+		self._querystring = sqh.format_query(self._queryset.query)
+
+		import qshot.api.db as db
+
+		self._wrapper = db.ConnectionWrapper(self._querystring,
+		                                     whats_this,
+		                                     connection,
+		                                     session,
+		                                     _timing=self._timing)
+
+		self._raw = self._wrapper.result
+
+		self._add_some_shit_and_make_nice()
+		return self._raw
+
+	def _add_some_shit_and_make_nice(self):
+		if self._raw and 'project_id' in self._raw[0].keys():
+			# THIS IS GODDAMN FUCKING STUPID
+			from qshot.api.project import ProjectCache
+			tmxx = time.time()
+			for row in self._raw:
+				if row['project_id']:
+					project = ProjectCache().get_project(row['project_id'])
+					row['project'] = project
+				else:
+					row['project'] = None
+
+				#row['project'] = self.cache('Project', row['project_id'])
+			print 'STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+
+		for row in self._raw:
+			row['entity_type'] = self._queryset.table.__tablename__
+
+		if self._queryset.entity_type in ['V NO FUCK YOU ersion', 'Task']:
 			# this may fail if we're only fetching subset of columns
 			try:
 				self.sort_by(['link', 'step'], in_place=False)
-			except KeyError:
+			except qshot.FilterError:
 				pass
-		return self._raw
 
 	def expire(self):
+		if self._executer:
+			self._executer.close()
 		self._queryset = None
 		self._data = None
 		self._records = None
 		self._count = len(self._raw)
 		self._expired = True
+		self._executer = None
 
 
 	@_cleanup
@@ -557,165 +594,18 @@ class QueryResult2(object):
 			raise FilterError('link_type')
 		return link_type
 
-class ExecuteQuerySet(object):
-	"""
-	Execute a query using standard SQL instead of SqlAlchemy.
-	The query string is executed by compiling ``self._queryset.query``
-	to a SELECT statement.
+	def _errorcheck(self, expire, whats_this):
+		if isinstance(whats_this, bool) or isinstance(expire, basestring):
+			raise TypeError('expire/whats_this')
 
-	Result is a list of dicts.
+		if self._queryset.args['joinedload']==qshot.NO_VALUE:
+			self._queryset.args['joinedload'] = False # breakpoint
 
-	**expire** (bool): If True, immediately delete session and do not store
-	any SqlAlchemy objects in QueryResult2 object.
-
-	**whats_this**: Used for debug and logging
-
-	**session**: Execute query on given session, rather than opening a new
-	MySQLdb session. Note that the session will not be auto committed.
-	"""
-	def __init__(self, queryset, whats_this='', session=None, lazy=False, _timing=None):
-		self.queryset = queryset
-		self.whats_this = whats_this
-		self.session = session
-		self._timing = _timing
-		self.result = None
-		self._execute__errorcheck()
-
-		if not lazy:
-			self.execute()
-
-	def execute(self):
-		queryset, whats_this, session = \
-		    self.queryset, self.whats_this, self.session
-		tm = time.time()
-		querystring = sqh.format_query(self.queryset.query)
-
-		if session:
-			self.result = sqh.execute(querystring, session=session)
-		else:
-			self.result = execute_query(querystring, self._timing)
-
-		if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-			tm = time.time()
-			sqh.execute('SHOW PROcessLIST', scoped_session=True)
-			self._timing['session']	= time.time()-tm
-
-		# KNOWN ERRORS:
-		# Lost connection to MySQL server
-
-		self._debug__execute(whats_this)
-
-		if self.result and 'project_id' in self.result[0].keys():
-			# THIS IS GODDAMN FUCKING STUPID
-			from qshot.api.project import ProjectCache
-			tmxx = time.time()
-			for row in self.result:
-				if row['project_id']:
-					project = ProjectCache().get_project(row['project_id'])
-					row['project'] = project
-				else:
-					row['project'] = None
-
-				#row['project'] = self.cache('Project', row['project_id'])
-			print 'STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
-
-		for row in self.result:
-			row['entity_type'] = self.queryset.table.__tablename__
-
-		return self.result
-
-	def _execute__errorcheck(self):
-		if self.queryset.args['joinedload']==qshot.NO_VALUE:
-			self.queryset.args['joinedload'] = False # breakpoint
-
-		if self.queryset.args['joinedload']:
+		if self._queryset.args['joinedload']:
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
 
-		if CONFIG.OLD_SCHOOL:
-			print 'no no no you shit'
 
-	def _debug__execute(self, whats_this):
-		if CONFIG.FANCY_EXECUTE_COMPARE:
-			import database_config
-			if 'query' not in self._timing:
-				self.data
-			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-				print whats_this+': connect', round(self._timing['connect'], 4)
 
-			if CONFIG.FANCY_PRINT:
-				print whats_this+': query  ', round(self._timing['query'], 4), '#', round(self._timing['query']-self._timing['raw'], 4)
-				print whats_this+': extract', round(self._timing['extract'], 4)
-				both = self._timing['query']+self._timing['extract']
-				print whats_this+': both   ', round(both, 4)
-				print whats_this+': raw    ', round(self._timing['raw'], 4), '#', round(both-self._timing['raw'], 4)
-
-			old_dict = dict((v.id, v)    for v in self._records)
-			new_dict = dict((v['id'], v) for v in self._raw)
-			assert sorted(old_dict.keys()) == sorted(new_dict.keys())
-			if CONFIG.FANCY_PRINT:
-				print 'fucking great, man'
-		elif CONFIG.FANCY_PRINT:
-			if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-				print whats_this+': session', round(self._timing['session'], 4), '>', round(self._timing['session']-self._timing['connect'], 4)
-				print whats_this+': connect', round(self._timing['connect'], 4)
-				print whats_this+': raw    ', round(self._timing['raw'], 4)
-				print whats_this+': total  ', round(self._timing['raw']+self._timing['connect'], 4)
-			else:
-				print whats_this, round(self._timing['raw'], 4), '(%s)'%len(self._raw)
-
-		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
-			print '-'*80
-
-		def _connect():
-			tm = time.time()
-			import database_config as db
-			import MySQLdb
-			import MySQLdb.cursors
-			DB['connection'] = MySQLdb.connect(host = db.mysql_hostname,
-		                                       port = db.mysql_port,
-		                                       user = db.mysql_user,
-		                                       passwd = db.mysql_password,
-		                                       db='qshot3',
-		                                       cursorclass=MySQLdb.cursors.DictCursor)
-			DB['cursor'] = DB['connection'].cursor()
-			DB['cursor'].execute('SELECT 1')
-			print '--CONNECT--',round(time.time()-tm, 3),'\n'
-			#return connection, cursor
-		##	if not DB['cursor'] and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-		##		cursor.execute('SELECT 1')
-		##		cursor.fetchall()
-		##		timing['connect']	= time.time()-tm
-		##		print 'CONNECT',timing['connect']
-
-		"""
-		queries:
-		reader._fetch_linked_tasks #348239
-		"""
-		def execute_query(querystring, cursor=None, timing=None, called_from=''):
-			"""Execute a query using MySQLdb directly.
-			Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
-			#print 'host', db.mysql_hostname
-			if DB['connection']:
-				tm = time.time()
-				DB['connection'].commit()
-				DB['connection'] = None
-				print ' --COMMIT---',round(time.time()-tm, 3)
-			if not DB['connection']:
-				_connect()
-
-			DB['cursor'].execute(querystring)
-			records = DB['cursor'].fetchall()
-
-			tm = time.time()
-
-		##	if AUTO_CLOSE:
-		##		DB['connection'].close()
-		##		DB['connection'], DB['cursor'] = None, None
-
-			if timing is not None:
-				timing['raw']	= time.time()-tm
-			return list(records)
 
 DB = {'auto_close': False,
       'connection': None,
@@ -734,7 +624,7 @@ def _connect():
 	                             cursorclass=MySQLdb.cursors.DictCursor)
 	DB['cursor'] = DB['connection'].cursor()
 	DB['cursor'].execute('SELECT 1')
-	print '--CONNECT--',round(time.time()-tm, 3),'\n'
+	#print '--CONNECT--',round(time.time()-tm, 3)
 	#return connection, cursor
 ##	if not DB['cursor'] and CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
 ##		cursor.execute('SELECT 1')
@@ -750,25 +640,34 @@ def execute_query(querystring, cursor=None, timing=None, called_from=''):
 	"""Execute a query using MySQLdb directly.
 	Connecting with MySQLdb is slightly faster than using an SqlALchemy session."""
 	#print 'host', db.mysql_hostname
+	timing = timing or {}
+	tm_total = time.time()
 	if DB['connection']:
 		tm = time.time()
 		DB['connection'].commit()
 		DB['connection'] = None
-		print ' --COMMIT---',round(time.time()-tm, 3)
+		timing['execute_query > commit'] = round(time.time()-tm, 4)
+		#print ' --COMMIT---',round(time.time()-tm, 3)
 	if not DB['connection']:
 		_connect()
 
+	tm = time.time()
 	DB['cursor'].execute(querystring)
-	records = DB['cursor'].fetchall()
+	timing['execute_query > cursor.execute'] = round(time.time()-tm, 4)
 
 	tm = time.time()
+	records = DB['cursor'].fetchall()
+	timing['execute_query > cursor.FETCH'] = round(time.time()-tm, 4)
+	#print '--FETCH--',round(time.time()-tm, 3),'\n'
+
+##	tm = time.time()
 
 ##	if AUTO_CLOSE:
 ##		DB['connection'].close()
 ##		DB['connection'], DB['cursor'] = None, None
 
-	if timing is not None:
-		timing['raw']	= time.time()-tm
+	if timing:
+		timing['execute_query total']	= time.time()-tm_total
 	return list(records)
 
 
