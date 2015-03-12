@@ -117,15 +117,15 @@ class ShotQueryResult(api_find.QueryResult2):
 	def __init__(self, *args, **kwargs):
 		super(ShotQueryResult, self).__init__(*args, **kwargs)
 
-	def fetch_master_versions(self, step, all_columns = True,
-	                          inject=True, inject_thumbnail=None):
-		import qshot.reader_new as rd
-		versions = rd.add_master_version_to_shot(self.raw, step,
-		                                         all_columns = all_columns,
-		                                         inject = inject,
-		                                         inject_thumbnail = inject_thumbnail,
-		                                         caller = 'ShotQueryResult.fetch_master_versions')
-		return versions
+##	def fetch_master_versions(self, step, all_columns = True,
+##	                          inject=True, inject_thumbnail=None):
+##		import qshot.reader_new as rd
+##		versions = rd.add_master_version_to_shot(self.raw, step,
+##		                                         all_columns = all_columns,
+##		                                         inject = inject,
+##		                                         inject_thumbnail = inject_thumbnail,
+##		                                         caller = 'ShotQueryResult.fetch_master_versions')
+##		return versions
 
 	def fetch_versions(self):
 		versions = api_find.find('Version',
@@ -136,6 +136,23 @@ class ShotQueryResult(api_find.QueryResult2):
 			versions_by_shot[v['shot_id']].append(v)
 		for s in self.shit:
 			s['versions'] = versions_by_shot.get(s['id'], [])
+
+	def fetch_master_versions(self, step='date',
+	                          columns = None,
+	                          inject = True,
+	                          inject_thumbnail = None,
+	                          caller = ''):
+		caller += 'ShotQueryResult.fetch_master_versions > '
+		import qshot.reader_new as read
+		reload(read)
+		if columns is None:
+			columns = True
+		elif columns not in (1,0,True,False):
+			raise qshot.ArgumentError('column fanciness not implemented')
+
+		return read.add_master_version_to_shot(self.raw, step, inject,
+		                                       inject_thumbnail, columns, caller)
+
 
 
 if __name__=='__main__':
