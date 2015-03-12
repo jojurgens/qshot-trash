@@ -46,25 +46,18 @@ def add_master_version_to_shot(entities, step,
                                all_columns = False,
                                caller = ''):
 	"""Called by find_shots"""
-	if caller != 'ShotQueryResult.fetch_master_versions':
+	# careful with argument order; ShotQueryResult.fetch_master_versions is different
+	if 'ShotQueryResult.fetch_master_versions' not in caller:
 		caller # breakpoints
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
-	if inject:
-		print 'reader argument: inject'
 	if not entities:
 		return []
+	caller += 'reader_new.add_master_version_to_shot >'
+
+
 	if isinstance(step, basestring) and '{' in step:
-		# oh what the fuck
-		try:
-			step = eval(step)
-			step = step['code']
-		except:
-			if "'anim'" in step:
-				step = 'anim'
-			else:
-				print 'qshot.reader - step what the fuck 1', step
-				return {}
+		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
 
 	if isinstance(step, dict):
 		# oh what the fuck fuck
@@ -77,15 +70,14 @@ def add_master_version_to_shot(entities, step,
 
 	PRINT = False
 	tm = time.time()
-	if FLUSH:
-		SESSION.flush()
+	
 	ids = [s['id'] for s in entities]
 
 	fancyfind_args = {'shot_id': ids}
 	if entities[0]['projectname'] != 'kongsberg_uae': # qvisten hack
 		fancyfind_args['master'] = True
 
-	if step not in ('date','status','step'):
+	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
 
 	#__speedtest_debug_version_query(fancyfind_args)
@@ -118,10 +110,19 @@ def add_master_version_to_shot(entities, step,
 	result = api_find.fancyfind('Version',
 	                            column_names = column_names,
 	                            **fancyfind_args)
-	versions = result.execute(whats_this='add_master_version_to_shot')
+	versions = result.execute(True, caller)
 
 	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
 		_assert_add_master_version(ids, entities, step, versions)
+
+	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
+	more_than_one_version_for_shot = {}
+	for v in versions:
+		more_than_one_version_for_shot.setdefault(v['shot_id'], [])
+		more_than_one_version_for_shot[v['shot_id']].append(v)
+	for v in more_than_one_version_for_shot.values():
+		if len(v)>1:
+			print 'tsioasduifuigsdf' # breakpoint 2015-03-12
 
 	# figure out which version is the latest if step==date/step
 	if step in ('date','step'):#'status',
@@ -157,6 +158,9 @@ def add_master_version_to_shot(entities, step,
 					versions.append(sorted(by_step)[-1][-1])
 				except:
 					print 'ERROR *(#*#*(EJHNDHEDHG'
+
+	# ho ho hum; make sure we only got ONE version per entity
+
 
 	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
 		versions = [v.extract(extract_thumbnails=False) for v in versions]
