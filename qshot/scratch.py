@@ -43,6 +43,7 @@ def qtrayGAGA(parent, button):
 	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
 	                    pos.y()+22)#+383
 	parent.launcher.move(pos)
+	parent.parent().config_global.save()
 
 def quickFilters_change_task_status(self, status, blockSignals):
 	"""
