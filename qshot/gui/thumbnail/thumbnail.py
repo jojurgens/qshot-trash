@@ -59,6 +59,7 @@ def SHOT_export_quciktime(self, shots):
 				    'edit_out':     shot['edit_out'],
 				    'cut_in':       shot['cut_in'],
 				    'cut_out':      shot['cut_out'],
+				    'cut_order':    shot['cut_order'],
 				    'duration':     shot['cut_duration'],
 				    'thumbnail':    shot['thumbnail'],#['thumbnail_path'],#['thumbnail_path'],
 				    'image_sequence': shot['version_latest']['path_proxy'],
@@ -72,6 +73,9 @@ def SHOT_export_quciktime(self, shots):
 		            'version':      'THIS IS A BUG, PLEASE TELL JO',#version,
 		            'version_data': shot['version_latest']
 				}
+		# hack for carl 2015-03-09:
+		if cut['projectname']=='solan2' and cut['step'] == 'animatic':
+			cut['audio_offset_frames'] = [0,10][cut['cut_order'] > 10]
 		cutlist.append(cut)
 
 	if len(errors)==len(shots):

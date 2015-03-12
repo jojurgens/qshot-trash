@@ -219,7 +219,6 @@ class TaskFilters(QtGui.QWidget):
 			result['gui'] = guishit
 		return result
 
-
 	def has_filters(self):
 		return len(self.get_filters('has_filters'))>0
 
@@ -242,6 +241,7 @@ class TaskFilters(QtGui.QWidget):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
+	#@qshot.catch_errors
 	def applySettings(self, settings=None):
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()
@@ -255,9 +255,6 @@ class TaskFilters(QtGui.QWidget):
 				widget.setValues(status = clause['status'],
 					             artist = clause['user'],
 					             operator = clause['operator'])
-		self
-
-
 
 
 

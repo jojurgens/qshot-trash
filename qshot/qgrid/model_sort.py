@@ -244,19 +244,29 @@ if 1:
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					value = ''
 
-##				data[numcol]['value'])
-
 			# todo: list of ok datatypes, html fields need datatype too
 			if isinstance(value, basestring):
 				# sort strings lowercase
 				value = value.lower()
 			elif value in ([],{},()):
 				value = ''
-			elif isinstance(value, (list, dict, tuple)):
-##				value = str(value)  # nononono
+			elif isinstance(value, (list, tuple)):
+				print '\n\n\n\nERROR: SORT VALUE IS LIST\n\n\n\n'
 				pass
 			elif isinstance(value, (int, float, long)):
 				pass
+			elif isinstance(value, dict):
+				if 'FilmStripCell' in str(data[numcol]):
+					# breakpoint
+					# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
+					# not called yet. At least known to happen when loading MANY versions
+					value = data[numcol].friendly_sort_hack()
+				else:
+					try:
+						print '\n\n\n\nERROR: SORT VALUE IS DICT IS DICT\n\n\n\n'
+						value = str(value)
+					except:
+						value = 'faen i helvete'
 ##			elif isinstance(value, (dt.date, dt.datetime)):
 ##				pass
 ##				#value = str(value)  # nononono
@@ -264,9 +274,6 @@ if 1:
 				pass
 			else:
 				value = str(value)
-##				raise TypeError('Cannot sort data of type %s' %str(type(value)).split("'")[1])
-##			if value in ('',None):
-##				value = u'ååååååå'
 
 			sortedItems[value, i] = item
 
@@ -307,10 +314,6 @@ if 1:
 					sortedList.append(sortedItems[k])
 
 		sortedList.extend(sortedList_None)
-
-##		 push empty values last
-##		for x in sortedList
-
 		return sortedList
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):

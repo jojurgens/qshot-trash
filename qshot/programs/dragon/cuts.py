@@ -167,7 +167,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	    'seq_audio_out':  ('%i + %i = %i'           % (seq_out,     tail,                        data['seq_audio_out'])),
 	    'shot_in':        ('%i + %i + %i = %i'      % (pre_silence, head,          offset,       data['shot_in'])),
 	    'shot_out':       ('%i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
-	    'length_shot':    ('%i + %i = %i'           % (shot_in,     length_shot,                      data['length_shot'])),
+	    'length_shot':    ('%i + %i = %i'           % (shot_in,     length_shot,                 data['length_shot'])),
 	    'length_take':    ('%i - %i + 1 = %i'       % (take_out,    take_in,                     data['length_take'])),
 	    'offset_sec':     ('(%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['offset_sec_str']))
 	}
@@ -175,7 +175,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	return data
 
-def get_cutlist(projectname='', seqname='', shots=None):
+def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_HACK=False):
 	# todo 2015-03-06: All kinds of overrides - audio, for example
 	from qshot.sql.model import Shot
 	# use resolve here
@@ -196,6 +196,17 @@ def get_cutlist(projectname='', seqname='', shots=None):
 		if not project_root:
 			# what the fuckbang. investigate later
 			project_root = s.project.rootdir
+		edit_in, edit_out = s.edit_in, s.edit_out
+
+# 2015-03-11
+# no no no, solan_temp hack. Im sure this will fail
+##		if s.tagstr and 'Edit-03' in s.tagstr:
+##			line = 0
+##			#if s.tagstr.startswith
+##			edit_in = s.description.split('Cut In:')[1].strip().split(' ')[0]
+##			edit_out = s.description.split('Cut Out:')[1].strip().split(' ')[0]
+##			edit_in, edit_out = map(int,[edit_in,edit_out])
+
 		cut = get_frameshit(s.projectname,
 		                    s.seqname,
 		                    s.code,

@@ -84,9 +84,9 @@ class TreeItem(object):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
 		if isinstance(column, QtCore.QModelIndex):
 			return self.itemData[column.column()]
-			#column = self.COLUMNS.getColName(index.column())
+##			column = self.COLUMNS.getColName(index.column())
 		elif isinstance(column, int):
-			#column = self.COLUMNS.getColName(column)
+##			column = self.COLUMNS.getColName(column)
 			return self.itemData[column]
 
 		# hmmm - bug 2014-10-29
@@ -143,7 +143,7 @@ class TreeItem(object):
 
 	def value(self, modelIndex):
 		raise Exception('deprecated?')
-#		return self.itemData[modelIndex.column()].value
+##		return self.itemData[modelIndex.column()].value
 
 	def toDict(self): # not touched
 		'''Returns dict of cells keyed by column name'''
@@ -170,8 +170,8 @@ class TreeItem(object):
 			# Negative numbers mean one thing in Python, another in Qt.
 			return QtCore.QModelIndex()
 
-		# self.counter_child += 1
-		# self.log3(a="row='%s'"%row, message='calls: %i'%# self.counter_child)
+##		self.counter_child += 1
+##		self.log3(a="row='%s'"%row, message='calls: %i'%# self.counter_child)
 		return self.childItems[row]
 
 	def lastChild(self): # new
@@ -307,7 +307,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		#-----------------------------------------------------------------------
 		# avoid thousands of calls to self.getItem
-		## item = self.getItem(index) # qt
+##		item = self.getItem(index) # qt
 		if index.isValid():
 			item = index.internalPointer()
 			if not item:
@@ -350,9 +350,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
+<<<<<<< HEAD
 			value = data.get('value_edit', data.get('value'))
 			_timing('data', tm) if TIMING else None
 			return value
+=======
+			return data.get('value_edit', data.get('value'))
+>>>>>>> 2_3_3
 
 		_timing('data', tm) if TIMING else None
 		return None
@@ -403,9 +407,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				              newValue, int(time.time()))
 
 		# todo: wait for ok signal from EntityPage, *then* do the insert?
-
-		# todo: Somehow pass this to Data so it can construct the value_display
-		# properly? nah, just reload whole page? That sucks too, man.
 
 		# task deprecate
 		# TODO: Set value here; Wait for signal when thing is saved for real
@@ -853,6 +854,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		``( const QModelIndex & parent = QModelIndex() )``.
 		Returns ``int``.'''
 		#self.log2(c='TreeModelCore', a='parent=%s' % parent)
+
 		#When implementing a table based model, columnCount() should return 0 when the parent is valid.
 		tm = time.time() if TIMING else None
 		if qshot.loggers.annoying_logging['Model.columnCount']:
@@ -1028,7 +1030,7 @@ class TreeModel(TreeModelCore):
 
 	def sort(self, numcol, order=None, _initial_sort=False):
 		"""Sort model by given column number."""
-		#key = key and str(key) or None
+##		key = key and str(key) or None
 		self.__debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		if hasattr(self, 'setting_sortingEnabled'):
@@ -1151,15 +1153,35 @@ if __name__=='__main__':
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
+<<<<<<< HEAD
 	                  #grouping_NEW_CONFIG = 'a',
 		              app_id_REFACTOR_2015 = ['asdsddasd', 'daas'],
 		              columnConfig = [{'code': 'a', 'nicename':'Type'},
 	                                  {'code': 'b', 'nicename':'Name'},
 	                                  {'code': 'c', 'nicename':'Status'}],
 		              data = DATA)
+=======
+##	                  grouping_NEW_CONFIG = 'a',
+		              app_id = ['asdfasd', 'asdfasdf'],
+		              columnConfig = [{'code': 'a', 'nicename':'A'},
+	                                  {'code': 'b', 'nicename':'B'}],
+		              data = [{'a': 'a1', 'b': 'b1'},
+		                      {'a': 'a2', 'b': 'b2'},
+		                      {'a': 'a3', 'b': 'b3'},
+		                      {'a': 'a1', 'b': 'c1'},
+		                      {'a': 'a2', 'b': 'c2'},
+		                      {'a': 'a3', 'b': 'c3'},
+	                          {'a': 'x1', 'b': 'b1'},
+		                      {'a': 'x2', 'b': 'b2'},
+		                      {'a': 'a3', 'b': 'b3'},
+		                      {'a': 'x1', 'b': 'c1'},
+		                      {'a': 'x2', 'b': 'c2'},
+		                      {'a': 'x3', 'b': 'c3'},
+		                      ])
+>>>>>>> 2_3_3
 	import qshot.qgrid._ModelTest as m
 	# ModelTest doesnt work w grouping
-	#m.ModelTest(grid.model())
+##	m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)
 	grid.gridView.resize(250,380)
 	grid.gridView.show()

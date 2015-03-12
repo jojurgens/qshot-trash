@@ -43,13 +43,16 @@ class SideBar(sidebar.SideBar):
 		self.accordion_items = {}
 
 		self.boxes['asset_type'] = \
-		    Box_FilterColumn(self, 'Asset', self._projectname, 'type')
+		    Box_FilterColumn(self, 'Asset', self._projectname,
+		                     column='type', objectName=self.objectName())
 
 		self.boxes['asset_subtype'] = \
-		    Box_FilterColumn(self, 'Asset', self._projectname, 'subtype')
+		    Box_FilterColumn(self, 'Asset', self._projectname,
+		                     column='subtype', objectName=self.objectName())
 
 		self.boxes['taskfilters'] = \
-		    sidebar.Box_TaskFilters(self, 'Asset', self._projectname)
+		    sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
+		                            objectName=self.objectName())
 
 		acc = self.accordion_items
 		box = self.boxes
@@ -168,13 +171,17 @@ class SideBar(sidebar.SideBar):
 
 class Box_FilterColumn(sidebar.Box):
 
-	def __init__(self, parent, entity_type, projectname, column):
+	def __init__(self, parent, entity_type, projectname, column, objectName=''):
 		self._column = column
 		self.DATA = self.__dict__
 		self.content = self
 		self.checkboxes = {}
 		self.all_shit = []
-		super(Box_FilterColumn, self).__init__(parent, entity_type, projectname)
+
+		super(Box_FilterColumn, self).__init__(parent, entity_type, projectname,
+		                                       objectName=objectName)
+##		self._NAME = objectName
+##		self.setObjectName(objectName)
 
 	def refresh(self, asset_types):
 		self

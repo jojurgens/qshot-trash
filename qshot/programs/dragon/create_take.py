@@ -446,6 +446,7 @@ def create_xsheets(xsheet_path=None,
                    fps = 24,
                    #paths = None,
                    overwrite=False,
+                   backup= False,
                    callback=None,
                    **swallow):
 
@@ -471,7 +472,7 @@ def create_xsheets(xsheet_path=None,
 ##	                    soundFile   = audio_shot,
 ##	                    microsecondOffset = pre_silence_ms)
 ##	xml.write(text)
-	return xml
+##	return xml
 
 
 def create_xsheet_tasks(shots):
@@ -501,6 +502,7 @@ def write_take_xml(xsheet_path,
                    fps = 24,
                    #paths = None,
                    #overwrite=False,
+                   backup = False,
                    callback=None,
                    **swallow):
 	if length_audio:
@@ -510,22 +512,27 @@ def write_take_xml(xsheet_path,
 		length_audio_ms = 0
 		pre_silence_ms = 0
 
-	xml = Path(xsheet_path)
-	if xml.exists():
-		if callback:
-			callback('warning', 'Already exists: %s' % xml.parent.name)
-		return xml
-	#reload(xml_template)
+	xsheet_path = Path(xsheet_path)
+	if xsheet_path.exists():
+		if backup:
+			backupfile = Path(xsheet_path.parent, '_xsheet_backup',
+			                  'take.xml_'+xsheet_path.modified().filename)
+			if not backupfile.exists():
+				xsheet_path.rename(backupfile)
+		elif callback:
+			callback('warning', 'Already exists: %s' % xsheet_path.parent.name)
+			return xsheet_path
+	#reload(xsheet_path_template)
 	text = xml_template.take_xml(endFrame    = take_out,
 	                             clipLength  = length_audio_ms,
 	                             shot_in     = shot_in,
 	                             shot_out    = shot_out,
 	                             soundFile   = audio_shot,
 	                             microsecondOffset = pre_silence_ms)
-	xml.write(text)
+	xsheet_path.write(text)
 	if callback:
-		callback('info', 'Created %s' % xml.parent.name)
-	return xml
+		callback('info', 'Created %s' % xsheet_path.parent.name)
+	return xsheet_path
 
 
 if __name__=='__main__':

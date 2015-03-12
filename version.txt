@@ -5,6 +5,32 @@ doc:2.4 alpha
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+2.3.7 beta7 (changes since beta 6)
+
+* Load shot in main window from ScheduleBoard
+* Fixed save prefs bugs on Version page, Gallery toolbar, etc
+* Fixed closing tickets
+* Added Craete Xsheet command to shot page context menu
+* Ran Purge on Knutsen
+* Bunch of solan_temp project hacks
+* Goddamn model_sort BUG:
+  Sometimes passed thumbnail dict as sort value
+* Version page auto_load fix
+* Set initial step in SeqlistFilter to Shoot, not All, on   Solan
+* Fixed Shot page double load bugs
+* Added cut_order to shotlists
+* Added Qtray to mainwindow header
+* Fixed double history bug
+* Path.rename() - Raise if renaming to a path that is already a folder,
+  to prevent accidental folder deletion
+* Added Path.renamefile()
+* create_xsheet() - make backup of existing xsheet
+* Scan denoise/cleanup probably works
+* Lots of doc
+* Started Rv branch (huds)
+* Repaired sessions table (MyISam with no PK)
+* model.Task - auto set link_type validator on asset/sequence/shot_id
+
 
 ================================================================================
 2.3.6g - January 18

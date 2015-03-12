@@ -126,6 +126,7 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			self.value_sort = '%s/%s' % (d['projectname'],d['code'])
 		else:
 			self.value_sort = d['code']
+		return self.value_sort
 
 ThumbnailCell = FilmStripCell
 

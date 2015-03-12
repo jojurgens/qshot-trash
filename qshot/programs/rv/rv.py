@@ -10,6 +10,7 @@ from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
 from qshot.config import FEATURE, COMMERCIAL
+import qshot.loggers
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -55,8 +56,8 @@ def get_playlist_from_tasks(tasks, proxy):
 
 def get_playlist(entities, proxy):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-	#options = self.config_global['playback'].copy()
 	playlist = []
+##	options = self.config_global['playback'].copy()
 ##	if self.page_type == 'Sequence':
 ##		import qshot.reader2
 ##		seq_ids = [e['id'] for e in entities]
@@ -95,14 +96,14 @@ def DO_SHOT_BANG(e, options):
 		else:
 			source = version['path_proxy']
 
-		# audio data *may* be stored on Version. Use that if so, otherwise,
+		# audio data *may* be stored on Version. Use that if so; otherwise,
 		# use audio on Shot (if available)
 		if version['audio']:
 			audio, audio_offset = e['audio'], e['audio_offset']
 
 		if e['projectname']=='solan':
 			cut_in, cut_out = version['source_in'],version['source_out']
-			#audio, audio_offset = None, None
+##			audio, audio_offset = None, None
 
 ##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
 ##			# OR Version.source_in/out
@@ -163,7 +164,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	if self is not None:
 		if OPTIONS or PAGE_TYPE:
-			raise ArithmeticError('Cannot pass both self and page_type/options')
+			raise qshot.ArgumentError('Cannot pass both self and page_type/options')
 		OPTIONS = self.config_global['playback'].copy()
 		PAGE_TYPE = self.page_type
 
@@ -231,11 +232,11 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					playback_shots.append({
 						'code': e['code'],
 					    'format': 'movie',
-	##				    'cut_in': cut_in,
-	##				    'cut_out': cut_out,
+##					    'cut_in': cut_in,
+##					    'cut_out': cut_out,
 						'source': movie['path'],
-	##				    'audio': audio,
-	##				    'audio_offset_frames': audio_offset,
+##					    'audio': audio,
+##					    'audio_offset_frames': audio_offset,
 						'hello-get_playlist_from_shotlist': '2315423qwdr'
 					})
 			else:
@@ -246,11 +247,21 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 				if not version:
 					# 2014-09-30 - empty cuts when no version
+					# GODDAMNIT BREAKPOINT HERE
+					# breakpoint
+					# we're actually setting cut_out to cut_in+2 - what does that mean?
+					# is this ever reached?
 					playback_shots.append({
-						    '_entity': e, '_version': '',
-						    'code':    e['code'], 'format':  'imseq',
-						    'cut_in':  cut_in, 'cut_out': cut_in+2, 'rotate':  0,
-						    'source':  e['code'], 'audio':'', 'audio_offset_frames': 0,
+						    '_entity': e,
+					        '_version': '',
+						    'code':    e['code'],
+					        'format':  'imseq',
+						    'cut_in':  cut_in,
+					        'cut_out': cut_in+2,
+					        'rotate':  0,
+						    'source':  e['code'],
+					        'audio':'',
+					        'audio_offset_frames': 0,
 						    'hello-get_playlist_from_shotlist': '34e34'
 						})
 					continue
@@ -298,10 +309,10 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				if e['projectname']=='solan':
 					# PROJECT OVERRIDE
 					cut_in, cut_out = version['source_in'],version['source_out']
-					#audio, audio_offset = None, None
+##					audio, audio_offset = None, None
 					source = str(source).replace('\\','/')\
 				        .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-				        .replace('n:/solan', 'C:/QvisTEN/SOlAn')
+				        .replace('n:/solan', 'R:/featUre/SOlAn')
 
 				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
 					cut_in, cut_out = None, None # breakpoint
@@ -335,7 +346,6 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					'hello-get_playlist_from_shotlist': 'ddje9ejk'
 				})
 
-
 		elif PAGE_TYPE == 'Version':
 			resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
@@ -353,7 +363,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			raise NotImplementedError(PAGE_TYPE)
 
 	OPTIONS.pop('playback_format', None)
-	#OPTIONS.pop('rvpush', None) # cleanup
+##	OPTIONS.pop('rvpush', None) # cleanup
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 	return OPTIONS, playback_shots
 
@@ -376,20 +386,14 @@ def resolve_version_paths(version, playback_format='proxy'):
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 
-import qshot.loggers
 
-"""
-"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"
-"[ "N:/solan/footage/q107.0/shots/q107.0_s004.0/output_comp/v001/q107.0_s004.0_comp_v001.####.jpeg" 1-83  ]"
--outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  -rthreads 6  -inlog -outsrgb  -resize 1280 0  -v  -o "\\qfiLe01\feature\solan\footage\q107.0\shots\q107.0_s004.0\output_comp\v001\q107.0_s004.0_comp_v001.mov"
-"""
 class RvioCommand(unicode):
 	def __new__(self, text, args):
-		# HACK SHITFUCK, FIX LATER
-		#prinxt 'rvio command line hack blaaaahhhhrrrgghh'
-		#text = text.replace('"[ "', '[ ').replace(']"', ']').replace('####', '#')
-		#for ext in ('jpg','jpeg','png','tif','tiff','exr','dpx'):
-		#	text = text.replace(ext+'"', ext)
+##		HACK SHITFUCK, FIX LATER
+##		#prinxt 'rvio command line hack blaaaahhhhrrrgghh'
+##		#text = text.replace('"[ "', '[ ').replace(']"', ']').replace('####', '#')
+##		#for ext in ('jpg','jpeg','png','tif','tiff','exr','dpx'):
+##		#	text = text.replace(ext+'"', ext)
 		return unicode.__new__(self, text)
 	def __init__(self, cmd, args):
 		self.__dict__ = args.copy()
@@ -398,8 +402,6 @@ class RvioCommand(unicode):
 	def __setitem__(self, k, v):
 		self.__dict__[k] = v
 
-#class ShotString(RvioCommand)
-
 
 class PlayList(sdict):
 	__logname = 'rv.PlayList'
@@ -407,18 +409,17 @@ class PlayList(sdict):
 
 	def __init__(self,
 	             INPUT = '',  # [source, in-put, audio, audio_offset, flags]
-	             #OUTPUT = '', # target movie
 	             AUDIO = '',  # not in use? single audio file for all movies
 	             initial_audio_offset = 0,
 	             audio = True,
 
 	             range = '',
-	             #outfps = RV_DEFAULTS['outfps'],
+##	             outfps = RV_DEFAULTS['outfps'],
 	             gaps = 0,
 
-	             #AUDIO_OFFSET = None,
-	             #AUDIO_OFFSET_FRAMES = None,
-	             #AUDIO_STARTFRAME = None,
+##	             AUDIO_OFFSET = None,
+##	             AUDIO_OFFSET_FRAMES = None,
+##	             AUDIO_STARTFRAME = None,
 
 	             width = None,
 	             height = None,
@@ -446,9 +447,6 @@ class PlayList(sdict):
 	             **kwargs):
 		self.__debug('')
 
-##		if 'fps' in kwargs:
-##			raise Exception("The fps argument is not allowed. Use 'outfps'")
-
 		self.args = locals().copy()
 		del(self.args['self'], self.args['kwargs'])
 		self.rv_options = kwargs
@@ -474,18 +472,19 @@ class PlayList(sdict):
 		args = self.rv_options.copy()
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
-		#args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
+##		args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
 
 ##		if 'wav' in output:
 ##			name, ext = os.path.splitext(dest)
 ##			dest = '%s_h%02d_t%02d%s' % (name, head, tail, ext)
-		#prinxt 'SOLAN DPX HACK'
-		#source = source.replace('[ ','')
-		#source = source.replace(' ] ','')
-		#source = source.split('"')[1]
 
-		# OH BUT WHAT THE FUCK!
-		# source = source.replace('%04d','####')
+##		prinxt 'SOLAN DPX HACK'
+##		source = source.replace('[ ','')
+##		source = source.replace(' ] ','')
+##		source = source.split('"')[1]
+
+##		OH BUT WHAT THE FUCK!
+##		source = source.replace('%04d','####')
 
 		#args['source'] = source.replace('.jpg','.dpx').replace('.jpeg','.dpx')
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
@@ -514,8 +513,8 @@ class PlayList(sdict):
 			   ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
-		#prinxt cmd
-		#self.__debug("get_first_frame > '%s'" % cmd)
+##		prinxt cmd
+##		self.__debug("get_first_frame > '%s'" % cmd)
 		return cmd
 
 	def set_maximum_size(self, args):
@@ -533,7 +532,7 @@ class PlayList(sdict):
 			out_width, out_height = 0, 0
 			if tallest > self.rv_options['max_height'] and tallest > widest:
 				out_height = self.rv_options['max_height']
-				#args['outres'] = ' -resize 0 %i ' % self.rv_options['max_height']
+##				args['outres'] = ' -resize 0 %i ' % self.rv_options['max_height']
 			elif widest > self.rv_options['max_width']:
 				out_width = self.rv_options['max_width']
 
@@ -543,7 +542,7 @@ class PlayList(sdict):
 					out_width = 0
 					out_height = self.rv_options['max_height']
 
-				#args['outres'] = ' -resize %i 0 ' % self.rv_options['max_width']
+##				args['outres'] = ' -resize %i 0 ' % self.rv_options['max_width']
 		if out_width and out_height:
 			print 'wasnt supposed to be like this'
 
@@ -584,7 +583,7 @@ class PlayList(sdict):
 			INPUT = [INPUT]
 
 		# TOTAL SESSION REFACTOR STARTS HERE
-		#source = inp.get('source', inp.get('image_sequence'))
+##		source = inp.get('source', inp.get('image_sequence'))
 		try:
 			is_quicktime = any([Path(inp['source']).ext.lower() in ('.mov','.mp4',',mv4')\
 				                for inp in INPUT])
@@ -601,11 +600,10 @@ class PlayList(sdict):
 			step = version.get('step')
 			if step == 'shoot':
 				INPUT[i]= self._take_hack(entry)
-			#elif e
 
 		if self.use_session():
 			import qshot.programs.rv.session as session
-			#sessionfile = session.session
+##			sessionfile = session.session
 			self.cuts = []
 			for shot in INPUT:
 				audio = {}
@@ -637,7 +635,7 @@ class PlayList(sdict):
 				shot_string = self.get_shotstring(shot, audio_string, head, tail, unc, rvpush=rvpush)
 				self.shot_strings.append(shot_string)
 
-			#prinxt '\n'.join(shot_strings)
+##			prinxt '\n'.join(shot_strings)
 			result = '  '.join(self.shot_strings)
 
 			self.__debug("get_input > '%s'" % result)
@@ -648,8 +646,8 @@ class PlayList(sdict):
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
 		# -- and yes, it did when playing takes directly 2014-09-22
 		import qshot.programs.dragon.paths as tpaths
-		#for entry in INPUT:
-		#entity = entry['_entity']
+##		for entry in INPUT:
+##		entity = entry['_entity']
 		takepath = entry['source']
 		if entry['_entity']['entity_type'] == 'Shot':
 			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
@@ -674,8 +672,8 @@ class PlayList(sdict):
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
 
-		#if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
-		#	return '"%s"' % shot['source']
+##		if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
+##			return '"%s"' % shot['source']
 ##		SOLAN_SHOT_HACK = False
 ##		if shot['_entity']['entity_type']=='Shot' \
 ##		   and shot['_entity']['projectname']=='solan2'\
@@ -810,8 +808,8 @@ class PlayList(sdict):
 		shot['_command_string'] +=  slate#+' '.join(slate)
 
 	def add_overlay__solan(self, shot):
-		#rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
-		#rvio_overlay['size'] = rvio_overlay.get('size', 17)
+##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
+##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
 
 		rvio_overlay = {
 		    'transparency': 0.8,
@@ -922,7 +920,7 @@ class PlayList(sdict):
 		else:
 			output = output.parent / output.name
 
-		#output.parent.mkdir() # craaaazy
+##		output.parent.mkdir() # craaaazy
 		output = unicode(output)
 		if os.name=='nt':
 			output = output.replace('/', '\\')
@@ -930,9 +928,9 @@ class PlayList(sdict):
 			# todo: this is buried pretty deep, isnt't it?
 			output = util.to_unc(output)
 
-		#if 'wav' in output and 's:
-		#	name, ext = os.path.splitext(output)
-		#	output = Path('%s_h%02d_t%02d%s' % (name, head, tail, ext))
+##		if 'wav' in output and 's:
+##			name, ext = os.path.splitext(output)
+##			output = Path('%s_h%02d_t%02d%s' % (name, head, tail, ext))
 
 		self.__debug("get_output > '%s'"%output)
 		return output
@@ -1053,7 +1051,7 @@ class Rv(object):
 			rvpush_operation = 'set'
 
 		fullscreen = ''
-		#fullscreen = ('', ' -fullscreen ')[self.rv_options['fullscreen']]
+##		fullscreen = ('', ' -fullscreen ')[self.rv_options['fullscreen']]
 
 		"""
 		# temp hack for quicktime playing

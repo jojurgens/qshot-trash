@@ -202,9 +202,9 @@ class HtmlDelegate(BaseDelegate):
 		if hasattr(self, 'textDocument_class'):
 			self._doc = self.textDocument_class()
 		else:
-			self._doc = QtGui.QTextDocument() # resuse?QTextDocument WrapAtWordBoundaryOrAnywhere
-			#QtGui.QTextDocument.setDefaultTextOption(QtGui.QTextOption. )
-			#self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
+			self._doc = QtGui.QTextDocument() # QTextDocument WrapAtWordBoundaryOrAnywhere
+##			QtGui.QTextDocument.setDefaultTextOption(QtGui.QTextOption. )
+##			self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
 
 		self._doc.setDefaultFont(option.font)
 
@@ -213,7 +213,7 @@ class HtmlDelegate(BaseDelegate):
 		if not self.columnSingle['wordwrap']:
 			self._doc.setTextWidth(999)
 		elif height < self._minimumWrapHeight:
-			#text = text.split('\n')[0].split('<br>')[0]
+##			text = text.split('\n')[0].split('<br>')[0]
 			self._doc.setTextWidth(999)
 		else:
 			self._doc.setTextWidth(width)
@@ -225,8 +225,8 @@ class HtmlDelegate(BaseDelegate):
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
 			self._doc.setHtml(text)
 		elif self.columnSingle['html']:
-			#if guiConfig.PRETTY_BLUE:
-			#	text = '<font color=blue>'+text+'</font>'
+##			if guiConfig.PRETTY_BLUE:
+##				text = '<font color=blue>'+text+'</font>'
 			self._doc.setHtml(text)
 		else:
 ##			 how to set stupid color
@@ -238,7 +238,7 @@ class HtmlDelegate(BaseDelegate):
 
 		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 		painter.save()
-		#painter.setPen(fontColor.toRgb()) # does this work? - todo: cache this or dont set rgb or whatever
+##		painter.setPen(fontColor.toRgb()) # does this work? - todo: cache this or dont set rgb or whatever
 		painter.translate(option.rect.topLeft())#, option.rect.top());
 		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
 		dl = self._doc.documentLayout()
@@ -351,7 +351,7 @@ class SpinBoxDelegate(BaseDelegate):
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if value in (None, ''):
 			value = -1
-		#if isinstance(value, basestring):
+##		if isinstance(value, basestring):
 		spinBox.setValue(value)
 
 	def setModelData(self, spinBox, model, index):
@@ -368,7 +368,6 @@ class SpinBoxDelegate(BaseDelegate):
 
 
 class DateDelegate(BaseDelegate):
-	#editor = qshot.qgrid.camelot_editors.DateEditor
 	def createEditor(self, parent, option, index):
 		"""
 		:param option: use an option with version 5 to indicate the widget
@@ -804,7 +803,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._paintGroupRow(option, painter)
 			return
 
-		#rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
+##		rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
 		sourcedata = item.cell(index)._rowSourceData
 		imageColumns = [c for c in model.COLUMNS if c['datatype'] in ('image','filmstrip')]
 
@@ -849,8 +848,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##				html = self._get_html__thumbBox_empty(item, doc)
 ##				return
 ##			else:
-				#sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-				#if sourcedata:
+##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
+##				if sourcedata:
 			#if 1:
 
 
@@ -933,7 +932,6 @@ class HtmlBoxDelegate(_FilmStripMixin):
 
 
 	def _get_html__thumbBox_empty(self, item, doc):
-		#img = os.path.dirname(__file__).replace('\\','/')+'/gui/transparent.png'
 		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"
 		if img not in self.pixmaps:
 			pixmap = QtGui.QPixmap(img)
@@ -952,7 +950,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	            </tr>
 	        </table>''' % {'url': url,
 		                   'text': self.getText(item, doc)}
-		#item.get('name', item.get('code', {})).get('value', '')}
+##		item.get('name', item.get('code', {})).get('value', '')}
 		return html
 
 
@@ -979,14 +977,11 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				doc.addResource(QtGui.QTextDocument.ImageResource,
 			                    QtCore.QUrl('file:///'+qicons.gui.transparent),
 				                qicons.gui.transparent.getQPixmap())
-				#master_icon = '<table border=1><tr><td><img src=file:///%s></td><td>'%icon
 				master_icon = '<img src=file:///%s> '%icon
 				spacer = '<img src="file:///%s" width=14> '%qicons.gui.transparent
 
 			text = ('{master_icon}{shot} {step}{spacer}<br>'
 			        '{spacer}{name}{spacer}').format(**locals())
-			#if master_icon:
-			#	text += '</td></tr></table>'
 
 		else:
 			text = (item.getDisplayValue('name', '') \
@@ -1055,7 +1050,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			return QtCore.QSize(width, height)
 
 		if self.imageWidth < 80:
-			#FIXME self.gridXConfig['showColumnBorders'] = False
+##			FIXME self.gridXConfig['showColumnBorders'] = False
 			return QtCore.QSize(self.totalWidth-4 + addWidth,
 			                    self.totalHeight - 24 + addHeight)
 
@@ -1075,8 +1070,6 @@ class HtmlBoxDelegate(_FilmStripMixin):
 class CheckBoxDelegate(ImageDelegate):
 	iconOn  = qicons.gui.checkbox_dark_on
 	iconOff = qicons.gui.checkbox_dark_off
-	#def __init__(self, *args, **kwargs):
-		#super(CheckBoxDelegate, self).__init__(*args, **kwargs)
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]

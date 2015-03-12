@@ -63,7 +63,10 @@ def PANEL_close_note(self):
 	note.commit()
 	PANEL_reload_all(self, qshot.NO_VALUE)
 	if self.box._note_values:
-		self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
+		if self.config_page.get('page_type') == 'Ticket':
+			self.topLevelWidget().current_page().reload()
+		else:
+			self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
 	else:
 		# probably last note closed
 		self.signal_note_closed.emit([], 'PANEL_close_note')
@@ -171,8 +174,12 @@ def PANEL_reload_all(self, current_note_id=-1):
 ##	if self.config_page['page_type']=='Note':
 ##		self.signal _note_closed.emit()
 ##		return
+
+	if self.config_page.get('page_type') == 'Ticket':
+		return
+
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
-	                                    self.linked_entity)
+                                        self.linked_entity)
 ##	Note.find(Note.task_id2==self.linked_entity['id'])
 ##	else:
 ##		raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])

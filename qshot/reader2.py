@@ -18,6 +18,7 @@ import qshot.sql.helpers as sqh
 import qshot.reader_new as read3
 
 NO_VALUE = qshot.NO_VALUE
+COUNT_CALLS = 0
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 joinedload=None,
@@ -25,6 +26,8 @@ if 1:
 	                 LOAD_ID=None,
 	                 limit=CONFIG.TASK_TOTAL,
 	                 caller=''):
+		COUNT_CALLS += 1
+		print "\n%s  GET_FUCKSHIT" % COUNT_CALLS
 		caller += 'reader.GET_FUCKSHIT > '
 
 		if filters == -1: # no_value break

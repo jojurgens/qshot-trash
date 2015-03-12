@@ -113,12 +113,7 @@ if __name__=='__main__':
 	                           u'status': u'Active'},
 	               'projectname': u'solan2',
 	               'viewLayout_box': False,
-	               'viewLayout_card': False
-}
-	#class X:
-	#	_WIDGETNAMEX = 'svette pupper'
-	#daddy = QtGui.QWidget(None)
-	#daddy._WIDGETNAMEX  = 'slkdlkslksdk'
+	               'viewLayout_card': False}
 	widget = SmCutsTab(None, page_config, 'qtake')
 	widget.load('q002.0')
 	widget.show()

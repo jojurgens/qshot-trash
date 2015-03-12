@@ -84,10 +84,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##							       qicons2.view.stack_123.getQIcon())
 				if STOP_MOTION:
 					self.addSeparator()
-					qth.makeAction(self, 'Schedule Editor...',
-						           self.show_schedule,
-						           qicons2.view.calendar.getQIcon())
-					qth.makeAction(self, 'Schedule Board Beta',
+##					qth.makeAction(self, 'Schedule Editor...',
+##						           self.show_schedule,
+##						           qicons2.view.calendar.getQIcon())
+					qth.makeAction(self, 'Schedule Board',
 						           self.show_schedule2,
 						           qicons2.view.calendar.getQIcon())
 					qth.makeAction(self, 'Weekly Output...',

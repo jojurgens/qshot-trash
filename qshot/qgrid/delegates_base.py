@@ -75,7 +75,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			TIMING['__init__'][1] += time.time()-tm
 
 	def aboutToBeDestroyed(self):
-		""" Prevent crashes due to "delete loops" """
+		""" Prevent crashes due to "delete loops" """ # huh?
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
@@ -205,6 +205,7 @@ class EditDelegate_mixin(object):
 			return
 
 		if getattr(self.columnSingle, 'copyable', True) is False:
+			# huh:
 			# not documented; dont allow copting text (when filed is entity hash)
 			return
 ##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
@@ -225,7 +226,7 @@ class EditDelegate_mixin(object):
 
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-		#                           completer=self.columnSingle.get('completer'))
+##		                          completer=self.columnSingle.get('completer'))
 
 ##		font = QtGui.QFont()
 ##		font.setFamily("Segoe UI")
@@ -261,7 +262,6 @@ class EditDelegate_mixin(object):
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
-		print 'setEditorData', editor
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if not value and not self.editable:
 			value = index.model().data(index, QtCore.Qt.DisplayRole)
@@ -275,11 +275,9 @@ class EditDelegate_mixin(object):
 
 		editor.setValue(value)
 
-		#cursor = self._editor.textCursor()
-		#cursor.setPosition(0)
-		#cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
-
-
+##		cursor = self._editor.textCursor()
+##		cursor.setPosition(0)
+##		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
@@ -294,7 +292,7 @@ class EditDelegate_mixin(object):
 		model.setData(index, value, QtCore.Qt.EditRole)
 		if hasattr(self.eeditor, 'afterSetModelData'):
 			self.eeditor.afterSetModelData(index, value)
-		#self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
+##		self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 
 	def updateEditorGeometry(self, editor, option, index):
@@ -327,8 +325,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		fontColor, backgroundColor = self.getColors(painter, option, index, data)
 
-		#r = option.rect
-		#rect = QtCore.QRect(r.x()-12, r.y()-1, r.width()-1, r.height()-1)
+##		r = option.rect
+##		rect = QtCore.QRect(r.x()-12, r.y()-1, r.width()-1, r.height()-1)
 		painter.fillRect(option.rect, backgroundColor)
 
 ##		if data._columnSingle.code=='qtcolor': # hack, used by demo only
@@ -502,12 +500,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-##		solancolor = Color2((166, 94, 63))
-##		solancolor = Color2((200, 183, 154))
-##		solancolor = Color2((194, 208, 167))
-##		solancolor = Color2((173, 189, 156))
-
-
 		if columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
 		   or columnCode == 'comp_week':
@@ -517,8 +509,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				    'Shot>sm_schedule': True,
 					'rowLight':        _solan,
 					'rowDark':         _solan.hsvChange(0, 0, -5),
-	##		        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
-	##		        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
 		elif data._columnConfig.columnGroup == 'Editorial':
@@ -527,8 +519,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				self._CACHED_COLORS.update({
 				    'Shot>editorial': True,
 					'rowLight':        color,
-	##		        'rowSelected':     color.hsvChange(0, 15, 0),
-	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
@@ -544,9 +536,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				self._CACHED_COLORS.update({
 					'rowLight':        color,
 					'rowDark':         color.hsvChange(0, 0, -5),
-	##		        'rowSelected':     color.hsvChange(0, 15, 0),
-	####		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-	##		        'rowHover':        color.hsvChange(0, 15, -10),
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+##			        'rowHover':        color.hsvChange(0, 15, -10),
 				})
 
 
@@ -742,12 +734,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 	def sizeHint(self, option, index):
 		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
-			#print 'sizeHint_groupRow', self._groupRow_height
+##			print 'sizeHint_groupRow', self._groupRow_height
 			return QtCore.QSize(1, self._groupRow_height)
 		return QtCore.QSize(1, self.delegateConfig['rowHeight'])
 
 
 	def sizeHint_groupRow(self, option, index): # deprecate - use super calls
-		#print 'sizeHint_groupRow', self._groupRow_height
+##		print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 
