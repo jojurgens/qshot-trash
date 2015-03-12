@@ -16,7 +16,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'GridContextMenuX_module': version_menu
 	    },
 	    'config': {
-	        'auto_load': False,
+	        'auto_load_if_filters': True,
 	        'has_sidebar': True,
 	        'has_subtabs': True,
 	        'sidebar_width': 280,
@@ -39,10 +39,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		if not self.empty_filters(filters):
 ##			self.load(filters, _caller='_on_sidebar_filters_changed')
 
-	def _after_build(self):
-		# GET SEQS *AFTER* BUILDING, SO THAT SEQLIST IS FILLED
-		self.__debug('')
-		self.get_sequences(self.projectname)
+##	def _after_build(self):
+##		# GET SEQS *AFTER* BUILDING, SO THAT SEQLIST IS FILLED
+##		self.__debug('')
+##		self.get_sequences(self.projectname)
 
 
 ##	def _initial_load(self):

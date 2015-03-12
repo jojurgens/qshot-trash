@@ -392,7 +392,7 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
-	print 'scan_denoisedir(**%s)' % str(locals())
+	print 'scan_cleanupdir(**%s)' % str(locals())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 

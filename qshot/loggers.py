@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot.config
 import qshot.config as CONFIG
 
-LOGGING = True
+LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1
@@ -19,10 +19,6 @@ EXCLUDE = []
 ##    '.entity_grid',
 ##    '.main_pages',
 ##]
-
-def time_build(tm, x):
-	TIMING_BUILD.append(x)
-	#print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
 
 def time_build(*x):
 	pass # 2.4 compatibility

@@ -41,14 +41,16 @@ def set_main_take(shotname=None):
 		if SET_VALUE:
 			setattr(take, 'main', value)
 
-
 	CHANGES, TEXT = [], []
 	for shotname, shot_takes in takes.items():
 		for t in shot_takes['takes']:
 			if t.status in ('omt','rej') and t.main:
+				# Take that was previously set as main has been rejected, so unset it.
 				set_value(t, False, 'Unset %s take'%t.status)
+
 		# Check if user has manually set which take should be main
-		shot_takes['main_take'] = [t for t in shot_takes['takes'] if t.description=='main_take']
+		shot_takes['main_take'] = [t for t in shot_takes['takes'] \
+		                           if t.description=='main_take']
 		if shot_takes['main_take']:
 			# user override; just make sure the take in question is in fact set to main
 			#print 'user override:', shot_takes['main_take']
@@ -65,7 +67,7 @@ def set_main_take(shotname=None):
 			if 'anim1' in shot_takes['layers']\
 			   and not all([t.status in ('omt','rej','Planned')\
 			                for t in shot_takes['layers']['anim1']]):
-				# main take not set; use anim1
+				# Use anim1 layer, with highest take number
 				anim1_take = [t for t in shot_takes['layers']['anim1'] \
 				              if t.status not in ('omt','rej','Planned')]
 				anim1_take = anim1_take[-1]
@@ -155,4 +157,4 @@ def set_main_take(shotname=None):
 	m.Take.commit()
 
 if __name__=='__main__':
-	set_main_take()#'q002.0_s001.0
+	set_main_take()

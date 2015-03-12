@@ -40,6 +40,8 @@ exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 
 OperationalError: (OperationalError) (2013, 'Lost connection to MySQL server during query')
 
+InvalidRequestError: This transaction is inactive
+This session is in 'prepared' state; no further SQL can be emitted within this transaction."
 '''
 import sys
 import qshot
@@ -98,7 +100,8 @@ Yes, yes, I'm sure there's a better way
 ##		try:
 ##			statement_str = (statement % parameters).replace('`','')
 ##			if ECHO:
-##				print '\n', statement_str
+##				if 'count(*)' not in statement_str:
+##					print '\n', statement_str + ';'
 ##		except:
 ##			statement_str = 'TypeError: not all arguments converted during string formatting'
 ##

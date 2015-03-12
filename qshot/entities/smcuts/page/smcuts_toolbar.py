@@ -69,14 +69,15 @@ class ToolBar(tb3.ToolBar):
 			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
 			                          QtGui.QMessageBox.Ok)
 			return
-		#drcommands.export_audio_command('solan2', self.SEQNAME, bat=True)
+		#drcommands._export_audio_command('solan2', self.SEQNAME, bat=True)
 		self.setCursor(Qt.BusyCursor)
 		callback_messages = []
 		def callback(level, message, **kwargs):
 			if level != 'error':
 				callback_messages.append(message)
 		try:
-			drcommands.export_audio('solan2', self.SEQNAME,
+			drcommands.export_audio(self.config_page['projectname'],
+			                        self.SEQNAME,
 			                        callback=callback)
 		except Exception as err:
 			drcommands.export_audio_exception_message(self, err)
@@ -106,7 +107,7 @@ class ToolBar(tb3.ToolBar):
 				callback_messages.append(message)
 
 		try:
-			drcommands.create_xsheets_command('solan2', self.SEQNAME, callback)
+			drcommands._create_xsheets_command('solan2', self.SEQNAME, callback)
 		except Exception as err:
 			drcommands.export_audio_exception_message(self, err)
 

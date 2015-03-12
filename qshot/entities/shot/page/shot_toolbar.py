@@ -80,10 +80,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##							       qicons2.view.stack_123.getQIcon())
 				if STOP_MOTION:
 					self.addSeparator()
-					qth.makeAction(self, 'Schedule Editor...',
-						           self.show_schedule,
-						           qicons2.view.calendar.getQIcon())
-					qth.makeAction(self, 'Schedule Board Beta',
+##					qth.makeAction(self, 'Schedule Editor...',
+##						           self.show_schedule,
+##						           qicons2.view.calendar.getQIcon())
+					qth.makeAction(self, 'Schedule Board',
 						           self.show_schedule2,
 						           qicons2.view.calendar.getQIcon())
 					qth.makeAction(self, 'Weekly Output...',
@@ -104,6 +104,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 				schdboard = board.main()
 				schdboard.shown.connect(lambda: window.setCursor(Qt.ArrowCursor))
+				schdboard.signal_loadShot.connect(
+				    lambda data: window._command_delegator(
+				        'loadScheduleBoardClickBitch', data))
+
 				child_guis = window.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 				child_guis['sm_schedule_board'].append(schdboard)
 

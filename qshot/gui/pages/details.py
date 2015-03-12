@@ -75,7 +75,6 @@ class Details(QtGui.QWidget):
 
 		self.dirty = False
 		self.initial_values = {}
-
 		self.setting_initial_values = True
 
 		# build gui stuff on form. This all should  probably be moved down to form class
@@ -97,11 +96,6 @@ class Details(QtGui.QWidget):
 	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
 		                                         delay=0.2,
 		                                         slot=self._delayed_resizeEvent)
-
-
-##		if junior:
-##			import qshot.ui.shot_form_solan2_junior_ui as ui
-##		else:
 
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
 		                     self.DADDY.GRID._current_filters)

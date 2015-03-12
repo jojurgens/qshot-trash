@@ -71,6 +71,7 @@ THUMBNAIL = {
 
 class ScheduleBoard(Qg.QMainWindow):
 	shown = Qc.Signal()
+	signal_loadShot = Qc.Signal(dict)
 
 	def __init__(self, parent=None):
 		super(ScheduleBoard, self).__init__(parent)
@@ -558,6 +559,8 @@ class UnitBox(Qg.QFrame):
 class ShotBox(QWidget):
 	signal_add_shot = Qc.Signal(str, int, dict)
 	signal_remove_shot = Qc.Signal(str, int, object)
+	signal_load_shot = Qc.Signal(str, int, dict)
+
 
 	def __init__(self, parent, day, unit, html, config):
 		super(ShotBox, self).__init__(parent)
@@ -617,6 +620,10 @@ class ShotBox(QWidget):
 
 
 	def mousePressEvent(self, event):
+		if self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+			#self.signal_load_shot.emit(self.shot)
+			# hahahaha:
+			self.parent().parent().parent().parent().parent().parent().parent().parent().signal_loadShot.emit({'shot': self.shot})
 		if self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))

@@ -11,7 +11,7 @@ if __name__=='__main__':
 
 	if what in ('cleanup_shot', 'denoise_shot'):
 		# cleanup_shot solan2 q002.0_s014.0
-		shotnames = takename.split(',')
+		shotnames = [x.strip() for x in takename.split(',')]
 		takes = []
 		if len(shotnames)==1:
 			takes = Take.find(Take.projectname==projectname,
@@ -22,10 +22,10 @@ if __name__=='__main__':
 		for take in takes:
 			if not take.status or take.status.lower() in ('omt','planned'):
 				continue
-			#if what=='cleanup_shot':
-			scan.scan_cleanupdir(take)
-			#else:
-			scan.scan_denoisedir(take, refresh_thumbnail=False)
+			if what=='cleanup_shot':
+				scan.scan_cleanupdir(take)
+			else:
+				scan.scan_denoisedir(take, refresh_thumbnail=False)
 
 
 	else:
@@ -35,5 +35,20 @@ if __name__=='__main__':
 			scan.scan_cleanupdir(take=False)
 		if what=='denoise':
 			scan.scan_denoisedir(take=False)
+	what
 
+##
+##SHOTS = """q004.0_s0""".split('\n')
+##from qshot.api.all import resolve
+##shots = resolve('Shot', SHOTS, project='solan2')
+##
+##def set_tag(self, value):
+##	if self.tagstr:
+##		self.tagstr += '#'+value
+##	else:
+##		self.tagstr = value
+##for s in shots:
+##	set_tag(s, 'new_cleanup')
+##
+##s.commit()
 

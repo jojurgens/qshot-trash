@@ -37,6 +37,3 @@ class Page(Page):
 		return ''
 	def set_step(self, x):
 		pass
-
-##	def _initial_load(self):
-##		pass

@@ -78,6 +78,20 @@ COLUMNS = [
     { 'name': 'audio',         'datatype': 'text', 'width': 100, 'hidden': False},
 ]
 
+##from qshot.sql.model import Shot
+##SHOTS = Shot.find(Shot.projectname=='knutsen')
+##seqshots = {}
+##for s in SHOTS:
+##	seqshots.setdefault(s.sequence_id, [])
+##	seqshots[s.sequence_id].append(s)
+##for q, shots in seqshots.items():
+##	shots = sorted(shots, key=lambda s: s.code)
+##	for i, s in enumerate(shots):
+##		s.cut_order = (i+1)*10
+##		print s.code, s.cut_order
+##Shot.commit()
+
+
 for c in COLUMNS:
 	c.update({
 	    'nicename': ' '.join(x.capitalize() for x in c['name'].split('_')),

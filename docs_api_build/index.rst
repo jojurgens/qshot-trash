@@ -2,7 +2,8 @@
 qShot Documentation
 ****************************************************
 
-Blah Blah Blah
+.. WARNING::
+   Except for the Database & Api tutorial, most ofthis documentation is incomplete, outdated or flat out wrong!!!
 
 Tutorials
 ===========================================================
@@ -11,8 +12,11 @@ Tutorials
    :maxdepth: 1
 
    text/toc_database_api
-   text/path.rst
+   text/qpath.rst
    text/edl.rst
+   text/api.rst
+   text/cookbook.rst
+   text/dragon.rst
    external/misc.rst
 
 

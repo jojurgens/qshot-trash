@@ -556,6 +556,8 @@ class Grid(object):
 	def __save(): pass
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
+		import qshot.sql.save
+
 		# validate_save entity_type  key
 		#               Asset        code
 		#               Take         status
@@ -573,14 +575,7 @@ class Grid(object):
 			if reply==QtGui.QMessageBox.No:
 				self.reload()
 				return
-		#print '_on_data_edited', column['code'], value
 
-		import qshot.sql.save
-##		if isinstance(column, list):
-##			column = column[0]
-##		if isinstance(value, dict) and 'VALUE' in value:
-##			value = value['VALUE']
-##		#self.widget.model_data_changed.emit() # first or last?
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?
 			self.__signal('already received, abort')
@@ -595,13 +590,14 @@ class Grid(object):
 		except:
 			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
 
-		#228b status
 		if isinstance(column, basestring):
 			column # breakpoint
 
 		# TAKE HACK
 		reload_parent_grid = False
-		try:
+		if isinstance(rowdata, list):
+			print '#bug 38939: rowdata type 1: list'
+			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
 			if rowdata[0]['entity_type'] == 'Take'\
 			   and (column=='status'\
 			        or isinstance(column, dict) and column.get('code')=='status'):
@@ -614,15 +610,17 @@ class Grid(object):
 						reload_parent_grid = True
 					elif changed_status is False:
 						return
-		except Exception as err:
-			print repr(err) # breakpoint
+		else:
+			print '#bug 38939: rowdata type 2:', type(rowdata)
 
 		if MULTI_SAVE:
+			self.__debug('call qshot.sql.save.set_multi_value')
 			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
 			                                                 [d['id'] for d in rowdata],
 			                                                 column['code'],
 			                                                 value)
 		else:
+			self.__debug('call qshot.sql.save.set_value')
 			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
 				                                       rowdata['id'],
 				                                       column['code'],
@@ -644,7 +642,7 @@ class Grid(object):
 			try:
 				self.DADDY.HACKSHIT_EntityTabWidget_Page.GRID.reload()
 			except:
-				print 'error d02307'
+				print 'error d02307' # breakpoint
 
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):

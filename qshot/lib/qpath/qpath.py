@@ -1223,18 +1223,27 @@ class orendorff_path(PathStr):
 	def rename(self, new, remove_existing=False):
 		'''Renames and/or moves file.
 
-		TODO: Save renamed file where it already is.
+		When ``new`` is only the filename, the file will be put in the current
+		working directory. Use ``renamefile`` to only alter the filename.
+
+		TODO: Save renamed file where it already is. Check if ``new`` is a dir path or just a filename
 
 		TODO: Compare to renames
 		TODO: working dir
 		TODO: Try to detect error if user is only passing name?
 		'''
-		#if '/' not in new and '/'
 		if remove_existing and os_path.exists(new):
+			# Raise if renaming to a path that is already a folder - to prevent accidental folder deletion
+			if os_path.isdir(new):
+				raise  OSError('A folder with the same name already exists')
 			os.remove(new)
-		self.mkdir(os_path.dirname(new))
+		if os_path.dirname(new): # not if new is in current working dir
+			self.mkdir(os_path.dirname(new))
 		os.rename(self, new) # todo: OS.error doesnt include dir name
 		return self.__class__(new) #jj
+
+	def renamefile(self, new, remove_existing=False):
+		self.rename(self.parent/new, remove_existing)
 
 	def renames(self, new):
 		"""
@@ -1432,8 +1441,7 @@ class FileOperations(object):
 		if os.path.isdir(newdir):
 			return self
 		elif os.path.isfile(newdir):
-			raise OSError("A file with the same name as the desired " \
-				          "directory name, '%s', already exists." % newdir)
+			raise OSError("A file with the same name already exists (%s)." % newdir)
 		else:
 			head, tail = os.path.split(newdir)
 			if head and not os.path.isdir(head):
