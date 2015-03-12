@@ -70,11 +70,6 @@ def find(entity_type,
 
          # what to return
          load_id        = None,
-##         return_old      = None,
-##         return_new      = True,
-##         return2         = None,
-##         return_query    = None,
-##         extract_results = None,
          extract_thumbnails = None,
          called_from = 'api.find',
 
@@ -92,11 +87,6 @@ def find(entity_type,
 		fancyfilters, conditions, text_search = \
 		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
-##	return_settings = {}
-##	for k in ('load_id','return_old','return_new','return_query',
-##	          'extract_results','extract_thumbnails','return2'):
-##		return_settings[k] = locals().pop(k)
-
 	total_time = time.time()
 	query_start_date = _dt.datetime.now()
 	expressions = list(expressions)
@@ -108,9 +98,6 @@ def find(entity_type,
 			v = NO_VALUE
 		if v==NO_VALUE:
 			initial_args.pop(k)
-##		if k in ('load_id', 'return_old', 'return_new',
-##		         'return_query', 'extract_results'):
-##			initial_args.pop(k)
 
 	TABLE = m.TABLES[entity_type]
 
@@ -222,9 +209,6 @@ def find(entity_type,
 	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
-##	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
-
-
 def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 	if isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
@@ -270,56 +254,6 @@ def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 		return shots
 	return queryset
 
-
-def _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args):
-##		if return_settings['return_old']:
-##			return queryset.all()
-##
-##		elif return_settings['return2'] :
-	return QueryResult2(queryset, initial_args, columns,
-                        return_settings['load_id'],
-                        return_settings['extract_thumbnails'])
-
-##		elif return_settings['return_query']:
-##			return queryset
-##
-##		elif return_settings['extract_results']:
-##			return [rec.extract() for rec in _api_query]
-##
-##		elif return_settings['return_new'] or return_settings['return_new'] :
-##			records = queryset.all()
-##			if columns:
-##				# When ``columns`` are specified, result is a named tuple; not a
-##				# DeclarativeBase instance with Columns. This is much faster, but we loose
-##				# any relational magic and loose all the functionality for setting values
-##				# on and committing database records
-##
-##				# todo: implement deferred loading, load_only etc
-##				# http://docs.sqlalchemy.org/en/latest/orm/mapper_config.html#load-only-cols
-##				data = []
-##				for rec in records:
-##					data.append(rec.__dict__)
-##					del(data[-1]['_labels'])
-##				timed = time.time()-total_time
-##			else:
-##				data = [r.extract(extract_thumbnails=return_settings['extract_thumbnails'])\
-##			            for r in records]
-##				timed = time.time()-total_time
-##				for d in data:
-##					d['load_id'] = '%s\n%s' % (round(timed,3), return_settings['load_id'])
-##			result = {
-##			    'api_version': qshot.__api_version__,
-##		        'query':      queryset,
-##		        'load_id':    return_settings['load_id'],
-##		        'datatype':   'dict',
-##		        'records':    records,
-##		        'data':       data,
-##		        'args':       initial_args,
-##		        'time':       timed,
-##		        'start_date': query_start_date,
-##		        'end_date':   _dt.datetime.now()
-##		    }
-##			return result
 
 from UserList import UserList
 import qshot
