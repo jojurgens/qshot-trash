@@ -264,7 +264,6 @@ class EditDelegate_mixin(object):
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
-		print 'setEditorData', editor
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if not value and not self.editable:
 			value = index.model().data(index, QtCore.Qt.DisplayRole)
