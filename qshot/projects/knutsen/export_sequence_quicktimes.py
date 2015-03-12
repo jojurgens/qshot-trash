@@ -65,6 +65,20 @@ if __name__=='__main__':
 	master_versions2 = [s['version_latest'] for s in shots.raw]
 
 
+	tm = time.time()
+	versions = find('Version',
+		            projectname = 'knutsen')
+	print 'first shit', round(time.time()-tm, 3)
+	versions.execute2(connection)
+
+	print'-'*80
+	tm = round(time.time()-tm, 3)
+	versions.print_query()
+	print '* VERSIONS',tm,len(versions.raw)
+	print_timing(versions._timing)
+	print'-'*80
+
+
 def merge_one_to_many(one_key, many_key, match_on, one_list, many_list):
 	#target_dict = dict((x['id'],x) for x in target)
 	if not isinstance(one_list, list) or not isinstance(many_list, list):

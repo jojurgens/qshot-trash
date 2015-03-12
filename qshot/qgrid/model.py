@@ -350,13 +350,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
-<<<<<<< HEAD
 			value = data.get('value_edit', data.get('value'))
 			_timing('data', tm) if TIMING else None
-			return value
-=======
-			return data.get('value_edit', data.get('value'))
->>>>>>> 2_3_3
 
 		_timing('data', tm) if TIMING else None
 		return None
@@ -1153,32 +1148,13 @@ if __name__=='__main__':
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
-<<<<<<< HEAD
 	                  #grouping_NEW_CONFIG = 'a',
 		              app_id_REFACTOR_2015 = ['asdsddasd', 'daas'],
 		              columnConfig = [{'code': 'a', 'nicename':'Type'},
 	                                  {'code': 'b', 'nicename':'Name'},
 	                                  {'code': 'c', 'nicename':'Status'}],
 		              data = DATA)
-=======
-##	                  grouping_NEW_CONFIG = 'a',
-		              app_id = ['asdfasd', 'asdfasdf'],
-		              columnConfig = [{'code': 'a', 'nicename':'A'},
-	                                  {'code': 'b', 'nicename':'B'}],
-		              data = [{'a': 'a1', 'b': 'b1'},
-		                      {'a': 'a2', 'b': 'b2'},
-		                      {'a': 'a3', 'b': 'b3'},
-		                      {'a': 'a1', 'b': 'c1'},
-		                      {'a': 'a2', 'b': 'c2'},
-		                      {'a': 'a3', 'b': 'c3'},
-	                          {'a': 'x1', 'b': 'b1'},
-		                      {'a': 'x2', 'b': 'b2'},
-		                      {'a': 'a3', 'b': 'b3'},
-		                      {'a': 'x1', 'b': 'c1'},
-		                      {'a': 'x2', 'b': 'c2'},
-		                      {'a': 'x3', 'b': 'c3'},
-		                      ])
->>>>>>> 2_3_3
+
 	import qshot.qgrid._ModelTest as m
 	# ModelTest doesnt work w grouping
 ##	m.ModelTest(grid.model())
