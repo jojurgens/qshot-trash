@@ -411,6 +411,8 @@ class QueryResult2(object):
 	def print_(self, *keys):
 		for d in self.data:
 			print d[keys[0]]
+
+
 	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
 	            session=None, connection=None):
 		"""
@@ -450,7 +452,7 @@ class QueryResult2(object):
 			self.execute(connection=connection_or_expire)
 		else:
 			self.execute(expire=connection_or_expire)
-		return self._raw
+		return self
 
 
 	def _add_some_shit_and_make_nice(self):

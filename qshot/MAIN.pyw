@@ -55,7 +55,7 @@ def main(no_chrome=True, dark=True):
 
 			sys.stdout = SwallowStdOut()
 			sys.stderr = open(error_log, 'a')
-			qshot.ERROR_LOG = error_log
+			qshot._SESSION['error_log'] = error_log
 		except:
 			pass
 

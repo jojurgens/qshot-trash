@@ -26,6 +26,7 @@ if 1:
 	                 LOAD_ID=None,
 	                 limit=CONFIG.TASK_TOTAL,
 	                 caller=''):
+		global COUNT_CALLS
 		COUNT_CALLS += 1
 		print "\n%s  GET_FUCKSHIT" % COUNT_CALLS
 		caller += 'reader.GET_FUCKSHIT > '

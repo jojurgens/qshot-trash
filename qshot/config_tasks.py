@@ -374,6 +374,8 @@ def get_steps2(entity_type, projectname, playable=False):
 
 
 def get_steps3(entity_type, projectname, playable=False):
+	if projectname in ('Asset','Sequence','Shot'):
+		raise qshot.ArgumentError('entity_type argument goes first')
 	steps = STEPS3.get(entity_type, projectname, playable)
 	if steps is False:
 		return []
@@ -388,6 +390,8 @@ import time
 ##STATUS_TOTAL_TIME = 0
 # todo: gettings task statuses over and over again. Need to chache it
 def get_statuses(entity_type, projectname, step='', caller=''):
+	if projectname in ('Asset','Sequence','Shot'):
+		raise qshot.ArgumentError('entity_type argument goes first')
 ##	global STATUS_TOTAL_TIME
 	tm = time.time()
 	#print 'get_statuses', caller

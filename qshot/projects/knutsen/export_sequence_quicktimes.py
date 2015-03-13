@@ -15,8 +15,12 @@ def print_timing(t):
 		print '    ' + k.ljust(33),v
 
 def sync_movies_versions(projectname, step=qshot.NO_VALUE):
-	versions = find('Version', projectname='knutsen', step=step)
+	tm = time.time()
+	versions = find('Version', projectname='knutsen', step=step).execute2()
+	print 'Found %i versions in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
+	tm = time.time()
 	movies   = find('Movie',   projectname='knutsen', step=step)
+	print 'Found %i movies in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
 
 	moviedict = dict((x['code'], x) for x in movies.iter())
 	versiondict = dict((x['code'], x) for x in versions.iter())
@@ -52,11 +56,16 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 
 
 if __name__=='__main__':
+	versions = find('Version', projectname='knutsen').execute2()
+	tm = time.time()
+	versions = find('Version', projectname='knutsen').execute2()
+	print 'Found %i versions in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
+	tm = time.time()
+	movies   = find('Movie', projectname='knutsen')
+	print 'Found %i movies in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
+
+
 	#sync_movies_versions('knutsen')
-
-	versions = find('Version', projectname='knutsen', step='anim')
-	movies   = find('Movie',   projectname='knutsen', step='anim')
-
 	merge_one_to_one('MOVIE', 'VERSION', 'version_id', versions.raw, movies.raw)
 	movies
 
