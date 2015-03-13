@@ -349,6 +349,46 @@ def resolve_user(pattern, records=None, errors='strict'):
 	return user
 
 
+def merge_one_to_many(one_key, many_key, match_on, one_list, many_list):
+	if not isinstance(one_list, list) or not isinstance(many_list, list):
+		raise TypeError('Expected list')
+	many_dict = {}
+	for x in many_list:
+		many_dict.setdefault(x[match_on], [])
+		many_dict[x[match_on]].append(x)
+
+	for x in one_list:
+		other_side = many_dict.get(x['id'], [])
+		x[one_key] = many_dict.get(x['id'], [])
+		for y in other_side:
+			y[many_key] = x
+
+
+def merge_one_to_one(first_key, second_key, match_on, first_list, second_list):
+	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
+	for x in first_list:
+		x[first_key] = x[first_key][0] if x[first_key] else None
+
+
+def check_unique_code(entities):
+	names =	dict((x['code'], []) for x in entities)
+	for x in entities:
+		names[x['code']].append(x)
+	dupes = []
+	for key, values in names.items():
+		if len(values)>1:
+			dupes.append((key,values))
+	return dupes
+
+##if __name__=='__main__':
+##	shots    = find('Shot', projectname = 'knutsen')
+##	versions = find('Version', projectname = 'knutsen')
+##
+##	merge_one_to_many('MOVIES', 'SHOT', 'shot_id', shots.raw, movies.raw)
+##	merge_one_to_one('MASTER_VERSION', 'SHOT', 'shot_id', shots.raw, master_versions1)
+
+
+
 if __name__=='__main__':
 	import imp, sys
 	import qshot
