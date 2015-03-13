@@ -1,7 +1,75 @@
 """Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
-
+import qshot
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp
+
+
+
+
+
+def get_shotdir(db=False, *args):
+	"""
+	You can call the function in several ways: ::
+
+	  # projectname and shotname
+	  get_shotdir('bunny', 'seq1_shot1')
+	  get_shotdir('bunny', 'seq1', 'seq1_shot1')
+
+	  # Qshot entity dict or database row data
+	  get_shotdir({'code': 'seq1_shot1',
+	               'projectname': 'bunny' ...}))
+
+	  # Qshot entity
+	  get_shotdir(<ShotEntity>)
+
+	  # SqlAlchemy object
+	  get_shotdir(<Shot>)
+
+	Note that if you do not specify sequence name, it must be possible to
+	extract the sequence name from the shotname through splitting by underscores
+	and using the first chunk. So *seq01_shot01* will work, while *seq_01_shot_02*
+	won't.
+
+	If ``db`` is True, the shot data will be fetched from the database.
+	If a custom shot folder is defined there, this will be returned instead of
+	the default folder. If a custom shot has been defined, *but* ``db` is False,
+	``get_shotdir`` will simply return the default folder, even though this is wrong.
+	"""
+
+	# a bunch of argument magic
+	projectname, seqname, shotname = '','',''
+	if db not in (None,False,True,1,0):
+		args = [db] + list(args)
+		db = None
+	if len(args)==1:
+		projectname = args[0]['projectname']
+		seqname = args[0]['seqname']
+		shotname = args[0]['code']
+
+	elif isinstance(args[0], basestring):
+		projectname = args[0]
+		if len(args)==3 and isinstance(args[1], basestring) and isinstance(args[2], basestring):
+			seqname, shotname = args[1:]
+		elif len(args)==2 and isinstance(args[1], basestring):
+			shotname = args[1]
+			seqname = shotname.split('_')[0]
+
+	import time
+	tm = time.time()
+	projectpaths = prp.ProjectPaths(projectname, seqname, shotname)
+	print 'projectpaths',round(time.time()-tm, 3)
+	return projectpaths.get('shotdir')
+
+
+def get_versiondir(version, *x, **xx):
+	return Path(version['path_root'], version['path_base']).parent
+
+if __name__=='__main__':
+	print get_shotdir('knutsen', 'q002.0_s001.0')
+	print get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0')
+	print get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', db=True)
+	#s3 = get_shotdir('knutsen', 'q002.0_s001.0', projectpaths=pp)
+	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
 
 def open_dir(entity_type, entity, projectpaths=None, callback=None):
@@ -22,14 +90,99 @@ def open_dir(entity_type, entity, projectpaths=None, callback=None):
 	return path
 
 
+def get_asset_thumbnail(projectname, assetname, errors='warn'):
+	""" ::
 
-def get_shotdir(shot, projectpaths=None):
-	if shot.get('path_root'):
-		return Path(shot['path_root'])
+	  >>> get_asset_thumbnail('knutsen', 'amanda')
+	  'S:/pipeline/qshot_storage2/thumbnails/knutsen/Asset/4217/thumbnail_320.png'
+	"""
+	from qshot.sql.model import Asset
+
+	asset = Asset.find_by(projectname=projectname,
+	                      code=assetname)
+	if not asset:
+		error = 'Found no matching asset (%s/%s)' % (projectname, assetname)
+		if errors == 'strict':
+			raise qshot.QueryError(message)
+		elif errors=='warn':
+			print error
+		return None
+	if asset[0].thumbnail:
+		return asset[0].thumbnail['thumbnail_path']
+	return ''
+
+def get_task_statuses(projectname, step):
+	"""
+	Get a list of statuses for given step, as they've been configured on
+	given project.
+
+	The list is ordered by production order (eg Waiting, In Progress, Final).
+	Each entry is a ``qshot.Status`` object containing the display name, the code
+	(used by qshot interally) and an Icon object. ::
+
+	  >>> statuses = get_task_statuses('knutsen', 'model')
+	  >>> statuses
+	  [Status(code='wtg', id=0),
+	   Status(code='rdy', id=1},
+	   Status(code='ip', id=6}
+	  ...
+	  >>> statuses[0].code, statuses[0].name
+	  ('wtg', 'Not Ready')
+	  ...
+	  >>> statuses[0].icon
+	  Icon('C:/qvisten_pipeline/qshot-dev/icons/qshot/status/waiting_to_start.png')
+	"""
+	import qshot.config_tasks as cnf
+	return cnf.get_statuses('Task', projectname, step)
+
+def get_asset_steps(projectname):
+	import qshot.config_tasks as cnf
+	steps = cnf.get_steps3('Asset', 'knutsen')
+
+def find_asset(projectname, assetname, data_only=True):
+	from qshot.api.find import find
+	asset = find('Asset', projectname=projectname, code=assetname)
+
+	if data_only:
+		return asset.execute2(True).raw
 	else:
-		projectpaths = prp.ProjectPaths(shot['projectname'], shot['seqname'], shot['code'])
-		return projectpaths.get('shotdir')
+		return asset.records[0]
 
-def get_versiondir(version, *x, **xx):
-	return Path(version['path_root'], version['path_base']).parent
+def get_asset_tasks(projectname, assetname, data_only=True):
+	asset = find_asset(projectname, assetname, False)
+	if data_only:
+		return [t.extract() for t in asset.tasks]
+	return asset.tasks
 
+
+
+# ------------------------------------------------------------------------------
+
+
+if __name__=='__main__':
+	# STATUS/STEP
+	"""Each status and step is an object that includes the display name, the code
+	(used by qshot interally) and an Icon object. The Icon object represents the
+	path to the icon, and holds cached QPixmap and QImage instances of the
+	object, so that y ou dont have to create them over and over again."""
+	print 'STATUSES'
+	for st in get_task_statuses('knutsen'):
+		print st.code, st.name, st.icon
+
+	print 'STEPS'
+	for st in get_asset_steps('knutsen'):
+		print st.code, st.name, st.icon
+
+	"""
+	# using an icon
+
+	app = QtGui.QApplication()
+	button = Qtgu.QPushButton()
+	status_dict = dict((s.code,s) for s in statuses)
+	button.setIcon(status_dict['ip'].icon.QIcon)
+	"""
+
+
+if __name__=='__main__':
+	tits = get_asset_tasks('knutsen', 'ludvigsen')
+	tits
