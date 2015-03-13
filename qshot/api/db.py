@@ -4,6 +4,144 @@ import MySQLdb
 import MySQLdb.cursors
 
 
+
+def batch_update(entity_type, changes,
+                 declarative = True,
+                 events = None):
+##	import qshot.sql.model as m
+
+	if not declarative and events:
+		raise ValueError('events cannot be used when declarative is False')
+
+##	if not events:
+##		# lalalal
+
+##	result = {'columns': [], 'changed': {}, 'unchanged': [], 'records': None}
+##	if not changes:
+##		return result
+
+##	table = m.TABLES[entity_type]
+##	columns = table.columns().keys()
+
+	if declarative:
+		result = _update_declarative(entity_type, changes, events=events)
+	else:
+		result = _update_raw(entity_type, changes)
+
+# sqlalchemy.core
+##		for change in changes:
+##			for k, value in change.items():
+##				if k == 'id' or k.startswith('__'):# not in columns:
+##					continue
+##				if k in columns:
+##					update = table.__table__.update()\
+##				        .where(table.id==change['id'])\
+##				        .values({'_thumbnail': 'asdasd'})#k: value,
+##						#.values(_thumbnail='asssdd23d')#k: value,
+##						#.values({'_thumbnail': 'asdasd'})#k: value,
+##					print update
+##				else:
+##					print 'Not a column:', k
+
+
+##	if return_records:
+##		if declarative:
+##			result['records'] = entities_by_id.values()
+##		else:
+##			ids = list(set([x['id'] for x in changes]))
+##			result['records'] = api_find.fancyfind(entity_type, id=ids).records
+##			print [r._thumbnail for r in result['records']]
+	return result
+
+
+def _update_raw(entity_type, changes):
+	"""Execute a update SQL statement, using MySQLdb"""
+	statements = []
+	for change in changes:
+		for k, value in change.items():
+			if k == 'id' or k.startswith('__'):# not in columns:
+				continue
+			statement = ('UPDATE {tablename} SET '
+		                 '{column}="{value}" '
+		                 'WHERE id={id};').format(tablename = entity_type,
+		                                          column = k,
+			                                      value = value,
+		                                          id = change['id'])
+			statements.append(statement)
+
+	statement = '\n'.join(statements)
+	print statement
+	execute_update(statement)
+
+##	if return_changed:
+##		raise NotImplementedError('return_changed')
+
+	return statement
+
+def _update_declarative(entity_type, changes, events):
+	"""Perform given changes, using qshot.sqlmodel/SqlAlchemy."""
+	import qshot.api._base as api
+	import qshot.sql.model as m
+	import qshot.sql.events
+	table = m.TABLES[entity_type]
+
+	ids = sorted(set([c['id'] for c in changes]))
+	entities = table.find(table.id.in_(ids))
+	entities_by_id = dict((t.id,t) for t in entities)
+	result = {'changed': {},
+	          'unchanged': [],
+	          'records': entities}
+
+	columns = table.columns()
+
+	for change in changes:
+		# for each change, get the record object with corresponding id
+		record = entities_by_id.get(change['id'])
+
+		for k, value in change.items():
+			# set the values in the change dict on the record object
+			if k == 'id' or k.startswith('__'):
+				continue
+			elif not hasattr(record, k):
+				raise KeyError('%s is not a column on %s' % k, entity_type)
+
+			value_orig = getattr(record, k)
+			if value == value_orig:
+				result['unchanged'].append({'record': record,
+				                            'column': k, 'value': value})
+				continue
+
+			#if k in columns:
+			print '%s - %s > %s' % (record.code, value_orig, value)
+
+			ID = (record.projectname, record.link_type, record.code)
+			setattr(record, k, value)
+			result['changed'].setdefault(record.id, {'record': record, 'columns': []})
+			result['changed'][record.id]['columns'].append(k)
+			result['changed'][record.id][k] = {'column': k,
+			                                   'old_value': value_orig,
+			                                   'new_value': value}
+
+	#if commit:
+	current_events_setting = qshot.sql.events.NO_EVENTS2
+	qshot.sql.events.NO_EVENTS2 = events is False
+	table.commit()
+	qshot.sql.events.NO_EVENTS2 = current_events_setting
+	return result
+
+
+def execute_update(statement, close=True, connection=None):
+##	if not commit and close:
+##		raise Exception('whats the point')
+	connection = connection or connect()
+	#cursor = connection.cursor() # wtf, binding cursor makes commit fail
+	result = connection.cursor().execute(statement)
+	connection.commit()
+	connection.close()
+	return result
+
+
+
 DICT_CURSOR = True
 
 class ConnectionWrapper(object): # waste of time
