@@ -10,41 +10,17 @@ SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='so
 UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
 
 """
+
 import os as _os
 import sys as _sys
 import subprocess as _subproces
-
-import datetime as _datetime
-STARTED = _datetime.datetime.now()
-
-import socket as _socket
-HOSTNAME = _socket.gethostname()
-
-import uuid as _uuid
-UUID = str(_uuid.uuid1())
-SESSION_ID = None
-
-ERROR_LOG = None # set by qshot/main.pyw
-
-# Qvisten specific - are we in Oslo or at the stop motion studio
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME.lower() not in ('sm01','sm05','sm06','sm04','smunit11',
-                                'stasjon76','stasjon68'):
-	LOCATION = 'grini'
-else:
-	LOCATION = 'oslo'
-
-# wifi
-# 10.3.1
-# 10.4.1
-opd = _os.path.dirname
 from qshot.api import *
 
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass
 
-_version = opd(opd(__file__)) + '/version.txt'
+_version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 try:
 	_FILE = open(_version, 'r')
 	_text = _FILE.read().split('\n')
@@ -81,11 +57,11 @@ if 'qshot-dev' in _pth:
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
-rootdir = opd(__file__).replace('\\','/')
-shitdir = opd(rootdir)
+rootdir = _os.path.dirname(__file__).replace('\\','/')
+shitdir = _os.path.dirname(rootdir)
 testdir = shitdir + '/tests'
-#rootdir_qshot_releases = opd(opd(rootdir))
-#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
+#rootdir_qshot_releases = _os.path.dirname(_os.path.dirname(rootdir))
+#rootdir_qscripts = _os.path.dirname(_os.path.dirname(rootdir_qshot_releases))
 ROOT = rootdir
 ROOT_PACKAGE = shitdir
 ROOT_EXTERNAL = shitdir + '/external'
@@ -93,7 +69,6 @@ PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-del(opd)
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -154,14 +129,16 @@ import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
 from qshot.projectpaths.assetpath import assetdir
 
-try:
-	import platform
-	version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
-	if version == (2,7,64):
-		sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
-	del(platform, version)
-except:
-	pass
+def _rv_path_hack():
+	try:
+		import platform
+		version = map(int, (sys.version[0], sys.version[2], platform.architecture()[0][:2]))
+		if version == (2,7,64):
+			sys.path.insert(0, 'C:\qvisten_pipeline\programfiles\rv\qvisten')
+		del(platform, version)
+	except:
+		pass
+_rv_path_hack()
 
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
@@ -199,7 +176,6 @@ def log(level, text):
 # api functions
 def find(*args, **kwargs):
 	import qshot.api.find as api_find
-	kwargs['return2'] = True
 	return api_find.find(*args, **kwargs)
 
 def scheme():
@@ -208,6 +184,33 @@ def scheme():
 
 
 def __SESSION():pass
+
+
+_SESSION = {'error_log':''}
+
+def _set_session_data():
+	import datetime as _datetime
+	_SESSION['started'] = _datetime.datetime.now()
+
+	import uuid as _uuid
+	UUID = str(_uuid.uuid1())
+	_SESSION['id'] = None
+
+	import socket as _socket
+	_SESSION['hostname'] = _socket.gethostname()
+
+	# Qvisten specific - are we in Oslo or at the stop motion studio
+	if _socket.gethostbyname(_SESSION['hostname']).split('.')[1] == '2'\
+	   and _SESSION['hostname'].lower() not in ('sm01','sm05','sm06','sm04','smunit11',
+	                                            'stasjon76','stasjon68'):
+		_SESSION['location'] = 'grini'
+	else:
+		_SESSION['location'] = 'oslo'
+
+		# wifi
+		# 10.3.1
+		# 10.4.1
+_set_session_data()
 
 def get_page_module(page_type, projectname, what):
 	import imp
@@ -246,6 +249,7 @@ def get_environment():
 	import MySQLdb
 	import sqlalchemy
 	import database_config
+	import datetime as dt
 
 	syspath= sorted([p for p in sys.path if 'python26' not in p.lower()
 	                  and p.lower() not in ('c:/','c:\\')])
@@ -259,17 +263,17 @@ def get_environment():
 	if version2 and version2!=version1:
 		version2 += '\n'
 
-	#started = STARTED
-	#tdelta = _datetime.datetime.now() - STARTED
+	#started = _SESSION['started']
+	#tdelta = _datetime.datetime.now() - _SESSION['started']
 	from qshot.lib.helpers import time_ago
 
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = __qscripts_version__,
-	            started               = STARTED,
-	            uptime                = (_datetime.datetime.now() - STARTED).seconds,
-	            uptime_pretty         = time_ago(STARTED, suffix=''),
+	            started               = _SESSION['started'],
+	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
+	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
 	            qshot_version_details = version2,
-	            error_log             = ERROR_LOG,
+	            error_log             = _SESSION['error_log'],
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            pysideqt_version      = qshot.qt.__version__[0],
 	            qt_version            = qshot.qt.__version__[1],
@@ -281,11 +285,11 @@ def get_environment():
 	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            session_id            = SESSION_ID,
+	            session_id            = _SESSION['id'],
 	            mysql_host            = database_config.mysql_hostname,
 	            connection_id         = SESSION._CONNECTION_ID,
 	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
-	            hostname              = HOSTNAME,
+	            hostname              = _SESSION['hostname'],
 	            username              = _os.getenv('USERNAME', _os.getenv('USER')))
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
@@ -331,9 +335,9 @@ def _save_session_info():
 	shitbang = [('code', 'qshot'),
 	            ('version', __detailed_version__),
 	            #('error_log', ERROR_LOG),
-	            ('hostname', HOSTNAME),
+	            ('hostname', _SESSION['hostname']),
 	            ('username', _os.getenv('USERNAME', _os.getenv('USER'))),
-	            ('started', str(STARTED)),
+	            ('started', str(_SESSION['started'])),
 	            ('connection_id', sess.SESSION._CONNECTION_ID),
 	            ('connection_opened', str(sess.SESSION._OPENED)),
 	            ('eventlog_connection_id', sess.EVENTLOG_SESSION._CONNECTION_ID),
@@ -356,8 +360,8 @@ def _save_session_info():
 		return
 	print round(time.time()-tm, 3), result.lastrowid, statement
 
-	global SESSION_ID
-	SESSION_ID = result.lastrowid
+	#global _SESSION['id']
+	_SESSION['id'] = result.lastrowid
 	return result.lastrowid
 
 def _update_session_info(column, value):
@@ -367,7 +371,7 @@ def _update_session_info(column, value):
 		if value in ('closed','restart'):
 			closed = ", closed='%s'" % _datetime.datetime.now()
 			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
-				% (column, value, closed, SESSION_ID)
+				% (column, value, closed, _SESSION['id'])
 		print statement
 		sqh.execute(statement)
 	except:

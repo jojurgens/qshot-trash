@@ -246,7 +246,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		#print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
 			if not self.launcher:
-				if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
+				if qshot._SESSION['location'] == 'grini':
 					import qshot.apps.qtray.launcher_solan as launcher
 					self.launcher = launcher.QLaunch()
 				else:

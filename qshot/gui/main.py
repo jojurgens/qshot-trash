@@ -206,7 +206,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# CONFIG
 		self.config_global = Config(self, clear_settings)
-		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 		self.config_global['app_id_REFACTOR_2015'] = qshot.__id__
 
@@ -1795,7 +1794,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
-		if qshot.LOCATION == 'grini':
+		if qshot._SESSION['location'] == 'grini':
 			self.pageLink_Overview.hide()
 			self.pageLinkSep_Overview.hide()
 			self.pageLink_MyTasks.hide()
