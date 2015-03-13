@@ -23,6 +23,7 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 NO_VALUE = qshot.NO_VALUE
+DEFAULT_EXPIRE = True
 
 def fancyfind(*args, **kwargs):
 	#kwargs['return2'] = True
@@ -261,6 +262,8 @@ import qshot
 
 def _cleanup(func):
 	def wrapper(selfie, *args, **kw):
+		if selfie._expired:
+			raise Exception('Expired')
 		res = func(selfie, *args, **kw)
 		selfie._records = None
 		selfie._data = None
@@ -305,9 +308,14 @@ class QueryResult2(object):
 			raise TypeError(str(key))
 
 	def __iter__(self):
+        # ugly backwards compat hack, used a few places by qshot gui
 		if self._SHITFUCK_ITER_HACK:
 			return iter(self.raw)
 		raise TypeError("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
+
+	def iter(self):
+		"""temp backwards compat hack"""
+		return iter(self.raw)
 
 ##	def __len__(self):
 ##		# how to do this: return LIMIT length or length without limit?
@@ -403,12 +411,22 @@ class QueryResult2(object):
 	def print_(self, *keys):
 		for d in self.data:
 			print d[keys[0]]
+	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
+	            session=None, connection=None):
+		"""
+		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
+		This is significantly faster than using SqlAlchemy.
 
-	def execute2(self, connection, expire=False):
-		self.connection = connection
-		self.execute(expire=expire, connection=connection)
+		By default, a new connection is opened and closed for each query.
+		You can save a small amount of time (usually less than a tenth of a second)
+		by reusing the same database connection.
 
-	def execute(self, expire=False, whats_this='', session=None, connection=None):
+		Also by default, the QueryResult is expired imediately once the data has
+		been fetched. This means that no references to the connection or the
+		``QuerySet`` is kept on the ``QueryResult`` object.
+
+		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
+		"""
 		self._errorcheck(expire, whats_this)
 		self._querystring = sqh.format_query(self._queryset.query)
 
@@ -423,7 +441,17 @@ class QueryResult2(object):
 		self._raw = self._wrapper.result
 
 		self._add_some_shit_and_make_nice()
+		if expire:
+			self.expire()
 		return self._raw
+
+	def execute2(self, connection_or_expire=True):
+		if connection_or_expire not in (None,True,False):
+			self.execute(connection=connection_or_expire)
+		else:
+			self.execute(expire=connection_or_expire)
+		return self._raw
+
 
 	def _add_some_shit_and_make_nice(self):
 		if self._raw and 'project_id' in self._raw[0].keys():
@@ -438,7 +466,7 @@ class QueryResult2(object):
 					row['project'] = None
 
 				#row['project'] = self.cache('Project', row['project_id'])
-			print 'STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+			print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
 		for row in self._raw:
 			row['entity_type'] = self._queryset.table.__tablename__
@@ -451,14 +479,20 @@ class QueryResult2(object):
 				pass
 
 	def expire(self):
-		if self._executer:
-			self._executer.close()
-		self._queryset = None
-		self._data = None
-		self._records = None
+		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any
+		open database connections on object, and clear ``self._records``'"""
+		if self._wrapper:
+			tm = time.time()
+			self._wrapper.close()
+			self._wrapper = None
+			self._timing['close'] = round(time.time()-tm, 3)
+
+		for k in ('_queryset', '_data', '_records'):
+			if hasattr(self, k):
+				setattr(self, k, None)
+
 		self._count = len(self._raw)
 		self._expired = True
-		self._executer = None
 
 
 	@_cleanup
