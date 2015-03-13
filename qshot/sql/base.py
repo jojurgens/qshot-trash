@@ -627,6 +627,13 @@ class Base(object):
 		else:
 			return data
 
+	@classmethod
+	def get_column_info_all(cls):
+		data = {}
+		for c in cls.columns():
+			data[c] = cls.get_column_info(c)
+		return data
+
 
 class EntityBase(Base):
 	_auto_set_code = True
