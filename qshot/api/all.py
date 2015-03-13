@@ -1,6 +1,10 @@
+import time
+tm = time.time()
 from qshot.api._base import *
-from qshot.api.query import *
+from qshot.api.db import ConnectionWrapper
+from qshot.api.db import connect as connect_db
 from qshot.api.find import *
+from qshot.api.query import *
 from qshot.api.retire import *
 import qshot.api.asset as asset
 import qshot.api.asset as cache
