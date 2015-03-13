@@ -145,10 +145,10 @@ class ShotQueryResult(api_find.QueryResult2):
 		caller += 'ShotQueryResult.fetch_master_versions > '
 		import qshot.reader_new as read
 		reload(read)
-		if columns is None:
-			columns = True
-		elif columns not in (1,0,True,False):
-			raise qshot.ArgumentError('column fanciness not implemented')
+##		if columns is None:
+##			columns = True
+##		elif columns not in (1,0,True,False):
+##			raise qshot.ArgumentError('column fanciness not implemented')
 
 		return read.add_master_version_to_shot(self.raw, step, inject,
 		                                       inject_thumbnail, columns, caller)

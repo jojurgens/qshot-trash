@@ -41,11 +41,30 @@ NO_VALUE = qshot.NO_VALUE
 FLUSH = False
 
 
+LOAD_COLUMNS = {
+    'Version': {
+        'main': ['Version.id',
+                 'Version.shot_id',
+                 'Version.code',
+                 'Version.step',
+                 'Version.status',
+                 'Version.newest',
+                 'Version.oldest',
+                 'Version._thumbnail',
+                 'Version.missing_frameranges',
+                 'Version.size',
+                 'Version.length']
+    }
+}
+
+
 def add_master_version_to_shot(entities, step,
                                inject=False, inject_thumbnail=None,
-                               all_columns = False,
+                               columns = False,
                                caller = ''):
 	"""Called by find_shots"""
+	tm = time.time()
+
 	# careful with argument order; ShotQueryResult.fetch_master_versions is different
 	if 'ShotQueryResult.fetch_master_versions' not in caller:
 		caller # breakpoints
@@ -54,7 +73,6 @@ def add_master_version_to_shot(entities, step,
 	if not entities:
 		return []
 	caller += 'reader_new.add_master_version_to_shot >'
-
 
 	if isinstance(step, basestring) and '{' in step:
 		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
@@ -68,9 +86,6 @@ def add_master_version_to_shot(entities, step,
 			print 'qshot.reader - step what the fuck 2', step
 			return {}
 
-	PRINT = False
-	tm = time.time()
-	
 	ids = [s['id'] for s in entities]
 
 	fancyfind_args = {'shot_id': ids}
@@ -79,36 +94,8 @@ def add_master_version_to_shot(entities, step,
 
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
-
-	#__speedtest_debug_version_query(fancyfind_args)
-
-	if all_columns:
-		column_names = None
-	else:
-		column_names = ['Version.id',
-		                'Version.shot_id',
-		                'Version.code',
-		                'Version.step',
-		                'Version.status',
-		                'Version.newest',
-		                'Version.oldest',
-		                'Version._thumbnail',
-		                'Version.missing_frameranges',
-		                'Version.size',
-		                'Version.length',
-# these are needed by tooltip and Rv playback; will be fetched when needed by
-# version.summary.get_tooltip() and whatever plaything
-##	                    'Version._filetypes',
-##	                    'Version.path_root',
-##	                    'Version.path_base',
-##	                    'Version.audio',
-##	                    'Version.audio_offset',
-##		                'Version.source_in',
-##		                'Version.source_out',
-##		                'Version.rotate'
-	                ]
 	result = api_find.fancyfind('Version',
-	                            column_names = column_names,
+	                            column_names = columns,
 	                            **fancyfind_args)
 	versions = result.execute(True, caller)
 
@@ -160,7 +147,6 @@ def add_master_version_to_shot(entities, step,
 					print 'ERROR *(#*#*(EJHNDHEDHG'
 
 	# ho ho hum; make sure we only got ONE version per entity
-
 
 	if not CONFIG.FANCY_EXECUTE_LINKED_VERSIONS:
 		versions = [v.extract(extract_thumbnails=False) for v in versions]
