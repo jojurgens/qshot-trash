@@ -3,7 +3,10 @@ import database_config as db
 import MySQLdb
 import MySQLdb.cursors
 
-class ConnectionWrapper(object):
+
+DICT_CURSOR = True
+
+class ConnectionWrapper(object): # waste of time
 	"""
 	Execute a query using standard SQL instead of SqlAlchemy.
 	The query string is executed by compiling ``self._queryset.query``
@@ -19,65 +22,71 @@ class ConnectionWrapper(object):
 	**session**: Execute query on given session, rather than opening a new
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
-	def __init__(self, querystring, whats_this='',
-	             connection=None, session=None,
-	             _timing=None, lazy=False):
+	def __init__(self, querystring='', whats_this='',
+		         connection=None, session=None,
+		         _timing=None, lazy=False):
 		self.querystring = querystring
 		self._whats_this = whats_this
-		self._timing = _timing
+		self._timing = _timing or {}
 		self.result = None
 ##		self._execute__errorcheck()
 		self.connection = connection # MySQLdb
 		self.session = session # SqlAlchemy
 
-		if not lazy:
+		if not lazy and querystring:
 			self.execute()
 
-	def execute(self):
+	def execute(self, querystring=''):
 		tm = time.time()
+		querystring = querystring or self.querystring
 
 		if self.session:
-			self.result = self._execute_sqlalchemy_session(self.querystring)
+			self.result = self._execute_sqlalchemy_session(querystring)
 		else:
-			self.result = self._execute_mysqldb()
-
-##		if CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB:
-##			tm = time.time()
-##			sqh.execute('SHOW PROcessLIST', scoped_session=True)
-##			self._timing['session']	= time.time()-tm
+			if not self.connection:
+				self.connect()
+			self.result = self._execute_mysqldb(querystring)
 
 		# KNOWN ERRORS:
 		# Lost connection to MySQL server
 
-##		self._debug__execute(self._whats_this)
-
-
-
+		self._timing['execute total'] = round(time.time()-tm, 3)
+##		print '  :-',str(self._timing['cursor.fetchall']).rjust(10)
+##		print '  :-',str(self._timing['execute total']).rjust(10)
+##		print ' -: TOTAL EXECUTE', round(time.time()-tm, 3)
 		return self.result
 
-	def _execute_mysqldb(self):
+	def _execute_mysqldb(self, querystring):
 		"""Execute a query string using MySQLdb directly."""
 		#print 'host', db.mysql_hostname
 		self._timing = self._timing or {}
 		tm_total = time.time()
 
-##		if not self.connection:
-##			print '\n\nNEW CONNECTION\n\n'
-##			self.connect()
-##		else:
-##			print 'REUSE CONNECTION'
+		tm = time.time()
+		self.cursor().execute(querystring)
+		self._timing['cursor.execute'] = round(time.time()-tm, 4)
 
 		tm = time.time()
-		self.cursor().execute(self.querystring)
-		self._timing['_execute_mysqldb > cursor.execute'] = round(time.time()-tm, 4)
+		result = self.cursor().fetchall()
+		self._timing['cursor.fetchall'] = round(time.time()-tm, 4)
 
-		tm = time.time()
-		records = self.cursor().fetchall()
 
-		self._timing['_execute_mysqldb > cursor.FETCH'] = round(time.time()-tm, 4)
-		self._timing['_execute_mysqldb > total'] = round(time.time()-tm_total, 4)
+##		if not DICT_CURSOR:
+##			result2 = []
+##			tm = time.time()
+##			columns = [x[0] for x in self._cursor.description]
+##			for row in result:
+##				entry = {}
+##				for y, k in enumerate(columns):
+##					entry[k] = columns[y]
+##				result2.append(entry)
+##			result = result2
+##
+##			print ' -: TO DICT',round(time.time()-tm, 4), len(result)
 
-		return list(records)
+		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
+
+		return list(result)
 
 	def _execute_sqlalchemy_session(self):
 		import qshot.sql.helpers as sqh
@@ -90,12 +99,14 @@ class ConnectionWrapper(object):
 		At least I think so"""
 		tm = time.time()
 		self.connection = connect()
-		self.cursor().execute('SELECT 1')
+		#self.cursor().execute('SELECT 1')
 		self._timing['connect'] = round(time.time()-tm, 4)
+		return self.connection
+
 
 	def cursor(self):
 		if not self.connection:
-			self.connection = connect()
+			self.connection = self.connect()
 
 		# should we reuse the cursor?
 		if hasattr(self.connection, 'CURSOR'):
@@ -112,15 +123,23 @@ class ConnectionWrapper(object):
 		self.connection = None
 		self._cursor = None
 
+	def commit(self):
+		self.connection.commit()
+
 
 def connect():
-	connection = MySQLdb.connect(host = db.mysql_hostname,
-	                             port = db.mysql_port,
-	                             user = db.mysql_user,
-	                             passwd = db.mysql_password,
-	                             db='qshot3',
-	                             cursorclass=MySQLdb.cursors.DictCursor)
+	kwargs = {
+	    'host': db.mysql_hostname,
+	    'port': db.mysql_port,
+	    'user': db.mysql_user,
+	    'passwd': db.mysql_password,
+	    'db': 'qshot3'}
+	if DICT_CURSOR:
+		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
+
+	connection = MySQLdb.connect(**kwargs)
 	return connection
+
 
 ##	def _debug__execute(self, whats_this):
 ##		if CONFIG.FANCY_EXECUTE_COMPARE:
@@ -154,3 +173,45 @@ def connect():
 ##
 ##		if CONFIG.FANCY_PRINT and (CONFIG.FANCY_EXECUTE_COMPARE or CONFIG.FANCY_EXECUTE_COMPARE_SESSION_MYSQLDB):
 ##			print '-'*80
+
+
+if __name__=='__main__':
+	import time
+	from qshot.api.all import find
+	import qshot.api.db as api_db
+	from qshot.sql.model import Movie,Version
+
+	def __print_timing(x):
+		print '-'*50
+		for k in ('connect','cursor.execute', 'cursor.fetchall', 'execute total','close'):
+			if k in x._timing:
+				print '  :-',k.ljust(10),str(self._timing[k]).rjust(10)
+
+	if __name__=='__main__':
+		connection = api_db.connect()
+		connection = None
+
+		find('Version', projectname = 'knutsen').execute2(connection)
+		tm = time.time()
+		versions = find('Version', projectname = 'knutsen').execute2(connection)
+		versions = find('Version', projectname = 'knutsen').execute2(connection)
+		versions = find('Version', projectname = 'knutsen').execute2(connection)
+
+		print'-'*80
+		tm = round(time.time()-tm, 3)
+		#versions.print_query()
+		print '* VERSIONS',tm,len(versions.raw)
+		query = versions._querystring
+		#__print_timing(versions._timing)
+		print'-'*80
+
+		import qshot.sql.helpers as sqh
+		tm = time.time()
+		xxx = sqh.execute(versions._querystring)
+		print 'sqh1', round(time.time()-tm, 3)
+		tm = time.time()
+		xxx = sqh.execute(versions._querystring)
+		print 'sqh2', round(time.time()-tm, 3)
+		tm = time.time()
+		xxx = sqh.execute(versions._querystring)
+		print 'sqh3', round(time.time()-tm, 3)
