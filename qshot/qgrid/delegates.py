@@ -585,7 +585,6 @@ class _FilmStripMixin(BaseDelegate):
 		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
 		self._pixmapThread.start()
 		self._loadedPixmaps = self._pixmapThread.LOADED
-		self._callllls = 0
 
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
 		if '%' in pathTemplate:
@@ -593,19 +592,35 @@ class _FilmStripMixin(BaseDelegate):
 		else:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-		self._callllls += 1
-		self.parent().model().layoutChanged.emit()
-##		if self._callllls % 5 == 0:
-##			self.parent().model().layoutChanged.emit()
-##		else:
-##			self.parent().repaint()
-		#print '_onPixmapLoaded', row, column, pathTemplate
-		#index = self.parent().model().index(row, column)
-		#self.parent().model().dataChanged.emit(index, index)
+		#self.parent().model().layoutChanged.emit()
+		#self.parent().repaint()
+
+		def dooba(index):
+			self.parent().model().layoutChanged.emit()
+			#self.parent().repaint()
+			#self.parent().model().dataChanged.emit(index, index)
+
+		index = self.parent().model().index(row, column)
+
+		# model.layoutChanged emits may be swallowed if Qt is busy processing
+		# thumbnails, so keep banging the model
+		dooba(index)
+		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+			QtCore.QTimer.singleShot(500, lambda: dooba(index))
+			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+		else:
+			QtCore.QTimer.singleShot(250, lambda: dooba(index))
+			QtCore.QTimer.singleShot(500, lambda: dooba(index))
+			#QtCore.QTimer.singleShot(750, lambda: dooba(index))
+			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+			#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
+			QtCore.QTimer.singleShot(1500, lambda: dooba(index))
+			QtCore.QTimer.singleShot(2000, lambda: dooba(index))
+			QtCore.QTimer.singleShot(3000, lambda: dooba(index))
+			QtCore.QTimer.singleShot(5000, lambda: dooba(index))
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
-
 		import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(delegates_filmstrip)#
