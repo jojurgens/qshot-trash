@@ -349,7 +349,11 @@ def resolve_user(pattern, records=None, errors='strict'):
 	return user
 
 
-def merge_one_to_many(one_key, many_key, match_on, one_list, many_list):
+def merge_one_to_many(one_list, one_key, many_list, many_key, match_on):
+	""" eg ::
+
+	   merge_one_to_many2(shots, 'versions', versions, 'shot', 'shot_id')
+	"""
 	if not isinstance(one_list, list) or not isinstance(many_list, list):
 		raise TypeError('Expected list')
 	many_dict = {}
