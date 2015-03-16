@@ -599,48 +599,28 @@ class PlayList(sdict):
 			if step == 'shoot':
 				INPUT[i]= self._take_hack(entry)
 
+		for shot in INPUT:
+			# 2015-03-16: Only pass audio as part of input
+			if self.args.get('audio') not in (None,'', False, -666):
+				raise qshot.ArgumentError('audio')
+
 		if self.use_session():
 			import qshot.programs.rv.session as session
-##			sessionfile = session.session
 			self.cuts = []
 			for shot in INPUT:
-##				audio = {}
-##				self.set_shot_audio(shot)
-# PROJECT OVERRIDE
-# this is done in MovieDrop gui now, so wont work with standalone exporter
-##				# RV SOLAN HACK
-##				try:
-##					if shot['_entity']['entity_type']=='Shot' \
-##					   and shot['_entity']['projectname']=='solan2'\
-##					   and shot['_version']['take_id']:
-##						shot['cut_in'] = shot['_version']['source_in']
-##						shot['cut_out'] = shot['_version']['source_out']
-##				except:
-##					print 'solan franenum hack failed'
-
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
-
 			sessionfile = session.session(self.cuts, options=self.rv_options)
 			return sessionfile
 		else:
 			self.shot_strings = []
 			for shot in INPUT:
-				# 2015-03-16: Only pass audio as part of input
-				if self.args.get('audio') not in (None,'', False, -666):
-					raise qshot.ArgumentError('audio')
-##				if self.args['audio'] not in (None,'', False, -666): # blahrrggghh
-##					audio_string = self.set_shot_audio(shot)
-##				else:
-##					audio_string = ''
 				shot_string = self.get_shotstring(shot, '', head, tail, unc, rvpush=rvpush)
 				self.shot_strings.append(shot_string)
-
-##			prinxt '\n'.join(shot_strings)
-			result = '  '.join(self.shot_strings)
+			result = u'  '.join(self.shot_strings)
 
 			self.__debug("get_input > '%s'" % result)
-			return unicode(result)
+			return result
 
 	def _take_hack(self, entry):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
@@ -674,6 +654,7 @@ class PlayList(sdict):
 			raise TypeError('Shot definition must be dict')
 		if audio_string:
 			raise DeprecationWarning('audio_string')
+		self.set_shot_audio(shot)
 
 
 ##		if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
@@ -726,7 +707,7 @@ class PlayList(sdict):
 			                             'audio=sine,freq=500,amp=0.1,'
 			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
 
-		self.__debug("get_shotstring > '%s'" % shot['_command_string'])
+		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
 
 ##		if not imseq:
@@ -855,9 +836,8 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
-		# todo: Why is this called when using sessions?
-		# PROJECT OVERRIDE hack, probly not needed
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
+			# breakpoint 2015-03-16
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 
 		# solan audio hack
@@ -871,11 +851,11 @@ class PlayList(sdict):
 		except:
 			pass
 
-		if not Path(cut['audio']).exists():
-			cut['audio_string'] = ''
-			# sessions DONT use audio_string, so also cear audio entry here
-			cut['audio'] = ''
-			return ''
+##		if not Path(cut['audio']).exists():
+##			cut['audio_string'] = ''
+##			# sessions DONT use audio_string, so also cear audio entry here
+##			cut['audio'] = ''
+##			return ''
 
 		if cut.get('audio'):
 			if cut.get('audio_offset_frames'):
