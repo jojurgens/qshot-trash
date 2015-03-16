@@ -195,6 +195,26 @@ def _session_path():
 	path = '%s/%s' % (tempdirpath, filename)
 	return path
 
+"""
+def _session_path(parentdir_name='', filename=''):
+	import os, uuid, datetime
+	if not filename:
+		now = datetime.datetime.now()
+	if not parentdir_name:
+		parentdir_name = now.strftime('%H')
+	tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
+	    % (os.getenv('USER', os.getenv('USERNAME')),
+	       parentdir_name, dirname)
+
+	if filename:
+		if '.rv'not in filename.lower():
+			filename += '.rv'
+	else:
+		filename = str(uuid.uuid1()) + '.rv'
+	path = '%s/%s' % (tempdirpath, filename)
+	return path
+"""
+
 
 def _do_cut(cut, options, i):
 	cut = cut.copy()

@@ -604,8 +604,8 @@ class PlayList(sdict):
 ##			sessionfile = session.session
 			self.cuts = []
 			for shot in INPUT:
-				audio = {}
-				self.set_shot_audio(shot)
+##				audio = {}
+##				self.set_shot_audio(shot)
 # PROJECT OVERRIDE
 # this is done in MovieDrop gui now, so wont work with standalone exporter
 ##				# RV SOLAN HACK
@@ -626,11 +626,14 @@ class PlayList(sdict):
 		else:
 			self.shot_strings = []
 			for shot in INPUT:
-				if self.args['audio'] not in (None,'', False, -666): # blahrrggghh
-					audio_string = self.set_shot_audio(shot)
-				else:
-					audio_string = ''
-				shot_string = self.get_shotstring(shot, audio_string, head, tail, unc, rvpush=rvpush)
+				# 2015-03-16: Only pass audio as part of input
+				if self.args.get('audio') not in (None,'', False, -666):
+					raise qshot.ArgumentError('audio')
+##				if self.args['audio'] not in (None,'', False, -666): # blahrrggghh
+##					audio_string = self.set_shot_audio(shot)
+##				else:
+##					audio_string = ''
+				shot_string = self.get_shotstring(shot, '', head, tail, unc, rvpush=rvpush)
 				self.shot_strings.append(shot_string)
 
 ##			prinxt '\n'.join(shot_strings)
@@ -669,6 +672,9 @@ class PlayList(sdict):
 		self.__debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
+		if audio_string:
+			raise DeprecationWarning('audio_string')
+
 
 ##		if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
 ##			return '"%s"' % shot['source']
@@ -712,7 +718,7 @@ class PlayList(sdict):
 		if imseq.strip().startswith('solid,') or imseq=='solid':
 			return self.movieproc(imseq, shot)
 
-		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, audio_string )
+		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, shot['audio_string'])
 
 		if self.args['gaps']: # DECREPATING!?
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
@@ -951,6 +957,8 @@ class PlayList(sdict):
 
 
 	def use_session(self):
+		if getattr(self, 'RVIO_HACK_2014'):
+			return False
 		if self.rv_options['rvpush'] == 'merge':
 			return False
 		return self.rv_options.get('session_beta')
@@ -1098,6 +1106,7 @@ class Rv(object):
 
 
 	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
+		"""Build an RVIO command."""
 		rv_options = self.rv_options.copy()
 		rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,
