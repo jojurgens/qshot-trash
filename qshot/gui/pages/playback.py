@@ -630,6 +630,7 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 	for i, e in enumerate(entities):
 		if not e['version_latest']:
 			continue
+		version = e['version_latest']
 		session = do_rv(entity_type, e, playback_settings, error_callback)
 		session.playlist.rv_options.update({
 		    'max_width': 1280,
@@ -638,21 +639,22 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 
 		import qshot.projectpaths.projectpaths as prp
 		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
-			                  shotname=e['code'], step='comp')
-		outpath = outpath.parent / e['version_latest']['code'] + '.mov'
+			                  shotname=e['code'], step=version['step'])
+		outpath = outpath.parent / version['code'] + '.mov'
 		if outpath.exists():
 			outpath
 			continue
 		cmd = session.get_command(outpath, max_width=1280, max_height=720)
 		commands.append(cmd)
-		print cmd
+		print '%i of %i: ' % (i+1, len(entities), cmd)
 
-	import qshot.programs.rv.session as sessionfile
-	sessionfilepath = sessionfile._session_path()
-	sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
-	sessionfilepath = sessionfilepath.append_date()
-	for i, cmd in enumerate(commands):
-		Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
-	sessionfilepath
+	if commands:
+		import qshot.programs.rv.session as sessionfile
+		sessionfilepath = sessionfile._session_path()
+		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
+		sessionfilepath = sessionfilepath.append_date()
+		for i, cmd in enumerate(commands):
+			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
+			sessionfilepath
 
 
