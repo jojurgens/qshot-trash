@@ -244,7 +244,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-		                 'Assetfile', 'Movie'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
@@ -595,6 +594,10 @@ class EntityTabWidget(TearOffableTabWidget):
 # Shot > misc
 					_HELLO = 24
 					visible_tab.load(data)
+
+		elif page_type == 'Version' and tab_name == 'Explore':
+			self._load_folder('Version', '', data)
+
 		else:
 			_HELLO = 25
 			visible_tab.load(data)
