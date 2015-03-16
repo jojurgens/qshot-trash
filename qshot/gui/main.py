@@ -1522,7 +1522,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
-
 		if CONFIG.SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			self.horizontalLayout_3.insertWidget(1, newButtn)
@@ -1600,6 +1599,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			qshot.scratch.qtrayGAGA(parent, button)
 
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
+		#qtrayIcon = qicons.qvistenIcons.qvistenGreen
 ##		if 'qshot-dev' in __file__.lower():
 ##			qtrayIcon = qicons.qvistenIcons.qvistenRed
 ##		elif '/qshot/' not in __file__:
@@ -1624,7 +1624,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		qtrayButton.setStatusTip('Show Qlaunch')
 		qtrayButton.setStyleSheet('color:rgb(100,100,100)')
 		qtrayButton.clicked.connect(lambda *x: show_qtray_man(self, qtrayButton))
-		self.horizontalLayout_3.insertWidget(1, qtrayButton)
+		self.horizontalLayout_3.insertWidget(6, qtrayButton)
 
 
 	def _add_test_db_warning(self):

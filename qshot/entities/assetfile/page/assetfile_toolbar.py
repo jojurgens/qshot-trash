@@ -282,7 +282,7 @@ class ToolBar(tb3.ToolBar):
 			return
 
 		import qshot.qt.qthelpers as qth
-		if settings.get('link_type'):
+		if settings.get('link_type') and hasattr(self, 'link_type'):
 			qth.setValue(self.link_type, settings['link_type'], True)
 		if settings.get('show_latest_version'):
 			qth.setValue(self.show_latest_version, True, True)
