@@ -328,7 +328,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self.show_widgets()
 			return True
 		except Exception as err:
-			self.hide_widgets()
+			#self.hide_widgets()
 			self.show_message(u'OS Error: %s'%err)
 
 			# find nearest existing parent
@@ -341,6 +341,7 @@ class ExplorerWidget(QtGui.QWidget):
 			try:
 				self.treewidget.chdir(parent)
 			except Exception as err:
+				self.hide_widgets()
 				self.show_message('Python error:\n'+unicode(err))
 			return False
 
