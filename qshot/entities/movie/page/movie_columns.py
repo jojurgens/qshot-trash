@@ -82,6 +82,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('seqname',        'Sequence',  'str',     False,   {}),
 		    ('shotname',       'Shot',      'str',     False,   {}),
 		    ('link_type',      '',          'str',     False,   {}),
+		    ('version_id',     '',          'int',     False,   {'hidden': True}),
 		    ('size_pretty',    'Size',      'str',     False,   {'cellClass': FileSizeCell,'align':'right'}),
 		    ('size_bytes',     'Size Bytes','int',     False,   {'hidden': True}),
 		    ('date_friendly',  'Date',      'str',     False,   {'cellClass': DateFriendlyCell}),

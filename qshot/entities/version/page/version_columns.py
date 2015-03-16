@@ -107,9 +107,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('path_base',      '',                'str',    True,     {'wordwrap': True,
-		                                                               'showTooltip': True,
-		                                                               'hidden': False})]
+		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
+		    ('movie_path',     'Movie',      'str',    True,     {'wordwrap': True,
+		                                                               'hidden': True})]
 ##		if 'jj' in __file__:
 ##			_columns_config.insert(12, VersionErrorsColumn('errors',
 ##			                                               'Render Errors',
