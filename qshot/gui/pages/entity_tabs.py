@@ -49,7 +49,7 @@ if CONFIG.LAZY_TABWIDGETS:
 				layout.setContentsMargins(0,0,0,0)
 				layout.addWidget(self.child_widget)
 			return self.child_widget
-			
+
 SAVE_TEAROFF_POS = False
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
@@ -244,6 +244,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
+		                 'Movie', 'Version'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],

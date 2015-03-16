@@ -356,9 +356,6 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	notes = NoteList(notes)
 	notes.fetch_replies(connection)
 	connection.close()
-
-
-rquery = m.Reply.query().join(query).filter(m.Reply.note_id==m.notes.id)
 	return notes
 
 if __name__=='__main__':
