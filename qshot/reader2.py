@@ -134,7 +134,9 @@ def get_seqnames_OLD(projectname, title=False, status=False, caller=''):
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
                  order_by='code', caller=''):
+	from qshot.api.db import ConnectionWrapper
 	# onl used by EntityPage.get_sequences()
+	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	Q, T = m.Sequence, m.Task
 	fields = [Q.id, Q.code]
 	if title:
@@ -144,12 +146,19 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	if projectname=='solan2':
 		fields.append(Q.old_name)
 
-	seqs = Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
+	seq_query = Q.find_columns(fields,
+	                       [Q.projectname==projectname, Q.exclude_omit()],
+	                       return_query=True)
+	seqs = ConnectionWrapper(seq_query).result
+	seqs
 	if task_status and task_status!='all':
-		tasks = T.find_columns([T.sequence_id, T.status],
-		                       [T.projectname==projectname,
-		                        T.step==task_status,
-		                        T.sequence_id != None])
+		task_query = T.find_columns([T.sequence_id, T.status],
+		                           [T.projectname==projectname,
+		                            T.step==task_status,
+		                            T.sequence_id != None],
+		                           return_query=True)
+
+		tasks = ConnectionWrapper(task_query).result
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
 			q['status'] = tasks.get(q['id'])
@@ -163,59 +172,8 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
 	return seqs
-	q1
-"""
 
-if __name__=='__main__':
-	get_seqnames('solan2', task_status='shoot')
 
-### DONT THINK ANY OF THIS IS USED NOW:
-##'''
-### this was in dev
-##"""
-##def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
-##	# Only used by Sequence>Rv
-##	# quick and ugly and hacky.
-##	shots = find_shots(
-##	              project = sequences[0]['projectname'],
-##	              step = step,
-##	              seqnames = [e['code'] for e in sequences],
-##	              joinedload=['versions'])
-##	return shots
-##"""
-### copied over from stable
-##def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
-##	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
-##	# quick and ugly and hacky AND FUCKING BROKEN
-##
-##	sequences = sequences or []
-##	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
-##
-##	shots = read3.find_shots(
-##	              fancyfilters =fancyfilters,
-##	              project = sequences[0]['projectname'],
-##	              step = step,
-##	              #seqnames = [e['code'] for e in sequences],
-##	              joinedload=['versions'])
-##	return shots
-##
-##
-##def get_shots_in_sequences_NOT_SO_BROKEN(sequences):
-##	# Only used by Sequence>Rv, knutsen\export_sequence_quicktimes.py
-##	# quick and ugly and hacky AND FUCKING BROKEN
-##
-##	sequences = sequences or []
-##	fancyfilters = ['seqname','is',[q['code'] for q in sequences]]
-##
-##	shots = read3.find_shots(
-##	              fancyfilters =fancyfilters,
-##	              project = sequences[0]['projectname'],
-##	              step = step,
-##	              #seqnames = [e['code'] for e in sequences],
-##	              joinedload=['versions'])
-##	return shots
-##'''
-##
 def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
