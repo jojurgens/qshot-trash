@@ -571,9 +571,9 @@ class EntityTabWidget(TearOffableTabWidget):
 					self.current_sequence  = data[0]['seqname']
 					_HELLO = 22
 					self._load_folder('Shot', what, data,
-								   projectname = data[0]['projectname'],
-								   seqname = data[0]['seqname'],
-								   shotname = data[0]['code'])
+					                  projectname = data[0]['projectname'],
+					                  seqname = data[0]['seqname'],
+					                  shotname = data[0]['code'])
 			else:
 # Shot > Take
 				if tab_name == 'LinkedTakesTab':
@@ -583,6 +583,10 @@ class EntityTabWidget(TearOffableTabWidget):
 # Shot > misc
 					_HELLO = 24
 					visible_tab.load(data)
+
+		elif page_type == 'Version' and tab_name == 'Explore':
+			self._load_folder('Version', '', data)
+
 		else:
 			_HELLO = 25
 			visible_tab.load(data)
