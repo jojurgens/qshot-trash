@@ -140,6 +140,16 @@ def execute_update(statement, close=True, connection=None):
 	connection.close()
 	return result
 
+##def select(statement, close=True, connection=None, **kwargs):
+##	if connection:
+##		raise NotImplementedError
+##	connection = ConnectionWrapper(statement)
+##	if close:
+##		connection.close()
+##	for k,v in kwargs.items():
+##		for res in connection.result:
+##			res[k] = v
+##	return connection.result
 
 
 DICT_CURSOR = True
@@ -160,10 +170,11 @@ class ConnectionWrapper(object): # waste of time
 	**session**: Execute query on given session, rather than opening a new
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
-	def __init__(self, querystring='', whats_this='',
+	def __init__(self, query='', whats_this='',
 		         connection=None, session=None,
 		         _timing=None, lazy=False):
-		self.querystring = querystring
+		self.querystring = self._compile_sqlalchemy_query(query)
+
 		self._whats_this = whats_this
 		self._timing = _timing or {}
 		self.result = None
@@ -171,12 +182,15 @@ class ConnectionWrapper(object): # waste of time
 		self.connection = connection # MySQLdb
 		self.session = session # SqlAlchemy
 
-		if not lazy and querystring:
+		if not lazy and self.querystring:
 			self.execute()
 
-	def execute(self, querystring=''):
+	def execute(self, query='', **kwargs):
 		tm = time.time()
-		querystring = querystring or self.querystring
+		if query:
+			querystring = self._compile_sqlalchemy_query(query)
+		else:
+			querystring = self.querystring
 
 		if self.session:
 			self.result = self._execute_sqlalchemy_session(querystring)
@@ -192,6 +206,11 @@ class ConnectionWrapper(object): # waste of time
 ##		print '  :-',str(self._timing['cursor.fetchall']).rjust(10)
 ##		print '  :-',str(self._timing['execute total']).rjust(10)
 ##		print ' -: TOTAL EXECUTE', round(time.time()-tm, 3)
+
+		for k,v in kwargs.items():
+			for res in self.result:
+				res[k] = v
+
 		return self.result
 
 	def _execute_mysqldb(self, querystring):
@@ -263,6 +282,13 @@ class ConnectionWrapper(object): # waste of time
 
 	def commit(self):
 		self.connection.commit()
+
+	def _compile_sqlalchemy_query(self, query):
+		if not isinstance(query, basestring) \
+		   and 'sqlalchemy.orm.query.Query' in repr(query):
+			from qshot.sql.helpers import format_query
+			query = format_query(query)
+		return query
 
 
 def connect():
