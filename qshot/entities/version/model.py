@@ -36,6 +36,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 	path_thumbnail = sq.Column(sq.VARCHAR(256))
 	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
