@@ -2,16 +2,20 @@ import time
 import database_config as db
 import MySQLdb
 import MySQLdb.cursors
+import qshot
 
 
-
-def batch_update(entity_type, changes,
+def batch_update(entity_type,
+                 changes,
                  declarative = True,
-                 events = None):
+                 events = None,
+                 callback = None):
 ##	import qshot.sql.model as m
-
+	if not changes:
+		print 'batch_update %s: No changes to save' % entity_type
+		return
 	if not declarative and events:
-		raise ValueError('events cannot be used when declarative is False')
+		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
 ##	if not events:
 ##		# lalalal
@@ -24,7 +28,7 @@ def batch_update(entity_type, changes,
 ##	columns = table.columns().keys()
 
 	if declarative:
-		result = _update_declarative(entity_type, changes, events=events)
+		result = _update_declarative(entity_type, changes, events, True)
 	else:
 		result = _update_raw(entity_type, changes)
 
@@ -51,6 +55,9 @@ def batch_update(entity_type, changes,
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api_find.fancyfind(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
+	if callback:
+		callback(entity_type=entity_type,  changes=changes,
+                 declarative=declarative, events=events, result=result)
 	return result
 
 
@@ -78,7 +85,7 @@ def _update_raw(entity_type, changes):
 
 	return statement
 
-def _update_declarative(entity_type, changes, events):
+def _update_declarative(entity_type, changes, events, commit):
 	"""Perform given changes, using qshot.sqlmodel/SqlAlchemy."""
 	import qshot.api._base as api
 	import qshot.sql.model as m
@@ -106,27 +113,31 @@ def _update_declarative(entity_type, changes, events):
 				raise KeyError('%s is not a column on %s' % k, entity_type)
 
 			value_orig = getattr(record, k)
-			if value == value_orig:
+			if value == value_orig: # tdo: datetime compare shit
 				result['unchanged'].append({'record': record,
 				                            'column': k, 'value': value})
 				continue
 
 			#if k in columns:
-			print '%s - %s > %s' % (record.code, value_orig, value)
+			#print '%s - %s > %s' % (record.code, value_orig, value)
 
-			ID = (record.projectname, record.link_type, record.code)
+			#ID = (record.projectname, record.link_type, record.code)
 			setattr(record, k, value)
-			result['changed'].setdefault(record.id, {'record': record, 'columns': []})
-			result['changed'][record.id]['columns'].append(k)
-			result['changed'][record.id][k] = {'column': k,
-			                                   'old_value': value_orig,
-			                                   'new_value': value}
+			result['changed'].setdefault(record.id, {'record': record, 'changes': []})
+			#result['changed'][record.id]['columns'].append(k)
+			result['changed'][record.id]['changes'].append({'column': k,
+			                                                'entity_type': entity_type,
+			                                                'entity_id': int(record.id),
+			                                                'old_value': value_orig,
+			                                                'new_value': value})
 
-	#if commit:
-	current_events_setting = qshot.sql.events.NO_EVENTS2
-	qshot.sql.events.NO_EVENTS2 = events is False
-	table.commit()
-	qshot.sql.events.NO_EVENTS2 = current_events_setting
+	if events is False:
+		current_events_setting = qshot.sql.events.NO_EVENTS2
+		qshot.sql.events.NO_EVENTS2 = events is False
+	if commit and result['changed']:
+		table.commit()
+	if events is False:
+		qshot.sql.events.NO_EVENTS2 = current_events_setting
 	return result
 
 
