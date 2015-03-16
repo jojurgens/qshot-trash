@@ -617,27 +617,42 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
 
 def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
 	import datetime as dt
+	import qshot.apps.export_movie.output_paths as outpaths
+
 	shits = []
 	import qshot.programs.rv.session as rvsession
 	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-	sessionfiles = []
+	commands = []
+
+	import qshot.projectpaths.projectpaths as prp
+	prpaths = prp.ProjectPaths('knutsen')
 	for i, e in enumerate(entities):
+		if not e['version_latest']:
+			continue
 		session = do_rv(entity_type, e, playback_settings, error_callback)
-		# hack smchmack
 		session.playlist.rv_options.update({
 		    'max_width': 1280,
 		    'max_height': 720})
 		session.playlist.RVIO_HACK_2014 = True
 
-		cmd = session.get_command('c:/qvisten_pipeline/tiss.mov', max_width=1280, max_height=720)
-##		    'max_width': 1280,
-##		    'max_height': 720})
-		import subprocess
+		import qshot.projectpaths.projectpaths as prp
+		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
+			                  shotname=e['code'], step='comp')
+		outpath = outpath.parent / e['version_latest']['code'] + '.mov'
+		if outpath.exists():
+			outpath
+			continue
+		cmd = session.get_command(outpath, max_width=1280, max_height=720)
+		commands.append(cmd)
 		print cmd
-		#process = subprocess.Popen(cmd)
-		#process.communicate()
-		#shits.append([e, session, cmd])
-		#sessiondir = rvsession._session_path('quicktime_export_'+now, 'shot_%05d.rv')
-		#session = playlist.save_session(sessiondir)
-		#submit_rvio_qube(e, playlist)
+
+	import qshot.programs.rv.session as sessionfile
+	sessionfilepath = sessionfile._session_path()
+	sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
+	sessionfilepath = sessionfilepath.append_date()
+	for i, cmd in enumerate(commands):
+		Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
+	sessionfilepath
+
+
