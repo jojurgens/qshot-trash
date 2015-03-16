@@ -1599,7 +1599,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			qshot.scratch.qtrayGAGA(parent, button)
 
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
-		qtrayIcon = qicons.qvistenIcons.qvistenGreen
+		#qtrayIcon = qicons.qvistenIcons.qvistenGreen
 ##		if 'qshot-dev' in __file__.lower():
 ##			qtrayIcon = qicons.qvistenIcons.qvistenRed
 ##		elif '/qshot/' not in __file__:
