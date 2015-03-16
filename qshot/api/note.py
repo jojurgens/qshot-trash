@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import qshot.config as CONFIG
 import qshot.sql.model as m
+import qshot.api.db as db
 import qshot.api._base as base
 Note = m.Note
 
@@ -283,6 +284,82 @@ def _save_thumbnail(note_id, path):
 ##		return False
 ##	return True
 
+from UserList import UserList
+class NoteList(UserList):
+	"""Just trying out"""
+	def __init__(self, data):
+		super(NoteList, self).__init__(data)
+		import datetime as dt
+		self._object_created = dt.datetime.now()
+		self.__DATA = self.data
+
+	def fetch_replies(self, connection=None):
+		notedict = dict((x['id'],x) for x in self.data)
+		connection = connection or db.ConnectionWrapper()
+		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
+			                         % ','.join(map(str,notedict.keys())))
+		for rep in replies:
+			note = notedict[rep['note_id']]
+			rep['note'] = note
+			note.setdefault('replies',[])
+			note['replies'].append(rep)
+		return self
+
+
+def find_notes_by_linked_entity(link_type, parent_entity,
+                                replies = True,
+                                load_parent_entities = "NOT IMPLEMENTED",
+                                called_from='', return_query=False):
+	import qshot.api.note as api_note
+	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
+	if link_type=='Note':
+		return
+	if isinstance(parent_entity, (int,long)):
+		raise TypeError('parent_entity is int')
+
+	if link_type == 'Task':
+		# fottland request 2014-09-18
+		link_type = parent_entity['linked_entity']['entity_type']
+		linked_id = parent_entity['linked_entity']['id']
+	else:
+		linked_id = parent_entity['id']
+
+	table = m.TABLES[link_type]
+
+##	if CONFIG.debug['joinload_entities_with_notes']:
+##		query = Note.query(joinedload=('assets','shots','tasks'))\
+##		                .join(table.notes)\
+##		                .filter(table.id==linked_id)
+
+	query = Note.query()\
+	    .join(table.notes)\
+	    .filter(table.id==linked_id)
+
+	"""
+	# Every derived table must have its own alias
+	aNote = m.sq.orm.aliased(Note)
+	aReply = m.sq.orm.aliased(m.Reply)
+	query = aNote.query()\
+	    .join(table.notes)\
+	    .filter(table.id==linked_id)
+	rquery = aReply.query().join(query).filter(aReply.note_id==aNote.id)
+	m.sqh.print_query(rquery)
+	rquery.all()
+	if return_query:
+		return query
+	"""
+	if return_query:
+		return query
+
+	connection = db.ConnectionWrapper()
+	notes = connection.execute(query, entity_type='Note')
+	notes = NoteList(notes)
+	notes.fetch_replies(connection)
+	connection.close()
+
+
+rquery = m.Reply.query().join(query).filter(m.Reply.note_id==m.notes.id)
+	return notes
 
 if __name__=='__main__':
 	import imp, sys

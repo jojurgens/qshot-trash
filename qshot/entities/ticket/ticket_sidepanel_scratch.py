@@ -19,18 +19,8 @@ def reload_all(self, current_note_id=-1):
 		else:
 			current_note_id = None
 
-	#note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
-	#linked_type, linked_id = None, None
-	#if self.linked_entity['entity_type'] in ('Task','Asset');:
-##	if self.config_page['page_type']=='Note':
-##		self.signal _note_closed.emit()
-##		return
-	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
-	                                    self.linked_entity)
-	#Note.find(Note.task_id2==self.linked_entity['id'])
-	#else:
-	#	raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
-	notes = [n.extract() for n in notes]
+	notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+	                                             self.linked_entity, replies=True)
 
 	self.GRID.load(notes)#, filter_hack=True)
 	self.GRID.select_rows_by_id([current_note_id])

@@ -8,6 +8,7 @@ import datetime as dt
 import qshot
 from qshot.qt import QtCore, QtGui,Qt
 from qshot import Path
+import qshot.api.note as api_note
 import qshot.sql.helpers as sqh
 from qshot.sql.model import Note, Reply, Task, Asset, TABLES
 import qshot.qt.qthelpers as qth
@@ -21,40 +22,6 @@ LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
 
-def find_notes_by_linked_entity(link_type, NOTE_PARENT_ENTITY, extract=False,
-                                called_from='', return_query=False):
-	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
-	LOG(str(locals()))
-	if link_type=='Note':
-		return
-	if isinstance(NOTE_PARENT_ENTITY, (int,long)):
-		raise TypeError('NOTE_PARENT_ENTITY is int')
-
-	if link_type == 'Task':
-		# fottland request 2014-09-18
-		link_type = NOTE_PARENT_ENTITY['linked_entity']['entity_type']
-		linked_id = NOTE_PARENT_ENTITY['linked_entity']['id']
-	else:
-		linked_id = NOTE_PARENT_ENTITY['id']
-
-	table = TABLES[link_type]
-
-##	if CONFIG.debug['joinload_entities_with_notes']:
-##		query = Note.query(joinedload=('assets','shots','tasks'))\
-##		                .join(table.notes)\
-##		                .filter(table.id==linked_id)
-##	else:
-	query = Note.query()\
-                    .join(table.notes)\
-                    .filter(table.id==linked_id)
-
-	result = query.all()
-	if return_query:
-		return query
-	elif extract:
-		return [x.extract() for x in query.all()]
-	else:
-		return query.all()
 
 def PANEL_close_note(self):
 	LOG('')
@@ -178,13 +145,10 @@ def PANEL_reload_all(self, current_note_id=-1):
 	if self.config_page.get('page_type') == 'Ticket':
 		return
 
-	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
-                                        self.linked_entity)
-##	Note.find(Note.task_id2==self.linked_entity['id'])
-##	else:
-##		raise ValueError('unsupported entity type: '+self.linked_entity['entity_type'])
-	notes = [n.extract() for n in notes]
-
+	notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+	                                             self.linked_entity,
+	                                             called_from='PANEL_reload_all',
+	                                             replies=True)
 	self.GRID.load(notes, select_row=False)#, filter_hack=True)
 
 	# 2014-10-03 - bugfix: reload form after attaching or replying
@@ -282,28 +246,21 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	if self.DEMO:
 		return
 
-##	self.box.set_create_note_mode(False)
-##
-##	notes_old = Note.find(Note.task_id2==linked_entity['id'])
-
-##	joinedquery = Note.query().join(Task.notes)\
-##	    .filter(Task.id==self.linked_entity['id'])
-##	import qshot.sql.helpers as sqh
-##	sqh.print_query(joinedquery)
-
 	if link_type=='Task':
 		# fotland request 2014-09-18
 		# show ALL notes when selecting a task
-		notes = find_notes_by_linked_entity(linked_entity['link_type'],
-		                                    linked_entity['linked_entity'], True,
-		                                    'NoteWidget.load_notes')
+		notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+		                                             linked_entity['linked_entity'],
+		                                             called_from='NoteWidget.load_notes',
+		                                             replies=True)
 	elif self.linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
 			notes = [self.linked_entity]
 	else:
-		notes = find_notes_by_linked_entity(self.config_page['page_type'],
-		                                    self.linked_entity, True,
-		                                    'NoteWidget.load_notes')
+		notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
+		                                             self.linked_entity,
+		                                             called_from='NoteWidget.load_notes',
+		                                             replies=True)
 ##	assert len(notes_old)==len(notes)
 
 	if notes:
