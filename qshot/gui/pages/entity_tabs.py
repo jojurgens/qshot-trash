@@ -239,7 +239,8 @@ class EntityTabWidget(TearOffableTabWidget):
 		ADD_TAB = self.addTab
 		SOLAN = self.config_page['projectname'] == 'solan2'
 
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take', 'Assetfile'):
+		if page_type in ('Project', 'Asset', 'Sequence', 'Shot', 'Task', 'Take',
+		                 'Assetfile', 'Movie', 'Version'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
@@ -260,7 +261,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['Asset'].setToolTip('LinkedAssetsTab')
 
 		# Version
-		if page_type in ('Shot', 'Task', 'Take'):
+		if page_type in ('Shot', 'Task', 'Take', 'Movie'):
 			#if page_type=='Shot' and SOLAN:
 			#	pass
 			#else:
@@ -325,7 +326,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 		# LinkedTasks
-		if page_type in ('Assetfile', 'Task'):
+		if page_type in ('Assetfile', 'Task', 'Version', 'Movie'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
 
@@ -443,6 +444,9 @@ class EntityTabWidget(TearOffableTabWidget):
 			_HELLO = 7
 			self._load_exploretab(page_type, data)
 
+		elif tab_name == 'Explore' and page_type == 'Movie':
+			_HELLO = 7.5
+			self._load_exploretab(page_type, data)
 # Project > Explore/Users/FileSizes
 		elif page_type=='Project':
 			if tab_name=='ProjectUsers':
@@ -567,9 +571,9 @@ class EntityTabWidget(TearOffableTabWidget):
 					self.current_sequence  = data[0]['seqname']
 					_HELLO = 22
 					self._load_folder('Shot', what, data,
-								   projectname = data[0]['projectname'],
-								   seqname = data[0]['seqname'],
-								   shotname = data[0]['code'])
+					                  projectname = data[0]['projectname'],
+					                  seqname = data[0]['seqname'],
+					                  shotname = data[0]['code'])
 			else:
 # Shot > Take
 				if tab_name == 'LinkedTakesTab':
@@ -579,6 +583,10 @@ class EntityTabWidget(TearOffableTabWidget):
 # Shot > misc
 					_HELLO = 24
 					visible_tab.load(data)
+
+		elif page_type == 'Version' and tab_name == 'Explore':
+			self._load_folder('Version', '', data)
+
 		else:
 			_HELLO = 25
 			visible_tab.load(data)
@@ -716,6 +724,11 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				if steps:
 					filters['conditions']['conditions'].append(
 					    ['step', 'is', [x['code'] for x in steps]])
+		elif data[0]['entity_type']=='Movie':
+			shot_ids = list(set([d['shot_id'] for d in data]))
+			filters = {'conditions': {
+			    'conditions': [['shot_id', 'is', shot_ids]],
+			    'operator': 'and'}}
 		else:
 			filters = {'conditions': {
 				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
@@ -945,6 +958,14 @@ class LinkedTasksTab(EntityTab):
 				records = Task.find(Task.asset_id.in_(asset_ids))
 			elif shot_ids:
 				records = Task.find(Task.shot_id.in_(shot_ids))
+
+		elif page_type=='Movie':
+			shot_ids = set([x['shot_id'] for x in data])
+			records = Task.find(Task.shot_id.in_(shot_ids))
+
+		elif page_type=='Version':
+			shot_ids = set([x['shot_id'] for x in data])
+			records = Task.find(Task.shot_id.in_(shot_ids))
 
 		if not records:
 			self.content.clear()
