@@ -102,14 +102,14 @@ def add_master_version_to_shot(entities, step,
 	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
 		_assert_add_master_version(ids, entities, step, versions)
 
-	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
-	more_than_one_version_for_shot = {}
-	for v in versions:
-		more_than_one_version_for_shot.setdefault(v['shot_id'], [])
-		more_than_one_version_for_shot[v['shot_id']].append(v)
-	for v in more_than_one_version_for_shot.values():
-		if len(v)>1:
-			print 'tsioasduifuigsdf' # breakpoint 2015-03-12
+##	# ho ho hum; make sure we only got ONE version per entity - if not, that should be fixed in Qshot gui
+##	more_than_one_version_for_shot = {}
+##	for v in versions:
+##		more_than_one_version_for_shot.setdefault(v['shot_id'], [])
+##		more_than_one_version_for_shot[v['shot_id']].append(v)
+##	for v in more_than_one_version_for_shot.values():
+##		if len(v)>1:
+##			print 'tsioasduifuigsdf' # breakpoint 2015-03-12
 
 	# figure out which version is the latest if step==date/step
 	if step in ('date','step'):#'status',

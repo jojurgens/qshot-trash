@@ -437,13 +437,7 @@ class Base(object):
 					for name in load_options:
 						query = query.options(function(name))
 
-
-##		if 'qshot-dev' in __file__:
-##			import qshot.sql.session
-##			#print 'query: %s sec - %i queries' % (round(time.time()-tm, 3), len(qshot.sql.session.QUERIES))
-##			#print '-'*100
-##			print '%i queries' % (len(qshot.sql.session.QUERIES))
-
+		#query.all = None
 		return query
 
 
@@ -518,7 +512,7 @@ class Base(object):
 
 	"""
 	@classmethod
-	def find_fields(cls, fields, filters, order_by=None): # NOT IN MUCH USE!
+	def find_fields(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!
 		"""Returns a list of dict with column names/values from records matching filters.
 
 		::
@@ -546,6 +540,8 @@ class Base(object):
 			query = query.order_by(*order_by)
 		else:
 			query = query.order_by(cls.code)
+		if return_query:
+			return query
 
 		if len(fields)==1:
 			result = [linked_entity[0] for linked_entity in query]

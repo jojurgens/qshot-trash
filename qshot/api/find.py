@@ -262,7 +262,7 @@ import qshot
 
 def _cleanup(func):
 	def wrapper(selfie, *args, **kw):
-		if selfie._expired:
+		if getattr(selfie, '_expired', False):
 			raise Exception('Expired')
 		res = func(selfie, *args, **kw)
 		selfie._records = None

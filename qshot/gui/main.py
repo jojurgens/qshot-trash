@@ -109,7 +109,7 @@ _DEFAULT_PROJECTS = {
 }
 
 
-extra_header_shit = False#os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
@@ -470,7 +470,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def hotkey_pressed(key):
 			# pass on to current page
-			self.current_page()._on_hotkey_pressed(key)
+			if hasattr(self.current_page(), '_on_hotkey_pressed'):
+				self.current_page()._on_hotkey_pressed(key)
 
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
@@ -1018,10 +1019,6 @@ class Config(DictMixin):
 
 		self.playback['audio_offset'] = 0
 
-##		'''temp hack: force update of gridDefaults, since they've just changed
-##		Todo: Merge new settings into saved settings'''
-##		#self.gridDefaults = self._defaults['gridDefaults']
-
 	def get_saved_settings(self):
 		self.__debug('')
 		tm = time.time()
@@ -1029,45 +1026,18 @@ class Config(DictMixin):
 
 		settings = {}
 		qsettings = QtCore.QSettings(*qshot.__id__)
-# why dosnt this work
-# restore_defaults
-##		if not qsettings.allKeys():
-##			try:
-##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
-##				settings['_settings_copied_from'] = qshot.__id_previous__
-##			except:
-##				print 'Failed to copy old settings'
+		qsettings.remove('solan_seqCol_hack')
+
 		for k in qsettings.allKeys():
-			if k=='mainwindow_instance': # ugly old bug, long gone
-				qsettings.remove('mainwindow_instance')
-			elif k in  ('views:solan2-Sequence/solan2/columnOrder', 'views:solan2-Sequence/solan2/columnsHidden',
-			            'views:solan2-Sequence/solan2/columnsVisible', 'views:solan2-Sequence/solan2/columnsWidth',
-			            'views:knutsen-Sequence/knutsen/columnOrder', 'views:knutsen-Sequence/knutsen/columnsHidden',
-			            'views:knutsen-Sequence/knutsen/columnsVisible', 'views:knutsen-Sequence/knutsen/columnsWidth'):
-				if 'solan_seqCol_hack' not in qsettings.allKeys():
-					qsettings.remove(k)
-##			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
-##				print 'POP',k
-##				qsettings.remove(k)
-			else:
-				settings[k] = qsettings.value(k)
+			settings[k] = qsettings.value(k)
 
+		# Gui crash in WingIde - bunch of code existed here for fixing; look in the
+		# git history 2014-10-05
 
-		# GODAMN gui crashes in WingIde, and NOT standalone.
-		# bunch of code existed here for fixing; look in the git history 2014-10-05
-##		if not settings:
-##			settings = self._copy_settings_from_previous(settings)
-
-		try:
-			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
-				settings.pop('initial_page', None)
-				settings['last_version_used'] = qshot.__version__
-				time.sleep(1)
-		except:
-			if settings.get('last_version_used') != qshot.__version__:
-				settings.pop('initial_page', None)
-				settings['last_version_used'] = qshot.__version__
-				time.sleep(1)
+		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
+			settings.pop('initial_page', None)
+			settings['last_version_used'] = qshot.__version__
+			time.sleep(1) # show the splashscrren longer, haha
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -1092,6 +1062,7 @@ class Config(DictMixin):
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
+# doesnt work?
 ##	def _copy_settings_from_previous(self, settings):
 ##		'''When launching a new version for the first time, copy over settings
 ##		from previously used one (if any). Do not copy grid settings, since
@@ -1108,8 +1079,7 @@ class Config(DictMixin):
 ##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 ##		return settings
 
-	# GODAMN gui crashes in WingIde, and NOT standalone.
-	# bunch of code existed here for fixing; look in the git history 2014-10-05
+	# Gui crash in WingIde - git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')
