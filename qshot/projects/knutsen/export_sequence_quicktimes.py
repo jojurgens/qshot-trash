@@ -1,6 +1,6 @@
 import time
 import qshot
-from qshot.api.all import find, check_unique_code, merge_one_to_one
+from qshot.api.all import find, check_unique_code, merge_one_to_one, merge_one_to_many2
 import qshot.api.find as api_find
 import qshot.api.db as api_db
 import qshot.sql.model as m
@@ -46,28 +46,87 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	updates_movie = []
 	updates_version = []
 	for code, (mov, ver) in movie_matched.items():
-		updates_movie.append({'id': mov['id'],
-	                          'version_id': ver['id']})
+		if mov['version_id'] != ver['id']:
+			updates_movie.append({'id': mov['id'],
+				                  'version_id': ver['id']})
 		updates_version.append({'id': ver['id'],
 	                            'movie_path': mov['path_base']})
 
-	api_db.batch_update('Movie', updates_movie, declarative=DECLARATIVE)
+	def activity(changes=None, result=None, **kwargs):
+		changes
+	api_db.batch_update('Movie', updates_movie,
+	                    declarative=DECLARATIVE, callback=activity)
+	api_db.batch_update('Version', updates_version,
+	                    declarative=DECLARATIVE, callback=activity)
 	#api_db.batch_update('Version', updates_version, declarative=False)
 
 
-if __name__=='__main__':
-	versions = find('Version', projectname='knutsen').execute2()
-	tm = time.time()
-	versions = find('Version', projectname='knutsen').execute2()
-	print 'Found %i versions in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
-	tm = time.time()
-	movies   = find('Movie', projectname='knutsen')
-	print 'Found %i movies in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
+##if __name__=='__main__':
+##	versions = find('Version', projectname='knutsen').execute2()
+##	tm = time.time()
+##	versions = find('Version', projectname='knutsen').execute2()
+##	print 'Found %i versions in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
+##	tm = time.time()
+##	movies   = find('Movie', projectname='knutsen')
+##	print 'Found %i movies in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
+##
+##
+##	sync_movies_versions('knutsen')
+##	merge_one_to_one('MOVIE', 'VERSION', 'version_id', versions.raw, movies.raw)
+##	movies
+import qshot.api.db as db
+from UserList import UserList
+class VersionList(UserList):
+	"""Just trying out"""
+	def __init__(self, data):
+		super(VersionList, self).__init__(data)
+		import datetime as dt
+		self._object_created = dt.datetime.now()
+		self.__DATA = self.data
 
 
-	#sync_movies_versions('knutsen')
-	merge_one_to_one('MOVIE', 'VERSION', 'version_id', versions.raw, movies.raw)
-	movies
+	def fetch_replies(self, connection=None):
+		notedict = dict((x['id'],x) for x in self.data)
+		connection = connection or db.ConnectionWrapper()
+		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
+			                         % ','.join(map(str,notedict.keys())))
+		for rep in replies:
+			note = notedict[rep['note_id']]
+			rep['note'] = note
+			note.setdefault('replies',[])
+			note['replies'].append(rep)
+		return self
+
+	def fetch_shots(self, connection=None):
+		link_type = 'Shot'
+		relation_column = link_type.lower()+'_id' # shot_id
+		this_side_versions = dict((x[relation_column],x) for x in self.data)
+		ids = map(str, [x[relation_column] for x in self.data])
+		connection = connection or db.ConnectionWrapper()
+
+		other_side = connection.execute('SELECT * FROM Shot WHERE id IN (%s)'\
+		                                % ','.join(map(str,ids)),
+		                             entity_type='Shot')
+		#other_side_shots = dict((x['id'],x) for x in other_side_shots)
+
+		#merge_one_to_one('MOVIE', 'SHOT', 'shot_id', shots.raw, movies.raw)
+		merge_one_to_many2(other_side, 'versions',
+		                   self.data, 'shot', 'shot_id')
+
+##		for other in other_side_shots:
+##			this = this_side_versions[other['id']]
+##			rel['note'] = note
+##			note.setdefault('replies',[])
+##			note['replies'].append(rep)
+		return self
+
+
+##versions_without_movies = find('Version',
+##                               projectname='knutsen',
+##                               shot_id = 17516,
+##                               movie_path='').execute2()
+##versions_without_movies = VersionList(versions_without_movies.raw)
+##versions_without_movies.fetch_shots()
 
 ##import os, sys, imp
 ##
