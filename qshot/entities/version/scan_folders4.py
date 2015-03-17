@@ -117,7 +117,8 @@ def extract_layer_name(versiondir):
 	# only used once or twice:
 	for x,y in (('Vol','volume'),('old','test'),('main_v011','main'),('final','main'),
 	            ('lightElement','custom_lightElement'),('amandaPass','fix_amandaPass'),
-	            ('tankPass','fix_tankPass'), ('v002-main','main')):
+	            ('tankPass','fix_tankPass'), ('v002-main','main'),
+	            ('fix_tie_and_west','fix_west_and_tie')):
 		if versiondir.endswith(x):
 			layer = y
 	for x,y in (('v001','main'),):
@@ -130,19 +131,19 @@ def extract_layer_name(versiondir):
 
 	return layer
 
-if __name__=='__main__':
-	versions = Version.find(Version.projectname=='knutsen',
-	                        Version.step=='render')
-	for v in versions:
-		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
-
-		if v.layer != layer:
-			print v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
-			v.layer = layer
-		if v.code != code:
-			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
-			v.code != code
-	Version.commit()
+##if __name__=='__main__':
+##	versions = Version.find(Version.projectname=='knutsen',
+##	                        Version.step=='render')
+##	for v in versions:
+##		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
+##
+##		if v.layer != layer:
+##			print v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
+##			v.layer = layer
+##		if v.code != code:
+##			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
+##			v.code != code
+##	Version.commit()
 
 
 def CODE2(projectname, step, shotname, path):
@@ -598,6 +599,8 @@ def set_master(versions, step, take=None, commit=False):
 	versions.reverse()
 	if 'q666' in versions[0].code:
 		return
+	if 'q098.0' in versions[0].code:
+		return
 
 	if step == 'render':
 		# todo, master per layer
@@ -610,7 +613,7 @@ def set_master(versions, step, take=None, commit=False):
 			v
 
 		real_versions = [v for v in main_versions
-		                 if v.status not in ('purge','purged','omt')]
+		                 if v.status not in ('purge','purged','omt','missing')]
 		if real_versions and not real_versions[0].master:
 			print 'Last not master',v
 			v
@@ -618,7 +621,7 @@ def set_master(versions, step, take=None, commit=False):
 
 
 		if main_versions \
-		   and all([v.status in ('purge','purged','omt') for v in main_versions]):
+		   and all([v.status in ('purge','purged','omt','missing') for v in main_versions]):
 			# all versions are purge/omit
 			if all([v.master in (False, None) for v in main_versions]):
 				# master NOT set on any existing versions; set it on last one
@@ -629,7 +632,7 @@ def set_master(versions, step, take=None, commit=False):
 			return
 		for v in main_versions:
 			if v.layer == 'main':
-				if v.status in ('purge','purged','omt'):
+				if v.status in ('purge','purged','omt','missing'):
 					if v.master is True:
 						print 'REMOVE      %s (status/master: %s/%s>False)' % (v, v.status,v.master)
 						v.master = False
@@ -676,102 +679,37 @@ q006.0_s002.0
 q002.5_s029.0 padding
 q046.0_x last version no bg
 q071.0_s005.0_render_main-amandaPass
-
 """
 
 
 ##if __name__=='__main__':
+##	purged_versions = Version.find(Version.projectname=='knutsen',
+##	                               Version.master==True,
+##	                               Version.status.in_(('purge','purged','omt','missing')),
+##	                               Version.step=='render')
+##	for v in purged_versions:
+##		v.master = False
 ##	allversions = Version.find(Version.projectname=='knutsen',
-##	                           Version.code.like('q059.0_s006.0%'),
-##	                           Version.step=='render')
+##	                           #Version.code.like('q058.0%'),
+##	                           Version.master==False,
+##	                           Version.step!='render')
 ##	versions = {}
 ##	for v in allversions:
 ##		versions.setdefault(v.shot_id, [])
 ##		versions[v.shot_id].append(v)
-##	for shot_id, versions in versions.items():
-##		set_master(versions, 'render', False)
+##	for shot_id, shotversions in versions.items():
+##		set_master(shotversions, 'render', False)
 ##	Version.commit()
-
-##	versions = {}
-##	for v in allversions:
-##		versions.setdefault(v.code, [])
-##		versions[v.code].append(v)
-##	dupes = [vers for k, vers in versions.items() if len(vers)>1]
-##	for v in allversions:
-##		versions.setdefault(v.shot_id, [])
-##		versions[v.shot_id].append(v)
-"""
-[Version(code='q001.0_s001.0_render_main-v007', id=22044), Version(code='q001.0_s001.0_render_main-v007', id=21620)]
-[Version(code='q005.0_s028.0_render_main-v005', id=27720), Version(code='q005.0_s028.0_render_main-v005', id=26601)]
-[Version(code='q009.0_s002.0_render_fx_rain-v011', id=28221), Version(code='q009.0_s002.0_render_fx_rain-v011', id=28222)]
-[Version(code='q011.0_s007.0_render_main-v001_beauty', id=26252), Version(code='q011.0_s007.0_render_main-v001_beauty', id=24760)]
-[Version(code='q011.0_s008.0_render_main-v002', id=26253), Version(code='q011.0_s008.0_render_main-v002', id=26088)]
-[Version(code='q011.0_s009.0_render_main-v001_beauty', id=26254), Version(code='q011.0_s009.0_render_main-v001_beauty', id=24768)]
-[Version(code='q011.0_s010.0_render_main-v001_beauty', id=26255), Version(code='q011.0_s010.0_render_main-v001_beauty', id=24772)]
-[Version(code='q011.0_s011.0_render_main-v001_beauty', id=26256), Version(code='q011.0_s011.0_render_main-v001_beauty', id=24776)]
-[Version(code='q011.0_s012.0_render_main-v001_beauty', id=26257), Version(code='q011.0_s012.0_render_main-v001_beauty', id=24780)]
-[Version(code='q011.0_s013.0_render_main-v001_beauty', id=26258), Version(code='q011.0_s013.0_render_main-v001_beauty', id=24783)]
-[Version(code='q011.0_s014.0_render_main-v001_beauty', id=26259), Version(code='q011.0_s014.0_render_main-v001_beauty', id=24786)]
-[Version(code='q011.0_s015.0_render_main-v001_beauty', id=26260), Version(code='q011.0_s015.0_render_main-v001_beauty', id=24789)]
-[Version(code='q011.0_s016.0_render_main-v003', id=26261), Version(code='q011.0_s016.0_render_main-v003', id=26089)]
-[Version(code='q011.0_s017.0_render_main-v001_beauty', id=26262), Version(code='q011.0_s017.0_render_main-v001_beauty', id=24795)]
-[Version(code='q011.0_s018.0_render_main-v001_beauty', id=26263), Version(code='q011.0_s018.0_render_main-v001_beauty', id=24798)]
-[Version(code='q011.0_s019.0_render_main-v003', id=26264), Version(code='q011.0_s019.0_render_main-v003', id=26090)]
-[Version(code='q011.0_s020.0_render_main-v003', id=26265), Version(code='q011.0_s020.0_render_main-v003', id=26091)]
-[Version(code='q011.0_s021.0_render_main-v003', id=26266), Version(code='q011.0_s021.0_render_main-v003', id=26092)]
-[Version(code='q011.0_s022.0_render_main-v003', id=26267), Version(code='q011.0_s022.0_render_main-v003', id=26093)]
-[Version(code='q011.0_s023.0_render_main-v001_beauty', id=26268), Version(code='q011.0_s023.0_render_main-v001_beauty', id=24813)]
-[Version(code='q011.0_s024.0_render_main-v003', id=26269), Version(code='q011.0_s024.0_render_main-v003', id=26094)]
-[Version(code='q011.0_s025.0_render_main-v003', id=26270), Version(code='q011.0_s025.0_render_main-v003', id=26099)]
-[Version(code='q011.0_s026.0_render_main-v001_beauty', id=26271), Version(code='q011.0_s026.0_render_main-v001_beauty', id=24822)]
-[Version(code='q011.0_s027.0_render_main-v003', id=26272), Version(code='q011.0_s027.0_render_main-v003', id=26096), Version(code='q011.0_s027.0_render_main-v003', id=26097)]
-[Version(code='q011.0_s028.0_render_main-v001_beauty', id=26273), Version(code='q011.0_s028.0_render_main-v001_beauty', id=24828)]
-[Version(code='q011.0_s029.0_render_main-v001_beauty', id=26274), Version(code='q011.0_s029.0_render_main-v001_beauty', id=24831)]
-
-
-MASTER      Version(code='q059.0_s001.0_render_main-v002', id=26797) (status/master: purge/False>True)
-REMOVE      Version(code='q009.0_s001.0_render_main-v009', id=26419) (status/master: omt/True>False)
-MASTER      Version(code='q009.0_s001.0_render_main-v008', id=25936) (status/master: None/False>True)
-REMOVE      Version(code='q009.0_s004.0_render_main-v009', id=25616) (status/master: omt/True>False)
-MASTER      Version(code='q009.0_s004.0_render_main-v008', id=25944) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s001.0_render_main-v013', id=27491) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s002.0_render_main-v004', id=27353) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s003.0_render_main-v004', id=27379) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s004.0_render_main-v004', id=27380) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s005.0_render_main-v004', id=27345) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s006.0_render_main-v004', id=27387) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s007.0_render_main-v004', id=27364) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s008.0_render_main-v004', id=27388) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s009.0_render_main-v004', id=27402) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s010.0_render_main-v004', id=27394) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s011.0_render_main-v004', id=27418) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s012.0_render_main-v004', id=27403) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s013.0_render_main-v004', id=27419) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s014.0_render_main-v004', id=27365) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s015.0_render_main-v004', id=27420) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s016.0_render_main-v004', id=27470) (status/master: None/False>True)
-MASTER      Version(code='q046.0_s017.0_render_main-v004', id=27594) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s002.0_render_main-v002', id=26535) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s003.0_render_main-v002', id=26536) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s004.0_render_main-v002', id=26553) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s005.0_render_main-v002', id=26537) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s006.0_render_main-v002', id=26560) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s008.0_render_main-v003', id=26819) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s009.0_render_main-v003', id=26832) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s010.0_render_main-v003', id=26828) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s011.0_render_main-v003', id=26875) (status/master: None/False>True)
-MASTER      Version(code='q008.7_s011.0_render_main-v003', id=27722) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s008.5_render_main-v003', id=26825) (status/master: None/False>True)
-MASTER      Version(code='q071.0_s014.0_render_main-v003', id=26821) (status/master: None/False>True)
-MASTER      Version(code='q017.0_s015.0_render_main-v010', id=27741) (status/master: None/False>True)
-not master:     Version(code='q017.0_s015.0_render_main-v008', id=27153) (status/master: None/True>False)
-MASTER      Version(code='q047.0_s002.0_render_main-v003', id=25730) (status/master: None/False>True)
-MASTER      Version(code='q047.0_s003.0_render_main-v003', id=25744) (status/master: None/False>True)
-MASTER      Version(code='q047.0_s010.0_render_main-v003', id=25864) (status/master: None/False>True)
-MASTER      Version(code='q059.0_s006.0_render_main-v002', id=25568) (status/master: purge/False>True)
-
-
-"""
+##
+####	versions = {}
+####	for v in allversions:
+####		versions.setdefault(v.code, [])
+####		versions[v.code].append(v)
+####	dupes = [vers for k, vers in versions.items() if len(vers)>1]
+####	for v in allversions:
+####		versions.setdefault(v.shot_id, [])
+####		versions[v.shot_id].append(v)
+####	versions
 
 
 

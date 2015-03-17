@@ -21,14 +21,18 @@ NO_VALUE = qshot.NO_VALUE
 COUNT_CALLS = 0
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
-	                 joinedload=None,
-	                 step='',
-	                 LOAD_ID=None,
-	                 limit=CONFIG.TASK_TOTAL,
-	                 caller=''):
+	                 joinedload = None,
+	                 step = '',
+	                 LOAD_ID = None,
+	                 limit = CONFIG.TASK_TOTAL,
+	                 caller = '',
+	                 reader_call_balooba  =  ''):
 		global COUNT_CALLS
 		COUNT_CALLS += 1
-		print "\n%s  GET_FUCKSHIT" % COUNT_CALLS
+		if reader_call_balooba:
+			reader_call_balooba = ' - '+reader_call_balooba
+		print "\n%s  READ%s" % (COUNT_CALLS,reader_call_balooba)
+
 		caller += 'reader.GET_FUCKSHIT > '
 
 		if filters == -1: # no_value break

@@ -513,6 +513,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
+
 		elif data._columnConfig.columnGroup == 'Editorial':
 			if 'Shot>editorial' not in self._CACHED_COLORS:
 				color = Color2((72,63,77))
@@ -524,6 +525,23 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
+
+		elif data._columnConfig.columnGroup == 'Version'\
+		     or data._columnConfig.code=='version_latest'\
+		     and qsconfig.VERSIONS_IN_SHOTLIST:
+			if 'Shot>Version' not in self._CACHED_COLORS:
+				color = Color2((48,64,63))
+				color = Color2((56,64,63))
+				color = Color2((54,62,67))
+				self._CACHED_COLORS.update({
+				    'Shot>editorial': True,
+					'rowLight':        color,
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
+
 		elif data._columnConfig.datatype == 'task':
 			if 'task' not in self._CACHED_COLORS:
 				import qshot.configg.gui
@@ -536,6 +554,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				self._CACHED_COLORS.update({
 					'rowLight':        color,
 					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowDark':         color.hsvChange(0, 0, -5),
+					'rowHover':        color.hsvChange(0, 15, -10)
 ##			        'rowSelected':     color.hsvChange(0, 15, 0),
 ##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
 ##			        'rowHover':        color.hsvChange(0, 15, -10),

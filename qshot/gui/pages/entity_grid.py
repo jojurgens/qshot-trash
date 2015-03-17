@@ -10,7 +10,7 @@ import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 
 _LOGNAME = get_logname(__file__)
-LOAD_LOGGING = True
+LOAD_LOGGING = False
 
 def listlength(data):
 	if isinstance(data, list):
@@ -209,7 +209,8 @@ class Grid(object):
 			            % (listlength(entity_list2), self.page_type.lower()), tm)
 
 
-	def _load_progressively(self, entity_type, filters, emit_selection_changed=False, caller=''):
+	def _load_progressively(self, entity_type, filters, emit_selection_changed=False,
+	                        caller=''):
 		self.__debug("LOAD PROGRESSIVE")
 ##		print '\n','*'*80
 ##		print '_load_progressively', entity_type
@@ -224,12 +225,15 @@ class Grid(object):
 		time_build = 0
 		shot = 1
 		caller += 'Grid._load_progressively > '
-
-		#-----------------------------------------------------------------------
-		# GET SHOTS
+		try:
+			reader_call_balooba = 'loadprog %s %s' % (entity_type,
+			                                  ','.join([x['code'] for x in filters['sequences']]))
+		except:
+			reader_call_balooba = 'loadprog %s ' % entity_type
 		entity_list = self.GET_FUCKSHIT(filters,
 		                                joinedload=qshot.NO_VALUE_WHY,
-		                                caller=caller)
+		                                caller=caller,
+										reader_call_balooba=reader_call_balooba)
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
 			    '202: fetched %i {0}s'.format(entity_type.lower())
@@ -296,6 +300,7 @@ class Grid(object):
 				tm = time.time()
 
 			#if not INSTALOAD_TASKS:
+
 			if not instaLoadTasks():
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
@@ -374,7 +379,8 @@ class Grid(object):
 ##		return time_load
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, caller=''):
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL,
+	                 caller='', reader_call_balooba=''):
 		"""margle!-banana-2003-@(!"""
 		import qshot.reader2
 
@@ -395,7 +401,8 @@ class Grid(object):
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
 		                                  LOAD_ID = self.LOAD_ID,
 		                                  limit = limit,
-		                                  caller=caller)
+		                                  caller=caller,
+		                                reader_call_balooba=reader_call_balooba)
 
 
 	"""Dont make new load_id when just reloading""" # ???
@@ -881,6 +888,18 @@ class Grid(object):
 						cell.inject(record[c], self.model(), False)
 						entity[c] = record[c]
 
+	def _inject_versiondata(self, row, version):
+		#import qshot.scratch
+		#reload(qshot.scratch)
+		#qshot.scratch._inject_versiondata(self, row, version)
+		try:
+			if version:
+				for k, cell in row.items():
+					if k.startswith('Version>'):
+						k = k.split('>')[1]
+						cell.inject(version[k])
+		except:
+			pass
 
 	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
@@ -915,7 +934,10 @@ class Grid(object):
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
 				# grouping trouble #4934
-				cell.inject(data.get(e['id'], []))
+				version = data.get(e['id'], [])
+				cell.inject(version)
+				if CONFIG.VERSIONS_IN_SHOTLIST:
+					self._inject_versiondata(row, version)
 			elif e['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(e['id'], []))

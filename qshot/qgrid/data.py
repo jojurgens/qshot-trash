@@ -168,7 +168,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			return getattr(self, key)
 
 
-
 	def set_data(self):
 		tm = time.time()
 
@@ -198,7 +197,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 	setGridDatax = set_data
 
 
-	def inject(self, value, model, highlight=False):
+	def inject(self, value, model=None, highlight=False):
 		#self.__debug('')
 		self.value = value
 		try:
