@@ -21,6 +21,7 @@ from qshot.gui.pages.entity_page import EntityPage
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
+BETA = qshot.__version__.startswith('2.4')
 
 
 class PlaybackMixin(object):
@@ -604,8 +605,8 @@ def do_rv(entity_type, entities, step, playback_settings, error_callback): # ste
 		# Rv playback needs more, so feth all version data now
 		import qshot.reader_new as read
 		tm = time.time()
-		read.add_master_version_to_shot(entities, step,
-			                            inject=True, all_columns=True)
+		read.add_master_version_to_shot(entities, step, inject=True)
+##			                            inject=True, all_columns=True)
 		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)

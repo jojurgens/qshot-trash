@@ -7,6 +7,7 @@ BETA = qshot.__version__.startswith('2.4')
 import qshot.scratch
 import qshot.config as CONFIG
 if BETA:
+	import qshot.api.find as api_find
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
@@ -163,7 +164,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
-	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
+	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	if self is not None:
 		if OPTIONS or PAGE_TYPE:
 			raise qshot.ArgumentError('Cannot pass both self and page_type/options')
@@ -172,7 +173,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 
 	if PAGE_TYPE == 'Sequence':
 		if not BETA:
-		import qshot.reader2
+			import qshot.reader2
 		if STEP_when_called_from_another_script:
 			STEP = STEP_when_called_from_another_script
 		else:
@@ -180,9 +181,13 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			STEP = 'date'#self.step
 
 		if BETA:
+			entities = api_find.fancyfind('Shot', sequence_id=[e['id'] for e in entities])
+			entities._SHITFUCK_ITER_HACK = True
+			entities.execute(True, 'get_playlist_from_shotlist')
+			entities.fetch_master_versions(STEP)
 		else:
-		entities = qshot.reader2.get_shots_in_sequences(
-		                                     entities, versions=True, step=STEP)
+			entities = qshot.reader2.get_shots_in_sequences(
+			                                     entities, versions=True, step=STEP)
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
