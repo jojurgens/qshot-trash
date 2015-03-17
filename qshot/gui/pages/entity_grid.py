@@ -9,7 +9,7 @@ import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 
 _LOGNAME = get_logname(__file__)
-LOAD_LOGGING = True
+LOAD_LOGGING = False
 
 
 class Grid(object):
@@ -304,10 +304,11 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']:
 				reload(read)#
 
-			print '      load', time_load
-			print '     build', time_build
-			print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
-			print entity_type+' TOTAL', time.time()-TM
+			if LOAD_LOGGING:
+				print '      load', time_load
+				print '     build', time_build
+				print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+				print entity_type+' TOTAL', time.time()-TM
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
