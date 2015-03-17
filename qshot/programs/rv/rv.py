@@ -652,7 +652,7 @@ class PlayList(sdict):
 		self.__debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
-		if audio_string:
+		if audio_string not in ('',None,-1,qshot.NO_VALUE):
 			raise DeprecationWarning('audio_string')
 		self.set_shot_audio(shot)
 
@@ -937,7 +937,7 @@ class PlayList(sdict):
 
 
 	def use_session(self):
-		if getattr(self, 'RVIO_HACK_2014'):
+		if getattr(self, 'RVIO_HACK_2014', None):
 			return False
 		if self.rv_options['rvpush'] == 'merge':
 			return False

@@ -8,9 +8,10 @@ class Huds(object):
 		self.version = cut['_version']
 		self.projectname = self.entity['projectname']
 		self.step = self.version['step']
-
 		self.task = {}
-		if 'tasks' in self.entity:
+
+		if 'qshot.sql.model.Take' not in str(type(self.entity))\
+		  and 'tasks' in self.entity:
 			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
 			self.task = self.task[0] if self.task else {}
 
@@ -52,6 +53,11 @@ class Huds(object):
 		d = self.hud_bottom_left = odict()
 		#d['Name']    = '%s (%s/%s)' % (self.cut['code'], self.step, self.task['status'])
 		d['pos'] = '-0.91,-0.49'
+		if self.step in ('layout','block','anim'):
+			d['pos'] = '-0.91,-0.46' # compensate for text in maya hud
+		elif self.step in ('shoot',):#'denoise','cleanup'):
+			d['pos'] = '-0.85,-0.49'
+
 		d['Name']    = self.cut['code']
 		if self.task.get('status'):
 			d['Step']  = '%s (%s)' % (self.step, self.task['status'])
@@ -65,12 +71,33 @@ class Huds(object):
 
 
 	def get_bottom_right(self):
-		if self.projectname == 'solan2':
+		d = self.hud_bottom_right = odict()
+
+		if self.entity['entity_type']=='Version':
+			e = self.entity
+			if self.step=='shoot' :
+				d['pos'] = '0.74,-0.49'
+			elif self.projectname=='solan2':
+				d['pos'] = '0.76,-0.49'
+			else:
+				d['pos'] = '0.71,-0.49'
+
+			d['Layer'] = e['layer']
+			if e['status']:
+				d['Status'] = e['status']
+			#d['Range/Length'] = '%s %s %s' % (e['source_in'],e['source_out'],e['length'])
+			d['Range'] = '%s-%s' % (e['source_in'],e['source_out'])
+			d['Length'] = e['length']
+			d['Master'] = e['master']
+			return self.compile('hud_bottom_right', d)
+
+		elif self.projectname == 'solan2':
 			return self.get_bottom_right_stopmotion()
 
 		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
-		d = self.hud_bottom_right = odict()
 		d['pos'] = '0.73,-0.49'
+		if self.step in ('layout','block','anim'):
+			d['pos'] = '0.73,-0.44' # compensate for text in maya hud
 
 		# todo: lame to show animator if we're looking at layout
 ##		anim_label = 'Anim'
