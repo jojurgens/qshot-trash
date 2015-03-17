@@ -696,8 +696,12 @@ class Controller(QtCore.QObject):
 
 	def getSavedSettings(self):
 		tm = time.time()
-		qsettings = self._qsettings()
-		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+
+		if self._name=='TaskNotes/bolla': # incompatibility between 2.3 and 2.4
+			settings = {}
+		else:
+			qsettings = self._qsettings()
+			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
@@ -747,8 +751,8 @@ class Controller(QtCore.QObject):
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
 				if all([isinstance(x, (int,long)) for x in slected]):
-				       slected = map(int, slected)
-				       qsettings.setValue('selected',       slected)
+					slected = map(int, slected)
+					qsettings.setValue('selected', slected)
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
