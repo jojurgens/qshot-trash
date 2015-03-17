@@ -623,7 +623,7 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 	import qshot.programs.rv.session as rvsession
 	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-	commands = []
+	commands, exists = [],[]
 
 	import qshot.projectpaths.projectpaths as prp
 	prpaths = prp.ProjectPaths('knutsen')
@@ -642,11 +642,11 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 			                  shotname=e['code'], step=version['step'])
 		outpath = outpath.parent / version['code'] + '.mov'
 		if outpath.exists():
-			outpath
+			exists.append(outpath)
 			continue
 		cmd = session.get_command(outpath, max_width=1280, max_height=720)
 		commands.append(cmd)
-		print '%i of %i: ' % (i+1, len(entities), cmd)
+		print '%i of %i: %s' % (i+1, len(entities), cmd)
 
 	if commands:
 		import qshot.programs.rv.session as sessionfile
