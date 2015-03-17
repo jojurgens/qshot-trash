@@ -150,7 +150,7 @@ class PlaybackMixin(object):
 
 		rrvv = do_rv(self.page_type, entities, getattr(self, 'step'),
 	                 playback_settings=self.config_global['playback'],
-	                 error_callback=self.show_error)
+	                 error_callback=self.show_error) # step arg is 2.4
 		rrvv.play()
 
 
@@ -557,7 +557,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
 	options, playlist = None, None
 	self = 1
-	if entity_type=='Take':
+	if BETA and entity_type=='Take':
 		raise NotImplementedError('Take')
 	if entity_type=='Task':
 		options = playback_settings.copy()
@@ -594,15 +594,15 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	return options, playlist
 
 
-def do_rv(entity_type, entities, step, playback_settings, error_callback):
+def do_rv(entity_type, entities, step, playback_settings, error_callback): # step arg is 2.4
 	import qshot.programs.rv.rv as rv
-	import qshot.reader_new as read
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
 
-	if entity_type=='Shot':# We only load the most important fields for display in shot grid.
-	# Rv playback needs more, so feth all version data now
+	if BETA and entity_type=='Shot':# We only load the most important fields for display in shot grid.
+		# Rv playback needs more, so feth all version data now
+		import qshot.reader_new as read
 		tm = time.time()
 		read.add_master_version_to_shot(entities, step,
 			                            inject=True, all_columns=True)
@@ -625,9 +625,45 @@ def do_rv(entity_type, entities, step, playback_settings, error_callback):
 	return rrvv
 
 def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
+	import datetime as dt
+	import qshot.apps.export_movie.output_paths as outpaths
+
 	shits = []
-	for e in entities:
-		playlist = do_rv(entity_type, e, playback_settings, error_callback)
-		shits.append((e, playlist))
-		session = playlist.save_session()
-		submit_rvio_qube(e, playlist)
+	import qshot.programs.rv.session as rvsession
+	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+	commands, exists = [],[]
+
+	import qshot.projectpaths.projectpaths as prp
+	prpaths = prp.ProjectPaths('knutsen')
+	for i, e in enumerate(entities):
+		if not e['version_latest']:
+			continue
+		version = e['version_latest']
+		session = do_rv(entity_type, e, playback_settings, error_callback)
+		session.playlist.rv_options.update({
+		    'max_width': 1280,
+		    'max_height': 720})
+		session.playlist.RVIO_HACK_2014 = True
+
+		import qshot.projectpaths.projectpaths as prp
+		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
+			                  shotname=e['code'], step=version['step'])
+		outpath = outpath.parent / version['code'] + '.mov'
+		if outpath.exists():
+			exists.append(outpath)
+			continue
+		cmd = session.get_command(outpath, max_width=1280, max_height=720)
+		commands.append(cmd)
+		print '%i of %i: %s' % (i+1, len(entities), cmd)
+
+	if commands:
+		import qshot.programs.rv.session as sessionfile
+		sessionfilepath = sessionfile._session_path()
+		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
+		sessionfilepath = sessionfilepath.append_date()
+		for i, cmd in enumerate(commands):
+			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
+			sessionfilepath
+
+

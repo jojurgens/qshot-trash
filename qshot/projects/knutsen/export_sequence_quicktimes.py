@@ -221,7 +221,9 @@ class VersionList(UserList):
 ##	logfile.write('\n'.join(LOG))
 ##	return jobs
 ##
-##def submit_rvio_to_qube(cmd, seqname, projectname, step):
+
+
+
 def submit_rvio_to_qube(cmd):
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
@@ -321,6 +323,8 @@ if __name__=='__main__':
 	COMMANDS = [c.strip() for c in COMMANDS.split('\n') if c]
 	for c in COMMANDS:
 		submit_rvio_to_qube(c)
+
+
 ##if __name__=='__main__':
 ##	do_it('knutsen')
 ##	sys.exit(0)

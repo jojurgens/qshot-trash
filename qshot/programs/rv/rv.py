@@ -2,9 +2,11 @@ import sys, os
 from random import randint
 
 import qshot
+BETA = qshot.__version__.startswith('2.4')
+
 import qshot.scratch
 import qshot.config as CONFIG
-import qshot.api.find as api_find
+if BETA:
 import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
@@ -169,19 +171,18 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 		PAGE_TYPE = self.page_type
 
 	if PAGE_TYPE == 'Sequence':
-		#import qshot.reader2
+		if not BETA:
+		import qshot.reader2
 		if STEP_when_called_from_another_script:
 			STEP = STEP_when_called_from_another_script
 		else:
 			print 'force date as playback step with sequence'
 			STEP = 'date'#self.step
 
-		entities = api_find.fancyfind('Shot', sequence_id=[e['id'] for e in entities])
-		entities._SHITFUCK_ITER_HACK = True
-		entities.execute(True, 'get_playlist_from_shotlist')
-		entities.fetch_master_versions(STEP)
-		#qshot.reader2.get_shots_in_sequences(
-		#                                    entities, versions=True, step=STEP)
+		if BETA:
+		else:
+		entities = qshot.reader2.get_shots_in_sequences(
+		                                     entities, versions=True, step=STEP)
 	# --------------------------------------------------------------------------
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
@@ -274,32 +275,19 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				if version['step'] == 'shoot':
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
-					resolve_version_paths(version, 'proxy') # 2.4
+					if BETA:
+						resolve_version_paths(version, 'proxy') # 2.4
 					takepath = Path(version['path_proxy']).parent.parent
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
-				else:#if OPTIONS['format']=='fullres':
-					"""2.3 was:
-					elif OPTIONS['format']=='fullres':
-						source = version['path_fullres']
-					else:
-						source = version['path_proxy']
-					"""
-
+				elif BETA:
 					resolve_version_paths(version, OPTIONS['format']) # 2.4
 					source = version['source_path']
-##					if 'path_proxy' not in version:
-####						# resolve paths and add to each version entry
-####						import qshot.entities.version.model as versionmodel
-####						version['path_fullres'] = versionmodel.pathXX(version, True)
-##						source = version['path_fullres']
-##				else:
-##					if 'path_proxy' not in version:
-##						# resolve paths and add to each version entry
-##						import qshot.entities.version.model as versionmodel
-##						version['path_proxy'] = versionmodel.pathXX(version)
-##					source = version['path_proxy']
+				elif OPTIONS['format']=='fullres':
+					source = version['path_fullres']
+				else:
+					source = version['path_proxy']
 # 2014-10-13 - haha, this was all wrong, which is probably a good thing
 ##				# audio data *may* be stored on Version. Use that if so, otherwise,
 ##				# use audio on Shot (if available)
@@ -325,11 +313,14 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
-					listlength = len(entities) if isinstance(entities, list) \
-					    else entities.length()
+					if BETA:
+						listlength = len(entities) if isinstance(entities, list) \
+						    else entities.length()
+					else:
+						listlength = len(entities)
 					cut_in, cut_out, audio_offset = \
 					    scratch.handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-					                    single_cut=listlength==1)
+					                    single_cut = listlength==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
@@ -347,14 +338,15 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				})
 
 		elif PAGE_TYPE == 'Version':
-			resolve_version_paths(e, OPTIONS['format'])# 2.4
+			if BETA:
+				resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e,
 				'code':    e['shot']['code'],
 				'cut_in':  e['source_in'],
 				'cut_out': e['source_out'],
-				'source':  e['source_path'],# 2.4
+				'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
 				'audio':   e['audio'],
 				'audio_offset_frames': e['audio_offset'],
 				'hello-2sd2': '23-dmk'
@@ -368,20 +360,21 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	return OPTIONS, playback_shots
 
 # 2.4
-def resolve_version_paths(version, playback_format='proxy'):
-	if playback_format=='fullres':
-		if 'path_fullres' not in version:
-			# resolve paths and add to each version entry
-			import qshot.entities.version.model as versionmodel
-			version['path_fullres'] = versionmodel.pathXX(version, True)
-		version['source_path'] = version['path_fullres']
-	elif playback_format=='proxy':
-		if 'path_proxy' not in version:
-			# resolve paths and add to each version entry
-			import qshot.entities.version.model as versionmodel
-			version['path_proxy'] = versionmodel.pathXX(version, False)
-		version['source_path'] = version['path_proxy']
-	return version
+if BETA:
+	def resolve_version_paths(version, playback_format='proxy'):
+		if playback_format=='fullres':
+			if 'path_fullres' not in version:
+				# resolve paths and add to each version entry
+				import qshot.entities.version.model as versionmodel
+				version['path_fullres'] = versionmodel.pathXX(version, True)
+			version['source_path'] = version['path_fullres']
+		elif playback_format=='proxy':
+			if 'path_proxy' not in version:
+				# resolve paths and add to each version entry
+				import qshot.entities.version.model as versionmodel
+				version['path_proxy'] = versionmodel.pathXX(version, False)
+			version['source_path'] = version['path_proxy']
+		return version
 # /2.4
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
@@ -601,45 +594,28 @@ class PlayList(sdict):
 			if step == 'shoot':
 				INPUT[i]= self._take_hack(entry)
 
+		for shot in INPUT:
+			# 2015-03-16: Only pass audio as part of input
+			if self.args.get('audio') not in (None,'', False, -666):
+				raise qshot.ArgumentError('audio')
+
 		if self.use_session():
 			import qshot.programs.rv.session as session
-##			sessionfile = session.session
 			self.cuts = []
 			for shot in INPUT:
-				audio = {}
-				self.set_shot_audio(shot)
-# PROJECT OVERRIDE
-# this is done in MovieDrop gui now, so wont work with standalone exporter
-##				# RV SOLAN HACK
-##				try:
-##					if shot['_entity']['entity_type']=='Shot' \
-##					   and shot['_entity']['projectname']=='solan2'\
-##					   and shot['_version']['take_id']:
-##						shot['cut_in'] = shot['_version']['source_in']
-##						shot['cut_out'] = shot['_version']['source_out']
-##				except:
-##					print 'solan franenum hack failed'
-
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
-
 			sessionfile = session.session(self.cuts, options=self.rv_options)
 			return sessionfile
 		else:
 			self.shot_strings = []
 			for shot in INPUT:
-				if self.args['audio'] not in (None,'', False, -666): # blahrrggghh
-					audio_string = self.set_shot_audio(shot)
-				else:
-					audio_string = ''
-				shot_string = self.get_shotstring(shot, audio_string, head, tail, unc, rvpush=rvpush)
+				shot_string = self.get_shotstring(shot, '', head, tail, unc, rvpush=rvpush)
 				self.shot_strings.append(shot_string)
-
-##			prinxt '\n'.join(shot_strings)
-			result = '  '.join(self.shot_strings)
+			result = u'  '.join(self.shot_strings)
 
 			self.__debug("get_input > '%s'" % result)
-			return unicode(result)
+			return result
 
 	def _take_hack(self, entry):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
@@ -671,6 +647,10 @@ class PlayList(sdict):
 		self.__debug('')
 		if not isinstance(shot, dict):
 			raise TypeError('Shot definition must be dict')
+		if audio_string not in ('',None,-1,qshot.NO_VALUE):
+			raise DeprecationWarning('audio_string')
+		self.set_shot_audio(shot)
+
 
 ##		if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
 ##			return '"%s"' % shot['source']
@@ -714,7 +694,7 @@ class PlayList(sdict):
 		if imseq.strip().startswith('solid,') or imseq=='solid':
 			return self.movieproc(imseq, shot)
 
-		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, audio_string )
+		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, shot['audio_string'])
 
 		if self.args['gaps']: # DECREPATING!?
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
@@ -722,7 +702,7 @@ class PlayList(sdict):
 			                             'audio=sine,freq=500,amp=0.1,'
 			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
 
-		self.__debug("get_shotstring > '%s'" % shot['_command_string'])
+		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
 
 ##		if not imseq:
@@ -851,9 +831,8 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
-		# todo: Why is this called when using sessions?
-		# PROJECT OVERRIDE hack, probly not needed
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
+			# breakpoint 2015-03-16
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 
 		# solan audio hack
@@ -867,11 +846,11 @@ class PlayList(sdict):
 		except:
 			pass
 
-		if not Path(cut['audio']).exists():
-			cut['audio_string'] = ''
-			# sessions DONT use audio_string, so also cear audio entry here
-			cut['audio'] = ''
-			return ''
+##		if not Path(cut['audio']).exists():
+##			cut['audio_string'] = ''
+##			# sessions DONT use audio_string, so also cear audio entry here
+##			cut['audio'] = ''
+##			return ''
 
 		if cut.get('audio'):
 			if cut.get('audio_offset_frames'):
@@ -953,6 +932,8 @@ class PlayList(sdict):
 
 
 	def use_session(self):
+		if getattr(self, 'RVIO_HACK_2014', None):
+			return False
 		if self.rv_options['rvpush'] == 'merge':
 			return False
 		return self.rv_options.get('session_beta')
@@ -1100,6 +1081,7 @@ class Rv(object):
 
 
 	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
+		"""Build an RVIO command."""
 		rv_options = self.rv_options.copy()
 		rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,

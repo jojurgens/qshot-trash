@@ -1,7 +1,10 @@
+import qshot
+BETA = qshot.__version__.startswith('2.4')
+OVERLAY = True
 import qshot.config as CONFIG
 from qshot import Path
 from random import randint
-import qshot.programs.rv.overlay_hud as overlay_hud
+import qshot.programs.rv.overlay as overlay_hud
 
 HEADER = 'GTOa (4)'
 MATTE = """
@@ -15,6 +18,10 @@ rv : RVSession (4)
         float heightVisible = -1
         float[2] centerPoint = [ [ 0 0 ] ]
     }}
+
+    tiss:
+    {{
+       string kuk = "allala"
 }}
 """
 
@@ -66,12 +73,16 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
     media
     {{
         string movie = [ "{source}" "{audio}" ]
-    }}
+    }}"""
+if OVERLAY:
+	CUT_TEMPLATE += """
 
     {metadata}
     {hud_bottom_left}
-    {hud_bottom_right}
+    {hud_bottom_right}"""
 
+
+CUT_TEMPLATE += """
     {cut_in_out}
     group
     {{
@@ -146,14 +157,13 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			session_cuts.append(CUT_TEMPLATE__MOVIE.format(i=i, **cut))
 		else:
 			cut_text = _do_cut(cut, options, i)
-			if cut_text:
-				session_cuts.append(cut_text)
 
-	if not path:
-		path = _session_path()
+		if cut_text:
+			session_cuts.append(cut_text)
+
+	path = path or _session_path()
 
 	sessionfile = Path(path)
-	sessionfile = Path(r'S:\pipeline\qube\raev.rv')
 	#print sessionfile.str.replace('/','\\')
 	header = HEADER
 	if not CROP_SHIT:
@@ -168,6 +178,8 @@ def session(cutlist, write=True, path='', options=None, matte=None):
 			pass
 
 	text = ('%s%s' % (header, '\n'.join(session_cuts)))
+	#if CONFIG.IS_DEV:
+	#	print text
 	sessionfile.write(text)
 
 	return sessionfile
@@ -182,6 +194,26 @@ def _session_path():
 	filename = str(uuid.uuid1()) + '.rv'
 	path = '%s/%s' % (tempdirpath, filename)
 	return path
+
+"""
+def _session_path(parentdir_name='', filename=''):
+	import os, uuid, datetime
+	if not filename:
+		now = datetime.datetime.now()
+	if not parentdir_name:
+		parentdir_name = now.strftime('%H')
+	tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
+	    % (os.getenv('USER', os.getenv('USERNAME')),
+	       parentdir_name, dirname)
+
+	if filename:
+		if '.rv'not in filename.lower():
+			filename += '.rv'
+	else:
+		filename = str(uuid.uuid1()) + '.rv'
+	path = '%s/%s' % (tempdirpath, filename)
+	return path
+"""
 
 
 def _do_cut(cut, options, i):
@@ -233,7 +265,5 @@ def _do_cut(cut, options, i):
 		cut_text += crop
 	#session_cuts.append(cut_text)
 	return cut_text
-
-
 if __name__=='__main__':
 	session(cutlist).startfile()
