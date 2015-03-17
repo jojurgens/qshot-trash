@@ -81,8 +81,8 @@ if 1:
 
 		# PROJECT
 		elif entity_type=='Project':
-			import qshot.entities.project.find as f
-			result = f.find(filters)
+			import qshot.entities.project.find as ents_project
+			result = ents_project.find(filters)
 
 		# TASK
 		elif entity_type=='Task':
@@ -94,11 +94,14 @@ if 1:
 			result_api = api_gallery.find_______REFACTOR_FUCKBANANA(**filters)
 			return result_api
 
+		# ASSETFILE
+		elif entity_type=='Movie':
+			result = api_find.find('Movie', filters)
+
 		# OTHERS
 		else:
 			if isinstance(filters, int):
-				print 'WARNING: filters is int'
-				filters = {}
+				raise TypeError('filters is int')
 			if entity_type=='Scene':
 				joinedload = ['tasks']
 			queryset = api_query.QuerySet(entity_type,
