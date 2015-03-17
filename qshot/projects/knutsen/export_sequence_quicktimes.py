@@ -1,6 +1,6 @@
 import time
 import qshot
-from qshot.api.all import find, check_unique_code, merge_one_to_one, merge_one_to_many2
+from qshot.api.all import find, check_unique_code, merge_one_to_one, merge_one_to_many
 import qshot.api.find as api_find
 import qshot.api.db as api_db
 import qshot.sql.model as m
@@ -60,6 +60,8 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	                    declarative=DECLARATIVE, callback=activity)
 	#api_db.batch_update('Version', updates_version, declarative=False)
 
+if __name__=='__main__':
+	sync_movies_versions('knutsen')
 
 ##if __name__=='__main__':
 ##	versions = find('Version', projectname='knutsen').execute2()
@@ -110,14 +112,8 @@ class VersionList(UserList):
 		#other_side_shots = dict((x['id'],x) for x in other_side_shots)
 
 		#merge_one_to_one('MOVIE', 'SHOT', 'shot_id', shots.raw, movies.raw)
-		merge_one_to_many2(other_side, 'versions',
+		merge_one_to_many(other_side, 'versions',
 		                   self.data, 'shot', 'shot_id')
-
-##		for other in other_side_shots:
-##			this = this_side_versions[other['id']]
-##			rel['note'] = note
-##			note.setdefault('replies',[])
-##			note['replies'].append(rep)
 		return self
 
 
@@ -127,6 +123,13 @@ class VersionList(UserList):
 ##                               movie_path='').execute2()
 ##versions_without_movies = VersionList(versions_without_movies.raw)
 ##versions_without_movies.fetch_shots()
+
+
+
+
+
+
+
 
 ##import os, sys, imp
 ##
@@ -219,16 +222,22 @@ class VersionList(UserList):
 ##	return jobs
 ##
 ##def submit_rvio_to_qube(cmd, seqname, projectname, step):
-##	ARGS = {
-##	    'name': '%s %s_%s (rvio) cron' % (projectname, seqname, step),
-##	    'cpus': 1,
-##	    'groups': 'rvio', # yeah yeah watev
-##	    'prototype': 'cmdline',
-##	    'priority': 40,
-##	    'reservations': 'host.processors=1+,global.rvio=1',
-##	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
-##	    'package': {'-o':         cmd.output,
-##
+def submit_rvio_to_qube(cmd):
+	output = cmd.split('"')[-2]
+	name = Path(output).stem
+	Path(output).parent.mkdir()
+	return
+	projectname = 'knutsen'
+	ARGS = {
+	    'name': '%s %s (rvio)' % (projectname, name),
+	    'cpus': 1,
+	    'groups': 'rvio', # yeah yeah watev
+	    'prototype': 'cmdline',
+	    'priority': 40,
+	    'reservations': 'host.processors=1+,global.rvio=1',
+	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
+	    'package': {'-o':         cmd.split('"')[-2],
+
 ##	                '-codec':     cmd.codec,
 ##	                '-quality':   cmd.quality,
 ##	                '-outfps':    cmd.outfps,
@@ -237,75 +246,81 @@ class VersionList(UserList):
 ##	                '-rthreads':  cmd.rthreads,
 ##	                '-outgamma':  cmd.outgamma,
 ##	                '-outres':    cmd.outres,
-##	                '-v': 1,  # verbose
-##	                #'-vv': 1, # very verbose
-##	                'cmdline': str(cmd),
+	                '-v': 1,  # verbose
+	                #'-vv': 1, # very verbose
+	                'cmdline': str(cmd),
 ##	                'executable':        cmd.executable,
 ##	                'input':             'xxx',
-##	                'rangeExecution':    'individual',
-##	                'simpleCmdType':     'RV (rvio)',
-##	                'regex_errors':      rconfig.get_regex_errors('rvio'),
-##	                'regex_highlights':  rconfig.regex_highlights['rvio'],
-##	                'regex_outputPaths': rconfig.regex_outputPaths['rvio']
-##	                }}
-##	for k, v in ARGS.items():
-##		if isinstance(v, unicode):
-##			ARGS[k] = str(v)
-##	for k, v in ARGS['package'].items():
-##		if isinstance(v, unicode):
-##			ARGS['package'][k] = str(v)
-##
-##	apps_qube = _import_qube()
-##	job = apps_qube.submit(ARGS, print_=False)[0]
-##
-##	return job
-##
-##def _import_qube():
-##	import os, sys, imp
-##	print 'PIKK OG PUNG'
-##	print os.getenv('USERNAME')
-##	print 'c', os.path.exists('c:/')
-##	print 's', os.path.exists('s:/')
-##	print 'n', os.path.exists('n:/')
-##	print 'p', os.path.exists('p:/')
-##
-##	if not os.path.exists('s:/'):
-##		raise Exception('s is missing')
-##
-##	sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-##	try:
-##		import apps.qube as apps_qube
-##	except Exception as err:
-##		print 'SATANS ERROR'
-##		print repr(err)
-##		print sys.executable
-##		print 'c', os.path.exists('c:/')
-##		print 's', os.path.exists('s:/')
-##		print '\nsyspath after:'
-##		print '\n'.join(sys.path)
-##		sys.path.pop(0)
-##		apps_qube = None
-##		raise err
-##
-##	return apps_qube
-##
-##def do_it(projectname):
-##	logfile = Path(Path(__file__).parent,
-##		           'export_sequence_quicktimes/log.txt').append_date(now=True)
-##	logfile.write('hello')
-##
-##	errorlogfile = Path(Path(__file__).parent,
-##		                'export_sequence_quicktimes/errors.txt').append_date(now=True)
-##
-##	FILE = open(errorlogfile, 'a')
-##	sys.stderr = FILE
-##	export_sequence_quicktimes(projectname, logfile)
-##
-##	if errorlogfile.size()==0:
-##		sys.stderr = None
-##		FILE.close()
-##		errorlogfile.remove()
-##
+	                'rangeExecution':    'individual',
+	                'simpleCmdType':     'RV (rvio)',
+	                'regex_errors':      rconfig.get_regex_errors('rvio'),
+	                'regex_highlights':  rconfig.regex_highlights['rvio'],
+	                'regex_outputPaths': rconfig.regex_outputPaths['rvio']
+	                }}
+	for k, v in ARGS.items():
+		if isinstance(v, unicode):
+			ARGS[k] = str(v)
+	for k, v in ARGS['package'].items():
+		if isinstance(v, unicode):
+			ARGS['package'][k] = str(v)
+
+	apps_qube = _import_qube()
+	job = apps_qube.submit(ARGS, print_=False)[0]
+
+	return job
+
+
+def _import_qube():
+	import os, sys, imp
+	print 'PIKK OG PUNG'
+	print os.getenv('USERNAME')
+	print 'c', os.path.exists('c:/')
+	print 's', os.path.exists('s:/')
+	print 'n', os.path.exists('n:/')
+	print 'p', os.path.exists('p:/')
+
+	if not os.path.exists('s:/'):
+		raise Exception('s is missing')
+
+	sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+	try:
+		import apps.qube as apps_qube
+	except Exception as err:
+		print 'SATANS ERROR'
+		print repr(err)
+		print sys.executable
+		print 'c', os.path.exists('c:/')
+		print 's', os.path.exists('s:/')
+		print '\nsyspath after:'
+		print '\n'.join(sys.path)
+		sys.path.pop(0)
+		apps_qube = None
+		raise err
+
+	return apps_qube
+
+def do_it(projectname):
+	logfile = Path(Path(__file__).parent,
+		           'export_sequence_quicktimes/log.txt').append_date(now=True)
+	logfile.write('hello')
+
+	errorlogfile = Path(Path(__file__).parent,
+		                'export_sequence_quicktimes/errors.txt').append_date(now=True)
+
+	FILE = open(errorlogfile, 'a')
+	sys.stderr = FILE
+	export_sequence_quicktimes(projectname, logfile)
+
+	if errorlogfile.size()==0:
+		sys.stderr = None
+		FILE.close()
+		errorlogfile.remove()
+
+
+if __name__=='__main__':
+	COMMANDS = [c.strip() for c in COMMANDS.split('\n') if c]
+	for c in COMMANDS:
+		submit_rvio_to_qube(c)
 ##if __name__=='__main__':
 ##	do_it('knutsen')
 ##	sys.exit(0)

@@ -357,23 +357,6 @@ class Base(object):
 
 	def __query(): pass
 
-	@classmethod
-	def query_include_retired(cls, *args, **kwargs):
-		'''By default, retired entities are excluded from all queries. Not here.'''
-		# this is just a shitload of trouble. Should be argument to query
-		if args:
-			args
-		if kwargs:
-			kwargs
-		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
-			raise TypeError("Can't pass filter arguments to query.")
-		#if args:
-		query = cls.query(retired=True, *args, **kwargs)
-		#else:
-		#	query = cls.query(retired=True)
-		return query
-	_query_include_retired = query_include_retired
-
 
 
 	@classmethod
@@ -439,6 +422,23 @@ class Base(object):
 
 		#query.all = None
 		return query
+
+	@classmethod
+	def query_include_retired(cls, *args, **kwargs):
+		'''By default, retired entities are excluded from all queries. Not here.'''
+		# this is just a shitload of trouble. Should be argument to query
+		if args:
+			args
+		if kwargs:
+			kwargs
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+		#if args:
+		query = cls.query(retired=True, *args, **kwargs)
+		#else:
+		#	query = cls.query(retired=True)
+		return query
+	_query_include_retired = query_include_retired
 
 
 	@classmethod
