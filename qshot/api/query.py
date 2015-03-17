@@ -49,7 +49,8 @@ COLUMNS = {
     'Version.audio_offset': m.Version.audio_offset,
     'Version.source_in': m.Version.source_in,
     'Version.source_out': m.Version.source_out,
-    'Version.rotate': m.Version.rotate
+    'Version.rotate': m.Version.rotate,
+    'Version.movie_path': m.Version.movie_path
 }
 
 """ SO MUCH SHIT TO TEST AND DOCUMENT

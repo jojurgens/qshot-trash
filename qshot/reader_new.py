@@ -56,6 +56,8 @@ LOAD_COLUMNS = {
                  'Version.length']
     }
 }
+if CONFIG.VERSIONS_IN_SHOTLIST:
+	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
 def add_master_version_to_shot(entities, step,

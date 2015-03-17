@@ -364,6 +364,12 @@ class Grid(object):
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
 				shots_by_id[shot_id]['version_latest'] = version
+
+				if CONFIG.VERSIONS_IN_SHOTLIST:
+					# this is where the shit gets silly (makes more sense in 2.3)
+					for k, v in version.items():
+						shots_by_id[shot_id]['Version>'+k] = v
+
 				if version:
 					if version['_thumbnail']:
 						shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']

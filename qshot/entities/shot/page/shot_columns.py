@@ -169,18 +169,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			xversion_columns = [
-			    ('Version>source_in',      'Ver In',              'int',    False,    {}),
-			    ('Version>source_out',     'Ver Out',             'int',    False,    {}),
+			    #('Version>source_in',      'Ver In',              'int',    False,    {}),
+			    #('Version>source_out',     'Ver Out',             'int',    False,    {}),
 			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
 
 			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
 			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),
-			    ('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
-			    ('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
-			    ('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
-			    ('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
-			    ('Version>path_base',      'Ver Path',             'str',      False, {'wordwrap': True,
-			                                                                           'showTooltip': True}),
+			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
+			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
+			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
+			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
+			    #('Version>path_base',      'Ver Path',             'str',      False, {'wordwrap': True,
+			    #                                                                       'showTooltip': True}),
 			    ('Version>movie_path',     'Ver Movie',            'str',     False, {'wordwrap': True,
 			                                                                          'hidden': False})
 			    ]
