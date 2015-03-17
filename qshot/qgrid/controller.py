@@ -663,8 +663,11 @@ class Controller(QtCore.QObject):
 
 	def getSavedSettings(self):
 		tm = time.time()
-		qsettings = self._qsettings()
-		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
+			settings = {}
+		else:
+		    qsettings = self._qsettings()
+		    settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
@@ -672,7 +675,7 @@ class Controller(QtCore.QObject):
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
-		return settings
+ 		return settings
 
 
 	def settingsApply(self, *x): # not sure if and when this is used
@@ -713,7 +716,7 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
-				if all([isinstance(x, (int,long)) for x in slected]):				       
+				if all([isinstance(x, (int,long)) for x in slected]):
 				       slected = map(int, slected)
 				       qsettings.setValue('selected',       slected)
 			except Exception as err:
