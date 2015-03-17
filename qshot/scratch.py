@@ -15,6 +15,13 @@ import qshot.icons2 as qicons2
 ##		action.triggered.connect(lambda *x: self.hide())
 ##		self.addAction(action)
 
+##def _inject_versiondata(self, row, version):
+##	if version:
+##		for k, cell in row.items():
+##			if k.startswith('Version>'):
+##				k = k.split('>')[1]
+##				cell.inject(version[k])
+
 def qtrayGAGA(parent, button):
 	import qshot.apps.qtray.launcher as launcher
 	top = button.topLevelWidget()

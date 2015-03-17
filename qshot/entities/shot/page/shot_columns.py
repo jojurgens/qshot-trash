@@ -157,11 +157,37 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
+			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
+		    #                                                   'columnGroup': 'Ver data'}),
 
-		    ('ignore',  '',  'bool',  True,    {'hidden':True,
-		                                       'columnGroup': 'Editorial'}),
+
+		    #('ignore',  '',  'bool',  True,    {'hidden':True,
+		    #                                   'columnGroup': 'Editorial'}),
 ##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
+		if CONFIG.VERSIONS_IN_SHOTLIST:
+			import qshot.entities.version.page.version_cell as version_cell2
+			xversion_columns = [
+			    ('Version>source_in',      'Ver In',              'int',    False,    {}),
+			    ('Version>source_out',     'Ver Out',             'int',    False,    {}),
+			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
+
+			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
+			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),
+			    ('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
+			    ('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
+			    ('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
+			    ('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
+			    ('Version>path_base',      'Ver Path',             'str',      False, {'wordwrap': True,
+			                                                                           'showTooltip': True}),
+			    ('Version>movie_path',     'Ver Movie',            'str',     False, {'wordwrap': True,
+			                                                                          'hidden': False})
+			    ]
+			for col in xversion_columns:
+				col[4]['hidden'] = True
+				col[4]['columnGroup'] = 'Version'
+			self._columns_config.extend(xversion_columns)
+
 
 		if SOLAN:
 			self.add_sm_columns(SOLAN2, SOLAN)
@@ -286,7 +312,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                         'Angela to figure out the weekly output, so it is very '
 		                                                                         'important that this value is correct. The week number is '
 		                                                                        'set automatically when the first frame is taken, so when a '
-		                                                                        'shoot continues over the weekend, it may be necessary to '
+		                                                                        'shoot continues oV. the weekend, it may be necessary to '
 		                                                                        'edit it manually.'),
 		                                                             'cellClass': qgrid.HideZeroCell,
 		                                                             'columnGroup': 'Solan Schedule'}),
@@ -328,7 +354,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 
-		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
+		    #VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
 
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
@@ -427,10 +453,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                       'use the highest step for which a version exists, even if newer version exist for lower steps'),
 
 		    'cut_duration': ('The length of the shot in frames, excluding handles. '
-		                     'This is set automatically whenever Cut In/Out is changed'),
+		                     'This is set automatically wheneV. Cut In/Out is changed'),
 
 		    'seconds':     ('The length of the shot in seconds (at 24 fps), excluding handles. '
-		                    'This is set automatically whenever Cut In/Out is changed'),
+		                    'This is set automatically wheneV. Cut In/Out is changed'),
 
 		    'cut_in':  ('The in point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
 		                'this is the same as the frame numbers in the Maya timeline. The first shot in each '

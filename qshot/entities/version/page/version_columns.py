@@ -97,7 +97,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('size',           'Size',            'int',    False,    {'hidden': True,
 		                                                               'cellClass': version_cell2.VersionSizeCell}),
 		    ('missing_frameranges', 'Missing',    'str',    DEV,      {'hidden': True,
-		                                                                                 'private': 'qshot-dev' not in __file__}),
+		                                                               'private': 'qshot-dev' not in __file__}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True}),
 		    ('_errors',        'Render Errors',   'str',    DEV,      {'hidden': True,
