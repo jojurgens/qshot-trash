@@ -178,7 +178,7 @@ def find(*args, **kwargs):
 	import qshot.api.find as api_find
 	return api_find.find(*args, **kwargs)
 
-def scheme():
+def _color_scheme():
 	import qshot.configg.gui as gnfgui
 	return gnfgui.SCHEME
 

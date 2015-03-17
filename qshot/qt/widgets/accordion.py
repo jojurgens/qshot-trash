@@ -35,6 +35,7 @@ import qshot.loggers
 
 import qshot.config
 import qshot.configg.gui as config_gui
+import qshot.icons2 as qicons
 WHITE = config_gui.SCHEME=='light'
 from qshot.configg.gui import look
 COLORS = look['colors']['accordion']
@@ -82,12 +83,15 @@ class AccordionItem(QGroupBox):
 		from qshot.qt.QtGui import QPixmap
 		import os.path
 
-		if qshot.scheme()=='light':
-			img = QtGui.QImage(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
-			img.invertPixels()
-			self._pixmap = QPixmap.fromImage(img)
-		else:
-			self._pixmap = QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
+
+##		if qshot._color_scheme()=='light':
+##			img = QtGui.QImage(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
+##			img.invertPixels()
+##			self._pixmap = QPixmap.fromImage(img)
+##		else:
+		icon = qicons.Icon(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
+		self._pixmap = icon.getQPixmap(invert='maybe')
+		#QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
 
 		self._default_close_icon = self._pixmap
 ##		self._icon = QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )

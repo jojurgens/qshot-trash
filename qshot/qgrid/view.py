@@ -1372,7 +1372,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self._setDelegates()
 
 		# set darker base color for view
-		if dark_scheme():
+		if dark_scheme(): # or is qshot window or whatev
 			import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
 			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
 			colorScheme.applyViewScheme(self)

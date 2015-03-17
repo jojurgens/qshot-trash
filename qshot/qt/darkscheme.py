@@ -19,9 +19,9 @@ COLORS = look['colors']
 ##_LOGNAME = get_logname(__file__)
 
 
-highlight = (103,141,178) # maya highlight color
-highlight = (57, 102, 157) # first blue
-highlight = (70,99,140)
+HIGHLIGHT_x12 = (103,141,178) # maya HIGHLIGHT_x12 color
+HIGHLIGHT_x12 = (57, 102, 157) # first blue
+HIGHLIGHT_x12 = (70,99,140)
 
 BRIGHT_TEXT = (1, 255, 255)
 BRIGHT_TEXT2 = (240, 240, 240)
@@ -39,11 +39,11 @@ SIDEBAR_BOX = 59
 SIDEBAR_BOX_CONTENT = 54
 
 if SCHEME == 'motif':
-	highlight = (122,296,200)
+	HIGHLIGHT_x12 = (122,296,200)
 	disabled_text = (1, 215, 215)
 	disabled_background = (1, 215, 215)
 elif SCHEME == 'light':
-	highlight = (218,234,254)
+	HIGHLIGHT_x12 = (218,234,254)
 
 # slightly darker
 ##look['colors']['base'] = 58
@@ -94,6 +94,7 @@ c67 = 77
 ##BASE_LIGHT  = (222,1,1)
 ##VIEW        = (196, 223, 155) # ps pastel pea green
 ##VIEW_DARK   = (122, 204, 200) # ps pastel green cyan
+##VIEW_DARK   = (122, 204, 200) # ps pastel green cyan
 ##SIDEBAR     = (109, 207, 246) # ps pastel cyan
 ##SIDEBAR_BOX = (131, 147, 202)   # psd.pastel blue
 ##SIDEBAR_BOX_CONTENT = (251,251,251)
@@ -102,10 +103,15 @@ c67 = 77
 ##borderColor = (1, 1, 254)
 ##text = (22,22,22)
 ##c67 = 1
-##highlight = (161,134,190) # pastel violet
+##HIGHLIGHT_x12 = (161,134,190) # pastel violet
 ##disabled_text = (244, 154, 193) # pastel violet
 ##disabled_background = (242, 108, 79) # light red
 
+# debug colors
+DEMO_WINDOW, DEMO_WINDOW_TEXT, DEMO_BASE = None, None, None
+##DEMO_WINDOW      = 'DarkSeaGreen'
+##DEMO_WINDOW_TEXT = 'VioletRed'
+##DEMO_BASE        = 'Steel Blue'
 
 class DarkScheme(object):
 	"""Applies a dark color scheme to widget. The scheme is fairy similar to that used in Autodesk Maya.
@@ -125,7 +131,7 @@ class DarkScheme(object):
 	def __init__(self,
 	             baseColor=Qg.QColor(*COLORS['base']),
 	             baseColor_foreGround=Qg.QColor(*BASE_LIGHT),
-	             highlightColor=None,
+	             #highlightColor=None,
 	             spread=1,
 	             #highlight_orange=False,
 	             #highlight_blue=True,
@@ -139,7 +145,7 @@ class DarkScheme(object):
 		self.baseColor_foreGround = baseColor
 		kwargs = {}
 		#self.text = look['colors']['text']
-		self.highlightColor = kwargs.get('highlightColor', highlight)
+		#self.highlightColor = kwargs.get('highlightColor', HIGHLIGHT_x12)
 		self.spread = spread
 		if not lazy:
 			self.generateScheme()
@@ -157,6 +163,20 @@ class DarkScheme(object):
 		hsv = color.toHsv()
 		return hsv.valueF()
 
+	def makeBrush(self, arg):
+		if isinstance(arg, (list,tuple)):
+			return QBrush(QColor(*arg))
+		elif isinstance(arg, basestring):
+			return QBrush(QColor(arg))
+		elif isinstance(arg, Qcolor):
+			return QBrush(arg)
+		elif isinstance(arg, QBrush):
+			return arg
+
+	def setPaletteBrush(self, role, demoColor, defaultColor):
+		self.palette.setBrush(role,
+		                      self.makeBrush(demoColor) if demoColor \
+		                      else self.makeBrush(defaultColor))
 
 	def generateScheme(self, apply=True):
 		"""Generate color palette
@@ -171,7 +191,7 @@ class DarkScheme(object):
 			QApplication.setStyle(self.style)
 
 		BASE_COLOR = QtGui.QColor(*COLORS['base'])
-		HIGHLIGHT_COLOR = Qg.QColor(*self.highlightColor)
+		HIGHLIGHT_COLOR = Qg.QColor(*HIGHLIGHT_x12)
 		BRIGHTNESS_SPREAD = self.spread
 		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text']))
 
@@ -194,11 +214,16 @@ class DarkScheme(object):
 
 		# Window
 		# A general background color.
-		self.palette.setBrush(QPalette.Window, QBrush(BASE_COLOR))
+##		self.palette.setBrush(QPalette.Window,
+##		                      self.makeBrush(DEMO_WINDOW) if DEMO_WINDOW \
+##		                      else self.makeBrush(COLORS['base']))
+		self.setPaletteBrush(QPalette.Window, DEMO_WINDOW, COLORS['window'])
 
 		# WindowText
 		# A general foreground color.
-		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+		self.setPaletteBrush(QPalette.WindowText, DEMO_WINDOW_TEXT, COLORS['text'])
+##		                      self.makeBrush(DEMO_WINDOW_TEXT) if DEMO_WINDOW_TEXT \
+##		                      else self.makeBrush(look['colors']['text']))
 
 ##		# obsolete: self.palette.setBrush(QPalette.Foreground, QBrush(self.baseColor_foreGround))
 
@@ -206,7 +231,8 @@ class DarkScheme(object):
 		# Used mostly as the background color for text entry widgets, but can also
 		# be used for other painting - such as the background of combobox drop down
 		# lists and toolbar handles.
-		self.palette.setBrush(QPalette.Base, QBrush(BASE_COLOR))
+		self.setPaletteBrush(QPalette.Base, DEMO_BASE, COLORS['base'])
+##		self.palette.setBrush(QPalette.Base, QBrush(BASE_COLOR))
 
 		# AlternateBase
 		# Used as the alternate background color in views with alternating row colors
@@ -316,7 +342,6 @@ class DarkScheme(object):
 		#return
 		palette = widget.palette()
 
-
 		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
@@ -335,7 +360,8 @@ class DarkScheme(object):
 		#palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
 		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(72,78,94)))
 
-		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text_grid']))
+		TEXTCOLOR = self.makeBrush(look['colors']['text_grid'])
+		#QBrush(Qg.QColor(*look['colors']['text_grid']))
 		palette.setBrush(QPalette.Text, TEXTCOLOR)
 		palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
 		palette.setBrush(QPalette.WindowText, TEXTCOLOR)

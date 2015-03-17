@@ -130,11 +130,8 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 			widget = class_(parent, *args, **kwargs)
 		#else:
 
-		if dark or plastique:
-			app.setStyle(DEFAULT_STYLE)
-
-		if dark:
-			widget.colorScheme = applyScheme(widget, dark, style='')
+		app.setStyle(DEFAULT_STYLE)
+		widget.colorScheme = applyScheme(widget, dark, style='')
 
 		if show:
 			_showWidget(widget, parent)

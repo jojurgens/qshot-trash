@@ -1,6 +1,7 @@
 import time
 import os as _os
 tm = time.time()
+import qshot as _qshot__init__
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 
@@ -20,7 +21,18 @@ class Icon(Path):
 		icon.path = self
 		return icon
 
-	def getQPixmap(self):
+	def getQPixmap(self, invert=False):
+		if invert=='maybe' and _qshot__init__._color_scheme()=='light':
+			invert = True
+		if invert:
+			if str(self)+'-inverted' not in self.__cached_pixmaps__:
+				from qshot.qt.QtGui import QImage, QPixmap
+				img = QImage(self)
+				img.invertPixels()
+				self.__cached_pixmaps__[str(self)+'-inverted']\
+				    = QPixmap.fromImage(img)
+			return self.__cached_pixmaps__[str(self)+'-inverted']
+
 		if self not in self.__cached_pixmaps__:
 			from qshot.qt.QtGui import QPixmap
 			pixmap = QPixmap(self)

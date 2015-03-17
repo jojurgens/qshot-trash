@@ -1,8 +1,6 @@
 from qshot.configg.colors.dark import *
 import qshot.configg.colors.dark as dark
 
-a,b = 230,230
-TEXT = 22
 look['stylesheets'].update({
             'header': '''
             background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
@@ -63,28 +61,34 @@ look['stylesheets'].update({
     })
 
 BASE = 248
-ROW_DARK = 245
-ROW_LIGHT = 235
+ROW_DARK = 250
+ROW_LIGHT = 240
+a,b = 230,230
+TEXT = 40
 
 look['colors'].update({
-            'fuckShot': '',#'background-color:rgb(38,38,38)',
-            'pissShot': '',#'background-color:rgb(48,48,48)',
-            'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
-            'MainWindow': '',#'background-color:rgb(38,38,38)',
+    'window': 250,
+    'base': 245,
+    'text': TEXT,
+    'view_background': 240, # QTreeView, part with no rows
 
-            'base': BASE,
-            'text': TEXT,
-            'view_background': 240, # QTreeView, part with no rows
+    'grid': {
+        'text':   (22,22,22),
+        'gridLines':   (200,200,200),
+        'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
+        'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
+        'rowSelected': (218,234,254),
+        'rowHover':    (255,251,209),
+        'hoverCells':  (255,1,1)
+    }
+})
 
-            'grid': {
-                'text':   (22,22,22),
-                'gridLines':   (200,200,200),
-                'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
-                'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
-                'rowSelected': (218,234,254),
-                'rowHover':    (255,251,209),
-                'hoverCells':  (255,1,1)
-            }})
+look['colors']['task_status'].update(dict(
+            wtg  = (180,180,180),
+            ip   = (0,70,0),
+            hld  = (139,69,0),# DarkOrange
+            fin  = (39,64,139), # RoyalBlue4
+        ))
 
 look['colors']['accordion'].update({
                 'headerColor': (95,150,223),

@@ -217,9 +217,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
-		if CONFIG.look['colors']['MainWindow']:
-			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
-
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
 
