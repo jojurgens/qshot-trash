@@ -38,6 +38,7 @@ class DatabaseError(BaseException):
 # ------------------------------------------------------------------------------
 
 # 2.3.7
+VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
 MENU_TOP_LEVEL_SELECTION_ACTIONS = True
 MENU_SHOW_RV_ACTIONS = True
 TAB_NAVIGATION = True
