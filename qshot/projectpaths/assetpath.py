@@ -1,543 +1,614 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from qshot import Path
+from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
 
 try:
-    from qshot.programs.maya.scene import MayaScene as _MayaScene
+	from qshot.programs.maya.scene import MayaScene as _MayaScene
 except Exception as err:
-    class _MayaScene(object):
-        GODDAMN_IMPORT_ERROR = err
+	class _MayaScene(object):
+		GODDAMN_IMPORT_ERROR = err
 
 _TEST = False
 
 def projectdir(project=None, project_type='', client='', **swallow):
-    projectname, root_dir, project_type, client = \
-        _resolve_project_arguments(project, project_type, client)
+	projectname, root_dir, project_type, client = \
+		_resolve_project_arguments(project, project_type, client)
 
-    if not project_type or not projectname or not client:
-        raise ArithmeticError('Must pass entity or project_type, projectname and client')
+	if not project_type or not projectname or not client:
+		raise ArithmeticError('Must pass entity or project_type, projectname and client')
 
-    if _TEST:
-        return Path('C:/assetpath', projectname)
-    else:
-        if project_type in ('commercial', 'pitch', 'promotion'):
-            return Path(COMMERCIAL, client, projectname)
-        else:
-            return Path(FEATURE, projectname)
+	if _TEST:
+		return Path('C:/assetpath', projectname)
+	else:
+		if project_type in ('commercial', 'pitch', 'promotion'):
+			return Path(COMMERCIAL, client, projectname)
+		else:
+			return Path(FEATURE, projectname)
 
 get_projectdir = projectdir
 
 
 def _resolve_project_arguments(project, project_type, client):
-    if isinstance(project, basestring):
-        projectname = project
-        project = None
-        root_dir = None
-    else:
-        if not project['entity_type']=='Project':
-            raise ArithmeticError('entity must be Project')
-        projectname = project['code']
-        root_dir = project.get('root_dir')
-        if not project_type:
-            project_type = project['project_type']
-        if not client:
-            client = project.get('client')
+	if isinstance(project, basestring):
+		projectname = project
+		project = None
+		root_dir = None
+	else:
+		if not project['entity_type']=='Project':
+			raise ArithmeticError('entity must be Project')
+		projectname = project['code']
+		root_dir = project.get('root_dir')
+		if not project_type:
+			project_type = project['project_type']
+		if not client:
+			client = project.get('client')
 
 
-    if project_type=='feature':
-        client = -1
+	if project_type=='feature':
+		client = -1
 
-    return projectname, root_dir, project_type, client
+	return projectname, root_dir, project_type, client
 
 
 class _AssetPathbase(Path):
-    TYPE = 'AssetPath'
-    template = '{projectdir}/asset/{asset_type}/{code}'
+	TYPE = 'AssetPath'
+	template = '{projectdir}/asset/{asset_type}/{code}'
 
-    def __new__(class_, *args, **kwargs):
-        path, loc = class_._init(**kwargs)
-        return unicode.__new__(class_, unicode(path))
+	def __new__(class_, *args, **kwargs):
+		if not kwargs:
+			return unicode.__new__(class_, unicode(args[0]))
+		path, loc = class_._init(**kwargs)
+		return unicode.__new__(class_, unicode(path))
 
-    def __init__(self,
-                 projectname = '',
-                 project_type = '',
-                 project_client = '',
-                 projectdir = '',
-                 code = '',
-                 asset_type = '',
-                 root = '',
-                 step = '',
-                 stepdir = '',
-                 master = '',
-                 ASSET_ROOT = None,
-                 projectdata = None,
-                 assetdata = None,
-                 ):
-        loc = locals().copy()
-        del(loc['self'], loc['master'])
-        path, loc = self._init(**loc)
-        self.__dict__ = loc
-        self._master = master
-        self.DICT = self.__dict__
+	def __init__(self,
+		         projectname = '',
+		         project_type = '',
+		         project_client = '',
+		         projectdir = '',
+		         code = '',
+		         asset_type = '',
+		         root = '',
+		         step = '',
+		         stepdir = '',
+		         master = '',
+		         ASSET_ROOT = None,
+		         projectdata = None,
+		         assetdata = None,
+		         ):
+		loc = locals().copy()
+		del(loc['self'], loc['master'])
+		if not any([project_type, project_client, projectdir, code, asset_type,
+		            root, step, stepdir, master, ASSET_ROOT, projectdata, assetdata]):
+			return
 
-        if not isinstance(self.root, AssetPath):
-            self.root = self
-        self.ID = id(self.root)
+		path, loc = self._init(**loc)
+		self.__dict__ = loc
+		self._master = master
+		self.DICT = self.__dict__
+
+		if not isinstance(self.root, AssetPath):
+			self.root = self
+		self.ID = id(self.root)
 
 
-    @classmethod
-    def _init(class_, **kwargs):
-        if not kwargs.get('projectdir'):
-            kwargs['projectdir'] = get_projectdir(kwargs['projectname'],
-                                                  kwargs['project_type'],
-                                                  kwargs.get('project_client'))
+	@classmethod
+	def _init(class_, **kwargs):
+##		if not kwargs:
+##			return None, None
+##		if not any([kwargs.get(k) for k in ('projectdir','projectname','project_type')]):
+##			return None, None
 
-        kwargs['stepdir'] = ''
-        step = kwargs.get('step')
-        if step:
-            if step in ('fur','hair','cloth','sim','shading'):
-                kwargs['stepdir'] = '/look'
-            elif step=='proxy':
-                kwargs['stepdir'] = '/model'
-            elif step=='skin':
-                kwargs['stepdir'] = '/rig'
-            else:
-                kwargs['stepdir'] = '/'+step
+		if not kwargs.get('projectdir'):
+			kwargs['projectdir'] = get_projectdir(kwargs['projectname'],
+						                          kwargs['project_type'],
+						                          kwargs.get('project_client'))
 
-        if kwargs.get('root') not in (None,'','None'):
-            path = str(kwargs['root'])
-            # temp hacky: Older projects have relative asset path; knutsen and solan2 have absolute paths.
-            # Once they're finished, all projects will have relative paths in db
-            if ':' not in path: # only works on windows!
-                path = kwargs['projectdir'] + '/' + path
-            path = path.replace('\\','/').replace('//', '/') # doesnt work with unc paths
-        else:
-            try:
-                kwargs['asset_type'] = kwargs['asset_type'].lower()
-                path = class_.template.format(**kwargs)
-            except KeyError as err:
-                raise KeyError("Could not format path template '%s'. Missing key %s" % (class_.template, err))
+		kwargs['stepdir'] = ''
+		step = kwargs.get('step')
+		if step:
+			if step in ('fur','hair','cloth','sim','shading'):
+				kwargs['stepdir'] = '/look'
+			elif step=='proxy':
+				kwargs['stepdir'] = '/model'
+			elif step=='skin':
+				kwargs['stepdir'] = '/rig'
+			else:
+				kwargs['stepdir'] = '/'+step
 
-        if kwargs['stepdir']:
-            path += kwargs['stepdir']
+		if kwargs.get('root') not in (None,'','None'):
+			path = str(kwargs['root'])
+			# temp hacky: Older projects have relative asset path; knutsen and solan2 have absolute paths.
+			# Once they're finished, all projects will have relative paths in db
+			if ':' not in path: # only works on windows!
+				path = kwargs['projectdir'] + '/' + path
+			path = path.replace('\\','/').replace('//', '/') # doesnt work with unc paths
+		else:
+			try:
+				kwargs['asset_type'] = kwargs['asset_type'].lower()
+				path = class_.template.format(**kwargs)
+			except KeyError as err:
+				raise KeyError("Could not format path template '%s'. Missing key %s" % (class_.template, err))
 
-        return path, kwargs
+		if kwargs['stepdir']:
+			path += kwargs['stepdir']
 
-    def _apply_dict(self, paths):
-        if isinstance(paths, basestring):
-            paths.__dict__ = self.__dict__.copy()
-            return paths
-        for p in paths:
-            p.__dict__ = self.__dict__.copy()
-        return paths
+		return path, kwargs
 
-    def replace(self, text):
-        path = unicode(self).replace
+	def _apply_dict(self, paths):
+		if isinstance(paths, basestring):
+			paths.__dict__ = self.__dict__.copy()
+			return paths
+		for p in paths:
+			p.__dict__ = self.__dict__.copy()
+		return paths
+
+	def _make_instances(self, files):
+		instances = []
+		for f in files:
+			ext = f.ext.lower()[1:]
+			if ext in ('ma','mb'):
+				instances.append(MayaScene(f))
+			elif ext in FILETYPES_IMAGE:
+				instances.append(Image(f))
+			elif isinstance(f, Path):
+				instances.append(f)
+			else:
+				instances.append(Path(f))
+		return self._apply_dict(instances)
+
+##	def replace(self, text):
+##		path = unicode(self).replace
+
+	def files(self, *args, **kwargs):
+		files = Path(self).files(*args, **kwargs)
+		files = [f for f in files if f.name.lower() not in ('thumbs.db','+4+300')]
+		return self._make_instances(files)
+
+	def walk(self, *args, **kwargs):
+		for f in Path(self).walk(*args, **kwargs):
+			if f.name.lower() in ('thumbs.db','+4+300'):
+				continue
+			f = self._make_instances([f])
+			yield f[0]
+
+	def image_sequences(self):
+		if self.isfile():
+			raise OSError('A file cant have image sequences, silly man')
+		files = [f for f in Path(self).walk()]
+		from qshot.lib.qpath import imseq
+		imseqs = imseq.extract_sequences(files)
+		return imseqs
+
+	#def image_sequences(self):
+
+
+
+
 
 
 class AssetPath(_AssetPathbase):
-    def __getattr__(self, key):
-        if key=='dev':
-            raise AttributeError('Asset root folders have no dev folder. You need to get a pipeline step folder first')
-        if key=='master':
-            raise AttributeError('Asset root folders have no master file. You need to get a pipeline step folder first. You may also try AssetFile.published')
-        super(AssetPath, self).__getattr__(key)
+	def __getattr__(self, key):
+		if key=='dev':
+			raise AttributeError('Asset root folders have no dev folder. You need to get a pipeline step folder first')
+		if key=='master':
+			raise AttributeError('Asset root folders have no master file. You need to get a pipeline step folder first. You may also try AssetFile.published')
+		super(AssetPath, self).__getattr__(key)
 
-    create = _AssetPathbase.mkdir
+	create = _AssetPathbase.mkdir
 
-    # --------------------------------------------------------------------------
-    def default_files(self):
-        return []
+	# --------------------------------------------------------------------------
+	def default_files(self):
+		return []
 
-    def default_dirs(self):
-        #path = AssetStepDir('{root}/{step}'.format(**self.__dict__))
-        #path.__dict__ = self.__dict__.copy()
-        dirs = [self.design, self.sculpt, self.proxy, self.model, self.shapes,
-                self.texture, self.look, self.rig, self.skin]
-        return sorted(set(dirs))
+	def default_dirs(self):
+		#path = AssetStepDir('{root}/{step}'.format(**self.__dict__))
+		#path.__dict__ = self.__dict__.copy()
+		dirs = [self.design, self.sculpt, self.proxy, self.model, self.shapes,
+				self.texture, self.look, self.rig, self.skin]
+		return sorted(set(dirs))
 
-    def _template_file(self):
-        default_files_folder = Path(self.projectdir, 'asset/resources')
-        if not default_files_folder.exists():
-            default_files_folder = Path(__file__, 'resources')
+	def _template_file(self):
+		default_files_folder = Path(self.projectdir, 'asset/resources')
+		if not default_files_folder.exists():
+			default_files_folder = Path(__file__, 'resources')
 
-        for f in self.default_files():
-            f.parent.mkdir()
-            if f.ext=='.mb':
-                fisk = default_files_folder / 'asset_startfile.mb'
-                fisk.copy(f)
-            elif f.ext=='.ma':
-                fisk = default_files_folder / 'asset_startfile.ma'
-                fisk.copy(f)
-    # --------------------------------------------------------------------------
+		for f in self.default_files():
+			f.parent.mkdir()
+			if f.ext=='.mb':
+				fisk = default_files_folder / 'asset_startfile.mb'
+				fisk.copy(f)
+			elif f.ext=='.ma':
+				fisk = default_files_folder / 'asset_startfile.ma'
+				fisk.copy(f)
+	# --------------------------------------------------------------------------
 
-    def _get_data(self, step):
-        kwargs = self.__dict__.copy()
-        del(kwargs['DICT'], kwargs['ID'])
-        kwargs['step'] = step
-        kwargs.pop('_master', None)
-        return kwargs
+	def _get_data(self, step):
+		kwargs = self.__dict__.copy()
+		del(kwargs['DICT'], kwargs['ID'])
+		kwargs['step'] = step
+		kwargs.pop('_master', None)
+		return kwargs
 
-    # --------------------------------------------------------------------------
-
-
-    def get(self, step):
-        if step in ('design','sculpt','model','proxy','shapes','texture','fur',
-                    'hair','cloth','shading','look','rig','skin'):
-            return AssetDesign(**self._get_data(step))
-        else:
-            raise ValueError("Unknown step: '%s'" % step)
+	# --------------------------------------------------------------------------
 
 
-    @property
-    def published(self):
-        pth = Path(self, self.code + '.mb')
-        return self._apply_dict(pth)
-
-    @property
-    def design(self):
-        return AssetDesign(**self._get_data('design'))
-    @property
-    def sculpt(self):
-        return AssetSculpt(**self._get_data('sculpt'))
-    @property
-    def model(self):
-        return AssetModel(**self._get_data('model'))
-    @property
-    def proxy(self):
-        return AssetModel(**self._get_data('proxy'))
-    @property
-    def shapes(self):
-        return AssetShapes(**self._get_data('shapes'))
-    @property
-    def texture(self):
-        return AssetTexture(**self._get_data('texture'))
-    @property
-    def fur(self):
-        return AssetLook(**self._get_data('fur'))
-    @property
-    def hair(self):
-        return AssetLook(**self._get_data('hair'))
-    @property
-    def cloth(self):
-        return AssetLook(**self._get_data('cloth'))
-    @property
-    def shading(self):
-        return AssetLook(**self._get_data('shading'))
-    @property
-    def look(self):
-        return AssetLook(**self._get_data('look'))
-    @property
-    def sim(self):
-        raise NotImplementedError
-    @property
-    def rig(self):
-        return AssetRig(**self._get_data('rig'))
-    @property
-    def skin(self):
-        return AssetRig(**self._get_data('skin'))
+	def get(self, step):
+		if step in ('design','sculpt','model','proxy','shapes','texture','fur',
+				    'hair','cloth','shading','look','rig','skin'):
+			return AssetDesign(**self._get_data(step))
+		else:
+			raise ValueError("Unknown step: '%s'" % step)
 
 
-    @property
-    def parent(self):
-        return Path(str(self)).parent
+	@property
+	def published(self):
+		pth = Path(self, self.code + '.mb')
+		return self._apply_dict(pth)
+
+	@property
+	def design(self):
+		return AssetDesign(**self._get_data('design'))
+	@property
+	def sculpt(self):
+		return AssetSculpt(**self._get_data('sculpt'))
+	@property
+	def model(self):
+		return AssetModel(**self._get_data('model'))
+	@property
+	def proxy(self):
+		return AssetModel(**self._get_data('proxy'))
+	@property
+	def shapes(self):
+		return AssetShapes(**self._get_data('shapes'))
+	@property
+	def texture(self):
+		return AssetTexture(**self._get_data('texture'))
+	@property
+	def fur(self):
+		return AssetLook(**self._get_data('fur'))
+	@property
+	def hair(self):
+		return AssetLook(**self._get_data('hair'))
+	@property
+	def cloth(self):
+		return AssetLook(**self._get_data('cloth'))
+	@property
+	def shading(self):
+		return AssetLook(**self._get_data('shading'))
+	@property
+	def look(self):
+		return AssetLook(**self._get_data('look'))
+	@property
+	def sim(self):
+		raise NotImplementedError
+	@property
+	def rig(self):
+		return AssetRig(**self._get_data('rig'))
+	@property
+	def skin(self):
+		return AssetRig(**self._get_data('skin'))
+
+
+	@property
+	def parent(self):
+		return Path(str(self)).parent
 
 
 class AssetFile(Path):
 
-    def create(self):
-        if self.exists():
-            raise OSError("%s already exists" % self)
-        self.parent.mkdir()
-        return self.write('')
+	def create(self):
+		if self.exists():
+			raise OSError("%s already exists" % self)
+		self.parent.mkdir()
+		return self.write('')
 
 class Folder(Path):
-    def create(self):
-        return self.mkdir()
+	def create(self):
+		return self.mkdir()
 
-    @property
-    def parent(self):
-        return self._parent
+	@property
+	def parent(self):
+		return self._parent
 
+class Image(Path):
+	pass
 
 class MayaScene(_MayaScene):
-    def create(self):
-        if self.exists():
-            raise OSError("%s already exists" % self)
-        #default_files_folder = Path(self.projectdir, 'asset/resources')
-        startfile = Path(self.projectdir, 'asset/resources', 'asset_startfile' + self.ext.lower())
+	def create(self):
+		if self.exists():
+			raise OSError("%s already exists" % self)
+		#default_files_folder = Path(self.projectdir, 'asset/resources')
+		startfile = Path(self.projectdir, 'asset/resources', 'asset_startfile' + self.ext.lower())
 
 ##		if self.ext.lower()=='.ma':
 ##			startfile = default_files_folder / 'asset_startfile.ma'
 ##		else:
 ##			startfile = default_files_folder / 'asset_startfile.mb'
 
-        if not startfile.exists():
-            startfile = Path(Path(__file__).parent, 'resources/asset_startfile' + self.ext.lower())
+		if not startfile.exists():
+			startfile = Path(Path(__file__).parent, 'resources/asset_startfile' + self.ext.lower())
 
-        startfile.copy(self)
-        try:
-            startfile.touch()
-        except:
-            pass
-        return self
+		startfile.copy(self)
+		try:
+			startfile.touch()
+		except:
+			pass
+		return self
 
 
 class AssetStepDir(_AssetPathbase):
-    def __getattr__(self, key):
-        if hasattr(AssetPath, key):
-            raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
-        # todo: check if there's actually a decorated property and raise a more sensible error
-        raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+	def __getattr__(self, key):
+		if hasattr(AssetPath, key):
+			raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
+		# todo: check if there's actually a decorated property and raise a more sensible error
+		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
 
-    def create(self):
-        self.mkdir()
+	def create(self):
+		self.mkdir()
 
-    @property
-    def dev(self):
-        path = Folder(str(self) + '/dev')
-        path.__dict__ = self.__dict__.copy()
-        path._parent = self
-        return path
+	@property
+	def dev(self):
+		path = Folder(str(self) + '/dev')
+		path.__dict__ = self.__dict__.copy()
+		path._parent = self
+		return path
 
-    @property
-    def master(self):
-        path =  AssetFile(self.dev,  ('%s_%s.ma' % (self.code, self.step)))
-        if path.ext in ('.ma','.mb'):
-            path = MayaScene(path)
-        return self._apply_dict(path)
+	@property
+	def master(self):
+		path =  AssetFile(self.dev,  ('%s_%s.ma' % (self.code, self.step)))
+		if path.ext in ('.ma','.mb'):
+			path = MayaScene(path)
+		return self._apply_dict(path)
 
-    @property
-    def published(self):
-        path = AssetFile(str(self), '%s_%s.mb' % (self.code, self.step))
-        return self._apply_dict(path)
+	@property
+	def published(self):
+		path = AssetFile(str(self), '%s_%s.mb' % (self.code, self.step))
+		return self._apply_dict(path)
 
-    def ancestor(self):
-        return 'model'
+	def ancestor(self):
+		return 'model'
 
-    def descendants(self):
-        return self.root.rig, 'skin'
+	def descendants(self):
+		return self.root.rig, 'skin'
 
-    def default_dirs(self):
-        files = [
-            self,
-            Folder('{root}/{step}/dev'.format(**self.__dict__))]
-        #return files
+	def default_dirs(self):
+		files = [
+			self,
+			Folder('{root}/{step}/dev'.format(**self.__dict__))]
+		#return files
 
-        if '_master' in self.__dict__:
-            KeyError('_master')
+		if '_master' in self.__dict__:
+			KeyError('_master')
 
-        return self._apply_dict(files)
+		return self._apply_dict(files)
 
-    def default_files(self):
-        files = map(MayaScene, [
-            '{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-            '{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
-        return self._apply_dict(files)
+	def default_files(self):
+		files = map(MayaScene, [
+			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
+			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
+		return self._apply_dict(files)
 
 
 class AssetDesign(AssetStepDir):
-    TYPE = 'AssetDesign'
+	TYPE = 'AssetDesign'
 
-    def default_files(self):
-        return []
+	def default_files(self):
+		return []
 
-    def default_dirs(self):
-        ref = Folder(str(self)+'/reference')
-        ref.__dict__ = self.__dict__.copy()
-        ref._parent = self
-        return [self, ref]
+	def default_dirs(self):
+		ref = Folder(str(self)+'/reference')
+		ref.__dict__ = self.__dict__.copy()
+		ref._parent = self
+		return [self, ref]
 
 class AssetModel(AssetStepDir):
-    TYPE = 'AssetModel'
+	TYPE = 'AssetModel'
 class AssetProxy(AssetStepDir):
-    TYPE = 'AssetProxy'
+	TYPE = 'AssetProxy'
 
 class AssetSculpt(AssetStepDir):
-    TYPE = 'AssetSculpt'
-    def default_files(self):
-        return []
+	TYPE = 'AssetSculpt'
+	def default_files(self):
+		return []
 
 class AssetShapes(AssetStepDir):
-    TYPE = 'AssetShapes'
+	TYPE = 'AssetShapes'
 class AssetShapes(AssetStepDir):
-    TYPE = 'AssetShapes'
+	TYPE = 'AssetShapes'
 class AssetTexture(AssetStepDir):
-    TYPE = 'AssetTexture'
-    def default_files(self):
-        return []
+	TYPE = 'AssetTexture'
+	def default_files(self):
+		return []
 
 
 class AssetLook(AssetStepDir):
-    TYPE = 'AssetLook'
+	TYPE = 'AssetLook'
 
-    def default_files(self):
-        #return self.master, + self.published()
-        files = [
-            AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
-            MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
-            AssetFile('{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
-            AssetFile('{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
-            MayaScene('{root}/look/{code}_materials.mb'.format(**self.__dict__)),
-            AssetFile('{root}/look/{code}_pref.py'.format(**self.__dict__))]
-        return self._apply_dict(files)
+	def default_files(self):
+		#return self.master, + self.published()
+		files = [
+			AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
+			MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
+			AssetFile('{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
+			AssetFile('{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
+			MayaScene('{root}/look/{code}_materials.mb'.format(**self.__dict__)),
+			AssetFile('{root}/look/{code}_pref.py'.format(**self.__dict__))]
+		return self._apply_dict(files)
 
-    def default_dirs(self):
-        files = [
-            self,
-            Folder('{root}/look/dev'.format(**self.__dict__))]
-        if '_master' in self.__dict__:
-            KeyError('_master')
-        return self._apply_dict(files)
+	def default_dirs(self):
+		files = [
+			self,
+			Folder('{root}/look/dev'.format(**self.__dict__))]
+		if '_master' in self.__dict__:
+			KeyError('_master')
+		return self._apply_dict(files)
 
-    #@property
-    def master(self):
-        f = MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__))
-        return self._apply_dict(f)
+	#@property
+	def master(self):
+		f = MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__))
+		return self._apply_dict(f)
 
-    #@property
-    def published(self):
-        f = MayaScene('{root}/look/{code}_materials.ma'.format(**self.__dict__))
-        return self._apply_dict(f)
+	#@property
+	def published(self):
+		f = MayaScene('{root}/look/{code}_materials.ma'.format(**self.__dict__))
+		return self._apply_dict(f)
 
 
 class AssetShading(AssetLook):
-    TYPE = 'AssetShading'
+	TYPE = 'AssetShading'
 class AssetRig(AssetStepDir):
-    TYPE = 'AssetRig'
+	TYPE = 'AssetRig'
 
 def _resolve(project, asset):
-    import time
-    from qshot.api._base import resolve
-    tm =  time.time()
-    import qshot.api.db as db
-    connection = db.ConnectionWrapper()
-    project = resolve('Project', project, declarative=False, connection=connection)
-    #print 'Fetch project', round(time.time()-tm, 3), project['code']
+	import time
+	from qshot.api._base import resolve
+	tm =  time.time()
+	import qshot.api.db as db
+	connection = db.ConnectionWrapper()
+	project = resolve('Project', project, declarative=False, connection=connection)
+	#print 'Fetch project', round(time.time()-tm, 3), project['code']
 
-    asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-    #print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+	asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
+	#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 
-    connection.close()
-    #print 'close', round(time.time()-tm, 3), asset['code']
+	connection.close()
+	#print 'close', round(time.time()-tm, 3), asset['code']
 
-    return project, asset
+	return project, asset
 
 def assetdir(project, asset, step=''):
-    """
-    assetdir('project', 'asset')
-    """
-    project, asset = _resolve(project, asset)
+	"""
+	assetdir('project', 'asset')
+	"""
+	project, asset = _resolve(project, asset)
 
-    path = AssetPath(projectname = project['code'],
-                     project_type = project['project_type'],
-                     project_client = project['client'],
-                     projectdir = project['path_root'],
-                     code = asset['code'],
-                     asset_type = asset['type'],
-                     root = asset['path_root'],
-                     master = asset['path_ref'],
-                     projectdata = project,
-                     assetdata = asset)
-    if step:
-        path = path.get_step(step)
-    return path
+	path = AssetPath(projectname = project['code'],
+		             project_type = project['project_type'],
+		             project_client = project['client'],
+		             projectdir = project['path_root'],
+		             code = asset['code'],
+		             asset_type = asset['type'],
+		             root = asset['path_root'],
+		             master = asset['path_ref'],
+		             projectdata = project,
+		             assetdata = asset)
+	if step:
+		path = path.get_step(step)
+	return path
 
 
 
 if __name__=='__main__':
-    ass_pelle = assetdir('pelle2','pelle')
-    ass_knutsen = assetdir('knutsen','knutsen')
-    ass_klatremus = assetdir('hakkebakke','klatremus')
-    ass_solan = assetdir('solan2','solan')
+	ass_pelle = assetdir('pelle2','pelle')
+	ass_knutsen = assetdir('knutsen','knutsen')
+	ass_klatremus = assetdir('hakkebakke','klatremus')
+	ass_solan = assetdir('solan2','solan')
 
-    assert ass_pelle     == 'R:/feature/pelle2/asset/char/main/pelle'
-    assert ass_knutsen   == 'N:/knutsen/asset/char/knutsen'
-    assert ass_klatremus == 'N:/hakkebakke/asset/char/klatremus'
-    assert ass_solan     == 'N:/solan2/asset/char/solan'
+	assert ass_pelle     == 'R:/feature/pelle2/asset/char/main/pelle'
+	assert ass_knutsen   == 'N:/knutsen/asset/char/knutsen'
+	assert ass_klatremus == 'N:/hakkebakke/asset/char/klatremus'
+	assert ass_solan     == 'N:/solan2/asset/char/solan'
 
-    ass = AssetPath(projectname='knutsen',
-                    project_type='feature',
-                    code='knutsen',
-                    asset_type='char')
+	ass = AssetPath(projectname='knutsen',
+		            project_type='feature',
+		            code='knutsen',
+		            asset_type='char')
 
-    PENIS = {
-        'asset':                 ass,
-        'asset.default_files':   ass.default_files(),
-        'asset.default_dirs':    ass.default_dirs(),
-        #'asset.dev()':          ass.dev,
-        #'asset.master,':        ass.master,
-        'asset.published()':     ass.published,
+	PENIS = {
+		'asset':                 ass,
+		'asset.default_files':   ass.default_files(),
+		'asset.default_dirs':    ass.default_dirs(),
+		#'asset.dev()':          ass.dev,
+		#'asset.master,':        ass.master,
+		'asset.published()':     ass.published,
 
-        'design':                ass.design,
-        'design.default_files':  ass.design.default_files(),
-        'design.default_dirs':   ass.design.default_dirs(),
-        'design.dev()':          ass.design.dev,
-        'design.master,':        ass.design.master,
-        'design.published()':    ass.design.published,
+		'design':                ass.design,
+		'design.default_files':  ass.design.default_files(),
+		'design.default_dirs':   ass.design.default_dirs(),
+		'design.dev()':          ass.design.dev,
+		'design.master,':        ass.design.master,
+		'design.published()':    ass.design.published,
 
-        'sculpt':                ass.sculpt,
-        'sculpt.default_files':  ass.sculpt.default_files(),
-        'sculpt.default_dirs':   ass.sculpt.default_dirs(),
-        'sculpt.dev()':          ass.sculpt.dev,
-        'sculpt.master,':        ass.sculpt.master,
-        'sculpt.published()':    ass.sculpt.published,
+		'sculpt':                ass.sculpt,
+		'sculpt.default_files':  ass.sculpt.default_files(),
+		'sculpt.default_dirs':   ass.sculpt.default_dirs(),
+		'sculpt.dev()':          ass.sculpt.dev,
+		'sculpt.master,':        ass.sculpt.master,
+		'sculpt.published()':    ass.sculpt.published,
 
-        'proxy':                 ass.proxy,
-        'proxy.default_files':   ass.proxy.default_files(),
-        'proxy.default_dirs':    ass.proxy.default_dirs(),
-        'proxy.dev()':           ass.proxy.dev,
-        'proxy.master,':         ass.proxy.master,
-        'proxy.published()':     ass.proxy.published,
+		'proxy':                 ass.proxy,
+		'proxy.default_files':   ass.proxy.default_files(),
+		'proxy.default_dirs':    ass.proxy.default_dirs(),
+		'proxy.dev()':           ass.proxy.dev,
+		'proxy.master,':         ass.proxy.master,
+		'proxy.published()':     ass.proxy.published,
 
-        'model':                 ass.model,
-        'model.default_files':   ass.model.default_files(),
-        'model.default_dirs':    ass.model.default_dirs(),
-        'model.dev()':           ass.model.dev,
-        'model.master,':         ass.model.master,
-        'model.published()':     ass.model.published,
+		'model':                 ass.model,
+		'model.default_files':   ass.model.default_files(),
+		'model.default_dirs':    ass.model.default_dirs(),
+		'model.dev()':           ass.model.dev,
+		'model.master,':         ass.model.master,
+		'model.published()':     ass.model.published,
 
-        'shapes':                ass.shapes,
-        'shapes.default_files':  ass.shapes.default_files(),
-        'shapes.default_dirs':   ass.shapes.default_dirs(),
-        'shapes.dev()':          ass.shapes.dev,
-        'shapes.master,':        ass.shapes.master,
-        'shapes.published()':    ass.shapes.published,
+		'shapes':                ass.shapes,
+		'shapes.default_files':  ass.shapes.default_files(),
+		'shapes.default_dirs':   ass.shapes.default_dirs(),
+		'shapes.dev()':          ass.shapes.dev,
+		'shapes.master,':        ass.shapes.master,
+		'shapes.published()':    ass.shapes.published,
 
-        'texture':               ass.texture,
-        'texture.default_files': ass.texture.default_files(),
-        'texture.default_dirs':  ass.texture.default_dirs(),
-        'texture.dev()':         ass.texture.dev,
-        'texture.master,':       ass.texture.master,
-        'texture.published()':   ass.texture.published,
+		'texture':               ass.texture,
+		'texture.default_files': ass.texture.default_files(),
+		'texture.default_dirs':  ass.texture.default_dirs(),
+		'texture.dev()':         ass.texture.dev,
+		'texture.master,':       ass.texture.master,
+		'texture.published()':   ass.texture.published,
 
-        'look':                  ass.look,
-        'look.default_files':    ass.look.default_files(),
-        'look.default_dirs':     ass.look.default_dirs(),
-        'look.dev()':            ass.look.dev,
-        'look.master,':          ass.look.master,
-        'look.published()':      ass.look.published,
+		'look':                  ass.look,
+		'look.default_files':    ass.look.default_files(),
+		'look.default_dirs':     ass.look.default_dirs(),
+		'look.dev()':            ass.look.dev,
+		'look.master,':          ass.look.master,
+		'look.published()':      ass.look.published,
 
-        'rig':                   ass.rig,
-        'rig.default_files':     ass.rig.default_files(),
-        'rig.default_dirs':      ass.rig.default_dirs(),
-        'rig.dev()':             ass.rig.dev,
-        'rig.master,':           ass.rig.master,
-        'rig.published()':       ass.rig.published,
-    }
-    typ = 'asset'
-    data = []
-    for k in sorted(PENIS.keys()):
-        if '.' not in k:
-            print '\n' + ('*'*80) + '\n'
-        v = PENIS[k]
-        if isinstance(v, list):
-            if not v:
-                print k.ljust(25,'.') + '[]'
-            else:
-                print k.ljust(25,'.') + repr(v[0])
-                if len(v) > 1:
-                    print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
-        else:
-            print k.ljust(25,'.') + str(v)
+		'rig':                   ass.rig,
+		'rig.default_files':     ass.rig.default_files(),
+		'rig.default_dirs':      ass.rig.default_dirs(),
+		'rig.dev()':             ass.rig.dev,
+		'rig.master,':           ass.rig.master,
+		'rig.published()':       ass.rig.published,
+	}
+	typ = 'asset'
+	data = []
+	for k in sorted(PENIS.keys()):
+		if '.' not in k:
+			print '\n' + ('*'*80) + '\n'
+		v = PENIS[k]
+		if isinstance(v, list):
+			if not v:
+				print k.ljust(25,'.') + '[]'
+			else:
+				print k.ljust(25,'.') + repr(v[0])
+				if len(v) > 1:
+					print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
+		else:
+			print k.ljust(25,'.') + str(v)
+
+	a = assetdir('knutsen','knutsen').model
+	isinstance(a, _AssetPathbase)
+##	FILES = a.files(subdirs=True)
+##	for f in FILES:
+##		print repr(f)
+##	for f in a.walk():
+##		print repr(f)
+
+	imseqs = a.image_sequences()
+
+	imseqs
+
+##	a =  assetdir('knutsen','knutsen').model.published
+##	target = 'D:/bolla/' + a.name
+##	a.copy(target, rename=True)
+##	FILES
