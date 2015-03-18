@@ -105,8 +105,6 @@ class _ProjectFile(Path):
 class MayaScene(Path):
 	'''Represents a Maya scene file. ::
 
-	  import qbrain.core._ProjectFiles as pf
-	  reload(pf)
 	  mf = pf.MayaScene('N:/knerten_03/footage/q003.0/s015.0/anim/q003.0_s015.0_anim.ma')
 	  mf.all(False)
 	  mf.isOpen()
@@ -250,12 +248,12 @@ class MayaScene(Path):
 ##		cameras = self.getCameras()
 ##		return [(c[0], c[1]) for c in cameras if c[2]]
 
-	def _getImagePlanes(self):
-		pass
-
-
-	def _getTextures(self):
-		pass
+##	def _getImagePlanes(self):
+##		pass
+##
+##
+##	def _getTextures(self):
+##		pass
 
 	@property
 	def parent(self):
@@ -263,6 +261,8 @@ class MayaScene(Path):
 
 	def startFile(self):
 		'''Launches Maya and loads file.'''
+		if not self.exists():
+			raise OSError(self.str+' does not exist')
 		if self.isdir():
 			super(MayaScene, self).startFile()
 
@@ -292,13 +292,13 @@ class MayaScene(Path):
 		p.openFile(str(self), force=force, loadReferenceDepth=loadReferenceDepth,
 		           returnNewNodes=returnNewNodes, type=type)
 
-	def importFile(self, namespace=''):
-		'''Import file into scene.'''
-		pass
-
-	def createReference(self, namespace=''):
-		'''Reference file into scene.'''
-		pass
+##	def importFile(self, namespace=''):
+##		'''Import file into scene.'''
+##		pass
+##
+##	def createReference(self, namespace=''):
+##		'''Reference file into scene.'''
+##		pass
 
 
 	def save(self):

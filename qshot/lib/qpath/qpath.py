@@ -3177,34 +3177,34 @@ class Path(orendorff_path,
 	def _raise_hell(self):
 		'''Purposely raise an exception. Used for debugging.'''
 		raise PathMissing('Oh dear')
+##
+##	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
+##		             rename_on_collision=True, silent=False, hWnd=None):
+##		"""Copy a file or folder using Windows' API. This will show the standard
+##		copy dialog. Copying in this way allows the possibility of undo,
+##		auto-renaming, and showing the "flying file" animation during the copy.
+##
+##		The default options allow for undo, don't automatically clobber on a name
+##		clash, automatically rename on collision and display the animation.
+##		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
+##		the existing files silently.
+##
+##		This method requires Win32 to be installed, and is only available on Windows.
+##		"""
+##		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
+##			      no_confirm=True,
+##			      rename_on_collision=False, silent=False, hWnd=None)
 
-	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
-		             rename_on_collision=True, silent=False, hWnd=None):
-		"""Copy a file or folder using Windows' API. This will show the standard
-		copy dialog. Copying in this way allows the possibility of undo,
-		auto-renaming, and showing the "flying file" animation during the copy.
+##	def windows_move(self, target):
+##		pass
+##	def windows_rename(self, target):
+##		pass
+##	def windows_delete(self, target):
+##		pass
 
-		The default options allow for undo, don't automatically clobber on a name
-		clash, automatically rename on collision and display the animation.
-		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
-		the existing files silently.
-
-		This method requires Win32 to be installed, and is only available on Windows.
-		"""
-		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
-			      no_confirm=True,
-			      rename_on_collision=False, silent=False, hWnd=None)
-
-	def windows_move(self, target):
-		pass
-	def windows_rename(self, target):
-		pass
-	def windows_delete(self, target):
-		pass
-
-	def robocopy(self):
-		"""Copy ``self`` using Windows' RoboCopy program."""
-		pass
+##	def robocopy(self):
+##		"""Copy ``self`` using Windows' RoboCopy program."""
+##		pass
 
 	def hard_link_to(self, other):
 		"""Create `other` as a hard link to this file.
