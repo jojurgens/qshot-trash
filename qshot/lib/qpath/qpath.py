@@ -3209,25 +3209,13 @@ class Path(orendorff_path,
 ##		pass
 
 	def hard_link_to(self, other):
-		"""Create `other` as a hard link to this file.
-
-		:param other: anything accepted by :func:`file`
-		:returns: :class:`File` object corresponding to `other`
-		"""
-		other = file(other)
-		wrapped(
-			win32file.CreateHardLink,
-			other._normpath,
-			self._normpath
-		)
-		return other
+		"""Create `other` as a hard link to this file."""
+		import win32file
+		win32file.CreateHardLink(other, self)
+		return self.__class__(other)
 
 	def hard_link_from(self, other):
-		"""Create this file as a hard link from other
-
-		:param other: anything accepted by :func:`file`
-		:returns: this :class:`File` object
-		"""
+		"""Create this file as a hard link from other"""
 		other = file(other)
 		wrapped(
 			win32file.CreateHardLink,
