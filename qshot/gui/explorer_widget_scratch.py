@@ -100,27 +100,9 @@ if 1:
 
 
 	def set_asset(self, what, dev, data, step=''):
-		d = data[0]
-		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
-			return self.chdir(d['path_root'])
-		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
-
-		dev = ['','/dev'][dev]
-
-		if what in ('design','output'):
-			dev = ''
-
-		if what in ('asset','root'):
-			if step:
-				if step in ('fur','hair','cloth','sim','shading'):
-					step = 'look'
-				if step=='proxy':
-					step = 'model'
-				return self.chdir(root+'/'+step+dev)
-			return self.chdir(root)
-		else:
-			return self.chdir(root+'/'+what+dev)
-
+		import qshot.projectpaths.commands as cmd
+		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
+		self.chdir(path)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
