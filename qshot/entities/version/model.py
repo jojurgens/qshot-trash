@@ -262,9 +262,14 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 def pathXX(version, fullres=False):
 	# todo: misc overriding project root location though env vars
+##	if 'project' not in version:
+##		if version['projectname'] == 'knutsen':
+##			project_root = 'N:/knutsen'
+##	else:
 	if not version['project']:
-		return ''
+		raise KeyError('Version.project')
 	project_root = version['project']['path_root']
+
 	if version['path_root'] and version['project']['code']=='solan2' \
        and 'animatic' in version['path_root']:
 		#2014-08-20 solan hack
@@ -298,9 +303,10 @@ def pathXX(version, fullres=False):
 	elif 'png' in version['_filetypes']:
 		return path[:-2]+'png'
 	elif version['_filetypes']:
+		version['_filetypes'].split(',')[0]
 		# couldnt find any proxy image format; just use whatever is there
 		# todo: what if there are several fullres formats - exr AND dpx
-		return path[:-2]+version['filetypes'][0]
+		return path[:-2]+version['_filetypes'].split(',')[0]
 
 	return ''
 ##		data['filetypes'] = data.pop('filetypes')
