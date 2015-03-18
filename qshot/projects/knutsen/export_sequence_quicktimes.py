@@ -7,6 +7,22 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 DECLARATIVE = True
 
+_OPTIONS = {'audio_offset': 0,
+            'format': 'proxy',
+##            'fullscreen': False,
+            'play_audio': True,
+            'playback_range': {},
+            'max_width': 1280,
+            'max_height': 720,
+##            'quicktime': {'auto_load': False,
+##                           'auto_play': True,
+##                           'loop': False,
+##                           'play_audio': True,
+##                           'play_with_quicktime': True,
+##                           'play_with_rv': True},
+##            'quicktime_in_rv': True,
+            'rvpush': 'set',
+            'session_beta': True}
 
 vc = m.Shot.get_column_info_all()
 
@@ -47,10 +63,15 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	updates_version = []
 	for code, (mov, ver) in movie_matched.items():
 		if mov['version_id'] != ver['id']:
+			if mov['version_id']:
+				mov['version_id']
 			updates_movie.append({'id': mov['id'],
 				                  'version_id': ver['id']})
-		updates_version.append({'id': ver['id'],
-	                            'movie_path': mov['path_base']})
+		if ver['movie_path'] != mov['path_base']:
+			if ver['movie_path']:
+				ver['movie_path']
+			updates_version.append({'id': ver['id'],
+		                            'movie_path': mov['path_base']})
 
 	def activity(changes=None, result=None, **kwargs):
 		changes
@@ -59,9 +80,6 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	api_db.batch_update('Version', updates_version,
 	                    declarative=DECLARATIVE, callback=activity)
 	#api_db.batch_update('Version', updates_version, declarative=False)
-
-if __name__=='__main__':
-	sync_movies_versions('knutsen')
 
 ##if __name__=='__main__':
 ##	versions = find('Version', projectname='knutsen').execute2()
@@ -86,43 +104,123 @@ class VersionList(UserList):
 		self._object_created = dt.datetime.now()
 		self.__DATA = self.data
 
-
-	def fetch_replies(self, connection=None):
-		notedict = dict((x['id'],x) for x in self.data)
-		connection = connection or db.ConnectionWrapper()
-		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-			                         % ','.join(map(str,notedict.keys())))
-		for rep in replies:
-			note = notedict[rep['note_id']]
-			rep['note'] = note
-			note.setdefault('replies',[])
-			note['replies'].append(rep)
-		return self
+		import qshot.entities.version.model as vmodel
+		for v in data:
+			# temp
+			v['PATH'] = vmodel.pathXX(v)
 
 	def fetch_shots(self, connection=None):
+		if not self.data:
+			return self
 		link_type = 'Shot'
 		relation_column = link_type.lower()+'_id' # shot_id
 		this_side_versions = dict((x[relation_column],x) for x in self.data)
-		ids = map(str, [x[relation_column] for x in self.data])
+		ids = map(str, [x[relation_column] for x in self.data if x[relation_column]])
+		orphans = [x for x in self.data if not x[relation_column]]
+		if orphans:
+			print 'WARNING: Orphan Version:', orphans[0]['id']
+
 		connection = connection or db.ConnectionWrapper()
 
 		other_side = connection.execute('SELECT * FROM Shot WHERE id IN (%s)'\
 		                                % ','.join(map(str,ids)),
-		                             entity_type='Shot')
+		                                entity_type = 'Shot')
 		#other_side_shots = dict((x['id'],x) for x in other_side_shots)
 
 		#merge_one_to_one('MOVIE', 'SHOT', 'shot_id', shots.raw, movies.raw)
 		merge_one_to_many(other_side, 'versions',
-		                   self.data, 'shot', 'shot_id')
+		                  self.data, 'shot', 'shot_id')
+		#by_code = dict((v['code'],v) for v in self.data)
+		for v in self.data:
+			v['shot']['project'] = v['project']
 		return self
 
 
-##versions_without_movies = find('Version',
-##                               projectname='knutsen',
-##                               shot_id = 17516,
-##                               movie_path='').execute2()
-##versions_without_movies = VersionList(versions_without_movies.raw)
-##versions_without_movies.fetch_shots()
+def export_quicktime(entity_type, entities,
+                    playback_settings=_OPTIONS, error_callback=None):
+	import datetime as dt
+	import qshot.apps.export_movie.output_paths as outpaths
+
+	import qshot.programs.rv.session as rvsession
+	import qshot.programs.rv.rv as rv
+##	shits = []
+##	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+##	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+	commands, exists = [],[]
+
+	import qshot.projectpaths.projectpaths as prp
+	prpaths = prp.ProjectPaths('knutsen')
+	for i, entity in enumerate(entities):
+		#if not e['version_latest']:
+		#	continue
+		#version = e['version_latest']
+		#do_rv(entity_type, entities, step, playback_settings, error_callback): # step arg is 2.4
+		#session = do_rv(entity_type, e, playback_settings, error_callback)
+
+##		options, playlist = rvplayback.do_playlist(entity_type, [entity],
+##		                                           playback_settings, error_callback)
+		options, playlist = rv.get_playlist_from_shotlist(None, [entity],
+		                                                  PAGE_TYPE='Shot',
+		                                                  OPTIONS=playback_settings)
+		session = rv.Rv(playlist,
+			             #rvpush = True,
+			             rvpush_operation = 'set',
+			             rvpush_tag = str(int(time.time())),
+			             outfps = 24,
+			             **options)
+		session.play()
+
+		#session.playlist.rv_options.update({'max_width': 1280,
+		#	                                'max_height': 720})
+		session.playlist.RVIO_HACK_2014 = True
+		continue
+
+		import qshot.projectpaths.projectpaths as prp
+		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
+			                  shotname=e['code'], step=version['step'])
+		outpath = outpath.parent / version['code'] + '.mov'
+		if outpath.exists():
+			exists.append(outpath)
+			continue
+		cmd = session.get_command(outpath, max_width=1280, max_height=720)
+		commands.append(cmd)
+		print '%i of %i: %s' % (i+1, len(entities), cmd)
+
+	if commands:
+		import qshot.programs.rv.session as sessionfile
+		sessionfilepath = sessionfile._session_path()
+		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
+		sessionfilepath = sessionfilepath.append_date()
+		for i, cmd in enumerate(commands):
+			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
+			sessionfilepath
+
+
+
+
+if __name__=='__main__':
+	#sync_movies_versions('knutsen')
+
+	versions_without_movies = find('Version',
+		                           projectname='knutsen',
+	                               step = 'comp',
+	                               movie_path='',
+	                               ).execute2()
+	versions_without_movies = VersionList(versions_without_movies.raw)
+	versions_without_movies.fetch_shots()
+	versions_without_movies
+	for v in versions_without_movies:
+		print v['code'], v['newest'], v['PATH']
+
+	shots = []
+	from copy import deepcopy
+	for v in versions_without_movies:
+		shot = v['shot'].copy()
+		shot['version_latest'] = shot['versions'][0]
+		del(shot['versions'])
+		shots.append(shot)
+
+	export_quicktime('Shot',  shots)
 
 
 
