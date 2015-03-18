@@ -53,11 +53,6 @@ def _resolve_project_arguments(project, project_type, client):
 class _AssetPathbase(Path):
     TYPE = 'AssetPath'
     template = '{projectdir}/asset/{asset_type}/{code}'
-    #template_stepdir = '{projectdir}/assets/{asset_type}/{code}/{stepdir}'
-    #template_step = '{projectdir}/assets/{asset_type}/{code}/{stepdir}'
-    #template_devdir = '{projectdir}/assets/{asset_type}/{code}/{stepdir}/dev'
-    #template_devfile = '{projectdir}/assets/{asset_type}/{code}/{stepdir}/dev/{code}_{step}.ma'
-    #template_devfile = '{devdir}/{code}_{step}_'
 
     def __new__(class_, *args, **kwargs):
         path, loc = class_._init(**kwargs)
@@ -97,16 +92,6 @@ class _AssetPathbase(Path):
                                                   kwargs['project_type'],
                                                   kwargs.get('project_client'))
 
-
-##		if not kwargs.get('dev_dir'):
-##			if kwargs.get('is_dev'):
-##				if kwargs.get('step') in ('design','output'):
-##					kwargs['dev_dir'] = ''
-##				else:
-##					kwargs['dev_dir'] = '/dev'
-##			else:
-##				kwargs['dev_dir'] = ''
-
         kwargs['stepdir'] = ''
         step = kwargs.get('step')
         if step:
@@ -128,26 +113,14 @@ class _AssetPathbase(Path):
             path = path.replace('\\','/').replace('//', '/') # doesnt work with unc paths
         else:
             try:
-##                if kwargs['is_devdir']:
-##                	template = class_.template
                 kwargs['asset_type'] = kwargs['asset_type'].lower()
                 path = class_.template.format(**kwargs)
-##                kwargs['root'] = path# Path('{projectdir}/assets/{asset_type}/{code}'.format(**kwargs))
             except KeyError as err:
                 raise KeyError("Could not format path template '%s'. Missing key %s" % (class_.template, err))
-
-##		if kwargs.get('root'):
-##			kwargs['root'] = Path(kwargs['root'])
-##		else:
-##			kwargs['root'] = Path('{projectdir}/assets/{asset_type}/{code}'.format(**kwargs))
 
         if kwargs['stepdir']:
             path += kwargs['stepdir']
 
-##		if _TEST:
-##			path = path.replace('N:', 'C:/assetpath_test')
-##			kwargs['projectdir'] = kwargs['projectdir'].replace('N:', 'C:/assetpath_test')
-##			kwargs['root'] = kwargs['root'].replace('N:', 'C:/assetpath_test')
         return path, kwargs
 
     def _apply_dict(self, paths):
@@ -158,15 +131,11 @@ class _AssetPathbase(Path):
             p.__dict__ = self.__dict__.copy()
         return paths
 
-##	def __repr__(self):
-##		return "%s(%s, project='%s', code='%s', type='%s')" % (self.__class__.__name__, self,
-##		                                                       self.projectname, self.code, self.asset_type)
+    def replace(self, text):
+        path = unicode(self).replace
+
 
 class AssetPath(_AssetPathbase):
-
-##	#@property
-##	def dev(self):
-##		return Path(self, 'dev')
     def __getattr__(self, key):
         if key=='dev':
             raise AttributeError('Asset root folders have no dev folder. You need to get a pipeline step folder first')
@@ -200,25 +169,6 @@ class AssetPath(_AssetPathbase):
             elif f.ext=='.ma':
                 fisk = default_files_folder / 'asset_startfile.ma'
                 fisk.copy(f)
-
-
-##	def mkdefault_files(self):
-##		default_files_folder = Path(self.projectdir, 'asset/resources')
-##		if not default_files_folder.exists():
-##			default_files_folder = Path(__file__, 'resources')
-##
-##		for f in self.default_files():
-##			f.parent.mkdir()
-##			if f.ext=='.mb':
-##				fisk = default_files_folder / 'asset_startfile.mb'
-##				fisk.copy(f)
-##			elif f.ext=='.ma':
-##				fisk = default_files_folder / 'asset_startfile.ma'
-##				fisk.copy(f)
-##
-##	def mkdefault_dirs(self):
-##		for f in self.default_dirs():
-##			f.mkdir()
     # --------------------------------------------------------------------------
 
     def _get_data(self, step):
@@ -226,8 +176,6 @@ class AssetPath(_AssetPathbase):
         del(kwargs['DICT'], kwargs['ID'])
         kwargs['step'] = step
         kwargs.pop('_master', None)
-##        if not self.ASSET_ROOT:
-##        	kwargs['ASSET_ROOT'] = self
         return kwargs
 
     # --------------------------------------------------------------------------
@@ -294,9 +242,6 @@ class AssetPath(_AssetPathbase):
     def parent(self):
         return Path(str(self)).parent
 
-    def replace(self, text):
-        path = unicode(self).replace
-
 
 class AssetFile(Path):
 
@@ -339,9 +284,6 @@ class MayaScene(MayaScene):
 
 
 class AssetStepDir(_AssetPathbase):
-    #def __init__(self, *args, **kwargs):
-    #	super(AssetStepDir, self).__init__(*args, **kwargs)
-
     def __getattr__(self, key):
         if hasattr(AssetPath, key):
             raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
@@ -356,15 +298,6 @@ class AssetStepDir(_AssetPathbase):
         path.__dict__ = self.__dict__.copy()
         path._parent = self
         return path
-
-##	#@property
-##	def master(self):
-##		if self._master:
-##			if '/' not in self._master and '\\' not in self._master:
-##				return Path(self.root, self._master)
-##			else:
-##				return Path(self._master)
-##		return Path(self.root, self.code + '.mb')
 
     @property
     def master(self):
@@ -407,9 +340,6 @@ class AssetDesign(AssetStepDir):
         return []
 
     def default_dirs(self):
-##		dev = Folder('{root}/{step}/dev'.format(**self.__dict__))
-##		dev.__dict__ = self.__dict__.copy()
-##		dev._parent = self
         ref = Folder(str(self)+'/reference')
         ref.__dict__ = self.__dict__.copy()
         ref._parent = self
@@ -493,24 +423,8 @@ def _resolve(project, asset):
 def assetdir(project, asset, step=''):
     """
     assetdir('project', 'asset')
-
-    projectname, project_type, project_client, projectdir, code, asset_type, root = '',
-    step, stepdir, master
     """
     project, asset = _resolve(project, asset)
-
-
-
-    ASSET_ROOT = None
-
-##    if len(args)==1:
-##        x, y, step = None, args[0], None
-##    elif len(args)==2:
-##        x, y, step = args[0], args[1], None
-##    elif len(args)==3:
-##        x, y, step = args
-##    else:
-##        raise ArithmeticError('Not enough arguments.')
 
     path = AssetPath(projectname = project['code'],
                      project_type = project['project_type'],
@@ -526,56 +440,7 @@ def assetdir(project, asset, step=''):
         path = path.get_step(step)
     return path
 
-##	records = kwargs.get('records', {})
-##	if records:
-##		if isinstance(kwargs.get('records'), (list, tuple)):
-##			records = dict((ass.code, ass) for ass in kwargs['records'])
-##
-##	from qshot.sql.model import Asset
-##	if isinstance(x, Asset):
-##		project = x.project
-##		asset = x
-##	elif isinstance(y, Asset):
-##		project = y.project
-##		asset = y
-##	else:
-##		if not isinstance(x, (basestring, int, long)) \
-##		   or not isinstance(y, (basestring, int, long)):
-##			raise ValueError('Need project and asset name. How else am i gonna do my magic?')
-##
-##		if y in records:
-##			asset = records[y]
-##		else:
-##			args = []
-##			if isinstance(x, basestring):
-##				args.append(Asset.projectname==x)
-##			else:
-##				args.append(Asset.project_id==x)
-##			if isinstance(y, basestring):
-##				args.append(Asset.code==y)
-##			else:
-##				args.append(Asset.id==y)
-##
-##			asset = Asset.find_one(*args)
-##
-##		project = asset.project
-##
-##	#if asset.rootdir:
-##	projectdir = project.path_root
-##	root = asset.path_root
-##	if _TEST:
-##		projectdir = str(projectdir).capitalize().replace(FEATURE, 'C:/assetpath/')
-##		root = str(root).capitalize().replace(FEATURE, 'C:/assetpath/')
 
-
-##if __name__=='__main__':
-##    from qshot.sql.model import Asset
-##    p2assets = Asset.find(Asset.projectname=='kurt')
-##    for ass in p2assets:
-##        if ass.path_root:
-##            ass.path_root = ass.path_root.replace('R:/feature/kurt','')
-##            print ass.code, ass.path_root, ass.path_ref
-##        ass
 
 if __name__=='__main__':
     ass_pelle = assetdir('pelle2','pelle')
@@ -672,24 +537,3 @@ if __name__=='__main__':
                     print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
         else:
             print k.ljust(25,'.') + str(v)
-        #print k.ljust(20,'.')+str(PENIS[k])
-
-##
-##        entry = {}
-##        if k.split('.')[0]!=typ:
-##            print
-##        typ = k.split('.')[0]
-##        try:
-##            ID = PENIS[k].ID
-##        except:
-##            ID = None
-##        if 'default' in k and PENIS[k]:
-##            entry['path'] = [str(f.replace(f.root.parent, '')) for f in (PENIS[k])]
-##            #print '        ', k.ljust(20), [str(f.replace(f.root.parent, '')) for f in (PENIS[k])]
-##        else:
-##            print ID, k.ljust(20), PENIS[k]
-##            entry['path'] = PENIS[k]
-##        data.append(entry)
-##    ass.look
-##    ass.look.model
-##    data
