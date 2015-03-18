@@ -1439,7 +1439,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.setRootIsDecorated(False)
 
 		# no frame
-		self.setFrameShape(QtGui.QFrame.NoFrame)
+##		self.setFrameShape(QtGui.QFrame.NoFrame)
 
 
 	def initSlots(self):

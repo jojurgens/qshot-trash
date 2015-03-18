@@ -1657,17 +1657,14 @@ class EntityPage(object):
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible when pressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
-		elif hotkey=='Escape':
+		elif hotkey in ('Escape','Esc','esc'):
 			if self.custom_filter():
 				bar.clear_custom_search()
 			else:
 				self.GRID.CONTROLLER.clearSelection(True)
 
 		elif hotkey=='Backspace':
-			if self.custom_filter():
-				bar.clear_custom_search()
-			else:
-				self.hide_rows(selected=True)
+			self.hide_rows(selected=True)
 
 		elif hotkey=='Ctrl+Backspace':
 			self.hide_rows(selected=False)
