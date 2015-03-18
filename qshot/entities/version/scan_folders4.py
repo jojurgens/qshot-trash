@@ -682,34 +682,6 @@ q071.0_s005.0_render_main-amandaPass
 """
 
 
-##if __name__=='__main__':
-##	purged_versions = Version.find(Version.projectname=='knutsen',
-##	                               Version.master==True,
-##	                               Version.status.in_(('purge','purged','omt','missing')),
-##	                               Version.step=='render')
-##	for v in purged_versions:
-##		v.master = False
-##	allversions = Version.find(Version.projectname=='knutsen',
-##	                           #Version.code.like('q058.0%'),
-##	                           Version.master==False,
-##	                           Version.step!='render')
-##	versions = {}
-##	for v in allversions:
-##		versions.setdefault(v.shot_id, [])
-##		versions[v.shot_id].append(v)
-##	for shot_id, shotversions in versions.items():
-##		set_master(shotversions, 'render', False)
-##	Version.commit()
-##
-####	versions = {}
-####	for v in allversions:
-####		versions.setdefault(v.code, [])
-####		versions[v.code].append(v)
-####	dupes = [vers for k, vers in versions.items() if len(vers)>1]
-####	for v in allversions:
-####		versions.setdefault(v.shot_id, [])
-####		versions[v.shot_id].append(v)
-####	versions
 
 
 

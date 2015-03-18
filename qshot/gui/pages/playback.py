@@ -601,7 +601,8 @@ def do_rv(entity_type, entities, step, playback_settings, error_callback): # ste
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
 
-	if BETA and entity_type=='Shot':# We only load the most important fields for display in shot grid.
+	if BETA and entity_type=='Shot':
+		# We only load the most important fields for display in shot grid.
 		# Rv playback needs more, so feth all version data now
 		import qshot.reader_new as read
 		tm = time.time()

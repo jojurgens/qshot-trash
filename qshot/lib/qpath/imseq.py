@@ -124,6 +124,8 @@ class Imseq(object):
 		return [self._cache['sizes'][k] \
 	            for k in sorted(self._cache['sizes'].keys())]
 
+	def __len__(self):
+		return len(self.files)
 
 	def length_files(self):
 		# TODO: comfusing: imseq.length is length from start to end, not len(imq.files)
