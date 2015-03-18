@@ -1,12 +1,13 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from qshot import Path
-try:
-    from qshot.programs.maya.scene import MayaScene
-except:
-    class MayaScene(object):
-        pass
 from qshot.config import FEATURE, COMMERCIAL
+
+try:
+    from qshot.programs.maya.scene import MayaScene as _MayaScene
+except Exception as err:
+    class _MayaScene(object):
+        GODDAMN_IMPORT_ERROR = err
 
 _TEST = False
 
@@ -260,7 +261,7 @@ class Folder(Path):
         return self._parent
 
 
-class MayaScene(MayaScene):
+class MayaScene(_MayaScene):
     def create(self):
         if self.exists():
             raise OSError("%s already exists" % self)
@@ -287,6 +288,7 @@ class AssetStepDir(_AssetPathbase):
     def __getattr__(self, key):
         if hasattr(AssetPath, key):
             raise AttributeError("The attribute '%s' is only available on the AssetPath class (the asset root folder)"%key)
+        # todo: check if there's actually a decorated property and raise a more sensible error
         raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
 
     def create(self):
@@ -302,6 +304,8 @@ class AssetStepDir(_AssetPathbase):
     @property
     def master(self):
         path =  AssetFile(self.dev,  ('%s_%s.ma' % (self.code, self.step)))
+        if path.ext in ('.ma','.mb'):
+            path = MayaScene(path)
         return self._apply_dict(path)
 
     @property
@@ -410,13 +414,13 @@ def _resolve(project, asset):
     import qshot.api.db as db
     connection = db.ConnectionWrapper()
     project = resolve('Project', project, declarative=False, connection=connection)
-    print 'Fetch project', round(time.time()-tm, 3), project['code']
+    #print 'Fetch project', round(time.time()-tm, 3), project['code']
 
     asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-    print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+    #print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 
     connection.close()
-    print 'close', round(time.time()-tm, 3), asset['code']
+    #print 'close', round(time.time()-tm, 3), asset['code']
 
     return project, asset
 

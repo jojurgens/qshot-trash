@@ -294,6 +294,8 @@ class NoteList(UserList):
 		self.__DATA = self.data
 
 	def fetch_replies(self, connection=None):
+		if not self.data:
+			return self
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
