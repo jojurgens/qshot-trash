@@ -261,7 +261,7 @@ class Controller(QtCore.QObject):
 
 	def _initColumns(self, columnConfig):
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
-				                                self.savedSettings.get('columnOrder'),
+		                                        self.savedSettings.get('columnOrder'),
 		                                        gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
 
@@ -286,7 +286,7 @@ class Controller(QtCore.QObject):
 			self.DATA = data_class(data,
 			                       columns = self.COLUMNS,
 			                       gridConfig = self.gridConfig,
-						           requestRefreshCallback = self.onCellRequestRefresh,
+			                       requestRefreshCallback = self.onCellRequestRefresh,
 			                       controller = self)
 		return self.DATA
 
@@ -307,15 +307,15 @@ class Controller(QtCore.QObject):
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
-		        self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
-		                        self.signal_modelDataEdited, *x))
+		                          self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
+		                                          self.signal_modelDataEdited, *x))
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
 
 		model.DATA_SORTED.connect(lambda *x:
-		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
-		                        self.signal_modelSorted, *x)) # does nothing
+		                          self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
+		                                          self.signal_modelSorted, *x)) # does nothing
 ##		if QCONFIG.IS_DEV:
 ##			print 'Install ModelTest'
 ##			tm = time.time()
@@ -341,7 +341,7 @@ class Controller(QtCore.QObject):
 
 	def beforeSort(self, numcol, order, initialSort):
 		self._rowSelectionBeforeSort = [x.sourcedata['id'] \
-	                                    for x in self.VIEW.getSelected()]
+		                                for x in self.VIEW.getSelected()]
 
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
@@ -505,13 +505,13 @@ class Controller(QtCore.QObject):
 
 
 	def setupViewButtons(self, parent,
-		                 button_grid = None,
-		                 button_thumbnails = None,
-		                 button_cards = None,
-		                 button_visibility = None,
-		                 button_grouping = None,
-		                 thumbSlider = None,
-		                 cardSlider=None):
+	                     button_grid = None,
+	                     button_thumbnails = None,
+	                     button_cards = None,
+	                     button_visibility = None,
+	                     button_grouping = None,
+	                     thumbSlider = None,
+	                     cardSlider=None):
 		self.__debug('')
 
 		if button_grid:
@@ -563,27 +563,27 @@ class Controller(QtCore.QObject):
 
 		if 'SORT_FIELD' in self.COLUMNS: # AHCK
 			return {'name': 'SORT_FIELD',
-					'num':  self.COLUMNS.get('SORT_FIELD')['num'],
-					'direction':Qt.AscendingOrder}
+			        'num':  self.COLUMNS.get('SORT_FIELD')['num'],
+			        'direction':Qt.AscendingOrder}
 
 		if self.savedSettings.get('sort'):
 			return self.savedSettings['sort']
 
 		elif self._initialArguments['sortBy']:
 			return {'name': self._initialArguments['sortBy'],
-					'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
-					'direction':Qt.AscendingOrder}
+			        'num':  self.COLUMNS.get(self._initialArguments['sortBy'])['num'],
+			        'direction':Qt.AscendingOrder}
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
 					colnum = self.COLUMNS.get(sortKey)['num']
 					self.__debug('do initial model sort by %s/%i' % (sortKey,colnum))
 					return  {'name': sortKey,
-							 'num': self.COLUMNS.get(sortKey)['num'],
-							 'direction':Qt.AscendingOrder}
+					         'num': self.COLUMNS.get(sortKey)['num'],
+					         'direction':Qt.AscendingOrder}
 		return {'name':None,
-				'num': 0,
-				'direction':Qt.AscendingOrder}
+		        'num': 0,
+		        'direction':Qt.AscendingOrder}
 
 
 	def grouping(self):
@@ -594,9 +594,9 @@ class Controller(QtCore.QObject):
 		if grouping:
 			if isinstance(grouping, basestring):
 				grouping = {
-					'columns': [grouping],
-					'sortGroups': [['a','asc']],
-					'sortRows': [['a','asc'], ['b','desc']]
+				    'columns': [grouping],
+				    'sortGroups': [['a','asc']],
+				    'sortRows': [['a','asc'], ['b','desc']]
 				}
 			self._grouping = grouping
 		return self._grouping
@@ -641,9 +641,9 @@ class Controller(QtCore.QObject):
 		elif grouping_NEW_CONFIG:
 			if isinstance(grouping_NEW_CONFIG, basestring):
 				grouping_NEW_CONFIG = {
-					'columns': [grouping_NEW_CONFIG],
-					'sortGroups': [['a','asc']],
-					'sortRows': [['a','asc'], ['b','desc']]
+				    'columns': [grouping_NEW_CONFIG],
+				    'sortGroups': [['a','asc']],
+				    'sortRows': [['a','asc'], ['b','desc']]
 				}
 				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
@@ -666,8 +666,8 @@ class Controller(QtCore.QObject):
 		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
 			settings = {}
 		else:
-		    qsettings = self._qsettings()
-		    settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+			qsettings = self._qsettings()
+			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
@@ -675,14 +675,14 @@ class Controller(QtCore.QObject):
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
- 		return settings
+		return settings
 
 
 	def settingsApply(self, *x): # not sure if and when this is used
 		self.__debug('')
 
 		self.COLUMNS.setColumnsVisibility(self.savedSettings['columnsHidden'],
-				                          self.savedSettings['columnsVisible'])
+		                                  self.savedSettings['columnsVisible'])
 		self.gridView._columnHideHack()
 
 		self.COLUMNS.setColumnsWidth(self.savedSettings['columnsWidth'])
@@ -717,8 +717,8 @@ class Controller(QtCore.QObject):
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
 				if all([isinstance(x, (int,long)) for x in slected]):
-				       slected = map(int, slected)
-				       qsettings.setValue('selected',       slected)
+					slected = map(int, slected)
+					qsettings.setValue('selected',       slected)
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
@@ -733,9 +733,9 @@ class Controller(QtCore.QObject):
 		self._RESTORED_DEFAULTS = True
 
 		QtGui.QMessageBox.information(self.views.centralwidget,
-				                      'Restored grid defaults',
-				                      'Restart qShot to see changes',
-				                      QtGui.QMessageBox.Ok)
+		                              'Restored grid defaults',
+		                              'Restart qShot to see changes',
+		                              QtGui.QMessageBox.Ok)
 ##		if hasattr(self, 'MODEL'):
 ##			return self.MODEL.modelGroupBy
 ##		return self.savedSettings.get('group', self.args.get('groupBy'))

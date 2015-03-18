@@ -986,7 +986,10 @@ class ViewBase(DragDropMixin):
 		#_DEBUG('getVisibleRows')
 
 		# use first visible column, or we won't be able to get the visualRect
-		visibleRows = self.columns().getVisible()
+		columns = self.columns()
+		if not columns:
+			return []
+		visibleRows = columns.getVisible()
 		if not visibleRows:
 			return []
 		colNum = visibleRows[0]['num']

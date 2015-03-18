@@ -312,7 +312,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                         'Angela to figure out the weekly output, so it is very '
 		                                                                         'important that this value is correct. The week number is '
 		                                                                        'set automatically when the first frame is taken, so when a '
-		                                                                        'shoot continues oV. the weekend, it may be necessary to '
+		                                                                        'shoot continues over the weekend, it may be necessary to '
 		                                                                        'edit it manually.'),
 		                                                             'cellClass': qgrid.HideZeroCell,
 		                                                             'columnGroup': 'Solan Schedule'}),
@@ -453,10 +453,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                       'use the highest step for which a version exists, even if newer version exist for lower steps'),
 
 		    'cut_duration': ('The length of the shot in frames, excluding handles. '
-		                     'This is set automatically wheneV. Cut In/Out is changed'),
+		                     'This is set automatically whenever Cut In/Out is changed'),
 
 		    'seconds':     ('The length of the shot in seconds (at 24 fps), excluding handles. '
-		                    'This is set automatically wheneV. Cut In/Out is changed'),
+		                    'This is set automatically whenever Cut In/Out is changed'),
 
 		    'cut_in':  ('The in point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
 		                'this is the same as the frame numbers in the Maya timeline. The first shot in each '

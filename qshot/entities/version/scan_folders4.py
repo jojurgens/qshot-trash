@@ -144,7 +144,7 @@ def extract_layer_name(versiondir):
 ##			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
 ##			v.code != code
 ##	Version.commit()
-
+##Version
 
 def CODE2(projectname, step, shotname, path):
 
