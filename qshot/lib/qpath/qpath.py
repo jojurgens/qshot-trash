@@ -1574,7 +1574,7 @@ class FileOperations(object):
 	#rmtree = rmdir
 
 	def copy_to(self, destination_dir,  **kwargs):
-		'''Same as `copy``, except it takes the target directory as argument,
+		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
 		return self.copy(destination, **kwargs)
@@ -1652,22 +1652,7 @@ class FileOperations(object):
 		if os.path.exists(destination):
 			if skip_existing:
 				return self
-			compare_age = self._copy_compare(destination)
-
-			if compare_age=='destination same':
-				# source and dest are identical; nothing more to do.
-				if verbosity==2:
-					print '    destination exists / is same age; abort'
-				#if errors=='strict'
-				# 2014-07-22 return destination even if it exists
-				return destination
-
-			if not overwrite and not overwrite_older:
-				raise OSError('Target exists')
-
-			if compare_age=='destination newer' and not overwrite:
-				raise OSError('A newer file with the same name exists in the target destination')
-
+			# 2015-03-18 - moved rename/rename_existing evaluation first when file exists
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
 				if verbosity==2:
@@ -1678,13 +1663,30 @@ class FileOperations(object):
 				# Automatically rename the new item we're copying
 				destination = self.__class__(self._copy_autoRename(destination))
 
-			elif overwrite or (overwrite_older and compare_age=='destination older'):
-				# Schedule old file to be deleted
-				target_delete_old = True
-
 			else:
-				#return self._copy_handleErrors('exists')
-				raise OSError('Target exists')
+				compare_age = self._copy_compare(destination)
+
+				if compare_age=='destination same':
+					# source and dest are identical; nothing more to do.
+					if verbosity==2:
+						print '    destination exists / is same age; abort'
+					#if errors=='strict'
+					# 2014-07-22 return destination even if it exists
+					return destination
+
+				if not overwrite and not overwrite_older:
+					raise OSError('Target exists')
+
+				if compare_age=='destination newer' and not overwrite:
+					raise OSError('A newer file with the same name exists in the target destination')
+
+				elif overwrite or (overwrite_older and compare_age=='destination older'):
+					# Schedule old file to be deleted
+					target_delete_old = True
+
+				else:
+					#return self._copy_handleErrors('exists')
+					raise OSError('Target exists')
 		#del(compare_age, rename_existing)
 
 		if not os.path.exists(os.path.dirname(destination)):#os.path.exists(os.path.dirname(destination)):if verbosity==2:
