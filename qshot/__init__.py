@@ -14,7 +14,6 @@ UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2
 import os as _os
 import sys as _sys
 import subprocess as _subproces
-from qshot.api import *
 
 # ==============================================================================
 
@@ -127,7 +126,10 @@ except:
 
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
-from qshot.projectpaths.assetpath import assetdir
+
+def assetdir(project, asset, step=''):
+	from qshot.projectpaths.assetpath import assetdir
+	return assetdir(project, asset, step)
 
 def _rv_path_hack():
 	try:
