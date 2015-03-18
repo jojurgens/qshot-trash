@@ -5,6 +5,7 @@ import qshot.api.find as api_find
 import qshot.api.db as api_db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
+from qshot import Path
 DECLARATIVE = True
 
 _OPTIONS = {'audio_offset': 0,
@@ -137,7 +138,8 @@ class VersionList(UserList):
 
 
 def export_quicktime(entity_type, entities,
-                    playback_settings=_OPTIONS, error_callback=None):
+                     create_new=True, update_existing=True, update_same=False,
+                     playback_settings=_OPTIONS, error_callback=None):
 	import datetime as dt
 	import qshot.apps.export_movie.output_paths as outpaths
 
@@ -146,14 +148,14 @@ def export_quicktime(entity_type, entities,
 ##	shits = []
 ##	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 ##	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-	commands, exists = [],[]
+	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
 
 	import qshot.projectpaths.projectpaths as prp
 	prpaths = prp.ProjectPaths('knutsen')
 	for i, entity in enumerate(entities):
 		#if not e['version_latest']:
 		#	continue
-		#version = e['version_latest']
+		version = entity['version_latest']
 		#do_rv(entity_type, entities, step, playback_settings, error_callback): # step arg is 2.4
 		#session = do_rv(entity_type, e, playback_settings, error_callback)
 
@@ -168,59 +170,64 @@ def export_quicktime(entity_type, entities,
 			             rvpush_tag = str(int(time.time())),
 			             outfps = 24,
 			             **options)
-		session.play()
+		#session.play()
 
 		#session.playlist.rv_options.update({'max_width': 1280,
 		#	                                'max_height': 720})
 		session.playlist.RVIO_HACK_2014 = True
-		continue
+		#continue
 
 		import qshot.projectpaths.projectpaths as prp
-		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
-			                  shotname=e['code'], step=version['step'])
+		outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
+			                  shotname=entity['code'], step=version['step'])
 		outpath = outpath.parent / version['code'] + '.mov'
-		if outpath.exists():
-			exists.append(outpath)
-			continue
 		cmd = session.get_command(outpath, max_width=1280, max_height=720)
-		commands.append(cmd)
-		print '%i of %i: %s' % (i+1, len(entities), cmd)
 
-	if commands:
-		import qshot.programs.rv.session as sessionfile
-		sessionfilepath = sessionfile._session_path()
-		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
-		sessionfilepath = sessionfilepath.append_date()
-		for i, cmd in enumerate(commands):
-			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
-			sessionfilepath
+		if not outpath.exists():
+			NEW.append(cmd)
+		else:
+			movie_date = outpath.modified().datetime
+			if outpath.modified().datetime < version['newest']:
+##				text = ('UPDATE {version_code}\n'
+##				        '   version date: {version_date}\n'
+##				        '   movie date:   {movie_date}')\
+##				   .format(version_code = version['code'],
+##				           version_date = version['newest'].strftime('%Y-%m-%d %H.%M.%S'),
+##				           movie_date = movie_date.strftime('%Y-%m-%d %H.%M.%S'))
+
+				UPDATE.append({
+				    'version_code': version['code'],
+				    'version_id': version['id'],
+				    'shot_code': entity['code'],
+				    'shot_id': entity['id'],
+				    'movie': outpath,
+				    'movie_date': movie_date,
+				    'qube_id': None,
+				    'command': cmd
+				})
+				#ACTIVITY.append(text)
+				#print '\n'+text
+
+			else:
+				SAME.append(cmd)
+		#print '%i of %i: %s' % (i+1, len(entities), cmd)
+
+	if UPDATE:
+		for entry in UPDATE:
+			job = submit_rvio_to_qube(entry['command'])
+			entry['qube_id'] = job['id']
+
+	UPDATE
+##		import qshot.programs.rv.session as sessionfile
+##		sessionfilepath = sessionfile._session_path()
+##		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
+##		sessionfilepath = sessionfilepath.append_date()
+##		for i, cmd in enumerate(commands):
+##			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
+##			sessionfilepath
 
 
 
-
-if __name__=='__main__':
-	#sync_movies_versions('knutsen')
-
-	versions_without_movies = find('Version',
-		                           projectname='knutsen',
-	                               step = 'comp',
-	                               movie_path='',
-	                               ).execute2()
-	versions_without_movies = VersionList(versions_without_movies.raw)
-	versions_without_movies.fetch_shots()
-	versions_without_movies
-	for v in versions_without_movies:
-		print v['code'], v['newest'], v['PATH']
-
-	shots = []
-	from copy import deepcopy
-	for v in versions_without_movies:
-		shot = v['shot'].copy()
-		shot['version_latest'] = shot['versions'][0]
-		del(shot['versions'])
-		shots.append(shot)
-
-	export_quicktime('Shot',  shots)
 
 
 
@@ -323,13 +330,16 @@ if __name__=='__main__':
 
 
 def submit_rvio_to_qube(cmd):
+	from qrender import config as rconfig
+	apps_qube = _import_qube()
+
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
-	return
+
 	projectname = 'knutsen'
 	ARGS = {
-	    'name': '%s %s (rvio)' % (projectname, name),
+	    'name': '%s-%s-(rvio)' % (projectname, name),
 	    'cpus': 1,
 	    'groups': 'rvio', # yeah yeah watev
 	    'prototype': 'cmdline',
@@ -364,7 +374,6 @@ def submit_rvio_to_qube(cmd):
 		if isinstance(v, unicode):
 			ARGS['package'][k] = str(v)
 
-	apps_qube = _import_qube()
 	job = apps_qube.submit(ARGS, print_=False)[0]
 
 	return job
@@ -417,13 +426,28 @@ def do_it(projectname):
 		errorlogfile.remove()
 
 
+
+
 if __name__=='__main__':
-	COMMANDS = [c.strip() for c in COMMANDS.split('\n') if c]
-	for c in COMMANDS:
-		submit_rvio_to_qube(c)
+	#sync_movies_versions('knutsen')
 
+	versions_without_movies = find('Version',
+		                           projectname='knutsen',
+	                               step = 'comp',
+	                               #movie_path='',
+	                               ).execute2()
+	versions_without_movies = VersionList(versions_without_movies.raw)
+	versions_without_movies.fetch_shots()
+	versions_without_movies
+	for v in versions_without_movies:
+		print v['code'], v['newest'], v['PATH']
 
-##if __name__=='__main__':
-##	do_it('knutsen')
-##	sys.exit(0)
-##"""
+	shots = []
+	from copy import deepcopy
+	for v in versions_without_movies:
+		shot = v['shot'].copy()
+		shot['version_latest'] = shot['versions'][0]
+		del(shot['versions'])
+		shots.append(shot)
+
+	export_quicktime('Shot',  shots, create_new=False, update_existing=True)
