@@ -323,7 +323,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 		if value.startswith('\\\\'): # unc
 			return value
 
-		self.set_path_meta(value)
+		# self.set_path_meta(value) # uh oh
 		return value.replace('\\','/').replace('//','/')
 
 
