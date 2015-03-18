@@ -43,7 +43,7 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
-
+RESOLVE_DECLARATIVE = True
 
 class UniqueNameError(BaseException):
 	pass
@@ -137,29 +137,37 @@ def resolve_columns(table, fields):
 	return fields
 
 
-def resolve(entity_type, argument, project=None, records=None, errors='strict',
-            joinedload=None, precommit=True):
+def resolve(entity_type, argument,
+            project=None,
+            records=None,
+            errors='strict',
+            joinedload=None,
+            declarative=RESOLVE_DECLARATIVE,
+            connection = None,
+            precommit=True):
 	if argument is None:
 		return None
 	elif argument in ([], (), set()):
 		return argument
 
+##	if isinstance(argument, (list, tuple, set)):
+##		return resolve_entities(entity_type, argument,
+##		                        project=project, records=records,
+##		                        joinedload=joinedload, precommit=precommit,
+##		                        declarative=declarative)
+##	else:
+	entities = resolve_entities(entity_type, argument, project=project,
+                                records=records, errors=errors,
+                                joinedload=joinedload, precommit=precommit,
+                                declarative=declarative, connection=connection)
 	if isinstance(argument, (list, tuple, set)):
-		return resolve_entities(entity_type, argument,
-		                        project=project, records=records,
-		                        joinedload=joinedload,
-		                        precommit=precommit)
-	else:
-		entities = resolve_entities(entity_type, argument, project=project,
-		                            records=records, errors=errors,
-									joinedload=joinedload,
-		                            precommit=precommit)
-		if entities:
-			return entities[0]
+		return entities
+	if entities:
+		return entities[0]
 
 
 def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
-                   joinedload=None, precommit=True):
+                   joinedload=None, precommit=True, declarative=True, connection=None):
 	"""
 	Resolve a single entity.
 
@@ -176,7 +184,7 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 		raise TypeError('Expected a single entity, got list')
 
 	entities = resolve_entities(entity_type, argument, project, records,
-	                            errors, joinedload, precommit)
+	                            errors, joinedload, precommit, declarative, connection)
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
@@ -187,7 +195,8 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 
 
 def resolve_entities(entity_type, patterns, project=None, records=None,
-                     errors='strict', joinedload=None, precommit=True):
+                     errors='strict', joinedload=None, precommit=True,
+                     declarative=True, connection=None):
 	"""
 	Get database records for a list of entities, by record instance, name, or id.
 
@@ -249,8 +258,10 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		if isinstance(project, (int, long)):
 			project_id = project
 		else:
-			project = resolve_entity('Project', project)
-			project_id = project.id
+			project = resolve_entity('Project', project,
+			                         declarative=declarative,
+			                         connection=connection)
+			project_id = project['id']
 
 	# todo: do one query to get everything, not for each pattern
 	for pattern in patterns:
@@ -263,14 +274,14 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		elif isinstance(pattern, (int, long)):
 			# assuming that pattern is an actual database id
 			resolved.append( _find_one(table, table.id, pattern, project_id,
-			                           errors, joinedload, precommit) )
+			                           errors, joinedload, precommit, declarative, connection) )
 
 		elif isinstance(pattern, dict):
 			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
 			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-			                           errors, joinedload, precommit) )
+			                           errors, joinedload, precommit, declarative, connection) )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
@@ -278,7 +289,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				resolved.append(usr)
 			else:
 				resolved.append(_find_one(table, table.code, pattern, project_id,
-				                          errors, joinedload, precommit) )
+				                          errors, joinedload, precommit, declarative, connection) )
 
 
 		else:
@@ -289,21 +300,36 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 
 def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=True):
-	query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
-	if project_id:
-		query = query.filter(table.project_id==project_id)
-	result = query.all()
+              errors=None, joinedload=None, precommit=True,
+              declarative=RESOLVE_DECLARATIVE, connection=None):
+	if declarative:
+		query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
+		if project_id:
+			query = query.filter(table.project_id==project_id)
+		result = query.all()
+	else:
+		import qshot.api.db as db
+		connection = connection or db.ConnectionWrapper()
+		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
+		if project_id:
+			querystr += ' AND project_id=%i' % project_id
+		connection.execute(querystr, entity_type=table.__tablename__)
+		result = connection.result
+		#if len(connection.result)==1:
+		#	return connection.result[0]
 
 	if len(result) != 1:
-		clauses = '%s==%s' % (key, value)
+		equals = ['=','=='][declarative]
+		clauses = '%s%s%s' % (key, equals,
+		                "'%s'"%value if isinstance(value, basestring) else value)
 		if project_id:
-			clauses = 's %s, %s.project_id=%s' % (clauses, table.__tablename__, project_id)
+			clauses = '%s, %s.project_id%s%s' % (clauses, table.__tablename__,
+			                                       equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
 				raise FindNothing('Found no records matching clause ' + clauses)
 			elif errors=='warn':
-				print ('Found no records matching clause' + clauses)
+				print ('Found no records matching clause ' + clauses)
 			return None
 
 		elif len(result) > 1:
