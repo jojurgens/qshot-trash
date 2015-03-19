@@ -39,7 +39,7 @@ def go_baby(projects, steps=None, shotnames=None,
 					print 'Search %s for %s versions in %s' % (projectname, step, ', '.join(shotnames))
 					for shot in shots:
 						found_versions.extend(
-							scan.scan_shot(None, shot, step))
+							scan.scan_shot(None, shot, step, metadata=metadata))
 
 				else:
 					raw_input('Sequence not implemented')

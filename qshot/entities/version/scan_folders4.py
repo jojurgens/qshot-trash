@@ -177,7 +177,8 @@ class SearchShotFolder(object):
 	             projectdir='',
 	             renderdir='',
 	             path_template='',
-	             subdirs=False):
+	             subdirs=False,
+	             metadata = None,):
 		self.step = step
 		self.shot = shot
 		self.shotname = shot.code
@@ -188,6 +189,7 @@ class SearchShotFolder(object):
 		self.renderdir = ''
 		self.path_template = ''
 		self.subdirs = subdirs
+		self.metadata_qube = metadata
 
 		self.metadata = {'projectname':   self.projectname,
 		                 'seqname':       self.seqname,
@@ -512,7 +514,7 @@ def save_versions(projectdir,
 
 		if db_version is None:
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
-			name, code,layer = args['name'],args['code'],args['layer']
+			name, code, layer = args['name'],args['code'],args['layer']
 			if (name,code,layer) == (None, None, None):
 				name, code, layer = CODE(v.metadata['projectname'], step,
 					                     v.metadata['shotname'], v.path_base)
@@ -781,6 +783,7 @@ def scan_shot(project,
               refresh_thumbnail=False,
               callback_before=None,
               callback_after=None,
+              metadata = None,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	tm = time.time()
@@ -797,7 +800,7 @@ def scan_shot(project,
 		callback_before(shot)
 
 	# do the scan
-	scanner = SearchShotFolder(step, shot)
+	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
 
 	if not versions_on_disk:
