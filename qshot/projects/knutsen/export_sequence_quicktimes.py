@@ -430,24 +430,35 @@ def do_it(projectname):
 
 if __name__=='__main__':
 	#sync_movies_versions('knutsen')
+	from qshot.api.entitylist import VersionList
+	tm = time.time()
+	comp_versions = find('Version',
+	                     projectname='knutsen',
+	                     step = 'comp',
+	                     result_class = VersionList,
+	                     #movie_path='',
+	                     )
+	comp_versions.execute()
+	print '%i versions: %s sec' % (len(comp_versions), round(time.time()-tm, 3))
 
-	versions_without_movies = find('Version',
-		                           projectname='knutsen',
-	                               step = 'comp',
-	                               #movie_path='',
-	                               ).execute2()
-	versions_without_movies = VersionList(versions_without_movies.raw)
-	versions_without_movies.fetch_shots()
-	versions_without_movies
-	for v in versions_without_movies:
-		print v['code'], v['newest'], v['PATH']
+	tm = time.time()
+	shots = comp_versions.fetch_shots()
+	print '%i shots: %s sec' % (len(shots), round(time.time()-tm, 3))
 
-	shots = []
-	from copy import deepcopy
-	for v in versions_without_movies:
-		shot = v['shot'].copy()
-		shot['version_latest'] = shot['versions'][0]
-		del(shot['versions'])
-		shots.append(shot)
+	tm = time.time()
+	movies = comp_versions.fetch_movies()
+	print '%i movies w shots: %s sec' % (len(comp_versions), round(time.time()-tm, 3))
+	movies
+##	versions_without_movies
+##	for v in versions_without_movies:
+##		print v['code'], v['newest'], v['PATH']
 
-	export_quicktime('Shot',  shots, create_new=False, update_existing=True)
+##	shots = []
+##	from copy import deepcopy
+##	for v in versions_without_movies:
+##		shot = v['shot'].copy()
+##		shot['version_latest'] = shot['versions'][0]
+##		del(shot['versions'])
+##		shots.append(shot)
+##
+##	export_quicktime('Shot',  shots, create_new=False, update_existing=True)

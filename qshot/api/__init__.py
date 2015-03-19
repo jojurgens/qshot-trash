@@ -1,3 +1,5 @@
+RETURN_TYPE = 1
+
 """
 	A ``condition`` is a ``condition_group`` dict, containing
 	an ``operator`` and a ``condition_list``: ::

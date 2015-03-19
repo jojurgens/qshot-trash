@@ -1,0 +1,593 @@
+import time
+from UserList import UserList
+import qshot as _qshot
+import qshot.api._base as _base
+from qshot.api.find import find as _find
+import qshot.api.db as _db
+import qshot.sql.helpers as _sqh
+import qshot.sql.model as m
+import qshot.entities.version.model as vmodel
+
+import qshot.api as _api
+_api.RETURN_TYPE  = 2
+DEFAULT_EXPIRE = True
+
+
+
+class Entity(object):
+	_schema = None
+	_table = None
+
+	def __init__(self, data):
+		self.__dict__ = data
+		self._columns = data.keys()
+
+	def __repr__(self):
+		return '<%s %s/%s id:%s>' % (self.__class__.__name__,
+		                             self.projectname, self.code, self.id)
+
+	def __getitem__(self, key):
+		if key in self.__dict__:
+			return self.__dict__[key]
+		else:
+			raise AttributeError(key)
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	@property
+	def thumbnail(self):
+		if isinstance(self._thumbnail, basestring):
+			from qshot import Path
+			import datetime
+			self._thumbnail = eval(self._thumbnail)
+		return self._thumbnail
+
+
+class EntityList(object):
+	__entity_class__ = Entity
+
+	def __init__(self,
+	             queryset=None,
+	             initial_args=None,
+	             columns=None,
+	             load_id=None,
+	             extract_thumbnails=None,
+	             _timing=None):
+		self._queryset = queryset
+		if queryset:
+			self.entity_type = self._queryset.entity_type
+		else:
+			self.entity_type = self.__class__.__name__.replace('List','')
+			if self.entity_type == 'Entity':
+				self.entity_type = None
+
+		#self._columns = columns
+		self._config = {'extract_thumbnails':extract_thumbnails,
+		                'initial_args': initial_args,
+		                'load_id': load_id}
+		self._timing = _timing or {'execute':0, 'extract':0}
+
+		self._records = None
+		self._raw = None
+		self._connection = None
+
+	def _cleanup_(func):
+		def wrapper(selfie, *args, **kw):
+			if getattr(selfie, '_expired', False):
+				raise Exception('Expired')
+			res = func(selfie, *args, **kw)
+			selfie._records = None
+			selfie._data = None
+			selfie._raw = None
+			selfie._count = None
+			return res
+		return wrapper
+
+	def __getitem__(self, key):
+		if key == 'data':
+			if not self._raw:
+				self.execute()
+			return self._raw
+		elif isinstance(key, (int,long)):
+			if not self._raw:
+				self.execute()
+			return self._raw[key]
+		raise AttributeError(key)
+
+
+	def _DATA(self, execute=False):
+		if not self._raw:
+			if execute:
+				self.execute()
+			else:
+				raise Exception('Query has not been executed')
+		return self._raw
+
+
+	def __len__(self):
+		return len(self._DATA())
+
+	def __iter__(self):
+		if not self._raw: self.execute()
+		return iter(self._DATA())
+
+	def __getslice__(self, i, j):
+		i = max(i, 0)
+		j = max(j, 0)
+		new = self.__class__(None, None, None, None, None)
+		new._raw = self._DATA()[i:j]
+		return new
+
+	@property
+	def raw(self):
+		if self._raw is None:
+			if getattr(self, '_expired', None):
+				raise QueryError('Query has expired')
+			self.execute()
+		return self._raw
+
+
+##	def _get_data(self):
+##		tm = time.time()
+##		if self._queryset._columns_used_in_query_fix_this():
+##			data = []
+##			for rec in self.records:
+##				data.append(rec.__dict__)
+##				del(data[-1]['_labels'])
+##		else:
+##			data = [r.extract(extract_thumbnails=self._config['extract_thumbnails'])\
+##					for r in self.records]
+##		self._timing['extract']	= time.time()-tm
+##
+##		return data
+
+
+	def limit(self, limit):
+		self.total_count = int(self._queryset.query.count())
+		self._queryset.query = self._queryset.query.limit(limit)
+		self._count = int(self._queryset.query.count())
+		self._raw = None
+		self._records = None
+
+
+	@property
+	def records(self):
+		if not self._records:
+			tm = time.time()
+			#self._queryset.query.count()
+			#self._timing['count'] = time.time()-tm
+			#tm = time.time()
+			self._records = self._queryset.query_all()
+			self._timing['query']	= time.time()-tm
+		return self._records
+
+	def print_query(self):
+		self._queryset.print_()
+
+	def print_(self, *keys):
+		for d in self._raw:
+			print d[keys[0]]
+
+
+	def execute(self, expire=DEFAULT_EXPIRE, whats_this='',
+		        session=None, connection=None):
+		"""
+		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
+		This is significantly faster than using SqlAlchemy.
+
+		By default, a new connection is opened and closed for each query.
+		You can save a small amount of time (usually less than a tenth of a second)
+		by reusing the same database connection.
+
+		Also by default, the QueryResult is expired imediately once the data has
+		been fetched. This means that no references to the connection or the
+		``QuerySet`` is kept on the ``QueryResult`` object.
+
+		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
+		"""
+		self._errorcheck(expire, whats_this)
+		self._querystring = _sqh.format_query(self._queryset.query)
+
+		self._connection = _db.ConnectionWrapper(self._querystring,
+				                             whats_this,
+				                             connection,
+				                             session,
+				                             _timing=self._timing)
+
+		self._raw = self._connection.result
+
+		self._add_some_shit_and_make_nice()
+		if expire:
+			self.expire()
+		return self._raw
+
+	def execute2(self, connection_or_expire=True):
+		if connection_or_expire not in (None,True,False):
+			self.execute(connection=connection_or_expire)
+		else:
+			self.execute(expire=connection_or_expire)
+		return self
+
+
+	def _add_some_shit_and_make_nice(self):
+		if self._raw and 'project_id' in self._raw[0].keys():
+			# THIS IS GODDAMN FUCKING STUPID
+			from qshot.api.project import ProjectCache
+			tmxx = time.time()
+			for row in self._raw:
+				if row['project_id']:
+					project = ProjectCache().get_project(row['project_id'])
+					row['project'] = project
+				else:
+					row['project'] = None
+
+				#row['project'] = self.cache('Project', row['project_id'])
+			print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+
+		for row in self._raw:
+			row['entity_type'] = self.entity_type
+
+		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
+			# this may fail if we're only fetching subset of columns
+			try:
+				self.sort_by(['link', 'step'], in_place=False)
+			except _qshot.FilterError:
+				pass
+
+		if self.__entity_class__:
+			self._raw = map(self.__entity_class__, self._raw)
+
+		self.by_id = {}
+		self.by_code = {}
+		for i, x in enumerate(self._raw):
+			self.by_id[x['id']] = x
+			self.by_code[x['code']] = x
+
+
+
+	def _inject_data(self, data, raw=True):
+		self._raw = data
+		self._expired = True
+		self._count = len(data)
+		self._add_some_shit_and_make_nice()
+		return self
+
+	def expire(self):
+		"""Remove references to the ``QuerySet``, ``ConnectionWrapper``, close any
+		open database connections on object, and clear ``self._records``'"""
+		if self._connection:
+			tm = time.time()
+			self._connection.close()
+			self._connection = None
+			self._timing['close'] = round(time.time()-tm, 3)
+
+		for k in ('_queryset', '_data', '_records'):
+			if hasattr(self, k):
+				setattr(self, k, None)
+
+		self._count = len(self._raw)
+		self._expired = True
+
+
+	@_cleanup_
+	def group_by(self, *columns):
+		self._queryset.group_by(*columns)
+
+	@_cleanup_
+	def order_by(self, *columns):
+		self._queryset.order_by(*columns)
+
+	@_cleanup_
+	def	add_expressions(self, *expressions):
+		self._queryset.add_expressions(*expressions)
+
+	@_cleanup_
+	def add_text_search(self, entity_type, text):
+		self._queryset.add_expressions(entity_type, text)
+
+	@_cleanup_
+	def add_project(self, project):
+		self._queryset.add_project(project)
+
+	@_cleanup_
+	def include_ids(self, ids):
+		self._queryset.include_ids(ids)
+
+	@_cleanup_
+	def add_linked(self, linked, goddamn_linked_task_cocksucker):
+		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
+
+	@_cleanup_
+	def add_joins(self, joins):
+		self._queryset.add_joins(add_joins)
+
+	@_cleanup_
+	def add_filter(self, *args):
+		self._queryset.filter(*args)
+
+	@_cleanup_
+	def join(self, attrs, filters=None):
+		self._queryset.join(*args)
+
+	def sort_by(self, keys=None, data=None, in_place=True): # raw only
+		data = data or self._raw
+		if not data:
+			return
+		if isinstance(keys, basestring):
+			what = [keys]
+		#if what != ['step']:
+		#	raise ArgumentError('Only step supported')
+		entity_type = [e['entity_type'] for e in data][0]
+
+		data_sorted = []
+		for x in data:
+			entry_sortkey = []
+			for key in keys:
+				if entity_type=='Version' and key=='link':
+					#if self._get_version_linktype(x) ==
+					#link_name_hack = '_'.join(x['code'].split('_')[:-1])
+					link_name_hack = x['code'][:13]
+					entry_sortkey.append(link_name_hack)
+				elif entity_type=='Task' and key=='link':
+					if x['link_type'] == 'Shot':
+						# TASK LINKED ENTITY_ NAME!!!
+						entry_sortkey.append(x['code'][:13])
+					elif x['link_type'] == 'Sequence':
+						entry_sortkey.append(x['code'][:6])
+					elif x['link_type'] == 'Asset':
+						entry_sortkey.append(x['code'].lower())
+				elif not x[key]:
+					entry_sortkey.append('999999999')
+				else:
+					if key == 'step':
+						if x['entity_type']=='Task':
+							link_type = x['link_type']
+						elif x['entity_type']=='Version':
+							link_type = self._get_version_linktype(x)
+
+							if x['projectname'] and 'solan' in x['projectname']:
+								if x['step'] == 'animatic':
+									entry_sortkey = ['z99999'+x['code']]
+								else:
+									# hack hack hack
+									steps = {'animatic':19, 'shoot':3,'resize':5,
+											 'denoise':7,'cleanup':8, 'comp':9,
+											 '':666, None:666}
+									entry_sortkey.append('%09d' % steps[x['step']])
+								continue
+						else:
+							raise QueryError('link')
+
+
+						step = config_tasks.STEPS3[link_type].get(x['step'])
+
+						if step:
+							entry_sortkey.append('%09d' % step.weight)
+						else:
+							entry_sortkey.append('999999999')
+					else:
+						if isinstance(x[key], (int,long)):
+							entry_sortkey.append('%09d' % x[key])
+						elif isinstance(x[key], float):
+							raise TypeError('float')
+						else:
+							entry_sortkey.append(unicode(x[key]))
+
+			data_sorted.append([unicode(entry_sortkey), x])
+
+		#data_sorted = [('-'.join(x[0], x[1] for x in data_sorted]
+		data_sorted = sorted(data_sorted, key=lambda x: x[0])
+
+		result = []
+		for key, entry in data_sorted:
+			result.append(entry)
+			entry['SORT_FIELD'] = key
+
+		if in_place:
+			self._raw = result
+		self._magic_sort = keys
+		return result
+
+	def _get_version_linktype(self, x):
+		if x['take_id']:
+			link_type = 'Take'
+		elif x['shot_id']:
+			link_type = 'Shot'
+		else:
+			raise FilterError('link_type')
+		return link_type
+
+	def _errorcheck(self, expire, whats_this):
+		if isinstance(whats_this, bool) or isinstance(expire, basestring):
+			raise TypeError('expire/whats_this')
+
+		if self._queryset.args['joinedload']==_qshot.NO_VALUE:
+			self._queryset.args['joinedload'] = False # breakpoint
+
+		if self._queryset.args['joinedload']:
+			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
+
+
+
+
+class ShotEntity(Entity):
+	_schema = m.Shot.get_column_info()
+	_table = m.Shot
+
+	def __init__(self, data):
+		FUCKERS = {}
+		if data['projectname'] == 'knutsen':
+			for k in data.keys():
+				if any([k.startswith(x) for x in ('sm_','vfx_','sched_','shoot_')]):
+					del(data[k])
+			if k not in self._schema:
+				FUCKERS[k] = data.pop(k)
+		self.__dict__ = data
+		self._columns = data.keys()
+		self._fuckers = FUCKERS
+
+
+
+class ShotList(EntityList):
+	__entity_class__ = ShotEntity
+	def __init__(self, *args, **kwargs):
+		super(ShotList, self).__init__(*args, **kwargs)
+
+##	def fetch_master_versions(self, step, all_columns = True,
+##	                          inject=True, inject_thumbnail=None):
+##		import qshot.reader_new as rd
+##		versions = rd.add_master_version_to_shot(self.raw, step,
+##		                                         all_columns = all_columns,
+##		                                         inject = inject,
+##		                                         inject_thumbnail = inject_thumbnail,
+##		                                         caller = 'ShotQueryResult.fetch_master_versions')
+##		return versions
+
+	def fetch_versions(self):
+		versions = api_find.find('Version',
+		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
+		versions_by_shot = {}
+		for v in versions.shit:
+			versions_by_shot.setdefault(v['shot_id'], [])
+			versions_by_shot[v['shot_id']].append(v)
+		for s in self.shit:
+			s['versions'] = versions_by_shot.get(s['id'], [])
+
+	def fetch_master_versions(self, step='date',
+	                          columns = None,
+	                          inject = True,
+	                          inject_thumbnail = None,
+	                          caller = ''):
+		caller += 'ShotQueryResult.fetch_master_versions > '
+		import qshot.reader_new as read
+		reload(read)
+##		if columns is None:
+##			columns = True
+##		elif columns not in (1,0,True,False):
+##			raise qshot.ArgumentError('column fanciness not implemented')
+
+		return read.add_master_version_to_shot(self.raw, step, inject,
+		                                       inject_thumbnail, columns, caller)
+
+
+class VersionEntity(Entity):
+	def __init__(self, *args, **kwargs):
+		Entity.__init__(self, *args, **kwargs)
+		self.PATH = vmodel.pathXX(self.__dict__)
+
+class VersionList(EntityList):
+	__entity_class__ = VersionEntity
+
+	def __init__(self, *args, **kwargs):
+		EntityList.__init__(self, *args, **kwargs)
+
+##	def _add_some_shit_and_make_nice(self):
+##		super(VersionList, self)._add_some_shit_and_make_nice()
+##		import qshot.entities.version.model as vmodel
+##		for v in self._raw:
+##			# temp
+##			v['PATH'] = vmodel.pathXX(v)
+
+
+	def _fetch(self, link_type, return_class,
+	           relation_column='', connection=None):
+		data = self._DATA(True)
+		if data == []:
+			return []
+		relation_column = relation_column or link_type.lower()+'_id' # shot_id
+
+		this_side_versions = dict((x[relation_column],x) for x in self._raw)
+		ids = map(str, [x[relation_column] for x in self._raw if x[relation_column]])
+
+		connection = connection or _db.ConnectionWrapper()
+		statement = 'SELECT * FROM %s WHERE id IN (%s)'\
+		              % (link_type, ','.join(map(str,ids)))
+
+		other_side = connection.execute(statement, entity_type=link_type)
+		entitylist = return_class()._inject_data(other_side)
+		return entitylist
+
+	def fetch_shots(self, connection=None):
+		other_side = self._fetch('Shot', ShotList)
+
+		orphans = [x for x in self._raw if not x['shot_id']]
+		if orphans:
+			print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+
+		# Merge versions and shot, so that each version has a shot entry.
+		# DO NOT do the same on the shot side, since we can't be certain that we
+		# have all versions
+		_base.merge_one_to_many(other_side._raw, None,
+		                        self._raw, 'shot', 'shot_id')
+		return other_side
+
+	def fetch_movies(self, connection=None):
+		ids = [x['id'] for x in self._raw]
+		movies = _find('Movie', version_id=ids).execute()
+		_base.merge_one_to_many(self._raw, 'movie',
+		                        movies._raw, 'version', 'version_id')
+		for x in self._raw:
+			if x['movie']:
+				x['movie'] = x['movie'][0]
+		return movies
+
+##		link_type = 'Shot'
+##		relation_column = link_type.lower()+'_id' # shot_id
+##
+##		this_side_versions = dict((x[relation_column],x) for x in self._raw)
+##		ids = map(str, [x[relation_column] for x in self._raw if x[relation_column]])
+##
+##		orphans = [x for x in self._raw if not x[relation_column]]
+##		if orphans:
+##			print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+##
+##		connection = connection or _db.ConnectionWrapper()
+##
+##		other_side = connection.execute('SELECT * FROM Shot WHERE id IN (%s)'\
+##		                                % ','.join(map(str,ids)),
+##		                                entity_type = 'Shot')
+##
+##		# Merge versions and shot, so that each version has a shot entry.
+##		# DO NOT do the same on the shot side, since we can't be certain that we
+##		# have all versions
+##		_base.merge_one_to_many(other_side, None,
+##		                        self._raw, 'shot', 'shot_id')
+##		#by_code = dict((v['code'],v) for v in self._raw)
+##		for v in self._raw:
+##			v['shot']['project'] = v['project']
+##		shotlist = ShotList()
+##		shotlist._raw = other_side
+##		return shotlist
+
+
+class NoteList(EntityList):
+	"""Just trying out"""
+##	def __init__(self, data):
+##		super(NoteList, self).__init__(data)
+##		import datetime as dt
+##		self._object_created = dt.datetime.now()
+
+	def fetch_replies(self, connection=None):
+		if not self._raw:
+			return self
+		notedict = dict((x['id'],x) for x in self._raw)
+		connection = connection or _db.ConnectionWrapper()
+		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
+			                         % ','.join(map(str,notedict.keys())))
+		for rep in replies:
+			note = notedict[rep['note_id']]
+			rep['note'] = note
+			note.setdefault('replies',[])
+			note['replies'].append(rep)
+		return self
+
+
+if __name__=='__main__':
+	shots = find('Shot', projectname='knutsen',
+	             seqname='q002.0',
+	             result_class=ShotList)
+	shots[1]
+	for s in shots:
+		print s['code']
+	shots
