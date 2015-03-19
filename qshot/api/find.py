@@ -171,10 +171,12 @@ def find(entity_type,
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
 
-	queryresult_class =  QueryResult2
-	if entity_type=='Shot':
-		import qshot.api.shot
-		queryresult_class = qshot.api.shot.ShotQueryResult
+	if _api_init.RETURN_TYPE == 2:
+		import qshot.api.entitylist as ent
+		queryresult_class = ent._get_class(entity_type)
+	else:
+		queryresult_class = QueryResult2
+
 	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
 
