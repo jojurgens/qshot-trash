@@ -153,14 +153,13 @@ def export_quicktime(entity_type, entities,
 	import qshot.projectpaths.projectpaths as prp
 	prpaths = prp.ProjectPaths('knutsen')
 	for i, entity in enumerate(entities):
-		#if not e['version_latest']:
-		#	continue
+		"""The version is set on each shot as 'version_latest'. This will be the
+		newest version of given step (or any step, if step is set to Date). This
+		uses the same code as what is used to decide which version is displayed in
+		QshotGui's shotlist"""
 		version = entity['version_latest']
-		#do_rv(entity_type, entities, step, playback_settings, error_callback): # step arg is 2.4
-		#session = do_rv(entity_type, e, playback_settings, error_callback)
 
-##		options, playlist = rvplayback.do_playlist(entity_type, [entity],
-##		                                           playback_settings, error_callback)
+
 		options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 		                                                  PAGE_TYPE='Shot',
 		                                                  OPTIONS=playback_settings)
@@ -172,10 +171,7 @@ def export_quicktime(entity_type, entities,
 			             **options)
 		#session.play()
 
-		#session.playlist.rv_options.update({'max_width': 1280,
-		#	                                'max_height': 720})
 		session.playlist.RVIO_HACK_2014 = True
-		#continue
 
 		import qshot.projectpaths.projectpaths as prp
 		outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
@@ -188,12 +184,6 @@ def export_quicktime(entity_type, entities,
 		else:
 			movie_date = outpath.modified().datetime
 			if outpath.modified().datetime < version['newest']:
-##				text = ('UPDATE {version_code}\n'
-##				        '   version date: {version_date}\n'
-##				        '   movie date:   {movie_date}')\
-##				   .format(version_code = version['code'],
-##				           version_date = version['newest'].strftime('%Y-%m-%d %H.%M.%S'),
-##				           movie_date = movie_date.strftime('%Y-%m-%d %H.%M.%S'))
 
 				UPDATE.append({
 				    'version_code': version['code'],
@@ -205,17 +195,15 @@ def export_quicktime(entity_type, entities,
 				    'qube_id': None,
 				    'command': cmd
 				})
-				#ACTIVITY.append(text)
-				#print '\n'+text
 
 			else:
 				SAME.append(cmd)
-		#print '%i of %i: %s' % (i+1, len(entities), cmd)
+		print '%i of %i: %s' % (i+1, len(entities), cmd)
 
 	if UPDATE:
 		for entry in UPDATE:
-			job = submit_rvio_to_qube(entry['command'])
-			entry['qube_id'] = job['id']
+##			job = submit_rvio_to_qube(entry['command'])
+			entry['qube_id'] = "job['id']"
 
 	UPDATE
 ##		import qshot.programs.rv.session as sessionfile
@@ -227,106 +215,12 @@ def export_quicktime(entity_type, entities,
 ##			sessionfilepath
 
 
-
-
-
-
-
-
-
-
-
-##import os, sys, imp
-##
-##x = os.path.dirname(__file__)
-##while os.path.basename(x) != 'qshot':
-##	x = os.path.dirname(x)
-##startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-##startup.startup()
-##del(imp, startup)
-##
-##import qshot.reader2 as r2
-##import qshot.api.find as api_find
-##from qrender import config as rconfig
-##import qshot.programs.rv.rv as qrv
-##from qshot import Path
-##
-##_OPTIONS = {u'audio_offset': 0,
-##            u'format': u'proxy',
-##            u'fullscreen': False,
-##            u'play_audio': True,
-##            'playback_range': {},
-##            'max_width': 1280,
-##            'max_height': 720,
-##            u'quicktime': {u'auto_load': False,
-##                           u'auto_play': True,
-##                           u'loop': False,
-##                           u'play_audio': True,
-##                           u'play_with_quicktime': True,
-##                           u'play_with_rv': True},
-##            u'quicktime_in_rv': True,
-##            u'rvpush': u'set',
-##            u'session_beta': True}
-##
-##def export_sequence_quicktimes(projectname, logfile):
-##	reload(r2)
-##	LOG = []
-##	seqs = api_find.fancyfind('Sequence', projectname='knutsen')
-##	jobs, playlists = [],[]
-##	for seq in seqs.raw:
-####		if seq['code'] in ('q001.0','q002.0','q002.5','q003.0','q004.0'):
-####			continue
-##		for step in ('layout','anim','render','comp','sim','date'):
-##			seqname = seq['code']
-##
-##			if projectname=='knutsen':
-##				output = Path(('N:/knutsen/editorial/sequences/{seqname}/'
-##					          '{seqname}_{step}.mov').format(**locals()))
-##			else:
-##				raise Exception('projectname')
-##
-##			#try:
-##			options, playlist = \
-##			    qrv.get_playlist_from_shotlist(None, [seq],
-##			                                   PAGE_TYPE='Sequence',
-##			                                   STEP_when_called_from_another_script=step,
-##			                                   OPTIONS=_OPTIONS)
-####			except Exception as :
-####				LOG.append('Skip %s %s' % (seqname, step))
-####				print 'SKIP', seqname, step
-####				continue
-##			playlists.append(playlist)
-##			version_dates = sorted([x['_version']['newest'] for x in playlist if x['_version']])
-##			if not version_dates:
-##				LOG.append('No versions: %s %s' % (seqname, step))
-##				print 'No versions on %s %s' % (seqname, step)
-##				continue
-##			if output.exists():
-##				if version_dates[-1] < output.modified().datetime:
-##					print 'Up to date: ',output
-##					LOG.append('Up to date: %s %s' % (seqname, step))
-##					continue
-####				print output
-####				print version_dates[-1].strftime('%Y-%m-%d %H.%M.%S')
-####				print output.modified().datetime.strftime('%Y-%m-%d %H.%M.%S')
-####			continue
-##
-##			print 'CONVERT', output
-##			LOG.append('CONVERT: %s %s' % (seqname, step))
-##			rv = qrv.Rv(playlist,  outfps=24, **options)
-##			#session = rv.playlist.save_session()
-##			cmd = rv.playlist.rvio_command(output, tempname=False)
-##
-##			job = submit_rvio_to_qube(cmd, seqname, projectname, step)
-##			jobs.append(job)
-##
-##			LOG.append('Submitted: %i: %s' % (job['id'], cmd))
-##			print('Submitted: %i: %s' % (job['id'], cmd))
-##
-##	logfile.write('\n'.join(LOG))
-##	return jobs
-##
-
+##				text = ('UPDATE {version_code}\n'
+##				        '   version date: {version_date}\n'
+##				        '   movie date:   {movie_date}')\
+##				   .format(version_code = version['code'],
+##				           version_date = version['newest'].strftime('%Y-%m-%d %H.%M.%S'),
+##				           movie_date = movie_date.strftime('%Y-%m-%d %H.%M.%S'))
 
 
 def submit_rvio_to_qube(cmd):
@@ -352,7 +246,6 @@ def submit_rvio_to_qube(cmd):
 ##	                '-quality':   cmd.quality,
 ##	                '-outfps':    cmd.outfps,
 ##	                #'-overlay':   self._get_overlay(frameburn),# temp hack
-##
 ##	                '-rthreads':  cmd.rthreads,
 ##	                '-outgamma':  cmd.outgamma,
 ##	                '-outres':    cmd.outres,
@@ -408,22 +301,6 @@ def _import_qube():
 
 	return apps_qube
 
-def do_it(projectname):
-	logfile = Path(Path(__file__).parent,
-		           'export_sequence_quicktimes/log.txt').append_date(now=True)
-	logfile.write('hello')
-
-	errorlogfile = Path(Path(__file__).parent,
-		                'export_sequence_quicktimes/errors.txt').append_date(now=True)
-
-	FILE = open(errorlogfile, 'a')
-	sys.stderr = FILE
-	export_sequence_quicktimes(projectname, logfile)
-
-	if errorlogfile.size()==0:
-		sys.stderr = None
-		FILE.close()
-		errorlogfile.remove()
 
 
 
