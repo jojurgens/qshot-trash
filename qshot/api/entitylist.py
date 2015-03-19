@@ -128,21 +128,6 @@ class EntityList(object):
 		return self._raw
 
 
-##	def _get_data(self):
-##		tm = time.time()
-##		if self._queryset._columns_used_in_query_fix_this():
-##			data = []
-##			for rec in self.records:
-##				data.append(rec.__dict__)
-##				del(data[-1]['_labels'])
-##		else:
-##			data = [r.extract(extract_thumbnails=self._config['extract_thumbnails'])\
-##					for r in self.records]
-##		self._timing['extract']	= time.time()-tm
-##
-##		return data
-
-
 	def limit(self, limit):
 		self.total_count = int(self._queryset.query.count())
 		self._queryset.query = self._queryset.query.limit(limit)
@@ -200,7 +185,7 @@ class EntityList(object):
 		self._add_some_shit_and_make_nice()
 		if expire:
 			self.expire()
-		return self._raw
+		return self
 
 	def execute2(self, connection_or_expire=True):
 		if connection_or_expire not in (None,True,False):

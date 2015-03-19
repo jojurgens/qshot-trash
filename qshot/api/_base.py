@@ -389,15 +389,21 @@ def merge_one_to_many(one_list, one_key, many_list, many_key, match_on):
 
 	for x in one_list:
 		other_side = many_dict.get(x['id'], [])
-		x[one_key] = many_dict.get(x['id'], [])
-		for y in other_side:
-			y[many_key] = x
+		if one_key:
+			x[one_key] = many_dict.get(x['id'], [])
+		if many_key:
+			for y in other_side:
+				y[many_key] = x
 
 
-def merge_one_to_one(first_key, second_key, match_on, first_list, second_list):
-	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
-	for x in first_list:
-		x[first_key] = x[first_key][0] if x[first_key] else None
+##def merge_one_to_one(first_key, second_key, match_on, first_list, second_list):
+##	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
+##	for x in first_list:
+##		if isinstance(x[first_key], list):
+##			x[first_key] = x[first_key][0] if x[first_key] else None
+##	for x in first_list:
+##		if isinstance(x[first_key], list):
+##			x[first_key] = x[first_key][0] if x[first_key] else None
 
 
 def check_unique_code(entities):

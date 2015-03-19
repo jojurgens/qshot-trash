@@ -260,7 +260,7 @@ from UserList import UserList
 import qshot
 
 
-def _cleanup(func):
+def _cleanup_(func):
 	def wrapper(selfie, *args, **kw):
 		if getattr(selfie, '_expired', False):
 			raise Exception('Expired')
@@ -445,7 +445,7 @@ class QueryResult2(object):
 		self._add_some_shit_and_make_nice()
 		if expire:
 			self.expire()
-		return self._raw
+		return self
 
 	def execute2(self, connection_or_expire=True):
 		if connection_or_expire not in (None,True,False):
@@ -468,7 +468,7 @@ class QueryResult2(object):
 					row['project'] = None
 
 				#row['project'] = self.cache('Project', row['project_id'])
-			print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
 		for row in self._raw:
 			row['entity_type'] = self._queryset.table.__tablename__
@@ -497,50 +497,46 @@ class QueryResult2(object):
 		self._expired = True
 
 
-	@_cleanup
+	@_cleanup_
 	def group_by(self, *columns):
 		self._queryset.group_by(*columns)
 
-	@_cleanup
+	@_cleanup_
 	def order_by(self, *columns):
 		self._queryset.order_by(*columns)
 
-	@_cleanup
+	@_cleanup_
 	def	add_expressions(self, *expressions):
 		self._queryset.add_expressions(*expressions)
 
-	@_cleanup
+	@_cleanup_
 	def add_text_search(self, entity_type, text):
 		self._queryset.add_expressions(entity_type, text)
 
-	@_cleanup
+	@_cleanup_
 	def add_project(self, project):
 		self._queryset.add_project(project)
 
-	@_cleanup
+	@_cleanup_
 	def include_ids(self, ids):
 		self._queryset.include_ids(ids)
 
-	@_cleanup
+	@_cleanup_
 	def add_linked(self, linked, goddamn_linked_task_cocksucker):
 		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
 
-	@_cleanup
+	@_cleanup_
 	def add_joins(self, joins):
 		self._queryset.add_joins(add_joins)
 
-	@_cleanup
+	@_cleanup_
 	def add_filter(self, *args):
 		self._queryset.filter(*args)
 
-	@_cleanup
+	@_cleanup_
 	def join(self, attrs, filters=None):
 		self._queryset.join(*args)
-
-##	def _get_things(self):
-##		if self._raw:
-##			return self._raw
-##		elif
+		
 
 	def sort_by(self, keys=None, data=None, in_place=True): # raw only
 		data = data or self._raw
