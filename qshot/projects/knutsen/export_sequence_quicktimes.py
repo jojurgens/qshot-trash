@@ -1,7 +1,10 @@
 import time
 import qshot
-from qshot.api.all import find, check_unique_code, merge_one_to_one, merge_one_to_many
+import qshot.api.entitylist as _entitylist
+#from qshot.api.find import find
+from qshot.api._base import check_unique_code, merge_one_to_many, _merge_one_to_one_MOTHERFUCKER1
 import qshot.api.find as api_find
+import qshot.api.find as api_base
 import qshot.api.db as api_db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -201,9 +204,18 @@ def export_quicktime(entity_type, entities,
 		print '%i of %i: %s' % (i+1, len(entities), cmd)
 
 	if UPDATE:
+		now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+		projectname = entities[0].projectname
 		for entry in UPDATE:
 ##			job = submit_rvio_to_qube(entry['command'])
 			entry['qube_id'] = "job['id']"
+			activity = m.Activity(code = 'quicktime_update-%s-' % (projectname,now),
+			                      name = 'Update %i Quicktimes (%s)' % (count,projectname),
+			                      project_id = entities[0].project_id,
+			                      projectname = projectname,
+			                      text = '\n'.join(TEXT),
+		                      data = CHANGES)
+		activity.add_to_session()
 
 	UPDATE
 ##		import qshot.programs.rv.session as sessionfile
@@ -302,19 +314,16 @@ def _import_qube():
 	return apps_qube
 
 
-
-
-
 if __name__=='__main__':
 	#sync_movies_versions('knutsen')
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
-	comp_versions = find('Version',
-	                     projectname='knutsen',
-	                     step = 'comp',
-	                     result_class = VersionList,
-	                     #movie_path='',
-	                     )
+	comp_versions = api_find.find('Version',
+	                              projectname='knutsen',
+	                              step = 'render',#['layout','anim','block','render','comp'],
+	                              master = True,
+	                              result_class = VersionList,
+	                              movie_path='')
 	comp_versions.execute()
 	print '%i versions: %s sec' % (len(comp_versions), round(time.time()-tm, 3))
 
@@ -322,20 +331,24 @@ if __name__=='__main__':
 	shots = comp_versions.fetch_shots()
 	print '%i shots: %s sec' % (len(shots), round(time.time()-tm, 3))
 
+	for v in comp_versions:
+		print v.edit_info('-')
 	tm = time.time()
 	movies = comp_versions.fetch_movies()
 	print '%i movies w shots: %s sec' % (len(comp_versions), round(time.time()-tm, 3))
-	movies
-##	versions_without_movies
-##	for v in versions_without_movies:
-##		print v['code'], v['newest'], v['PATH']
 
-##	shots = []
-##	from copy import deepcopy
-##	for v in versions_without_movies:
-##		shot = v['shot'].copy()
-##		shot['version_latest'] = shot['versions'][0]
-##		del(shot['versions'])
-##		shots.append(shot)
-##
-##	export_quicktime('Shot',  shots, create_new=False, update_existing=True)
+	# In order to use the rv functionality, we need to set the latest_version
+	# field on each shot, since that's the way it works with QshotWindow. Note
+	# that here may be multiple entries for some shots - each with their own
+	# version_latest, since there may be several versions for the same shot to
+	# convert
+
+	shots = []
+	from copy import deepcopy
+	for version in comp_versions:
+		shot = version['shot'].copy()
+		version = version.copy()
+		shot['version_latest'] = version
+		shots.append(shot)
+
+	export_quicktime('Shot',  shots, create_new=False, update_existing=True)
