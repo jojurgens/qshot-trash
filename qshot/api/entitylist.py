@@ -2,6 +2,7 @@ import time
 from UserList import UserList
 import qshot as _qshot
 import qshot.api._base as _base
+import qshot.api.find as _api_find
 from qshot.api.find import find as _find
 import qshot.api.db as _db
 import qshot.sql.helpers as _sqh
@@ -23,8 +24,11 @@ class Entity(object):
 		self._columns = data.keys()
 
 	def __repr__(self):
-		return '<%s %s/%s id:%s>' % (self.__class__.__name__,
-		                             self.projectname, self.code, self.id)
+		classname = self.__class__.__name__
+		if classname=='Entity':
+			classname = 'Entity (%s)' % self.entity_type
+		return '<%s %s/%s id:%s>' \
+	           % (classname, self.projectname, self.code, self.id)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -34,6 +38,22 @@ class Entity(object):
 
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
+
+	def __contains__(self, key):
+		return key in self.__dict__
+
+	def copy(self):
+		data = self.__dict__.copy()
+		entity = self.__class__(data)
+		return entity
+
+	def get(self, key, default=9393820129):
+		if key not in self.__dict__:
+			if default != 9393820129:
+				return default
+			raise KeyError(key)
+		else:
+			return self.__dict__[key]
 
 	@property
 	def thumbnail(self):
@@ -461,6 +481,42 @@ class VersionEntity(Entity):
 		Entity.__init__(self, *args, **kwargs)
 		self.PATH = vmodel.pathXX(self.__dict__)
 
+	def edit_info(self, separator=''):
+		from qshot.lib.edl import f2t
+		if 'shot' in self:
+			v,s = self, self.shot
+			text = \
+			"""{code}
+	Shot/Version Start: {s_in}/{v_in} - {tc_s_in} / {tc_v_in}
+	Shot/Version End:   {s_out}/{v_out} - {tc_s_out} / {tc_v_out}
+	Shot Edit In:       {edit_in} - {tc_edit_in}
+	Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(
+			                                             code = v.code,
+			                                             s_in=s.cut_in,            s_out=s.cut_out,
+			                                             v_in=v.source_in,         v_out=v.source_out,
+			                                             edit_in=s.edit_in,        edit_out=s.edit_out,
+			                                             tc_edit_in=f2t(s.edit_in),tc_edit_out=f2t(s.edit_out),
+			                                             tc_s_in=f2t(s.cut_in),    tc_s_out=f2t(s.cut_out),
+			                                             tc_v_in=f2t(v.source_in), tc_v_out=f2t(v.source_out))
+			if v.length != s.cut_duration:
+				text += '\n\tShot/Version Length: {0}/{1} - DIFFERENCE: {2}'.format(s.cut_duration, v.length,
+				                                                                  (v.length-s.cut_duration))
+			else:
+				text += '\n\tLength: %s' % s.cut_duration
+		else:
+			text = \
+			"""{code}
+	Start: {v_in} - {tc_v_in}
+	End: {v_out} - {tc_v_out}
+	Length: {v_length}""".format(
+			                 code = v.code,
+			                 v_in=v.source_in,         v_out=v.source_out,
+			                 tc_v_in=f2t(v.source_in), tc_v_out=f2t(v.source_out))
+
+		if separator:
+			text += '\n'+separator*50
+		return text
+
 class VersionList(EntityList):
 	__entity_class__ = VersionEntity
 
@@ -509,7 +565,7 @@ class VersionList(EntityList):
 
 	def fetch_movies(self, connection=None):
 		ids = [x['id'] for x in self._raw]
-		movies = _find('Movie', version_id=ids).execute()
+		movies = _api_find.find('Movie', version_id=ids).execute()
 		_base.merge_one_to_many(self._raw, 'movie',
 		                        movies._raw, 'version', 'version_id')
 		for x in self._raw:
@@ -567,9 +623,24 @@ class NoteList(EntityList):
 			note['replies'].append(rep)
 		return self
 
+ENTITY_TYPES = {
+    'Shot': [ShotList, ShotEntity],
+    'Version': [VersionList, VersionEntity],
+    'Note': [NoteList, None]
+}
+def _get_class(entity_type, entitylist=True):
+	if entity_type in ENTITY_TYPES:
+		listclass, entityclass = ENTITY_TYPES[entity_type]
+	else:
+		listclass, entityclass = EntityList, Entity
+	if entitylist:
+		return listclass or EntityList
+	else:
+		return entityclass or Entity
+
 
 if __name__=='__main__':
-	shots = find('Shot', projectname='knutsen',
+	shots = _api_find.find('Shot', projectname='knutsen',
 	             seqname='q002.0',
 	             result_class=ShotList)
 	shots[1]
