@@ -36,27 +36,41 @@ def print_timing(t):
 
 def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	tm = time.time()
-	versions = find('Version', projectname='knutsen', step=step).execute2()
+	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
 	print 'Found %i versions in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
 	tm = time.time()
-	movies   = find('Movie',   projectname='knutsen', step=step)
+	movies   = api_find.find('Movie',   projectname=projectname, step=step)
 	print 'Found %i movies in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
 
-	moviedict = dict((x['code'], x) for x in movies.iter())
-	versiondict = dict((x['code'], x) for x in versions.iter())
+	moviedict = dict((x['code'], x) for x in movies)
+	versiondict = dict((x['code'], x) for x in versions)
 	versions_matched = {}
 	versions_orphans = {}
 	movie_matched = {}
 	movie_orphans = {}
 
-	for mov in movies.iter():
+	for mov in movies:
 		code = mov['code']
+		if projectname=='solan2':
+			if mov['step'] == 'animatic':
+				continue
+			elif mov['step'] == 'shoot':
+				# silly dragon take names discrepancy
+				code = code[:13].replace('-','.') + code[13:].replace('-','_')+'_shoot'
+			elif mov['step'] == 'comp':
+				if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
+				                       u'q043.0_s002.0','q003.0_s001.0']:
+					# v002 v003 shots
+					continue
+				else:
+					code += '_v001'
+
 		if code in versiondict:
 			movie_matched[code] = mov, versiondict[code]
 		else:
 			movie_orphans[code] = mov
 
-	for ver in versions.iter():
+	for ver in versions:
 		code = ver['code']
 		if code in moviedict:
 			versions_matched[code] = ver, moviedict[code]
@@ -83,21 +97,9 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	                    declarative=DECLARATIVE, callback=activity)
 	api_db.batch_update('Version', updates_version,
 	                    declarative=DECLARATIVE, callback=activity)
-	#api_db.batch_update('Version', updates_version, declarative=False)
 
-##if __name__=='__main__':
-##	versions = find('Version', projectname='knutsen').execute2()
-##	tm = time.time()
-##	versions = find('Version', projectname='knutsen').execute2()
-##	print 'Found %i versions in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
-##	tm = time.time()
-##	movies   = find('Movie', projectname='knutsen')
-##	print 'Found %i movies in %s sec' % (len(versions.raw), round(time.time()-tm, 3))
-##
-##
-##	sync_movies_versions('knutsen')
-##	merge_one_to_one('MOVIE', 'VERSION', 'version_id', versions.raw, movies.raw)
-##	movies
+
+
 import qshot.api.db as db
 from UserList import UserList
 class VersionList(UserList):
@@ -141,14 +143,13 @@ class VersionList(UserList):
 
 
 
-def submit_rvio_to_qube(cmd):
+def submit_rvio_to_qube(projectname, cmd):
 	from qrender import config as rconfig
 	apps_qube = _import_qube()
 
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
-	projectname = 'knutsen'
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
 	    'cpus': 1, # ?
@@ -232,7 +233,7 @@ def export_quicktime(entity_type, entities,
 	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
 
 	import qshot.projectpaths.projectpaths as prp
-	prpaths = prp.ProjectPaths('knutsen')
+	prpaths = prp.ProjectPaths(entities[0]['projectname'])
 	for i, entity in enumerate(entities):
 		"""The version is set on each shot as 'version_latest'. This will be the
 		newest version of given step (or any step, if step is set to Date). This
@@ -285,7 +286,7 @@ def export_quicktime(entity_type, entities,
 		PATHS = []
 		now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 		for entry in entries:
-			job = submit_rvio_to_qube(entry['command'])
+			job = submit_rvio_to_qube(projectname, entry['command'])
 			entry.update({
 			    'qube_id': job['id'],
 			    'qube_submit_date': dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')})
@@ -321,11 +322,12 @@ def export_quicktime(entity_type, entities,
 
 
 if __name__=='__main__':
-	#sync_movies_versions('knutsen')
+	PROJECT = 'knutsen'
+	sync_movies_versions(PROJECT)
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
-	                         projectname='solan',
+	                         projectname=PROJECT,
 	                         #step = ['layout','anim','block','render','comp'],
 	                         step = ['comp'],
 	                         master = True,
