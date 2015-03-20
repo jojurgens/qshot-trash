@@ -396,6 +396,11 @@ def merge_one_to_many(one_list, one_key, many_list, many_key, match_on):
 				y[many_key] = x
 
 
+def _merge_one_to_one_MOTHERFUCKER1(first_key, second_key, match_on, first_list, second_list):
+	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
+	for x in first_list:
+		x[first_key] = x[first_key][0] if x[first_key] else None
+		
 ##def merge_one_to_one(first_key, second_key, match_on, first_list, second_list):
 ##	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
 ##	for x in first_list:

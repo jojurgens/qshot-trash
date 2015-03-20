@@ -495,12 +495,12 @@ class VersionEntity(Entity):
 			                                             s_in=s.cut_in,            s_out=s.cut_out,
 			                                             v_in=v.source_in,         v_out=v.source_out,
 			                                             edit_in=s.edit_in,        edit_out=s.edit_out,
-			                                             tc_edit_in=f2t(s.edit_in),tc_edit_out=f2t(s.edit_out),
-			                                             tc_s_in=f2t(s.cut_in),    tc_s_out=f2t(s.cut_out),
-			                                             tc_v_in=f2t(v.source_in), tc_v_out=f2t(v.source_out))
-			if v.length != s.cut_duration:
+			                                             tc_edit_in=f2t(s.edit_in or 0),tc_edit_out=f2t(s.edit_out or 0),
+			                                             tc_s_in=f2t(s.cut_in or 0),    tc_s_out=f2t(s.cut_out or 0),
+			                                             tc_v_in=f2t(v.source_in or 0), tc_v_out=f2t(v.source_out or 0))
+			if v.length is not None and s.cut_duration is not None and v.length != s.cut_duration:
 				text += '\n\tShot/Version Length: {0}/{1} - DIFFERENCE: {2}'.format(s.cut_duration, v.length,
-				                                                                  (v.length-s.cut_duration))
+				                                                                    (v.length-s.cut_duration))
 			else:
 				text += '\n\tLength: %s' % s.cut_duration
 		else:

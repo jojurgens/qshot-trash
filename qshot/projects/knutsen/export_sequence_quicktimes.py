@@ -325,12 +325,12 @@ if __name__=='__main__':
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
-	                         projectname='knutsen',
+	                         projectname='solan',
 	                         #step = ['layout','anim','block','render','comp'],
-	                         step = ['render', 'comp'],
+	                         step = ['comp'],
 	                         master = True,
 	                         #result_class = VersionList,
-	                         #movie_path=''
+	                         movie_path=''
 	                         )
 	versions.execute()
 	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
