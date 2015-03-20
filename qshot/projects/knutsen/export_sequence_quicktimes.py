@@ -140,100 +140,6 @@ class VersionList(UserList):
 		return self
 
 
-def export_quicktime(entity_type, entities,
-                     create_new=True, update_existing=True, update_same=False,
-                     playback_settings=_OPTIONS, error_callback=None):
-	import datetime as dt
-	import qshot.apps.export_movie.output_paths as outpaths
-
-	import qshot.programs.rv.session as rvsession
-	import qshot.programs.rv.rv as rv
-##	shits = []
-##	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
-##	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
-
-	import qshot.projectpaths.projectpaths as prp
-	prpaths = prp.ProjectPaths('knutsen')
-	for i, entity in enumerate(entities):
-		"""The version is set on each shot as 'version_latest'. This will be the
-		newest version of given step (or any step, if step is set to Date). This
-		uses the same code as what is used to decide which version is displayed in
-		QshotGui's shotlist"""
-		version = entity['version_latest']
-
-
-		options, playlist = rv.get_playlist_from_shotlist(None, [entity],
-		                                                  PAGE_TYPE='Shot',
-		                                                  OPTIONS=playback_settings)
-		session = rv.Rv(playlist,
-			             #rvpush = True,
-			             rvpush_operation = 'set',
-			             rvpush_tag = str(int(time.time())),
-			             outfps = 24,
-			             **options)
-		#session.play()
-
-		session.playlist.RVIO_HACK_2014 = True
-
-		import qshot.projectpaths.projectpaths as prp
-		outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
-			                  shotname=entity['code'], step=version['step'])
-		outpath = outpath.parent / version['code'] + '.mov'
-		cmd = session.get_command(outpath, max_width=1280, max_height=720)
-
-		if not outpath.exists():
-			NEW.append(cmd)
-		else:
-			movie_date = outpath.modified().datetime
-			if outpath.modified().datetime < version['newest']:
-
-				UPDATE.append({
-				    'version_code': version['code'],
-				    'version_id': version['id'],
-				    'shot_code': entity['code'],
-				    'shot_id': entity['id'],
-				    'movie': outpath,
-				    'movie_date': movie_date,
-				    'qube_id': None,
-				    'command': cmd
-				})
-
-			else:
-				SAME.append(cmd)
-		print '%i of %i: %s' % (i+1, len(entities), cmd)
-
-	if UPDATE:
-		now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-		projectname = entities[0].projectname
-		for entry in UPDATE:
-##			job = submit_rvio_to_qube(entry['command'])
-			entry['qube_id'] = "job['id']"
-			activity = m.Activity(code = 'quicktime_update-%s-' % (projectname,now),
-			                      name = 'Update %i Quicktimes (%s)' % (count,projectname),
-			                      project_id = entities[0].project_id,
-			                      projectname = projectname,
-			                      text = '\n'.join(TEXT),
-		                      data = CHANGES)
-		activity.add_to_session()
-
-	UPDATE
-##		import qshot.programs.rv.session as sessionfile
-##		sessionfilepath = sessionfile._session_path()
-##		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
-##		sessionfilepath = sessionfilepath.append_date()
-##		for i, cmd in enumerate(commands):
-##			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
-##			sessionfilepath
-
-
-##				text = ('UPDATE {version_code}\n'
-##				        '   version date: {version_date}\n'
-##				        '   movie date:   {movie_date}')\
-##				   .format(version_code = version['code'],
-##				           version_date = version['newest'].strftime('%Y-%m-%d %H.%M.%S'),
-##				           movie_date = movie_date.strftime('%Y-%m-%d %H.%M.%S'))
-
 
 def submit_rvio_to_qube(cmd):
 	from qrender import config as rconfig
@@ -242,25 +148,23 @@ def submit_rvio_to_qube(cmd):
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
-
 	projectname = 'knutsen'
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
-	    'cpus': 1,
+	    'cpus': 1, # ?
 	    'groups': 'rvio', # yeah yeah watev
 	    'prototype': 'cmdline',
 	    'priority': 40,
 	    'reservations': 'host.processors=1+,global.rvio=1',
 	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
 	    'package': {'-o':         cmd.split('"')[-2],
-
-##	                '-codec':     cmd.codec,
-##	                '-quality':   cmd.quality,
-##	                '-outfps':    cmd.outfps,
-##	                #'-overlay':   self._get_overlay(frameburn),# temp hack
-##	                '-rthreads':  cmd.rthreads,
-##	                '-outgamma':  cmd.outgamma,
-##	                '-outres':    cmd.outres,
+	                '-codec':     cmd.codec,
+	                '-quality':   cmd.quality,
+	                '-outfps':    cmd.outfps,
+	                #'-overlay':   self._get_overlay(frameburn),# temp hack
+	                '-rthreads':  cmd.rthreads,
+	                '-outgamma':  cmd.outgamma,
+	                '-outres':    cmd.outres,
 	                '-v': 1,  # verbose
 	                #'-vv': 1, # very verbose
 	                'cmdline': str(cmd),
@@ -314,28 +218,130 @@ def _import_qube():
 	return apps_qube
 
 
+def export_quicktime(entity_type, entities,
+                     create_new=True, update_existing=True, update_same=False,
+                     playback_settings=_OPTIONS, error_callback=None):
+	import datetime as dt
+	import qshot.apps.export_movie.output_paths as outpaths
+
+	import qshot.programs.rv.session as rvsession
+	import qshot.programs.rv.rv as rv
+##	shits = []
+##	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+##	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
+
+	import qshot.projectpaths.projectpaths as prp
+	prpaths = prp.ProjectPaths('knutsen')
+	for i, entity in enumerate(entities):
+		"""The version is set on each shot as 'version_latest'. This will be the
+		newest version of given step (or any step, if step is set to Date). This
+		uses the same code as what is used to decide which version is displayed in
+		QshotGui's shotlist"""
+		version = entity['version_latest']
+		options, playlist = rv.get_playlist_from_shotlist(None, [entity],
+		                                                  PAGE_TYPE='Shot',
+		                                                  OPTIONS=playback_settings)
+		session = rv.Rv(playlist,
+			             #rvpush = True,
+			             rvpush_operation = 'set',
+			             rvpush_tag = str(int(time.time())),
+			             outfps = 24,
+			             **options)
+		#session.play()
+
+		session.playlist.RVIO_HACK_2014 = True
+
+		import qshot.projectpaths.projectpaths as prp
+		outpath = prpaths.get('movie_shot', seqname=entity['seqname'],
+			                  shotname=entity['code'], step=version['step'])
+		outpath = outpath.parent / version['code'] + '.mov'
+		cmd = session.get_command(outpath, max_width=1280, max_height=720)
+
+		entry = {'version_code': version['code'],
+		         'version_id': version['id'],
+		         'shot_code': entity['code'],
+		         'shot_id': entity['id'],
+		         'movie': outpath,
+		         'movie_date': None,
+		         'qube_id': None,
+		         'command': cmd,
+		         'edit_info': version.edit_info()}
+		if not outpath.exists():
+			NEW.append(entry)
+		else:
+			movie_date = outpath.modified().datetime
+			entry['movie_date'] = movie_date
+			if outpath.modified().datetime < version['newest']:
+				UPDATE.append(entry)
+			else:
+				SAME.append(cmd)
+		print '%i of %i: %s' % (i+1, len(entities), cmd)
+
+	projectname = entities[0].projectname
+	project_id = entities[0].project_id
+	def do_submit(what, entries):
+		TEXT = []
+		PATHS = []
+		now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+		for entry in entries:
+			job = submit_rvio_to_qube(entry['command'])
+			entry.update({
+			    'qube_id': job['id'],
+			    'qube_submit_date': dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')})
+
+			text = ('{edit_info}'
+			        '\n\tversion/shot id:    {version_id}/{shot_id}'
+			        '\n\tmovie:              {movie}'
+			        '\n\tcommand:            {command}'
+			        '\n\tqube:               id: {qube_id} - date: {qube_submit_date}').format(**entry)
+			print text
+			TEXT.append(text)
+		text = '\n'.join([e['movie'] for e in entries])
+		text += '\n\n' + '\n\n'.join(TEXT)
+		print text
+
+		activity = m.Activity(code = 'quicktime_%s-%s-%s' % (what, projectname,now),
+		                      name = ('%s %i Quicktimes (%s)' \
+		                              % (what.capitalize(),len(entries), projectname)),
+	                          project_id = entities[0].project_id,
+	                          projectname = projectname,
+	                          text = text,
+		                      data = entries)
+		activity.add_to_session()
+
+	if UPDATE:
+		do_submit('update', UPDATE)
+	if NEW:
+		do_submit('create', NEW)
+
+	m.Activity.commit()
+	return {'new': NEW, 'update': UPDATE, 'same': SAME}
+
+
+
 if __name__=='__main__':
 	#sync_movies_versions('knutsen')
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
-	comp_versions = api_find.find('Version',
-	                              projectname='knutsen',
-	                              step = 'render',#['layout','anim','block','render','comp'],
-	                              master = True,
-	                              result_class = VersionList,
-	                              movie_path='')
-	comp_versions.execute()
-	print '%i versions: %s sec' % (len(comp_versions), round(time.time()-tm, 3))
+	versions = api_find.find('Version',
+	                         projectname='knutsen',
+	                         #step = ['layout','anim','block','render','comp'],
+	                         step = ['render', 'comp'],
+	                         master = True,
+	                         #result_class = VersionList,
+	                         #movie_path=''
+	                         )
+	versions.execute()
+	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
 
 	tm = time.time()
-	shots = comp_versions.fetch_shots()
+	shots = versions.fetch_shots()
 	print '%i shots: %s sec' % (len(shots), round(time.time()-tm, 3))
 
-	for v in comp_versions:
-		print v.edit_info('-')
 	tm = time.time()
-	movies = comp_versions.fetch_movies()
-	print '%i movies w shots: %s sec' % (len(comp_versions), round(time.time()-tm, 3))
+	movies = versions.fetch_movies()
+	print '%i movies w shots: %s sec' % (len(versions), round(time.time()-tm, 3))
 
 	# In order to use the rv functionality, we need to set the latest_version
 	# field on each shot, since that's the way it works with QshotWindow. Note
@@ -345,7 +351,7 @@ if __name__=='__main__':
 
 	shots = []
 	from copy import deepcopy
-	for version in comp_versions:
+	for version in versions:
 		shot = version['shot'].copy()
 		version = version.copy()
 		shot['version_latest'] = version
