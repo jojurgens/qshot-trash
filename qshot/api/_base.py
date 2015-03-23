@@ -380,7 +380,13 @@ def merge_one_to_many(one_list, one_key, many_list, many_key, match_on):
 
 	   merge_one_to_many2(shots, 'versions', versions, 'shot', 'shot_id')
 	"""
-	if not isinstance(one_list, list) or not isinstance(many_list, list):
+	if qshot.api.RETURN_TYPE == 2:
+		import qshot.api.entitylist as ent
+		if not isinstance(one_list, (ent.EntityList, list, tuple, set))\
+		   or not isinstance(many_list, (ent.EntityList, list, tuple, set)):
+			raise TypeError('Expected list/EntityList')
+	elif not isinstance(one_list, (list, tuple, set)) \
+	    or not isinstance(many_list, (list, tuple, set)):
 		raise TypeError('Expected list')
 	many_dict = {}
 	for x in many_list:
@@ -400,7 +406,7 @@ def _merge_one_to_one_MOTHERFUCKER1(first_key, second_key, match_on, first_list,
 	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
 	for x in first_list:
 		x[first_key] = x[first_key][0] if x[first_key] else None
-		
+
 ##def merge_one_to_one(first_key, second_key, match_on, first_list, second_list):
 ##	merge_one_to_many(first_key, second_key, match_on, first_list, second_list)
 ##	for x in first_list:

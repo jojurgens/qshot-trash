@@ -374,7 +374,7 @@ class QueryResult2(object):
 
 
 	def execute(self, expire=_DEFAULT_EXPIRE, whats_this='',
-		        session=None, connection=None):
+		        session=None, connection=None, overwrite=False):
 		"""
 		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
 		This is significantly faster than using SqlAlchemy.
@@ -389,7 +389,7 @@ class QueryResult2(object):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
-		self._errorcheck(expire, whats_this)
+		self._errorcheck(expire, whats_this, overwrite)
 		self._querystring = _sqh.format_query(self._queryset.query)
 
 		import qshot.api.db as db
@@ -586,7 +586,9 @@ class QueryResult2(object):
 			raise FilterError('link_type')
 		return link_type
 
-	def _errorcheck(self, expire, whats_this):
+	def _errorcheck(self, expire, whats_this, overwrite):
+		if self._raw is not None and not overwrite:
+			raise QueryError('Query has already been executed')
 		if isinstance(whats_this, bool) or isinstance(expire, basestring):
 			raise TypeError('expire/whats_this')
 
@@ -595,7 +597,6 @@ class QueryResult2(object):
 
 		if self._queryset.args['joinedload']:
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
-
 
 
 

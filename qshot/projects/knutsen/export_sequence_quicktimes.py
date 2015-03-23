@@ -323,27 +323,27 @@ def export_quicktime(entity_type, entities,
 
 if __name__=='__main__':
 	PROJECT = 'knutsen'
-	sync_movies_versions(PROJECT)
+	#sync_movies_versions(PROJECT)
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
 	                         projectname=PROJECT,
 	                         #step = ['layout','anim','block','render','comp'],
-	                         step = ['comp'],
+	                         step = ['render'],
 	                         master = True,
-	                         #result_class = VersionList,
 	                         movie_path=''
 	                         )
-	versions.execute()
+	versions
+
 	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
 
 	tm = time.time()
-	shots = versions.fetch_shots()
-	print '%i shots: %s sec' % (len(shots), round(time.time()-tm, 3))
+	version_shots = versions.fetch_shots()
+	print '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3))
 
 	tm = time.time()
-	movies = versions.fetch_movies()
-	print '%i movies w shots: %s sec' % (len(versions), round(time.time()-tm, 3))
+	version_movies = versions.fetch_movies()
+	print '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3))
 
 	# In order to use the rv functionality, we need to set the latest_version
 	# field on each shot, since that's the way it works with QshotWindow. Note
@@ -352,11 +352,12 @@ if __name__=='__main__':
 	# convert
 
 	shots = []
-	from copy import deepcopy
 	for version in versions:
 		shot = version['shot'].copy()
 		version = version.copy()
 		shot['version_latest'] = version
 		shots.append(shot)
 
-	export_quicktime('Shot',  shots, create_new=False, update_existing=True)
+	shots = _entitylist.ShotList()._inject_data(shots)
+
+	export_quicktime('Shot',  shots, create_new=True, update_existing=False)

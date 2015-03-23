@@ -12,7 +12,7 @@ import qshot.entities.version.model as vmodel
 import qshot.api as _api
 _api.RETURN_TYPE  = 2
 DEFAULT_EXPIRE = True
-
+AUTO_EXECUTE = True
 
 
 class Entity(object):
@@ -22,6 +22,7 @@ class Entity(object):
 	def __init__(self, data):
 		self.__dict__ = data
 		self._columns = data.keys()
+		self.NAME = '%s: %s (%s)>' % (self.projectname, self.code, self.id)
 
 	def __repr__(self):
 		classname = self.__class__.__name__
@@ -63,8 +64,103 @@ class Entity(object):
 			self._thumbnail = eval(self._thumbnail)
 		return self._thumbnail
 
+class _List_BaseClass(object):
 
-class EntityList(object):
+
+	def __repr__(self): return repr(self.data)
+	def __lt__(self, other): return self.data <  self.__cast(other)
+	def __le__(self, other): return self.data <= self.__cast(other)
+	def __eq__(self, other): return self.data == self.__cast(other)
+	def __ne__(self, other): return self.data != self.__cast(other)
+	def __gt__(self, other): return self.data >  self.__cast(other)
+	def __ge__(self, other): return self.data >= self.__cast(other)
+	def __cast(self, other):
+		if isinstance(other, UserList): return other.data
+		else: return other
+	def __cmp__(self, other):
+		return cmp(self.data, self.__cast(other))
+	__hash__ = None # Mutable sequence, so not hashable
+	def __contains__(self, item): return item in self.data
+##	def __len__(self): return len(self.data)
+	def __getitem__(self, i): return self.data[i]
+##	def __setitem__(self, i, item): self.data[i] = item
+##	def __delitem__(self, i): del self.data[i]
+	def __getslice__(self, i, j):
+		i = max(i, 0); j = max(j, 0)
+		return self.__class__(self.data[i:j])
+	def __setslice__(self, i, j, other):
+		i = max(i, 0); j = max(j, 0)
+		if isinstance(other, UserList):
+			self.data[i:j] = other.data
+		elif isinstance(other, type(self.data)):
+			self.data[i:j] = other
+		else:
+			self.data[i:j] = list(other)
+	def __delslice__(self, i, j):
+		i = max(i, 0); j = max(j, 0)
+		del self.data[i:j]
+##	def __add__(self, other):
+##		if isinstance(other, UserList):
+##			return self.__class__(self.data + other.data)
+##		elif isinstance(other, type(self.data)):
+##			return self.__class__(self.data + other)
+##		else:
+##			return self.__class__(self.data + list(other))
+##	def __radd__(self, other):
+##		if isinstance(other, UserList):
+##			return self.__class__(other.data + self.data)
+##		elif isinstance(other, type(self.data)):
+##			return self.__class__(other + self.data)
+##		else:
+##			return self.__class__(list(other) + self.data)
+##	def __iadd__(self, other):
+##		if isinstance(other, UserList):
+##			self.data += other.data
+##		elif isinstance(other, type(self.data)):
+##			self.data += other
+##		else:
+##			self.data += list(other)
+##		return self
+##	def __mul__(self, n):
+##		return self.__class__(self.data*n)
+##	__rmul__ = __mul__
+##	def __imul__(self, n):
+##		self.data *= n
+##		return self
+
+	def _type_check(self, other):
+		if isinstance(other, (list,set,tuple)):
+			for x in other:
+				self._type_check(x)
+		else:
+			if self.entity_type != other.entity_type:
+				raise TypeError(('Cannot add entities of type %s to an EntityList '
+				                 'of type %s') % (other.entity_type, self.entity_type))
+
+	def append(self, item):
+		self._type_check(item)
+		self.data.append(item)
+
+	def insert(self, i, item):
+		self._type_check(item)
+		self.data.insert(i, item)
+
+	def pop(self, i=-1): return self.data.pop(i)
+	def remove(self, item): self.data.remove(item)
+	def count(self, item): return self.data.count(item)
+	def index(self, item, *args): return self.data.index(item, *args)
+	def reverse(self): self.data.reverse()
+	def sort(self, *args, **kwds): self.data.sort(*args, **kwds)
+
+	def extend(self, other):
+		if isinstance(other, UserList):
+			other = other.data
+		if not other.entity_type == self.entity_type:
+			raise TypeError('Cannot add entities of type %s to an EntityList of type %s')
+		self.data.extend(other)
+
+import UserList
+class EntityList(_List_BaseClass):
 	__entity_class__ = Entity
 
 	def __init__(self,
@@ -73,7 +169,17 @@ class EntityList(object):
 	             columns=None,
 	             load_id=None,
 	             extract_thumbnails=None,
-	             _timing=None):
+	             _timing=None,
+	             auto_execute = AUTO_EXECUTE):
+		#if not queryset:
+##		if isinstance(queryset, list):
+##			self._raw = queryset[:]
+##			self.entity_type = queryset[0]['entity_type']
+##			for k in ('_queryset','_config','_records','_connection'):
+##				self.__dict__[k] = None
+##				self.DICT = self.__dict__
+##				return
+
 		self._queryset = queryset
 		if queryset:
 			self.entity_type = self._queryset.entity_type
@@ -85,12 +191,14 @@ class EntityList(object):
 		#self._columns = columns
 		self._config = {'extract_thumbnails':extract_thumbnails,
 		                'initial_args': initial_args,
+		                'auto_execute': auto_execute,
 		                'load_id': load_id}
 		self._timing = _timing or {'execute':0, 'extract':0}
 
 		self._records = None
 		self._raw = None
 		self._connection = None
+		self.DICT = self.__dict__
 
 	def _cleanup_(func):
 		def wrapper(selfie, *args, **kw):
@@ -105,50 +213,40 @@ class EntityList(object):
 		return wrapper
 
 	def __getitem__(self, key):
-		if key == 'data':
-			if not self._raw:
-				self.execute()
-			return self._raw
-		elif isinstance(key, (int,long)):
-			if not self._raw:
-				self.execute()
+		if isinstance(key, (int,long)):
+			if self._raw is None:
+				raise Exception('query has not been executed') # wing silly
+				#self.execute()
 			return self._raw[key]
 		raise AttributeError(key)
 
 
-	def _DATA(self, execute=False):
-		if not self._raw:
-			if execute:
+	@property
+	def data(self):
+		if self._raw is None:
+			if getattr(self, '_expired', None):
+				raise QueryError('Query has expired')
+			if self._config['auto_execute']:
 				self.execute()
 			else:
 				raise Exception('Query has not been executed')
 		return self._raw
 
-
 	def __len__(self):
-		return len(self._DATA())
+		return len(self.data)
 
-	def __iter__(self):
-		if not self._raw: self.execute()
-		return iter(self._DATA())
+##	def __iter__(self):
+##		return iter(self._DATA())
 
-	def __getslice__(self, i, j):
-		i = max(i, 0)
-		j = max(j, 0)
-		new = self.__class__(None, None, None, None, None)
-		new._raw = self._DATA()[i:j]
-		return new
-
-	@property
-	def raw(self):
-		if self._raw is None:
-			if getattr(self, '_expired', None):
-				raise QueryError('Query has expired')
-			self.execute()
-		return self._raw
+##	def __getslice__(self, i, j):
+##		i = max(i, 0)
+##		j = max(j, 0)
+##		new = self.__class__(None, None, None, None, None)
+##		new._raw = self._DATA()[i:j]
+##		return new
 
 
-	def limit(self, limit):
+	def __limit(self, limit):
 		self.total_count = int(self._queryset.query.count())
 		self._queryset.query = self._queryset.query.limit(limit)
 		self._count = int(self._queryset.query.count())
@@ -191,6 +289,7 @@ class EntityList(object):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
+		print 'EXECUTE'
 		self._errorcheck(expire, whats_this)
 		self._querystring = _sqh.format_query(self._queryset.query)
 
@@ -208,6 +307,7 @@ class EntityList(object):
 		return self
 
 	def execute2(self, connection_or_expire=True):
+		print 'EXECUTE2'
 		if connection_or_expire not in (None,True,False):
 			self.execute(connection=connection_or_expire)
 		else:
@@ -216,7 +316,7 @@ class EntityList(object):
 
 
 	def _add_some_shit_and_make_nice(self):
-		if self._raw and 'project_id' in self._raw[0].keys():
+		if self._raw:# and 'project_id' in self._raw[0].keys():
 			# THIS IS GODDAMN FUCKING STUPID
 			from qshot.api.project import ProjectCache
 			tmxx = time.time()
@@ -241,7 +341,9 @@ class EntityList(object):
 				pass
 
 		if self.__entity_class__:
-			self._raw = map(self.__entity_class__, self._raw)
+			for i, x in enumerate(self._raw):
+				if not isinstance(x, self.__entity_class__):
+					self._raw[i] = self.__entity_class__(x)
 
 		self.by_id = {}
 		self.by_code = {}
@@ -413,6 +515,28 @@ class EntityList(object):
 		if self._queryset.args['joinedload']:
 			raise QueryError('Queries that have joinedload can only be executed through SqlALchemy')
 
+	# silly helper methods
+	@property
+	def codes(self):
+		return [x.code for x in self]
+	@property
+	def ids(self):
+		return [int(x.id) for x in self]
+##	@property
+##	def by_project(self):
+##		return [x.code for x in self]
+
+	def collate(self, key):
+		values = []
+		for x in self:
+			if key not in x:
+				raise KeyError('%s key not in %s' % (key,x))
+			value = x[key]
+			if isinstance(value, list):
+				values.extend(value)
+			else:
+				values.append(value)
+		return values
 
 
 
@@ -421,6 +545,7 @@ class ShotEntity(Entity):
 	_table = m.Shot
 
 	def __init__(self, data):
+		super(ShotEntity, self).__init__(data)
 		FUCKERS = {}
 		if data['projectname'] == 'knutsen':
 			for k in data.keys():
@@ -428,10 +553,7 @@ class ShotEntity(Entity):
 					del(data[k])
 			if k not in self._schema:
 				FUCKERS[k] = data.pop(k)
-		self.__dict__ = data
-		self._columns = data.keys()
 		self._fuckers = FUCKERS
-
 
 
 class ShotList(EntityList):
@@ -475,6 +597,15 @@ class ShotList(EntityList):
 		return read.add_master_version_to_shot(self.raw, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
+	@property
+	def frames(self):
+		dur = 0
+		for x in self:
+			if not x.cut_duration:
+				raise ValueError('cut_duration not set on all shots')
+			dur += x.cut_duration
+		return int(dur)
+
 
 class VersionEntity(Entity):
 	def __init__(self, *args, **kwargs):
@@ -491,13 +622,13 @@ class VersionEntity(Entity):
 	Shot/Version End:   {s_out}/{v_out} - {tc_s_out} / {tc_v_out}
 	Shot Edit In:       {edit_in} - {tc_edit_in}
 	Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(
-			                                             code = v.code,
-			                                             s_in=s.cut_in,            s_out=s.cut_out,
-			                                             v_in=v.source_in,         v_out=v.source_out,
-			                                             edit_in=s.edit_in,        edit_out=s.edit_out,
-			                                             tc_edit_in=f2t(s.edit_in or 0),tc_edit_out=f2t(s.edit_out or 0),
-			                                             tc_s_in=f2t(s.cut_in or 0),    tc_s_out=f2t(s.cut_out or 0),
-			                                             tc_v_in=f2t(v.source_in or 0), tc_v_out=f2t(v.source_out or 0))
+			    code = v.code,
+			    s_in=s.cut_in,            s_out=s.cut_out,
+			    v_in=v.source_in,         v_out=v.source_out,
+			    edit_in=s.edit_in,        edit_out=s.edit_out,
+			    tc_edit_in=f2t(s.edit_in or 0),tc_edit_out=f2t(s.edit_out or 0),
+			    tc_s_in=f2t(s.cut_in or 0),    tc_s_out=f2t(s.cut_out or 0),
+			    tc_v_in=f2t(v.source_in or 0), tc_v_out=f2t(v.source_out or 0))
 			if v.length is not None and s.cut_duration is not None and v.length != s.cut_duration:
 				text += '\n\tShot/Version Length: {0}/{1} - DIFFERENCE: {2}'.format(s.cut_duration, v.length,
 				                                                                    (v.length-s.cut_duration))
@@ -533,8 +664,7 @@ class VersionList(EntityList):
 
 	def _fetch(self, link_type, return_class,
 	           relation_column='', connection=None):
-		data = self._DATA(True)
-		if data == []:
+		if self.data == []:
 			return []
 		relation_column = relation_column or link_type.lower()+'_id' # shot_id
 
@@ -559,8 +689,8 @@ class VersionList(EntityList):
 		# Merge versions and shot, so that each version has a shot entry.
 		# DO NOT do the same on the shot side, since we can't be certain that we
 		# have all versions
-		_base.merge_one_to_many(other_side._raw, None,
-		                        self._raw, 'shot', 'shot_id')
+		_base.merge_one_to_many(other_side, None,
+		                        self, 'shot', 'shot_id')
 		return other_side
 
 	def fetch_movies(self, connection=None):
