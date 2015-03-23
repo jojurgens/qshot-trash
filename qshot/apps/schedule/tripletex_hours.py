@@ -7,31 +7,44 @@ while os.path.basename(x) != 'qshot':
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
-
-# ------------------------------------------------------------------------------
-
-import csv
-csv.register_dialect('trupleshit', delimiter=';')
 from qshot import Path
 
+# ------------------------------------------------------------------------------
+# CHANGE THE FOLLOWING IF TRIPLETX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
+import csv
+# Tell python how to interpret the csv text.
+# Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
+csv.register_dialect('TripleShit', delimiter=';', quotechar="'")
+
+NAME = 'Aktivitet Navn'
+USER = 'Ansatt'
+DATE = 'Dato'
+HOURS = 'Timer'
+STEPS = ['anim','light','comp']
+#-------------------------------------------------------------------------------
 
 def read_csv(path):
 	f = open(path, 'rt')
-	reader = csv.reader(f, dialect='trupleshit')
+
+	reader = csv.reader(f, dialect='TripleShit')
 	rows = [row for row in reader]
 	data = []
 	headers = rows[0]
+	ignore_rows = []
 	for row in rows[1:]:
-		if any ([x in row[3] for x in ('anim_q', 'light_q', 'comp_q')]):
+		# only include rows where the activity name are {task_step}_{sequence}
+		name_column = headers.index(NAME)
+		if any ([x+'_q' in row[name_column] for x in STEPS]):
 			data.append(dict(zip(headers, row)))
+		else:
+			ignore_rows.append(dict(zip(headers, row)))
 
 	seqs = {}
 	for row in data:
-		splat = row['Aktivitet'].split(' ')[1]
-		step  = splat.split('_')[0]
-		seq   = splat.split('_')[1]
+		step  = row[NAME].split('_')[0]
+		seq   = row[NAME].split('_')[1]
 
-		full_name  = row['full_name'] = row['Bruker'].partition(' ')[2]
+		full_name  = row['full_name'] = row[USER]##.partition(' ')[2]
 		username = full_name.split(' ')[0]
 
 		seqs.setdefault(seq, {'total_hours':0})
@@ -41,20 +54,21 @@ def read_csv(path):
 				                            {'days': [], 'total_hours': 0, 'text':[]})
 		step_entry = seqs[seq][step]
 
-		row['Timer'] = row['Timer'].replace(',','.')
-		hours = float(row['Timer'])
+		row[HOURS] = row[HOURS].replace(',','.')
+		hours = float(row[HOURS])
 
-		row_data = {'activity': row['Aktivitet'],
-				    'user':     row['Bruker'],
-				    'date':     row['Dato'],
-				    'hours':    row['Timer'],
-				    'text':     '{Dato} - {full_name}: {Timer} hours'.format(**row)}
+		row_data = {'activity': row[NAME],
+				    'user':     row[USER],
+				    'date':     row[DATE],
+				    'hours':    row[HOURS],
+				    'text':     ('{0} - {1}: {2} hours'\
+		                         .format(row[DATE], full_name, round(hours,1)))}
 
 		step_entry['users'][username]['days'].append(row_data)
 		step_entry['days'].append(row_data)
 		step_entry['text'].append(row_data['text'])
 		step_entry['users'][username]['total_hours'] += hours
-		#step_entry['users'][username]['text'].append(row_data['text'])
+##		step_entry['users'][username]['text'].append(row_data['text'])
 		step_entry['total_hours'] += hours
 
 	for seq, data in seqs.items():
@@ -66,7 +80,7 @@ def read_csv(path):
 					'user':        user,
 					'actual_days': len(user_data['days']),
 					'days':        round(user_data['total_hours']/7.5, 1),
-					'start':       user_data['days'][0]['date'],
+				    'start':       user_data['days'][0]['date'],
 					'end':         user_data['days'][-1]['date']
 				}
 				step_entry['summary'].append(summary)
@@ -99,7 +113,7 @@ if __name__=='__main__':
 	                    joinedload=['tasks'])
 	for s in shots:
 		seqhours = seqs.get(s.seqname, {})
-		#if seqhours:
+##		if seqhours:
 		tasks = dict((t.step, t) for t in s.tasks)
 		for step in ('anim','light','comp'):
 			step_entry = seqhours.get(step)
@@ -107,15 +121,18 @@ if __name__=='__main__':
 			if task and step_entry:
 				worked = round(step_entry['total_hours']/7.5,1)
 				if worked != task.worked:
-					#old_value = round(task.worked, 1) if task.worked else None
-					changes[task.code[:6]+'_'+task.step] = [task.worked, worked]
+##					old_value = round(task.worked, 1) if task.worked else None
+					changes[task.code[:6]+'_'+task.step] = ('Change task.worked from %s to %s'\
+					                                        % (task.worked, worked))
 					task.worked = worked
 
-				#print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
+##				print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
 				if not task.bid_days or not task.worked:
 					continue
 				remaining = round(task.bid_days - task.worked, 1)
 				if task.remaining != remaining:
+##					changes[task.code[:6]+'_'+task.step] = ('Change task.remaining from %s to %s'\
+##					                                        % (task.remaining, remaining))
 					task.remaining = remaining
 				metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
 				task._metadata = str(metadata)
@@ -126,18 +143,8 @@ if __name__=='__main__':
 				t = task #t, t.remaining, t.bid_days
 				if t.remaining != t.bid_days and t.status not in ('fin','omt'):
 					t.remaining = t.bid_days
-					changes[t.code[:6]+'_'+t.step] = 'Copied bid_days to remaining'
+					changes[t.code[:6]+'_'+t.step] = 'Copy bid_days to remaining (%s)' % t.bid_days
 
-##		else:
-##			# No tripletex data exists, so just copy bid_days value to remaining,
-##			# since appearently no work has been done
-##			for t in s.tasks:
-##				if t.remaining != t.bid_days and t.status not in ('fin','omt'):
-##					t.remaining = t.bid_days
-##					changes[t.code[:6]+'_'+t.step] = 'Copied bid_days to remaining'
-
-##	m.Task.commit()
-##
 	date = Path(r"S:\Schedule\Timeoversikt.csv").created().datetime
 
 	if changes:
@@ -145,13 +152,12 @@ if __name__=='__main__':
 		text = []
 		for k in sorted(changes.keys()):
 			print '{0:<15} {1}'.format(k, changes[k])
-		#print pprint.pformat(changes)
 		print '-'*50
 		raw_input('\nPress Enter to submit changes to database')
 	else:
 		raw_input('No changes')
 		sys.exit(0)
-##
+
 	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 	                      name = 'Tripletex update task',
 	                      project_id = shots[0].project_id,
@@ -167,73 +173,3 @@ if __name__=='__main__':
 	m.Task.commit()
 	print '\nDone'
 	time.sleep(1)
-
-
-
-"""
-THEIRS
-
-import csv
-from qshot import Path
-
-
-csv.register_dialect('trupleshit', delimiter=';')
-
-
-def read_csv(path):
-    f = open(path, 'rt')
-    reader = csv.reader(f, dialect='trupleshit')
-    rows = [row for row in reader]
-    data = []
-    headers = rows[0]
-    for row in rows[1:]:
-        if any ([x in row[3] for x in ('anim_q', 'light_q', 'comp_q')]):
-            data.append(dict(zip(headers, row)))
-
-    seqs = {}
-    for row in data:
-        splat = row['Aktivitet'].split(' ')[1]
-        step  = splat.split('_')[0]
-        seq   = splat.split('_')[1]
-
-        user  = row['Bruker'].split(' ')[1]
-        seqs.setdefault(seq, {'total_hours':0})
-        seqs[seq].setdefault(step, {'total_hours':0, 'days':[], 'text': []})
-        seqs[seq][step].setdefault(user, {'days': [], 'total_hours': 0})
-        row['username'] = row['Bruker'].split(' ')[1]
-        row['Timer'] = row['Timer'].replace(',','.')
-
-        entry = {'activity': row['Aktivitet'],
-                 'user':     row['Bruker'],
-                 'date':     row['Dato'],
-                 'hours':    row['Timer'],
-                 'text':     '{Dato} - {username}: {Timer} hours'.format(**row)}
-
-        seqs[seq][step][user]['days'].append(entry)
-        seqs[seq][step]['days'].append(entry)
-        seqs[seq][step]['text'].append(entry['text'])
-        hours = float(row['Timer'])
-        seqs[seq][step][user]['total_hours'] += hours
-        seqs[seq][step]['total_hours'] += hours
-    return seqs
-
-seqs = read_csv(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\Timeoversikt.csv")
-
-import qshot.sql.model as m
-tasks = Task.find(m.Task.projectname=='knutsen', m.Task.step=='vfx')
-for tit in tasks:
-    tit.start_date = None
-    tit.due_date
-shots = m.Shot.find(m.Shot.projectname=='knutsen', joinedload=['tasks'])
-for s in shots:
-    seqhours = seqs.get(s.seqname)
-    if seqhours:
-        tasks = dict((t.step, t) for t in s.tasks)
-        for step, step_entry in seqhours.items():
-            task = tasks.get(step)
-            if task:
-                task.worked = round(step_entry['total_hours']/7.5,1)
-                print task, task.worked
-
-m.Task.commit()
-"""
