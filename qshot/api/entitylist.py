@@ -22,14 +22,14 @@ class Entity(object):
 	def __init__(self, data):
 		self.__dict__ = data
 		self._columns = data.keys()
-		self.NAME = '%s: %s (%s)>' % (self.projectname, self.code, self.id)
+		self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 
 	def __repr__(self):
 		classname = self.__class__.__name__
 		if classname=='Entity':
 			classname = 'Entity (%s)' % self.entity_type
-		return '<%s %s/%s id:%s>' \
-	           % (classname, self.projectname, self.code, self.id)
+		return '<%s %s (%s/%s)>' \
+	           % (classname, self.code, self.projectname, self.id)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -325,6 +325,7 @@ class EntityList(_List_BaseClass):
 
 
 	def _add_some_shit_and_make_nice(self):
+		#for row in self._raw:
 		if self._raw:# and 'project_id' in self._raw[0].keys():
 			# THIS IS GODDAMN FUCKING STUPID
 			from qshot.api.project import ProjectCache
@@ -342,12 +343,12 @@ class EntityList(_List_BaseClass):
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
 
-		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
-			# this may fail if we're only fetching subset of columns
-			try:
-				self.sort_by(['link', 'step'], in_place=False)
-			except _qshot.FilterError:
-				pass
+##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
+##			# this may fail if we're only fetching subset of columns
+##			try:
+##				self.sort_by(['link', 'step'], in_place=False)
+##			except:# _qshot.FilterError:
+##				pass
 
 		if self.__entity_class__:
 			for i, x in enumerate(self._raw):
@@ -362,11 +363,12 @@ class EntityList(_List_BaseClass):
 
 
 
-	def _inject_data(self, data, raw=True):
+	def _inject_data(self, data, raw=True, make_nice=True):
 		self._raw = data
 		self._expired = True
 		self._count = len(data)
-		self._add_some_shit_and_make_nice()
+		if make_nice:
+			self._add_some_shit_and_make_nice()
 		return self
 
 	def expire(self):
@@ -606,6 +608,39 @@ class ShotList(EntityList):
 		return read.add_master_version_to_shot(self.raw, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
+	def fetch_tasks(self):
+		print 'FETCH TASKS:'
+		import qshot.reader2 as read
+		tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
+		TM = time.time()
+		tm = time.time()
+		tasks = []
+		for fiskefett in tasks_by_shot.values():
+			tasks.extend(fiskefett)
+
+		tm = time.time()
+		all_tasks = TaskList()._inject_data(tasks)
+		print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
+		tm = time.time()
+
+		# merge tasks and shots so that tasks have a shot entry and shots have a task list
+		_base.merge_one_to_many(self, 'tasks',
+		                        all_tasks, 'shot', 'shot_id')
+		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
+		tm = time.time()
+
+		# map the 'tasks' entries on each shot to TaskList
+		for x in self:
+			tasks = x.tasks
+			x.tasks = TaskList()
+			if tasks:
+				x.tasks._inject_data(tasks, make_nice=False)
+			if 'qshot-dev' in tasks:
+				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
+		print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
+		print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
+		return all_tasks
+
 	@property
 	def frames(self):
 		dur = 0
@@ -615,6 +650,13 @@ class ShotList(EntityList):
 			dur += x.cut_duration
 		return int(dur)
 
+class TaskEntity(Entity):
+	pass
+
+class TaskList(EntityList):
+	__entity_class__ = TaskEntity
+	def __init__(self, *args, **kwargs):
+		super(TaskList, self).__init__(*args, **kwargs)
 
 class VersionEntity(Entity):
 	def __init__(self, *args, **kwargs):
@@ -763,9 +805,10 @@ class NoteList(EntityList):
 		return self
 
 ENTITY_TYPES = {
-    'Shot': [ShotList, ShotEntity],
+    'Shot':    [ShotList,    ShotEntity],
     'Version': [VersionList, VersionEntity],
-    'Note': [NoteList, None]
+    'Note':    [NoteList,    None],
+    'Task':    [TaskList,    TaskEntity]
 }
 def _get_class(entity_type, entitylist=True):
 	if entity_type in ENTITY_TYPES:

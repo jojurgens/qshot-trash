@@ -186,10 +186,14 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	if not entity_list:
 		return []
 
-	if isinstance(entity_list, list):
-		ids = [s['id'] for s in entity_list] # iter query
+	if isinstance(entity_list[0], dict):
+		ids = [s['id'] for s in entity_list]
+	elif isinstance(entity_list[0], (int,long)):
+		ids = entity_list
 	else:
-		ids = [s['id'] for s in entity_list.raw] # iter query
+		if 'qshot.api.entitylist' not in str(type(entity_list)):
+			raise TypeError('entity_list must be EntityList, list of entities or ids')
+		ids = entity_list.ids
 
 	if not ids:
 		if inject:
@@ -199,19 +203,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 
 	link_id_column = '%s_id' % entity_type.lower()
 
-##	# /*updated_by_str, updated_at */
-##	query = ('SELECT id, projectname, step, status, usernames, {link_id_column}, _metadata, '
-##	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked, remaining '
-##	         'FROM `Task` '
-##	         'WHERE retired = 0 '
-##	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
-##	                                            link_id_column = link_id_column,
-##	                                            ids = ','.join(map(str, ids)))
-##	tm = time.time()
-##	tasks1 = sqh.execute(query)
-##	print 'TASK QUERY:', round(time.time()-tm, 3),
-
-	query = ('SELECT id, step, status, usernames, {link_id_column}, remaining, '
+	query = ('SELECT id, code, step, status, usernames, {link_id_column}, remaining, '
 	         '_note_count, bid_days, projectname '
 	         'FROM `Task` '
 	         'WHERE retired = 0 '
@@ -221,12 +213,12 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	tm = time.time()
 	tasks = api_find.execute_query(query,
 	                               called_from='reader._fetch_linked_tasks #348239')
-##	print round(time.time()-tm, 3)
+	print '    LINKED TASK QUERY', round(time.time()-tm, 3)
 
 	tasks_by_id = {}
 	for t in tasks:
 		t['entity_type'] = 'Task'
-		t['hello'] = '393012'
+		t['hello'] = '348239'
 		if t['_note_count']:
 			t['note_count'] = eval(t['_note_count'])
 		else:
@@ -238,6 +230,15 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	tasks = {}
 	for e in entity_list:
 		tasks[e['id']] = tasks_by_id.get(e['id'], [])
+		for t in tasks[e['id']]:
+			t.update({
+				'projectname': e['projectname'],
+				'project_id': e['project_id'],
+				'project': e['project'],
+				'link_type': entity_type,
+			    entity_type.lower()+'name': e['code'],
+			    entity_type.lower(): e
+			})
 		if inject:
 			e['tasks'] = tasks_by_id.get(e['id'], [])
 
