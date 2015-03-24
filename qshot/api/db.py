@@ -113,7 +113,7 @@ def _update_declarative(entity_type, changes, events, commit):
 				raise KeyError('%s is not a column on %s' % k, entity_type)
 
 			value_orig = getattr(record, k)
-			if value == value_orig: # tdo: datetime compare shit
+			if value == value_orig: # Todo 2015-03-24: datetime compare shit
 				result['unchanged'].append({'record': record,
 				                            'column': k, 'value': value})
 				continue

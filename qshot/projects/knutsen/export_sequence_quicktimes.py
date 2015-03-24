@@ -18,35 +18,32 @@ _OPTIONS = {'audio_offset': 0,
             'playback_range': {},
             'max_width': 1280,
             'max_height': 720,
-##            'quicktime': {'auto_load': False,
-##                           'auto_play': True,
-##                           'loop': False,
-##                           'play_audio': True,
-##                           'play_with_quicktime': True,
-##                           'play_with_rv': True},
-##            'quicktime_in_rv': True,
             'rvpush': 'set',
             'session_beta': True}
 
 vc = m.Shot.get_column_info_all()
+
+"""
+C:/qvisten/solan2/editorial/sequences/q003.0/shots/comp/q003.0_s001.0_comp_night.mov
+"""
 
 def print_timing(t):
 	for k,v in t.items():
 		print '    ' + k.ljust(33),v
 
 def sync_movies_versions(projectname, step=qshot.NO_VALUE):
-
 	movie_step = step
-	if step in ('denoise','cleanup'): # special solan2 hackety
-		movie_step = 'comp'
+##	SOLAN_HACK = step in ('denoise','cleanup')
+##	if SOLAN_HACK: # special solan2 hackety
+##		movie_step = 'comp'
 	tm = time.time()
 
 	tm = time.time()
 	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
-	print 'Found %i versions in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
+	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	tm = time.time()
 	movies   = api_find.find('Movie',   projectname=projectname, step=movie_step)
-	print 'Found %i movies in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
+	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
 
 	moviedict = dict((x['code'], x) for x in movies)
 	versiondict = dict((x['code'], x) for x in versions)
@@ -56,18 +53,18 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	movie_orphans = {}
 
 
-
-	# special solan2 hackety
-	if step in ('denoise','cleanup'):
-		for v in versions:
-			if v.code.startswith('q2') or v.code.startswith('q6'):
-				continue
-			code = v['code'][:13] + '_comp'
-			if code in moviedict:
-				movie_matched[code] = moviedict[code], v
-			else:
-				movie_orphans[code] = v
-	else:
+# special solan2 hackety
+##	if SOLAN_HACK:
+##		for v in versions:
+##			if v.code.startswith('q2') or v.code.startswith('q6'):
+##				continue
+##			code = v['code'][:13] + '_comp'
+##			if code in moviedict:
+##				movie_matched[code] = moviedict[code], v
+##			else:
+##				movie_orphans[code] = v
+##	else:
+	if 1:
 		for mov in movies:
 			code = mov['code']
 			if projectname=='solan2':
@@ -91,8 +88,11 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 			else:
 				movie_orphans[code] = mov
 
+	# match versions to movies; in order to set movie_path on version
 	for ver in versions:
 		code = ver['code']
+		if versions[0]['projectname']=='solan2':
+			code = code[:13] + '_comp'
 		if code in moviedict:
 			versions_matched[code] = ver, moviedict[code]
 		else:
@@ -102,19 +102,19 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	updates_version = []
 	for code, (mov, ver) in movie_matched.items():
 		if mov['version_id'] != ver['id']:
-			if mov['version_id']:
-				if ver['step']=='comp' and step in ('denoise','cleanup'):
-					ver
-					continue
-			if mov['version_id']:
-				mov['version_id']
+			#if mov['version_id']:
+			#if ver['step']=='comp' and step in ('denoise','cleanup'):
+##			if step in ('denoise','cleanup'):
+##				# On Solan, while no comp exists, we just use the denoise or cleanup
+##				# version as source for the comp movie. So do not set the version on
+##				# movies to either denoise or cleanup, since we dont know if it's based
+##				# on the denoise, cleanup or comp version
+##				pass
+##			else:
 			updates_movie.append({'id': mov['id'],
-				                  'version_id': ver['id']})
+			                      'version_id': ver['id']})
 		if ver['movie_path'] != mov['path_base']:
-			print ver, ver.movie_path
-			if ver['movie_path'] and step in ('denoise','cleanup'):
-				ver
-				continue
+			print ver, mov
 			updates_version.append({'id': ver['id'],
 		                            'movie_path': mov['path_base']})
 
@@ -122,9 +122,9 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 		changes
 
 	api_db.batch_update('Movie', updates_movie,
-	                    declarative=DECLARATIVE, callback=activity)
+	                    declarative=DECLARATIVE, callback=activity, events=False)
 	api_db.batch_update('Version', updates_version,
-	                    declarative=DECLARATIVE, callback=activity)
+	                    declarative=DECLARATIVE, callback=activity, events=False)
 
 
 
@@ -351,12 +351,12 @@ def export_quicktime(entity_type, entities,
 
 if __name__=='__main__':
 	PROJECT = 'solan2'
-	sync_movies_versions(PROJECT, 'denoise')
+	#sync_movies_versions(PROJECT, 'comp')
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
 	                         projectname=PROJECT,
-	                         step = ['layout','anim','block','render'],
+	                         #step = ['layout','anim','block','render'],
 	                         step = ['comp'],
 	                         master = True,
 	                         #movie_path=''
