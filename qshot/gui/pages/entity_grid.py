@@ -559,7 +559,9 @@ class Grid(object):
 		#if PROCESS_EVENTS:
 		self.__debug('Grid._on_data_loaded > processEvents start')
 		tm = time.time()
+		print 'PROCESS EVENTS <start>',
 		QtGui.QApplication.processEvents()
+		print '<end>'
 		self.__debug('Grid._on_data_loaded > processEvents done')
 		if CONFIG.FANCY_PRINT:
 			print 'data_loaded processEvents', round(time.time()-tm, 3)

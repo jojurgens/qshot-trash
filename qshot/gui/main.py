@@ -1026,8 +1026,10 @@ class Config(DictMixin):
 		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():
-			settings[k] = qsettings.value(k)
-
+			try:
+				settings[k] = qsettings.value(k)
+			except:
+				pass # Hiero fail
 		# Gui crash in WingIde - bunch of code existed here for fixing; look in the
 		# git history 2014-10-05
 

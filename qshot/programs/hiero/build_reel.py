@@ -33,6 +33,51 @@ for seqname in seqnames:
 sys.version
 '''
 
+# example 2
+"""
+import hiero.core as hc
+
+project = None
+name = 'q001'
+
+project = project or hc.newProject()
+clipsBin = project.clipsBin() # help(project.clipsBin)
+
+subBin = hc.Bin('footage')
+clipsBin.addItem(subBin)
+
+# create the sequence
+sequence = hc.Sequence(name)
+clipsBin.addItem(hc.BinItem(sequence))
+
+track = hc.VideoTrack('track')
+sequence.addTrack(track)
+
+mediaSource = hc.MediaSource(r"C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0\output_comp\v001\q002.0_s001.0_comp_v001.%04d.jpeg")
+
+clip = hc.Clip(mediaSource)
+subBin.addItem(hc.BinItem(clip))
+
+trackItem = track.createTrackItem('s001')
+trackItem.setSource(clip)
+trackItem.setTimelineIn(1000)
+trackItem.setTimelineOut(1080)
+trackItem.setTimelineIn(1)
+trackItem.setTimelineOut(30)
+trackItem.setSourceIn(30)
+trackItem.setSourceOut(50)
+track.addTrackItem(trackItem)
+
+
+print '\n'.join(sys.path)
+
+sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+sys.path.append(r'S:\pipeline\external\python\site-packages-py26-64')
+sys.path.append(r'C:\qvisten_pipeline\programfiles\rv\qvisten')
+
+
+"""
+
 if 'hiero' in sys.executable.lower():
 	import hiero.core as hc
 else:
