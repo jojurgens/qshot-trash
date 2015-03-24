@@ -160,15 +160,20 @@ def add_master_version_to_shot(entities, step,
 	versions = {}
 	for s in entities:
 		# THIS NEEDS TESTING!!!!
-		version_on_current_shot = versions_by_shot_id.get(s['id']) # breakpoint
-		if version_on_current_shot:
-			versions[s['id']] = versions_by_shot_id.get(s['id'])
+		latest_version = versions_by_shot_id.get(s['id']) # breakpoint
+		if latest_version:
+			# Add project data, since that will always be the same as the shot and
+			# we're not fetching that by default
+			latest_version.update({
+				'project': s['project'],
+				'projectname': s['projectname'],
+				'project_id': s['project_id']})
+			versions[s['id']] = latest_version
 			if inject:
-				s['version_latest'] = versions[s['id']]
-				#s['_thumbnail'] = versions[s['id']]['_thumbnail']
+				s['version_latest'] = latest_version
 				if inject_thumbnail:
-					if s['version_latest'] and 'thumbnail' in versions[s['id']]:
-						s['thumbnail'] = versions[s['id']]['thumbnail']
+					if s['version_latest'] and 'thumbnail' in latest_version:
+						s['thumbnail'] = latest_version['thumbnail']
 					else:
 						s['thumbnail'] = {}
 		else:
@@ -176,7 +181,7 @@ def add_master_version_to_shot(entities, step,
 			s['thumbnail'] = None
 
 
-	if all([x is None for x in versions_by_shot_id.values()]):
+	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
 		versions # bug 38721
 	return versions
 
