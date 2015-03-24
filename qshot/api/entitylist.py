@@ -147,7 +147,7 @@ class _List_BaseClass(object):
 
 	def pop(self, i=-1): return self.data.pop(i)
 	def remove(self, item): self.data.remove(item)
-	def count(self, item): return self.data.count(item)
+##	def count(self, item): return self.data.count(item)
 	def index(self, item, *args): return self.data.index(item, *args)
 	def reverse(self): self.data.reverse()
 	def sort(self, *args, **kwds): self.data.sort(*args, **kwds)
@@ -215,8 +215,10 @@ class EntityList(_List_BaseClass):
 	def __getitem__(self, key):
 		if isinstance(key, (int,long)):
 			if self._raw is None:
-				raise Exception('query has not been executed') # wing silly
-				#self.execute()
+				if not self._config['auto_execute']:
+					raise Exception('Query has not been executed') # wing silly
+				else:
+					self.execute()
 			return self._raw[key]
 		raise AttributeError(key)
 
@@ -229,10 +231,17 @@ class EntityList(_List_BaseClass):
 			if self._config['auto_execute']:
 				self.execute()
 			else:
-				raise Exception('Query has not been executed')
+				raise QueryError('Query has not been executed')
 		return self._raw
 
 	def __len__(self):
+		"""
+		I have a class that contains a database query result, which inherits from UserList.
+		The actual query is is executed when the user
+		calls len(instance), instance[n] or iterates it
+		"""
+		#if self._raw is None and not self._config['auto_execute']:
+		#	raise Exception('Query has not been executed')
 		return len(self.data)
 
 ##	def __iter__(self):

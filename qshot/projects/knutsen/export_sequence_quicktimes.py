@@ -36,11 +36,11 @@ def print_timing(t):
 
 def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	tm = time.time()
-	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
-	print 'Found %i versions in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
+	versions = api_find.find('Version', projectname=projectname, step=step)
+	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
 	tm = time.time()
 	movies   = api_find.find('Movie',   projectname=projectname, step=step)
-	print 'Found %i movies in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
+	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
 
 	moviedict = dict((x['code'], x) for x in movies)
 	versiondict = dict((x['code'], x) for x in versions)
@@ -322,16 +322,16 @@ def export_quicktime(entity_type, entities,
 
 
 if __name__=='__main__':
-	PROJECT = 'knutsen'
-	#sync_movies_versions(PROJECT)
+	PROJECT = 'solan2'
+	sync_movies_versions(PROJECT)
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
 	                         projectname=PROJECT,
-	                         #step = ['layout','anim','block','render','comp'],
-	                         step = ['render'],
+	                         step = ['layout','anim','block','render'],
+	                         #step = ['comp'],
 	                         master = True,
-	                         movie_path=''
+	                         #movie_path=''
 	                         )
 	versions
 
