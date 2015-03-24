@@ -175,7 +175,11 @@ def find(entity_type,
 		import qshot.api.entitylist as ent
 		queryresult_class = ent._get_class(entity_type)
 	else:
-		queryresult_class = QueryResult2
+		if entity_type == 'Shot':
+			import qshot.api.shot as api_shot
+			queryresult_class = api_shot.ShotQueryResult
+		else:
+			queryresult_class = QueryResult2
 
 	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
 
@@ -267,21 +271,16 @@ class QueryResult2(object):
 		elif key == 'records':
 			return self.records
 		elif isinstance(key, (int,long)):
-			if self._SHITFUCK_ITER_HACK:
-				return self.raw[key]
-			raise TypeError("'QueryResult2' object does not support indexing. Use QueryResult2.data or QueryResult2.records")
+			return self.raw[key]
 		elif isinstance(key, slice):
-			if self._SHITFUCK_ITER_HACK:
-				return self.raw[key]
-			raise TypeError("'QueryResult2' object is unsubscriptable. Use QueryResult2.data or QueryResult2.records")
+			return self.raw[key]
 		else:
 			raise TypeError(str(key))
 
 	def __iter__(self):
-	# ugly backwards compat hack, used a few places by qshot gui
-		if self._SHITFUCK_ITER_HACK:
-			return iter(self.raw)
-		raise TypeError("'QueryResult2' object is not iterable. Use QueryResult2.data or QueryResult2.records")
+		if self._raw is None:
+			raise Exception('query hasnt been executed; cant iterate')
+		return iter(self.raw)
 
 	def iter(self):
 		"""temp backwards compat hack"""
