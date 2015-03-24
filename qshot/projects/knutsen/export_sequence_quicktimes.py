@@ -35,12 +35,18 @@ def print_timing(t):
 		print '    ' + k.ljust(33),v
 
 def sync_movies_versions(projectname, step=qshot.NO_VALUE):
+
+	movie_step = step
+	if step in ('denoise','cleanup'): # special solan2 hackety
+		movie_step = 'comp'
 	tm = time.time()
-	versions = api_find.find('Version', projectname=projectname, step=step)
-	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
+
 	tm = time.time()
-	movies   = api_find.find('Movie',   projectname=projectname, step=step)
-	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
+	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
+	print 'Found %i versions in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
+	tm = time.time()
+	movies   = api_find.find('Movie',   projectname=projectname, step=movie_step)
+	print 'Found %i movies in %i sec' % (len(versions.raw), round(time.time()-tm, 3))
 
 	moviedict = dict((x['code'], x) for x in movies)
 	versiondict = dict((x['code'], x) for x in versions)
@@ -49,26 +55,41 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	movie_matched = {}
 	movie_orphans = {}
 
-	for mov in movies:
-		code = mov['code']
-		if projectname=='solan2':
-			if mov['step'] == 'animatic':
-				continue
-			elif mov['step'] == 'shoot':
-				# silly dragon take names discrepancy
-				code = code[:13].replace('-','.') + code[13:].replace('-','_')+'_shoot'
-			elif mov['step'] == 'comp':
-				if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
-				                       u'q043.0_s002.0','q003.0_s001.0']:
-					# v002 v003 shots
-					continue
-				else:
-					code += '_v001'
 
-		if code in versiondict:
-			movie_matched[code] = mov, versiondict[code]
-		else:
-			movie_orphans[code] = mov
+
+	# special solan2 hackety
+	if step in ('denoise','cleanup'):
+		for v in versions:
+			if v.code.startswith('q2') or v.code.startswith('q6'):
+				continue
+			code = v['code'][:13] + '_comp'
+			if code in moviedict:
+				movie_matched[code] = moviedict[code], v
+			else:
+				movie_orphans[code] = v
+	else:
+		for mov in movies:
+			code = mov['code']
+			if projectname=='solan2':
+				if step == 'animatic':
+					continue
+				elif step == 'shoot':
+					# silly dragon take names discrepancy
+					code = code[:13].replace('-','.') + code[13:].replace('-','_')+'_shoot'
+				elif step == 'denoise':
+					code = mov['shotname'] + '_comp_v001'
+				elif step == 'comp':
+					if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
+						                   u'q043.0_s002.0','q003.0_s001.0']:
+						# v002 v003 shots
+						continue
+					else:
+						code += '_v001'
+
+			if code in versiondict:
+				movie_matched[code] = mov, versiondict[code]
+			else:
+				movie_orphans[code] = mov
 
 	for ver in versions:
 		code = ver['code']
@@ -82,17 +103,24 @@ def sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	for code, (mov, ver) in movie_matched.items():
 		if mov['version_id'] != ver['id']:
 			if mov['version_id']:
+				if ver['step']=='comp' and step in ('denoise','cleanup'):
+					ver
+					continue
+			if mov['version_id']:
 				mov['version_id']
 			updates_movie.append({'id': mov['id'],
 				                  'version_id': ver['id']})
 		if ver['movie_path'] != mov['path_base']:
-			if ver['movie_path']:
-				ver['movie_path']
+			print ver, ver.movie_path
+			if ver['movie_path'] and step in ('denoise','cleanup'):
+				ver
+				continue
 			updates_version.append({'id': ver['id'],
 		                            'movie_path': mov['path_base']})
 
 	def activity(changes=None, result=None, **kwargs):
 		changes
+
 	api_db.batch_update('Movie', updates_movie,
 	                    declarative=DECLARATIVE, callback=activity)
 	api_db.batch_update('Version', updates_version,
@@ -323,13 +351,13 @@ def export_quicktime(entity_type, entities,
 
 if __name__=='__main__':
 	PROJECT = 'solan2'
-	sync_movies_versions(PROJECT)
+	sync_movies_versions(PROJECT, 'denoise')
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
 	                         projectname=PROJECT,
 	                         step = ['layout','anim','block','render'],
-	                         #step = ['comp'],
+	                         step = ['comp'],
 	                         master = True,
 	                         #movie_path=''
 	                         )
