@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.apps.export_shots_to_mov.submit as submit
 import qshot.api.entitylist as _entitylist
 #from qshot.api.find import find
 import qshot.api.find as api_find
@@ -7,7 +8,6 @@ import qshot.api.movie as api_movie
 import qshot.api.db as api_db
 import qshot.sql.model as m
 from qshot import Path
-import qshot.apps.export_shots_to_mov.submit as submit
 DECLARATIVE = True
 
 _OPTIONS = {'audio_offset': 0,
@@ -52,6 +52,11 @@ def export_quicktime(entity_type, entities,
 		if 'for_teaser_only' in version['code']:
 			continue
 
+		force_size_hack = None
+		if entity['projectname'] == 'solan2':
+			force_size_hack = (1280,0)
+		#elif entity['projectname'] == 'knutsen':
+		#	force_size_hack = (1440,0)
 		options, playlist = rv.get_playlist_from_shotlist(None, [entity],
 		                                                  PAGE_TYPE='Shot',
 		                                                  OPTIONS=playback_settings)
@@ -60,7 +65,7 @@ def export_quicktime(entity_type, entities,
 			             rvpush_operation = 'set',
 			             rvpush_tag = str(int(time.time())),
 			             outfps = 24,
-		                 force_size_hack = (1280,0),
+		                 force_size_hack = force_size_hack,
 			             **options)
 		#session.play()
 
@@ -192,7 +197,7 @@ def update_movies(projectname, step):
 	                 batch=False)
 
 if __name__=='__main__':
-	PROJECT = 'solan2'
+	PROJECT = 'knutsen'
 	STEP = 'comp' # single step, or ['layout','anim','block','render']
 	if PROJECT=='solan2':
 		api_movie._sync_movies_versions('solan2', 'shoot')

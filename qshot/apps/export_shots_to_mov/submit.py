@@ -1,10 +1,9 @@
 import sys
-sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
-import apps.qube as apps_qube
-sys.path.pop(0)
+sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+import qb
+#sys.path.pop(0) # maybe it's pyd path
 from qrender import config as rconfig
 from qshot import Path
-
 
 def add_timeout(args):
 	args.update({
@@ -28,7 +27,8 @@ def submit_rvio_to_qube(projectname, cmd):
 	    'callbacks': [{'language': 'qube',
 	                   'triggers': 'timeout-work-self-*',
 	                   'code': 'fail-work-self'}],
-	    'agendatimeout': 6,
+	    'agendatimeout': 1,
+	    'prod_show': 'solan2',
 	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
 	    'package': {'-o':         cmd.split('"')[-2],
 	                '-codec':     cmd.codec,
@@ -46,9 +46,10 @@ def submit_rvio_to_qube(projectname, cmd):
 	                'simpleCmdType':     'RV (rvio)',
 	                'regex_errors':      rconfig.get_regex_errors('rvio'),
 	                'regex_highlights':  rconfig.regex_highlights['rvio'],
-	                'regex_outputPaths': rconfig.regex_outputPaths['rvio']
+	                'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+	                #'agendatimeout': 44,
 	                }}
-	#if cmd.outres:
+	# retrysubjob retrywork retrywork_delay
 	try:
 		# eventually we'll make it possible to resubmit these jobs in qube, but it
 		# doesnt work yet
@@ -61,8 +62,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	for k, v in ARGS['package'].items():
 		if isinstance(v, unicode):
 			ARGS['package'][k] = str(v)
-	#add_timeout(ARGS)
 
-	job = apps_qube.submit(ARGS, print_=False)[0]
+	job = qb.submit(ARGS)[0]
 
 	return job
