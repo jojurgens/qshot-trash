@@ -97,7 +97,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('size',           'Size',            'int',    False,    {'hidden': True,
 		                                                               'cellClass': version_cell2.VersionSizeCell}),
 		    ('missing_frameranges', 'Missing',    'str',    DEV,      {'hidden': True,
-		                                                                                 'private': 'qshot-dev' not in __file__}),
+		                                                               'private': 'qshot-dev' not in __file__}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True}),
 		    ('_errors',        'Render Errors',   'str',    DEV,      {'hidden': True,
@@ -109,7 +109,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True,
 		                                                               'showTooltip': True,
-		                                                               'hidden': False})]
+		                                                               'hidden': False}),
+		    ('movie_path',     'Movie',           'str',    True,     {'wordwrap': True,
+		                                                               'hidden': True})]
 ##		if 'jj' in __file__:
 ##			_columns_config.insert(12, VersionErrorsColumn('errors',
 ##			                                               'Render Errors',
@@ -265,9 +267,16 @@ def CODE_setDATA(self):
 	else:
 		shotname = data['shot']['code']
 	#text = '<font color=grey>'+self.value+'</font>'
+	if shotname not in text:
+		if (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.'):
+			shotname = text[:13]
 
+	if text == shotname:
+		text = '<font color=lightblue>%s</font>' % text
+		self.value_display = text
+		return text
 
-	if shotname and shotname in text:
+	elif shotname and shotname in text:
 		splat = text.split(shotname)
 		if len(splat) != 2:
 			self.value_display = text
@@ -299,7 +308,12 @@ def CODE_setDATA(self):
 ##				        '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
 ##		text = shotname + text
 
-	if step and step in text:
+
+	if 'animatic35' in text:
+		text = text.replace('animatic35', '<font color=#3c6>animatic35</font>')
+	elif 'animatic6' in text:
+		text = text.replace('animatic6', '<font color=#3c6>animatic35</font>')
+	elif step and step in text:
 		text = text.replace(step, '<font color=#3c6>%s</font>'%step)
 	else:
 		for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
@@ -307,11 +321,42 @@ def CODE_setDATA(self):
 	for k in ('test','Test','TEST'):
 		text = text.replace(k, '<font color=red>%s</font>'%k)
 
-	if version and version in text:
-		text = text.replace(version, '<font color=#cf6>%s</font>'%version)
 
+
+	for spelling in ('volumetrics','volumetric','VolumeLight','volumeLight','Volume','volumes','Vol',):
+		if spelling in text:
+			text = text.replace(spelling, '<font color=#fc6>%s</font>'%spelling)
+			break
 	if layer and layer in text:
 		text = text.replace(layer, '<font color=#fc6>%s</font>'%layer)
+	elif layer:
+		for prefix in ('custom_','fix_','fx_'):
+			layershort = layer.replace(prefix,'')
+			if layershort in text:
+				text = text.replace(layershort, '<font color=#fc6>%s</font>'%layershort)
+
+	#if version and version in text:
+	#	text = text.replace(version, '<font color=#cf6>%s</font>'%version)
+	if text[-5:-2] == '-v0':
+		text = text[:-5] + '-<font color=#cf6>' + text[-4:] + '</font>'
+	elif text[-5:-2] == '_v0':
+		text = text[:-5] + '_<font color=#cf6>' + text[-4:] + '</font>'
+	elif '-v0' in text:
+		splat = text.split('-v0')
+		if len(splat)==2:
+			splot = splat[1].split('_')
+			if len(splot)==2:
+				text = '%s_<font color=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
+##			else:
+##				splot = splat[1].split('-')
+##				if len(splot)==2:
+##					text = '%s_<font color=#cf6>v0%s</font>-%s' % (splat[0], splot[0],splot[1])
+
+
+	if '_main-' in text and layer!='main':
+		text = text.replace('_main-', '_<font color=#B6B6B4>main</font>-') # gray cloud
+	elif '_main_' in text and layer!='main':
+		text = text.replace('_main_', '_<font color=#B6B6B4>main</font>_')
 
 	self.value_display = text
 	return text

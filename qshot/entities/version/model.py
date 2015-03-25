@@ -24,7 +24,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
 	step      = sq.Column(sq.String(16), default='')
-	master    = sq.Column(sq.Boolean)
+	master    = sq.Column(sq.Boolean, default=False)
 	layer     = sq.Column(sq.String(64), default='')
 	status    = sq.Column(sq.String(16), default='')
 	current   = sq.Column(sq.Boolean)
@@ -36,6 +36,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 	path_thumbnail = sq.Column(sq.VARCHAR(256))
 	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
@@ -67,6 +68,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_errors         = sq.Column(sq.VARCHAR(2048), info={'join': ';;',
 	                                                    'no_events': True})
+	_metadata = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
 
 	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
 	missing_frameranges = sq.Column(sq.String(2048))

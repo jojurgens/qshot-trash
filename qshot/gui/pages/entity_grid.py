@@ -9,7 +9,7 @@ import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 
 _LOGNAME = get_logname(__file__)
-LOAD_LOGGING = True
+LOAD_LOGGING = False
 
 
 class Grid(object):
@@ -198,7 +198,14 @@ class Grid(object):
 		time_load = 0
 		time_build = 0
 		shot = 1
-		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY)
+		try:
+			called_from = 'loadprog %s %s' % (entity_type,
+			                                  ','.join([x['code'] for x in filters['sequences']]))
+		except:
+			called_from = 'loadprog %s ' % entity_type
+
+		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY,
+		                                called_from=called_from)
 		if LOAD_LOGGING:
 			tm, time_load, message = self._print_timing2(
 			    'fetched %i {0}s'.format(entity_type.lower())
@@ -260,6 +267,7 @@ class Grid(object):
 					versions # bug 387
 
 				self.inject_column('version_latest', versions)
+
 				thumbnails = []
 				for shot_id, v in versions.items():
 					if v and v['_thumbnail']:
@@ -296,16 +304,17 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']:
 				reload(read)#
 
-			print '      load', time_load
-			print '     build', time_build
-			print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
-			print entity_type+' TOTAL', time.time()-TM
+			if LOAD_LOGGING:
+				print '      load', time_load
+				print '     build', time_build
+				print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+				print entity_type+' TOTAL', time.time()-TM
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8788','\n'
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL):
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL, called_from=''):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
@@ -325,7 +334,8 @@ class Grid(object):
 		                                  joinedload,
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
 		                                  LOAD_ID = self.LOAD_ID,
-		                                  limit = limit)
+		                                  limit = limit,
+		                                  called_from = called_from)
 
 
 	"""Dont make new load_id when just reloading""" # ???
@@ -803,6 +813,18 @@ class Grid(object):
 						cell.inject(record[c], self.model(), False)
 						entity[c] = record[c]
 
+	def _inject_versiondata(self, row, version):
+		#import qshot.scratch
+		#reload(qshot.scratch)
+		#qshot.scratch._inject_versiondata(self, row, version)
+		try:
+			if version:
+				for k, cell in row.items():
+					if k.startswith('Version>'):
+						k = k.split('>')[1]
+						cell.inject(version[k])
+		except:
+			pass
 
 	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
@@ -833,7 +855,10 @@ class Grid(object):
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
 				# grouping trouble #4934
-				cell.inject(data.get(e['id'], []))
+				version = data.get(e['id'], [])
+				cell.inject(version)
+				if CONFIG.VERSIONS_IN_SHOTLIST:
+					self._inject_versiondata(row, version)
 			elif e['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(e['id'], []))

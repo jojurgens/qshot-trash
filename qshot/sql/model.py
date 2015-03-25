@@ -1247,6 +1247,9 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	info_date  = sq.Column(sq.DateTime)
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
+	version_id = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
+	version    = sq.relationship("Version",
+	                             backref=sq.backref("movie", uselist=False))
 	@property
 	def size(self):
 		if self.size_bytes:

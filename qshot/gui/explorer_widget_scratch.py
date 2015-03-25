@@ -52,10 +52,12 @@ if 1:
 			# aw yeah, cause we still want sequence
 			if entity_type=='Shot':
 				set_shot(self, what, data, **kwargs)
-				self.spacer.hide()
+##				self.spacer.hide()
+				self.show_widgets()
 			else:
-				self.treewidget.hide()
-				self.spacer.show()
+				self.hide_widgets()
+##				self.treewidget.hide()
+##				self.spacer.show()
 			return
 
 		if entity_type=='Project':
@@ -72,48 +74,35 @@ if 1:
 			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
 		elif entity_type=='Movie': # 2.4 only
 			set_thing = set_movie(self, what, data)
+		elif entity_type=='Version': # 2.4 only
+			set_thing = set_version(self, what, data)
 
 		if set_thing:
-			self.treewidget.show()
-			self.spacer.hide()
+			self.show_widgets()
+##			self.treewidget.show()
+##			self.spacer.hide()
 		else:
-			self.treewidget.hide()
-			self.spacer.show()
+			self.hide_widgets()
+##			self.treewidget.hide()
+##			self.spacer.show()
 
 
 	def set_project(self, what, data):
 		what = what or 'root'
 		if not data[0]['path_root']:
 			self.show_message('Project root folder not defined', timeout=2000)
-			self.treewidget.hide()
-			self.spacer.show()
+			self.hide_widgets()
+##			self.treewidget.hide()
+##			self.spacer.show()
 			return
 		set_dir = self.chdir(data[0]['path_root'])
 		return (False, True)[set_dir]
 
 
 	def set_asset(self, what, dev, data, step=''):
-		d = data[0]
-		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
-			return self.chdir(d['path_root'])
-		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
-
-		dev = ['','/dev'][dev]
-
-		if what in ('design','output'):
-			dev = ''
-
-		if what in ('asset','root'):
-			if step:
-				if step in ('fur','hair','cloth','sim','shading'):
-					step = 'look'
-				if step=='proxy':
-					step = 'model'
-				return self.chdir(root+'/'+step+dev)
-			return self.chdir(root)
-		else:
-			return self.chdir(root+'/'+what+dev)
-
+		import qshot.projectpaths.commands as cmd
+		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
+		self.chdir(path)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
@@ -132,11 +121,21 @@ if 1:
 		path = Path(data[0]['path_origin']).parent
 		return self.chdir(path)
 
+	def set_version(self, what, data):
+		path = data[0]['path_base']
+		if ':' not in path:
+			path = '%s/%s' % (data[0]['path_root'], data[0]['path_base'])
+			path = Path(path).parent
+			#if path.exists():
+			return self.chdir(path)
+
 	def set_movie(self, what, data):# 2.4 only
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
-		self.chdir(Path(path).parent)
-		index = self.treewidget.get_index(path) # fix this later, gater
+		#self.s
+		return self.chdir(Path(path).parent)
+
+		#index = self.treewidget.get_index(path) # fix this later, gater
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):

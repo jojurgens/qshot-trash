@@ -157,11 +157,37 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
+			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
+		    #                                                   'columnGroup': 'Ver data'}),
 
-		    ('ignore',  '',  'bool',  True,    {'hidden':True,
-		                                       'columnGroup': 'Editorial'}),
+
+		    #('ignore',  '',  'bool',  True,    {'hidden':True,
+		    #                                   'columnGroup': 'Editorial'}),
 ##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
+		if CONFIG.VERSIONS_IN_SHOTLIST:
+			import qshot.entities.version.page.version_cell as version_cell2
+			xversion_columns = [
+			    ('Version>source_in',      'Ver In',              'int',    False,    {}),
+			    ('Version>source_out',     'Ver Out',             'int',    False,    {}),
+			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
+
+			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
+			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),
+			    ('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
+			    ('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
+			    ('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
+			    ('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
+			    ('Version>path_base',      'Ver Path',             'str',      False, {'wordwrap': True,
+			                                                                           'showTooltip': True}),
+			    ('Version>movie_path',     'Ver Movie',            'str',     False, {'wordwrap': True,
+			                                                                          'hidden': False})
+			    ]
+			for col in xversion_columns:
+				col[4]['hidden'] = True
+				col[4]['columnGroup'] = 'Version'
+			self._columns_config.extend(xversion_columns)
+
 
 		if SOLAN:
 			self.add_sm_columns(SOLAN2, SOLAN)
@@ -328,7 +354,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 
-		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
+		    #VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
 		    #version_columns.VersionCountColumn('version_count', 'Count'),
 
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,

@@ -36,10 +36,13 @@ if 1:
 	                 joinedload=None,
 	                 step='',
 	                 LOAD_ID=None,
-	                 limit=CONFIG.TASK_TOTAL):
+	                 limit=CONFIG.TASK_TOTAL,
+	                 called_from = ''):
 		global COUNT_CALLS
 		COUNT_CALLS += 1
-		print "\n%s  GET_FUCKSHIT" % COUNT_CALLS
+		if called_from:
+			called_from = ' - '+called_from
+		print "\n%s  READ%s" % (COUNT_CALLS,called_from)
 
 		tm = time.time()
 		if filters == -1: # no_value break

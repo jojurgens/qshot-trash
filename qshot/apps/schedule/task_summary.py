@@ -113,9 +113,13 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 		entry.update(delegates_scratch.TAGS)
 
 		entry['worked']      = task['worked']
-		entry['actual_days'] = len(entry['days'])
-		entry['start']       = pretty_datex(entry['days'][0]['date'])
-		entry['end']         = pretty_datex(entry['days'][-1]['date'])
+		if 'days' in entry: # maybe not on assets?
+			entry['actual_days'] = len(entry['days'])
+			entry['start']       = pretty_datex(entry['days'][0]['date'])
+			entry['end']         = pretty_datex(entry['days'][-1]['date'])
+		else:
+			entry['actual_days'] = entry['start'] = entry['end'] = ''
+
 
 		html += ("""
 		        <tr>{tdr}{f}Days:        {/f}</td><td> {worked}      </td></tr>
