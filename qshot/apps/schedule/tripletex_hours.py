@@ -14,7 +14,7 @@ from qshot import Path
 import csv
 # Tell python how to interpret the csv text.
 # Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
-csv.register_dialect('TripleShit', delimiter=';', quotechar="'")
+csv.register_dialect('TripleShit', delimiter=';', quotechar='"')
 
 NAME = 'Aktivitet Navn'
 USER = 'Ansatt'
