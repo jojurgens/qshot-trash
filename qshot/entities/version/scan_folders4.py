@@ -177,7 +177,8 @@ class SearchShotFolder(object):
 	             projectdir='',
 	             renderdir='',
 	             path_template='',
-	             subdirs=False):
+	             subdirs=False,
+	             metadata = None,):
 		self.step = step
 		self.shot = shot
 		self.shotname = shot.code
@@ -188,6 +189,7 @@ class SearchShotFolder(object):
 		self.renderdir = ''
 		self.path_template = ''
 		self.subdirs = subdirs
+		self.metadata_qube = metadata
 
 		self.metadata = {'projectname':   self.projectname,
 		                 'seqname':       self.seqname,
@@ -512,7 +514,7 @@ def save_versions(projectdir,
 
 		if db_version is None:
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
-			name, code,layer = args['name'],args['code'],args['layer']
+			name, code, layer = args['name'],args['code'],args['layer']
 			if (name,code,layer) == (None, None, None):
 				name, code, layer = CODE(v.metadata['projectname'], step,
 					                     v.metadata['shotname'], v.path_base)
@@ -603,6 +605,7 @@ def set_master(versions, step, take=None, commit=False):
 		return
 
 	if step == 'render':
+		exclude = ('purge','purged','omt','missing')
 		# todo, master per layer
 		found_master = False
 		main_versions = [v for v in versions if v.layer == 'main']
@@ -613,22 +616,22 @@ def set_master(versions, step, take=None, commit=False):
 			v
 
 		real_versions = [v for v in main_versions
-		                 if v.status not in ('purge','purged','omt','missing')]
+		                 if v.status not in exclude]
 		if real_versions and not real_versions[0].master:
 			print 'Last not master',v
 			v
 		del(real_versions)
 
 
-		if main_versions \
-		   and all([v.status in ('purge','purged','omt','missing') for v in main_versions]):
-			# all versions are purge/omit
-			if all([v.master in (False, None) for v in main_versions]):
-				# master NOT set on any existing versions; set it on last one
-				print 'MASTER      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
-				main_versions[0].master = True
-				if commit:
-					Version.commit()
+
+		# All versions are purge/omit; simp[ly set master on the last one
+		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
+		   and not any([v.master for v in main_versions]):
+			# All versions are purge/omit; simp[ly set master on the last one
+			print 'NO MASTER; use last one'#      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
+			main_versions[0].master = True
+			if commit:
+				Version.commit()
 			return
 		for v in main_versions:
 			if v.layer == 'main':
@@ -667,6 +670,24 @@ def set_master(versions, step, take=None, commit=False):
 	if commit:
 		Version.commit()
 
+if __name__=='__main__':
+##	purged_versions = Version.find(Version.projectname=='knutsen',
+##	                               Version.master==True,
+##	                               Version.status.in_(('purge','purged','omt','missing')),
+##	                               Version.step=='render')
+##	for v in purged_versions:
+##		v.master = False
+	allversions = Version.find(Version.projectname=='knutsen',
+	                           #Version.code.like('q058.0%'),
+	                           #Version.master==False,
+	                           Version.step=='render')
+	versions = {}
+	for v in allversions:
+		versions.setdefault(v.shot_id, [])
+		versions[v.shot_id].append(v)
+	for shot_id, shotversions in versions.items():
+		set_master(shotversions, 'render', False)
+	Version.commit()
 # hmmm
 """
 q006.0_s007.0
@@ -734,6 +755,7 @@ def scan_shot(project,
               refresh_thumbnail=False,
               callback_before=None,
               callback_after=None,
+              metadata = None,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
 	tm = time.time()
@@ -750,7 +772,7 @@ def scan_shot(project,
 		callback_before(shot)
 
 	# do the scan
-	scanner = SearchShotFolder(step, shot)
+	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
 
 	if not versions_on_disk:
@@ -858,7 +880,6 @@ def _VERSION_DROP_HACK_(shot, dropped):
 			#print process.communicate()
 		else:
 			yield None
-
 
 
 if __name__=='__main__':

@@ -984,10 +984,13 @@ class ViewBase(DragDropMixin):
 	def getVisibleRows(self):
 		'''Returns QModelIndexes for currenty visible rows'''
 		# use first visible column, or we won't be able to get the visualRect
-		visibleColumns = self.columns().getVisible()
-		if not visibleColumns:
+		columns = self.columns()
+		if not columns:
 			return []
-		colNum = visibleColumns[0]['num']
+		visibleRows = columns.getVisible()
+		if not visibleRows:
+			return []
+		colNum = visibleRows[0]['num']
 
 		visibleRows = []
 		for rowNum in range(self.model().rowCount()):

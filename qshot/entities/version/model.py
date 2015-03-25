@@ -65,6 +65,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
 	_errors         = sq.Column(sq.VARCHAR(2048), info={'join': ';;',
 	                                                    'no_events': True})
+	_metadata = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
 
 	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
 	missing_frameranges = sq.Column(sq.String(2048))
