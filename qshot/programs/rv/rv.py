@@ -496,8 +496,13 @@ class PlayList(sdict):
 ##		   or 'solans2' in shot['source']:
 ##			self.add_overlay(shot)
 
-##		if 'solans2' in shot['source']:
-##			self.add_overlay__solan(shot)
+		# add overlay if maybe
+		args['overlay'] = ''
+		if len(self.args['INPUT']) == 1:
+			shot = self.args['INPUT'][0]['_entity']
+			version = self.args['INPUT'][0]['_version']
+			if 'solan2' in shot['projectname']:
+				args['overlay'] = self.add_overlay__solan(shot, version)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -507,12 +512,19 @@ class PlayList(sdict):
 			   ' -rthreads %(rthreads)s '
 			   '%(cineon_srgb)s'
 			   '%(outres)s'
+			   ' %(overlay)s'
 			   ' -v '
 			   ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
 ##		prinxt cmd
 ##		self.__debug("get_first_frame > '%s'" % cmd)
+		cmd = cmd.replace('100-280','200-250').replace(r'\sequences\q009.0\shots\comp\q009.0_s013.5_comp_v002',
+		                                               r'\rvio_test')
+		print cmd
+		import subprocess
+		subprocess.Popen(cmd).communicate()
+		return q2duwe
 		return cmd
 
 	def set_maximum_size(self, args):
@@ -792,19 +804,46 @@ class PlayList(sdict):
 
 		shot['_command_string'] +=  slate#+' '.join(slate)
 
-	def add_overlay__solan(self, shot):
+	def add_overlay__solan(self, shot, version):
 ##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
 ##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
+		tasks = dict((t.step, t) for t in shot.tasks)
+
+		anim_photo = ''
+		shoot = tasks.get('shoot')
+		if shoot and shoot['usernames']:
+			usernames = shoot['usernames'].split(',')
+			if len(usernames)==1:
+				anim_photo = usernames[0]
+			else:
+				anim_photo =  usernames[0].strip() + '/' + usernames[1].strip()
+
+
+##		d = self.hud_bottom_right = odict()
+##		d['pos'] = '0.75,-0.49'
+##
+##		d['Anim'] = anim
+##		d['Photo'] = photo
+##		d['Clean'] = tasks.get('cleanup',{}).get('usernames')
+##		d['Comp'] = tasks.get('comp',{}).get('usernames')
+##		d['Week'] = self.entity.get('shoot_week', '')
+
+		comp_artist, comp_status = tasks.get('comp',{}).get('usernames'), tasks.get('comp',{}).get('status')
+		if comp_artist and comp_status:
+			comp = '%s (%s)' % (comp_artist, comp_status)
+		else:
+			comp = comp_artist
+
 
 		rvio_overlay = {
 		    'transparency': 0.8,
 		    'size': 15,
-		    'up_left': 'Jan 17, 2012',
+		    'up_left': version['code'],
 		    'up': '',
-		    'up_right': 't003 X1',
-		    'down_left': 'anim: Jens, fin',
-		    'down': 'q051.0_s007.0 comp',
-		    'down_right': 'comp: Even, ip'
+		    'up_right': version['newest'].strftime('%Y-%m-%d'),
+		    'down_left': anim_photo,
+		    'down': '',
+		    'down_right': comp
 		}
 
 

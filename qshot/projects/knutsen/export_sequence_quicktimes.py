@@ -249,7 +249,7 @@ def _import_qube():
 
 def export_quicktime(entity_type, entities,
                      create_new=True, update_existing=True, update_same=False,
-                     playback_settings=_OPTIONS, error_callback=None):
+                     playback_settings=_OPTIONS, error_callback=None, batch=False):
 	import datetime as dt
 	import qshot.apps.export_movie.output_paths as outpaths
 
@@ -314,17 +314,17 @@ def export_quicktime(entity_type, entities,
 		PATHS = []
 		now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 		for entry in entries:
-			job = submit_rvio_to_qube(projectname, entry['command'])
-			entry.update({
-			    'qube_id': job['id'],
-			    'qube_submit_date': dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')})
+			if not batch:
+				job = submit_rvio_to_qube(projectname, entry['command'])
+				entry.update({
+					'qube_id': job['id'],
+					'qube_submit_date': dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')})
 
 			text = ('{edit_info}'
 			        '\n\tversion/shot id:    {version_id}/{shot_id}'
 			        '\n\tmovie:              {movie}'
 			        '\n\tcommand:            {command}'
 			        '\n\tqube:               id: {qube_id} - date: {qube_submit_date}').format(**entry)
-			print text
 			TEXT.append(text)
 		text = '\n'.join([e['movie'] for e in entries])
 		text += '\n\n' + '\n\n'.join(TEXT)
@@ -359,8 +359,7 @@ if __name__=='__main__':
 	                         #step = ['layout','anim','block','render'],
 	                         step = ['comp'],
 	                         master = True,
-	                         #movie_path=''
-	                         )
+	                         movie_path='')
 	versions
 
 	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
@@ -387,5 +386,9 @@ if __name__=='__main__':
 		shots.append(shot)
 
 	shots = _entitylist.ShotList()._inject_data(shots)
+	tasks = shots.fetch_tasks()
 
-	export_quicktime('Shot',  shots, create_new=True, update_existing=False)
+	export_quicktime('Shot', shots,
+	                 create_new=True,
+	                 update_existing=False,
+	                 batch=True)
