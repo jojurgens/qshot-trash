@@ -421,6 +421,8 @@ class PlayList(sdict):
 
 	             width = None,
 	             height = None,
+	             force_size_hack = None,
+
 
 	             overlay = None,
 	             rvio_overlay = False,
@@ -489,20 +491,18 @@ class PlayList(sdict):
 
 		args['source'] = source
 		args['output'] = dest
-		args['outres'] = self.set_maximum_size(args)
-
-
-##		if shot.get('rvio_overlay')\
-##		   or 'solans2' in shot['source']:
-##			self.add_overlay(shot)
+		if args['force_size_hack']:
+			args['outres'] = ' -resize %i %i ' % args['force_size_hack']
+		else:
+			args['outres'] = self.set_maximum_size(args)
 
 		# add overlay if maybe
 		args['overlay'] = ''
-		if len(self.args['INPUT']) == 1:
-			shot = self.args['INPUT'][0]['_entity']
-			version = self.args['INPUT'][0]['_version']
-			if 'solan2' in shot['projectname']:
-				args['overlay'] = self.add_overlay__solan(shot, version)
+##		if len(self.args['INPUT']) == 1:
+##			shot = self.args['INPUT'][0]['_entity']
+##			version = self.args['INPUT'][0]['_version']
+##			if 'solan2' in shot['projectname']:
+##				args['overlay'] = self.add_overlay__solan(shot, version)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -517,22 +517,20 @@ class PlayList(sdict):
 			   ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
-##		prinxt cmd
-##		self.__debug("get_first_frame > '%s'" % cmd)
-		cmd = cmd.replace('100-280','200-250').replace(r'\sequences\q009.0\shots\comp\q009.0_s013.5_comp_v002',
-		                                               r'\rvio_test')
-		print cmd
-		import subprocess
-		subprocess.Popen(cmd).communicate()
-		return q2duwe
+##		cmd = cmd.replace('100-280','200-250').replace(r'\sequences\q009.0\shots\comp\q009.0_s013.5_comp_v002',
+##		                                               r'\rvio_test')
+##		print cmd
+##		import subprocess
+##		subprocess.Popen(cmd).communicate()
+##		return q2duwe
 		return cmd
 
-	def set_maximum_size(self, args):
+	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
 		if self.rv_options['max_width'] or self.rv_options['max_height']:
 			widest, tallest = 0, 0
 			INPUT = self.args['INPUT']
 			for s in INPUT:
-				if isinstance(s, dict) and 'info' in s:
+				if isinstance(s, dict) and 'info' in s: # huh, info_ I think this is from MovieDrop
 					image_width, image_height = s['info']['width'], s['info']['height']
 					if image_width > widest:
 						widest = image_width
