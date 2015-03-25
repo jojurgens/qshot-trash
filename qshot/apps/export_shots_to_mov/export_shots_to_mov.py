@@ -33,6 +33,38 @@ def print_timing(t):
 
 
 
+def add_timeout(args):
+	args.update({
+	    'callbacks': [{'language': 'qube',
+	                   'triggers': 'timeout-work-self-*',
+	                   'code': 'fail-work-self'}],
+	    'agendatimeout': 1
+	    })
+
+
+
+if __name__=='__main__':
+	{'cpus': 1,
+	 'groups': 'rvio',
+	 'name': 'solan2-q063.0_s002.0_comp_v001-(rvio)',
+	 'package': {'-codec': 'avc1',
+		         '-o': 'c:\\qvisten\\solan2\\editorial\\sequences\\q063.0\\shots\\comp\\q063.0_s002.0_comp_v001.mov',
+		         '-outfps': 24,
+		         '-outgamma': 0.8,
+		         '-outres': ' -resize 1280 0 ',
+		         '-quality': 0.9,
+		         '-rthreads': 6,
+		         '-v': 1,
+		         'cmdline': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" [ "C:\\qvisten\\solan2\\footage\\q063.0\\shots\\q063.0_s002.0\\output_comp\\v001\\q063.0_s002.0_v001_%04d.jpg" 1-70 "C:/qvisten/solan2/editorial/sequences/q063.0/audio/shots/q063.0_s002.0_v001.wav" ]  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6  -resize 1280 0   -v  -o "c:\\qvisten\\solan2\\editorial\\sequences\\q063.0\\shots\\comp\\q063.0_s002.0_comp_v001.mov"',
+		         'rangeExecution': 'individual',
+		         'regex_errors': "^\\b(Error: SystemExit: 1|Error: Exception:|Error: RuntimeError:|Invalid flag: -)\n^.*\\b(can't get rvio or rv license|No plugin found can read|QTNewDataReferenceFromFullPathCFString() failed|No files in sequence|No matching license,|Out of memory|Please install Apple QuickTime|Failed to execute Python script|ArnoldError|AssertionError|AttributeError|EnvironmentError|FloatingPointError|IOError|ImportError|IndexError|LookupError|NameError|NotImplementedError|OSError|StandardError|SyntaxError|SystemError|SystemExit|TypeError|ValueError|WindowsError)",
+		         'regex_highlights': 'writing frame',
+		         'regex_outputPaths': '^Writing (.*mov)$',
+		         'simpleCmdType': 'RV (rvio)'},
+	 'priority': 40,
+	 'prototype': 'cmdline',
+	 'reservations': 'host.processors=1+,global.rvio=1'}
+
 def submit_rvio_to_qube(projectname, cmd):
 	from qrender import config as rconfig
 	apps_qube = _import_qube()
@@ -47,6 +79,10 @@ def submit_rvio_to_qube(projectname, cmd):
 	    'prototype': 'cmdline',
 	    'priority': 40,
 	    'reservations': 'host.processors=1+,global.rvio=1',
+	    'callbacks': [{'language': 'qube',
+	                   'triggers': 'timeout-work-self-*',
+	                   'code': 'fail-work-self'}],
+	    'agendatimeout': 6,
 	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
 	    'package': {'-o':         cmd.split('"')[-2],
 	                '-codec':     cmd.codec,
@@ -59,8 +95,8 @@ def submit_rvio_to_qube(projectname, cmd):
 	                '-v': 1,  # verbose
 	                #'-vv': 1, # very verbose
 	                'cmdline': str(cmd),
-##	                'executable':        cmd.executable,
-##	                'input':             'xxx',
+	                'executable':        cmd.executable,
+	                'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
 	                'rangeExecution':    'individual',
 	                'simpleCmdType':     'RV (rvio)',
 	                'regex_errors':      rconfig.get_regex_errors('rvio'),
@@ -73,6 +109,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	for k, v in ARGS['package'].items():
 		if isinstance(v, unicode):
 			ARGS['package'][k] = str(v)
+	#add_timeout(ARGS)
 
 	job = apps_qube.submit(ARGS, print_=False)[0]
 
