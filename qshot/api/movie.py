@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 # set sys.path
-import os, sys, imp
+import os, sys, imp, time
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -12,6 +12,7 @@ del(imp, startup)
 import datetime as dt
 NOW = dt.datetime.now()
 
+import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, or_
 from qshot.api._base import resolve
@@ -248,7 +249,113 @@ def find_outdated_movies(projectname, step):
 	import qshot.sql.helpers as sqh
 	sqh.print_query(shots)
 	shits = shots.all()
-	shots
+
+
+_DECLARATIVE = True
+def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
+	"""Hack to set version on movie and movie_path on version"""
+	import qshot.api.find as api_find
+	import qshot.api.db as api_db
+	movie_step = step
+##	SOLAN_HACK = step in ('denoise','cleanup')
+##	if SOLAN_HACK: # special solan2 hackety
+##		movie_step = 'comp'
+	tm = time.time()
+
+	tm = time.time()
+	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
+	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
+	tm = time.time()
+	movies   = api_find.find('Movie',   projectname=projectname, step=movie_step)
+	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
+
+	moviedict = dict((x['code'], x) for x in movies)
+	versiondict = dict((x['code'], x) for x in versions)
+	versions_matched = {}
+	versions_orphans = {}
+	movie_matched = {}
+	movie_orphans = {}
+
+
+# special solan2 hackety
+##	if SOLAN_HACK:
+##		for v in versions:
+##			if v.code.startswith('q2') or v.code.startswith('q6'):
+##				continue
+##			code = v['code'][:13] + '_comp'
+##			if code in moviedict:
+##				movie_matched[code] = moviedict[code], v
+##			else:
+##				movie_orphans[code] = v
+##	else:
+	if 1:
+		for mov in movies:
+			code = mov['code']
+			if projectname=='solan2':
+				if step == 'animatic':
+					continue
+				elif step == 'shoot':
+					# silly dragon take names discrepancy
+					code = code[:13].replace('-','.') + code[13:].replace('-','_')+'_shoot'
+				elif step == 'denoise':
+					code = mov['shotname'] + '_comp_v001'
+				elif step == 'comp':
+					if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
+						                   u'q043.0_s002.0','q003.0_s001.0']:
+						# v002 v003 shots
+						continue
+					else:
+						code += '_v001'
+
+			if code in versiondict:
+				movie_matched[code] = mov, versiondict[code]
+			else:
+				movie_orphans[code] = mov
+
+	# match versions to movies; in order to set movie_path on version
+	for ver in versions:
+		code = ver['code']
+		if versions[0]['projectname']=='solan2':
+			code = code[:13] + '_comp'
+		if code in moviedict:
+			versions_matched[code] = ver, moviedict[code]
+		else:
+			versions_orphans[code] = ver
+
+	updates_movie = []
+	updates_version = []
+	for code, (mov, ver) in movie_matched.items():
+		if mov['version_id'] != ver['id']:
+			#if mov['version_id']:
+			#if ver['step']=='comp' and step in ('denoise','cleanup'):
+##			if step in ('denoise','cleanup'):
+##				# On Solan, while no comp exists, we just use the denoise or cleanup
+##				# version as source for the comp movie. So do not set the version on
+##				# movies to either denoise or cleanup, since we dont know if it's based
+##				# on the denoise, cleanup or comp version
+##				pass
+##			else:
+			updates_movie.append({'id': mov['id'],
+			                      'version_id': ver['id']})
+		if ver['movie_path'] != mov['path_base']:
+			print ver, mov
+			updates_version.append({'id': ver['id'],
+		                            'movie_path': mov['path_base']})
+
+	def activity(changes=None, result=None, **kwargs):
+		changes
+
+	updates_movie_result   = api_db.batch_update('Movie', updates_movie,
+	                                             declarative=_DECLARATIVE,
+	                                             callback=activity, events=False)
+	updates_version_result = api_db.batch_update('Version', updates_version,
+	                                             declarative=_DECLARATIVE,
+	                                             callback=activity, events=False)
+
+	result= {'Version': {'updates': updates_version, 'result': updates_version_result},
+	         'Movie':   {'updates': updates_movie, 'result': updates_movie_result}}
+	return result
+
 
 if __name__=='__main__':
 	#if 'qshot-dev' in __file__:

@@ -4,7 +4,7 @@ import qshot.api.entitylist as _entitylist
 #from qshot.api.find import find
 from qshot.api._base import check_unique_code, merge_one_to_many, _merge_one_to_one_MOTHERFUCKER1
 import qshot.api.find as api_find
-import qshot.api.find as api_base
+import qshot.api.movie as api_movie
 import qshot.api.db as api_db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -30,144 +30,6 @@ C:/qvisten/solan2/editorial/sequences/q003.0/shots/comp/q003.0_s001.0_comp_night
 def print_timing(t):
 	for k,v in t.items():
 		print '    ' + k.ljust(33),v
-
-def sync_movies_versions(projectname, step=qshot.NO_VALUE):
-	movie_step = step
-##	SOLAN_HACK = step in ('denoise','cleanup')
-##	if SOLAN_HACK: # special solan2 hackety
-##		movie_step = 'comp'
-	tm = time.time()
-
-	tm = time.time()
-	versions = api_find.find('Version', projectname=projectname, step=step).execute2()
-	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
-	tm = time.time()
-	movies   = api_find.find('Movie',   projectname=projectname, step=movie_step)
-	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
-
-	moviedict = dict((x['code'], x) for x in movies)
-	versiondict = dict((x['code'], x) for x in versions)
-	versions_matched = {}
-	versions_orphans = {}
-	movie_matched = {}
-	movie_orphans = {}
-
-
-# special solan2 hackety
-##	if SOLAN_HACK:
-##		for v in versions:
-##			if v.code.startswith('q2') or v.code.startswith('q6'):
-##				continue
-##			code = v['code'][:13] + '_comp'
-##			if code in moviedict:
-##				movie_matched[code] = moviedict[code], v
-##			else:
-##				movie_orphans[code] = v
-##	else:
-	if 1:
-		for mov in movies:
-			code = mov['code']
-			if projectname=='solan2':
-				if step == 'animatic':
-					continue
-				elif step == 'shoot':
-					# silly dragon take names discrepancy
-					code = code[:13].replace('-','.') + code[13:].replace('-','_')+'_shoot'
-				elif step == 'denoise':
-					code = mov['shotname'] + '_comp_v001'
-				elif step == 'comp':
-					if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
-						                   u'q043.0_s002.0','q003.0_s001.0']:
-						# v002 v003 shots
-						continue
-					else:
-						code += '_v001'
-
-			if code in versiondict:
-				movie_matched[code] = mov, versiondict[code]
-			else:
-				movie_orphans[code] = mov
-
-	# match versions to movies; in order to set movie_path on version
-	for ver in versions:
-		code = ver['code']
-		if versions[0]['projectname']=='solan2':
-			code = code[:13] + '_comp'
-		if code in moviedict:
-			versions_matched[code] = ver, moviedict[code]
-		else:
-			versions_orphans[code] = ver
-
-	updates_movie = []
-	updates_version = []
-	for code, (mov, ver) in movie_matched.items():
-		if mov['version_id'] != ver['id']:
-			#if mov['version_id']:
-			#if ver['step']=='comp' and step in ('denoise','cleanup'):
-##			if step in ('denoise','cleanup'):
-##				# On Solan, while no comp exists, we just use the denoise or cleanup
-##				# version as source for the comp movie. So do not set the version on
-##				# movies to either denoise or cleanup, since we dont know if it's based
-##				# on the denoise, cleanup or comp version
-##				pass
-##			else:
-			updates_movie.append({'id': mov['id'],
-			                      'version_id': ver['id']})
-		if ver['movie_path'] != mov['path_base']:
-			print ver, mov
-			updates_version.append({'id': ver['id'],
-		                            'movie_path': mov['path_base']})
-
-	def activity(changes=None, result=None, **kwargs):
-		changes
-
-	api_db.batch_update('Movie', updates_movie,
-	                    declarative=DECLARATIVE, callback=activity, events=False)
-	api_db.batch_update('Version', updates_version,
-	                    declarative=DECLARATIVE, callback=activity, events=False)
-
-
-
-import qshot.api.db as db
-from UserList import UserList
-class VersionList(UserList):
-	"""Just trying out"""
-	def __init__(self, data):
-		super(VersionList, self).__init__(data)
-		import datetime as dt
-		self._object_created = dt.datetime.now()
-		self.__DATA = self.data
-
-		import qshot.entities.version.model as vmodel
-		for v in data:
-			# temp
-			v['PATH'] = vmodel.pathXX(v)
-
-	def fetch_shots(self, connection=None):
-		if not self.data:
-			return self
-		link_type = 'Shot'
-		relation_column = link_type.lower()+'_id' # shot_id
-		this_side_versions = dict((x[relation_column],x) for x in self.data)
-		ids = map(str, [x[relation_column] for x in self.data if x[relation_column]])
-		orphans = [x for x in self.data if not x[relation_column]]
-		if orphans:
-			print 'WARNING: Orphan Version:', orphans[0]['id']
-
-		connection = connection or db.ConnectionWrapper()
-
-		other_side = connection.execute('SELECT * FROM Shot WHERE id IN (%s)'\
-		                                % ','.join(map(str,ids)),
-		                                entity_type = 'Shot')
-		#other_side_shots = dict((x['id'],x) for x in other_side_shots)
-
-		#merge_one_to_one('MOVIE', 'SHOT', 'shot_id', shots.raw, movies.raw)
-		merge_one_to_many(other_side, 'versions',
-		                  self.data, 'shot', 'shot_id')
-		#by_code = dict((v['code'],v) for v in self.data)
-		for v in self.data:
-			v['shot']['project'] = v['project']
-		return self
 
 
 
@@ -369,6 +231,8 @@ def export_quicktime(entity_type, entities,
 	return {'new': NEW, 'update': UPDATE, 'same': SAME}
 
 def update_movies(projectname, step):
+	api_movie._sync_movies_versions(projectname, step)
+
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
@@ -413,4 +277,6 @@ def update_movies(projectname, step):
 if __name__=='__main__':
 	PROJECT = 'solan2'
 	STEP = 'comp' # single step, or ['layout','anim','block','render']
-	sync_movies_versions(PROJECT, STEP)
+	if PROJECT=='solan2':
+		api_movie._sync_movies_versions('solan2', 'shoot')
+	update_movies(PROJECT, STEP)
