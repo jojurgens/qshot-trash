@@ -203,10 +203,14 @@ def _batch_update_knutsen():
 
 
 def set_movie_info(movies, commit=100):
+	if not movies:
+		return
+	if not isinstance(movies, (list,set,tuple)):
+		movies = [movies]
 	import qshot.lib.video as video
 	for i, movie in enumerate(movies):
 		try:
-			info = video.MediaInfo(movie.path_base)
+			info = video.MediaInfo(movie['path_base'])
 			print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
 		except:
 			continue
@@ -355,6 +359,37 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	result= {'Version': {'updates': updates_version, 'result': updates_version_result},
 	         'Movie':   {'updates': updates_movie, 'result': updates_movie_result}}
 	return result
+
+
+
+def _copy_info_lalala():
+	import qshot.api
+	qshot.api.RETURN_TYPE = 2
+	from qshot.api.find import find
+	import qshot.api.db as db
+
+	updates = []
+	movies = find('Movie', code='q001.0_s001.0_comp_v001')
+	for mm in movies:
+		info = mm.info
+		if info:
+			updates.append({'id': mm.id,
+			                'width':  info['Width'].replace(' ','').replace('pixels',''),
+			                'height': info['Height'].replace(' ','').replace('pixels',''),
+			                'ratio':  info['Display aspect ratio'],
+			                'khz':    info['Sampling rate'].split(' ')[0]})
+	def activity(changes=None, result=None, **kwargs):
+		changes
+
+	db.batch_update('Movie', updates,
+	                declarative=_DECLARATIVE,
+	                callback=activity,
+	                events=False)
+
+
+if __name__=='__main__':
+	_copy_info_lalala()
+
 
 
 if __name__=='__main__':

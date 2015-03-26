@@ -1239,8 +1239,10 @@ class Tag(_b.Base, DeclarativeBase):
 # ==============================================================================
 
 # @2.4
-class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
-             _b.SequenceLink_mixin, _b.ShotLink_mixin):
+class Movie(_b.EntityBase, DeclarativeBase,
+            _b.ProjectLink_mixin,
+            _b.SequenceLink_mixin,
+            _b.ShotLink_mixin):
 	__tablename__ =  cap('Movie')
 	_force_sequence = True
 

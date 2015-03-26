@@ -658,6 +658,39 @@ class TaskList(EntityList):
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 
+
+
+class MovieEntity(Entity):
+	@property
+	def info(self):
+		if self._info:
+			return eval(self._info)
+		return {}
+
+	@property
+	def size(self):
+		if self.size_bytes:
+			import qshot.lib.qpath.pathstr as pathstr
+			return pathstr.size_pretty(None, self.size_bytes)
+
+	def set_movie_info(self):
+		"""Uses MediaInfo to store various information about the movie. Equivalent
+		to ``api.movie.set_movie_info``."""
+		import qshot.api.movie
+		qshot.api.movie.set_movie_info(self)
+
+
+class MovieList(EntityList):
+	__entity_class__ = MovieEntity
+	def __init__(self, *args, **kwargs):
+		super(MovieList, self).__init__(*args, **kwargs)
+
+	def set_movie_info(self):
+		"""Uses MediaInfo to store various information about the movies in list.
+		Same as ``api.movie.set_movie_info``."""
+		import qshot.api.movie
+		qshot.api.movie.set_movie_info(self)
+
 class VersionEntity(Entity):
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
@@ -808,6 +841,7 @@ ENTITY_TYPES = {
     'Shot':    [ShotList,    ShotEntity],
     'Version': [VersionList, VersionEntity],
     'Note':    [NoteList,    None],
+    'Movie':   [MovieList,   MovieEntity],
     'Task':    [TaskList,    TaskEntity]
 }
 def _get_class(entity_type, entitylist=True):
