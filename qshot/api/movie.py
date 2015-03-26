@@ -369,26 +369,39 @@ def _copy_info_lalala():
 	import qshot.api.db as db
 
 	updates = []
-	movies = find('Movie', code='q001.0_s001.0_comp_v001')
+	movies = find('Movie')#, seqname='q002.0', projectname='solan2')
 	for mm in movies:
 		info = mm.info
 		if info:
 			updates.append({'id': mm.id,
-			                'width':  info['Width'].replace(' ','').replace('pixels',''),
-			                'height': info['Height'].replace(' ','').replace('pixels',''),
-			                'ratio':  info['Display aspect ratio'],
-			                'khz':    info['Sampling rate'].split(' ')[0]})
+			                'width':  info.get('Width','').replace(' ','').replace('pixels',''),
+			                'height': info.get('Height','').replace(' ','').replace('pixels',''),
+			                'ratio':  info.get('Display aspect ratio',None),
+			                'khz':    info.get('Sampling rate','').split(' ')[0]})
+
 	def activity(changes=None, result=None, **kwargs):
-		changes
+		return
+##		for res in result['changed'].values():
+##			print res['record']
+##			for c in res['changes']:
+##				try:
+##					if isinstance(c['old_value'], basestring):
+##						c['old_value'] = u"'%s'" % c['old_value']
+##					if isinstance(c['new_value'], basestring):
+##						c['new_value'] = u"'%s'" % c['new_value']
+##					print "    {column}: {old_value} > {new_value}".format(**c)
+##				except:
+##					print 'PRINT ERROR'
+
 
 	db.batch_update('Movie', updates,
-	                declarative=_DECLARATIVE,
+	                declarative=False,
 	                callback=activity,
 	                events=False)
 
 
-if __name__=='__main__':
-	_copy_info_lalala()
+##if __name__=='__main__':
+##	_copy_info_lalala()
 
 
 
