@@ -17,18 +17,14 @@ def batch_update(entity_type,
 	if not declarative and events:
 		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
-##	if not events:
-##		# lalalal
-
-##	result = {'columns': [], 'changed': {}, 'unchanged': [], 'records': None}
-##	if not changes:
-##		return result
-
-##	table = m.TABLES[entity_type]
-##	columns = table.columns().keys()
-
 	if declarative:
+##		if events is False:
+##			import qshot.sql.events
+##			events_now = qshot.sql.events.NO_EVENTS2
+##			qshot.sql.events.NO_EVENTS2 = False
 		result = _update_declarative(entity_type, changes, events, True)
+##		if events is False:
+##			qshot.sql.events.NO_EVENTS2 = events_now
 	else:
 		result = _update_raw(entity_type, changes)
 
@@ -70,15 +66,12 @@ def _update_raw(entity_type, changes):
 				continue
 			statement = ('UPDATE {tablename} SET '
 		                 '{column}="{value}" '
-		                 'WHERE id={id};').format(tablename = entity_type,
+		                 'WHERE id={id}').format(tablename = entity_type,
 		                                          column = k,
 			                                      value = value,
 		                                          id = change['id'])
 			statements.append(statement)
-
-	statement = '\n'.join(statements)
-	print statement
-	execute_update(statement)
+	execute_update(statements)
 
 ##	if return_changed:
 ##		raise NotImplementedError('return_changed')
@@ -87,67 +80,91 @@ def _update_raw(entity_type, changes):
 
 def _update_declarative(entity_type, changes, events, commit):
 	"""Perform given changes, using qshot.sqlmodel/SqlAlchemy."""
+	kwargs = locals().copy()
+	del(entity_type, changes, events, commit)
 	import qshot.api._base as api
 	import qshot.sql.model as m
 	import qshot.sql.events
-	table = m.TABLES[entity_type]
+	table = m.TABLES[kwargs['entity_type']]
 
-	ids = sorted(set([c['id'] for c in changes]))
+	ids = sorted(set([x['id'] for x in kwargs['changes']]))
 	entities = table.find(table.id.in_(ids))
-	entities_by_id = dict((t.id,t) for t in entities)
+	del(ids)
+	entities_by_id = dict((x.id,x) for x in entities)
 	result = {'changed': {},
 	          'unchanged': [],
 	          'records': entities}
 
-	columns = table.columns()
+	#columns = table.columns()
 
-	for change in changes:
+	for change in kwargs['changes']:
 		# for each change, get the record object with corresponding id
 		record = entities_by_id.get(change['id'])
 
-		for k, value in change.items():
+		for colname, value in change.items():
 			# set the values in the change dict on the record object
-			if k == 'id' or k.startswith('__'):
+			if colname == 'id' or colname.startswith('__'):
 				continue
-			elif not hasattr(record, k):
-				raise KeyError('%s is not a column on %s' % k, entity_type)
+			elif not hasattr(record, colname):
+				raise KeyError('%s is not a column on %s' % colname, kwargs['entity_type'])
 
-			value_orig = getattr(record, k)
+			value_orig = getattr(record, colname)
 			if value == value_orig: # Todo 2015-03-24: datetime compare shit
 				result['unchanged'].append({'record': record,
-				                            'column': k, 'value': value})
+				                            'column': colname, 'value': value})
 				continue
 
-			#if k in columns:
+			#if colname in columns:
 			#print '%s - %s > %s' % (record.code, value_orig, value)
 
 			#ID = (record.projectname, record.link_type, record.code)
-			setattr(record, k, value)
+			setattr(record, colname, value)
 			result['changed'].setdefault(record.id, {'record': record, 'changes': []})
-			#result['changed'][record.id]['columns'].append(k)
-			result['changed'][record.id]['changes'].append({'column': k,
-			                                                'entity_type': entity_type,
+			#result['changed'][record.id]['columns'].append(colname)
+			result['changed'][record.id]['changes'].append({'column': colname,
+			                                                'entity_type': kwargs['entity_type'],
 			                                                'entity_id': int(record.id),
 			                                                'old_value': value_orig,
 			                                                'new_value': value})
 
-	if events is False:
+	if kwargs['commit'] and result['changed']:
 		current_events_setting = qshot.sql.events.NO_EVENTS2
-		qshot.sql.events.NO_EVENTS2 = events is False
-	if commit and result['changed']:
+		qshot.sql.events.NO_EVENTS2 = kwargs['events'] is False
+		# DO COMMIT
 		table.commit()
-	if events is False:
 		qshot.sql.events.NO_EVENTS2 = current_events_setting
 	return result
 
+##	def activity(changes=None, result=None, **kwargs):
+##		for res in result['changed'].values():
+##			print res['record']
+##			for c in res['changes']:
+##				try:
+##					if isinstance(c['old_value'], basestring):
+##						c['old_value'] = u"'%s'" % c['old_value']
+##					if isinstance(c['new_value'], basestring):
+##						c['new_value'] = u"'%s'" % c['new_value']
+##					print "    {column}: {old_value} > {new_value}".format(**c)
+##				except:
+##					print 'PRINT ERROR'
 
-def execute_update(statement, close=True, connection=None):
-##	if not commit and close:
-##		raise Exception('whats the point')
-	connection = connection or connect()
-	#cursor = connection.cursor() # wtf, binding cursor makes commit fail
-	result = connection.cursor().execute(statement)
+def execute_update(statements, close=True):
+	kwargs = {
+	    'host': db.mysql_hostname,
+	    'port': db.mysql_port,
+	    'user': db.mysql_user,
+	    'passwd': db.mysql_password,
+	    'db': 'qshot3'}
+	print 'SQL START'
+	connection = MySQLdb.connect(**kwargs)
+	cursor = connection.cursor()
+	tm = time.time()
+	for statement in statements:
+		result = cursor.execute(statement)
+	print 'EXECUTE SQL', round(time.time()-tm, 3)
+	tm = time.time()
 	connection.commit()
+	print 'COMMIT', round(time.time()-tm, 3)
 	connection.close()
 	return result
 
@@ -302,7 +319,7 @@ class ConnectionWrapper(object): # waste of time
 		return query
 
 
-def connect():
+def connect(dictcursor=True):
 	kwargs = {
 	    'host': db.mysql_hostname,
 	    'port': db.mysql_port,
