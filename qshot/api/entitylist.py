@@ -608,7 +608,7 @@ class ShotList(EntityList):
 		return read.add_master_version_to_shot(self.raw, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
-	def fetch_tasks(self):
+	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
 		print 'FETCH TASKS:'
 		import qshot.reader2 as read
 		tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)

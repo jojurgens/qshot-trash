@@ -199,7 +199,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 		if inject:
 			for e in entity_list:
 				e['tasks'] = []
-		return []
+		return {}
 
 	link_id_column = '%s_id' % entity_type.lower()
 

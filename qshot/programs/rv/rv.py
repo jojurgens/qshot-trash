@@ -558,7 +558,7 @@ class PlayList(sdict):
 			# PROJECT OVERRIDE
 			# todo: use outres or resize elsewhere?
 			print 'Stupid Solan outres fix'
-			return '-outres 1280 720'
+			raise Exception('-resize 1280 720')
 
 ##		if not out_width and self.rv_options['max_width']:
 ##			# bah, force resize shit; wasnt working on solan. Fix later
