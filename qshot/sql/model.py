@@ -1229,14 +1229,16 @@ class Tag(_b.Base, DeclarativeBase):
 # ==============================================================================
 
 # @2.4
-class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
-             _b.SequenceLink_mixin, _b.ShotLink_mixin):
+class Movie(_b.EntityBase, DeclarativeBase,
+            _b.ProjectLink_mixin,
+            _b.SequenceLink_mixin,
+            _b.ShotLink_mixin):
 	__tablename__ =  cap('Movie')
 	_force_sequence = True
 
-	step       = sq.Column(sq.String(32))
+	step       = sq.Column(sq.String(32), info={'no_events': True})
 	status     = sq.Column(sq.String(32))
-	link_type  = sq.Column(sq.String(32))
+	link_type  = sq.Column(sq.String(32), info={'no_events': True})
 	file_date  = sq.Column(sq.DateTime)
 	file_exists= sq.Column(sq.Boolean)
 	age        = sq.Column(sq.Integer, info={'no_events': True})
@@ -1244,12 +1246,18 @@ class Movie(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin,
 	path_base  = sq.Column(sq.String(256))
 	size_bytes = sq.Column(sq.Integer) # long enough?
 	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
-	info_date  = sq.Column(sq.DateTime)
+	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
 	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	version_id = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
 	version    = sq.relationship("Version",
 	                             backref=sq.backref("movie", uselist=False))
+
+	width      = sq.Column(sq.Integer)
+	height     = sq.Column(sq.Integer)
+	ratio      = sq.Column(sq.String(16))
+	khz        = sq.Column(sq.String(16))
+
 	@property
 	def size(self):
 		if self.size_bytes:
