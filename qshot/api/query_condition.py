@@ -146,6 +146,10 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if comparison=='like':
+				print "WARNING: Search operator is 'contains', not 'like'"
+				comparison = 'contains'
+
 			if comparison == 'is not':
 				print "WARNING: Search operator is 'is_not', not 'is not'"
 				comparison = 'is_not'
@@ -165,19 +169,23 @@ def do_condition(E, condition):
 			elif comparison == 'contains':
 				if '*' in value:
 					value = value.replace('*','%')
-				if not value.startswith('%'):
-					value = '%'+value
-				if not value.endswith('%'):
-					value += '%'
+				if '%' not in value:
+					value = '%{0}%'.format(value)
+##				if not value.startswith('%'):
+##					value = '%'+value
+##				if not value.endswith('%'):
+##					value += '%'
 				clause = field.like(value)
 
 			elif comparison == 'not_contains':
 				if '*' in value:
 					value = value.replace('*','%')
-				if not value.startswith('%'):
-					value = '%'+value
-				if not value.endswith('%'):
-					value += '%'
+				if '%' not in value:
+					value = '%{0}%'.format(value)
+##				if not value.startswith('%'):
+##					value = '%'+value
+##				if not value.endswith('%'):
+##					value += '%'
 				clause = ~field.like(value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
