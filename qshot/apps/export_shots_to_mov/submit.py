@@ -5,6 +5,51 @@ import qb
 from qrender import config as rconfig
 from qshot import Path
 
+
+BATCH_TEMPLATE = """import sys, subprocess, pprint, datetime
+
+BATCH_COMMANDS = {0}
+
+if __name__=='__main__':
+	print 'SYS.ARGV:', sys.argv
+	index = int(sys.argv[1])
+	print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
+
+	entry = BATCH_COMMANDS[index]
+	pprint.pprint(entry)
+	print '-'*80
+	print 'Writing '+entry['movie']
+	process = subprocess.Popen(entry['command'])
+	print 'RESULT:', process.communicate()
+	print '-'*80
+	print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+	print entry['command']
+	print entry['movie']
+	sys.exit(0)"""
+
+BATCH_TEMPLATE_STANDALONE ="""import sys, subprocess, pprint, datetime
+
+BATCH_COMMANDS = {0}
+
+if __name__=='__main__':
+	for i, entry in enumerate(BATCH_COMMANDS):
+		movie = Path(entry['movie'])
+		if movie.exists():
+			print 'Skip job %i of %i - %s' % (i+1, len(BATCH_COMMANDS), movie)
+		else:
+			movie.parent.mkdir()
+			#movie.parent.startfile()
+			print '-'*80
+			pprint.pprint(entry)
+			print '-'*80
+			print 'Writing '+entry['movie']
+			process = subprocess.Popen(entry['command'])
+			print 'RESULT:', process.communicate()
+			print '-'*80
+			print 'Finished %i of %i' % (i+1, len(BATCH_COMMANDS))
+			print entry['command']
+			print entry['movie']"""
+
 def add_timeout(args):
 	args.update({
 	    'callbacks': [{'language': 'qube',
@@ -12,6 +57,44 @@ def add_timeout(args):
 	                   'code': 'fail-work-self'}],
 	    'agendatimeout': 1
 	    })
+
+def submit_batch_command(entries):
+	import pprint
+	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py')#.append_date(now=True)
+	batchfile.write(BATCH_TEMPLATE.format(pprint.pformat(entries)))
+	range_str = '%i-%i' % (0, len(entries)+1)
+	ARGS = {
+	    'name': 'qshot_batch_rvio',
+	    #'agenda':    qb.genchunks(1, range_str),
+	    'agenda_timeout': 60,
+##	    'retrysubjob':    5,
+##	    'retrywork':      5,
+	    'cpus':           5,
+	    'prototype':     'cmdrange',
+	    'priority':      20,
+	    'prod_show':     'solan2',
+	    #'prod_shot':     entry['shot_code'],
+	    'prod_dept':     'comp',
+	    #'label':         UUID,
+	    'group':         'sm',
+	    'kind':          'rvio',
+	    'notes':         '\n'.join([x['movie'] for x in entries]),
+	    #'hosts': 'rb25,Stasjon78',
+	    'reservations':  'host.processors=1+,global.rvio=1',
+	    'package' : {
+	        'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
+	        'prototype':       'cmdrange',
+	        'instances':        5,
+	        'priority':         30,
+	        'padding':          0,
+	        'range':            range_str,
+	        'regex_errors':     rconfig.get_regex_errors('rvio'),
+	        'regex_highlights': rconfig.regex_highlights['rvio'],
+	        'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+	        }
+	}
+	job = qb.submit(ARGS)[0]
+	return job
 
 def submit_rvio_to_qube(projectname, cmd):
 	output = cmd.split('"')[-2]

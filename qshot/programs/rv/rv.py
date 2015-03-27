@@ -498,11 +498,11 @@ class PlayList(sdict):
 
 		# add overlay if maybe
 		args['overlay'] = ''
-##		if len(self.args['INPUT']) == 1:
-##			shot = self.args['INPUT'][0]['_entity']
-##			version = self.args['INPUT'][0]['_version']
-##			if 'solan2' in shot['projectname']:
-##				args['overlay'] = self.add_overlay__solan(shot, version)
+		if len(self.args['INPUT']) == 1:
+			shot = self.args['INPUT'][0]['_entity']
+			version = self.args['INPUT'][0]['_version']
+			if 'solan2' in shot['projectname']:
+				args['overlay'] = self.add_overlay__solan(shot, version)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '

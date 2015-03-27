@@ -113,7 +113,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	# dear lord
 	if version['projectname'] == 'solan2' and version['step'] == 'comp':
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
-
+		outpath = outpath.replace('sequences','rvio_test')
 	cmd = session.get_command(outpath, max_width=1280, max_height=720)
 
 	entry = {'version_code': version['code'],
@@ -139,21 +139,6 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 
 
 
-BATCH_TEMPLATE = """import sys, subprocess, pprint
-
-BATCH_COMMANDS = %s
-
-if __name__=='__main__':
-	index = int(sys.argv[1])
-	entry = BATCH_COMMANDS[index]
-	pprint.pprint(entry)
-	process = subprocess.Popen(entry['command'])
-	print 'RESULT:', process.communicate()
-	print 'Finished'
-	print entry['command']
-	print entry['movie']
-	sys.exit(0)"""
-
 def do_submit(what, projectname, project_id, entries, batch):
 	TEXT = []
 	PATHS = []
@@ -171,7 +156,7 @@ def do_submit(what, projectname, project_id, entries, batch):
 		        'qube_submit_date': now})
 		else:
 			batch_entry = entry.copy()
-			for k in ('command','movie','movie_date'):
+			for k in ('command','movie'):#,'movie_date'):
 				batch_entry[k] = str(batch_entry[k])
 			del(batch_entry['edit_info'])
 			BATCH_COMMANDS.append(batch_entry)
@@ -191,9 +176,6 @@ def do_submit(what, projectname, project_id, entries, batch):
 
 	if batch:
 		submit.submit_batch_command(BATCH_COMMANDS)
-		batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py')#.append_date(now=True)
-		import pprint
-		batchfile.write(BATCH_TEMPLATE % pprint.pformat(BATCH_COMMANDS))
 		return
 	activity = m.Activity(code = 'quicktime_%s-%s-%s' % (what, projectname,now),
                           name = ('%s %i Quicktimes (%s)' \
@@ -210,7 +192,7 @@ def update_movies(projectname, step):
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
 	versions = api_find.find('Version',
-	                         ['code','like','q063.0*'],
+	                         #['code','like','q063.0*'],
 	                         projectname=projectname,
 	                         #step = ['layout','anim','block','render'],
 	                         step = step,
