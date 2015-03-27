@@ -184,7 +184,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
-		return []
+		return {}
 
 	if isinstance(entity_list[0], dict):
 		ids = [s['id'] for s in entity_list]

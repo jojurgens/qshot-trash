@@ -503,6 +503,8 @@ class PlayList(sdict):
 			version = self.args['INPUT'][0]['_version']
 			if 'solan2' in shot['projectname']:
 				args['overlay'] = self.add_overlay__solan(shot, version)
+			if 'knutsen' in shot['projectname']:
+				args['overlay'] = self.add_overlay__knutsen(shot, version)
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -849,6 +851,62 @@ class PlayList(sdict):
 				   '"%(up_left)s" "%(up)s" "%(up_right)s" '
 				   '"%(down_left)s" "%(down)s" "%(down_right)s" '
 				   '%(transparency)f %(size)f'
+				   ) % rvio_overlay
+		return overlay
+
+	def add_overlay__knutsen(self, shot, version):
+##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
+##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
+		tasks = dict((t.step, t) for t in shot.tasks)
+
+		anim_photo = ''
+		shoot = tasks.get('shoot')
+		if shoot and shoot['usernames']:
+			usernames = shoot['usernames'].split(',')
+			if len(usernames)==1:
+				anim_photo = usernames[0]
+			else:
+				anim_photo =  usernames[0].strip() + '/' + usernames[1].strip()
+
+
+		anim_artist = tasks.get('anim',{}).get('usernames', '')
+		if not anim_artist:
+			anim_artist = tasks.get('block',{}).get('usernames', '')
+			if not anim_artist:
+				anim_artist = tasks.get('layout',{}).get('usernames', '')
+		if not anim_artist:
+			anim_artist = '?'
+
+		render, comp = (tasks.get('light',{}).get('usernames'),
+		                tasks.get('comp',{}).get('usernames'))
+		if render and comp:
+			render_comp = '%s, %s' % (render, comp)
+		elif render:
+			render_comp = '%s, ?' % render
+		elif comp:
+			render_comp = '?, %s' % comp
+		else:
+			render_comp = '?, ?'
+
+		rvio_overlay = {
+		    'transparency': 1,
+		    'size': 15,
+		    'up_left': version['code'],
+		    'up': '',
+		    'up_right': version['newest'].strftime('%b %d, %Y'),
+
+		    #'down_left': anim_artist,
+		    'down_left': '%s, %s' % (anim_artist, render_comp),
+		    'down': '',
+		    'down_right': ''#render_comp
+		}
+
+
+		overlay = (' -overlay textburn '
+				   '"%(up_left)s" "%(up)s" "%(up_right)s" '
+				   '"%(down_left)s" "%(down)s" "%(down_right)s" '
+				   '%(transparency)f %(size)f'
+		           ' -overlay frameburn .9 1 15'
 				   ) % rvio_overlay
 		return overlay
 

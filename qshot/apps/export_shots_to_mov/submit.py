@@ -27,11 +27,13 @@ if __name__=='__main__':
 	print entry['movie']
 	sys.exit(0)"""
 
-BATCH_TEMPLATE_STANDALONE ="""import sys, subprocess, pprint, datetime
+BATCH_TEMPLATE_STANDALONE ="""import sys, subprocess, pprint, datetime, time
+from qshot import Path
 
 BATCH_COMMANDS = {0}
 
 if __name__=='__main__':
+	tm = time.time()
 	for i, entry in enumerate(BATCH_COMMANDS):
 		movie = Path(entry['movie'])
 		if movie.exists():
@@ -48,7 +50,9 @@ if __name__=='__main__':
 			print '-'*80
 			print 'Finished %i of %i' % (i+1, len(BATCH_COMMANDS))
 			print entry['command']
-			print entry['movie']"""
+			print entry['movie']
+	print 'Finished all in %s seconds/%s minutes' % (round(time.time()-tm, 1),
+	                                                 round((time.time()-tm)/60, 1))"""
 
 def add_timeout(args):
 	args.update({
@@ -58,10 +62,12 @@ def add_timeout(args):
 	    'agendatimeout': 1
 	    })
 
-def submit_batch_command(entries):
+def submit_batch_command(entries, qube=True):
 	import pprint
-	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py')#.append_date(now=True)
-	batchfile.write(BATCH_TEMPLATE.format(pprint.pformat(entries)))
+	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
+	batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
+	#import os
+	#os.system(batchfile)
 	range_str = '%i-%i' % (0, len(entries)+1)
 	ARGS = {
 	    'name': 'qshot_batch_rvio',
@@ -93,19 +99,25 @@ def submit_batch_command(entries):
 	        'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
 	        }
 	}
-	job = qb.submit(ARGS)[0]
-	return job
+	if qube:
+		job = qb.submit(ARGS)[0]
+		return entries, batchfile, job
+	else:
+		return entries, batchfile, None
+
 
 def submit_rvio_to_qube(projectname, cmd):
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
+
 	ARGS = {
 	    'name': '%s-%s-(rvio)' % (projectname, name),
 	    'cpus': 1, # ?
-	    'groups': 'rvio', # yeah yeah watev
+	    'groups': ['rvio','sm'][projectname=='solan2'], # yeah yeah watev
+	    'omitgroups': ['','hq'][projectname=='solan2'],
 	    'prototype': 'cmdline',
-	    'priority': 40,
+	    'priority': 20,
 	    'reservations': 'host.processors=1+,global.rvio=1',
 	    'callbacks': [{'language': 'qube',
 	                   'triggers': 'timeout-work-self-*',

@@ -26,16 +26,63 @@ _OPTIONS = {'audio_offset': 0,
             'rvpush': 'set',
             'session_beta': True}
 
-def export_quicktime(entity_type, entities,
+
+
+def get_shots(projectname, step):
+	"""Returns list of shots for given project, with 'latest_version' on each
+	shot set to the newest version or the given step. If requesting multiple
+	steps, returns multiple entries for the same shot - one for each step"""
+	from qshot.api.entitylist import VersionList
+	tm = time.time()
+	versions = api_find.find('Version',
+	                         #['code','like','q039.0_s022.0*'],
+	                         projectname=projectname,
+	                         #step = ['layout','anim','block','render'],
+	                         step = step,
+	                         master = True,
+	                         #movie_path=''
+	                         )
+	versions
+
+	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
+
+	tm = time.time()
+	version_shots = versions.fetch_shots()
+	print '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3))
+
+	tm = time.time()
+	version_movies = versions.fetch_movies()
+	print '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3))
+
+	# In order to use the rv functionality, we need to set the latest_version
+	# field on each shot, since that's the way it works with QshotWindow. Note
+	# that here may be multiple entries for some shots - each with their own
+	# version_latest, since there may be several versions for the same shot to
+	# convert
+
+	shots = []
+	for version in versions:
+		shot = version['shot'].copy()
+		version = version.copy()
+		shot['version_latest'] = version
+		shots.append(shot)
+
+	shots = _entitylist.ShotList()._inject_data(shots)
+	tasks = shots.fetch_tasks()
+	return shots
+
+def export_quicktime(entity_type,
+                     entities,
                      create_new = True,
                      update_existing = True,
                      update_same = False,
-                     batch=False,
+                     batch = False,
+                     qube = True,
                      error_callback = None,
                      playback_settings = _OPTIONS, ):
 	kwargs = locals().copy()
 	kwargs.pop('entities')
-	del(entity_type, create_new, update_existing, update_same, batch,
+	del(entity_type, create_new, update_existing, update_same, batch, qube,
 	    error_callback, playback_settings)
 	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
 
@@ -56,22 +103,35 @@ def export_quicktime(entity_type, entities,
 	did_what = []
 	projectname = entities[0].projectname
 	project_id = entities[0].project_id
-	if NEW and kwargs['create_new']:
-		do_submit('create', projectname, project_id, NEW, kwargs['batch'])
-		for x in NEW:
-			did_what.append('NEW '+x['movie'])
 
-	if UPDATE and kwargs['update_existing']:
-		do_submit('update', projectname, project_id, UPDATE, kwargs['batch'])
-		for x in UPDATE:
-			did_what.append('UPDATE '+x['movie'])
+	if not kwargs['qube']:
+		movs = []
+		if NEW and kwargs['create_new']:
+			movs.extend(NEW)
+		if UPDATE and kwargs['update_existing']:
+			movs.extend(UPDATE)
+		if SAME and kwargs['update_same']:
+			movs.extend(UPDATE)
+		do_submit('batch', projectname, project_id, movs, True, True)
+	else:
+		if NEW and kwargs['create_new']:
+			do_submit('create', projectname, project_id, NEW,
+				      kwargs['batch'], kwargs['qube'])
+			for x in NEW:
+				did_what.append('NEW '+x['movie'])
 
-	if SAME and kwargs['update_same']:
-		do_submit('overwrite', projectname, project_id, SAME, kwargs['batch'])
-		for x in SAME:
-			did_what.append('OVERWRITE '+x['movie'])
-	print 'die'
-	return
+		if UPDATE and kwargs['update_existing']:
+			do_submit('update', projectname, project_id, UPDATE,
+				      kwargs['batch'], kwargs['qube'])
+			for x in UPDATE:
+				did_what.append('UPDATE '+x['movie'])
+
+		if SAME and kwargs['update_same']:
+			do_submit('overwrite', projectname, project_id, SAME,
+				      kwargs['batch'], kwargs['qube'])
+			for x in SAME:
+				did_what.append('OVERWRITE '+x['movie'])
+
 	m.Activity.commit()
 	print '\n'.join(did_what)
 
@@ -113,7 +173,10 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 	# dear lord
 	if version['projectname'] == 'solan2' and version['step'] == 'comp':
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
-		outpath = outpath.replace('sequences','rvio_test')
+
+	# TEST TEST TEST
+	outpath = outpath.replace('sequences','rvio_test')
+
 	cmd = session.get_command(outpath, max_width=1280, max_height=720)
 
 	entry = {'version_code': version['code'],
@@ -139,15 +202,15 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 
 
 
-def do_submit(what, projectname, project_id, entries, batch):
+def do_submit(what, projectname, project_id, entries, batch, qube):
 	TEXT = []
 	PATHS = []
 	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
-	if batch:
+	if batch or not qube:
 		BATCH_COMMANDS = []
 	for entry in entries:
-		if not batch:
+		if not batch and qube:
 			# DO THE SUBMIT TO QUBE!
 			job = submit.submit_rvio_to_qube(projectname, entry['command'])
 
@@ -174,8 +237,8 @@ def do_submit(what, projectname, project_id, entries, batch):
 	text += '\n\n' + '\n\n'.join(TEXT)
 	print text
 
-	if batch:
-		submit.submit_batch_command(BATCH_COMMANDS)
+	if batch or not qube:
+		submit.submit_batch_command(BATCH_COMMANDS, qube)
 		return
 	activity = m.Activity(code = 'quicktime_%s-%s-%s' % (what, projectname,now),
                           name = ('%s %i Quicktimes (%s)' \
@@ -186,55 +249,17 @@ def do_submit(what, projectname, project_id, entries, batch):
                           data = entries)
 	activity.add_to_session()
 
-def update_movies(projectname, step):
-	#api_movie._sync_movies_versions(projectname, step)
+if __name__=='__main__':
+	PROJECT = 'knutsen'
+	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
+	#if PROJECT=='solan2':
+	#	api_movie._sync_movies_versions('solan2', 'shoot')
+	#api_movie._sync_movies_versions(PROJECT, STEP)
 
-	from qshot.api.entitylist import VersionList
-	tm = time.time()
-	versions = api_find.find('Version',
-	                         #['code','like','q063.0*'],
-	                         projectname=projectname,
-	                         #step = ['layout','anim','block','render'],
-	                         step = step,
-	                         master = True,
-	                         #movie_path=''
-	                         )
-	versions
-
-	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
-
-	tm = time.time()
-	version_shots = versions.fetch_shots()
-	print '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3))
-
-	tm = time.time()
-	version_movies = versions.fetch_movies()
-	print '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3))
-
-	# In order to use the rv functionality, we need to set the latest_version
-	# field on each shot, since that's the way it works with QshotWindow. Note
-	# that here may be multiple entries for some shots - each with their own
-	# version_latest, since there may be several versions for the same shot to
-	# convert
-
-	shots = []
-	for version in versions:
-		shot = version['shot'].copy()
-		version = version.copy()
-		shot['version_latest'] = version
-		shots.append(shot)
-
-	shots = _entitylist.ShotList()._inject_data(shots)
-	tasks = shots.fetch_tasks()
+	shots = get_shots(PROJECT, STEP)
 
 	export_quicktime('Shot', shots,
 	                 create_new = True,
+	                 update_existing = True,
 	                 update_same = True,
-	                 batch = True)
-
-if __name__=='__main__':
-	PROJECT = 'solan2'
-	STEP = 'comp' # single step, or ['layout','anim','block','render']
-	#if PROJECT=='solan2':
-	#	api_movie._sync_movies_versions('solan2', 'shoot')
-	update_movies(PROJECT, STEP)
+	                 qube = False)
