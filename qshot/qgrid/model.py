@@ -1124,48 +1124,82 @@ class TreeModel(TreeModelCore):
 	def getItems(self, colNum=1):
 		return [x.internalPointer() for x in self.getIndexes(colNum)]
 
+
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	import qshot.configg.gui
 	qshot.configg.gui.SCHEME = 'light'
 	from qshot.qgrid.controller import Controller
-	DATA = [{'a': 'Char', 'b': 'Larry',    'c': 'Final'},
-	        {'a': 'Char', 'b': 'Bunny',    'c': 'In Progress'},
-	        {'a': 'Char', 'b': 'Benny',    'c': 'Not Started'},
-	        {'a': 'Char', 'b': 'Bobby',    'c': 'In Progress'},
-	        {'a': 'Char', 'b': 'Billy',    'c': 'Final'},
-	        {'a': 'Prop', 'b': 'House',    'c': 'Final'},
-	        {'a': 'Prop', 'b': 'AnalPlug', 'c': 'Not Started'},
-	        {'a': 'Prop', 'b': 'Thing',    'c': 'Not Started'},
-	        {'a': 'Prop', 'b': 'Stuff',    'c': 'In Progress'},
-	        {'a': 'Set',  'b': 'House',    'c': 'In Progress'},
-	        {'a': 'Set',  'b': 'Car',      'c': 'In Progress'},
-	        {'a': 'Set',  'b': 'Boat',     'c': 'Final'}]
+	t,e,c,s = 'type', 'entity_type', 'code', 'status'
+	DATA = [
+	    {t: 'Set',  e:'Ass', c: 'Boat',     s: 'Final'},
+	    {t: 'Char', e:'Ass', c: 'Bunny',    s: 'Approved'},
+	    {t: 'Char', e:'Ass', c: 'Benny',    s: 'Approved'},
+	    {t: 'Char', e:'Ass', c: 'Bobby',    s: 'Approved'},
+	    {t: 'Char', e:'Ass', c: 'Larry',    s: 'Final'},
+	    {t: 'Char', e:'Ass', c: 'Billy',    s: 'Final'},
+	    {t: 'Prop', e:'Ass', c: 'House',    s: 'Final'},
+	    {t: 'Prop', e:'Ass', c: 'Thing',    s: 'Final'},
+	    {t: 'Prop', e:'Ass', c: 'Stuff',    s: 'Approved'},
+	    {t: 'Set',  e:'Ass', c: 'House',    s: 'Approved'},
+	    {t: 'Set',  e:'Ass', c: 'Car',      s: 'Approved'},
+	]
+
+	DATAXx = [{t: 'Char', e:'Ass', c: 'Larry0',  s: 'Final'},
+	          {t: 'Char', e:'Ass', c: 'Larry1',    s: 'Final'},
+	          {t: 'Char', e:'Ass', c: 'Larry2',    s: 'Final'},
+	          {t: 'Char', e:'Ass', c: 'Larry3',    s: 'Final'},
+	          {t: 'Char', e:'Ass', c: 'Benny0',    s: 'Approved'},
+	          {t: 'Char', e:'Ass', c: 'Benny1',    s: 'Approved'},
+	          {t: 'Char', e:'Ass', c: 'Bobby2',    s: 'Approved'},
+	          {t: 'Prop', e:'Ass', c: 'House',     s: 'Final'},
+	          {t: 'Prop', e:'Ass', c: 'Thing',     s: 'Final'},
+	          {t: 'Prop', e:'Ass', c: 'Stuff',     s: 'Approved'},
+	          {t: 'Set',  e:'Ass', c: 'Car0',      s: 'Approved'},
+	          {t: 'Set',  e:'Ass', c: 'Car1',      s: 'Approved'},
+	          {t: 'Set',  e:'Ass', c: 'Car2',      s: 'Approved'},
+	          {t: 'Set',  e:'Ass', c: 'Car3',      s: 'Approved'},
+	          {t: 'Set',  e:'Ass', c: 'Car4',      s: 'Approved'},
+	          {t: 'Set',  e:'Ass', c: 'Boat0',     s: 'Final'},
+	          {t: 'Set',  e:'Ass', c: 'Boat1',     s: 'Final'},
+	          {t: 'Set',  e:'Ass', c: 'Boat2',     s: 'Final'},
+	          {t: 'Set',  e:'Ass', c: 'Boat3',     s: 'Final'},
+	          {t: 'Set',  e:'Ass', c: 'Boat4',     s: 'Final'},
+	          {t: 'Set',  e:'Ass', c: 'Boat5',     s: 'Final'}
+	          ]
+	DAsTA = [{t: 'a', e:'Ass', c: 'a0',    s: 'X'},
+	         {t: 'a', e:'Ass', c: 'b1',    s: 'Y'},
+	         {t: 'a', e:'Ass', c: 'b2',    s: 'Y'},
+	         {t: 'a', e:'Ass', c: 'c1',    s: 'Z'},
+	         {t: 'a', e:'Ass', c: 'c2',    s: 'Z'},
+	         {t: 'a', e:'Ass', c: 'c3',    s: 'Z'}]
 	for i, row in enumerate(DATA):
-		row['SORT_FIELD'] = i
+		#row['SORT_FIELD'] = i
 		row['id'] = i
 
 	grid = Controller(None,
-		              lazy = False,
-		              name = 'asdfasf',
+	                  lazy = False,
+	                  name = 'asdfasf',
 	                  #grouping_NEW_CONFIG = 'a',
-		              app_id_REFACTOR_2015 = ['asdsddasd', 'daas'],
-		              columnConfig = [{'code': 'a', 'nicename':'Type'},
-	                                  {'code': 'b', 'nicename':'Name'},
-	                                  {'code': 'c', 'nicename':'Status'}],
-		              data = DATA)
-
+	                  app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
+	                  columnConfig = [{'code': 'id', 'private':True},
+	                                  {'code': 'type', 'nicename':'Type'},
+	                                  {'code': 'code', 'nicename':'Name'},
+	                                  {'code': 'status', 'nicename':'Status'}],
+	                  data = DATA)
 	import qshot.qgrid._ModelTest as m
 	# ModelTest doesnt work w grouping
-##	m.ModelTest(grid.model())
+	#m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)
-	grid.gridView.resize(250,380)
+	grid.gridView.resize(400,600)
 	grid.gridView.show()
 	import qshot.qt.darkscheme
 	qshot.qt.darkscheme.applyScheme(grid.gridView)
 
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 	app.exec_()
+
 
 
 ##if __name__=='__main__':
