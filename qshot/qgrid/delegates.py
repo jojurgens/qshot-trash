@@ -1483,7 +1483,7 @@ class FuckDolly(QtGui.QComboBox):
 
 	def showEvent(self, event):
 		super(FuckDolly, self).showEvent(event)
-		self.setFocus(True)
+		self.setFocus()
 		self.lineEdit().selectAll()
 
 ##	def closeEvent(self, event):

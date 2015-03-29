@@ -1240,7 +1240,7 @@ class TreeViewHeader(QtGui.QHeaderView):
 	def mousePressEvent(self, event):
 		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
 		if modifiers != Qt.ControlModifier \
-		   and modifiers != Qt.ControlModifier + Qt.AltModifier:
+		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
 			super(TreeViewHeader, self).mousePressEvent(event)
 		indexAt = self.logicalIndexAt(event.pos())
 		self.signal_clickedSection.emit(indexAt,
@@ -1531,7 +1531,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			else:
 				self.gridConfig['delegates']['verticalHighlight'] = code
 			self.model().layoutChanged.emit()
-		elif int(QtGui.QApplication.keyboardModifiers()) == QtCore.Qt.ControlModifier + Qt.AltModifier:
+		elif int(QtGui.QApplication.keyboardModifiers()) == int(Qt.ControlModifier) + int(Qt.AltModifier):
 			self.hideColumn(code)
 
 	def __select(): pass

@@ -75,6 +75,13 @@ class ToolBar(QtGui.QToolBar):
 	def add_items(self):
 		pass
 
+	def topLevelWidget(self):
+		widget = self
+		for i in range(100):
+			widget = self.parent()
+			if isinstance(widget, QtGui.QMainWindow):
+				return widget
+
 
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
