@@ -126,13 +126,12 @@ class TaskHistory(QtGui.QWidget):
 SELECT created_at, user, description, entity_name, attribute_name
 FROM eventlog
 WHERE entity_type = 'Task'
-  AND description NOT LIKE '%(RETIRED)%'
   AND attribute_name IN ('due_date',
                          'start_date',
                          'duration',
                          'status',
                          'users')
-  AND created_at > '2014-08-11'
+  AND created_at >= '{date} 00:00:00'
   AND projectname = 'knutsen'
 ORDER BY id DESC""").format(**kwargs)
 
