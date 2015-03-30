@@ -85,7 +85,7 @@ class TaskHistory(QtGui.QWidget):
 				             'event_type': 71,
 				             'id': 50,
 				             'new_value': 100,
-				             'old_value': 70,
+				             'old_value': 100,
 				             'projectname': 56,
 				             'user': 67}
 
@@ -100,8 +100,8 @@ class TaskHistory(QtGui.QWidget):
 				#('entity_type', 'str', True),
 				('entity_name', 'str', False),
 				('attribute_name', 'str', False),
-				#('old_value', 'str', is_task),
-				#('new_value', 'str', is_task),
+				('old_value', 'str', is_task),
+				('new_value', 'str', is_task),
 				#('projectname', 'str', True),
 				('description', 'str', False)
 				]:
