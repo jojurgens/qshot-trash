@@ -268,11 +268,10 @@ class EditDelegate_mixin(object):
 		if not value and not self.editable:
 			value = index.model().data(index, QtCore.Qt.DisplayRole)
 		if self.eeditor._editing:
-			print 'IS EDITING'
+##			print 'IS EDITING'
 			return
 
-		if value is None:
-			print 'WARNING 3821: Value shouldnt be None'
+		if value is None: # original db field is NULL
 			value = ''
 
 		editor.setValue(value)
@@ -283,6 +282,9 @@ class EditDelegate_mixin(object):
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
+		if qsconfig.PRINT_SETTING_DATA:
+			print '\n$edit: setModelData'
+
 		if not self.editable:
 			return
 		value = self.eeditor.getValue()
@@ -294,6 +296,7 @@ class EditDelegate_mixin(object):
 		model.setData(index, value, QtCore.Qt.EditRole)
 		if hasattr(self.eeditor, 'afterSetModelData'):
 			self.eeditor.afterSetModelData(index, value)
+
 ##		self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 
