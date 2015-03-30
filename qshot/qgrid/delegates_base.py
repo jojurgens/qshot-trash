@@ -505,9 +505,21 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-		if columnCode.startswith('sched_')\
+		if 'yet_another_color_config' in data._columnConfig:
+			color = data._columnConfig['yet_another_color_config']
+			if columnCode not in self._CACHED_COLORS:
+				self._CACHED_COLORS.update({
+				    columnCode: True,
+					'rowLight':        color,
+					'rowDark':         color.hsvChange(0, 0, -5),
+##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+					'rowHover':        color.hsvChange(0, 15, -10)
+				})
+		elif columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
-		   or columnCode == 'comp_week':
+		   or columnCode == 'comp_week'\
+		   or data._columnConfig.columnGroup == 'Qshot Cut Data':
 			_solan = Color2((69, 67, 100))
 			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
@@ -519,7 +531,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
 
-		elif data._columnConfig.columnGroup == 'Editorial':
+		elif data._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			if 'Shot>editorial' not in self._CACHED_COLORS:
 				color = Color2((72,63,77))
 				self._CACHED_COLORS.update({

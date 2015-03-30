@@ -256,16 +256,25 @@ def TAKE_CODE_setDATA(self):
 
 def CODE_setDATA(self):
 	data = self._rowSourceData
-	#shotname = data['shot']['code']
+	CUT = self.sourceData[0]['entity_type'] == 'Cut'
+	if CUT:
+		if 'Black Video' in data['code']:
+			self.value_display = '<font color=orange>Black Video</font>'
+			return self.value_display
+		shotname = data['shotname']
+		version  = data['version']
+	else:
+		#shotname = data['shot']['code']
+		# temp hack while we're lazy loading shots
+		if 'shot' not in data:
+			shotname = data['code'].split('_'+step)[0]
+		else:
+			shotname = data['shot']['code']
+		version  = '' # no no
 	layer    = data['layer']
 	step    = data['step']
-	version  = data['name']
+
 	text = self.value
-	# temp hack while we're lazy loading shots
-	if 'shot' not in data:
-		shotname = data['code'].split('_'+step)[0]
-	else:
-		shotname = data['shot']['code']
 	#text = '<font color=grey>'+self.value+'</font>'
 	if shotname not in text:
 		if (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.'):
@@ -320,8 +329,8 @@ def CODE_setDATA(self):
 			text = text.replace(k, '<font color=#3c6>%s</font>'%k)
 	for k in ('test','Test','TEST'):
 		text = text.replace(k, '<font color=red>%s</font>'%k)
-
-
+	if CUT:
+		text = text.replace('.mov', '<font color=grey>.mov</font>')
 
 	for spelling in ('volumetrics','volumetric','VolumeLight','volumeLight','Volume','volumes','Vol',):
 		if spelling in text:
@@ -335,9 +344,9 @@ def CODE_setDATA(self):
 			if layershort in text:
 				text = text.replace(layershort, '<font color=#fc6>%s</font>'%layershort)
 
-	#if version and version in text:
-	#	text = text.replace(version, '<font color=#cf6>%s</font>'%version)
-	if text[-5:-2] == '-v0':
+	if version and version in text:
+		text = text.replace(version, '<font color=#cf6>%s</font>'%version)
+	elif text[-5:-2] == '-v0':
 		text = text[:-5] + '-<font color=#cf6>' + text[-4:] + '</font>'
 	elif text[-5:-2] == '_v0':
 		text = text[:-5] + '_<font color=#cf6>' + text[-4:] + '</font>'

@@ -1763,8 +1763,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
-		self.pageLink_Cut.hide()
-		self.pageLinkSep_Cut.hide()
+		if 'qshot-dev' not in __file__:
+			self.pageLink_Cut.hide()
+			self.pageLinkSep_Cut.hide()
 		self.pushButton.hide()
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
