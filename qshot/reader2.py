@@ -59,6 +59,12 @@ if 1:
 		else:
 			projectname = project['code']
 
+		if entity_type == 'Cut':
+			import qshot.apps.conform.load_edl as load_edl
+			reload(load_edl)
+			return load_edl.load(project, filters)
+
+
 		# SHOT
 		if entity_type=='Shot':
 			result = find_shots(project = projectname,
@@ -362,6 +368,14 @@ def add_master_version_to_shot(entities, step='date', inject=False, inject_thumb
 			if inject_thumbnail:
 				if s['version_latest'] and 'thumbnail' in versions[s['id']]:
 					s['thumbnail'] = versions[s['id']]['thumbnail']
+				elif s['version_latest'] and versions[s['id']].get('_thumbnail'):
+					from qshot import Path
+					import datetime
+					try:
+						versions[s['id']]['thumbnail'] = eval(versions[s['id']]['_thumbnail'])
+						s['thumbnail'] = versions[s['id']]['thumbnail']
+					except:
+						s['thumbnail'] = {}
 				else:
 					s['thumbnail'] = {}
 
