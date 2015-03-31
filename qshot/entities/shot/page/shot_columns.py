@@ -370,7 +370,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			self._columns_config.insert(start_at+i, col)
 
 
-	def insert_task_columns(self, insert_after):
+	def insert_task_columns(self, insert_after): # move to super
 		steps = config_tasks.get_steps('Shot', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]

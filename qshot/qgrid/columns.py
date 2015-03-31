@@ -7,7 +7,7 @@ class ColumnConfig(object):
 	"""
 	Helper class to build a list of columns to display in the grid.
 	"""
-	def do_that_thing(self):
+	def do_that_thing(self, auditing=True):
 		self.columns = []
 		defaultWidths = self.args['defaultColumnWidths']
 		widthOverrides = self.args['gridConfig'].get('columnWidth_overrideShitbang', {})
@@ -51,9 +51,8 @@ class ColumnConfig(object):
 ##				else:
 ##					entry.width = defaultWidths.get(entry.code, 50)
 
-		if 'created_by_str' not in [c['code'] for c in self.columns]:
+		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)
-
 
 		for col in self.columns:
 			if col['code'] in alwaysHideColumns:

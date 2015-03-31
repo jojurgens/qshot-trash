@@ -177,11 +177,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.GRID.reload('set_step')
 
 
-	def get_info(self):
+	def get_info(self, length_key=''):
 		tm = time.time()
 		what = self.page_type.lower() + 's'
-		# cheap Shot/Take page hack
-		length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
+		if not length_key:
+			# cheap Shot/Take page hack
+			length_key = ['cut_duration', 'length_real'][self.page_type=='Take']
 
 		if not self.ENTITY_LIST2:
 			return ''

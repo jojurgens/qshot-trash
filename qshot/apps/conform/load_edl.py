@@ -1,0 +1,131 @@
+import time
+import qshot.lib.edl.EDL as edl
+import qconfig.naming as naming
+from qshot.sql.helpers import execute
+
+_DEFAULT_PROJECTS = {
+    'knutsen': {
+        'code': 'knutsen',
+        'id': 408,
+        'name': 'Knutsen & Ludvigsen',
+        'project_type': 'Feature Film',
+        'technique': '3d',
+        'hello238': '*^&^%(&%(&%*^%',
+        'status': 'Active'},
+    'solan2': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'hello238': '*^&^%(&%(&%*^%',
+        'status': 'Active'},
+    'big_buck_bunny': {
+        'code': 'big_buck_bunny',
+        'id': 98,
+        'name': 'Big Buck Bunny',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'hello238': '*^&^%(&%(&%*^%',
+        'status': 'Test'}
+}
+
+def load(projectname, filters=None):
+	tm = time.time()
+	cutlist = edl.EditList(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\conform\comp_Knutsen_q1q12_2015-03-26.edl")
+	data = []
+
+	shotnames = []
+	for cut in cutlist: # cut = cutlist[0]
+		if naming.is_shotname(cut.clip_name[:13]):
+			cut.SHOTNAME = cut.clip_name[:13]
+			cut.SEQNAME = cut.clip_name[:6]
+			shotnames.append(cut.SHOTNAME)
+		else:
+			cut.SHOTNAME = 'None'
+			cut.SEQNAME = 'None'
+
+	shotnames_str = "'" + "', '".join(shotnames) + "'"
+	shots = execute("SELECT id,code,title,cut_in,cut_out,cut_duration FROM Shot WHERE code in (%s) and projectname='knutsen'" % shotnames_str)
+	#shot_ids = [x['id'] for x in shot_ids]
+
+	import qshot.reader2 as read
+	read.add_master_version_to_shot(shots, inject=True, inject_thumbnail=False)
+	tasks = read._fetch_linked_tasks('Shot', shots, inject=True,
+	                                 steps = ['light','render','comp'],
+	                                 columns = ('id, code, projectname, step, status, '
+	                                            'usernames, shot_id'))
+	for x, tasks in tasks.items():
+		for t in tasks:
+			for k in ('_metadata start_date due_date duration_str duration '
+				      'bid_days _note_count worked remaining').split(' '):
+				t[k] = None
+
+	shots = dict((x['code'], x) for x in shots)
+
+	for cut in cutlist: # cut = cutlist[0]
+		clipname = cut.clip_name
+		shot = shots.get(cut.SHOTNAME, {})
+		version = shot.get('version_latest')
+		data.append({
+			'id': cut.number,
+			'thumbnail': shot.get('thumbnail'),
+			'_thumbnail': shot.get('version_latest',{}).get('_thumbnail'),
+			#'clip_name': '%04d - %s' % (cut.number, cut.clip_name),
+			'code': '%04d - %s' % (cut.number, clipname),
+			'entity_type': 'Cut',
+
+			'seqname': cut.SEQNAME,
+			'shotname': cut.SHOTNAME,
+		    'project': _DEFAULT_PROJECTS['knutsen'],
+		    'projectname': 'knutsen',
+			'layer': 'None',
+		    'tasks': [],
+			#'step': 'None',
+			#'version': 'None',
+
+			'edit_in':  int(cut.edit_in),
+			'edit_out': int(cut.edit_out),
+			'edit_in_tc':  str(cut.edit_in),
+			'edit_out_tc': str(cut.edit_out),
+			'edit_source_in':  int(cut.source_in),
+			'edit_source_out': int(cut.source_out),
+			'edit_source_in_tc':  str(cut.source_in),
+			'edit_source_out_tc': str(cut.source_out),
+			'length_edit': cut.edit_length})
+
+		if clipname.startswith('q'):
+			data[-1].update({
+				'step': clipname.split('_')[2],
+				'version': clipname.split('_')[-1].split('.')[0]})
+
+		if shot:
+			data[-1].update({
+			    'tasks': shot['tasks'],
+			    'qshot_in': shot['cut_in'],
+			    'qshot_out': shot['cut_out'],
+			    'qshot_length': shot['cut_duration'],
+			    'shot_title': shot['title']})
+
+
+		if version:
+			data[-1].update({
+			    'footage': version['path_base'],
+			    'movie': version['movie_path'],
+			    'version_in': version['source_in'],
+			    'version_out': version['source_out'],
+			    'length_version': version['length'],
+			    'errors': version['_errors'],
+			    'rendered': version['newest'],
+			    'version_latest': version,
+			})
+
+		for k in ('step version version_latest '
+		          'qshot_in qshot_out qshot_out qshot_length shot_title'
+		          'version_in version_out length_version errors rendered').split(' '):
+			if k not in data[-1]:
+				data[-1][k] = None
+
+	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
+	return data
+

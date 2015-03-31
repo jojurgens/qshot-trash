@@ -90,7 +90,7 @@ _DEFAULT_PROJECTS = {
         'name': 'Knutsen & Ludvigsen',
         'project_type': 'Feature Film',
         'technique': '3d',
-        'hello238': '*^&^%(&%(&%*^%',
+        'hello238': '2534weq222',
         'status': 'Active'},
     'solan2': {
         'code': 'solan2',
@@ -98,7 +98,7 @@ _DEFAULT_PROJECTS = {
         'name': 'Solan og Ludvig 2',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
-        'hello238': '*^&^%(&%(&%*^%',
+        'hello238': '2534weq222',
         'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
@@ -106,7 +106,7 @@ _DEFAULT_PROJECTS = {
         'name': 'Big Buck Bunny',
         'technique': '3d',
         'project_type': 'Commercial',
-        'hello238': '*^&^%(&%(&%*^%',
+        'hello238': '2534weq222',
         'status': 'Test'}
 }
 
@@ -115,7 +115,7 @@ extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 NOTE_COUNT_THREAD = True
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = True
+SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_DB_WARNING = extra_header_shit
@@ -1763,8 +1763,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
-		self.pageLink_Cut.hide()
-		self.pageLinkSep_Cut.hide()
+		if 'qshot-dev' not in __file__:
+			self.pageLink_Cut.hide()
+			self.pageLinkSep_Cut.hide()
 		self.pushButton.hide()
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
