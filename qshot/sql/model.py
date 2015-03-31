@@ -594,6 +594,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue_english   = sq.Column(sq.Unicode(512), nullable=True)
 
 	splitscreen        = sq.Column(sq.String(64), default='')
+	lut                = sq.Column(sq.String(16), default='')
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
