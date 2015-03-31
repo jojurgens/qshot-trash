@@ -693,6 +693,16 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		_local_paths_hack('audio', data)
 		return data
 
+	def add_tag(self, value):
+		if not value:
+			return
+		if not self.tagstr:
+			self.tagstr = value
+		else:
+			tags = map(unicode.lower, self.tagstr.split('#'))
+			if value.lower() not in tags:
+				self.tagstr += '#'+value
+
 
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')

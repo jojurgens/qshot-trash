@@ -154,10 +154,11 @@ def solan_search_for_comp_versions(menu):
 
 	def submit_pushcrop(menu):
 		import qshot.apps.sm_nuke.submit_qube as submit_qube
+		reload(submit_qube)
 		shots = [x.sourcedata for x in menu.selected]
 		def callback(level, title, message):
 			menu.signal_show_message.emit(level, title, message)
-		submit_qube.submit(shots, callback)
+		messages, jobs = submit_qube.submit(shots)
 
 	import qshot.entities.task.page.task_menu as task_menu
 	task_menu.sm_comp_actions('Shot', menu, menu.first.sourcedata)
