@@ -151,7 +151,7 @@ class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 		self._editing = True
 
 	def afterSetModelData(self, index, value):
-		item = index.internalPointer()
+		item = index.internalPointer() # huh?
 
 
 

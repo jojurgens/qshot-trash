@@ -218,6 +218,9 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
+		columnName = self.first.columnConfig.niceName
+		self.makeAction('Show History (%s)' % columnName,
+		                self.SHOW_HISTORY_FUCK_YEAH_column)
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
@@ -291,6 +294,15 @@ class ViewContextMenu(QtGui.QMenu):
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'])
+
+	def SHOW_HISTORY_FUCK_YEAH_column(self):
+		self.__debug('')
+		import qshot.gui.misc as misc
+		misc.SHOW_HISTORY_FUCK_YEAH(
+		    self.parent().topLevelWidget(),
+		    self.first.sourcedata['entity_type'],
+		    self.first.sourcedata['id'],
+		    column =  self.first.columnConfig.code)
 
 
 	def setup_rv_actions(self):

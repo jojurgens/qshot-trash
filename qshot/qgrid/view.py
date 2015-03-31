@@ -974,8 +974,7 @@ class ViewBase(DragDropMixin):
 
 	TIMER_GET_SELECTED_count = 0
 
-	def getRows(self, indexes=True):
-		print 'getRows has been deprecated'
+	def getRows(self, indexes=True): # DEPRECATED!
 		if indexes:
 			return self.getIndexes()
 		return self.getRowData()

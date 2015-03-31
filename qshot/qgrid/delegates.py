@@ -350,11 +350,15 @@ class SpinBoxDelegate(BaseDelegate):
 	def setEditorData(self, spinBox, index):
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if value in (None, ''):
-			value = -1
+			value = -99
 ##		if isinstance(value, basestring):
 		spinBox.setValue(value)
+##		if value == -666:
+##			spinBox.lineEdit().setText('kik')
 
 	def setModelData(self, spinBox, model, index):
+		if CONFIG.PRINT_SETTING_DATA:
+			print '\n$edit: setModelData (int)'
 		spinBox.interpretText()
 		value = spinBox.value()
 		model.setData(index, value, QtCore.Qt.EditRole)
@@ -382,6 +386,8 @@ class DateDelegate(BaseDelegate):
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
+		if CONFIG.PRINT_SETTING_DATA:
+			print '\n$edit: setModelData (date)'
 		value = editor.get_value()
 		model.setData(index, value, QtCore.Qt.EditRole)
 
@@ -1254,6 +1260,8 @@ class ProgressBarDelegate(BaseDelegate):
 
 
 	def setModelData(self, editor, model, index):
+		if CONFIG.PRINT_SETTING_DATA:
+			print '\n$edit: setModelData (progressBar)'
 		import qshot.qt.qthelpers as qth
 		value = qth.getValue(editor)
 		model.setData(index, int(value), QtCore.Qt.EditRole)
@@ -1348,6 +1356,8 @@ class CompleterDelegate(BaseDelegate):
 			# todo: post commit action?
 
 	def setModelData(self, value):
+		if CONFIG.PRINT_SETTING_DATA:
+			print '\n$edit: setModelData (completer)'
 		self.model.setData(self.index, value, QtCore.Qt.EditRole)
 
 
@@ -1445,7 +1455,8 @@ class ComboDelegate(BaseDelegate):
 			# todo: post commit action?
 
 	def setModelData(self, value):
-		print 'GO BITCH setModelData', value
+		if CONFIG.PRINT_SETTING_DATA:
+			print '\n$edit: setModelData (combo)'
 		self.parent().model().setData(self.index, value, QtCore.Qt.EditRole)
 
 

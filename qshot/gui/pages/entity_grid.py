@@ -621,6 +621,8 @@ class Grid(object):
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
 		import qshot.sql.save
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 1'
 
 		# validate_save entity_type  key
 		#               Asset        code
@@ -639,7 +641,11 @@ class Grid(object):
 			if reply==QtGui.QMessageBox.No:
 				self.reload()
 				return
+				
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 2'
 		print '\n',('-'*80),'Grid._on_data_edited()\n'
+		
 		if isinstance(rowdata, dict):
 			# Appearently, this is called with list when saving multiple rows, and
 			# just single row otherwise. Clean up later
@@ -651,6 +657,8 @@ class Grid(object):
 			# breakpoint!
 			return
 		self.RECEIVED.append(bugfixwhore)
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 3'
 
 		self.__signal('received model.DATA_CHANGED')
 		try:
@@ -660,11 +668,12 @@ class Grid(object):
 
 		if isinstance(column, basestring):
 			column # breakpoint
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 4'
 
 		# TAKE HACK
-		reload_parent_grid = False
 		if isinstance(rowdata, list):
-			print '#bug 38939: rowdata type 1: list'
+			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
 			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
 			if rowdata[0]['entity_type'] == 'Take'\
 			   and (column=='status'\
@@ -674,12 +683,11 @@ class Grid(object):
 				changed = []
 				for row in rowdata:
 					changed_status = take_commands.set_take_status(row, value, widget=self.view2())
-					if changed_status:
-						reload_parent_grid = True
-					elif changed_status is False:
+					if not changed_status:
 						return
-		else:
-			print '#bug 38939: rowdata type 2:', type(rowdata)
+
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 5'
 
 		if MULTI_SAVE:
 			self.__debug('call qshot.sql.save.set_multi_value')
@@ -695,6 +703,9 @@ class Grid(object):
 			                                           value)
 			changed_records = [changed_records]
 
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 6'
+
 		if CONFIG.INJECT:
 			self._after_data_changed(column['code'], value, changed_records)
 		else:
@@ -705,13 +716,8 @@ class Grid(object):
 		except:
 			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 
-		#228b status
-		if reload_parent_grid:
-			try:
-				self.DADDY.HACKSHIT_EntityTabWidget_Page.GRID.reload()
-			except:
-				print 'error d02307' # breakpoint
-		self
+		if CONFIG.PRINT_SETTING_DATA:
+			print '$edit: _on_data_edited 8'
 
 
 	def _after_data_changed(self, colname, value, changed_records):
