@@ -506,6 +506,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		columnCode = data._columnConfig['code']
 
 		if 'yet_another_color_config' in data._columnConfig:
+			# how many ways is this done now?
 			color = data._columnConfig['yet_another_color_config']
 			if columnCode not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({

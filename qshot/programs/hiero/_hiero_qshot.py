@@ -1,14 +1,14 @@
 import os, sys # sys.version
 import __main__
-sys.path.insert(0, r'D:\sync\S\python_modules\PyQt_4.8.3-Qt_4.7.1_Maya')
-sys.path.insert(1, r'D:\sync\S\python_modules')
-sys.path.insert(2, 'C:\qvisten_pipeline\qshot-dev')
-print 'Added that shit'
+sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+sys.path.append(r'S:\pipeline\external\python\site-packages-py26-64')
+sys.path.append(r'C:\qvisten_pipeline\programfiles\rv\qvisten')
+sys.path.insert(0, r'C:\qvisten_pipeline\programfiles\rv\qvisten\pyqt_py26_maya')
 print 'Added that shit'
 
 import MySQLdb
 
-if 1:
+if 0:
     import sip
     sip.setapi(u'QDate', 2)
     sip.setapi(u'QDateTime', 2)
@@ -28,39 +28,44 @@ print qshot.qt.__version__
 
 import qshot.gui.main
 QSHOT = qshot.gui.main.QshotWindow()
-QSHOT.show()
+#QSHOT.show()
 
-PAGE = QSHOT.current_page()
+QPAGE = QSHOT.current_page()
 
 import hiero.ui as hiero_ui
 wm = hiero_ui.windowManager()
 
-sideBar = PAGE.sidebar
+page = QPAGE.view().parent()
+page.setWindowTitle("Qshot CutList")
+page.setObjectName('qshot_cutlist')
+wm.addWindow(page)
+
+sideBar = QPAGE.sidebar
 sideBar.setWindowTitle("q Search")
 sideBar.setObjectName( 'qshot_search')
 wm.addWindow(sideBar)
 
-grid = PAGE.view().parent()
+grid = QPAGE.view().parent()
 grid.setWindowTitle("q Shots")
 grid.setObjectName('qshot_grid')
 wm.addWindow(grid)
 
-notes = PAGE.note_widget
+notes = QPAGE.note_widget
 notes.setWindowTitle('q Notes')
 notes.setObjectName('qshot_notes')
 wm.addWindow(notes)
 
-explore = PAGE.sub_tabs.tabs['Explore']
+explore = QPAGE.sub_tabs.tabs['Explore']
 explore.setWindowTitle('q File Browser')
 explore.setObjectName('qshot_explore')
 wm.addWindow(explore)
 
-versions = PAGE.sub_tabs.tabs['Version']
+versions = QPAGE.sub_tabs.tabs['Version']
 versions.setWindowTitle('q Versions')
 versions.setObjectName('qshot_shot_versions')
 wm.addWindow(versions)
 
-tasks = PAGE.sub_tabs.tabs['Task']
+tasks = QPAGE.sub_tabs.tabs['Task']
 tasks.setWindowTitle('q Tasks')
 tasks.setObjectName('qshot_shot_tasks')
 wm.addWindow(tasks)
@@ -97,7 +102,7 @@ import remotecontrol.interpreter
 ##
 ##
 ##
-##PAGE = QSHOT.current_page()
+##QPAGE = QSHOT.current_page()
 ##QSHOT.set_page(QSHOT.config_global.initial_project,'Task')
 ##
 ##
@@ -189,17 +194,17 @@ import remotecontrol.interpreter
 ##
 ##def qshot_gui():
 ##    QSHOT = qshot.gui.main.QshotWindow()
-##    PAGE = QSHOT.current_page()
+##    QPAGE = QSHOT.current_page()
 ##
-##    sideBar = PAGE.sidebar
+##    sideBar = QPAGE.sidebar
 ##    sideBar.setWindowTitle("Qshot Search")
 ##    sideBar.setObjectName( 'qshot_search')
 ##
-##    grid = PAGE.view().parent()
+##    grid = QPAGE.view().parent()
 ##    grid.setWindowTitle("Qshot Grid")
 ##    grid.setObjectName('qshot_grid')
 ##
-##    notes = PAGE.note_widget
+##    notes = QPAGE.note_widget
 ##    notes.setWindowTitle('Qshot Notes')
 ##    notes.setObjectName('qshot_notes')
 ##
