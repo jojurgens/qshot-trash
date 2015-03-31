@@ -48,13 +48,18 @@ def load(projectname, filters=None):
 	shotnames_str = "'" + "', '".join(shotnames) + "'"
 	shots = execute("SELECT id,code,title,cut_in,cut_out,cut_duration FROM Shot WHERE code in (%s) and projectname='knutsen'" % shotnames_str)
 	#shot_ids = [x['id'] for x in shot_ids]
+	for s in shots:
+		s['projectname'] = 'knutsen2'
+		s['project_id'] = _DEFAULT_PROJECTS['knutsen']['id']
+		s['project'] = _DEFAULT_PROJECTS['knutsen']
 
-	import qshot.reader2 as read
-	read.add_master_version_to_shot(shots, inject=True, inject_thumbnail=False)
-	tasks = read._fetch_linked_tasks('Shot', shots, inject=True,
-	                                 steps = ['light','render','comp'],
-	                                 columns = ('id, code, projectname, step, status, '
-	                                            'usernames, shot_id'))
+	import qshot.reader2 as read2
+	import qshot.reader_new as read3
+	read3.add_master_version_to_shot(shots, 'date', inject=True, inject_thumbnail=False)
+	tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
+	                                  steps = ['light','render','comp'],
+	                                  columns = ('id, code, projectname, step, status, '
+	                                             'usernames, shot_id'))
 	for x, tasks in tasks.items():
 		for t in tasks:
 			for k in ('_metadata start_date due_date duration_str duration '

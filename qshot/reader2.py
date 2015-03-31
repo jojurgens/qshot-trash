@@ -52,6 +52,12 @@ if 1:
 		else:
 			projectname = project['code']
 
+		# CUT
+		if entity_type == 'Cut':
+			import qshot.apps.conform.load_edl as load_edl
+			reload(load_edl)
+			return load_edl.load(project, filters)
+
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
@@ -181,7 +187,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	return seqs
 
 
-def _fetch_linked_tasks(entity_type, entity_list, inject=False):
+def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None, columns=None):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
 		return {}
@@ -203,13 +209,21 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 
 	link_id_column = '%s_id' % entity_type.lower()
 
-	query = ('SELECT id, code, step, status, usernames, {link_id_column}, remaining, '
-	         '_note_count, bid_days, projectname '
+	if not columns:
+		columns = ('id, code, step, status, usernames, %s, remaining, '
+		           '_note_count, bid_days, projectname ') % link_id_column
+	if steps:
+		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
+
+	query = ('SELECT {columns} '
 	         'FROM `Task` '
 	         'WHERE retired = 0 '
+	         '{steps} '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
-	                                            link_id_column = link_id_column,
-	                                            ids = ','.join(map(str, ids)))
+	             columns = columns,
+	             steps = steps,
+	             link_id_column = link_id_column,
+	             ids = ','.join(map(str, ids)))
 	tm = time.time()
 	tasks = api_find.execute_query(query,
 	                               called_from='reader._fetch_linked_tasks #348239')
@@ -218,8 +232,8 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 	tasks_by_id = {}
 	for t in tasks:
 		t['entity_type'] = 'Task'
-		t['hello'] = '348239'
-		if t['_note_count']:
+		t['hello'] = '393012'
+		if t.get('_note_count'):
 			t['note_count'] = eval(t['_note_count'])
 		else:
 			t['note_count'] = None
@@ -232,10 +246,10 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False):
 		tasks[e['id']] = tasks_by_id.get(e['id'], [])
 		for t in tasks[e['id']]:
 			t.update({
-				'projectname': e['projectname'],
-				'project_id': e['project_id'],
-				'project': e['project'],
-				'link_type': entity_type,
+			    'projectname': e['projectname'],
+			    'project_id': e['project_id'],
+			    'project': e['project'],
+			    'link_type': entity_type,
 			    entity_type.lower()+'name': e['code'],
 			    entity_type.lower(): e
 			})
