@@ -450,7 +450,7 @@ def add_master_version(entity_type, shots, step, inject=False):
 	return versions
 
 
-def _fetch_linked_tasks(entity_type, entity_list):
+def _fetch_linked_tasks(entity_type, entity_list, steps='', columns='', inject=False):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
 		return []
@@ -459,15 +459,23 @@ def _fetch_linked_tasks(entity_type, entity_list):
 		SESSION.flush()
 	ids = [s['id'] for s in entity_list]
 	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
+	if steps:
+		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
 
 	tm = time.time()
 	# /*updated_by_str, updated_at */
-	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
-	         'start_date, due_date, duration_str, duration, bid_days, _note_count, worked, remaining '
+	if not columns:
+		columns = ('id, code, projectname, step, status, usernames, %s, _metadata, '
+		           'start_date, due_date, duration_str, duration, bid_days, '
+		           '_note_count, worked, remaining') % link_id_column
+	query = ('SELECT {columns} '
 	         'FROM `Task` '
 	         'WHERE retired = 0 '
+	         '{steps} '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
+	                                            columns = columns,
 	                                            link_id_column = link_id_column,
+	                                            steps = steps,
 	                                            ids = ','.join(map(str, ids)))
 	tasks = sqh.execute(query)
 
@@ -475,7 +483,7 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	for t in tasks:
 		t['entity_type'] = 'Task'
 		t['hello'] = '393012'
-		if t['_note_count']:
+		if t.get('_note_count'):
 			t['note_count'] = eval(t['_note_count'])
 		else:
 			t['note_count'] = None
@@ -486,6 +494,8 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	tasks = {}
 	for e in entity_list:
 		tasks[e['id']] = tasks_by_id.get(e['id'], [])
+		if inject:
+			e['tasks'] = tasks[e['id']]
 
 	if FLUSH:
 		SESSION.close()
