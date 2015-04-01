@@ -1,7 +1,7 @@
 import os, socket
 import sys
-if sys.path[0] != r'C:\qvisten_pipeline\python\qube_api':
-    sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+if sys.path[0] != r'S:\pipeline\qscripts\qscripts_current\qscripts\apps':
+    sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts\apps')
 import qb
 import qshot
 from qshot.api._base import resolve
@@ -76,8 +76,8 @@ def submit_shot(s, denoise, take):
     env = {
             'NUKE_EXECUTE_ON_STARTUP': 'solan2_pushcrop',
             'NUKE_INPUT':       denoise.pathXX(True),
-            'NUKE_STARTFRAME':  denoise.source_in,
-            'NUKE_ENDFRAME':    denoise.source_out,
+            'NUKE_STARTFRAME':  str(denoise.source_in),
+            'NUKE_ENDFRAME':    str(denoise.source_out),
             'NUKE_OUTPUT_EXR':  output+'exr',
             'NUKE_OUTPUT_JPEG': output+'jpeg',
             'NUKE_LUT':         s.lut or '',
@@ -95,40 +95,85 @@ def submit_shot(s, denoise, take):
     for k in ('NUKE_INPUT','NUKE_STARTFRAME','NUKE_ENDFRAME','NUKE_LUT','NUKE_OUTPUT_EXR'):
         print '      '+k.ljust(20,'.')+str(env[k])
 
+
     framerange_str = '1-%i' % take['length_real']
+    nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+    nukefile = 'C:/QVISTEN/solan2/footage/templates/solan2_comp_template_v002.nk'
+    cmd = str((r'"%(nuke_exe)s" -t -x '
+	           '-- "%(nukefile)s"  '
+	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
+
     qube_args = {
-##        'agenda':    qb.genchunks(10, framerange_str),
+        'agenda':    qb.genchunks(10, framerange_str),
         'cpus':      6,#renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
-        'name':      'solan2: crop %s (nuke)' % s.code,
+        'name':      str('solan2: crop %s (nuke)' % s.code),
         'prototype': 'cmdrange',
         'env':       env,
-        'priority':  45,
-        'groups':    'sm',
+        'priority':  35,
+        #'groups':    'sm',
         'omitgroups':'hq',
-        'hosts':      'sm01,sm03,sm04',#,sm02,sm03,sm04,sm05,sm06',
+        'hosts':      'SM01,SM03,SM04',#,sm02,sm03,sm04,sm05,sm06',
         'reservations':'global.nuke=1,host.processors=1+',
         'prod_show':   'solan2',
-        'prod_custom': 'nuke_crop',
-        'kind':        'nuke_crop',
+        'prod_custom1': 'nuke_crop',
+        'hostorder':      '+host.cores.avail1',
+        #'kind':        'nuke_crop',
         'package' : {
-            'executable':     "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe",
+            'executable':     nuke_exe,
+            'cmdline':        cmd,
             'simpleCmdType':  'Nuke (cmdline)',
-            'script':         'C:/QVISTEN/solan2/footage/templates/solan2_comp_template_v002.nk',
+            'script':         nukefile,
             'rangeChunkSize': 10,
             'rangeExecution': 'chunks:10',
             'range':          framerange_str,
-            'regex_highlights': 'qSubmit*|qread*|qnuke*'
+            'regex_highlights': 'qSubmit*|qread*|qnuke*',
+
+            # wtffff
+            'frameCount': int(denoise.source_out)
         }
     }
 
     Path(output).parent.mkdir()
+
+    for k,v in qube_args.items():
+        if isinstance(v, unicode):
+            qube_args[k] = str(v)
+
+    #def string_list(
+
+    def string_dict(data):
+        """Recursively replaces all ocurrences of unicode with string in a dict"""
+        for k, v in data.items():
+            if isinstance(v, long):
+                print 'long value', k,v
+                v = int(v)
+                data[k] = v
+            if isinstance(v, unicode):
+                print 'unicode key', k
+                data[str(k)] = data.pop(k)
+                k = str(v)
+            if isinstance(v, unicode):
+                print 'unicode value', k, v
+                data[k] = str(v)
+##            elif isinstance(v, list):
+##                for i, vv in enumerate(v):
+##                    if isinstance(vv, unicode):
+##                        v[i] = str(vv)
+##                    if isinstance(vv, dict):
+##                        v[i] = string_dict(vv)
+            elif isinstance(v, dict):
+                data[k] = string_dict(v)
+        return data
+
+    qube_args = string_dict(qube_args)
+
     job = qb.submit(qube_args)[0]
 
     s.add_tag('nuke_crop')
-    metadata = s.data
-    metadata.setdefault('nuke_crop', [])
-    metadata['nuke_crop'].append(job['id'])
-    s.add_metadata(None, metadata)
+##    metadata = s.data
+##    metadata.setdefault('nuke_crop', [])
+##    metadata['nuke_crop'].append(job['id'])
+##    s.add_data(None, metadata)
     s.commit()
     return job
 

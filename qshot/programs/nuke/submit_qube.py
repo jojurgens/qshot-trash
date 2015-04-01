@@ -185,6 +185,7 @@ def submit_from_nuke(nukefile='',
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
+
 		#'hosts':     'stasjon70',
 		'package' : {
 		    'executable':     nuke_exe,
