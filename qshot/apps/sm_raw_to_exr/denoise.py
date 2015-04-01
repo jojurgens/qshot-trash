@@ -1,3 +1,9 @@
+"""
+Contains scripts for converting raw frames to exr, using Adobe DNG
+Converter and ImageMagick. This is deprecated, as doing the whole thing with
+Nuke is more practical, now that Nuke supports raw.
+"""
+
 import os, sys, time, imp, uuid
 sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
 import apps.qube as qb
