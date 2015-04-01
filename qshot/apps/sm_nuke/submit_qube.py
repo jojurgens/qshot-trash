@@ -1,7 +1,11 @@
 import os, socket
-##import apps.qube as qb
+import sys
+if sys.path[0] != r'C:\qvisten_pipeline\python\qube_api':
+    sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+import qb
 import qshot
 from qshot.api._base import resolve
+from qshot import Path
 
 """
 import callbacks
@@ -95,15 +99,16 @@ def submit_shot(s, denoise, take):
     qube_args = {
 ##        'agenda':    qb.genchunks(10, framerange_str),
         'cpus':      6,#renderconfig.get_setting('nuke', 'cpus'), # todo: config license count
-        'name':      'solan2: crop %s (nuke' % s.code,
+        'name':      'solan2: crop %s (nuke)' % s.code,
         'prototype': 'cmdrange',
         'env':       env,
-        'priority':  40,
-        #'groups':    'sm',
-        #'omitgroups':'hq',
-        'hosts':      'sm01,sm02,sm03,sm04,sm05,sm06',
+        'priority':  45,
+        'groups':    'sm',
+        'omitgroups':'hq',
+        'hosts':      'sm01,sm03,sm04',#,sm02,sm03,sm04,sm05,sm06',
         'reservations':'global.nuke=1,host.processors=1+',
         'prod_show':   'solan2',
+        'prod_custom': 'nuke_crop',
         'kind':        'nuke_crop',
         'package' : {
             'executable':     "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe",
@@ -112,24 +117,20 @@ def submit_shot(s, denoise, take):
             'rangeChunkSize': 10,
             'rangeExecution': 'chunks:10',
             'range':          framerange_str,
-            #'executeNodes':    writeNodes_str, # whats this?
-            #'frameCount': 	  (framerange[1]-framerange[0]+1),
-            #'regex_errors': renderconfig.get_regex_errors('nuke'),
-            #'regex_highlights': renderconfig.get_regex_highlights('nuke'),
-            #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
+            'regex_highlights': 'qSubmit*|qread*|qnuke*'
         }
     }
 
-    import qrender.config2 as renderconfig
-    qube_args['package'].update({
-        'regex_errors': renderconfig.get_regex_errors('nuke'),
-        'regex_highlights': renderconfig.get_regex_highlights('nuke'),
-        'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'})
-    return {'id':id(s)}
+    Path(output).parent.mkdir()
+    job = qb.submit(qube_args)[0]
 
-##    job = qb.submit(args)
-##    s.add_tag('nuke_crop')
-##    return job[0]
+    s.add_tag('nuke_crop')
+    metadata = s.data
+    metadata.setdefault('nuke_crop', [])
+    metadata['nuke_crop'].append(job['id'])
+    s.add_metadata(None, metadata)
+    s.commit()
+    return job
 
 ##        # assert that no comp version exists
 ##        range_str = '1-%i' % take['length_real']
