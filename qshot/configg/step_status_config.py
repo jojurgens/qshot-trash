@@ -301,6 +301,7 @@ STATUS_CODES_NAMES = [
     ('wish','Wishlist'),
     ('paused','Paused'),
 
+	('test','Test'),
 	('purge','Purge'),
 	('purged','Purged')
 ]
