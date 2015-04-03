@@ -100,9 +100,13 @@ class QuerySet(object):
 		if column_names:
 			for col in column_names:
 				columns.append(COLUMNS[col])
+
 		if text_search:
+			# Dirt cheap hack to execute SQL queries directly from find lineEdit
+			# in Qshot gui. Always includes project, but excludes other filters
 			import fnmatch
-			if fnmatch.fnmatch(text_search.replace('\n',' ').replace('  ',' ').strip(), 'select * id from * where *'):
+			text = text_search.lower().replace('\n',' ').replace('  ',' ').strip()
+			if fnmatch.fnmatch(text, 'select * from * where *'):
 				ids = sqh.execute(text_search)
 				ids = map(int, [x['id'] for x in ids])
 				if conditions:
@@ -111,8 +115,8 @@ class QuerySet(object):
 					conditions = {'operator': 'and',
 						          'conditions': [['id', 'is', ids]]}
 				text_search = ''
-##				fancyfilters, expressions, linked, text_search, text_search, project, all_seqs, sequences\
-##				    = None, None, None, None, None, None, None, None
+				conditions, fancyfilters, include_ids, expressions, linked, text_search, text_search, all_seqs, sequences\
+				    = None, None, None, None, None, None, None
 
 		if columns and not isinstance(columns, (list, tuple)):
 			raise TypeError("'columns' must be list")
