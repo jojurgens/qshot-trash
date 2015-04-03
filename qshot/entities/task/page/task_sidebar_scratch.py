@@ -261,24 +261,13 @@ class BuildBoxQuery(object):
 		            columns = columns,
 		            group_by = group_by,
 		            dates = self.filters.get('dates'),
-		            text_search = self.filters['text_search'],
-		            exclude_omitted = False)
+		            text_search = self.filters['text_search'])
+		# this included exclude_omitted = False
+		# why would we do that?
 
-		# Goddamn wrong query
-		"""
-		SELECT count(`Task`.projectname) AS count_1, `Task`.projectname
-		FROM `Task`
-		WHERE (`Task`.retired != 1 OR `Task`.retired IS NULL)
-			AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '', '-1', `Task`.status != ''
-!				AND `Task`.status IS NOT NULL)
-			AND `Task`.link_type IN ('Asset', 'Shot')
-			AND `Task`.step NOT IN ('breakdown', 'editorial', 'shoot', 'xsheet')
-			GROUP BY `Task`.projectname
-			ORDER BY `Task`.code
-		"""
 		query_result = api_find.fancyfind('Task', **args)
 
-		if self._debug_printing:# or self.what == 'users':
+		if self._debug_printing:
 			query_result.print_(separator=None)
 
 		if RAW_TASK_QUERY:

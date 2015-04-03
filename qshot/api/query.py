@@ -85,15 +85,14 @@ class QuerySet(object):
 	             text_search = None,
 	             project = None,
 	             all_seqs = False, # SHOT ONLY
-	             exclude_omitted = True,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 	             sequences = None,
-	             comments = '', # kwargs!
-
 
 	             **kwargs
                 ):
 		#__debug('1: %s, %s' % (projectname, seqname
+		if 'exclude_omitted' in kwargs or 'comments' in kwargs:
+			raise qshot.ArgumentError('Deprecated argument')
 		if not kwargs.get('called_from'):
 			kwargs # 2.x unimportant
 		columns = columns or []

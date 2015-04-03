@@ -28,7 +28,6 @@ def find(entity_type,
          fancyfilters = None,
          conditions = None,
          text_search = '',
-         # text_search_columns = ''
          linked = None,
 
          columns    = None,
@@ -36,7 +35,6 @@ def find(entity_type,
          group_by   = None,
          order_by   = None,
          joinedload = None,
-         exclude_omitted = True,
 
          # simple clauses
          id         = _NO_VALUE,
@@ -50,18 +48,6 @@ def find(entity_type,
          asset      = _NO_VALUE, # Task, Shot
          shot       = _NO_VALUE, # Task
 
-         # shot specific clauses
-         master_versions = '',
-
-         # task specific clauses
-         step       = _NO_VALUE,
-         status     = _NO_VALUE,
-         usernames  = _NO_VALUE,
-         start_date = _NO_VALUE,
-         due_date   = _NO_VALUE,
-         duration   = _NO_VALUE,
-         link_type  = _NO_VALUE,
-
          # what to return
          load_id        = None,
          extract_thumbnails = None,
@@ -70,11 +56,12 @@ def find(entity_type,
          *expressions,
          **kwargs
          ):
-	# Resolve fancyfilters
-	for k in ('return_old', 'return_new', 'return2', 'return_query', 'extract_results'):
+	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
+	          'return2', 'return_query', 'extract_results'):
 		if k in kwargs:
-			raise ArgumentError('Deprecated argument: '+k)
+			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
 
+	# Resolve fancyfilters
 	if 'BinaryExpression' in str(magic):
 		expressions = list(expressions)
 		expressions.append(magic)
@@ -110,7 +97,7 @@ def find(entity_type,
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'fancyfilters', 'text_search', 'sequences',
-		      'columns', 'column_names', 'group_by', 'order_by', 'exclude_omitted',
+		      'columns', 'column_names', 'group_by', 'order_by',
 		      'joinedload', 'expressions', 'linked', 'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
