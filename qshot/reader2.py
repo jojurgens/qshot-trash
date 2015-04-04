@@ -212,6 +212,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None, colu
 	if not columns:
 		columns = ('id, code, step, status, usernames, %s, remaining, '
 		           '_note_count, bid_days, projectname ') % link_id_column
+	steps = steps or ''
 	if steps:
 		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
 

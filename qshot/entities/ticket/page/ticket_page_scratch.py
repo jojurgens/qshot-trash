@@ -44,7 +44,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False,
 ##	if filters['active_projects']:
 ##		query += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
 
-	query += 'WHERE (`Note`.retired = 0  OR `Note`.retired IS NULL)\n'
+	query += 'WHERE `Note`.retired = 0\n'
 
 	#if not filters['all']:
 		#if filters['author'] and filters['tasks']:

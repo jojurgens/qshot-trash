@@ -1,4 +1,4 @@
-RETURN_TYPE = 1
+RETURN_TYPE = 2
 
 """
 	A ``condition`` is a ``condition_group`` dict, containing

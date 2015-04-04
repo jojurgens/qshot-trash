@@ -11,6 +11,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.api.query as _api_query
+import qshot.api.query_helpers as _qh
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -61,7 +62,8 @@ def find(entity_type,
 		if k in kwargs:
 			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
 
-	# Resolve fancyfilters
+	# Resolve diferent ways of calling, with first arg a fancyfilter
+	# or an SqlALchemy binary expression
 	if 'BinaryExpression' in str(magic):
 		expressions = list(expressions)
 		expressions.append(magic)
@@ -69,15 +71,12 @@ def find(entity_type,
 		fancyfilters, conditions, text_search = \
 			_resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
-	total_time = time.time()
-	query_start_date = _dt.datetime.now()
 	expressions = list(expressions)
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
 		if v == -1:
-			'no_value break'
-			v = _NO_VALUE
+			raise qshot.ArgumentError('-1')
 		if v==_NO_VALUE:
 			initial_args.pop(k)
 
@@ -141,11 +140,10 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 		if k not in TABLE.columns():
 			continue
 		if v == -1:
-			v # breakpoint
-		if v not in (_NO_VALUE, -1):
+			raise ArgumentError('-1')
+		if v != _NO_VALUE:
 			if k == 'project':
-				import qshot.api.query_helpers as qh
-				project_id = qh.resolve_project_argument(v)
+				project_id = _qh.resolve_project_argument(v)
 				QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
 			elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 				if isinstance(ARGS[k], (list,tuple,set)):

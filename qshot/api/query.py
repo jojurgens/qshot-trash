@@ -114,8 +114,8 @@ class QuerySet(object):
 					conditions = {'operator': 'and',
 						          'conditions': [['id', 'is', ids]]}
 				text_search = ''
-				conditions, fancyfilters, include_ids, expressions, linked, text_search, text_search, all_seqs, sequences\
-				    = None, None, None, None, None, None, None
+				fancyfilters, include_ids, expressions, linked, text_search, text_search, all_seqs, sequences\
+				    = None, None, None, None, None, None, None, None
 
 		if columns and not isinstance(columns, (list, tuple)):
 			raise TypeError("'columns' must be list")
@@ -189,14 +189,11 @@ class QuerySet(object):
 			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
 			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
 
-		if kwargs.get('with_thumbnail'):
+		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
 
-		if kwargs.get('with_path'):
+		if kwargs.get('with_path'): # Assetlib hack
 			self.query = self.query.filter(m.Asset.path_root != None)
-
-##		if exclude_omitted:
-##			self.query = self.query.filter(self.table.status!='omt')
 
 		if entity_type=='Shot':
 			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY

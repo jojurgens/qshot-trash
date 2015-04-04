@@ -234,7 +234,7 @@ def task_row(task):
 	html = ('<tr><td><b> {c}{step}:{/c} </b></td> '
 	         '<td>{icon} {user}</td></tr>').format(**task_data)
 
-	return  STEPS3['Shot'][task['step']] , html
+	return  STEPS3['Shot'].get(task['step']), html
 
 def get_status_icon(status, html=False):
 	"""Return Qt resource or html compatible url path to status icon"""
