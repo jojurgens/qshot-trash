@@ -76,43 +76,6 @@ def create(
 	return ENTITY
 
 
-def add_master_version_to_shot_DEPRECATED(shots, step, inject=False):
-	import qshot.api.version as api_version
-	tm = time.time()
-	ids = [s['id'] for s in shots]
-	versions = m.Version.find(m.Version.shot_id.in_(ids),
-	                          m.Version.step==step,
-	                          m.Version.master==True)
-	print 'VERSION QUERY',round(time.time()-tm, 4)
-	#versions = [v.extract() for v in versions]
-	versions = map(api_version._add_version_data, versions)
-#	for v in version:
-	#versions = [v.extract() for v in versions]
-##	if not versions:
-##		for s in shots:
-##			s['version_latest'] = None
-##			s['versions'] = []
-##	else:
-	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
-	versions = {}
-	for s in shots:
-		versions[s['id']] = versions_by_shot_id.get(s['id'])
-		if inject:
-			s['version_latest'] = versions[s['id']]
-##		version =  versions_by_shot_id.get(s['id'])
-##		if not version:
-##			s['version_latest'] = None
-##			s['versions'] = []
-##		else:
-##			version = version.extract()
-##			version = _add_version_data(version)
-##			s['version_latest'] = version
-##			s['versions'] = []
-
-	return versions
-
-
-
 class ShotQueryResult(api_find.QueryResult2):
 	def __init__(self, *args, **kwargs):
 		super(ShotQueryResult, self).__init__(*args, **kwargs)

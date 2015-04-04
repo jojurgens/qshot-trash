@@ -205,15 +205,6 @@ def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 			print 'SQLALCHEMY ERROR',
 			import sqlalchemy
 			print sqlalchemy.__version__
-
-	if entity_type=='Shot' and ARGS.get('master_versions'):
-		assert isinstance(master_versions, basestring)
-		shots = q.all()
-		import qshot.api.shot as api_shot
-		api_shot.add_master_version_to_shot_DEPRECATED(shots, ARGS['master_versions'], inject=True)
-		if extract:
-			return [s.extract() for s in shots]
-		return shots
 	return queryset
 
 
