@@ -2,6 +2,8 @@ import time
 import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
+import qshot.api as api
+import qshot.api.find as api_find
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -28,7 +30,6 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 def find(*args, **kwargs): # i hink qshot calls reader.find_shots most of the time
-	import qshot.api.find as api_find
 	return api_find.fancyfind('Shot', *args, **kwargs)
 
 

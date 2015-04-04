@@ -28,7 +28,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import time
 import qshot
-import qshot.api.find as api_find
+from qshot.api.find import find
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -96,9 +96,9 @@ def add_master_version_to_shot(entities, step,
 
 	if step not in ('date','status','step'):# huh?
 		fancyfind_args['step'] = step
-	result = api_find.fancyfind('Version',
-	                            column_names = columns,
-	                            **fancyfind_args)
+	result = find('Version',
+	              column_names = columns,
+	              **fancyfind_args)
 	versions = result.execute(True, caller)
 
 	if CONFIG.FANCY_EXECUTE_LINKED_VERSIONS_COMPARE_WITH_OLD:
@@ -200,29 +200,29 @@ def __speedtest_debug_version_query(fancyfind_args):
 	                ]
 
 	# test same with specified column names
-	fancyquery2 = api_find.fancyfind('Version',
-	                                column_names = column_names,
-	                                **fancyfind_args)
+	fancyquery2 = find('Version',
+	                   column_names = column_names,
+	                   **fancyfind_args)
 	tm_columns = time.time()
 	versions = fancyquery2.execute(whats_this='add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
 
 
 	# test same with specified column names
-	fancyquery4 = api_find.fancyfind('Version',
-	                                column_names = ['Version.shot_id','Version._thumbnail'],
-	                                **fancyfind_args)
+	fancyquery4 = find('Version',
+	                   column_names = ['Version.shot_id','Version._thumbnail'],
+	                   **fancyfind_args)
 	tm_two = time.time()
 	versions = fancyquery4.execute('versions')
 	tm_two =  time.time()-tm_two
 
 	tm_all1 = time.time()
-	fancyquery = api_find.fancyfind('Version',  **fancyfind_args)
+	fancyquery = find('Version',  **fancyfind_args)
 	fancyquery.execute(whats_this='add_master_version_to_shot')
 	tm_all1 = time.time()-tm_all1
 
 	tm_all2 = time.time()
-	fancyquery = api_find.fancyfind('Version',  **fancyfind_args)
+	fancyquery = find('Version',  **fancyfind_args)
 	fancyquery.execute(whats_this='add_master_version_to_shot')
 	tm_all2 = time.time()-tm_all2
 
@@ -335,7 +335,6 @@ def find_shots(conditions = None,
 	if FLUSH:
 		SESSION.flush()
 	import qshot.api.query as api_query
-	import qshot.api.find as api_find
 	if joinedload != qshot.NO_VALUE_WHY:
 		joinedload # breakpoint!
 	if not joinedload or joinedload==qshot.NO_VALUE:
@@ -357,7 +356,7 @@ def find_shots(conditions = None,
 	            joinedload = joinedload)
 
 	# do query
-	shots_query = api_find.fancyfind('Shot', **args)
+	shots_query = find('Shot', **args)
 	shots_query.execute(True, 'reader_new.find_shots')
 	shotdata = shots_query.raw
 
@@ -408,7 +407,6 @@ def _assert_find_shots(args, api_query, shotdata_new):
 
 def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 	"""Used by task page"""
-	import qshot.api.find as api_find
 	import qshot.sql.base as base
 	import qshot.api.project as api_project
 
@@ -417,7 +415,7 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 	           'text_search': filters.get('text_search')}
 ##	T = m.Task
 ##	tm_col = time.time()
-##	result = api_find.fancyfind('Task',
+##	result = find('Task',
 ##	                            columns=[T.id, T.code, T.step, T.status,  T.link_type],
 ##	                            caller='Main Grid.load',
 ##	                            **filters)
@@ -426,7 +424,7 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 ##	tm_col = round(time.time()-tm_col, 3)
 ##
 ##	tm_all = time.time()
-	result = api_find.fancyfind('Task',
+	result = find('Task',
 	                            caller='Main Grid.load',
 	                            **filters)
 ##	#result2._queryset.query = result._queryset.query.limit(limit)

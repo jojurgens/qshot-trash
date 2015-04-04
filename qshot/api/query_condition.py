@@ -1,9 +1,9 @@
 # -*- coding: utf-8-*-
 
 from sqlalchemy.sql.expression import BooleanClauseList
-from sqlalchemy import not_, or_, and_, or_
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
+from qshot.sql.model import _not, _or, _and
 
 """
 api suggestions
@@ -64,7 +64,7 @@ def do_condition(E, condition):
 				condition['operator'] = 'or' # fuck it for now
 			if condition['operator'] not in ('and','or'):
 				print ValueError("Operator must be 'and' or 'or'")
-			and_or = (or_, and_)[condition['operator'] in ('and','all')]
+			and_or = (_or, _and)[condition['operator'] in ('and','all')]
 			thing  = and_or(*more_conditions)
 		return thing
 	else:
@@ -118,9 +118,9 @@ def do_condition(E, condition):
 				else:
 					if v == 'none':
 						if comparison == 'is':
-							values.append(or_(field == '', field == None))
+							values.append(_or(field == '', field == None))
 						else:
-							values.append(and_(field != '', field != None))
+							values.append(_and(field != '', field != None))
 					else:
 						values.append(v)
 
@@ -130,7 +130,7 @@ def do_condition(E, condition):
 				elif comparison =='is':
 					clause = field==values[0]
 				elif comparison =='is_not':
-					clause = not_(field==values[0])
+					clause = _not(field==values[0])
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -138,7 +138,7 @@ def do_condition(E, condition):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = not_(field.in_(values))
+					clause = _not(field.in_(values))
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -158,13 +158,13 @@ def do_condition(E, condition):
 				clause = field==value
 
 			elif comparison=='is_null':
-				clause = or_(field=='', field==None)
+				clause = _or(field=='', field==None)
 
 			elif comparison == 'is_not':
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
-					clause = and_(field!='', field!=None)
+					clause = _and(field!='', field!=None)
 
 			elif comparison == 'contains':
 				if '*' in value:
@@ -196,24 +196,24 @@ def do_condition(E, condition):
 def any_or_none(field, comparison, value):
 	if value in (None,''):
 		if comparison=='is':
-			return m.or_(field==None, field=='')
+			return _or(field==None, field=='')
 		elif comparison=='is_not':
-			return m.and_(field==None, field=='')
+			return _and(field==None, field=='')
 		else:
 			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
 	if value in ('- Any', ['- Any']):
 		if comparison in ('is','contains'):
-			return m.and_(field != '',  field != None) #1
+			return _and(field != '',  field != None) #1
 		elif comparison in ('is_not', 'not_contains'):
-			return m.or_(field == '',  field == None) #2
+			return _or(field == '',  field == None) #2
 		else:
 			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
 
 	elif value in ('- None', ['- None']):
 		if comparison in ('is','contains'):
-			return m.or_(field == '',  field == None) #2
+			return _or(field == '',  field == None) #2
 		elif comparison in ('is_not', 'not_contains'):
-			return m.and_(field != '',  field != None) #1
+			return _and(field != '',  field != None) #1
 		else:
 			raise FilterError("Cannot use operator '%s' on NULL query" % comparison)
 
@@ -253,9 +253,9 @@ def date(field, comparison, value):
 					for v in values:
 						if v == 'none':
 							if comparison == 'is':
-								value.append(and_(field == '', field == None))
+								value.append(_and(field == '', field == None))
 							else:
-								value.append(and_(field != '', field != None))
+								value.append(_and(field != '', field != None))
 						else:
 							values.append(v)
 
@@ -263,7 +263,7 @@ def date(field, comparison, value):
 				if comparison =='is':
 					clause = field==values[0]
 				elif comparison =='is_not':
-					clause = not_(field==values[0])
+					clause = _not(field==values[0])
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -271,5 +271,5 @@ def date(field, comparison, value):
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
-					clause = not_(field.in_(values))
+					clause = _not(field.in_(values))
 """

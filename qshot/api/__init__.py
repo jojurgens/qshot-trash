@@ -1,4 +1,4 @@
-RETURN_TYPE = 2
+RETURN_TYPE = 1
 
 """
 	A ``condition`` is a ``condition_group`` dict, containing
@@ -13,6 +13,6 @@ RETURN_TYPE = 2
 
 	"""
 
-from qshot.api._base import *
-from qshot.api.db import *
-from qshot.api.find import *
+#from qshot.api._base import *
+#from qshot.api.db import *
+#from qshot.api.find import *

@@ -9,7 +9,7 @@ _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
-from sqlalchemy import or_, and_
+from qshot.sql.model import _or, _and
 
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
@@ -323,7 +323,7 @@ class QuerySet(object):
 					self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
 				else:
 					# bang in bong
-					self.query = self.query.filter(or_(*[CLS.sequence_id==id for id in seq_ids]))
+					self.query = self.query.filter(_or(*[CLS.sequence_id==id for id in seq_ids]))
 
 			elif seqnames:
 				if CLS.__tablename__ != 'Shot':
@@ -331,7 +331,7 @@ class QuerySet(object):
 				if len(seqnames)==1:
 					self.query = self.query.filter(m.Shot.seqname==seqnames[0])
 				elif len(seqnames)>1:
-					self.query = self.query.filter(or_(*[m.Shot.seqname==seqname for seqname in seqnames]))
+					self.query = self.query.filter(_or(*[m.Shot.seqname==seqname for seqname in seqnames]))
 
 
 	def add_linked(self, linked, goddamn_linked_task_cocksucker=False):
@@ -667,9 +667,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		if task_filters['operator']=='any':
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
-				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(*aliases).filter(_or(*none_user_clauses))
 			else:
-				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
+				shot_query = shot_query.join(m.Task, table.tasks).filter(_or(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
 				#alias = aliased(m.Task)
@@ -774,7 +774,7 @@ deprecated from __init__
 ##			if entity_type=='Asset':
 ##				clauses, text = [], text_search.replace('*', '%')
 ##				if all([x.isdigit() for x in text]):
-##					self.query = self.query.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+##					self.query = self.query.filter(_or(m.Asset.id==int(text), m.Asset.sg==int(text)))
 ##				elif len(text) < 3:
 ##					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
 ##				else:

@@ -14,7 +14,7 @@ NOW = dt.datetime.now()
 
 import qshot
 from qshot import Path
-from qshot.sql.model import Shot, Movie, Sequence, Version, or_
+from qshot.sql.model import Shot, Movie, Sequence, Version, _or
 from qshot.api._base import resolve
 from qshot.programs.dragon.paths import get_paths
 
@@ -224,7 +224,7 @@ def set_movie_info(movies, commit=100):
 	Movie.commit()
 
 
-def label_columns(columns, separator='__'):
+def _label_columns(columns, separator='__'):
 	labeled = []
 	for col in columns:
 		name = str(col)
@@ -239,7 +239,7 @@ def find_outdated_movies(projectname, step):
 	           Movie.code, Version.code,
 	           Movie.step, Version.step,
 	           Movie.file_date, Version.newest)
-	columns = label_columns(columns)
+	columns = _label_columns(columns)
 
 	shots = Movie.query(*columns)\
 	    .filter(Movie.file_date < Version.newest)\
@@ -412,13 +412,13 @@ if __name__=='__main__':
 		if 'solan' in sys.argv[1]:
 			_batch_update_solan()
 			movs = Movie.find(Movie._info==None,
-					          or_(Movie.info_date==None,
+					          _or(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
 			_batch_update_knutsen()
 			movs = Movie.find(Movie._info==None,
-					          or_(Movie.info_date==None,
+					          _or(Movie.info_date==None,
 					              Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='knutsen')
 	else:
@@ -426,7 +426,7 @@ if __name__=='__main__':
 		_batch_update_solan()
 		#print 'Set info on %i movies' % len(movs)
 		movs = Movie.find(Movie._info==None,
-			              or_(Movie.info_date==None,
+			              _or(Movie.info_date==None,
 			                  Movie.info_date < Movie.file_date))
 
 	set_movie_info(movs)

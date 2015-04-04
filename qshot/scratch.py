@@ -32,6 +32,7 @@ import time
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
+import qshot.api.find as api_find
 
 
 ##import qshot.apps.qtray.launcher as launcher
@@ -450,7 +451,7 @@ def Assetfile_build_query(self):
 
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
-	import qshot.api.find as api
+	import qshot.api as api
 	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
@@ -462,7 +463,7 @@ def load_takes(self, projectname, filters, step, load_id):
 ##	                        load_id = load_id,
 ##	                        return_new = True)
 
-	result_takes = api.fancyfind('Take', filters, load_id = load_id)
+	result_takes = api_find.fancyfind('Take', filters, load_id = load_id)
 
 	for take in result_takes.data:
 		#for s in t['shots']:
@@ -494,7 +495,7 @@ def load_takes(self, projectname, filters, step, load_id):
 		       'Version.missing_frameranges', 'Version.size', 'Version.length']
 
 	# todo 2.4 - fetching both shoot and denoise here
-	result_versions = api.fancyfind('Version',
+	result_versions = api_find.fancyfind('Version',
 		                            fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
 	                                                ['step', 'is', ['shoot','denoise']]],
 		                            load_id = load_id,
