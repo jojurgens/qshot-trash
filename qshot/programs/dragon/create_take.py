@@ -512,6 +512,7 @@ def write_take_xml(xsheet_path,
 		length_audio_ms = 0
 		pre_silence_ms = 0
 
+	# 2.3.7 - make xsheet backup
 	xsheet_path = Path(xsheet_path)
 	if xsheet_path.exists():
 		if backup:
@@ -522,6 +523,8 @@ def write_take_xml(xsheet_path,
 		elif callback:
 			callback('warning', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
+	# /2.3.7
+	
 	#reload(xsheet_path_template)
 	text = xml_template.take_xml(endFrame    = take_out,
 	                             clipLength  = length_audio_ms,

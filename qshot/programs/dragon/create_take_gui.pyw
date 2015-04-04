@@ -320,6 +320,7 @@ class CreateTakeGui(window2.MainWindow):
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
+			# 2.3.7
 			def do_create():
 				new_take = create.create_take_db(
 				    self.args['projectname'],
@@ -353,6 +354,7 @@ class CreateTakeGui(window2.MainWindow):
 			except Exception as err:
 				self.show_proper_error(err)
 				return
+			 # /2.3.7
 
 			if not new_take:
 				return
@@ -423,7 +425,10 @@ class CreateTakeGui(window2.MainWindow):
 		self.form.click.play()
 		shoot_test_frame(paths)
 
-		# auto refresh qshot's take data
+##		# auto refresh qshot's take data
+##		if self.form.gui.shoot_frames_refreshCheckBox.isChecked():
+##			self.form.scan_scene()
+##			self.take_saved.emit(self.form.current_take)
 
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
@@ -483,6 +488,7 @@ class CreateTakeGui(window2.MainWindow):
 		take_commands.FinishShoot(self.args['shot_id'], widget=self)
 		self.take_apr_fin.emit('apr/fin')
 
+	# 2.3.7
 	def show_proper_error(self, err):
 		if str(err).startswith('edit_in and/or edit_out not set'):
 			message = ('Some shots in sequence %s are missing\nframe numbers '
@@ -512,6 +518,7 @@ class CreateTakeGui(window2.MainWindow):
                                                 showDetails=True,
                                                 showYes = False, showCancel=False, showOk=True)
 		self.errorMessage.show()
+		# /2.3.7
 
 
 
@@ -724,7 +731,7 @@ class Form(QtCore.QObject, details._FormBase):
 		    self._on_localshoot_button_clicked) # 1.0.3
 
 		#if DEMO:
-		if 'qshot-dev' in __file__ or 'q666.6' in self.DADDY.args['shotname']:
+		if 'qshot-dev' in __file__:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
 			self.gui.button_shoot.clicked[bool].connect(
@@ -1111,10 +1118,9 @@ class Form(QtCore.QObject, details._FormBase):
 		self.__debug('')
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
-		if refresh_thumbnail is None:
-			refresh_thumbnail = self.gui.shoot_frames_thumbnailCheckBox.isChecked()
-		scan.scan_takedir(self.current_take,
-		                  refresh_thumbnail=True)
+		#if refresh_thumbnail is None:
+		#	refresh_thumbnail = self.gui.shoot_frames_thumbnailCheckBox.isChecked()
+		scan.scan_takedir(self.current_take)
 		self.DADDY.take_saved.emit(self.current_take)
 		# just do it, blah blah blah
 		from qshot.sql.model import Take

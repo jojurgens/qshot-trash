@@ -117,7 +117,7 @@ def scan_takedir(takedata,
 		if not files_fullres:
 			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	if TAKE.length_real and not files_fullres:
+	if TAKE.length_real and not files_fullres: # 2.3.7
 		# probably local shooting folder offline
 		return
 
@@ -142,7 +142,7 @@ def scan_takedir(takedata,
 	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
-		if status != TAKE.status:
+		if status != TAKE.status: # 2.3.7
 			if 'qshot-dev' in __file__:
 				take_commands.set_take_status(TAKE, status, shot=shot)
 			else:
@@ -177,7 +177,7 @@ def scan_takedir(takedata,
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
-			print 'NEW VERSIONS', db_versions
+			print 'NEW VERSIONS', db_versions  # 2.3.7
 		if db_versions:
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
@@ -235,7 +235,7 @@ def _resolve_things(takedata, vrb, st):
 		TAKE = api_take.create_if(project, shot, code, commit=False)
 	return project, shot, code, TAKE, takedata
 
-
+# 2.3.7 - probably not used
 def _resolve_things_REFACTOR(takedata, vrb, st):
 	# Get project and shot from database
 	if isinstance(takedata, dict) and 'id' in takedata:
@@ -271,6 +271,8 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 		TAKE = api_take.create_if(project, shot, code, commit=False)
 		takedata = TAKE.extract()
 	return project, shot, code, TAKE, takedata
+# /2.3.7
+
 
 ##def DIRHACK(exposure, takedata):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
@@ -387,6 +389,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			print 'xml decode error: %s' % repr(err)
 
 
+# improved a lot in 2.3.7
 def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
@@ -425,6 +428,7 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 	return TAKE
 
 
+# improved a lot in 2.3.7
 def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
@@ -483,6 +487,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            get_size       = True,
 	            prnt           = True,
 	            exclude_filetypes = ['dng','xmp'])
+	# todo 2.3.7 - exclude +300 files			
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
@@ -528,6 +533,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	return db_versions
 
 
+# 2.3.7
 def very_cheap_exposure_hack(db_versions):
 	changed = False
 	for v in db_versions:

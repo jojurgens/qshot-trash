@@ -188,7 +188,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	for cut in cutlist:
 		shot = cut['shot']
 		# fuck this
-		if projectname=='solan_temp':
+		if projectname=='solan_temp': # 2.3.7
 			cut['audio_seq'] = shot.audio
 			cut['audio_shot'] = cut['audio_shot'].replace('C:/qvisten/solan_temp',
 			                                              'C:/QVISTEN/solan2/editorial/solan_temp_qshot_project')
