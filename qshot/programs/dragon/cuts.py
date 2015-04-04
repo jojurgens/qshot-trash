@@ -182,6 +182,7 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname)
 	cutlist = []
+	# 2.3.7
 	no_framenums = []
 	for s in shots:
 		if s.edit_in is None or s.edit_out is None:
@@ -190,13 +191,14 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 		err = Exception('edit_in and/or edit_out not set on %s' % ', '.join(no_framenums))
 		err.SEQNAME = s.seqname
 		raise(err)
+	# /2.3.7
 
 	for i, s in enumerate(shots):
 		project_root = s.project.path_root
 		if not project_root:
 			# what the fuckbang. investigate later
 			project_root = s.project.rootdir
-		edit_in, edit_out = s.edit_in, s.edit_out
+		edit_in, edit_out = s.edit_in, s.edit_out # 2.3.7
 
 # 2015-03-11
 # no no no, solan_temp hack. Im sure this will fail

@@ -45,7 +45,7 @@ def get_paths(projectname = '',
 
 	_orig_names = seqname, shotname
 
-	if not seqname:
+	if not seqname: # 2.3.7
 		# total tits hack
 		#print 'ERROR:', 'seqname not set on shot', shotname
 		seqname = shotname.split('_')[0]
