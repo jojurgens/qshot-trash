@@ -569,6 +569,27 @@ def __drop_old_duplicate_entries_from_table(migrate_engine, table_name,
 		migrate_engine.execute(delete_statement)
 
 
+def find_by_id(entity_type, ids=None, joinedload=None, extract=False):
+	_LOG('%s, %s, %s' % (entity_type, ids, extract))
+	return equals_or_in(entity_type, 'id', ids, joinedload, extract)
+
+def equals_or_in(entity_type, key, value, joinedload, extract):
+	import qshot.sql.model as m
+	table = m.TABLES[entity_type]
+	attr = getattr(table, key)
+
+	if isinstance(value, (int,long)):
+		records = table.find(attr==value, joinedload=joinedload)
+	elif len(value)==1:
+		records = table.find(attr==value[0], joinedload=joinedload)
+	else:
+		records = table.find(attr.in_(value), joinedload=joinedload)
+
+	if extract:
+		return [r.extract() for r in records]
+	return records
+
+
 '''
 OpenStack:
 def index_exists(migrate_engine, table_name, index_name):
