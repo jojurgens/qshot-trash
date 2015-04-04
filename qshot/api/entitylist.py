@@ -48,6 +48,10 @@ class Entity(object):
 		entity = self.__class__(data)
 		return entity
 
+	def update(self, data):
+		"""Similar to ``dict.update``"""
+		self.__dict__.update(data)
+
 	def get(self, key, default=9393820129):
 		if key not in self.__dict__:
 			if default != 9393820129:

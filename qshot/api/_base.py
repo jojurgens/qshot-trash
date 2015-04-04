@@ -11,6 +11,9 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 
+# resolve_table, resolve_columns,
+__all__ = ['resolve', 'resolve_user',  'merge_one_to_many', 'check_unique_code']
+
 """
 By default, qshot will use a MySql server, but with these examples, we'll use
 an in-memory SqLite database. This database only exists while the script is run,

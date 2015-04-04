@@ -4,6 +4,7 @@ import MySQLdb
 import MySQLdb.cursors
 import qshot
 
+__all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
 
 def batch_update(entity_type,
                  changes,

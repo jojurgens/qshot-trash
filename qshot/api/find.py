@@ -1,3 +1,5 @@
+__all__ = ['find', 'fancyfind']
+
 import time
 import datetime as _dt
 import qshot as _qshot
@@ -5,13 +7,9 @@ from qshot import ArgumentError, QueryError, FilterError
 
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
-import qshot.api as _api_init
-import qshot.api._base as _base
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.api.query as _api_query
-import qshot.api.query_helpers as _qh
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
@@ -57,6 +55,7 @@ def find(entity_type,
          *expressions,
          **kwargs
          ):
+
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
 	          'return2', 'return_query', 'extract_results'):
 		if k in kwargs:
@@ -109,6 +108,7 @@ def find(entity_type,
 
 	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
 
+	import qshot.api as _api_init
 	if _api_init.RETURN_TYPE == 2:
 		import qshot.api.entitylist as ent
 		queryresult_class = ent._get_class(entity_type)
@@ -143,6 +143,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 			raise ArgumentError('-1')
 		if v != _NO_VALUE:
 			if k == 'project':
+				import qshot.api.query_helpers as _qh
 				project_id = _qh.resolve_project_argument(v)
 				QUERY_ARGS['expressions'].append(TABLE.project_id==project_id)
 			elif not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
@@ -190,6 +191,7 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
+	import qshot.api.query as _api_query
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
 	# -------------------------------------------------------------------------- # import qshot.sql.helpers as _sqh;_sqh.print_query(q)
