@@ -104,21 +104,39 @@ def find(entity_type,
 
 	if entity_type == 'Task':
 		# TASK SPECIFIC sanity check
-		if ARGS.get('asset') and ARGS.get('link_type', '') not in ('Asset', ''):
-			raise FilterError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
-		if ARGS.get('shot') and ARGS.get('link_type', '') not in ('Shot', ''):
-			raise FilterError("Cannot filter by shot when 'link_type' is set to '%s'" % link_type)
+		_filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE)
 
-		# Resolve links. This may fire off separate queries, so lots of optimisation
-		# to do here. We should cache the entities, and use id if that is whats passed.
-		# This ONLY works for one2many, eg tasks
-		if isinstance(ARGS.get('asset'), (int,long)):
-			QUERY_ARGS['expressions'].append(
-				TABLE.asset_id == ARGS['asset'])
-		elif isinstance(ARGS.get('shot'), (int,long)):
-			QUERY_ARGS['expressions'].append(
-				TABLE.shot_id == ARGS['shot'])
+	_make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type)
 
+	queryset = _do_query(entity_type, QUERY_ARGS, ARGS)
+
+	if _api_init.RETURN_TYPE == 2:
+		import qshot.api.entitylist as ent
+		queryresult_class = ent._get_class(entity_type)
+	else:
+		if entity_type == 'Shot':
+			import qshot.api.shot as api_shot
+			queryresult_class = api_shot.ShotQueryResult
+		else:
+			queryresult_class = QueryResult2
+
+	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
+
+
+def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
+	if isinstance(magic, dict):
+		text_search = magic.pop('text_search', None)
+		conditions   = magic.pop('conditions', None)
+		fancyfilters = magic.pop('fancyfilters', None)
+		if any([x!='uuid' for x in magic.keys()]):
+			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
+	elif isinstance(magic, list):
+		fancyfilters = magic
+	del(magic)
+	return fancyfilters, conditions, text_search
+
+
+def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
 	for k, v in ARGS.items():
 		if k not in TABLE.columns():
 			continue
@@ -156,35 +174,23 @@ def find(entity_type,
 						QUERY_ARGS['expressions'].append(
 					        instrumented_attribute==value)
 
-	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
+def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
+	if ARGS.get('asset') and ARGS.get('link_type', '') not in ('Asset', ''):
+		raise FilterError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
+	if ARGS.get('shot') and ARGS.get('link_type', '') not in ('Shot', ''):
+		raise FilterError("Cannot filter by shot when 'link_type' is set to '%s'" % link_type)
 
-	if _api_init.RETURN_TYPE == 2:
-		import qshot.api.entitylist as ent
-		queryresult_class = ent._get_class(entity_type)
-	else:
-		if entity_type == 'Shot':
-			import qshot.api.shot as api_shot
-			queryresult_class = api_shot.ShotQueryResult
-		else:
-			queryresult_class = QueryResult2
+	# Resolve links. This may fire off separate queries, so lots of optimisation
+	# to do here. We should cache the entities, and use id if that is whats passed.
+	# This ONLY works for one2many, eg tasks
+	if isinstance(ARGS.get('asset'), (int,long)):
+		QUERY_ARGS['expressions'].append(
+			TABLE.asset_id == ARGS['asset'])
+	elif isinstance(ARGS.get('shot'), (int,long)):
+		QUERY_ARGS['expressions'].append(
+			TABLE.shot_id == ARGS['shot'])
 
-	return queryresult_class(queryset, initial_args, columns, load_id, extract_thumbnails)
-
-
-def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
-	if isinstance(magic, dict):
-		text_search = magic.pop('text_search', None)
-		conditions   = magic.pop('conditions', None)
-		fancyfilters = magic.pop('fancyfilters', None)
-		if any([x!='uuid' for x in magic.keys()]):
-			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
-	elif isinstance(magic, list):
-		fancyfilters = magic
-	del(magic)
-	return fancyfilters, conditions, text_search
-
-
-def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
+def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
