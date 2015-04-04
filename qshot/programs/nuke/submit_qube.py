@@ -88,6 +88,11 @@ def debug(x):
 
 #-------------------------------------------------------------------------------
 
+"""
+Nuke jobs also submitted from
+
+C:\qvisten_pipeline\qshot\qshot\apps\sm_nuke\submit_qube.py
+"""
 def submit_from_nuke(nukefile='',
                      name='',
                      start=None,
@@ -162,7 +167,7 @@ def submit_from_nuke(nukefile='',
 	       'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
 	       'jobtype': jobtype,
 	       'gui': gui,
-	       'FAEN_I_HELVETE': 'weougrq37849rtpo'
+	       'hello': 'weougrq37849rtpo'
 	       }
 	env.update(get_meta(submitted_from))
 	import pprint

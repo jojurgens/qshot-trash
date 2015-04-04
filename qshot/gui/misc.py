@@ -900,7 +900,7 @@ class Message(QtGui.QDialog):
 		print self.width(), self.height()
 
 
-def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
+def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
 	if standalone:
 		app = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
@@ -914,7 +914,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
 	                 'event_type': 71,
 	                 'id': 50,
 	                 'new_value': 100,
-	                 'old_value': 70,
+	                 'old_value': 100,
 	                 'projectname': 56,
 	                 'user': 50}
 	for code, typ, hid in [
@@ -925,8 +925,8 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
 	    ('entity_type', 'str', True),
 	    ('entity_name', 'str', True),
 	    ('attribute_name', 'str', False),
-	    ('old_value', 'str', True),
-	    ('new_value', 'str', True),
+	    ('old_value', 'str', False),
+	    ('new_value', 'str', False),
 	    #('projectname', 'str', True),
 	    ('description', 'str', False)
 	    ]:
@@ -940,19 +940,43 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
 		})
 
 	import qshot.sql.helpers as sqh
+	if column:
+		column = " AND attribute_name='%s' " % column
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
-	         "WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc") % (entity_type, entity_id)
+	         "WHERE entity_type='%s' AND entity_id=%s %s "
+	         "AND attribute_name NOT IN ('_thumbnail',) "
+	         "ORDER BY ID desc") % (entity_type, entity_id, column)
 	data = sqh.execute(query)
 
+	for d in data:
+		for k in ('old_value','new_value'):
+			if d[k] == "''":
+				d[k] = ''
+			elif d[k]:
+				if d[k][0] =="'":
+					d[k] = d[k][1:]
+				if d[k][-1] =="'":
+					d[k] = d[k][:-1]
+
+
 	mainWindow = parent.topLevelWidget()
-	histWindow = QtGui.QMainWindow(mainWindow)
+
+	class HistoryWindow(QtGui.QMainWindow):
+		def event(self, event):
+			if event.type() == QtCore.QEvent.KeyPress \
+			   and event.key() == QtCore.Qt.Key_Escape:
+				self.close()
+				return False
+			else:
+				return super(HistoryWindow, self).event(event)
+	histWindow = HistoryWindow(mainWindow)
 
 
 	grid = Controller(histWindow,
 		              lazy = False,
-		              name = 'qshot_eventlog',
-		              app_id = ['qshot', 'eventlog'],
+		              name = 'qshot_eventlog2',
+		              app_id = ['qshot', 'eventlog2'],
 		              columnConfig = columns,
 		              data = data)
 	histWindow.setCentralWidget(grid.VIEW)
@@ -961,7 +985,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False):
 	ref = weakref.proxy(histWindow)
 	mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['task_history'].append(ref)
 
-	histWindow.resize(900, 400)
+	histWindow.resize(1200, 400)
 	histWindow.setWindowTitle('Task History')
 	histWindow.show()
 

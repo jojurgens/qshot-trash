@@ -1,7 +1,9 @@
 """
-convert <dng-file> -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -filter Lanczos2 -define filter:lobes=3 -define filter:blur=0.75 -filter Gaussian -distort resize 2103 >output.exr>
-convert <dng-file> -define quantum:format=floating-point -define quantum:polarity=min-is-black -depth 16 -background black -gravity center -filter Lanczos2 -define filter:lobes=2 -define filter:blur=0.75 -filter Gaussian -distort resize 2103 >output.exr>
+Contains scripts for converting raw frames to exr, using Adobe DNG
+Converter and ImageMagick. This is deprecated, as doing the whole thing with
+Nuke is more practical, now that Nuke supports raw.
 """
+
 import sys, time, subprocess
 
 if __name__=='__main__':

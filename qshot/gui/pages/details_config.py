@@ -321,6 +321,7 @@ Type: Question
 '''.split('\n')
 
 
+LUT = ['Interior', 'Exterior', 'Storm', 'Night']
 
 MATTEPAINT = ['Flaaklypa_Tidene_1', 'Whatever']
 _matttepaint = sqh.execute("SELECT sm_mattepaint FROM shot WHERE projectname LIKE 'solan2%%'"

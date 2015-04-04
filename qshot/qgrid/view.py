@@ -974,8 +974,7 @@ class ViewBase(DragDropMixin):
 
 	TIMER_GET_SELECTED_count = 0
 
-	def getRows(self, indexes=True):
-		print 'getRows has been deprecated'
+	def getRows(self, indexes=True): # DEPRECATED!
 		if indexes:
 			return self.getIndexes()
 		return self.getRowData()
@@ -986,10 +985,13 @@ class ViewBase(DragDropMixin):
 		#_DEBUG('getVisibleRows')
 
 		# use first visible column, or we won't be able to get the visualRect
-		colNum = self.columns().getVisible()
-		if not colNum:
+		columns = self.columns()
+		if not columns:
 			return []
-		colNum = colNum[0]['num']
+		visibleRows = columns.getVisible()
+		if not visibleRows:
+			return []
+		colNum = visibleRows[0]['num']
 		for rowNum in range(self.model().rowCount()):
 			index = self.model().index(rowNum, colNum)
 			visualRect = self.visualRect(index)

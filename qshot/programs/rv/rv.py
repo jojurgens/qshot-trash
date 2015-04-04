@@ -356,6 +356,19 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				'audio_offset_frames': e['audio_offset'],
 				'hello-2sd2': '23-dmk'
 			})
+
+		elif PAGE_TYPE == 'Cut':
+			playback_shots.append({
+			    '_entity': e,
+			    '_version':e,
+				'code':    e['shotname'],
+				'cut_in':  e['qshot_in'],
+				'cut_out': e['qshot_out'],
+				'source':  e['version_latest']['path_proxy'],
+				'audio':   '',#e['audio'],
+				'audio_offset_frames': 0,#e['audio_offset'],
+				'hello-2sd2': '7879872'
+			})
 		else:
 			raise NotImplementedError(PAGE_TYPE)
 

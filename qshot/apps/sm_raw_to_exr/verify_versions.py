@@ -1,3 +1,6 @@
+"""
+I think theres a newer version in qshot.apps.sm_footage
+"""
 import imp, os, sys
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':

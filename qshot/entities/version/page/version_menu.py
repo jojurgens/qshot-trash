@@ -52,29 +52,36 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                            QtGui.QMessageBox.No)
 		if reply==QtGui.QMessageBox.Yes:
-			versions = [s.sourcedata for s in self.selected]
-			commands = []
+			ids = [q.sourcedata['id'] for q in self.selected]
+			purgepy = qshot.rootdir + '/entities/version/purge.py'
 			bat = Path('R:/purgatory/history/purge_versions.bat')
-			bat = bat.append_date(now=True)
-
-			for v in versions:
-				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
-				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
-				sourcedir = Path(source).parent
-				destdir = Path(dest).parent
-				print source
-				print dest
-
-##				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
-##				log = log.append_date().replace('--_','--').write('')
-##				log
-				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
-				                .format(**locals()))
-##				                '/E /LOG:"{log}"').format(**locals()))
-			print '\n'.join(commands)
-			bat.write('\n'.join(commands))
+			bat.write(purgepy + ' ' + ' '.join(map(str, ids)))
+			bat.startfile()
 			#import os
-			#os.system.startfile()
+			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
+##			versions = [s.sourcedata for s in self.selected]
+##			commands = []
+##			bat = Path('R:/purgatory/history/purge_versions.bat')
+##			bat = bat.append_date(now=True)
+##
+##			for v in versions:
+##				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
+##				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
+##				sourcedir = Path(source).parent
+##				destdir = Path(dest).parent
+##				print source
+##				print dest
+##
+####				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
+####				log = log.append_date().replace('--_','--').write('')
+####				log
+##				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
+##				                .format(**locals()))
+####				                '/E /LOG:"{log}"').format(**locals()))
+##			print '\n'.join(commands)
+##			bat.write('\n'.join(commands))
+##			import os
+##			os.system.startfile()
 
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
