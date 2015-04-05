@@ -156,9 +156,19 @@ def solan_search_for_comp_versions(menu):
 		import qshot.apps.sm_nuke.submit_qube as submit_qube
 		reload(submit_qube)
 		shots = [x.sourcedata for x in menu.selected]
-		def callback(level, title, message):
-			menu.signal_show_message.emit(level, title, message)
+		#def callback(level, title, message):
+		#	menu.signal_show_message.emit(level, title, message)
 		messages, jobs = submit_qube.submit(shots)
+		messages, jobs
+		text = ''
+		if jobs:
+			text += 'Submitted %i jobs\n'
+		else:
+			text += 'No jobs submitted\n'
+		if messages:
+			text += '\n'.join(messages)
+		QtGui.QMessageBox.information(menu, 'Submited Crop Jobs', text,
+		                              QtGui.QMessageBox.Ok)
 
 	import qshot.entities.task.page.task_menu as task_menu
 	task_menu.sm_comp_actions('Shot', menu, menu.first.sourcedata)
