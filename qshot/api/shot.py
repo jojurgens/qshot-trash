@@ -76,6 +76,64 @@ def create(
 
 	return ENTITY
 
+def linked_tasks(shots): # not in use yet
+	"""Given a list of shots, fetches tasks for each shot and adds them to
+	``shot.tasks`` on each shot. Returns  a ``TaskList`` of all matching tasks found."""
+	import qshot.reader2 as read
+	import qshot.api._base as _base
+	from qshot.api.entitylist import TaskList
+
+	tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
+	TM = time.time()
+	tm = time.time()
+	tasks = []
+	for fiskefett in tasks_by_shot.values():
+		tasks.extend(fiskefett)
+
+	tm = time.time()
+	all_tasks = TaskList()._inject_data(tasks)
+	print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
+	tm = time.time()
+
+	# merge tasks and shots so that tasks have a shot entry and shots have a task list
+	_base.merge_one_to_many(self, 'tasks',
+                            all_tasks, 'shot', 'shot_id')
+	print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
+	tm = time.time()
+
+	# map the 'tasks' entries on each shot to TaskList
+	for x in self:
+		tasks = x.tasks
+		x.tasks = TaskList()
+		if tasks:
+			x.tasks._inject_data(tasks, make_nice=False)
+		if 'qshot-dev' in tasks:
+			x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
+	print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
+	print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
+	return all_tasks
+
+def linked_versions(shots): # not in use yet
+	versions = api_find.find('Version',
+	                         ['shot_id', 'is', [s['id'] for s in self.shit]])
+	versions_by_shot = {}
+	for v in versions.shit:
+		versions_by_shot.setdefault(v['shot_id'], [])
+		versions_by_shot[v['shot_id']].append(v)
+	for s in self.shit:
+		s['versions'] = versions_by_shot.get(s['id'], [])
+
+
+def linked_master_versions(shots, step='date',
+                           columns = None,
+                           inject = True,
+                           inject_thumbnail = None,
+                           caller = ''): # not in use yet
+	caller += 'ShotQueryResult.fetch_master_versions > '
+	import qshot.reader_new as read
+	return read.add_master_version_to_shot(self.raw, step, inject,
+                                           inject_thumbnail, columns, caller)
+
 
 class ShotQueryResult(api_find.QueryResult2):
 	def __init__(self, *args, **kwargs):

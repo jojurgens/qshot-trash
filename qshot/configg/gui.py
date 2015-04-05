@@ -1,4 +1,4 @@
-import time, os
+import time, os, sys
 from qshot.lib.dicts import sdict
 class UserError(Exception):
 	pass
@@ -8,6 +8,8 @@ class DatabaseError(BaseException):
 
 CUSTOM_STYLESHEETS = True
 SCHEME = 'dark'
+if 'rv' in sys.executable.lower():
+	SCHEME = 'rv'
 
 print_calls = {
     'startup': False,
@@ -89,6 +91,10 @@ permissions = sdict(
 thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
+
+if SCHEME == 'rv':
+	from qshot.configg.colors.rv import *
+	import qshot.configg.colors.rv as scheme
 
 if SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *

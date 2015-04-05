@@ -63,7 +63,7 @@ produces a join query
 
 PRINT = False
 class QuerySet(object):
-	__debug = register_logger(_LOGNAME+'.QuerySet').debug
+	#__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
 	def __init__(self,
 	             entity_type = '',
@@ -124,7 +124,6 @@ class QuerySet(object):
 		self.args['include_ids'] = []
 		self.entity_type = entity_type
 		del(self.args['self'])
-		self.__debug(str(self.args))
 
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 

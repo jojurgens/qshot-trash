@@ -46,7 +46,10 @@ def load(projectname, filters=None):
 			cut.SEQNAME = 'None'
 
 	shotnames_str = "'" + "', '".join(shotnames) + "'"
+	tm = time.time()
 	shots = execute("SELECT id,code,title,cut_in,cut_out,cut_duration FROM Shot WHERE code in (%s) and projectname='knutsen'" % shotnames_str)
+	print 'Shot query:',round(time.time()-tm, 3)
+
 	#shot_ids = [x['id'] for x in shot_ids]
 	for s in shots:
 		s['projectname'] = 'knutsen2'
@@ -55,11 +58,19 @@ def load(projectname, filters=None):
 
 	import qshot.reader2 as read2
 	import qshot.reader_new as read3
-	read3.add_master_version_to_shot(shots, 'date', inject=True, inject_thumbnail=False)
+
+	tm = time.time()
+	versions = read3.add_master_version_to_shot(shots, 'comp', inject=True,
+	                                            inject_thumbnail=False)
+	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
+
+	tm = time.time()
 	tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
 	                                  steps = ['light','render','comp'],
 	                                  columns = ('id, code, projectname, step, status, '
 	                                             'usernames, shot_id'))
+	print 'Task query:',round(time.time()-tm, 3)
+
 	for x, tasks in tasks.items():
 		for t in tasks:
 			for k in ('_metadata start_date due_date duration_str duration '
@@ -134,3 +145,9 @@ def load(projectname, filters=None):
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
 	return data
 
+if __name__=='__main__':
+	tm = time.time()
+	print 'start'
+	cuts = load('x')
+	print round(time.time()-tm, 3)
+	cuts

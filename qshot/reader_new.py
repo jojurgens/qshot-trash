@@ -29,6 +29,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 import time
 import qshot
 from qshot.api.find import find
+import qshot.api.find as api_find
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
