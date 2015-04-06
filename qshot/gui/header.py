@@ -10,6 +10,7 @@ SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
+NOTE_COUNT_THREAD = True
 
 class Header(qshot_ui.Ui_MainWindow):
 ##	signal_set_page = QtCore.pyqtSignal(str)
@@ -473,12 +474,22 @@ class Header(qshot_ui.Ui_MainWindow):
 		if 'qshot-dev' not in __file__:
 			self.pageLink_Cut.hide()
 			self.pageLinkSep_Cut.hide()
+
+		if qshot.EXECUTABLE == 'hiero':
+			self.top_navBar_scrollArea.hide()
+			for k in ('Overview','Asset','Assetfile'):
+				if hasattr(self, 'pageLinkSep_'+k):
+					getattr(self, 'pageLinkSep_'+k).hide()
+				getattr(self, 'pageLink_'+k).hide()
+			self.pageLinkSep_Movie.hide()
+			self.widget.setMaximumHeight(30)
+
 		self.pushButton.hide()
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
-		if CONFIG.IS_MAYA:
+		if qshot.EXECUTABLE=='maya':
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
