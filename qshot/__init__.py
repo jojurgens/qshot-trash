@@ -38,7 +38,7 @@ else:
 # 10.3.1
 # 10.4.1
 opd = _os.path.dirname
-from qshot.api import *
+#from qshot.api import *
 
 # ==============================================================================
 
@@ -92,6 +92,12 @@ ROOT_EXTERNAL = shitdir + '/external'
 PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
+
+EXECUTABLE = 'python26-32'
+for k in ('maya','hiero','nuke','rv'):
+	if k in _sys.executable.lower():
+		EXECUTABLE = k
+
 
 del(opd)
 
