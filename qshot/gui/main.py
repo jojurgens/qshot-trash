@@ -38,6 +38,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 
+# ------------------------------------------------------------------------------
 tm = time.time()
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))
@@ -686,7 +687,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
-		if 'maya' in sys.executable.lower():
+		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
 			self.hide()
 		else:

@@ -1120,11 +1120,11 @@ class ViewBase(DragDropMixin):
 				              show_task_history = show_task_history)
 			else:
 				if 'qshot-dev' in __file__:
-					menu = menu = first.columnConfig.cellContextMenu(self, position,
+					menu = first.columnConfig.cellContextMenu(self, position,
 							                    selected, columnConfig=first.columnConfig)
 				else:
 					try:
-						menu = menu = first.columnConfig.cellContextMenu(self, position,
+						menu = first.columnConfig.cellContextMenu(self, position,
 							                    selected, columnConfig=first.columnConfig)
 					except TypeError:
 						# dont think this ever happens, actually

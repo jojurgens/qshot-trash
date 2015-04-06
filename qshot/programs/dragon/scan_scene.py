@@ -209,12 +209,19 @@ def scan_takedir(takedata,
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
-	project = api.resolve('Project',
-	                      takedata['projectname'])
-	shot = api.resolve('Shot',
-	                   takedata['shotname'],
-	                   project,
-	                   joinedload=['sequence', 'tasks'])
+	try:
+		import qshot.sql.model as m
+		project = takedata.project
+		shot = takedata.shots[0]
+		assert isinstance(project, m.Project)
+		assert isinstance(shot, m.Shot)
+	except:
+		project = api.resolve('Project',
+			                  takedata['projectname'])
+		shot = api.resolve('Shot',
+			               takedata['shotname'],
+			               project,
+			               joinedload=['sequence', 'tasks'])
 
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
@@ -429,7 +436,7 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 
 
 # improved a lot in 2.3.7
-def scan_cleanupdir(takedata, refresh_thumbnail=True, commit=True,
+def scan_cleanupdir(takedata, refresh_thumbnail=False, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
 	print 'scan_cleanupdir(**%s)' % str(locals())

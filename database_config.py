@@ -4,10 +4,10 @@ import os, sys, socket
 # MySQL
 mysql_db = 'qshot'
 mysql_test_database = False
-TEST_DB = True
+TEST_DB = False
 TEST_CARL = False
 
-if os.getenv('USERDOMAIN', '').lower() == '2knut': # joju at home
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'

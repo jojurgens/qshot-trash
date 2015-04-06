@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import os, time
+import datetime
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp,sys
@@ -604,6 +605,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	splitscreen        = sq.Column(sq.String(64), default='')
 	lut                = sq.Column(sq.String(16), default='')
+	_metadata          = sq.Column(sq.VARCHAR(6666), nullable=True, info={'no_events': True})
 
 	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -712,6 +714,25 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			if value.lower() not in tags:
 				self.tagstr += '#'+value
 
+	def add_data(self, key, value):
+		if not key and isinstance(value, dict):
+			# replace existing metadata
+			for k, v in value.items():
+				if v is not None \
+				   and not isinstance(v, (basestring, int, float, long,
+				                          datetime.date, datetime.datetime)):
+					value[k] = str(v)
+			self._metadata = unicode(value)
+		else:
+			metadata = eval(self._metadata) if self._metadata else {}
+			metadata[key] = key
+
+	@property
+	def data(self):
+		if self._metadata:
+			return eval(self._metadata)
+		else:
+			return {}
 
 class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  _cap('Shotgroup')
@@ -1122,8 +1143,8 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	#priority   = sq.Column(sq.Integer, nullable=True)
 	link_type   = sq.Column(sq.String(32))
 	_thumbnail  = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-	_note_count = sq.Column(sq.Integer, nullable=True)
-	_metadata   = sq.Column(sq.VARCHAR(2048))
+	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
+	_metadata   = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 	@property
 	def note_count(self):

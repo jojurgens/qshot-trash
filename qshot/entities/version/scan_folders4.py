@@ -18,7 +18,7 @@ if 'maya' not in sys.executable:
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+NEW_FUCKSHITTERS = []
 TEST_ON_LOCAL_DIRS = False
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.imseq as qpath_imseq
@@ -528,6 +528,7 @@ def save_versions(projectdir,
 			                     take = take)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
+			NEW_FUCKSHITTERS.append(db_version)
 			if commit:
 				Version.session.add(db_version)
 		else:
@@ -776,6 +777,7 @@ def scan_shot(project,
 	versions_on_disk = scanner.find_versions_on_disk()
 
 	if not versions_on_disk:
+		print 'No versions on', shot
 		return []
 
 	##	for v in versions_on_disk:

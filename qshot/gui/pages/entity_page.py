@@ -197,9 +197,9 @@ class EntityPage(object):
 
 	def __init__(self, parent,
 	             project = None,
-		         projectname = '',
-		         app_id = None,
-		         beta = None,
+	             projectname = '',
+	             app_id = None,
+	             beta = None,
 	             config_page = None,
 	             config_global = None,
 	             initialView = '',
@@ -370,6 +370,8 @@ class EntityPage(object):
 		return self._NAME
 
 	def _build_pagelayout(self):
+		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
+		cleaned up and moved to the relevant entity classes and so on"""
 		self.__debug('')
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
@@ -413,13 +415,6 @@ class EntityPage(object):
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
 
-		if config['has_movie']:
-			import qshot.entities.movie.page.movie_widgets as movie_widgets
-			self.movie_view = movie_widgets.MoviePanel()
-			TAB.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
-
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
 			if CONFIG2.note_space:
@@ -436,6 +431,20 @@ class EntityPage(object):
 			           'Notes')
 
 			notewidget.tearoffButton.clicked.connect(TAB.tearOff)
+
+		if config['has_movie']:
+			import qshot.entities.movie.page.movie_widgets as movie_widgets
+			self.movie_view = movie_widgets.MoviePanel()
+			TAB.addTab(self.movie_view,
+			           qicons.filetypes.mov.getQIcon(),
+			           'Movies')
+
+		if self.page_type == 'Cut':
+			import qshot.entities.cut.page.cut_widgets as cut_widgets
+			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
+			TAB.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
+			TAB.setTabPosition(QtGui.QTabWidget.North)
+			TAB.setContentsMargins(0,10,0,0)
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -486,9 +495,9 @@ class EntityPage(object):
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(config2.look['documentMode'])
 		TAB.setStyleSheet('''{
-	            border-top: 1px solid red;
-	            border-right: 1px solid red;
-	    }''')
+                border-top: 1px solid red;
+                border-right: 1px solid red;
+        }''')
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
 
@@ -630,9 +639,9 @@ class EntityPage(object):
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
 		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-	        sidebar.sidebar_filters_changed)
+		    sidebar.sidebar_filters_changed)
 		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-	        sidebar.sidebar_filters_changed)
+		    sidebar.sidebar_filters_changed)
 
 		if self.page_type=='Task':
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
@@ -668,7 +677,7 @@ class EntityPage(object):
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
-					                                     tab_details.gui.gridCombo)
+				                                         tab_details.gui.gridCombo)
 
 			loggers.time_build(tm, 'details_tab')
 
@@ -717,8 +726,15 @@ class EntityPage(object):
 		'''Todo: Make this page and project dependent'''
 		self.__debug('')
 		tm = time.time()
+		if self.page_type == 'Cut':
+			# the cut page shows notes for shots
+			config_page = self.config_page.copy()
+			config_page['page_type'] = 'Shot'
+		else:
+			config_page = self.config_page
+
 		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.note_widget = note_sidepanel.NoteWidget(self.widget, self.config_page)
+		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
 		loggers.time_build(tm, 'note widget')
 		return self.note_widget
 
@@ -749,10 +765,10 @@ class EntityPage(object):
 		# if this has a parent grid, reroute requests for refresh to the parent
 		if self._parentPage:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                    self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
 		else:
 			toolbar.signal_reload_grid.connect(lambda: \
-				                self.GRID.reload(_caller='button', busyCursor=False))
+			                                   self.GRID.reload(_caller='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
@@ -807,18 +823,18 @@ class EntityPage(object):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
 				self.__signal(self.SIGNALS.connect(
-					view, 'showingContextMenu', self, '_on_show_contextmenu'))
+				    view, 'showingContextMenu', self, '_on_show_contextmenu'))
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
 					self.__signal(self.SIGNALS.connect(
-						view, 'showingTaskMenu', self, '_on_show_taskmenu'))
+					    view, 'showingTaskMenu', self, '_on_show_taskmenu'))
 
 			self.__signal(self.SIGNALS.connect(
-				self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
+			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
 
 			self.__signal(self.SIGNALS.connect(
-				self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
+			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
 
 			def emit_data_loaded(x):
 				self.__signal('EntityPage emit data_loaded')
@@ -851,18 +867,18 @@ class EntityPage(object):
 				    self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
-				self._after_grid_selection_changed_DATA)
+			    self._after_grid_selection_changed_DATA)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(
-			self.GRID.INJECT_NEW_PROJECT_LALALA)
+		    self.GRID.INJECT_NEW_PROJECT_LALALA)
 		self.widget._sig_recv_detailpage_updated.connect(
-			self.GRID.INJECT_PROJECT_CHANGES_LALALA)
+		    self.GRID.INJECT_PROJECT_CHANGES_LALALA)
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(
-				lambda: self._on_sidebar_filters_changed())
+			    lambda: self._on_sidebar_filters_changed())
 
 		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
@@ -948,9 +964,9 @@ class EntityPage(object):
 		cnf_page = self.config_page
 		if not cnf_page['is_subtab']:
 			self.config_global['mainwindow_instance'].set_url(
-			                             projectname = cnf_page['projectname'],
-			                             page_type = cnf_page['page_type'],
-			                             filters = filters)
+			    projectname = cnf_page['projectname'],
+			    page_type = cnf_page['page_type'],
+			    filters = filters)
 
 	def _onDataLoaded(self, sourceData):
 		# Receiving sourceData from Grid, which is just list, not queryresult.
@@ -1332,7 +1348,7 @@ class EntityPage(object):
 		if rows:
 			sourcedata = rows[0].sourcedata
 
-		if self.note_widget:
+		if self.note_widget and self.note_widget.isVisible():
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			#and self.note_widget.isVisible():
 
@@ -1344,7 +1360,11 @@ class EntityPage(object):
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
 			                                        self.page_type,
 			                                        sourcedata)
-		if self.movie_view:
+
+		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
+			self.cutInfoPanel.load(sourcedata)
+
+		if self.movie_view and self.movie_view.isVisible():
 			self.movie_view.load(sourcedata)
 
 		self.__debug('_after_grid_selection_changed_DATA done')
@@ -1370,7 +1390,7 @@ class EntityPage(object):
 			import qshot.entities.version.scan_folders4 as scan
 			reload(scan)
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
-			                                     dropped):
+			                                      dropped):
 				self.GRID.reload('Version _on_received_drop')
 			return
 
@@ -1639,7 +1659,7 @@ class EntityPage(object):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
 			self.__debug("    %s: '%s'" \
-						 % (prefix , settings.value(prefix, '')))
+			             % (prefix , settings.value(prefix, '')))
 		else:
 			self.__debug("%sPage has no steps" % self.page_type)
 
@@ -1674,6 +1694,11 @@ class EntityPage(object):
 		if what == 'jump_to':
 			self.widget.signal_command.emit(what, args)
 
+		elif what == 'hiero:build_reel':
+			import qshot.programs.hiero.build_reel as build_reel
+			reload(build_reel)
+			build_reel.build_reel(self.ENTITY_LIST2)
+
 		elif what=='rename_shots':
 			import qshot.gui.pages.details_scratch as details_scratch
 			reload(details_scratch)
@@ -1705,10 +1730,10 @@ class EntityPage(object):
 					data.append({'entity_type': self.page_type, 'id': id})
 
 				self.GRID._on_data_edited(column = {'code': args['colname']},
-							              rowdata = data,
-							              value = args['value'],
-							              bugfixwhore = None,
-							              MULTI_SAVE = True)
+				                          rowdata = data,
+				                          value = args['value'],
+				                          bugfixwhore = None,
+				                          MULTI_SAVE = True)
 
 		elif what=='save_multiple_sep2014':
 			import qshot.scratch

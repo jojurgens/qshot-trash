@@ -68,6 +68,12 @@ PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
+EXECUTABLE = 'python26-32'
+for k in ('maya','hiero','nuke','rv'):
+	if k in _sys.executable.lower():
+		EXECUTABLE = k
+
+
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -81,8 +87,6 @@ class UserError(Exception):
 class ShotgunError(Exception):
 	pass
 class DatabaseError(BaseException):
-	pass
-class QueryError(BaseException):
 	pass
 class QueryError(BaseException):
 	pass
