@@ -10,6 +10,8 @@ class DatabaseError(BaseException):
 CUSTOM_STYLESHEETS = True
 if qshot.EXECUTABLE == 'rv-copy this from 2.4':
 	SCHEME = 'rv'
+elif qshot.EXECUTABLE == 'hiero':
+	SCHEME = 'hiero'
 else:
 	SCHEME = 'dark'
 
@@ -94,7 +96,13 @@ thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
 
-if SCHEME in ('dark', 'darker'):
+if SCHEME == 'rv':
+	from qshot.configg.colors.rv import *
+	import qshot.configg.colors.rv as scheme
+if SCHEME == 'hiero':
+	from qshot.configg.colors.hiero import *
+	import qshot.configg.colors.hiero as scheme
+elif SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *
 	import qshot.configg.colors.dark as scheme
 elif SCHEME == 'light':
