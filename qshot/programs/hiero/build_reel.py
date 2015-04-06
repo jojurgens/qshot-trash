@@ -2,10 +2,16 @@
 import sys
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 import qshot.programs.hiero._hiero_scripteditor_run
-import qshot.programs.hiero.build_reel2
+import qshot.programs.hiero.build_reel as build_reel
 
-import qshot.programs.hiero.PimpMySpreadsheet
-reload(qshot.programs.hiero.PimpMySpreadsheet)
+import qshot.apps.conform.load_edl as load_edl
+cutlist = load_edl.load('x')
+
+build_reel.build_reel('x1', cutlist)
+
+import copy
+cutlist2 = copy.deepcopy(cutlist)
+build_reel.build_reel('x2', cutlist2)
 """
 import time
 import copy
@@ -21,11 +27,11 @@ except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 
-def build_reel(cutlist):
+def build_reel(name, cutlist):
 	tm = time.time()
 	project = None
-	result = {'trackItems':[],'clips':[],'mediaSources':[], 'qshot_rows': []}
-	name = 'knutsen_reel_01'
+	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
+	#name = 'knutsen_reel_01'
 
 	project = project or hc.newProject()
 	clipsBin = project.clipsBin() # help(project.clipsBin)
@@ -39,9 +45,8 @@ def build_reel(cutlist):
 
 	track = hc.VideoTrack('track')
 	sequence.addTrack(track)
-	#import wing
-
-	for i, cut in enumerate(cutlist[:20]):
+	print project, subBin, sequence
+	for i, cut in enumerate(cutlist):#[20:30]):
 		version = cut['version_latest']
 		if version:
 			footage = version['path_root'] + '/' + version['path_base']
@@ -60,19 +65,19 @@ def build_reel(cutlist):
 			trackItem.setSourceOut(cut['edit_source_out'])
 			track.addTrackItem(trackItem)
 
-			result['trackItems'].append(trackItem)
-			result['clips'].append(clip)
-			result['mediaSources'].append(mediaSource)
+##			result['trackItems'].append(trackItem)
+##			result['clips'].append(clip)
+##			result['mediaSources'].append(mediaSource)
 
-			result['qshot_rows'].append({
-			    'data': copy.deepcopy(cut),
-			    'trackItem': trackItem,
-			    'clip': clip,
-			    'mediaSource': mediaSource})
+##			result['qshot_rows'].append({
+##			    'data': copy.deepcopy(cut),
+##			    'trackItem': trackItem,
+##			    'clip': clip,
+##			    'mediaSource': mediaSource})
 
-	sequence.QSHOT = result['qshot_rows']
+	#sequence.QSHOT = result['qshot_rows']
 
-	for k in ('project','clipsBin','sequence','track'):
-		result[k] = locals()[k]
-	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
-	return result
+##	for k in ('project','clipsBin','sequence','track'):
+##		result[k] = locals()[k]
+##	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
+	return project, sequence

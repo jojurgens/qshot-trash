@@ -317,8 +317,9 @@ class PageManager(QtGui.QWidget):
 
 			page = self.pages[page_type][project['code']]
 
-		headerWidget = self.parent().parent().gui#.widget
-		headerWidget.setActive(False)
+		if 'python' in qshot.EXECUTABLE:
+			headerWidget = self.parent().parent().gui#.widget
+			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
 
 		if page_type=='Help':
@@ -343,7 +344,8 @@ class PageManager(QtGui.QWidget):
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
-		headerWidget.setActive(True)
+		if 'python' in qshot.EXECUTABLE:
+			headerWidget.setActive(True)
 
 		try:
 			page.GRID.view().setFocus()

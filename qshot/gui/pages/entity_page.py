@@ -1697,7 +1697,7 @@ class EntityPage(object):
 		elif what == 'hiero:build_reel':
 			import qshot.programs.hiero.build_reel as build_reel
 			reload(build_reel)
-			build_reel.build_reel(self.ENTITY_LIST2)
+			build_reel.build_reel('tissefanten', self.ENTITY_LIST2)
 
 		elif what=='rename_shots':
 			import qshot.gui.pages.details_scratch as details_scratch
