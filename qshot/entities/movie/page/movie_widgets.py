@@ -15,8 +15,9 @@ class MoviePanel(QtGui.QWidget):
 
 
 class MovieView(QtWebKit.QWebView):
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, config_page=None):
 		super(MovieView, self).__init__(parent)
+		self.config_page = config_page
 		self._webView_current_size = (0,0)
 
 		self.webView = self#QtWebKit.QWebView(self)
