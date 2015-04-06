@@ -8,6 +8,7 @@ import qshot.programs.hiero.PimpMySpreadsheet
 reload(qshot.programs.hiero.PimpMySpreadsheet)
 """
 import time
+import copy
 # 2015-04-05
 #import qshot.apps.conform.load_edl as load_edl
 #cutlist = load_edl.load('x')
@@ -23,7 +24,7 @@ except:
 def build_reel(cutlist):
 	tm = time.time()
 	project = None
-	result = {'trackItems':[],'clips':[],'mediaSources':[]}
+	result = {'trackItems':[],'clips':[],'mediaSources':[], 'qshot_rows': []}
 	name = 'knutsen_reel_01'
 
 	project = project or hc.newProject()
@@ -38,6 +39,7 @@ def build_reel(cutlist):
 
 	track = hc.VideoTrack('track')
 	sequence.addTrack(track)
+	#import wing
 
 	for i, cut in enumerate(cutlist[:20]):
 		version = cut['version_latest']
@@ -57,9 +59,18 @@ def build_reel(cutlist):
 			trackItem.setSourceIn(cut['edit_source_in'])
 			trackItem.setSourceOut(cut['edit_source_out'])
 			track.addTrackItem(trackItem)
+
 			result['trackItems'].append(trackItem)
 			result['clips'].append(clip)
 			result['mediaSources'].append(mediaSource)
+
+			result['qshot_rows'].append({
+			    'data': copy.deepcopy(cut),
+			    'trackItem': trackItem,
+			    'clip': clip,
+			    'mediaSource': mediaSource})
+
+	sequence.QSHOT = result['qshot_rows']
 
 	for k in ('project','clipsBin','sequence','track'):
 		result[k] = locals()[k]
