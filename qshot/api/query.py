@@ -113,7 +113,6 @@ class QuerySet(object):
 		self.args['include_ids'] = []
 		self.entity_type = entity_type
 		del(self.args['self'])
-		self.__debug(str(self.args))
 
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 

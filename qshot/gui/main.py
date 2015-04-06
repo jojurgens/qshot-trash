@@ -40,6 +40,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 
+# ------------------------------------------------------------------------------
 tm = time.time()
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))

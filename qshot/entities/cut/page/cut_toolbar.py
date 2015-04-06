@@ -49,6 +49,12 @@ class ToolBar(ToolBar):
 		layout.addWidget(self.play_button)
 		self.play_button.clicked.connect(lambda x: self.play.emit())
 
+		self.add_spacer(20,1,False)
+		self.hiero_button = QtGui.QPushButton('Hiero')
+		self.hiero_button.setIcon(qicons.logos.hiero.getQIcon())
+		layout.addWidget(self.hiero_button)
+		#self.play_button.clicked.connect(lambda x: self.play.emit())
+
 ##		self.add_spacer(20,1,False)
 ##		layout.addWidget(QtGui.QLabel('Show:  '))
 ##

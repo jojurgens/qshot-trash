@@ -37,6 +37,7 @@ from pcef.core.system import TextStyle
 from pcef.core.system import JobRunner
 from pcef.core.system import DelayJobRunner
 from pcef.qt.ui import importRc
+from pcef.qt import QtGui
 
 #: pcef-core version
 __version__ = "1.0.0-dev"
@@ -87,6 +88,13 @@ class QGenericCodeEdit(QCodeEdit):
         self.installMode(PygmentsHighlighterMode())
         self.installMode(ZoomMode())
         self.installMode(AutoIndentMode())
+
+        self.saveAction = QtGui.QAction(self)
+        self.saveAction.setShortcut('Ctrl+S')
+        self.saveAction.triggered.connect(lambda *x: self.saveToFile())
+        self.addAction(self.saveAction)
+
+
 
 
 __all__ = ["__version__", "constants", "Mode", "Panel", "QCodeEdit",
