@@ -458,7 +458,10 @@ def NOTEEDIT_save_note(self,
 		DEBUG.append(8)
 
 		# Set ARGS['assets/shots/tasks']
-		ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+		if self.linked_entity['entity_type']:
+			ARGS['shots'] = [self.linked_entity['shot']]
+		else:
+			ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
 		DEBUG.append(9)
 ##		if self.linked_entity['entity_type'] == 'Asset':
 ##			ARGS['assets'] = [self.linked_entity]

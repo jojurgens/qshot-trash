@@ -237,6 +237,9 @@ def PANEL_load_notes(self, link_type, linked_entity):
 				"Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
 				                        linked_entity['link_code']))
 
+		elif linked_entity['entity_type'] == 'Cut':
+			self.title_label.setText(
+				"Notes on shot \n'%s'" % (linked_entity['shotname']))
 		else:
 			self.title_label.setText(
 				"Notes on %s \n'%s'" % (linked_entity['entity_type'],

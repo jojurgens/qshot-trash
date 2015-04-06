@@ -316,6 +316,9 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	if link_type=='Note':
 		return
+	if link_type=='Cut':
+		# Cut page displays Shot notes
+		link_type = 'Shot'
 	if isinstance(parent_entity, (int,long)):
 		raise TypeError('parent_entity is int')
 
@@ -324,7 +327,11 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 		link_type = parent_entity['linked_entity']['entity_type']
 		linked_id = parent_entity['linked_entity']['id']
 	else:
-		linked_id = parent_entity['id']
+		if parent_entity['entity_type'] == 'Cut':
+			# Cut page displays Shot notes
+			linked_id = parent_entity['shot']['id']
+		else:
+			linked_id = parent_entity['id']
 
 	table = m.TABLES[link_type]
 
