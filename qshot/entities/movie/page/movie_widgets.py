@@ -26,18 +26,23 @@ class MovieView(QtWebKit.QWebView):
 
 
 	def load(self, entity, resize_only=False):
-		if not entity or not entity['path_base']:
+		if not entity \
+		   or (entity['entity_type']=='Movie' and not entity['path_base'])\
+		   or (entity['entity_type']=='Cut' and not entity['movie']):
 			self.setHtml('')
 			self._current_quicktime = ''
 			return
 
 		width, height, resized = self._resize_thumb_webview(parent_widget=None)
-		movie_path = entity['path_base']
+		if entity['entity_type']=='Movie':
+			movie_path = entity['path_base']
+		else:
+			movie_path = entity['movie']
+
 
 		data = ['<table style="font-size:11px; color:rgb(200,200,200)">']
 
 		video_info = self._video_info_table(entity)
-
 
 		args = {
 		    'movie_path': movie_path,
@@ -84,6 +89,8 @@ class MovieView(QtWebKit.QWebView):
 		self.webView.show()
 
 	def _video_info_table(self, entity):
+		if entity['entity_type'] == 'Cut':
+			return []
 		if 'info' not in entity and entity['_info']:
 			entity['info'] = eval(entity['_info'])
 
