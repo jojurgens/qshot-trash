@@ -50,10 +50,11 @@ class ToolBar(ToolBar):
 		self.play_button.clicked.connect(lambda x: self.play.emit())
 
 		self.add_spacer(20,1,False)
-		self.hiero_button = QtGui.QPushButton('Hiero')
+		self.hiero_button = QtGui.QPushButton('Build Reel')
 		self.hiero_button.setIcon(qicons.logos.hiero.getQIcon())
 		layout.addWidget(self.hiero_button)
-		#self.play_button.clicked.connect(lambda x: self.play.emit())
+		self.hiero_button.clicked.connect(
+		    lambda *x: self.signal_command.emit('hiero:build_reel', {}))
 
 ##		self.add_spacer(20,1,False)
 ##		layout.addWidget(QtGui.QLabel('Show:  '))
@@ -72,6 +73,7 @@ class ToolBar(ToolBar):
 ##		helpbutt = QtGui.QPushButton('Help')
 ##		layout.addWidget(helpbutt)
 ##		helpbutt.clicked.connect(self.showHelp)
+
 
 	def showHelp(self, *x):
 		class Dialog(QtGui.QDialog):

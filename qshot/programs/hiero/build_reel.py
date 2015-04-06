@@ -7,46 +7,61 @@ import qshot.programs.hiero.build_reel2
 import qshot.programs.hiero.PimpMySpreadsheet
 reload(qshot.programs.hiero.PimpMySpreadsheet)
 """
-
+import time
 # 2015-04-05
-import qshot.apps.conform.load_edl as load_edl
-cutlist = load_edl.load('x')
+#import qshot.apps.conform.load_edl as load_edl
+#cutlist = load_edl.load('x')
 
-import wing
+#import wing
 
-import hiero.core as hc
+try:
+	import hiero.core as hc
+except:
+	import qshot.programs.hiero._dummy_hiero as hc
 
-project = None
-name = 'knutsen_reel_01'
 
-project = project or hc.newProject()
-clipsBin = project.clipsBin() # help(project.clipsBin)
+def build_reel(cutlist):
+	tm = time.time()
+	project = None
+	result = {'trackItems':[],'clips':[],'mediaSources':[]}
+	name = 'knutsen_reel_01'
 
-subBin = hc.Bin('footage')
-clipsBin.addItem(subBin)
+	project = project or hc.newProject()
+	clipsBin = project.clipsBin() # help(project.clipsBin)
 
-# create the sequence
-sequence = hc.Sequence(name)
-clipsBin.addItem(hc.BinItem(sequence))
+	subBin = hc.Bin('footage')
+	clipsBin.addItem(subBin)
 
-track = hc.VideoTrack('track')
-sequence.addTrack(track)
+	# create the sequence
+	sequence = hc.Sequence(name)
+	clipsBin.addItem(hc.BinItem(sequence))
 
-for i, cut in enumerate(cutlist[:20]):
-	version = cut['version_latest']
-	if version:
-		footage = version['path_root'] + '/' + version['path_base']
-		footage = footage.replace('%s','jpeg')
-		print '%i/%i - %s' %  (i+1, len(cutlist), footage)
-		mediaSource = hc.MediaSource(footage)
+	track = hc.VideoTrack('track')
+	sequence.addTrack(track)
 
-		clip = hc.Clip(mediaSource)
-		subBin.addItem(hc.BinItem(clip))
+	for i, cut in enumerate(cutlist[:20]):
+		version = cut['version_latest']
+		if version:
+			footage = version['path_root'] + '/' + version['path_base']
+			footage = footage.replace('%s','jpeg')
+			print '%i/%i - %s' %  (i+1, len(cutlist), footage)
+			mediaSource = hc.MediaSource(footage)
 
-		trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
-		trackItem.setSource(clip)
-		trackItem.setTimelineIn(cut['edit_in'])
-		trackItem.setTimelineOut(cut['edit_out'])
-		trackItem.setSourceIn(cut['edit_source_in'])
-		trackItem.setSourceOut(cut['edit_source_out'])
-		track.addTrackItem(trackItem)
+			clip = hc.Clip(mediaSource)
+			subBin.addItem(hc.BinItem(clip))
+
+			trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
+			trackItem.setSource(clip)
+			trackItem.setTimelineIn(cut['edit_in'])
+			trackItem.setTimelineOut(cut['edit_out'])
+			trackItem.setSourceIn(cut['edit_source_in'])
+			trackItem.setSourceOut(cut['edit_source_out'])
+			track.addTrackItem(trackItem)
+			result['trackItems'].append(trackItem)
+			result['clips'].append(clip)
+			result['mediaSources'].append(mediaSource)
+
+	for k in ('project','clipsBin','sequence','track'):
+		result[k] = locals()[k]
+	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
+	return result

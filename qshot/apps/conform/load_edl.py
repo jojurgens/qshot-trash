@@ -33,7 +33,7 @@ _DEFAULT_PROJECTS = {
 def load(projectname, filters=None):
 	tm = time.time()
 	cutlist = edl.EditList(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\conform\comp_Knutsen_q1q12_2015-03-26.edl")
-	cutlist = cutlist[:20]
+	#cutlist = cutlist[:20]
 	data = []
 
 	shotnames = []

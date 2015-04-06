@@ -674,7 +674,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
-		if 'maya' in sys.executable.lower():
+		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
 			self.hide()
 		else:
