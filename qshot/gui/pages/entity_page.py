@@ -414,13 +414,6 @@ class EntityPage(object):
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
 
-		if config['has_movie']:
-			import qshot.entities.movie.page.movie_widgets as movie_widgets
-			self.movie_view = movie_widgets.MoviePanel()
-			TAB.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
-
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
 			if CONFIG2.note_space:
@@ -438,12 +431,19 @@ class EntityPage(object):
 
 			notewidget.tearoffButton.clicked.connect(TAB.tearOff)
 
-##		if self.page_type == 'Cut':
-##			import qshot.entities.cut.page.cut_hiero_panel as hiero_panel
-##			panel = hiero_panel.build(self.widget, config_page)
-##			TAB.addTab(panel,
-##		               qicons.logos.hiero.getQIcon(),
-##		               'Hiero')
+		if config['has_movie']:
+			import qshot.entities.movie.page.movie_widgets as movie_widgets
+			self.movie_view = movie_widgets.MoviePanel()
+			TAB.addTab(self.movie_view,
+			           qicons.filetypes.mov.getQIcon(),
+			           'Movies')
+
+		if self.page_type == 'Cut':
+			import qshot.entities.cut.page.cut_widgets as cut_widgets
+			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
+			TAB.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
+			TAB.setTabPosition(QtGui.QTabWidget.North)
+			TAB.setContentsMargins(0,10,0,0)
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -1320,7 +1320,7 @@ class EntityPage(object):
 		if rows:
 			sourcedata = rows[0].sourcedata
 
-		if self.note_widget:
+		if self.note_widget and self.note_widget.isVisible():
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			#and self.note_widget.isVisible():
 
@@ -1332,7 +1332,11 @@ class EntityPage(object):
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
 			                                        self.page_type,
 			                                        sourcedata)
-		if self.movie_view:
+
+		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
+			self.cutInfoPanel.load(sourcedata)
+
+		if self.movie_view and self.movie_view.isVisible():
 			self.movie_view.load(sourcedata)
 
 		self.__debug('_after_grid_selection_changed_DATA done')
