@@ -257,8 +257,8 @@ def _assert_add_master_version(ids, entities, step, versions_new):
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  layer = None,
-                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
+                  layer = '', status='',  step='',
+                  joinedload=qshot.NO_VALUE_WHY, conditions=None, uid=None):
 	import qshot.api.version as api_version
 	import qshot.entities.version.summary as summary
 
