@@ -137,6 +137,7 @@ def load(projectname, filters=None):
 			    'length_version': version['length'],
 			    'errors': version['_errors'],
 			    'rendered': version['newest'],
+			    'version_age': version['age'],
 			    'version_latest': version,
 			})
 

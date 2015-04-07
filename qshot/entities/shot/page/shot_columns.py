@@ -178,6 +178,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
 			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),
+			    ('Version>age',            'Ver Age',              'str',      False, {}),
 			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
 			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
 			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),

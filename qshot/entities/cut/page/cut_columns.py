@@ -99,6 +99,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            #('status',          '\nStatus',           'str', False, {'hidden':True}),
 		            version_columns.VersionColumn('version_latest',
 		                                          '\nLatest Version',
+		                                          hidden=True,
 		                                          gridConfig=gridConfig),
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
@@ -122,7 +123,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 		            #('version_size',   '\nSize',              'str', False, {'hidden':True, 'columnGroup':'Version', 'align':'right'}),
-		            ('rendered',        '\nRendered',         'str', False, {'hidden':True, 'columnGroup':'Version'}),
+		            ('version_age',     'Version\nAge',       'str', False, {'hidden':False, 'columnGroup':'Version'}),
+		            ('rendered',        '\nRendered',         'str', False, {'hidden':False, 'columnGroup':'Version'}),
 		            ('footage',         '\nFootage',          'str', False, {'columnGroup':'Version'}),
 		            ('movie',           '\nMovie',            'str', False, {'hidden':True, 'columnGroup':'Version'})]
 

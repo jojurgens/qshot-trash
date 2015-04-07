@@ -80,10 +80,13 @@ def get_version_summary2(v):
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
+	v['age'] = h.time_ago(v['newest']).replace(' ago','')
+	v['oldest_str'] = v['oldest'].strftime('%b %d, %y')
+	v['newest_str'] = v['newest'].strftime('%b %d, %y')
 	summary_dates = [
-                table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
-                table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
-                table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'))
+                table_row('Age', v['age']),
+                table_row('Oldest', v['oldest_str']),
+                table_row('Newest', v['newest_str'])
                 ]
 	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 	return v

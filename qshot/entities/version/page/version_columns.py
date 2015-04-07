@@ -91,6 +91,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 		    ('oldest',         'Oldest frame',     'datetime', False, {'hidden': False}),
 		    ('newest',         'Newest frame',     'datetime', False, {'hidden': False}),
+		    ('age',            'Age',              'str',      False, {'hidden': True}),
 		    #('age_difference','Render Time Range','str',      False, {'hidden': True}),
 		    #('days',          'Render Days',      'int',      False, {'hidden': True}),
 
@@ -107,7 +108,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('path_root',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
+		    ('path_base',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('movie_path',     'Movie',      'str',    True,     {'wordwrap': True,
 		                                                               'hidden': True})]
 ##		if 'jj' in __file__:
