@@ -128,8 +128,9 @@ def load(projectname, filters=None):
 
 
 		if version:
+			version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
 			data[-1].update({
-			    'footage': version['path_base'],
+			    'footage': version['path_proxy'],
 			    'movie': version['movie_path'],
 			    'version_in': version['source_in'],
 			    'version_out': version['source_out'],

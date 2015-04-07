@@ -360,7 +360,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 		elif PAGE_TYPE == 'Cut':
 			playback_shots.append({
 			    '_entity': e,
-			    '_version':e,
+			    '_version':e['version_latest'],
 				'code':    e['shotname'],
 				'cut_in':  e['qshot_in'],
 				'cut_out': e['qshot_out'],
