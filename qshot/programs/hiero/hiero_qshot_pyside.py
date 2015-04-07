@@ -43,7 +43,10 @@ from qshot.programs.hiero.hiero_qshot import HieroQshot
 
 def main():
 	#import wing
-	import qshot.programs.hiero.wing
+	try:
+		import qshot.programs.hiero.wing
+	except:
+		print 'Wing fail'
 	import hiero.ui as hiero_ui
 	if hasattr(hiero_ui, 'QSHOT'):
 		hiero_ui.QSHOT.setVisible(True)

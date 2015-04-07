@@ -898,7 +898,8 @@ def AllShitDelegate_paint(self, painter, option, index):
 	# STEP
 	link_type = rowdata['linked_entity_type']
 	step = rowdata['step']
-	if not step and rowdata['author'].lower() in ('unit','morten.s','janne'):
+	if not step and rowdata['author'] \
+	   and rowdata['author'].lower() in ('unit','morten.s','janne'):
 		# solan hack
 		step = 'shoot'
 	stepIcon = self._steps[link_type].get(step)

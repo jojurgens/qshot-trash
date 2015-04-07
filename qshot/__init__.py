@@ -72,8 +72,7 @@ EXECUTABLE = 'python26-32'
 for k in ('maya','hiero','nuke','rv'):
 	if k in _sys.executable.lower():
 		EXECUTABLE = k
-
-
+#EXECUTABLE = 'hiero'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
