@@ -59,7 +59,7 @@ if 1:
 		else:
 			projectname = project['code']
 
-		if entity_type == 'Cut':
+		if entity_type == 'Cut': # 2.3.7 CutPage
 			import qshot.apps.conform.load_edl as load_edl
 			reload(load_edl)
 			return load_edl.load(project, filters)

@@ -1,5 +1,6 @@
 ##import qshot.qt
 ##from qshot.qt import QtCore, QtGui, Qt, __version__
+import qshot
 import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
@@ -471,8 +472,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
-		if 'qshot-dev' not in __file__:
-			self.pageLink_Cut.hide()
+		if 'qshot-dev' not in __file__\
+		   and ('qshot-dev' not in __file__ \
+		             and qshot.HOSTNAME not in ('stasjon84','stasjon50')):
+			self.pageLink_Cut.hide() # 2.37 CutPage
 			self.pageLinkSep_Cut.hide()
 
 		if qshot.EXECUTABLE == 'hiero':

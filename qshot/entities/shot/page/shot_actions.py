@@ -152,7 +152,7 @@ def solan_search_for_comp_versions(menu):
 	                    ('Searching for renders. \n'
 	                     'Refresh the shotlist when the command window closes'))
 
-	def submit_pushcrop(menu):
+	def submit_pushcrop(menu): # 2.37 pushCrop
 		import qshot.apps.sm_nuke.submit_qube as submit_qube
 		reload(submit_qube)
 		shots = [x.sourcedata for x in menu.selected]
@@ -177,7 +177,7 @@ def solan_search_for_comp_versions(menu):
 	                qicons2.actions.search)
 	qth.makeAction(menu, 'Submit Pushin/Crop Jobs',
 	                lambda *x: submit_pushcrop(menu),
-	                qicons2.apps.nuke)
+	                qicons2.apps.nuke)# 2.37 pushCrop
 
 
 ##def approve__shoot(menu):

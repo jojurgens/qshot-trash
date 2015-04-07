@@ -1462,7 +1462,7 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 			        self.save_MULTI_SHITBANG('time_of_day', value)
 				self.makeAction(entry, callback)
 
-		if code =='lut':
+		if code =='lut':# 2.37 pushCrop
 			for entry in cnf.LUT:
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('lut', value)

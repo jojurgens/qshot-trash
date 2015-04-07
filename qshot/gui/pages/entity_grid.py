@@ -597,7 +597,7 @@ class Grid(object):
 			# breakpoint!
 			return
 		self.RECEIVED.append(bugfixwhore)
-		if CONFIG.PRINT_SETTING_DATA:
+		if CONFIG.PRINT_SETTING_DATA: # 2.37 KeyError
 			print '$edit: _on_data_edited 3'
 
 		self.__signal('received model.DATA_CHANGED')
@@ -608,7 +608,7 @@ class Grid(object):
 
 		if isinstance(column, basestring):
 			column # breakpoint
-		if CONFIG.PRINT_SETTING_DATA:
+		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
 			print '$edit: _on_data_edited 4'
 
 		# TAKE HACK
@@ -628,7 +628,7 @@ class Grid(object):
 		#else:
 		# print '#bug 38939: rowdata type 2:', type(rowdata)
 
-		if CONFIG.PRINT_SETTING_DATA:
+		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
 			print '$edit: _on_data_edited 5'
 
 		if MULTI_SAVE:
@@ -644,7 +644,7 @@ class Grid(object):
 				                                       column['code'],
 				                                       value)
 			changed_records = [changed_records]
-		if CONFIG.PRINT_SETTING_DATA:
+		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
 			print '$edit: _on_data_edited 6'
 
 		if CONFIG.INJECT:
@@ -657,7 +657,7 @@ class Grid(object):
 		except:
 			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 
-		if CONFIG.PRINT_SETTING_DATA:
+		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
 			print '$edit: _on_data_edited 8'
 
 

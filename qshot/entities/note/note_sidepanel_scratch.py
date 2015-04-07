@@ -25,7 +25,7 @@ def find_notes_by_linked_entity(link_type, NOTE_PARENT_ENTITY, extract=False,
                                 called_from='', return_query=False):
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
 	LOG(str(locals()))
-	if link_type=='Cut':
+	if link_type=='Cut': # 2.37 CutPage
 		# Cut page displays Shot notes
 		link_type = 'Shot'
 	if link_type=='Note':
@@ -38,7 +38,7 @@ def find_notes_by_linked_entity(link_type, NOTE_PARENT_ENTITY, extract=False,
 		link_type = NOTE_PARENT_ENTITY['linked_entity']['entity_type']
 		linked_id = NOTE_PARENT_ENTITY['linked_entity']['id']
 	else:
-		if NOTE_PARENT_ENTITY['entity_type'] == 'Cut':
+		if NOTE_PARENT_ENTITY['entity_type'] == 'Cut': # 2.37 CutPage
 			# Cut page displays Shot notes
 			linked_id = NOTE_PARENT_ENTITY['shot']['id']
 		else:
@@ -279,7 +279,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
 		                            linked_entity['link_code']))
 
-	elif linked_entity['entity_type'] == 'Cut':
+	elif linked_entity['entity_type'] == 'Cut': # 2.37 CutPage
 		self.title_label.setText(
 		    "Notes on shot \n'%s'" % (linked_entity['shotname']))
 	else:

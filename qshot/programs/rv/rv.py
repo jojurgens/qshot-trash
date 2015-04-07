@@ -331,7 +331,7 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				'hello-2sd2': '23-dmk'
 			})
 
-		elif PAGE_TYPE == 'Cut':
+		elif PAGE_TYPE == 'Cut': # 2.3.7 CutPage
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e,

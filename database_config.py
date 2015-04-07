@@ -26,7 +26,7 @@ elif ((os.getenv('USER', os.getenv('USERNAME'))=='jo' \
        and socket.gethostname().lower()=='stasjon70')\
       or (TEST_CARL \
           and os.getenv('USER', os.getenv('USERNAME')).lower()=='carl' \
-          and socket.gethostname().lower()=='stasjon56'))\
+          and socket.gethostname().lower()=='stasjon84'))\
 	 and 'stable' not in __file__\
      and TEST_DB:
 	mysql_hostname = 'stasjon70'
