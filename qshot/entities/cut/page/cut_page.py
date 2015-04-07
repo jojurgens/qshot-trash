@@ -150,3 +150,77 @@ def injectWidget_notePanel(page, widget, separator=True):
 		layout.addWidget(sep.Separator())
 	layout.addWidget(widget)
 	return layout
+
+from qshot.lib.dicts import sdict
+ARGS = {'app_id': ('qScripts', 'qShot_2.4'),
+        'project': {'code': 'solan2',
+                    'hello238': 938983,
+                    'id': 409,
+                    'name': 'Solan og Ludvig 2',
+                    'project_type': 'Feature',
+                    'status': 'ip',
+                    'technique': 'Stop Motion',
+                    'type': 'Feature Film'},
+        'projectname': 'solan2',
+        'select_initial_entity': None,
+        'config_global': sdict(**{'_parent': None,
+                                  '_saved_settings': {'doc_version': '2.4', 'last_version_used': '2.4'},
+                                  'app_id_REFACTOR_2015': ('qshot', '2.3.1b'),
+                                  'doc_version': '2.4',
+                                  'initial_page': 'Cut',
+                                  #'initial_project': {'code': 'solan2',
+                                  #'last_version_used': '2.4',
+                                  #'main_window': {'geometry': None, 'state': None},
+                                  #'mainwindow_instance': None,
+                                  'pages': {'Shot': {}},
+                                  'playback': {'audio_offset': 0,
+                                               'format': 'proxy',
+                                               'fullscreen': False,
+                                               'handle_length': {'default': (2, 2),
+                                                                 'knutsen': {'default': (2, 2),
+                                                                             'layout': (2, 2)},
+                                                                 'solan': {'default': (6, 6)},
+                                                                 'solan2': {'animatic': (0, 0),
+                                                                            'default': (10, 10)}},
+                                               'matte': (None, None),
+                                               'play_audio': True,
+                                               'playback_range': {},
+                                               'quicktime': {'auto_load': False,
+                                                             'auto_play': True,
+                                                             'loop': False,
+                                                             'play_audio': True,
+                                                             'play_with_quicktime': True,
+                                                             'play_with_rv': False},
+                                               'quicktime_in_rv': True,
+                                               'rvpush': 'set',
+                                               'session_beta': True,
+                                               'take_version': '1k'},
+                                  #'task_display': {'show_assigned_omit': False,
+                                  'widgets': {}})}
+
+def standaloneCutlist():
+	import qshot.qt.darkscheme as scheme
+	tm = TM = time.time()
+	page = Page(None, **ARGS)
+	scheme.applyScheme(page.widget)
+	page.build()
+	page.widget.show()
+	tm_build = round(time.time()-TM_TOTAL, 3)
+	QtGui.QApplication.processEvents()
+	tm_load = round(time.time()-tm, 3)
+	tm = time.time()
+	page.load()
+
+	print '-'*80
+	print 'Imports    ', TM_IMPORT
+	print 'Built in   ', tm_load
+	print 'Total build', tm_build
+	print 'Load in    ', round(time.time()-tm, 3)
+	print 'Total      ', round(time.time()-TM_TOTAL, 3)
+	return page
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	standaloneCutlist()
+	app.exec_()
+
