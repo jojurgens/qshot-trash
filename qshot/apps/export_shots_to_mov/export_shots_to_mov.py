@@ -112,7 +112,7 @@ def export_quicktime(entity_type,
 			movs.extend(UPDATE)
 		if SAME and kwargs['update_same']:
 			movs.extend(UPDATE)
-		do_submit('batch', projectname, project_id, movs, True, True)
+		do_submit('batch', projectname, project_id, movs, batch=True, qube=False)
 	else:
 		if NEW and kwargs['create_new']:
 			do_submit('create', projectname, project_id, NEW,
@@ -175,7 +175,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
 
 	# TEST TEST TEST
-	outpath = outpath.replace('sequences','rvio_test')
+	#outpath = outpath.replace('sequences','rvio_test')
 
 	cmd = session.get_command(outpath, max_width=1280, max_height=720)
 
@@ -252,6 +252,7 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 if __name__=='__main__':
 	PROJECT = 'knutsen'
 	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
+	#api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
 	#if PROJECT=='solan2':
 	#	api_movie._sync_movies_versions('solan2', 'shoot')
 	#api_movie._sync_movies_versions(PROJECT, STEP)
@@ -262,4 +263,4 @@ if __name__=='__main__':
 	                 create_new = True,
 	                 update_existing = True,
 	                 update_same = True,
-	                 qube = False)
+	                 qube = True)
