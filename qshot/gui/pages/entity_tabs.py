@@ -16,7 +16,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
-import qshot.loggers as loggers
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
@@ -24,6 +23,7 @@ import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 from qshot.configg.gui import scheme
 
+import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 if CONFIG.LAZY_TABWIDGETS:
@@ -50,7 +50,8 @@ if CONFIG.LAZY_TABWIDGETS:
 				layout.addWidget(self.child_widget)
 			return self.child_widget
 
-SAVE_TEAROFF_POS = False
+SAVE_TEAROFF_POS = True
+SAVE_GEOMETRY = True
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
 	def __init__(self, parent, name, defaultSize=None, defaultPosition=None):
@@ -60,21 +61,22 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 		self._defaultSize = defaultSize
 		self._defaultPosition = defaultPosition
 
+		#self.setInitialGeometry(self._defaultSize)
+
 	def showEvent(self, event):
 		if SAVE_TEAROFF_POS:
 			qsettings = QtCore.QSettings(*qshot.__id__)
 			settings = qsettings.value('widgets///'+self._WIDGETNAMEX, {})
-
-			size = settings.get('size', self._defaultSize)
-			pos  = settings.get('position', self._defaultPosition)
+			if settings.get('geometry'):# and SAVE_GEOMETRY:
+				self.restoreGeometry(settings.get('geometry', None))
+				self.restoreState(settings.get('state', 1))
+			else:
+				self.resize(self._defaultSize)
+				self.move(self._defaultPosition)
+				#pos = self.mapFromGlobal(pos)
 		else:
-			size = self._defaultSize
-			pos  = self._defaultPosition
-
-
-		# todo: Assert that saved position won't be outosde visible desktop
-		self.move(pos)
-		self.resize(size)
+			self.move(self._defaultSize)
+			self.resize(self._defaultPosition)
 		super(TornOffPanelWindow, self).showEvent(event)
 
 	def closeEvent(self, event):
@@ -86,30 +88,50 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 
 	if SAVE_TEAROFF_POS:
 		def saveSettings(self):
-				qsettings = QtCore.QSettings(*qshot.__id__)
-				#size, position =
-				values = {'size': self.size(),
-						  'position': self.mapToGlobal(self.pos())}
-				qsettings.setValue('widgets///'+self._WIDGETNAMEX, values)
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			#size, position =
+			#if SAVE_GEOMETRY:
+			values = {'geometry': self.saveGeometry(),
+		              'state': self.saveState(1),
+		              'size': self.size(),
+		              'pos': self.pos()}
+			qsettings.setValue('widgets///'+self._WIDGETNAMEX, values)
 
 
 
 class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
-	"""Tabwidget that can be torn off to a new window. Has a tearoff button
+	"""
+	Tabwidget that can be torn off to a new window. Has a tearoff button
 	in the upper right corner."""
+	# A similar class exists in qshot.qt.widgets.tearoffWidget
 	signal_window_torn_off = QtCore.pyqtSignal()
 	signal_restore_panel = QtCore.pyqtSignal()
+	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 
-	def __init__(self, parent, *args, **kwargs):
+	def __init__(self, parent, objectName='',
+	             reparentMyself = True,
+	             hideOnTearOff = None,
+	             parentLayout = None,
+	             positionInLayout = None,
+	             paintTearoffButton = True):
+		self.__debug('')
 		self._window = None
-		self._is_torn_off = False
+		self._tornOff = False
+		self._beingTornOff = False
+		self._reparentMyself = reparentMyself
+		self._hideOnTearOff = hideOnTearOff
+		self._parentLayout = parentLayout
+		self._positionInLayout = positionInLayout
+		self._paintTearoffButton = paintTearoffButton
+
 		self._icon = qicons.gui.open_in_new_window.QPixmap
-		self._paintTearoffButton = kwargs.pop('paintTearoffButton', True)
-		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
+
+		super(TearOffableTabWidget, self).__init__(parent, objectName)
 		self.setDocumentMode(False)
 		self.setMouseTracking(True)
 
 	def setDisabled(self, state):
+		self.__debug('')
 		for code, widget in self.tabs.items():
 			if hasattr(widget, 'clear'):
 				widget.clear()
@@ -123,7 +145,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		return QtCore.QRect(rect.width() - 20, rect.y(), rect.width(), rect.height())
 
 	def paintEvent( self, event):
-		if not self._is_torn_off and self._paintTearoffButton:
+		if not self._tornOff and self._paintTearoffButton:
 			painter = QtGui.QPainter()
 			painter.begin(self)
 
@@ -142,14 +164,17 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 			event.ignore()
 
 	def tearOff(self):
+		self.__debug('tear off tabWidget')
 		self._beingTornOff = True
+		if self._hideOnTearOff:
+			self._hideOnTearOff.hide()
 		if not self._window:
 			self._window = TornOffPanelWindow(self.parent(),
 			                                  self._WIDGETNAMEX,
 			                                  self.size(),
 			                                  self.mapToGlobal(self.pos()))
 			self._window.signal_closed.connect(self.restore)
-		self._is_torn_off = True
+		self._tornOff = True
 		self._window.setCentralWidget(self)
 		self._window.show()
 
@@ -158,8 +183,16 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._beingTornOff = False
 
 	def restore(self):
+		self.__debug('restore tabWidget')
 		self._beingTornOff = True
-		self._is_torn_off = False
+		self._tornOff = False
+		if self._parentLayout is not None:
+			if self._positionInLayout is not None:
+				self._parentLayout.insertWidget(self._positionInLayout, self)
+			else:
+				self._parentLayout.addWidget(self)
+		if self._hideOnTearOff:
+			self._hideOnTearOff.show()
 		self.signal_restore_panel.emit()
 		def afterRestore(*x):
 			self._beingTornOff = True
@@ -187,14 +220,14 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
-		super(EntityTabWidget, self).__init__(parent)
+		super(EntityTabWidget, self).__init__(parent, self._WIDGETNAMEX, **kwargs)
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)

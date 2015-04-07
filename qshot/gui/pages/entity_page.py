@@ -489,25 +489,27 @@ class EntityPage(object):
 		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-		TAB = TearOffableTabWidget(self.widget,
+		rightTabs = TearOffableTabWidget(self.widget,
 		                           self.objectName()+'/rightSidebarBaby',
-		                           paintTearoffButton=False)
-		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(config2.look['documentMode'])
-		TAB.setStyleSheet('''{
+		                                 paintTearoffButton=False,
+		                                 parentLayout = layout,
+		                                 hideOnTearOff = self.page_layout._widget_right)
+		rightTabs.setTabPosition(QtGui.QTabWidget.East)
+		rightTabs.setDocumentMode(config2.look['documentMode'])
+		rightTabs.setStyleSheet('''{
                 border-top: 1px solid red;
                 border-right: 1px solid red;
         }''')
-		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
-		layout.addWidget(TAB)
+		CONFIG._set_tooltip(rightTabs, 'right side QTabWidget 023302')
+		layout.addWidget(rightTabs)
 
-		def restoreNoteWidget(*x):
-			layout.addWidget(TAB)
-			self.page_layout._widget_right.show()
-		TAB.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
-		TAB.signal_restore_panel.connect(restoreNoteWidget)
+##		def restoreNoteWidget(*x):
+##			#layout.addWidget(rightTabs)
+##			self.page_layout._widget_right.show()
+##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
+##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout._widget_right.show())
 
-		return layout, TAB
+		return layout, rightTabs
 
 
 	def build(self):
@@ -595,13 +597,16 @@ class EntityPage(object):
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page=self)
+			                                       HACK_SHIT_daddy_Page = self,
+			                                       hideOnTearOff = parent_widget,
+			                                       parentLayout = parent_layout,
+			                                       positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
 
-			sub_tabs.signal_window_torn_off.connect(
-			    lambda: on_subtabs_tearoff(parent_widget))
-			sub_tabs.signal_restore_panel.connect(
-			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
+##			sub_tabs.signal_window_torn_off.connect(
+##			    lambda: on_subtabs_tearoff(parent_widget))
+##			sub_tabs.signal_restore_panel.connect(
+##			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
 			if CONFIG.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 

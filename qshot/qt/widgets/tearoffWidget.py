@@ -13,7 +13,7 @@ class TearoffWidget(QtGui.QWidget):
 		self._window = None
 		self._name = name
 		self._defaultParent = parent
-		self._is_torn_off = False
+		self._tornOff = False
 		self.iconMargin_x = iconMargin_x
 		self.iconMargin_y = iconMargin_y
 		self._icon = qicons2.gui.open_in_new_window.getQPixmap()
@@ -25,7 +25,7 @@ class TearoffWidget(QtGui.QWidget):
 		                    rect.width(), rect.height())
 
 	def paintEvent( self, event):
-		if not self._is_torn_off:
+		if not self._tornOff:
 			painter = QtGui.QPainter()
 			painter.begin(self)
 
@@ -55,7 +55,7 @@ class TearoffWidget(QtGui.QWidget):
 
 			#self._window.closeEvent = self.restore
 
-		self._is_torn_off = True
+		self._tornOff = True
 		self._window.setCentralWidget(self)
 		self._window.show()
 
@@ -63,7 +63,7 @@ class TearoffWidget(QtGui.QWidget):
 		self.signal_window_torn_off.emit()
 
 	def restore(self):
-		self._is_torn_off = False
+		self._tornOff = False
 		self._defaultParent.layout().addWidget(self)
 
 
