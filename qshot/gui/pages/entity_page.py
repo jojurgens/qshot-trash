@@ -268,6 +268,7 @@ class EntityPage(object):
 		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
 		self.movie_view = None
+		self.sidebar_right_tabwidget = None
 		self._is_loading = False
 		self._parentPage = parentPage
 		#self.DADDY = parent
@@ -370,7 +371,7 @@ class EntityPage(object):
 		return self._NAME
 
 	def _build_pagelayout(self):
-		"""Build a whole lot of subtabs and right sidebar stuf. This will all be
+		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__debug('')
 		import qshot.gui.pages.page_layout as page_layout
@@ -401,56 +402,79 @@ class EntityPage(object):
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
 		if (config['has_details']) \
-		   or config.get('has_notes') \
-		   or config.get('has_movie'):
-			layout, TAB = self._hacky_sidebar_right_tabs(pg)
-			self.sidebar_right_tabwidget = TAB
+		   or config.get('has_notes') or config.get('has_movie'):
+			# build the right side panel that will contain notes, project details, etc
+			rightSideLayout, rightTabs = self._hacky_sidebar_right_tabs(pg)
+			self.sidebar_right_tabwidget = rightTabs
 		else:
 			pg._widget_right.hide()
 			return
 
 		if config['has_details']:
 			self.details = self._build_sidebar_details_form()
-			TAB.addTab(self.details,
+			rightTabs.addTab(self.details,
 			           qicons.gui.form.getQIcon(),
 			           self.config_page['page_type'] + ' Details')
 
 		if config.get('has_notes'):
-			notewidget = self._build_note_panel()
+			self.note_widget = self._build_note_panel()
 			if CONFIG2.note_space:
-				notewidget.setContentsMargins(5,0,5,5) # ltrb
+				self.note_widget.setContentsMargins(5,10,5,5) # ltrb
 			else:
-				notewidget.setContentsMargins(5,5,5,5) # ltrb
+				self.note_widget.setContentsMargins(5,5,5,5) # ltrb
 
-			layout.insertWidget(0, notewidget.noteHeaderWidget)
+			# reparent the Note header thing to top of layout
+			rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
 ##			notewidget.noteHeaderWidget.setFixedHeight(27)
 ##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
 
-			TAB.addTab(notewidget,
+			rightTabs.addTab(self.note_widget,
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
 
-			notewidget.tearoffButton.clicked.connect(TAB.tearOff)
+			self.note_widget.tearoffButton.clicked.connect(rightTabs.tearOff)
 
 		if config['has_movie']:
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
-			TAB.addTab(self.movie_view,
+			rightTabs.addTab(self.movie_view,
 			           qicons.filetypes.mov.getQIcon(),
 			           'Movies')
 
 		if self.page_type == 'Cut':
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
 			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
-			TAB.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
-			TAB.setTabPosition(QtGui.QTabWidget.North)
-			TAB.setContentsMargins(0,10,0,0)
+			rightTabs.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
+			rightTabs.setTabPosition(QtGui.QTabWidget.North)
+			rightTabs.setContentsMargins(0,10,0,0)
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
+
+	def allThemPanels(self):
+		panels = {}
+		if self.note_widget:
+			panels['Note'] = self.note_widget
+		if self.sidebar:
+			panels['sideBar'] = self.sidebar
+		if self.sidebar_right_tabwidget:
+			panels['sideBar_right_tabWidget'] = self.sidebar_right_tabwidget
+
+		if self.movie_view:
+			panels['Movie'] = self.movie_view
+		if hasattr(self, 'cutInfoPanel'):
+			panels['cutInfo'] = self.cutInfoPanel
+		if self.sub_tabs:
+			panels['subTabs'] = self.sub_tabs
+			panels.update(self.sub_tabs.tabs)
+		if self.tab_details:
+			panels['tab_details'] = self.tab_details
+
+
+
 
 	# DEPRECATE
 	def _solan_shot_sidebar_hack(self):
@@ -481,6 +505,7 @@ class EntityPage(object):
 	def _hacky_sidebar_right_tabs(self, pg):
 		"""Make NoteWidget tearoffable"""
 		self.__debug('')
+		# not sure why we have all this extra widget/layout stiff here
 		sillyHackFrame = QtGui.QWidget(self.widget)
 		pg._layout_right.addWidget(sillyHackFrame)
 		layout = QtGui.QVBoxLayout(sillyHackFrame)
@@ -490,7 +515,7 @@ class EntityPage(object):
 
 		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
 		rightTabs = TearOffableTabWidget(self.widget,
-		                           self.objectName()+'/rightSidebarBaby',
+		                                 self.objectName()+'/rightSidebarBaby',
 		                                 paintTearoffButton=False,
 		                                 parentLayout = layout,
 		                                 hideOnTearOff = self.page_layout._widget_right)
@@ -558,6 +583,7 @@ class EntityPage(object):
 		self._hide_stuff()
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
 		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
+		self.allThemPanels()
 
 
 	def _hide_stuff(self):
@@ -658,7 +684,8 @@ class EntityPage(object):
 
 
 	def _build_sidebar_details_form(self):
-		'''Todo: Make this page and project dependent'''
+		"""Only used to build the Project page details panel at the moment"""
+		# Todo: Make this page and project dependent
 		tm = time.time()
 		self.__debug('')
 		module = self._get_module(self.projectname, 'details_form')
@@ -739,9 +766,9 @@ class EntityPage(object):
 			config_page = self.config_page
 
 		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page)
+		noteWidget = note_sidepanel.NoteWidget(self.widget, config_page)
 		loggers.time_build(tm, 'note widget')
-		return self.note_widget
+		return noteWidget
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -1354,7 +1381,7 @@ class EntityPage(object):
 			sourcedata = rows[0].sourcedata
 
 		if self.note_widget and self.note_widget.isVisible():
-			# how to know is visible ASK FOR CURRENT TAB BITCH
+			# how to know is visible ASK FOR CURRENT rightTabs BITCH
 			#and self.note_widget.isVisible():
 
 			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
