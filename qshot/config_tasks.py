@@ -1,7 +1,6 @@
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-import qshot.icons as _qicons
-import qshot.icons2 as _qicons2
+import qshot.icons2 as _qicons
 import qshot.config
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
@@ -15,8 +14,6 @@ class Status(sdict):
 	entity_type = 'Status'
 	STATUS_IDS = 0
 	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
-		import qshot.icons as _qicons
-		import qshot.icons2 as _qicons2
 		_status_icons = _qicons.Shotgun().status
 
 		self.code = code
@@ -25,11 +22,11 @@ class Status(sdict):
 		self._args = locals().copy()
 
 		if code=='wtg':
-			self.icon = _qicons2.qshot.waiting_to_start
+			self.icon = _qicons.qshot.waiting_to_start
 		elif code=='ip':
-			self.icon = _qicons2.qshot.sg_ip
+			self.icon = _qicons.qshot.sg_ip
 		elif code=='hld':
-			self.icon = _qicons2.qshot.stop
+			self.icon = _qicons.qshot.stop
 		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		elif code in ('shoot_done','denoised','resized'):
@@ -49,42 +46,42 @@ class Status(sdict):
 		elif code=='vwd':
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':
-			self.icon = _qicons2.actions.kill
+			self.icon = _qicons.actions.kill
 		elif code=='audio_error':
-			self.icon = _qicons2.qshot.audio_error
+			self.icon = _qicons.qshot.audio_error
 		elif code=='audio_skip':
-			self.icon = _qicons2.qshot.audio_skip
+			self.icon = _qicons.qshot.audio_skip
 		elif code=='audio_fx':
-			self.icon = _qicons2.qshot.audio_fx
+			self.icon = _qicons.qshot.audio_fx
 		elif code=='tv_crowd':
-			self.icon = _qicons2.qshot.tv_crowd
+			self.icon = _qicons.qshot.tv_crowd
 		elif code=='merge':
-			self.icon = _qicons2.qshot.merge_shots
+			self.icon = _qicons.qshot.merge_shots
 		elif code=='retime':
-			self.icon = _qicons2.qshot.retime
+			self.icon = _qicons.qshot.retime
 		elif code in ('edit_error', 'in_edit'):
-			self.icon = _qicons2.qshot.edit_error
+			self.icon = _qicons.qshot.edit_error
 		elif code=='conform_error':
-			self.icon = _qicons2.qshot.conform_error
+			self.icon = _qicons.qshot.conform_error
 		elif code=='conform_error_fixed':
-			self.icon = _qicons2.qshot.conform_error_fixed
+			self.icon = _qicons.qshot.conform_error_fixed
 		elif code in ('cleanup',):
-			self.icon = _qicons2.qshot.processing
+			self.icon = _qicons.qshot.processing
 		elif code == 'missing':
-			self.icon = _qicons2.qshot.movie_missing
+			self.icon = _qicons.qshot.movie_missing
 		elif code == 'wish':
-			self.icon = _qicons2.qshot.wish
+			self.icon = _qicons.qshot.wish
 		elif code == 'new':
-			self.icon = _qicons2.icons.star
+			self.icon = _qicons.icons.star
 		elif code == 'test':
-			self.icon = _qicons2.qshot.watermark
+			self.icon = _qicons.qshot.watermark
 		elif code == 'paused':
-			self.icon = _qicons2.qshot.paused
+			self.icon = _qicons.qshot.paused
 		else:
 			self.icon = icon or _status_icons(code)
 
 		if not self.icon:
-			self.icon = _qicons2.gui.transparent
+			self.icon = _qicons.gui.transparent
 
 		self.steps = steps
 		self.weight = weight
