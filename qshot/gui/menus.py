@@ -655,6 +655,9 @@ class CopyMenu(QtGui.QMenu):
 
 	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]
+		if x['entity_type'] == 'Cut':
+			for i,c in enumerate(codes):
+				codes[i] = c.split('- ')[1]
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:
@@ -739,7 +742,7 @@ class CopyMenu(QtGui.QMenu):
 		#self.showPopupMessage(' Copied Sql command - paste it wherever. ')
 
 	def copyPython(self, key):
-		values = ids = [x[key] for x in self.getData()]
+		values = [x[key] for x in self.getData()]
 		self.setClipBoard(str(values))
 
 	def copyPaths(self, what):
