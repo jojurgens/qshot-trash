@@ -1,6 +1,10 @@
+import time
+TM_TOTAL = time.time()
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.cut.page.cut_menu as cut_menu
-
+import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.separator as sep
+TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 
 _LOGNAME = get_logname(__file__)
@@ -32,6 +36,8 @@ class Page(Page):
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__critical = register_logger(_LOGNAME+'.Page').critical
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(	*args, **kwargs)
 
 	def set_step(self, x):
 		pass
@@ -45,27 +51,25 @@ class Page(Page):
 	def build(self):
 		super(Page, self).build()
 
-		import qshot.qt.qthelpers as qth
-		import qshot.qt.widgets.separator as sep
-
-		self.sidebar_right_tabwidget
+		#self.sidebar_right_tabwidget
 		from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
-		tagWidget = TagWidget()
-		tagWidget.setMaximumHeight(77)
+		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
+		#tagWidget.setMaximumHeight(77)
 
-		# tags completer
-		import qshot.api.cache as api_cache
-		project_id = 409 # self.DADDY.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
+##		# tags completer
+##		import qshot.api.cache as api_cache
+##		project_id = 409 # self.DADDY.config_page['project']['id']
+##		tags = api_cache.Tags.get('Shot', project_id)
+##
+##		tagWidget.setCompleter(
+##			DictionaryCompleter(tags, self.widget))
+##		tagWidget.minimumCompletionLength = 1
 
-		tagWidget.setCompleter(
-			DictionaryCompleter(tags, self.widget))
-		tagWidget.minimumCompletionLength = 1
-
-		rightSideBarLayout = self.sidebar_right_tabwidget.parent().layout()
-		rightSideBarLayout.addWidget(sep.Separator())
-		rightSideBarLayout.addWidget(QtGui.QLabel('Shot Tags'))
-		rightSideBarLayout.addWidget(tagWidget)
+		injectWidget_notePanel(self, tagWidget)
+##		rightSideBarLayout = self.sidebar_right_tabwidget.parent().layout()
+##		rightSideBarLayout.addWidget(sep.Separator())
+##		rightSideBarLayout.addWidget(QtGui.QLabel('Shot Tags'))
+##		rightSideBarLayout.addWidget(tagWidget)
 
 		buttBar = QtGui.QWidget()
 		buttBar.setContentsMargins(0,0,0,0)
@@ -90,9 +94,7 @@ class Page(Page):
 		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
 		lay.addWidget(QtGui.QComboBox())
 
-		sep = sep.Separator(active=70)
-		qth.createSpacer(lay, 10, 1, True)
-		self.page_layout.grid_mainLayout.insertWidget(0, sep)
+		self.page_layout.grid_mainLayout.insertWidget(0, sep.Separator(active=70))
 		self.page_layout.grid_mainLayout.insertWidget(0, buttBar)
 		self.page_layout.grid_mainLayout.setMargin(0)
 		self.page_layout.grid_mainLayout.setSpacing(5)
@@ -102,3 +104,49 @@ class Page(Page):
 ##
 
 ##		return toolbar
+
+
+class TagEditPanel(QtGui.QWidget):
+	from qshot.gui.pages.details_widgets \
+	     import TagWidget as _TagWidget, DictionaryCompleter as _DictionaryCompleter
+	def __init__(self, parent, config_page,
+	             label='',
+	             fixedHeight=70):
+		super(TagEditPanel, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		lay.setContentsMargins(0,0,0,0)
+		if fixedHeight:
+			self.setFixedHeight(fixedHeight)
+		if label:
+			self.label = QtGui.QLabel('Shot Tags')
+			lay.addWidget(self.label)
+##		self.setTitle('Shot Tags')
+
+		tagWidget = self._TagWidget()
+		lay.addWidget(tagWidget)
+
+		# tags completer
+		import qshot.api.cache as api_cache
+		project_id = 409 # self.DADDY.config_page['project']['id']
+		tags = api_cache.Tags.get('Shot', project_id)
+
+		tagWidget.setCompleter(
+	        self._DictionaryCompleter(tags, self))
+		tagWidget.minimumCompletionLength = 1
+		self.widget = tagWidget
+
+# not in use
+def injectWidget_rightSidebar(page, widget, tab=None, insert=None, separator=True):
+	rightSideBarLayout = page.sidebar_right_tabwidget.parent().layout()
+	if separator:
+		rightSideBarLayout.addWidget(sep.Separator())
+	rightSideBarLayout.addWidget(widget)
+	return rightSideBarLayout
+
+def injectWidget_notePanel(page, widget, separator=True):
+	layout = page.note_widget.layout()
+	if separator:
+		layout.addWidget(sep.Separator())
+	layout.addWidget(widget)
+	return layout
