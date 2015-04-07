@@ -6,9 +6,6 @@ test = l.Cache_master()
 MERGE CHECK
 C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 
-
-QT ISSUES
-
 rv official
 NotesDemo
     self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)

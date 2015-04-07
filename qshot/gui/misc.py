@@ -654,6 +654,10 @@ def setup_new_qshot_button(parent):
 
 
 def setup_restart_button(pyfile):
+	if 'qshot-dev' in __file__:
+		pyfile = qshot.ROOT + "/gui/main.py"
+	else:
+		pyfile = qshot.ROOT + "/MAIN.pyw"
 	button = QtGui.QPushButton()
 	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
 	button.setFlat(True)

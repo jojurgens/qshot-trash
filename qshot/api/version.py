@@ -142,8 +142,8 @@ def find(conditions = None,
 		                             load_id, False)
 
 	if ARGS['extract']:
-		raise Exception('API Deprecation Error: 38393')
-		return [t.extract() for t in queryset.query_all()]
+		print Exception('API Deprecation Error: 38393')
+		return [t.extract() for t in queryset.query.all()]
 	elif ARGS['execute']:
 		raise Exception('API Deprecation Error: 233301')
 		return queryset.all()
