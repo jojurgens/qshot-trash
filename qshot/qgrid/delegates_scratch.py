@@ -99,6 +99,11 @@ def paintarooni(data):
 			        u'<font color=grey>{author}, {created_at}</font><br>'
 			        '{content}').format(**data)
 			return HTML, data
+
+		elif data['entity_type']=='Cut':
+				import qshot.entities.cut.page.cut_widgets as cw
+				html = cw.getHtml(data, False)
+				return html, data
 		else:
 			if data['entity_type']=='Assetfile' and data['asset']:
 				data['asset'] = data['asset']['code']

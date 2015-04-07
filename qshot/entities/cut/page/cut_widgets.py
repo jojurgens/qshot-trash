@@ -26,21 +26,32 @@ class CutInfo(QtWebKit.QWebView):
 		if not entity:
 			self.setHtml('')
 			return
+		html = getHtml(entity, detailed=True)
+		self.setHtml(html)
+		self.show()
 
-		def tr(label, value):
-			colon = ['',':'][label!='']
-			return ('<tr><td align=right><b>{label}{colon}</b></td>'
-			        '<td>&nbsp</td><td>{value}</td></tr>').format(**locals())
+def getHtml(entity, detailed=True):
+	def tr(label, value):
+		colon = ['',':'][label!='']
+		return ('<tr><td align=right><b>{label}{colon}</b></td>'
+	            '<td> </td><td>{value}</td></tr>').format(**locals())
 
+	try:
 		thumbnail = eval(entity['_thumbnail'])
 		thumbnail_path = thumbnail['thumbnail_path'] % 320
 		filmstrip_path = thumbnail['filmstrip_path'] % 320
-		clipname = entity['code'][7:]
+	except:
+		thumbnail = thumbnail_path = filmstrip_path = ''
+	clipname = entity['code'][7:]
 
+	try:
 		light_task  = [x for x in entity['tasks'] if x['step'] == 'light'][0]
 		render_task = [x for x in entity['tasks'] if x['step'] == 'render'][0]
 		comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
+	except:
+		light_task = render_task = comp_task = {}
 
+	if detailed:
 		fafa = [
 		    tr('Clip Number', entity['id']),
 		    tr('Reel in', '%s - %s'       % (entity['edit_in_tc'],        entity['edit_in'])),
@@ -58,23 +69,51 @@ class CutInfo(QtWebKit.QWebView):
 		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
 		    tr('Light Task',  '%s - %s' % (comp_task.get('usernames'),comp_task.get('status'))),
 		]
-		info = '\n'.join(fafa)
+	else:
+		fafa = [
+		    tr('Reel in', '%s - %s'       % (entity['edit_in_tc'],        entity['edit_in'])),
+		    tr('Reel out', '%s - %s'      % (entity['edit_in_tc'],        entity['edit_in'])),
+		    tr('Movie in', '%s - %s'  % (entity['edit_source_in_tc'], entity['edit_source_in'])),
+		    tr('Movie out', '%s - %s' % (entity['edit_source_out_tc'],entity['edit_source_out'])),
+		    tr('Length',    '%s - %s (edit/version)' % (entity['length_edit'], entity['length_version'])),
+		    tr('Qshot In/Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
+		    #tr('',''),
+		    tr('Rendered',  entity['rendered']),
+		    tr('Errors',  entity['errors']),
+		    #tr('',''),
+		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
+		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
+		    tr('Light Task',  '%s - %s' % (comp_task.get('usernames'),comp_task.get('status'))),
+		]
 
+	info = '\n'.join(fafa)
+
+	if detailed:
 		html = """
-	        <body bgcolor="#444444"
-		          style="font-size:small; color:rgb(200,200,200)"
-		          padding=0 border=0 margin=0>
-	        <img src="file:///{thumbnail_path}">
-		    <br>
-		    <br>
-		    <b style="font-size:normal; color:white">{clipname}</b>
-		    <br>
-		    <table style="font-size:12px; color:rgb(200,200,200)">
-		    {info}
-		    </table width=999px>
-	        <!--<img src="file:///{filmstrip_path}">-->
-	        </body></html>""".format(**locals())
+		<body bgcolor="#444444"
+		      style="font-size:small; color:rgb(200,200,200)"
+		      padding=0 border=0 margin=0>
+		<img src="file:///{thumbnail_path}">
+		<br>
+		<br>
+		<b style="font-size:normal; color:white">{clipname}</b>
+		<br>
+		<table style="font-size:11px; color:rgb(200,200,200)">
+		{info}
+		</table width=999px>
+		<!--<img src="file:///{filmstrip_path}">-->
+		</body></html>""".format(**locals())
+	else:
+		html = """
+		<body bgcolor="#444444"
+		      style="font-size:small; color:rgb(200,200,200)"
+		      padding=0 border=0 margin=0>
+		<b style="font-size:normal; color:white">{clipname}</b>
+		<table style="font-size:12px; color:rgb(200,200,200)">
+		{info}
+		</table width=999px>
+		<!--<img src="file:///{filmstrip_path}">-->
+		</body></html>""".format(**locals())
 
 
-		self.setHtml(html)
-		self.show()
+	return html
