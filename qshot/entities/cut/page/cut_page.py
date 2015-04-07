@@ -44,6 +44,29 @@ class Page(Page):
 
 	def build(self):
 		super(Page, self).build()
+
+		import qshot.qt.qthelpers as qth
+		import qshot.qt.widgets.separator as sep
+
+		self.sidebar_right_tabwidget
+		from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
+		tagWidget = TagWidget()
+		tagWidget.setMaximumHeight(77)
+
+		# tags completer
+		import qshot.api.cache as api_cache
+		project_id = 409 # self.DADDY.config_page['project']['id']
+		tags = api_cache.Tags.get('Shot', project_id)
+
+		tagWidget.setCompleter(
+			DictionaryCompleter(tags, self.widget))
+		tagWidget.minimumCompletionLength = 1
+
+		rightSideBarLayout = self.sidebar_right_tabwidget.parent().layout()
+		rightSideBarLayout.addWidget(sep.Separator())
+		rightSideBarLayout.addWidget(QtGui.QLabel('Shot Tags'))
+		rightSideBarLayout.addWidget(tagWidget)
+
 		buttBar = QtGui.QWidget()
 		buttBar.setContentsMargins(0,0,0,0)
 		lay = QtGui.QHBoxLayout()
@@ -67,8 +90,6 @@ class Page(Page):
 		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
 		lay.addWidget(QtGui.QComboBox())
 
-		import qshot.qt.qthelpers as qth
-		import qshot.qt.widgets.separator as sep
 		sep = sep.Separator(active=70)
 		qth.createSpacer(lay, 10, 1, True)
 		self.page_layout.grid_mainLayout.insertWidget(0, sep)
