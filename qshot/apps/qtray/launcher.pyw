@@ -56,6 +56,8 @@ class QLaunch(_base):
 		import qshot.apps.qtray.ui.launcher_ui as ui
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+		if 'qshot-dev' in __file__:
+			self._conformButton()
 		self.layout().setMargin(0)
 
 		mmmemeneu = ToolsMenu(self)
@@ -376,7 +378,10 @@ class QLaunch(_base):
 		self.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
 
 	def _launch_qsubmit(self, *x):
-		self.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
+		if 'qshot-dev' in __file__:
+			self.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_page.py")
+		else:
+			self.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
 		if POPUPWIDGET: self.hide()
 
 	def _launch_hiero(self, *x):
@@ -399,6 +404,10 @@ class QLaunch(_base):
 		import webbrowser
 		webbrowser.open_new_tab('http://qwiki')
 		if POPUPWIDGET: self.hide()
+
+	def _conformButton(self):
+		self.gui.b_qsubmit.setIcon(qicons.launcher.conform.QIcon)
+		self.gui.label_14.setText('Conform')
 
 
 class ToolsMenu(QtGui.QMenu):
