@@ -1,9 +1,12 @@
 import time
 TM_TOTAL = time.time()
+
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.cut.page.cut_menu as cut_menu
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.separator as sep
+import qshot.apps.conform.load_edl as load_edl
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 
@@ -37,13 +40,27 @@ class Page(Page):
 	__critical = register_logger(_LOGNAME+'.Page').critical
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	def __init__(self, *args, **kwargs):
+		self._orig_data = None
 		super(Page, self).__init__(	*args, **kwargs)
 
 	def set_step(self, x):
 		pass
 
-	def load(self, *args, **kwargs):
-		self.GRID.load()
+	def filterData(self, filters):
+		import qshot.entities.cut.page.cut_page as kuk
+		reload(kuk)
+		filtered = kuk.filterData(self, **filters)
+		if filtered is not False:
+			self.GRID._on_data_loaded(filtered,
+				                      caller='filterData',
+				                      emit_selection_changed=False)
+
+	def load(self, data=None):
+		data = load_edl.load('x', None)
+		self.GRID._on_data_loaded(data,
+		                          caller='CutPage.load',
+		                          emit_selection_changed=False)
+		self._orig_data = self.ENTITY_LIST2
 
 	def get_info(self, length_key=''):
 		return super(Page, self).get_info('length_edit')
@@ -51,41 +68,99 @@ class Page(Page):
 	def build(self):
 		super(Page, self).build()
 
-		#self.sidebar_right_tabwidget
 		from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
-		#tagWidget.setMaximumHeight(77)
-
-##		# tags completer
-##		import qshot.api.cache as api_cache
-##		project_id = 409 # self.DADDY.config_page['project']['id']
-##		tags = api_cache.Tags.get('Shot', project_id)
-##
-##		tagWidget.setCompleter(
-##			DictionaryCompleter(tags, self.widget))
-##		tagWidget.minimumCompletionLength = 1
-
 		injectWidget_notePanel(self, tagWidget)
-##		rightSideBarLayout = self.sidebar_right_tabwidget.parent().layout()
-##		rightSideBarLayout.addWidget(sep.Separator())
-##		rightSideBarLayout.addWidget(QtGui.QLabel('Shot Tags'))
-##		rightSideBarLayout.addWidget(tagWidget)
 
-		buttBar = QtGui.QWidget()
-		buttBar.setContentsMargins(0,0,0,0)
+		self.filterBar = FilterWidget(self.widget)
+		self.filterBar.filters_changed.connect(self.filterData)
+
+		layout = self.page_layout.grid_mainLayout
+		layout.insertWidget(0, sep.Separator(active=70))
+		layout.insertWidget(0, self.filterBar)
+		layout.setMargin(0)
+		layout.setSpacing(5)
+
+import fnmatch
+from qshot.api.scratch import expand_shotname
+def filterData(page, ok, errors, not_fin, text):
+	if not any([ok, errors, not_fin, text]):
+		return page._orig_data
+	filtered1 = []
+ 	shotname = expand_shotname(text)
+	if text:
+		for d in page._orig_data:
+			if all([x.isdigit() for x in text]):
+				if len(text) < 3:
+					return False
+				digit = int(text)
+				if d['edit_in'] == digit:
+					filtered1.append(d)
+			elif ':' in text:
+				if text in d['edit_in_tc']:
+					filtered1.append(d)
+			elif '*' in text:
+				if text.startswith('q') and not text.endswith('*'):
+					text += '*'
+				if fnmatch.fnmatch(d['shotname'], text):
+					filtered1.append(d)
+			elif d['shotname'] == shotname:
+					filtered1.append(d)
+			elif text in d['shotname']:
+					filtered1.append(d)
+
+	if any([ok, errors, not_fin]):
+		data = filtered1 or page._orig_data
+		filtered2 = []
+		for d in data:
+			comp_task = [t for t in d['tasks'] if t['step']=='comp']
+			if not_fin:
+				if comp_task and comp_task[0]['status'] != 'fin':
+					filtered2.append(d)
+			else:
+				filtered2.append(d)
+		return filtered2
+	return filtered1
+
+
+
+
+class FilterWidget(QtGui.QWidget):
+	filters_changed = QtCore.Signal(dict)
+	def __init__(self, parent):
+		super(FilterWidget, self).__init__(parent)
+		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QHBoxLayout()
 		lay.setContentsMargins(0,0,0,0)
-		buttBar.setLayout(lay)
-		#buttBar.setStyleSheet('background-color:rgb(50,50,50)')
+		self.setLayout(lay)
+		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
 
 		lay.addWidget(QtGui.QLabel('Select Reel: '))
 		self.reel_combo = QtGui.QComboBox()
 		lay.addWidget(self.reel_combo)
 
-		searchLine = QtGui.QLineEdit()
-		searchLine.setPlaceholderText('Search...')
-		searchLine.setMaximumWidth(180)
-		lay.addWidget(searchLine)
+		self.searchLine = ClearableLineEdit()
+		self.searchLine.setDelay(0.1)
+		self.searchLine.setPlaceholderText('Search...')
+		self.searchLine.setMaximumWidth(180)
+		def addadadad(text):
+			if text not in ('q0','q00','s0','s00'):
+				self.emitChanged()
+		self.searchLine.textEditedDelayed.connect(self.emitChanged)
+		lay.addWidget(self.searchLine)
+
+		self.cb_all       = QtGui.QRadioButton('All ')
+		self.cb_ok        = QtGui.QRadioButton('Ok ')
+		self.cb_errors    = QtGui.QRadioButton('Errors ')
+		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
+		self.cb_all.setChecked(True)
+		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
+
+		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
+			lay.addWidget(cb)
+			#cb.setChecked(True)
+			cb.setFocusPolicy(Qt.NoFocus)
+			cb.clicked.connect(self.emitChanged)
 
 		lay.addWidget(QtGui.QLabel('Filter This'))
 		lay.addWidget(QtGui.QComboBox())
@@ -94,16 +169,15 @@ class Page(Page):
 		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
 		lay.addWidget(QtGui.QComboBox())
 
-		self.page_layout.grid_mainLayout.insertWidget(0, sep.Separator(active=70))
-		self.page_layout.grid_mainLayout.insertWidget(0, buttBar)
-		self.page_layout.grid_mainLayout.setMargin(0)
-		self.page_layout.grid_mainLayout.setSpacing(5)
+	def emitChanged(self, *x):
+		filters = {
+		    'ok':      self.cb_ok.isChecked(),
+		    'errors':  self.cb_errors.isChecked(),
+		    'not_fin': self.cb_not_fin.isChecked(),
+		    'text':     self.searchLine.text()
+		}
+		self.filters_changed.emit(filters)
 
-##	def _set_toolbar(self):
-##		toolbar = super(Page, self)._set_toolbar()
-##
-
-##		return toolbar
 
 
 class TagEditPanel(QtGui.QWidget):
