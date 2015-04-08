@@ -54,9 +54,7 @@ if 1:
 
 		# CUT
 		if entity_type == 'Cut':
-			import qshot.apps.conform.load_edl as load_edl
-			reload(load_edl)
-			return load_edl.load(project, filters)
+			raise qshot.ArgumentError('Cut')
 
 		# SHOT
 		if entity_type=='Shot':
