@@ -172,7 +172,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 				self.setCurrentIndex(settings['currentIndex'])
 
 	def showEvent(self, event):
-		self.__debug('SHOWEVENT '+str(self))
+		self.__debug('')
 		self._settings_apply()
 		super(StatefulTabWidget, self).showEvent(event)
 

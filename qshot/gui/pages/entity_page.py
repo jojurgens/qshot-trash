@@ -265,10 +265,11 @@ class EntityPage(object):
 		except:
 			pass
 
+
+		for k in ('note_widget','movie_view','sidebar_right_tabwidget',
+		          'toolBar','sub_tabs','sidebar','sidebar_right','details','tab_details'):
+			setattr(self, k, None)
 		self._current_filters = qshot.NO_VALUE
-		self.note_widget = None
-		self.movie_view = None
-		self.sidebar_right_tabwidget = None
 		self._is_loading = False
 		self._parentPage = parentPage
 		#self.DADDY = parent
@@ -379,9 +380,6 @@ class EntityPage(object):
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
-
-		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
-		    = None, None, None, None, None
 
 		config = self.config_page
 		pg = self.page_layout
@@ -747,7 +745,7 @@ class EntityPage(object):
 			else:
 				self.tab_details.clear()
 		elif tabnum==0:
-			if hasattr(self, 'tab_details') and self.tab_details.__dict__.get('DIRTY'):
+			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
 					self.GRID.reload(_caller='_on_switch_tabs')
@@ -993,6 +991,7 @@ class EntityPage(object):
 
 
 	def set_url(self, filters):
+		return
 		cnf_page = self.config_page
 		if not cnf_page['is_subtab']:
 			self.config_global['mainwindow_instance'].set_url(

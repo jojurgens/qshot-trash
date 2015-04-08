@@ -1,7 +1,7 @@
 import time
 import imp
 import pprint
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks

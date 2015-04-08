@@ -5,9 +5,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
-import qshot.entities.user.find as find
 import qshot.qgrid.menus
-import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 
 import qshot.loggers
@@ -257,6 +255,7 @@ class _TaskSummaryMenu_base(object):
 		if data['entity_type'] == 'Asset'\
 		   or data['entity_type'] == 'Task'\
 		   and data['link_type'] == 'Asset':
+			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
 
@@ -400,7 +399,7 @@ class _TaskSummaryMenu_base(object):
 			               lambda x: self.emit_signal('status', ''))
 
 	def _add_users(self, show_clear=True):
-##		import qshot.entities.user.find as find
+		import qshot.entities.user.find as user_find
 ##		users = find.get_step_users(self.link_type, self.projectname, self.step)
 ##
 ##		task_users = find.get_step_users(self.link_type, self.projectname, self.step)
@@ -426,7 +425,6 @@ class _TaskSummaryMenu_base(object):
 		inactive_users_subMenu.setTitle('Inactive Users')
 		self.parent_menu.addMenu(inactive_users_subMenu)
 
-		import qshot.entities.user.find as user_find
 		users = user_find.CachedQueries()
 		for usr in users.active:
 			if usr['id'] not in task_user_ids:

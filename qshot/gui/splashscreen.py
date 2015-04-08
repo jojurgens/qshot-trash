@@ -14,8 +14,19 @@ NO_SPLASHSCREEN = any([x.lower() in sys.executable.lower() for x in ('maya','nuk
 if NO_SPLASHSCREEN or not hasattr(QtGui, 'SHOW_SPLASHSCREEN'):
 	class Splash(object):
 		VISIBLE = False
-		def showMessage(self, message, *x, **xx):
-			pass#prinxt message
+		def __init__(self, *x):
+			self.time_passed = None
+		def showMessage(self, message, really_show=False):
+			return
+##			# add time passed since LAST record was added
+##			tm = time.time()
+##			time_passed = ''
+##			if self.time_passed:
+##				time_passed = '%s' % str(round(tm-self.time_passed, 4))
+##			else:
+##				time_passed = '0'
+##			self.time_passed = tm
+##			print('   '+message+' - '+time_passed)
 		def hide(self):
 			pass
 	SPLASH = Splash()
