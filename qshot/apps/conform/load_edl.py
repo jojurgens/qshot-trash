@@ -30,7 +30,7 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-def load(projectname, filters=None):
+def load(projectname, filters=None, load_versions=True, load_tasks=False):
 	tm = time.time()
 	cutlist = edl.EditList(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\conform\comp_Knutsen_q1q12_2015-03-26.edl")
 	#cutlist = cutlist[:20]
@@ -65,18 +65,22 @@ def load(projectname, filters=None):
 	                                            inject_thumbnail=False)
 	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
 
-	tm = time.time()
-	tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
-	                                  steps = ['light','render','comp'],
-	                                  columns = ('id, code, projectname, step, status, '
-	                                             'usernames, shot_id'))
-	print 'Task query:',round(time.time()-tm, 3)
+	if load_tasks:
+		tm = time.time()
+		tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
+			                              steps = ['light','render','comp', 'offline'],
+			                              columns = ('id, code, projectname, step, status, '
+			                                         'usernames, shot_id'))
+		print 'Task query:',round(time.time()-tm, 3)
 
-	for x, tasks in tasks.items():
-		for t in tasks:
-			for k in ('_metadata start_date due_date duration_str duration '
-				      'bid_days _note_count worked remaining').split(' '):
-				t[k] = None
+		for x, tasks in tasks.items():
+			for t in tasks:
+				for k in ('_metadata start_date due_date duration_str duration '
+					      'bid_days _note_count worked remaining').split(' '):
+					t[k] = None
+	else:
+		for s in shots:
+			s['tasks'] = None
 
 	shots = dict((x['code'], x) for x in shots)
 
@@ -84,7 +88,7 @@ def load(projectname, filters=None):
 		clipname = cut.clip_name
 		shot = shots.get(cut.SHOTNAME, {})
 		version = shot.get('version_latest')
-		data.append({
+		entry = {
 			'id': cut.number,
 			'thumbnail': shot.get('thumbnail'),
 			'_thumbnail': shot.get('version_latest',{}).get('_thumbnail'),
@@ -101,6 +105,8 @@ def load(projectname, filters=None):
 		    'shot': shot,
 			#'step': 'None',
 			#'version': 'None',
+		    'snip_head': '',
+		    'snip_tail': '',
 
 			'edit_in':  int(cut.edit_in),
 			'edit_out': int(cut.edit_out),
@@ -110,15 +116,15 @@ def load(projectname, filters=None):
 			'edit_source_out': int(cut.source_out),
 			'edit_source_in_tc':  str(cut.source_in),
 			'edit_source_out_tc': str(cut.source_out),
-			'length_edit': cut.edit_length})
+			'length_edit': cut.edit_length}
 
 		if clipname.startswith('q'):
-			data[-1].update({
+			entry.update({
 				'step': clipname.split('_')[2],
 				'version': clipname.split('_')[-1].split('.')[0]})
 
 		if shot:
-			data[-1].update({
+			entry.update({
 			    'shot': shot,
 			    'tasks': shot['tasks'],
 			    'qshot_in': shot['cut_in'],
@@ -129,7 +135,7 @@ def load(projectname, filters=None):
 
 		if version:
 			version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
-			data[-1].update({
+			entry.update({
 			    'footage': version['path_proxy'],
 			    'movie': version['movie_path'],
 			    'version_in': version['source_in'],
@@ -144,11 +150,21 @@ def load(projectname, filters=None):
 		for k in ('step version version_latest '
 		          'qshot_in qshot_out qshot_out qshot_length shot_title'
 		          'version_in version_out length_version errors rendered').split(' '):
-			if k not in data[-1]:
-				data[-1][k] = None
+			if k not in entry:
+				entry[k] = None
+
+		doShitAndShat(entry)
+		data.append(entry)
 
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
 	return data
+
+def doShitAndShat(cut):
+	if cut['edit_source_in'] != 0:
+		cut['snip_head'] = cut['edit_source_in']
+	if cut['version_latest']:
+		if cut['version_latest']['length'] != cut['edit_source_out']:
+			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out']
 
 if __name__=='__main__':
 	tm = time.time()
