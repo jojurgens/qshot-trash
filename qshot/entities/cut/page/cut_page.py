@@ -80,8 +80,8 @@ class Page(shot_page.Page):
 						              caller='filterData',
 						              emit_selection_changed=False)
 
-	def load(self, data=None):
-		data = load_edl.load('x', None)
+	def load(self, filters=None, _caller=''):
+		data = load_edl.load('x', None, load_tasks=True)
 		self.GRID._on_data_loaded(data,
 				                  caller='CutPage.load',
 				                  emit_selection_changed=False)
@@ -333,7 +333,10 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
+		self.page.sidebar_right_tabwidget.parent().setMaximumWidth(300)
 		super(CutListWindow, self).show()
+		self.page.sidebar_right_tabwidget.parent().setMaximumWidth(2300)
+		#self.page.sidebar_right_tabwidget.setMaximumWidth(1300)
 
 	def closeEvent(self, event):
 		self.config_global.save()

@@ -326,7 +326,8 @@ class PageManager(QtGui.QWidget):
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
-			headerWidget.setActive(True)
+			if 'python' in qshot.EXECUTABLE:
+				headerWidget.setActive(True)
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.widget)

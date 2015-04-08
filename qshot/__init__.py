@@ -10,15 +10,12 @@ SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='so
 UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
 
 """
-
 import os as _os
 import sys as _sys
 import subprocess as _subproces
+import socket as _socket
 
 HOSTNAME = _socket.gethostname().lower()
-if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME not in ('sm01','sm05','sm06','sm04','smunit11',
-                                'stasjon76','stasjon68'):
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass
@@ -205,7 +202,6 @@ def _set_session_data():
 	UUID = str(_uuid.uuid1())
 	_SESSION['id'] = None
 
-	import socket as _socket
 	_SESSION['hostname'] = _socket.gethostname()
 
 	# Qvisten specific - are we in Oslo or at the stop motion studio

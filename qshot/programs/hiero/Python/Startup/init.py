@@ -17,9 +17,10 @@ def setupQmenu():
 
 
 	qshotIcon = QIcon()
-	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_red.png"))
+	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_blue.png"))
 	qshotAction = QAction(qshotIcon, 'Qshot Panel', None)
 	qshotAction.triggered.connect(lambda *x: qshot_pyside(False))
+	qshotAction.setShortcut(QKeySequence('Alt+Q'))
 	m.qshotDebugAction = qshotAction
 	m.addAction(m.qshotDebugAction)
 
@@ -27,7 +28,6 @@ def setupQmenu():
 	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_red.png"))
 	qshotAction = QAction(qshotIcon, 'Qshot Window...', None)
 	qshotAction.triggered.connect(qshot)
-	qshotAction.setShortcut(QKeySequence('Alt+Q'))
 	m.qshotAction = qshotAction
 	m.addAction(m.qshotAction)
 
