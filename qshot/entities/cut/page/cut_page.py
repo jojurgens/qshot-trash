@@ -1,5 +1,27 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+from qshot.qt import QtGui, QtCore
+
+if __name__=='__main__':
+	APP = QtGui.QApplication([])
+	class Splash(QtGui.QSplashScreen):
+		def showMessage(self, message):
+			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
+	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_conform.jpg")
+
+	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
+	SPLASH.show()
+
 import time
 TM_TOTAL = time.time()
+import qshot.icons2 as qicons
 import qshot.gui.main as main_config
 import qshot.qt.darkscheme as scheme
 from qshot.entities.shot.page.shot_page import *
@@ -285,6 +307,8 @@ class CutListWindow(QtGui.QMainWindow):
 		                                        app_id=('qshot', 'CutListWindow'))
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
+		self.setWindowTitle('Qshot Conform')
+		self.setWindowIcon(qicons.qshot.cut.QIcon)
 
 	def build(self):
 		ARGS = {
@@ -313,7 +337,8 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def closeEvent(self, event):
 		self.config_global.save()
-		super(CutListWindow, self).closeEvent(event)
+		#super(CutListWindow, self).closeEvent(event)
+		sys.exit(0)
 
 	def restoreDefaults(self):
 		self.config_global.restore()
@@ -323,12 +348,14 @@ def standaloneCutlist():
 	#
 	tm_build = time.time()
 	gui = CutListWindow()
-	gui.show()
+	#gui.show()
 	QtGui.QApplication.processEvents()
 	tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()
 	gui.page.load()
+	gui.show()
+	SPLASH.hide()
 
 	print '-'*80
 	print 'Imports    ', TM_IMPORT
@@ -338,6 +365,8 @@ def standaloneCutlist():
 	return gui
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	#app = QtGui.QApplication([])
+	#app.processEvents()
+
 	gui = standaloneCutlist()
-	app.exec_()
+	sys.exit(APP.exec_())
