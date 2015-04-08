@@ -247,7 +247,12 @@ class PageLayout(qWidget):
 							TIP(self._widget_right, '_layout_left > _splitter_center 2341')
 
 							if WITH(self._splitter_center):
-								self._splitter_center.setOrientation(Qt.Vertical)
+								import qshot
+								if 'rv' in qshot.EXECUTABLE:
+									self._splitter_center.setOrientation(Qt.Horizontal)
+								else:
+									self._splitter_center.setOrientation(Qt.Vertical)
+
 								self._layout_left.addWidget(self._splitter_center)
 
 								silly1 = _silly_frame(self,

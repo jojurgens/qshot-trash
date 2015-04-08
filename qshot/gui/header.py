@@ -493,7 +493,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.pageLink_Cut.hide() # 2.37 CutPage
 			self.pageLinkSep_Cut.hide()
 
-		if qshot.EXECUTABLE == 'hiero':
+		if qshot.EXECUTABLE in ('hiero','rv'):
 			self.top_navBar_scrollArea.hide()
 			for k in ('Overview','Asset','Assetfile'):
 				if hasattr(self, 'pageLinkSep_'+k):

@@ -9,9 +9,10 @@ _LOGNAME = loggers.get_logname(__file__)
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
 SPLASH = None
-NO_SPLASHSCREEN = any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')])
+#NO_SPLASHSCREEN = any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')])
+NO_SPLASHSCREEN = getattr(qshot, 'NO_SPLASHSCREEN', False)
 
-if NO_SPLASHSCREEN or not hasattr(QtGui, 'SHOW_SPLASHSCREEN'):
+if NO_SPLASHSCREEN:# or 'python' not in qshot.EXECUTABLE:
 	class Splash(object):
 		VISIBLE = False
 		def __init__(self, *x):
@@ -33,7 +34,8 @@ if NO_SPLASHSCREEN or not hasattr(QtGui, 'SHOW_SPLASHSCREEN'):
 
 
 else:
-	app = QtGui.QApplication([])
+	if 'python' in qshot.EXECUTABLE:
+		app = QtGui.QApplication([])
 
 	class Splash(QtGui.QSplashScreen):
 		__info = loggers.register_logger(_LOGNAME+'.Splash').info
@@ -108,6 +110,6 @@ else:
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())
 	SPLASH.show()
-	app.processEvents()
-
-	app.SPLASH_SCREEN_FUCK = True
+	if 'python' in qshot.EXECUTABLE:
+		app.processEvents()
+		app.SPLASH_SCREEN_FUCK = True

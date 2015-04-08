@@ -20,6 +20,12 @@ HOSTNAME = _socket.gethostname().lower()
 
 def __QSHOT_VERSION(): pass
 
+EXECUTABLE = 'python26-32'
+for k in ('maya','hiero','nuke','rv'):
+	if k in _sys.executable.lower():
+		EXECUTABLE = k
+		NO_SPLASHSCREEN = False
+
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 try:
 	_FILE = open(_version, 'r')
@@ -37,14 +43,18 @@ except:
 del(_version)
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.3'
+__previous_version__ = '2.4'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.3.1b')
+__id__ = ['qshot', '2.4']
 
 # used to restore settings from previous version when switching to new one
-__id_previous__ = ('qshot', __previous_version__)
+__id_previous__ = ['qshot', __previous_version__]
+
+if 'python' not in EXECUTABLE:
+	__id__ = ['qshot-'+EXECUTABLE, '2.4']
+	__id_previous__ = ['qshot-'+EXECUTABLE, __previous_version__]
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
@@ -69,10 +79,7 @@ PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-EXECUTABLE = 'python26-32'
-for k in ('maya','hiero','nuke','rv'):
-	if k in _sys.executable.lower():
-		EXECUTABLE = k
+
 #EXECUTABLE = 'hiero'
 
 # ==============================================================================

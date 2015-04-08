@@ -41,21 +41,21 @@ class Config(DictMixin):
 	__debug = register_logger(_LOGNAME+'.Config').debug
 
 	_defaults = {
-        'initial_page':  CONFIG.default_page,
+	    'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
 	    #'fast_load': True,
 	    'widgets': {},
-        'main_window': {
-            'geometry': None,
-            'state': None
-        },
-        'playback': {
-            'fullscreen':      False,
+	    'main_window': {
+	        'geometry': None,
+	        'state': None
+	        },
+	    'playback': {
+	        'fullscreen':      False,
 	        'quicktime_in_rv': True,
 	        'session_beta':    True,
-            'format':          'proxy',
-            'play_audio':      True,
-            'rvpush':          'set',
+	        'format':          'proxy',
+	        'play_audio':      True,
+	        'rvpush':          'set',
 	        'audio_offset':     0,
 	        'take_version':     '1k',
 	        'matte':            (None,None),
@@ -65,28 +65,36 @@ class Config(DictMixin):
 	                             'solan2': {
 	                                 'animatic': (0,0),
 	                                 'default': (10,10)
-	                              },
+	                                 },
 	                             'knutsen': {
 	                                 'default': (2,2),
 	                                 'layout': (2,2),
-	                            }}
+	                             }}
 
-        },
+	        },
+	    # BUG #37371 Task display options are broken (show_all_tasks etc)
 	    'task_display': {
 	        'show_assigned_waiting': False,
 	        'show_unassigned_waiting': False,
 	        'show_assigned_omit': False,
 	        'show_unassigned_omit': False,
 	        'show_time_range': True}
-    }
+	}
 
-	def __init__(self, parent, clear_settings=False):
+	def __init__(self, parent,
+	             clear_settings=False,
+	             standalone=False,
+	             app_id=None):
 		self.__dict__ = self.__shared_state
 		if self.__shared_state:
 			return
 		self.__debug('')
 
 		self._parent = parent
+		self._standalone = standalone
+		self.app_id = app_id or qshot.__id__
+		self.app_id_REFACTOR_2015 = self.app_id
+
 		if clear_settings:
 			self._saved_settings = {}
 		else:
@@ -95,54 +103,27 @@ class Config(DictMixin):
 
 		self.playback['audio_offset'] = 0
 
-##		'''temp hack: force update of gridDefaults, since they've just changed
-##		Todo: Merge new settings into saved settings'''
-##		#self.gridDefaults = self._defaults['gridDefaults']
-
 	def get_saved_settings(self):
-		self.__debug('')
 		tm = time.time()
+		self.__debug('')
 		exe = sys.executable.lower()
 
 		settings = {}
-		qsettings = QtCore.QSettings(*qshot.__id__)
-# why dosnt this work
-# restore_defaults
-##		if not qsettings.allKeys():
-##			try:
-##				qsettings = QtCore.QSettings(*qshot.__id_previous__)
-##				settings['_settings_copied_from'] = qshot.__id_previous__
-##			except:
-##				print 'Failed to copy old settings'
+		qsettings = QtCore.QSettings(*self.app_id)
+		qsettings.remove('solan_seqCol_hack')
+
 		for k in qsettings.allKeys():
-			if k=='mainwindow_instance': # ugly old bug, long gone
-				qsettings.remove('mainwindow_instance')
-			elif k in  ('views:solan2-Sequence/solan2/columnOrder', 'views:solan2-Sequence/solan2/columnsHidden',
-			            'views:solan2-Sequence/solan2/columnsVisible', 'views:solan2-Sequence/solan2/columnsWidth',
-			            'views:knutsen-Sequence/knutsen/columnOrder', 'views:knutsen-Sequence/knutsen/columnsHidden',
-			            'views:knutsen-Sequence/knutsen/columnsVisible', 'views:knutsen-Sequence/knutsen/columnsWidth'):
-				if 'solan_seqCol_hack' not in qsettings.allKeys():
-					qsettings.remove(k)
-##			elif 'Task/' in k and ('columnOrder' in k or 'columnsHidden' in k or 'columnsVisible' in k):
-##				print 'POP',k
-##				qsettings.remove(k)
-			else:
+			try:
 				settings[k] = qsettings.value(k)
+			except:
+				pass # Hiero fail
 
+		# Gui crash in WingIde - bunch of code existed here for fixing; look in the
+		# git history 2014-10-05
 
-		# GODAMN gui crashes in WingIde, and NOT standalone.
-		# bunch of code existed here for fixing; look in the git history 2014-10-05
-##		if not settings:
-##			settings = self._copy_settings_from_previous(settings)
-
-		try:
-			if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
-				settings.pop('initial_page', None)
-				settings['last_version_used'] = qshot.__version__
-		except:
-			if settings.get('last_version_used') != qshot.__version__:
-				settings.pop('initial_page', None)
-				settings['last_version_used'] = qshot.__version__
+		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
+			settings.pop('initial_page', None)
+			settings['last_version_used'] = qshot.__version__
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -167,6 +148,7 @@ class Config(DictMixin):
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
+# doesnt work?
 ##	def _copy_settings_from_previous(self, settings):
 ##		'''When launching a new version for the first time, copy over settings
 ##		from previously used one (if any). Do not copy grid settings, since
@@ -183,8 +165,7 @@ class Config(DictMixin):
 ##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 ##		return settings
 
-	# GODAMN gui crashes in WingIde, and NOT standalone.
-	# bunch of code existed here for fixing; look in the git history 2014-10-05
+	# Gui crash in WingIde - git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')
@@ -224,7 +205,7 @@ class Config(DictMixin):
 			    'auto_play': True,
 			    'loop': False,
 			    'play_audio': True
-		}
+			}
 		self.playback.setdefault('play_audio', True)
 		self.playback.pop('audio', None)
 		self.playback['quicktime'].setdefault('play_audio', True)
@@ -238,17 +219,19 @@ class Config(DictMixin):
 			# The user has just restored defaults. don't save prefs if that's the
 			# case, so we don't write the current settings over again.
 			self.__debug('Cancel settingsWrite')
-			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings = QtCore.QSettings(*self.app_id)
 			qsettings.setValue('restore_defaults', True)
 			return
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		self.initial_page = self._parent.current_page().page_type
-		self.initial_project = self._parent.project
+		qsettings = QtCore.QSettings(*self.app_id)
 
-		if self._parent._unMaximisedSize:
-			self._parent.hide()
-			self._parent.toggleMaximize()
+		if not self._standalone:
+			self.initial_page = self._parent.current_page().page_type
+			self.initial_project = self._parent.project
+
+			if self._parent._unMaximisedSize:
+				self._parent.hide()
+				self._parent.toggleMaximize()
 		self.main_window['geometry'] = self._parent.saveGeometry()
 		self.main_window['state'] = self._parent.saveState(1)
 
@@ -260,7 +243,8 @@ class Config(DictMixin):
 			else:
 				qsettings.setValue(k, v)
 
-		self.save_pages(qsettings)
+		if not self._standalone:
+			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
@@ -290,7 +274,7 @@ class Config(DictMixin):
 
 	def save_widgets(self, qsettings=None):
 		self.__debug('')
-		qsettings = qsettings or QtCore.QSettings(*qshot.__id__)
+		qsettings = qsettings or QtCore.QSettings(*self.app_id)
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
@@ -359,7 +343,7 @@ class Config(DictMixin):
 
 	def restore(self):
 		self.__debug('')
-		settings = QtCore.QSettings(*qshot.__id__)
+		settings = QtCore.QSettings(*self.app_id)
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
 

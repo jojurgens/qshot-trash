@@ -647,6 +647,8 @@ class EntityPage(object):
 		tm = time.time()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
+		if qshot.EXECUTABLE == 'rv':
+			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebar_widget.search_frame)
 
 		saved_text = sidebar.get_saved_settings().get('text_search')
 		if saved_text:
