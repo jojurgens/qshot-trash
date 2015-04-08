@@ -625,7 +625,7 @@ def on_saved_bug_report(mainwindow, note_id):
 ##	qshot._update_session_info('result','restart')
 ##	sys.exit(0)
 
-def restart_command(window, exit=True):
+def restart_command(window, exit=True, pyw=True):
 	window.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
 	QtGui.QApplication.processEvents()
@@ -637,6 +637,8 @@ def restart_command(window, exit=True):
 	except:
 		pass
 	pyfile = qshot.ROOT + "/MAIN.pyw"
+	if not pyw:
+		pyfile = qshot.ROOT + "/gui/main.py"
 	os.startfile(pyfile)
 	if exit:
 		sys.exit(0)
@@ -653,23 +655,15 @@ def setup_new_qshot_button(parent):
 	return button
 
 
-def setup_restart_button(pyfile):
-	if 'qshot-dev' in __file__:
-		pyfile = qshot.ROOT + "/gui/main.py"
-	else:
-		pyfile = qshot.ROOT + "/MAIN.pyw"
+def setup_restart_button(window):
 	button = QtGui.QPushButton()
 	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Restart')
 	button.setStatusTip('Restart')
-	def command(*x):
-		import os, sys, time
-		os.startfile(pyfile)
-		qshot._update_session_info('result','restart')
-		sys.exit(0)
-	button.clicked[bool].connect(command)
+	button.clicked[bool].connect(lambda *x:  restart_command(window, True,
+	                                            pyw='qshot-dev' not in __file__))
 	return button
 
 def setup_reload_button(pyfile):

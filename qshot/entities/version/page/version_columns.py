@@ -256,6 +256,7 @@ def TAKE_CODE_setDATA(self):
 
 def CODE_setDATA(self):
 	data = self._rowSourceData
+	# 2.37 CutPage
 	CUT = self.sourceData[0]['entity_type'] == 'Cut'
 	if CUT:
 		if 'Black Video' in data['code']:

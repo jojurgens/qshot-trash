@@ -15,6 +15,10 @@ import os as _os
 import sys as _sys
 import subprocess as _subproces
 
+HOSTNAME = _socket.gethostname().lower()
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
+   and HOSTNAME not in ('sm01','sm05','sm06','sm04','smunit11',
+                                'stasjon76','stasjon68'):
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass

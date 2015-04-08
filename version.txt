@@ -5,12 +5,29 @@ doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
+2.3.7 beta9
+* Solan push/crop
+* Added Cut page
+* qshot.EXECUTABLE
+* Trying to fix KeyError when editing grid
+* Maybe fixed double load error (when clearing seqlist in shotpage)
+* Improved History query - date filter works and dont skip retired
+* Show History for one column
+* Moved gui.main.Header to new module
+* Scan scene - dont do new queries when resolve argument is a Take instance
+* model.Shot - added lut and metadata; add_tag(), add_data()
+* model.Movie - added width, height, khz, ratio
+* fixed reader.add_master_version_to_shot() inject_thumbnail; probably not needed
+* Added steps and columns arguments to reader._fetch_linked_tasks()
+* MovieDrop - Export ONE movie was failing because _full_path no longer set
+
+
 2.3.7 beta7 (changes since beta 6)
 
 * Load shot in main window from ScheduleBoard
 * Fixed save prefs bugs on Version page, Gallery toolbar, etc
 * Fixed closing tickets
-* Added Craete Xsheet command to shot page context menu
+* Added Create Xsheet command to shot page context menu
 * Ran Purge on Knutsen
 * Bunch of solan_temp project hacks
 * Goddamn model_sort BUG:

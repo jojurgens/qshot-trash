@@ -319,7 +319,7 @@ class NoteEditArea(QtGui.QScrollArea):
 			return
 		import qshot.config_tasks as config_tasks
 		entity_type = entity['entity_type']
-		if entity_type=='Cut':
+		if entity_type=='Cut': # 2.37 CutPage
 			entity_type = 'Shot'
 		projectname = entity['project']['code']
 		if entity_type=='Task':

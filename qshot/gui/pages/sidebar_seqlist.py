@@ -157,6 +157,7 @@ class Box_SeqList(sidebar.Box):
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
 		if not self.content.selectedIndexes():
+			# 2.3.7 Maybe fixed double load error (when clearing seqlist in shotpage)
 			return
 		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:

@@ -439,7 +439,7 @@ class EntityPage(object):
 			           qicons.filetypes.mov.getQIcon(),
 			           'Movies')
 
-		if self.page_type == 'Cut':
+		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
 			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
 			rightTabs.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
@@ -756,7 +756,7 @@ class EntityPage(object):
 		'''Todo: Make this page and project dependent'''
 		self.__debug('')
 		tm = time.time()
-		if self.page_type == 'Cut':
+		if self.page_type == 'Cut':# 2.37 CutPage
 			# the cut page shows notes for shots
 			config_page = self.config_page.copy()
 			config_page['page_type'] = 'Shot'
@@ -1393,7 +1393,7 @@ class EntityPage(object):
 			                                        sourcedata)
 
 		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
-			self.cutInfoPanel.load(sourcedata)
+			self.cutInfoPanel.load(sourcedata)# 2.37 CutPage
 
 		if self.movie_view and self.movie_view.isVisible():
 			self.movie_view.load(sourcedata)
@@ -1725,7 +1725,7 @@ class EntityPage(object):
 		if what == 'jump_to':
 			self.widget.signal_command.emit(what, args)
 
-		elif what == 'hiero:build_reel':
+		elif what == 'hiero:build_reel':# 2.37 CutPage
 			import qshot.programs.hiero.build_reel as build_reel
 			reload(build_reel)
 			build_reel.build_reel('tissefanten', self.ENTITY_LIST2)
