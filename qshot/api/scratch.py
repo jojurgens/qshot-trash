@@ -67,12 +67,21 @@ def get_insert_shotnums(num_shots, insert_after, insert_before):
 
 
 
+
 import qshot
-@qshot.catch_errors
+#@qshot.catch_errors
 def expand_shotname(text):
 	if not text:
 		return text
-	text = text.lower().replace('*',' ').replace('%',' ').replace('  ',' ').replace('  ',' ')
+	sploink = text.split(' ')
+	if len(sploink)==2\
+	   and sploink[0].startswith('q') and len(sploink[0])>1 \
+	   and all([x.isdigit() for x in sploink[0][1:]])\
+	   and sploink[1].startswith('s') and len(sploink[1])>1 \
+	   and all([x.isdigit() for x in sploink[1][1:]]):
+		text = sploink[0]+sploink[1]
+	else:
+		text = text.lower().replace('*',' ').replace('%',' ').replace('  ',' ').replace('  ',' ')
 
 	# helper functions---------------------------------------------------------
 	def dragon_to_shotname():
