@@ -1,39 +1,42 @@
 import time
 TM_TOTAL = time.time()
-
+import qshot.gui.main as main_config
+import qshot.qt.darkscheme as scheme
 from qshot.entities.shot.page.shot_page import *
+import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.cut.page.cut_menu as cut_menu
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.separator as sep
 import qshot.apps.conform.load_edl as load_edl
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 
 _LOGNAME = get_logname(__file__)
 
-class Page(Page):
+class Page(shot_page.Page):
 	page_type = 'Cut'
 
 	_config_overrides = {
-	    'classes': {
-	        'GridContextMenuX': cut_menu.ViewContextMenu,
-	        'GridContextMenuX_module': cut_menu
-	    },
-	    'config': {
-	        'auto_load123': True,
-	        'viewLayout_box': True,
-	        'viewLayout_card': True,
-	        'has_toolbar': True,
-	        'has_sidebar': True,
-	        'has_details': False,
-	        'has_subtabs': True,
-	        'config overrides hello': __file__,
-	        'sidebar_width': 280,
-	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
-	        }
-	    }
+		'classes': {
+		    'GridContextMenuX': cut_menu.ViewContextMenu,
+		    'GridContextMenuX_module': cut_menu
+		    },
+		'config': {
+		    'auto_load123': True,
+		    'viewLayout_box': True,
+		    'viewLayout_card': True,
+		    'has_toolbar': True,
+		    'has_sidebar': True,
+		    'has_details': False,
+		    'has_subtabs': True,
+		    'config overrides hello': __file__,
+		    'sidebar_width': 280,
+		    'gridConfig': {
+		        'thumbnailRatio': 1.77777777
+		    }
+		}
 	}
 
 	__debug = register_logger(_LOGNAME+'.Page').debug
@@ -52,14 +55,14 @@ class Page(Page):
 		filtered = kuk.filterData(self, **filters)
 		if filtered is not False:
 			self.GRID._on_data_loaded(filtered,
-				                      caller='filterData',
-				                      emit_selection_changed=False)
+						              caller='filterData',
+						              emit_selection_changed=False)
 
 	def load(self, data=None):
 		data = load_edl.load('x', None)
 		self.GRID._on_data_loaded(data,
-		                          caller='CutPage.load',
-		                          emit_selection_changed=False)
+				                  caller='CutPage.load',
+				                  emit_selection_changed=False)
 		self._orig_data = self.ENTITY_LIST2
 
 	def get_info(self, length_key=''):
@@ -68,7 +71,6 @@ class Page(Page):
 	def build(self):
 		super(Page, self).build()
 
-		from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
 		injectWidget_notePanel(self, tagWidget)
 
@@ -81,13 +83,14 @@ class Page(Page):
 		layout.setMargin(0)
 		layout.setSpacing(5)
 
+
 import fnmatch
 from qshot.api.scratch import expand_shotname
 def filterData(page, ok, errors, not_fin, text):
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
- 	shotname = expand_shotname(text)
+	shotname = expand_shotname(text)
 	if text:
 		for d in page._orig_data:
 			if all([x.isdigit() for x in text]):
@@ -105,9 +108,9 @@ def filterData(page, ok, errors, not_fin, text):
 				if fnmatch.fnmatch(d['shotname'], text):
 					filtered1.append(d)
 			elif d['shotname'] == shotname:
-					filtered1.append(d)
+				filtered1.append(d)
 			elif text in d['shotname']:
-					filtered1.append(d)
+				filtered1.append(d)
 
 	if any([ok, errors, not_fin]):
 		data = filtered1 or page._orig_data
@@ -171,10 +174,10 @@ class FilterWidget(QtGui.QWidget):
 
 	def emitChanged(self, *x):
 		filters = {
-		    'ok':      self.cb_ok.isChecked(),
-		    'errors':  self.cb_errors.isChecked(),
-		    'not_fin': self.cb_not_fin.isChecked(),
-		    'text':     self.searchLine.text()
+			'ok':      self.cb_ok.isChecked(),
+			'errors':  self.cb_errors.isChecked(),
+			'not_fin': self.cb_not_fin.isChecked(),
+			'text':     self.searchLine.text()
 		}
 		self.filters_changed.emit(filters)
 
@@ -182,10 +185,10 @@ class FilterWidget(QtGui.QWidget):
 
 class TagEditPanel(QtGui.QWidget):
 	from qshot.gui.pages.details_widgets \
-	     import TagWidget as _TagWidget, DictionaryCompleter as _DictionaryCompleter
+		 import TagWidget as _TagWidget, DictionaryCompleter as _DictionaryCompleter
 	def __init__(self, parent, config_page,
-	             label='',
-	             fixedHeight=70):
+		         label='',
+		         fixedHeight=70):
 		super(TagEditPanel, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
@@ -206,7 +209,7 @@ class TagEditPanel(QtGui.QWidget):
 		tags = api_cache.Tags.get('Shot', project_id)
 
 		tagWidget.setCompleter(
-	        self._DictionaryCompleter(tags, self))
+			self._DictionaryCompleter(tags, self))
 		tagWidget.minimumCompletionLength = 1
 		self.widget = tagWidget
 
@@ -272,29 +275,69 @@ ARGS = {'app_id': ('qScripts', 'qShot_2.4'),
                                   #'task_display': {'show_assigned_omit': False,
                                   'widgets': {}})}
 
+#import qshot.qt.window2 as qt_window
+class CutListWindow(QtGui.QMainWindow):
+	def __init__(self):
+		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
+		tm = time.time()
+		self.config_global = main_config.Config(self,
+		                                        standalone=True,
+		                                        app_id=('qshot', 'CutListWindow'))
+		print 'load config', round(time.time()-tm, 3)
+		self.build()
+
+	def build(self):
+		ARGS = {
+			#'project': qshot.gui.main._DEFAULT_PROJECTS['knutsen'],
+			'app_id': qshot.__id__,
+			'config_global': self.config_global}
+
+		tm = TM = time.time()
+		self.page = Page(None, projectname='knutsen',
+		                 project=main_config._DEFAULT_PROJECTS['knutsen'],
+		                 **ARGS)
+		scheme.applyScheme(self.page.widget)
+		self.page.build()
+		#page.widget.show()
+		self.setCentralWidget(self.page.widget)
+		#self.show()
+		#self.page.load()
+
+	def show(self):
+		try:
+			self.restoreGeometry(self.config_global.main_window['geometry'])
+			self.restoreState(self.config_global.main_window['state'], 1)
+		except:
+			print 'Restoring window geometry failed'
+		super(CutListWindow, self).show()
+
+	def closeEvent(self, event):
+		self.config_global.save()
+		super(CutListWindow, self).closeEvent(event)
+
+	def restoreDefaults(self):
+		self.config_global.restore()
+
 def standaloneCutlist():
-	import qshot.qt.darkscheme as scheme
-	tm = TM = time.time()
-	page = Page(None, **ARGS)
-	scheme.applyScheme(page.widget)
-	page.build()
-	page.widget.show()
-	tm_build = round(time.time()-TM_TOTAL, 3)
+	tm_build = time.time()
+	#
+	tm_build = time.time()
+	gui = CutListWindow()
+	gui.show()
 	QtGui.QApplication.processEvents()
-	tm_load = round(time.time()-tm, 3)
-	tm = time.time()
-	page.load()
+	tm_build = round(time.time()-TM_TOTAL, 3)
+
+	tm_load = time.time()
+	gui.page.load()
 
 	print '-'*80
 	print 'Imports    ', TM_IMPORT
-	print 'Built in   ', tm_load
-	print 'Total build', tm_build
-	print 'Load in    ', round(time.time()-tm, 3)
+	print 'Built in   ', tm_build
+	print 'Load in    ', round(time.time()-tm_load, 3)
 	print 'Total      ', round(time.time()-TM_TOTAL, 3)
-	return page
+	return gui
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	standaloneCutlist()
+	gui = standaloneCutlist()
 	app.exec_()
-
