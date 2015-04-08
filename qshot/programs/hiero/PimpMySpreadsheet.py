@@ -7,7 +7,6 @@
 import hiero.core
 import hiero.ui
 from PySide import QtGui, QtCore
-
 # Set to True, if you wat 'Set Status' right-click menu, False if not
 kAddStatusMenu = True
 
@@ -22,7 +21,7 @@ gArtistList = [{'artistName':'John Smith','artistIcon':'icons:TagActor.png','art
 {'artistName':'Claude Monet','artistIcon':'icons:TagActor.png','artistDepartment':'Comp','artistID':3},
 {'artistName':'Pablo Picasso','artistIcon':'icons:TagActor.png','artistDepartment':'Animation','artistID':4}]
 
-# Global Dictionary of Status Tags. 
+# Global Dictionary of Status Tags.
 # Note: This can be overwritten if you want to add a new status cellType or custom icon
 # Override the gStatusTags dictionary by adding your own 'Status':'Icon.png' key-value pairs.
 # Add new custom keys like so: gStatusTags['For Client'] = 'forClient.png'
@@ -66,7 +65,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
     { 'name' : 'Height', 'cellType' : 'readonly' },
     { 'name' : 'Pixel Aspect', 'cellType' : 'readonly' },
     { 'name' : 'Artist', 'cellType' : 'dropdown' },
-    { 'name' : 'Department', 'cellType' : 'readonly' },        
+    { 'name' : 'Department', 'cellType' : 'readonly' },
   ]
 
   def numColumns(self):
@@ -84,7 +83,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
   def getTagsString(self,item):
     """
       Convenience method for returning all the Notes in a Tag as a string
-    """    
+    """
     tagNames = []
     tags = item.tags()
     for tag in tags:
@@ -95,7 +94,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
   def getNotes(self,item):
     """
       Convenience method for returning all the Notes in a Tag as a string
-    """        
+    """
     notes = ''
     tags = item.tags()
     for tag in tags:
@@ -103,7 +102,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
       if len(note)>0:
         notes+=tag.note()+', '
     return notes[:-2]
-    
+
   def getData(self, row, column, item):
     """
       Return the data in a cell
@@ -152,10 +151,11 @@ class CustomSpreadsheetColumns(QtCore.QObject):
       return str(item.source().format().width())
 
     if currentColumn['name'] == 'Height':
+      print str(item.source().format().height())
       return str(item.source().format().height())
 
     if currentColumn['name'] == 'Pixel Aspect':
-      return str(item.source().format().pixelAspect())                                
+      return str(item.source().format().pixelAspect())
 
     if currentColumn['name'] == 'Artist':
       if item.artist():
@@ -169,7 +169,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
         dep = item.artist()['artistDepartment']
         return dep
       else:
-        return '--'    
+        return '--'
 
     return ""
 
@@ -177,7 +177,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
     """
       Set the data in a cell - unused in this example
     """
-    
+
     return None
 
   def getTooltip(self, row, column, item):
@@ -233,7 +233,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
         return QtGui.QIcon("icons:VideoOnly.png")
       elif mediaType == hiero.core.TrackItem.kAudio:
         return QtGui.QIcon("icons:AudioOnly.png")
-    
+
     if currentColumn['name'] == 'Artist':
       try:
         return QtGui.QIcon(item.artist()['artistIcon'])
@@ -245,12 +245,12 @@ class CustomSpreadsheetColumns(QtCore.QObject):
     """
       Return the size hint for a cell
     """
-    currentColumnName = self.gCustomColumnList[column]['name']    
+    currentColumnName = self.gCustomColumnList[column]['name']
 
     if currentColumnName== 'Thumbnail':
-      return QtCore.QSize(90, 50)      
+      return QtCore.QSize(90, 50)
 
-    return QtCore.QSize(50, 50)      
+    return QtCore.QSize(50, 50)
 
   def paintCell(self, row, column, item, painter, option):
     """
@@ -274,7 +274,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
             r.translate(r.width()+2, 0)
         painter.restore()
         return True
-    
+
     if currentColumn['name'] == 'Thumbnail':
       imageView = None
       pen = QtGui.QPen()
@@ -291,11 +291,11 @@ class CustomSpreadsheetColumns(QtCore.QObject):
       if option.state & QtGui.QStyle.State_Selected:
         painter.fillRect(option.rect, option.palette.highlight())
 
-      
+
       tags = item.tags()
       painter.save()
       painter.setClipRect(option.rect)
-      
+
       if not imageView:
         try:
           imageView = item.thumbnail(item.sourceIn())
@@ -303,7 +303,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
         # If we're here, we probably have a TC error, no thumbnail, so get it from the source Clip...
         except:
           pen.setColor(QtGui.QColor(QtCore.Qt.red))
-      
+
       if not imageView:
         try:
           imageView = item.source().thumbnail()
@@ -311,14 +311,14 @@ class CustomSpreadsheetColumns(QtCore.QObject):
         except:
           imageView  = QtGui.QImage("icons:Offline.png")
           pen.setColor(QtGui.QColor(QtCore.Qt.red))
-          
+
 
       QtGui.QIcon(QtGui.QPixmap.fromImage(imageView)).paint(painter, r, QtCore.Qt.AlignCenter)
       painter.setPen(pen)
       painter.drawRoundedRect(r,1,1)
       painter.restore()
-      return True      
-      
+      return True
+
     return False
 
   def createEditor(self, row, column, item, view):
@@ -346,7 +346,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
       cb.addItem('')
       for key in gStatusTags.keys():
         cb.addItem(QtGui.QIcon(gStatusTags[key]), key)
-      cb.addItem('--')  
+      cb.addItem('--')
       cb.currentIndexChanged.connect(self.statusChanged)
 
       return cb
@@ -356,7 +356,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
       cb.addItem('')
       for artist in gArtistList:
         cb.addItem(artist['artistName'])
-      cb.addItem('--')  
+      cb.addItem('--')
       cb.currentIndexChanged.connect(self.artistNameChanged);
       return cb
     return None
@@ -381,8 +381,8 @@ class CustomSpreadsheetColumns(QtCore.QObject):
     index = self.sender().currentIndex()
     colourspace = self.gColourSpaces[index]
     selection = self.currentView.selection()
-    project = selection[0].project()    
-    with project.beginUndo("Set Colourspace"):    
+    project = selection[0].project()
+    with project.beginUndo("Set Colourspace"):
       items = [item for item in selection if (item.mediaType()==hiero.core.TrackItem.MediaType.kVideo)]
       for trackItem in items:
         trackItem.setSourceMediaColourTransform(colourspace)
@@ -395,7 +395,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
     view = hiero.ui.activeView()
     selection = view.selection()
     status = self.sender().currentText()
-    project = selection[0].project()    
+    project = selection[0].project()
     with project.beginUndo("Set Status"):
       # A string of '--' characters denotes clear the status
       if status != '--':
@@ -407,7 +407,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
           for tag in tTags:
             if tag.metadata().hasKey('tag.status'):
               trackItem.removeTag(tag)
-              break 
+              break
 
 
   def artistNameChanged(self, arg):
@@ -417,7 +417,7 @@ class CustomSpreadsheetColumns(QtCore.QObject):
     view = hiero.ui.activeView()
     selection = view.selection()
     name = self.sender().currentText()
-    project = selection[0].project()    
+    project = selection[0].project()
     with project.beginUndo("Assign Artist"):
       # A string of '--' denotes clear the assignee...
       if name != '--':
@@ -445,7 +445,7 @@ def _getArtistFromName(self,artistName):
   artist = [element for element in gArtistList if element['artistName'] == artistName]
   if not artist:
     return None
-  return artist[0]  
+  return artist[0]
 
 def _artist(self):
   """_artist -> Returns the artist dictionary assigned to this shot"""
@@ -466,14 +466,14 @@ def _updateArtistTag(self,artistDict):
     if tag.metadata().hasKey('tag.artistID'):
       artistTag = tag
       break
-  
+
   if not artistTag:
     artistTag = hiero.core.Tag('Artist')
     artistTag.setIcon(artistDict['artistIcon'])
     artistTag.metadata().setValue('tag.artistID', str(artistDict['artistID']))
     artistTag.metadata().setValue('tag.artistName', str(artistDict['artistName']))
     artistTag.metadata().setValue('tag.artistDepartment', str(artistDict['artistDepartment']))
-    self.sequence().editFinished()    
+    self.sequence().editFinished()
     self.addTag(artistTag)
     self.sequence().editFinished()
     return
@@ -512,12 +512,12 @@ def _setArtistByID(self,artistID):
 # Inject status getter and setter methods into hiero.core.TrackItem
 hiero.core.TrackItem.artist = _artist
 hiero.core.TrackItem.setArtistByName = _setArtistByName
-hiero.core.TrackItem.setArtistByID = _setArtistByID  
+hiero.core.TrackItem.setArtistByID = _setArtistByID
 hiero.core.TrackItem.getArtistFromName = _getArtistFromName
 hiero.core.TrackItem.getArtistFromID = _getArtistFromID
 hiero.core.TrackItem.updateArtistTag = _updateArtistTag
 
-  
+
 def _status(self):
   """status -> Returns the Shot status. None if no Status is set."""
 
@@ -529,7 +529,7 @@ def _status(self):
   return status
 
 def _setStatus(self, status):
-  """setShotStatus(status) -> Method to set the Status of a Shot. 
+  """setShotStatus(status) -> Method to set the Status of a Shot.
   Adds a special kind of status Tag to a TrackItem
   Example: myTrackItem.setStatus('Final')
 
@@ -540,25 +540,25 @@ def _setStatus(self, status):
   # Get a valid Tag object from the Global list of statuses
   if not status in gStatusTags.keys():
     print 'Status requested was not a valid Status string.'
-    return 
+    return
 
-  # A shot should only have one status. Check if one exists and set accordingly 
+  # A shot should only have one status. Check if one exists and set accordingly
   statusTag = None
   tags = self.tags()
   for tag in tags:
     if tag.metadata().hasKey('tag.status'):
       statusTag = tag
       break
-  
+
   if not statusTag:
     statusTag = hiero.core.Tag('Status')
     statusTag.setIcon(gStatusTags[status])
-    statusTag.metadata().setValue('tag.status', status) 
+    statusTag.metadata().setValue('tag.status', status)
     self.addTag(statusTag)
 
   statusTag.setIcon(gStatusTags[status])
   statusTag.metadata().setValue('tag.status', status)
-  
+
   self.sequence().editFinished()
   return
 
@@ -570,11 +570,11 @@ hiero.core.TrackItem.status = _status
 def titleStringTriggeredAction(title, method, icon = None):
   action = QtGui.QAction(title,None)
   action.setIcon(QtGui.QIcon(icon))
-  
+
   # We do this magic, so that the title string from the action is used to set the status
   def methodWrapper():
     method(title)
-  
+
   action.triggered.connect( methodWrapper )
   return action
 
@@ -586,14 +586,14 @@ class SetStatusMenu(QtGui.QMenu):
 
       global gStatusTags
       self.statuses = gStatusTags
-      self._statusActions = self.createStatusMenuActions()      
+      self._statusActions = self.createStatusMenuActions()
 
       # Add the Actions to the Menu.
       for act in self.menuActions:
         self.addAction(act)
-      
+
       hiero.core.events.registerInterest("kShowContextMenu/kTimeline", self.eventHandler)
-      hiero.core.events.registerInterest("kShowContextMenu/kSpreadsheet", self.eventHandler)      
+      hiero.core.events.registerInterest("kShowContextMenu/kSpreadsheet", self.eventHandler)
 
   def createStatusMenuActions(self):
     self.menuActions = []
@@ -626,14 +626,14 @@ class SetStatusMenu(QtGui.QMenu):
       # Something has gone wrong, we should only be here if raised
       # by the Timeline/Spreadsheet view which gives a selection.
       return
-    
+
     # Set the current selection
     self._selection = event.sender.selection()
 
     # Return if there's no Selection. We won't add the Menu.
     if len(self._selection) == 0:
       return
-    
+
     event.menu.addMenu(self)
 
 # Menu which adds a Set Status Menu to Timeline and Spreadsheet Views
@@ -644,14 +644,14 @@ class AssignArtistMenu(QtGui.QMenu):
 
       global gArtistList
       self.artists = gArtistList
-      self._artistsActions = self.createAssignArtistMenuActions()      
+      self._artistsActions = self.createAssignArtistMenuActions()
 
       # Add the Actions to the Menu.
       for act in self.menuActions:
         self.addAction(act)
-      
+
       hiero.core.events.registerInterest("kShowContextMenu/kTimeline", self.eventHandler)
-      hiero.core.events.registerInterest("kShowContextMenu/kSpreadsheet", self.eventHandler)      
+      hiero.core.events.registerInterest("kShowContextMenu/kSpreadsheet", self.eventHandler)
 
   def createAssignArtistMenuActions(self):
     self.menuActions = []
@@ -684,15 +684,15 @@ class AssignArtistMenu(QtGui.QMenu):
       # Something has gone wrong, we should only be here if raised
       # by the Timeline/Spreadsheet view which gives a selection.
       return
-    
+
     # Set the current selection
     self._selection = event.sender.selection()
 
     # Return if there's no Selection. We won't add the Menu.
     if len(self._selection) == 0:
       return
-    
-    event.menu.addMenu(self)    
+
+    event.menu.addMenu(self)
 
 # Add the 'Set Status' context menu to Timeline and Spreadsheet
 if kAddStatusMenu:

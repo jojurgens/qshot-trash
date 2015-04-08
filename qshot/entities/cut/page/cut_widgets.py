@@ -1,4 +1,5 @@
-from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot.entities.movie.page.movie_widgets import *
+import datetime
 from qshot import Path
 
 class MoviePanel(QtGui.QWidget):
@@ -14,144 +15,66 @@ class MoviePanel(QtGui.QWidget):
 		self.webView.load(entity)
 
 
-class MovieView(QtWebKit.QWebView):
-	def __init__(self, parent=None):
-		super(MovieView, self).__init__(parent)
+class CutInfo(QtWebKit.QWebView):
+	def __init__(self, parent=None, config_page=None):
+		super(CutInfo, self).__init__(parent)
+		self.config_page = config_page
 		self._webView_current_size = (0,0)
-
-		self.webView = self#QtWebKit.QWebView(self)
-		self.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
-		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
-		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-
+		self.webView = self
 
 	def load(self, entity, resize_only=False):
-		if not entity or not entity['path_base']:
+		if not entity:
 			self.setHtml('')
-			self._current_quicktime = ''
 			return
 
-		width, height, resized = self._resize_thumb_webview(parent_widget=None)
-		movie_path = entity['path_base']
+		def tr(label, value):
+			colon = ['',':'][label!='']
+			return ('<tr><td align=right><b>{label}{colon}</b></td>'
+			        '<td>&nbsp</td><td>{value}</td></tr>').format(**locals())
 
-		data = ['<table style="font-size:11px; color:rgb(200,200,200)">']
+		thumbnail = eval(entity['_thumbnail'])
+		thumbnail_path = thumbnail['thumbnail_path'] % 320
+		filmstrip_path = thumbnail['filmstrip_path'] % 320
+		clipname = entity['code'][7:]
 
-		video_info = self._video_info_table(entity)
+		light_task  = [x for x in entity['tasks'] if x['step'] == 'light'][0]
+		render_task = [x for x in entity['tasks'] if x['step'] == 'render'][0]
+		comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
 
-
-		args = {
-		    'movie_path': movie_path,
-		    'movie_dir': Path(movie_path).parent,
-		    'movie_name': Path(movie_path).name,
-		    'loop': 0,
-		    'volume': 50,
-		    'autoplay': 0,
-		    'width': width-20,
-		    'aspect': float(width-20)/height if width and height else 0,
-		    'height': height,
-		    'starttime': '',
-		    'video_info': '\n'.join(video_info),
-		}
+		fafa = [
+		    tr('Clip Number', entity['id']),
+		    tr('Reel in', '%s - %s'       % (entity['edit_in_tc'],        entity['edit_in'])),
+		    tr('Reel out', '%s - %s'      % (entity['edit_in_tc'],        entity['edit_in'])),
+		    tr('Quicktime in', '%s - %s'  % (entity['edit_source_in_tc'], entity['edit_source_in'])),
+		    tr('Quicktime out', '%s - %s' % (entity['edit_source_out_tc'],entity['edit_source_out'])),
+		    tr('Length Cut',                 entity['length_edit']),
+		    tr('Length Version',             entity['length_version']),
+		    tr('Qshot In - Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
+		    tr('',''),
+		    tr('Rendered',  entity['rendered']),
+		    tr('Errors',  entity['errors']),
+		    tr('',''),
+		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
+		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
+		    tr('Light Task',  '%s - %s' % (comp_task.get('usernames'),comp_task.get('status'))),
+		]
+		info = '\n'.join(fafa)
 
 		html = """
 	        <body bgcolor="#444444"
 		          style="font-size:small; color:rgb(200,200,200)"
 		          padding=0 border=0 margin=0>
-	        <embed src="file:///{movie_path}"
-	               width="{width}" height="{height}"
-	               scale=tofit
-	               controller=true
-	               loop={loop}
-	               {starttime}
-	               volume={volume}
-	               showlogo=false
-	               margin=0
-	               padding=0
-	               BGCOLOR = #444444
-	               autoplay={autoplay}></embed>
+	        <img src="file:///{thumbnail_path}">
 		    <br>
 		    <br>
-		    <b style="font-size:normal; color:white">{movie_name}</b>
+		    <b style="font-size:normal; color:white">{clipname}</b>
 		    <br>
-		    {movie_dir}
-		    <!--{width} {height} {aspect}-->
-		    <br>
-		    <br>
-		    {video_info}
-	        </body></html>""".format(**args)
-		self._current_quicktime = movie_path # wheres this supposed to be set?
-		self.webView.setHtml(html)
-		self.webView.show()
-
-	def _video_info_table(self, entity):
-		if 'info' not in entity and entity['_info']:
-			entity['info'] = eval(entity['_info'])
-
-		info = ['<table style="font-size:11px; color:rgb(200,200,200)">']
-
-		first_rows = ('Width;Height;Display aspect ratio;Duration;Frame rate;Compression mode;'
-	                  'Format;Overall bit rate;Sampling rate;File size').split(';')
-		skip = 'Language;Title;Complete name;Scan type;Bit depth;'.split(';')
-
-		for k in first_rows:
-			if k in entity['info']:
-				info.append('<tr><td align=right width=150px><b>%s:</b> </td><td> %s</td></tr>' \
-			                % (k,entity['info'][k]))
-		info.append('<tr><td><br></b> </td><td></td></tr>')
-
-##		for k in sorted(entity['info'].keys()):
-##			if k not in first_rows and k not in skip:
-##				info.append('<tr><td align=right><b>%s:</b> </td><td> %s</td></tr>' \
-##				            % (k,entity['info'][k]))
-		info.append('</table>')
-		return info
+		    <table style="font-size:12px; color:rgb(200,200,200)">
+		    {info}
+		    </table width=999px>
+	        <!--<img src="file:///{filmstrip_path}">-->
+	        </body></html>""".format(**locals())
 
 
-	def get_preview_area_size(self):
-		return 'auto'
-		size = self.config_page['config_global'].playback['quicktime']
-		if size.get('size_tiny')==True:
-			return 'tiny'
-		elif size.get('size_small')==True:
-			return 'tiny'
-		return 'auto'
-
-	def _resize_thumb_webview(self, parent_widget, size='auto'):
-		#LOG('')
-
-		if size=='tiny':
-			width,height = 240, int(240/1.777777)
-		else:
-			container_widget = self.parent()#.gui.mainFrame_right
-			#container_widget = self
-			rect = container_widget.visibleRegion().boundingRect()
-			parent_w, parent_h = rect.width(), rect.height()
-			if parent_w == 0 or parent_w == 0:
-				print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-				return 0,0,0
-
-			width = parent_w - 20 # is scrollbar visible
-			if width > 720:
-				width = 720
-			height = int(width/1.7777)
-	##		self.gui.debugLabel.setText('%s %s / %s %s - %s' \
-	##		                            % (width, height, parent_w, parent_h, resized ))
-
-		w,h = 12,12
-
-		resized = False
-##		if (width, height) != self._webView_current_size:
-##			#self.setMinimumHeight(height+20)
-##			#self.setMaximumHeight(height+20)
-##			self.webView.setMinimumWidth(width)
-##			self.webView.setMaximumWidth(width)
-##
-####			self.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-####			self.webView.setMaximumSize(QtCore.QSize(height, height+h))
-##			resized = True
-##			self._webView_current_size = (width, height)
-
-		#print 'web ',width, height
-		if any([x is None for x in (width, height, resized)]):
-			return 0,0,0
-		return width, height, resized
+		self.setHtml(html)
+		self.show()

@@ -1,15 +1,17 @@
 ##import qshot.qt
 ##from qshot.qt import QtCore, QtGui, Qt, __version__
+import qshot
 import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = extra_header_shit
+SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
+NOTE_COUNT_THREAD = True
 
 class Header(qshot_ui.Ui_MainWindow):
 ##	signal_set_page = QtCore.pyqtSignal(str)
@@ -234,7 +236,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.horizontalLayout_3.insertWidget(1, newButtn)
 
 		if SHOW_RESTARTBUTT:
-			restartButtn = misc.setup_restart_button(__file__)
+			restartButtn = misc.setup_restart_button(self._parent)
 			self.horizontalLayout_3.insertWidget(1, restartButtn)
 
 		helpButton = QtGui.QPushButton()
@@ -470,15 +472,28 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
+##		if 'qshot-dev' not in __file__\
+##		   and ('qshot-dev' not in __file__ \
+##		             and qshot.HOSTNAME not in ('stasjon84','stasjon50')):
 		if 'qshot-dev' not in __file__:
-			self.pageLink_Cut.hide()
+			self.pageLink_Cut.hide() # 2.37 CutPage
 			self.pageLinkSep_Cut.hide()
+
+		if qshot.EXECUTABLE == 'hiero':
+			self.top_navBar_scrollArea.hide()
+			for k in ('Overview','Asset','Assetfile'):
+				if hasattr(self, 'pageLinkSep_'+k):
+					getattr(self, 'pageLinkSep_'+k).hide()
+				getattr(self, 'pageLink_'+k).hide()
+			self.pageLinkSep_Movie.hide()
+			self.widget.setMaximumHeight(30)
+
 		self.pushButton.hide()
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
-		if CONFIG.IS_MAYA:
+		if qshot.EXECUTABLE=='maya':
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 

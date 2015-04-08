@@ -18,7 +18,7 @@ import datetime as _datetime
 STARTED = _datetime.datetime.now()
 
 import socket as _socket
-HOSTNAME = _socket.gethostname()
+HOSTNAME = _socket.gethostname().lower()
 
 import uuid as _uuid
 UUID = str(_uuid.uuid1())
@@ -28,7 +28,7 @@ ERROR_LOG = None # set by qshot/main.pyw
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2'\
-   and HOSTNAME.lower() not in ('sm01','sm05','sm06','sm04','smunit11',
+   and HOSTNAME not in ('sm01','sm05','sm06','sm04','smunit11',
                                 'stasjon76','stasjon68'):
 	LOCATION = 'grini'
 else:
@@ -38,7 +38,7 @@ else:
 # 10.3.1
 # 10.4.1
 opd = _os.path.dirname
-from qshot.api import *
+#from qshot.api import *
 
 # ==============================================================================
 
@@ -92,6 +92,12 @@ ROOT_EXTERNAL = shitdir + '/external'
 PYTHON = 'C:/python26/python.exe'
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
+
+EXECUTABLE = 'python26-32'
+for k in ('maya','hiero','nuke','rv'):
+	if k in _sys.executable.lower():
+		EXECUTABLE = k
+
 
 del(opd)
 

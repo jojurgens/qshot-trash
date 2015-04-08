@@ -4,10 +4,10 @@ import os, sys, socket
 # MySQL
 mysql_db = 'qshot'
 mysql_test_database = False
-TEST_DB = True
+TEST_DB = False
 TEST_CARL = False
 
-if os.getenv('USERDOMAIN', '').lower() == '2knut': # joju at home
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'
@@ -26,7 +26,7 @@ elif ((os.getenv('USER', os.getenv('USERNAME'))=='jo' \
        and socket.gethostname().lower()=='stasjon70')\
       or (TEST_CARL \
           and os.getenv('USER', os.getenv('USERNAME')).lower()=='carl' \
-          and socket.gethostname().lower()=='stasjon56'))\
+          and socket.gethostname().lower()=='stasjon84'))\
 	 and 'stable' not in __file__\
      and TEST_DB:
 	mysql_hostname = 'stasjon70'

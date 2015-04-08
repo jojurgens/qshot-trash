@@ -682,6 +682,9 @@ class ExportMovieWindow(MainWindow):
 		# PROJECT OVERRIDE
 		for i, s in enumerate(self.shots):
 			path = self.shot_paths.data[i]
+			if '_full_path' not in path:
+				# 2015-04-07 oh what the fuck
+				path['_full_path'] = Path('{output_dir}/{output_name}'.format(**path).replace('//','/'))
 			if 'solan2' in path['_full_path'] and 'animatic' not in path['_full_path']:
 				# goddamn hackshit all over the place
 				for k, v in path.items():

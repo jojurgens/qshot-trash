@@ -17,7 +17,14 @@ TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
+"""
+C:/python26/python.exe "C:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
+solan2 comp ALL
 
+
+C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/scan_scene_command.py denoise_shot solan2 q002.0_s003.0,q004.0_s052.0,q006.0_s011.0,q006.0_s012.0,q006.0_s028.0,q009.0_s002.0,q009.0_s019.0,q009.0_s023.0,q009.0_s024.0,q009.0_s025.0,q009.0_s027.0,q009.0_s029.0,q012.0_s005.0,q012.0_s007.0,q016.0_s004.0,q016.0_s006.0,q016.0_s007.0,q018.0_s002.0,q018.0_s003.0,q018.0_s005.0,q019.0_s005.0,q019.0_s006.0,q020.0_s001.0,q020.0_s003.0,q020.0_s006.0,q020.0_s007.0,q022.0_s007.0,q026.0_s015.0,q026.0_s022.0,q027.0_s002.0,q027.0_s003.0,q027.0_s004.0,q027.0_s005.0,q027.0_s006.0,q027.0_s007.0,q027.0_s015.0,q027.0_s017.0,q027.0_s023.0,q027.0_s027.0,q032.0_s003.0,q036.0_s029.0,q039.0_s001.1,q039.0_s003.0,q040.0_s005.0,q045.0_s008.0,q046.0_s001.0,q046.0_s004.0,q046.0_s006.0,q046.0_s007.0,q051.0_s004.0,q056.0_s003.0,q058.0_s001.0,q060.0_s001.0,q063.0_s003.1,q065.0_s003.0,q065.0_s006.0,q065.0_s010.0,q065.0_s011.0,q067.0_s002.0,q067.0_s003.0,q067.0_s005.0,q067.0_s011.0,q067.0_s013.0,q071.0_s004.0,q071.0_s008.0,q071.0_s010.0,q071.0_s012.0,q071.0_s015.0,q072.0_s001.0,q073.0_s002.0,q079.0_s002.0,q079.0_s003.0,q079.5_s003.0,q082.0_s004.0,q084.0_s005.0,q088.0_s006.0,q088.0_s008.0,q090.0_s002.0,q095.0_s002.0,q100.0_s004.0,q100.0_s010.0,q100.0_s011.0,q100.0_s012.0,q101.0_s001.0,q103.0_s003.0,q104.0_s002.0,q104.0_s005.0,q109.0_s006.0,q109.0_s008.0,q109.0_s013.0,q113.0_s010.0,q119.0_s005.0,q120.0_s006.0,q120.0_s008.0,q125.0_s019.0,q126.0_s017.0,q126.0_s027.0,q126.0_s043.0,q126.0_s057.0,q127.0_s002.0,q127.0_s004.0,q127.0_s007.0,q127.0_s010.0,q127.0_s012.0,q127.0_s015.0,q127.0_s016.0,q127.0_s018.0,q127.0_s021.0,q127.0_s022.0,q127.0_s030.0,q127.0_s032.0,q127.0_s034.0,q127.0_s036.0
+C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/scan_scene_command.py cleanup_shot solan2 q002.0_s003.0,q004.0_s052.0,q006.0_s011.0,q006.0_s012.0,q006.0_s028.0,q009.0_s002.0,q009.0_s019.0,q009.0_s023.0,q009.0_s024.0,q009.0_s025.0,q009.0_s027.0,q009.0_s029.0,q012.0_s005.0,q012.0_s007.0,q016.0_s004.0,q016.0_s006.0,q016.0_s007.0,q018.0_s002.0,q018.0_s003.0,q018.0_s005.0,q019.0_s005.0,q019.0_s006.0,q020.0_s001.0,q020.0_s003.0,q020.0_s006.0,q020.0_s007.0,q022.0_s007.0,q026.0_s015.0,q026.0_s022.0,q027.0_s002.0,q027.0_s003.0,q027.0_s004.0,q027.0_s005.0,q027.0_s006.0,q027.0_s007.0,q027.0_s015.0,q027.0_s017.0,q027.0_s023.0,q027.0_s027.0,q032.0_s003.0,q036.0_s029.0,q039.0_s001.1,q039.0_s003.0,q040.0_s005.0,q045.0_s008.0,q046.0_s001.0,q046.0_s004.0,q046.0_s006.0,q046.0_s007.0,q051.0_s004.0,q056.0_s003.0,q058.0_s001.0,q060.0_s001.0,q063.0_s003.1,q065.0_s003.0,q065.0_s006.0,q065.0_s010.0,q065.0_s011.0,q067.0_s002.0,q067.0_s003.0,q067.0_s005.0,q067.0_s011.0,q067.0_s013.0,q071.0_s004.0,q071.0_s008.0,q071.0_s010.0,q071.0_s012.0,q071.0_s015.0,q072.0_s001.0,q073.0_s002.0,q079.0_s002.0,q079.0_s003.0,q079.5_s003.0,q082.0_s004.0,q084.0_s005.0,q088.0_s006.0,q088.0_s008.0,q090.0_s002.0,q095.0_s002.0,q100.0_s004.0,q100.0_s010.0,q100.0_s011.0,q100.0_s012.0,q101.0_s001.0,q103.0_s003.0,q104.0_s002.0,q104.0_s005.0,q109.0_s006.0,q109.0_s008.0,q109.0_s013.0,q113.0_s010.0,q119.0_s005.0,q120.0_s006.0,q120.0_s008.0,q125.0_s019.0,q126.0_s017.0,q126.0_s027.0,q126.0_s043.0,q126.0_s057.0,q127.0_s002.0,q127.0_s004.0,q127.0_s007.0,q127.0_s010.0,q127.0_s012.0,q127.0_s015.0,q127.0_s016.0,q127.0_s018.0,q127.0_s021.0,q127.0_s022.0,q127.0_s030.0,q127.0_s032.0,q127.0_s034.0,q127.0_s036.0
+"""
 def go_baby(projects, steps=None, shotnames=None,
             do_scan=DO_SCAN, do_thumbnails=DO_THUMBNAILS,
             metadata = None):
@@ -29,24 +36,23 @@ def go_baby(projects, steps=None, shotnames=None,
 			for step in steps:
 				print '\n\n'
 				print '-'*80
+				#if shotnames:
+				# dont use resolve; it fires separate queries for each entry
+				##shots = resolve('Shot', shotnames, project=project,
+				##                joinedload=['versions'])
+				shotquery = m.Shot.query(joinedload=['versions','sequence'])\
+			        .filter(m.Shot.projectname==projectname)
 				if shotnames:
-					# dont use resolve; it fires separate queries for each entry
-					##shots = resolve('Shot', shotnames, project=project,
-					##                joinedload=['versions'])
-					shots = m.Shot.find(m.Shot.projectname==projectname,
-					                    m.Shot.code.in_(shotnames),
-					                    joinedload=['versions','sequence'])
-					print 'Search %s for %s versions in %s' % (projectname, step, ', '.join(shotnames))
-					for shot in shots:
-						found_versions.extend(
-							scan.scan_shot(None, shot, step, metadata=metadata))
+					shotquery = shotquery.filter(m.Shot.code.in_(shotnames))
+				shots = shotquery.all()
 
-				else:
-					raw_input('Sequence not implemented')
-					return
+				print 'Search %s for %s versions in %s' % (projectname, step, ', '.join(shotnames))
+				for shot in shots:
+					found_versions.extend(
+				        scan.scan_shot(None, shot, step, metadata=metadata))
 
-			#cleanup.version_cleanup_master([project])
-		#cleanup.version_cleanup_seqid()
+	for v in scan.NEW_FUCKSHITTERS:
+		print v.id, v.code, str(v.newest)
 
 	if do_thumbnails:
 		for project in projects:
@@ -77,6 +83,9 @@ if __name__=='__main__':
 	tm = time.time()
 	metadata = None
 	args = sys.argv
+	if len(args)==3:
+		projects, steps = args[1:3]
+		shots = ''
 	if len(args)>5:
 		projects, steps, shots = args[1:4]
 ##		fuck = ''
@@ -110,6 +119,8 @@ if __name__=='__main__':
 	projects = projects.split(',')
 	steps = steps and steps.split(',')
 	shotnames = shots.replace(' ','').split(',')
+	if shotnames == ['']:
+		shotnames = []
 
 	if metadata and len(shotnames)>1:
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'

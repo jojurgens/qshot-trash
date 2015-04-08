@@ -184,7 +184,7 @@ def get_plate_path(take, exposure):
 
 load_comp = load_footage
 
-
+# 2.37 pushCrop
 def load_pushcrop(args):
 	# get the main readnode in template
 	qread = [n for n in nuke.allNodes('qRead2') if n.name()=='qread_anim1'][0]
