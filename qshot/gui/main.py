@@ -205,7 +205,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# CONFIG
 		self.config_global = Config(self, clear_settings)
 		self.config_global.mainwindow_instance = self
-		self.config_global['app_id_REFACTOR_2015'] = qshot.__id__
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
@@ -1000,13 +999,17 @@ class Config(DictMixin):
 	        'show_time_range': True}
     }
 
-	def __init__(self, parent, clear_settings=False):
+	def __init__(self, parent, clear_settings=False, standalone=False, app_id=None):
 		self.__dict__ = self.__shared_state
 		if self.__shared_state:
 			return
 		self.__debug('')
 
 		self._parent = parent
+		self._standalone = standalone
+		self.app_id = app_id or qshot.__id__
+		self.app_id_REFACTOR_2015 = self.app_id
+
 		if clear_settings:
 			self._saved_settings = {}
 		else:
@@ -1016,12 +1019,12 @@ class Config(DictMixin):
 		self.playback['audio_offset'] = 0
 
 	def get_saved_settings(self):
-		self.__debug('')
 		tm = time.time()
+		self.__debug('')
 		exe = sys.executable.lower()
 
 		settings = {}
-		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings = QtCore.QSettings(*self.app_id)
 		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():
@@ -1029,13 +1032,13 @@ class Config(DictMixin):
 				settings[k] = qsettings.value(k)
 			except:
 				pass # Hiero fail
+
 		# Gui crash in WingIde - bunch of code existed here for fixing; look in the
 		# git history 2014-10-05
 
 		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__
-			time.sleep(1) # show the splashscrren longer, haha
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -1131,17 +1134,19 @@ class Config(DictMixin):
 			# The user has just restored defaults. don't save prefs if that's the
 			# case, so we don't write the current settings over again.
 			self.__debug('Cancel settingsWrite')
-			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings = QtCore.QSettings(*self.app_id)
 			qsettings.setValue('restore_defaults', True)
 			return
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		self.initial_page = self._parent.current_page().page_type
-		self.initial_project = self._parent.project
+		qsettings = QtCore.QSettings(*self.app_id)
 
-		if self._parent._unMaximisedSize:
-			self._parent.hide()
-			self._parent.toggleMaximize()
+		if not self._standalone:
+			self.initial_page = self._parent.current_page().page_type
+			self.initial_project = self._parent.project
+
+			if self._parent._unMaximisedSize:
+				self._parent.hide()
+				self._parent.toggleMaximize()
 		self.main_window['geometry'] = self._parent.saveGeometry()
 		self.main_window['state'] = self._parent.saveState(1)
 
@@ -1153,7 +1158,8 @@ class Config(DictMixin):
 			else:
 				qsettings.setValue(k, v)
 
-		self.save_pages(qsettings)
+		if not self._standalone:
+			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
@@ -1183,7 +1189,7 @@ class Config(DictMixin):
 
 	def save_widgets(self, qsettings=None):
 		self.__debug('')
-		qsettings = qsettings or QtCore.QSettings(*qshot.__id__)
+		qsettings = qsettings or QtCore.QSettings(*self.app_id)
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
@@ -1252,7 +1258,7 @@ class Config(DictMixin):
 
 	def restore(self):
 		self.__debug('')
-		settings = QtCore.QSettings(*qshot.__id__)
+		settings = QtCore.QSettings(*self.app_id)
 		settings.clear()
 		self._RESTORED_DEFAULTS = True
 
