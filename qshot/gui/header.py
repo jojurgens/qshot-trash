@@ -472,9 +472,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
-		if 'qshot-dev' not in __file__\
-		   and ('qshot-dev' not in __file__ \
-		             and qshot.HOSTNAME not in ('stasjon84','stasjon50')):
+##		if 'qshot-dev' not in __file__\
+##		   and ('qshot-dev' not in __file__ \
+##		             and qshot.HOSTNAME not in ('stasjon84','stasjon50')):
+		if 'qshot-dev' not in __file__:
 			self.pageLink_Cut.hide() # 2.37 CutPage
 			self.pageLinkSep_Cut.hide()
 
