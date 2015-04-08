@@ -113,7 +113,6 @@ class QuerySet(object):
 		self.args['include_ids'] = []
 		self.entity_type = entity_type
 		del(self.args['self'])
-		self.__debug(str(self.args))
 
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 
@@ -679,7 +678,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 	for c in task_filters['conditions'][0]['conditions']:
 		if c[0] == 'SOLAN_QUCKLINK_HACK':
 			solan_task_hack = c[0][2]
-	sqh.print_query(shot_query)
+	#sqh.print_query(shot_query)
 	return shot_query
 
 

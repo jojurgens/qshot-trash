@@ -153,10 +153,14 @@ def is_shot_shortname(name):
 	return _is_seq_shot_name(prefix, name)
 
 def is_shotname(name):
+	# todo: fail if name contains MORE than shotname?
 	if '_' not in name or not len(name.partition('_')) == 3:
 		return False
 	splat = name.split('_')
 	return is_seqname(splat[0]) and is_shot_shortname(splat[1])
+
+##def startswith_shotname(name):
+##	return is_shotname(name[:13])
 
 
 

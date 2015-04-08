@@ -325,6 +325,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		'''
 		self.__debug('')
 
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 1'
+
 		if role == Qt.FontRole: # why? probably bullshit
 			font = QtGui.QFont()
 			font.setPointSize(26)
@@ -337,15 +340,23 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		treeItem = self.getItem(index) # TreeItem
 		cell = treeItem.getCell(index)
 		cellData = self.getItem(index).itemData[index.column()]
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 2'
 
 		valid, newValue, message = cell.validate(newValue)
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 3'
 		if not valid:
 			QtGui.QMessageBox.warning(self.controller.VIEW, 'Validation Error',
 			                          message, QtGui.QMessageBox.Ok)
 			return
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 4'
 
 		if cellData['value_edit'] == newValue:
 			return False
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 5'
 
 		# qshot specific - extract
 
@@ -353,6 +364,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		self.__signal('emit DATA_EDITED')
 		self.DATA_EDITED.emit(cellData._columnConfig,  cellData._rowSourceData,
 				              newValue, int(time.time()))
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 6'
 
 		# todo: wait for ok signal from EntityPage, *then* do the insert?
 
@@ -363,6 +376,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			cell.value = newValue
 			cell.set_data()
 			self.dataChanged.emit(index, index)
+		if qsconfig.PRINT_SETTING_DATA:
+			print '$edit: model.setData 7'
 
 		return True
 

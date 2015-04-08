@@ -11,16 +11,17 @@ reload(load)
 load.load_footage()
 """
 
-def load_footage(comp=None, specific_qreads=None):
+def load_footage(comp=None, specific_qreads=None): # Executed when a Solan cleanup or comp file is loaded. If footage hasnt already been loaded into default readNodes; loads takes and sets the output paths on thw writeNodes
+	print 'Executing qshot.apps.sm_nuke.load_footage.load_footage() -',__file__
 	filepath = Path(nuke.root().knob('name').value())
 
 	if comp is None:
 		comp = 'comp' in filepath.name
 
 	shotname = filepath.name[:13]
+	# Fetch takes and versions for current shot
 	takes = api_find.fancyfind('Take', projectname='solan2',
 	                           shotname=shotname, joinedload=['versions'])
-	#take = takes.data[0]
 
 	ok, qreads, n = [], {}, None
 	for n in nuke.allNodes('qRead2'):
@@ -182,6 +183,36 @@ def get_plate_path(take, exposure):
 	return plate_path
 
 load_comp = load_footage
+
+# 2.37 pushCrop
+def load_pushcrop(args):
+	# get the main readnode in template
+	qread = [n for n in nuke.allNodes('qRead2') if n.name()=='qread_anim1'][0]
+
+	# get the write nodes
+	qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master'][0]
+	qWrite_jpeg   = [n for n in nuke.allNodes() if n.name()=='qWrite_jpeg'][0]
+
+		# set in/out on root
+	nuke.root()['first_frame'].setValue(args['NUKE_STARTFRAME'])
+	nuke.root()['last_frame'].setValue(args['NUKE_ENDFRAME'])
+
+	# set input footage on readNode
+	qread['file'].setValue(args['NUKE_INPUT'])
+	qread['first'].setValue(args['NUKE_STARTFRAME'])
+	qread['last'].setValue(args['NUKE_ENDFRAME'])
+
+	# set output paths
+	qWrite_master['file'].setValue(args['NUKE_OUTPUT_EXR'])
+	qWrite_jpeg['file'].setValue(args['NUKE_OUTPUT_JPEG'])
+
+	# select lut
+	if args['NUKE_LUT']:
+		gradeNode = [n for n in nuke.allNodes() if n.name()=='solan_grade_v001_1'][0]
+		gradeNode['Grade'].setValue(args['NUKE_LUT'])
+
+
+
 
 def errorMessage(text):
 	class LongMessagePanel:

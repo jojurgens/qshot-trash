@@ -116,6 +116,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
+		    ('lut',           '',              'str',  True,    {'hidden': True,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Editorial'}),
 ##			('fps',           '',          'int',      False,   {'align': 'right',
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Editorial'}),
@@ -226,6 +229,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	            'time_of_day':     det.AssetContextMenu ,
 			    'sm_cheese':       det.AssetContextMenu ,
 			    'sm_breakdown_status': det.AssetContextMenu,
+			    'lut':             det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
 	            #'sm_prop_special': det.AssetContextMenu
 	        }
@@ -370,7 +374,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			self._columns_config.insert(start_at+i, col)
 
 
-	def insert_task_columns(self, insert_after):
+	def insert_task_columns(self, insert_after): # move to super
 		steps = config_tasks.get_steps('Shot', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]

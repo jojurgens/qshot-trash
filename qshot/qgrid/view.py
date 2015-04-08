@@ -974,8 +974,7 @@ class ViewBase(DragDropMixin):
 
 	TIMER_GET_SELECTED_count = 0
 
-	def getRows(self, indexes=True):
-		print 'getRows has been deprecated'
+	def getRows(self, indexes=True): # DEPRECATED!
 		if indexes:
 			return self.getIndexes()
 		return self.getRowData()
@@ -1122,11 +1121,11 @@ class ViewBase(DragDropMixin):
 				              show_task_history = show_task_history)
 			else:
 				if 'qshot-dev' in __file__:
-					menu = menu = first.columnConfig.cellContextMenu(self, position,
+					menu = first.columnConfig.cellContextMenu(self, position,
 							                    selected, columnConfig=first.columnConfig)
 				else:
 					try:
-						menu = menu = first.columnConfig.cellContextMenu(self, position,
+						menu = first.columnConfig.cellContextMenu(self, position,
 							                    selected, columnConfig=first.columnConfig)
 					except TypeError:
 						# dont think this ever happens, actually

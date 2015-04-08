@@ -156,7 +156,10 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
-		self.content.clearSelection()
+		if not self.content.selectedIndexes():
+			# 2.3.7 Maybe fixed double load error (when clearing seqlist in shotpage)
+			return
+		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:
 			self.onChanged()
 
@@ -268,7 +271,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def clearSelection(self, blockSignals=False):
 		self.__debug('')
-		self.blockSignals(blockSignals)
+		self.blockSignals(True) # emit afterwards, if blockSIgnals is False
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
 		if not blockSignals:

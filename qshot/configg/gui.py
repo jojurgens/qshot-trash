@@ -1,4 +1,5 @@
 import time, os
+import qshot
 from qshot.lib.dicts import sdict
 class UserError(Exception):
 	pass
@@ -7,7 +8,12 @@ class DatabaseError(BaseException):
 
 
 CUSTOM_STYLESHEETS = True
-SCHEME = 'dark'
+if qshot.EXECUTABLE == 'rv-copy this from 2.4':
+	SCHEME = 'rv'
+elif qshot.EXECUTABLE == 'hiero':
+	SCHEME = 'hiero'
+else:
+	SCHEME = 'dark'
 
 print_calls = {
     'startup': False,
@@ -20,13 +26,13 @@ note_space = True
 
 default_page_config = {
     'auto_load': False,
-    'viewLayout_box': 1,
-    'viewLayout_card': 1,
-    'has_toolbar': 1,
-    'has_sidebar': 0,
-    'has_details': 0,
-    'has_subtabs': 0,
-    'has_notes':   0,
+    'viewLayout_box': True,
+    'viewLayout_card': True,
+    'has_toolbar': True,
+    'has_sidebar': False,
+    'has_details': False,
+    'has_subtabs': False,
+    'has_notes':   False,
     'sidebar_width': 250,
     'textsearch_delay': {'default': 0.6,
                          'Shot': 1},
@@ -37,8 +43,8 @@ default_page_config = {
 
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
-	'has_movie': ['Movie'],
-	'has_notes': ['Asset', 'Task', 'Shot'],
+	'has_movie': ['Movie', 'Cut'],
+	'has_notes': ['Asset', 'Task', 'Shot', 'Cut'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['Shot', 'User','Asset','Sequence','Take'],
     'has_edit_entity': ['Take'],
@@ -90,7 +96,13 @@ thumbnails_always_submenu = True
 
 # http://web.njit.edu/~kevin/rgb.txt.html
 
-if SCHEME in ('dark', 'darker'):
+if SCHEME == 'rv':
+	from qshot.configg.colors.rv import *
+	import qshot.configg.colors.rv as scheme
+if SCHEME == 'hiero':
+	from qshot.configg.colors.hiero import *
+	import qshot.configg.colors.hiero as scheme
+elif SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *
 	import qshot.configg.colors.dark as scheme
 elif SCHEME == 'light':
