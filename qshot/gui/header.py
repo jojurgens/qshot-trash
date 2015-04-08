@@ -5,10 +5,10 @@ import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = extra_header_shit
+SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
@@ -236,7 +236,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.horizontalLayout_3.insertWidget(1, newButtn)
 
 		if SHOW_RESTARTBUTT:
-			restartButtn = misc.setup_restart_button(__file__)
+			restartButtn = misc.setup_restart_button(self._parent)
 			self.horizontalLayout_3.insertWidget(1, restartButtn)
 
 		helpButton = QtGui.QPushButton()
