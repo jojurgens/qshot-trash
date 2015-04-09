@@ -22,6 +22,7 @@ def task_summary(task, webpage=False):
 		else:
 			task['metadata'] = None
 
+
 	data = task.copy()
 
 	if data['start_date']:
