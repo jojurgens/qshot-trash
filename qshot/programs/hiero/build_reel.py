@@ -19,15 +19,15 @@ import copy
 #import qshot.apps.conform.load_edl as load_edl
 #cutlist = load_edl.load('x')
 
-#import wing
 
 try:
 	import hiero.core as hc
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
-
+CLIPS = {}
 def build_reel(name, cutlist):
+	import qshot.programs.hiero.wing
 	tm = time.time()
 	project = None
 	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
@@ -52,32 +52,93 @@ def build_reel(name, cutlist):
 			footage = version['path_root'] + '/' + version['path_base']
 			footage = footage.replace('%s','jpeg')
 			print '%i/%i - %s' %  (i+1, len(cutlist), footage)
-			mediaSource = hc.MediaSource(footage)
 
-			clip = hc.Clip(mediaSource)
-			subBin.addItem(hc.BinItem(clip))
-
-			trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
-			trackItem.setSource(clip)
-			trackItem.setTimelineIn(cut['edit_in'])
-			trackItem.setTimelineOut(cut['edit_out'])
-			trackItem.setSourceIn(cut['edit_source_in'])
-			trackItem.setSourceOut(cut['edit_source_out'])
-			track.addTrackItem(trackItem)
-
-##			result['trackItems'].append(trackItem)
-##			result['clips'].append(clip)
-##			result['mediaSources'].append(mediaSource)
-
-##			result['qshot_rows'].append({
-##			    'data': copy.deepcopy(cut),
-##			    'trackItem': trackItem,
-##			    'clip': clip,
-##			    'mediaSource': mediaSource})
-
-	#sequence.QSHOT = result['qshot_rows']
+			mediaSource, clip, trackItem = createClip(cut, footage, subBin, track)
+##			mediaSource = hc.MediaSource(footage)
+##
+##			clip = hc.Clip(mediaSource)
+##			subBin.addItem(hc.BinItem(clip))
+##
+##			trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
+##			trackItem.setSource(clip)
+##			trackItem.setTimelineIn(cut['edit_in'])
+##			trackItem.setTimelineOut(cut['edit_out'])
+##			trackItem.setSourceIn(cut['edit_source_in'])
+##			trackItem.setSourceOut(cut['edit_source_out'])
+##			track.addTrackItem(trackItem)
+##
+####			result['trackItems'].append(trackItem)
+####			result['clips'].append(clip)
+####			result['mediaSources'].append(mediaSource)
+##
+####			result['qshot_rows'].append({
+####			    'data': copy.deepcopy(cut),
+####			    'trackItem': trackItem,
+####			    'clip': clip,
+####			    'mediaSource': mediaSource})
+##
+##	#sequence.QSHOT = result['qshot_rows']
 
 ##	for k in ('project','clipsBin','sequence','track'):
 ##		result[k] = locals()[k]
 ##	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
 	return project, sequence
+
+
+def createClip(cut, footage, subBin, track):
+	print cut['code'], footage
+	if footage in CLIPS:
+		mediaSource = CLIPS[footage]
+	else:
+		print 1
+		mediaSource = hc.MediaSource(footage)
+		CLIPS[footage] = mediaSource
+
+	print 2
+	clip = hc.Clip(mediaSource)
+
+	print 3
+	subBin.addItem(hc.BinItem(clip))
+
+	print 4
+	trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
+	print 5
+	trackItem.setSource(clip)
+	trackItem.setTimelineIn(cut['edit_in'])
+	trackItem.setTimelineOut(cut['edit_out'])
+	trackItem.setSourceIn(cut['edit_source_in'])
+	trackItem.setSourceOut(cut['edit_source_out'])
+
+	print 6
+	track.addTrackItem(trackItem)
+	return mediaSource, clip, trackItem
+
+
+##def createClip(cut, footage, subBin, track):
+##	print cut['code'], footage
+##	if footage in CLIPS:
+##		mediaSource, clip, trackItem = CLIPS[footage]
+##	else:
+##		print 1
+##		mediaSource = hc.MediaSource(footage)
+##
+##		print 2
+##		clip = hc.Clip(mediaSource)
+##
+##		print 3
+##		subBin.addItem(hc.BinItem(clip))
+##
+##		print 4
+##		trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
+##		print 5
+##		trackItem.setSource(clip)
+##		trackItem.setTimelineIn(cut['edit_in'])
+##		trackItem.setTimelineOut(cut['edit_out'])
+##		trackItem.setSourceIn(cut['edit_source_in'])
+##		trackItem.setSourceOut(cut['edit_source_out'])
+##
+##		CLIPS[footage] = [mediaSource, clip, trackItem]
+##
+##	print 6
+##	track.addTrackItem(trackItem)
+##	return mediaSource, clip, trackItem
