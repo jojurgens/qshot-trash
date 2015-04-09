@@ -15,7 +15,6 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
@@ -514,6 +513,7 @@ class ConfigMenu(QtGui.QMenu):
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
+		#self.add_theme_menu()
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
@@ -532,6 +532,27 @@ class ConfigMenu(QtGui.QMenu):
 
 	def resize_window(self, width, height):
 		self.owner.resize(width, height)
+
+##	def add_theme_menu(self):
+##		submenu = QtGui.QMenu(self)
+##		submenu.setTitle('Theme')
+##		submenu.setTearOffEnabled(True)
+##
+##		self.addAction(submenu.menuAction())
+##
+##		def setTheme(what):
+##
+##		qth.makeAction(submenu, 'Light',
+##	               lambda *x: setTheme('light'))
+##		qth.makeAction(submenu, 'Dark (default)',
+##	               lambda *x: setTheme('dark'))
+##		qth.makeAction(submenu, 'Very Dark',
+##		               lambda *x: setTheme('veryDark'))
+##		qth.makeAction(submenu, 'Too Dark',
+##		               lambda *x: setTheme('veryDark'))
+##		qth.makeAction(submenu, 'Ugly',
+##		               lambda *x: setTheme('ugly'))
+
 
 	def add_debug_menu(self):
 		submenu = QtGui.QMenu(self)

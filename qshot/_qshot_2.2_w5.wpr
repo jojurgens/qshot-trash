@@ -1691,8 +1691,8 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'include_hidden': False,
                         'recursive': True,
                         'watch_for_changes': True}]
-proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
-                  loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
+proj.file-list = [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
+                  loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
 proj.launch-config = {loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): ('p'\
         'roject',

@@ -6,7 +6,8 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
-
+import qshot
+qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore
 
 if __name__=='__main__':
@@ -22,7 +23,7 @@ if __name__=='__main__':
 import time
 TM_TOTAL = time.time()
 import qshot.icons2 as qicons
-import qshot.gui.main as main_config
+import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.shot.page.shot_page as shot_page
@@ -249,53 +250,6 @@ def injectWidget_notePanel(page, widget, separator=True):
 		layout.addWidget(sep.Separator())
 	layout.addWidget(widget)
 	return layout
-
-from qshot.lib.dicts import sdict
-ARGS = {'app_id': ('qScripts', 'qShot_2.4'),
-        'project': {'code': 'solan2',
-                    'hello238': 938983,
-                    'id': 409,
-                    'name': 'Solan og Ludvig 2',
-                    'project_type': 'Feature',
-                    'status': 'ip',
-                    'technique': 'Stop Motion',
-                    'type': 'Feature Film'},
-        'projectname': 'solan2',
-        'select_initial_entity': None,
-        'config_global': sdict(**{'_parent': None,
-                                  '_saved_settings': {'doc_version': '2.4', 'last_version_used': '2.4'},
-                                  'app_id_REFACTOR_2015': ('qshot', '2.3.1b'),
-                                  'doc_version': '2.4',
-                                  'initial_page': 'Cut',
-                                  #'initial_project': {'code': 'solan2',
-                                  #'last_version_used': '2.4',
-                                  #'main_window': {'geometry': None, 'state': None},
-                                  #'mainwindow_instance': None,
-                                  'pages': {'Shot': {}},
-                                  'playback': {'audio_offset': 0,
-                                               'format': 'proxy',
-                                               'fullscreen': False,
-                                               'handle_length': {'default': (2, 2),
-                                                                 'knutsen': {'default': (2, 2),
-                                                                             'layout': (2, 2)},
-                                                                 'solan': {'default': (6, 6)},
-                                                                 'solan2': {'animatic': (0, 0),
-                                                                            'default': (10, 10)}},
-                                               'matte': (None, None),
-                                               'play_audio': True,
-                                               'playback_range': {},
-                                               'quicktime': {'auto_load': False,
-                                                             'auto_play': True,
-                                                             'loop': False,
-                                                             'play_audio': True,
-                                                             'play_with_quicktime': True,
-                                                             'play_with_rv': False},
-                                               'quicktime_in_rv': True,
-                                               'rvpush': 'set',
-                                               'session_beta': True,
-                                               'take_version': '1k'},
-                                  #'task_display': {'show_assigned_omit': False,
-                                  'widgets': {}})}
 
 #import qshot.qt.window2 as qt_window
 class CutListWindow(QtGui.QMainWindow):

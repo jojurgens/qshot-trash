@@ -8,7 +8,7 @@ class DatabaseError(BaseException):
 
 
 CUSTOM_STYLESHEETS = True
-if qshot.EXECUTABLE == 'rv-copy this from 2.4':
+if qshot.EXECUTABLE == 'rv':
 	SCHEME = 'rv'
 elif qshot.EXECUTABLE == 'hiero':
 	SCHEME = 'hiero'
@@ -105,6 +105,8 @@ elif SCHEME == 'hiero':
 elif SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *
 	import qshot.configg.colors.dark as scheme
+elif SCHEME == 'tooDark':
+	from qshot.configg.colors.black import *
 elif SCHEME == 'light':
 	from qshot.configg.colors.light import *
 	import qshot.configg.colors.light as scheme

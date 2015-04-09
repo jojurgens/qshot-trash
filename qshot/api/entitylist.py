@@ -587,6 +587,9 @@ class ShotList(EntityList):
 ##		return versions
 
 	def fetch_versions(self):
+##		versions = api_find.find('Version',
+##	                     step = step,
+##	                     shot_id = [s['id'] for s in self.shit]])
 		versions = api_find.find('Version',
 		                         ['shot_id', 'is', [s['id'] for s in self.shit]])
 		versions_by_shot = {}
@@ -609,7 +612,7 @@ class ShotList(EntityList):
 ##		elif columns not in (1,0,True,False):
 ##			raise qshot.ArgumentError('column fanciness not implemented')
 
-		return read.add_master_version_to_shot(self.raw, step, inject,
+		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
 	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
