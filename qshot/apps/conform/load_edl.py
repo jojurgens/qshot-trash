@@ -30,9 +30,10 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-def load(projectname, filters=None, load_versions=True, load_tasks=False):
+def load(projectname, filters=None, load_versions=True, load_tasks=False, fallback=None):
 	tm = time.time()
-	cutlist = edl.EditList(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\conform\comp_Knutsen_q1q12_2015-03-26.edl")
+	fallback = fallback or ['render','anim','block','layout']
+	cutlist = edl.EditList(r"N:\knutsen\promotion_presentation\trailer\editorial\publish\KL_Trailer_NORGE_footage_v01.edl")
 	#cutlist = cutlist[:20]
 	data = []
 
@@ -64,6 +65,14 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False):
 	versions = read3.add_master_version_to_shot(shots, 'comp', inject=True,
 	                                            inject_thumbnail=False)
 	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
+
+	# add earlier step versions to shots with no version
+	no_comp = [s for s in shots if not s['version_latest']]
+	render_versions = read3.add_master_version_to_shot(no_comp, 'render', inject=True,
+	                                                   inject_thumbnail=False)
+	no_render = [s for s in shots if not s['version_latest']]
+	render_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
+	                                                   inject_thumbnail=False)
 
 	if load_tasks:
 		tm = time.time()
@@ -116,7 +125,11 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False):
 			'edit_source_out': int(cut.source_out),
 			'edit_source_in_tc':  str(cut.source_in),
 			'edit_source_out_tc': str(cut.source_out),
-			'length_edit': cut.edit_length}
+			'length_edit': cut.edit_length,
+
+		    'version_latest': {},
+		    'step': 'none'
+		}
 
 		if clipname.startswith('q'):
 			entry.update({
@@ -145,9 +158,10 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False):
 			    'rendered': version['newest'],
 			    'version_age': version['age'],
 			    'version_latest': version,
+			    'step': version['step'],
 			})
 
-		for k in ('step version version_latest '
+		for k in ('step version '
 		          'qshot_in qshot_out qshot_out qshot_length shot_title'
 		          'version_in version_out length_version errors rendered').split(' '):
 			if k not in entry:
