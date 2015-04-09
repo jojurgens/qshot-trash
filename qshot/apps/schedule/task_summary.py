@@ -6,10 +6,15 @@ from qshot.config_tasks import STATUSES, STEPS3
 
 def task_summary(task, webpage=False):
 	if 'metadata' not in task:
-		if task['_metadata']:
-			task['metadata'] = eval(task['_metadata']) # security risk, woohoo
-		else:
+		try:
+			if task['_metadata']:
+				task['metadata'] = eval(task['_metadata']) # security risk, woohoo
+			else:
+				task['metadata'] = None
+		except Exception as err:
+			print 'Decoding Task metadata failed:', repr(err)
 			task['metadata'] = None
+
 
 	data = task.copy()
 

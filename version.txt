@@ -2,6 +2,7 @@
 2.3.7
 api:23709
 doc:2.3.7
+hotfix 1
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
