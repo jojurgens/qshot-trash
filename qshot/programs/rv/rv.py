@@ -822,48 +822,43 @@ class PlayList(sdict):
 ##		rvio_overlay['size'] = rvio_overlay.get('size', 17)
 		tasks = dict((t.step, t) for t in shot.tasks)
 
-		anim_photo = ''
+		artists = ''
 		shoot = tasks.get('shoot')
 		if shoot and shoot['usernames']:
-			usernames = shoot['usernames'].split(',')
+			usernames = shoot['usernames'].strip().split(',')
 			if len(usernames)==1:
-				anim_photo = usernames[0]
+				if 'morten' in usernames.lower() or 'janne' in usernames.lower():
+					artists = '?, %s' % usernames
+				else:
+					artists = usernames[0]
 			else:
-				anim_photo =  usernames[0].strip() + '/' + usernames[1].strip()
+				artists =  usernames[0].strip() + ', ' + usernames[1].strip()
+		comp_artist = tasks.get('comp',{}).get('usernames')
+		if comp_artist:
+			if artists:
+				artists += ', '+comp_artist
+			else:
+				artists = '?, ?, '+comp_artist
+		artists = artists.replace('Morten.S','Morten').replace('Marius.j','Marius')
 
-
-##		d = self.hud_bottom_right = odict()
-##		d['pos'] = '0.75,-0.49'
-##
-##		d['Anim'] = anim
-##		d['Photo'] = photo
-##		d['Clean'] = tasks.get('cleanup',{}).get('usernames')
-##		d['Comp'] = tasks.get('comp',{}).get('usernames')
-##		d['Week'] = self.entity.get('shoot_week', '')
-
-		comp_artist, comp_status = tasks.get('comp',{}).get('usernames'), tasks.get('comp',{}).get('status')
-		if comp_artist and comp_status:
-			comp = '%s (%s)' % (comp_artist, comp_status)
-		else:
-			comp = comp_artist
-
-
+		print version['code'], '  ', artists, '   ',  version['newest'].strftime('%Y-%m-%d')
 		rvio_overlay = {
 		    'transparency': 0.8,
 		    'size': 15,
 		    'up_left': version['code'],
 		    'up': '',
 		    'up_right': version['newest'].strftime('%Y-%m-%d'),
-		    'down_left': anim_photo,
+		    'down_left': artists,
 		    'down': '',
-		    'down_right': comp
+		    'down_right': '',
 		}
 
 
-		overlay = (' -overlay textburn '
-				   '"%(up_left)s" "%(up)s" "%(up_right)s" '
-				   '"%(down_left)s" "%(down)s" "%(down_right)s" '
-				   '%(transparency)f %(size)f'
+		overlay = (' -overlay textburn'
+				   ' "%(up_left)s" "%(up)s" "%(up_right)s"'
+				   ' "%(down_left)s" "%(down)s" "%(down_right)s"'
+				   ' %(transparency)f %(size)f'
+		           ' -overlay frameburn .9 1 15'
 				   ) % rvio_overlay
 		return overlay
 
@@ -916,9 +911,9 @@ class PlayList(sdict):
 
 
 		overlay = (' -overlay textburn '
-				   '"%(up_left)s" "%(up)s" "%(up_right)s" '
-				   '"%(down_left)s" "%(down)s" "%(down_right)s" '
-				   '%(transparency)f %(size)f'
+				   ' "%(up_left)s" "%(up)s" "%(up_right)s"'
+				   ' "%(down_left)s" "%(down)s" "%(down_right)s"'
+				   ' %(transparency)f %(size)f'
 		           ' -overlay frameburn .9 1 15'
 				   ) % rvio_overlay
 		return overlay
