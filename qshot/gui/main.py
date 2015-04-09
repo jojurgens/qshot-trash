@@ -596,6 +596,16 @@ class QshotWindow(qtwindow.MainWindow):
 		#self.gui.set_link_visibility(projectname)
 		self.pages.set_page(project, page_type)
 
+	def setPage(self, page_type, project=None, setProject=True):
+		"""Now, THIS is the way to do it"""
+		project = project or self.project
+		if isinstance(project, basestring):
+			project = _DEFAULT_PROJECTS[project]
+		if setProject: # todo 2015-04-09: Check if this resets already set project
+			self.set_project(project, set_page=False)
+		return self.pages.setPage(project, page_type)
+
+
 	def current_page(self):
 		return self.pages.current_page()
 	def page(self):
@@ -919,9 +929,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
-
-
-
 
 
 _INSTANCE = None
