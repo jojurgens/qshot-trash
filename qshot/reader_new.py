@@ -178,12 +178,11 @@ def add_master_version_to_shot(entities, step,
 					else:
 						s['thumbnail'] = {}
 		else:
-			s['version_latest'] = None
+			s['version_latest'] = {}
 			s['thumbnail'] = None
 
-
 	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
-		versions # bug 38721
+		versions # bug 38721 breakpoint
 	return versions
 
 def __speedtest_debug_version_query(fancyfind_args):
