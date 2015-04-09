@@ -2,10 +2,24 @@
 2.3.7
 api:23709
 doc:2.3.7
+hotfix 2
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
-2.3.7 beta9
+================================================================================
+
+2.3.7 hotfix 2 - 2015-04-09
+* Fixed Select All on movie page
+
+2.3.7 hotfix 1 - 2015-04-09
+* Fixed stupid Note load bug - ask for width, not visibility. Added new LoadManager class
+* task summary survive error in eval'ing metadata (database column was too short)
+* Moved gui.main.Config to new main_config module
+* Qtray conform button
+* Added offline task step to Knutsen; still hidden in gui
+
+
+2.3.7 - 2015-04-09
 * Solan push/crop
 * Added Cut page
 * qshot.EXECUTABLE
@@ -53,7 +67,6 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 2.3.7x
 A shitload of stuff
 
-================================================================================
 2.3.6g - January 18
 * Fixed Alvaro's Copy/Paste note bug
 * Finish shoot - only set Shoot Done on InProgress/Approved takes
