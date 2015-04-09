@@ -832,8 +832,12 @@ class EntityPage(object):
 			toolbar.signal_reload_grid.connect(lambda: \
 			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
 		else:
-			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self.GRID.reload(_caller='button', busyCursor=False))
+			# temp reload hack - gota use reload command on EntityPage 2015-04-09
+			if self.page_type == 'Cut':
+				toolbar.signal_reload_grid.connect(lambda: self.load())
+			else:
+				toolbar.signal_reload_grid.connect(lambda: \
+				                                   self.GRID.reload(_caller='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))

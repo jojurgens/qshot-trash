@@ -56,8 +56,7 @@ class QLaunch(_base):
 		import qshot.apps.qtray.ui.launcher_ui as ui
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
-		if 'qshot-dev' in __file__:
-			self._conformButton()
+		self._conformButton()
 		self.layout().setMargin(0)
 
 		mmmemeneu = ToolsMenu(self)

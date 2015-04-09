@@ -140,6 +140,10 @@ def export_quicktime(entity_type,
 def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, prpaths):
 	version = entity['version_latest']
 
+	if 'v000' in version['code']:
+		print 'Skip',version['code']
+		return
+
 	if entity['projectname'] == 'solan2' and 'q20' in entity['code']:
 		return
 	if 'q666' in entity['code']:
@@ -175,7 +179,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
 
 	# TEST TEST TEST
-	#outpath = outpath.replace('sequences','rvio_test')
+	#outpath = outpath.replace('sequences','new_comp_2015-04-09')
 
 	cmd = session.get_command(outpath, max_width=1280, max_height=720)
 
@@ -250,17 +254,16 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 	activity.add_to_session()
 
 if __name__=='__main__':
-	PROJECT = 'knutsen'
-	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
+	PROJECT = 'solan2'
+	STEP = ['comp'] # single step, or ['layout','anim','block','render']
 	#api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
-	#if PROJECT=='solan2':
-	#	api_movie._sync_movies_versions('solan2', 'shoot')
-	#api_movie._sync_movies_versions(PROJECT, STEP)
+##	if PROJECT=='solan2':
+##		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
 
 	shots = get_shots(PROJECT, STEP)
 
 	export_quicktime('Shot', shots,
 	                 create_new = True,
 	                 update_existing = True,
-	                 update_same = True,
+	                 update_same = False,
 	                 qube = True)
