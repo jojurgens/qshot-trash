@@ -7,6 +7,10 @@ hotfix 2
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.7 hotfix 3
+Rollbar on my machines
+Fixed error in Task History query
+Separate Debug menu class
 
 2.3.7 hotfix 2 - 2015-04-09
 * Fixed Select All on movie page

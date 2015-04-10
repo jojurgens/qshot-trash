@@ -954,7 +954,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
 	         "WHERE entity_type='%s' AND entity_id=%s %s "
-	         "AND attribute_name NOT IN ('_thumbnail',) "
+	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "ORDER BY ID desc") % (entity_type, entity_id, column)
 	data = sqh.execute(query)
 
