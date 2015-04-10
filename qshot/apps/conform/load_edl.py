@@ -71,7 +71,7 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False, fallba
 	render_versions = read3.add_master_version_to_shot(no_comp, 'render', inject=True,
 	                                                   inject_thumbnail=False)
 	no_render = [s for s in shots if not s['version_latest']]
-	render_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
+	anim_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
 	                                                   inject_thumbnail=False)
 
 	if load_tasks:

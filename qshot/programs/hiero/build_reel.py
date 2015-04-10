@@ -51,6 +51,8 @@ def build_reel(name, cutlist):
 		if version:
 			footage = version['path_root'] + '/' + version['path_base']
 			footage = footage.replace('%s','jpeg')
+##			if 'anim' in footage:
+##				footage
 			print '%i/%i - %s' %  (i+1, len(cutlist), footage)
 
 			mediaSource, clip, trackItem = createClip(cut, footage, subBin, track)
@@ -83,10 +85,10 @@ def build_reel(name, cutlist):
 ##		result[k] = locals()[k]
 ##	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
 	return project, sequence
-
-
+##			if 'anim' in footage:
+##				footage
 def createClip(cut, footage, subBin, track):
-	print cut['code'], footage
+	print cut['code'], footage#if 'anim' in footage:
 	if footage in CLIPS:
 		mediaSource = CLIPS[footage]
 	else:
@@ -106,8 +108,12 @@ def createClip(cut, footage, subBin, track):
 	trackItem.setSource(clip)
 	trackItem.setTimelineIn(cut['edit_in'])
 	trackItem.setTimelineOut(cut['edit_out'])
-	trackItem.setSourceIn(cut['edit_source_in'])
-	trackItem.setSourceOut(cut['edit_source_out'])
+	if 'anim' in footage:
+		trackItem.setSourceIn(cut['qshot_in'])
+		trackItem.setSourceOut(cut['qshot_out'])
+	else:
+		trackItem.setSourceIn(cut['edit_source_in'])
+		trackItem.setSourceOut(cut['edit_source_out'])
 
 	print 6
 	track.addTrackItem(trackItem)
