@@ -961,6 +961,7 @@ def main(*args, **kwargs):
 
 
 def _run_with_rollbar():
+	qshot.ROLLBAR = True
 	try:
 		sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
 		environment = qshot.get_environment()
@@ -992,9 +993,5 @@ def _run_with_rollbar():
 	except:
 		pass
 
-ROLLBAR = False
 if __name__=='__main__':
-	if ROLLBAR:
-		_run_with_rollbar()
-	else:
-		main(*sys.argv)
+	main(*sys.argv)

@@ -63,7 +63,7 @@ def main(no_chrome=True, dark=True):
 
 
 if __name__=='__main__':
-	if 'qshot-dev' in __file__:
+	if gethostname().lower() in ('stasjon70','knut'):
 		try:
 			qshot.gui.main._run_with_rollbar()
 		except:

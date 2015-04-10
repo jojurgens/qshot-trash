@@ -23,7 +23,7 @@ HOSTNAME = _socket.gethostname().lower()
 import uuid as _uuid
 UUID = str(_uuid.uuid1())
 SESSION_ID = None
-
+ROLLBAR = False
 ERROR_LOG = None # set by qshot/main.pyw
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
@@ -289,11 +289,13 @@ def get_environment():
 	            connection_id         = SESSION._CONNECTION_ID,
 	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = HOSTNAME,
+	            rollbar               = ROLLBAR,
 	            username              = _os.getenv('USERNAME', _os.getenv('USER')))
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
 	           '\n'
+	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           'Error Log: {error_log}\n'
