@@ -252,8 +252,12 @@ def _do_cut(cut, options, i):
 
 	if 'qshot-dev' in __file__:
 		reload(overlay_hud)
-	huds = overlay_hud.Huds(cut)
-	cut.update(huds.text)
+	if '_entity' in cut or '_version' in cut:
+		huds = overlay_hud.Huds(cut)
+		cut.update(huds.text)
+	else:
+		# probably from MovieDrop
+		cut.update({'metadata':'', 'hud_bottom_left':'','hud_bottom_right':''})
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
 	cut_text = cut_text.replace('" "" ]', '" ]')

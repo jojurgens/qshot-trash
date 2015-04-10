@@ -504,14 +504,14 @@ class PlayList(sdict):
 
 		args['source'] = source
 		args['output'] = dest
-		if args['force_size_hack']:
+		if args.get('force_size_hack'):
 			args['outres'] = ' -resize %i %i ' % args['force_size_hack']
 		else:
 			args['outres'] = self.set_maximum_size(args)
 
 		# add overlay if maybe
 		args['overlay'] = ''
-		if len(self.args['INPUT']) == 1:
+		if len(self.args['INPUT']) == 1 and '_entity' in self.args['INPUT'][0]:
 			shot = self.args['INPUT'][0]['_entity']
 			version = self.args['INPUT'][0]['_version']
 			if 'solan2' in shot['projectname']:
@@ -724,7 +724,8 @@ class PlayList(sdict):
 		if imseq.strip().startswith('solid,') or imseq=='solid':
 			return self.movieproc(imseq, shot)
 
-		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, shot['audio_string'])
+		shot['_command_string'] = '[ "%s" %s %s ]' \
+	        % (imseq, framerange, shot.get('audio_string',''))
 
 		if self.args['gaps']: # DECREPATING!?
 			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
@@ -939,6 +940,8 @@ class PlayList(sdict):
 
 	def set_shot_audio(self, cut):
 		self.__debug('')
+		if 'audio' not in cut:
+			return
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			# breakpoint 2015-03-16
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
