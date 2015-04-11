@@ -395,39 +395,30 @@ class EntityList(_List_BaseClass):
 	@_cleanup_
 	def group_by(self, *columns):
 		self._queryset.group_by(*columns)
-
 	@_cleanup_
 	def order_by(self, *columns):
 		self._queryset.order_by(*columns)
-
 	@_cleanup_
 	def	add_expressions(self, *expressions):
 		self._queryset.add_expressions(*expressions)
-
 	@_cleanup_
 	def add_text_search(self, entity_type, text):
 		self._queryset.add_expressions(entity_type, text)
-
 	@_cleanup_
 	def add_project(self, project):
 		self._queryset.add_project(project)
-
 	@_cleanup_
 	def include_ids(self, ids):
 		self._queryset.include_ids(ids)
-
 	@_cleanup_
 	def add_linked(self, linked, goddamn_linked_task_cocksucker):
 		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
-
 	@_cleanup_
 	def add_joins(self, joins):
 		self._queryset.add_joins(add_joins)
-
 	@_cleanup_
 	def add_filter(self, *args):
 		self._queryset.filter(*args)
-
 	@_cleanup_
 	def join(self, attrs, filters=None):
 		self._queryset.join(*args)
@@ -553,9 +544,49 @@ class EntityList(_List_BaseClass):
 				values.append(value)
 		return values
 
+class _TaskMixin(object):
 
+	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
+		print 'FETCH TASKS:'
+		import qshot.reader2 as read
+		tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
+		TM = time.time()
+		tm = time.time()
+		tasks = []
+		for fiskefett in tasks_by_shot.values():
+			tasks.extend(fiskefett)
 
-class ShotEntity(Entity):
+		tm = time.time()
+		all_tasks = TaskList()._inject_data(tasks)
+		print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
+		tm = time.time()
+
+		# merge tasks and shots so that tasks have a shot entry and shots have a task list
+		_base.merge_one_to_many(self, 'tasks',
+		                        all_tasks, 'shot', 'shot_id')
+		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
+		tm = time.time()
+
+		# map the 'tasks' entries on each shot to TaskList
+		for x in self:
+			tasks = x.tasks
+			x.tasks = TaskList()
+			if tasks:
+				x.tasks._inject_data(tasks, make_nice=False)
+			if 'qshot-dev' in tasks:
+				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
+		print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
+		print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
+		return all_tasks
+
+class AssetEntity(Entity, _TaskMixin):
+	_schema = m.Asset.get_column_info()
+	_table = m.Asset
+
+class AssetList(EntityList, _TaskMixin):
+	__entity_class__ = AssetEntity
+
+class ShotEntity(Entity, _TaskMixin):
 	_schema = m.Shot.get_column_info()
 	_table = m.Shot
 
@@ -571,7 +602,7 @@ class ShotEntity(Entity):
 		self._fuckers = FUCKERS
 
 
-class ShotList(EntityList):
+class ShotList(EntityList, _TaskMixin):
 	__entity_class__ = ShotEntity
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
@@ -615,38 +646,6 @@ class ShotList(EntityList):
 		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
-	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
-		print 'FETCH TASKS:'
-		import qshot.reader2 as read
-		tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
-		TM = time.time()
-		tm = time.time()
-		tasks = []
-		for fiskefett in tasks_by_shot.values():
-			tasks.extend(fiskefett)
-
-		tm = time.time()
-		all_tasks = TaskList()._inject_data(tasks)
-		print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
-		tm = time.time()
-
-		# merge tasks and shots so that tasks have a shot entry and shots have a task list
-		_base.merge_one_to_many(self, 'tasks',
-		                        all_tasks, 'shot', 'shot_id')
-		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
-		tm = time.time()
-
-		# map the 'tasks' entries on each shot to TaskList
-		for x in self:
-			tasks = x.tasks
-			x.tasks = TaskList()
-			if tasks:
-				x.tasks._inject_data(tasks, make_nice=False)
-			if 'qshot-dev' in tasks:
-				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
-		print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
-		print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
-		return all_tasks
 
 	@property
 	def frames(self):
@@ -845,12 +844,14 @@ class NoteList(EntityList):
 		return self
 
 ENTITY_TYPES = {
+    'Asset':   [Asset,       AssetList],
     'Shot':    [ShotList,    ShotEntity],
     'Version': [VersionList, VersionEntity],
     'Note':    [NoteList,    None],
     'Movie':   [MovieList,   MovieEntity],
     'Task':    [TaskList,    TaskEntity]
 }
+
 def _get_class(entity_type, entitylist=True):
 	if entity_type in ENTITY_TYPES:
 		listclass, entityclass = ENTITY_TYPES[entity_type]
@@ -864,8 +865,8 @@ def _get_class(entity_type, entitylist=True):
 
 if __name__=='__main__':
 	shots = _api_find.find('Shot', projectname='knutsen',
-	             seqname='q002.0',
-	             result_class=ShotList)
+	                       seqname='q002.0')
+	shot_tasks =  shots.fetch_tasks()
 	shots[1]
 	for s in shots:
 		print s['code']
