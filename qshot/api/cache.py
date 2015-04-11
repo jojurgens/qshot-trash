@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.config as CONFIG
 from qshot.loggers import TIMING_QUERY
 import qshot.api.db as db
@@ -132,36 +133,62 @@ class Tags(object):
 
 _PRINT_QUERY_TIMING = True
 whore = str.capitalize
-class Project(object):
+class Projects(object):
 	__shared_state__ = {}
 	columns = 'id, name, code, project_type, status, technique'
+
+	all = {}
+	active_projects = None
+	more_projects_hack = None
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 		tm = time.time()
-		self.active_projects = None
-		self.more_projects_hack = None
-		self.more_projects_hack2 = None
+		self.project_config = ProjectConfig()
+
 		self.get_active_projects()
 		self.get_more_projects_hack()
 
-		self.count('Sequence')
-		self.count('Shot')
-		self.count('Task')
-		self.count('User')
+		self.project_dict = {}
+		cnf = self.project_config.projects
+		for p in self.active_projects + self.more_projects_hack:
+			self.project_dict[p['code']] = p
+			p['config'] = cnf.get(p['code'], cnf['default'])
+
+##		self.count('Sequence')
+##		self.count('Shot')
+##		self.count('Task')
+##		self.count('User')
 		print('CACHED PROJECT QUERIES: %s' % (time.time()-tm))
 
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
+	def get(self, code):
+		#key = 'code' if isinstance(code, basestring) else 'id'
+		if code not in self.all:
+			query = "SELECT %s FROM Project WHERE %s='%s'" % (self.columns, 'code', code)
+			result = db.execute(query,
+			                    print_timing=_PRINT_QUERY_TIMING,
+			                    caller='project.CachedQueries.get',
+			                    entity_type='Project',
+			                    fittesmerter=True)
+			assert len(result) == 1
+			self.all[result[0]['code']] = result[0]
+			return result[0]
+		return self.all[code]
 
 	def get_active_projects(self, refresh=False):
 		if not self.active_projects or refresh:
 			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
 			         % self.columns)
-			self.active_projects = db.execute(query, print_timing=_PRINT_QUERY_TIMING,
-			                                  caller='project.CachedQueries.get_active_projects')
+			result = db.execute(query, print_timing=_PRINT_QUERY_TIMING,
+			                    caller='project.CachedQueries.get_active_projects',
+			                    entity_type='Project',
+			                    fittesmerter=True)
+			self.all.update(dict((p['code'],p) for p in result))
+			self.__class__.active_projects = result
 		return self.active_projects
 
 
@@ -172,14 +199,16 @@ class Project(object):
 			              'knerten_02','knerten_03',
 			              'rulletrappen', 'hakkebakke_pilot',
 			              'kongsberg','kongsbeg_dc','konsgberg_uae'
-			              'solan2_animatic35', 'goretex_lucywalker',
-			              'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
+			              'goretex_lucywalker'
 			              'big_buck_bunny', 'assetlib')
 			ORDER BY name'''% self.columns
-			self.more_projects_hack =\
+			self.__class__.more_projects_hack =\
 			    db.execute(query,
 			                print_timing=_PRINT_QUERY_TIMING,
-			                caller='project.CachedQueries.get_more_projects_hack')
+			                caller='project.CachedQueries.get_more_projects_hack',
+			                entity_type='Project',
+			                fittesmerter=True)
+			self.all.update(dict((p['code'],p) for p in self.more_projects_hack))
 		return self.more_projects_hack
 
 
@@ -209,5 +238,40 @@ class Project(object):
 		return self.count_user
 
 
+class ProjectConfig(object):
+	projects = {}
+	all = {}
+	def __init__(self, ids=None):
+		result = db.execute("SELECT * FROM config WHERE entity_type='Project'",
+		                    print_timing=True,
+		                    caller='ProjectConfig')
+		for i, res in enumerate(result):
+			if res['datatype'] == 'int':
+				res['value'] = int(res['value'])
+			if res['datatype'] == 'bool':
+				res['value'] = res['value'] == 1
+			if res['datatype'] == 'list':
+				res['value'] = res['value'].split('#')
+			self.__class__.all = result
+
+		for res in result:
+			pname = res['code'] or 'default'
+			self.__class__.projects.setdefault(pname, {})
+			self.__class__.projects[pname][res['key']] = res['value']
+
+	@classmethod
+	def get(self, projectname, key, default=qshot.NO_VALUE):
+		value = self.projects.get(projectname, {}).get(key)
+		if not value:
+			if default != qshot.NO_VALUE:
+				return default
+			return self.projects['default'][key]
+		return value
+
+
 if __name__=='__main__':
-	ShotCache.shots(409, scoped_session=True)
+	shot = Shot.shots(409, scoped_session=True)
+	pc = ProjectConfig([409,408])
+	p = Projects()
+	p.get('test_project')
+	p
