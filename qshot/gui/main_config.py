@@ -7,6 +7,7 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
+import qshot.api.cache as api_cache
 
 _DEFAULT_PROJECTS = {
     'knutsen': {
@@ -39,6 +40,7 @@ _DEFAULT_PROJECTS = {
 class Config(DictMixin):
 	__shared_state = {}
 	__debug = register_logger(_LOGNAME+'.Config').debug
+	projects = api_cache.Projects()
 
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
@@ -135,14 +137,10 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
-		if prj and 'technique' not in prj:
-			if prj['code'] in ('solan','solan2','hakkebakke'):
-				prj['technique'] = 'Stop Motion'
-			else:
-				prj['technique'] = '3d'
-			prj['hello238'] = '303ke303'
-
+		prj  = settings.get('initial_project', 'solan2')
+		if isinstance(prj, dict):
+			prj = prj['code']
+		settings['initial_project'] = self.projects.get(prj)
 		self._saved_settings = settings
 
 		self.__dict__.update(settings)

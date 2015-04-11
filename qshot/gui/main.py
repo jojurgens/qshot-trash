@@ -72,7 +72,6 @@ SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 import qshot.gui.main_config as main_config
-
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
@@ -142,7 +141,7 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 	signal_view_doubleclicked = QtCore.pyqtSignal(object, object)
-	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.set_project; not used anywhere
+	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.setProject; not used anywhere
 	signal_data_loaded        = QtCore.pyqtSignal(list)
 	signal_window_shown       = QtCore.pyqtSignal()
 
@@ -223,11 +222,11 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = None
 		self.projectname = ''
 		if load_entity: # 2014-08-21 not finished
-			self.set_project(main_config._DEFAULT_PROJECTS['solan2'], set_page=False)
+			self.setProject(main_config._DEFAULT_PROJECTS['solan2'], set_page=False)
 			self.pages.set_page(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
-			self.set_project(set_page=False)
+			self.setProject(set_page=False)
 			self._set_initial_page()
 
 		self._setup_database_error_callbacks()
@@ -326,7 +325,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_data_loaded.connect(self._on_data_loaded)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
-		self.pages.signal_go_to_project.connect(self.set_project)
+		self.pages.signal_go_to_project.connect(self.setProject)
 		self.pages.signal_command.connect(self._command_delegator)
 
 		# todo: get rid of signal_set_window_title
@@ -418,18 +417,18 @@ class QshotWindow(qtwindow.MainWindow):
 				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
 				button.clicked[bool].connect(callback)
 
-		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
+		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
 
 
 		def _toggle_project(*x):
 			knutsen = main_config._DEFAULT_PROJECTS['knutsen']
 			solan2 = main_config._DEFAULT_PROJECTS['solan2']
 			if self.project['code'] not in ('solan2','knutsen'):
-				self.set_project(knutsen)
+				self.setProject(knutsen)
 			elif self.projectname=='solan2':
-				self.set_project(knutsen)
+				self.setProject(knutsen)
 			else:
-				self.set_project(solan2)
+				self.setProject(solan2)
 		self.gui.logoButton.clicked[bool].connect(_toggle_project)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
 
@@ -570,16 +569,19 @@ class QshotWindow(qtwindow.MainWindow):
 	def __pages(self):
 		pass
 
-	def set_project(self, project=None, set_page=True):
+	def setProject(self, project=None, set_page=True):
 
 		self.__debug('')
-##		self.statusbar_contents.set_info('', 'set_project')
+##		self.statusbar_contents.set_info('', 'setProject')
 		if project:
 			self.__debug('project is '+project['code'])
 		else:
 			project = self.project or self.config_global['initial_project']
 			self.__debug('project:'+project['code'])
 
+		if isinstance(project, basestring):
+			project = self.config_global.projects.get(project)
+		assert 'config' in project
 		self.projectname = project['code']
 		self.project = project
 
@@ -614,22 +616,22 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.signal_project_changed.emit(project)
 
-	def set_page(self, project, page_type, set_project=False,
+	def set_page(self, project, page_type, setProject=False,
 	             clear=False, processEvents=None,
 	             after_switch_args=None):
 		#self.gui.set_link_visibility(projectname)
 		page = self.pages.set_page(project, page_type,
 		                           clear=clear, processEvents=processEvents,
 		                           after_switch_args = after_switch_args)
-		if set_project:
-			self.set_project()
+		if setProject:
+			self.setProject()
 		return page
 
-	def set_page2(self, project, page_type, set_project=True):
+	def set_page2(self, project, page_type, setProject=True):
 		if isinstance(project, basestring):
 			raise TypeError('project')
-		if set_project:
-			self.set_project(project, set_page=False)
+		if setProject:
+			self.setProject(project, set_page=False)
 		#self.gui.set_link_visibility(projectname)
 		self.pages.set_page(project, page_type)
 
@@ -905,7 +907,7 @@ class QshotWindow(qtwindow.MainWindow):
 				page = self.current_page()
 			else:
 				page = self.set_page(self.project, 'Shot',
-					                 set_project = True,
+					                 setProject = True,
 					                 processEvents = False,
 					                 clear = True,
 				                     after_switch_args = {'cancel_initial_load': True})

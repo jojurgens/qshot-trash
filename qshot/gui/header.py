@@ -572,7 +572,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _update_projectbutton(self, project):
-		self.projectMenu.set_project(project, blockSignals=True)
+		self.projectMenu.setProject(project, blockSignals=True)
 
 		if 'pelle' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
