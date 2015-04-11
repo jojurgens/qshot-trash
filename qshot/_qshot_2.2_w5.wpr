@@ -1548,6 +1548,15 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\api\\scratch.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-PxVwy3OntRYx0xLw',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\moviedrop\\moviedrop.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'excludes': [u'_dependencies'],
@@ -1694,11 +1703,11 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
                   loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): (''\
-        'project',
+proj.launch-config = {loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): ('p'\
+        'roject',
         (u'2',
          '')),
-                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): (''\
-        'project',
+                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): ('p'\
+        'roject',
         (u'0',
          ''))}

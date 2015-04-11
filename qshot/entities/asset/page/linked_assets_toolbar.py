@@ -12,7 +12,7 @@ from qshot.lib.qpath import Path
 #from qshot.gui.toolbar import *
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as qwidgets
-from qshot.gui.widgets import RotatedLabel
+from qshot.qt.widgets.misc import RotatedLabel
 import qshot.config as CONFIG
 
 class ToolBar(tb3.ToolBar):

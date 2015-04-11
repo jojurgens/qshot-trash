@@ -8,8 +8,8 @@ from qshot.lib.qpath import Path
 #from qshot.gui.toolbar import *
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
-import qshot.gui.widgets as qwidgets
-from qshot.gui.widgets import RotatedLabel
+from qshot.qt.widgets.misc import FlatHoverButt
+from qshot.qt.widgets.misc import RotatedLabel
 import qshot.gui.actions as actions
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
@@ -48,7 +48,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		if self.config_page['name'] == 'MovieDrop':
 			return
 
-		self.toolbutton = butt = qwidgets.FlatHoverButt(self,
+		self.toolbutton = butt = FlatHoverButt(self,
 		                        text = 'Shots ',
 		                        #icon=qicons2.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons2.shotgun.Shot.getQIcon())
@@ -176,7 +176,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			steps.pop(steps.index('block'))
 			steps.pop(steps.index('light'))
 
-		self.stepCombo = qwidgets.StepCombo(owner, layout, steps=steps,
+		self.stepCombo = playback.StepCombo(owner, layout, steps=steps,
 		                                    page_type=self.page_type)
 		self.__signal('connect StepCombo.currentIndexChanged > ToolBar._emit_step_selected')
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)

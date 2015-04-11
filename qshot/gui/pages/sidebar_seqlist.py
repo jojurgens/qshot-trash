@@ -7,11 +7,11 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as qr
 from qshot.qt.widgets.splitterWidget import SplitterWidget
+from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.config_tasks import STEPS3
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-import qshot.gui.widgets as widgets
 
 
 class Gui(object):
@@ -112,7 +112,7 @@ class Box_SeqList(sidebar.Box):
 	def _makeButton(self, label, width, callback, tip=''):
 		stylesheet = """QPushButton {color: rgb(180,180,180);}
 	                    QPushButton::hover {color: orange;}"""
-		butt = widgets.FlatHoverButt(label, width=width)
+		butt = FlatHoverButt(label, width=width)
 		butt.setStyleSheet(stylesheet)
 		if callback:
 			butt.clicked.connect(callback)

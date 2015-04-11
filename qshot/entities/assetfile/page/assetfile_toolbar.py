@@ -3,6 +3,8 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.gui.widgets.statusCombo as cbCombo
+import qshot.gui.widgets.combos as combos
+from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
 import qshot.gui.toolbar3 as tb3
@@ -30,7 +32,7 @@ class ToolBar(tb3.ToolBar):
 ##		except:
 ##			is_shot = False
 
-		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
+		self.screenGrab = FlatHoverButt(self, width = 20,
 		            icon = qicons2.shotgun.tank_camera.getQIcon(),
 		            tip = 'Create Gallery item from screengrab')
 		self.screenGrab.clicked.connect(lambda *x:
@@ -100,7 +102,7 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _add_status_combo(self):
-		self.status_combo = widgets.EntityCombo2(self,
+		self.status_combo = combos.EntityCombo2(self,
 	                                    config_tasks.GALLERY_STATUSES.statuses())
 		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
 		self.status_combo.setMaximumWidth(40)

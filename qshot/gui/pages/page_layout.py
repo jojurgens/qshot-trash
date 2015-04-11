@@ -25,7 +25,7 @@ _MAIN_AREA_TABS = False
 _MAINTAB_DOCUMENTMODE = False
 SPACE_ABOVE = 10
 if _DEBUG:
-	from qshot.gui.widgets import RotatedLabel
+	from qshot.qt.widgets.misc import RotatedLabel
 
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 

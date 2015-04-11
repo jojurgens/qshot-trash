@@ -742,7 +742,7 @@ class Ui_ScrollArea(object):
 		self.label.setText(QtGui.QApplication.translate("ScrollArea", "Tip: Use Control-N, Control-S and Control-R", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("ScrollArea", "to create, save and reply to notes quickly", None, QtGui.QApplication.UnicodeUTF8))
 
-from qshot.gui.widgets import EntityCombo
+from qshot.gui.widgets.combos import EntityCombo
 from qshot.entities.note.note_widgets import PlainTextEdit, DroppableFrame, ThumbnailButton
 
 if __name__ == "__main__":

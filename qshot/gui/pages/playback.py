@@ -6,7 +6,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
@@ -522,6 +522,96 @@ class PlaybackButtons(object):
 		self.play_both_solan_hack.emit()
 
 
+class StepCombo(QtGui.QComboBox):
+	changed = QtCore.pyqtSignal(QtCore.QString)
+	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
+
+	__logname = 'qgui.widgets.StepCombo'
+	__debug = qshot.loggers.register_logger(__logname).debug
+	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+
+	_steps = config_tasks.Steps3()
+
+	def __init__(self, owner, layout=None, steps=None, page_type=''):
+		super(StepCombo, self).__init__(owner)
+		self.DICT = self.__dict__
+		self.__debug('')
+		self.page_type = page_type
+
+		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
+		self.setToolTip(self.tip)
+		self.setStatusTip(self.tip)
+		self.setMinimumWidth(78)
+		self.setMaximumWidth(78)
+		self.view().setFocusPolicy(QtCore.Qt.NoFocus)
+		self.view().setMinimumWidth(84)
+		self.view().setMinimumHeight(45 + len(steps)*15)
+
+		if layout:
+			layout.addWidget(self)
+
+		self.fill(steps)
+
+	def fill(self, steps):
+		self.steps = steps
+
+		if len(steps)>1:
+			self.addItem(qicons2.qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem('')
+		#self.addSe
+		for i, step in enumerate(steps):
+			#step = self._steps[self.page_type][step['code']]
+			self.addItem(step.qicon, step.name)
+			if step.code=='date':
+				self.setItemData(i, ("Always play the newest version. If an anim blast "
+				                     "is newer than a render, for example, the anim "
+				                     "blast will be played."), Qt.ToolTipRole)
+			if step.code=='step':
+				self.setItemData(i, ("Always play the version that exists for the highest step. "
+				                     "If there's a new, approved Anim blast, and an old, "
+				                     "rejected render, the render will still be played."), Qt.ToolTipRole)
+
+
+	tooltips = {
+	    'date': ("Always play the newest version. If an Anim blast "
+	             "is newer than a render, for example, the anim "
+	             "blast will be played."),
+	    'status': ("Always play the version that has the highest status. "
+	               "If the Anim task is Approved, and a Lighttask is "
+	               "In Progress, the blast will be played."),
+	    'step': ("Always play the version that exists for the highest step. "
+	             "If there's a new, approved Anim blast, and an old, "
+	             "rejected render, the render will still be played.")
+	}
+
+	def setValue(self, step, blockSignals=True):
+		self.__debug('')
+		tip = self.tooltips.get(step, '')
+		self.setToolTip(tip)
+		self.setStatusTip(tip)
+
+		if step.lower() in ('date','status', 'step'):
+			qth.setComboValue(self, step.capitalize(), True)
+			return
+
+		if isinstance(step, basestring):
+			step = {'code': step}
+		if step:
+			text = step['code']
+		else:
+			text = ''
+		self.blockSignals(blockSignals)
+		for i, comboStep in enumerate(self.steps):
+			if comboStep['code'].lower() == step['code']:
+				self.setCurrentIndex(i+3)
+				self.blockSignals(False)
+				return
+		self.setCurrentIndex(0)
+		self.blockSignals(False)
+
+	def getValue(self):
+		return str(self.currentText()).lower()
 
 
 ##		add_action('Play Fullscreen', 'fullscreen', None,

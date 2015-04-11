@@ -5,7 +5,7 @@ import qshot.loggers
 import qshot.loggers as loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
-import qshot.gui.widgets as widgets
+import qshot.gui.widgets.combos as combos
 import qshot.gui.widgets.statusCombo
 
 import qshot.loggers as loggers
@@ -630,7 +630,7 @@ class TaskFilterRow(QtGui.QWidget):
 			statuses[i].icon = None
 
 		if self.useBoringCombo:
-			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
+			combo = combos.EntityCombo2(self, statuses, 'code')
 			combo.signal_combo_changed.connect(
 			    lambda thing: self._on_something_selected('status', thing))
 		else:
@@ -646,7 +646,7 @@ class TaskFilterRow(QtGui.QWidget):
 	if CONFIG.LAZY_ARTIST_COMBOS:
 		def _buildArtistCombo(self, step):
 			users = self.users
-			combo = widgets.ArtistCombo(self)
+			combo = combos.ArtistCombo(self)
 
 			combo.setDisabled(True)
 			combo.setMinimumWidth(70)
@@ -674,7 +674,7 @@ class TaskFilterRow(QtGui.QWidget):
 					day = 'Day %i' % i
 					users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
 
-			combo = widgets.ArtistCombo(self, users)
+			combo = combos.ArtistCombo(self, users)
 			combo.ARTISTS = self.users
 
 			combo.setEnabled(len(users)>0)

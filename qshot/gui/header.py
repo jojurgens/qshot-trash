@@ -474,7 +474,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _debug_stuff(self):
 		if CONFIG.debug['show_layout_labels']:
-			from qshot.gui.widgets import RotatedLabel
+			from qshot.qt.widgets.misc import RotatedLabel
 			self.verticalLayout.insertWidget(0, QtGui.QLabel('gui.verticalLayout'))
 			self.horizontalLayout_2.insertWidget(0, QtGui.QLabel('gui.horizontalLayout_2'))
 

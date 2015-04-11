@@ -39,7 +39,7 @@ import qshot.qt.widgets.stateful
 SPLASH.showMessage('Loaded toolbar', True)
 
 LABELS = False
-from qshot.gui.widgets import RotatedLabel
+from qshot.qt.widgets.misc import RotatedLabel
 SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path

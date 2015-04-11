@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qgrid.toolbar as qgrid_toolbar
-import qshot.gui.widgets as widgets
+from qshot.qt.widgets.misc import FlatHoverButt
 
 import qshot.loggers
 import qshot.config as CONFIG
@@ -94,17 +94,17 @@ class ToolBar(QtGui.QToolBar):
 
 	def _add_edit_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
-			butt = widgets.FlatHoverButt(self,
-				                         icon=qicons2.actions.edit_document.getQIcon())
+			butt = FlatHoverButt(self,
+			                     icon=qicons2.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
 			self.mainLayout.addWidget(butt)
 
 
 	def _add_open_dir_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
-			butt = widgets.FlatHoverButt(self,
-			                             tip = 'Open folder(s) - Control+O',
-			                             icon=qicons2.actions.nounproject_folder_open.getQIcon())
+			butt = FlatHoverButt(self,
+			                     tip = 'Open folder(s) - Control+O',
+			                     icon=qicons2.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
@@ -198,7 +198,7 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
                     width=None, height=None, focusPolicy=Qt.NoFocus):
 	#self.__debug('')
-	button = widgets.FlatHoverButt(owner)
+	button = FlatHoverButt(owner)
 	button.setText(text)
 
 	if iconPath:
