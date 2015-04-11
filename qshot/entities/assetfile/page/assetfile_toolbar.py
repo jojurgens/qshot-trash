@@ -2,7 +2,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-import qshot.gui.widgetss.statusCombo as cbCombo
+import qshot.gui.widgets.statusCombo as cbCombo
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
 import qshot.gui.toolbar3 as tb3
@@ -150,7 +150,7 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _add_text_search(self):
-		from qshot.gui.widgetss.searchField import SearchField
+		from qshot.gui.widgets.searchField import SearchField
 		self.text_search_path = SearchField(self)
 		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
 		self.text_search_path.setDelay(0.5)

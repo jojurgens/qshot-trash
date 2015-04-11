@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-from qshot.gui.widgetss.searchField import SearchField
+from qshot.gui.widgets.searchField import SearchField
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 

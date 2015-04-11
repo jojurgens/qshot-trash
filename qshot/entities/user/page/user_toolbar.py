@@ -3,7 +3,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
-from qshot.gui.widgetss.searchField import SearchField
+from qshot.gui.widgets.searchField import SearchField
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
