@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.loggers import register_logger, get_logname
@@ -8,21 +10,23 @@ _LOGNAME = get_logname(__file__)
 
 class ProjectMenu(QtGui.QMenu):
 	changed = QtCore.pyqtSignal(dict)
+	project_menu_changed = QtCore.pyqtSignal(dict)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
 
 	_HACK_NAME_OVERRIDES = {
-	    'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
-	    'pelle2': u'Pelle Politibil 2: på Sporet',
-	    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
-	    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
+	    'Pelle Politibil 1': u'Pelle Politibil 1: gÃ¥r i vannet',
+	    'pelle2': u'Pelle Politibil 2: pÃ¥ Sporet',
+	    'solan': u'Solan & Ludvig 1: Jul i FlÃ¥klypa',
+	    'solan2': u'Solan & Ludvig 2: Herfra til FlÃ¥klypa'}
 
-	def __init__(self, parent):
+	def __init__(self, parent, button):
 		super(ProjectMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
-		self.button = parent
-		self.button.setMenu(self)
+		self.button = button
+		if button:
+			self.button.setMenu(self)
 		self.projects = {}
 
 		self.omnibar = self._build_omnibar()
@@ -115,6 +119,7 @@ class ProjectMenu(QtGui.QMenu):
 		if icon:
 			self.button.setIcon(icon.getQIcon())
 		self.changed.emit(project)
+		self.project_menu_changed.emit(project)
 
 	def set_project(self, project,  blockSignals=True):
 		name = project['name']

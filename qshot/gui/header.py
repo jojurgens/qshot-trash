@@ -2,6 +2,7 @@
 ##from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot
 import qshot.ui.qshot_header_ui as qshot_ui
+import qshot.gui.widgets.projectmenu as projectmenu
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
@@ -102,7 +103,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _setup_header_contextmenus(self):
 		#self.pageLink_menus = {}
-		class ProjectMenuHackbang(misc.ProjectButtonMenu):
+		class ProjectMenuHackbang(projectmenu.ProjectMenu):
 			signal_select_shit = QtCore.pyqtSignal(dict, str)
 			def _on_project_selected(self, project, icon):
 				name = project['name'].replace('&','&&')
@@ -111,14 +112,14 @@ class Header(qshot_ui.Ui_MainWindow):
 		def switchSHIT(project, page_type):
 			self._parent.set_page2(project, page_type)
 
-		self._page_switch_menu = ProjectMenuHackbang(self.widget, self._parent, None)
+		self._page_switch_menu = ProjectMenuHackbang(self.centralwidget, None)
 		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
 		def contextMenuEvent(entity_type, event, button):
 			self._page_switch_menu.ENTITY_TYPE = entity_type
 			self._page_switch_menu.exec_(event.globalPos())
 
 		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-		              'Version', 'Assetfile', 'Take'):
+		              'Version', 'Assetfile', 'Take', 'Cut','Movie'):
 			button = getattr(self, 'pageLink_'+thing)
 			button.contextMenuEvent = lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
 
@@ -369,8 +370,8 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_projectMenu(self):
-		self.projectMenu = misc.ProjectButtonMenu(self.centralwidget,
-		                                          self._parent, self.projectButton)
+		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
+		                                           self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		self.projectButton.setStyleSheet('''
 		                        QPushButton {
