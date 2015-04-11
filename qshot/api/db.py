@@ -333,6 +333,17 @@ def connect(dictcursor=True):
 	connection = MySQLdb.connect(**kwargs)
 	return connection
 
+def execute(querystring, connection=None,
+            print_query=False, print_timing=False, caller='', **inject):
+	connection = connection or connect()
+	tm = time.time()
+	cursor = connection.cursor()
+	cursor.execute(querystring)
+	result = cursor.fetchall()
+	for k,v in inject.items():
+		for res in self.result:
+			res[k] = v
+	return result
 
 ##	def _debug__execute(self, whats_this):
 ##		if CONFIG.FANCY_EXECUTE_COMPARE:
