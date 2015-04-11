@@ -43,6 +43,7 @@ class ToolBar(QtGui.QToolBar):
 		self.setContentsMargins(0,0,0,0)
 		self.add_items_first()
 		self.add_items()
+		self.add_last()
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
@@ -74,6 +75,16 @@ class ToolBar(QtGui.QToolBar):
 
 	def add_items(self):
 		pass
+
+	def add_last(self):
+		project = self.config_page['project']
+		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
+		if self.page_type in show_taskstatus_button\
+		   and not self.config_page['is_subtab']:
+			import qshot.gui.actions as actions
+			self.status_gui_button = actions._show_task_status_action(
+			    self.topLevelWidget(), 'button', 'Asset', project['code'])
+			self.addWidget(self.status_gui_button)
 
 	def topLevelWidget(self):
 		widget = self

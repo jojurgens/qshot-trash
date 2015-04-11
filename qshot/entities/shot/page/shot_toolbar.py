@@ -127,7 +127,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 	def add_items(self):
 		self.__debug('')
-		super(ToolBar, self).add_items()
+		#super(ToolBar, self).add_items()
 		projectname = self.config_page['project']['code']
 
 		if CONFIG.debug['show_layout_labels']:
@@ -151,10 +151,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('    '))
 
-		if projectname=='knutsen':
-			self.status_gui_button = actions._show_task_status_action(
-			    self.topLevelWidget(), 'button', 'Shot', projectname)
-			self.addWidget(self.status_gui_button)
+##		if projectname=='knutsen':
+##			self.status_gui_button = actions._show_task_status_action(
+##			    self.topLevelWidget(), 'button', 'Shot', projectname)
+##			self.addWidget(self.status_gui_button)
 
 		super(ToolBar, self).add_items()
 
