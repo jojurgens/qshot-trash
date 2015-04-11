@@ -1,7 +1,7 @@
 import time
 import qshot.config as CONFIG
-import qshot.sql.helpers as sqh
 from qshot.loggers import TIMING_QUERY
+import qshot.api.db as db
 
 
 class Sequence(object):
@@ -34,6 +34,7 @@ class Shot(object):
 
 	@classmethod
 	def shots(class_, project_id=None, sequence_id=None, scoped_session=True):
+		import qshot.sql.helpers as sqh
 		tm = time.time()
 		if project_id not in class_._projects:
 			tm = time.time()
@@ -105,6 +106,7 @@ class Tags(object):
 	@classmethod
 	def get_tags(class_, entity_type, project_id):
 		tm = time.time()
+		import qshot.sql.helpers as sqh
 		#global TAGS
 		#TAGS = TAGS[:]
 		tm = time.time()
@@ -127,6 +129,85 @@ class Tags(object):
 		class_._tags[entity_type][project_id].extend(tags)
 		class_._tags[entity_type][project_id] = sorted(set(class_._tags[project_id]))
 		return class_._tags[entity_type][project_id]
+
+_PRINT_QUERY_TIMING = True
+whore = str.capitalize
+class Project(object):
+	__shared_state__ = {}
+	columns = 'id, name, code, project_type, status, technique'
+
+	def __init__(self):
+		self.__dict__ = self.__shared_state__
+		tm = time.time()
+		self.active_projects = None
+		self.more_projects_hack = None
+		self.more_projects_hack2 = None
+		self.get_active_projects()
+		self.get_more_projects_hack()
+
+		self.count('Sequence')
+		self.count('Shot')
+		self.count('Task')
+		self.count('User')
+		print('CACHED PROJECT QUERIES: %s' % (time.time()-tm))
+
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+
+	def get_active_projects(self, refresh=False):
+		if not self.active_projects or refresh:
+			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
+			         % self.columns)
+			self.active_projects = db.execute(query, print_timing=_PRINT_QUERY_TIMING,
+			                                  caller='project.CachedQueries.get_active_projects')
+		return self.active_projects
+
+
+	def get_more_projects_hack(self, refresh=False):
+		if not self.more_projects_hack or refresh:
+			query = '''SELECT %s FROM Project
+			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
+			              'knerten_02','knerten_03',
+			              'rulletrappen', 'hakkebakke_pilot',
+			              'kongsberg','kongsbeg_dc','konsgberg_uae'
+			              'solan2_animatic35', 'goretex_lucywalker',
+			              'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
+			              'big_buck_bunny', 'assetlib')
+			ORDER BY name'''% self.columns
+			self.more_projects_hack =\
+			    db.execute(query,
+			                print_timing=_PRINT_QUERY_TIMING,
+			                caller='project.CachedQueries.get_more_projects_hack')
+		return self.more_projects_hack
+
+
+	def count(self, entity_type, refresh=False):
+		if entity_type=='User':
+			return self._count_users()
+		query = '''
+		SELECT  prj.id, COUNT(e.id) AS entity_count FROM {0} AS prj
+		   LEFT JOIN %s AS e ON e.project_id = prj.id
+		   WHERE e.status != 'omt'
+		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format(whore('Project'))
+		key = 'count_' + entity_type.lower()
+		if key not in self.__dict__ or refresh:
+			result = db.execute(query % entity_type.lower(),
+			                    print_query=_PRINT_QUERY_TIMING,
+			                    caller='project.CachedQueries.count')
+			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
+		return self.__dict__[key]
+
+
+	def _count_users(self):
+		result = db.execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
+		                     'FROM `x_project_user` GROUP BY Project_id'),
+		                    print_query=_PRINT_QUERY_TIMING,
+		                    caller='project._count_users.count')
+		self.count_user = dict((e['id'], e['entity_count']) for e in result)
+		return self.count_user
+
 
 if __name__=='__main__':
 	ShotCache.shots(409, scoped_session=True)
