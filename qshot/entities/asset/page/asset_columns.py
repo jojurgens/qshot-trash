@@ -3,6 +3,7 @@ _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
 import qshot.qgrid.delegates
+from qshot.api.cache import ProjectConfig
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
@@ -16,12 +17,7 @@ EDIT = True
 
 def get_types(parent, option, index):
 	projectname = index.internalPointer()._sourceData_['projectname']
-	if projectname == 'knutsen':
-		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
-		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
-	if projectname == 'kongsberg_uae':
-		return ['Char', 'Prop', 'Set', 'Kit', 'Setdress', 'Vehicle']
-	return ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']
+	return ProjectConfig.get(projectname, 'asset_types')
 
 def get_subtypes(parent, option, index):
 	return api_asset.AssetCache().get_subtypes()

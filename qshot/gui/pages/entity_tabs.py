@@ -275,6 +275,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
 		SOLAN = self.config_page['projectname'] == 'solan2'
+		projectConfig = self.config_page['project']['config']
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 		                 'Movie', 'Version'):
@@ -288,6 +289,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		# Shot/Asset
 		if page_type == 'Shot':
+			track_asset_shot     = projectConfig.get('track_asset_shot')
+			track_asset_sequence = projectConfig.get('track_asset_sequence')
+
 			if self.config_page['projectname'] == 'knutsen':
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
 				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
