@@ -34,9 +34,9 @@ class ProjectMenu(QtGui.QMenu):
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-		project_cache = api_cache.Projects()
+		project_cache = api_cache.ProjectCache()
 		projects1 = project_cache.active_projects
-		projects2 = project_cache.more_projects_hack
+		projects2 = project_cache._more_projects_hack
 
 		main_projects = []
 		more_projects = []

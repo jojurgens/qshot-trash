@@ -14,6 +14,8 @@ _api.RETURN_TYPE  = 2
 DEFAULT_EXPIRE = True
 AUTO_EXECUTE = True
 
+import qshot.api.cache as api_cache
+PROJECTCACHE = api_cache.ProjectCache()
 
 class Entity(object):
 	_schema = None
@@ -332,11 +334,11 @@ class EntityList(_List_BaseClass):
 		#for row in self._raw:
 		if self._raw:# and 'project_id' in self._raw[0].keys():
 			# THIS IS GODDAMN FUCKING STUPID
-			from qshot.api.project import ProjectCache
+			import qshot.api.cache as api_cache
 			tmxx = time.time()
 			for row in self._raw:
 				if row['project_id']:
-					project = ProjectCache().get_project(row['project_id'])
+					project = self._project_cache.get(row['project_id'])
 					row['project'] = project
 				else:
 					row['project'] = None

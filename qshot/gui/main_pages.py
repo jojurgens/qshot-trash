@@ -124,7 +124,8 @@ class PageManager(QtGui.QWidget):
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
 			#if etype=='Project':
-			page = self.pages[etype] = self.add_entity_page(etype, {'code': 'HACK SHIT'})
+			page = self.pages[etype] = \
+			    self.add_entity_page(etype, {'code': 'HACK SHIT', 'config': {}})
 		else:
 			if etype=='emptyWidget':
 				return
@@ -307,7 +308,7 @@ class PageManager(QtGui.QWidget):
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
-				page = self.add_page({'code': 'HACK SHIT'}, page_type)
+				page = self.add_page({'code': 'HACK SHIT', 'config': {}}, page_type)
 			else:
 				page = self.pages[page_type]
 		else:

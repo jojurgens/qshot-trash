@@ -3,7 +3,7 @@ _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
 import qshot.qgrid.delegates
-from qshot.api.cache import ProjectConfig
+from qshot.api.project import ProjectConfig
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset

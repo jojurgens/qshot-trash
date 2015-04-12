@@ -220,9 +220,6 @@ class BuildBoxQuery(object):
 
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
 		self.__debug('')
-		self._PROJECTS = dict((p['code'], p) \
-		                      for p in PROJECTCACHE.get_active_projects())
-
 		self.what = what.replace('2','')
 		self.parent_sidebar = parent_sidebar
 		self.parent_box = parent_box
@@ -270,16 +267,9 @@ class BuildBoxQuery(object):
 		query_result = api_find.fancyfind('Task', **args)
 
 		if self._debug_printing:
-			query_result.print_(separator=None)
+			query_result.print_query()
 
-		if RAW_TASK_QUERY:
-			self.records = query_result.execute()
-		else:
-			if isinstance(query_result, dict) and query_result.get('api_version'):
-				self.records = query_result['data']
-			else:
-				self.records = query_result.extract()
-
+		self.records = query_result.execute()
 		result = self._cleanup_results(self.records)
 
 		import os, pprint
@@ -287,7 +277,7 @@ class BuildBoxQuery(object):
 			import pprint
 			import qshot.sql.helpers as sqh
 			tip = ('<pre>%s\n\n%s</pre>' \
-			       % (sqh.format_query(query_result._queryset.query),
+			       % (query_result._querystring,
 			          pprint.pformat(self.filters['conditions'])))
 			self.parent_box.setToolTip(tip)
 			self.parent_box.grid.VIEW.setToolTip(tip)
@@ -404,7 +394,8 @@ class BuildBoxQuery(object):
 		# #self.__debug('')
 		PROJECTS = []
 		import qshot.gui.datatypes.project as pp
-		prj = self._PROJECTS.get(record['projectname'])
+		# BUG 2015-04-12 - are we doing too many queries here+>
+		prj = PROJECTCACHE.get(record['projectname'])
 		if prj:
 			entries.append({
 		        'id': prj['id'],

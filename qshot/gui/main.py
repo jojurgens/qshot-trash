@@ -577,7 +577,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if isinstance(project, basestring):
 			project = self.config_global.projects.get(project)
-		assert 'config' in project
+		if  'config' not in project:
+			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
+			project['config'] = {}
 		self.projectname = project['code']
 		self.project = project
 

@@ -40,7 +40,7 @@ _DEFAULT_PROJECTS = {
 class Config(DictMixin):
 	__shared_state = {}
 	__debug = register_logger(_LOGNAME+'.Config').debug
-	projects = api_cache.Projects()
+	projects = api_cache.ProjectCache()
 
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
