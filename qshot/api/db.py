@@ -341,7 +341,7 @@ def execute(querystring, connection=None,
 	cursor.execute(querystring)
 	result = cursor.fetchall()
 	for k,v in inject.items():
-		for res in self.result:
+		for res in result:
 			res[k] = v
 	return result
 

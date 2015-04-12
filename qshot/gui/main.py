@@ -421,14 +421,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 		def _toggle_project(*x):
-			knutsen = main_config._DEFAULT_PROJECTS['knutsen']
-			solan2 = main_config._DEFAULT_PROJECTS['solan2']
 			if self.project['code'] not in ('solan2','knutsen'):
-				self.setProject(knutsen)
+				self.setProject('knutsen')
 			elif self.projectname=='solan2':
-				self.setProject(knutsen)
+				self.setProject('knutsen')
 			else:
-				self.setProject(solan2)
+				self.setProject('solan2')
 		self.gui.logoButton.clicked[bool].connect(_toggle_project)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
 
@@ -573,9 +571,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.__debug('')
 ##		self.statusbar_contents.set_info('', 'setProject')
-		if project:
-			self.__debug('project is '+project['code'])
-		else:
+		if not project:
 			project = self.project or self.config_global['initial_project']
 			self.__debug('project:'+project['code'])
 

@@ -62,6 +62,10 @@ class FramePlayer(QMainWindow):
 	def __init__ (self, parent = None) :
 		QMainWindow.__init__(self,parent)
 
+
+		# fuckDollly
+		self._first_frame = 0
+
 		self._pix_no_frames = QPixmap(":/image/forbidden.png")
 		self.CURRENT_PLAYING = -1
 
@@ -384,19 +388,18 @@ if __name__=='__main__':
 
 	playlist = []
 	for p in (
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s003.0\take\q009-0_s003-0.dgn\q009-0_s003-0_Take_anim1-t1\q009-0_s003-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s004.0\take\q009-0_s004-0.dgn\q009-0_s004-0_Take_anim1-t1\q009-0_s004-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s006.0\take\q009-0_s006-0.dgn\q009-0_s006-0_Take_anim1-t1\q009-0_s006-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s007.0\take\q009-0_s007-0.dgn\q009-0_s007-0_Take_anim1-t1\q009-0_s007-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s009.0\take\q009-0_s009-0.dgn\q009-0_s009-0_Take_anim1-t1\q009-0_s009-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s010.0\take\q009-0_s010-0.dgn\q009-0_s010-0_Take_anim1-t1\q009-0_s010-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s011.0\take\q009-0_s011-0.dgn\q009-0_s011-0_Take_anim1-t1\q009-0_s011-0_anim1-t1_feed\hq',
-	    r'C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s012.0\take\q009-0_s012-0.dgn\q009-0_s012-0_Take_anim1-t1\q009-0_s012-0_anim1-t1_feed\hq'):
+	    r'N:\solan2\footage\q002.0\shots\q002.0_s001.0\output_comp\v001',
+	    r'N:\solan2\footage\q002.0\shots\q002.0_s002.0\output_comp\v001',
+	    r'N:\solan2\footage\q002.0\shots\q002.0_s003.0\output_comp\v001',
+
+	    ):
 		from qshot import Path
-		frames = Path(p).files('*.jpg')
-		frames = map(str, frames)
-		frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
-		playlist.append(frames)
+		p = Path(p)
+		if p.exists():
+			frames = Path(p).files('*.jpeg')
+			frames = map(str, frames)
+			frames = map(lambda i: frames[i],filter(lambda i: i%2 == 0,range(len(frames))))
+			playlist.append(frames)
 
 	player._playlist = playlist
 	player.set_cut(0)

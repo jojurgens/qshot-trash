@@ -34,7 +34,7 @@ class ProjectMenu(QtGui.QMenu):
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-		project_cache = api_cache.Project()
+		project_cache = api_cache.Projects()
 		projects1 = project_cache.active_projects
 		projects2 = project_cache.more_projects_hack
 
@@ -62,27 +62,35 @@ class ProjectMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		self.add_project_actions(self, main_projects)
+		self._add_project_actions(self, main_projects)
 		self.addSeparator()
 
 		submenu_in_production = QtGui.QMenu(self)
 		submenu_in_production.setTearOffEnabled(True)
 		submenu_in_production.setTitle('In Production')
 		self.addMenu(submenu_in_production)
-		self.add_project_actions(submenu_in_production, more_projects)
+		self._add_project_actions(submenu_in_production, more_projects)
 
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects,
+		self._add_project_actions(submenu_old_projects,
 		                         [p for p in projects2 if p and p['status'] != 'Test'])
 
 		for x in sorted(show_last, key=lambda x: x['code']):
-			self.add_project_actions(self, [x])
+			self._add_project_actions(self, [x])
 
+	def setProject(self, project,  blockSignals=True):
+		name = project['name']
+		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
-	def add_project_actions(self, parent, projects):
+		self.button.setText(name+' ')
+		icon = self._get_icon(project)
+		if icon:
+			self.button.setIcon(icon.getQIcon())
+
+	def _add_project_actions(self, parent, projects):
 		for prj in projects:
 			name = prj['name'] or prj['code']
 			name = self._HACK_NAME_OVERRIDES.get(name, name)
@@ -120,15 +128,6 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setIcon(icon.getQIcon())
 		self.changed.emit(project)
 		self.project_menu_changed.emit(project)
-
-	def set_project(self, project,  blockSignals=True):
-		name = project['name']
-		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
-
-		self.button.setText(name+' ')
-		icon = self._get_icon(project)
-		if icon:
-			self.button.setIcon(icon.getQIcon())
 
 
 	def _build_omnibar(self):

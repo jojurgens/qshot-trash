@@ -3,9 +3,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-from qshot.qt.widgets import busySpinner
 from qshot.lib.qpath import Path
-#from qshot.gui.toolbar import *
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 from qshot.qt.widgets.misc import FlatHoverButt
