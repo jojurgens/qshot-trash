@@ -3,7 +3,9 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
-import qshot.api.project as api_project
+
+import qshot.api.cache as api_cache
+PROJECTCACHE = api_cache.ProjectCache()
 
 kPROJECTS = 'project'
 kUSERS = 'users'
@@ -129,7 +131,7 @@ def get_gui_values(self):
 	return result
 
 def restrict_to_active_projects():
-	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
+	projects = [p['code'] for p in PROJECTCACHE.get_active_projects_with_tasks()]
 	return projects
 
 def get_filters(self, called_from, **gui_values):
@@ -219,7 +221,7 @@ class BuildBoxQuery(object):
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
 		self.__debug('')
 		self._PROJECTS = dict((p['code'], p) \
-		                      for p in api_project.ProjectCache().get_active_projects())
+		                      for p in PROJECTCACHE.get_active_projects())
 
 		self.what = what.replace('2','')
 		self.parent_sidebar = parent_sidebar

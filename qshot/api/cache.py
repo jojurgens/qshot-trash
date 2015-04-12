@@ -131,29 +131,32 @@ class Tags(object):
 		class_._tags[entity_type][project_id] = sorted(set(class_._tags[project_id]))
 		return class_._tags[entity_type][project_id]
 
+
+
+
 _PRINT_QUERY_TIMING = True
 whore = str.capitalize
-class Projects(object):
+class ProjectCache(object):
 	__shared_state__ = {}
-	columns = 'id, name, code, project_type, status, technique'
+	_columns = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
+	            'Project.name', 'Project.project_type', 'Project.technique')
 
-	all = {}
+	projects = {}
+	projects_by_id = {}
 	active_projects = None
-	more_projects_hack = None
+	_more_projects_hack = None
+	import qshot.api.project as __api_project
+	project_config = __api_project.ProjectConfig()
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 		tm = time.time()
-		self.project_config = ProjectConfig()
 
 		self.get_active_projects()
-		self.get_more_projects_hack()
+		self._get_more_projects_hack()
 
 		self.project_dict = {}
-		cnf = self.project_config.projects
-		for p in self.active_projects + self.more_projects_hack:
-			self.project_dict[p['code']] = p
-			p['config'] = cnf.get(p['code'], cnf['default'])
+		self._add_shit(self.active_projects + self._more_projects_hack)
 
 ##		self.count('Sequence')
 ##		self.count('Shot')
@@ -165,35 +168,85 @@ class Projects(object):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-	def get(self, code):
-		#key = 'code' if isinstance(code, basestring) else 'id'
-		if code not in self.all:
-			query = "SELECT %s FROM Project WHERE %s='%s'" % (self.columns, 'code', code)
-			result = db.execute(query,
-			                    print_timing=_PRINT_QUERY_TIMING,
-			                    caller='project.CachedQueries.get',
-			                    entity_type='Project',
-			                    fittesmerter=True)
-			assert len(result) == 1
-			self.all[result[0]['code']] = result[0]
-			return result[0]
-		return self.all[code]
+	@classmethod
+	def _add_shit(cls, projects):
+		for p in projects:
+			cnf = cls.project_config.projects
+			p['config'] = cnf.get(p['code'], cnf['default'])
+			cls.projects[p['code']] = p
+			cls.projects_by_id[p['id']] = p
 
-	def get_active_projects(self, refresh=False):
-		if not self.active_projects or refresh:
+	@classmethod
+	def get(cls, code_or_id):
+		id, code = (code_or_id, None) \
+		    if isinstance(code_or_id, (int,long)) else (None, code_or_id)
+
+		if id:
+			if id not in cls.projects_by_id:
+				result = db.execute(('SELECT %s FROM Project WHERE id=%i') \
+				                    % (', '.join(cls._columns), id))
+				if result:
+					cls._add_shit(result)
+				else:
+					raise Exception('no matching project')
+
+			return cls.projects_by_id[id]
+
+		elif code:
+			if code not in cls.projects:
+				result = db.execute("SELECT %s FROM Project WHERE code='%s'"\
+				                    % (', '.join(cls._columns), code))
+				if result:
+					cls._add_shit(result)
+				else:
+					raise Exception('no matching project')
+			return cls.projects[code]
+		raise ArithmeticError('Failed to figure out project')
+
+	@classmethod
+	def get_active_projects(cls, refresh=False):
+		assert refresh in (True,False,None)
+		"""Returns main data for projects projects with status *active*"""
+		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
-			         % self.columns)
+			         % ', '.join(cls._columns))
 			result = db.execute(query, print_timing=_PRINT_QUERY_TIMING,
 			                    caller='project.CachedQueries.get_active_projects',
 			                    entity_type='Project',
 			                    fittesmerter=True)
-			self.all.update(dict((p['code'],p) for p in result))
-			self.__class__.active_projects = result
-		return self.active_projects
+			#cls.projects.update(dict((p['code'],p) for p in result))
+			cls._add_shit(result)
+			cls.active_projects = result
+		return cls.active_projects
+
+	@classmethod
+	def get_active_projects_with_tasks(cls, refresh=False):
+		"""Returns main columns for active projects that have tasks"""
+		assert refresh in (True,False,None)
+		_INCLUDE_BUNNY=("AND Project.code!='big_buck_bunny'",
+		                "OR Project.code='big_buck_bunny'")[False]
+		if not cls._active_projects_with_tasks or refresh:
+			query = """SELECT %s
+			    FROM project
+			    INNER JOIN Task
+			    ON Task.status NOT IN ('omt', 'fin')
+			       AND Task.retired!=1
+			       AND  Task.project_id=Project.id
+			       AND (Project.status='active' %s)
+			    GROUP BY Project.id
+			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
+			cls._active_projects_with_tasks = sqh.execute(query)
 
 
-	def get_more_projects_hack(self, refresh=False):
-		if not self.more_projects_hack or refresh:
+		for p in cls._active_projects_with_tasks:
+			if p['id'] not in cls.projects:
+				cls.projects[p['id']] = p
+
+		return cls._active_projects_with_tasks
+
+
+	def _get_more_projects_hack(self, refresh=False):
+		if not self._more_projects_hack or refresh:
 			query = '''SELECT %s FROM Project
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
 			              'knerten_02','knerten_03',
@@ -201,15 +254,15 @@ class Projects(object):
 			              'kongsberg','kongsbeg_dc','konsgberg_uae'
 			              'goretex_lucywalker'
 			              'big_buck_bunny', 'assetlib')
-			ORDER BY name'''% self.columns
-			self.__class__.more_projects_hack =\
+			ORDER BY name'''% ', '.join(self._columns)
+			self.__class__._more_projects_hack =\
 			    db.execute(query,
 			                print_timing=_PRINT_QUERY_TIMING,
 			                caller='project.CachedQueries.get_more_projects_hack',
 			                entity_type='Project',
 			                fittesmerter=True)
-			self.all.update(dict((p['code'],p) for p in self.more_projects_hack))
-		return self.more_projects_hack
+			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
+		return self._more_projects_hack
 
 
 	def count(self, entity_type, refresh=False):
@@ -238,40 +291,11 @@ class Projects(object):
 		return self.count_user
 
 
-class ProjectConfig(object):
-	projects = {}
-	all = {}
-	def __init__(self, ids=None):
-		result = db.execute("SELECT * FROM config WHERE entity_type='Project'",
-		                    print_timing=True,
-		                    caller='ProjectConfig')
-		for i, res in enumerate(result):
-			if res['datatype'] == 'int':
-				res['value'] = int(res['value'])
-			if res['datatype'] == 'bool':
-				res['value'] = res['value'] == 1
-			if res['datatype'] == 'list':
-				res['value'] = res['value'].split('#')
-			self.__class__.all = result
-
-		for res in result:
-			pname = res['code'] or 'default'
-			self.__class__.projects.setdefault(pname, {})
-			self.__class__.projects[pname][res['key']] = res['value']
-
-	@classmethod
-	def get(self, projectname, key, default=qshot.NO_VALUE):
-		value = self.projects.get(projectname, {}).get(key)
-		if not value:
-			if default != qshot.NO_VALUE:
-				return default
-			return self.projects['default'][key]
-		return value
-
-
 if __name__=='__main__':
 	shot = Shot.shots(409, scoped_session=True)
-	pc = ProjectConfig([409,408])
-	p = Projects()
+	#pc = ProjectConfig([409,408])
+	tp = ProjectCache.get('test_project')
+	p = ProjectCache()
+
 	p.get('test_project')
 	p

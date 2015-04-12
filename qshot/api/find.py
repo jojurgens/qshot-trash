@@ -11,6 +11,9 @@ import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from sqlalchemy.sql.expression import _BinaryExpression
 
+import qshot.api.cache as api_cache
+PROJECTCACHE = api_cache.ProjectCache()
+
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
 __critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
@@ -401,11 +404,10 @@ class QueryResult2(object):
 	def _add_some_shit_and_make_nice(self):
 		if self._raw and 'project_id' in self._raw[0].keys():
 			# THIS IS GODDAMN FUCKING STUPID
-			from qshot.api.project import ProjectCache
 			tmxx = time.time()
 			for row in self._raw:
 				if row['project_id']:
-					project = ProjectCache().get_project(row['project_id'])
+					project = PROJECTCACHE.get(row['project_id'])
 					row['project'] = project
 				else:
 					row['project'] = None

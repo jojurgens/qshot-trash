@@ -1,3 +1,5 @@
+import qshot
+import qshot.api.db as db
 from qshot.api._base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
@@ -12,133 +14,40 @@ def create(code='', name='', commit=True, **kwargs):
 	return entity
 
 
-class ProjectCache(object):
-	_active_projects = []
-	_active_projects2 = []
-	_active_projects_with_tasks = []
+
+class ProjectConfig(object):
 	projects = {}
-	_columns = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
-	            'Project.name', 'Project.project_type', 'Project.technique') # uc
-	_INCLUDE_BUNNY=("", "OR Project.code='big_buck_bunny'")[False]
-
-##	def __init__(self):
-##		self.__dict__ = self.__shared_state__
-
-	# Todo: Invalidate cache when user:
-	#   creates project
-	#   changes status
+	all = {}
+	def __init__(self, ids=None):
+		result = db.execute("SELECT * FROM config WHERE entity_type='Project'",
+		                    print_timing=True,
+		                    caller='ProjectConfig')
+		for res in result:
+			self._do_ding_dong(res)
+		self.__class__.all = result
 
 	@classmethod
-	def get_active_projects(cls, refresh=False):
-		"""Returns main columns for active projects, with tasks, silly man"""
-		assert refresh in (True,False,None)
-		_INCLUDE_BUNNY=("AND Project.code!='big_buck_bunny'",
-		                "OR Project.code='big_buck_bunny'")[False]
-		if not cls._active_projects or refresh:
-			query = """SELECT %s
-			    FROM project
-			    INNER JOIN Task
-			    ON Task.status NOT IN ('omt', 'fin')
-			       AND Task.retired!=1
-			       AND  Task.project_id=Project.id
-			       AND (Project.status='active' %s)
-			    GROUP BY Project.id
-			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
-			cls._active_projects = sqh.execute(query)
+	def get(self, projectname, key, default=qshot.NO_VALUE):
+		value = self.projects.get(projectname, {}).get(key)
+		if not value:
+			if default != qshot.NO_VALUE:
+				return default
+			return self.projects['default'][key]
+		return value
 
-		for p in cls._active_projects:
-			if p['id'] not in cls.projects:
-				cls.projects[p['id']] = p
+	def _do_ding_dong(self, res):
+		if res['datatype'] == 'int':
+			res['value'] = int(res['value'])
+		if res['datatype'] == 'bool':
+			res['value'] = res['value'] == '1'
+		if res['datatype'] == 'list':
+			res['value'] = res['value'].split('#')
 
-		return cls._active_projects
+		pname = res['projectname'] or 'default'
+		self.__class__.projects.setdefault(pname, {})
+		self.__class__.projects[pname][res['key']] = res['value']
 
 
-	@classmethod
-	def get_active_projects2(cls, refresh=False):#, include_projects_with_active_tasks=False):
-		"""``get_active_projects`` only returns projects with tasks. This returns all projects that are active."""
-		assert refresh in (True,False,None)
-		_INCLUDE_BUNNY=("AND code!='big_buck_bunny'",
-		                "OR code='big_buck_bunny'")[False]
-		if not cls._active_projects2 or refresh:
-			query = """SELECT %s
-			    FROM project
-			    WHERE Project.status = 'active' %s
-			    GROUP BY Project.id
-			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
-			cls._active_projects2 = sqh.execute(query)
-
-		for p in cls._active_projects2:
-			if p['id'] not in cls.projects:
-				cls.projects[p['id']] = p
-
-		return cls._active_projects2
-
-
-	@classmethod
-	def get_active_projects_with_tasks(cls, refresh=False):
-		"""Returns main columns for active projects, with tasks, silly man"""
-		assert refresh in (True,False,None)
-		_INCLUDE_BUNNY=("AND Project.code!='big_buck_bunny'",
-		                "OR Project.code='big_buck_bunny'")[False]
-		if not cls._active_projects_with_tasks or refresh:
-			query = """SELECT %s
-			    FROM project
-			    INNER JOIN Task
-			    ON Task.status NOT IN ('omt', 'fin')
-			       AND Task.retired!=1
-			       AND  Task.project_id=Project.id
-			       AND (Project.status='active' %s)
-			    GROUP BY Project.id
-			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
-			cls._active_projects_with_tasks = sqh.execute(query)
-
-		for p in cls._active_projects_with_tasks:
-			if p['id'] not in cls.projects:
-				cls.projects[p['id']] = p
-
-		return cls._active_projects_with_tasks
-
-
-	@classmethod
-	def get_project(cls, code_or_id):
-		id,code = None, None
-		if isinstance(code_or_id, (int,long)):
-			id = code_or_id
-		else:
-			code = code_or_id
-
-		if id:
-			if id in cls.projects:
-				return cls.projects[id]
-			else:
-				query = sqh.execute(('SELECT %s FROM Project WHERE id=%i') \
-				                    % (', '.join(cls._columns), id))
-				if query:
-					cls.projects[id] = query[0]
-				else:
-					raise Exception('no matching project')
-
-			return cls.projects[id]
-
-		elif code:
-			proj = [p for p in cls.projects.values() if p['code'] == code]
-			if proj:
-				assert len(proj)==1
-				return proj[0]
-			else:
-				query = sqh.execute("SELECT  %s FROM Project WHERE code='%s'"\
-				                    % (', '.join(cls._columns), code))
-				assert len(query)==1
-				cls.projects[query[0]['id']] = query[0]
-				return query[0]
-		raise ArithmeticError('Failed to figure out project')
-
-	@classmethod
-	def clear(cls):
-		del(cls._active_projects[:],
-		    cls._active_projects2[:],
-		    cls._active_projects_with_tasks[:],
-	        cls.projects[:])
 
 if __name__=='__main__':
 	pcache = ProjectCache
