@@ -287,19 +287,11 @@ class EntityTabWidget(TearOffableTabWidget):
 			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
 
-		# Shot/Asset
-		if page_type == 'Shot':
-			track_asset_shot     = projectConfig.get('track_asset_shot')
-			track_asset_sequence = projectConfig.get('track_asset_sequence')
+		self._add_asset_shots_tabs(page_type, projectConfig, ADD_TAB)
 
-			if self.config_page['projectname'] == 'knutsen':
-				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
-				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
-			elif self.config_page['projectname'] in self.has_asset_shot:
-				self.tabs['Asset'] = LinkedAssetsTab(self, 'Shot', self.config_page)
-				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
-			if 'qshot-dev' in __file__ and 'Asset' in self.tabs:
-				self.tabs['Asset'].setToolTip('LinkedAssetsTab')
+		if page_type=='Sequence':
+			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
+			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
 		# Version
 		if page_type in ('Shot', 'Task', 'Take', 'Movie'):
@@ -307,23 +299,6 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Version'],
 			        qicons.shotgun.Version.getQIcon(),
 			        "Versions")
-
-		# Sequence > Shot
-		# Sequence > Asset
-		if page_type == 'Sequence':
-			if self.config_page['projectname'] == 'knutsen':
-				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
-				if 'qshot-dev' in __file__:
-					self.tabs['Asset'].setToolTip('LinkedAssetsTab')
-				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
-			elif self.config_page['projectname'] in self.has_asset_shot:
-				self.tabs['Asset'] = SeqTab_Linked_Assets(self, self.config_page)
-				if 'qshot-dev' in __file__:
-					self.tabs['Asset'].setToolTip('SeqTab_Linked_Assets')
-				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
-
-			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
-			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
 		# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile'):
@@ -347,20 +322,6 @@ class EntityTabWidget(TearOffableTabWidget):
 
 			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
 			ADD_TAB(self.tabs['filesizes'], "File Sizes")
-
-		# linked seqs/shots
-		if page_type == 'Asset':
-			if self.config_page['projectname'] in self.has_asset_shot:
-				self.tabs['Linked_Asset_to_Seqs'] =  Linked_Asset_to_Seqs_Tab(self, self.config_page)
-				ADD_TAB(self.tabs['Linked_Asset_to_Seqs'], qicons2.shotgun.Shot.getQIcon(), 'Sequences')
-				if 'qshot-dev' in __file__:
-					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Seqs_Tab')
-
-				if self.config_page['projectname'] != 'knutsen':
-					self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
-					ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
-				if 'qshot-dev' in __file__:
-					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Shots_Tab')
 
 		# LinkedTasks
 		elif page_type in ('Asset','Shot', 'Take', 'Version', 'Movie',
@@ -390,6 +351,53 @@ class EntityTabWidget(TearOffableTabWidget):
 		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+
+	def _add_asset_shots_tabs(self, page_type, projectConfig, ADD_TAB):
+		def tooltip(tab, tip):
+			if 'qshot-dev' in __file__:
+				tab.setToolTip(tip)
+
+		track_asset_shot     = projectConfig.get('track_asset_shot')
+		track_asset_sequence = projectConfig.get('track_asset_sequence')
+		# Shot/Asset
+		if page_type == 'Shot':
+			if track_asset_sequence:#self.config_page['projectname'] == 'knutsen':
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+
+			elif track_asset_shot:#self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Shot', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+
+		# Sequence > Shot
+		# Sequence > Asset
+		if page_type == 'Sequence':
+			if track_asset_sequence:#self.config_page['projectname'] == 'knutsen':
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
+##				if 'qshot-dev' in __file__:
+##					self.tabs['Asset'].setToolTip('LinkedAssetsTab')
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+
+			elif track_asset_shot:# self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Asset'] = SeqTab_Linked_Assets(self, self.config_page)
+##				if 'qshot-dev' in __file__:
+##					self.tabs['Asset'].setToolTip('SeqTab_Linked_Assets')
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+
+		# linked seqs/shots
+		if page_type == 'Asset':
+			if track_asset_sequence:#self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Linked_Asset_to_Seqs'] =  Linked_Asset_to_Seqs_Tab(self, self.config_page)
+				ADD_TAB(self.tabs['Linked_Asset_to_Seqs'], qicons2.shotgun.Shot.getQIcon(), 'Sequences')
+##				if 'qshot-dev' in __file__:
+##					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Seqs_Tab')
+
+			if track_asset_shot:#self.config_page['projectname'] != 'knutsen':
+				self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
+				ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
+##				if 'qshot-dev' in __file__:
+##					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Shots_Tab')
+
 
 	def _add_lazy_widget(self, class_, tabname, label, icon, **kwargs):
 		def build_method():
