@@ -27,7 +27,7 @@ from qshot.sql._sqlalchemy_imports import not_, or_, and_
 _not = not_
 _or = or_
 _and = and_
-_func = sq.expression.func
+func = sq.expression.func
 
 import qshot.sql.config as _config
 import qshot.sql.base as _b
@@ -1220,13 +1220,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
 """
-from qshot.sql.model import Shot, Task, sqh, _func
+from qshot.sql.model import Shot, Task, sqh, func
 from sqlalchemy.orm import aliased
 a_task = aliased(Task)
 shots = Shot.query(Task.step, Task.status,
-                   _func.count(Task.step),
-                   _func.count(Task.status),
-                   _func.sum(Shot.cut_duration))\
+                   func.count(Task.step),
+                   func.count(Task.status),
+                   func.sum(Shot.cut_duration))\
     .join(Task, Shot.tasks)\
     .filter(Shot.projectname=='knutsen')\
     .group_by(Task.step, Task.status)

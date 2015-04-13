@@ -49,10 +49,13 @@ def find(shots, edit_in=None, edit_out=None, outside=False): # Shot.find(1,2).cu
 				start_inside__end_outside =\
 					(start <= edit_out and end >= edit_out)
 
-				if start_end_inside or start_inside__end_outside or start_outside__end_inside:
+				if start_end_inside \
+				   or start_inside__end_outside \
+				   or start_outside__end_inside:
 					matches.append(shot)
 
-			elif start >= edit_in and end <= edit_out:
+			elif start >= edit_in \
+			     and end <= edit_out:
 				matches.append(shot)
 		elif edit_in is not None:
 			if start >= edit_in:
@@ -61,10 +64,15 @@ def find(shots, edit_in=None, edit_out=None, outside=False): # Shot.find(1,2).cu
 			if end <= edit_out:
 				matches.append(shot)
 
-	# just some debug
-	shotdictAll = dict([(s['edit_in'],s) for s in shots])
-	shotdict = dict([(s['edit_in'],s) for s in matches])
 	return matches
+	# just some debug
+	#shotdictAll = dict([(s['edit_in'],s) for s in shots])
+	#shotdict = dict([(s['edit_in'],s) for s in matches])
+##	cleanup = []
+##	for x in matches:
+##		if x not in cleanup:
+##			cleanup.append(matches)
+##	return sorted(cleanup, key=lambda s: s['edit_in'])
 
 def __test_find(cuts):
 	find1 = cuts.find(19791)

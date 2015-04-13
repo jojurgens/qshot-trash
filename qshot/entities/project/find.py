@@ -94,7 +94,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 
 		# CachedQueries must be called AFTER main query, due to session.commit
 		# todo: isn't shit already cached?
-		cached_queries = CachedQueries()
+		cached_queries = CachedQueries() # BUG 2015-04-12
 
 		for p in pprojects:
 			for typ in ('sequence', 'shot', 'task'):

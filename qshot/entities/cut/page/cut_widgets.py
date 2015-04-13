@@ -1,3 +1,4 @@
+import qshot
 from qshot.entities.movie.page.movie_widgets import *
 import datetime
 from qshot import Path
@@ -87,13 +88,15 @@ def getHtml(entity, detailed=True):
 		]
 
 	info = '\n'.join(fafa)
-
+	hiero = qshot.EXECUTABLE == 'hiero'
+	thumbnail_top = '' if hiero else '<img src="file:///%s"><br><br>' % thumbnail_path
+	thumbnail_bottom = '<br><br><img src="file:///%s"><br><br>'%thumbnail_path if hiero else ''
 	if detailed:
 		html = """
 		<body bgcolor="#444444"
 		      style="font-size:small; color:rgb(200,200,200)"
 		      padding=0 border=0 margin=0>
-		<img src="file:///{thumbnail_path}">
+		{thumbnail_top}
 		<br>
 		<br>
 		<b style="font-size:normal; color:white">{clipname}</b>
@@ -102,6 +105,7 @@ def getHtml(entity, detailed=True):
 		{info}
 		</table width=999px>
 		<!--<img src="file:///{filmstrip_path}">-->
+		{thumbnail_bottom}
 		</body></html>""".format(**locals())
 	else:
 		html = """

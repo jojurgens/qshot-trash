@@ -505,7 +505,7 @@ class PathStr(_base):
 		return self.__class__(self.str.lower())
 
 	def split(self, *args):
-		'''Same as str.split. Returns strings; use ``splitstr``` to have it return Path object.'''
+		'''Same as str.split.'''
 
 		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
 		# little unintuitive what this method actually does. However, the user may
@@ -608,6 +608,7 @@ class PathStr(_base):
 		  >>> Path('c:/dir1/dir2/file.txt').split()
 		  (Path(u'c:/dir1/dir2'), u'file.txt')
 		"""
+		# TODO 2015-04-12 - This is ythe same as os.path.split, confusing - but better if Path.split act like str.split
 		parent, child = os_path.split(self)
 		return self.__class__(parent), child
 

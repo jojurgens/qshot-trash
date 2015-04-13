@@ -166,8 +166,9 @@ class Grid(object):
 			CONFIG.debug['load_time_total'] = time.time()
 
 		if self.page_type in ('Asset', 'Shot'):
-			if sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search']\
-			   or filters.keys() == ['uid']:
+			if filters != qshot.NO_VALUE\
+			   and (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search']\
+			   or filters.keys() == ['uid']):
 				#self.CONTROLLER.clear()
 				return
 			self._load_progressively(self.page_type, filters,
@@ -641,11 +642,11 @@ class Grid(object):
 			if reply==QtGui.QMessageBox.No:
 				self.reload()
 				return
-				
+
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 2'
 		print '\n',('-'*80),'Grid._on_data_edited()\n'
-		
+
 		if isinstance(rowdata, dict):
 			# Appearently, this is called with list when saving multiple rows, and
 			# just single row otherwise. Clean up later

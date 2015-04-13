@@ -8,7 +8,7 @@ from qshot.gui.main import *
 
 extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = extra_header_shit
+SHOW_RELOADBUTT = 1
 SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit

@@ -495,6 +495,9 @@ class QueryResult2(object):
 
 		data_sorted = []
 		for x in data:
+			if 'count_1' in x:
+				# taskbox count shit
+				continue
 			entry_sortkey = []
 			for key in keys:
 				if entity_type=='Version' and key=='link':

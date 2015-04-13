@@ -635,7 +635,15 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def current_page(self):
 		return self.pages.current_page()
+
+	def currentPage(self):
+		return self.pages.current_page()
+
+	def getPage(self, projectname, pageType):
+		return self.pagswqdqaes.current_page()
+
 	def page(self):
+		#print 'DEPRECATED METHOD: page()'
 		return self.pages.current_page()
 
 	def reload_page(self):
