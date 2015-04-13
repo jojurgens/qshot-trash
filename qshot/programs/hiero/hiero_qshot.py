@@ -8,6 +8,11 @@ import qshot.gui.main as qshot_main
 import weakref
 
 class HieroQshot(qshot_main.QshotWindow):
+	def __init__(self, _NOTES_DADDY_WIDGET_HACK, _INFO_DADDY_WIDGET_HACK):
+		self._NOTES_DADDY_WIDGET_HACK = _NOTES_DADDY_WIDGET_HACK
+		self._INFO_DADDY_WIDGET_HACK = _INFO_DADDY_WIDGET_HACK
+		super(HieroQshot, self).__init__()
+
 ##	def on_after_selection_changed_DATA(self, page, view, selected):
 ##		#import qshot.programs.hiero.wing
 ##		print 'on_after_selection_changed_DATA', selected
@@ -17,39 +22,48 @@ class HieroQshot(qshot_main.QshotWindow):
 		reload(hiero_qshot)
 		hiero_qshot.selectTrackItems(selected)
 		self.statusbar_contents.set_info('', page) #
-		print 'on_after_selection_changed_DATA'
 
 def selectTrackItems(selected):
 	import hiero
+	if hasattr(hiero.ui, 'DONT_DO_SHITBANG')\
+	   and hiero.ui.DONT_DO_SHITBANG:
+		return
 	viewer = hiero.ui.currentViewer()
 	sequence = viewer.player().sequence()
-	if not sequence:
-		return
-	trackItems = sequence.videoTracks()[0].items()
-	#trackItems = dict((t.timelineIn(),t) for t in trackItems)
-	selectTracks = []
 	selectedRows_startFrames = dict((int(x.sourcedata['edit_in']), x.sourcedata)
 	                                for x in selected)
-	for trackItem in trackItems:
-		if int(trackItem.timelineIn()) in selectedRows_startFrames:
-			selectTracks.append(trackItem)
+	if not sequence:
+		return
 
-	if selectTracks:
-		viewer.setTime(selectTracks[0].timelineIn())
+	selectItems = []
+	for videoTrack in sequence.videoTracks():
+		# Add all trackItems, regadless of which track it is on, to list of items to select
+		trackItems = videoTrack.items()
+		#trackItems = dict((t.timelineIn(),t) for t in trackItems)
+		for trackItem in trackItems:
+			if int(trackItem.timelineIn()) in selectedRows_startFrames:
+				selectItems.append(trackItem)
+
+	if selectItems:
+		viewer.setTime(selectItems[0].timelineIn())
 		startView = hiero.ui.activeView()
 		np = hiero.ui.findMenuAction("Next Pane")
-		while not isinstance(hiero.ui.activeView(), hiero.ui.TimelineEditor):
+		i = 0
+		while i<100 and not isinstance(hiero.ui.activeView(), hiero.ui.TimelineEditor):
+			i += 1
 			np.trigger()
-			if hiero.ui.activeView() == startView:
-				return None
+##			if hiero.ui.activeView() == startView:
+##				print 'Found no view'
+##				#return None
 		activeView = hiero.ui.activeView()
-		#if not activeView:
-		#	activeView = hiero.ui.currentViewer()
+		if not activeView:
+			activeView = hiero.ui.currentViewer()
 		if isinstance(activeView, hiero.ui.TimelineEditor):
 			activeView.selectNone()
-		if isinstance(activeView, hiero.ui.TimelineEditor) and activeView.sequence() == selectTracks[0].sequence():
+		if isinstance(activeView, hiero.ui.TimelineEditor) \
+		   and activeView.sequence() == selectItems[0].sequence():
 			items = []
-			for trk in selectTracks:
+			for trk in selectItems:
 				items.extend(trk.linkedItems())
 			activeView.setSelection(items)
 
@@ -71,6 +85,11 @@ def main():
 		hiero_ui.QSHOT = gui#weakref.proxy(gui)
 		gui.show()
 		gui.raise_()
+
+from PySide import QtGui
+for w in QtGui.QApplication.allWidgets():
+	if isinstance(w, QtGui.QMenu):
+		w.setTearOffEnabled(True)
 
 if __name__=='__main__':
 	import qshot

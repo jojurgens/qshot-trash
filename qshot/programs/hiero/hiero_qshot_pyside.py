@@ -51,17 +51,27 @@ def main():
 	if hasattr(hiero_ui, 'QSHOT'):
 		hiero_ui.QSHOT.setVisible(True)
 	else:
-		gui = HieroQshot()
-		hiero_ui.QSHOT = gui#weakref.proxy(gui)
-		#gui.show()
-		#gui.raise_()
-		gui.centralWidget()
 		wm = hiero_ui.windowManager()
+		def panelWidget(name, title):
+			widget = QtGui.QWidget()
+			layout = QtGui.QVBoxLayout(widget)
+			widget.setWindowTitle(title)
+			widget.setObjectName(name)
+			wm.addWindow(widget)
+			return widget
+
+		noteWidget = panelWidget('qshot_notes', 'Qshot Notes')
+		infoWidget = panelWidget('qshot_cutInfo', 'Qshot Cut Info')
+
+		gui = HieroQshot(noteWidget, infoWidget)
+		hiero_ui.QSHOT = gui#weakref.proxy(gui)
+
 		widget = gui.centralWidget()
 		widget.setWindowTitle("Qshot")
 		widget.setObjectName('qshot')
 		wm.addWindow(widget)
-	return gui
+
+		return gui
 
 if __name__=='__main__':
 	import qshot

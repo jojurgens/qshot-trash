@@ -15,6 +15,7 @@ build_reel.build_reel('x2', cutlist2)
 """
 import time
 import copy
+import qshot.programs.hiero as hhiero
 # 2015-04-05
 #import qshot.apps.conform.load_edl as load_edl
 #cutlist = load_edl.load('x')
@@ -25,7 +26,7 @@ try:
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
-CLIPS = {}
+CLIPS = hhiero.CLIPS
 def build_reel(name, cutlist):
 	import qshot.programs.hiero.wing
 	tm = time.time()
@@ -43,8 +44,10 @@ def build_reel(name, cutlist):
 	sequence = hc.Sequence(name)
 	clipsBin.addItem(hc.BinItem(sequence))
 
-	track = hc.VideoTrack('track')
-	sequence.addTrack(track)
+	compTrack = hc.VideoTrack('comp')
+	renderTrack = hc.VideoTrack('render')
+	sequence.addTrack(compTrack)
+	sequence.addTrack(renderTrack)
 	print project, subBin, sequence
 	for i, cut in enumerate(cutlist):#[20:30]):
 		version = cut['version_latest']
@@ -55,7 +58,7 @@ def build_reel(name, cutlist):
 ##				footage
 			print '%i/%i - %s' %  (i+1, len(cutlist), footage)
 
-			mediaSource, clip, trackItem = createClip(cut, footage, subBin, track)
+			mediaSource, clip, trackItem = createClip(cut, footage, subBin, compTrack, renderTrack)
 ##			mediaSource = hc.MediaSource(footage)
 ##
 ##			clip = hc.Clip(mediaSource)
@@ -83,11 +86,11 @@ def build_reel(name, cutlist):
 
 ##	for k in ('project','clipsBin','sequence','track'):
 ##		result[k] = locals()[k]
-##	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
+	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
 	return project, sequence
 ##			if 'anim' in footage:
 ##				footage
-def createClip(cut, footage, subBin, track):
+def createClip(cut, footage, subBin, compTrack, renderTrack):
 	print cut['code'], footage#if 'anim' in footage:
 	if footage in CLIPS:
 		mediaSource = CLIPS[footage]
@@ -103,6 +106,11 @@ def createClip(cut, footage, subBin, track):
 	subBin.addItem(hc.BinItem(clip))
 
 	print 4
+	if cut['step']=='comp':
+		track = compTrack
+	else:
+		track = renderTrack
+
 	trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
 	print 5
 	trackItem.setSource(clip)
