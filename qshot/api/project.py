@@ -42,6 +42,17 @@ class ProjectConfig(object):
 			res['value'] = res['value'] == '1'
 		if res['datatype'] == 'list':
 			res['value'] = res['value'].split('#')
+			for i, v in enumerate(res['value']):
+				if all([x.isdigit() for x in v]):
+					res['value'][i] = int(v)
+				elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.')]):
+					res['value'][i] = float(v)
+				elif v=='True':
+					res['value'][i] = True
+				elif v=='False':
+					res['value'][i] = False
+				elif v=='None':
+					res['value'][i] = None
 
 		pname = res['projectname'] or 'default'
 		self.__class__.projects.setdefault(pname, {})
