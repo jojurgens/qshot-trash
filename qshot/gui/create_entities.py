@@ -163,7 +163,7 @@ class CreateEntity(qtwindow.MainWindow):
 
 
 	def show_error(self, title, message):
-		self.__debug('')
+		#self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
 		                           title,  message,
 		                           QtGui.QMessageBox.Ok,
@@ -368,15 +368,42 @@ class CreateAsset(CreateEntity):
 			event.ignore()
 
 
+'''
+p.mel.eval("""
+$currentPanel= `getPanel -withFocus`;
+string $panelType = `getPanel -to $currentPanel`;
+if($panelType=="modelPanel")
+  {modelEditor -e -grid 0 $currentPanel;}
+  """)
+#p.mel.eval('setAttr "perspShape.focalLength" 85;')
+path = '%s_qshot_preview' % p.sceneName().splitext()[0]
+p.mel.eval(('playblast -startTime 0 -endTime 0  -format image -filename "%s" -sequenceTime 0 -clearCache 1 '
+	'-viewer 0 -showOrnaments 1 -fp 0 -percent 100 -compression "png" -quality 99 -widthHeight 720 720;') % path)
+os.startfile(path + '.0.png')
+
+"""
+p.mel.eval('setAttr "perspShape.focalLength" 85;')
+path = '%s_qshot_gallery1' % p.sceneName().splitext()[0]
+p.mel.eval(('playblast -startTime 0 -endTime 0  -format image -filename "%s" -sequenceTime 0 -clearCache 1 '
+	'-viewer 0 -showOrnaments 1 -fp 0 -percent 100 -compression "png" -quality 99 -widthHeight 720 720;') % path)
+os.startfile(path + '.0.png')
+"""
+'''
+from qshot import Path
 def resolve_asset_from_path(path):
-	#from qshot import Path
-	if os.path.isfile(path):
-		path, filename = os.path.split(path)
+	path = Path(path)
+	if path.isfile():
+		dirpath, filename = path.splitpath()
 	else:
-		filename = ''
-	path = path.replace('\\','/')
-	assert 'asset' in path.lower()
-	base = path.split('/asset/')[1]
+		dirpath, filename = path, ''
+	dirpath = str(dirpath).replace('\\','/')
+	if 'asset' not in path.lower():
+		if 'MayaRigs' in dirpath:
+			category = 'Rig'
+		else:
+			category = ''
+		return path.stem, category, dirpath, path.name
+	base = dirpath.split('/asset/')[1]
 	category = base.split('/')[0]
 	assetname = path.split('/')[-1]
 
