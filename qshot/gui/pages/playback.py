@@ -133,10 +133,8 @@ class PlaybackMixin(object):
 		if self.projectname == 'solan2'\
 		   and self.config_global['playback'].get('play_with') == 'quicktime'\
 		   and self.config_page['page_type'] in ('Shot','Sequence'):
-
 			self._solan_play_qucikckc(slected, slectedOnly)
 			return
-		# deprecated hack down below
 
 		if not self.ENTITY_LIST2:
 			self.show_error('No shots loaded')
@@ -151,7 +149,8 @@ class PlaybackMixin(object):
 		rrvv = do_rv(self.page_type, entities,
 	                 playback_settings=self.config_global['playback'],
 	                 error_callback=self.show_error)
-		rrvv.play()
+		if rrvv:
+			rrvv.play()
 
 
 
@@ -339,20 +338,26 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def _actions_playWithQuicktime(self, parent):
 		PLAYBACK = self.config_global['playback']
 
-		if parent.project['code']=="solan2"\
-	       and parent.config_page['page_type'] in ('Shot','Sequence'):
+		if 1:#parent.config_page['page_type'] in ('Shot','Sequence'):
 			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
 			if PLAYBACK.get('play_with') is None:
 				PLAYBACK['play_with'] = 'quicktime'
-			quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
+			if parent.project['code']=="solan2":
+				quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
 		               actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'quicktime'),
 		               checked=PLAYBACK['play_with'] == 'quicktime')
 			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'rv'),
 		               checked=PLAYBACK['play_with'] == 'rv')
+			djv = self.addFuckAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
+		               lambda x: self.set_rv_option('play_with', 'djv'),
+		               checked=PLAYBACK['play_with'] == 'djv')
+			djv = self.addFuckAction('Auto Select Djv/Rv', 'play_some_djv', actionGroup_proxy_quicktime_rv,
+		               lambda x: self.set_rv_option('play_with', 'play_some_djv'),
+		               checked=PLAYBACK['play_with'] == 'play_some_djv')
 			self.addSeparator()
 		else:
 			PLAYBACK['play_with'] = 'rv'
@@ -592,6 +597,51 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	return options, playlist
 
 
+def select_rv_djv(entity_type, playlist, playback_settings):
+	"""
+	Since we keep running out of Rv licenses quite often, I have added an option
+	to play image sequences with the open source player Djv. While it is a lot
+	more basic than Rv - it really ought to be sufficient in a lot of cases. Its
+	main limitations are that it can only play one shot at a time, and it doesn't
+	play audio.
+
+	You can select whether to use Rv or Djv, or to have Qshot decide for you,
+	from the Playback menu on each page.
+
+	'Auto Select Djv/Rv' has been set as the default. This mode will decide which program
+	to use based on the following factors.
+
+	    * Whenever multiple shots are selected, they are loaded in Rv.
+	    * If a single animatic, layout, block or anim shot is selected, it is loaded in
+	    Rv, since people usually would want to hear the audio.
+	    The same goes for Solan shots that are currently shooting.
+	    * When playing a single Solan shot, it will load.
+	    * All other types of shots, as well as vesions and takes, are played in Djv
+
+	Please be considerate and use Djv if all you want to do is to check a single comp
+	or render and you don't need any of Rv's advanced functionality.
+	"""
+	play_with = playback_settings.get('play_with')
+	if playback_settings.get('play_with') == 'djv':
+		return 'djv'
+		#import subprocess
+		# damnit, why havent we stored padding on version
+		#imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		#if imseq.exists():
+		#	subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
+		#return 'djv'
+	elif playback_settings.get('play_with') == 'play_some_djv':
+		if len(playlist) > 1:
+			return 'rv'
+		if entity_type == 'Sequence':
+			return 'rv'
+		if entity_type == 'Shot':
+			steps = [p['_version']['step'] for p in playlist]
+			if steps[0] in ('animatic','layout','block','anim','shoot'):
+				return 'rv'
+		return 'djv'
+	return 'rv'
+
 def do_rv(entity_type, entities, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
 	reload(rv)
@@ -606,6 +656,15 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
 		rvpush_operation = 'set'
 		RV_PUSH_TAG = str(int(time.time()))
 	outfps = 24
+
+	play_with = select_rv_djv(entity_type, playlist, playback_settings)
+	if play_with == 'djv':
+		import subprocess
+		imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
+		# damnit, why havent we stored padding on version
+		#imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		return
 
 	rrvv = rv.Rv(playlist,
                  rvpush = True,
@@ -657,4 +716,21 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
 			sessionfilepath
 
-
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = PlaybackOptionsMenu(None, {'playback':{
+            'fullscreen':      False,
+	        'quicktime_in_rv': True,
+	        'session_beta':    True,
+            'format':          'proxy',
+            'play_audio':      True,
+            'rvpush':          'set',
+	        'audio_offset':     0,
+	        'take_version':     '1k',
+	        'matte':            (None,None),
+	        'playback_range':   {},
+	        'handle_length':    {'default': (2,2),
+	                             'solan':   {'default': (6,6)}}
+	        }}, {})
+	widget.show()
+	app.exec_()
