@@ -274,8 +274,12 @@ class EntityTabWidget(TearOffableTabWidget):
 	def build_tabs(self, page_type):
 		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
-		SOLAN = self.config_page['projectname'] == 'solan2'
-		projectConfig = self.config_page['project']['config']
+
+		project = self.config_page['project']
+		if 'config' not in project:
+			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
+			project['config'] = {}
+		SOLAN = project['code'] == 'solan2'
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 		                 'Movie', 'Version'):
@@ -287,7 +291,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
 
-		self._add_asset_shots_tabs(page_type, projectConfig, ADD_TAB)
+		self._add_asset_shots_tabs(page_type, project['config'], ADD_TAB)
 
 		if page_type=='Sequence':
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)

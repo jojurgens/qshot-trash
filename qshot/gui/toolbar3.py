@@ -78,6 +78,9 @@ class ToolBar(QtGui.QToolBar):
 
 	def add_last(self):
 		project = self.config_page['project']
+		if 'config' not in project:
+			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
+			project['config'] = {}
 		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
 		if self.page_type in show_taskstatus_button\
 		   and not self.config_page['is_subtab']:
