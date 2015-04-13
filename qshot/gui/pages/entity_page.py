@@ -93,6 +93,34 @@ class LazyWidget(QtGui.QWidget):
 		return self.child_widget
 
 
+class LoadManager(object):
+	__debug    = loggers.register_logger(_LOGNAME+'.LoadManager').debug
+	def __init__(self, page):
+		self.page = page
+
+	def loadSubtabs(self, rows, LOAD_ID):
+		self.__debug('call load on subtabs')
+		self.page.sub_tabs.load([r.sourcedata for r in rows],
+			                   self.page.projectname, seqname='', what='',
+			                   LOAD_ID = LOAD_ID)
+
+	def loadNotes(self, sourcedata):
+		# TODO: Better testing of whether it's visible
+		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
+		if CONFIG.debug['reload_notes']:
+			reload(note_sidepanel_scratch)#
+
+		self.__debug('call load on NotePanel')
+		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
+	                                            self.page.page_type,
+	                                            sourcedata)
+	def loadCutInfo(self, sourcedata):
+		self.page.cutInfoPanel.load(sourcedata)# 2.37 load refactor
+
+	def loadMoviePanel(self, sourcedata):
+		self.page.movie_view.load(sourcedata)# 2.37 load refactor
+
+
 
 class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
@@ -162,6 +190,9 @@ class EntityPage(object):
 	_defaults = {}
 	_column_config = None
 	_PAGE_IDS = {}
+	_loadManagerClass = LoadManager
+
+
 	if CONFIG.NEW_WIDGETNAME_HACKS:
 		_PAGES_BY_NAMES = {}
 
@@ -214,6 +245,8 @@ class EntityPage(object):
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._initial_load_done = False
+		self._loadManager  = self._loadManagerClass(self)
+
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			if project:
 				self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
@@ -1312,32 +1345,19 @@ class EntityPage(object):
 			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 		if self.sub_tabs:
-			self.__debug('call load on subtabs')
-			self.sub_tabs.load([r.sourcedata for r in rows],
-			                   self.projectname, seqname='', what='',
-			                   LOAD_ID = self.LOAD_ID)
+			self._loadManager.loadSubtabs(rows, self.LOAD_ID)
 		sourcedata = None
 		if rows:
 			sourcedata = rows[0].sourcedata
 
-		if self.note_widget and self.note_widget.isVisible():
-			# how to know is visible ASK FOR CURRENT TAB BITCH
-			#and self.note_widget.isVisible():
+		if self.note_widget and self.note_widget.width() > 10:
+			self._loadManager.loadNotes(sourcedata)
 
-			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-			if CONFIG.debug['reload_notes']:
-				reload(note_sidepanel_scratch)#
-
-			self.__debug('call load on NotePanel')
-			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
-			                                        self.page_type,
-			                                        sourcedata)
-
-		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
-			self.cutInfoPanel.load(sourcedata)# 2.37 CutPage
+		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
+			self._loadManager.loadCutInfo(sourcedata)
 
 		if self.movie_view and self.movie_view.isVisible():
-			self.movie_view.load(sourcedata)
+			self._loadManager.loadMoviePanel(sourcedata)
 
 		self.__debug('_after_grid_selection_changed_DATA done')
 
@@ -1570,6 +1590,8 @@ class EntityPage(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
+
+	def __load_subPanels(): pass
 
 	def __show_stuff():pass
 

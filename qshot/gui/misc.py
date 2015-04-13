@@ -535,21 +535,33 @@ class ConfigMenu(QtGui.QMenu):
 		self.owner.resize(width, height)
 
 	def add_debug_menu(self):
-		submenu = QtGui.QMenu(self.parent)
+		submenu = DebugMenu(self)
+
+		qth.makeAction(self, 'Report Bug',
+	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
+
+	def mainWindow(self):
+		return self.parent
+
+
+class DebugMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(DebugMenu, self).__init__(parent)
+		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 
-		self.addAction(submenu.menuAction())
+		parent.addAction(submenu.menuAction())
 		qth.makeAction(submenu, 'Show Shell',
-		               self.show_shell,
+		               parent.show_shell,
 		               qshot.shitdir + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
-	                self.show_logwindow,
+	                parent.show_logwindow,
 	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
-	                   self.show_dicteditor,
+	                   parent.show_dicteditor,
 	                   qshot.shitdir + '/external/spyderlib-dictedit.png')
 
 		qth.makeAction(submenu, 'Api Docs...',
@@ -559,40 +571,39 @@ class ConfigMenu(QtGui.QMenu):
 
 		submenu.addSeparator()
 
-
-		submenu.addSeparator()
-
 ##		qth.makeAction(submenu, 'Show Database Queries',
-##		               lambda x: self.signal_show_database_queries.emit(),
+##		               lambda x: parent.signal_show_database_queries.emit(),
 ##		               qicons.icons.database)
-		def make_shit_happen():
+		def create_database_error():
 			from qshot.sql.model import Shot
 			shot = Shot(code=[1,2,3])
 			shot.add_to_session()
 			shot.commit()
 
+		def raise_exception():
+			raise OverflowError('Oh my GODD!')
+
 		qth.makeAction(submenu, 'Create Database Error',
-		               lambda *x: make_shit_happen(),
-		               qicons.icons.exclamation_red)
+		               lambda *x: create_database_error(),
+		               qicons.icons.firebug)
+
+		qth.makeAction(submenu, 'Raise Exception',
+		               lambda *x: raise_exception(),
+		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
-	                lambda x: self.show_database_connections.emit(),
+	                lambda x: parent.show_database_connections.emit(),
 	                qicons.icons.database)
 		submenu.addSeparator()
 
 
 		qth.makeAction(submenu, 'Resize 1280x1024',
-	                lambda x: self.resize_window(1280,1024))
+	                lambda x: parent.resize_window(1280,1024))
 		qth.makeAction(submenu, 'Resize 1366x768',
-	                lambda x: self.resize_window(1366,768))
+	                lambda x: parent.resize_window(1366,768))
 		qth.makeAction(submenu, 'Resize 1680x1050',
-	                lambda x: self.resize_window(1680,1050))
+	                lambda x: parent.resize_window(1680,1050))
 
-		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
-
-	def mainWindow(self):
-		return self.parent
 
 def report_bug(self, window):
 	import database_config
@@ -943,7 +954,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value, description FROM eventlog "
 	         "WHERE entity_type='%s' AND entity_id=%s %s "
-	         "AND attribute_name NOT IN ('_thumbnail',) "
+	         "AND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "ORDER BY ID desc") % (entity_type, entity_id, column)
 	data = sqh.execute(query)
 

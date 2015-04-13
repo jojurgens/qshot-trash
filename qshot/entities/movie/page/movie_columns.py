@@ -10,7 +10,10 @@ class FileSizeCell(qshot.qgrid.data.Cell):
 		data = self._rowSourceData
 		#self.value = data and data or ''
 		self.value_sort = data['size_bytes']
-		self.value_display = self.value+' '
+		if self.value:
+			self.value_display = self.value+' '
+		else:
+			self.value_display = ''
 		return self.value_display
 	setGridDatax = set_data
 

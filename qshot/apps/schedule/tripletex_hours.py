@@ -8,6 +8,19 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 from qshot import Path
+import qshot.sql.helpers as sqh
+
+check_dupes = sqh.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='knutsen'  AND LINK_TYPE='Shot' GROUP BY CODE")
+dupes = []
+for c in check_dupes:
+	if c['COUNT(CODE)'] > 1:
+		dupes.append(str(c['CODE']))
+if dupes:
+	print '-'*50
+	print 'DUPLICATE TASKS:'
+	print '\n'.join(dupes)
+	raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
+
 
 # ------------------------------------------------------------------------------
 # CHANGE THE FOLLOWING IF TRIPLETX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
@@ -16,6 +29,7 @@ import csv
 # Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
 csv.register_dialect('TripleShit', delimiter=';', quotechar='"')
 
+# tripletex column names. These may change at any point without warning!
 NAME = 'Aktivitet Navn'
 USER = 'Ansatt'
 DATE = 'Dato'
@@ -23,7 +37,47 @@ HOURS = 'Timer'
 STEPS = ['anim','light','comp']
 #-------------------------------------------------------------------------------
 
+SEQUENCE = ''#'q016.5'
+
 def read_csv(path):
+	"""Read a Tripletex csv dump and exctract task, user and hours from it.
+	The data we want looks like this: ::
+
+
+		{'Aktivitet Navn': 'anim_q001.0',
+		 'Ansatt': 'Olve Askim',
+		 'Dato': '2014-06-27',
+		 'Prosjektnummer': '003',
+		 'Timer': '0,75'}
+
+	This returns a dict of entries for each sequence that contains each
+	Tripletex logged day for each task, and adds up the total hours worked -
+	combined and per user: ::
+
+		'comp': {'days': [{'activity': 'comp_q002.0',
+						   'date': '2014-10-13',
+						   'hours': '1.00',
+						   'user': 'Steven Elvesaeter'},
+						  ...
+				 'summary': [{'actual_days': 8,
+							  'days': 3.2999999999999998,
+							  'end': '2014-11-20',
+							  'start': '2014-10-13',
+							  'user': 'Steven'}
+							  ...
+				 'text': ['2014-10-13 - Steven Elvesaeter: 1.0 hours',
+						  '2014-10-14 - Steven Elvesaeter: 3.5 hours',
+						  ...
+				 'total_hours': 25.0,
+				 'users': {'Steven': {'days': [{'activity': 'comp_q002.0',
+												'date': '2014-10-13',
+												'hours': '1.00',
+												'user': 'Steven Elvesaeter'},
+											   ...
+									  'total_hours': 25.0}}}, # total hours per user
+		'total_hours': 25.0}}} # total hours for this seq/step
+
+	"""
 	f = open(path, 'rt')
 
 	reader = csv.reader(f, dialect='TripleShit')
@@ -41,12 +95,21 @@ def read_csv(path):
 
 	seqs = {}
 	for row in data:
+		# Read each Tripletex row and extract data from it.
+
+		# Figure out the Qshot task and step from the name of the task in
+		# Tripletex. For sequences, this is written as 'anim_q001', 'comp_q002' etc
 		step  = row[NAME].split('_')[0]
 		seq   = row[NAME].split('_')[1]
+		if SEQUENCE and seq != SEQUENCE:
+			continue
 
+		# Get the first name of each user
 		full_name  = row['full_name'] = row[USER]##.partition(' ')[2]
 		username = full_name.split(' ')[0]
 
+		# Each sequence has an entry that contains each Tripletex logged day for
+		# each task, and adds up the total hours worked - combined and per user
 		seqs.setdefault(seq, {'total_hours':0})
 		seqs[seq].setdefault(step, {'total_hours':0, 'days':[],
 				                    'text': [], 'users':{}, 'summary':[]})
@@ -109,17 +172,23 @@ if __name__=='__main__':
 	# Fetch shots and tasks from database.
 	# To only load specific shots/seqs, add m.Shot.code=='xx' or m.Shot.seqname=='xx'
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-##	                    m.Shot.code=='q023.0_s006.0',
+	                    m.Shot.code.like(SEQUENCE+'%'),
 	                    joinedload=['tasks'])
 	for s in shots:
-		seqhours = seqs.get(s.seqname, {})
-##		if seqhours:
+		# Get the Tripletex entry for each shot's sequence
+		seq_entry = seqs.get(s.seqname, {})
+
 		tasks = dict((t.step, t) for t in s.tasks)
 		for step in ('anim','light','comp'):
-			step_entry = seqhours.get(step)
+			# ge the Tripletex entry for this step
+			step_entry = seq_entry.get(step)
+
+			# get the qshot task for this shot/step
 			task = tasks.get(step)
 			if task and step_entry:
+
 				worked = round(step_entry['total_hours']/7.5,1)
+
 				if worked != task.worked:
 ##					old_value = round(task.worked, 1) if task.worked else None
 					changes[task.code[:6]+'_'+task.step] = ('Change task.worked from %s to %s'\
@@ -129,19 +198,28 @@ if __name__=='__main__':
 ##				print task, task.bid_days, task.remaining, round(task.bid_days - task.worked, 1)
 				if not task.bid_days or not task.worked:
 					continue
+
 				remaining = round(task.bid_days - task.worked, 1)
+
 				if task.remaining != remaining:
 ##					changes[task.code[:6]+'_'+task.step] = ('Change task.remaining from %s to %s'\
 ##					                                        % (task.remaining, remaining))
 					task.remaining = remaining
+
 				metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
+
 				task._metadata = str(metadata)
+
 				combined_work = []
 			elif task:
 				# No tripletex data exists, so just copy bid_days value to remaining,
-				# since appearently no work has been done
+				# since appearently no work has been done.
+				# Do not do this if the task is final/omit - usually this happens with
+				# tasks that were finished before we started logging hours on each
+				# seq/step in Tripletex
 				t = task #t, t.remaining, t.bid_days
 				if t.remaining != t.bid_days and t.status not in ('fin','omt'):
+
 					t.remaining = t.bid_days
 					changes[t.code[:6]+'_'+t.step] = 'Copy bid_days to remaining (%s)' % t.bid_days
 
