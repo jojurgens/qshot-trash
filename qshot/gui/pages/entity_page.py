@@ -485,6 +485,21 @@ class EntityPage(object):
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
+		if self.page_type == 'Cut':
+			# HIERO HACK 2015-04-12
+			mainWindow = self.config_global.mainwindow_instance
+			if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
+				layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
+				layout.addWidget(self.note_widget)
+				#self.note_widget.build()
+				self.note_widget.setVisible(True)
+
+				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
+				layout.addWidget(self.cutInfoPanel)
+				#self.cutInfoPanel.build()
+
+				pg._widget_right.hide()
+
 	def allThemPanels(self):
 		panels = {}
 		if self.note_widget:
@@ -1231,6 +1246,34 @@ class EntityPage(object):
 				indexes.append(index)
 		view.selectRows(indexes)
 
+	def selectRows(self, entities, scrollTo=True):
+		ids, codes = [],[]
+		if isinstance(entities[0], (int,long)):
+			ids = map(int, entities)
+		elif isinstance(entities[0], basestring):
+			codes = entities
+		else:
+			ids = [e['id'] for e in entities]
+
+		self.__debug('selectRows: %s'%ids)
+		indexes = []
+		view = self.view()
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			if ids:
+				id = item.get('id')['value']
+				if id in ids:
+					indexes.append(index)
+			else:
+				code = item.get('code')['value']
+				if code in codes:
+					indexes.append(index)
+
+		view.selectRows(indexes)
+
+
 
 	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
 		self.__debug('')
@@ -1504,8 +1547,17 @@ class EntityPage(object):
 				self.show_error('Images only, thank you')
 				return
 
+# TODO 2015-04-12 save mkulti size thumbnails (o just do backgound batch?)
+##		# all types support thumbnail, yes?
+##		if self.page_type in ('Asset','User','AssetFile'):
+##			qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
+##			                                   fit='square', widget=self, fancy_return=True,
+##			                                   boinkboink=(64,128,240,320,512,720))
+##		else:
+##			qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
+##				                               fit='16:9', widget=self, fancy_return=True,
+##				                               target_width=320,target_height=180)
 
-		# all types support thumbnail, yes?
 		if self.page_type in ('Asset','User','AssetFile'):
 			w,h, fit = 320, 320, 'square'
 		else:
