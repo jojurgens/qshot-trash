@@ -304,7 +304,6 @@ class EntityList(_List_BaseClass):
 
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
-		print 'EXECUTE'
 		self._errorcheck(expire, whats_this)
 		self._querystring = _sqh.format_query(self._queryset.query)
 
@@ -338,13 +337,13 @@ class EntityList(_List_BaseClass):
 			tmxx = time.time()
 			for row in self._raw:
 				if row['project_id']:
-					project = self._project_cache.get(row['project_id'])
+					project = PROJECTCACHE.get(row['project_id'])
 					row['project'] = project
 				else:
 					row['project'] = None
 
 				#row['project'] = self.cache('Project', row['project_id'])
-			print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
+			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
 		for row in self._raw:
 			row['entity_type'] = self.entity_type

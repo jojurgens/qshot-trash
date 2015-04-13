@@ -568,7 +568,6 @@ class QshotWindow(qtwindow.MainWindow):
 		pass
 
 	def setProject(self, project=None, set_page=True):
-
 		self.__debug('')
 ##		self.statusbar_contents.set_info('', 'setProject')
 		if not project:
@@ -579,7 +578,7 @@ class QshotWindow(qtwindow.MainWindow):
 			project = self.config_global.projects.get(project)
 		if  'config' not in project:
 			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
-			project['config'] = {}
+			project['config'] = {} # breakpoint
 		self.projectname = project['code']
 		self.project = project
 

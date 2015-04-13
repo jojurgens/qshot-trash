@@ -7,7 +7,7 @@ startup.startup()
 del(imp, startup)
 
 import qshot.api.find as api_find
-import qshot.api.entitylist as entitylist
+import qshot.api.entitylist as entitylist # api.RETURN_TYPE = 2
 from qshot.api.find import fancyfind
 
 """
@@ -25,34 +25,38 @@ ERRORS = {
 }
 
 
-def do_shotBANG(t):
-	if t['code'].startswith('q6'): # need to implement ignore column on shot
+def do_shotBANG(shot):
+	if shot['code'].startswith('q6'): # need to implement ignore column on shot
 		return
-	if not t.version_latest:
+	if not shot.version_latest:
 		return
-	shot_length = t.cut_duration
-	version = t.version_latest
-	if version.length > t.cut_duration:
-		print t.code, 'Comp too long - shot/version: %s/%s' % (t.cut_duration, version.length)
-	elif version.length > t.cut_duration:
-		print t.code, 'Comp too short - shot/version: %s/%s' % (t.cut_duration, version.length)
-	first, last = t.cut_in, t.cut_out
+	step = shot.version_latest['step']
+	if step not in ('render','comp'):
+		return
+	Step = step.capitalize()
+	shot_length = shot.cut_duration
+	version = shot.version_latest
+	if version.length > shot.cut_duration:
+		print shot.code, Step+' too long - shot/version: %s/%s' % (shot.cut_duration, version.length)
+	elif version.length > shot.cut_duration:
+		print shot.code, Step+' too short - shot/version: %s/%s' % (shot.cut_duration, version.length)
+	first, last = shot.cut_in, shot.cut_out
 	if first < version.source_in:
-		print t.code, 'Comp starts too late', first, version.source_in
+		print shot.code, Step+' starts too late', first, version.source_in
 	if last > version.source_out:
-		print t.code, 'Comp ends too soon', last, version.source_out
+		print shot.code, Step+' ends too soon', last, version.source_out
 
 	return
 
 	if len(shoot)>1:
 		# each take should have only one shoot version, but sometimes we get two - one for Smunit and one for Qfile
-		print 'DUPE SHOOT VERSIONS', t['code'] # breakpoint
-		ERRORS['dupes'].append(t['code'])
+		print 'DUPE SHOOT VERSIONS', shot['code'] # breakpoint
+		ERRORS['dupes'].append(shot['code'])
 
 	if len(denoised)>1:
 		# each take should have only one denoise version - dont know if this has ever happened, but we'll see
-		print 'DUPE DENOISE VERSIONS', t['code'] # breakpoint
-		ERRORS['dupes'].append(t['code'])
+		print 'DUPE DENOISE VERSIONS', shot['code'] # breakpoint
+		ERRORS['dupes'].append(shot['code'])
 
 	if shoot and denoised:
 		shoot, denoised = shoot[0], denoised[0]
@@ -61,7 +65,7 @@ def do_shotBANG(t):
 			# shoot and denoise should always be the same length
 			comment = (' (%s)' % shoot['comment'] if shoot['comment'] else '')
 			message = '%s - shoot/denoise: %s/%s%s' \
-			      % (t['code'].ljust(17), shoot['length'], denoised['length'], comment)
+			      % (shot['code'].ljust(17), shoot['length'], denoised['length'], comment)
 
 			if comment == ' (1 frame diff)':
 				ERRORS['denoise_ignore'].append(message)
@@ -70,22 +74,22 @@ def do_shotBANG(t):
 
 		elif shoot['source_in'] != denoised['source_in']:
 
-			print 'IN', t['code'], shoot['source_in'] != denoised['source_in']
+			print 'IN', shot['code'], shoot['source_in'] != denoised['source_in']
 		elif shoot['source_out'] != denoised['source_out']:
 
-			print 'OUT', t['code'], shoot['source_in'] != denoised['source_in']
+			print 'OUT', shot['code'], shoot['source_in'] != denoised['source_in']
 
 	if anim and comped:
 		# this is kind'a clunbky, since we may be checking the wrong anima version,
 		# but deal with that on hakkebakke
-		if t.code in ('q002.0_s018.0_anim2_t1','q009.0_s005.0'):
+		if shot.code in ('q002.0_s018.0_anim2_t1','q009.0_s005.0'):
 			return
 		anim = anim[0]
 		comp = comped[-1]
 		if anim['length'] != comp['length']:
 
 			comment = (' (%s)' % comp['comment'] if comp['comment'] else '')
-			message = '%s - %s/%s%s' % (t['code'], anim['length'],
+			message = '%s - %s/%s%s' % (shot['code'], anim['length'],
 			                            comp['length'], comment)
 			if 'ignore' in comment:
 				# if errors have already been identified as not critical, you can write
@@ -98,37 +102,33 @@ def do_shotBANG(t):
 
 		elif anim['source_in'] != comp['source_in']:
 
-			print 'COMP IN   : %s - %s/%s' % (t['code'], anim['source_in'], comp['source_in'])
-			t
+			print 'COMP IN   : %s - %s/%s' % (shot['code'], anim['source_in'], comp['source_in'])
+			shot
 		elif anim['source_out'] != comp['source_out']:
 
-			print 'COMP OUT  : %s - %s/%s' % (t['code'], anim['source_out'], comp['source_out'])
-			t
+			print 'COMP OUT  : %s - %s/%s' % (shot['code'], anim['source_out'], comp['source_out'])
+			shot
 
-##			if 'anim' in t['layer']:
+##			if 'anim' in shot['layer']:
 ##				if shoot['length']-20 < shot_length:
-##					print 'TAKE TOO SHORT', t['code'], shot_length, shoot['length']
+##					print 'TAKE TOO SHORT', shot['code'], shot_length, shoot['length']
 ##				elif shoot['length'] < shot_length:
-##					print 'TAKE MUCH TOO SHORT', t['code'], shot_length, shoot['length']
+##					print 'TAKE MUCH TOO SHORT', shot['code'], shot_length, shoot['length']
 
 'status!=planned,project_id=409'
 def check_version_length():
 	# Fetch shots and versions, then run do_shotBANG() on each one
-	shots = api_find.find('Shot', projectname='knutsen')
-	assert isinstance(shots, entitylist.ShotList)
 
-	versions = shots.fetch_master_versions('comp')
-
-	for s in shots:
-		do_shotBANG(s)
-
-	for k in ('dupes', 'denoise', 'comp', 'denoise_ignore', 'comp_ignore'):
+	for step in ['date']:#('anim', 'render', 'comp'):
 		print '-'*80
-		print k+':'
-		if ERRORS[k]:
-			print '\t'+'\n\t'.join(ERRORS[k])
-		else:
-			print 'None'
+		print step.upper()
+		print
+		shots = api_find.find('Shot', projectname='knutsen')#, seqname='q002.0')
+		assert isinstance(shots, entitylist.ShotList)
+		versions = shots.fetch_master_versions(step)
+
+		for s in shots:
+			do_shotBANG(s)
 
 if __name__=='__main__':
 	check_version_length()
