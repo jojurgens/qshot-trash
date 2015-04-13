@@ -188,7 +188,9 @@ class ProjectMenuButton(QtGui.QPushButton):
 		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)
 
+
 if __name__=='__main__':
+	from qshot.gui.widgets.projectmenu import ProjectMenuButton
 	def callback(x):
 		print 'Selection changed:', x
 	app = QtGui.QApplication([])
