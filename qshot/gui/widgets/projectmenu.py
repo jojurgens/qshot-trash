@@ -20,7 +20,7 @@ class ProjectMenu(QtGui.QMenu):
 	    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
 	    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
-	def __init__(self, parent, button):
+	def __init__(self, parent=None, button=None):
 		super(ProjectMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
@@ -185,7 +185,7 @@ class ProjectMenuButton(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(dict)
 	def __init__(self, parent=None):
 		super(ProjectMenuButton, self).__init__(parent)
-		self.menu = ProjectMenu(self)
+		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)
 
 if __name__=='__main__':
