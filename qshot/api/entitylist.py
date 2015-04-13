@@ -846,7 +846,7 @@ class NoteList(EntityList):
 		return self
 
 ENTITY_TYPES = {
-    'Asset':   [Asset,       AssetList],
+    'Asset':   [AssetList,   AssetEntity],
     'Shot':    [ShotList,    ShotEntity],
     'Version': [VersionList, VersionEntity],
     'Note':    [NoteList,    None],
