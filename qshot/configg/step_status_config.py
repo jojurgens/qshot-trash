@@ -145,7 +145,7 @@ CONFIG = _(
                             'breakdown','xsheet','editorial','shoot', 'denoise',
                             # light/render/comp
                             'light','render', 'fx', CLEAN, VFX, 'slap','comp'),
-                Cut =      ('anim', 'light','render', CLEAN, 'comp'),
+                Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),
@@ -155,7 +155,7 @@ CONFIG = _(
             steps = _(
                 Asset    = ('design', 'model', 'shading', 'rig'),
                 Shot     = ('anim', 'light', 'render', 'comp'),
-                Cut      = ('light', 'render', 'comp', 'offline'),
+                Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),
 
@@ -179,7 +179,7 @@ CONFIG = _(
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor'),
-                Cut = ('light','render', CLEAN, 'comp', 'offline'),
+                #Cut = ('shoot', 'anim', 'light', 'render', CLEAN, 'comp', 'offline'),
                 ),
 
             status = _(

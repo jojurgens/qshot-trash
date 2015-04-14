@@ -78,7 +78,7 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 	if load_tasks:
 		tm = time.time()
 		tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
-			                              steps = ['light','render','comp', 'offline'],
+			                              steps = ['shoot','anim','light','render','comp', 'offline'],
 			                              columns = ('id, code, projectname, step, status, '
 			                                         'usernames, shot_id'))
 		print 'Task query:',round(time.time()-tm, 3)
