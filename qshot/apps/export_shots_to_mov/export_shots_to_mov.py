@@ -254,9 +254,9 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 	activity.add_to_session()
 
 if __name__=='__main__':
-	PROJECT = 'solan2'
-	STEP = ['comp'] # single step, or ['layout','anim','block','render']
-	#api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
+	PROJECT = 'knutsen'
+	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
+	api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
 ##	if PROJECT=='solan2':
 ##		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
 
