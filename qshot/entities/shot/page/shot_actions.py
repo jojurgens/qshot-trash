@@ -177,7 +177,7 @@ def solan_search_for_comp_versions(menu):
 	                qicons2.actions.search)
 	qth.makeAction(menu, 'Submit Pushin/Crop Jobs',
 	                lambda *x: submit_pushcrop(menu),
-	                qicons2.apps.nuke)# 2.37 pushCrop
+	                qicons2.actions.crop_darkbg)# 2.37 pushCrop
 
 
 ##def approve__shoot(menu):
