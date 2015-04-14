@@ -73,6 +73,7 @@ class ReelCombo(QtGui.QComboBox):
 			self.addItem(name)
 		self.restoreSettings()
 		self.currentIndexChanged.connect(self._onReelChanged)
+		self.setFocusPolicy(Qt.NoFocus)
 
 	def _onReelChanged(self, index):
 		if index == 0:
@@ -162,6 +163,7 @@ class FilterWidget(QtGui.QWidget):
 		return {
 		    'projectname':projectname,
 		    'edl':     edl,
+			'all':     self.cb_all.isChecked(),
 			'ok':      self.cb_ok.isChecked(),
 			'errors':  self.cb_errors.isChecked(),
 			'not_fin': self.cb_not_fin.isChecked(),

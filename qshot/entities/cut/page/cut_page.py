@@ -134,7 +134,7 @@ class Page(shot_page.Page):
 
 import fnmatch
 from qshot.api.scratch import expand_shotname
-def filterData(page, ok=True, errors=False, not_fin=False, text=''):
+def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
@@ -165,8 +165,15 @@ def filterData(page, ok=True, errors=False, not_fin=False, text=''):
 		filtered2 = []
 		for d in data:
 			comp_task = [t for t in d['tasks'] if t['step']=='comp']
+			offline_task = [t for t in d['tasks'] if t['step']=='offline']
 			if not_fin:
-				if comp_task and comp_task[0]['status'] != 'fin':
+				if comp_task and comp_task[0]['status'] not in ('fin','apr','omt'):
+					filtered2.append(d)
+			elif ok:
+				if comp_task and comp_task[0]['status'] in ('fin','apr','omt'):
+					filtered2.append(d)
+			elif errors:
+				if offline_task and offline_task[0]['status'] == 'SOME KIND OF STATUS':
 					filtered2.append(d)
 			else:
 				filtered2.append(d)
