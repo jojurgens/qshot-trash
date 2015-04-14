@@ -234,7 +234,6 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def build(self):
 		ARGS = {
-			#'project': qshot.gui.main._DEFAULT_PROJECTS['knutsen'],
 			'app_id': qshot.__id__,
 			'config_global': self.config_global}
 
@@ -244,10 +243,7 @@ class CutListWindow(QtGui.QMainWindow):
 				         **ARGS)
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
-		#page.widget.show()
 		self.setCentralWidget(self.page.widget)
-		#self.show()
-		#self.page.load()
 
 	def show(self):
 		try:

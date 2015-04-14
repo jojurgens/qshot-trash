@@ -24,12 +24,13 @@ class CutInfo(QtWebKit.QWebView):
 		self.webView = self
 
 	def load(self, entity, resize_only=False):
-		if not entity:
-			self.setHtml('')
-			return
-		html = getHtml(entity, detailed=True)
-		self.setHtml(html)
-		self.show()
+		if self.parent().isVisible():
+			if not entity:
+				self.setHtml('')
+				return
+			html = getHtml(entity, detailed=True)
+			self.setHtml(html)
+			#self.show()
 
 def getHtml(entity, detailed=True):
 	def tr(label, value):
