@@ -65,7 +65,9 @@ def main(no_chrome=True, dark=True):
 if __name__=='__main__':
 	if gethostname().lower() in ('stasjon70','knut'):
 		try:
+			sys.stdout = SwallowStdOut()
 			qshot.gui.main._run_with_rollbar()
-		except:
+		except Exception as err:
+			print err
 			main()
 	main()
