@@ -1,4 +1,7 @@
 from qshot.entities.shot.page.shot_toolbar import *
+import qshot.entities.cut.page as cut_page
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
+#import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 _LOGNAME = get_logname(__file__)
 
@@ -16,32 +19,6 @@ class ToolBar(ToolBar):
 		self.__debug('')
 		layout = self.mainLayout#self.layout()
 		layout.setContentsMargins(0,0,0,0)
-##		layout.addWidget(QtGui.QLabel('Select Reel: '))
-##		self.reel_combo = QtGui.QComboBox()
-##		edls = EDLFILES[:]
-##		edls.insert(5, 'ALL')
-##		for f in edls:
-##			if f=='ALL':
-##				self.reel_combo.addItem(f)
-##			else:
-##				self.reel_combo.addItem(f.name)
-##		layout.addWidget(self.reel_combo)
-
-		#self.add_spacer(10,1,False)
-
-##		self.info = QtGui.QLabel()
-##		layout.addWidget(self.info)
-##
-##		self.add_spacer(20,1,False)
-
-##		self.group_by_seq_button = QtGui.QPushButton('Group by Seq')
-##		layout.addWidget(self.group_by_seq_button)
-##		self.group_by_seq_button.clicked.connect(lambda x: self.group_by_seq.emit())
-##
-##
-##		icondir = Path(__file__).parent.parent / 'treeview/ui/icons/view_settings/'
-##		self.group_by_seq_button.setIcon(
-##		    qicons.Icon(icondir+'grouping-darkbg.png').getQIcon())
 
 
 		self.add_spacer(20,1,False)
@@ -50,30 +27,15 @@ class ToolBar(ToolBar):
 		layout.addWidget(self.play_button)
 		self.play_button.clicked.connect(lambda x: self.play.emit())
 
-		self.add_spacer(20,1,False)
-		self.hiero_button = QtGui.QPushButton('Build Reel')
-		self.hiero_button.setIcon(qicons.logos.hiero.getQIcon())
-		layout.addWidget(self.hiero_button)
-		self.hiero_button.clicked.connect(
-		    lambda *x: self.signal_command.emit('hiero:build_reel', {}))
-
-##		self.add_spacer(20,1,False)
-##		layout.addWidget(QtGui.QLabel('Show:  '))
-##
-##		self.cb_all       = QtGui.QCheckBox('Ok ')
-##		self.cb_errors    = QtGui.QCheckBox('Errors ')
-##		self.cb_not_fin   = QtGui.QCheckBox('Not Final ')
-##		self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
-##
-##		for cb in (self.cb_all, self.cb_errors, self.cb_not_fin, self.cb_head_tail):
-##			layout.addWidget(cb)
-##			cb.setChecked(True)
-##			cb.clicked.connect(lambda *x: self.filters_changed.emit())
-##
-##		self.add_spacer(1,1,True)
-##		helpbutt = QtGui.QPushButton('Help')
-##		layout.addWidget(helpbutt)
-##		helpbutt.clicked.connect(self.showHelp)
+		if qshot.EXECUTABLE == 'hiero':
+			self.add_spacer(20,1,False)
+			self.hiero_button = QtGui.QPushButton('Build Reel')
+			self.hiero_button.setIcon(qicons.logos.hiero.getQIcon())
+			layout.addWidget(self.hiero_button)
+			self.hiero_button.clicked.connect(
+				lambda *x: self.signal_command.emit('hiero:build_reel', {}))
+		else:
+			self.add_spacer(1,1,True)
 
 
 	def showHelp(self, *x):
@@ -90,3 +52,97 @@ class ToolBar(ToolBar):
 				self.layout.addWidget(label)
 				self.show()
 		Dialog(self)
+
+
+
+class ReelCombo(QtGui.QComboBox):
+	signal_reelChanged = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(ReelCombo, self).__init__(parent)
+		self.addItem('')
+		for project, name, edl in cut_page.EDLS:
+			self.addItem(name)
+		self.currentIndexChanged.connect(self._onReelChanged)
+
+	def _onReelChanged(self, index):
+		if index == 0:
+			self.signal_reelChanged.emit('')
+		else:
+			self.signal_reelChanged.emit('fiskefjert')
+
+	def currentEdl(self):
+		index = self.currentIndex()
+		if index == 0:
+			return ''
+		else:
+			return [cut_page.EDLS[index-1][0], cut_page.EDLS[index-1][2]]
+
+
+class FilterWidget(QtGui.QWidget):
+	filters_changed = QtCore.Signal(dict)
+	#signal_reelChanged = QtCore.Signal(dict)
+
+	def __init__(self, parent):
+		super(FilterWidget, self).__init__(parent)
+		self.setContentsMargins(0,0,0,0)
+		lay = QtGui.QHBoxLayout()
+		lay.setContentsMargins(0,0,0,0)
+		self.setLayout(lay)
+		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
+
+		lay.addWidget(QtGui.QLabel('Select Reel: '))
+		self.reel_combo = ReelCombo(self)
+		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
+		lay.addWidget(self.reel_combo)
+
+		self.searchLine = ClearableLineEdit()
+		self.searchLine.setDelay(0.1)
+		self.searchLine.setPlaceholderText('Search...')
+		self.searchLine.setMaximumWidth(180)
+		def addadadad(text):
+			if text not in ('q0','q00','s0','s00'):
+				self.emitChanged()
+		self.searchLine.textEditedDelayed.connect(self.emitChanged)
+		lay.addWidget(self.searchLine)
+
+		self.cb_all       = QtGui.QRadioButton('All ')
+		self.cb_ok        = QtGui.QRadioButton('Ok ')
+		self.cb_errors    = QtGui.QRadioButton('Errors ')
+		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
+		self.cb_all.setChecked(True)
+		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
+
+		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
+			lay.addWidget(cb)
+			#cb.setChecked(True)
+			cb.setFocusPolicy(Qt.NoFocus)
+			cb.clicked.connect(self.emitChanged)
+		qth.createSpacer(lay, 1, 1, True)
+##		lay.addWidget(QtGui.QLabel('Filter This'))
+##		lay.addWidget(QtGui.QComboBox())
+##		lay.addWidget(QtGui.QLabel('Filter That'))
+##		lay.addWidget(QtGui.QComboBox())
+##		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
+##		lay.addWidget(QtGui.QComboBox())
+
+	def emitChanged(self, *x):
+		projectname, edl = self.reel_combo.currentEdl()
+		filters = {
+		    'projectname':projectname,
+		    'edl':     edl,
+			'ok':      self.cb_ok.isChecked(),
+			'errors':  self.cb_errors.isChecked(),
+			'not_fin': self.cb_not_fin.isChecked(),
+			'text':     self.searchLine.text()
+		}
+		self.filters_changed.emit(filters)
+
+##	def _emitReelChanged(self, reel):
+##		filters = {
+##		    'reel':    reel,
+##			'ok':      self.cb_ok.isChecked(),
+##			'errors':  self.cb_errors.isChecked(),
+##			'not_fin': self.cb_not_fin.isChecked(),
+##			'text':     self.searchLine.text()
+##		}
+##		self.signal_reelChanged.emit(filters)

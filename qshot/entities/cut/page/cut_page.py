@@ -28,10 +28,10 @@ import qshot.qt.darkscheme as scheme
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.cut.page.cut_menu as cut_menu
+import qshot.entities.cut.page.cut_toolbar as cut_toolbar
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.separator as sep
 import qshot.apps.conform.load_edl as load_edl
-from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
@@ -67,6 +67,8 @@ class Page(shot_page.Page):
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	def __init__(self, *args, **kwargs):
 		self._orig_data = None
+		self.currentEdl = ''
+		self.projectname = ''
 		super(Page, self).__init__(	*args, **kwargs)
 
 	def set_step(self, x):
@@ -75,14 +77,32 @@ class Page(shot_page.Page):
 	def filterData(self, filters):
 		import qshot.entities.cut.page.cut_page as kuk
 		reload(kuk)
-		filtered = kuk.filterData(self, **filters)
-		if filtered is not False:
-			self.GRID._on_data_loaded(filtered,
-						              caller='filterData',
-						              emit_selection_changed=False)
+		edl = filters.pop('edl')
+		projectname = filters.pop('projectname')
+		if edl != self.currentEdl:
+			self.currentEdl = edl
+			self.projectname = projectname
+			if not edl:
+				self.clear()
+			else:
+				reload(load_edl)
+				data = load_edl.load(projectname, edl, load_tasks=True)
+				self.GRID._on_data_loaded(data,
+								          caller='CutPage.filterData',
+								          emit_selection_changed=False)
+		if any([x for x in filters.values()]):
+			filtered = kuk.filterData(self, **filters)
+			if filtered is not False:
+				self.GRID._on_data_loaded(filtered,
+								          caller='filterData',
+								          emit_selection_changed=False)
 
 	def load(self, filters=None, _caller=''):
-		data = load_edl.load('x', None, load_tasks=True)
+		if not self.currentEdl:
+			self.clear()
+			return
+		reload(load_edl)
+		data = load_edl.load(self.projectname, self.currentEdl, load_tasks=True)
 		self.GRID._on_data_loaded(data,
 				                  caller='CutPage.load',
 				                  emit_selection_changed=False)
@@ -97,7 +117,7 @@ class Page(shot_page.Page):
 		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
 		injectWidget_notePanel(self, tagWidget)
 
-		self.filterBar = FilterWidget(self.widget)
+		self.filterBar = cut_toolbar.FilterWidget(self.widget)
 		self.filterBar.filters_changed.connect(self.filterData)
 
 		layout = self.page_layout.grid_mainLayout
@@ -109,7 +129,7 @@ class Page(shot_page.Page):
 
 import fnmatch
 from qshot.api.scratch import expand_shotname
-def filterData(page, ok, errors, not_fin, text):
+def filterData(page, edl, ok, errors, not_fin, text):
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
@@ -147,63 +167,6 @@ def filterData(page, ok, errors, not_fin, text):
 				filtered2.append(d)
 		return filtered2
 	return filtered1
-
-
-
-
-class FilterWidget(QtGui.QWidget):
-	filters_changed = QtCore.Signal(dict)
-	def __init__(self, parent):
-		super(FilterWidget, self).__init__(parent)
-		self.setContentsMargins(0,0,0,0)
-		lay = QtGui.QHBoxLayout()
-		lay.setContentsMargins(0,0,0,0)
-		self.setLayout(lay)
-		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
-
-		lay.addWidget(QtGui.QLabel('Select Reel: '))
-		self.reel_combo = QtGui.QComboBox()
-		lay.addWidget(self.reel_combo)
-
-		self.searchLine = ClearableLineEdit()
-		self.searchLine.setDelay(0.1)
-		self.searchLine.setPlaceholderText('Search...')
-		self.searchLine.setMaximumWidth(180)
-		def addadadad(text):
-			if text not in ('q0','q00','s0','s00'):
-				self.emitChanged()
-		self.searchLine.textEditedDelayed.connect(self.emitChanged)
-		lay.addWidget(self.searchLine)
-
-		self.cb_all       = QtGui.QRadioButton('All ')
-		self.cb_ok        = QtGui.QRadioButton('Ok ')
-		self.cb_errors    = QtGui.QRadioButton('Errors ')
-		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
-		self.cb_all.setChecked(True)
-		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
-
-		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
-			lay.addWidget(cb)
-			#cb.setChecked(True)
-			cb.setFocusPolicy(Qt.NoFocus)
-			cb.clicked.connect(self.emitChanged)
-
-		lay.addWidget(QtGui.QLabel('Filter This'))
-		lay.addWidget(QtGui.QComboBox())
-		lay.addWidget(QtGui.QLabel('Filter That'))
-		lay.addWidget(QtGui.QComboBox())
-		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
-		lay.addWidget(QtGui.QComboBox())
-
-	def emitChanged(self, *x):
-		filters = {
-			'ok':      self.cb_ok.isChecked(),
-			'errors':  self.cb_errors.isChecked(),
-			'not_fin': self.cb_not_fin.isChecked(),
-			'text':     self.searchLine.text()
-		}
-		self.filters_changed.emit(filters)
-
 
 
 class TagEditPanel(QtGui.QWidget):
@@ -257,8 +220,8 @@ class CutListWindow(QtGui.QMainWindow):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.config_global = main_config.Config(self,
-		                                        standalone=True,
-		                                        app_id=('qshot', 'CutListWindow'))
+				                                standalone=True,
+				                                app_id=('qshot', 'CutListWindow'))
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
@@ -272,8 +235,8 @@ class CutListWindow(QtGui.QMainWindow):
 
 		tm = TM = time.time()
 		self.page = Page(None, projectname='knutsen',
-		                 project=main_config._DEFAULT_PROJECTS['knutsen'],
-		                 **ARGS)
+				         project=main_config._DEFAULT_PROJECTS['knutsen'],
+				         **ARGS)
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
 		#page.widget.show()

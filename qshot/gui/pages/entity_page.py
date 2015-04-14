@@ -486,19 +486,22 @@ class EntityPage(object):
 			self._solan_shot_sidebar_hack()
 
 		if self.page_type == 'Cut':
-			# HIERO HACK 2015-04-12
-			mainWindow = self.config_global.mainwindow_instance
-			if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
-				layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
-				layout.addWidget(self.note_widget)
-				#self.note_widget.build()
-				self.note_widget.setVisible(True)
+			try:
+				# HIERO HACK 2015-04-12
+				mainWindow = self.config_global.mainwindow_instance
+				if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
+					layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
+					layout.addWidget(self.note_widget)
+					#self.note_widget.build()
+					self.note_widget.setVisible(True)
 
-				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
-				layout.addWidget(self.cutInfoPanel)
-				#self.cutInfoPanel.build()
+					layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
+					layout.addWidget(self.cutInfoPanel)
+					#self.cutInfoPanel.build()
 
-				pg._widget_right.hide()
+					pg._widget_right.hide()
+			except:
+				pass
 
 	def allThemPanels(self):
 		panels = {}

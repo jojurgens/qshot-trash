@@ -30,10 +30,10 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-def load(projectname, filters=None, load_versions=True, load_tasks=False, fallback=None):
+def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=False, fallback=None):
 	tm = time.time()
 	fallback = fallback or ['render','anim','block','layout']
-	cutlist = edl.EditList(r"N:\knutsen\promotion_presentation\trailer\editorial\publish\KL_Trailer_NORGE_footage_v01.edl")
+	cutlist = edl.EditList(edlpath)
 	#cutlist = cutlist[:20]
 	data = []
 
@@ -49,20 +49,21 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False, fallba
 
 	shotnames_str = "'" + "', '".join(shotnames) + "'"
 	tm = time.time()
-	shots = execute("SELECT id,code,title,cut_in,cut_out,cut_duration FROM Shot WHERE code in (%s) and projectname='knutsen'" % shotnames_str)
+	shots = execute(("SELECT id,code,title,cut_in,cut_out,cut_duration "
+	                 "FROM Shot WHERE code in (%s) and projectname='%s'") % (shotnames_str,projectname))
 	print 'Shot query:',round(time.time()-tm, 3)
 
 	#shot_ids = [x['id'] for x in shot_ids]
 	for s in shots:
-		s['projectname'] = 'knutsen2'
-		s['project_id'] = _DEFAULT_PROJECTS['knutsen']['id']
-		s['project'] = _DEFAULT_PROJECTS['knutsen']
+		s['projectname'] = projectname
+		s['project_id'] = _DEFAULT_PROJECTS[projectname]['id']
+		s['project'] = _DEFAULT_PROJECTS[projectname]
 
 	import qshot.reader2 as read2
 	import qshot.reader_new as read3
 
 	tm = time.time()
-	versions = read3.add_master_version_to_shot(shots, 'comp', inject=True,
+	versions = read3.add_master_version_to_shot(shots, 'date', inject=True,
 	                                            inject_thumbnail=False)
 	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
 
@@ -107,8 +108,8 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False, fallba
 
 			'seqname': cut.SEQNAME,
 			'shotname': cut.SHOTNAME,
-		    'project': _DEFAULT_PROJECTS['knutsen'],
-		    'projectname': 'knutsen',
+		    'project': _DEFAULT_PROJECTS[projectname],
+		    'projectname': projectname,
 			'layer': 'None',
 		    'tasks': [],
 		    'shot': shot,
@@ -147,7 +148,10 @@ def load(projectname, filters=None, load_versions=True, load_tasks=False, fallba
 
 
 		if version:
-			version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
+			if version['step'] == 'animatic':
+				version['path_proxy'] = version['path_base']
+			else:
+				version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
 			entry.update({
 			    'footage': version['path_proxy'],
 			    'movie': version['movie_path'],
