@@ -327,9 +327,11 @@ def CODE_setDATA(self):
 		text = text.replace(step, '<font color=#3c6>%s</font>'%step)
 	else:
 		for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
-			text = text.replace(k, '<font color=#3c6>%s</font>'%k)
+			if k in text.replace('lightblue','xxx'):
+				text = text.replace(k, '<font color=#3c6>%s</font>'%k)
 	for k in ('test','Test','TEST'):
-		text = text.replace(k, '<font color=red>%s</font>'%k)
+		if k in text:
+			text = text.replace(k, '<font color=red>%s</font>'%k)
 	if CUT:
 		text = text.replace('.mov', '<font color=grey>.mov</font>')
 
