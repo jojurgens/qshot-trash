@@ -117,7 +117,7 @@ class Page(shot_page.Page):
 		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
 		injectWidget_notePanel(self, tagWidget)
 
-		self.filterBar = cut_toolbar.FilterWidget(self.widget)
+		self.filterBar = cut_toolbar.FilterWidget(self.widget, self._app_id)
 		self.filterBar.filters_changed.connect(self.filterData)
 
 		layout = self.page_layout.grid_mainLayout
@@ -125,6 +125,9 @@ class Page(shot_page.Page):
 		layout.insertWidget(0, self.filterBar)
 		layout.setMargin(0)
 		layout.setSpacing(5)
+
+		filters = self.filterBar.getFilters()
+		self.filterData(filters)
 
 
 import fnmatch
@@ -219,9 +222,11 @@ class CutListWindow(QtGui.QMainWindow):
 	def __init__(self):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
+		self.DICT = self.__dict__
+		self._app_id = ('qshot', 'CutListWindow')
 		self.config_global = main_config.Config(self,
 				                                standalone=True,
-				                                app_id=('qshot', 'CutListWindow'))
+				                                app_id=self._app_id)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
@@ -250,20 +255,50 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
-		self.page.sidebar_right_tabwidget.parent().setMaximumWidth(300)
+		tabWidget = self.page.note_widget.parent().parent()
+		widget    = self.page.note_widget.parent().parent().parent().parent()
+		splitter  = self.page.note_widget.parent().parent().parent().parent().parent()
 		super(CutListWindow, self).show()
-		self.page.sidebar_right_tabwidget.parent().setMaximumWidth(2300)
-		#self.page.sidebar_right_tabwidget.setMaximumWidth(1300)
+		self.restoreSettings()
 
 	def closeEvent(self, event):
-		self.config_global.save()
+		qsettings = self.config_global.save()
+		self.page.filterBar.reel_combo.saveSettings()
+
+		tabWidget = self.page.note_widget.parent().parent()
+		splitter  = self.page.note_widget.parent().parent().parent().parent().parent()
+
+		qsettings.setValue('splitter_geo', splitter.saveGeometry())
+		qsettings.setValue('splitter_state', splitter.saveState())
+		qsettings.setValue('tabWidget_geo', tabWidget.saveGeometry())
+		#qsettings.setValue('tabWidget_state', tabWidget.saveState())
+		qsettings.setValue('window_geo', self.saveGeometry())
+		qsettings.setValue('window_state', self.saveState())
+		qsettings.setValue('splitterSizes', splitter.sizes())
 		#super(CutListWindow, self).closeEvent(event)
 		sys.exit(0)
 
-	def restoreDefaults(self):
-		self.config_global.restore()
+	#@qshot.catch_errors
+	def restoreSettings(self):
+		#self.config_global.restore()
+		splitter = self.page.note_widget.parent().parent().parent().parent().parent()
+		tabWidget = self.page.note_widget.parent().parent()
+		qsettings = QtCore.QSettings(*self._app_id)
+		if qsettings.value('window_geo'):
+			splitter.restoreGeometry(qsettings.value('splitter_geo'))
+			splitter.restoreState(qsettings.value('splitter_state'))
+			tabWidget.restoreGeometry(qsettings.value('tabWidget_geo'))
+			#tabWidget.restoreState(qsettings.value('tabWidget_state'))
+			self.restoreGeometry(qsettings.value('window_geo'))
+			self.restoreState(qsettings.value('window_state'), 1)
+			#splitter.setSizes(qsettings.value('splitterSizes'))
+			self.FUCKING_SPLITTER_SIZE = qsettings.value('splitterSizes')
 
-def standaloneCutlist():
+
+
+
+
+def standaloneCutlist(SPLASH):
 	tm_build = time.time()
 	#
 	tm_build = time.time()
@@ -288,5 +323,5 @@ if __name__=='__main__':
 	#app = QtGui.QApplication([])
 	#app.processEvents()
 
-	gui = standaloneCutlist()
+	gui = standaloneCutlist(SPLASH)
 	sys.exit(APP.exec_())

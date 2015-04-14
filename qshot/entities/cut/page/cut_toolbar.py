@@ -1,3 +1,4 @@
+import qshot
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.entities.cut.page as cut_page
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -57,11 +58,13 @@ class ToolBar(ToolBar):
 
 class ReelCombo(QtGui.QComboBox):
 	signal_reelChanged = QtCore.Signal(str)
-	def __init__(self, parent):
+	def __init__(self, parent, app_id=None):
 		super(ReelCombo, self).__init__(parent)
+		self._app_id = app_id
 		self.addItem('')
 		for project, name, edl in cut_page.EDLS:
 			self.addItem(name)
+		self.restoreSettings()
 		self.currentIndexChanged.connect(self._onReelChanged)
 
 	def _onReelChanged(self, index):
@@ -77,12 +80,29 @@ class ReelCombo(QtGui.QComboBox):
 		else:
 			return [cut_page.EDLS[index-1][0], cut_page.EDLS[index-1][2]]
 
+	def saveSettings(self):
+		qsettings = QtCore.QSettings(*self._app_id)
+		qsettings.setValue('ReelComboIndex', self.currentIndex())
+
+	def restoreSettings(self):
+		qsettings = QtCore.QSettings(*self._app_id)
+		selectedReel = qsettings.value('ReelComboIndex', None)
+		if selectedReel is None:
+			import socket
+			# grini hack
+			hostname = socket.gethostname()
+			if socket.gethostbyname(hostname).split('.')[1] == '2':
+				selectedReel = 1
+			else:
+				selectedReel = 2
+		self.setCurrentIndex(selectedReel)
+
 
 class FilterWidget(QtGui.QWidget):
 	filters_changed = QtCore.Signal(dict)
 	#signal_reelChanged = QtCore.Signal(dict)
 
-	def __init__(self, parent):
+	def __init__(self, parent, app_id):
 		super(FilterWidget, self).__init__(parent)
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QHBoxLayout()
@@ -91,7 +111,7 @@ class FilterWidget(QtGui.QWidget):
 		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
 
 		lay.addWidget(QtGui.QLabel('Select Reel: '))
-		self.reel_combo = ReelCombo(self)
+		self.reel_combo = ReelCombo(self, app_id)
 		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
 		lay.addWidget(self.reel_combo)
 
@@ -127,7 +147,12 @@ class FilterWidget(QtGui.QWidget):
 
 	def emitChanged(self, *x):
 		projectname, edl = self.reel_combo.currentEdl()
-		filters = {
+		filters = self.getFilters()
+		self.filters_changed.emit(filters)
+
+	def getFilters(self):
+		projectname, edl = self.reel_combo.currentEdl()
+		return {
 		    'projectname':projectname,
 		    'edl':     edl,
 			'ok':      self.cb_ok.isChecked(),
@@ -135,7 +160,6 @@ class FilterWidget(QtGui.QWidget):
 			'not_fin': self.cb_not_fin.isChecked(),
 			'text':     self.searchLine.text()
 		}
-		self.filters_changed.emit(filters)
 
 ##	def _emitReelChanged(self, reel):
 ##		filters = {
