@@ -5,7 +5,7 @@ import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = True

@@ -200,67 +200,71 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def _build_open_close_buttons(self):
-		self.__debug('')
-		widget = self.openClose_buttonsWidget = QtGui.QWidget(self)
-		widget.setFixedHeight(44)
-		title_layout = QtGui.QHBoxLayout(widget)
+		if 1:
+			if 1:
+				self.__debug('')
+				widget = self.openClose_buttonsWidget = QtGui.QWidget(self)
+				widget.setFixedHeight(44)
+				title_layout = QtGui.QHBoxLayout(widget)
 
-		spacer = QtGui.QSpacerItem(1, 1,
-				                   QtGui.QSizePolicy.Expanding,
-				                   QtGui.QSizePolicy.Fixed)
-		title_layout.addItem(spacer)
+				#widget.setContentsMargins(0,0,0,0)
+				#title_layout.setContentsMargins(0,0,0,0)
+				spacer = QtGui.QSpacerItem(1, 1,
+					                       QtGui.QSizePolicy.Expanding,
+					                       QtGui.QSizePolicy.Fixed)
+				title_layout.addItem(spacer)
 
-		placeHolderButton = QtGui.QPushButton('')
-		placeHolderButton.setFixedWidth(22)
-		placeHolderButton.setFixedHeight(26)
-		placeHolderButton.setFlat(True)
-		placeHolderButton.setFocusPolicy(Qt.NoFocus)
-		title_layout.addWidget(placeHolderButton)
-		placeHolderButton.setStyleSheet("""
-			QPushButton {
-			    border-radius: 6px;
-			}""")
+				placeHolderButton = QtGui.QPushButton('')
+				placeHolderButton.setFixedWidth(22)
+				placeHolderButton.setFixedHeight(26)
+				placeHolderButton.setFlat(True)
+				placeHolderButton.setFocusPolicy(Qt.NoFocus)
+				title_layout.addWidget(placeHolderButton)
+				placeHolderButton.setStyleSheet("""
+					QPushButton {
+					    border-radius: 6px;
+					}""")
 
-		for label, name, callback in [
-			('Reopen Note', 'reopen_note', self.open_note),
-			('Close Note', 'close_note', self.close_note),
-			('Add Note', 'add_note', self.add_note)]:
-			button = QtGui.QPushButton(label)
-			button.setFixedHeight(26)
-			button.setFocusPolicy(Qt.NoFocus)
-			button.setStyleSheet("""
-			QPushButton {
-			    border: 1px solid rgb(54,54,54);
-			    border-radius: 6px;
-			    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                                      stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
-			    min-width: 80px;
-			}
+				for label, name, callback in [
+					('Open Note', 'reopen_note', self.open_note),
+					('Close Note', 'close_note', self.close_note),
+					('Add Note', 'add_note', self.add_note)]:
+					button = QtGui.QPushButton(label)
+					button.setFixedHeight(26)
+					button.setFocusPolicy(Qt.NoFocus)
+					button.setStyleSheet("""
+					QPushButton {
+						border: 1px solid rgb(54,54,54);
+						border-radius: 6px;
+						background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+						                                  stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
+						min-width: 80px;
+					}
 
-			QPushButton:pressed {
-			    background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                                      stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
-			}
-			QPushButton:default {
-			    border-color: navy; /* make the default button prominent */
-			}""")
-			if callback:
-				button.clicked[bool].connect(callback)
-			button.hide()
-			title_layout.addWidget(button)
-			setattr(self, 'button_'+name, button)
-			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
+					QPushButton:pressed {
+						background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+						                                  stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
+					}
+					QPushButton:default {
+						border-color: navy; /* make the default button prominent */
+					}""")
+					if callback:
+						button.clicked[bool].connect(callback)
+					button.hide()
+					title_layout.addWidget(button)
+					setattr(self, 'button_'+name, button)
+					CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
-		title_layout.insertWidget(2, self.edit_area.gui.button_tools)
-		self.button_tools = self.edit_area.gui.button_tools
+				title_layout.insertWidget(2, self.edit_area.gui.button_tools)
+				self.button_tools = self.edit_area.gui.button_tools
 
-		if CONFIG.NOTE_HORIZONTAL:
-			self.edit_area.gui.mainWidget1.layout().addWidget(widget)
-		else:
-			self.editAreaLayout.addWidget(widget)
-		if CONFIG.COLOR_WIDGETS:
-			title_layout.insertWidget(0, QtGui.QLabel('title_layout'))
-			widget.setStyleSheet('background-color:green')
+				if CONFIG.NOTE_HORIZONTAL:
+					self.edit_area.gui.mainWidget1.layout().addWidget(widget)
+				else:
+					self.editAreaLayout.addWidget(widget)
+				if CONFIG.COLOR_WIDGETS:
+					title_layout.insertWidget(0, QtGui.QLabel('title_layout'))
+					widget.setStyleSheet('background-color:green')
 
 	def _build_editbox(self):
 		self.__debug('')
