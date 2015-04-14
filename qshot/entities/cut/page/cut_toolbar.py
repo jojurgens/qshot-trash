@@ -23,10 +23,17 @@ class ToolBar(ToolBar):
 
 
 		self.add_spacer(20,1,False)
-		self.play_button = QtGui.QPushButton('Play Selected')
-		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
-		layout.addWidget(self.play_button)
-		self.play_button.clicked.connect(lambda x: self.play.emit())
+		self.add_play_button(None, self.mainLayout, label='Play All')
+		self.add_play_selected_button(None, self.mainLayout, label='Play Selected')
+
+		if 'qshot-dev' in __file__:
+			import qshot.gui.misc as misc
+			reloadButtn = misc.setup_reload_button(__file__)
+			layout.addWidget(reloadButtn)
+##		self.play_button = QtGui.QPushButton('Play Selected')
+##		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
+##		layout.addWidget(self.play_button)
+##		self.play_button.clicked.connect(lambda x: self.play.emit())
 
 		if qshot.EXECUTABLE == 'hiero':
 			self.add_spacer(20,1,False)

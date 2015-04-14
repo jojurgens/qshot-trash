@@ -15,7 +15,7 @@ if __name__=='__main__':
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
-	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_conform.jpg")
+	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_conform.jpg")
 
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
@@ -90,6 +90,7 @@ class Page(shot_page.Page):
 				self.GRID._on_data_loaded(data,
 								          caller='CutPage.filterData',
 								          emit_selection_changed=False)
+				self._orig_data = self.ENTITY_LIST2
 		if any([x for x in filters.values()]):
 			filtered = kuk.filterData(self, **filters)
 			if filtered is not False:
@@ -116,6 +117,7 @@ class Page(shot_page.Page):
 
 		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
 		injectWidget_notePanel(self, tagWidget)
+		tagWidget.hide()
 
 		self.filterBar = cut_toolbar.FilterWidget(self.widget, self._app_id)
 		self.filterBar.filters_changed.connect(self.filterData)
@@ -132,7 +134,7 @@ class Page(shot_page.Page):
 
 import fnmatch
 from qshot.api.scratch import expand_shotname
-def filterData(page, edl, ok, errors, not_fin, text):
+def filterData(page, ok=True, errors=False, not_fin=False, text=''):
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
@@ -230,7 +232,7 @@ class CutListWindow(QtGui.QMainWindow):
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
-		self.setWindowIcon(qicons.qshot.cut.QIcon)
+		self.setWindowIcon(qicons.launcher.conform.QIcon)
 
 	def build(self):
 		ARGS = {
@@ -244,6 +246,7 @@ class CutListWindow(QtGui.QMainWindow):
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
 		self.setCentralWidget(self.page.widget)
+		self._setupHotkeys()
 
 	def show(self):
 		try:
@@ -289,6 +292,55 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(qsettings.value('window_state'), 1)
 			#splitter.setSizes(qsettings.value('splitterSizes'))
 			self.FUCKING_SPLITTER_SIZE = qsettings.value('splitterSizes')
+
+	def _setupHotkeys(self):
+		# we just use functions instead of lambdas a few places so we can set breakpoint
+		def seqPromp(*x):
+			page = self.current_page()
+			page.set_focus_searchfield()
+
+		def open_dir(*x):
+			page = self.current_page()
+			page.cmd_open_dir()
+
+		def hotkey_pressed(key):
+			# pass on to current page
+			if hasattr(self.current_page(), '_on_hotkey_pressed'):
+				self.current_page()._on_hotkey_pressed(key)
+
+		def clear_grid_selection():
+			self.current_page().GRID.CONTROLLER.clearSelection(True)
+
+
+		self._hotkeyActions = [
+		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
+		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
+		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+		    ('Ctrl+O',     open_dir, 'Open folder'),
+		    #('F5',         self.reload_page, 'Reload'),
+		    #('Ctrl-R',     self.reload_page, 'Reload'),
+		    ('Esc',        lambda: hotkey_pressed('esc'),    'Hide Qtray, disable custom filter or deselect all rows'),
+		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
+		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
+		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note')
+		]
+		for hotkey, callback, x in self._hotkeyActions:
+			if hotkey=='-' or callback is None:
+				continue
+			action = QtGui.QAction(self)
+			action.setShortcut(hotkey)
+			action.triggered.connect(callback)
+			self.addAction(action)
+
+		def set_thumbnail_size(sz):
+			self.__debug('set_thumbnail_size %i'%sz)
+			self.current_page()._set_thumbnail_size(sz)
+
+	def cmd_play(self, slectedOnly):
+		self.page.cmd_play(slectedOnly)
+
+	def current_page(self):
+		return self.page
 
 
 
