@@ -580,6 +580,28 @@ class _TaskMixin(object):
 		print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 		return all_tasks
 
+class ProjectEntity(Entity):
+	_schema = m.Project.get_column_info()
+	_table = m.Project
+class ProjectList(EntityList):
+	__entity_class__ = ProjectEntity
+class UserEntity(Entity):
+	_schema = m.User.get_column_info()
+	_table = m.User
+class UserList(EntityList):
+	__entity_class__ = UserEntity
+class GalleryEntity(Entity):
+	_schema = m.Assetfile.get_column_info()
+	_table = m.Assetfile
+class GalleryList(EntityList):
+	__entity_class__ = GalleryEntity
+class SequenceEntity(Entity):
+	_schema = m.Sequence.get_column_info()
+	_table = m.Sequence
+class SequenceList(EntityList):
+	__entity_class__ = SequenceEntity
+
+
 class AssetEntity(Entity, _TaskMixin):
 	_schema = m.Asset.get_column_info()
 	_table = m.Asset
@@ -845,12 +867,16 @@ class NoteList(EntityList):
 		return self
 
 ENTITY_TYPES = {
-    'Asset':   [AssetList,   AssetEntity],
-    'Shot':    [ShotList,    ShotEntity],
-    'Version': [VersionList, VersionEntity],
-    'Note':    [NoteList,    None],
-    'Movie':   [MovieList,   MovieEntity],
-    'Task':    [TaskList,    TaskEntity]
+    'Project':  [ProjectList,  ProjectEntity],
+    'User':     [UserList,     UserEntity],
+    'Asset':    [AssetList,    AssetEntity],
+    'Sequence': [SequenceList, SequenceEntity],
+    'Shot':     [ShotList,     ShotEntity],
+    'Assetfile':[GalleryList,  GalleryEntity],
+    'Version':  [VersionList,  VersionEntity],
+    'Note':     [NoteList,     None],
+    'Movie':    [MovieList,    MovieEntity],
+    'Task':     [TaskList,     TaskEntity]
 }
 
 def _get_class(entity_type, entitylist=True):
