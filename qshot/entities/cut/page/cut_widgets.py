@@ -35,7 +35,7 @@ class CutInfo(QtWebKit.QWebView):
 def getHtml(entity, detailed=True):
 	def tr(label, value):
 		colon = ['',':'][label!='']
-		return ('<tr><td align=right><b>{label}{colon}</b></td>'
+		return ('<tr><td align=right valign=top><b>{label}{colon}</b></td>'
 	            '<td> </td><td>{value}</td></tr>').format(**locals())
 
 	try:
@@ -44,14 +44,13 @@ def getHtml(entity, detailed=True):
 		filmstrip_path = thumbnail['filmstrip_path'] % 320
 	except:
 		thumbnail = thumbnail_path = filmstrip_path = ''
-	clipname = entity['code'][7:]
 
-	try:
-		light_task  = [x for x in entity['tasks'] if x['step'] == 'light'][0]
-		render_task = [x for x in entity['tasks'] if x['step'] == 'render'][0]
-		comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
-	except:
-		light_task = render_task = comp_task = {}
+	clipname = entity['code'][7:]
+	if entity['errors']:
+		errors = [x for x in ['errors'].split('#') if x]
+		errors = '<br>'.join(errors)
+	else:
+		errors = ''
 
 	if detailed:
 		fafa = [
@@ -65,12 +64,34 @@ def getHtml(entity, detailed=True):
 		    tr('Qshot In - Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
 		    tr('',''),
 		    tr('Rendered',  entity['rendered']),
-		    tr('Errors',  entity['errors']),
-		    tr('',''),
-		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
-		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
-		    tr('Light Task',  '%s - %s' % (comp_task.get('usernames'),comp_task.get('status'))),
+		    #tr('Errors',  errors+'@@@'+entity['errors']),
+		    tr('','')
 		]
+		if entity['projectname'] == 'solan2':
+			shoot_task = cleanup_task = comp_task = {}
+			try:
+				shoot_task  = [x for x in entity['tasks'] if x['step'] == 'shoot'][0]
+				comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
+				cleanup_task= [x for x in entity['tasks'] if x['step'] == 'cleanup'][0]
+			except:
+				pass
+			fafa.extend([
+			    tr('Shoot Task',  '%s - %s'  % (shoot_task.get('usernames'  ),shoot_task.get('status'))),
+			    tr('Cleanup Task', '%s - %s' % (cleanup_task.get('usernames'),cleanup_task.get('status'))),
+			    tr('Comp Task',  '%s - %s'   % (comp_task.get('usernames'   ),comp_task.get('status')))])
+		else:
+			light_task = render_task = comp_task = {}
+			try:
+				light_task  = [x for x in entity['tasks'] if x['step'] == 'light'][0]
+				render_task = [x for x in entity['tasks'] if x['step'] == 'render'][0]
+				comp_task   = [x for x in entity['tasks'] if x['step'] == 'comp'][0]
+			except:
+				pass
+			fafa.extend([
+			    tr('Light Task',  '%s - %s' % (light_task.get('usernames' ),light_task.get('status'))),
+			    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
+			    tr('Comp Task',   '%s - %s' % (comp_task.get('usernames'  ),comp_task.get('status')))])
+
 	else:
 		fafa = [
 		    tr('Reel in', '%s - %s'       % (entity['edit_in_tc'],        entity['edit_in'])),
@@ -81,7 +102,7 @@ def getHtml(entity, detailed=True):
 		    tr('Qshot In/Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
 		    #tr('',''),
 		    tr('Rendered',  entity['rendered']),
-		    tr('Errors',  entity['errors']),
+		    tr('Errors',  errors),
 		    #tr('',''),
 		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
 		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),
@@ -102,9 +123,11 @@ def getHtml(entity, detailed=True):
 		<br>
 		<b style="font-size:normal; color:white">{clipname}</b>
 		<br>
-		<table style="font-size:11px; color:rgb(200,200,200)">
+		<table style="font-size:11px; color:rgb(200,200,200)" width=200px>
+		<tr> <td><img src="file:///C:/qvisten_pipeline/qshot/icons/gui/transparent.png"  width=96 height=1></td>
+		      <td></td><td><img src="file:///C:/qvisten_pipeline/qshot/icons/gui/transparent.png"  width=150 height=1></td></tr>
 		{info}
-		</table width=999px>
+		</table>
 		<!--<img src="file:///{filmstrip_path}">-->
 		{thumbnail_bottom}
 		</body></html>""".format(**locals())
