@@ -119,13 +119,13 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 		    'snip_tail': '',
 
 			'edit_in':  int(cut.edit_in),
-			'edit_out': int(cut.edit_out),
+			'edit_out': int(cut.edit_out)-1,
 			'edit_in_tc':  str(cut.edit_in),
-			'edit_out_tc': str(cut.edit_out),
+			'edit_out_tc': str(cut.edit_out-1),
 			'edit_source_in':  int(cut.source_in),
-			'edit_source_out': int(cut.source_out),
+			'edit_source_out': int(cut.source_out)-1,
 			'edit_source_in_tc':  str(cut.source_in),
-			'edit_source_out_tc': str(cut.source_out),
+			'edit_source_out_tc': str(cut.source_out-1),
 			'length_edit': cut.edit_length,
 
 		    'version_latest': {},
@@ -148,22 +148,35 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 
 
 		if version:
+			# HAKKEBAKKE: Consolidate filetypes, padding, head tail and just redo all of this
 			if version['step'] == 'animatic':
-				version['path_proxy'] = version['path_base']
+				filetype = version['_filetypes']
+				if 'q097.7_s001.0' in version['path_base']\
+			       or 'q097.7_s002.0' in version['path_base']:
+					filetype = 'jpg'
+				if ':' not in version['path_base']:
+					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.'+filetype)
+				else:
+					version['path_proxy'] = version['path_base'].replace('.%s','.'+filetype)
 			else:
-				version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
+				if version['step'] in ('cleanup','denoise'):
+					version['path_proxy'] = version['path_base'].replace('.%s','.jpeg')
+				else:
+					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
+			version['path_proxy'] = version['path_proxy'].replace('//','/')
 			entry.update({
-			    'footage': version['path_proxy'],
-			    'movie': version['movie_path'],
-			    'version_in': version['source_in'],
+			    'footage':     version['path_proxy'],
+			    'movie':       version['movie_path'],
+			    'version_in':  version['source_in'],
 			    'version_out': version['source_out'],
 			    'length_version': version['length'],
-			    'errors': version['_errors'],
-			    'rendered': version['newest'],
+			    'errors':      version['_errors'],
+			    'rendered':    version['newest'],
 			    'version_age': version['age'],
 			    'version_latest': version,
-			    'step': version['step'],
+			    'step':        version['step'],
 			})
+
 
 		for k in ('step version '
 		          'qshot_in qshot_out qshot_out qshot_length shot_title'
@@ -172,6 +185,21 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 				entry[k] = None
 
 		doShitAndShat(entry)
+
+		if version['projectname'] == 'knutsen':
+			entry['conform_in']  = shot['cut_in'] # q002!
+			entry['conform_out'] = shot['cut_out'] # q002!
+		else:
+			if entry['step'] == 'animatic':
+				head  = int(entry['snip_head']) if entry['snip_head'] else 0
+				tail  = int(entry['snip_tail']) if entry['snip_tail'] else 0
+				entry['conform_in']  = entry['qshot_in']  + head
+				entry['conform_out'] = entry['qshot_out'] - tail
+			else:
+				# dont forget to add 1 - dragon takes start on 1
+				entry['conform_in']  = 1 + int(cut.source_in) # edit_source_in
+				entry['conform_out'] = 1 + int(cut.source_out)-1 # edit_source_out
+
 		data.append(entry)
 
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
@@ -190,3 +218,10 @@ if __name__=='__main__':
 	cuts = load('x')
 	print round(time.time()-tm, 3)
 	cuts
+
+
+"""
+ERROR: media not loaded: N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s001.0/q097.7_s001.0.%05d.jpeg (No files matched N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s001.0/q097.7_s001.0.%05d.jpeg)
+INFO: loading N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s002.0/q097.7_s002.0.%05d.jpeg
+ERROR: media not loaded: N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s002.0/q097.7_s002.0.%05d.jpeg (No files matched N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s002.0/q097.7_s002.0.%05d.jpeg)
+"""

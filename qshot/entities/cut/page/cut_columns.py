@@ -115,6 +115,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('length_edit',     'Reel\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
 		            ('edit_source_in',  'Cut\nIn',            'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
 		            ('edit_source_out', 'Cut\nOut',           'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('conform_in',      'Conform\nIn',        'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+		            ('conform_out',     'Conform\nOut',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right'}),
 		            ('snip_head',       'Head\nLength',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 		            ('snip_tail',       'Tail\nLength',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 
