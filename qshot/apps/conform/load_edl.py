@@ -210,7 +210,7 @@ def doShitAndShat(cut):
 		cut['snip_head'] = cut['edit_source_in']
 	if cut['version_latest']:
 		if cut['version_latest']['length'] != cut['edit_source_out']:
-			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out']
+			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out'] - 1 # oh dear god plus minus all over
 
 if __name__=='__main__':
 	tm = time.time()
