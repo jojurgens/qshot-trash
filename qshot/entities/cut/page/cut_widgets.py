@@ -46,11 +46,11 @@ def getHtml(entity, detailed=True):
 		thumbnail = thumbnail_path = filmstrip_path = ''
 
 	clipname = entity['code'][7:]
-	if entity['errors']:
-		errors = [x for x in ['errors'].split('#') if x]
-		errors = '<br>'.join(errors)
-	else:
-		errors = ''
+##	if entity['errors']:
+##		errors = [x for x in entity['errors'].split('#') if x]
+##		errors = '<br>'.join(errors)
+##	else:
+##		errors = ''
 
 	if detailed:
 		fafa = [
@@ -64,7 +64,7 @@ def getHtml(entity, detailed=True):
 		    tr('Qshot In - Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
 		    tr('',''),
 		    tr('Rendered',  entity['rendered']),
-		    #tr('Errors',  errors+'@@@'+entity['errors']),
+##		    tr('Errors',  errors+'@@@'+entity['errors']),
 		    tr('','')
 		]
 		if entity['projectname'] == 'solan2':
@@ -102,7 +102,7 @@ def getHtml(entity, detailed=True):
 		    tr('Qshot In/Out', '%s - %s'% (entity['qshot_in'], entity['qshot_out'])),
 		    #tr('',''),
 		    tr('Rendered',  entity['rendered']),
-		    tr('Errors',  errors),
+##		    tr('Errors',  errors),
 		    #tr('',''),
 		    tr('Light Task',  '%s - %s' % (light_task.get('usernames'),light_task.get('status'))),
 		    tr('Render Task', '%s - %s' % (render_task.get('usernames'),render_task.get('status'))),

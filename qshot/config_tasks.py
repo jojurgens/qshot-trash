@@ -394,6 +394,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	#print 'get_statuses', caller
 	if not entity_type:
 		raise ArithmeticError('entity_type')
+	status_list = []
 
 ##	if entity_type == 'Shot':
 ##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project
