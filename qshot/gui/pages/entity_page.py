@@ -475,7 +475,7 @@ class EntityPage(object):
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
 			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
-			rightTabs.addTab(self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
+			rightTabs.insertTab(0, self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
 			rightTabs.setTabPosition(QtGui.QTabWidget.North)
 			rightTabs.setContentsMargins(0,10,0,0)
 

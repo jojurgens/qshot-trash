@@ -35,8 +35,8 @@ import qshot.apps.conform.load_edl as load_edl
 from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
-
 _LOGNAME = get_logname(__file__)
+NOTEWIDGET = False
 
 class Page(shot_page.Page):
 	page_type = 'Cut'
@@ -130,6 +130,8 @@ class Page(shot_page.Page):
 
 		filters = self.filterBar.getFilters()
 		self.filterData(filters)
+		if not NOTEWIDGET:
+			self.note_widget.hide()
 
 
 import fnmatch
@@ -254,6 +256,7 @@ class CutListWindow(QtGui.QMainWindow):
 		self.page.build()
 		self.setCentralWidget(self.page.widget)
 		self._setupHotkeys()
+		self.page.note_widget.setDisabled(True)
 
 	def show(self):
 		try:
