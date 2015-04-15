@@ -3,7 +3,7 @@ __all__ = ['find', 'fancyfind', 'QueryResult2']
 import time
 import datetime as _dt
 import qshot as _qshot
-from qshot import ArgumentError, QueryError, FilterError
+from qshot import ArgumentError, QueryError, FilterError, FindOneError
 
 import qshot.config as _CONFIG
 import qshot.config_tasks as _config_tasks
@@ -24,6 +24,17 @@ _DEFAULT_EXPIRE = True
 def fancyfind(*args, **kwargs):
 	kwargs.setdefault('called_from', 'fancyfind')
 	return find(*args, **kwargs)
+
+
+def find_one(entity_type, *args, **kwargs):
+	entitylist = find(entity_type, *args, **kwargs)
+	if len(entitylist)==0:
+		raise FindOneError('Found no matching %ss' % entity_type.lower())
+	if len(entitylist)>1:
+		raise FindOneError('Found %i matching %ss'\
+		                   % (len(entitylist), entity_type.lower()))
+	return entitylist[0]
+
 
 def find(entity_type,
          magic = None,
