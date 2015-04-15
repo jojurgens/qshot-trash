@@ -93,6 +93,8 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 			s['tasks'] = None
 
 	shots = dict((x['code'], x) for x in shots)
+	conformLength = 0
+	ONE = 0
 
 	for cut in cutlist: # cut = cutlist[0]
 		clipname = cut.clip_name
@@ -118,15 +120,15 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 		    'snip_head': '',
 		    'snip_tail': '',
 
-			'edit_in':  int(cut.edit_in),
-			'edit_out': int(cut.edit_out),
-			'edit_in_tc':  str(cut.edit_in),
-			'edit_out_tc': str(cut.edit_out),
-			'edit_source_in':  int(cut.source_in),
-			'edit_source_out': int(cut.source_out),
+			'edit_in':            int(cut.edit_in),
+			'edit_out':           int(cut.edit_out)-ONE,
+			'edit_in_tc':         str(cut.edit_in),
+			'edit_out_tc':        str(cut.edit_out-ONE),
+			'edit_source_in':     int(cut.source_in),
+			'edit_source_out':    int(cut.source_out)-ONE,
 			'edit_source_in_tc':  str(cut.source_in),
-			'edit_source_out_tc': str(cut.source_out),
-			'length_edit': cut.edit_length,
+			'edit_source_out_tc': str(cut.source_out-ONE),
+			'length_edit':        cut.edit_length,
 
 		    'version_latest': {},
 		    'step': 'none'
@@ -146,24 +148,36 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 			    'qshot_length': shot['cut_duration'],
 			    'shot_title': shot['title']})
 
-
 		if version:
+			# HAKKEBAKKE: Consolidate filetypes, padding, head tail and just redo all of this
 			if version['step'] == 'animatic':
-				version['path_proxy'] = version['path_base']
+				filetype = version['_filetypes']
+				if 'q097.7_s001.0' in version['path_base']\
+			       or 'q097.7_s002.0' in version['path_base']:
+					filetype = 'jpg'
+				if ':' not in version['path_base']:
+					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.'+filetype)
+				else:
+					version['path_proxy'] = version['path_base'].replace('.%s','.'+filetype)
 			else:
-				version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
+				if version['step'] in ('cleanup','denoise'):
+					version['path_proxy'] = version['path_base'].replace('.%s','.jpeg')
+				else:
+					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
+			version['path_proxy'] = version['path_proxy'].replace('//','/')
 			entry.update({
-			    'footage': version['path_proxy'],
-			    'movie': version['movie_path'],
-			    'version_in': version['source_in'],
+			    'footage':     version['path_proxy'],
+			    'movie':       version['movie_path'],
+			    'version_in':  version['source_in'],
 			    'version_out': version['source_out'],
 			    'length_version': version['length'],
-			    'errors': version['_errors'],
-			    'rendered': version['newest'],
+			    'errors':      version['_errors'],
+			    'rendered':    version['newest'],
 			    'version_age': version['age'],
 			    'version_latest': version,
-			    'step': version['step'],
+			    'step':        version['step'],
 			})
+
 
 		for k in ('step version '
 		          'qshot_in qshot_out qshot_out qshot_length shot_title'
@@ -172,21 +186,64 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 				entry[k] = None
 
 		doShitAndShat(entry)
+
+
+		if version['projectname'] == 'knutsen':
+			entry['conform_source_in']  = shot['cut_in'] # q002!
+			entry['conform_source_out'] = shot['cut_out'] # q002!
+		else:
+			if entry['step'] == 'animatic':
+				head  = int(entry['snip_head']) if entry['snip_head'] else 0
+				entry['conform_source_in']  = entry['version_in'] + head
+				entry['conform_source_out'] = entry['conform_source_in']  + entry['length_edit'] - 1
+			else:
+				# dont forget to add 1 - dragon takes start on 1
+				DRAGON_ONE = 1
+				entry['conform_source_in']  = DRAGON_ONE + int(cut.source_in) # edit_source_in
+				entry['conform_source_out'] = DRAGON_ONE + int(cut.source_out) - 1    # edit_source_out  MINUS ONE
+
+		entry['conform_in'] = conformLength + 1 if conformLength else 0
+		conformLength += (entry['conform_source_out'] - entry['conform_source_in'] )
+		entry['conform_out'] = conformLength
 		data.append(entry)
 
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
 	return data
+
+"""
+94 - 4 6
+"""
+
+
+##				head  = int(entry['snip_head']) if entry['snip_head'] else 0
+##				tail  = int(entry['snip_tail']) if entry['snip_tail'] else 0
+##				entry['conform_source_in']  = entry['qshot_in']  + head
+##				if tail != 0:
+##					if tail > 0:
+##						entry['conform_source_out'] = entry['qshot_out'] - tail
+##					else:
+##						entry['conform_source_out'] = entry['qshot_out'] - tail
+##				else:
+##						entry['conform_source_out'] = entry['qshot_out']
+
 
 def doShitAndShat(cut):
 	if cut['edit_source_in'] != 0:
 		cut['snip_head'] = cut['edit_source_in']
 	if cut['version_latest']:
 		if cut['version_latest']['length'] != cut['edit_source_out']:
-			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out']
-
+			#if cut['version_latest']['length'] < (cut['edit_source_out'] - 1):
+			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out'] - 1
 if __name__=='__main__':
 	tm = time.time()
 	print 'start'
 	cuts = load('x')
 	print round(time.time()-tm, 3)
 	cuts
+
+
+"""
+ERROR: media not loaded: N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s001.0/q097.7_s001.0.%05d.jpeg (No files matched N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s001.0/q097.7_s001.0.%05d.jpeg)
+INFO: loading N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s002.0/q097.7_s002.0.%05d.jpeg
+ERROR: media not loaded: N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s002.0/q097.7_s002.0.%05d.jpeg (No files matched N:/solan2_animatic4/editorial/animatic/q097.7/q097.7_s002.0/q097.7_s002.0.%05d.jpeg)
+"""

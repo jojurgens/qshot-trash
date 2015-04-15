@@ -84,6 +84,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		stepText = Color2((51,204,102))
 		versionText = Color2((204,255,102))
 		red = Color2((255,198,100))
+
+		nigger = Color2((44,44,44))
+		niceness = Color2((255,221,178))
 		clr = 'yet_another_color_config'
 
 		self._columns_config = [
@@ -108,25 +111,27 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
 
-		            ('edit_in_tc',      'Reel In\nTimeCode',  'str', False, {'html': True, 'columnGroup': 'Reel Cut Data'}),
-		            ('edit_out_tc',     'Reel Out\nTimeCode', 'str', False, {'html': True, 'columnGroup': 'Reel Cut Data'}),
-		            ('edit_in',         'Reel\nIn',           'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
-		            ('edit_out',        'Reel\nOut',          'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
-		            ('length_edit',     'Reel\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
-		            ('edit_source_in',  'Cut\nIn',            'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
-		            ('edit_source_out', 'Cut\nOut',           'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('edit_in_tc',      'Edit In\nTimeCode',  'str', False, {'html': True, 'columnGroup': 'Reel Cut Data'}),
+		            ('edit_out_tc',     'Edit Out\nTimeCode', 'str', False, {'html': True, 'columnGroup': 'Reel Cut Data'}),
+		            ('edit_in',         'Edit\nIn',           'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
+		            ('edit_out',        'Edit\nOut',          'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
+		            ('length_edit',     'Edit\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
+		            ('edit_source_in',  'Source\nIn',         'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('edit_source_out', 'Source\nOut',        'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('conform_source_in','Conform\nSource In',  'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+		            ('conform_source_out','Conform\nSource Out','str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+		            ('conform_in',      'Conform\nIn',        'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+		            ('conform_out',     'Conform\nOut',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
 		            ('snip_head',       'Head\nLength',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 		            ('snip_tail',       'Tail\nLength',       'str', False, {'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 
 		            ('qshot_in',        'Qshot\nIn',          'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
 		            ('qshot_out',       'Qshot\nOut',         'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
 		            ('qshot_length',    'Qshot\nLength',      'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
-		            ('version_in',      'Render\nIn',         'int', False, {'columnGroup': 'Version', 'textColor': frameColor}),
-		            ('version_out',     'Render\nOut',        'int', False, {'columnGroup': 'Version', 'textColor': frameColor}),
-		            ('length_version',  'Render\nLength',     'int', False, {'columnGroup': 'Version', 'textColor': lengthColor}),
+		            ('version_in',      'Version\nIn',        'int', False, {'columnGroup': 'Version', 'textColor': frameColor}),
+		            ('version_out',     'Version\nOut',       'int', False, {'columnGroup': 'Version', 'textColor': frameColor}),
+		            ('length_version',  'Version\nLength',    'int', False, {'columnGroup': 'Version', 'textColor': lengthColor}),
 
-
-		            #('version_size',   '\nSize',              'str', False, {'hidden':True, 'columnGroup':'Version', 'align':'right'}),
 		            ('version_age',     'Version\nAge',       'str', False, {'hidden':False, 'columnGroup':'Version'}),
 		            ('rendered',        '\nVersion\Newest',   'str', False, {'hidden':False, 'columnGroup':'Version'}),
 		            ('footage',         '\nFootage',          'str', False, {'columnGroup':'Version'}),
@@ -175,6 +180,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		for k in 'snip_head snip_tail'.split(' '):
 			named[k]['tooltip'] = 'Editorial changes (when rendeed footage is longer than cut. Double check these in Hiero'
 
+		for i, c in enumerate(self._columns_config):
+			try:
+				c[4]['tooltip'] = c[0]
+			except:
+				pass
 
 	def insert_task_columns(self, insert_after): # move to super
 		steps = config_tasks.get_steps('Cut', self.projectname)

@@ -241,7 +241,7 @@ class CutListWindow(QtGui.QMainWindow):
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
-		self.setWindowIcon(qicons.launcher.conform.QIcon)
+		self.setWindowIcon(qicons.launcher.conform_blue.QIcon)
 
 	def build(self):
 		ARGS = {
@@ -323,7 +323,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 
 		self._hotkeyActions = [
-		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
+		    ('Ctrl+Space', lambda: self.cmd_play(False),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
