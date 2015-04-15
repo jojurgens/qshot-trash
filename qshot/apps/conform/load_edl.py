@@ -93,6 +93,8 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 			s['tasks'] = None
 
 	shots = dict((x['code'], x) for x in shots)
+	conformLength = 0
+	ONE = 0
 
 	for cut in cutlist: # cut = cutlist[0]
 		clipname = cut.clip_name
@@ -118,15 +120,15 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 		    'snip_head': '',
 		    'snip_tail': '',
 
-			'edit_in':  int(cut.edit_in),
-			'edit_out': int(cut.edit_out)-1,
-			'edit_in_tc':  str(cut.edit_in),
-			'edit_out_tc': str(cut.edit_out-1),
-			'edit_source_in':  int(cut.source_in),
-			'edit_source_out': int(cut.source_out)-1,
+			'edit_in':            int(cut.edit_in),
+			'edit_out':           int(cut.edit_out)-ONE,
+			'edit_in_tc':         str(cut.edit_in),
+			'edit_out_tc':        str(cut.edit_out-ONE),
+			'edit_source_in':     int(cut.source_in),
+			'edit_source_out':    int(cut.source_out)-ONE,
 			'edit_source_in_tc':  str(cut.source_in),
-			'edit_source_out_tc': str(cut.source_out-1),
-			'length_edit': cut.edit_length,
+			'edit_source_out_tc': str(cut.source_out-ONE),
+			'length_edit':        cut.edit_length,
 
 		    'version_latest': {},
 		    'step': 'none'
@@ -145,7 +147,6 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 			    'qshot_out': shot['cut_out'],
 			    'qshot_length': shot['cut_duration'],
 			    'shot_title': shot['title']})
-
 
 		if version:
 			# HAKKEBAKKE: Consolidate filetypes, padding, head tail and just redo all of this
@@ -186,32 +187,53 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 
 		doShitAndShat(entry)
 
+
 		if version['projectname'] == 'knutsen':
-			entry['conform_in']  = shot['cut_in'] # q002!
-			entry['conform_out'] = shot['cut_out'] # q002!
+			entry['conform_source_in']  = shot['cut_in'] # q002!
+			entry['conform_source_out'] = shot['cut_out'] # q002!
 		else:
 			if entry['step'] == 'animatic':
 				head  = int(entry['snip_head']) if entry['snip_head'] else 0
-				tail  = int(entry['snip_tail']) if entry['snip_tail'] else 0
-				entry['conform_in']  = entry['qshot_in']  + head
-				entry['conform_out'] = entry['qshot_out'] - tail
+				entry['conform_source_in']  = entry['version_in'] + head
+				entry['conform_source_out'] = entry['conform_source_in']  + entry['length_edit'] - 1
 			else:
 				# dont forget to add 1 - dragon takes start on 1
-				entry['conform_in']  = 1 + int(cut.source_in) # edit_source_in
-				entry['conform_out'] = 1 + int(cut.source_out)-1 # edit_source_out
+				DRAGON_ONE = 1
+				entry['conform_source_in']  = DRAGON_ONE + int(cut.source_in) # edit_source_in
+				entry['conform_source_out'] = DRAGON_ONE + int(cut.source_out) - 1    # edit_source_out  MINUS ONE
 
+		entry['conform_in'] = conformLength + 1 if conformLength else 0
+		conformLength += (entry['conform_source_out'] - entry['conform_source_in'] )
+		entry['conform_out'] = conformLength
 		data.append(entry)
 
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
 	return data
+
+"""
+94 - 4 6
+"""
+
+
+##				head  = int(entry['snip_head']) if entry['snip_head'] else 0
+##				tail  = int(entry['snip_tail']) if entry['snip_tail'] else 0
+##				entry['conform_source_in']  = entry['qshot_in']  + head
+##				if tail != 0:
+##					if tail > 0:
+##						entry['conform_source_out'] = entry['qshot_out'] - tail
+##					else:
+##						entry['conform_source_out'] = entry['qshot_out'] - tail
+##				else:
+##						entry['conform_source_out'] = entry['qshot_out']
+
 
 def doShitAndShat(cut):
 	if cut['edit_source_in'] != 0:
 		cut['snip_head'] = cut['edit_source_in']
 	if cut['version_latest']:
 		if cut['version_latest']['length'] != cut['edit_source_out']:
-			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out'] - 1 # oh dear god plus minus all over
-
+			#if cut['version_latest']['length'] < (cut['edit_source_out'] - 1):
+			cut['snip_tail'] = cut['version_latest']['length'] - cut['edit_source_out'] - 1
 if __name__=='__main__':
 	tm = time.time()
 	print 'start'

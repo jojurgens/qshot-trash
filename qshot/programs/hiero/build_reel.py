@@ -46,19 +46,21 @@ def build_reel(name, cutlist):
 
 	compTrack = hc.VideoTrack('comp')
 	renderTrack = hc.VideoTrack('render')
+	miscTrack = hc.VideoTrack('misc')
 	sequence.addTrack(compTrack)
 	sequence.addTrack(renderTrack)
+	sequence.addTrack(miscTrack)
 	print project, subBin, sequence
 	for i, cut in enumerate(cutlist):#[20:30]):
 		version = cut['version_latest']
 		if version:
-			footage = version['path_root'] + '/' + version['path_base']
-			footage = footage.replace('%s','jpeg')
+			footage = version['path_proxy']# + '/' + version['path_base']
+			#footage = footage.replace('%s','jpeg')
 ##			if 'anim' in footage:
 ##				footage
 			print '%i/%i - %s' %  (i+1, len(cutlist), footage)
 
-			mediaSource, clip, trackItem = createClip(cut, footage, subBin, compTrack, renderTrack)
+			mediaSource, clip, trackItem = createClip(cut, footage, subBin, compTrack, renderTrack, miscTrack)
 ##			mediaSource = hc.MediaSource(footage)
 ##
 ##			clip = hc.Clip(mediaSource)
@@ -90,7 +92,7 @@ def build_reel(name, cutlist):
 	return project, sequence
 ##			if 'anim' in footage:
 ##				footage
-def createClip(cut, footage, subBin, compTrack, renderTrack):
+def createClip(cut, footage, subBin, compTrack, renderTrack, miscTrack):
 	print cut['code'], footage#if 'anim' in footage:
 	if footage in CLIPS:
 		mediaSource = CLIPS[footage]
@@ -108,8 +110,10 @@ def createClip(cut, footage, subBin, compTrack, renderTrack):
 	print 4
 	if cut['step']=='comp':
 		track = compTrack
-	else:
+	elif cut['step'] in ('render','denoise','cleanup'):
 		track = renderTrack
+	else:
+		track = miscTrack
 
 	trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
 	print 5

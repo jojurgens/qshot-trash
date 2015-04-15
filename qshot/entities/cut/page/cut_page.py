@@ -239,7 +239,7 @@ class CutListWindow(QtGui.QMainWindow):
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
-		self.setWindowIcon(qicons.launcher.conform_red.QIcon)
+		self.setWindowIcon(qicons.launcher.conform_blue.QIcon)
 
 	def build(self):
 		ARGS = {
