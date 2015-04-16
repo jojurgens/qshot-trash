@@ -28,20 +28,20 @@ _OPTIONS = {'audio_offset': 0,
 
 
 
-def get_shots(projectname, step):
+def get_shots(projectname, step, seqname=''):
 	"""Returns list of shots for given project, with 'latest_version' on each
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
-	versions = api_find.find('Version',
-	                         #['code','like','q039.0_s022.0*'],
-	                         projectname=projectname,
-	                         #step = ['layout','anim','block','render'],
-	                         step = step,
-	                         master = True,
-	                         #movie_path=''
-	                         )
+	args = {
+	    'projectname': projectname,
+	    #step = ['layout','anim','block','render'],
+	    'step': step,
+	    'master': True}
+	if seqname:
+		args['magic'] = ['code','contains',seqname+'*']
+	versions = api_find.find('Version', **args)
 	versions
 
 	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
@@ -96,7 +96,8 @@ def export_quicktime(entity_type,
 		newest version of given step (or any step, if step is set to Date). This
 		uses the same code as what is used to decide which version is displayed in
 		QshotGui's shotlist"""
-		_get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, kwargs['playback_settings'], prpaths)
+		_get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY,
+		                  kwargs['playback_settings'], prpaths)
 
 
 	# do submit to qube
