@@ -11,6 +11,8 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
+import socket
+SOLAN = socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
 
 class FileSizeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
@@ -91,7 +93,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		import qshot.entities.qgrid
 		import qshot.entities.task.page.task_cell as task_cell
-		SOLAN = True
 		self._columns_config = [
 		    		FilmStripColumn(nicename='\nThumbnail', gridConfig=gridConfig, draggable=True, width=128),
 
@@ -120,7 +121,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            #('status',          '\nStatus',           'str', False, {'hidden':True}),
 		            version_columns.VersionColumn('version_latest',
 		                                          '\nLatest Version',
-		                                          hidden = not SOLAN,
+		                                          hidden = False,
 		                                          gridConfig = gridConfig),
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
