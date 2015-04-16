@@ -40,8 +40,8 @@ def getHtml(entity, detailed=True):
 
 	try:
 		thumbnail = eval(entity['_thumbnail'])
-		thumbnail_path = thumbnail['thumbnail_path'] % 320
-		filmstrip_path = thumbnail['filmstrip_path'] % 320
+		thumbnail_path = thumbnail['thumbnail_path'] % 240
+		filmstrip_path = thumbnail['filmstrip_path'] % 240
 	except:
 		thumbnail = thumbnail_path = filmstrip_path = ''
 

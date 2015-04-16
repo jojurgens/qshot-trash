@@ -106,23 +106,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('shotname',        '\nShot',             'str', False, {'hidden':not SOLAN, 'textColor': shotnameText}),
 		            ('shot_title',      'Shot\nTitle',        'str', False, {'hidden':not SOLAN}),
 		            ('length_edit',     'Edit\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
-		            ('sched_date',    'Shoot\nDate', 'datetime', True,    {'wordwrap': not SOLAN,
-		                                                                  'cellClass':task_cell.TaskDateCell2,
-		                                                                  'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                              'This is set by Hugo in the TinyBoard Schedule editor. '
-		                                                                              "This may be differnt from the <i>Shoot Started</i>, "
-		                                                                              'which is set automatically when the first frame is taken'),
-		                                                                  #'hidden': not SOLAN2,
-		                                                                  #'private': not SOLAN2,
-		                                                                  'width':80}),
+		            ('sched_date',    'Shoot\nDate', 'datetime', True,      {'wordwrap': not SOLAN,
+		                                                                     'cellClass':task_cell.TaskDateCell2,
+		                                                                     'hidden': not SOLAN,
+		                                                                     'private': not SOLAN,
+		                                                                     'width':80}),
 		            ('shoot_week',      'Week\nShoot',     'int',      True, {'hidden': not SOLAN,
-		                                                                     #'private': not SOLAN2,
-		                                                                     'tooltip': ('The week that the shoot was finished. This is used by '
-		                                                                                 'Angela to figure out the weekly output, so it is very '
-		                                                                                 'important that this value is correct. The week number is '
-		                                                                                 'set automatically when the first frame is taken, so when a '
-		                                                                                 'shoot continues over the weekend, it may be necessary to '
-		                                                                                 'edit it manually.'),
+		                                                                     'private': not SOLAN,
 		                                                                     'cellClass': qgrid.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
@@ -130,35 +120,35 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            #('status',          '\nStatus',           'str', False, {'hidden':True}),
 		            version_columns.VersionColumn('version_latest',
 		                                          '\nLatest Version',
-		                                          hidden=not SOLAN,
-		                                          gridConfig=gridConfig),
+		                                          hidden = not SOLAN,
+		                                          gridConfig = gridConfig),
 
 		            ('errors',          'Footage\nErrors',    'str', False, {'hidden':True, 'columnGroup':'Version'}),
 
-		            ('edit_in_tc',      'Edit In\nTimeCode',  'str', False, {'hidden': SOLAN, 'html': True, 'columnGroup': 'Reel Cut Data'}),
-		            ('edit_out_tc',     'Edit Out\nTimeCode', 'str', False, {'hidden': SOLAN, 'html': True, 'columnGroup': 'Reel Cut Data'}),
-		            ('edit_in',         'Edit\nIn',           'int', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
-		            ('edit_out',        'Edit\nOut',          'int', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
-		            ('edit_source_in',  'Source\nIn',         'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
-		            ('edit_source_out', 'Source\nOut',        'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('edit_in_tc',      'Edit In\nTimeCode',    'str', False, {'hidden': SOLAN, 'html': True, 'columnGroup': 'Reel Cut Data'}),
+		            ('edit_out_tc',     'Edit Out\nTimeCode',   'str', False, {'hidden': SOLAN, 'html': True, 'columnGroup': 'Reel Cut Data'}),
+		            ('edit_in',         'Edit\nIn',             'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
+		            ('edit_out',        'Edit\nOut',            'int', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
+		            ('edit_source_in',  'Source\nIn',           'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
+		            ('edit_source_out', 'Source\nOut',          'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
 		            ('conform_source_in','Conform\nSource In',  'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
 		            ('conform_source_out','Conform\nSource Out','str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
-		            ('conform_in',      'Conform\nIn',        'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
-		            ('conform_out',     'Conform\nOut',       'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
-		            ('snip_head',       'Head\nLength',       'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
-		            ('snip_tail',       'Tail\nLength',       'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
+		            ('conform_in',      'Conform\nIn',          'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+		            ('conform_out',     'Conform\nOut',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+		            ('snip_head',       'Head\nLength',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
+		            ('snip_tail',       'Tail\nLength',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 
-		            ('qshot_in',        'Qshot\nIn',          'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
-		            ('qshot_out',       'Qshot\nOut',         'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
-		            ('qshot_length',    'Qshot\nLength',      'int', False, {'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
-		            ('version_in',      'Version\nIn',        'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
-		            ('version_out',     'Version\nOut',       'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
-		            ('length_version',  'Version\nLength',    'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': lengthColor}),
+		            ('qshot_in',        'Qshot\nIn',            'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
+		            ('qshot_out',       'Qshot\nOut',           'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
+		            ('qshot_length',    'Qshot\nLength',        'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
+		            ('version_in',      'Version\nIn',          'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
+		            ('version_out',     'Version\nOut',         'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
+		            ('length_version',  'Version\nLength',      'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': lengthColor}),
 
-		            ('version_age',     'Version\nAge',       'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
-		            ('rendered',        '\nVersion\Newest',   'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
-		            ('footage',         '\nFootage',          'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
-		            ('movie',           '\nMovie',            'str', False, {'hidden': False, 'columnGroup':'Version'})]
+		            ('version_age',     'Version\nAge',         'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
+		            ('rendered',        '\nVersion\Newest',     'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
+		            ('footage',         '\nFootage',            'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
+		            ('movie',           '\nMovie',              'str', False, {'hidden': False, 'columnGroup':'Version'})]
 
 
 		self.args = {
