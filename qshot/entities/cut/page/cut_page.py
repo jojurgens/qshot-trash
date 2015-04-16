@@ -234,7 +234,7 @@ class CutListWindow(QtGui.QMainWindow):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('qshot', 'CutListWindow')
+		self._app_id = ('qshot', 'CutListWindow-solan')
 		self.config_global = main_config.Config(self,
 				                                standalone=True,
 				                                app_id=self._app_id)

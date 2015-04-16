@@ -49,7 +49,7 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 
 	shotnames_str = "'" + "', '".join(shotnames) + "'"
 	tm = time.time()
-	shots = execute(("SELECT id,code,title,cut_in,cut_out,cut_duration "
+	shots = execute(("SELECT id,code,title,cut_in,cut_out,cut_duration,sched_date,shoot_week "
 	                 "FROM Shot WHERE code in (%s) and projectname='%s'") % (shotnames_str,projectname))
 	print 'Shot query:',round(time.time()-tm, 3)
 
@@ -107,6 +107,8 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 			#'clip_name': '%04d - %s' % (cut.number, cut.clip_name),
 			'code': '%04d - %s' % (cut.number, clipname),
 			'entity_type': 'Cut',
+			'sched_date': shot['sched_date'],
+			'shoot_week': shot['shoot_week'],
 
 			'seqname': cut.SEQNAME,
 			'shotname': cut.SHOTNAME,
