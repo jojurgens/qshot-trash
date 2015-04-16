@@ -20,14 +20,13 @@ import qshot.programs.hiero as hhiero
 #import qshot.apps.conform.load_edl as load_edl
 #cutlist = load_edl.load('x')
 
-
 try:
 	import hiero.core as hc
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 CLIPS = hhiero.CLIPS
-def build_reel(name, cutlist):
+def build_reel(name, cutlist, project=hhiero.PROJECT, sequence=None):
 	import qshot.programs.hiero.wing
 	tm = time.time()
 	project = None
@@ -41,7 +40,7 @@ def build_reel(name, cutlist):
 	clipsBin.addItem(subBin)
 
 	# create the sequence
-	sequence = hc.Sequence(name)
+	sequence = sequence or hc.Sequence(name)
 	clipsBin.addItem(hc.BinItem(sequence))
 
 	compTrack = hc.VideoTrack('comp')

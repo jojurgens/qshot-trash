@@ -63,7 +63,7 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 	import qshot.reader_new as read3
 
 	tm = time.time()
-	versions = read3.add_master_version_to_shot(shots, 'date', inject=True,
+	versions = read3.add_master_version_to_shot(shots, 'comp', inject=True,
 	                                            inject_thumbnail=False)
 	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
 

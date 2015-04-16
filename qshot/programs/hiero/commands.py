@@ -1,11 +1,20 @@
 import hiero
+import hiero as hi
+import hiero.ui as ui
 from PySide.QtGui import QApplication
 
-def currentProject(): # probably stupid
-	cv = hiero.ui.currentViewer()
-	player = cv.player()
-	sequence = player.sequence()
-	return sequence.project()
+def currentProject():
+    return currentSequence().project()
+
+def currentSequence():
+    return ui.currentViewer().player().sequence()
+
+def add_to_globals():
+	import __main__
+	__main__.currentProject = currentProject
+	__main__.currentSequence = currentSequence
+	__main__.findAll = findAll
+	__main__.clips = clips
 
 def findAll(rootbin=None, clips=None, sequences=None): # rootbin,clips,sequences=None,[],[]
 

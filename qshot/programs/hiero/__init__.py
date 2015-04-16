@@ -1,1 +1,2 @@
 CLIPS = {}
+PROJECT = None

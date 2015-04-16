@@ -250,6 +250,22 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 				version = e.get('version_latest', {})
 				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
 				cut_in, cut_out = e['cut_in'], e['cut_out']
+				# HACK SHITFUCKER!
+				if e['projectname'] == 'knutsen'\
+				   and e['seqname'] == 'q002.0':
+					difference_in = version['source_in']-e['cut_in']
+					difference_out = e['cut_out'] - version['source_out']
+					if difference_out < 0:
+						difference_out = '+%i' % (difference_out*-1)
+					elif difference_out > 0:
+						difference_out # breakpoint 2015-04-16
+					print 'qshot/footage/difference - %s: %i-%i / %i-%i (%s, %s)' \
+					      % (e['code'],
+					         e['cut_in'], e['cut_out'],
+					         version['source_in'], version['source_out'],
+					         difference_in, difference_out)
+
+					cut_in, cut_out = version['source_in'], version['source_out']
 
 				if not version:
 					# 2014-09-30 - empty cuts when no version

@@ -1,6 +1,6 @@
 print "HIERO INIT", __file__
-import sys
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+import os, sys
+sys.path.append(r'C:\qvisten_pipeline\qshot_beta')
 
 def setupQmenu():
 	from PySide.QtGui import QIcon, QPixmap, QAction, QKeySequence
@@ -53,3 +53,4 @@ def qshot_pyside(wingdb=False):
 
 
 setupQmenu()
+
