@@ -7,6 +7,9 @@ hotfix 4
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.7 hotfix 5 - 2015-04-16
+Added Qshot Conform docs to Release Notes
+
 2.3.7 hotfix 4 - 2015-04-16
 * Comments in tripletex_hours
 * Copied CutPage from 2.4, but hidden

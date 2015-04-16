@@ -2,6 +2,7 @@ import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets import busySpinner
 from qshot.lib.qpath import Path

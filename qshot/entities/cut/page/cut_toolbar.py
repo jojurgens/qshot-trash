@@ -1,5 +1,4 @@
 from qshot.entities.shot.page.shot_toolbar import *
-import qshot.icons2 as qicons
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
