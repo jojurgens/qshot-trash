@@ -158,10 +158,13 @@ _rv_path_hack()
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
+def projectconfig():
+	import qshot.api.project as api_project
+	return api_project.ProjectConfig()
+
 def playlist():
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()
-
 
 def playblast():
 	import qshot.programs.maya.playblast_gui

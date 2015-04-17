@@ -14,7 +14,6 @@ def create(code='', name='', commit=True, **kwargs):
 	return entity
 
 
-
 class ProjectConfig(object):
 	projects = {}
 	all = {}
@@ -34,6 +33,15 @@ class ProjectConfig(object):
 				return default
 			return self.projects['default'][key]
 		return value
+
+	def get_all(self, key, value_only=False):
+		entries = []
+		for entry in self.all:
+			if key==entry['key']:
+				entries.append(entry)
+		if value_only:
+			return [x['value'] for x in entries]
+		return entries
 
 	def _do_ding_dong(self, res):
 		if res['datatype'] == 'int':
