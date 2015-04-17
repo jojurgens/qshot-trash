@@ -37,6 +37,7 @@ TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 _LOGNAME = get_logname(__file__)
 NOTEWIDGET = False
+DEFAULT_STEP = ('date','comp')[qshot.EXECUTABLE=='hiero']
 
 class Page(shot_page.Page):
 	page_type = 'Cut'
@@ -86,7 +87,10 @@ class Page(shot_page.Page):
 				self.clear()
 			else:
 				reload(load_edl)
-				data = load_edl.load(projectname, edl, load_tasks=True)
+				data = load_edl.load(projectname,
+				                     edl,
+				                     load_tasks = True,
+				                     step = 'date')
 				self.GRID._on_data_loaded(data,
 								          caller='CutPage.filterData',
 								          emit_selection_changed=False)
@@ -95,18 +99,21 @@ class Page(shot_page.Page):
 			filtered = kuk.filterData(self, **filters)
 			if filtered is not False:
 				self.GRID._on_data_loaded(filtered,
-								          caller='filterData',
-								          emit_selection_changed=False)
+								          caller = 'filterData',
+								          emit_selection_changed = False)
 
 	def load(self, filters=None, _caller=''):
 		if not self.currentEdl:
 			self.clear()
 			return
 		reload(load_edl)
-		data = load_edl.load(self.projectname, self.currentEdl, load_tasks=True)
+		data = load_edl.load(self.projectname,
+		                     self.currentEdl,
+		                     load_tasks = True,
+		                     step = self.currentStep())
 		self.GRID._on_data_loaded(data,
-				                  caller='CutPage.load',
-				                  emit_selection_changed=False)
+				                  caller = 'CutPage.load',
+				                  emit_selection_changed = False)
 		self._orig_data = self.ENTITY_LIST2
 
 	def get_info(self, length_key=''):
@@ -132,6 +139,20 @@ class Page(shot_page.Page):
 		self.filterData(filters)
 		if not NOTEWIDGET:
 			self.note_widget.hide()
+
+	def currentStep(self):
+		# implement version menu later
+		return 'date'
+
+	def _command_delegator(self, what, args):
+		if what == 'hiero:build_reel':# 2.37 CutPage
+			import qshot.programs.hiero.build_reel as build_reel
+			reload(build_reel)
+			from qshot import Path
+			Path(self.currentEdl).stem.replace('knutsen_','').replace('Knutsen_','')
+			build_reel.build_reel(self.currentEdl, self.ENTITY_LIST2)
+		else:
+			super(Page, self)._command_delegator(what, args)
 
 
 import fnmatch

@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.lib.edl.EDL as edl
 import qconfig.naming as naming
 from qshot.sql.helpers import execute
@@ -30,12 +31,18 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=False, fallback=None):
+def load(projectname, edlpath,
+         filters=None,
+         load_versions=True,
+         load_tasks=False,
+         fallback=None,
+         step=None):
 	tm = time.time()
-	fallback = fallback or ['render','anim','block','layout']
 	cutlist = edl.EditList(edlpath)
 	#cutlist = cutlist[:20]
 	data = []
+	if qshot.EXECUTABLE=='hiero':
+		step = 'comp'
 
 	shotnames = []
 	for cut in cutlist: # cut = cutlist[0]
@@ -63,17 +70,19 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 	import qshot.reader_new as read3
 
 	tm = time.time()
-	versions = read3.add_master_version_to_shot(shots, 'comp', inject=True,
+	versions = read3.add_master_version_to_shot(shots, step, inject=True,
 	                                            inject_thumbnail=False)
 	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
 
-	# add earlier step versions to shots with no version
-	no_comp = [s for s in shots if not s['version_latest']]
-	render_versions = read3.add_master_version_to_shot(no_comp, 'render', inject=True,
-	                                                   inject_thumbnail=False)
-	no_render = [s for s in shots if not s['version_latest']]
-	anim_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
-	                                                   inject_thumbnail=False)
+	if step == 'date':
+		# improve this after knutsen trailer
+		# add earlier step versions to shots with no version
+		no_comp = [s for s in shots if not s['version_latest']]
+		render_versions = read3.add_master_version_to_shot(no_comp, 'render', inject=True,
+			                                               inject_thumbnail=False)
+		no_render = [s for s in shots if not s['version_latest']]
+		anim_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
+			                                               inject_thumbnail=False)
 
 	if load_tasks:
 		tm = time.time()
@@ -189,14 +198,16 @@ def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=Fals
 
 		doShitAndShat(entry)
 
-
-		if version['projectname'] == 'knutsen':
+		if not version:
+			data.append(entry)
+			continue
+		if shot['projectname'] != 'solan2':
 			entry['conform_source_in']  = shot['cut_in'] # q002!
 			entry['conform_source_out'] = shot['cut_out'] # q002!
 		else:
 			if entry['step'] == 'animatic':
 				head  = int(entry['snip_head']) if entry['snip_head'] else 0
-				entry['conform_source_in']  = entry['version_in'] + head
+				entry['conform_source_in']  = version['source_in'] + head
 				entry['conform_source_out'] = entry['conform_source_in']  + entry['length_edit'] - 1
 			else:
 				# dont forget to add 1 - dragon takes start on 1
