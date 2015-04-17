@@ -70,7 +70,7 @@ class ReelCombo(QtGui.QComboBox):
 		self._app_id = app_id
 		self.addItem('')
 		for project, name, edl in cut_page.EDLS:
-			self.addItem(name)
+			self.addItem(name.replace('_',' '))
 		self.restoreSettings()
 		self.currentIndexChanged.connect(self._onReelChanged)
 		self.setFocusPolicy(Qt.NoFocus)

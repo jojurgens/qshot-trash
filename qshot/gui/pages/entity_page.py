@@ -1809,11 +1809,6 @@ class EntityPage(object):
 		if what == 'jump_to':
 			self.widget.signal_command.emit(what, args)
 
-		elif what == 'hiero:build_reel':# 2.37 CutPage
-			import qshot.programs.hiero.build_reel as build_reel
-			reload(build_reel)
-			build_reel.build_reel('tissefanten', self.ENTITY_LIST2)
-
 		elif what=='rename_shots':
 			import qshot.gui.pages.details_scratch as details_scratch
 			reload(details_scratch)
@@ -2024,6 +2019,8 @@ class EntityPage(object):
 	def set_focus_searchfield(self):
 		self.__debug('')
 		self.page_layout.search_lineedit_UGLY.setFocus()
+
+	selectedEntities = get_selected_entities
 
 
 from qshot.qt.widgets.tearoffWidget import TearoffWidget
