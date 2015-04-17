@@ -36,6 +36,7 @@ if NO_SPLASHSCREEN:# or 'python' not in qshot.EXECUTABLE:
 else:
 	if 'python' in qshot.EXECUTABLE:
 		app = QtGui.QApplication([])
+	VERSION_COLOR = (44,44,44)
 
 	class Splash(QtGui.QSplashScreen):
 		__info = loggers.register_logger(_LOGNAME+'.Splash').info
@@ -49,7 +50,7 @@ else:
 		def showMessage(self, message, really_show=False):
 
 			if really_show:
-				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.gray)
+				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtGui.QColor(99,99,99))
 
 			# add time passed since LAST record was added
 			tm = time.time()
@@ -66,18 +67,28 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint( painter.Antialiasing )
-			pen = QtGui.QPen(QtGui.QColor(252,252,252))
+			pen = QtGui.QPen(QtGui.QColor(*VERSION_COLOR))
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
-
+			font.setPixelSize(11)
 			painter.setFont(font)
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+
 			painter.drawText(x + w - 70, y + h -15,  65, 15,
 		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+			#painter.end()
+
+			font = QtGui.QFont('Verdana')
+			font.setPixelSize(20)
+			font.setBold(True)
+			painter.setFont(font)
+			painter.drawText(x + 20, y + 15,  222, 222,
+		                     Qt.AlignLeft | Qt.AlignTop, 'Qshot')
 			painter.end()
+
 
 		def hideEvent(self, event):
 			super(Splash, self).hideEvent(event)
