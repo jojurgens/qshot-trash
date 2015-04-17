@@ -89,6 +89,7 @@ if __name__=='__main__':
 		else:
 			main('knutsen')
 			main('solan2')
+		print 'sleep'
 		time.sleep(900)
 	print round(time.time()-tm, 3)
 
