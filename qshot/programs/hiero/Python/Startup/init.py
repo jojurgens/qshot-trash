@@ -1,6 +1,9 @@
 print "HIERO INIT", __file__
-import os, sys
-sys.path.append(r'C:\qvisten_pipeline\qshot_beta')
+import os, sys, socket
+if socket.gethostname().lower() in ('knut','stasjon70'):
+	sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+else:
+	sys.path.append(r'C:\qvisten_pipeline\qshot_beta')
 
 def setupQmenu():
 	from PySide.QtGui import QIcon, QPixmap, QAction, QKeySequence
@@ -51,6 +54,18 @@ def qshot_pyside(wingdb=False):
 	import qshot.programs.hiero.hiero_qshot_pyside as 	hiero_qshot
 	hiero_qshot.main()
 
-
 setupQmenu()
 
+try:
+	import qshot.programs.hiero.commands as cmd
+	cmd._add_to_globals()
+except:
+	pass
+
+try:
+	from PySide import QtGui
+	for w in QtGui.QApplication.allWidgets():
+		if isinstance(w, QtGui.QMenu):
+			w.setTearOffEnabled(True)
+except:
+	pass

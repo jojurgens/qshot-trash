@@ -1,2 +1,2 @@
 CLIPS = {}
-PROJECT = None
+#PROJECT = None

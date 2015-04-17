@@ -16,40 +16,43 @@ build_reel.build_reel('x2', cutlist2)
 import time
 import copy
 import qshot.programs.hiero as hhiero
-# 2015-04-05
-#import qshot.apps.conform.load_edl as load_edl
-#cutlist = load_edl.load('x')
+
+##import qshot.programs.hiero as hhiero
+##hhiero.PROJECT  = hiero.selectedItems
+##hhiero.SEQUENCE  = hiero.selectedItems
 
 try:
+	import hiero
 	import hiero.core as hc
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 CLIPS = hhiero.CLIPS
-def build_reel(name, cutlist, project=hhiero.PROJECT, sequence=None):
+def build_reel(name, cutlist, project=None, sequence=None):
 	import qshot.programs.hiero.wing
 	tm = time.time()
-	project = None
+	#project = None
 	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
 	#name = 'knutsen_reel_01'
-
-	project = project or hc.newProject()
-	clipsBin = project.clipsBin() # help(project.clipsBin)
-
-	subBin = hc.Bin('footage')
-	clipsBin.addItem(subBin)
-
-	# create the sequence
-	sequence = sequence or hc.Sequence(name)
-	clipsBin.addItem(hc.BinItem(sequence))
+	project, sequence, subBin = hiero.selectedItems
+##	project = project or hc.newProject()
+##	clipsBin = project.clipsBin() # help(project.clipsBin)
+##
+##	subBin = hc.Bin('footage')
+##	clipsBin.addItem(subBin)
+##
+##	# create the sequence
+##	sequence = sequence or hc.Sequence(name)
+##	clipsBin.addItem(hc.BinItem(sequence))
 
 	compTrack = hc.VideoTrack('comp')
-	renderTrack = hc.VideoTrack('render')
-	miscTrack = hc.VideoTrack('misc')
 	sequence.addTrack(compTrack)
-	sequence.addTrack(renderTrack)
-	sequence.addTrack(miscTrack)
-	print project, subBin, sequence
+	renderTrack, miscTrack = None, None
+##	renderTrack = hc.VideoTrack('render')
+##	miscTrack = hc.VideoTrack('misc')
+##	sequence.addTrack(renderTrack)
+##	sequence.addTrack(miscTrack)
+##	print project, subBin, sequence
 	for i, cut in enumerate(cutlist):#[20:30]):
 		version = cut['version_latest']
 		if version:

@@ -86,11 +86,6 @@ def main():
 		gui.show()
 		gui.raise_()
 
-from PySide import QtGui
-for w in QtGui.QApplication.allWidgets():
-	if isinstance(w, QtGui.QMenu):
-		w.setTearOffEnabled(True)
-
 if __name__=='__main__':
 	import qshot
 	qshot.EXECUTABLE = 'hiero'

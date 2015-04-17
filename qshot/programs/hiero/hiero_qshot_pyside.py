@@ -5,7 +5,6 @@ if 'hiero' in sys.executable:
 		sys.path.insert(0, r'C:\qvisten_pipeline\python\py26-x64')
 	import MySQLdb
 
-from qshot.programs.hiero.hiero_qshot import HieroQshot
 
 ##import qshot.gui.main as qshot_main
 ##import weakref
@@ -41,13 +40,14 @@ from qshot.programs.hiero.hiero_qshot import HieroQshot
 ##		viewer.setTime(selectTracks[0].timelineIn())
 
 
-def main():
-	#import wing
-	try:
-		import qshot.programs.hiero.wing
-	except:
-		print 'Wing fail'
+def main(wing=False):
+	if wing:
+		import qshot.hiero.commands as cmd
+		cmd.wing()
+
+	from qshot.programs.hiero.hiero_qshot import HieroQshot
 	import hiero.ui as hiero_ui
+
 	if hasattr(hiero_ui, 'QSHOT'):
 		hiero_ui.QSHOT.setVisible(True)
 	else:
@@ -65,6 +65,8 @@ def main():
 
 		gui = HieroQshot(noteWidget, infoWidget)
 		hiero_ui.QSHOT = gui#weakref.proxy(gui)
+		import __main__
+		setattr(__main__, 'QSHOT', gui)
 
 		widget = gui.centralWidget()
 		widget.setWindowTitle("Qshot")
