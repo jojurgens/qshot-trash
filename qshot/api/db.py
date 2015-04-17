@@ -326,6 +326,8 @@ def connect(dictcursor=True):
 	    'port': db.mysql_port,
 	    'user': db.mysql_user,
 	    'passwd': db.mysql_password,
+	    'use_unicode': True,
+	    'charset': 'utf8',
 	    'db': 'qshot3'}
 	if DICT_CURSOR:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
@@ -338,6 +340,7 @@ def execute(querystring, connection=None,
 	connection = connection or connect()
 	tm = time.time()
 	cursor = connection.cursor()
+	cursor.execute("SET NAMES 'utf8'")
 	cursor.execute(querystring)
 	result = cursor.fetchall()
 	for k,v in inject.items():
