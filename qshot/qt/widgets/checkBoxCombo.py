@@ -296,7 +296,7 @@ class CheckBoxCombo(QComboBox):
 			return
 		if item.text() == 'Work/Apr':
 			for it in self.children:
-				if it.text() not in ('Not Ready', 'Ready', 'Final', 'Omit')\
+				if it.text() not in ('Not Ready', 'Ready', 'Wishlist', 'Final', 'Omit')\
 				   and it.text() not in helppperthings:
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				elif it.text() not in helppperthings:
@@ -305,7 +305,7 @@ class CheckBoxCombo(QComboBox):
 			return
 		if item.text() == 'Apr/Final':
 			for it in self.children:
-				if it.text() in ('Approved','Final','Omit'):
+				if it.text() in ('Wishlist', 'Approved','Final','Omit'):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				elif it.text() not in helppperthings:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
@@ -313,7 +313,7 @@ class CheckBoxCombo(QComboBox):
 			return
 		if item.text() == 'Not Final':
 			for it in self.children:
-				if it.text() not in ('Final', 'Omit')\
+				if it.text() not in ('Final','Wishlist', 'Omit')\
 				   and it.text() not in helppperthings:
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				elif it.text() not in helppperthings:
