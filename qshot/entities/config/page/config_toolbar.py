@@ -1,0 +1,46 @@
+from qshot.entities.shot.page.shot_toolbar import *
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
+_LOGNAME = get_logname(__file__)
+
+class ToolBar(ToolBar):
+	page_type = 'Config'
+	filters_changed = QtCore.Signal(dict)
+
+	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
+
+	def add_items(self):
+		self.setContentsMargins(0,0,0,0)
+		lay = self.mainLayout
+		lay.setContentsMargins(0,0,0,0)
+		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
+
+		self.searchLine = ClearableLineEdit()
+		self.searchLine.setDelay(0.1)
+		self.searchLine.setPlaceholderText('Search...')
+		self.searchLine.setMaximumWidth(220)
+		self.searchLine.textEditedDelayed.connect(self.emitChanged)
+		lay.addWidget(self.searchLine)
+
+		self.cb_all       = QtGui.QRadioButton('All ')
+		self.cb_ok        = QtGui.QRadioButton('Ok ')
+		self.cb_errors    = QtGui.QRadioButton('Errors ')
+		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
+		self.cb_all.setChecked(True)
+		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
+
+		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
+			lay.addWidget(cb)
+			#cb.setChecked(True)
+			cb.setFocusPolicy(Qt.NoFocus)
+			cb.clicked.connect(self.emitChanged)
+		self.add_spacer(1,1,True)
+
+	def emitChanged(self, *x):
+		filters = {
+			'ok':      self.cb_ok.isChecked(),
+			'errors':  self.cb_errors.isChecked(),
+			'not_fin': self.cb_not_fin.isChecked(),
+			'text':     self.searchLine.text()
+		}
+		self.filters_changed.emit(filters)
