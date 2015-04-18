@@ -7,10 +7,10 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 import qshot
-qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore
 
 if __name__=='__main__':
+	qshot.NO_SPLASHSCREEN = True
 	APP = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):

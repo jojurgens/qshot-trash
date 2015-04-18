@@ -2009,7 +2009,7 @@ class EntityPage(object):
 
 	def cmd_create(self):
 		def after_save(records):
-			ids = [r.id for r in records]
+			ids = [r['id'] for r in records]
 			self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		reload(cr)

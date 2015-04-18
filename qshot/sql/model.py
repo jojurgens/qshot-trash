@@ -223,7 +223,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
 	type        = sq.Column(sq.Unicode(256), nullable=True,
-		                    doc=('Distinguish between diferent asset categories, '
+		                    doc=('Distinguish between different asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))

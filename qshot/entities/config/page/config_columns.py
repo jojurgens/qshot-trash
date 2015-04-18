@@ -8,9 +8,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('hack',          '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            'id',        'id',       False,  {}),
 		    ('entity_type',   '',          'str',      False,  {'hidden':True}),
-			('projectname',   'Project',   'str',      False,  {}),
-			('category',      '',          'str',      False,  {}),
-			('code',          '',          'str',      False,  {}),
+			('projectname',   'Project',   'str',      True,   {}),
+			('category',      '',          'str',      True,   {}),
+			('code',          '',          'str',      True,   {}),
 			('value',         '',          'str',      True,   {}),
 			('datatype',      '',          'str',      True,   {}),
 			('description',   '',          'str',      True,   {})

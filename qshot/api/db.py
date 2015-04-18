@@ -346,7 +346,7 @@ def execute(querystring, connection=None,
 	for k,v in inject.items():
 		for res in result:
 			res[k] = v
-	return result
+	return list(result)
 
 ##	def _debug__execute(self, whats_this):
 ##		if CONFIG.FANCY_EXECUTE_COMPARE:
