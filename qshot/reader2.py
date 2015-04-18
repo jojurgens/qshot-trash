@@ -35,6 +35,13 @@ if 1:
 
 		caller += 'reader.GET_FUCKSHIT > '
 
+		if entity_type == 'Config':
+			from qshot.api.db import execute
+			data = execute('SELECT * FROM Config')
+			for d in data:
+				d['entity_type'] = 'Config'
+			return data
+
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
 			'no_value break'
