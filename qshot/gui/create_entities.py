@@ -203,9 +203,21 @@ class CreateEntity(qtwindow.MainWindow):
 
 
 
+
+class CreateConfig(CreateEntity):
+	entity_type = 'Config'
+	import qshot.ui.create.create_config_ui as ui_file
+
+	def _create_entities(self, **kwargs):
+		import qshot.api.config as api_config
+		conf = api_config.Config().add(**kwargs)
+		return [conf]
+
+
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
+	import qshot.api.config as _api_config
 
 	def _create_entities(self, firstname, lastname, **kwargs):
 		import qshot.api.user as api_user
@@ -622,6 +634,9 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 		dialog.show()
 	if entity_type == 'Shot':
 		dialog = CreateShots(parent, project, sequence)
+		dialog.show()
+	if entity_type == 'Config':
+		dialog = CreateConfig(parent)
 		dialog.show()
 	return dialog
 

@@ -10,10 +10,11 @@ class ToolBar(ToolBar):
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items(self):
-		self.setContentsMargins(0,0,0,0)
 		lay = self.mainLayout
-		lay.setContentsMargins(0,0,0,0)
-		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
+		self._add_create_button(force=True, blue=True)
+		self.add_spacer(20,1,False)
+
+		lay.addWidget(QtGui.QLabel(' '))
 
 		self.searchLine = ClearableLineEdit()
 		self.searchLine.setDelay(0.1)
@@ -35,6 +36,9 @@ class ToolBar(ToolBar):
 			cb.setFocusPolicy(Qt.NoFocus)
 			cb.clicked.connect(self.emitChanged)
 		self.add_spacer(1,1,True)
+
+	def add_last(self):
+		pass
 
 	def emitChanged(self, *x):
 		filters = {

@@ -65,6 +65,10 @@ class Config(_b.EntityBase, DeclarativeBase):
 	retired          = sq.Column(sq.Boolean, default=False)
 	description      = sq.Column(sq.Unicode(9999), default=u'') #uc
 
+	@sq.orm.validates('code')
+	def _validate_firstname(self, key, value):
+		self.key = value
+		return value
 
 class Project(_b.EntityBase, DeclarativeBase):
 	"""

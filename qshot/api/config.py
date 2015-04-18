@@ -3,18 +3,30 @@ import qshot.api.db as db
 
 
 class Config(object):
-	projects = {}
-	all = {}
-	config = {}
 	def __init__(self, ids=None):
+		self.projects = {}
+		self.all = {}
+		self.config = {}
 		result = db.execute("SELECT * FROM config",
 		                    print_timing=True,
 		                    caller='Config')
 		for res in result:
 			self._do_ding_dong(res)
-		self.__class__.all = result
+		self.all = result
 
-	@classmethod
+	def add(self, code, value, datatype='str', category='', projectname=''):
+		args = locals().copy()
+		del(args['self'])
+		import qshot.sql.model as m
+		conf = m.Config(**args)
+		conf.add_to_session()
+		conf.commit()
+		return conf.extract()
+
+	def update(self, entry, **values):
+		entry
+
+	#@classmethod
 	def get(self, projectname, key=None, default=qshot.NO_VALUE):
 		if key is None:
 			value = self.config[projectname]
@@ -30,6 +42,7 @@ class Config(object):
 			return self.projects['default'][key]
 		return value
 
+	#@classmethod
 	def get_all(self, key, value_only=False):
 		entries = []
 		for entry in self.all:
@@ -60,19 +73,10 @@ class Config(object):
 
 		pname = res['projectname']# or 'no_project'
 		if pname:
-			self.__class__.projects.setdefault(pname, {})
-			self.__class__.projects[pname][res['key']] = res['value']
+			self.projects.setdefault(pname, {})
+			self.projects[pname][res['key']] = res['value']
 		else:
-			self.__class__.config[res['key']] = res['value']
-
-	def add(self, code, value, datatype, category, projectname):
-		args = locals().copy()
-		del(args['self'])
-		import qshot.sql.model as m
-		conf = m.Config(**args)
-		conf.add_to_session()
-		conf.commit()
-		return conf
+			self.config[res['key']] = res['value']
 
 
 
