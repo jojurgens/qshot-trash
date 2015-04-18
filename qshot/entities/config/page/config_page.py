@@ -47,6 +47,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		self.load()
 
 
+#class SHitDarkSCheme(scheme.DarkScheme):
+
 class ConfigWindow(QtGui.QMainWindow):
 	def __init__(self):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
@@ -68,8 +70,8 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.page = Page(None, projectname=None,
 		                 app_id = self._app_id,
 		                 config_global = self.config_global)
-		scheme.applyScheme(self.page.widget)
 		self.page.build()
+		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
 	def show(self):
@@ -88,6 +90,16 @@ class ConfigWindow(QtGui.QMainWindow):
 		if qsettings.value('ConfigWindow_geo'):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
+
+	def applyColorScheme(self):
+		#scheme.applyScheme(self.page.widget)
+		w = 35
+		b = 50
+		colorScheme = scheme.DarkScheme(style='plastique',
+		                                window = (w,w,w),
+		                                base = (b,b,b),
+		                                spread = 1.4)
+		colorScheme.applyStyle(self.page.widget)
 
 def standaloneCutlist():
 	tm_build = time.time()
