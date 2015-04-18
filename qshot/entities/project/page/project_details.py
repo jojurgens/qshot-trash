@@ -132,7 +132,7 @@ class Details(QtGui.QWidget):
 			path_online  = self.gui.f_path_root.text()
 			path_online
 			#qth.setValue(self.gui.f_path_offline, path_offline.replace(
-	
+
 		"""
 
 
@@ -279,11 +279,7 @@ class Details(QtGui.QWidget):
 	                               QtGui.QMessageBox.Ok)
 			return
 
-		QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
-		                           ('Drag and drop thumnbnails into the main grid.'),
-	                               QtGui.QMessageBox.Ok)
-		return
-
+		# @30i90edi
 		thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)
 		if not thumb:
 			return
@@ -506,8 +502,6 @@ class Details(QtGui.QWidget):
 
 
 
-
-
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
 	__debug = register_logger(_LOGNAME).debug
@@ -551,8 +545,7 @@ class Thumbnail(QtGui.QPushButton):
 		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
 			l.append(url.toLocalFile()) # url.toEncoded()
 
-		self.received_drop.emit(l[0])
-		#self.setImage(l[0])
+		self.received_drop.emit(l[0]) # @30i90edi
 
 
 
