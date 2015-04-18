@@ -22,6 +22,9 @@ from qshot.qgrid.config import colors as COLORS
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
+import qshot.configg.gui as config_gui
+KOLLER = config_gui.look['colors']['grid']
+
 
 TIMING = {
         '__init__': [0, 0],
@@ -104,7 +107,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
-		      'textDimmed':      QtGui.QColor(175,175,175)
+		      'textDimmed':      QtGui.QColor(175,175,175),
+
+		      'rowLightRefactor': Color2(KOLLER['rowLightRefactor']),
+		      'rowDarkRefactor':  Color2(KOLLER['rowDarkRefactor']),
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
@@ -476,8 +482,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.drawGrid(painter, option, index, drawTopGridLine)
 
 	def getColors(self, painter, option, index, data=None,
-	                       alternatingRowColors = qshot.NO_VALUE_WHY,
-	                       hover = qshot.NO_VALUE_WHY):
+	                       alternatingRowColors = True,
+	                       hover = True):
 		'''Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
@@ -661,13 +667,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!
-					backgroundColor = self._CACHED_COLORS['rowLight']
+					backgroundColor = self._CACHED_COLORS['rowDarkRefactor']
 					self.__colorWhere = 9
 				else:
-					backgroundColor = self._CACHED_COLORS['rowDark']
+					backgroundColor = self._CACHED_COLORS['rowLightRefactor']
 					self.__colorWhere = 10
 			else:
-				backgroundColor = self._CACHED_COLORS['rowLight']
+				backgroundColor = self._CACHED_COLORS['rowLightRefactor']
 				self.__colorWhere = 11
 
 		if TIMING:

@@ -32,6 +32,12 @@ look = sdict(**{
             'gridLines':   (51,51,51),
 	        'rowDark':     (62,62,62), # rowDark/rowLight are named wrong; it's the other way around
 	        'rowLight':    (57,57,57),
+
+##	        'rowLightRefactor':     (62,62,162), # rowDark/rowLight are named wrong; it's the other way around
+##	        'rowDarkRefactor':    (57,57,157),
+	        'rowLightRefactor':     (57,57,57), # rowDark/rowLight are named wrong; it's the other way around
+	        'rowDarkRefactor':    (62,62,62),
+
 	        'rowSelected': (61,81,53),
 	        'rowSelectedBlue': (57, 102, 157),
 	        'rowHover':    (36,50,87),
