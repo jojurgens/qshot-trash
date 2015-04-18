@@ -88,18 +88,22 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 	projects = query.all()
 
 	if count_links:
+		print 'PROJECT.FIND conutn disabled'
+		for typ in ('sequence', 'shot', 'task'):
+			p['count_'+typ] = 666
+		p['count_user'] = 666
 		pprojects = []
 		#for i, p in enumerate(projects):
 		pprojects = [p.extract() for p in projects]
 
-		# CachedQueries must be called AFTER main query, due to session.commit
-		# todo: isn't shit already cached?
-		cached_queries = CachedQueries() # BUG 2015-04-12
-
-		for p in pprojects:
-			for typ in ('sequence', 'shot', 'task'):
-				p['count_'+typ] = cached_queries['count_'+typ].get(p['id'], 0)
-			p['count_user'] = cached_queries.count_user.get(p['id'], 0)
+##		import qshot.api.cache as api_cache
+##		pcache = ProjectCache()
+##		count
+##
+##		for p in pprojects:
+##			for typ in ('sequence', 'shot', 'task'):
+##				p['count_'+typ] = cached_queries['count_'+typ].get(p['id'], 0)
+##			p['count_user'] = cached_queries.count_user.get(p['id'], 0)
 
 
 	return pprojects
