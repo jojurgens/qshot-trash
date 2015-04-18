@@ -53,18 +53,17 @@ def _local_paths_hack(key, data):
 	return data
 
 class Config(_b.EntityBase, DeclarativeBase):
-	__tablename__ =  cap('Config')
+	__tablename__ =  _cap('Config')
 
-	entity_type      = sq.Column(sq.String(32), default='')    #uc
 	entity_id        = sq.Column(sq.Integer)
 	projectname      = sq.Column(sq.String(256), default='')    #lc
 	category         = sq.Column(sq.String(256), default='')    #uc
 	key              = sq.Column(sq.String(256), default='')    #uc
 	code             = sq.Column(sq.String(256), default='')    #uc
-	value            = sq.Column(sq.Unicode(9999), default='')  #uc
+	value            = sq.Column(sq.Unicode(9999), default=u'') #uc
 	code             = sq.Column(sq.String(256), default='')    #lc
 	retired          = sq.Column(sq.Boolean, default=False)
-	description      = sq.Column(sq.Unicode(9999), default='')  #uc
+	description      = sq.Column(sq.Unicode(9999), default=u'') #uc
 
 
 class Project(_b.EntityBase, DeclarativeBase):
@@ -1557,6 +1556,7 @@ del(Name, name, table)
 
 
 TABLES = {
+    'Config': Config,
     'Project': Project,
     'User': User,
     'Asset': Asset,
