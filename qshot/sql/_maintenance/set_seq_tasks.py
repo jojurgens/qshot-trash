@@ -7,6 +7,31 @@ from qshot.sql.model import Sequence, Shot, Activity
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
 """
 def find_tasks(projectname, seqname=None):
+	"""Construct a  dict with all seqs/shottasks. Like this: ::
+
+	   {u'q002.5': {u'anim': {'_bid_days': 34.299999999999997,
+                              '_duration': 0.0,
+							  '_seq': Sequence(code='q002.5', id=1677),
+							  '_shot': Shot(code='q002.5_s002.0', id=17454),
+							  '_tasks': [Task(code='q002.5_s002.0_anim', id=25619),
+										 Task(code='q002.5_s005.0_anim', id=25622),
+										 ...],
+							  'due': [datetime.datetime(2014, 10, 10, 13, 0),
+									  datetime.datetime(2014, 10, 10, 13, 0),
+									  ...],
+							  'start': [datetime.datetime(2014, 10, 10, 13, 0),
+										datetime.datetime(2014, 10, 10, 13, 0),
+										...],
+							  'status': [({'entity_type': 'Status', 'code'='fin', 'id': 16}, 245L), # status/length
+										 ({'entity_type': 'Status', 'code'='fin', 'id': 16}, 81L),
+										...],
+							  'users': [u'Yaprak',
+										u'Frode'
+										...]},
+
+	"""
+	# Get all seqs with seqtasks and shots; then get all shots
+	# Not sure why we need such a giant query
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
 	                           .filter(Sequence.projectname==projectname)
@@ -36,6 +61,8 @@ def find_tasks(projectname, seqname=None):
 					                              })
 
 				#status = t.status and STATUSES[t.status] or 'xxx'
+				if t.status not in ('fin','omt'):
+					t
 				status = STATUSES.get(t.status, STATUSES['wtg'])
 				length = s.cut_duration or 0
 				TASKS[q.code][t.step]['status'].append((status, length))
@@ -379,7 +406,7 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen')
+	run('knutsen', 'q002.5')
 	run('solan2')
 
 
