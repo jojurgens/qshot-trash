@@ -132,7 +132,7 @@ class DarkScheme(object):
 	             lazy = False,
 
 	             base = COLORS['base'],
-	             button = None,
+	             button = COLORS['button'],
 	             text = look['colors']['text'],
 	             window = COLORS['window'],
 

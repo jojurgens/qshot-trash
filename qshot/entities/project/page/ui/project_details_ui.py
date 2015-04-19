@@ -943,6 +943,7 @@ class Ui_Form(object):
 		self.yearLabel_2.setText(QtGui.QApplication.translate("Form", "Year", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_name.setWhatsThis(QtGui.QApplication.translate("Form", "single_entity_save", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_code.setWhatsThis(QtGui.QApplication.translate("Form", "single_entity_save", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_year.setItemText(1, QtGui.QApplication.translate("Form", "2015", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_year.setItemText(1, QtGui.QApplication.translate("Form", "2014", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_year.setItemText(2, QtGui.QApplication.translate("Form", "2013", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_year.setItemText(3, QtGui.QApplication.translate("Form", "2012", None, QtGui.QApplication.UnicodeUTF8))

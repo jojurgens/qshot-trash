@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>289</width>
-    <height>461</height>
+    <width>300</width>
+    <height>547</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -51,16 +51,19 @@
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
            </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+           </property>
            <property name="sizeHint" stdset="0">
             <size>
-             <width>40</width>
+             <width>66</width>
              <height>20</height>
             </size>
            </property>
           </spacer>
          </item>
          <item>
-          <widget class="DropThumbnail" name="thumbnailButton">
+          <widget class="DropThumbnail" name="f_thumbnail">
            <property name="minimumSize">
             <size>
              <width>163</width>
@@ -72,7 +75,7 @@
            </property>
            <property name="icon">
             <iconset>
-             <normaloff>S:/pipeline/qshot_storage/placeholders/drop_image_square_163.png</normaloff>S:/pipeline/qshot_storage/placeholders/drop_image_square_163.png</iconset>
+             <normaloff>S:/pipeline/qshot_storage/placeholders/square_163.png</normaloff>S:/pipeline/qshot_storage/placeholders/square_163.png</iconset>
            </property>
            <property name="iconSize">
             <size>
@@ -97,6 +100,51 @@
             </size>
            </property>
           </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_9">
+         <item>
+          <widget class="QLabel" name="label_6">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>16777215</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Add multiple names, separated by comma, to add several assets at once</string>
+           </property>
+           <property name="statusTip">
+            <string>Add multiple names, separated by comma, to add several assets at once</string>
+           </property>
+           <property name="text">
+            <string>Project</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ProjectMenuButton" name="f_project">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>24</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
          </item>
         </layout>
        </item>
@@ -560,6 +608,19 @@
         </layout>
        </item>
        <item>
+        <widget class="QLabel" name="label_7">
+         <property name="styleSheet">
+          <string notr="true">color: rgb(150, 150, 150);</string>
+         </property>
+         <property name="text">
+          <string>Drag and drop the main Maya asset file or the asset's
+root folder - and/or thumbnail images into this window
+to autofill most fields
+</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -620,7 +681,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>289</width>
+     <width>300</width>
      <height>21</height>
     </rect>
    </property>
@@ -632,6 +693,11 @@
    <class>DropThumbnail</class>
    <extends>QPushButton</extends>
    <header location="global">qshot.gui.widgets.dropthumbnail</header>
+  </customwidget>
+  <customwidget>
+   <class>ProjectMenuButton</class>
+   <extends>QPushButton</extends>
+   <header location="global">qshot.gui.widgets.projectmenu</header>
   </customwidget>
  </customwidgets>
  <resources/>

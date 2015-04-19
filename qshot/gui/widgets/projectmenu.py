@@ -187,6 +187,17 @@ class ProjectMenuButton(QtGui.QPushButton):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)
+		def onChanged(x):
+			self.project = x
+		self.menu.changed.connect(self.changed)
+		self.menu.changed.connect(onChanged)
+
+	def setProject(self, project):
+		self.project = project
+		self.menu.setProject(project)
+
+	def getValue(self):
+		return self.project
 
 
 if __name__=='__main__':

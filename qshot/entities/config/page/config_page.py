@@ -93,7 +93,7 @@ class ConfigWindow(QtGui.QMainWindow):
 
 	def applyColorScheme(self):
 		#scheme.applyScheme(self.page.widget)
-		w = 35
+		w = 55
 		b = 50
 		colorScheme = scheme.DarkScheme(style='plastique',
 		                                window = (w,w,w),
