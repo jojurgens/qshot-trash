@@ -56,6 +56,7 @@ class CreateEntity(qtwindow.MainWindow):
 	def __init__(self, parent, project=None):
 		super(CreateEntity, self).__init__(parent)
 		self.project = project
+		self.droppedImagePath = None
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
@@ -112,6 +113,8 @@ class CreateEntity(qtwindow.MainWindow):
 		values = {}
 		for k, v in self.get_fields().items():
 			values[k] = self.getValue(v)
+		if self.droppedImagePath:
+			values['thumbnail'] = self.droppedImagePath
 		return values
 
 
@@ -230,6 +233,26 @@ class CreateUsers(CreateEntity):
 			self.show_error('Database error', repr(err))
 		return [create]
 
+"""
+THUMBNAIL
+
+{'callback':        None,
+ 'entity':          None,
+ 'entity_id':       5180,
+ 'entity_type':     'Asset',
+ 'error_callback':   None,
+ 'fit':             'square',
+ 'format':           '',
+ 'rotate':           0,
+ 'save_to_database': True,
+ 'source':           'S:/pipeline/resources/MayaRigs/AcmeRigV2.5/AcmeRigV2.5_qshot_preview.0.png',
+ 'source_height':    None,
+ 'source_width':     None,
+ 'target': '',
+ 'target_height':    320,
+ 'target_width':     320,
+ 'thumbnail_data':   None}
+"""
 
 class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
@@ -237,10 +260,9 @@ class CreateAsset(CreateEntity):
 
 	def __init__(self, parent, project):
 		super(CreateAsset, self).__init__(parent, project)
-		from qshot.sql.model import Project
 		from qshot.api._base import resolve
 		self.project = resolve('Project', project)
-		self.resize(370,250)
+		#self.resize(370,250)
 
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
@@ -249,6 +271,10 @@ class CreateAsset(CreateEntity):
 		# dont try to do anything smart if user has dropped a folder or file;
 		# it may be none-default
 		self.something_dropped = False
+
+	def setupUi(self, parent=None):
+		super(CreateAsset, self).setupUi(parent)
+		self.gui.thumbnailButton.signal_receivedDrop.connect(self._onDroppedThumbnail)
 
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
@@ -357,6 +383,7 @@ class CreateAsset(CreateEntity):
 			event.ignore()
 
 	def dropEvent(self, event):
+		from qshot.lib.qpath import FILETYPES_IMAGE
 		if event.mimeData().hasUrls:
 			event.setDropAction(QtCore.Qt.CopyAction)
 			event.accept()
@@ -366,6 +393,10 @@ class CreateAsset(CreateEntity):
 				                           'Please drop a single file or folder',
 				                           QtGui.QMessageBox.Ok)
 			path = event.mimeData().urls()[0].toLocalFile()
+			if Path(path).ext.lower()[1:] in FILETYPES_IMAGE:
+				self.gui.thumbnailButton.setImage(path)
+				self._onDroppedThumbnail([path])
+				return
 			print path
 			assetname, category, path, filename = resolve_asset_from_path(path)
 			print assetname, category, path, filename
@@ -379,28 +410,10 @@ class CreateAsset(CreateEntity):
 		else:
 			event.ignore()
 
+	def _onDroppedThumbnail(self, files):
+		self._droppedImage = files[0]
 
-'''
-p.mel.eval("""
-$currentPanel= `getPanel -withFocus`;
-string $panelType = `getPanel -to $currentPanel`;
-if($panelType=="modelPanel")
-  {modelEditor -e -grid 0 $currentPanel;}
-  """)
-#p.mel.eval('setAttr "perspShape.focalLength" 85;')
-path = '%s_qshot_preview' % p.sceneName().splitext()[0]
-p.mel.eval(('playblast -startTime 0 -endTime 0  -format image -filename "%s" -sequenceTime 0 -clearCache 1 '
-	'-viewer 0 -showOrnaments 1 -fp 0 -percent 100 -compression "png" -quality 99 -widthHeight 720 720;') % path)
-os.startfile(path + '.0.png')
 
-"""
-p.mel.eval('setAttr "perspShape.focalLength" 85;')
-path = '%s_qshot_gallery1' % p.sceneName().splitext()[0]
-p.mel.eval(('playblast -startTime 0 -endTime 0  -format image -filename "%s" -sequenceTime 0 -clearCache 1 '
-	'-viewer 0 -showOrnaments 1 -fp 0 -percent 100 -compression "png" -quality 99 -widthHeight 720 720;') % path)
-os.startfile(path + '.0.png')
-"""
-'''
 from qshot import Path
 def resolve_asset_from_path(path):
 	path = Path(path)
@@ -411,7 +424,7 @@ def resolve_asset_from_path(path):
 	dirpath = str(dirpath).replace('\\','/')
 	if 'asset' not in path.lower():
 		if 'MayaRigs' in dirpath:
-			category = 'Rig'
+			category = 'Char'
 		else:
 			category = ''
 		return path.stem, category, dirpath, path.name
@@ -641,8 +654,10 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 	return dialog
 
 
+
+
 if __name__=='__main__':
 ##	shots = CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0')
-##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
+	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 	cuts = CreateUsers.launch(dark=True, sysexit=False)
 ##	cuts = CreateSequence.launch(dark=True, project='knutsen')
