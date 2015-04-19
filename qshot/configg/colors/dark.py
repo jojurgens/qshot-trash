@@ -19,6 +19,7 @@ fancy_tooltip2 = False
 
 _no_chrome_combo = False
 
+
 look = sdict(**{
     'documentMode': not NOISY,
     'colors': {
@@ -192,6 +193,14 @@ look = sdict(**{
     },
 })
 look['colors']['grid']['text'] = look['colors']['text']
+
+# above is standard look. Here's a bit darker:
+look['colors']['window'] = 59
+look['colors']['base']   = 63 # scollbars, combos etc
+look['colors']['button'] = 162 # scollbars, combos etc
+look['colors']['grid']['rowDarkRefactor'] = (55,55,55)
+look['colors']['grid']['rowDarkRefactor'] = (60,60,60)
+
 
 
 PRETTY_BLUE = 4

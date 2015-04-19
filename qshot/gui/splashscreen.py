@@ -6,6 +6,19 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 
+
+SPLASHES = {
+	    'plunkert': {
+	        'path': "C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\spur.typepad.com dave plunkert.jpg",
+	        'versionColor': (222,222,222),
+	        'titleOffsetX': 90,
+	        'titleOffsetY': 0,
+            'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+            'messageColor': (166,166,166),
+	    }
+	}
+X = SPLASHES['plunkert']
+
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
 SPLASH = None
@@ -50,7 +63,8 @@ else:
 		def showMessage(self, message, really_show=False):
 
 			if really_show:
-				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtGui.QColor(99,99,99))
+				super(Splash, self).showMessage(message, X['messageAlign'],
+				                                QtGui.QColor(*X['messageColor']))
 
 			# add time passed since LAST record was added
 			tm = time.time()
@@ -67,7 +81,7 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint( painter.Antialiasing )
-			pen = QtGui.QPen(QtGui.QColor(*VERSION_COLOR))
+			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
@@ -85,7 +99,7 @@ else:
 			font.setPixelSize(20)
 			font.setBold(True)
 			painter.setFont(font)
-			painter.drawText(x + 20, y + 15,  222, 222,
+			painter.drawText(x + X['titleOffsetX'], y + X['titleOffsetY'],  222, 222,
 		                     Qt.AlignLeft | Qt.AlignTop, 'Qshot')
 			painter.end()
 
@@ -108,13 +122,14 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.4.jpg'
-		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
-		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
-		else:
-			_splash_pix = QtGui.QPixmap()
+		_splash_pix = QtGui.QPixmap(X['path'])
+##		f = 'qshot_2.4.jpg'
+##		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
+##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
+##		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
+##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
+##		else:
+##			_splash_pix = QtGui.QPixmap()
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

@@ -89,8 +89,9 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 
 	if count_links:
 		print 'PROJECT.FIND conutn disabled'
-		for typ in ('sequence', 'shot', 'task'):
-			p['count_'+typ] = 666
+		for p in projects:
+			for typ in ('sequence', 'shot', 'task'):
+				p['count_'+typ] = 666
 		p['count_user'] = 666
 		pprojects = []
 		#for i, p in enumerate(projects):

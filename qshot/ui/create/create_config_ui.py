@@ -101,6 +101,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.clearButton = QtGui.QPushButton(self.widget)
+		self.clearButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.clearButton.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 5px;\n"
 "	font-weight: bold;\n"
@@ -125,6 +126,7 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_5.addWidget(self.clearButton)
 		self.saveButton = QtGui.QPushButton(self.widget)
+		self.saveButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.saveButton.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 5px;\n"
 "	font-weight: bold;\n"

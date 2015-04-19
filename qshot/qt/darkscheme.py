@@ -137,8 +137,6 @@ class DarkScheme(object):
 	             window = COLORS['window'],
 
 	             **kwargs):
-		# self.__debug('')
-		window = 60,60,60
 		self.colors = locals().copy()
 		for k in ('spread','baseColor','baseColor_foreGround','self','style','lazy','kwargs'):
 			del(self.colors[k])
