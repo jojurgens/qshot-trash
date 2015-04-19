@@ -652,153 +652,21 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	import qshot.config as CONFIG
 
-	if CONFIG.IS_DEV:
-		import qshot.api.thumbnail as api_thumbnail
-		thumb = api_thumbnail.create(entity=ENTITY,
-		                             entity_type=entity_type,
-		                             entity_id=id,
-		                             source=source,
-		                             fit=fit, rotate=rotate,
-		                             target_width=target_width,
-		                             target_height=target_height,
-		                             format=format,
-		                             thumbnail_data=thumbnail_data,
-		                             save_to_database=save_to_database)
-		return thumb
-
-	if not source: # clear thumbnail
-		raise Exception('path not set')
-
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, id, [target_width]) # oh darn, was saving everything to Project
-	target = thumbdir + thumbfile % target_width
-
-	try:
-		str(source)
-	except Exception as err:
-		# TODO: DO ÆØÅ  HANDLING HERE!
-		if not isinstance(widget, QtGui.QWidget):
-			if hasattr(self, 'widget'):
-				widget = self.widget
-
-		if widget:
-			QtGui.QMessageBox.critical(widget, u'ÆØÅ',
-				    (u'The selected image or a parent folder contains silly characters,\n'
-				     u'such as æ, ø, å. Please rename it first.'),
-				    QtGui.QMessageBox.Ok)
-			return False
-		else:
-			raise err
-
-	# i THINK this is deprecated
-##	thumb_tpl = '%s%s|%s' % (thumbdir, thumbfile, ','.join(map(str, sizes)))
-
-	# get width/height of source image
-	# TODO: Option to use Qt or ImageMagick	identify
-	if not source.lower().endswith('.psd'):
-		width, height = get_dimensions(source)
-	else:
-		if fit!= 'square':
-			print 'Dont know width/height'
-		width, height = 0, 0
-
-	if format:
-##		thumb_tpl = thumb_tpl.format(format) # need transparency, so silly
-		target    = target.format(format)
-	else:
-		if fit=='square' and width != height:
-##			thumb_tpl = thumb_tpl.format('png') # need transparency, so silly
-			target    = target.format('png')
-		else:
-##			thumb_tpl = thumb_tpl.format('jpg')
-			target    = target.format('jpg')
-
-##	if Path(target).parent.exists():
-##		prinxt 'Photoshop temp hack'
-##		[p.remove() for p in Path(target).parent.files('*.jpg')]
-
-
-	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-	reload(thumbnail_scratch)
-	# HANDLE FFMPEG CRASH HERE?
-	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
-                                                  width, height, fill=entity_type=='User',
-                                                  target_width=target_width,
-	                                              target_height=target_height,
-	                                              rotate=rotate)
-
-	if not convert:
-		return
-
-	size = get_dimensions(convert)
-	source = Path(source)
-
-	if thumbnail_data:
-		thumbnail_data = thumbnail_data.copy()
-		thumbnail_data.pop('thumbnail',None)
-		thumbnail_data.pop('filmstrip',None)
-	else:
-		thumbnail_data = {}
-
-	thumbnail_data.update({
-        'thumbnail_path': convert,
-        'thumbnail_fit': fit,
-        'thumbnail_date': Path(convert).modified().str,
-        'thumbnail_sizes': [size],
-        'thumbnail_origin': str(source).replace('//','/'),
-        'thumbnail_source': str(source).replace('//','/'),
-        'thumbnail_source_dimensions': (width, height),
-        'thumbnail_source_filesize': source.size_kb(),
-        'thumbnail_source_date': source.modified().str
-    })
-
-	if save_to_database:
-		if ENTITY is None and id:
-			# remove this? shouldnt save directly from here
-			table = m.TABLES[entity_type]
-			ENTITY = table.query().filter(table.id==id).one()
-
-			source_copy = copy_source_image(entity_type, ENTITY.id, source)
-			thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
-
-		if ENTITY is not None:
-			ENTITY._thumbnail = str(thumbnail_data)
-			ENTITY.session.commit()
-
-		# do in caller
-		try:
-			self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
-		except:
-			pass
-
-	# ugly, need for compatibility with delegates
-	# todo: original source data reader class
-	for x in ('thumbnail', 'filmstrip'):
-		thumbnail_data[x] = dict((k.replace(x+'_',''),v)\
-			                     for k, v in thumbnail_data.items() \
-			                     if k.startswith(x+'_'))
-
-	# do in caller
-	if self is not None and hasattr(self, 'GRID'):
-		self.GRID.inject2(
-		    [[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
-##		# hacky: inject directly if this in dropped into grid; emit signal if
-##		# this is dropped on thumbnail box in details pane
-##		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
-##			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-##			(ENTITY.ID, 'path_thumbnail', source)])
-	elif widget:
-		self._sig_detailpage_save_updates.emit([
-		    (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-		    (ENTITY.ID, 'path_thumbnail', source)])
-
-##	thumbnail_data['thumbnail'] = dict((k.replace('thumbnail_',''),v) \
-##	                                   for k,v in thumbnail_data.items() \
-##	                                   if k.startswith('thumbnail_'))
-##	thumbnail_data['thumb_template'] = thumb_tpl
-
-	import pprint
-	print pprint.pformat(thumbnail_data)
-	return thumbnail_data
+	# Qshot 2.4 thumbnail refactor
+	import qshot.api.thumbnail as api_thumbnail
+	thumb = api_thumbnail.create(entity = ENTITY,
+                                 entity_type = entity_type,
+                                 entity_id = id,
+                                 source = source,
+                                 fit = fit,
+	                             rotate = rotate,
+                                 target_width = target_width,
+                                 target_height = target_height,
+                                 format = format,
+                                 thumbnail_data = thumbnail_data,
+                                 save_to_database = save_to_database)
+	# Removed shitload of 2.3 stuff here
+	return thumb
 
 
 def get_dimensions(imagepath):
