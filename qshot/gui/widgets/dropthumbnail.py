@@ -3,16 +3,15 @@ import qshot.loggers as log
 _LOGNAME = log.get_logname(__file__)
 
 class DropThumbnail(QtGui.QPushButton):
-	signal_receivedDrop = QtCore.pyqtSignal(unicode)
+	signal_receivedDrop = QtCore.pyqtSignal(list)
 	__debug = log.register_logger(_LOGNAME).debug
 
-	def __init__(self, parent=None, entity_type=''):
+	def __init__(self, parent=None, setImageOnDrop=True):
 		super(DropThumbnail, self).__init__(parent)
 		self.__debug('')
-		self.entity_type = entity_type
 		self.id = -666
-		self.source_file = None
-		self.setImageOnDrop = True
+		self.path = None
+		self.setImageOnDrop = setImageOnDrop
 
 		self.setMinimumWidth(292)
 		self.setMinimumHeight(165)
@@ -23,6 +22,7 @@ class DropThumbnail(QtGui.QPushButton):
 
 	def setImage(self, path):
 		self.__debug('')
+		self.path = path
 		#image = QtGui.QImage(QtGui.QPixmap(path))
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(path))
@@ -31,8 +31,12 @@ class DropThumbnail(QtGui.QPushButton):
 		QtGui.QApplication.processEvents()
 		print 'processEvents 84878 done'
 
+	def getValue(self):
+		return self.path
+
 	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls:
+			url = str(str(event.mimeData().urls()[0]))
 			event.accept()
 		else:
 			event.ignore()
@@ -47,7 +51,7 @@ class DropThumbnail(QtGui.QPushButton):
 		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
 			l.append(url.toLocalFile()) # url.toEncoded()
 
-		self.signal_receivedDrop.emit(l[0]) # @30i90edi
+		self.signal_receivedDrop.emit(l) # @30i90edi
 
 		if self.setImageOnDrop:
 			self.setImage(l[0])
