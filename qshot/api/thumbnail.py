@@ -64,7 +64,7 @@ def create(entity=None, entity_type='', entity_id=None,
 
 	# get width/height of source image
 	# TODO: Option to use Qt or ImageMagick	identify
-	if not source.lower().endswith('.psd'):
+	if not source.lower().endswith('.psd') and not source.lower().endswith('.txt'):
 		if not source_width:
 			source_width, source_height = get_dimensions(source)
 	else:
