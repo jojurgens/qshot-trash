@@ -7,7 +7,7 @@ LIGHT_SLATE_GREY = (119, 136, 153)
 SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
-TEXT = 220,220,220
+TEXT = 220
 NOISY = False
 DARK_WINDOW = False
 a,b, c = 220, 180, 240
@@ -23,9 +23,9 @@ _no_chrome_combo = False
 look = sdict(**{
     'documentMode': not NOISY,
     'colors': {
-        'window': 65, # main background of window, where there are no widgets
-        'base':   62, # default color of widgets *combos, views, etc)
-        'text': 220,
+        'window': 67, # main background of window, where there are no widgets
+        'base':   67, # default color of widgets *combos, views, etc)
+        'text': TEXT,
         'text_grid': 220,
         'view_background': 60, # QTreeView, part with no rows
 
@@ -37,7 +37,7 @@ look = sdict(**{
 ##	        'rowLightRefactor':     (62,62,162), # rowDark/rowLight are named wrong; it's the other way around
 ##	        'rowDarkRefactor':    (57,57,157),
 	        'rowLightRefactor':     (57,57,57), # rowDark/rowLight are named wrong; it's the other way around
-	        'rowDarkRefactor':    (62,62,62),
+	        'rowDarkRefactor':    (65,65,65),
 
 	        'rowSelected': (61,81,53),
 	        'rowSelectedBlue': (57, 102, 157),
@@ -62,7 +62,7 @@ look = sdict(**{
         'taskSummary': {
             'gridBackground': (54,64,53),
             'textGrey': (175,175,175),
-            'text': TEXT
+            'text': (TEXT,TEXT,TEXT)
         },
 
         'task_status': dict(
@@ -194,12 +194,21 @@ look = sdict(**{
 })
 look['colors']['grid']['text'] = look['colors']['text']
 
-# above is standard look. Here's a bit darker:
-look['colors']['window'] = 59
-look['colors']['base']   = 63 # scollbars, combos etc
-look['colors']['button'] = 162 # scollbars, combos etc
-look['colors']['grid']['rowDarkRefactor'] = (55,55,55)
-look['colors']['grid']['rowDarkRefactor'] = (60,60,60)
+# above is standard look. Here's a few variations:
+
+# VERY DARK
+##look['colors']['text'] = 240
+##look['colors']['window'] = 59
+##look['colors']['base']   = 63 # scollbars, combos etc
+##look['colors']['button'] = 80 # scollbars, combos etc
+##look['colors']['grid']['rowDarkRefactor'] = (55,55,55)
+##look['colors']['grid']['rowDarkRefactor'] = (60,60,60)
+
+# slightly darker
+##look['colors']['text'] = 230
+look['colors']['window'] = 65
+look['colors']['base']   = 70 # scollbars, combos etc
+look['colors']['button'] = 75
 
 
 
