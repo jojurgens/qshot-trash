@@ -5,7 +5,7 @@ import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = True
@@ -472,12 +472,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
-##		if 'qshot-dev' not in __file__\
-##		   and ('qshot-dev' not in __file__ \
-##		             and qshot.HOSTNAME not in ('stasjon84','stasjon50')):
-		if 'qshot-dev' not in __file__:
-			self.pageLink_Cut.hide() # 2.37 CutPage
-			self.pageLinkSep_Cut.hide()
+
+##		if self.confing_page['projectname'] not in ('knutsen','solan2'):
+##			self.pageLink_Cut.hide() # 2.37 CutPage
+##			self.pageLinkSep_Cut.hide()
 
 		if qshot.EXECUTABLE == 'hiero':
 			self.top_navBar_scrollArea.hide()
@@ -492,6 +490,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
+		self.pageLink_Cut.hide()
+		self.pageLinkSep_Cut.hide()
 
 		if qshot.EXECUTABLE=='maya':
 			self.top_navBar_scrollArea.hide()

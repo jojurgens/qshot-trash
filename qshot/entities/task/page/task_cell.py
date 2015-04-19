@@ -45,6 +45,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def __init__(self, *args, **kwargs):
 		super(TaskSummaryCell, self).__init__(*args, **kwargs)
 		tasks = self._rowSourceData.get('tasks')
+		if not tasks:
+			return
 
 		"""Tasks are usually loaded separately, after the main entities.
 		If entity.tasks is set to 'deferred_load', that means we're still waiting

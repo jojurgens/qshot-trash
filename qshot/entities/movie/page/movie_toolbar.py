@@ -13,10 +13,10 @@ class ToolBar(ToolBar):
 
 	def add_items(self):
 		butt = QtGui.QPushButton('Update')
-		butt.setIcon(qicons2.actions.search.getQIcon())
+		butt.setIcon(qicons.actions.search.getQIcon())
 		butt.clicked.connect(self.scan_movies)
 		self.addWidget(butt)
-		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons2.actions.search)
+		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons.actions.search)
 		#ac.setText('Update')
 
 	def scan_movies(self, *x):

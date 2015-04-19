@@ -25,11 +25,11 @@ class ToolBar(shot_toolbar.ToolBar):
 
 	def add_items_first(self):
 		import qshot.gui.widgets as widgets
-		import qshot.icons2 as qicons2
+		import qshot.icons2 as qicons
 
 		butt = widgets.FlatHoverButt(self,
-		                             icon=qicons2.film.camera_negative.getQIcon(), # camera_red_circle_16
-		                             #icon=qicons2.film.camera_negative.getQIcon(),
+		                             icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16
+		                             #icon=qicons.film.camera_negative.getQIcon(),
 		                             tip = ("Open Qtake. If a take is selected below, "
 		                                    "Qtake will open in edit mode \n"
 		                                    "with that take loaded. If not, it will open in create mode"))
@@ -37,7 +37,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		self.mainLayout.addWidget(butt)
 
 ##		butt = widgets.FlatHoverButt(self,
-##		                             icon=qicons2.actions.hammer_wrench_20x16.getQIcon())
+##		                             icon=qicons.actions.hammer_wrench_20x16.getQIcon())
 ##		butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 ##		self.mainLayout.addWidget(butt)
 ##		menu = MenuShitBang(self)
@@ -51,7 +51,7 @@ class ToolBar(shot_toolbar.ToolBar):
 ##class MenuShitBang(Qg.QMenu):
 ##	def __init__(self, parent):
 ##		super(MenuShitBang, self).__init__(parent)
-##		import qshot.icons2 as qicons2
+##		import qshot.icons2 as qicons
 ##
 ##		qth.makeAction(self, 'Refresh Take Data')
 ##		qth.makeAction(self, 'Search for Takes')

@@ -1,5 +1,4 @@
 from qshot.entities.shot.page.shot_toolbar import *
-import qshot.icons2 as qicons
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
@@ -15,8 +14,9 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		self.__debug('')
 		layout = self.mainLayout#self.layout()
-		layout.addWidget(QtGui.QLabel('Select Reel: '))
-		self.reel_combo = QtGui.QComboBox()
+		layout.setContentsMargins(0,0,0,0)
+##		layout.addWidget(QtGui.QLabel('Select Reel: '))
+##		self.reel_combo = QtGui.QComboBox()
 ##		edls = EDLFILES[:]
 ##		edls.insert(5, 'ALL')
 ##		for f in edls:
@@ -24,14 +24,14 @@ class ToolBar(ToolBar):
 ##				self.reel_combo.addItem(f)
 ##			else:
 ##				self.reel_combo.addItem(f.name)
-		layout.addWidget(self.reel_combo)
+##		layout.addWidget(self.reel_combo)
 
-		self.add_spacer(10,1,False)
+		#self.add_spacer(10,1,False)
 
-		self.info = QtGui.QLabel()
-		layout.addWidget(self.info)
-
-		self.add_spacer(20,1,False)
+##		self.info = QtGui.QLabel()
+##		layout.addWidget(self.info)
+##
+##		self.add_spacer(20,1,False)
 
 ##		self.group_by_seq_button = QtGui.QPushButton('Group by Seq')
 ##		layout.addWidget(self.group_by_seq_button)

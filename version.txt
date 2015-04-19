@@ -1,12 +1,24 @@
 2.3.7
 2.3.7
-api:23709
+api:23714
 doc:2.3.7
-hotfix 2
+hotfix 4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.7 hotfix 5 - 2015-04-16
+Added Qshot Conform docs to Release Notes
+
+2.3.7 hotfix 4 - 2015-04-16
+* Comments in tripletex_hours
+* Copied CutPage from 2.4, but hidden
+* Tried Note panel refactor of open/close buttons widget, but crashy
+* Crop icon for Submit Pushin/Crop menu command
+* Added ShotPage menu command to launch 2.4 CutPage
+* Rollbar - swallow stdout
+
+
 2.3.7 hotfix 3
 Rollbar on my machines
 Fixed error in Task History query

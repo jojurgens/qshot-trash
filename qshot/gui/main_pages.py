@@ -228,8 +228,7 @@ class PageManager(QtGui.QWidget):
 
 	def add_entity_page(self, entity_type, project=None, **kwargs):
 		self.__debug(entity_type)
-		if entity_type == 'Cut' and ('qshot-dev' not in __file__ \
-		                             and qshot.HOSTNAME not in ('stasjon84','stasjon50')):
+		if entity_type == 'Cut':
 			entity_type = 'Shot'
 		if isinstance(project, basestring):
 			raise TypeError('project')
