@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>272</width>
+    <width>274</width>
     <height>544</height>
    </rect>
   </property>
@@ -858,17 +858,11 @@ QPushButton::pressed {
             <number>0</number>
            </property>
            <item>
-            <widget class="QPushButton" name="b_qsubmit">
-             <property name="minimumSize">
-              <size>
-               <width>70</width>
-               <height>70</height>
-              </size>
-             </property>
+            <widget class="QPushButton" name="b_conform">
              <property name="maximumSize">
               <size>
-               <width>70</width>
-               <height>70</height>
+               <width>72</width>
+               <height>72</height>
               </size>
              </property>
              <property name="styleSheet">
@@ -889,7 +883,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/icons/actions/render.png</normaloff>../../../../icons/icons/actions/render.png</iconset>
+               <normaloff>../../../../icons/launcher/conform.png</normaloff>../../../../icons/launcher/conform.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -903,21 +897,9 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_14">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>25</height>
-              </size>
-             </property>
+            <widget class="QLabel" name="label_5">
              <property name="text">
-              <string>Qsubmit</string>
+              <string>Conform</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>

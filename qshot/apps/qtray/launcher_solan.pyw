@@ -168,7 +168,7 @@ QPushButton::pressed {
 				h = 10
 			self.resize(w,h)
 			self.move(availableGeometry.width()-w -30 ,
-					  availableGeometry.height()-300)
+					  availableGeometry.height()-400)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
 

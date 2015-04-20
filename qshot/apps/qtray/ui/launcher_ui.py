@@ -341,10 +341,9 @@ class Ui_MainWindow(object):
 		self.verticalLayout_14.setSpacing(0)
 		self.verticalLayout_14.setObjectName(_fromUtf8("verticalLayout_14"))
 
-		self.b_qsubmit = QtGui.QPushButton(self.widget_2)
-		self.b_qsubmit.setMinimumSize(QtCore.QSize(70, 70))
-		self.b_qsubmit.setMaximumSize(QtCore.QSize(70, 70))
-		self.b_qsubmit.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_conform = QtGui.QPushButton(self.widget_2)
+		self.b_conform.setMaximumSize(QtCore.QSize(72, 72))
+		self.b_conform.setStyleSheet(_fromUtf8("QPushButton {\n"
 "   padding: 5px;\n"
 "}\n"
 "QPushButton::hover {\n"
@@ -355,22 +354,20 @@ class Ui_MainWindow(object):
 "   border: 1px solid lightBlue;\n"
 "   background-color:rgb(90,90,90)\n"
 "}"))
-		self.b_qsubmit.setText(_fromUtf8(""))
+		self.b_conform.setText(_fromUtf8(""))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/render.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qsubmit.setIcon(icon6)
-		self.b_qsubmit.setIconSize(QtCore.QSize(64, 64))
-		self.b_qsubmit.setFlat(True)
-		self.b_qsubmit.setObjectName(_fromUtf8("b_qsubmit"))
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/conform.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_conform.setIcon(icon6)
+		self.b_conform.setIconSize(QtCore.QSize(64, 64))
+		self.b_conform.setFlat(True)
+		self.b_conform.setObjectName(_fromUtf8("b_conform"))
 
-		self.verticalLayout_14.addWidget(self.b_qsubmit)
-		self.label_14 = QtGui.QLabel(self.widget_2)
-		self.label_14.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_14.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_14.setAlignment(QtCore.Qt.AlignCenter)
-		self.label_14.setObjectName(_fromUtf8("label_14"))
+		self.verticalLayout_14.addWidget(self.b_conform)
+		self.label_5 = QtGui.QLabel(self.widget_2)
+		self.label_5.setAlignment(QtCore.Qt.AlignCenter)
+		self.label_5.setObjectName(_fromUtf8("label_5"))
 
-		self.verticalLayout_14.addWidget(self.label_14)
+		self.verticalLayout_14.addWidget(self.label_5)
 		self.l_maya2_4 = QtGui.QLabel(self.widget_2)
 		self.l_maya2_4.setMaximumSize(QtCore.QSize(16777215, 13))
 		self.l_maya2_4.setStyleSheet(_fromUtf8("color:gray"))
@@ -797,7 +794,7 @@ class Ui_MainWindow(object):
 		self.l_qlaunch.setText(QtGui.QApplication.translate("MainWindow", "QLaunch", None, QtGui.QApplication.UnicodeUTF8))
 		self.l_qshot.setText(QtGui.QApplication.translate("MainWindow", "Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_13.setText(QtGui.QApplication.translate("MainWindow", "MovieDrop", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_14.setText(QtGui.QApplication.translate("MainWindow", "Qsubmit", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_5.setText(QtGui.QApplication.translate("MainWindow", "Conform", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_12.setText(QtGui.QApplication.translate("MainWindow", "Qtake", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_16.setText(QtGui.QApplication.translate("MainWindow", "Status", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_17.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
