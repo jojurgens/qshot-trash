@@ -2,11 +2,18 @@
 2.3.7
 api:23714
 doc:2.3.7
-hotfix 4
+hotfix 6
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.7 hotfix 6 - 2015-04-20
+* Use c:/qvisten_pipeline/python/qube_api
+* Submit crop jobs to sm, omit hq
+* Huh? Where did the offline step go?
+* __doc_version__
+
 2.3.7 hotfix 5 - 2015-04-16
 Added Qshot Conform docs to Release Notes
 
@@ -17,7 +24,6 @@ Added Qshot Conform docs to Release Notes
 * Crop icon for Submit Pushin/Crop menu command
 * Added ShotPage menu command to launch 2.4 CutPage
 * Rollbar - swallow stdout
-
 
 2.3.7 hotfix 3
 Rollbar on my machines
