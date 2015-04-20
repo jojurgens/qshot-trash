@@ -625,8 +625,10 @@ def internalShell(parent, commands=None):
 	'''Add a spyderlib internalShell'''
 	# todo: Use Maya Scripteditor inside Maya?
 	# todo: support blur banana?
+	import qshot
+	qshot.rootdir
 	if not any(['spyderlib-py26' in p for p in sys.path]):
-		sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+		sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 	#commands = commands or ['from pprint import pprint']
 	#try:
 	import spyderlib.widgets.internalshell as shell
@@ -639,21 +641,36 @@ def internalShell(parent, commands=None):
 		glob = globals().copy()
 		import pprint
 		import qshot
-		glob['_USE W, qshot, pp, DEBUG'] = 'qw,qshot'
+		glob['_USE qs, qshot, pp, DEBUG'] = 'qw,qshot'
 		glob['pp'] = pprint.pprint
-		glob['W'] = parent
+		glob['qs'] = parent
 		glob['DEBUG'] = qshot.DEBUG
+		def refreshGlobals():
+			glob['page'] = glob['qs'].current_page()
+			glob['data'] = glob['page'].ENTITY_LIST2
+			print ("""Welcome to the Qshot shell.
+A couple of globals:
+qs
+page
+data
+subtabs
+""")
+		glob['refreshGlobals'] = refreshGlobals
+
 
 		#parent.dockWidget = QtGui.QDockWidget("Python Shell")
+		parent.shellWINDDODODDO = QtGui.QMainWindow(parent)
+		parent.shellWINDDODODDO.resize(400, 500)
 
-		parent.pythonShell = shell.InternalShell(None,
+		parent.pythonShell = shell.InternalShell(parent,
 		                                         namespace = glob,
-		                                         commands = [])
+		                                         commands = ['refreshGlobals()'])
+		parent.shellWINDDODODDO.setCentralWidget(parent.pythonShell)
 		#parent.dockWidget.setWidget(parent.pythonShell)
 
 		#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
 		#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
-	parent.pythonShell.show()
+	parent.shellWINDDODODDO.show()
 ##		icon = Qg.QIcon()
 ##		icon.addPixmap(Qg.QPixmap('S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources'+\
 ##				                     '/icons/command_prompt_16.png'),

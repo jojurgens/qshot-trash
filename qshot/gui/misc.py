@@ -377,7 +377,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, r'C:\qvisten_pipeline\qshot\external\spyderlib-py26')
+			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
 		settings = self.owner.config_global._saved_settings
@@ -423,8 +423,10 @@ class ConfigMenu(QtGui.QMenu):
 			               self.show_dicteditor,
 			               qshot.shitdir + '/external/spyderlib-dictedit.png')
 
+			def api_docs():
+				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 			qth.makeAction(self, 'Api Docs...',
-			               lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
+			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
 			               qicons2.icons.kukmerke)
 
 			self.addSeparator()
