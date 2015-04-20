@@ -845,7 +845,10 @@ class ExportMovieWindow(MainWindow):
 				entry[k] = s.get(k)
 
 			# PROJECT OVERRIDE - cheap solan hack fuck
-			if 'solan2' in entry['image_sequence'] and 'animatic' not in entry['image_sequence']:
+			# god what a joke, this failed in MovieDrop
+			if 'solan2' in entry['image_sequence'] \
+			   and 'animatic' not in entry['image_sequence']\
+			   and 'version_data' in s:
 				entry['cut_in'] = s['version_data']['source_in']
 				entry['cut_out'] = s['version_data']['source_out']
 
