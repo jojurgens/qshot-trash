@@ -154,10 +154,14 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 
 	if projectname == 'solan2':
 		# solan playback hackhack
-		if play_range == 'all' or single_cut:
+		if play_range == 'all' or (single_cut and play_range != 'handles'):
 			cut_in, cut_out = version['source_in'], version['source_out']
 			if audio_offset in (0,10):
 				audio_offset = 0
+		elif play_range == 'handles':
+			cut_in = version['source_in'] + 4
+			cut_out = cut_in + shot['cut_duration'] - 4
+			cut_out -= 1 # carl was right, i was wrong
 		elif version['step']!='animatic':
 			# problem with q045.0_s009.0 - different audio_offset on shot
 			cut_in = version['source_in'] + 10
@@ -165,13 +169,6 @@ def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=Fa
 			cut_out -= 1 # carl was right, i was wrong
 			#print shot['code'], cut_in, cut_out
 		return cut_in, cut_out, audio_offset
-
-
-##		if play_range != 'all':
-##			# this no good
-##			cut_in += 10
-##			cut_out -= 10
-
 
 	if play_range == 'all':
 		head = cut_in - version['source_in']
