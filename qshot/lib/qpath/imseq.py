@@ -345,7 +345,7 @@ def extract_sequences(files,
 	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
 	'''
-	# remove goddamn '+4+300'
+	# remove goddamn '+4+300' files created by stupid ImageMagick
 	for f in files:
 		if f.endswith('+4+300'):
 			try:
