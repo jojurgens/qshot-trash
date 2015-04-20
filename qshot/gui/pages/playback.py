@@ -233,7 +233,6 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.config_global = config_global
 		self.config_page = config_page
-##		PLAYBACK = self.config_global['playback']
 
 		self.actions = {}
 
@@ -247,8 +246,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		           lambda x: self.set_rv_option('play_audio', x),
 		           tooltip='Rv will load much faster when audio playback is off.')
 
-		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset,
-		               tooltip='Set audio offset in frames')
+		self.actions['set_audio_offset'] = \
+		    qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset,
+		                   tooltip='Set audio offset in frames')
 		self.addSeparator()
 
 		self._actions_playbackFormat()
@@ -261,17 +261,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan', 'solan2'):
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2'):
 			self._actions_handles(parent)
 			self.addSeparator()
-
-
-		"""
-		if config_page['projectname'] == 'solan2':
-			self.addFuckAction('Play Raw', 'fullres', actionGroup_proxy_fullres,
-		           lambda x: self.set_rv_option('format', 'fullres'),
-		           checked=PLAYBACK['format']=='fullres')
-		"""
 
 
 ##		# quicktime_in_rv
@@ -352,6 +344,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'rv'),
 		               checked=PLAYBACK['play_with'] == 'rv')
+			# 2.2.8 djv
 			djv = self.addFuckAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'djv'),
 		               checked=PLAYBACK['play_with'] == 'djv')
@@ -455,11 +448,20 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def update(self):
 		options = self.config_global['playback']
+
 		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self.actions['play_audio'].setChecked(options['play_audio'])
-		self.actions['play_audio'].setDisabled(options['rvpush']=='merge')
+
+		play_in_rv = options['play_with'] not in ('djv','quicktime')
+		for k in ['matte_185_66','rvpush_new', 'set_audio_offset',
+	              'rvpush_replace','raw','matte','rvpush_merge',
+	              'matte_185_100']:
+			if k in self.actions:
+				self.actions[k].setEnabled(play_in_rv)
+		self.actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
+
 ##		if options['play_audio']:
 ##			self.actions['rvpush_new'].setChecked(True)
 ##			self.actions['rvpush_replace'].setDisabled(True)
@@ -596,7 +598,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 			error_callback(message, 'No footage found')
 	return options, playlist
 
-
+# 2.2.8 djv
 def select_rv_djv(entity_type, playlist, playback_settings):
 	"""
 	Since we keep running out of Rv licenses quite often, I have added an option
@@ -674,6 +676,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
                  **options)
 	return rrvv
 
+# 2.2.8
 def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
 	import datetime as dt
 	import qshot.apps.export_movie.output_paths as outpaths
