@@ -549,7 +549,8 @@ class EntityList(_List_BaseClass):
 class _TaskMixin(object):
 
 	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
-		print 'FETCH TASKS:'
+		print 'FETCH TASKS: '
+		etype = self._entity_type.lower()
 		import qshot.reader2 as read
 		tasks_by_shot = read._fetch_linked_tasks(self.entity_type, self, inject=False)
 		TM = time.time()
@@ -565,7 +566,7 @@ class _TaskMixin(object):
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		_base.merge_one_to_many(self, 'tasks',
-		                        all_tasks, 'shot', 'shot_id')
+		                        all_tasks, etype, etype+'_id')
 		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
