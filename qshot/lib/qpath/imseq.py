@@ -345,11 +345,18 @@ def extract_sequences(files,
 	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
 	'''
-
+	# remove goddamn '+4+300'
+	for f in files:
+		if f.endswith('+4+300'):
+			try:
+				f.remove()
+			except Exception as err:
+				# Rollbar warn
+				print 'Failed to remove '+f
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
 	exclude_filetypes = exclude_filetypes or []
-	exclude_filetypes.extend(['thumbs.db', '.rv', '.nk', '.tmp'])
+	exclude_filetypes.extend(['thumbs.db', '.rv', '.nk', '.tmp', '+4+300'])
 
 	assert isinstance(files, (list, tuple))
 	# def quniqueify_them_fuckers
