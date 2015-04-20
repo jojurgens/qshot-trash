@@ -134,7 +134,7 @@ if __name__=='__main__':
 		print 'Imported module',set_seq_tasks
 		projectname = what[1]
 		#LOG.write('set_seq_tasks: '+projectname)
-		set_seq_tasks.run(projectname, print_=False)
+		set_seq_tasks.run(projectname)
 
 	if 'refresh_takes_in_progress' in what:
 		import qshot.apps.sm_footage.refresh_take_data as refresh
