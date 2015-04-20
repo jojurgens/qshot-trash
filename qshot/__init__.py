@@ -10,6 +10,7 @@ SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='so
 UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
 
 """
+HIDE_OFFLINE = True # 2.4 compatibility hack
 import os as _os
 import sys as _sys
 import subprocess as _subproces
