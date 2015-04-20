@@ -111,7 +111,7 @@ class Tags(object):
 		#global TAGS
 		#TAGS = TAGS[:]
 		tm = time.time()
-		_tags_query = sqh.execute(("SELECT tagstr FROM Shot "
+		_tags_query = db.execute(("SELECT tagstr FROM Shot "
 	                               "WHERE project_id='%s' AND retired!=1 "
 	                               "GROUP BY tagstr") % project_id)
 		tags = []
@@ -144,6 +144,7 @@ class ProjectCache(object):
 	projects = {}
 	projects_by_id = {}
 	active_projects = None
+	_active_projects_with_tasks = None
 	_more_projects_hack = None
 	import qshot.api.project as __api_project
 	project_config = __api_project.ProjectConfig()
@@ -237,7 +238,7 @@ class ProjectCache(object):
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
 			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
-			cls._active_projects_with_tasks = sqh.execute(query)
+			cls._active_projects_with_tasks = db.execute(query)
 
 
 		for p in cls._active_projects_with_tasks:
