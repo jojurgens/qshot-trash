@@ -713,7 +713,7 @@ QPushButton::pressed {
             <number>0</number>
            </property>
            <item>
-            <widget class="QPushButton" name="b_weekly">
+            <widget class="QPushButton" name="b_status">
              <property name="maximumSize">
               <size>
                <width>72</width>
@@ -754,7 +754,7 @@ QPushButton::pressed {
            <item>
             <widget class="QLabel" name="l_weekly">
              <property name="text">
-              <string>Weekly Output</string>
+              <string>Status</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignCenter</set>
@@ -1025,6 +1025,19 @@ QPushButton::pressed {
        </item>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_6">
+         <item>
+          <spacer name="horizontalSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_21">
            <property name="spacing">
