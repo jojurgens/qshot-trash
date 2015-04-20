@@ -30,7 +30,12 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-def load(projectname, edlpath, filters=None, load_versions=True, load_tasks=False, fallback=None):
+def load(projectname, edlpath,
+         filters=None,
+         load_versions=True,
+         load_tasks=False,
+         fallback=None,
+         step=None):
 	tm = time.time()
 	fallback = fallback or ['render','anim','block','layout']
 	cutlist = edl.EditList(edlpath)
