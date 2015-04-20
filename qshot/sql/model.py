@@ -52,6 +52,23 @@ def _local_paths_hack(key, data):
 			data[key] = data[key].replace('p:/', COMMERCIAL)
 	return data
 
+class Config(_b.EntityBase, DeclarativeBase):
+	__tablename__ =  _cap('Config')
+
+	entity_id        = sq.Column(sq.Integer)
+	projectname      = sq.Column(sq.String(256), default='')    #lc
+	category         = sq.Column(sq.String(256), default='')    #uc
+	key              = sq.Column(sq.String(256), default='')    #uc
+	code             = sq.Column(sq.String(256), default='')    #uc
+	value            = sq.Column(sq.Unicode(9999), default=u'') #uc
+	code             = sq.Column(sq.String(256), default='')    #lc
+	retired          = sq.Column(sq.Boolean, default=False)
+	description      = sq.Column(sq.Unicode(9999), default=u'') #uc
+
+	@sq.orm.validates('code')
+	def _validate_firstname(self, key, value):
+		self.key = value
+		return value
 
 class Project(_b.EntityBase, DeclarativeBase):
 	"""
@@ -206,7 +223,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
 	type        = sq.Column(sq.Unicode(256), nullable=True,
-		                    doc=('Distinguish between diferent asset categories, '
+		                    doc=('Distinguish between different asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
 		                    doc=('This will  probably be deprecated in favour of using *tags*.'))
@@ -1543,6 +1560,7 @@ del(Name, name, table)
 
 
 TABLES = {
+    'Config': Config,
     'Project': Project,
     'User': User,
     'Asset': Asset,

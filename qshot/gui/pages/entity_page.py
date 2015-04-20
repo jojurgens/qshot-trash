@@ -111,6 +111,18 @@ class LoadManager(object):
 			reload(note_sidepanel_scratch)#
 
 		self.__debug('call load on NotePanel')
+		if self.page.page_type == 'Task':
+			print 'TaskPage note linked_entity HACK'
+			sourcedata['linked_entity'] = {}
+			if sourcedata['shot_id']:
+				sourcedata['linked_entity'] = {
+				    'entity_type': 'Shot',
+				    'id': sourcedata['shot_id']}
+			elif sourcedata['asset_id']:
+				sourcedata['linked_entity'] = {
+				    'entity_type': 'Asset',
+				    'id': sourcedata['asset_id']}
+
 		note_sidepanel_scratch.PANEL_load_notes(self.page.note_widget,
 	                                            self.page.page_type,
 	                                            sourcedata)
@@ -1070,7 +1082,7 @@ class EntityPage(object):
 				else:#if sourceData.limit:
 					bottomLabel.setText(('Showing %i of %i items - '
 					                     '<a href="bah" style="color:lightBlue"> Load All</a>') \
-					                    % (sourceData.count,sourceData.total_count))
+					                    % (sourceData.length(),sourceData.total_count))
 					bottomBar.show()
 			else:
 				bottomBar.hide()
@@ -2009,7 +2021,7 @@ class EntityPage(object):
 
 	def cmd_create(self):
 		def after_save(records):
-			ids = [r.id for r in records]
+			ids = [r['id'] for r in records]
 			self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		reload(cr)

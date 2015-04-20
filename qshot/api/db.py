@@ -340,12 +340,13 @@ def execute(querystring, connection=None,
 	connection = connection or connect()
 	tm = time.time()
 	cursor = connection.cursor()
+	cursor.execute("SET NAMES 'utf8'")
 	cursor.execute(querystring)
 	result = cursor.fetchall()
 	for k,v in inject.items():
 		for res in result:
 			res[k] = v
-	return result
+	return list(result)
 
 ##	def _debug__execute(self, whats_this):
 ##		if CONFIG.FANCY_EXECUTE_COMPARE:

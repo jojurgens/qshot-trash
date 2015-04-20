@@ -10,7 +10,7 @@ class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
 
-		MainWindow.setMaximumSize(QtCore.QSize(16777215, 343))
+		MainWindow.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))
 
@@ -38,6 +38,42 @@ class Ui_MainWindow(object):
 		self.label_2.setObjectName(_fromUtf8("label_2"))
 
 		self.verticalLayout_2.addWidget(self.label_2)
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		spacerItem = QtGui.QSpacerItem(66, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem)
+		self.f_thumbnail = DropThumbnail(self.widget)
+		self.f_thumbnail.setMinimumSize(QtCore.QSize(163, 163))
+		self.f_thumbnail.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage/placeholders/square_163.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.f_thumbnail.setIcon(icon)
+		self.f_thumbnail.setIconSize(QtCore.QSize(163, 163))
+		self.f_thumbnail.setFlat(True)
+		self.f_thumbnail.setObjectName(_fromUtf8("f_thumbnail"))
+
+		self.horizontalLayout_6.addWidget(self.f_thumbnail)
+		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem1)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_6)
+		self.horizontalLayout_9 = QtGui.QHBoxLayout()
+		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
+
+		self.label_6 = QtGui.QLabel(self.widget)
+		self.label_6.setMinimumSize(QtCore.QSize(60, 0))
+		self.label_6.setMaximumSize(QtCore.QSize(60, 16777215))
+		self.label_6.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label_6.setObjectName(_fromUtf8("label_6"))
+
+		self.horizontalLayout_9.addWidget(self.label_6)
+		self.f_project = ProjectMenuButton(self.widget)
+		self.f_project.setMinimumSize(QtCore.QSize(0, 24))
+		self.f_project.setText(_fromUtf8(""))
+		self.f_project.setObjectName(_fromUtf8("f_project"))
+
+		self.horizontalLayout_9.addWidget(self.f_project)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_9)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -78,8 +114,8 @@ class Ui_MainWindow(object):
 		self.f_type.addItem(_fromUtf8(""))
 		self.f_type.addItem(_fromUtf8(""))
 		self.horizontalLayout_2.addWidget(self.f_type)
-		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem)
+		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem2)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
@@ -134,8 +170,8 @@ class Ui_MainWindow(object):
 		self.f_subtype.addItem(_fromUtf8(""))
 		self.f_subtype.addItem(_fromUtf8(""))
 		self.horizontalLayout_3.addWidget(self.f_subtype)
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_3.addItem(spacerItem1)
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_3.addItem(spacerItem3)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
 		self.line = QtGui.QFrame(self.widget)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -173,13 +209,18 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_7.addWidget(self.f_path_ref)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem2)
+		self.label_7 = QtGui.QLabel(self.widget)
+		self.label_7.setStyleSheet(_fromUtf8("color: rgb(150, 150, 150);"))
+		self.label_7.setObjectName(_fromUtf8("label_7"))
+
+		self.verticalLayout_2.addWidget(self.label_7)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem4)
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
-		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_5.addItem(spacerItem3)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem5)
 		self.testButton = QtGui.QPushButton(self.widget)
 		self.testButton.setObjectName(_fromUtf8("testButton"))
 
@@ -196,7 +237,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8.addWidget(self.widget)
 		MainWindow.setCentralWidget(self.centralwidget)
 		self.menubar = QtGui.QMenuBar(MainWindow)
-		self.menubar.setGeometry(QtCore.QRect(0, 0, 439, 21))
+		self.menubar.setGeometry(QtCore.QRect(0, 0, 300, 21))
 		self.menubar.setObjectName(_fromUtf8("menubar"))
 
 		MainWindow.setMenuBar(self.menubar)
@@ -211,6 +252,9 @@ class Ui_MainWindow(object):
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "Create Asset", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("MainWindow", "Create Asset", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_6.setToolTip(QtGui.QApplication.translate("MainWindow", "Add multiple names, separated by comma, to add several assets at once", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_6.setStatusTip(QtGui.QApplication.translate("MainWindow", "Add multiple names, separated by comma, to add several assets at once", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_6.setText(QtGui.QApplication.translate("MainWindow", "Project", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setToolTip(QtGui.QApplication.translate("MainWindow", "Add multiple names, separated by comma, to add several assets at once", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setStatusTip(QtGui.QApplication.translate("MainWindow", "Add multiple names, separated by comma, to add several assets at once", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("MainWindow", "Asset Name", None, QtGui.QApplication.UnicodeUTF8))
@@ -268,10 +312,16 @@ class Ui_MainWindow(object):
 		self.label_16.setText(QtGui.QApplication.translate("MainWindow", "Master File", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_path_ref.setToolTip(QtGui.QApplication.translate("MainWindow", "qShot will use default path if no root folder or master file is entered", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_path_ref.setStatusTip(QtGui.QApplication.translate("MainWindow", "qShot will use default path if no root folder or master file is entered", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_7.setText(QtGui.QApplication.translate("MainWindow", "Drag and drop the main Maya asset file or the asset\'s\n"
+"root folder - and/or thumbnail images into this window\n"
+"to autofill most fields\n"
+"", None, QtGui.QApplication.UnicodeUTF8))
 		self.testButton.setText(QtGui.QApplication.translate("MainWindow", "Test", None, QtGui.QApplication.UnicodeUTF8))
 		self.clearButton.setText(QtGui.QApplication.translate("MainWindow", "Clear", None, QtGui.QApplication.UnicodeUTF8))
 		self.saveButton.setText(QtGui.QApplication.translate("MainWindow", "Save", None, QtGui.QApplication.UnicodeUTF8))
 
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
+from qshot.gui.widgets.dropthumbnail import DropThumbnail
 
 if __name__ == "__main__":
 	import sys

@@ -111,7 +111,7 @@ class Tags(object):
 		#global TAGS
 		#TAGS = TAGS[:]
 		tm = time.time()
-		_tags_query = sqh.execute(("SELECT tagstr FROM Shot "
+		_tags_query = db.execute(("SELECT tagstr FROM Shot "
 	                               "WHERE project_id='%s' AND retired!=1 "
 	                               "GROUP BY tagstr") % project_id)
 		tags = []
@@ -144,6 +144,7 @@ class ProjectCache(object):
 	projects = {}
 	projects_by_id = {}
 	active_projects = None
+	_active_projects_with_tasks = None
 	_more_projects_hack = None
 	import qshot.api.project as __api_project
 	project_config = __api_project.ProjectConfig()
@@ -157,6 +158,8 @@ class ProjectCache(object):
 
 		self.project_dict = {}
 		self._add_shit(self.active_projects + self._more_projects_hack)
+
+		self._count_users = None
 
 ##		self.count('Sequence')
 ##		self.count('Shot')
@@ -237,7 +240,7 @@ class ProjectCache(object):
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
 			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
-			cls._active_projects_with_tasks = sqh.execute(query)
+			cls._active_projects_with_tasks = db.execute(query)
 
 
 		for p in cls._active_projects_with_tasks:
@@ -284,13 +287,14 @@ class ProjectCache(object):
 		return self.__dict__[key]
 
 
-	def _count_users(self):
-		result = db.execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
-		                     'FROM `x_project_user` GROUP BY Project_id'),
-		                    print_query=_PRINT_QUERY_TIMING,
-		                    caller='project._count_users.count')
-		self.count_user = dict((e['id'], e['entity_count']) for e in result)
-		return self.count_user
+	def count_users(self, refresh=False):
+		if not self._count_users:
+			result = db.execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
+			                     'FROM `x_project_user` GROUP BY Project_id'),
+			                    print_query=_PRINT_QUERY_TIMING,
+			                    caller='project._count_users.count')
+			self._count_users = dict((e['id'], e['entity_count']) for e in result)
+		return self._count_users
 
 
 if __name__=='__main__':

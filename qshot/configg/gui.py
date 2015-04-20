@@ -64,6 +64,8 @@ projects = {
 
 
 def get_gui_config(page_type, project, what, **kwargs):
+	if not project:
+		return False
 	if what=='solan_sidebar_hack'\
 		and page_type=='Shot' and project['code'] in ('solan2_animatic35','solan2_animatic2','solan2_animatic4'):
 		return True
@@ -115,3 +117,44 @@ elif SCHEME == 'motif':
 	import qshot.configg.colors.motif as scheme
 
 look = scheme.ding_dong_diddle(scheme.look)
+
+
+blueButton = """QPushButton {
+	padding: 4px;
+    padding-left:4px;
+    padding-right:4px;
+	font-weight: bold;
+    background: #4479BA;
+    color:  white;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }"""
+
+grayButton = """QPushButton {
+	padding: 5px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: red;
+	color: white;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }"""

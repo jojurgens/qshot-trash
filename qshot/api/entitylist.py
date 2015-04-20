@@ -18,13 +18,13 @@ import qshot.api.cache as api_cache
 PROJECTCACHE = api_cache.ProjectCache()
 
 class Entity(object):
-	_schema = None
-	_table = None
+	_entity_type = None
 
 	def __init__(self, data):
 		self.__dict__ = data
 		self._columns = data.keys()
 		self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
+		self.entity_type = self._entity_type
 
 	def __repr__(self):
 		classname = self.__class__.__name__
@@ -168,6 +168,7 @@ class _List_BaseClass(object):
 import UserList
 class EntityList(_List_BaseClass):
 	__entity_class__ = Entity
+	_entity_type = None
 
 	def __init__(self,
 	             queryset=None,
@@ -548,9 +549,10 @@ class EntityList(_List_BaseClass):
 class _TaskMixin(object):
 
 	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
-		print 'FETCH TASKS:'
+		print 'FETCH TASKS: '
+		etype = self._entity_type.lower()
 		import qshot.reader2 as read
-		tasks_by_shot = read._fetch_linked_tasks('Shot', self, inject=False)
+		tasks_by_shot = read._fetch_linked_tasks(self.entity_type, self, inject=False)
 		TM = time.time()
 		tm = time.time()
 		tasks = []
@@ -564,7 +566,7 @@ class _TaskMixin(object):
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		_base.merge_one_to_many(self, 'tasks',
-		                        all_tasks, 'shot', 'shot_id')
+		                        all_tasks, etype, etype+'_id')
 		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
@@ -581,37 +583,38 @@ class _TaskMixin(object):
 		return all_tasks
 
 class ProjectEntity(Entity):
-	_schema = m.Project.get_column_info()
-	_table = m.Project
+	_entity_type = 'Project'
 class ProjectList(EntityList):
+	_entity_type = 'Project'
 	__entity_class__ = ProjectEntity
+
 class UserEntity(Entity):
-	_schema = m.User.get_column_info()
-	_table = m.User
+	_entity_type = 'User'
 class UserList(EntityList):
+	_entity_type = 'User'
 	__entity_class__ = UserEntity
+
 class GalleryEntity(Entity):
-	_schema = m.Assetfile.get_column_info()
-	_table = m.Assetfile
+	_entity_type = 'Assetfile'
 class GalleryList(EntityList):
+	_entity_type = 'Assetfile'
 	__entity_class__ = GalleryEntity
+
 class SequenceEntity(Entity):
-	_schema = m.Sequence.get_column_info()
-	_table = m.Sequence
+	_entity_type = 'Sequence'
 class SequenceList(EntityList):
+	_entity_type = 'Sequence'
 	__entity_class__ = SequenceEntity
 
 
 class AssetEntity(Entity, _TaskMixin):
-	_schema = m.Asset.get_column_info()
-	_table = m.Asset
-
+	_entity_type = 'Asset'
 class AssetList(EntityList, _TaskMixin):
+	_entity_type = 'Asset'
 	__entity_class__ = AssetEntity
 
 class ShotEntity(Entity, _TaskMixin):
-	_schema = m.Shot.get_column_info()
-	_table = m.Shot
+	_entity_type = 'Shot'
 
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
@@ -626,6 +629,7 @@ class ShotEntity(Entity, _TaskMixin):
 
 
 class ShotList(EntityList, _TaskMixin):
+	_entity_type = 'Shot'
 	__entity_class__ = ShotEntity
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
@@ -680,16 +684,19 @@ class ShotList(EntityList, _TaskMixin):
 		return int(dur)
 
 class TaskEntity(Entity):
-	pass
+	_entity_type = 'Task'
 
 class TaskList(EntityList):
+	_entity_type = 'Task'
 	__entity_class__ = TaskEntity
+
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 
 
 
 class MovieEntity(Entity):
+	_entity_type = 'Movie'
 	@property
 	def info(self):
 		if self._info:
@@ -710,7 +717,9 @@ class MovieEntity(Entity):
 
 
 class MovieList(EntityList):
+	_entity_type = 'Movie'
 	__entity_class__ = MovieEntity
+
 	def __init__(self, *args, **kwargs):
 		super(MovieList, self).__init__(*args, **kwargs)
 
@@ -721,6 +730,8 @@ class MovieList(EntityList):
 		qshot.api.movie.set_movie_info(self)
 
 class VersionEntity(Entity):
+	_entity_type = 'Version'
+
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
 		self.PATH = vmodel.pathXX(self.__dict__)
@@ -762,6 +773,7 @@ class VersionEntity(Entity):
 		return text
 
 class VersionList(EntityList):
+	_entity_type = 'Version'
 	__entity_class__ = VersionEntity
 
 	def __init__(self, *args, **kwargs):
@@ -845,7 +857,13 @@ class VersionList(EntityList):
 ##		return shotlist
 
 
+class NoteEntity(Entity):
+	_entity_type = 'Note'
+
 class NoteList(EntityList):
+	_entity_type = 'Note'
+	__entity_class__ = NoteEntity
+
 	"""Just trying out"""
 ##	def __init__(self, data):
 ##		super(NoteList, self).__init__(data)
@@ -874,7 +892,7 @@ ENTITY_TYPES = {
     'Shot':     [ShotList,     ShotEntity],
     'Assetfile':[GalleryList,  GalleryEntity],
     'Version':  [VersionList,  VersionEntity],
-    'Note':     [NoteList,     None],
+    'Note':     [NoteList,     NoteEntity],
     'Movie':    [MovieList,    MovieEntity],
     'Task':     [TaskList,     TaskEntity]
 }
@@ -889,12 +907,20 @@ def _get_class(entity_type, entitylist=True):
 	else:
 		return entityclass or Entity
 
-
 if __name__=='__main__':
-	shots = _api_find.find('Shot', projectname='knutsen',
-	                       seqname='q002.0')
-	shot_tasks =  shots.fetch_tasks()
-	shots[1]
-	for s in shots:
+	assets = _api_find.find('Asset', projectname='knutsen',
+	                       type='char')
+	tasks =  assets.fetch_tasks()
+	assets[1]
+	for s in assets:
 		print s['code']
-	shots
+	assets
+
+##if __name__=='__main__':
+##	shots = _api_find.find('Shot', projectname='knutsen',
+##	                       seqname='q002.0')
+##	shot_tasks =  shots.fetch_tasks()
+##	shots[1]
+##	for s in shots:
+##		print s['code']
+##	shots

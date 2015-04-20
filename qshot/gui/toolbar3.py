@@ -97,13 +97,20 @@ class ToolBar(QtGui.QToolBar):
 				return widget
 
 
-	def _add_create_button(self, force=False):
+	def _add_create_button(self, force=False, blue=True, gray=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			butt = QtGui.QPushButton(self)
-			butt.setText('Add '+self.config_page['page_type'])
+			butt.setText('Add %s ' % self.config_page['page_type'])
 			butt.setIcon(qicons2.actions.new.getQIcon())
 			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 			self.mainLayout.addWidget(butt)
+			self.createButton = butt
+
+##			import qshot.configg.gui as gui
+##			if blue:
+##				butt.setStyleSheet(gui.blueButton)
+##			elif gray:
+##				butt.setStyleSheet(gui.grayButton)
 
 
 	def _add_edit_button(self, force=False):

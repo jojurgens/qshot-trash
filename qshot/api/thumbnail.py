@@ -25,7 +25,6 @@ STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
 
 
 
-
 def create(entity=None, entity_type='', entity_id=None,
            source='',
            target = '',
@@ -48,10 +47,6 @@ def create(entity=None, entity_type='', entity_id=None,
 		raise Exception('path not set')
 
 	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
-##	try:
-##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
-##	except:
-##		thumbdir
 	target = thumbdir + thumbfile % target_width
 
 	try:
@@ -69,7 +64,7 @@ def create(entity=None, entity_type='', entity_id=None,
 
 	# get width/height of source image
 	# TODO: Option to use Qt or ImageMagick	identify
-	if not source.lower().endswith('.psd'):
+	if not source.lower().endswith('.psd') and not source.lower().endswith('.txt'):
 		if not source_width:
 			source_width, source_height = get_dimensions(source)
 	else:

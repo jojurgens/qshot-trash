@@ -18,7 +18,7 @@ class ProjectConfig(object):
 	projects = {}
 	all = {}
 	def __init__(self, ids=None):
-		result = db.execute("SELECT * FROM config WHERE entity_type='Project'",
+		result = db.execute("SELECT * FROM config",
 		                    print_timing=True,
 		                    caller='ProjectConfig')
 		for res in result:
