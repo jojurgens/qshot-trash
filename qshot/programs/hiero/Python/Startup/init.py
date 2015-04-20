@@ -20,7 +20,7 @@ def setupQmenu():
 
 
 	qshotIcon = QIcon()
-	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_blue.png"))
+	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_blue.png"))
 	qshotAction = QAction(qshotIcon, 'Qshot Panel', None)
 	qshotAction.triggered.connect(lambda *x: qshot_pyside(False))
 	qshotAction.setShortcut(QKeySequence('Alt+Q'))
@@ -28,14 +28,14 @@ def setupQmenu():
 	m.addAction(m.qshotDebugAction)
 
 	qshotIcon = QIcon()
-	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_red.png"))
+	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_red.png"))
 	qshotAction = QAction(qshotIcon, 'Qshot Window...', None)
 	qshotAction.triggered.connect(qshot)
 	m.qshotAction = qshotAction
 	m.addAction(m.qshotAction)
 
 ##	qshotIcon = QIcon()
-##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_blue.png"))
+##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_blue.png"))
 ##	qshotAction = QAction(qshotIcon, 'Qshasdasdot...', None)
 ##	qshotAction.triggered.connect(qshot)
 ##	m.addAction(qshotAction, 'Qshot...', None)
