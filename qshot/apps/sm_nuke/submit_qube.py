@@ -1,7 +1,7 @@
 import os, socket
 import sys
-if sys.path[0] != r'S:\pipeline\qscripts\qscripts_current\qscripts\apps':
-    sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts\apps')
+if sys.path[0] != r'C:\qvisten_pipeline\python\qube_api':
+    sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 import qb
 import qshot
 from qshot.api._base import resolve

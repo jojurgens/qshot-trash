@@ -172,7 +172,9 @@ class ProjectCache(object):
 	def _add_shit(cls, projects):
 		for p in projects:
 			cnf = cls.project_config.projects
-			p['config'] = cnf.get(p['code'], cnf['default'])
+			if not cnf:
+				print 'config empty 837e73'
+			p['config'] = cnf.get(p['code'], cnf.get('default',{}))
 			cls.projects[p['code']] = p
 			cls.projects_by_id[p['id']] = p
 
