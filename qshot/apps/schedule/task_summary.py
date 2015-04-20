@@ -113,6 +113,8 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
     """ % (_get_step_icon(task['step'], webpage), task['code'])
 	entry = data['metadata']
 	if entry and not isinstance(entry, list):
+		if not entry.get('summary'):
+			return ''
 		# additional scheduling data - only on some shits
 		entry = entry.copy()
 		entry.update(delegates_scratch.TAGS)
