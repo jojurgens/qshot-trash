@@ -170,10 +170,13 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 	def entries(self):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
+		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
+		machines.append('Stasjon66')
+		            
 		entries = [
 		    #('list', 'shoot_week',  'Shoot Week',   map(str, weeks)),
 		    ['main',        'Main Take',    ['is','is_not'], ['yes','no']],
-		    ['machine',     'Machine',      ['is','is_not'], ['Smunit%02d'%i for i in range(1, 16)]],
+		    ['machine',     'Machine',      ['is','is_not'], machines],
 		    ['moved',       'Moved',        ['is','is_not'], ['yes','no']],
 		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
 		return self._add_any_none_to_entries(entries)
