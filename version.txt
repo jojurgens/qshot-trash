@@ -1,9 +1,15 @@
 2.4
-2.4-alpha-1
+2.4-beta-2
 api:24000
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+
+2.4 beta 1b (released to all)
+* MySQLdb unicode
+* Incompetent cache.ProjecConfig
+* Added more edls
+* export_shots_to_mov_command
 
 2.3.7 beta9
 * Solan push/crop
