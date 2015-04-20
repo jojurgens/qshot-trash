@@ -69,8 +69,6 @@ def selectTrackItems(selected):
 
 
 def main():
-	#import wing
-	import qshot.programs.hiero.wing
 	import hiero.ui as hiero_ui
 	if hasattr(hiero_ui, 'QSHOT'):
 		hiero_ui.QSHOT.setVisible(True)

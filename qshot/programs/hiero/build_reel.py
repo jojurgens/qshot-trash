@@ -29,7 +29,6 @@ except:
 
 CLIPS = hhiero.CLIPS
 def build_reel(name, cutlist, project=None, sequence=None):
-	import qshot.programs.hiero.wing
 	tm = time.time()
 	#project = None
 	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
