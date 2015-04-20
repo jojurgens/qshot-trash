@@ -351,7 +351,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role == Qt.EditRole:
 			# The data to show when editing the field
 			value = data.get('value_edit', data.get('value'))
-			_timing('data', tm) if TIMING else None
+			return value
 
 		_timing('data', tm) if TIMING else None
 		return None
