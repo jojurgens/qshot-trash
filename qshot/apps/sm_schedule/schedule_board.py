@@ -715,12 +715,13 @@ class ShotBox(QWidget):
 ##			y += cnf['shotBoxSpacing']
 
 		if self.shot._SHOOT_TASK:
-			status = STATUSES[self.shot._SHOOT_TASK.status]
-			pixmap = status.icon.getQPixmap()
-			icon_y = y+5
-			if self.config['showThumbnails']:
-				icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
-			painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
+			if 	self.shot._SHOOT_TASK.status:
+				status = STATUSES[self.shot._SHOOT_TASK.status]
+				pixmap = status.icon.getQPixmap()
+				icon_y = y+5
+				if self.config['showThumbnails']:
+					icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+				painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
 
 		pen = Qg.QPen(Qg.QColor(*COLORS['textColor'])) # Qg.QPalette.Shadow
 		painter.setPen(pen)
