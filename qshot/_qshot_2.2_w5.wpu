@@ -107,6 +107,10 @@ debug.breakpoints = {loc('../../../Program Files (x86)/pfx/qube/api/python/qb/gu
               None,
               1,
               0)},
+                     loc('api/entitylist.py'): {916: (0,
+        None,
+        1,
+        0)},
                      loc('api/movie.py'): {352: (0,
         None,
         1,
@@ -159,7 +163,7 @@ debug.breakpoints = {loc('../../../Program Files (x86)/pfx/qube/api/python/qb/gu
               None,
               1,
               0)},
-                     loc('apps/schedule/tripletex_hours.py'): {173: (0,
+                     loc('apps/schedule/tripletex_hours.py'): {174: (0,
         None,
         1,
         0)},
@@ -507,22 +511,18 @@ debug.breakpoints = {loc('../../../Program Files (x86)/pfx/qube/api/python/qb/gu
         None,
         1,
         0)},
-                     loc('qgrid/delegates_base.py'): {604: (0,
+                     loc('qgrid/delegates_base.py'): {652: (0,
         None,
         1,
         0),
-        612: (0,
-              None,
-              1,
-              0),
-        651: (0,
-              None,
-              1,
-              0),
-        659: (0,
+        661: (0,
               "'dialogue' in data._columnConfig.code",
               0,
               0)},
+                     loc('qgrid/editors.py'): {160: (0,
+        None,
+        1,
+        0)},
                      loc('qgrid/model_sort.py'): {263: (0,
         None,
         1,
@@ -651,7 +651,7 @@ debug.breakpoints = {loc('../../../Program Files (x86)/pfx/qube/api/python/qb/gu
              None,
              1,
              0)},
-                     loc('sql/_maintenance/set_seq_tasks.py'): {376: (0,
+                     loc('sql/_maintenance/set_seq_tasks.py'): {73: (0,
         None,
         1,
         0)},
@@ -767,15 +767,15 @@ debug.breakpoints = {loc('../../../Program Files (x86)/pfx/qube/api/python/qb/gu
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #12'): {16: (0,
+                     loc('unknown:<untitled> #12'): {6: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #13'): {948: (0,
+                     loc('unknown:<untitled> #13'): {15: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #14'): {15: (0,
+                     loc('unknown:<untitled> #14'): {78: (0,
         None,
         1,
         0)},
@@ -783,27 +783,27 @@ debug.breakpoints = {loc('../../../Program Files (x86)/pfx/qube/api/python/qb/gu
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #16'): {6: (0,
+                     loc('unknown:<untitled> #16'): {7: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #17'): {7: (0,
+                     loc('unknown:<untitled> #17'): {10: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #18'): {78: (0,
+                     loc('unknown:<untitled> #18'): {8: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #19'): {10: (0,
+                     loc('unknown:<untitled> #19'): {9: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #20'): {8: (0,
+                     loc('unknown:<untitled> #20'): {16: (0,
         None,
         1,
         0)},
-                     loc('unknown:<untitled> #21'): {9: (0,
+                     loc('unknown:<untitled> #21'): {948: (0,
         None,
         1,
         0)}}
@@ -1123,6 +1123,7 @@ debug.err-values = {None: {},
                     loc('solan_gone_shots.py'): {},
                     loc('solan_set_shoot_dates.py'): {},
                     loc('solan_version_quicktime.py'): {},
+                    loc('sql/_maintenance/check_dupe_tasks.py'): {},
                     loc('sql/_maintenance/cleanup.py'): {},
                     loc('sql/_maintenance/maintenance.py'): {'stack[1].local'\
         's': (-3,
@@ -1346,10 +1347,10 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'view': {'area': 'tall',
                  'constraint': None,
                  'current_pages': [0,
-                                   0],
+                                   1],
                  'full-screen': False,
-                 'notebook_display': 'tabs only',
-                 'notebook_percent': 0.25760649087221094,
+                 'notebook_display': 'normal',
+                 'notebook_percent': 0.25663716814159293,
                  'override_title': None,
                  'pagelist': [('project',
                                'tall',
@@ -1357,13 +1358,10 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                {'tree-state': {'file-sort-method': 'by name',
         'list-files-first': False,
         'tree-states': {'deep': {'expanded-nodes': [(1,),
-        (7,),
-        (16,),
-        (25,)],
+        (33,)],
                                  'selected-nodes': [(1,
-        25)],
-                                 'top-node': (1,
-        13)}},
+        8)],
+                                 'top-node': (0,)}},
         'tree-style': 'deep'}}),
                               ('snippets',
                                'tall',
@@ -1382,6 +1380,10 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                0,
                                {'tree-state': []}),
                               ('uses',
+                               'tall',
+                               0,
+                               {}),
+                              ('bookmarks',
                                'tall',
                                0,
                                {}),
@@ -1438,274 +1440,6 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/__init__.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('generic attribute',
-                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/assemblyUtils.py'),
-                      '')]},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/editUtils.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/editUtils.py'),
-                      'makeDependNode')]},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/mayaHasTimeEditorFeature.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/mayaHasTimeEditorFeature.py'),
-                      'mayaHasTimeEditorFeature')]},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorMenus.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorMenus.py'),
-                      '_loadUIString')]},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorRendererMenus_res.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/positionAlongCurve_res.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/publishAttrToContainer.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/publishAttrToContainer.py'),
-                      'pyError')]},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/publishAttrToContainer_res.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/shelfEditorWindow_res.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/tlfavorites_res.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/zipScene_res.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../../../Python26/Lib/encodings/utf_8.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Python26/Lib/encodings/utf_8.py'),
-                      'decode')]},
-        loc('../../../Python26/Lib/site-packages/MySQLdb/connections.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Python26/Lib/site-packages/MySQLdb/connections.py'),
-                      'defaulterrorhandler')]},
-        loc('../../../Python26/Lib/site-packages/sqlalchemy/sql/sqltypes.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('../../../Python26/Lib/site-packages/sqlalchemy/sql/sqltypes.py'),
-                      'BIGINT')]},
-        loc('../../../Users/joju/.hiero/Python/Startup/getPythonSelection.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [[('class def',
-                             loc('../../../Users/joju/.hiero/Python/Startup/getPythonSelection.py'),
-                             'SelectedShotAction')]],
-        'top-node': [('class def',
-                      loc('../../../Users/joju/.hiero/Python/Startup/getPythonSelection.py'),
-                      'SelectedShotAction')]},
-        loc('../../../Users/joju/.hiero/Python/Startup/init.py'): {'expanded'\
-        '-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../Users/joju/.hiero/Python/Startup/init.py'),
-                      'qshot')]},
-        loc('../../../Users/joju/Downloads/elasticsearch-py-master/TEST.py'): {'e'\
-        'xpanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../docs_api_build/text/api.rst'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('../external/sqlalchemy/sqlalchemy/orm/query.py'): {'expanded-no'\
-        'des': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('../external/sqlalchemy/sqlalchemy/orm/query.py'),
-                      'Query')]},
-        loc('../qconfig/environment/environment.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../qconfig/environment/environment.py'),
-                      'doc')]},
-        loc('../qconfig/environment/environment_setup.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../qconfig/environment/environment_setup.py'),
-                      'set_required_variables')]},
-        loc('api/asset.py'): {'expanded-nodes': [],
-                              'selected-nodes': [],
-                              'top-node': [('function def',
-        loc('api/asset.py'),
-        'create')]},
-        loc('api/config.py'): {'expanded-nodes': [],
-                               'selected-nodes': [],
-                               'top-node': [('class def',
-        loc('api/config.py'),
-        'Config')]},
-        loc('api/cut.py'): {'expanded-nodes': [],
-                            'selected-nodes': [],
-                            'top-node': [('function def',
-        loc('api/cut.py'),
-        '_get_edls')]},
-        loc('api/db.py'): {'expanded-nodes': [],
-                           'selected-nodes': [],
-                           'top-node': [('function def',
-        loc('api/db.py'),
-        'batch_update')]},
-        loc('api/dbx.py'): {'expanded-nodes': [],
-                            'selected-nodes': [],
-                            'top-node': [('function def',
-        loc('api/dbx.py'),
-        'batch_update')]},
-        loc('api/find.py'): {'expanded-nodes': [],
-                             'selected-nodes': [],
-                             'top-node': [('function def',
-        loc('api/find.py'),
-        'execute_query')]},
-        loc('api/gallery.py'): {'expanded-nodes': [],
-                                'selected-nodes': [],
-                                'top-node': [('function def',
-        loc('api/gallery.py'),
-        '_log')]},
-        loc('api/movie.py'): {'expanded-nodes': [],
-                              'selected-nodes': [],
-                              'top-node': [('function def',
-        loc('api/movie.py'),
-        'create_if')]},
-        loc('api/util/_speedtest.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('api/util/copy_move.py'): {'expanded-nodes': [],
-                                       'selected-nodes': [],
-                                       'top-node': None},
-        loc('apps/conform/load_edl.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('apps/conform/load_edl.py'),
-                      'doShitAndShat')]},
-        loc('apps/qtray/ui/launcher_solan_ui.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('apps/qtray/ui/launcher_solan_ui.py'),
-                      'tr')]},
-        loc('apps/schedule/check_dupe_tasks.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('config sql.py'): {'expanded-nodes': [],
-                               'selected-nodes': [],
-                               'top-node': None},
-        loc('config.py'): {'expanded-nodes': [],
-                           'selected-nodes': [],
-                           'top-node': [('class def',
-        loc('config.py'),
-        'ArgumentError')]},
-        loc('configg/colors/dark.py'): {'expanded-nodes': [],
-        'selected-nodes': [[('function def',
-                             loc('configg/colors/dark.py'),
-                             'default_stylesheet')]],
-        'top-node': [('function def',
-                      loc('configg/colors/dark.py'),
-                      '_copy_look_dict')]},
-        loc('configg/gui.py'): {'expanded-nodes': [],
-                                'selected-nodes': [[('class def',
-        loc('configg/gui.py'),
-        'UserError')]],
-                                'top-node': [('class def',
-        loc('configg/gui.py'),
-        'UserError')]},
-        loc('configg/project_gui_config.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('entities/project/page/ui/project_details_ui.py'): {'expanded-no'\
-        'des': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('entities/project/page/ui/project_details_ui.py'),
-                      'tr')]},
-        loc('entities/shot/page/shot_menu.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('entities/shot/page/shot_menu.py'),
-                      'ViewContextMenu')]},
-        loc('gui/__init__.py'): {'expanded-nodes': [],
-                                 'selected-nodes': [],
-                                 'top-node': [('generic attribute',
-        loc('gui/menus_scratch.py'),
-        '')]},
-        loc('gui/create_entities.py'): {'expanded-nodes': [[('class def',
-        loc('gui/create_entities.py'),
-        'CreateEntity')],
-        [('class def',
-          loc('gui/create_entities.py'),
-          'CreateAsset')]],
-        'selected-nodes': [[('class def',
-                             loc('gui/create_entities.py'),
-                             'CreateEntity')]],
-        'top-node': [('class def',
-                      loc('gui/create_entities.py'),
-                      'CreateEntity')]},
-        loc('gui/menus.py'): {'expanded-nodes': [],
-                              'selected-nodes': [],
-                              'top-node': [('class def',
-        loc('gui/menus.py'),
-        'ViewContextMenu')]},
-        loc('gui/pages/details_scratch.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('gui/pages/details_scratch.py'),
-                      'rename_shots')]},
-        loc('gui/thumbnail/thumbnail.py'): {'expanded-nodes': [],
-        'selected-nodes': [[('function def',
-                             loc('gui/thumbnail/thumbnail.py'),
-                             'save_thumbnail')]],
-        'top-node': [('function def',
-                      loc('gui/thumbnail/thumbnail.py'),
-                      'thumbnail_path2')]},
-        loc('programs/hiero/hiero_qshot.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('programs/hiero/hiero_qshot.py'),
-                      'HieroQshot')]},
-        loc('projectpaths/assetpath.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('projectpaths/assetpath.py'),
-                      '_MayaScene')]},
-        loc('qgrid/view.py'): {'expanded-nodes': [[('class def',
-        loc('qgrid/view.py'),
-        'ResizeImage_mixin')]],
-                               'selected-nodes': [[('class def',
-        loc('qgrid/view.py'),
-        'TreeView')]],
-                               'top-node': [('function def',
-        loc('qgrid/view.py'),
-        '_DEBUG')]},
-        loc('sql/session.py'): {'expanded-nodes': [],
-                                'selected-nodes': [],
-                                'top-node': [('function def',
-        loc('sql/session.py'),
-        'setup_database')]},
-        u'By Module': {'expanded-nodes': [],
-                       'selected-nodes': [[('generic attribute',
-        loc('api/__init__.py'),
-        '')]],
-                       'top-node': [('generic attribute',
-                                     loc('lib/__init__.py'),
-                                     '')]},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/ServerRegistryMMap.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1716,6 +1450,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/__init__.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('generic attribute',
+                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/assemblyUtils.py'),
+                      '')]},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/adjustBackgroundImageWin.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1762,6 +1502,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/editUtils.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/editUtils.py'),
+                      'makeDependNode')]},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/editUtils_res.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1782,6 +1528,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/mayaHasTimeEditorFeature.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/mayaHasTimeEditorFeature.py'),
+                      'mayaHasTimeEditorFeature')]},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/mayaIsVP2Capable.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1816,6 +1568,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorMenus.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorMenus.py'),
+                      '_loadUIString')]},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorMenus_res.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1826,6 +1584,10 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorRendererMenus.py'),
                       '_isClassified')]},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/nodeEditorRendererMenus_res.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/pointOnPolyConstraint.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1838,6 +1600,20 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/positionAlongCurve.py'),
                       'positionAlongCurve')]},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/positionAlongCurve_res.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/publishAttrToContainer.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/publishAttrToContainer.py'),
+                      'pyError')]},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/publishAttrToContainer_res.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/resourceBrowser.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1854,18 +1630,30 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/shelfEditorWindow.py'),
                       'doIt')]},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/shelfEditorWindow_res.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/tlfavorites.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
                       loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/tlfavorites.py'),
                       'addPath')]},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/tlfavorites_res.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/zipScene.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
                       loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/zipScene.py'),
                       'pyError')]},
+        loc('../../../Program Files/Autodesk/Maya2016/Python/Lib/site-packages/maya/app/general/zipScene_res.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../../Program Files/Hiero1.9v1/plugins/site-packages/hiero/examples/localisation_helpers.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [[('function def',
@@ -1874,21 +1662,64 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('../../../Program Files/Hiero1.9v1/plugins/site-packages/hiero/examples/localisation_helpers.py'),
                       'createMenuAction')]},
+        loc('../../../Python26/Lib/compiler/transformer.py'): {'expanded-nod'\
+        'es': [],
+        'selected-nodes': [[('function def',
+                             loc('../../../Python26/Lib/compiler/transformer.py'),
+                             'debug_tree')]],
+        'top-node': [('class def',
+                      loc('../../../Python26/Lib/compiler/transformer.py'),
+                      'WalkerError')]},
         loc('../../../Python26/Lib/encodings/cp437.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
                       loc('../../../Python26/Lib/encodings/cp437.py'),
                       'Codec')]},
+        loc('../../../Python26/Lib/encodings/utf_8.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Python26/Lib/encodings/utf_8.py'),
+                      'decode')]},
         loc('../../../Python26/Lib/genericpath.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
                       loc('../../../Python26/Lib/genericpath.py'),
                       'exists')]},
+        loc('../../../Python26/Lib/site-packages/MySQLdb/connections.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Python26/Lib/site-packages/MySQLdb/connections.py'),
+                      'defaulterrorhandler')]},
+        loc('../../../Python26/Lib/site-packages/sqlalchemy/sql/sqltypes.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('../../../Python26/Lib/site-packages/sqlalchemy/sql/sqltypes.py'),
+                      'BIGINT')]},
+        loc('../../../Users/joju/.hiero/Python/Startup/getPythonSelection.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [[('class def',
+                             loc('../../../Users/joju/.hiero/Python/Startup/getPythonSelection.py'),
+                             'SelectedShotAction')]],
+        'top-node': [('class def',
+                      loc('../../../Users/joju/.hiero/Python/Startup/getPythonSelection.py'),
+                      'SelectedShotAction')]},
+        loc('../../../Users/joju/.hiero/Python/Startup/init.py'): {'expanded'\
+        '-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../Users/joju/.hiero/Python/Startup/init.py'),
+                      'qshot')]},
         loc('../../../Users/joju/Desktop/part-4.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
                       loc('../../../Users/joju/Desktop/part-4.py'),
                       'Main')]},
+        loc('../../../Users/joju/Downloads/elasticsearch-py-master/TEST.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../../qrender/qrender/config.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
@@ -1909,6 +1740,9 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                        'top-node': [('function def',
         loc('../database_config.py'),
         'force_qvisten')]},
+        loc('../docs_api_build/text/api.rst'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('../external/spyderlib-py26/spyderlib/widgets/arrayeditor.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -1921,6 +1755,27 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('../external/spyderlib-py26/spyderlib/widgets/dicteditor.py'),
                       'display_to_value')]},
+        loc('../external/sqlalchemy/sqlalchemy/orm/query.py'): {'expanded-no'\
+        'des': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('../external/sqlalchemy/sqlalchemy/orm/query.py'),
+                      'Query')]},
+        loc('../qconfig/environment/environment.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../qconfig/environment/environment.py'),
+                      'doc')]},
+        loc('../qconfig/environment/environment_setup.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../qconfig/environment/environment_setup.py'),
+                      'set_required_variables')]},
+        loc('MAIN.pyw'): {'expanded-nodes': [],
+                          'selected-nodes': [],
+                          'top-node': [('class def',
+        loc('MAIN.pyw'),
+        'SwallowStdOut')]},
         loc('__init__.py'): {'expanded-nodes': [],
                              'selected-nodes': [],
                              'top-node': [('generic attribute',
@@ -1931,21 +1786,68 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                               'top-node': [('class def',
         loc('api/_base.py'),
         'UniqueNameError')]},
+        loc('api/asset.py'): {'expanded-nodes': [],
+                              'selected-nodes': [],
+                              'top-node': [('function def',
+        loc('api/asset.py'),
+        'create')]},
         loc('api/cache.py'): {'expanded-nodes': [],
                               'selected-nodes': [],
                               'top-node': [('class def',
         loc('api/cache.py'),
         'Sequence')]},
+        loc('api/config.py'): {'expanded-nodes': [],
+                               'selected-nodes': [],
+                               'top-node': [('class def',
+        loc('api/config.py'),
+        'Config')]},
+        loc('api/cut.py'): {'expanded-nodes': [],
+                            'selected-nodes': [],
+                            'top-node': [('function def',
+        loc('api/cut.py'),
+        '_get_edls')]},
+        loc('api/db.py'): {'expanded-nodes': [],
+                           'selected-nodes': [],
+                           'top-node': [('function def',
+        loc('api/db.py'),
+        'batch_update')]},
+        loc('api/dbx.py'): {'expanded-nodes': [],
+                            'selected-nodes': [],
+                            'top-node': [('function def',
+        loc('api/dbx.py'),
+        'batch_update')]},
         loc('api/entitylist-c4daa0d.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
                       loc('api/entitylist-c4daa0d.py'),
                       'AssetEntity')]},
         loc('api/entitylist.py'): {'expanded-nodes': [],
-                                   'selected-nodes': [],
+                                   'selected-nodes': [[('class def',
+        loc('api/entitylist.py'),
+        '_TaskMixin')]],
                                    'top-node': [('class def',
         loc('api/entitylist.py'),
-        'AssetEntity')]},
+        'Entity')]},
+        loc('api/find.py'): {'expanded-nodes': [],
+                             'selected-nodes': [],
+                             'top-node': [('function def',
+        loc('api/find.py'),
+        'fancyfind')]},
+        loc('api/gallery.py'): {'expanded-nodes': [],
+                                'selected-nodes': [],
+                                'top-node': [('function def',
+        loc('api/gallery.py'),
+        '_log')]},
+        loc('api/movie.py'): {'expanded-nodes': [],
+                              'selected-nodes': [],
+                              'top-node': [('function def',
+        loc('api/movie.py'),
+        'create_if')]},
+        loc('api/note.py'): {'expanded-nodes': [],
+                             'selected-nodes': [],
+                             'top-node': [('function def',
+        loc('api/note.py'),
+        'create')]},
         loc('api/project.py'): {'expanded-nodes': [],
                                 'selected-nodes': [],
                                 'top-node': [('function def',
@@ -1975,11 +1877,22 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                    'top-node': [('function def',
         loc('api/thumbnail2.py'),
         'refresh_thumbnails2')]},
+        loc('api/util/_speedtest.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
+        loc('api/util/copy_move.py'): {'expanded-nodes': [],
+                                       'selected-nodes': [],
+                                       'top-node': None},
         loc('apps/bug_report/bug_report.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
                       loc('apps/bug_report/bug_report.py'),
                       'MainWindow')]},
+        loc('apps/conform/load_edl.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('apps/conform/load_edl.py'),
+                      'doShitAndShat')]},
         loc('apps/export_shots_to_mov/export_shots_to_mov.py'): {'expanded-n'\
         'odes': [],
         'selected-nodes': [[('function def',
@@ -1988,16 +1901,54 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('apps/export_shots_to_mov/export_shots_to_mov.py'),
                       'do_submit')]},
+        loc('apps/qtray/ui/launcher_solan_ui.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('apps/qtray/ui/launcher_solan_ui.py'),
+                      'tr')]},
+        loc('apps/schedule/check_dupe_tasks.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
+        loc('apps/schedule/tripletex_hours.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('apps/schedule/tripletex_hours.py'),
+                      'read_csv')]},
         loc('apps/sm_footage/version_check_knutsen.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
                       loc('apps/sm_footage/version_check_knutsen.py'),
                       'check_version_length')]},
+        loc('config sql.py'): {'expanded-nodes': [],
+                               'selected-nodes': [],
+                               'top-node': None},
+        loc('config.py'): {'expanded-nodes': [],
+                           'selected-nodes': [],
+                           'top-node': [('class def',
+        loc('config.py'),
+        'ArgumentError')]},
         loc('config_tasks.py'): {'expanded-nodes': [],
                                  'selected-nodes': [],
                                  'top-node': [('class def',
         loc('config_tasks.py'),
         'Status')]},
+        loc('configg/colors/dark.py'): {'expanded-nodes': [],
+        'selected-nodes': [[('function def',
+                             loc('configg/colors/dark.py'),
+                             'default_stylesheet')]],
+        'top-node': [('function def',
+                      loc('configg/colors/dark.py'),
+                      '_copy_look_dict')]},
+        loc('configg/gui.py'): {'expanded-nodes': [],
+                                'selected-nodes': [[('class def',
+        loc('configg/gui.py'),
+        'UserError')]],
+                                'top-node': [('class def',
+        loc('configg/gui.py'),
+        'UserError')]},
+        loc('configg/project_gui_config.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
         loc('configg/projects/default.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
@@ -2117,6 +2068,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('entities/note/note_sidepanel.py'),
                       'Splitarooni')]},
+        loc('entities/note/note_sidepanel_scratch.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('entities/note/note_sidepanel_scratch.py'),
+                      'PANEL_close_note')]},
         loc('entities/note/note_widgets.py'): {'expanded-nodes': [],
         'selected-nodes': [[('class def',
                              loc('entities/note/note_widgets.py'),
@@ -2151,6 +2107,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('entities/project/page/project_sidebar.py'),
                       'SideBar')]},
+        loc('entities/project/page/ui/project_details_ui.py'): {'expanded-no'\
+        'des': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('entities/project/page/ui/project_details_ui.py'),
+                      'tr')]},
         loc('entities/scene/page/scene_columns.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
@@ -2166,6 +2128,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('entities/shot/page/shot_columns.py'),
                       'ColumnConfig')]},
+        loc('entities/shot/page/shot_menu.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('entities/shot/page/shot_menu.py'),
+                      'ViewContextMenu')]},
         loc('entities/shot/page/shot_page.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
@@ -2186,6 +2153,23 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('entities/version/scan_folders4.py'),
                       'LOG')]},
+        loc('gui/__init__.py'): {'expanded-nodes': [],
+                                 'selected-nodes': [],
+                                 'top-node': [('generic attribute',
+        loc('gui/menus_scratch.py'),
+        '')]},
+        loc('gui/create_entities.py'): {'expanded-nodes': [[('class def',
+        loc('gui/create_entities.py'),
+        'CreateEntity')],
+        [('class def',
+          loc('gui/create_entities.py'),
+          'CreateAsset')]],
+        'selected-nodes': [[('class def',
+                             loc('gui/create_entities.py'),
+                             'CreateEntity')]],
+        'top-node': [('class def',
+                      loc('gui/create_entities.py'),
+                      'CreateEntity')]},
         loc('gui/datatypes/project.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
@@ -2225,11 +2209,21 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                    'top-node': [('class def',
         loc('gui/main_pages.py'),
         'PageManager')]},
+        loc('gui/menus.py'): {'expanded-nodes': [],
+                              'selected-nodes': [],
+                              'top-node': [('class def',
+        loc('gui/menus.py'),
+        'ViewContextMenu')]},
         loc('gui/pages/details.py'): {'expanded-nodes': [],
                                       'selected-nodes': [],
                                       'top-node': [('class def',
         loc('gui/pages/details.py'),
         'Details')]},
+        loc('gui/pages/details_scratch.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('gui/pages/details_scratch.py'),
+                      'rename_shots')]},
         loc('gui/pages/entity_grid.py'): {'expanded-nodes': [[('class def',
         loc('gui/pages/entity_grid.py'),
         'Grid')]],
@@ -2240,7 +2234,9 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('gui/pages/entity_page.py'): {'expanded-nodes': [[('class def',
         loc('gui/pages/entity_page.py'),
         'EntityPage')]],
-        'selected-nodes': [],
+        'selected-nodes': [[('class def',
+                             loc('gui/pages/entity_page.py'),
+                             'SignalSlotManager')]],
         'top-node': [('class def',
                       loc('gui/pages/entity_page.py'),
                       'SignalSlotManager')]},
@@ -2256,6 +2252,13 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('gui/pages/page_layout.py'),
                       'AssetDetails')]},
+        loc('gui/pages/playback.py'): {'expanded-nodes': [],
+                                       'selected-nodes': [[('class def',
+        loc('gui/pages/playback.py'),
+        'PlaybackOptionsMenu')]],
+                                       'top-node': [('class def',
+        loc('gui/pages/playback.py'),
+        'PlaybackMixin')]},
         loc('gui/splashscreen.py'): {'expanded-nodes': [],
                                      'selected-nodes': [],
                                      'top-node': [('class def',
@@ -2266,6 +2269,13 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                     'top-node': [('class def',
         loc('gui/taskfilters.py'),
         'ClearableComboWidget')]},
+        loc('gui/thumbnail/thumbnail.py'): {'expanded-nodes': [],
+        'selected-nodes': [[('function def',
+                             loc('gui/thumbnail/thumbnail.py'),
+                             'save_thumbnail')]],
+        'top-node': [('function def',
+                      loc('gui/thumbnail/thumbnail.py'),
+                      'thumbnail_path2')]},
         loc('gui/toolbar3.py'): {'expanded-nodes': [],
                                  'selected-nodes': [[('class def',
         loc('gui/toolbar3.py'),
@@ -2340,11 +2350,21 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('programs/hiero/build_reel_old.py'),
                       'build')]},
+        loc('programs/hiero/hiero_qshot.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('programs/hiero/hiero_qshot.py'),
+                      'HieroQshot')]},
         loc('programs/hiero/hiero_qshot_pyside.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
                       loc('programs/hiero/hiero_qshot_pyside.py'),
                       'main')]},
+        loc('programs/maya/playback.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('programs/maya/playback.py'),
+                      '_commands')]},
         loc('programs/maya/playblast.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('function def',
@@ -2360,6 +2380,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                    'top-node': [('function def',
         loc('programs/rv/rv.py'),
         'get_playlist_from_tasks')]},
+        loc('projectpaths/assetpath.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('projectpaths/assetpath.py'),
+                      '_MayaScene')]},
         loc('projects/solan/gui_config.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
@@ -2396,11 +2421,18 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('qgrid/delegates_scratch.py'),
                       'pretty_date')]},
-        loc('qgrid/model.py'): {'expanded-nodes': [],
-                                'selected-nodes': [],
-                                'top-node': [('class def',
+        loc('qgrid/editors.py'): {'expanded-nodes': [],
+                                  'selected-nodes': [],
+                                  'top-node': [('class def',
+        loc('qgrid/editors.py'),
+        'EditorMixin')]},
+        loc('qgrid/model.py'): {'expanded-nodes': [[('class def',
         loc('qgrid/model.py'),
-        'TreeItem')]},
+        'TreeModelCore')]],
+                                'selected-nodes': [],
+                                'top-node': [('function def',
+        loc('qgrid/model.py'),
+        '_assertModelIndex')]},
         loc('qgrid/model_sort.py'): {'expanded-nodes': [],
                                      'selected-nodes': [],
                                      'top-node': [('function def',
@@ -2413,6 +2445,15 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                   'top-node': [('class def',
         loc('qgrid/toolbar.py'),
         'ViewButtonsController')]},
+        loc('qgrid/view.py'): {'expanded-nodes': [[('class def',
+        loc('qgrid/view.py'),
+        'ResizeImage_mixin')]],
+                               'selected-nodes': [[('class def',
+        loc('qgrid/view.py'),
+        'TreeView')]],
+                               'top-node': [('function def',
+        loc('qgrid/view.py'),
+        '_DEBUG')]},
         loc('qgrid/view_manager.py'): {'expanded-nodes': [],
                                        'selected-nodes': [],
                                        'top-node': [('class def',
@@ -2463,6 +2504,16 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('scripts/batch_add_maya_assets.py'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
+        loc('sql/_maintenance/check_dupe_tasks.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': None},
+        loc('sql/_maintenance/set_seq_tasks.py'): {'expanded-nodes': [],
+        'selected-nodes': [[('function def',
+                             loc('sql/_maintenance/set_seq_tasks.py'),
+                             'find_tasks')]],
+        'top-node': [('function def',
+                      loc('sql/_maintenance/set_seq_tasks.py'),
+                      'find_tasks')]},
         loc('sql/base.py'): {'expanded-nodes': [],
                              'selected-nodes': [],
                              'top-node': [('class def',
@@ -2490,6 +2541,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                              'top-node': [('function def',
         loc('sql/save.py'),
         'set_value')]},
+        loc('sql/session.py'): {'expanded-nodes': [],
+                                'selected-nodes': [],
+                                'top-node': [('function def',
+        loc('sql/session.py'),
+        'setup_database')]},
         loc('ui/create/__init__.py'): {'expanded-nodes': [],
                                        'selected-nodes': [],
                                        'top-node': [('generic attribute',
@@ -2513,6 +2569,16 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('ui/create/create_user_ui.py'),
                       'tr')]},
+        loc('../../qshot/qshot/MAIN.pyw'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../qshot/qshot/MAIN.pyw'),
+                      'main')]},
+        loc('../../qshot/qshot/configg/colors/dark.py'): {'expanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../qshot/qshot/configg/colors/dark.py'),
+                      '_copy_look_dict')]},
         loc('../../qshot_2.4_beta/qshot/entities/cut/page/cut_page.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [[('class def',
@@ -2521,6 +2587,12 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('class def',
                       loc('../../qshot_2.4_beta/qshot/entities/cut/page/cut_page.py'),
                       'Splash')]},
+        loc('file:S:/pipeline/qscripts/qScripts_beta/work/qload/qload-frode/qshot_util.py'): {'e'\
+        'xpanded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('file:S:/pipeline/qscripts/qScripts_beta/work/qload/qload-frode/qshot_util.py'),
+                      'relatedScenes')]},
         loc('file:S:/pipeline/qshot_storage/placeholders/imageviewer.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -2539,16 +2611,6 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'xpanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
-        loc('../../qshot/qshot/MAIN.pyw'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../qshot/qshot/MAIN.pyw'),
-                      'main')]},
-        loc('../../qshot/qshot/configg/colors/dark.py'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../qshot/qshot/configg/colors/dark.py'),
-                      '_copy_look_dict')]},
         loc('file:s:/pipeline/resources/MayaRigs/04 MorpheusRigPack_v1_0/Rigs/teaserImage.ma.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [None],
@@ -2562,25 +2624,32 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         loc('unknown:<untitled> #24'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
-        loc('unknown:<untitled> #25'): {'expanded-nodes': [],
+        loc('unknown:<untitled> #26'): {'expanded-nodes': [],
         'selected-nodes': [],
-        'top-node': None},
-        loc('unknown:<untitled> #27'): {'expanded-nodes': [],
+        'top-node': [('function def',
+                      loc('unknown:<untitled> #25'),
+                      'bloink')]},
+        loc('unknown:<untitled> #28'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': [('class def',
-                      loc('unknown:<untitled> #26'),
+                      loc('unknown:<untitled> #27'),
                       'Config')]},
         loc('unknown:<untitled> #29'): {'expanded-nodes': [],
         'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('unknown:<untitled> #28'),
-                      'bloink')]},
+        'top-node': None},
         loc('unknown:<untitled> #30'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
         loc('unknown:<untitled> #31'): {'expanded-nodes': [],
         'selected-nodes': [],
-        'top-node': None}},
+        'top-node': None},
+        u'By Module': {'expanded-nodes': [],
+                       'selected-nodes': [[('generic attribute',
+        loc('api/__init__.py'),
+        '')]],
+                       'top-node': [('generic attribute',
+                                     loc('lib/__init__.py'),
+                                     '')]}},
                                 'browse_mode': u'Current Module',
                                 'follow-selection': False,
                                 'sort_mode': 'File order',
@@ -2604,40 +2673,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                {})],
                  'primary_view_state': {'area': 'wide',
         'constraint': None,
-        'current_pages': [4],
-        'notebook_display': 'normal',
-        'notebook_percent': 0.2794520547945205,
+        'current_pages': [2],
+        'notebook_display': 'tabs only',
+        'notebook_percent': 0.4823641563393708,
         'override_title': None,
-        'pagelist': [('debug-probe',
-                      'wide',
-                      2,
-                      {'active-range': (None,
-        -1,
-        -1),
-                       'attrib-starts': [],
-                       'first-line': 25,
-                       'folded-linenos': [],
-                       'history': {u'file:C:/qvisten_pipeline/qshot-dev/qshot/gui/create_entities.py': ["C"\
-        "OLORS['button']\n",
-        'self.gui.f_project.setProject\n',
-        "kwargs['thumbnail']\n",
-        'len(urls)\n'],
-                                   u'file:C:/qvisten_pipeline/qshot-dev/qshot/gui/main.py': ['l'\
-        'ocals()\n',
-        'self.gui.thumbnailButton\n',
-        'self.gui.thumbnailButton.getValue()\n',
-        "kwargs['thumbnail'] = 'S:/pipeline/resources/MayaRigs/Alexia/Alexia"\
-        "Finished_qshot_preview.0.png'\n",
-        'event.mimeData().urls()\n',
-        'event.mimeData().urls()[0]\n',
-        'str(event.mimeData().urls()[0])\n',
-        'event.mimeData().urls()[0].toString()\n']},
-                       'launch-id': None,
-                       'sel-line': 35,
-                       'sel-line-start': 1202,
-                       'selection_end': 1271,
-                       'selection_start': 1202}),
-                     ('debug-exceptions',
+        'pagelist': [('debug-exceptions',
                       'wide',
                       0,
                       {}),
@@ -2651,7 +2691,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       {'fScope': {'fFileSetName': u'bang',
                                   'fLocation': None,
                                   'fRecursive': True,
-                                  'fType': 'project-files'},
+                                  'fType': 'current-file'},
                        'fSearchSpec': {'fEndPos': None,
                                        'fIncludeLinenos': True,
                                        'fInterpretBackslashes': False,
@@ -2660,7 +2700,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                        'fRegexFlags': 46,
                                        'fReplaceText': u'qshot.gui.widgets.combos',
                                        'fReverse': False,
-                                       'fSearchText': u'Unknown',
+                                       'fSearchText': u'_table',
                                        'fStartPos': 0,
                                        'fStyle': 'wildcard',
                                        'fWholeWords': False,
@@ -2683,437 +2723,14 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         -1,
         -1),
                        'attrib-starts': [],
-                       'first-line': 38,
+                       'first-line': 0,
                        'folded-linenos': [],
-                       'history': {None: ["import sys\nfrom PyQt4 import QtG"\
-        "ui, QtCore\nfrom PyQt4.QtCore import Qt\n\nfrom ext import *\n\ncla"\
-        "ss Main(QtGui.QMainWindow):\n\n    def __init__(self,parent=None):"\
-        "\n        QtGui.QMainWindow.__init__(self,parent)\n\n        self.f"\
-        "ilename = \"\"\n\n        self.changesSaved = True\n\n        self."\
-        "initUI()\n\n    def initToolbar(self):\n\n        self.newAction = "\
-        "QtGui.QAction(QtGui.QIcon(\"icons/new.png\"),\"New\",self)\n       "\
-        " self.newAction.setShortcut(\"Ctrl+N\")\n        self.newAction.set"\
-        "StatusTip(\"Create a new document from scratch.\")\n        self.ne"\
-        "wAction.triggered.connect(self.new)\n\n        self.openAction = Qt"\
-        "Gui.QAction(QtGui.QIcon(\"icons/open.png\"),\"Open file\",self)\n  "\
-        "      self.openAction.setStatusTip(\"Open existing document\")\n   "\
-        "     self.openAction.setShortcut(\"Ctrl+O\")\n        self.openActi"\
-        "on.triggered.connect(self.open)\n\n        self.saveAction = QtGui."\
-        "QAction(QtGui.QIcon(\"icons/save.png\"),\"Save\",self)\n        sel"\
-        "f.saveAction.setStatusTip(\"Save document\")\n        self.saveActi"\
-        "on.setShortcut(\"Ctrl+S\")\n        self.saveAction.triggered.conne"\
-        "ct(self.save)\n\n        self.printAction = QtGui.QAction(QtGui.QIc"\
-        "on(\"icons/print.png\"),\"Print document\",self)\n        self.prin"\
-        "tAction.setStatusTip(\"Print document\")\n        self.printAction."\
-        "setShortcut(\"Ctrl+P\")\n        self.printAction.triggered.connect"\
-        "(self.printHandler)\n\n        self.previewAction = QtGui.QAction(Q"\
-        "tGui.QIcon(\"icons/preview.png\"),\"Page view\",self)\n        self"\
-        ".previewAction.setStatusTip(\"Preview page before printing\")\n    "\
-        "    self.previewAction.setShortcut(\"Ctrl+Shift+P\")\n        self."\
-        "previewAction.triggered.connect(self.preview)\n\n        self.findA"\
-        "ction = QtGui.QAction(QtGui.QIcon(\"icons/find.png\"),\"Find and re"\
-        "place\",self)\n        self.findAction.setStatusTip(\"Find and repl"\
-        "ace words in your document\")\n        self.findAction.setShortcut("\
-        "\"Ctrl+F\")\n        self.findAction.triggered.connect(find.Find(se"\
-        "lf).show)\n\n        self.cutAction = QtGui.QAction(QtGui.QIcon(\""\
-        "icons/cut.png\"),\"Cut to clipboard\",self)\n        self.cutAction"\
-        ".setStatusTip(\"Delete and copy text to clipboard\")\n        self."\
-        "cutAction.setShortcut(\"Ctrl+X\")\n        self.cutAction.triggered"\
-        ".connect(self.text.cut)\n\n        self.copyAction = QtGui.QAction("\
-        "QtGui.QIcon(\"icons/copy.png\"),\"Copy to clipboard\",self)\n      "\
-        "  self.copyAction.setStatusTip(\"Copy text to clipboard\")\n       "\
-        " self.copyAction.setShortcut(\"Ctrl+C\")\n        self.copyAction.t"\
-        "riggered.connect(self.text.copy)\n\n        self.pasteAction = QtGu"\
-        "i.QAction(QtGui.QIcon(\"icons/paste.png\"),\"Paste from clipboard\""\
-        ",self)\n        self.pasteAction.setStatusTip(\"Paste text from cli"\
-        "pboard\")\n        self.pasteAction.setShortcut(\"Ctrl+V\")\n      "\
-        "  self.pasteAction.triggered.connect(self.text.paste)\n\n        se"\
-        "lf.undoAction = QtGui.QAction(QtGui.QIcon(\"icons/undo.png\"),\"Und"\
-        "o last action\",self)\n        self.undoAction.setStatusTip(\"Undo "\
-        "last action\")\n        self.undoAction.setShortcut(\"Ctrl+Z\")\n  "\
-        "      self.undoAction.triggered.connect(self.text.undo)\n\n        "\
-        "self.redoAction = QtGui.QAction(QtGui.QIcon(\"icons/redo.png\"),\""\
-        "Redo last undone thing\",self)\n        self.redoAction.setStatusTi"\
-        "p(\"Redo last undone thing\")\n        self.redoAction.setShortcut("\
-        "\"Ctrl+Y\")\n        self.redoAction.triggered.connect(self.text.re"\
-        "do)\n\n        dateTimeAction = QtGui.QAction(QtGui.QIcon(\"icons/c"\
-        "alender.png\"),\"Insert current date/time\",self)\n        dateTime"\
-        "Action.setStatusTip(\"Insert current date/time\")\n        dateTime"\
-        "Action.setShortcut(\"Ctrl+D\")\n        dateTimeAction.triggered.co"\
-        "nnect(datetime.DateTime(self).show)\n\n        wordCountAction = Qt"\
-        "Gui.QAction(QtGui.QIcon(\"icons/count.png\"),\"See word/symbol coun"\
-        "t\",self)\n        wordCountAction.setStatusTip(\"See word/symbol c"\
-        "ount\")\n        wordCountAction.setShortcut(\"Ctrl+W\")\n        w"\
-        "ordCountAction.triggered.connect(self.wordCount)\n\n        tableAc"\
-        "tion = QtGui.QAction(QtGui.QIcon(\"icons/table.png\"),\"Insert tabl"\
-        "e\",self)\n        tableAction.setStatusTip(\"Insert table\")\n    "\
-        "    tableAction.setShortcut(\"Ctrl+T\")\n        tableAction.trigge"\
-        "red.connect(table.Table(self).show)\n\n        imageAction = QtGui."\
-        "QAction(QtGui.QIcon(\"icons/image.png\"),\"Insert image\",self)\n  "\
-        "      imageAction.setStatusTip(\"Insert image\")\n        imageActi"\
-        "on.setShortcut(\"Ctrl+Shift+I\")\n        imageAction.triggered.con"\
-        "nect(self.insertImage)\n\n        bulletAction = QtGui.QAction(QtGu"\
-        "i.QIcon(\"icons/bullet.png\"),\"Insert bullet List\",self)\n       "\
-        " bulletAction.setStatusTip(\"Insert bullet list\")\n        bulletA"\
-        "ction.setShortcut(\"Ctrl+Shift+B\")\n        bulletAction.triggered"\
-        ".connect(self.bulletList)\n\n        numberedAction = QtGui.QAction"\
-        "(QtGui.QIcon(\"icons/number.png\"),\"Insert numbered List\",self)\n"\
-        "        numberedAction.setStatusTip(\"Insert numbered list\")\n    "\
-        "    numberedAction.setShortcut(\"Ctrl+Shift+L\")\n        numberedA"\
-        "ction.triggered.connect(self.numberList)\n\n        self.toolbar = "\
-        "self.addToolBar(\"Options\")\n\n        self.toolbar.addAction(self"\
-        ".newAction)\n        self.toolbar.addAction(self.openAction)\n     "\
-        "   self.toolbar.addAction(self.saveAction)\n\n        self.toolbar."\
-        "addSeparator()\n\n        self.toolbar.addAction(self.printAction)"\
-        "\n        self.toolbar.addAction(self.previewAction)\n\n        sel"\
-        "f.toolbar.addSeparator()\n\n        self.toolbar.addAction(self.cut"\
-        "Action)\n        self.toolbar.addAction(self.copyAction)\n        s"\
-        "elf.toolbar.addAction(self.pasteAction)\n        self.toolbar.addAc"\
-        "tion(self.undoAction)\n        self.toolbar.addAction(self.redoActi"\
-        "on)\n\n        self.toolbar.addSeparator()\n\n        self.toolbar."\
-        "addAction(self.findAction)\n        self.toolbar.addAction(dateTime"\
-        "Action)\n        self.toolbar.addAction(wordCountAction)\n        s"\
-        "elf.toolbar.addAction(tableAction)\n        self.toolbar.addAction("\
-        "imageAction)\n\n        self.toolbar.addSeparator()\n\n        self"\
-        ".toolbar.addAction(bulletAction)\n        self.toolbar.addAction(nu"\
-        "mberedAction)\n\n        self.addToolBarBreak()\n\n    def initForm"\
-        "atbar(self):\n\n        fontBox = QtGui.QFontComboBox(self)\n      "\
-        "  fontBox.currentFontChanged.connect(lambda font: self.text.setCurr"\
-        "entFont(font))\n\n        fontSize = QtGui.QSpinBox(self)\n\n      "\
-        "  # Will display \" pt\" after each value\n        fontSize.setSuff"\
-        "ix(\" pt\")\n\n        fontSize.valueChanged.connect(lambda size: s"\
-        "elf.text.setFontPointSize(size))\n\n        fontSize.setValue(14)\n"\
-        "\n        fontColor = QtGui.QAction(QtGui.QIcon(\"icons/font-color."\
-        "png\"),\"Change font color\",self)\n        fontColor.triggered.con"\
-        "nect(self.fontColorChanged)\n\n        boldAction = QtGui.QAction(Q"\
-        "tGui.QIcon(\"icons/bold.png\"),\"Bold\",self)\n        boldAction.t"\
-        "riggered.connect(self.bold)\n\n        italicAction = QtGui.QAction"\
-        "(QtGui.QIcon(\"icons/italic.png\"),\"Italic\",self)\n        italic"\
-        "Action.triggered.connect(self.italic)\n\n        underlAction = QtG"\
-        "ui.QAction(QtGui.QIcon(\"icons/underline.png\"),\"Underline\",self)"\
-        "\n        underlAction.triggered.connect(self.underline)\n\n       "\
-        " strikeAction = QtGui.QAction(QtGui.QIcon(\"icons/strike.png\"),\""\
-        "Strike-out\",self)\n        strikeAction.triggered.connect(self.str"\
-        "ike)\n\n        superAction = QtGui.QAction(QtGui.QIcon(\"icons/sup"\
-        "erscript.png\"),\"Superscript\",self)\n        superAction.triggere"\
-        "d.connect(self.superScript)\n\n        subAction = QtGui.QAction(Qt"\
-        "Gui.QIcon(\"icons/subscript.png\"),\"Subscript\",self)\n        sub"\
-        "Action.triggered.connect(self.subScript)\n\n        alignLeft = QtG"\
-        "ui.QAction(QtGui.QIcon(\"icons/align-left.png\"),\"Align left\",sel"\
-        "f)\n        alignLeft.triggered.connect(self.alignLeft)\n\n        "\
-        "alignCenter = QtGui.QAction(QtGui.QIcon(\"icons/align-center.png\""\
-        "),\"Align center\",self)\n        alignCenter.triggered.connect(sel"\
-        "f.alignCenter)\n\n        alignRight = QtGui.QAction(QtGui.QIcon(\""\
-        "icons/align-right.png\"),\"Align right\",self)\n        alignRight."\
-        "triggered.connect(self.alignRight)\n\n        alignJustify = QtGui."\
-        "QAction(QtGui.QIcon(\"icons/align-justify.png\"),\"Align justify\""\
-        ",self)\n        alignJustify.triggered.connect(self.alignJustify)\n"\
-        "\n        indentAction = QtGui.QAction(QtGui.QIcon(\"icons/indent.p"\
-        "ng\"),\"Indent Area\",self)\n        indentAction.setShortcut(\"Ctr"\
-        "l+Tab\")\n        indentAction.triggered.connect(self.indent)\n\n  "\
-        "      dedentAction = QtGui.QAction(QtGui.QIcon(\"icons/dedent.png\""\
-        "),\"Dedent Area\",self)\n        dedentAction.setShortcut(\"Shift+T"\
-        "ab\")\n        dedentAction.triggered.connect(self.dedent)\n\n     "\
-        "   backColor = QtGui.QAction(QtGui.QIcon(\"icons/highlight.png\"),"\
-        "\"Change background color\",self)\n        backColor.triggered.conn"\
-        "ect(self.highlight)\n\n        self.formatbar = self.addToolBar(\""\
-        "Format\")\n\n        self.formatbar.addWidget(fontBox)\n        sel"\
-        "f.formatbar.addWidget(fontSize)\n\n        self.formatbar.addSepara"\
-        "tor()\n\n        self.formatbar.addAction(fontColor)\n        self."\
-        "formatbar.addAction(backColor)\n\n        self.formatbar.addSeparat"\
-        "or()\n\n        self.formatbar.addAction(boldAction)\n        self."\
-        "formatbar.addAction(italicAction)\n        self.formatbar.addAction"\
-        "(underlAction)\n        self.formatbar.addAction(strikeAction)\n   "\
-        "     self.formatbar.addAction(superAction)\n        self.formatbar."\
-        "addAction(subAction)\n\n        self.formatbar.addSeparator()\n\n  "\
-        "      self.formatbar.addAction(alignLeft)\n        self.formatbar.a"\
-        "ddAction(alignCenter)\n        self.formatbar.addAction(alignRight)"\
-        "\n        self.formatbar.addAction(alignJustify)\n\n        self.fo"\
-        "rmatbar.addSeparator()\n\n        self.formatbar.addAction(indentAc"\
-        "tion)\n        self.formatbar.addAction(dedentAction)\n\n    def in"\
-        "itMenubar(self):\n\n        menubar = self.menuBar()\n\n        fil"\
-        "e = menubar.addMenu(\"File\")\n        edit = menubar.addMenu(\"Edi"\
-        "t\")\n        view = menubar.addMenu(\"View\")\n\n        # Add the"\
-        " most important actions to the menubar\n\n        file.addAction(se"\
-        "lf.newAction)\n        file.addAction(self.openAction)\n        fil"\
-        "e.addAction(self.saveAction)\n        file.addAction(self.printActi"\
-        "on)\n        file.addAction(self.previewAction)\n\n        edit.add"\
-        "Action(self.undoAction)\n        edit.addAction(self.redoAction)\n"\
-        "        edit.addAction(self.cutAction)\n        edit.addAction(self"\
-        ".copyAction)\n        edit.addAction(self.pasteAction)\n        edi"\
-        "t.addAction(self.findAction)\n\n        # Toggling actions for the "\
-        "various bars\n        toolbarAction = QtGui.QAction(\"Toggle Toolba"\
-        "r\",self)\n        toolbarAction.triggered.connect(self.toggleToolb"\
-        "ar)\n\n        formatbarAction = QtGui.QAction(\"Toggle Formatbar\""\
-        ",self)\n        formatbarAction.triggered.connect(self.toggleFormat"\
-        "bar)\n\n        statusbarAction = QtGui.QAction(\"Toggle Statusbar"\
-        "\",self)\n        statusbarAction.triggered.connect(self.toggleStat"\
-        "usbar)\n\n        view.addAction(toolbarAction)\n        view.addAc"\
-        "tion(formatbarAction)\n        view.addAction(statusbarAction)\n\n"\
-        "    def initUI(self):\n\n        self.text = QtGui.QTextEdit(self)"\
-        "\n\n        # Set the tab stop width to around 33 pixels which is\n"\
-        "        # more or less 8 spaces\n        self.text.setTabStopWidth("\
-        "33)\n\n        self.initToolbar()\n        self.initFormatbar()\n  "\
-        "      self.initMenubar()\n\n        self.setCentralWidget(self.text"\
-        ")\n\n        # Initialize a statusbar for the window\n        self."\
-        "statusbar = self.statusBar()\n\n        # If the cursor position ch"\
-        "anges, call the function that displays\n        # the line and colu"\
-        "mn number\n        self.text.cursorPositionChanged.connect(self.cur"\
-        "sorPosition)\n\n        # We need our own context menu for tables\n"\
-        "        self.text.setContextMenuPolicy(Qt.CustomContextMenu)\n     "\
-        "   self.text.customContextMenuRequested.connect(self.context)\n\n  "\
-        "      self.text.textChanged.connect(self.changed)\n\n        self.s"\
-        "etGeometry(100,100,1030,800)\n        self.setWindowTitle(\"Writer"\
-        "\")\n        self.setWindowIcon(QtGui.QIcon(\"icons/icon.png\"))\n"\
-        "\n    def changed(self):\n        self.changesSaved = False\n\n    "\
-        "def closeEvent(self,event):\n\n        if self.changesSaved:\n\n   "\
-        "         event.accept()\n\n        else:\n        \n            pop"\
-        "up = QtGui.QMessageBox(self)\n\n            popup.setIcon(QtGui.QMe"\
-        "ssageBox.Warning)\n            \n            popup.setText(\"The do"\
-        "cument has been modified\")\n            \n            popup.setInf"\
-        "ormativeText(\"Do you want to save your changes?\")\n            \n"\
-        "            popup.setStandardButtons(QtGui.QMessageBox.Save   |\n  "\
-        "                                    QtGui.QMessageBox.Cancel |\n   "\
-        "                                   QtGui.QMessageBox.Discard)\n    "\
-        "        \n            popup.setDefaultButton(QtGui.QMessageBox.Save"\
-        ")\n\n            answer = popup.exec_()\n\n            if answer =="\
-        " QtGui.QMessageBox.Save:\n                self.save()\n\n          "\
-        "  elif answer == QtGui.QMessageBox.Discard:\n                event."\
-        "accept()\n\n            else:\n                event.ignore()\n\n  "\
-        "  def context(self,pos):\n\n        # Grab the cursor\n        curs"\
-        "or = self.text.textCursor()\n\n        # Grab the current table, if"\
-        " there is one\n        table = cursor.currentTable()\n\n        # A"\
-        "bove will return 0 if there is no current table, in which case\n   "\
-        "     # we call the normal context menu. If there is a table, we cre"\
-        "ate\n        # our own context menu specific to table interaction\n"\
-        "        if table:\n\n            menu = QtGui.QMenu(self)\n\n      "\
-        "      appendRowAction = QtGui.QAction(\"Append row\",self)\n       "\
-        "     appendRowAction.triggered.connect(lambda: table.appendRows(1))"\
-        "\n\n            appendColAction = QtGui.QAction(\"Append column\",s"\
-        "elf)\n            appendColAction.triggered.connect(lambda: table.a"\
-        "ppendColumns(1))\n\n\n            removeRowAction = QtGui.QAction("\
-        "\"Remove row\",self)\n            removeRowAction.triggered.connect"\
-        "(self.removeRow)\n\n            removeColAction = QtGui.QAction(\""\
-        "Remove column\",self)\n            removeColAction.triggered.connec"\
-        "t(self.removeCol)\n\n\n            insertRowAction = QtGui.QAction("\
-        "\"Insert row\",self)\n            insertRowAction.triggered.connect"\
-        "(self.insertRow)\n\n            insertColAction = QtGui.QAction(\""\
-        "Insert column\",self)\n            insertColAction.triggered.connec"\
-        "t(self.insertCol)\n\n\n            mergeAction = QtGui.QAction(\"Me"\
-        "rge cells\",self)\n            mergeAction.triggered.connect(lambda"\
-        ": table.mergeCells(cursor))\n\n            # Only allow merging if "\
-        "there is a selection\n            if not cursor.hasSelection():\n  "\
-        "              mergeAction.setEnabled(False)\n\n\n            splitA"\
-        "ction = QtGui.QAction(\"Split cells\",self)\n\n            cell = t"\
-        "able.cellAt(cursor)\n\n            # Only allow splitting if the cu"\
-        "rrent cell is larger\n            # than a normal cell\n           "\
-        " if cell.rowSpan() > 1 or cell.columnSpan() > 1:\n\n               "\
-        " splitAction.triggered.connect(lambda: table.splitCell(cell.row(),c"\
-        "ell.column(),1,1))\n\n            else:\n                splitActio"\
-        "n.setEnabled(False)\n\n\n            menu.addAction(appendRowAction"\
-        ")\n            menu.addAction(appendColAction)\n\n            menu."\
-        "addSeparator()\n\n            menu.addAction(removeRowAction)\n    "\
-        "        menu.addAction(removeColAction)\n\n            menu.addSepa"\
-        "rator()\n\n            menu.addAction(insertRowAction)\n           "\
-        " menu.addAction(insertColAction)\n\n            menu.addSeparator()"\
-        "\n\n            menu.addAction(mergeAction)\n            menu.addAc"\
-        "tion(splitAction)\n\n            # Convert the widget coordinates i"\
-        "nto global coordinates\n            pos = self.mapToGlobal(pos)\n\n"\
-        "            # Add pixels for the tool and formatbars, which are not"\
-        " included\n            # in mapToGlobal(), but only if the two are "\
-        "currently visible and\n            # not toggled by the user\n\n   "\
-        "         if self.toolbar.isVisible():\n                pos.setY(pos"\
-        ".y() + 45)\n\n            if self.formatbar.isVisible():\n         "\
-        "       pos.setY(pos.y() + 45)\n                \n            # Move"\
-        " the menu to the new position\n            menu.move(pos)\n\n      "\
-        "      menu.show()\n\n        else:\n\n            event = QtGui.QCo"\
-        "ntextMenuEvent(QtGui.QContextMenuEvent.Mouse,QtCore.QPoint())\n\n  "\
-        "          self.text.contextMenuEvent(event)\n\n    def removeRow(se"\
-        "lf):\n\n        # Grab the cursor\n        cursor = self.text.textC"\
-        "ursor()\n\n        # Grab the current table (we assume there is one"\
-        ", since\n        # this is checked before calling)\n        table ="\
-        " cursor.currentTable()\n\n        # Get the current cell\n        c"\
-        "ell = table.cellAt(cursor)\n\n        # Delete the cell's row\n    "\
-        "    table.removeRows(cell.row(),1)\n\n    def removeCol(self):\n\n"\
-        "        # Grab the cursor\n        cursor = self.text.textCursor()"\
-        "\n\n        # Grab the current table (we assume there is one, since"\
-        "\n        # this is checked before calling)\n        table = cursor"\
-        ".currentTable()\n\n        # Get the current cell\n        cell = t"\
-        "able.cellAt(cursor)\n\n        # Delete the cell's column\n        "\
-        "table.removeColumns(cell.column(),1)\n\n    def insertRow(self):\n"\
-        "\n        # Grab the cursor\n        cursor = self.text.textCursor("\
-        ")\n\n        # Grab the current table (we assume there is one, sinc"\
-        "e\n        # this is checked before calling)\n        table = curso"\
-        "r.currentTable()\n\n        # Get the current cell\n        cell = "\
-        "table.cellAt(cursor)\n\n        # Insert a new row at the cell's po"\
-        "sition\n        table.insertRows(cell.row(),1)\n\n    def insertCol"\
-        "(self):\n\n        # Grab the cursor\n        cursor = self.text.te"\
-        "xtCursor()\n\n        # Grab the current table (we assume there is "\
-        "one, since\n        # this is checked before calling)\n        tabl"\
-        "e = cursor.currentTable()\n\n        # Get the current cell\n      "\
-        "  cell = table.cellAt(cursor)\n\n        # Insert a new row at the "\
-        "cell's position\n        table.insertColumns(cell.column(),1)\n\n\n"\
-        "    def toggleToolbar(self):\n\n        state = self.toolbar.isVisi"\
-        "ble()\n\n        # Set the visibility to its inverse\n        self."\
-        "toolbar.setVisible(not state)\n\n    def toggleFormatbar(self):\n\n"\
-        "        state = self.formatbar.isVisible()\n\n        # Set the vis"\
-        "ibility to its inverse\n        self.formatbar.setVisible(not state"\
-        ")\n\n    def toggleStatusbar(self):\n\n        state = self.statusb"\
-        "ar.isVisible()\n\n        # Set the visibility to its inverse\n    "\
-        "    self.statusbar.setVisible(not state)\n\n    def new(self):\n\n"\
-        "        spawn = Main()\n\n        spawn.show()\n\n    def open(self"\
-        "):\n\n        # Get filename and show only .writer files\n        s"\
-        "elf.filename = QtGui.QFileDialog.getOpenFileName(self, 'Open File',"\
-        "\".\",\"(*.writer)\")\n\n        if self.filename:\n            wit"\
-        "h open(self.filename,\"rt\") as file:\n                self.text.se"\
-        "tText(file.read())\n\n    def save(self):\n\n        # Only open di"\
-        "alog if there is no filename yet\n        if not self.filename:\n  "\
-        "        self.filename = QtGui.QFileDialog.getSaveFileName(self, 'Sa"\
-        "ve File')\n\n        if self.filename:\n            \n            #"\
-        " Append extension if not there yet\n            if not self.filenam"\
-        "e.endswith(\".writer\"):\n              self.filename += \".writer"\
-        "\"\n\n            # We just store the contents of the text file alo"\
-        "ng with the\n            # format in html, which Qt does in a very "\
-        "nice way for us\n            with open(self.filename,\"wt\") as fil"\
-        "e:\n                file.write(self.text.toHtml())\n\n            s"\
-        "elf.changesSaved = True\n\n    def preview(self):\n\n        # Open"\
-        " preview dialog\n        preview = QtGui.QPrintPreviewDialog()\n\n"\
-        "        # If a print is requested, open print dialog\n        previ"\
-        "ew.paintRequested.connect(lambda p: self.text.print_(p))\n\n       "\
-        " preview.exec_()\n\n    def printHandler(self):\n\n        # Open p"\
-        "rinting dialog\n        dialog = QtGui.QPrintDialog()\n\n        if"\
-        " dialog.exec_() == QtGui.QDialog.Accepted:\n            self.text.d"\
-        "ocument().print_(dialog.printer())\n\n    def cursorPosition(self):"\
-        "\n\n        cursor = self.text.textCursor()\n\n        # Mortals li"\
-        "ke 1-indexed things\n        line = cursor.blockNumber() + 1\n     "\
-        "   col = cursor.columnNumber()\n\n        self.statusbar.showMessag"\
-        "e(\"Line: {} | Column: {}\".format(line,col))\n\n    def wordCount("\
-        "self):\n\n        wc = wordcount.WordCount(self)\n\n        wc.getT"\
-        "ext()\n\n        wc.show()\n\n    def insertImage(self):\n\n       "\
-        " # Get image file name\n        filename = QtGui.QFileDialog.getOpe"\
-        "nFileName(self, 'Insert image',\".\",\"Images (*.png *.xpm *.jpg *."\
-        "bmp *.gif)\")\n\n        if filename:\n            \n            # "\
-        "Create image object\n            image = QtGui.QImage(filename)\n\n"\
-        "            # Error if unloadable\n            if image.isNull():\n"\
-        "\n                popup = QtGui.QMessageBox(QtGui.QMessageBox.Criti"\
-        "cal,\n                                          \"Image load error"\
-        "\",\n                                          \"Could not load ima"\
-        "ge file!\",\n                                          QtGui.QMessa"\
-        "geBox.Ok,\n                                          self)\n       "\
-        "         popup.show()\n\n            else:\n\n                curso"\
-        "r = self.text.textCursor()\n\n                cursor.insertImage(im"\
-        "age,filename)\n\n    def fontColorChanged(self):\n\n        # Get a"\
-        " color from the text dialog\n        color = QtGui.QColorDialog.get"\
-        "Color()\n\n        # Set it as the new text color\n        self.tex"\
-        "t.setTextColor(color)\n\n    def highlight(self):\n\n        color "\
-        "= QtGui.QColorDialog.getColor()\n\n        self.text.setTextBackgro"\
-        "undColor(color)\n\n    def bold(self):\n\n        if self.text.font"\
-        "Weight() == QtGui.QFont.Bold:\n\n            self.text.setFontWeigh"\
-        "t(QtGui.QFont.Normal)\n\n        else:\n\n            self.text.set"\
-        "FontWeight(QtGui.QFont.Bold)\n\n    def italic(self):\n\n        st"\
-        "ate = self.text.fontItalic()\n\n        self.text.setFontItalic(not"\
-        " state)\n\n    def underline(self):\n\n        state = self.text.fo"\
-        "ntUnderline()\n\n        self.text.setFontUnderline(not state)\n\n"\
-        "    def strike(self):\n\n        # Grab the text's format\n        "\
-        "fmt = self.text.currentCharFormat()\n\n        # Set the fontStrike"\
-        "Out property to its opposite\n        fmt.setFontStrikeOut(not fmt."\
-        "fontStrikeOut())\n\n        # And set the next char format\n       "\
-        " self.text.setCurrentCharFormat(fmt)\n\n    def superScript(self):"\
-        "\n\n        # Grab the current format\n        fmt = self.text.curr"\
-        "entCharFormat()\n\n        # And get the vertical alignment propert"\
-        "y\n        align = fmt.verticalAlignment()\n\n        # Toggle the "\
-        "state\n        if align == QtGui.QTextCharFormat.AlignNormal:\n\n  "\
-        "          fmt.setVerticalAlignment(QtGui.QTextCharFormat.AlignSuper"\
-        "Script)\n\n        else:\n\n            fmt.setVerticalAlignment(Qt"\
-        "Gui.QTextCharFormat.AlignNormal)\n\n        # Set the new format\n"\
-        "        self.text.setCurrentCharFormat(fmt)\n\n    def subScript(se"\
-        "lf):\n\n        # Grab the current format\n        fmt = self.text."\
-        "currentCharFormat()\n\n        # And get the vertical alignment pro"\
-        "perty\n        align = fmt.verticalAlignment()\n\n        # Toggle "\
-        "the state\n        if align == QtGui.QTextCharFormat.AlignNormal:\n"\
-        "\n            fmt.setVerticalAlignment(QtGui.QTextCharFormat.AlignS"\
-        "ubScript)\n\n        else:\n\n            fmt.setVerticalAlignment("\
-        "QtGui.QTextCharFormat.AlignNormal)\n\n        # Set the new format"\
-        "\n        self.text.setCurrentCharFormat(fmt)\n\n    def alignLeft("\
-        "self):\n        self.text.setAlignment(Qt.AlignLeft)\n\n    def ali"\
-        "gnRight(self):\n        self.text.setAlignment(Qt.AlignRight)\n\n  "\
-        "  def alignCenter(self):\n        self.text.setAlignment(Qt.AlignCe"\
-        "nter)\n\n    def alignJustify(self):\n        self.text.setAlignmen"\
-        "t(Qt.AlignJustify)\n\n    def indent(self):\n\n        # Grab the c"\
-        "ursor\n        cursor = self.text.textCursor()\n\n        if cursor"\
-        ".hasSelection():\n\n            # Store the current line/block numb"\
-        "er\n            temp = cursor.blockNumber()\n\n            # Move t"\
-        "o the selection's end\n            cursor.setPosition(cursor.anchor"\
-        "())\n\n            # Calculate range of selection\n            diff"\
-        " = cursor.blockNumber() - temp\n\n            direction = QtGui.QTe"\
-        "xtCursor.Up if diff > 0 else QtGui.QTextCursor.Down\n\n            "\
-        "# Iterate over lines (diff absolute value)\n            for n in ra"\
-        "nge(abs(diff) + 1):\n\n                # Move to start of each line"\
-        "\n                cursor.movePosition(QtGui.QTextCursor.StartOfLine"\
-        ")\n\n                # Insert tabbing\n                cursor.inser"\
-        "tText(\"\\t\")\n\n                # And move back up\n             "\
-        "   cursor.movePosition(direction)\n\n        # If there is no selec"\
-        "tion, just insert a tab\n        else:\n\n            cursor.insert"\
-        "Text(\"\\t\")\n\n    def handleDedent(self,cursor):\n\n        curs"\
-        "or.movePosition(QtGui.QTextCursor.StartOfLine)\n\n        # Grab th"\
-        "e current line\n        line = cursor.block().text()\n\n        # I"\
-        "f the line starts with a tab character, delete it\n        if line."\
-        "startswith(\"\\t\"):\n\n            # Delete next character\n      "\
-        "      cursor.deleteChar()\n\n        # Otherwise, delete all spaces"\
-        " until a non-space character is met\n        else:\n            for"\
-        " char in line[:8]:\n\n                if char != \" \":\n          "\
-        "          break\n\n                cursor.deleteChar()\n\n    def d"\
-        "edent(self):\n\n        cursor = self.text.textCursor()\n\n        "\
-        "if cursor.hasSelection():\n\n            # Store the current line/b"\
-        "lock number\n            temp = cursor.blockNumber()\n\n           "\
-        " # Move to the selection's last line\n            cursor.setPositio"\
-        "n(cursor.anchor())\n\n            # Calculate range of selection\n"\
-        "            diff = cursor.blockNumber() - temp\n\n            direc"\
-        "tion = QtGui.QTextCursor.Up if diff > 0 else QtGui.QTextCursor.Down"\
-        "\n\n            # Iterate over lines\n            for n in range(ab"\
-        "s(diff) + 1):\n\n                self.handleDedent(cursor)\n\n     "\
-        "           # Move up\n                cursor.movePosition(direction"\
-        ")\n\n        else:\n            self.handleDedent(cursor)\n\n\n    "\
-        "def bulletList(self):\n\n        cursor = self.text.textCursor()\n"\
-        "\n        # Insert bulleted list\n        cursor.insertList(QtGui.Q"\
-        "TextListFormat.ListDisc)\n\n    def numberList(self):\n\n        cu"\
-        "rsor = self.text.textCursor()\n\n        # Insert list with numbers"\
-        "\n        cursor.insertList(QtGui.QTextListFormat.ListDecimal)\n\n"\
-        "def main():\n    app = QtGui.QApplication(sys.argv)\n\n    main = M"\
-        "ain()\n    main.show()\n\n    sys.exit(app.exec_())\n\nif __name__ "\
-        "== \"__main__\":\n    main()\n\n\n",
-        "print '#'.join(('layout', 'block', 'anim', 'sim',  'render', 'comp'"\
-        "))\n",
-        "print '#'.join(['animatic', 'animatic1', 'animatic2', 'animatic3',"\
-        "\n                      'layout','block','anim','sim','light','rend"\
-        "er',CLEAN,\n                      'denoise', 'fx', VFX,'comp',\n   "\
-        "                   'shoot', 'clean','slap', 'offline']\n)\n",
-        "print '#'.join(['animatic', 'animatic1', 'animatic2', 'animatic3',"\
-        "\n                      'layout','block','anim','sim','light','rend"\
-        "er','cleanup',\n                      'denoise', 'fx', 'vfx','comp'"\
-        ",\n                      'shoot', 'clean','slap', 'offline']\n)\n\n",
-        "print '#'.join(['rdy', 'ip', 'rej', 'apr',\n                     'S"\
-        "hoot Done', 'Denoised',  'omt', 'hld']\n)\n\n",
-        "print '#'.join(['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'test', 'p"\
-        "urge', 'purged'])\n\n",
-        "print '#'.join(['design', 'model', 'layout_ready', 'anim_ready', 'r"\
-        "ender_ready'])\n",
-        "print '#'.join(['missing', 'new', 'in_edit', 'omt'])\n",
-        "print '#'.join(['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hl"\
-        "d','paused','omt'])\n",
-        "print '#'.join(['wtg','rdy','ip','view', 'rev','apr','rej','tchk', "\
-        "'tfix', 'fin','hld','omt'])\n",
-        "print '#'.join(['audio_error','audio_skip','audio_fx','edit_error',"\
-        "'conform_error',\n\t\t\t\t\t\t\t\t\t\t'conform_error_fixed','retime"\
-        "','merge','tv_crowd','rev','apr','rej']\n)\n",
-        "print '#'.join(['urg','rdy','rev','rej','fin','omt','hld'])\n\n",
-        "print '#'.join(['wtg','rdy','ip','apr','fin','omt','hld'])\n",
-        "print '#'.join(['wtg','rdy','ip','rej','hld','apr','fin'])\n"]},
+                       'history': {},
                        'launch-id': None,
-                       'sel-line': 50,
-                       'sel-line-start': 2451,
-                       'selection_end': 2477,
-                       'selection_start': 2451}),
+                       'sel-line': 2,
+                       'sel-line-start': 145,
+                       'selection_end': 145,
+                       'selection_start': 145}),
                      ('interactive-search',
                       'wide',
                       0,
@@ -3129,7 +2746,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                        'fRegexFlags': 46,
                                        'fReplaceText': u'f_thumbnail',
                                        'fReverse': False,
-                                       'fSearchText': u'txt',
+                                       'fSearchText': u'playback_range',
                                        'fStartPos': 0,
                                        'fStyle': 'text',
                                        'fWholeWords': False,
@@ -3165,41 +2782,59 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       1,
                       {'last-percent': 0.8,
                        'toolbox-percent': 1.0,
-                       'toolbox-tree-sel': 'cmd-0hrFvpZLuZdJqhSF'}),
+                       'toolbox-tree-sel': 'cmd-PduRofc9h4byKQMD'}),
+                     ('debug-probe',
+                      'wide',
+                      0,
+                      {'active-range': (None,
+        -1,
+        -1),
+                       'attrib-starts': [],
+                       'first-line': 0,
+                       'folded-linenos': [],
+                       'history': {},
+                       'launch-id': None,
+                       'sel-line': 0,
+                       'sel-line-start': 0,
+                       'selection_end': 0,
+                       'selection_start': 0}),
                      ('versioncontrol.git',
                       'wide',
                       0,
-                      {}),
-                     ('messages',
-                      'wide',
-                      0,
-                      {'current-domain': 0}),
-                     ('bookmarks',
-                      'wide',
-                      1,
                       {})],
-        'primary_view_state': {'editor_states': ({'bookmarks': ([[loc('config_tasks.py'),
-        {'attrib-starts': [('Steps3',
-                            260),
-                           ('Steps3.get',
-                            286)],
-         'first-line': 280,
+        'primary_view_state': {'editor_states': ({'bookmarks': ([[loc('api/entitylist.py'),
+        {'attrib-starts': [('SequenceList',
+                            601)],
+         'first-line': 570,
          'folded-linenos': [],
-         'sel-line': 303,
-         'sel-line-start': 8978,
-         'selection_end': 8990,
-         'selection_start': 8983},
-        1429476099.039],
-        [loc('configg/step_status_config.py'),
-         {'attrib-starts': [],
-          'first-line': 231,
+         'sel-line': 601,
+         'sel-line-start': 18248,
+         'selection_end': 18270,
+         'selection_start': 18270},
+        1429492686.064],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('EntityList',
+                             169),
+                            ('EntityList.__init__',
+                             172)],
+          'first-line': 202,
           'folded-linenos': [],
-          'sel-line': 273,
-          'sel-line-start': 12017,
-          'selection_end': 12041,
-          'selection_start': 12041},
-         1429476417.863],
-        [loc('loggers.py'),
+          'sel-line': 207,
+          'sel-line-start': 6452,
+          'selection_end': 6499,
+          'selection_start': 6499},
+         1429492727.926],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('Entity',
+                             19)],
+          'first-line': 6,
+          'folded-linenos': [],
+          'sel-line': 21,
+          'sel-line-start': 534,
+          'selection_end': 541,
+          'selection_start': 535},
+         1429492737.651],
+        [loc('sql/model.py'),
          {'attrib-starts': [],
           'first-line': 0,
           'folded-linenos': [],
@@ -3207,240 +2842,273 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
           'sel-line-start': 0,
           'selection_end': 0,
           'selection_start': 0},
-         1429476425.257],
-        [loc('gui/widgets/projectmenu.py'),
-         {'attrib-starts': [('ProjectMenuButton',
-                             183)],
-          'first-line': 144,
+         1429492740.825],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('EntityList',
+                             169),
+                            ('EntityList._errorcheck',
+                             516)],
+          'first-line': 495,
           'folded-linenos': [],
-          'sel-line': 184,
-          'sel-line-start': 6170,
-          'selection_end': 6178,
-          'selection_start': 6171},
-         1429476470.961],
-        [loc('gui/widgets/dropthumbnail.py'),
-         {'attrib-starts': [('DropThumbnail',
-                             4),
-                            ('DropThumbnail.dropEvent',
-                             46)],
-          'first-line': 24,
-          'folded-linenos': [],
-          'sel-line': 53,
-          'sel-line-start': 1504,
-          'selection_end': 1504,
-          'selection_start': 1504},
-         1429476470.968],
-        [loc('api/thumbnail.py'),
-         {'attrib-starts': [('create',
-                             27)],
-          'first-line': 63,
-          'folded-linenos': [],
-          'sel-line': 68,
-          'sel-line-start': 2014,
-          'selection_end': 2014,
-          'selection_start': 2014},
-         1429476470.975],
+          'sel-line': 520,
+          'sel-line-start': 15737,
+          'selection_end': 15737,
+          'selection_start': 15737},
+         1429492750.37],
         [loc('sql/model.py'),
-         {'attrib-starts': [('Asset',
-                             201)],
-          'first-line': 190,
-          'folded-linenos': [],
-          'sel-line': 240,
-          'sel-line-start': 10118,
-          'selection_end': 10130,
-          'selection_start': 10119},
-         1429476470.983],
-        [loc('entities/config/page/config_page.py'),
-         {'attrib-starts': [('Page',
-                             22)],
-          'first-line': 0,
-          'folded-linenos': [],
-          'sel-line': 36,
-          'sel-line-start': 1146,
-          'selection_end': 1164,
-          'selection_start': 1164},
-         1429476470.99],
-        [loc('gui/main.py'),
          {'attrib-starts': [],
           'first-line': 0,
           'folded-linenos': [],
-          'sel-line': 29,
-          'sel-line-start': 855,
-          'selection_end': 862,
-          'selection_start': 862},
-         1429476470.996],
-        [loc('configg/colors/dark.py'),
-         {'attrib-starts': [],
-          'first-line': 159,
+          'sel-line': 0,
+          'sel-line-start': 0,
+          'selection_end': 0,
+          'selection_start': 0},
+         1429492751.385],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('EntityList',
+                             169),
+                            ('EntityList.__init__',
+                             172)],
+          'first-line': 181,
           'folded-linenos': [],
-          'sel-line': 160,
-          'sel-line-start': 6128,
-          'selection_end': 6154,
-          'selection_start': 6154},
-         1429476471.003],
-        [loc('../../../Users/joju/Desktop/part-4.py'),
-         {'attrib-starts': [('Main',
-                             6),
-                            ('Main.initToolbar',
-                             17)],
-          'first-line': 0,
+          'sel-line': 207,
+          'sel-line-start': 6452,
+          'selection_end': 6501,
+          'selection_start': 6473},
+         1429492771.748],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('TaskEntity',
+                             683)],
+          'first-line': 641,
           'folded-linenos': [],
-          'sel-line': 20,
-          'sel-line-start': 401,
-          'selection_end': 433,
-          'selection_start': 433},
-         1429476471.011],
-        [loc('qt/darkscheme.py'),
-         {'attrib-starts': [('DarkScheme',
-                             112),
-                            ('DarkScheme.__init__',
-                             125)],
-          'first-line': 90,
+          'sel-line': 683,
+          'sel-line-start': 21070,
+          'selection_end': 21095,
+          'selection_start': 21095},
+         1429492874.084],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('ProjectEntity',
+                             584)],
+          'first-line': 542,
           'folded-linenos': [],
-          'sel-line': 129,
-          'sel-line-start': 3846,
-          'selection_end': 3871,
-          'selection_start': 3871},
-         1429476471.018],
-        [loc('config_tasks.py'),
-         {'attrib-starts': [('Steps3',
-                             260),
-                            ('Steps3.get',
-                             286)],
-          'first-line': 280,
+          'sel-line': 587,
+          'sel-line-start': 17830,
+          'selection_end': 17837,
+          'selection_start': 17831},
+         1429492910.9],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('Entity',
+                             19)],
+          'first-line': 6,
           'folded-linenos': [],
-          'sel-line': 303,
-          'sel-line-start': 8978,
-          'selection_end': 8990,
-          'selection_start': 8983},
-         1429476471.025],
-        [loc('gui/create_entities.py'),
-         {'attrib-starts': [('CreateAsset',
-                             254),
-                            ('CreateAsset.dropEvent',
-                             411)],
-          'first-line': 403,
+          'sel-line': 21,
+          'sel-line-start': 534,
+          'selection_end': 541,
+          'selection_start': 535},
+         1429492913.4],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('Entity',
+                             19),
+                            ('Entity.__init__',
+                             23)],
+          'first-line': 6,
           'folded-linenos': [],
-          'sel-line': 416,
-          'sel-line-start': 13038,
-          'selection_end': 13056,
-          'selection_start': 13056},
-         1429476471.032],
-        [loc('api/gallery.py'),
-         {'attrib-starts': [('create',
-                             113)],
-          'first-line': 219,
+          'sel-line': 27,
+          'sel-line-start': 704,
+          'selection_end': 736,
+          'selection_start': 730},
+         1429492914.075],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('EntityList',
+                             169),
+                            ('EntityList.__init__',
+                             172)],
+          'first-line': 182,
           'folded-linenos': [],
-          'sel-line': 240,
-          'sel-line-start': 8063,
-          'selection_end': 8101,
-          'selection_start': 8101},
-         1429476471.038],
-        [loc('configg/step_status_config.py'),
-         {'attrib-starts': [],
-          'first-line': 54,
+          'sel-line': 207,
+          'sel-line-start': 6452,
+          'selection_end': 6501,
+          'selection_start': 6495},
+         1429492914.89],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('ProjectEntity',
+                             584)],
+          'first-line': 562,
           'folded-linenos': [],
-          'sel-line': 273,
-          'sel-line-start': 12017,
-          'selection_end': 12041,
-          'selection_start': 12041},
-         1429476476.175],
-        [loc('entities/config/page/config_page.py'),
-         {'attrib-starts': [('ConfigWindow',
-                             51),
-                            ('ConfigWindow.applyColorScheme',
-                             93)],
-          'first-line': 72,
+          'sel-line': 587,
+          'sel-line-start': 17830,
+          'selection_end': 17837,
+          'selection_start': 17831},
+         1429492915.493],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('UserEntity',
+                             590)],
+          'first-line': 577,
           'folded-linenos': [],
-          'sel-line': 95,
-          'sel-line-start': 2960,
-          'selection_end': 2968,
-          'selection_start': 2968},
-         1429476538.291],
-        [loc('configg/step_status_config.py'),
-         {'attrib-starts': [],
-          'first-line': 60,
+          'sel-line': 592,
+          'sel-line-start': 17982,
+          'selection_end': 17989,
+          'selection_start': 17983},
+         1429492916.203],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('GalleryEntity',
+                             595)],
+          'first-line': 577,
           'folded-linenos': [],
-          'sel-line': 93,
-          'sel-line-start': 4945,
-          'selection_end': 5017,
-          'selection_start': 5017},
-         1429476629.932],
-        [loc('configg/step_status_config.py'),
-         {'attrib-starts': [],
-          'first-line': 108,
+          'sel-line': 597,
+          'sel-line-start': 18133,
+          'selection_end': 18140,
+          'selection_start': 18134},
+         1429492917.145],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('SequenceEntity',
+                             600)],
+          'first-line': 577,
           'folded-linenos': [],
-          'sel-line': 128,
-          'sel-line-start': 6140,
-          'selection_end': 6170,
-          'selection_start': 6170},
-         1429477148.682],
-        [loc('configg/step_status_config.py'),
-         {'attrib-starts': [],
-          'first-line': 218,
+          'sel-line': 602,
+          'sel-line-start': 18295,
+          'selection_end': 18302,
+          'selection_start': 18296},
+         1429492917.715],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('AssetEntity',
+                             607)],
+          'first-line': 584,
           'folded-linenos': [],
-          'sel-line': 257,
-          'sel-line-start': 11371,
-          'selection_end': 11441,
-          'selection_start': 11441},
-         1429479203.716]],
+          'sel-line': 609,
+          'sel-line-start': 18468,
+          'selection_end': 18475,
+          'selection_start': 18469},
+         1429492918.225],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('ShotEntity',
+                             614)],
+          'first-line': 591,
+          'folded-linenos': [],
+          'sel-line': 616,
+          'sel-line-start': 18642,
+          'selection_end': 18649,
+          'selection_start': 18643},
+         1429492918.671],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('TaskEntity',
+                             684)],
+          'first-line': 661,
+          'folded-linenos': [],
+          'sel-line': 686,
+          'sel-line-start': 21138,
+          'selection_end': 21145,
+          'selection_start': 21139},
+         1429492919.567],
+        [loc('api/entitylist.py'),
+         {'attrib-starts': [('TaskList',
+                             688)],
+          'first-line': 676,
+          'folded-linenos': [],
+          'sel-line': 691,
+          'sel-line-start': 21256,
+          'selection_end': 21263,
+          'selection_start': 21257},
+         1429492922.018]],
         20),
-        'current-loc': loc('entities/config/page/config_page.py'),
-        'editor-state-list': [(loc('entities/config/page/config_page.py'),
-                               {'attrib-starts': [('ConfigWindow',
-        51),
-        ('ConfigWindow.applyColorScheme',
-         93)],
-                                'first-line': 72,
+        'current-loc': loc('api/entitylist.py'),
+        'editor-state-list': [(loc('api/asset.py'),
+                               {'attrib-starts': [],
+                                'first-line': 111,
                                 'folded-linenos': [],
-                                'sel-line': 95,
-                                'sel-line-start': 2960,
-                                'selection_end': 2968,
-                                'selection_start': 2968})],
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0}),
+                              (loc('api/db.py'),
+                               {'attrib-starts': [],
+                                'first-line': 0,
+                                'folded-linenos': [],
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0}),
+                              (loc('api/entitylist.py'),
+                               {'attrib-starts': [],
+                                'first-line': 847,
+                                'folded-linenos': [],
+                                'sel-line': 893,
+                                'sel-line-start': 28046,
+                                'selection_end': 28087,
+                                'selection_start': 28087}),
+                              (loc('gui/main.py'),
+                               {'attrib-starts': [('_run_with_rollbar',
+        962)],
+                                'first-line': 938,
+                                'folded-linenos': [],
+                                'sel-line': 970,
+                                'sel-line-start': 33508,
+                                'selection_end': 33508,
+                                'selection_start': 33508}),
+                              (loc('sql/model.py'),
+                               {'attrib-starts': [],
+                                'first-line': 0,
+                                'folded-linenos': [],
+                                'sel-line': 0,
+                                'sel-line-start': 0,
+                                'selection_end': 0,
+                                'selection_start': 0})],
         'has-focus': True,
         'locked': False},
-        [loc('entities/config/page/config_page.py')]),
-                               'open_files': [u'entities/config/page/config_page.py']},
+        [loc('api/asset.py'),
+         loc('api/db.py'),
+         loc('api/entitylist.py'),
+         loc('gui/main.py'),
+         loc('sql/model.py')]),
+                               'open_files': [u'api/asset.py',
+        u'api/db.py',
+        u'gui/main.py',
+        u'sql/model.py',
+        u'api/entitylist.py']},
         'saved_notebook_display': None,
         'split_percents': {0: 0.5},
         'splits': 1,
         'tab_location': 'top',
         'user_data': {}},
                  'saved_notebook_display': None,
-                 'split_percents': {0: 0.44804575786463297,
+                 'split_percents': {0: 0.34604385128693993,
                                     1: 0.5},
                  'splits': 2,
                  'tab_location': 'right',
                  'user_data': {}},
-        'window-alloc': (-9,
-                         5,
-                         913,
+        'window-alloc': (18,
+                         3,
+                         1022,
                          1134)},
         {'name': 'E82fMJVUFfQQPN1hHQ3osahh9GJfYP3G',
          'size-state': '',
-         'type': 'panel-wide',
+         'type': 'panel-tall',
          'view': {'area': 'window-tall',
                   'constraint': None,
                   'current_pages': [0,
                                     0],
                   'override_title': None,
                   'pagelist': [('debug-data',
-                                'window-wide',
+                                'window-tall',
                                 0,
                                 {}),
                                ('debug-io',
                                 'window-tall',
                                 1,
                                 {})],
-                  'split_percents': {0: 0.5},
+                  'split_percents': {0: 0.7260663507109004},
                   'splits': 2,
                   'tab_location': 'left',
                   'user_data': {}},
-         'window-alloc': (1203,
+         'window-alloc': (1123,
                           37,
-                          773,
+                          853,
                           1090)}]}
-guimgr.recent-documents = [loc('entities/config/page/config_page.py')]
+guimgr.recent-documents = [loc('api/entitylist.py'),
+                           loc('sql/model.py'),
+                           loc('api/db.py'),
+                           loc('api/asset.py'),
+                           loc('gui/main.py')]
 proj.build-cmd = {None: ('default',
                          'cmd-WI16Dp0LhZYFWGeh')}
 proj.env-vars = {None: ('default',
@@ -3463,7 +3131,9 @@ search.replace-history = [u'combos',
                           u'api_thumbnail',
                           u'api_query',
                           u'RECT']
-search.search-history = [u'Unknown',
+search.search-history = [u'_table',
+                         u'playback_range',
+                         u'Unknown',
                          u'Unknown %s type',
                          u'Unknown asset type',
                          u'Uknown',
@@ -3480,9 +3150,7 @@ search.search-history = [u'Unknown',
                          u'highlight_orange',
                          u'playblast',
                          u'projectname',
-                         u'self.__class__',
-                         u"=='solan",
-                         u'solan']
+                         u'self.__class__']
 testing.stored-results = (1,
                           [],
                           {})
