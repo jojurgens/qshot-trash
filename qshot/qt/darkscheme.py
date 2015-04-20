@@ -171,6 +171,7 @@ class DarkScheme(object):
 			QApplication.setStyle(self.style)
 
 		BASE_COLOR = QtGui.QColor(*COLORS['base'])
+		BUTTON_COLOR = QtGui.QColor(70,70,70)
 		HIGHLIGHT_COLOR = Qg.QColor(*self.highlightColor)
 		BRIGHTNESS_SPREAD = self.spread
 		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text']))
@@ -215,7 +216,7 @@ class DarkScheme(object):
 		# Button
 		#The general button background color. This background can be different from
 		#Window as some styles require a different background color for buttons.
-		self.palette.setBrush(QPalette.Button, QBrush(BASE_COLOR))
+		self.palette.setBrush(QPalette.Button, QBrush(BUTTON_COLOR))
 
 		# Highlight
 		# A color to indicate a selected item or the current item

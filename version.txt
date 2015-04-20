@@ -13,6 +13,8 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Submit crop jobs to sm, omit hq
 * Huh? Where did the offline step go?
 * __doc_version__
+* Movie toolbar convert quicktime command
+* Palette Button color 70, not 65
 
 2.3.7 hotfix 5 - 2015-04-16
 Added Qshot Conform docs to Release Notes
