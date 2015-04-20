@@ -617,6 +617,7 @@ class PlayList(sdict):
 			if self.args.get('audio') not in (None,'', False, -666):
 				raise qshot.ArgumentError('audio')
 
+		# whoe bunch of audio changes here in 2.3.8
 		if self.use_session():
 			import qshot.programs.rv.session as session
 			self.cuts = []

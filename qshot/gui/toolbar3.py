@@ -118,7 +118,7 @@ class ToolBar(QtGui.QToolBar):
 			#if self.config_page['page_type'] in ('Shot','Sequence')\
 			#   and self.config_page['projectname']=='solan2':
 			if 'djv' in self.config_global['playback'].get('play_with'):
-				b.setIcon(qicons2.apps.djv.getQIcon())
+				b.setIcon(qicons2.apps.djv.getQIcon()) # 2.2.8 djv
 			elif self.config_global['playback'].get('play_with') != 'rv':
 				b.setIcon(qicons2.apps.quicktime.getQIcon())
 			else:
