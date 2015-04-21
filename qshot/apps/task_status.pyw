@@ -9,23 +9,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-GROUPING = True
-SHOW_TEXT = False
-
-import MySQLdb
-import MySQLdb.cursors
-
-import database_config as qsconfig
-import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.icons2 as qicons2
-import qshot.qt.qtwidgets as qwidgets
 from qshot import Path
-from qshot.lib.edl.timecode import time_pretty
-from qshot.qgrid.controller import Controller
-import qshot.config as CONFIG
-from qshot.qt.window import MainWindow
-import qshot.entities.task.page.task_columns as task_columns
 
 _splashscreen = None
 if __name__=='__main__':
@@ -38,6 +23,23 @@ if __name__=='__main__':
 		_splashscreen.show()
 	except:
 		pass
+
+GROUPING = True
+SHOW_TEXT = False
+
+import MySQLdb
+import MySQLdb.cursors
+
+import database_config as qsconfig
+import qshot.config as CONFIG
+import qshot.icons2 as qicons2
+import qshot.qt.qtwidgets as qwidgets
+from qshot.lib.edl.timecode import time_pretty
+from qshot.qgrid.controller import Controller
+import qshot.config as CONFIG
+from qshot.qt.window import MainWindow
+import qshot.entities.task.page.task_columns as task_columns
+
 
 
 def execute_query(querystring):
@@ -711,13 +713,13 @@ class StatusWindow(MainWindow):
 		l = QtGui.QHBoxLayout(w)
 		w.setContentsMargins(0,10,0,5) # ltrb
 		w.setContentsMargins(0,0,0,0)
-	
-		
+
+
 		self.tabWidget = QtGui.QTabWidget(self)
 		#from qshot.configg.gui import scheme
 		#sheet = scheme.TABWIDGET_STYLESHIT.replace('min-width: 8ex;','min-width: 50px;')
 		self.tabWidget.setStyleSheet(_TABWIDGET_STYLESHIT)
-		
+
 		l.addWidget(self.tabWidget)
 		self.tabs = []
 
@@ -738,7 +740,7 @@ class StatusWindow(MainWindow):
 		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
 		self.tabs.append(['Solan Output', '', 'solan2', self.solanWeekly])
 		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
-		
+
 
 def main(parent=None):
 	window = StatusWindow(parent)
@@ -755,7 +757,7 @@ def main(parent=None):
 	window.show()
 	return window
 
-if __name__=='__main__':	
+if __name__=='__main__':
 	def on_selection_changed(*x):
 		print 'SELECTION CHANGED', x
 	window = main()
