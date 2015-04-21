@@ -12,7 +12,7 @@ if __name__=='__main__':
 		api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
 
 
-	shots = get_shots(PROJECT, STEP)
+	shots = get_shots(PROJECT, STEPS)
 
 	export_quicktime('Shot', shots,
 	                 create_new = True,

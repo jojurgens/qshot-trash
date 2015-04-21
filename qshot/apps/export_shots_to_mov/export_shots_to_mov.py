@@ -1,5 +1,16 @@
 import time
 import datetime as dt
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp,time
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
 import qshot
 import qshot.apps.export_shots_to_mov.submit as submit
 import qshot.api.entitylist as _entitylist
