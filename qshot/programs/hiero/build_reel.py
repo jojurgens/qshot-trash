@@ -56,6 +56,8 @@ def build_reel(name, cutlist, project=None, sequence=None):
 		version = cut['version_latest']
 		if version:
 			footage = version['path_proxy']# + '/' + version['path_base']
+			footage = version['path_proxy'].replace('jpeg','dpx')
+			footage = footage.replace('jpg','dpx')
 			#footage = footage.replace('%s','jpeg')
 ##			if 'anim' in footage:
 ##				footage

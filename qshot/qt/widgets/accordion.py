@@ -727,10 +727,10 @@ class AccordionWidget( QScrollArea ):
 			print 'AccordionWidget PYSIDE ERROR'
 			QScrollArea.__init__( self, None )
 
-		if qshot.config:
-			from qshot.qt.flickcharm.flickcharm import FlickCharm 
-			charm = FlickCharm()
-			charm.activateOn(self)
+##		if qshot.config:
+##			from qshot.qt.flickcharm.flickcharm import FlickCharm
+##			charm = FlickCharm()
+##			charm.activateOn(self)
 
 		self.setFrameShape( QScrollArea.NoFrame )
 		self.setAutoFillBackground( False )

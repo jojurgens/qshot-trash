@@ -768,9 +768,9 @@ class ViewBase(DragDropMixin):
 	def __init__(self, gridConfig):
 		self.DICT = self.__dict__
 
-		from qshot.qt.flickcharm.flickcharm import FlickCharm
-		charm = FlickCharm()
-		charm.activateOn(self)
+##		from qshot.qt.flickcharm.flickcharm import FlickCharm
+##		charm = FlickCharm()
+##		charm.activateOn(self)
 
 		self._popupMessage = None
 		self.resizingColumns = None
