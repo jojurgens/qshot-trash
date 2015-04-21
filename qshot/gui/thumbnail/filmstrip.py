@@ -83,6 +83,10 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			path = hq_path
 
 	length = length or v.length
+	if not length:
+		print 'Version %s has no length' % v
+		return
+
 	"""
 	if v.thumbnail:
 		thumbnail_created_date = v.thumbnail.get('created_at')
@@ -135,6 +139,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		gapsize
 
 	# todooodelidoo: Reuse whatever path is set on thumbnail
+	# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
 	targetdir = thumb.thumbnail_path2('Version', v.id)
 	targetdir.mkdir()
 
@@ -148,6 +153,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	if gapsize:
 		# oh lord, that old bug
+		# Extract this to function
 		frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
 	else:
 		# dont make filmstrip; not enough frames
@@ -192,31 +198,21 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					time.sleep(1)
 					LOG('filmstrip - try again')
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
-# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
-##		else:
-##			entry.update({'filmstrip_path':'', 'filmstrip_frames': ''})
 
 # ------------------------------------------------------------------------------
 # MAKE THUMBNAILS - IMAGEMAGICK
+# TODO 2015-04-21: We have another thumbnail functions as well that isnt baked
+# into the filmstrip command. Dear lord what a mess
 		if create_thumbnail and frames:
-			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
-				if len(frames)<3:
-					source = Path(frames[0])
-				else:
-					source = Path(frames[int(len(frames)/2)])
+			source = get_thumbnail_sourceframe(frames)
 
+			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 				result = _do_create_thumbnail(v, entry, source, path_thumbnail, w, h, rotate)
 				if result is not True:
 					# frame probably didnt exist. Strip existing thumbnail
 					# todo: maybe convert the old ones to bw?
 					_add_error_message('filmstrip', entry, result)
-# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
-##		else:
-##			entry.update({'thumbnail_path':'',
-##			              'thumbnail_sizes':''})
-##
 ##		#entry['time_convert'] = round(time.time()-tmm, 4)
-
 	# --------------------------------------------------------------------------
 
 	if not entry['thumbnail_path'] and not entry['filmstrip_path']:
@@ -242,6 +238,23 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 			#RESULT.append(entry)
 	return entry
+
+def get_thumbnail_sourceframe(frames):
+	if len(frames)<3:
+		source = Path(frames[0])
+	else:
+		source = Path(frames[int(len(frames)/2)])
+
+	if not source.exists():
+		source = None
+		# use first existing frame for thumbnail (nevermind middle frame)
+		for f in frames:
+			if Path(f).exists():
+				source = f
+				break
+	if not source:
+		print 'NO IMAGE FOR THUMBNAIL SHITBAG', frames[0]
+	return Path(source)
 
 
 def _do_create_thumbnail(version, entry, source, path_thumbnail, w, h, rotate):
@@ -280,6 +293,14 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 ##	rotate = ['','-rotate %s '%rotate][rotate>0]
 ##	frame_string = ' '.join(frames)
 ##	out_path = path_filmstrip % w
+	existing_frames = []
+	for i, f in enumerate(frames):
+		if Path(f.split('[')[0]).exists():
+			existing_frames.append(f)
+	if len(existing_frames) < 2:
+		print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
+		return
+
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	               '-background rgb(57,57,57) '
 	               '-tile x1 '
@@ -289,7 +310,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	    .format(imagemagick=IMAGEMAGICK,
 	            w=w, h=h,
 	            rotate=['','-rotate %s '%rotate][rotate>0],
-	            frame_string = ' '.join(frames),
+	            frame_string = ' '.join(existing_frames),
 	            out_path = path_filmstrip)
 
 	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
@@ -305,6 +326,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
 	#print 'imagemagick/montage', process.communicate()
+	#result = process.communicate()
 	process.stdin.close()
 	LOG(str(process.communicate()))
 	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
@@ -312,6 +334,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	LOG('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
 	LOG('.'*100)
 	return path_filmstrip
+
 
 
 
