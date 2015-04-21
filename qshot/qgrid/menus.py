@@ -151,7 +151,6 @@ class ViewMenu(BaseMenu):
 
 		self.addSeparator()
 
-
 		# Colummn visibility subMenu
 		action = self.columnsMenu()
 		action.sig_showHideColumn.connect(
@@ -251,6 +250,22 @@ class ViewMenu(BaseMenu):
 
 		if QCONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-7133')
+
+		from qshot.qgrid.delegates_filmstrip import SCALE
+		def setScaleOption(key, value):
+			SCALE[key] = value
+		qth.makeAction(self, 'Debug Thumbnails: High Quality', 
+		               lambda *x: setScaleOption('quality', [0,1]),
+		               checkable=True, checked=len(SCALE['quality'])==2)
+		qth.makeAction(self, 'Debug Thumbnails: Low Quality', 
+		               lambda *x: setScaleOption('quality', [0]),
+		               checkable=True, checked=len(SCALE['quality'])==1)
+		qth.makeAction(self, 'Debug Thumbnails: Scale', 
+		               lambda *x: setScaleOption('scale', not SCALE['scale']),
+		               checkable=True, checked=SCALE['scale'])
+		qth.makeAction(self, 'Debug Thumbnails: Single Image', 
+		               lambda *x: setScaleOption('testImage', not SCALE['testImage']),
+		               checkable=True, checked=SCALE['testImage'])
 
 	#if 'qshot-dev' in __file__:
 	def showEvent(self, event):
