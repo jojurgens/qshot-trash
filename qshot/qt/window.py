@@ -636,7 +636,7 @@ def internalShell(parent, commands=None):
 ##		parent.dialog('Error', 'spyderlib is not installed')
 ##		return
 
-	if not hasattr(parent, 'pytho2nSXXXhell'):
+	if not hasattr(parent, 'shellWidgetPythonSPYDER'):
 		# init shellX
 		glob = globals().copy()
 		import pprint
@@ -672,14 +672,14 @@ viewManager {viewManager}
 		import qshot.icons2 as qicons
 		#parent.dockWidget = QtGui.QDockWidget("Python Shell")
 
-		import qshot.qt.all as q
-		window = q.QMainWindow(parent)
+		#import qshot.qt.all as q
+		window = QtGui.QMainWindow(parent)
 		window.resize(400, 500)
 		window.setWindowTitle("Qshot Shell")
 		window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
 
-		widget = q.QWidget(window)
-		lay = q.QVBoxLayout()
+		widget = QtGui.QWidget(window)
+		lay = QtGui.QVBoxLayout()
 		widget.setLayout(lay)
 		window.setCentralWidget(widget)
 		widget.setContentsMargins(0,0,0,0)
@@ -688,9 +688,10 @@ viewManager {viewManager}
 		shellWidget = shell.InternalShell(window,
 		                                  namespace = glob,
 		                                  commands = ['refreshGlobals()'])
+		parent.shellWidgetPythonSPYDER = shellWidget
 		lay.addWidget(shellWidget)
 
-		butt = q.QPushButton("Refresh Globals")
+		butt = QtGui.QPushButton("Refresh Globals")
 		butt.clicked.connect(refreshGlobals)
 		lay.addWidget(butt)
 		#parent.dockWidget.setWidget(parent.pythonShell)
