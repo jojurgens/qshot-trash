@@ -59,8 +59,8 @@ def create_missing_filmstrips(projectname):
 					print v, thumb_path
 			elif v not in missing_filmstrips:
 				missing_filmstrips.append(v)
-
-
+		else:
+			missing_filmstrips.append(v)
 
 	#api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
 	#	                              refresh_thumbnail=False)
@@ -87,7 +87,7 @@ if __name__=='__main__':
 		if len(sys.argv)>1:
 			main(sys.argv[1])
 		else:
-			main('knutsen')
+			#main('knutsen')
 			main('solan2')
 		print 'sleep'
 		time.sleep(900)
