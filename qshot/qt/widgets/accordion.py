@@ -33,7 +33,7 @@ from qshot.qt.QtGui import QFormLayout, QLabel, QLineEdit, QComboBox, QCheckBox,
 from qshot.qt.QtGui import QColor
 import qshot.loggers
 
-import qshot.config
+import qshot
 import qshot.configg.gui as config_gui
 import qshot.icons2 as qicons
 WHITE = config_gui.SCHEME=='light'
@@ -727,10 +727,10 @@ class AccordionWidget( QScrollArea ):
 			print 'AccordionWidget PYSIDE ERROR'
 			QScrollArea.__init__( self, None )
 
-##		if qshot.config:
-##			from qshot.qt.flickcharm.flickcharm import FlickCharm
-##			charm = FlickCharm()
-##			charm.activateOn(self)
+		if qshot.userprefs()['flick']:
+			from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
+			self.flickCharm = FlickCharm()
+			self.flickCharm.activateOn(self)
 
 		self.setFrameShape( QScrollArea.NoFrame )
 		self.setAutoFillBackground( False )

@@ -132,7 +132,6 @@ NEW_WIDGETNAME_HACKS = True # deprecate
 LAZY_DATA_INIT = False
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
-FLICKCHARM = False
 
 tag_separator = '#'
 # ------------------------------------------------------------------------------
