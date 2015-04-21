@@ -1,3 +1,4 @@
+import time
 import qshot
 import qshot.api.db as db
 
@@ -7,9 +8,11 @@ class Config(object):
 		self.projects = {}
 		self.all = {}
 		self.config = {}
+		tm = time.time()
 		result = db.execute("SELECT * FROM config",
 		                    print_timing=True,
 		                    caller='Config')
+		print 'Config Query', round(time.time()-tm, 3)
 		for res in result:
 			self._do_ding_dong(res)
 		self.all = result
@@ -52,6 +55,23 @@ class Config(object):
 			return [x['value'] for x in entries]
 		return entries
 
+	def get_userprefs(self, username=''):
+		import os
+		import qshot
+		username = username or qshot.LoggedInUser._USERNAME
+		if username=='joju':
+			username = 'jo'
+		prefs = {}
+		for x in self.all:
+			if x['projectname'] == 'UserPrefs' and x['category']=='default':
+				prefs[x['key']] = x['value'] 
+		for x in self.all:
+			if x['projectname'] == 'UserPrefs' and x['category']==username:
+				prefs[x['key']] = x['value']
+		return prefs
+			
+		
+
 	def _do_ding_dong(self, res):
 		if res['datatype'] == 'int':
 			res['value'] = int(res['value'])
@@ -83,6 +103,7 @@ class Config(object):
 
 if __name__=='__main__':
 	pcache = Config()
+	pcache.get_userprefs('jo')
 	print pcache.get(None, 'project_types')
 	print pcache.get('project_techniques')
 	get_active_projects            = pcache.get_active_projects()

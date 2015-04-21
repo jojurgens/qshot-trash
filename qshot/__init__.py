@@ -200,6 +200,14 @@ def _color_scheme():
 	import qshot.configg.gui as gnfgui
 	return gnfgui.SCHEME
 
+SETTINGS = None
+def userprefs(username=''):
+	global SETTINGS
+	if not SETTINGS:
+		import qshot.api.config as _api_config
+		SETTINGS = _api_config.Config()
+	return SETTINGS.get_userprefs(username)
+
 
 def __SESSION():pass
 
