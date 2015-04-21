@@ -17,7 +17,15 @@ AUTO_EXECUTE = True
 import qshot.api.cache as api_cache
 PROJECTCACHE = api_cache.ProjectCache()
 
-class Entity(object):
+class _basebase(object):
+	@property
+	def _table(self):
+		return m.TABLES[self.enity_type]
+	@property
+	def _schema(self):
+		return m.TABLES[self.enity_type].get_column_info()
+
+class Entity(_basebase):
 	_entity_type = None
 
 	def __init__(self, data):
@@ -166,7 +174,7 @@ class _List_BaseClass(object):
 		self.data.extend(other)
 
 import UserList
-class EntityList(_List_BaseClass):
+class EntityList(_List_BaseClass, _basebase):
 	__entity_class__ = Entity
 	_entity_type = None
 
