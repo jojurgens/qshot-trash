@@ -1548,6 +1548,24 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\api\\scratch.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-xK6MO6RQJdPT6pfy',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\qtray\\launcher.pyw',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-cs9OwHGD92Y62QT3',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\task_status_solan.pyw',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'excludes': [u'_dependencies'],
@@ -1694,11 +1712,14 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): (''\
-        'project',
+proj.launch-config = {loc('apps/task_status.pyw'): ('project',
+        (u'asdas',
+         '')),
+                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): ('p'\
+        'roject',
         (u'2',
          '')),
-                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): (''\
-        'project',
+                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): ('p'\
+        'roject',
         (u'0',
          ''))}

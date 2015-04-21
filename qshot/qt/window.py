@@ -625,8 +625,10 @@ def internalShell(parent, commands=None):
 	'''Add a spyderlib internalShell'''
 	# todo: Use Maya Scripteditor inside Maya?
 	# todo: support blur banana?
+	import qshot
+	qshot.rootdir
 	if not any(['spyderlib-py26' in p for p in sys.path]):
-		sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+		sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 	#commands = commands or ['from pprint import pprint']
 	#try:
 	import spyderlib.widgets.internalshell as shell
@@ -634,31 +636,68 @@ def internalShell(parent, commands=None):
 ##		parent.dialog('Error', 'spyderlib is not installed')
 ##		return
 
-	if not hasattr(parent, 'pythonSXXXhell'):
+	if not hasattr(parent, 'pytho2nSXXXhell'):
 		# init shellX
 		glob = globals().copy()
 		import pprint
 		import qshot
-		glob['_USE W, qshot, pp, DEBUG'] = 'qw,qshot'
-		glob['pp'] = pprint.pprint
-		glob['W'] = parent
-		glob['DEBUG'] = qshot.DEBUG
+		glob['qs'] = parent
+		def refreshGlobals(*x):
+			glob['page'] = glob['qs'].current_page()
+			glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
+			glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
+			if glob['grid']:
+				glob['controller'] = glob['page'].GRID.CONTROLLER
+				glob['view'] = glob['page'].GRID.CONTROLLER.VIEW
+				glob['viewManager'] = glob['page'].GRID.CONTROLLER.viewManager
+			else:
+				for k in ('controller', 'view', 'viewManager'):
+					glob[k] = None
+			glob['subtabs'] = glob['page'].__dict__.get('subtabs')
+			glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
+			print ("""Welcome to the Qshot shell.
+A couple of globals:
+qs          {qs}
+page        {page}
+data        {data}
+subtabs     {subtabs}
+noteWidget  {noteWidget}
+controller  {controller}
+view        {view}
+viewManager {viewManager}
+""").format(**glob)
+		refreshGlobals()
+		glob['refreshGlobals'] = refreshGlobals
 
+		import qshot.icons2 as qicons
 		#parent.dockWidget = QtGui.QDockWidget("Python Shell")
 
-		parent.pythonShell = shell.InternalShell(None,
-		                                         namespace = glob,
-		                                         commands = [])
+		import qshot.qt.all as q
+		window = q.QMainWindow(parent)
+		window.resize(400, 500)
+		window.setWindowTitle("Qshot Shell")
+		window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
+
+		widget = q.QWidget(window)
+		lay = q.QVBoxLayout()
+		widget.setLayout(lay)
+		window.setCentralWidget(widget)
+		widget.setContentsMargins(0,0,0,0)
+		lay.setContentsMargins(0,0,0,0)
+
+		shellWidget = shell.InternalShell(window,
+		                                  namespace = glob,
+		                                  commands = ['refreshGlobals()'])
+		lay.addWidget(shellWidget)
+
+		butt = q.QPushButton("Refresh Globals")
+		butt.clicked.connect(refreshGlobals)
+		lay.addWidget(butt)
 		#parent.dockWidget.setWidget(parent.pythonShell)
 
 		#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
 		#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
-	parent.pythonShell.show()
-##		icon = Qg.QIcon()
-##		icon.addPixmap(Qg.QPixmap('S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources'+\
-##				                     '/icons/command_prompt_16.png'),
-##				       Qg.QIcon.Normal, Qg.QIcon.Off)
-##		parent.dockWidget.setWindowIcon(icon)
+		window.show()
 
 
 if __name__=='__main__':

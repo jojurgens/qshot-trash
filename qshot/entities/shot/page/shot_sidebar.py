@@ -491,7 +491,7 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks.append('666')
 		entries = [
 		    ['sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS],
-		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 37)]],
+		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
 		    ['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
 		    ['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]]]
 		if 'qshot-dev' in __file__:

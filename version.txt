@@ -2,11 +2,21 @@
 2.3.7
 api:23714
 doc:2.3.7
-hotfix 6
+hotfix 7
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.7 hotfix 7 - 2015-04-21
+* Mega nice Qtray improvements
+* Combine TaskStatus and Solan Weekly
+* Fixed Solan failing in MovieDrop
+* Dont die on +4+300; and remove it
+* Ask before submitting crop jobs
+* Bugfix: ScheduleBoard dont fail to paint when no status set
+* MovieDrop fixes - Solan dropped jobs, some Imagemagick identify, were failing
+* SpyderLibShell: Set globals; parent to mainWindow; show friendly message
 
 2.3.7 hotfix 6 - 2015-04-20
 * Use c:/qvisten_pipeline/python/qube_api

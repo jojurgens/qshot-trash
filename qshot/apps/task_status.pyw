@@ -9,23 +9,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-GROUPING = True
-SHOW_TEXT = False
-
-import MySQLdb
-import MySQLdb.cursors
-
-import database_config as qsconfig
-import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.icons2 as qicons2
-import qshot.qt.qtwidgets as qwidgets
 from qshot import Path
-from qshot.lib.edl.timecode import time_pretty
-from qshot.qgrid.controller import Controller
-import qshot.config as CONFIG
-from qshot.qt.window import MainWindow
-import qshot.entities.task.page.task_columns as task_columns
 
 _splashscreen = None
 if __name__=='__main__':
@@ -38,6 +23,23 @@ if __name__=='__main__':
 		_splashscreen.show()
 	except:
 		pass
+
+GROUPING = True
+SHOW_TEXT = False
+
+import MySQLdb
+import MySQLdb.cursors
+
+import database_config as qsconfig
+import qshot.config as CONFIG
+import qshot.icons2 as qicons2
+import qshot.qt.qtwidgets as qwidgets
+from qshot.lib.edl.timecode import time_pretty
+from qshot.qgrid.controller import Controller
+import qshot.config as CONFIG
+from qshot.qt.window import MainWindow
+import qshot.entities.task.page.task_columns as task_columns
+
 
 
 def execute_query(querystring):
@@ -662,6 +664,41 @@ class StatusWidget(QtGui.QWidget):
 			steps_statuses[d['step']].append(d['status'])
 		self.afterSelectionChanged.emit(self._entity_type, self._projectname, steps_statuses)
 
+_TABWIDGET_STYLESHIT = """
+        QTabWidget::pane { /* The tab widget frame */
+            border-top: 1px solid rgb(KAKKA);
+            margin: 0px,0px,0px,10px;
+            border: 3px;
+            border-top: 1px solid rgb(KAKKA);
+         }
+        QTabBar::tab {
+            background: rgb(60,60,60);
+            border: 1px solid transparent;
+            border-bottom: 0px;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+            min-width: 50px;
+            font-size: 11px;
+
+            padding: 2px;
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-top: 2px;
+            margin-top: 1px;
+         }
+         QTabBar::tab:hover {background-color: rgb(40,40,40);}
+         QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);}
+         QTabBar::tab:selected {
+             /*font-weight: bold;*/
+             color: orange;
+             border-bottom: 2px solid grey;
+        }
+"""
+TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
+    .replace('TAB_HOVER','155,55,55')\
+    .replace('TEXT_NOT_SELECTED','222,222,222')\
+    .replace('TEXT_SELECTED', '250,250,250')
+
 
 class StatusWindow(MainWindow):
 	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict)
@@ -671,8 +708,19 @@ class StatusWindow(MainWindow):
 		self.setWindowTitle('Task Status')
 		self.setWindowIcon(qicons2.view.columnChart.QIcon)
 		self._app_id = ('qshot', 'statusWindow')
+		w = QtGui.QWidget(self)
+		self.setCentralWidget(w)
+		l = QtGui.QHBoxLayout(w)
+		w.setContentsMargins(0,10,0,5) # ltrb
+		w.setContentsMargins(0,0,0,0)
+
+
 		self.tabWidget = QtGui.QTabWidget(self)
-		self.setCentralWidget(self.tabWidget)
+		#from qshot.configg.gui import scheme
+		#sheet = scheme.TABWIDGET_STYLESHIT.replace('min-width: 8ex;','min-width: 50px;')
+		self.tabWidget.setStyleSheet(_TABWIDGET_STYLESHIT)
+
+		l.addWidget(self.tabWidget)
 		self.tabs = []
 
 	def addTab(self, entity_type, projectname, label):
@@ -687,6 +735,13 @@ class StatusWindow(MainWindow):
 				self.tabWidget.setCurrentIndex(i)
 				break
 
+	def addSolanWeeklyOutput(self):
+		import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as weekly_output
+		self.solanWeekly = weekly_output.WeeklyOutputWidget(self.tabWidget)
+		self.tabs.append(['Solan Output', '', 'solan2', self.solanWeekly])
+		self.tabWidget.addTab(self.solanWeekly, 'Solan Output')
+
+
 def main(parent=None):
 	window = StatusWindow(parent)
 	tabs = [['Asset', 'knutsen', 'Knutsen Assets'],
@@ -695,6 +750,7 @@ def main(parent=None):
 
 	for i, (entity_type, projectname, label) in enumerate(tabs):
 		window.addTab(entity_type, projectname, label)
+	window.addSolanWeeklyOutput()
 
 	window.resize(600,800)
 	window.selectTab('Shot', 'solan2')
@@ -705,6 +761,9 @@ if __name__=='__main__':
 	def on_selection_changed(*x):
 		print 'SELECTION CHANGED', x
 	window = main()
-	from qshot.qt.darkscheme import applyScheme
-	applyScheme(window)
+	import qshot.qt.darkscheme as scheme
+	darkScheme = scheme.DarkScheme(style='plastique', button=(80,80,80))
+	darkScheme.applyStyle(window)
+	if len(sys.argv)>1:
+		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	app.exec_()

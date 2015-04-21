@@ -275,6 +275,7 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_3.addWidget(self.b_qshot)
 		self.l_qshot = QtGui.QPushButton(self.widget_qshot)
+		self.l_qshot.setMinimumSize(QtCore.QSize(65, 18))
 		self.l_qshot.setMaximumSize(QtCore.QSize(65, 18))
 		self.l_qshot.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
@@ -286,6 +287,7 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_3.addWidget(self.l_qshot)
 		self.l_qshot2 = QtGui.QLabel(self.widget_qshot)
+		self.l_qshot2.setMinimumSize(QtCore.QSize(0, 13))
 		self.l_qshot2.setMaximumSize(QtCore.QSize(16777215, 13))
 		self.l_qshot2.setStyleSheet(_fromUtf8("color:gray"))
 		self.l_qshot2.setText(_fromUtf8(""))
@@ -322,13 +324,14 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_13.addWidget(self.b_moviedrop)
 		self.label_13 = QtGui.QLabel(self.widget_2)
-		self.label_13.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_13.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.label_13.setMinimumSize(QtCore.QSize(65, 18))
+		self.label_13.setMaximumSize(QtCore.QSize(65, 18))
 		self.label_13.setAlignment(QtCore.Qt.AlignCenter)
 		self.label_13.setObjectName(_fromUtf8("label_13"))
 
 		self.verticalLayout_13.addWidget(self.label_13)
 		self.l_maya2_3 = QtGui.QLabel(self.widget_2)
+		self.l_maya2_3.setMinimumSize(QtCore.QSize(0, 13))
 		self.l_maya2_3.setMaximumSize(QtCore.QSize(16777215, 13))
 		self.l_maya2_3.setStyleSheet(_fromUtf8("color:gray"))
 		self.l_maya2_3.setText(_fromUtf8(""))
@@ -341,10 +344,10 @@ class Ui_MainWindow(object):
 		self.verticalLayout_14.setSpacing(0)
 		self.verticalLayout_14.setObjectName(_fromUtf8("verticalLayout_14"))
 
-		self.b_qsubmit = QtGui.QPushButton(self.widget_2)
-		self.b_qsubmit.setMinimumSize(QtCore.QSize(70, 70))
-		self.b_qsubmit.setMaximumSize(QtCore.QSize(70, 70))
-		self.b_qsubmit.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_conform = QtGui.QPushButton(self.widget_2)
+		self.b_conform.setMinimumSize(QtCore.QSize(70, 70))
+		self.b_conform.setMaximumSize(QtCore.QSize(70, 70))
+		self.b_conform.setStyleSheet(_fromUtf8("QPushButton {\n"
 "   padding: 5px;\n"
 "}\n"
 "QPushButton::hover {\n"
@@ -355,23 +358,24 @@ class Ui_MainWindow(object):
 "   border: 1px solid lightBlue;\n"
 "   background-color:rgb(90,90,90)\n"
 "}"))
-		self.b_qsubmit.setText(_fromUtf8(""))
+		self.b_conform.setText(_fromUtf8(""))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/render.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qsubmit.setIcon(icon6)
-		self.b_qsubmit.setIconSize(QtCore.QSize(64, 64))
-		self.b_qsubmit.setFlat(True)
-		self.b_qsubmit.setObjectName(_fromUtf8("b_qsubmit"))
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/launcher/conform.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_conform.setIcon(icon6)
+		self.b_conform.setIconSize(QtCore.QSize(64, 64))
+		self.b_conform.setFlat(True)
+		self.b_conform.setObjectName(_fromUtf8("b_conform"))
 
-		self.verticalLayout_14.addWidget(self.b_qsubmit)
-		self.label_14 = QtGui.QLabel(self.widget_2)
-		self.label_14.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_14.setMaximumSize(QtCore.QSize(16777215, 25))
-		self.label_14.setAlignment(QtCore.Qt.AlignCenter)
-		self.label_14.setObjectName(_fromUtf8("label_14"))
+		self.verticalLayout_14.addWidget(self.b_conform)
+		self.label_5 = QtGui.QLabel(self.widget_2)
+		self.label_5.setMinimumSize(QtCore.QSize(65, 18))
+		self.label_5.setMaximumSize(QtCore.QSize(65, 18))
+		self.label_5.setAlignment(QtCore.Qt.AlignCenter)
+		self.label_5.setObjectName(_fromUtf8("label_5"))
 
-		self.verticalLayout_14.addWidget(self.label_14)
+		self.verticalLayout_14.addWidget(self.label_5)
 		self.l_maya2_4 = QtGui.QLabel(self.widget_2)
+		self.l_maya2_4.setMinimumSize(QtCore.QSize(0, 13))
 		self.l_maya2_4.setMaximumSize(QtCore.QSize(16777215, 13))
 		self.l_maya2_4.setStyleSheet(_fromUtf8("color:gray"))
 		self.l_maya2_4.setText(_fromUtf8(""))
@@ -412,8 +416,8 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_12.addWidget(self.b_qtake)
 		self.label_12 = QtGui.QLabel(self.widget_2)
-		self.label_12.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_12.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.label_12.setMinimumSize(QtCore.QSize(0, 18))
+		self.label_12.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.label_12.setAlignment(QtCore.Qt.AlignCenter)
 		self.label_12.setObjectName(_fromUtf8("label_12"))
 
@@ -446,8 +450,8 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_17.addWidget(self.b_status)
 		self.label_16 = QtGui.QLabel(self.widget_2)
-		self.label_16.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_16.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.label_16.setMinimumSize(QtCore.QSize(0, 18))
+		self.label_16.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.label_16.setAlignment(QtCore.Qt.AlignCenter)
 		self.label_16.setObjectName(_fromUtf8("label_16"))
 
@@ -486,8 +490,8 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_15.addWidget(self.b_create_project)
 		self.label_17 = QtGui.QLabel(self.widget_2)
-		self.label_17.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_17.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.label_17.setMinimumSize(QtCore.QSize(0, 18))
+		self.label_17.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.label_17.setAlignment(QtCore.Qt.AlignCenter)
 		self.label_17.setObjectName(_fromUtf8("label_17"))
 
@@ -797,7 +801,7 @@ class Ui_MainWindow(object):
 		self.l_qlaunch.setText(QtGui.QApplication.translate("MainWindow", "QLaunch", None, QtGui.QApplication.UnicodeUTF8))
 		self.l_qshot.setText(QtGui.QApplication.translate("MainWindow", "Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_13.setText(QtGui.QApplication.translate("MainWindow", "MovieDrop", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_14.setText(QtGui.QApplication.translate("MainWindow", "Qsubmit", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_5.setText(QtGui.QApplication.translate("MainWindow", "Conform", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_12.setText(QtGui.QApplication.translate("MainWindow", "Qtake", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_16.setText(QtGui.QApplication.translate("MainWindow", "Status", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_17.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))

@@ -969,9 +969,12 @@ class ConsoleFontStyle(object):
         if not light_background and is_default:
             inverse_color(foreground)
         self.format.setForeground(foreground)
-        background = QColor(self.backgroundcolor)
-        if not light_background:
-            inverse_color(background)
+        if self.backgroundcolor == 'RGB 40':
+            background = QColor(40,40,40)
+        else:
+            background = QColor(self.backgroundcolor)
+            if not light_background:
+                inverse_color(background)
         self.format.setBackground(background)
         font = self.format.font()
         font.setBold(self.bold)
@@ -1002,17 +1005,18 @@ class ConsoleBaseWidget(TextEditBaseWidget):
                      self.emit(SIGNAL('completion_widget_activated(QString)'),
                                text))
         
+        # jj: dark bg, light text
         self.default_style = ConsoleFontStyle(
-                            foregroundcolor=0x000000, backgroundcolor=0xFFFFFF,
+                            foregroundcolor='#a7b8d3', backgroundcolor='RGB 40',
                             bold=False, italic=False, underline=False)
         self.error_style  = ConsoleFontStyle(
-                            foregroundcolor=0xFF0000, backgroundcolor=0xFFFFFF,
+                            foregroundcolor='yellow', backgroundcolor='RGB 40',
                             bold=False, italic=False, underline=False)
         self.traceback_link_style  = ConsoleFontStyle(
-                            foregroundcolor=0x0000FF, backgroundcolor=0xFFFFFF,
+                            foregroundcolor='lightBlue', backgroundcolor='RGB 40',
                             bold=True, italic=False, underline=True)
         self.prompt_style  = ConsoleFontStyle(
-                            foregroundcolor=0x00AA00, backgroundcolor=0xFFFFFF,
+                            foregroundcolor=0x00AA00, backgroundcolor='RGB 40',
                             bold=True, italic=False, underline=False)
         self.font_styles = (self.default_style, self.error_style,
                             self.traceback_link_style, self.prompt_style)
@@ -1025,7 +1029,7 @@ class ConsoleBaseWidget(TextEditBaseWidget):
             self.set_palette(background=QColor(Qt.white),
                              foreground=QColor(Qt.darkGray))
         else:
-            self.set_palette(background=QColor(Qt.black),
+            self.set_palette(background=QColor(40,40,40),
                              foreground=QColor(Qt.lightGray))
         self.ansi_handler.set_light_background(state)
         self.set_pythonshell_font()
@@ -1129,10 +1133,13 @@ class ConsoleBaseWidget(TextEditBaseWidget):
     def set_pythonshell_font(self, font=None):
         """Python Shell only"""
         if font is None:
-            font = QFont()
+			# jj: monospace hack
+            font = QFont('Courier')
+            font.setPixelSize(12)
         for style in self.font_styles:
+			# jj dark bg hack
             style.apply_style(font=font,
-                              light_background=self.light_background,
-                              is_default=style is self.default_style)
+                              light_background=False,
+                              is_default=False)
         self.ansi_handler.set_base_format(self.default_style.format)
         
