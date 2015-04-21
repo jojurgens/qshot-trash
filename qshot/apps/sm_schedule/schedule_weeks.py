@@ -91,7 +91,7 @@ def get_shots_by_week():
 
 
 if __name__=='__main__':
-	DAYS, CURRENT_WEEK, days_by_week = get_weeks2()
+	DAYS, CURRENT_WEEK, days_by_week = get_weeks()
 	for weeknum in sorted(days_by_week.keys()):
 		if weeknum == 17:
 			print '\n',

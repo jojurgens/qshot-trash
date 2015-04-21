@@ -9,15 +9,23 @@ _LOGNAME = loggers.get_logname(__file__)
 
 SPLASHES = {
 	    'plunkert': {
-	        'path': "C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\spur.typepad.com dave plunkert.jpg",
+	        'path': r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\spur.typepad.com dave plunkert.jpg",
 	        'versionColor': (222,222,222),
 	        'titleOffsetX': 90,
 	        'titleOffsetY': 0,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
             'messageColor': (166,166,166),
+	    },
+	    'pig': {
+	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\2.4_pig.jpg",
+	        'versionColor': (22,22,22),
+	        'titleOffsetX': 20,
+	        'titleOffsetY': 20,
+            'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+            'messageColor': (166,166,166)
 	    }
 	}
-X = SPLASHES['plunkert']
+X = SPLASHES['pig']
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
@@ -85,13 +93,13 @@ else:
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
-			font.setPixelSize(11)
+			font.setPixelSize(12)
 			painter.setFont(font)
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 
-			painter.drawText(x + w - 70, y + h -15,  65, 15,
+			painter.drawText(x + w - 70, y + h -20,  65, 15,
 		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
 			#painter.end()
 
