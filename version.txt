@@ -9,6 +9,9 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.7 hotfix 7 - 2015-04-21
+* Mega nice Qtray improvements
+* Combine TaskStatus and Solan Weekly
+* Fixed Solan failing in MovieDrop
 * Dont die on +4+300; and remove it
 * Ask before submitting crop jobs
 * Bugfix: ScheduleBoard dont fail to paint when no status set

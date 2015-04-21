@@ -117,8 +117,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 
 			def show_weekly_output(self):
-				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
-				os.startfile(gui.__file__.replace('.pyc','.pyw'))
+				os.startfile(qshot.rootdir+'/apps/task_status_solan.pyw')
 
 			def show_cutpage(self):
 				os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")

@@ -130,7 +130,7 @@ class Menu(object):
 
 		restart = self.menuItem(self.menu, 'Restart', restart_command, qicons.actions.refresh)
 
-		if hasattr(self, 'die'):
+		if hasattr(self, 'die') and 'qshot-dev' in __file__:
 			self.menuItem(self.menu, 'Quit', self.die, qicons.actions.exit)
 
 	def menuItem(self, parent, name, command, icon='', tooltip=''):
@@ -225,7 +225,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 		# load Launcher so it's ready when the user click the tray button
 		self.loadLauncher(False)
-		os.startfile(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\launcher.pyw")
 
 
 	def getIcon(self, die=False):

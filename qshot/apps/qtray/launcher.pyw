@@ -45,7 +45,7 @@ PROGRAMS  = {
 		        'Qshot':        [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
 		        'Qshot Beta':   [qicons.launcher.qshot,
-		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py"'],
+		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
 		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
 ##		        'Qshot 2.2.4':  [qicons.launcher.qshot,
