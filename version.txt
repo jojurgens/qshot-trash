@@ -2,11 +2,14 @@
 2.3.7
 api:23714
 doc:2.3.7
-hotfix 7
+hotfix 8
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.7 hotfix 8 - 2015-04-21
+* Fixed import of qshot.apps.sm_schedule.schedule_weeks
 
 2.3.7 hotfix 7 - 2015-04-21
 * Mega nice Qtray improvements

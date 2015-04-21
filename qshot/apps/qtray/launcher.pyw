@@ -192,7 +192,8 @@ class QLaunch(_base):
 		self.menu_qshot = QtGui.QMenu(self)
 		qshot_versions = ['Qshot', '-', 'Qshot Debug']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
-		   and socket.gethostname().lower() in ('stasjon70','stasjon84','stasjon50','knut'):
+		   and socket.gethostname().lower() in ('stasjon70','stasjon84','stasjon50',
+		                                        'stasjon84','knut'):
 			qshot_versions.insert(2, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):
 			if version=='-':
