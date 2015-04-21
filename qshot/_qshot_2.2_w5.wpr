@@ -1715,11 +1715,11 @@ proj.file-type = 'shared'
 proj.launch-config = {loc('apps/task_status.pyw'): ('project',
         (u'asdas',
          '')),
-                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): ('p'\
-        'roject',
+                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_18.33.55.py'): (''\
+        'project',
         (u'2',
          '')),
-                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): ('p'\
-        'roject',
+                      loc('file:S:/pipeline/qube/qube_batch/quicktime_export_2015-03-26_19.01.42.py'): (''\
+        'project',
         (u'0',
          ''))}

@@ -153,7 +153,7 @@ def scan_takedir(takedata,
 		# set shoot week if shooting has started for real
 		if shot.shoot_week in (0,666,None)\
 	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
-			import qshot.programs.dragon.schedule_weeks as weeks
+			import qshot.apps.sm_schedule.schedule_weeks as weeks
 			shot.shoot_week = weeks.CURRENT_WEEK
 	except:
 		pass
@@ -458,7 +458,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            get_size       = True,
 	            prnt           = True,
 	            exclude_filetypes = ['dng','xmp'])
-	# todo 2.3.7 - exclude +300 files			
+	# todo 2.3.7 - exclude +300 files
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
