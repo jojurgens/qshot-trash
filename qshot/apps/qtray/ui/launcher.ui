@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>274</width>
-    <height>544</height>
+    <height>531</height>
    </rect>
   </property>
   <property name="palette">
@@ -716,6 +716,12 @@ QPushButton::pressed {
             </item>
             <item>
              <widget class="QPushButton" name="l_qshot">
+              <property name="minimumSize">
+               <size>
+                <width>65</width>
+                <height>18</height>
+               </size>
+              </property>
               <property name="maximumSize">
                <size>
                 <width>65</width>
@@ -739,6 +745,12 @@ QPushButton::pressed {
             </item>
             <item>
              <widget class="QLabel" name="l_qshot2">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>13</height>
+               </size>
+              </property>
               <property name="maximumSize">
                <size>
                 <width>16777215</width>
@@ -813,14 +825,14 @@ QPushButton::pressed {
             <widget class="QLabel" name="label_13">
              <property name="minimumSize">
               <size>
-               <width>0</width>
-               <height>25</height>
+               <width>65</width>
+               <height>18</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
-               <width>16777215</width>
-               <height>25</height>
+               <width>65</width>
+               <height>18</height>
               </size>
              </property>
              <property name="text">
@@ -833,6 +845,12 @@ QPushButton::pressed {
            </item>
            <item>
             <widget class="QLabel" name="l_maya2_3">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>13</height>
+              </size>
+             </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -859,10 +877,16 @@ QPushButton::pressed {
            </property>
            <item>
             <widget class="QPushButton" name="b_conform">
+             <property name="minimumSize">
+              <size>
+               <width>70</width>
+               <height>70</height>
+              </size>
+             </property>
              <property name="maximumSize">
               <size>
-               <width>72</width>
-               <height>72</height>
+               <width>70</width>
+               <height>70</height>
               </size>
              </property>
              <property name="styleSheet">
@@ -898,6 +922,18 @@ QPushButton::pressed {
            </item>
            <item>
             <widget class="QLabel" name="label_5">
+             <property name="minimumSize">
+              <size>
+               <width>65</width>
+               <height>18</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>65</width>
+               <height>18</height>
+              </size>
+             </property>
              <property name="text">
               <string>Conform</string>
              </property>
@@ -908,6 +944,12 @@ QPushButton::pressed {
            </item>
            <item>
             <widget class="QLabel" name="l_maya2_4">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>13</height>
+              </size>
+             </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -986,13 +1028,13 @@ QPushButton::pressed {
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>25</height>
+               <height>18</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>25</height>
+               <height>18</height>
               </size>
              </property>
              <property name="text">
@@ -1057,13 +1099,13 @@ QPushButton::pressed {
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>25</height>
+               <height>18</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>25</height>
+               <height>18</height>
               </size>
              </property>
              <property name="text">
@@ -1134,13 +1176,13 @@ QPushButton::menu-indicator {
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>25</height>
+               <height>18</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>16777215</width>
-               <height>25</height>
+               <height>18</height>
               </size>
              </property>
              <property name="text">
