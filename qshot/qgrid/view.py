@@ -768,6 +768,10 @@ class ViewBase(DragDropMixin):
 	def __init__(self, gridConfig):
 		self.DICT = self.__dict__
 
+		from qshot.qt.flickcharm.flickcharm import FlickCharm
+		charm = FlickCharm()
+		charm.activateOn(self)
+
 		self._popupMessage = None
 		self.resizingColumns = None
 		self.gridConfig = gridConfig
@@ -787,9 +791,10 @@ class ViewBase(DragDropMixin):
 				qshot.qt.delayedSignalProxy.SignalProxy(
 				        self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
 
-##		import qshot.qt.flickcharm.flickcharm as flick
-##		self.flickCharm = flick.FlickCharm()
-##		self.flickCharm.activateOn(self)
+		if qshotConfig.FLICKCHARM:
+			import qshot.qt.flickcharm.flickcharm as flick
+			self.flickCharm = flick.FlickCharm()
+			self.flickCharm.activateOn(self)
 
 	if qshotConfig.SHOW_GRID_FOCUS:
 		def focusInEvent(self, event):
