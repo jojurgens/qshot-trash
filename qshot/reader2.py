@@ -192,7 +192,8 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	return seqs
 
 
-def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None, columns=None):
+def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
+                        columns=None, AND_THEN_SOME_MORE_COLUMNS=None):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
 		return {}
@@ -216,6 +217,8 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None, colu
 	if not columns:
 		columns = ('id, code, step, status, usernames, %s, remaining, '
 		           '_note_count, bid_days, projectname ') % link_id_column
+	if AND_THEN_SOME_MORE_COLUMNS:
+		columns += ', '+AND_THEN_SOME_MORE_COLUMNS
 	steps = steps or ''
 	if steps:
 		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")

@@ -556,14 +556,17 @@ class EntityList(_List_BaseClass, _basebase):
 
 class _TaskMixin(object):
 
-	def fetch_tasks(self): # todo: handle when wmpty shotlist, no tasks, etc
-		print 'FETCH TASKS: '
+	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
+		if print_:
+			print 'FETCH TASKS: '
 		etype = self._entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
-		tasks_by_shot = read._fetch_linked_tasks(self.entity_type, entities, inject=False)
+		tasks_by_shot =\
+		    read._fetch_linked_tasks(self.entity_type, entities, inject=False,
+		                             AND_THEN_SOME_MORE_COLUMNS=AND_THEN_SOME_MORE_COLUMNS)
 		TM = time.time()
 		tm = time.time()
 		tasks = []
@@ -572,13 +575,14 @@ class _TaskMixin(object):
 
 		tm = time.time()
 		all_tasks = TaskList()._inject_data(tasks)
-		print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
+		if print_:
+			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		_base.merge_one_to_many(entities, 'tasks',
 		                        all_tasks, etype, etype+'_id')
-		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
+		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
 		# map the 'tasks' entries on each shot to TaskList
@@ -639,11 +643,12 @@ class GalleryList(EntityList):
 	_entity_type = 'Assetfile'
 	__entity_class__ = GalleryEntity
 
-class SequenceEntity(Entity):
+class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
 	_entity_type = 'Sequence'
-class SequenceList(EntityList):
+class SequenceList(EntityList, _TaskMixin, _ShotMixin):
 	_entity_type = 'Sequence'
 	__entity_class__ = SequenceEntity
+
 
 
 class AssetEntity(Entity, _TaskMixin):
