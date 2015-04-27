@@ -218,13 +218,15 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 	queryset.query = q
 
 	if entity_type=='Take':# and ARGS.get('master_versions'):
-		from sqlalchemy.orm import joinedload
-		try:
-			queryset.query = q.options(joinedload('shots').joinedload('tasks')) # queryset.query = queryset.query.group_by(m.Take.id)
-		except:
-			print 'SQLALCHEMY ERROR',
-			import sqlalchemy
-			print sqlalchemy.__version__
+		import qshot.api
+		if qshot.api.RETURN_TYPE == 1: # stupid old way of getting the shots and tasks on takes haha
+			from sqlalchemy.orm import joinedload
+			try:
+				queryset.query = q.options(joinedload('shots').joinedload('tasks')) # queryset.query = queryset.query.group_by(m.Take.id)
+			except:
+				print 'SQLALCHEMY ERROR',
+				import sqlalchemy
+				print sqlalchemy.__version__
 	return queryset
 
 

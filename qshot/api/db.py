@@ -63,7 +63,7 @@ def _update_raw(entity_type, changes):
 	statements = []
 	for change in changes:
 		for k, value in change.items():
-			if k == 'id' or k.startswith('__'):# not in columns:
+			if k ('id','entity_type') or k.startswith('__'):# not in columns:
 				continue
 			statement = ('UPDATE {tablename} SET '
 		                 '{column}="{value}" '
@@ -104,7 +104,7 @@ def _update_declarative(entity_type, changes, events, commit):
 
 		for colname, value in change.items():
 			# set the values in the change dict on the record object
-			if colname == 'id' or colname.startswith('__'):
+			if colname in ('id','entity_type') or colname.startswith('__'):
 				continue
 			elif not hasattr(record, colname):
 				raise KeyError('%s is not a column on %s' % colname, kwargs['entity_type'])
@@ -135,6 +135,7 @@ def _update_declarative(entity_type, changes, events, commit):
 		table.commit()
 		qshot.sql.events.NO_EVENTS2 = current_events_setting
 	return result
+
 
 ##	def activity(changes=None, result=None, **kwargs):
 ##		for res in result['changed'].values():

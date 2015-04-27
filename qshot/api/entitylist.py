@@ -591,6 +591,8 @@ class _TaskMixin(object):
 			x.tasks = TaskList()
 			if tasks:
 				x.tasks._inject_data(tasks, make_nice=False)
+			else:
+				x.tasks # breakpoint 2015-04-27
 			if 'qshot-dev' in tasks:
 				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
 		if print_:
