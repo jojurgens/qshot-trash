@@ -141,7 +141,7 @@ class QuerySet(object):
 		if fancyfilters and conditions:
 			raise ArgumentError('Cannot pass both types of conditions')
 
-		joins = []
+		joins, joins2 = [], []
 		if fancyfilters==-1:
 			fancyfilters = None
 			'no_value break'
@@ -158,7 +158,9 @@ class QuerySet(object):
 
 			# look for any joins
 			for i,f in enumerate(fancyfilters[:]):
-				if '>' in f[0]:
+				if '>#>' in f[0]:
+					joins2.append(fancyfilters.pop(i))
+				elif '>' in f[0]:
 					joins.append(fancyfilters.pop(i))
 
 			conditions = {
@@ -201,7 +203,9 @@ class QuerySet(object):
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
 
 		if joins:
-			self.add_joins(joins)
+			self.add_joins(joins) # breakpoint 2015-04-27
+		if joins2:
+			self.add_joins2(joins2)
 
 		if text_search:
 			self.add_text_search(entity_type, text_search)
@@ -223,7 +227,8 @@ class QuerySet(object):
 ##					self.query = _find_shots_by_task__NEW_STYLE('Task',self.query,
 ##					                                            None,SOLAN_TASK_HACK=c)
 
-		if conditions not in (None, qshot.NO_VALUE, {}, -1):
+		if conditions not in (None, qshot.NO_VALUE, {}, -1,
+		                      {'conditions': [], 'operator': 'and'}):
 			self.query = self.query.filter(self.do_condition(self.table,
 			                                                 conditions))
 
@@ -342,6 +347,7 @@ class QuerySet(object):
 			raise NotImplementedError('tasks only')
 
 	def add_joins(self, joins):
+		print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')
 
@@ -374,6 +380,44 @@ class QuerySet(object):
 				raise ArgumentError('only ints for one to many queries')
 			self.query = self.query.filter(attr.in_(value))
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
+
+
+
+	def add_joins2(self, joins):
+		if '>' in joins[0][0]:
+			# many to many
+			attr, other = joins[0][0].split('>#>')
+			attr = getattr(self.table, attr)
+			other_type, other_attr = other.split('.')
+			other_attr =  getattr(m.TABLES[other_type], other_attr)
+			#print '%s > %s' % (attr, other_attr)
+
+			comparison, value = joins[0][1:]
+			if comparison != 'is':
+				raise ArgumentError('only is')
+			if not isinstance(value, list):
+				raise ArgumentError('value must be list')
+
+			#self.query = self.query.join(Take.shots).filter(Shot.id.in_(shot_ids)).all()
+			self.query = self.query.join(attr)\
+			    .filter(other_attr.in_(value))\
+			    .group_by(self.table.id)
+			#self.join([attr], [other_attr.in_(value)])
+		else:
+			raise Exception('fuck you whore')
+##			# one to many
+##			attr = joins[0][0].split('.')[0]
+##			attr = getattr(self.table, attr)
+##
+##			comparison, value = joins[0][1:]
+##			if comparison != 'is':
+##				raise ArgumentError('only is')
+##			if not isinstance(value, list):
+##				raise ArgumentError('value must be list')
+##			if not all([isinstance(x['id'], (int,long)) for x in value]):
+##				raise ArgumentError('only ints for one to many queries')
+##			self.query = self.query.filter(attr.in_(value))
+##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
 	def print_(self, separator='', print_=True):
