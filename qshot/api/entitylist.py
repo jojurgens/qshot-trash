@@ -560,7 +560,10 @@ class _TaskMixin(object):
 		print 'FETCH TASKS: '
 		etype = self._entity_type.lower()
 		import qshot.reader2 as read
-		tasks_by_shot = read._fetch_linked_tasks(self.entity_type, self, inject=False)
+		entities = self
+		if isinstance(self, Entity):
+			entities = [self]
+		tasks_by_shot = read._fetch_linked_tasks(self.entity_type, entities, inject=False)
 		TM = time.time()
 		tm = time.time()
 		tasks = []
@@ -573,13 +576,13 @@ class _TaskMixin(object):
 		tm = time.time()
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
-		_base.merge_one_to_many(self, 'tasks',
+		_base.merge_one_to_many(entities, 'tasks',
 		                        all_tasks, etype, etype+'_id')
 		print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
 		# map the 'tasks' entries on each shot to TaskList
-		for x in self:
+		for x in entities:
 			tasks = x.tasks
 			x.tasks = TaskList()
 			if tasks:
