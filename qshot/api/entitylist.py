@@ -589,9 +589,37 @@ class _TaskMixin(object):
 				x.tasks._inject_data(tasks, make_nice=False)
 			if 'qshot-dev' in tasks:
 				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
-		print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
-		print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
+		if print_:
+			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
+			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 		return all_tasks
+
+
+
+class _ShotMixin(object):
+	# Project.fetch_shots()
+	# Sequence.fetch_shots()
+	# Scene.fetch_shots()
+	def _fetch_other_side(self, link_type, return_class,
+	           relation_column='', connection=None):
+		if self.data == []:
+			return []
+		relation_column = relation_column or self._entity_type.lower()+'_id' # shot_id
+		this_side_ids = [x.id for x in self]
+		other_side = _find(link_type,
+		                   [[relation_column, 'is', this_side_ids]])
+		return other_side
+
+	def fetch_shots(self, connection=None):
+		other_side = self._fetch_other_side('Shot', ShotList)
+
+		# Merge sequence and shots, so that each shot has a sequence entry,
+		# and each sequence has shots entry
+		# >>> merge_one_to_many(one_list, one_key, many_list, many_key, match_on)
+		_base.merge_one_to_many(self, 'shots',
+		                        other_side, 'sequence', 'sequence_id')
+		return other_side
+
 
 class ProjectEntity(Entity):
 	_entity_type = 'Project'
