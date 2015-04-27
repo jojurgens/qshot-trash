@@ -11,7 +11,7 @@ import qshot.entities.version.model as vmodel
 
 import qshot.api as _api
 _api.RETURN_TYPE  = 2
-DEFAULT_EXPIRE = True
+DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
 
 import qshot.api.cache as api_cache
@@ -20,10 +20,10 @@ PROJECTCACHE = api_cache.ProjectCache()
 class _basebase(object):
 	@property
 	def _table(self):
-		return m.TABLES[self.enity_type]
+		return m.TABLES[self.entity_type]
 	@property
 	def _schema(self):
-		return m.TABLES[self.enity_type].get_column_info()
+		return m.TABLES[self.entity_type].get_column_info()
 
 class Entity(_basebase):
 	_entity_type = None
@@ -685,6 +685,9 @@ class ShotList(EntityList, _TaskMixin):
 		                                       inject_thumbnail, columns, caller)
 
 
+	def fetch_takes(self):
+		import qshot.api.entitylist_scratch
+		return qshot.api.entitylist_scratch.fetch_takes(self)
 	@property
 	def frames(self):
 		dur = 0
