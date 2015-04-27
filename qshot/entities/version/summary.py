@@ -156,7 +156,7 @@ def get_summary_dates2(v):
 
 
 def get_tooltip(version):
-	if not version:
+	if not version or version=='deferred_load':
 		return ''
 	if 'filetypes' not in version:
 		from qshot.api.find import execute_query
