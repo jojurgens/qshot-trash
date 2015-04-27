@@ -753,6 +753,9 @@ def solan_puppet_count():
 
 
 def set_solan_animator_dop(print_=False): # test/refactor api on this!
+	import qshot.api
+	import qshot.api.db as api_db
+	qshot.api.RETURN_TYPE = 2
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
 	import qshot.api.find as api_find
@@ -769,43 +772,70 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	shots = api_find.fancyfind('Shot',
 	                           linked=LINKED,
 	                           #seqname='q002.0',
-	                           joinedload=['takes','tasks'],
 	                           goddamn_linked_task_cocksucker=True)
-	shot_records = shots.records
+	if shots._raw is not None:
+		raise Exception('Already executed')
+	tm = time.time()
+	shots.execute()
+	print '\nSHOT EXECUTE', round(time.time()-tm, 3)
 
-	changes = []
+	import qshot.api.entitylist
+	isinstance(shots, qshot.api.entitylist.ShotList)
+	shot_records = shots
+	tm = time.time()
+	shots.fetch_takes()
+	print 'FETCH TAKES', round(time.time()-tm, 3)
+	tm = time.time()
+	shots.fetch_tasks()
+	print 'FETCH TASKS', round(time.time()-tm, 3)
+
+	UPDATES_SHOT,UPDATES_TASK = [],[]
 	for shot in shot_records:
-		#if not shot.sched_anim:
 		take_dates = []
-		shot_id = shot.id
-		takes = api_find.fancyfind('Take',
-		                           ['shots>Shot.id', 'is', [shot_id]],
-		                           precommit=False) # precommit no good
-		takes = takes.execute(True)
+		##		shot_id = shot.id
+		##		takes = api_find.fancyfind('Take',
+		##		                           ['shots>Shot.id', 'is', [shot_id]],
+		##		                           precommit=False) # precommit no good
+		##		takes = takes.execute(True)
+		##		assert len(takes) == len(shot.takes)
+		##		continue
 
-		animtakes = [t for t in takes if t['layer']=='anim1']
+		animtakes = [t for t in shot.takes if t['layer']=='anim1']
 		if not animtakes:
-			animtakes = [t for t in takes if t['layer']=='anim2']
+			animtakes = [t for t in shot.takes if t['layer']=='anim2']
 			if not animtakes:
-				animtakes = [t for t in takes if t['animator']]
+				animtakes = [t for t in shot.takes if t['animator']]
 		if animtakes:
 			# this fires a cocksucking query for tasks on every goddamn shot
 			shoot_task = [t for t in shot.tasks if t['step']=='shoot']
 
 			if shot.sched_anim != animtakes[0]['animator']:
-				shot.sched_anim = animtakes[0]['animator']
+				UPDATES_SHOT.append({'entity_type': 'Shot',
+				                     '__code': shot.code,
+				                     'id': shot.id,
+				                     'sched_anim': animtakes[0]['animator']})
 			if shot.sched_dop != animtakes[0]['lighting_camera']:
-				shot.sched_dop  = animtakes[0]['lighting_camera']
+				UPDATES_SHOT.append({'entity_type': 'Shot',
+				                     'id': shot.id,
+				                     '__code': shot.code,
+				                     'sched_dop': animtakes[0]['lighting_camera']})
 			if shoot_task:
 				usernames = '%s, %s' % (animtakes[0]['animator'],
 				                        animtakes[0]['lighting_camera'])
 				if usernames != shoot_task[0].usernames:
-					shoot_task[0].usernames = usernames
-					if print_:
-						print shoot_task[0], shoot_task[0].usernames
-	_commit()
-
-#print '%s > %s\n, %s > %s\n%s > %s' % (shot.sched_anim , animtakes[0].animator, shot.sched_dop, animtakes[0].lighting_camera, shoot_task[0].usernames, usernames)
+					UPDATES_TASK.append({
+					    'entity_type': 'Task',
+					    'id': shoot_task[0].id,
+					    '__code': shoot_task[0].code,
+					    'usernames': usernames})
+	if not UPDATES_SHOT and not UPDATES_TASK:
+		print 'No changes'
+		return
+	result_shots = api_db.batch_update('Shot', UPDATES_SHOT)
+	result_tasks = api_db.batch_update('Task', UPDATES_TASK)
+	import pprint
+	print 'SHOTS:'+pprint.pformat(result_shots)
+	print 'TASKS:'+pprint.pformat(result_tasks)
 
 # q019.0_s003.0
 # q2 s16 TAKES NOT SHOWING
@@ -960,10 +990,10 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	solan_set_master()
+	set_solan_animator_dop()
 	#note_set_thumbnail(projectname='solan2')
 	#note_set_thumbnail(projectname='knutsen')
-	note_set_thumbnail(skip_projects=['knutsen','solan2'])
+	#note_set_thumbnail(skip_projects=['knutsen','solan2'])
 
 ##	changes = task_set_thumbnail_shot('solan2',
 ##		                              return_records=True,
