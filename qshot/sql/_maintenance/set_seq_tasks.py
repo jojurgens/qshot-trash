@@ -1,4 +1,7 @@
+import time
 import datetime as dt
+from qshot.api.find import find
+import qshot.api.entitylist as entitylist
 import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity
@@ -30,6 +33,36 @@ def find_tasks(projectname, seqname=None):
 										...]},
 
 	"""
+	total = time.time()
+	seqs = find('Sequence', projectname=projectname, code='q666.0')
+	isinstance(seqs, entitylist.SequenceList)
+	# get sequences on tasks
+	tm_seqtasks = time.time()
+	seq_tasks = seqs.fetch_tasks(
+	    AND_THEN_SOME_MORE_COLUMNS='duration,due_date,start_date,_metadata')
+	tm_seqtasks = round(time.time()-tm_seqtasks, 3)
+
+	# get shots liked to sequences, then tasks on those shots
+	shots = seqs.fetch_shots()
+	tm_shottasks = time.time()
+	shot_tasks = shots.fetch_tasks(
+	    AND_THEN_SOME_MORE_COLUMNS='duration,due_date,start_date,_metadata')
+	tm_shottasks = round(time.time()-tm_shottasks, 3)
+	print """
+seqs:       %s sec
+seq tasks:  %s sec
+shots:      %s sec
+shot tasks: %s sec
+total:      %s sec""" % (seqs._timing['execute total'],
+	                     tm_seqtasks,
+	                     shots._timing['execute total'],
+	                     tm_shottasks,
+	                     round(time.time()-total, 3))
+
+
+
+
+	"""
 	# Get all seqs with seqtasks and shots; then get all shots
 	# Not sure why we need such a giant query
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
@@ -37,12 +70,20 @@ def find_tasks(projectname, seqname=None):
 	                           .filter(Sequence.projectname==projectname)
 	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
 	                       .filter(Shot.projectname==projectname)
-	if seqname:
-		query_seq  = query_seq.filter(Sequence.code==seqname)
-		query_shot = query_shot.filter(Shot.seqname==seqname)
+	##	if seqname:
+	##		query_seq  = query_seq.filter(Sequence.code==seqname)
+	##		query_shot = query_shot.filter(Shot.seqname==seqname)
 
-	seqs = query_seq.all()
-	shots = query_shot.all()
+	seqs_OLD = query_seq.all()
+	shots_OLD = query_shot.all()
+
+	seqs_OLD = dict((x.id,x) for x in seqs_OLD)
+	for seq in seqs:
+		seq_old = seqs_OLD[seq.id]
+		seq_old_shots = sorted([x.id for x in seq_old.shots])
+		seq_new_shots = sorted([x.id for x in seq.shots])
+		assert len(seq_old_shots) == len(seq_new_shots)
+	"""
 
 	TASKS = {}
 	for q in seqs:
@@ -89,6 +130,8 @@ def do_the_shit(TASKS, commit=False):
 		seq = seqtasks_all.values()[0]['_seq']
 		projectname = seq.projectname
 
+		UPDATES = []
+		UPDATES_SEQ_STATUS = []
 		for step_code in sorted(seqtasks_all.keys()):
 			#if projectname=='solan2' and step_code not in ('shoot','clean','cleanup','comp'):
 			#	continue
@@ -112,6 +155,9 @@ def do_the_shit(TASKS, commit=False):
 			usernames = _get_usernames(stepdata)
 
 			values = dict(
+			    entity_type = 'Task',
+			    id         = seqtask.id,
+			    __code     = seqtask.code,
 			    usernames  = usernames,
 			    start_date = start[0],
 			    due_date   = due[0],
@@ -120,25 +166,27 @@ def do_the_shit(TASKS, commit=False):
 			    bid_days   = stepdata['_bid_days'],
 			    duration   = stepdata['_duration'],
 			)
+			UPDATES.append(values)
+##			changelist_entry = {}
+##			for k, new_value in values.items():
+##				old_value = getattr(seqtask, k)
+##				if k in ['status', 'usernames']:
+##					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+##				if old_value != new_value:
+##					setattr(seqtask, k, new_value)
+##					changelist_entry[k] = (old_value, new_value)
+##
+##			if changelist_entry:
+##				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 
-			changelist_entry = {}
-			for k, new_value in values.items():
-				old_value = getattr(seqtask, k)
-				if k in ['status', 'usernames']:
-					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
-				if old_value != new_value:
-					setattr(seqtask, k, new_value)
-					changelist_entry[k] = (old_value, new_value)
+		UPDATES_SEQ_STATUS.append({'id': seq.id, 'entity_type': 'Sequence',
+		                          'status': get_sequence_status(all_shot_statuses,
+		                                                        projectname)})
 
-			if changelist_entry:
-				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+##	print(table)
 
-		seq.status = get_sequence_status(all_shot_statuses, projectname)
-
-	print(table)
-
-	if commit:
-		Sequence.commit()
+##	if commit:
+##		Sequence.commit()
 
 
 
