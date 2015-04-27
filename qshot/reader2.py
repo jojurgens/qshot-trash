@@ -197,14 +197,13 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None, colu
 	if not entity_list:
 		return {}
 
-	if isinstance(entity_list[0], dict):
-		ids = [s['id'] for s in entity_list]
+	if isinstance(entity_list[0], dict)\
+	   or 'Entity' in str(entity_list[0]):
+		ids = [x['id'] for x in entity_list]
 	elif isinstance(entity_list[0], (int,long)):
 		ids = entity_list
 	else:
-		if 'qshot.api.entitylist' not in str(type(entity_list)):
-			raise TypeError('entity_list must be EntityList, list of entities or ids')
-		ids = entity_list.ids
+		raise TypeError('entity_list must be dict, EntityList, list of entities or ids')
 
 	if not ids:
 		if inject:

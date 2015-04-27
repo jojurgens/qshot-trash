@@ -87,7 +87,7 @@ if __name__=='__main__':
 		if len(sys.argv)>1:
 			main(sys.argv[1])
 		else:
-			#main('knutsen')
+			main('knutsen')
 			main('solan2')
 		print 'sleep'
 		time.sleep(900)

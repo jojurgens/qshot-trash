@@ -427,7 +427,7 @@ if 1:
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
-		if HOSTNAME == 'qlap01':
+		if HOSTNAME in ('qlap01','kn2ut'):
 			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 
@@ -494,7 +494,7 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if HOSTNAME == 'qlap01':
+		if HOSTNAME in ('qlap01','kn2ut'):
 			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 

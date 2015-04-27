@@ -696,10 +696,9 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 	return dialog
 
 
-
-
 if __name__=='__main__':
-##	shots = CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0')
-	cuts = CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
-	cuts = CreateUsers.launch(dark=True, sysexit=False)
-##	cuts = CreateSequence.launch(dark=True, project='knutsen')
+	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
+	CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0', sysexit=False)
+	CreateUsers.launch(dark=True, sysexit=False)
+	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
+	CreateConfig.launch(dark=True, project='knutsen', sysexit=False)
