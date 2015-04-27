@@ -185,7 +185,11 @@ class EntityList(_List_BaseClass, _basebase):
 	             load_id=None,
 	             extract_thumbnails=None,
 	             _timing=None,
-	             auto_execute = AUTO_EXECUTE):
+	             auto_execute = AUTO_EXECUTE,
+	             empty = False):
+		if empty:
+			self._records, self.data, self._raw = [], [], []
+			return
 		#if not queryset:
 ##		if isinstance(queryset, list):
 ##			self._raw = queryset[:]
@@ -354,8 +358,8 @@ class EntityList(_List_BaseClass, _basebase):
 				#row['project'] = self.cache('Project', row['project_id'])
 			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
-		for row in self._raw:
-			row['entity_type'] = self.entity_type
+##		for row in self._raw:
+##			row['entity_type'] = self.entity_type
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
 ##			# this may fail if we're only fetching subset of columns
@@ -566,6 +570,7 @@ class _TaskMixin(object):
 			entities = [self]
 		tasks_by_shot =\
 		    read._fetch_linked_tasks(self.entity_type, entities, inject=False,
+		                             caller='_TaskMixin.fetch_tasks',
 		                             AND_THEN_SOME_MORE_COLUMNS=AND_THEN_SOME_MORE_COLUMNS)
 		TM = time.time()
 		tm = time.time()
@@ -589,10 +594,8 @@ class _TaskMixin(object):
 		for x in entities:
 			tasks = x.tasks
 			x.tasks = TaskList()
-			if tasks:
-				x.tasks._inject_data(tasks, make_nice=False)
-			else:
-				x.tasks # breakpoint 2015-04-27
+			x.tasks._inject_data(tasks, make_nice=True)
+
 			if 'qshot-dev' in tasks:
 				x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
 		if print_:
@@ -609,7 +612,7 @@ class _ShotMixin(object):
 	def _fetch_other_side(self, link_type, return_class,
 	           relation_column='', connection=None):
 		if self.data == []:
-			return []
+			return return_class(empty=True)
 		relation_column = relation_column or self._entity_type.lower()+'_id' # shot_id
 		this_side_ids = [x.id for x in self]
 		other_side = _find(link_type,
