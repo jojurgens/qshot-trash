@@ -1,6 +1,9 @@
 import time
 import datetime as dt
+import qshot.api
+qshot.api.RETURN_TYPE = 2
 from qshot.api.find import find
+import qshot.api.db as db
 import qshot.api.entitylist as entitylist
 import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
@@ -34,7 +37,7 @@ def find_tasks(projectname, seqname=None):
 
 	"""
 	total = time.time()
-	seqs = find('Sequence', projectname=projectname, code='q666.0')
+	seqs = find('Sequence', projectname=projectname, code=seqname)
 	isinstance(seqs, entitylist.SequenceList)
 	# get sequences on tasks
 	tm_seqtasks = time.time()
@@ -48,7 +51,8 @@ def find_tasks(projectname, seqname=None):
 	shot_tasks = shots.fetch_tasks(
 	    AND_THEN_SOME_MORE_COLUMNS='duration,due_date,start_date,_metadata')
 	tm_shottasks = round(time.time()-tm_shottasks, 3)
-	print """
+	try:
+		print """
 seqs:       %s sec
 seq tasks:  %s sec
 shots:      %s sec
@@ -58,10 +62,10 @@ total:      %s sec""" % (seqs._timing['execute total'],
 	                     shots._timing['execute total'],
 	                     tm_shottasks,
 	                     round(time.time()-total, 3))
+	except:
+		pass
 
-
-
-
+	# old style
 	"""
 	# Get all seqs with seqtasks and shots; then get all shots
 	# Not sure why we need such a giant query
@@ -126,7 +130,7 @@ def do_the_shit(TASKS, commit=False):
 			comp_statuses.append(status.code)
 		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
-		debug_shit = []
+##		debug_shit = []
 		seq = seqtasks_all.values()[0]['_seq']
 		projectname = seq.projectname
 
@@ -139,11 +143,12 @@ def do_the_shit(TASKS, commit=False):
 				# should look up some central config
 				continue
 			stepdata = seqtasks_all[step_code]
-			# sort statuses within stepdata entry by status weight
 			all_shot_statuses.extend([st[0].code for st in stepdata['status']])
+
+			# sort statuses within stepdata entry by status weight
 			status_count, status_sorted, lowest_step = get_seqtask_data(stepdata)
-			debug_shit.append((lowest_step, stepdata['_seq'].code, step_code,
-			                   [st[0].code for st in stepdata['status']]))
+##			debug_shit.append((lowest_step, stepdata['_seq'].code, step_code,
+##			                   [st[0].code for st in stepdata['status']]))
 			due, start = start_due_shit(stepdata, status_count)
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
@@ -154,35 +159,54 @@ def do_the_shit(TASKS, commit=False):
 				continue
 			usernames = _get_usernames(stepdata)
 
-			values = dict(
-			    entity_type = 'Task',
-			    id         = seqtask.id,
-			    __code     = seqtask.code,
-			    usernames  = usernames,
-			    start_date = start[0],
-			    due_date   = due[0],
-			    status     = lowest_step, # 'wish' if WISH else
-			    _metadata  = str(status_sorted),
-			    bid_days   = stepdata['_bid_days'],
-			    duration   = stepdata['_duration'],
-			)
-			UPDATES.append(values)
-##			changelist_entry = {}
-##			for k, new_value in values.items():
-##				old_value = getattr(seqtask, k)
-##				if k in ['status', 'usernames']:
-##					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
-##				if old_value != new_value:
-##					setattr(seqtask, k, new_value)
-##					changelist_entry[k] = (old_value, new_value)
-##
-##			if changelist_entry:
-##				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+			values = {}
+			def set_value_if_changed(seqtask, key, new_value, values):	
+				if seqtask[key] != new_value:
+					values[key] = new_value
+				
+			# Fill values IF we're to make any changes. If nothing has changed, values
+			set_value_if_changed(seqtask, 'usernames',  usernames, values)
+			set_value_if_changed(seqtask, 'start_date', start[0], values)
+			set_value_if_changed(seqtask, 'due_date',   due[0], values)
+			set_value_if_changed(seqtask, 'status',     lowest_step, values)
+			set_value_if_changed(seqtask, 'bid_days',   stepdata['_bid_days'], values)
+			set_value_if_changed(seqtask, 'duration',   stepdata['_duration'], values)
+			set_value_if_changed(seqtask, '_metadata',  str(status_sorted), values)
+			if values:
+				# If values of columns we're interested in - status, usernames, 
+				# start/due, date, etc have changed, add to list f updates. 
+				# Also add to Activity entry, and table (for debug printing)
 
-		UPDATES_SEQ_STATUS.append({'id': seq.id, 'entity_type': 'Sequence',
-		                          'status': get_sequence_status(all_shot_statuses,
-		                                                        projectname)})
+##				changelist_entry = {}
+##				for k, new_value in values.items():
+##					old_value = getattr(seqtask, k)
+##					if k in ['status', 'usernames']:
+##						table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+##					if old_value != new_value:
+##						setattr(seqtask, k, new_value)
+##						changelist_entry[k] = (old_value, new_value)
+##	
+##				if changelist_entry:
+##					CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+					
+				values.update(dict(
+				    entity_type = 'Task',
+				    id         = seqtask.id,
+				    __code     = seqtask.code
+				))
+				UPDATES.append(values)
 
+		seq_status = get_sequence_status(all_shot_statuses, projectname)
+		if seq_status != seq.status:
+			UPDATES_SEQ_STATUS.append({'id':     seq.id, 
+			                           'entity_type': 'Sequence',
+			                           '__code': seq.code,
+			                           'status': seq_status})
+			
+	if UPDATES:
+		db.batch_update('Task', UPDATES)
+	if UPDATES_SEQ_STATUS:
+		db.batch_update('Sequence', UPDATES_SEQ_STATUS)
 ##	print(table)
 
 ##	if commit:
@@ -352,7 +376,7 @@ def get_seqtask_data(stepdata):
 
 	# The LOWEST status on any shot/stepdata decides what the seq/stepdata status is
 	# Note: This assumes that all tasks have status set. If some tasks don't
-	# have status, this may result in the sequence task being set to Not Ready
+	# have status, this may result in the sequence task being set to 'Not Ready'
 	lowest_step = ''
 	all_statuses = sorted(set([st[0] for st in status_sorted]))
 	if all_statuses in (['wish'],['omt','wish'],['fin','omt','wish']):
@@ -437,6 +461,7 @@ def run(projectname, seqname=None):
 	import time
 	tm = time.time()
 	TASKS = find_tasks(projectname, seqname)
+
 	do_the_shit(TASKS, commit=False)
 	if CHANGES:
 		seqcount = set([x[0].split('_')[0] for x in CHANGES])
@@ -454,8 +479,8 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen', 'q002.5')
-	run('solan2')
+	run('knutsen', 'q044.0')
+	run('solan2', 'q666.0')
 
 
 
