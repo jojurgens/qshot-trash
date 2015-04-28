@@ -1833,7 +1833,7 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
                   loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
-        'roject',
+proj.launch-config = {loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): (''\
+        'project',
         (u'knutsen',
          ''))}

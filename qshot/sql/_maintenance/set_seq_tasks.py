@@ -12,7 +12,7 @@ from qshot.sql.model import Sequence, Shot, Activity
 """
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
 """
-def find_tasks(projectname, seqname=None):
+def find_tasks(projectname, *args, **kwargs):
 	"""Construct a  dict with all seqs/shottasks. Like this: ::
 
 	   {u'q002.5': {u'anim': {'_bid_days': 34.299999999999997,
@@ -37,7 +37,7 @@ def find_tasks(projectname, seqname=None):
 
 	"""
 	total = time.time()
-	seqs = find('Sequence', projectname=projectname, code=seqname)
+	seqs = find('Sequence', projectname=projectname, *args, **kwargs)
 	isinstance(seqs, entitylist.SequenceList)
 	# get sequences on tasks
 	tm_seqtasks = time.time()
@@ -122,6 +122,10 @@ CHANGES = {}
 def do_the_shit(TASKS, commit=False):
 	import qshot.lib.prettytable as pretty
 	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
+
+	UPDATES = []
+	UPDATES_SEQ_STATUS = []
+
 	for q in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[q]
 		wish = False
@@ -133,9 +137,6 @@ def do_the_shit(TASKS, commit=False):
 ##		debug_shit = []
 		seq = seqtasks_all.values()[0]['_seq']
 		projectname = seq.projectname
-
-		UPDATES = []
-		UPDATES_SEQ_STATUS = []
 		for step_code in sorted(seqtasks_all.keys()):
 			#if projectname=='solan2' and step_code not in ('shoot','clean','cleanup','comp'):
 			#	continue
@@ -160,10 +161,10 @@ def do_the_shit(TASKS, commit=False):
 			usernames = _get_usernames(stepdata)
 
 			values = {}
-			def set_value_if_changed(seqtask, key, new_value, values):	
+			def set_value_if_changed(seqtask, key, new_value, values):
 				if seqtask[key] != new_value:
 					values[key] = new_value
-				
+
 			# Fill values IF we're to make any changes. If nothing has changed, values
 			set_value_if_changed(seqtask, 'usernames',  usernames, values)
 			set_value_if_changed(seqtask, 'start_date', start[0], values)
@@ -173,8 +174,8 @@ def do_the_shit(TASKS, commit=False):
 			set_value_if_changed(seqtask, 'duration',   stepdata['_duration'], values)
 			set_value_if_changed(seqtask, '_metadata',  str(status_sorted), values)
 			if values:
-				# If values of columns we're interested in - status, usernames, 
-				# start/due, date, etc have changed, add to list f updates. 
+				# If values of columns we're interested in - status, usernames,
+				# start/due, date, etc have changed, add to list f updates.
 				# Also add to Activity entry, and table (for debug printing)
 
 ##				changelist_entry = {}
@@ -185,10 +186,10 @@ def do_the_shit(TASKS, commit=False):
 ##					if old_value != new_value:
 ##						setattr(seqtask, k, new_value)
 ##						changelist_entry[k] = (old_value, new_value)
-##	
+##
 ##				if changelist_entry:
 ##					CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
-					
+
 				values.update(dict(
 				    entity_type = 'Task',
 				    id         = seqtask.id,
@@ -198,11 +199,11 @@ def do_the_shit(TASKS, commit=False):
 
 		seq_status = get_sequence_status(all_shot_statuses, projectname)
 		if seq_status != seq.status:
-			UPDATES_SEQ_STATUS.append({'id':     seq.id, 
+			UPDATES_SEQ_STATUS.append({'id':     seq.id,
 			                           'entity_type': 'Sequence',
 			                           '__code': seq.code,
 			                           'status': seq_status})
-			
+
 	if UPDATES:
 		db.batch_update('Task', UPDATES)
 	if UPDATES_SEQ_STATUS:
@@ -457,10 +458,10 @@ def _get_usernames(stepdata):
 	return usernames
 
 
-def run(projectname, seqname=None):
+def run(projectname, *args, **kwargs):
 	import time
 	tm = time.time()
-	TASKS = find_tasks(projectname, seqname)
+	TASKS = find_tasks(projectname, *args, **kwargs)
 
 	do_the_shit(TASKS, commit=False)
 	if CHANGES:
@@ -479,8 +480,8 @@ def run(projectname, seqname=None):
 
 
 if __name__=='__main__':
-	run('knutsen', 'q044.0')
-	run('solan2', 'q666.0')
+	#run('knutsen')
+	run('solan2')
 
 
 
