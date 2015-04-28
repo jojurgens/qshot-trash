@@ -220,15 +220,23 @@ class Qread(object):
 	def set_all_reader_paths(self, versions, quiet=False):
 		print '7416: set_all_reader_paths()'
 		# match layers to readNodes
-		readnodes = get_readnodes(by_layer=True,
+		readnodes_by_layer = get_readnodes(by_layer=True,
 		                          warnings=self.warnings, errors=self.errors)
+		readnodes = {}
+		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
+			# fix for stupid Knutsen layer/pass system. fix on next movie
+			if layer in ('fx','fix','custpom'):
+				readnodes[rpass] = nodes
+
 		layers_w_read = {}
 		layers_no_read = {}
 		for layer, layerversions in versions.items():
-			if layer in readnodes.keys():
-				#layer_read.setdefault(layer, [])
+			if layer in readnodes:
 				layers_w_read[layer] = [layerversions,
 				                        readnodes[layer]]
+			elif layer in readnodes_by_layer.keys():
+				layers_w_read[layer] = [layerversions,
+				                        readnodes_by_layer[layer]]
 			else:
 				self.warnings.append("Found no matching read node for layer '%s'" % layer)
 				"""
@@ -237,10 +245,10 @@ class Qread(object):
 				                        readnode]
 				"""
 
-		for layer, (versions,readnodes) in layers_w_read.items():
+		for layer, (versions,readnodes_by_layer) in layers_w_read.items():
 			if len(versions)>1:
 				versions
-			self.set_reader_paths(readnodes[0], versions, '')
+			self.set_reader_paths(readnodes_by_layer[0], versions, '')
 
 		#self.create_orphan_readnode(layers_no_read)
 		"""
@@ -587,9 +595,9 @@ class Qread(object):
 			return projectpaths.ProjectPaths(self.projectname, self.seqname, self.shotname)
 
 
-
 def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
+	import wing;wing.Ensure()
 	warnings = warnings or []
 	errors = errors or []
 	nodes = {}
@@ -771,3 +779,61 @@ if __name__=='__main__':
 ##
 ##	assert read.nodes['background']['file'].value() ==\
 ##		   'N:/pelle2/footage/q036.0/shots/q036.0_s001.0/output_render/2012-08-10_09.15/q036.0_s001.0-background.#.exr'
+
+'''
+import nuke
+
+
+def duplicate_node(node, to_file = None):
+    """Slightly convoluted but reliable(?) way duplicate a node, using
+    the same functionality as the regular copy and paste.
+
+    Could almost be done tidily by doing:
+
+    for knobname in src_node.knobs():
+        value = src_node[knobname].toScript()
+        new_node[knobname].fromScript(value)
+
+    ..but this lacks some subtly like handling custom knobs
+
+    to_file can be set to a string, and the node will be written to a
+    file instead of duplicated in the tree
+    """
+
+    # Store selection
+    orig_selection = nuke.selectedNodes()
+
+    # Select only the target node
+    [n.setSelected(False) for n in nuke.selectedNodes()]
+    node.setSelected(True)
+
+    # If writing to a file, do that, restore the selection and return
+    if to_file is not None:
+        nuke.nodeCopy(to_file)
+        [n.setSelected(False) for n in orig_selection]
+        return
+
+
+    # Copy the selected node and clear selection again
+    nuke.nodeCopy("%clipboard%")
+    node.setSelected(False)
+
+    if to_file is None:
+        # If not writing to a file, call paste function, and the new node
+        # becomes the selected
+        nuke.nodePaste("%clipboard%")
+        new_node = nuke.selectedNode()
+
+    # Restore original selection
+    [n.setSelected(False) for n in nuke.selectedNodes()] # Deselect all
+    [n.setSelected(True) for n in orig_selection] # Select originally selected
+
+    return new_node
+
+
+fx_node = [n for n in nuke.allNodes() if n.name()=='DeepRead_fx']
+fix_node = [n for n in nuke.allNodes() if n.name()=='DeepRead_fix']
+custom_node = [n for n in nuke.allNodes() if n.name()=='DeepRead_fix']
+
+duplicate_node(nuke.selectedNode())
+'''
