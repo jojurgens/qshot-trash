@@ -21,6 +21,8 @@ if __name__=='__main__':
 		paths = takepaths.get_paths(**s.extract())
 		xsheet = paths['xsheet']
 		xml = xml_read.read(xsheet)
+		if not xml:
+			continue
 		norwegian = []
 		english = []
 		frames = []
