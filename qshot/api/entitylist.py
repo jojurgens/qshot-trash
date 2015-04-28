@@ -26,13 +26,13 @@ class _basebase(object):
 		return m.TABLES[self.entity_type].get_column_info()
 
 class Entity(_basebase):
-	_entity_type = None
+	entity_type = None
 
 	def __init__(self, data):
 		self.__dict__ = data
 		self._columns = data.keys()
 		self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
-		self.entity_type = self._entity_type
+		self.entity_type = self.entity_type
 
 	def __repr__(self):
 		classname = self.__class__.__name__
@@ -176,7 +176,7 @@ class _List_BaseClass(object):
 import UserList
 class EntityList(_List_BaseClass, _basebase):
 	__entity_class__ = Entity
-	_entity_type = None
+	entity_type = None
 
 	def __init__(self,
 	             queryset=None,
@@ -188,7 +188,7 @@ class EntityList(_List_BaseClass, _basebase):
 	             auto_execute = AUTO_EXECUTE,
 	             empty = False):
 		if empty:
-			self._records, self.data, self._raw = [], [], []
+			self._records, self._raw = [], []
 			return
 		#if not queryset:
 ##		if isinstance(queryset, list):
@@ -358,8 +358,8 @@ class EntityList(_List_BaseClass, _basebase):
 				#row['project'] = self.cache('Project', row['project_id'])
 			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
-##		for row in self._raw:
-##			row['entity_type'] = self.entity_type
+		for row in self._raw:
+			row['entity_type'] = self.entity_type
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
 ##			# this may fail if we're only fetching subset of columns
@@ -387,6 +387,8 @@ class EntityList(_List_BaseClass, _basebase):
 		self._count = len(data)
 		if make_nice:
 			self._add_some_shit_and_make_nice()
+		else:
+			raise Exception('always make nice')
 		return self
 
 	def expire(self):
@@ -563,7 +565,7 @@ class _TaskMixin(object):
 	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
 		if print_:
 			print 'FETCH TASKS: '
-		etype = self._entity_type.lower()
+		etype = self.entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
 		if isinstance(self, Entity):
@@ -573,7 +575,6 @@ class _TaskMixin(object):
 		                             caller='_TaskMixin.fetch_tasks',
 		                             AND_THEN_SOME_MORE_COLUMNS=AND_THEN_SOME_MORE_COLUMNS)
 		TM = time.time()
-		tm = time.time()
 		tasks = []
 		for fiskefett in tasks_by_shot.values():
 			tasks.extend(fiskefett)
@@ -585,8 +586,10 @@ class _TaskMixin(object):
 		tm = time.time()
 
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
-		_base.merge_one_to_many(entities, 'tasks',
-		                        all_tasks, etype, etype+'_id')
+		enttype = self.entity_type.lower()
+		_base.merge_one_to_many(one_list=entities, one_key='tasks',
+		                        many_list=all_tasks, many_key=enttype, 
+		                        match_on=enttype+'_id')
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
@@ -613,7 +616,7 @@ class _ShotMixin(object):
 	           relation_column='', connection=None):
 		if self.data == []:
 			return return_class(empty=True)
-		relation_column = relation_column or self._entity_type.lower()+'_id' # shot_id
+		relation_column = relation_column or self.entity_type.lower()+'_id' # shot_id
 		this_side_ids = [x.id for x in self]
 		other_side = _find(link_type,
 		                   [[relation_column, 'is', this_side_ids]])
@@ -631,39 +634,39 @@ class _ShotMixin(object):
 
 
 class ProjectEntity(Entity):
-	_entity_type = 'Project'
+	entity_type = 'Project'
 class ProjectList(EntityList):
-	_entity_type = 'Project'
+	entity_type = 'Project'
 	__entity_class__ = ProjectEntity
 
 class UserEntity(Entity):
-	_entity_type = 'User'
+	entity_type = 'User'
 class UserList(EntityList):
-	_entity_type = 'User'
+	entity_type = 'User'
 	__entity_class__ = UserEntity
 
 class GalleryEntity(Entity):
-	_entity_type = 'Assetfile'
+	entity_type = 'Assetfile'
 class GalleryList(EntityList):
-	_entity_type = 'Assetfile'
+	entity_type = 'Assetfile'
 	__entity_class__ = GalleryEntity
 
 class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
-	_entity_type = 'Sequence'
+	entity_type = 'Sequence'
 class SequenceList(EntityList, _TaskMixin, _ShotMixin):
-	_entity_type = 'Sequence'
+	entity_type = 'Sequence'
 	__entity_class__ = SequenceEntity
 
 
 
 class AssetEntity(Entity, _TaskMixin):
-	_entity_type = 'Asset'
+	entity_type = 'Asset'
 class AssetList(EntityList, _TaskMixin):
-	_entity_type = 'Asset'
+	entity_type = 'Asset'
 	__entity_class__ = AssetEntity
 
 class ShotEntity(Entity, _TaskMixin):
-	_entity_type = 'Shot'
+	entity_type = 'Shot'
 
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
@@ -678,7 +681,7 @@ class ShotEntity(Entity, _TaskMixin):
 
 
 class ShotList(EntityList, _TaskMixin):
-	_entity_type = 'Shot'
+	entity_type = 'Shot'
 	__entity_class__ = ShotEntity
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
@@ -736,10 +739,10 @@ class ShotList(EntityList, _TaskMixin):
 		return int(dur)
 
 class TaskEntity(Entity):
-	_entity_type = 'Task'
+	entity_type = 'Task'
 
 class TaskList(EntityList):
-	_entity_type = 'Task'
+	entity_type = 'Task'
 	__entity_class__ = TaskEntity
 
 	def __init__(self, *args, **kwargs):
@@ -748,7 +751,7 @@ class TaskList(EntityList):
 
 
 class MovieEntity(Entity):
-	_entity_type = 'Movie'
+	entity_type = 'Movie'
 	@property
 	def info(self):
 		if self._info:
@@ -769,7 +772,7 @@ class MovieEntity(Entity):
 
 
 class MovieList(EntityList):
-	_entity_type = 'Movie'
+	entity_type = 'Movie'
 	__entity_class__ = MovieEntity
 
 	def __init__(self, *args, **kwargs):
@@ -782,7 +785,7 @@ class MovieList(EntityList):
 		qshot.api.movie.set_movie_info(self)
 
 class VersionEntity(Entity):
-	_entity_type = 'Version'
+	entity_type = 'Version'
 
 	def __init__(self, *args, **kwargs):
 		Entity.__init__(self, *args, **kwargs)
@@ -825,7 +828,7 @@ class VersionEntity(Entity):
 		return text
 
 class VersionList(EntityList):
-	_entity_type = 'Version'
+	entity_type = 'Version'
 	__entity_class__ = VersionEntity
 
 	def __init__(self, *args, **kwargs):
@@ -910,10 +913,10 @@ class VersionList(EntityList):
 
 
 class NoteEntity(Entity):
-	_entity_type = 'Note'
+	entity_type = 'Note'
 
 class NoteList(EntityList):
-	_entity_type = 'Note'
+	entity_type = 'Note'
 	__entity_class__ = NoteEntity
 
 	"""Just trying out"""

@@ -193,10 +193,12 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 
 
 def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
-                        columns=None, AND_THEN_SOME_MORE_COLUMNS=None):
+                        columns=None, AND_THEN_SOME_MORE_COLUMNS=None, caller=''):
 	# used by EntityGrid._load_progressively()
 	if not entity_list:
 		return {}
+	if caller != '_TaskMixin.fetch_tasks':
+		caller # breakpoint 2015-04-27 	
 
 	if isinstance(entity_list[0], dict)\
 	   or 'Entity' in str(entity_list[0]):
