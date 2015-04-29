@@ -1,23 +1,14 @@
 """
-TODO:
- - Separate RenderPass class
- - self.readnodes list, not keys (cant key id passes by passname)
- - Move backgroundPass detection to ProjectPaths
- - Always consider bgPass as a layer?
+::
 
-This whole thing works fine, but I don't understand it.
-
-
-
-if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
-    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
-    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
-import qshot.programs.nuke.gui.load_shot as qload
-reload(qload)
-qload.QreadGui()
-
-
+  if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
+      sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
+	  sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
+  import qshot.programs.nuke.gui.load_shot as qload
+  reload(qload)
+  qload.QreadGui()
 """
+
 PROJECTNAME = 'knutsen'
 SET_RENDER_INFO = False
 
@@ -173,25 +164,22 @@ class Qread(object):
 		readnodes = {}
 		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
 			# fix for stupid Knutsen layer/pass system. fix on next movie
-			if layer in ('fx','fix','custpom'):
+			if layer in ('fx','fix','custom'):
 				readnodes[rpass] = nodes
 
 		layers_w_read = {}
 		layers_no_read = {}
-		for layer, layerversions in versions.items():
+		for layer, layerVersions in versions.items():
 			if layer in readnodes:
-				layers_w_read[layer] = [layerversions,
-				                        readnodes[layer]]
+				layers_w_read[layer] = [layerVersions, readnodes[layer]]
 			elif layer in readnodes_by_layer.keys():
-				layers_w_read[layer] = [layerversions,
-				                        readnodes_by_layer[layer]]
+				layers_w_read[layer] = [layerVersions, readnodes_by_layer[layer]]
 			else:
-				self.warnings.append("Found no matching read node for layer '%s'" % layer)
-				"""
-				readnode = self.create_orphan_readnode(layer, layerversions)
-				layers_w_read[layer] = [layerversions,
-				                        readnode]
-				"""
+				customRead = self.create_orphan_readnode(layer, layerVersions)
+				if customRead:
+					layers_w_read[layer] = [layerVersions, [customRead]]
+				else:
+					self.warnings.append("Found no matching read node for layer '%s'" % layer)
 
 		for layer, (versions,readnodes_by_layer) in layers_w_read.items():
 			if len(versions)>1:
@@ -199,15 +187,47 @@ class Qread(object):
 			self.set_reader_paths(readnodes_by_layer[0], versions, '')
 
 		#self.create_orphan_readnode(layers_no_read)
-		"""
+
+	customNodesPositions = {
+	   'custom': [],
+	   'fix': [],
+	   'fx': []}
+
 	def create_orphan_readnode(self, layername, versions):
-		version = versions[-1]
-		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
-		paste = DEEPREAD % {'layer': layername,
-	                        'xpos': -235.0 -100,
-	                        'ypos': -5206.0 - 100}
-		nukescripts.dropData('text/plain', '''# Result: ''')
-		"""
+		customLayer = layername.split('_')[0]
+		#tplReads = [node[0] for xy, node in get_readnodes().items() if xy[0]==customLayer]
+		templateReadNode = [n for n in nuke.allNodes('DeepRead')\
+		                    if n.name()=='template_read_'+customLayer]
+		if templateReadNode:
+			[n.setSelected(False) for n in nuke.selectedNodes()]
+			templateReadNode[0].setSelected(True)
+
+			readNode = duplicate_node(templateReadNode[0])
+			readNode['disable'].setValue(0)
+			readNode.setName('DeepRead_'+layername)
+			readNode['q_renderpass'].setValue('_'.join(layername.split('_')[1:]))
+			# position new node
+			if not self.customNodesPositions[customLayer]:
+				ypos = templateReadNode[0].ypos() + 50
+				self.customNodesPositions[customLayer].append(ypos)
+			else:
+				ypos = self.customNodesPositions[customLayer][-1] + 60
+				self.customNodesPositions[customLayer].append(ypos)
+			readNode.setXpos(templateReadNode[0].xpos())
+			readNode.setYpos(ypos)
+
+			backdropNode = [n for n in nuke.allNodes() if n.name()=='BackdropNode_custom']
+			if backdropNode:
+				backdropNode[0]['tile_color'].setValue(2107865087)
+			return readNode
+
+##		version = versions[-1]
+##		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
+##		paste = DEEPREAD % {'layer': layername,
+##	                        'xpos': -235.0 -100,
+##	                        'ypos': -5206.0 - 100}
+##		nukescripts.dropData('text/plain', '''# Result: ''')
+
 
 	def set_reader_paths(self, node, versions, passname):
 		if node['disable'].value():
