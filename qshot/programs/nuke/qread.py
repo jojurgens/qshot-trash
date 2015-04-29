@@ -1,23 +1,14 @@
 """
-TODO:
- - Separate RenderPass class
- - self.readnodes list, not keys (cant key id passes by passname)
- - Move backgroundPass detection to ProjectPaths
- - Always consider bgPass as a layer?
+::
 
-This whole thing works fine, but I don't understand it.
-
-
-
-if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
-    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
-    sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
-import qshot.programs.nuke.gui.load_shot as qload
-reload(qload)
-qload.QreadGui()
-
-
+  if not any([r'qvisten_pipeline\rv' in p for p in sys.path]):
+      sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten')
+	  sys.path.insert(0, r'C:\qvisten_pipeline\rv\qvisten\pyqt_maya')
+  import qshot.programs.nuke.gui.load_shot as qload
+  reload(qload)
+  qload.QreadGui()
 """
+
 PROJECTNAME = 'knutsen'
 SET_RENDER_INFO = False
 
@@ -101,13 +92,6 @@ class Qread(object):
 		# Instance ProjectPaths
 		self.projectpaths= self._get_projectpaths_class()
 
-		# projectpaths.GetImageSequence is totally deprecated, but keeping it for now
-##		self.imseqs      = self._get_imseq_class()
-##		self._version = version
-##		if not lazy and not version:
-##			# search on disk for footage belonging to this shot # OH MY GOD, NO NO NO
-##			self._version = self.imseqs.get_image_sequence()
-
 		# get list of qRead/qDeepRead nodes, *except* id pass nodes
 		self.readnodes = get_readnodes(warnings=self.warnings, errors=self.errors)
 		self.writenodes = get_writenodes()
@@ -154,54 +138,9 @@ class Qread(object):
 		return values
 
 
-##	def get_version(self):#, layer='main'):
-##		#if not self._version:
-##		print '2215: get versions'
-##		self._versions = get_versions(PROJECTNAME, self.shotname)
-##		if not self._versions:
-##			return None
-##		#versions = [v for v in self._versions if v.layer==layer]
-##		versions = sorted(versions, key=lambda v: v.newest)
-##		#self._version = self._versions[-1]
-##		if versions:
-##			return versions[-1]
-##		return None
-
-##	def apply(self, quiet=False): # do the magic
-##		print '3922: apply()'
-##		mainlayer = self.get_version()
-##		if not mainlayer:
-##			print '\n'.join(self.warnings)
-##			return -18
-##			#raise Exception('Could not find any render footage for shot')
-##		self.set_all_reader_paths(mainlayer, quiet=quiet)
-##		self.set_root_framerange()
-##		self.set_writer_paths()
-##		self.set_postage_stamp()
-##		if SET_RENDER_INFO:
-##			self.set_render_info()
-##
-##		if self.warnings:
-##			print '\n'.join(self.warnings)
-##		return True
-
-##	@property
-##	def version(self):
-##		if not self._version:
-##			print '2215: get versions'
-##			self._versions = get_versions(PROJECTNAME, self.shotname)
-##			if not self._versions:
-##				return None
-##			self._version = self._versions[-1]
-##		return self._version
-
 	def apply(self, quiet=False): # do the magic
 		print '3922: apply()'
 		all_versions = get_versions(PROJECTNAME, self.shotname)
-##		if not mainlayer:
-##			print '\n'.join(self.warnings)
-##			return -18
-##			#raise Exception('Could not find any render footage for shot')
 		self.set_all_reader_paths(all_versions, quiet=quiet)
 		self.set_root_framerange()
 		self.set_writer_paths()
@@ -220,80 +159,75 @@ class Qread(object):
 	def set_all_reader_paths(self, versions, quiet=False):
 		print '7416: set_all_reader_paths()'
 		# match layers to readNodes
-		readnodes = get_readnodes(by_layer=True,
+		readnodes_by_layer = get_readnodes(by_layer=True,
 		                          warnings=self.warnings, errors=self.errors)
+		readnodes = {}
+		for (layer, rpass), nodes in get_readnodes(by_layer=False).items():
+			# fix for stupid Knutsen layer/pass system. fix on next movie
+			if layer in ('fx','fix','custom'):
+				readnodes[rpass] = nodes
+
 		layers_w_read = {}
 		layers_no_read = {}
-		for layer, layerversions in versions.items():
-			if layer in readnodes.keys():
-				#layer_read.setdefault(layer, [])
-				layers_w_read[layer] = [layerversions,
-				                        readnodes[layer]]
+		for layer, layerVersions in versions.items():
+			if layer in readnodes:
+				layers_w_read[layer] = [layerVersions, readnodes[layer]]
+			elif layer in readnodes_by_layer.keys():
+				layers_w_read[layer] = [layerVersions, readnodes_by_layer[layer]]
 			else:
-				self.warnings.append("Found no matching read node for layer '%s'" % layer)
-				"""
-				readnode = self.create_orphan_readnode(layer, layerversions)
-				layers_w_read[layer] = [layerversions,
-				                        readnode]
-				"""
+				customRead = self.create_orphan_readnode(layer, layerVersions)
+				if customRead:
+					layers_w_read[layer] = [layerVersions, [customRead]]
+				else:
+					self.warnings.append("Found no matching read node for layer '%s'" % layer)
 
-		for layer, (versions,readnodes) in layers_w_read.items():
+		for layer, (versions,readnodes_by_layer) in layers_w_read.items():
 			if len(versions)>1:
 				versions
-			self.set_reader_paths(readnodes[0], versions, '')
+			self.set_reader_paths(readnodes_by_layer[0], versions, '')
 
 		#self.create_orphan_readnode(layers_no_read)
-		"""
+
+	customNodesPositions = {
+	   'custom': [],
+	   'fix': [],
+	   'fx': []}
+
 	def create_orphan_readnode(self, layername, versions):
-		version = versions[-1]
-		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
-		paste = DEEPREAD % {'layer': layername,
-	                        'xpos': -235.0 -100,
-	                        'ypos': -5206.0 - 100}
-		nukescripts.dropData('text/plain', '''# Result: ''')
-		"""
+		customLayer = layername.split('_')[0]
+		#tplReads = [node[0] for xy, node in get_readnodes().items() if xy[0]==customLayer]
+		templateReadNode = [n for n in nuke.allNodes('DeepRead')\
+		                    if n.name()=='template_read_'+customLayer]
+		if templateReadNode:
+			[n.setSelected(False) for n in nuke.selectedNodes()]
+			templateReadNode[0].setSelected(True)
 
-##		#for layer,
-##		render_passes = version._render_passes or []
-##		# some fucking bug
-##		if isinstance(render_passes, basestring):
-##			render_passes = [render_passes]
-##
-##		if 'beauty' not in render_passes and 'beauty' in version.pathXX():
-##			# HACK HACK; should save beauty w render passes on version
-##			render_passes.append('beauty')
-##
-##		# hikk hokkety; check for beauty
-##		if not render_passes:
-##			print '7416: set_all_reader_paths() - NO RENDER PASSES'
-##			self.reset() # nothing to do here
-##			if not quiet:
-##				nuke.message('No footage found')
-##			#self.errors.append('No footage found')
-##			return
-##		#render_passes = map(unicode.lower, render_passes.split(','))
-##
-### 2014: deprecated set_background_HACK
-##
-##		for passname in render_passes:
-##			# todo: refactor so we have RenderPass class
-##			key = ('main', passname)
-##			if key not in self.readnodes:
-##				key = ('master', passname)
-##
-##			if key not in self.readnodes:
-##				self.warnings.append("No qRead node exists for layer/renderpass %s/%s" % ('main', passname))
-##			else:
-##				for node in self.readnodes[key]:
-##					#node = self.readnodes[passname]
-##					self.set_reader_paths(node, version, passname)
-##
-##
-##		# 2014
-##		# cheap id pass hack for rulletrappen goes here
-##		self.cheap_idpass_hack()
+			readNode = duplicate_node(templateReadNode[0])
+			readNode['disable'].setValue(0)
+			readNode.setName('DeepRead_'+layername)
+			readNode['q_renderpass'].setValue('_'.join(layername.split('_')[1:]))
+			# position new node
+			if not self.customNodesPositions[customLayer]:
+				ypos = templateReadNode[0].ypos() + 50
+				self.customNodesPositions[customLayer].append(ypos)
+			else:
+				ypos = self.customNodesPositions[customLayer][-1] + 60
+				self.customNodesPositions[customLayer].append(ypos)
+			readNode.setXpos(templateReadNode[0].xpos())
+			readNode.setYpos(ypos)
 
-# 2014: deprecated set_background_HACK
+			backdropNode = [n for n in nuke.allNodes() if n.name()=='BackdropNode_custom']
+			if backdropNode:
+				backdropNode[0]['tile_color'].setValue(2107865087)
+			return readNode
+
+##		version = versions[-1]
+##		layer_shortname = layername.replace('custom_','').replace('fx_','').replace('fix_','')
+##		paste = DEEPREAD % {'layer': layername,
+##	                        'xpos': -235.0 -100,
+##	                        'ypos': -5206.0 - 100}
+##		nukescripts.dropData('text/plain', '''# Result: ''')
+
 
 	def set_reader_paths(self, node, versions, passname):
 		if node['disable'].value():
@@ -305,67 +239,6 @@ class Qread(object):
 
 		# let's just assume these fuckers are exr
 		path = version.pathXX('exr').replace('\\','/')
-
-		# get list of files on disk *for now( rather than using Version
-		#files = path.parent.files('*%s*exr'%passname)
-##		# passfiles HACK: ONLY DO EXR
-##		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
-##		#pass_files = {'ex
-##		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
-##		exr_tpl = exr_tpl.fslash
-
-
-# disabled 2014 rulletrappen
-##		# **************************************************************
-##		exr_tpl, proxy_tpl = '', ''
-##		if 'exr' in passfiles:
-##			exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
-##		else:
-##			self.warnings.append("No exr footage found for renderpass '%s'" % passname)
-##
-##		if passname=='beauty': # beauty pass has both png and exr. Other passes only exr; except id passes only png
-##			if 'png' in passfiles:
-##				proxy_tpl = passfiles['png'][0].splitnum('#', join=True)
-##			elif 'jpeg' in passfiles:
-##				proxy_tpl = passfiles['jpeg'][0].splitnum('#', join=True)
-##			elif 'jpg' in passfiles:
-##				proxy_tpl = passfiles['jpg'][0].splitnum('#', join=True)
-##			#else:
-##				self.warnings.append("No proxy (png/jpeg) found for renderpass '%s'" % passname)
-
-		# --------------------------------------------------------------
-		# get frame range from pass files
-##		cut_in, cut_out = 1,1
-##		for ext in ('exr', 'dpx', 'tif', 'tiff', 'png', 'jpeg', 'jpg', 'iff', 'tga'):
-##			if ext in passfiles.keys():
-##				cut_in  = int(Path(passfiles[ext][0]).splitnum()[1])
-##				cut_out = int(Path(passfiles[ext][-1]).splitnum()[1])
-##				break
-##		else:
-##			self.warnings.append("Couldn't figure out frame range for renderpass '%s'" % passname)
-##			print self.warnings[-1]
-		"""
-
-##		if exr_tpl: #move to RenderPass class
-##			cut_in = Path(passfiles['exr'][0]).splitnum(to_int=True)
-##			cut_out   = Path(passfiles['exr'][-1]).splitnum(to_int=True)
-##		elif 'png' in passfiles:
-##			cut_in = Path(passfiles['png'][0]).splitnum(to_int=True)
-##			cut_out   = Path(passfiles['png'][-1]).splitnum(to_int=True)
-##		elif 'jpeg' in passfiles:
-##			cut_in = Path(passfiles['jpeg'][0]).splitnum(to_int=True)
-##			cut_out   = Path(passfiles['jpeg'][-1]).splitnum(to_int=True)
-##		elif 'jpg' in passfiles:
-##			cut_in = Path(passfiles['jpg'][0]).splitnum(to_int=True)
-##			cut_out   = Path(passfiles['jpg'][-1]).splitnum(to_int=True)
-		"""
-
-		# **************************************************************
-
-##		# use proxy if no exr
-##		if not exr_tpl:
-##			#self.warnings.append("No exr found for renderpass '%s'; using png/jpeg" % passname)
-##			exr_tpl = proxy_tpl
 
 		print '    node:    ', node.name()
 		print '    path:    ', path
@@ -396,64 +269,11 @@ class Qread(object):
 		node['origfirst'].setValue(version.source_in)
 		node['origlast'].setValue(version.source_out)
 
-		#node['q_layer'].setValue('master') # if not layername blah blah blah
-		#node['q_version'].setValue(V.versionname)
-##		if passname=='beauty':
-##			node['proxy'].setValue(exr_tpl.replace('.exr','.png'))
-
-##		# find id pass reader node
-##		idPassReader = [n for n in nuke.allNodes('qRead') \
-##	                    if n['q_renderpass'].value()=='idPass']
-##		if idPassReader:
-##			idPassReader = idPassReader[0]
-
-
-##	def cheap_idpass_hack(self):
-##		print '3431: cheap_idpass_hack()'
-##
-##		id_layer = self.get_version('id')
-##		if id_layer:
-##			readnodes = self.readnodes.get(('id','beauty'), [])
-##			for read in readnodes:
-##				self.set_reader_paths(read, id_layer, 'beauty')
-##
-##
-##		setExtension_version = self.get_version('setExtension')
-##		if setExtension_version:
-##			passes = setExtension_version.passes
-##			if 'beauty' not in passes:
-##				passes.append('beauty')
-##			for rpass in passes:
-##				readnodes = self.readnodes.get(('setextension',rpass), [])
-##				for read in readnodes:
-##					self.set_reader_paths(read, setExtension_version, rpass)
-
-# 2014: deprecated set_background_HACK
-# 2014: deprecated set_id_passes_HACK
-
 
 	def set_focus_locator(self):
 		seq = self.seqname
 		shot = self.shotname.replace('.','_')
 		set_focus_locator(seq, shot)
-
-
-
-	def print_all(self):
-		print 'root.first_frame', nuke.root().knob('first_frame').value()
-		print 'root.last_frame', nuke.root().knob('first_frame').value()
-
-		for n in self.readnodes.values():
-			print '\nReadNode', n.name()
-			for k in ('name', 'file', 'proxy', 'first', 'last', 'origfirst',
-					  'origlast', 'q_renderpass', 'q_version', 'label', 'postage_stamp'):
-				print '\t%s%s' % (k.ljust(20,'.'), n[k].value())
-
-		#writenodes = dict([ (n.name(), n) for n in nuke.allNodes('Write')])
-		for w in nuke.allNodes('Write'):
-			print '\nWriteNode:', w.name()
-			for k in ('file', 'file_type'):
-				print '\t%s%s' % (k.ljust(20,'.'), w[k].value())
 
 
 	def set_postage_stamp(self):
@@ -487,11 +307,6 @@ class Qread(object):
 		'''Returns the master qReadNode - the *main* render layer.
 		(beauty pass for Pelle, animation layer for Solan)'''
 		return self.readnodes.get(('main', 'beauty'))
-##		if self.projectname=='pelle2':
-##			return self.readnodes.get('beauty')
-##		else:
-##			return self.readnodes.get('animation')
-
 
 
 	def get_output_paths(self):
@@ -571,14 +386,6 @@ class Qread(object):
 			writeNode['beforeRender'].setValue('')
 
 
-##	def _get_imseq_class(self):
-##		if self.projectname=='solan':
-##			raise ValueError('Cannot use this class with Solan shots')
-##		else:
-##			import qshot.projectpaths.projectpaths as projectpaths
-##			return projectpaths.GetImageSequence(self.projectname, self.seqname,
-##						                         self.shotname, step='light')
-
 	def _get_projectpaths_class(self):
 		if self.projectname=='solan':
 			raise ValueError('Cannot use this class with Solan shots')
@@ -587,9 +394,26 @@ class Qread(object):
 			return projectpaths.ProjectPaths(self.projectname, self.seqname, self.shotname)
 
 
+	def print_all(self):
+		print 'root.first_frame', nuke.root().knob('first_frame').value()
+		print 'root.last_frame', nuke.root().knob('first_frame').value()
+
+		for n in self.readnodes.values():
+			print '\nReadNode', n.name()
+			for k in ('name', 'file', 'proxy', 'first', 'last', 'origfirst',
+					  'origlast', 'q_renderpass', 'q_version', 'label', 'postage_stamp'):
+				print '\t%s%s' % (k.ljust(20,'.'), n[k].value())
+
+		#writenodes = dict([ (n.name(), n) for n in nuke.allNodes('Write')])
+		for w in nuke.allNodes('Write'):
+			print '\nWriteNode:', w.name()
+			for k in ('file', 'file_type'):
+				print '\t%s%s' % (k.ljust(20,'.'), w[k].value())
+
 
 def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
+	#import wing;wing.Ensure()
 	warnings = warnings or []
 	errors = errors or []
 	nodes = {}
@@ -649,17 +473,6 @@ def get_versions(projectname, shotname, as_list=False):
 		version_dict.setdefault(v.layer, [])
 		version_dict[v.layer].append(v)
 	return version_dict
-
-# 2014 disabled
-##def set_denoise_framerange():
-##	print '[qread] - set_denoise_framerange()'
-##	if NUKE_SKIP_QREAD:
-##		print '[qread] - ABORT set_denoise_framerange()'
-##
-##	readNode = nuke.allNodes('Read')[0]
-##	readNode['first'].setValue(int(os.environ['NUKE_STARTFRAME']))
-##	readNode['last'].setValue(int(os.environ['NUKE_ENDFRAME']))
-##	print '[qread] - Set framerange: %s-%s' % (os.environ['NUKE_STARTFRAME'], os.environ['NUKE_ENDFRAME'])
 
 def set_focus_locator(seq, shot, warnings=None, errors=None):
 	"""Import the camera focus locator/camera data.
@@ -743,6 +556,54 @@ Read {
 """
 
 
+
+def duplicate_node(node, to_file = None):
+	"""Slightly convoluted but reliable(?) way duplicate a node, using
+	the same functionality as the regular copy and paste.
+
+	Could almost be done tidily by doing:
+
+	for knobname in src_node.knobs():
+	    value = src_node[knobname].toScript()
+	    new_node[knobname].fromScript(value)
+
+	..but this lacks some subtly like handling custom knobs
+
+	to_file can be set to a string, and the node will be written to a
+	file instead of duplicated in the tree
+	"""
+
+	# Store selection
+	orig_selection = nuke.selectedNodes()
+
+	# Select only the target node
+	[n.setSelected(False) for n in nuke.selectedNodes()]
+	node.setSelected(True)
+
+	# If writing to a file, do that, restore the selection and return
+	if to_file is not None:
+		nuke.nodeCopy(to_file)
+		[n.setSelected(False) for n in orig_selection]
+		return
+
+
+	# Copy the selected node and clear selection again
+	nuke.nodeCopy("%clipboard%")
+	node.setSelected(False)
+
+	if to_file is None:
+		# If not writing to a file, call paste function, and the new node
+		# becomes the selected
+		nuke.nodePaste("%clipboard%")
+		new_node = nuke.selectedNode()
+
+	# Restore original selection
+	[n.setSelected(False) for n in nuke.selectedNodes()] # Deselect all
+	[n.setSelected(True) for n in orig_selection] # Select originally selected
+
+	return new_node
+
+
 if __name__=='__main__':
 	qread = Qread(**{'lazy': True, 'seqname': u'q001.0', 'highres_format': '', 'prnt': False,
 	                 'shotname': u'q001.0_s001.0', 'highres_output_path': '', 'lowres_output_path': '',
@@ -756,18 +617,3 @@ if __name__=='__main__':
 	qread.print_all()
 
 	master
-
-##if __name__=='__main__':
-##	read = Qread(seqname = 'q036.0',
-##		         shotname = 'q036.0_s001.0')
-##	read.apply()
-##
-##	assert read.nodes['background']['file'].value() ==\
-##		   'N:/pelle2/footage/q036.0/shots/q036.0_s001.0/output_render/2012-08-10_09.15/q036.0_s001.0-background.#.exr'
-##
-##	read = Qread(seqname = 'q034.0',
-##		         shotname = 'q034.0_s014.0')
-##	read.apply()
-##
-##	assert read.nodes['background']['file'].value() ==\
-##		   'N:/pelle2/footage/q036.0/shots/q036.0_s001.0/output_render/2012-08-10_09.15/q036.0_s001.0-background.#.exr'
