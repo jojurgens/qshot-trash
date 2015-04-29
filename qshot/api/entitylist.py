@@ -79,8 +79,6 @@ class Entity(_basebase):
 		return self._thumbnail
 
 class _List_BaseClass(object):
-
-
 	def __repr__(self): return repr(self.data)
 	def __lt__(self, other): return self.data <  self.__cast(other)
 	def __le__(self, other): return self.data <= self.__cast(other)
@@ -560,6 +558,8 @@ class EntityList(_List_BaseClass, _basebase):
 				values.append(value)
 		return values
 
+def __mixins(): pass
+
 class _TaskMixin(object):
 
 	def fetch_tasks(self, print_=False, AND_THEN_SOME_MORE_COLUMNS=''): # todo: handle when wmpty shotlist, no tasks, etc
@@ -632,6 +632,7 @@ class _ShotMixin(object):
 		                        other_side, 'sequence', 'sequence_id')
 		return other_side
 
+def __entities(): pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
@@ -645,11 +646,19 @@ class UserList(EntityList):
 	entity_type = 'User'
 	__entity_class__ = UserEntity
 
-class GalleryEntity(Entity):
-	entity_type = 'Assetfile'
-class GalleryList(EntityList):
-	entity_type = 'Assetfile'
-	__entity_class__ = GalleryEntity
+
+class AssetEntity(Entity, _TaskMixin):
+	entity_type = 'Asset'
+
+class AssetList(EntityList, _TaskMixin):
+	entity_type = 'Asset'
+	__entity_class__ = AssetEntity
+
+	def fetch_shots(self):
+		import qshot.api.entitylist_scratch
+		return qshot.api.entitylist_scratch.fetch_linked(self)
+
+def __seq_shot_take_version(): pass
 
 class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
 	entity_type = 'Sequence'
@@ -658,12 +667,6 @@ class SequenceList(EntityList, _TaskMixin, _ShotMixin):
 	__entity_class__ = SequenceEntity
 
 
-
-class AssetEntity(Entity, _TaskMixin):
-	entity_type = 'Asset'
-class AssetList(EntityList, _TaskMixin):
-	entity_type = 'Asset'
-	__entity_class__ = AssetEntity
 
 class ShotEntity(Entity, _TaskMixin):
 	entity_type = 'Shot'
@@ -737,16 +740,6 @@ class ShotList(EntityList, _TaskMixin):
 				raise ValueError('cut_duration not set on all shots')
 			dur += x.cut_duration
 		return int(dur)
-
-class TaskEntity(Entity):
-	entity_type = 'Task'
-
-class TaskList(EntityList):
-	entity_type = 'Task'
-	__entity_class__ = TaskEntity
-
-	def __init__(self, *args, **kwargs):
-		super(TaskList, self).__init__(*args, **kwargs)
 
 
 
@@ -912,6 +905,33 @@ class VersionList(EntityList):
 ##		return shotlist
 
 
+class TakeEntity(Entity):
+	entity_type = 'Take'
+class TakeList(EntityList):
+	entity_type = 'Take'
+	__entity_class__ = TakeEntity
+
+def __gallery_task_note_tag(): pass
+
+
+class GalleryEntity(Entity):
+	entity_type = 'Assetfile'
+class GalleryList(EntityList):
+	entity_type = 'Assetfile'
+	__entity_class__ = GalleryEntity
+
+
+class TaskEntity(Entity):
+	entity_type = 'Task'
+
+class TaskList(EntityList):
+	entity_type = 'Task'
+	__entity_class__ = TaskEntity
+
+	def __init__(self, *args, **kwargs):
+		super(TaskList, self).__init__(*args, **kwargs)
+
+
 class NoteEntity(Entity):
 	entity_type = 'Note'
 
@@ -949,7 +969,8 @@ ENTITY_TYPES = {
     'Version':  [VersionList,  VersionEntity],
     'Note':     [NoteList,     NoteEntity],
     'Movie':    [MovieList,    MovieEntity],
-    'Task':     [TaskList,     TaskEntity]
+    'Task':     [TaskList,     TaskEntity],
+    'Take':     [TakeList,     TakeEntity]
 }
 
 def _get_class(entity_type, entitylist=True):
