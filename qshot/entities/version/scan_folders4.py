@@ -602,8 +602,9 @@ def set_master(versions, step, take=None, commit=False):
 	versions.reverse()
 	if 'q666' in versions[0].code:
 		return
-	if 'q098.0' in versions[0].code:
-		return
+	# Why THE FUCK did  do this?
+	#if 'q098.0' in versions[0].code:
+	#	return
 
 	if step == 'render':
 		exclude = ('purge','purged','omt','missing')

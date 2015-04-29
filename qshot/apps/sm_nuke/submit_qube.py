@@ -1,7 +1,7 @@
 import os, socket
 import sys
-if sys.path[0] != r'S:\pipeline\qscripts\qscripts_current\qscripts\apps':
-    sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts\apps')
+if sys.path[0] != r'C:\qvisten_pipeline\python\qube_api':
+    sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 import qb
 import qshot
 from qshot.api._base import resolve
@@ -110,9 +110,8 @@ def submit_shot(s, denoise, take):
         'prototype': 'cmdrange',
         'env':       env,
         'priority':  35,
-        #'groups':    'sm',
+        'groups':    'sm',
         'omitgroups':'hq',
-        'hosts':      'SM01,SM03,SM04',#,sm02,sm03,sm04,sm05,sm06',
         'reservations':'global.nuke=1,host.processors=1+',
         'prod_show':   'solan2',
         'prod_custom1': 'nuke_crop',

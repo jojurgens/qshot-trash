@@ -110,12 +110,12 @@ class InternalShell(PythonShellWidget):
     """Shell base widget: link between PythonShellWidget and Interpreter"""
     def __init__(self, parent=None, namespace=None, commands=[], message="",
                  max_line_count=300, font=None, exitfunc=None, profile=False,
-                 multithreaded=True, light_background=True):
+                 multithreaded=True, light_background=False):
         PythonShellWidget.__init__(self, parent,
                                    get_conf_path('.history_internal.py'),
                                    profile)
 
-        self.set_light_background(light_background)
+        self.set_light_background(light_background) # jj
 
         self.multithreaded = multithreaded
 

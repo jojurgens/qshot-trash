@@ -1,4 +1,4 @@
-import os, sys, time, subprocess
+import os, sys, time, subprocess, socket
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -26,45 +26,7 @@ if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
 QSHOT = qshot.ROOT
 OMNIBAR = False
 
-POPUPWIDGET = True
-
-if __name__=='__main__':
-	POPUPWIDGET = False
-
-if POPUPWIDGET:
-	import qshot.qt.projexui.xpopupwidget as xpopupwidget
-	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
-		pass
-else:
-	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
-		pass
-
-class QLaunch(_base):
-	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True, moveStuffLala=True):
-		super(QLaunch, self).__init__(parent)
-		self.layout().setMargin(0)
-		self.DICT = self.__dict__
-		self._moveStuffLala = moveStuffLala
-		#POPUPWIDGET = standalone
-
-##		self.paths = read_config()
-		self.platform = 'win'
-		if POPUPWIDGET:
-			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
-		self.current_entity = None
-
-		import qshot.apps.qtray.ui.launcher_ui as ui
-		self.gui = ui.Ui_MainWindow()
-		self.gui.setupUi(self)
-		if 'qshot-dev' in __file__:
-			self._conformButton()
-		self.layout().setMargin(0)
-
-		mmmemeneu = ToolsMenu(self)
-
-		self.gui.b_create_project.setMenu(mmmemeneu)
-
-		self.config = {
+PROGRAMS  = {
 		    'nuke': {
 		        'Nuke 7':  [qicons.logos.nuke7,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
@@ -83,7 +45,7 @@ class QLaunch(_base):
 		        'Qshot':        [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
 		        'Qshot Beta':   [qicons.launcher.qshot,
-		                         r'"C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py"'],
+		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
 		        'Qshot Debug':  [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
 ##		        'Qshot 2.2.4':  [qicons.launcher.qshot,
@@ -122,6 +84,46 @@ class QLaunch(_base):
 		                          'sldslklskd'],
 		    }
 		}
+
+POPUPWIDGET = True
+POPUP_MAXIMUM_WINDOW_HEIGHT = 300
+
+if __name__=='__main__':
+	POPUPWIDGET = False
+
+if POPUPWIDGET:
+	import qshot.qt.projexui.xpopupwidget as xpopupwidget
+	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
+		pass
+else:
+	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
+		pass
+
+class QLaunch(_base):
+	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True, moveStuffLala=True):
+		super(QLaunch, self).__init__(parent)
+		self.layout().setMargin(0)
+		self.DICT = self.__dict__
+		self._moveStuffLala = moveStuffLala
+		#POPUPWIDGET = standalone
+
+##		self.paths = read_config()
+		self.platform = 'win'
+		if POPUPWIDGET:
+			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+			self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+		self.current_entity = None
+
+		import qshot.apps.qtray.ui.launcher_ui as ui
+		self.gui = ui.Ui_MainWindow()
+		self.gui.setupUi(self)
+		self.layout().setMargin(0)
+
+		mmmemeneu = ToolsMenu(self)
+
+		self.gui.b_create_project.setMenu(mmmemeneu)
+
+		self.config = PROGRAMS
 
 		settings = QtCore.QSettings('qscripts', 'qtray')
 		self.versions = {
@@ -188,8 +190,10 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug', '-', 'Qshot 2.3.6']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
-		if Path('c:/qvisten_pipeline/qshot-dev').exists():
+		qshot_versions = ['Qshot', '-', 'Qshot Debug']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
+		   and socket.gethostname().lower() in ('stasjon70','stasjon84','stasjon50',
+		                                        'stasjon84','knut'):
 			qshot_versions.insert(2, 'Qshot Beta')
 		for i, version in enumerate(qshot_versions):
 			if version=='-':
@@ -275,7 +279,7 @@ class QLaunch(_base):
 
 	def _setup_app_buttons(self):
 		for thing in ('qshot','qtake','status','qwiki', 'qube', 'qubelocker',
-	                  'moviedrop', 'create_project', 'qsubmit',
+	                  'moviedrop', 'create_project', 'qsubmit','conform',
 		              'maya', 'rv', 'nuke'):
 			try:
 				button = getattr(self.gui, 'b_'+thing)
@@ -374,6 +378,10 @@ class QLaunch(_base):
 		self.startfile(QSHOT+'/apps/export_movie/gui.pyw')
 		if POPUPWIDGET: self.hide()
 
+	def _launch_conform(self, *x):
+		os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")
+		if POPUPWIDGET: self.hide()
+
 	def _launch_create_project(self, *x):
 		self.startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw')
 
@@ -404,10 +412,6 @@ class QLaunch(_base):
 		import webbrowser
 		webbrowser.open_new_tab('http://qwiki')
 		if POPUPWIDGET: self.hide()
-
-	def _conformButton(self):
-		self.gui.b_qsubmit.setIcon(qicons.launcher.conform.QIcon)
-		self.gui.label_14.setText('Conform')
 
 
 class ToolsMenu(QtGui.QMenu):

@@ -155,7 +155,15 @@ def solan_search_for_comp_versions(menu):
 	def submit_pushcrop(menu): # 2.37 pushCrop
 		import qshot.apps.sm_nuke.submit_qube as submit_qube
 		reload(submit_qube)
+		reply = QtGui.QMessageBox.question(menu,
+                        'Are you sure you want to_',
+		                'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
+	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+                        QtGui.QMessageBox.Yes)
+		if reply==QtGui.QMessageBox.No:
+			return
 		shots = [x.sourcedata for x in menu.selected]
+		[s['status'] for s in shots]
 		#def callback(level, title, message):
 		#	menu.signal_show_message.emit(level, title, message)
 		messages, jobs = submit_qube.submit(shots)

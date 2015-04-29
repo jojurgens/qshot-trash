@@ -140,7 +140,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 				DATA['status'] = status
 		try:
 			if shot.shoot_week in (0,666,None):
-				import qshot.programs.dragon.schedule_weeks as weeks
+				import qshot.apps.sm_schedule.schedule_weeks as weeks
 				shot.shoot_week = weeks.CURRENT_WEEK
 		except:
 			pass

@@ -10,6 +10,7 @@ SELECT id,CODE,`shoot_week` FROM shot WHERE shoot_week = 666 AND projectname='so
 UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2'
 
 """
+HIDE_OFFLINE = True # 2.4 compatibility hack
 import os as _os
 import sys as _sys
 import subprocess as _subproces
@@ -52,11 +53,11 @@ try:
 	__version__	 = _text[0]
 	__detailed_version__  = _text[1]
 	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = '2.3.7-h5'#_text[3].split(':')[-1]
+	__doc_version__  = '2.3.7'#_text[3].split(':')[-1]
 except:
 	__version__ = '2.3.7'
 	__detailed_version__  = '2.3.7?'
-	__doc_version__ = '2.3.7-h5'
+	__doc_version__ = '2.3.7'
 	__api_version__  = 23702
 del(_version)
 

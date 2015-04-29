@@ -60,12 +60,15 @@ _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
 										'conform_error_fixed','retime','merge','tv_crowd','rev','apr','rej'],
                             shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
                             convert =   ['urg','ip','rej','fin','omt','hld'],
-                            breakdown = ['rdy','ip','apr','rej','fin','omt','hld'])
+                            breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
+                            offline = ['wtg','rdy','ip','rej','hld','apr','fin'])
 #_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
 _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          anim = _STATUS_DEFAULT[:],
-                         comp = _STATUS_DEFAULT[:])
+                         comp = _STATUS_DEFAULT[:],
+                         offline = ['wtg','rdy','ip','rej','hld','apr','fin'],
+                            )
 #comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
 _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
@@ -90,7 +93,7 @@ CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', 'fx', VFX,'comp',
-                      'shoot', 'clean','slap',],
+                      'shoot', 'clean','slap', 'offline'],
 
     playable_steps_2 = _(
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
@@ -152,7 +155,7 @@ CONFIG = _(
             steps = _(
                 Asset    = ('design', 'model', 'shading', 'rig'),
                 Shot     = ('anim', 'light', 'render', 'comp'),
-                Cut      = ('light', 'render', 'comp'),
+                Cut      = ('light', 'render', 'comp', 'offline'),
             )
         ),
 
@@ -176,7 +179,7 @@ CONFIG = _(
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor'),
-                Cut = ('light','render', CLEAN, 'comp'),
+                Cut = ('light','render', CLEAN, 'comp', 'offline'),
                 ),
 
             status = _(
@@ -191,7 +194,7 @@ CONFIG = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
-                               'render', 'vfx', 'comp'),
+                               'render', 'vfx', 'comp', 'offline'),
                       Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
@@ -318,6 +321,7 @@ def get_step_icon(step): # deprecate this
 
 	    'xsheet':   qicons2.qshot.xsheet,
 	    'editorial':qicons2.qshot.cut,
+	    'offline':  qicons2.qshot.cut,
 	    'shoot':    qicons2.film.camera_negative,
 	    'convert':  qicons2.qshot.processing,
 	    'resize':   qicons2.qshot.processing,

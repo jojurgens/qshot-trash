@@ -20,6 +20,10 @@ from qshot.qt import QtGui as QtGui
 from qshot.apps.qtray.stuff import *
 import qshot.icons2 as qicons
 
+if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
+	import qshot.apps.qtray.launcher_solan as launcher
+else:
+	import qshot.apps.qtray.launcher as launcher
 #-------------------------------------------------------------------------------
 
 
@@ -104,8 +108,8 @@ class Menu(object):
 			except:
 				pass
 
-		menu = self.menus['Restart/Switch']
-		menu.addSeparator()
+##		menu = self.menus['Restart/Switch']
+##		menu.addSeparator()
 
 		def restart_command(*x):
 			# from current
@@ -124,10 +128,10 @@ class Menu(object):
 			self.startfile(pyfile)
 			self.die()
 
-		restart = self.menuItem(menu, 'Restart', restart_command, qicons.actions.refresh)
+		restart = self.menuItem(self.menu, 'Restart', restart_command, qicons.actions.refresh)
 
-		if hasattr(self, 'die'):
-			self.menuItem(menu, 'Quit', self.die, qicons.actions.exit)
+		if hasattr(self, 'die') and 'qshot-dev' in __file__:
+			self.menuItem(self.menu, 'Quit', self.die, qicons.actions.exit)
 
 	def menuItem(self, parent, name, command, icon='', tooltip=''):
 		action = QtGui.QAction(self)
@@ -184,7 +188,7 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 
 		self.createMenuItems(CONTENTS)
 
-		self.menus['Restart/Switch'].setTitle('qTray')
+		#self.menus['Restart/Switch'].setTitle('qTray')
 
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
@@ -219,6 +223,9 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.createMenuItems(CONTENTS)
 		self.activated.connect(self.on_sysTray_activated)
 
+		# load Launcher so it's ready when the user click the tray button
+		self.loadLauncher(False)
+
 
 	def getIcon(self, die=False):
 		if die:
@@ -245,20 +252,24 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		'''
 		#print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
-			if not self.launcher:
-				if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
-					import qshot.apps.qtray.launcher_solan as launcher
-					self.launcher = launcher.QLaunch()
-				else:
-					import qshot.apps.qtray.launcher as launcher
-					self.launcher = launcher.QLaunch()
+			self.loadLauncher()
+		elif activationReason==2:
+			rv(False)
+
+	def loadLauncher(self, show=True):
+		if not self.launcher:
+			if qshot.LOCATION == 'grini' or qshot.HOSTNAME=='sm05':
+				import qshot.apps.qtray.launcher_solan as launcher
+				self.launcher = launcher.QLaunch()
+			else:
+				import qshot.apps.qtray.launcher as launcher
+				self.launcher = launcher.QLaunch()
+		if show:
 			if self.launcher.isVisible():
 				self.launcher.hide()
 			else:
 				self.launcher.show()
 				self.launcher.raise_()
-		elif activationReason==2:
-			rv(False)
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape\
