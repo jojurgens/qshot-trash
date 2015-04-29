@@ -337,7 +337,7 @@ class EntityPage(object):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
-		print 'INIT PAGE', self.page_type, round(time.time()-tm, 3)
+		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 	def sourceDataX(self, grid=None):
 		"""Used by 2.4 only"""
@@ -643,7 +643,7 @@ class EntityPage(object):
 
 		self._hide_stuff()
 		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
-		print 'BUILT PAGE', self.page_type, round(time.time()-tm, 3)
+		loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 		self.allThemPanels()
 
 
@@ -697,7 +697,7 @@ class EntityPage(object):
 			if CONFIG.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
-			loggers.time_build(tm, 'EntityTabWidget done')
+			loggers.timing('Build subtabs', 'EntityTabWidget done', tm)
 			return sub_tabs
 
 
@@ -774,7 +774,7 @@ class EntityPage(object):
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
 				                                         tab_details.gui.gridCombo)
 
-			loggers.time_build(tm, 'details_tab')
+			loggers.timing('Build', 'details_tab', tm)
 
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
@@ -830,7 +830,7 @@ class EntityPage(object):
 
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		noteWidget = note_sidepanel.NoteWidget(self.widget, config_page)
-		loggers.time_build(tm, 'note widget')
+		loggers.timing('Build', 'note widget', tm)
 		return noteWidget
 
 
@@ -1636,8 +1636,8 @@ class EntityPage(object):
 			tm = time.time()
 			self.build()
 
-			loggers.time_build(tm, '%s %s' % (self.projectname,
-			                                  self.config_page['page_type']))
+			loggers.timing('Build', '%s %s' % (self.projectname,
+			                                  self.config_page['page_type']), tm)
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')

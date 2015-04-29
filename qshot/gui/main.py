@@ -37,16 +37,18 @@ QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 
 # ------------------------------------------------------------------------------
-tm = time.time()
+_tm = time.time()
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))
 _LOG = _logger.debug
+_LOGNAME = _loggers.get_logname(__file__)
+
+_loggers.timing('Startup', 'Import loggers', time.time()-_tm)
 #print 'TIME LOGGERS', round(time.time()-tm, 3)
 # ------------------------------------------------------------------------------
-
 _tm = time.time()
 import qshot.sql.session as sess
-print 'Connect to database:', round(time.time()-_tm, 3)
+_loggers.timing('Startup', 'Connect to database', time.time()-_tm)
 del(sess)
 
 _tm = time.time()
@@ -72,11 +74,8 @@ SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 import qshot.gui.main_config as main_config
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
 
-print 'Main imports: %s sec' % round(time.time()-_tm, 3)
-
+_loggers.timing('Startup', 'MAIN IMPORTS', time.time()-_tm)
 # ==============================================================================
 
 # qvisten hack
@@ -129,9 +128,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 	windowIcon = qicons.film.clapper_blue
 
-	__debug = register_logger(_LOGNAME+'.QshotWindow').debug
-	__signal = register_logger(_LOGNAME+'.QshotWindow.signals').warn
-	__error = register_logger(_LOGNAME+'.QshotWindow').error
+	__debug  = _loggers.register_logger(_LOGNAME+'.QshotWindow').debug
+	__signal = _loggers.register_logger(_LOGNAME+'.QshotWindow.signals').warn
+	__error  = _loggers.register_logger(_LOGNAME+'.QshotWindow').error
 
 	# Signals that are connected to and fired from children - ONLY used by the
 	# Project page. Will be deprecated

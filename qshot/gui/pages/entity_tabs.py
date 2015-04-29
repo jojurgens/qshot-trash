@@ -737,7 +737,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		    is_subtab = True
 		)
 		self.build()
-		loggers.time_build(tm, 'EntTab built %s' % self)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
 
 
 ##	def setFocus(self):
@@ -808,8 +808,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
-		print '2.4: self.content.GRID._current_filters = None'
-		self.content.GRID._current_filters = None # huh huhuhu, not in 2.4
+		#print '2.4: self.content.GRID._current_filters = None'
+		self.content.GRID._current_filters = None
 
 	def mainShitWidget(self):
 		if hasattr(self, 'content'):
@@ -1282,7 +1282,7 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 		from qshot.gui.explorer_widget import ExplorerWidget
 		self.content = ExplorerWidget(self, SUBTAB_ARGS=config_page)
 		layout.addWidget(self.content)
-		loggers.time_build(tm, 'EntTab built ExploreTab')
+		loggers.timing('Build', 'EntTab built ExploreTab', tm)
 
 	def clear(self):
 		self.content.hide_widgets()
@@ -1309,7 +1309,7 @@ class ProjectUsersTab(QtGui.QWidget):
 		self.setLayout(layout)
 		layout.setMargin(0)
 		layout.addWidget(self.content.widget)
-		loggers.time_build(tm, 'EntTab built %s' % self)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
 
 	def load(self, project_id):
 		import qshot.sql.model as m
@@ -1346,7 +1346,7 @@ class ProjectFileSizes(QtGui.QWidget):
 
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self.webView)
-		loggers.time_build(tm, 'EntTab built %s' % self)
+		loggers.timing('Build SubTabs', 'EntTab built %s' % self, tm)
 
 	def clear(self):
 		self.webView.setUrl(QtCore.QUrl(

@@ -137,7 +137,7 @@ class SideBar(sidebar.SideBar):
 		if code=='tasks':
 			acc.setContentsMargins(0,0,0,0)
 			acc.layout().setContentsMargins(5,0,0,0)
-		loggers.time_build(tm, '   Sidebar added box '+code)
+		loggers.timing('Build Sidebar', 'Sidebar added box '+code, tm)
 
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():

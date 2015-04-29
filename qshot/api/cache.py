@@ -165,7 +165,7 @@ class ProjectCache(object):
 ##		self.count('Shot')
 ##		self.count('Task')
 ##		self.count('User')
-		print('CACHED PROJECT QUERIES: %s' % (time.time()-tm))
+		TIMING_QUERY.append('Cached projects %s' % round(time.time()-tm, 3))
 
 
 	def __getitem__(self, key):

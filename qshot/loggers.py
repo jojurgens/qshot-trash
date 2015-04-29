@@ -7,7 +7,11 @@ LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1
 
-TIMING_BUILD = []
+TIMING = {
+    'build': [],
+    'query': [],
+    'load': []
+}
 TIMING_QUERY = []
 TIMING_LOAD = []
 
@@ -20,8 +24,9 @@ EXCLUDE = []
 ##    '.main_pages',
 ##]
 
-def time_build(tm, x): # 2.4 only
-	TIMING_BUILD.append(x)
+def timing(what, text, tm): # 2.4 only
+	TIMING['build'].append((what, text, tm))
+	return time.time()
 	print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
 
 DEFAULT = False
