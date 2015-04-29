@@ -86,7 +86,8 @@ def paintarooni(data):
 			if task['step'] in ('xsheet','editorial','focus'):
 				continue
 			tasks_html.append(info.task_row(task))
-		tasks_html = sorted(tasks_html, key=lambda x: x[0].weight)
+		sortweight = x[0].weight if x[0] else 666
+		tasks_html = sorted(tasks_html, key=lambda x: sortweight)
 		tasks_html = [t[1] for t in tasks_html]
 
 	if 'entity_type' in data:

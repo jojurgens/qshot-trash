@@ -7,7 +7,9 @@ mysql_test_database = False
 TEST_DB = False
 TEST_CARL = False
 
-if os.getenv('USERDOMAIN', '').lower() == 'kn2ut': # joju at home
+USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = False
+
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'
@@ -22,13 +24,14 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_port = 3307
 	mysql_test_database = False
 	print 'QVISTEN USER'
-elif ((os.getenv('USER', os.getenv('USERNAME'))=='jo' \
+elif (((os.getenv('USER', os.getenv('USERNAME'))=='jo' \
        and socket.gethostname().lower()=='stasjon70')\
       or (TEST_CARL \
           and os.getenv('USER', os.getenv('USERNAME')).lower()=='carl' \
           and socket.gethostname().lower()=='stasjon84'))\
 	 and 'stable' not in __file__\
-     and TEST_DB:
+     and TEST_DB)\
+     or USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED:
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'
 	mysql_password = 'a'
