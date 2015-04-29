@@ -374,6 +374,8 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 			})
 
 		elif PAGE_TYPE == 'Cut': # 2.3.7 CutPage
+			if e['shotname'] == 'None':
+				continue
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e['version_latest'],

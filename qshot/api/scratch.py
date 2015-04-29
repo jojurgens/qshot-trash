@@ -104,6 +104,7 @@ def expand_shotname(text):
 		return False
 
 	def format_num(text):
+		text = text.strip()
 		typ = is_num(text)
 		if typ=='float':
 			splat = text.split('.')

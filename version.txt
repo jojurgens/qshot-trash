@@ -4,6 +4,17 @@ api:24000
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
+================================================================================
+
+2.4 beta 2
+Lots and lots of stuff - including major improvements to API and merged latest 2.3.7-9
+Only the Cut page/Conform window is available to most users.
+
+Cut page changes:
+* Build reel in Hiero (worked last time we tried it, on Knutsen trailers)
+* Find edls on disk
+* Fixing Knutsen cuts playback
+
 
 2.4 beta 1b (released to all)
 * MySQLdb unicode

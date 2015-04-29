@@ -162,11 +162,18 @@ def load(projectname, edlpath,
 
 		if version:
 			# HAKKEBAKKE: Consolidate filetypes, padding, head tail and just redo all of this
+			filetype = None
+			for typ in ('jpg','jpeg','png','dpx','exr'):
+				if not filetype and typ in version['_filetypes']:
+					filetype = typ
+			if not filetype:
+				filetype
 			if version['step'] == 'animatic':
-				filetype = version['_filetypes']
-				if 'q097.7_s001.0' in version['path_base']\
-			       or 'q097.7_s002.0' in version['path_base']:
-					filetype = 'jpg'
+				#if 'jpeg' in version['_filetypes']:
+				#	filetype = 'jpg'
+##				if 'q097.7_s001.0' in version['path_base']\
+##			       or 'q097.7_s002.0' in version['path_base']:
+##					filetype = 'jpg'
 				if ':' not in version['path_base']:
 					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.'+filetype)
 				else:
@@ -175,7 +182,7 @@ def load(projectname, edlpath,
 				if version['step'] in ('cleanup','denoise'):
 					version['path_proxy'] = version['path_base'].replace('.%s','.jpeg')
 				else:
-					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.jpeg') # rv expects this
+					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.'+filetype) # rv expects this
 			version['path_proxy'] = version['path_proxy'].replace('//','/')
 			entry.update({
 			    'footage':     version['path_proxy'],

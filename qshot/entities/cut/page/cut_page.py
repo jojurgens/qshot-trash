@@ -157,6 +157,7 @@ class Page(shot_page.Page):
 
 import fnmatch
 from qshot.api.scratch import expand_shotname
+ALLLLLLLLLLL = all # fuckwit
 def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
@@ -164,7 +165,7 @@ def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 	shotname = expand_shotname(text)
 	if text:
 		for d in page._orig_data:
-			if all([x.isdigit() for x in text]):
+			if ALLLLLLLLLLL([x.isdigit() for x in text]):
 				if len(text) < 3:
 					return False
 				digit = int(text)
