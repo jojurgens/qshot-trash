@@ -325,13 +325,13 @@ PYTHON = {
             'start': r"S:\pipeline\programfiles\python\DreamPie\dreampie.bat"
         },
         '-',
-        {'label': 'IPython',
-         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
-         'start': r"S:\pipeline\programfiles\python\IPython.lnk"},
-
-        {'label': 'IPython Qt Console',
-         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
-         'start': r"S:\pipeline\programfiles\python\IPython QTConsole.lnk"},
+##        {'label': 'IPython',
+##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
+##         'start': r"S:\pipeline\programfiles\python\IPython.lnk"},
+##
+##        {'label': 'IPython Qt Console',
+##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
+##         'start': r"S:\pipeline\programfiles\python\IPython QTConsole.lnk"},
 
         {'label': 'IPython Notebook',
          'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
@@ -347,7 +347,7 @@ PYTHON = {
         '-',
         {'label': 'Logging',
          'icon': r"C:\qvisten_pipeline\qshot\external\logview\atagar.com__section_devLog.png",
-         'start': QSHOT + 'external/logview/logview2.pyw'},
+         'start': r"C:\qvisten_pipeline\qshot\external\logview\logview2.pyw"},
         '-',
         '-',
         {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qscripts_current/qscripts'},
@@ -355,7 +355,11 @@ PYTHON = {
         {'label': 'Qshot All Versions','icon': qicons.folders.folder_open, 'start': 'S:/pipeline/qscripts/qshot'},
        '-',
         {'label': 'Open pth file',     'icon': qicons.logos.python,
-        'func': lambda x: subprocess.Popen('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe C:/Python26/python_script_paths.pth')}
+        'func': lambda x: subprocess.Popen(('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe '
+                                            'C:/Python26/python_script_paths.pth'))},
+        '-',
+        {'label': 'Kill all running Pythons',  'icon': qicons.logos.python,
+         'func': lambda x: kill_pythons()},
     ]
 }
 
@@ -449,8 +453,7 @@ CONTENTS = [
         },{
         'group': 'Python',
         'children':[PYTHON]
-        },
-        VERSION
+        }
 ]
 
 

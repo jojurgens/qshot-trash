@@ -11,7 +11,62 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Added more edls
 * export_shots_to_mov_command
 
-2.3.7 beta9
+================================================================================
+
+2.3.7 hotfix 9 - 2015-04-29
+* Qread: Load rainsplash etc - and custom,fix and fx layers
+* Some Spyder shell fixes
+* Fixed stupid bug when setting master version on q098
+
+2.3.7 hotfix 8 - 2015-04-21
+* Fixed import of qshot.apps.sm_schedule.schedule_weeks
+
+2.3.7 hotfix 7 - 2015-04-21
+* Mega nice Qtray improvements
+* Combine TaskStatus and Solan Weekly
+* Fixed Solan failing in MovieDrop
+* Dont die on +4+300; and remove it
+* Ask before submitting crop jobs
+* Bugfix: ScheduleBoard dont fail to paint when no status set
+* MovieDrop fixes - Solan dropped jobs, some Imagemagick identify, were failing
+* SpyderLibShell: Set globals; parent to mainWindow; show friendly message
+
+2.3.7 hotfix 6 - 2015-04-20
+* Use c:/qvisten_pipeline/python/qube_api
+* Submit crop jobs to sm, omit hq
+* Huh? Where did the offline step go?
+* __doc_version__
+* Movie toolbar convert quicktime command
+* Palette Button color 70, not 65
+
+2.3.7 hotfix 5 - 2015-04-16
+Added Qshot Conform docs to Release Notes
+
+2.3.7 hotfix 4 - 2015-04-16
+* Comments in tripletex_hours
+* Copied CutPage from 2.4, but hidden
+* Tried Note panel refactor of open/close buttons widget, but crashy
+* Crop icon for Submit Pushin/Crop menu command
+* Added ShotPage menu command to launch 2.4 CutPage
+* Rollbar - swallow stdout
+
+2.3.7 hotfix 3
+Rollbar on my machines
+Fixed error in Task History query
+Separate Debug menu class
+
+2.3.7 hotfix 2 - 2015-04-09
+* Fixed Select All on movie page
+
+2.3.7 hotfix 1 - 2015-04-09
+* Fixed stupid Note load bug - ask for width, not visibility. Added new LoadManager class
+* task summary survive error in eval'ing metadata (database column was too short)
+* Moved gui.main.Config to new main_config module
+* Qtray conform button
+* Added offline task step to Knutsen; still hidden in gui
+
+
+2.3.7 - 2015-04-09
 * Solan push/crop
 * Added Cut page
 * qshot.EXECUTABLE
@@ -55,7 +110,6 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * model.Task - auto set link_type validator on asset/sequence/shot_id
 
 
-================================================================================
 2.3.6g - January 18
 * Fixed Alvaro's Copy/Paste note bug
 * Finish shoot - only set Shoot Done on InProgress/Approved takes

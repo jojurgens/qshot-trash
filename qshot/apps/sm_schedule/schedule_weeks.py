@@ -41,7 +41,6 @@ def get_weeks(key_by_date=True):
 		days_by_week[d['week_schedule']][d['name']] = d
 	return DAYS, CURRENT_WEEK, days_by_week
 
-DAYS, CURRENT_WEEK, days_by_week = get_weeks()
 
 def get_shots_by_week():
 	"""Returns dict of units/shots keyed by week"""
@@ -89,6 +88,7 @@ def get_shots_by_week():
 
 	return shots
 
+DAYS, CURRENT_WEEK, days_by_week = get_weeks()
 
 if __name__=='__main__':
 	DAYS, CURRENT_WEEK, days_by_week = get_weeks()

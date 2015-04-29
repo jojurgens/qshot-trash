@@ -6,11 +6,8 @@
 
 """pydoc widget"""
 
-try:
-    import spyderlib.qt.QtGui
-except:
-    import sys
-    sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+import sys
+sys.path.insert(1, r'C:\qvisten_pipeline\qshot\external\spyderlib-py26')
 
 from spyderlib.qt.QtGui import QApplication, QCursor
 from spyderlib.qt.QtCore import QThread, QUrl, Qt

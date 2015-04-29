@@ -304,7 +304,8 @@ class Grid(object):
 
 			if not instaLoadTasks():
 				tm = time.time()
-				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
+				tasks = read._fetch_linked_tasks(entity_type, entity_list[:],
+				                                 caller='Grid._load_progressively')
 
 				tm, time_load, msg = self._print_timing2('fetch %i tasks'
 				                                         % len(tasks), tm, time_load=time_load)

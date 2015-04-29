@@ -119,7 +119,7 @@ class QLaunch(_base):
 	def _setup_app_buttons(self):
 			for thing in ('qshot','qtake','status', 'schedule',
 					      'moviedrop', 'create_project', 'qsubmit',
-					      'maya', 'maya_knutsen',
+					      'maya', 'maya_knutsen','conform','status',
 					      'rv','hiero', 'dragonframe',
 					      'nuke7', 'nuke8'):
 				try:
@@ -168,7 +168,7 @@ QPushButton::pressed {
 				h = 10
 			self.resize(w,h)
 			self.move(availableGeometry.width()-w -30 ,
-					  availableGeometry.height()-300)
+					  availableGeometry.height()-400)
 			print (availableGeometry.width()-w, availableGeometry.height()-h)
 		super(QLaunch, self).show()
 
@@ -212,15 +212,19 @@ QPushButton::pressed {
 		if not self._standalone: self.hide()
 
 	def _launch_schedule(self, *x):
-		os.startfile(QSHOT+'/programs/dragon/_launch_schedule.pyw')
+		os.startfile(QSHOT+'/apps/sm_schedule/schedule_board.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_status(self, *x):
-		os.startfile(QSHOT+'/apps/task_status.pyw')
+		os.startfile(QSHOT+'/apps/task_status_solan.pyw')
 		if not self._standalone: self.hide()
 
 	def _launch_moviedrop(self, *x):
 		os.startfile(QSHOT+'/apps/export_movie/gui.pyw')
+		if not self._standalone: self.hide()
+
+	def _launch_conform(self, *x):
+		os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")
 		if not self._standalone: self.hide()
 
 	def _launch_create_project(self, *x):

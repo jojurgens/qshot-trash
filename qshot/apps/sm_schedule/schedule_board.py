@@ -715,12 +715,13 @@ class ShotBox(QWidget):
 ##			y += cnf['shotBoxSpacing']
 
 		if self.shot._SHOOT_TASK:
-			status = STATUSES[self.shot._SHOOT_TASK.status]
-			pixmap = status.icon.getQPixmap()
-			icon_y = y+5
-			if self.config['showThumbnails']:
-				icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
-			painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
+			if 	self.shot._SHOOT_TASK.status:
+				status = STATUSES[self.shot._SHOOT_TASK.status]
+				pixmap = status.icon.getQPixmap()
+				icon_y = y+5
+				if self.config['showThumbnails']:
+					icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+				painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
 
 		pen = Qg.QPen(Qg.QColor(*COLORS['textColor'])) # Qg.QPalette.Shadow
 		painter.setPen(pen)
@@ -781,20 +782,23 @@ class ShotMenu2(Qg.QMenu):
 
 
 
-def main(parent=None, standalone=False):
+def main(parent=None, standalone=False, showImmediately=False):
 	#shot = chedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	if standalone:
 		app = Qg.QApplication([])
 
 	widget = ScheduleBoard(parent)
+	widget.setWindowTitle('Schedule Board')
+	widget.setWindowIcon(qicons2.view.calendar_color.getQIcon())
+	widget.resize(800,1000)
+	if showImmediately:
+		widget.show()
+
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
 	widget.setWeek('Week %i' % chedule_weeks.CURRENT_WEEK)
-	widget.setWindowTitle('Schedule Board')
 	#widget.setWindowIcon(qicons2.launcher.calendar.getQIcon())
-	widget.setWindowIcon(qicons2.view.calendar_color.getQIcon())
-	widget.resize(800,1000)
 	widget.show()
 	if standalone:
 		app.exec_()

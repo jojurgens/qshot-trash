@@ -88,6 +88,8 @@ class TaskFilters(QtGui.QWidget):
 		self.users_per_step = self._get_things_from_db()
 
 		for step in self.steps:
+			if step=='offline' and qshot.HIDE_OFFLINE:
+				continue
 			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
 				continue
 			if CONFIG.LAZY_ARTIST_COMBOS:
@@ -251,6 +253,8 @@ class TaskFilters(QtGui.QWidget):
 			self.matchOptions.setGroupOperator(settings['group_operator'])
 		if 'clauses' in settings:
 			for clause in settings['clauses']:
+				if clause['step']=='offline' and qshot.HIDE_OFFLINE:
+					continue
 				widget = self.rows[clause['step']]
 				widget.setValues(status = clause['status'],
 					             artist = clause['user'],

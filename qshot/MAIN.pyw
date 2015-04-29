@@ -67,7 +67,7 @@ if __name__=='__main__':
 		try:
 			sys.stdout = SwallowStdOut()
 			qshot.gui.main._run_with_rollbar()
-		except:
+		except Exception as err:
+			print err
 			main()
-	else:
-		main()
+	main()

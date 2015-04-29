@@ -124,6 +124,8 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 
 	entry = data['metadata']
 	if entry and not isinstance(entry, list):
+		if not entry.get('summary'):
+			return ''
 		# additional scheduling data - only on some shits
 		entry = entry.copy()
 

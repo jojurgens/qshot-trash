@@ -13,10 +13,15 @@ class ToolBar(ToolBar):
 
 	def add_items(self):
 		butt = QtGui.QPushButton('Update')
-		butt.setIcon(qicons2.actions.search.getQIcon())
+		butt.setIcon(qicons.actions.search.getQIcon())
 		butt.clicked.connect(self.scan_movies)
 		self.addWidget(butt)
-		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons2.actions.search)
+		butt = QtGui.QPushButton('Convert Quicktimes')
+		butt.setIcon(qicons.shotgun.dlvr.getQIcon())
+		butt.clicked.connect(self.scan_movies)
+		self.addWidget(butt)
+
+		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons.actions.search)
 		#ac.setText('Update')
 
 	def scan_movies(self, *x):
@@ -25,7 +30,13 @@ class ToolBar(ToolBar):
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
 		bat.startfile()
-		#process = subprocess.Popen(cmd, shell=True)
-##		label = QtGui.QLabel('Beta')
-##		label.setStyleSheet('color:red;font-size:18px')
-##		self.mainLayout.addWidget(label)
+
+	def convert_quicktimes(self, *x):
+		from qshot import Path
+		cmd = (r'C:\Python26\python.exe '
+		       r'c:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
+		       % self.config_page['projectname']
+		bat = Path().tempfile(suffix='.bat').write(cmd)
+		print cmd
+		print bat
+		bat.startfile()

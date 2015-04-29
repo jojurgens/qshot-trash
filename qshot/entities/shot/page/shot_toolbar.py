@@ -1,6 +1,7 @@
 import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
@@ -48,10 +49,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		self.toolbutton = butt = FlatHoverButt(self,
 		                        text = 'Shots ',
-		                        #icon=qicons2.icons.tango_preferences_system.getQIcon())
-		                        icon=qicons2.shotgun.Shot.getQIcon())
+		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
+		                        icon=qicons.shotgun.Shot.getQIcon())
 		#self.toolbutton = QtGui.QPushButton('Shots ')
-		#self.toolbutton.setIcon(qicons2.shotgun.Shot.getQIcon())
+		#self.toolbutton.setIcon(qicons.shotgun.Shot.getQIcon())
 		self.toolbutton.setMaximumWidth(70)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
@@ -68,29 +69,32 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 					qth.makeAction(self, 'Qtake...',
 				               lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
 				                                                     {'called_from': 'shot toolbar'}),
-				               qicons2.film.camera_negative)
+				               qicons.film.camera_negative)
 					self.addSeparator()
 	##				qth.makeAction(self, 'Open Shot Folder',
 	##				               lambda *x: parent.signal_open_dir.emit(),
-	##				               qicons2.actions.nounproject_folder_open.getQIcon())
+	##				               qicons.actions.nounproject_folder_open.getQIcon())
 				qth.makeAction(self, 'Create Shots',
 				               lambda *x: parent.signal_create.emit(),
-				               qicons2.actions.new.getQIcon())
+				               qicons.actions.new.getQIcon())
 ##				if os.getenv('USERNAME') in ('jo','joju'):
 ##					qth.makeAction(self, 'Rename Shots',
 ##							       lambda *x: parent.signal_command.emit('rename_shots', {}),
-##							       qicons2.view.stack_123.getQIcon())
+##							       qicons.view.stack_123.getQIcon())
 				if STOP_MOTION:
 					self.addSeparator()
 ##					qth.makeAction(self, 'Schedule Editor...',
 ##						           self.show_schedule,
-##						           qicons2.view.calendar.getQIcon())
+##						           qicons.view.calendar.getQIcon())
 					qth.makeAction(self, 'Schedule Board',
 						           self.show_schedule2,
-						           qicons2.view.calendar.getQIcon())
+						           qicons.view.calendar.getQIcon())
 					qth.makeAction(self, 'Weekly Output...',
 						           self.show_weekly_output,
-						           qicons2.view.bar_chart_grey.getQIcon())
+						           qicons.view.bar_chart_grey.getQIcon())
+				qth.makeAction(self, 'Qshot Conform...',
+			                   self.show_cutpage,
+			                   qicons.launcher.conform.QIcon)
 
 			def show_schedule(self):
 				import qshot.programs.dragon._launch_schedule as _launch_schedule
@@ -115,8 +119,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 
 			def show_weekly_output(self):
-				import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
-				os.startfile(gui.__file__.replace('.pyc','.pyw'))
+				os.startfile(qshot.rootdir+'/apps/task_status_solan.pyw')
+
+			def show_cutpage(self):
+				os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw")
 
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()

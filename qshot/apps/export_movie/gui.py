@@ -551,11 +551,19 @@ class ExportMovieWindow(MainWindow):
 			self.shots.append(imseq)
 
 			imseq_info = self.get_image_info(imseq._files[0])
-			imseq['image_info'] = imseq_info[0]
-			imseq['info'] = imseq_info[1]
-			imseq.thumbnail = {'thumbnail': {
-			    'path': imseq['thumbnail'],
-			    'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
+			if 'READ ERROR' in imseq_info[0]:
+				# 2.3.7 handle ImageMagick identify errors
+				#('READ ERROR: identify.exe: unable to open image `Cannot read image file "N:/knutsen/footage/q002.5/shots/q002.5_s008.0/output_render/main-v671/q002.5_s008.0-main-v671-beauty.3301.exr". The file format version number\'s flag field contains unrecognized flags.\': No such file or directory @ error/exr.c/ReadEXRImage/193.\r\n',
+				imseq['image_info'] = imseq_info[0]
+				imseq['info'] = imseq_info[0]
+				imseq.thumbnail = None
+			else:
+				imseq['image_info'] = imseq_info[0]
+				imseq['info'] = imseq_info[1]
+
+				imseq.thumbnail = {'thumbnail': {
+					'path': imseq['thumbnail'],
+					'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
 		self.getData_updateView_WTF()
 
@@ -845,7 +853,10 @@ class ExportMovieWindow(MainWindow):
 				entry[k] = s.get(k)
 
 			# PROJECT OVERRIDE - cheap solan hack fuck
-			if 'solan2' in entry['image_sequence'] and 'animatic' not in entry['image_sequence']:
+			# 2.3.7 - god what a joke, this failed in MovieDrop
+			if 'solan2' in entry['image_sequence'] \
+			   and 'animatic' not in entry['image_sequence']\
+			   and 'version_data' in s:
 				entry['cut_in'] = s['version_data']['source_in']
 				entry['cut_out'] = s['version_data']['source_out']
 
