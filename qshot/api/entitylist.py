@@ -157,11 +157,11 @@ class _List_BaseClass(object):
 		self._type_check(item)
 		self.data.insert(i, item)
 
-	def pop(self, i=-1): return self.data.pop(i)
-	def remove(self, item): self.data.remove(item)
+##	def pop(self, i=-1): return self.data.pop(i)
+##	def remove(self, item): self.data.remove(item)
 ##	def count(self, item): return self.data.count(item)
-	def index(self, item, *args): return self.data.index(item, *args)
-	def reverse(self): self.data.reverse()
+##	def index(self, item, *args): return self.data.index(item, *args)
+##	def reverse(self): self.data.reverse()
 	def sort(self, *args, **kwds): self.data.sort(*args, **kwds)
 
 	def extend(self, other):
@@ -571,7 +571,7 @@ class _TaskMixin(object):
 		if isinstance(self, Entity):
 			entities = [self]
 		tasks_by_shot =\
-		    read._fetch_linked_tasks(self.entity_type, entities, inject=False,
+		    read.__fetch_many_to_many_tasks(self.entity_type, entities, inject=False,
 		                             caller='_TaskMixin.fetch_tasks',
 		                             AND_THEN_SOME_MORE_COLUMNS=AND_THEN_SOME_MORE_COLUMNS)
 		TM = time.time()
@@ -656,7 +656,7 @@ class AssetList(EntityList, _TaskMixin):
 
 	def fetch_shots(self):
 		import qshot.api.entitylist_scratch
-		return qshot.api.entitylist_scratch.fetch_linked(self)
+		return qshot.api.entitylist_scratch._fetch_many_to_many(self)
 
 def __seq_shot_take_version(): pass
 
@@ -728,10 +728,14 @@ class ShotList(EntityList, _TaskMixin):
 		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
+	def __fetch_takes_previous(self):
+		import qshot.api.entitylist_scratch
+		return qshot.api.entitylist_scratch.fetch_takes(self)
 
 	def fetch_takes(self):
 		import qshot.api.entitylist_scratch
-		return qshot.api.entitylist_scratch.fetch_takes(self)
+		return qshot.api.entitylist_scratch._fetch_many_to_many(self, 'Take')
+
 	@property
 	def frames(self):
 		dur = 0
@@ -958,6 +962,8 @@ class NoteList(EntityList):
 			note.setdefault('replies',[])
 			note['replies'].append(rep)
 		return self
+
+def __ENTITY_TYPES(): pass
 
 ENTITY_TYPES = {
     'Project':  [ProjectList,  ProjectEntity],
