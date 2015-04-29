@@ -89,7 +89,8 @@ def load(projectname, edlpath,
 		tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
 			                              steps = ['shoot','anim','light','render','comp', 'offline'],
 			                              columns = ('id, code, projectname, step, status, '
-			                                         'usernames, shot_id'))
+			                                         'usernames, shot_id'),
+		                                  caller='load_edl')
 		print 'Task query:',round(time.time()-tm, 3)
 
 		for x, tasks in tasks.items():
@@ -116,8 +117,8 @@ def load(projectname, edlpath,
 			#'clip_name': '%04d - %s' % (cut.number, cut.clip_name),
 			'code': '%04d - %s' % (cut.number, clipname),
 			'entity_type': 'Cut',
-			'sched_date': shot['sched_date'],
-			'shoot_week': shot['shoot_week'],
+			'sched_date': shot.get('sched_date'),
+			'shoot_week': shot.get('shoot_week'),
 
 			'seqname': cut.SEQNAME,
 			'shotname': cut.SHOTNAME,

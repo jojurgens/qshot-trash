@@ -4,6 +4,7 @@ from qshot.lib.edl.EDL import EditList
 
 if __name__=='__main__':
 	edl = Path(r'N:\knutsen\editorial\publish\edl_movie').files('*.edl')[-1]
+	edl = r"N:\knutsen\editorial\projects\Knutsen_2015-04-29.edl"
 	cuts = EditList(edl)
 	cuts = dict((c.clip_name[:13], c) for c in cuts)
 
