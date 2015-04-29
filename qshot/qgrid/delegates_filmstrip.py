@@ -62,6 +62,7 @@ if 1:
 		if TIMING_PIXMAPS:
 			tm = time.time()
 		key = (path_template, thumbOrigWidth)
+		if self._guiType == 'QStyledItemDelegate':
 		if not QCONFIG.THUMBNAIL_THREAD:
 			if '%' in path_template:
 				img = imgClass(path_template % thumbOrigWidth)

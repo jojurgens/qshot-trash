@@ -688,6 +688,7 @@ class FilmStripDelegate(_FilmStripMixin):
 ##		super(FilmStripDelegate, self).__init__(parent, **kwargs)
 ##		BaseDelegate.__init__(self, parent, height=height, **kwargs)
 ##		_FilmStripMixin.__init__(self)
+	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]
@@ -749,6 +750,7 @@ thumbnail_sizes = [
 
 class HtmlBoxDelegate(_FilmStripMixin):
 	FISKEFEST = False
+	_guiType = 'QStyledItemDelegate'
 	pixmaps = {}
 	cellcolor = '3c3c3c'
 	boxColors = {

@@ -109,9 +109,7 @@ class FilmStrip(object):
 
 
 class FilmStripLabel(QtGui.QLabel, FilmStrip):
-##	def __init__(self, parent):
-##		FilmStrip.__init__(self, parent)
-##		QtGui.QLabel.__init__(self, parent)
+	_guiType = 'QLabel'
 
 	def __init__(self, parent):
 		self._option = _Option()
@@ -130,6 +128,8 @@ class FilmStripLabel(QtGui.QLabel, FilmStrip):
 
 
 class FilmStripButton(QtGui.QPushButton, FilmStrip):
+	_guiType = 'QPushButton'
+
 	def __init__(self, parent):
 		self._option = _Option()
 		self._thumbnail = None
