@@ -413,7 +413,7 @@ class Qread(object):
 
 def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
-	import wing;wing.Ensure()
+	#import wing;wing.Ensure()
 	warnings = warnings or []
 	errors = errors or []
 	nodes = {}

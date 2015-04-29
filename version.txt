@@ -2,11 +2,16 @@
 2.3.7
 api:23714
 doc:2.3.7
-hotfix 8
+hotfix 9
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+2.3.7 hotfix 9 - 2015-04-29
+* Qread: Load rainsplash etc - and custom,fix and fx layers
+* Some Spyder shell fixes
+* Fixed stupid bug when setting master version on q098
 
 2.3.7 hotfix 8 - 2015-04-21
 * Fixed import of qshot.apps.sm_schedule.schedule_weeks
