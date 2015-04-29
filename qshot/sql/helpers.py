@@ -67,6 +67,8 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 
 # Many to Many: Project/Tag
+from qshot.sql import TABLES_JOIN
+
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',
                        secondary_table_name='',
@@ -145,13 +147,14 @@ def setup_many_to_many(First, Second,
 		                 secondary = secondary_table_name,
 		                 lazy = lazy_second,
 	                     doc = doc))
-	if join_table:
-		return join_table
-	else:
-		return Table(secondary_table_name, DeclarativeBase.metadata,
-			         Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
-			         Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id"))
-			         )
+	if not join_table:
+		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
+		                   Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
+		                   Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id")))
+	
+	TABLES_JOIN[(first_name, second_name)] = join_table
+	TABLES_JOIN[(second_name, first_name)] = join_table
+	return join_table
 
 '''
 def setup_one_to_many(one, many):

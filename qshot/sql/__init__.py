@@ -1,4 +1,7 @@
 import os, sys
+TABLES_JOIN = {} # filled by qshot.sql.helpers.setup_many_to_many()
+TABLES = {} # filled by qshot.sql.model
+
 if 'Maya2014' in sys.executable:
 	# temp hack
 	if os.path.exists(r'C:\Users\joju\SkyDrive\python\site-packages-py27-64'):

@@ -1558,8 +1558,9 @@ del(Name, name, table)
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
+from qshot.sql import TABLES, TABLES_JOIN
 
-TABLES = {
+TABLES.update({
     'Config': Config,
     'Project': Project,
     'User': User,
@@ -1582,7 +1583,8 @@ TABLES = {
     'Movie': Movie,
     'Version': Version,
     'Take': Take
-}
+})
+
 ##TABLES = {}
 ##for k, v in globals().items():
 ##	if isinstance(v, _b.EntityBase):
