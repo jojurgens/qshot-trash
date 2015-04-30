@@ -571,7 +571,7 @@ class _TaskMixin(object):
 		if isinstance(self, Entity):
 			entities = [self]
 		tasks_by_shot =\
-		    read.__fetch_many_to_many_tasks(self.entity_type, entities, inject=False,
+		    read._fetch_linked_tasks(self.entity_type, entities, inject=False,
 		                             caller='_TaskMixin.fetch_tasks',
 		                             AND_THEN_SOME_MORE_COLUMNS=AND_THEN_SOME_MORE_COLUMNS)
 		TM = time.time()
@@ -588,7 +588,7 @@ class _TaskMixin(object):
 		# merge tasks and shots so that tasks have a shot entry and shots have a task list
 		enttype = self.entity_type.lower()
 		_base.merge_one_to_many(one_list=entities, one_key='tasks',
-		                        many_list=all_tasks, many_key=enttype, 
+		                        many_list=all_tasks, many_key=enttype,
 		                        match_on=enttype+'_id')
 		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
