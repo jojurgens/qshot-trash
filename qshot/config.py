@@ -41,6 +41,7 @@ class DatabaseError(BaseException):
 PRINT_SETTING_DATA = True
 
 # 2.3.7
+HIDE_OFFLINE = False
 VERSIONS_IN_SHOTLIST = 'qshot-dev' in __file__
 MENU_TOP_LEVEL_SELECTION_ACTIONS = True
 MENU_SHOW_RV_ACTIONS = True

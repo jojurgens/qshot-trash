@@ -1719,6 +1719,15 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\entities\\cut\\page\\cut_window.pyw',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-nFwbUNXBGgeZdcwM',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\test time time.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'excludes': [u'_dependencies'],
@@ -1866,7 +1875,7 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../programfiles/rv/plugins/Python/qvisten.py'),
                   loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): (''\
-        'project',
+proj.launch-config = {loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
+        'roject',
         (u'knutsen',
          ''))}
