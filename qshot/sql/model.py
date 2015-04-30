@@ -587,7 +587,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	shoot_started      = sq.Column(sq.DateTime)
 	xsheet_created     = sq.Column(sq.Date)
-	audio_created     = sq.Column(sq.Date)
+	xsheet_audio_offset= sq.Column(sq.Integer)
+	audio_created      = sq.Column(sq.Date)
 	#shoot_approved     = sq.Column(sq.String(256))
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.Integer)

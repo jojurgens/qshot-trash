@@ -108,7 +108,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			else:
 				return '666' # show last
 		else:
-			raise KeyError(what)
+			raise KeyError('%s #1983'%what)
 
 SHOW_ALL_TASKS = True
 SHOW_ASSIGNED_WAITING = False
