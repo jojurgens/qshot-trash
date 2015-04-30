@@ -66,9 +66,15 @@ def get_insert_shotnums(num_shots, insert_after, insert_before):
 
 
 import qshot
+import qconfig.naming as naming
 @qshot.catch_errors
 def expand_shotname(text):
-	return text
+	if naming.is_seqname(text):
+		return text
+	if naming.is_shotname(text):
+		return text
+	if naming.is_shot_shortname(text):
+		return text
 	if not text:
 		return text
 	sploink = text.split(' ')
@@ -160,6 +166,19 @@ def expand_shotname(text):
 if __name__=='__main__':
 	#for value in ('1 2','1_2','q1_s2','1.5 2','1.5 2.5','q1s1','q1 s1','q1s1'
 	#              'q1s1','q001.0_s001.0','q001-0_s001-0.dgn'):	print expand_shotname('1 2')
+	def check_shotname(text, expect):
+		result = expand_shotname(text)
+		if result == expect:
+			print text.rjust(16), result
+		else:
+			print "\nERROR: '%s' - expected '%s'; got '%s'\n" % (text, expect, result)
+
+	# uses naming.is_seqname(),is_shotname(),is_shot_shortname()
+	check_shotname('q001.0',        'q001.0')
+	check_shotname('q001.0_s001.0', 'q001.0_s001.0')
+	check_shotname('s001.0',        's001.0')
+
+	print
 	x = '1';      print x.rjust(16), expand_shotname(x)
 	x = '001';    print x.rjust(16), expand_shotname(x)
 	x = 'q1';     print x.rjust(16), expand_shotname(x)
