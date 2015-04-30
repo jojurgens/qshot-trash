@@ -129,6 +129,21 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
 
+		    ('xsheet_created',    '', 'datetime', True,    {'wordwrap': False,
+		                                                          #'cellClass':task_cell.TaskDateCell2,
+		                                                          'tooltip': ('Goddamn cocksucker'),
+		                                                          'hidden': True,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Editorial',
+		                                                          'width':80}),
+		    ('audio_created',    '', 'datetime', True,    {'wordwrap': False,
+		                                                          #'cellClass':task_cell.TaskDateCell2,
+		                                                          'tooltip': ('Goddamn cocksucker'),
+		                                                          'hidden': True,
+		                                                          'private': not SOLAN2,
+		                                                          'columnGroup': 'Editorial',
+		                                                          'width':80}),
+
 ##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
 ##		                                                         'private': 'solan2_animatic2' not in projectname,
 ##		                                                         'width':250,
@@ -267,16 +282,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                  'showTooltip': code.startswith('sm_'),
 			                                  'cellClass': cellClass,
 			                                  'width': 50}])
-		self._columns_config.extend([
-	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
-	                                                                     'private': not SOLAN2,
-	                                                                     'multiEdit': False,
-	                                                                     'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
-	                                                                     'columnGroup': 'Solan Breakdown'}),
-	        ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
-	                                                                     'private': not SOLAN2,
-	                                                                     'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
-	                                                                     'columnGroup': 'Solan Breakdown'})])
+##		self._columns_config.extend([
+##	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
+##	                                                                     'private': not SOLAN2,
+##	                                                                     'multiEdit': False,
+##	                                                                     'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
+##	                                                                     'columnGroup': 'Solan Breakdown'}),
+##	        ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
+##	                                                                     'private': not SOLAN2,
+##	                                                                     'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+##	                                                                     'columnGroup': 'Solan Breakdown'})])
 		SCHEDULE_COLS = [
 
 			('dialogue',       'Dialogue Norwegian',
