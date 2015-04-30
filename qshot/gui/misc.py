@@ -411,11 +411,15 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'DictEditor',
 	                   parent.show_dicteditor,
-	                   qshot.shitdir + '/external/spyderlib-dictedit.png')
+		               qshot.shitdir + '/external/spyderlib-dictedit.png')
 
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons2.icons.kukmerke)
+	
+		shitACtion = qth.makeAction(self, 'Shitbang',
+		                            lambda *x: self.showTimingInfo())
+		shitACtion.setShortcut('F2')
 
 
 		submenu.addSeparator()
@@ -423,21 +427,13 @@ class DebugMenu(QtGui.QMenu):
 ##		qth.makeAction(submenu, 'Show Database Queries',
 ##		               lambda x: parent.signal_show_database_queries.emit(),
 ##		               qicons.icons.database)
-		def create_database_error():
-			from qshot.sql.model import Shot
-			shot = Shot(code=[1,2,3])
-			shot.add_to_session()
-			shot.commit()
-
-		def raise_exception():
-			raise OverflowError('Oh my GODD!')
 
 		qth.makeAction(submenu, 'Create Database Error',
-		               lambda *x: create_database_error(),
+		               lambda *x: self.create_database_error(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Raise Exception',
-		               lambda *x: raise_exception(),
+		               lambda *x: self.raise_exception(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
@@ -445,13 +441,48 @@ class DebugMenu(QtGui.QMenu):
 	                qicons.icons.database)
 		submenu.addSeparator()
 
-
 		qth.makeAction(submenu, 'Resize 1280x1024',
 	                lambda x: parent.resize_window(1280,1024))
 		qth.makeAction(submenu, 'Resize 1366x768',
 	                lambda x: parent.resize_window(1366,768))
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: parent.resize_window(1680,1050))
+
+	def create_database_error(self):
+		from qshot.sql.model import Shot
+		shot = Shot(code=[1,2,3])
+		shot.add_to_session()
+		shot.commit()
+
+	def raise_exception(self):
+		raise OverflowError('Oh my GODD!')
+
+	def showTimingInfo(self):
+		import pprint
+		from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
+
+		text = [] 
+		for k in sorted(TIMING):
+			if k=='path':
+				continue
+			if isinstance(TIMING[k], float):
+				tm = str(round(TIMING[k], 4)).rjust(8)
+			else:
+				tm = str(TIMING[k]).rjust(8)				
+			text.append('%s - %s' % (tm, k))
+
+		text.append('\n')
+
+		for k in sorted(TIMING_PIXMAPS):
+			tm = str(round(TIMING_PIXMAPS[k], 4)).rjust(5)
+			text.append('%s - %s' % (tm, k))
+		text = '\n'.join(text)
+
+		dialog = Message(self, 'Environment', text)
+		dialog.resize(600, 646)
+		dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
+		dialog.show()
+		#self.gsggsgsgs = dialog
 
 
 def report_bug(self, window):
@@ -725,6 +756,7 @@ def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 	             message2 = message2,
 	             showDetails=True)
 	win.show()
+
 
 
 def show_about_qshot(parent):

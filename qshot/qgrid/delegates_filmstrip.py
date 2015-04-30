@@ -12,11 +12,12 @@ DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
 SOLAN = False
 TIMING = {
+    'calls_paintFilmStrip': 0,
     'total': 0,
     'get_thumbnail_size': 0,
     'init_pixmap': 0,
     'init_pixmap_count': 0,
-    'index>item>data': 0,
+    #'index>item>data': 0,
     'A': 0,
     'B': 0,
     'C': 0,
@@ -34,8 +35,14 @@ TIMING_PIXMAPS = {
     'scale_2': 0,
     'scale_count': 0
 }
-TIMING = None
-TIMING_PIXMAPS = None
+
+_TIMING2 = {
+    'index>item>data': [],
+    'index>item>data2': []
+}
+    
+##TIMING = None
+##TIMING_PIXMAPS = None
 
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
 imgClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
@@ -63,32 +70,38 @@ if 1:
 			tm = time.time()
 		key = (path_template, thumbOrigWidth)
 		if self._guiType == 'QStyledItemDelegate':
-		if not QCONFIG.THUMBNAIL_THREAD:
-			if '%' in path_template:
-				img = imgClass(path_template % thumbOrigWidth)
-			else:
-				img = imgClass(path_template)
-		else:
-			if key in self._loadedPixmaps:
-				if QIMAGE:
-					img = self._loadedPixmaps[key]
+			if not QCONFIG.THUMBNAIL_THREAD:
+				if '%' in path_template:
+					img = imgClass(path_template % thumbOrigWidth)
 				else:
-					img = imgClass(self._loadedPixmaps[key])
+					img = imgClass(path_template)
 			else:
-				self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
-				                                      index.row(), index.column()])
-				if path_template and QCONFIG.THUMBNAIL_PROXY:
-					if '%' in path_template:
-						img = imgClass(path_template % 64)
+				if key in self._loadedPixmaps:
+					if QIMAGE:
+						img = self._loadedPixmaps[key]
 					else:
-						img = imgClass(path_template)
+						img = imgClass(self._loadedPixmaps[key])
 				else:
-					img = imgClass(TRANSPARENT)
+					self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
+						                                  index.row(), index.column()])
+					if path_template and QCONFIG.THUMBNAIL_PROXY:
+						if '%' in path_template:
+							img = imgClass(path_template % 64)
+						else:
+							img = imgClass(path_template)
+					else:
+						img = imgClass(TRANSPARENT)
+		else:	
+			if path_template and QCONFIG.THUMBNAIL_PROXY:
+				if '%' in path_template:
+					img = imgClass(path_template % 64)
+				else:
+					img = imgClass(path_template)
+			else:
+				img = imgClass(TRANSPARENT)
+
 		if TIMING_PIXMAPS:
 			TIMING_PIXMAPS['init_pixmap'] += time.time()-tm
-			TIMING_PIXMAPS['init_pixmap_count'] += 1
-			if TIMING_PIXMAPS['init_pixmap_count'] % 10 == 0:
-				print TIMING_PIXMAPS['init_pixmap_count'], TIMING_PIXMAPS['init_pixmap']
 		#img = imgClass("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
 		return img
 
@@ -102,8 +115,8 @@ if 1:
 	                    showQuicktimeIcon=False):
 		if TIMING:
 			tm_total = time.time()
-			tmxi = time.time()
-			self.CALLS += 1
+			tm_ix_in_dt = time.time()
+			TIMING['calls_paintFilmStrip'] += 1
 
 		RECT = option.rect
 		if SOLAN:
@@ -115,8 +128,9 @@ if 1:
 			entity_type = rowSourceData.get('entity_type')
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 
-			if TIMING:
-				TIMING['index>item>data'] += time.time()-tmxi
+			if _TIMING2:
+				_TIMING2['index>item>data'].append(time.time()-tm_ix_in_dt)
+				del(tm_ix_in_dt)
 		else:
 			VIEW_TYPE = None
 			entity_type = None
@@ -294,14 +308,6 @@ if 1:
 		if TIMING:
 			TIMING['C'] += time.time() - tm_c
 			TIMING['total'] += time.time() - tm_total
-			if self.CALLS % 100 == 0:
-				print '-'*80
-				print '\n_paintFilmStrip', self.CALLS#, TIMING['path']
-				for k in sorted(TIMING):
-					if k=='path':
-						continue
-					print k.ljust(20), round(TIMING[k], 4)
-				print '-'*80
 
 
 	def _getData(index):
@@ -325,8 +331,8 @@ if 1:
 
 		#entity_type = cell._rowSourceData.get('entity_type')
 
-		if TIMING:
-			TIMING['index>item>data'] += time.time()-tm
+		if _TIMING2:
+			_TIMING2['index>item>data2'].append(time.time()-tm)
 		return item, cell, rowSourceData, filmstrip, thumbnail
 
 
@@ -373,11 +379,6 @@ if 1:
 					                   *SCALE['quality'])
 				if TIMING_PIXMAPS:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
-
-		if TIMING_PIXMAPS:
-			TIMING_PIXMAPS['scale_count'] += 1
-			if TIMING_PIXMAPS['scale_count'] % 10 == 0:
-				print 'scale:%s - 1/2: %s/%s' % (TIMING_PIXMAPS['scale_count'],TIMING_PIXMAPS['scale_1'],TIMING_PIXMAPS['scale_2'])
 		return pixmap
 
 
@@ -417,11 +418,6 @@ if 1:
 		                   .scaled(scaledImageWidth, scaledImageHeight,
 		                           *SCALE['quality'])
 			TIMING_PIXMAPS['scale_2'] += time.time()-tm
-
-
-		TIMING_PIXMAPS['scale_count'] += 1
-		if TIMING_PIXMAPS['scale_count'] % 10 == 0:
-			print 'scale:%s - 1/2: %s/%s' % (TIMING_PIXMAPS['scale_count'],TIMING_PIXMAPS['scale_1'],TIMING_PIXMAPS['scale_2'])
 		return pixmap
 
 
@@ -499,12 +495,12 @@ if 1:
 			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 
-		if TIMING:
-			TIMING['get_thumbnail_size'] += time.time() - tm
-			tm = time.time()
-
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
+
+			if TIMING:
+				TIMING['get_thumbnail_size'] += time.time() - tm
+				tm = time.time()
 
 			thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
 			if thumbnail['imageHeight']==0:
@@ -663,8 +659,6 @@ if 1:
 		fontColor = QtGui.QColor('yellow')
 		painter.setFont(font)
 		painter.setPen(fontColor.toRgb())
-		#if thumbOrigWidth:
-		calls = self.CALLS
 
 		def line(title, text):
 			return (title + ':').rjust(23) + ' ' + str(text)
