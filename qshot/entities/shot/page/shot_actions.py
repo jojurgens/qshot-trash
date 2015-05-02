@@ -57,6 +57,27 @@ def launch_dragonframe(menu):
 		import subprocess
 		subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
+def launch_dragonframe_xsheet(menu, kill=False, texteditor=False):
+	if kill:
+		kill_dragonframe(None)
+	def get_paths():
+		take = menu.first.sourcedata
+		import qshot.programs.dragon.paths as dragpaths
+		reload(dragpaths)
+		return dragpaths.get_paths(**menu.first.sourcedata)
+	path = get_paths()['xsheet'].replace('//','/')
+	if not path.exists():
+		QtGui.QMessageBox.warning(menu, 'Error',
+		                          'Cannot find %s'%path,
+		                          QtGui.QMessageBox.Ok)
+	else:
+		if texteditor:
+			import os
+			os.startfile(path)
+		else:
+			import subprocess
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
 def kill_dragonframe(widget):
 	import os
 	reply = QtGui.QMessageBox.question(widget,
@@ -65,7 +86,8 @@ def kill_dragonframe(widget):
 		                        QtGui.QMessageBox.No)
 	if reply==QtGui.QMessageBox.Yes:
 		os.system("taskkill /im dragonframe.exe /f")
-		launch_dragonframe(widget)
+		if widget:
+			launch_dragonframe(widget)
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
@@ -96,35 +118,50 @@ def _create_take_action(menu):
 	               lambda *x: launch_dragonframe(menu),
 	               qicons2.apps.dragon_head16)
 
-	qth.makeAction(menu, u'Force Open Shot in DragonFrame',
-	               lambda *x: kill_dragonframe(menu),
-	               qicons2.actions.kill)
+# FITTE
+##	def create_xsheet(*x):
+##		shot = menu.first.sourcedata
+### only show this if the sheet actually exists
+####		reply = QtGui.QMessageBox.question(menu,
+####		                        'Create Xsheet for %s' % shot['code'],
+####			                    "If the xsheet already exists, it will be saved to a subfolder named '_xsheet_backup'",
+####		                        QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+####		                        QtGui.QMessageBox.Ok)
+####		if reply==QtGui.QMessageBox.Cancel:
+####			return
+##		import qshot.programs.dragon.commands as dcmd
+##		paths = dcmd.create_xsheets(shot['projectname'],
+##		                            shot['seqname'],
+##		                            shotname = shot['code'],
+##		                            overwrite=True, # hmmm, isnt this redundant when backup is True
+##		                            backup=True,
+##		                            return_created_xsheets=True)
+##		QtGui.QMessageBox.information(menu, 'Created Xsheet',
+##		                              'Created %s' '\n'.join(paths),
+##		                              QtGui.QMessageBox.Ok)
+##
+##
+##	qth.makeAction(menu, u'Create Xsheet',
+##	               create_xsheet,
+##	               qicons2.qshot.xsheet)
 
-	def create_xsheet(*x):
-		shot = menu.first.sourcedata
-# only show this if the sheet actually exists
-##		reply = QtGui.QMessageBox.question(menu,
-##		                        'Create Xsheet for %s' % shot['code'],
-##			                    "If the xsheet already exists, it will be saved to a subfolder named '_xsheet_backup'",
-##		                        QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-##		                        QtGui.QMessageBox.Ok)
-##		if reply==QtGui.QMessageBox.Cancel:
-##			return
-		import qshot.programs.dragon.commands as dcmd
-		paths = dcmd.create_xsheets(shot['projectname'],
-		                            shot['seqname'],
-		                            shotname = shot['code'],
-		                            overwrite=True, # hmmm, isnt this redundant when backup is True
-		                            backup=True,
-		                            return_created_xsheets=True)
-		QtGui.QMessageBox.information(menu, 'Created Xsheet',
-		                              'Created %s' '\n'.join(paths),
-		                              QtGui.QMessageBox.Ok)
+	if 'qshot-dev' in __file__:
+		qth.makeAction(menu, u'Force Open Shot in DragonFrame',
+			           lambda *x: kill_dragonframe(menu),
+			           qicons2.actions.kill)
 
+		qth.makeAction(menu, 'Open Xsheet in DragonFrame',
+			           lambda *x: launch_dragonframe_xsheet(menu),
+			           qicons2.qshot.xsheet)
+	
+		qth.makeAction(menu, u'Force Open Xsheet in DragonFrame',
+			           lambda *x: launch_dragonframe_xsheet(menu, True),
+			           qicons2.qshot.xsheet)
+	
+		qth.makeAction(menu, u'Open Xsheet in Text Editor',
+			           lambda *x: launch_dragonframe_xsheet(menu, None, True),
+			           qicons2.qshot.xsheet)
 
-	qth.makeAction(menu, u'Create Xsheet',
-	               create_xsheet,
-	               qicons2.qshot.xsheet)
 	menu.addSeparator()
 
 	menu.makeAction("Rotate",
