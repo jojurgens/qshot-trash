@@ -317,16 +317,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Solan Schedule'}),
-		    ('sched_date',    'Shoot Date', 'datetime', True,    {'wordwrap': False,
-		                                                          'cellClass':task_cell.TaskDateCell2,
-		                                                          'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                      'This is set by Hugo in the TinyBoard Schedule editor. '
-		                                                                      "This may be differnt from the <i>Shoot Started</i>, "
-		                                                                      'which is set automatically when the first frame is taken'),
-		                                                          'hidden': not SOLAN2,
-		                                                          'private': not SOLAN2,
-		                                                          'columnGroup': 'Solan Schedule',
-		                                                          'width':80}),
+		    ('sched_date',    'Sceduled Start', 'datetime', True,    {'wordwrap': False,
+		                                                                    'cellClass':task_cell.TaskDateCell2,
+		                                                                    'tooltip': ('The date that the shot is supposed to start shooting. '
+		                                                                                'This is set by Hugo in the Schedule editor. '
+		                                                                                "This may be different from the <i>Shoot Started</i>, "
+		                                                                                'which is set automatically when the first frame is taken'),
+		                                                                    'hidden': not SOLAN2,
+		                                                                    'private': not SOLAN2,
+		                                                                    'columnGroup': 'Solan Schedule',
+		                                                                    'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
 		                                                             'private': not SOLAN2,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used by '
@@ -344,7 +344,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                             'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
-		                                                                        'automatically by Qshot, and should not be confused with <i>Shoot date</i>, '
+		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                        'which is set by Hugo'),
 		                                                            'cellClass':task_cell.TaskDateCell2,
 		                                                            'hidden': True, 'private': not SOLAN2,
