@@ -1,8 +1,15 @@
+import datetime as dt
 from qshot.qt import QtGui, Qt, QtCore
+q = QtGui
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 
-class Box(QtGui.QFrame):
+
+LABEL_WIDTH = 65
+COMBO_WIDTH = 1
+
+class Box(q.QFrame):
 ##	signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
 
@@ -21,7 +28,7 @@ class Box(QtGui.QFrame):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
-		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.mainLayout = q.QVBoxLayout(self)
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
 		self.setLayout(self.mainLayout)
 
@@ -34,8 +41,12 @@ class Box(QtGui.QFrame):
 		pass
 
 
-	def load(self, gui_values):
-		raise Exception('The load method must be implemented on the subclass')
+##	def load(self, gui_values):
+##		raise Exception('The load method must be implemented on the subclass')
+##	def getFilters(self, called_from='?'):
+##		raise Exception('The get_filters method must be implemented on the subclass')
+##	def has_filters(self):
+##		raise Exception('The has_filters method must be implemented on the subclass')
 
 
 	def onChanged(self, *x):
@@ -47,7 +58,7 @@ class Box(QtGui.QFrame):
 		for widget in self.widgets:
 			if isinstance(widget, qtline.ClearableLineEdit):
 				widget.clear(blockSignals=True)
-			elif isinstance(widget, QtGui.QComboBox):
+			elif isinstance(widget, q.QComboBox):
 				widget.blockSignals(True)
 				widget.setCurrentIndex(0)
 				widget.blockSignals(False)
@@ -60,44 +71,236 @@ class Box(QtGui.QFrame):
 			self.onChanged()
 
 
-	def get_filters(self, called_from='?'):
-		raise Exception('The get_filters method must be implemented on the subclass')
-
-	def has_filters(self):
-		raise Exception('The has_filters method must be implemented on the subclass')
-
-
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
-##		label = QtGui.QLabel(text+' ')
+##		label = q.QLabel(text+' ')
 ##		label.setMinimumWidth(66)
 ##		label.setMaximumWidth(66)
 ##		label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
 ##
-##		layout = QtGui.QHBoxLayout()
+##		layout = q.QHBoxLayout()
 ##		layout.addWidget(label)
 ##		layout.addWidget(widget)
 ##
 ##		if clearButton:
-##			butt = QtGui.QPushButton
+##			butt = q.QPushButton
 		row = WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
 		self.widgets.append(widget)
 		return row
 
 
+class Box_FilterRows(Box):
+	"""oogga boogaa"""
+	#__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 
-class WidgetRow(QtGui.QFrame):
+	def __init__(self, *args, **kwargs):
+		#self.__debug('')
+		super(Box_FilterRows, self).__init__(*args, **kwargs)
+		self.setContentsMargins(0,0,0,0) # l t r b
+		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
+
+
+	def build(self):
+		for entry in self.entries():
+			if isinstance(entry, dict):
+				if entry['guiType'] == 'date':
+					self._buildNewStyleWidget(entry)
+				else:
+					self._buildComboWidget(entry['code'], entry['label'],
+					                       entry['operator'], entry['values'])					
+			else:				
+				self._buildComboWidget(*entry)
+
+
+	def entries(self):
+		return []
+
+	def _makeEntry (self, code, label, values=None, operator=None, widgetType='combo', 
+	                any_none=None, **kwargs):
+		if not operator:
+			if widgetType == 'date':
+				operator = ['before', 'on', 'after']
+			else:
+				operator = ['is','is_not']
+
+		if widgetType == 'combo' and any_none is not False:
+			values = values or []
+			values = ['- None','- Any'] + values
+
+		kwargs.update({'code':  code,   
+	                   'label': label,  
+		               'values': values, 
+	                   'operator': operator, 
+	                   'guiType':  widgetType})
+		return kwargs
+
+
+	def getValues(self):
+		from qshot.qt.qthelpers import getValue
+
+		values = {}
+		for entry in self.entries():
+			if isinstance(entry, (list,tuple)):
+				k = entry[0]
+			else:
+				k = entry['code']
+
+			widget = getattr(self, 'f_'+k)
+
+			if hasattr(widget, 'getFiltersYeah'):
+				widgetValue = widget.getFiltersYeah()
+				if widgetValue:
+					k, operator, value = widgetValue
+				else:
+					k, operator, value = k, None, None					
+				values[k] = {'code': k,
+				             'enabled': True,
+				             'negate': False,
+				             'operator': operator, 
+				             'value': value}
+			else:
+				if hasattr(widget, 'operator'):
+					operator = widget.operator
+				else:
+					operator = 'is'
+				value = widget.getValue()
+				if value=='yes':
+					value = True
+				elif value == 'no':
+					value = False
+				values[k] = {'code': k,
+				             'enabled': True,
+				             'negate': False,
+				             'operator': operator, 
+				             'value': value}
+		return values
+
+
+	def getFilters(self, called_from='?'):
+		values = self.getValues()
+		entries = []
+		url = []
+		for k, entry in values.items():
+			if entry['value'] not in ('',None):
+				entries.append([k, entry['operator'], entry['value']])
+
+		if entries:
+			filters = {
+			    'operator': 'all',
+			    'hello': 'shot_solan_filters',
+			    'conditions': entries
+			}
+		else:
+			filters = {}
+		#import 	pprint
+		#print 'Box_FilterRows.get_filters():'
+		#pprint.pprint(filters)
+		return filters
+
+
+	def has_filters(self):
+		#self.__debug('')
+		filters = self.getFilters('has_filters')
+		if not filters:
+			return False
+		return True
+
+	def _build_comboBox(self, values):
+		# only used by tagstr combo
+		combo = q.QComboBox(self)
+		combo.setFocusPolicy(Qt.NoFocus)
+		combo.addItem('')
+		for v in values:
+			combo.addItem(v)
+		combo.sizePolicy().setHorizontalPolicy(q.QSizePolicy.Expanding)
+		height = len(values)*14
+		if height > 666:
+			height = 666
+		combo.view().setMinimumHeight(height)
+		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
+		return combo
+
+	def _buildNewStyleWidget(self, config):
+		dateFilter = DateFilter(self, config)
+		self.mainLayout.addWidget(dateFilter)
+		dateFilter.signal_changed.connect(
+		    lambda *x: self.onChanged())
+		setattr(self, 'f_'+config['code'], dateFilter)
+		return dateFilter
+
+
+	def _buildComboWidget(self, code, label, operator, data):		
+		from qshot.gui.taskfilters import ClearableComboWidget
+		comboWidget = ClearableComboWidget(
+		    self, label, data, comboWidth=135, operator=operator)
+		comboWidget.currentIndexChanged.connect(
+		    lambda *x: self.onChanged())
+		self.mainLayout.addWidget(comboWidget)
+		self.widgets.append(comboWidget)
+		setattr(self, 'f_'+code, comboWidget)
+
+	def _add_any_none_to_entries(self, entries):
+		"""Adds 'none 'and 'all' to combos. entries - if the combo values are given
+		as a old style list)"""
+		# MOVE THIS TO COMBO OR SOMETHING
+		for i, x in enumerate(entries):
+			if not isinstance(x, dict):
+				entries[i][3] = ['- None','- Any'] + entries[i][3]
+		return entries
+
+
+	#@qshot.catch_errors
+	def save_settings(self):
+		data = {}
+		for entry in self.entries():
+			widget = getattr(self, 'f_'+entry['code'])
+			value = widget.getValue()
+			data[entry['code']] = [value, widget.operatorButton.isChecked()]
+
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._settings_name, data)
+
+		import pprint
+		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
+		                                         pprint.pformat(data)))
+		return qsettings, data
+
+
+	#@qshot.catch_errors
+	def apply_settings(self):
+		settings = QtCore.QSettings(*qshot.__id__)\
+		    .value('widgets///'+self._settings_name, {})
+		for key, (value, operatorButtonChecked) in settings.items():
+			#settings.pop(key)
+			widget = getattr(self, 'f_'+key, None)
+			if not widget:
+				widget = getattr(self, key, None)
+			if not widget:
+				continue
+			if hasattr(widget, 'setValue'):
+				widget.setValue(value, True)
+			else:
+				qth.setValue(widget, value, True)
+			if operatorButtonChecked:
+				widget.setOperator(operatorButtonChecked,
+				                   blockSignals=True, setChecked=True)
+		return settings
+
+
+
+
+class WidgetRow(q.QFrame):
 	def __init__(self, parent, text, widget, clearButton=False):
 		super(WidgetRow, self).__init__(parent)
 		self._initialWidgetWidth = 0
 		self.widget = widget
-		layout = QtGui.QHBoxLayout(self)
+		layout = q.QHBoxLayout(self)
 		self.setLayout(layout)
 		self.setContentsMargins(0,0,0,0)
 		layout.setContentsMargins(0,0,0,0)
 		layout.setSpacing(0)
 
-		label = QtGui.QLabel(text+'  ')
+		label = q.QLabel(text+'  ')
 		label.setMinimumWidth(66)
 		label.setMaximumWidth(66)
 		label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
@@ -106,7 +309,7 @@ class WidgetRow(QtGui.QFrame):
 		layout.addWidget(widget)
 		self.label = label
 ##		if clearButton:
-##			self.clearButton = QtGui.QPushButton('')
+##			self.clearButton = q.QPushButton('')
 ##			#self.clearButton.setMi
 ##			self.clearButton.setFlat(True)
 ##			self.clearButton.setFixedSize(20,20)
@@ -130,5 +333,80 @@ class WidgetRow(QtGui.QFrame):
 ##		self.clearButton.setText('')
 ##		self.widget.setCurrentIndex(0)
 
+class MenuButton(q.QMenu):
+	signal_changed = QtCore.Signal()
+
+	def __init__(self, parent, defaultValue='is'):
+		super(MenuButton, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.value = defaultValue
+		if defaultValue:
+			self.on_changed(defaultValue)			
+
+		qth.makeAction(self, 'Before', lambda *x: self.on_changed('before'), 
+		               icon=qicons2.arrow.thin_left_8)
+		qth.makeAction(self, 'On', lambda *x: self.on_changed('is'), 
+		               icon=qicons2.view.equal)
+		qth.makeAction(self, 'After', lambda *x: self.on_changed('after'), 
+		               icon=qicons2.arrow.thin_right_8)
+
+	def on_changed(self, when):
+		if when == 'before':
+			self.parent().setIcon(qicons2.arrow.thin_left_8.QIcon)
+		if when == 'is':
+			self.parent().setIcon(qicons2.view.equal.QIcon)
+		if when == 'after':
+			self.parent().setIcon(qicons2.arrow.thin_right_8.QIcon)
+
+		if when != self.value:
+			self.value = when
+			self.signal_changed.emit()
 
 
+class DateFilter(q.QWidget):
+	signal_changed = QtCore.Signal()	
+	def __init__(self, parent, config):
+		super(DateFilter, self).__init__(parent)
+		self._config = config
+		#widget.setStyleSheet('background-color:orange')
+		layout = q.QHBoxLayout(self)
+
+		from qshot.gui.widgets import FlatHoverButt
+		from qshot.qt.qtwidgets import DateEdit
+		butt = FlatHoverButt(self)
+		butt.setMaximumWidth(20)
+		self.menu = MenuButton(butt)
+		butt.setMenu(self.menu)
+		butt.setIcon(qicons2.arrow.thin_right_8.QIcon)
+		butt.setStyleSheet("""QPushButton::menu-indicator {
+	                image: url(iconarchive-Aqua-Ball-Green-icon.png);
+	                subcontrol-origin: padding;
+	                subcontrol-position: bottom right;
+	            }""")
+		self.setLayout(layout)
+		self.setFixedWidth(201)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+		layout.setSpacing(4)
+
+		LABEL = q.QLabel(config['label'])	
+		#LABEL.setStyleSheet('background-color:orange')
+		LABEL.setFixedSize(LABEL_WIDTH, 15)
+		LABEL.setAlignment(Qt.AlignRight|Qt.AlignBottom)
+
+		self.dateEdit = DateEdit(calendarPopup=True, clearable=True)
+		self.dateEdit.setValue(dt.date(2015,03,01), True)
+
+		self.dateEdit.dateChanged.connect(lambda x: self.signal_changed.emit())
+		self.menu.signal_changed.connect(lambda: self.signal_changed.emit())
+
+		layout.addWidget(LABEL)
+		layout.addWidget(butt)
+		layout.addWidget(self.dateEdit)
+
+	def getFiltersYeah(self):
+		if self.dateEdit.active:
+			key = self._config['code']
+			return [key, self.menu.value, self.dateEdit.date().toPyDate()]
+		else:
+			return []
