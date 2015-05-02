@@ -41,6 +41,7 @@ def open_takefolder(menu):
 	else:
 		path.startfile()
 
+
 def launch_dragonframe(menu):
 	# equivalent action in take_menu
 	def get_paths():
@@ -57,7 +58,8 @@ def launch_dragonframe(menu):
 		import subprocess
 		subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
-def launch_dragonframe_xsheet(menu, kill=False, texteditor=False):
+
+def launch_xsheet(menu, kill=False, texteditor=False):
 	if kill:
 		kill_dragonframe(None)
 	def get_paths():
@@ -151,15 +153,15 @@ def _create_take_action(menu):
 			           qicons2.actions.kill)
 
 		qth.makeAction(menu, 'Open Xsheet in DragonFrame',
-			           lambda *x: launch_dragonframe_xsheet(menu),
+			           lambda *x: launch_xsheet(menu),
 			           qicons2.qshot.xsheet)
 	
 		qth.makeAction(menu, u'Force Open Xsheet in DragonFrame',
-			           lambda *x: launch_dragonframe_xsheet(menu, True),
+			           lambda *x: launch_xsheet(menu, True),
 			           qicons2.qshot.xsheet)
 	
 		qth.makeAction(menu, u'Open Xsheet in Text Editor',
-			           lambda *x: launch_dragonframe_xsheet(menu, None, True),
+			           lambda *x: launch_xsheet(menu, None, True),
 			           qicons2.qshot.xsheet)
 
 	menu.addSeparator()
