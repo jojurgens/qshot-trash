@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -67,18 +68,19 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 		import qshot.programs.dragon.paths as dragpaths
 		reload(dragpaths)
 		return dragpaths.get_paths(**menu.first.sourcedata)
-	path = get_paths()['xsheet'].replace('//','/')
-	if not path.exists():
+	paths = get_paths()
+	if not paths['xsheet'].exists():
 		QtGui.QMessageBox.warning(menu, 'Error',
 		                          'Cannot find %s'%path,
 		                          QtGui.QMessageBox.Ok)
 	else:
 		if texteditor:
 			import os
-			os.startfile(path)
+			os.startfile(paths['xsheet'])
 		else:
 			import subprocess
-			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
+			                 % paths['xsheet_dir'].replace('//','/'))
 
 def kill_dragonframe(widget):
 	import os
@@ -91,34 +93,6 @@ def kill_dragonframe(widget):
 		if widget:
 			launch_dragonframe(widget)
 
-def _create_take_action(menu):
-	"""Called from ShotMenu"""
-	def open_qtake(*x):
-		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
-
-	def emit_command(what):
-		menu.signal_command.emit(what, {})
-
-
-	qth.makeAction(menu, 'QTake', open_qtake, qicons2.film.camera_negative)
-	menu.addSeparator()
-
-	qth.makeAction(menu, 'Open Shot Folder',
-	               lambda *x: emit_command('open_dir'),
-                   qicons2.actions.nounproject_folder_open.getQIcon())
-
-	qth.makeAction(menu, 'Open Dragon Project Folder',
-	                lambda *x: open_takefolder(menu),
-	                qicons2.apps.dragon_framefolder_16)
-
-##	qth.makeAction(menu, 'Search for Takes on Disk',
-##	                menu.search_for_takes_hacky,
-##	                qicons2.actions.search)
-	menu.addSeparator()
-
-	qth.makeAction(menu, 'Open Shot in DragonFrame',
-	               lambda *x: launch_dragonframe(menu),
-	               qicons2.apps.dragon_head16)
 
 # FITTE
 ##	def create_xsheet(*x):
@@ -145,39 +119,99 @@ def _create_take_action(menu):
 ##
 ##	qth.makeAction(menu, u'Create Xsheet',
 ##	               create_xsheet,
-##	               qicons2.qshot.xsheet)
+##	               qicons.qshot.xsheet)
 
-	if 'qshot-dev' in __file__:
-		qth.makeAction(menu, u'Force Open Shot in DragonFrame',
-			           lambda *x: kill_dragonframe(menu),
-			           qicons2.actions.kill)
 
-		qth.makeAction(menu, 'Open Xsheet in DragonFrame',
-			           lambda *x: launch_xsheet(menu),
-			           qicons2.qshot.xsheet)
-	
-		qth.makeAction(menu, u'Force Open Xsheet in DragonFrame',
-			           lambda *x: launch_xsheet(menu, True),
-			           qicons2.qshot.xsheet)
-	
-		qth.makeAction(menu, u'Open Xsheet in Text Editor',
-			           lambda *x: launch_xsheet(menu, None, True),
-			           qicons2.qshot.xsheet)
+def submit_pushcrop(menu): # 2.37 pushCrop
+	import qshot.apps.sm_nuke.submit_qube as submit_qube
+	reload(submit_qube)
+	reply = QtGui.QMessageBox.question(menu,
+	                                   'Are you sure you want to_',
+	                                   'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
+	                                   QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+	                                   QtGui.QMessageBox.Yes)
+	if reply==QtGui.QMessageBox.No:
+		return
+	shots = [x.sourcedata for x in menu.selected]
+	[s['status'] for s in shots]
+	#def callback(level, title, message):
+	#	menu.signal_show_message.emit(level, title, message)
+	messages, jobs = submit_qube.submit(shots)
+	messages, jobs
+	text = ''
+	if jobs:
+		text += 'Submitted %i jobs\n'
+	else:
+		text += 'No jobs submitted\n'
+	if messages:
+		text += '\n'.join(messages)
+	QtGui.QMessageBox.information(menu, 'Submited Crop Jobs', text,
+	                              QtGui.QMessageBox.Ok)
 
+
+def _create_take_action(menu):
+	"""Called from ShotMenu"""
+	def open_qtake(*x):
+		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
+
+	def emit_command(what):
+		menu.signal_command.emit(what, {})
+
+
+	qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
 	menu.addSeparator()
+
+	qth.makeAction(menu, 'Open Shot Folder',
+	               lambda *x: emit_command('open_dir'),
+                   qicons.actions.nounproject_folder_open.getQIcon())
+
+	qth.makeAction(menu, 'Open Dragon Project Folder',
+	                lambda *x: open_takefolder(menu),
+	                qicons.apps.dragon_framefolder_16)
+
+##	qth.makeAction(menu, 'Search for Takes on Disk',
+##	                menu.search_for_takes_hacky,
+##	                qicons.actions.search)
+	menu.addSeparator()
+
+
+	dragonMenu = QtGui.QMenu(menu)
+	if dragonMenu:	
+		dragonMenu.setTitle("Dragonframe")
+		dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
+		qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
+			           lambda *x: launch_dragonframe(menu),
+			           qicons.apps.dragon_head16)
+		qth.makeAction(dragonMenu, u'Force Open Shot in DragonFrame',
+			           lambda *x: kill_dragonframe(menu),
+			           qicons.actions.kill)
+
+		qth.makeAction(dragonMenu, 'Open Xsheet in DragonFrame',
+			           lambda *x: launch_xsheet(menu),
+			           qicons.qshot.xsheet)
+	
+		qth.makeAction(dragonMenu, u'Force Open Xsheet in DragonFrame',
+			           lambda *x: launch_xsheet(menu, True),
+			           qicons.actions.kill)
+	
+		qth.makeAction(dragonMenu, u'Open Xsheet in Text Editor',
+			           lambda *x: launch_xsheet(menu, None, True),
+			           qicons.qshot.xsheet)
+		menu.addMenu(dragonMenu)
+	#menu.addSeparator()
 
 	menu.makeAction("Rotate",
                 lambda *x: menu.signal_command.emit('ROTATE:180', {}),
-                icon = qicons2.actions.undo_grey_16)
+                icon = qicons.actions.undo_grey_16)
 	menu.addSeparator()
 
 	qth.makeAction(menu, 'Approve Shoot',
 	               lambda *x: emit_command('approve_shoot_command'),
-	               qicons2.shotgun.apr)
+	               qicons.shotgun.apr)
 
 	qth.makeAction(menu, 'Finish Shoot',
 	               lambda *x: emit_command('finish_shoot_command'),
-	               qicons2.qshot.sg_task)
+	               qicons.qshot.sg_task)
 	menu.addSeparator()
 
 	solan_search_for_comp_versions(menu)
@@ -191,41 +225,23 @@ def solan_search_for_comp_versions(menu):
 	                    ('Searching for renders. \n'
 	                     'Refresh the shotlist when the command window closes'))
 
-	def submit_pushcrop(menu): # 2.37 pushCrop
-		import qshot.apps.sm_nuke.submit_qube as submit_qube
-		reload(submit_qube)
-		reply = QtGui.QMessageBox.question(menu,
-                        'Are you sure you want to_',
-		                'Are you sure you want to submit a crop/pushin job?\nThis is NOT the same as a denoise job!',
-	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-                        QtGui.QMessageBox.Yes)
-		if reply==QtGui.QMessageBox.No:
-			return
-		shots = [x.sourcedata for x in menu.selected]
-		[s['status'] for s in shots]
-		#def callback(level, title, message):
-		#	menu.signal_show_message.emit(level, title, message)
-		messages, jobs = submit_qube.submit(shots)
-		messages, jobs
-		text = ''
-		if jobs:
-			text += 'Submitted %i jobs\n'
-		else:
-			text += 'No jobs submitted\n'
-		if messages:
-			text += '\n'.join(messages)
-		QtGui.QMessageBox.information(menu, 'Submited Crop Jobs', text,
-		                              QtGui.QMessageBox.Ok)
-
 	import qshot.entities.task.page.task_menu as task_menu
 	task_menu.sm_comp_actions('Shot', menu, menu.first.sourcedata)
 	qth.makeAction(menu, 'Search for Comp Versions',
 	                lambda *x: scan_versions(menu),
-	                qicons2.actions.search)
+	                qicons.actions.search)
 	qth.makeAction(menu, 'Submit Pushin/Crop Jobs',
 	                lambda *x: submit_pushcrop(menu),
-	                qicons2.actions.crop_darkbg)# 2.37 pushCrop
+	                qicons.actions.crop_darkbg)# 2.37 pushCrop
 
+	qth.makeAction(menu, 'Copy Shit',
+	               lambda *x: copy_shit(menu),
+	               qicons.actions.move_files)# 2.37 pushCrop
+
+def copy_shit(menu):
+	import qshot.scratch
+	reload(qshot.scratch)
+	qshot.scratch.copy_shit(menu)
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
@@ -302,7 +318,7 @@ def open_version_folders(parent, versions):
 def _action_open_version_folders(parent, versions):
 	self.makeAction('Open Version Folder',
 	                lambda: open_version_folders(versions),
-	                qicons2.filetype_folder_open,
+	                qicons.filetype_folder_open,
 	                enabled=len(versions))
 
 def scan_versions(parent):
