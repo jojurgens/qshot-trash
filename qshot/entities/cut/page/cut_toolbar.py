@@ -84,7 +84,7 @@ class ReelCombo(QtGui.QComboBox):
 	def currentEdl(self):
 		index = self.currentIndex()
 		if index == 0:
-			return ''
+			return '',''
 		else:
 			return [cut_page.EDLS[index-1][0], cut_page.EDLS[index-1][2]]
 
