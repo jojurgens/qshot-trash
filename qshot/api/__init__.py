@@ -1,5 +1,22 @@
 RETURN_TYPE = 1
 
+class Keywords:
+    is_ = 'is'
+    isnot = 'is_not'
+    is_not = isnot
+    contains = 'contains'
+    not_contains = 'not_contains'
+    
+    all_ = 'all'
+    any_ = 'any'
+    
+    conditions = 'conditions'
+    operator = 'operator'
+    
+    no_value = '$NULL'
+    any_value = '$ANY'
+
+
 """
 	A ``condition`` is a ``condition_group`` dict, containing
 	an ``operator`` and a ``condition_list``: ::

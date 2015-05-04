@@ -4,6 +4,7 @@ from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
 from qshot.sql.model import _not, _or, _and
+from qshot.api import Keywords as kw
 
 """
 api suggestions
@@ -28,24 +29,79 @@ predicate:
 clause_operator
 predicate_operator
 
+CLAUSE 
+    SELECT UPDATE INSERT
+
+
+PREDICATES: (binary expressions)
+    https://mariadb.com/kb/en/sql-99/predicates/
+	= > >= < <= <>
+	BETWEEN IN LIKE, IS NULL etc
+
+	{
+	'operator':'all',
+	   'conditions': [{
+			'operator': 'and',
+			'conditions': [
+				['status', 'is', 'ip'],
+				['step', 'is', 'shoot'],
+				['projectname', 'is', u'solan2'],
+				['link_type', 'is', 'Shot']]}]}}
+
+	{'all': [
+	   ['status', 'is', 'ip'],
+	   ['step', 'is', 'shoot'],
+	   ['projectname', 'is', u'solan2'],
+	   ['link_type', 'is', 'Shot']]}]}}
+	{'all': [
+	   'status=ip',
+	   'step!=shoot,
+	   'frame==2',
+	   'length>1']
+	# oh you shit, just accept list of list
+
+	# grouped into one AND condition
+	[['status', 'is', 'ip'],
+	 ['step', 'is', 'shoot'],
+	 ['projectname', 'is', u'solan2'],
+	 ['link_type', 'is', 'Shot']]
+
 """
+
+def _get_and_or(condition):
+	# More than one, combine into one expression with and/or
+	# hmm... maybe all/any is more Pythonic; and/or is Sql'ic
+	# Haven't decided yet, so allow both
+	if 'operator' not in condition:
+		condition['operator'] = kw.all_
+	elif condition['operator'] in ('all','and'):
+		condition['operator'] = kw.all_
+	elif condition['operator'] in ('any','or'):
+		condition['operator'] = kw.any_
+	elif condition['operator'] not in (kw.all_,kw.any_):
+		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
+	and_or = (_or, _and)[condition['operator'] == kw.all_]
+	return and_or
+
+def _get_comparision(predicate )
+
 def do_condition(E, condition):
 	"""
-	``condition`` can either be a complete ENTRY: ::
+	``condition`` can either be a complete CONDITION group: ::
 
 	    {'operator': 'and',
 		'conditions': [['status', 'is', ['rdy']],
 	                   ['usernames', 'is', [u'Jo']]]}
 
-	Or just a single condition EXPRESSION: ::
+	Or just a single condition PREDICATE: ::
 
 	   ['usernames', 'is', [u'Jo']
 
 	The latter only occurs when this function is called recursively by itself.
-
 	"""
 	if isinstance(condition, dict):
-		"""If dict, a complete ENTRY"""
+		"""If dict, this is a complete ENTRY - 
+		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
 		more_conditions = []
 		for cond in condition['conditions']:
 			# recurse each entry
@@ -57,18 +113,13 @@ def do_condition(E, condition):
 			# it was only a single condition
 			thing = more_conditions[0]
 		else:
-			# More than one, combine into one expression with and/or
-			if condition['operator'] == 'all':
-				condition['operator'] = 'and' # fuck it for now
-			if condition['operator'] == 'any':
-				condition['operator'] = 'or' # fuck it for now
-			if condition['operator'] not in ('and','or'):
-				print ValueError("Operator must be 'and' or 'or'")
-			and_or = (_or, _and)[condition['operator'] in ('and','all')]
+			# match all expressions, or any
+			and_or = _get_and_or(condition)
 			thing  = and_or(*more_conditions)
 		return thing
 	else:
-		"""Single condition EXPRESSION - for example ['usernames', 'is', [u'Jo']"""
+		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
+		eturned as a BinaryExpression"""
 		clause = None
 
 		# eg field='usernames', comparison='is', value=['Jo']
@@ -104,6 +155,7 @@ def do_condition(E, condition):
 ##				raise NotImplementedError('fancy date find')
 
 		if isinstance(value, (list,tuple)):
+			# TODO 2015-05-04: Merge this with the things in else clause
 			if any([isinstance(v, (list, tuple)) for v in value]):
 				raise FilterError('filters contain list inside a list')
 			values = []
@@ -149,7 +201,7 @@ def do_condition(E, condition):
 			if comparison=='like':
 				print "WARNING: Search operator is 'contains', not 'like'"
 				comparison = 'contains'
-
+			
 			if comparison == 'is not':
 				print "WARNING: Search operator is 'is_not', not 'is not'"
 				comparison = 'is_not'
@@ -157,7 +209,7 @@ def do_condition(E, condition):
 			if comparison=='is':
 				clause = field==value
 
-			elif comparison=='is_null':
+			elif comparison=='is_null':				
 				clause = _or(field=='', field==None)
 
 			elif comparison == 'is_not':
