@@ -195,12 +195,16 @@ def do_condition(E, condition):
 
 def any_or_none(field, comparison, value):
 	if value in (None,''):
+		print "WARNING: Use '$NULL'"
+
+	if value in (None,'','$NULL'):
 		if comparison=='is':
 			return _or(field==None, field=='')
 		elif comparison=='is_not':
 			return _and(field==None, field=='')
 		else:
 			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
+
 	if value in ('- Any', ['- Any']):
 		if comparison in ('is','contains'):
 			return _and(field != '',  field != None) #1

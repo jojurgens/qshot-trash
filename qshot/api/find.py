@@ -168,8 +168,8 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 					# this part can be nicely extracted
 					instrumented_attribute = getattr(TABLE, k)
 					value = ARGS.pop(k)
-					if value is None:
-						# todo: check properly this is a string/varchar column
+					if value in (None,'$NULL'):
+						# todo: check properly this is a text column
 						"""
 						>>> TABLE.dialogue.property.columns[0].type
 						Unicode(length=512)
@@ -180,6 +180,8 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						>>> str(TABLE.sched_anim.property.columns[0].type)
 						'VARCHAR(32)'
 						"""
+						if value is None:
+							print ValueError("None value; should use '$NULL'")
 						QUERY_ARGS['expressions'].append(
 					        m.or_(instrumented_attribute==None,
 					              instrumented_attribute==''))
