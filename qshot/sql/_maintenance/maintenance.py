@@ -836,6 +836,59 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	print 'SHOTS:'+pprint.pformat(result_shots)
 	print 'TASKS:'+pprint.pformat(result_tasks)
 
+
+def set_solan_shoot_week(print_=False): # test/refactor api on this!
+	import qshot.api
+	import qshot.api.db as api_db
+	qshot.api.RETURN_TYPE = 2
+	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
+
+	import qshot.api.find as api_find
+	LINKED = {'Task': {
+	                'operator':'all',
+	                   'conditions': [{
+	                        'operator': 'and',
+	                        'conditions': [
+	                            ['status', 'is', 'ip'],
+	                            ['step', 'is', 'shoot'],
+	                            ['projectname', 'is', u'solan2'],
+	                            ['link_type', 'is', 'Shot']]}]}}
+
+	['>>tasks', 'is', [['status', 'is', ['ip']],
+	                   ['step', 'is', 'shoot'],
+	                   ['projectname', 'is', u'solan2'],
+	                   ['link_type', 'is', 'Shot']]]
+
+	# ff: [[tasks.status, is, ['apr', 'fin']],
+	#      [tasks.step, is, 'shoot'],
+	shots = api_find.fancyfind('Shot',code='sdkjksjdksjkdjsd')
+	tm = time.time()
+	shots = api_find.fancyfind('Shot',
+	                           [['shoot_week','is','$NULL'],
+	                            ['seqname','is_not','q200.0']],
+	                           linked=LINKED,
+	                           goddamn_linked_task_cocksucker=True)
+	print 'BUILD QUERY',round(time.time()-tm, 3)
+	if shots._raw is not None:
+		raise Exception('Already executed')
+	tm = time.time()
+	shots.execute()
+	shots.print_query()
+	print '\nSHOT EXECUTE', round(time.time()-tm, 3)
+
+	import qshot.apps.sm_schedule.schedule_weeks as weeks
+	UPDATES = []
+	for s in shots:
+		if s.shoot_week in (None, -99, 0, 666):
+			UPDATES.append({'entity_type': 'Shot',
+				            '__code': s.code,
+				            'id': s.id,
+				            'shoot_week': weeks.CURRENT_WEEK})
+	activity = 'Set shoot week on {len_records} shots'
+
+	if UPDATES:
+		result = api_db.batch_update('Shot', UPDATES)
+
 # q019.0_s003.0
 # q2 s16 TAKES NOT SHOWING
 # q010.0_s001.6 gonna have newer denoise, wriong payback
@@ -989,7 +1042,10 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	set_solan_animator_dop()
+	while 1:
+		set_solan_shoot_week()
+		time.sleep(300)
+	#set_solan_animator_dop()
 	#note_set_thumbnail(projectname='solan2')
 	#note_set_thumbnail(projectname='knutsen')
 	#note_set_thumbnail(skip_projects=['knutsen','solan2'])
