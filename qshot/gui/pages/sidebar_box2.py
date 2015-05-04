@@ -5,6 +5,8 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as qtline
 
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 LABEL_WIDTH = 65
 COMBO_WIDTH = 1
@@ -230,7 +232,6 @@ class Box_FilterRows(Box):
 
 
 	def _buildComboWidget(self, code, label, operator, data):		
-		from qshot.gui.taskfilters import ClearableComboWidget
 		comboWidget = ClearableComboWidget(
 		    self, label, data, comboWidth=135, operator=operator)
 		comboWidget.currentIndexChanged.connect(
@@ -333,22 +334,203 @@ class WidgetRow(q.QFrame):
 ##		self.clearButton.setText('')
 ##		self.widget.setCurrentIndex(0)
 
-class MenuButton(q.QMenu):
+
+class OperatorButton(QtGui.QPushButton):
+	__debug = loggers.register_logger(_LOGNAME+'.OperatorButton').debug
+	def mouseReleaseEvent(self, event):
+		super(OperatorButton, self).mouseReleaseEvent(event)
+		self.setShit()
+
+	def setShit(self, force=False):
+		self.__debug('')
+		if self.isChecked():
+			self.setIcon(qicons2.view.equal_not.QIcon)
+		elif force:
+			self.setIcon(qicons2.view.equal.QIcon)
+		else:
+			self.setIcon(qicons2.gui.transparent.QIcon)
+
+
+class _SecretClickLabel(QtGui.QLabel):
+	"""Label with mouseover. Not in use"""
+	pass
+##	checkStateChanged = QtCore.pyqtSignal(bool)
+##	def __init__(self, parent):
+##		super(_SecretClickLabel, self).__init__(parent)
+##		self.setMouseTracking(True)
+##		self.checkState = False
+##
+##	def mouseReleaseEvent(self, event):
+##		super(_SecretClickLabel, self).mouseReleaseEvent(event)
+##		if self.checkState:
+##			self.setStyleSheet('color:orange')
+##		else:
+##			self.setStyleSheet('color:yellow')
+##		self.checkState = not self.checkState
+##		self.checkStateChanged.emit(self.checkState)
+##
+##	def mousePressEvent(self, event):
+##		super(_SecretClickLabel, self).mousePressEvent(event)
+##		self.setStyleSheet('color:%s' % ['yellow','orange'][self.checkState])
+##
+##	def enterEvent(self, event):
+##		if not self.checkState:
+##			self.setStyleSheet('color:orange')
+##
+##	def leaveEvent(self, event):
+##		if not self.checkState:
+##			self.setStyleSheet('')
+
+
+class ClearableComboWidget(QtGui.QWidget):
+	currentIndexChanged = QtCore.Signal(int)
+
+	def __init__(self, parent,
+	             labelText = '',
+	             comboValues=None,
+	             labelWidth = LABEL_WIDTH,
+	             comboWidth = None,
+	             showClearButton=True,
+	             showOperatorButton=True,
+	             firstEmpty = True,
+	             operator = None):
+		super(ClearableComboWidget, self).__init__(parent)
+		self.is_not = False
+		self._operators = operator or ['is','is_not']
+		self.operator = self._operators[0]
+
+		layout = QtGui.QHBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		layout.setMargin(0)
+		layout.setSpacing(0)
+		self.setLayout(layout)
+
+		self.label = _SecretClickLabel(self)
+		self.label.setText(labelText+'  ')
+
+		self.label.setFixedSize(labelWidth, 15)
+		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
+		layout.addWidget(self.label)
+
+		# task assignee combo
+		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
+		self.combo.WIDTH = comboWidth
+		layout.addWidget(self.combo)
+
+		self.clearButton = QtGui.QPushButton(self)
+		self.clearButton_ID = id(self.clearButton)
+		self.clearButton.setText('x')
+		#self.clearButton.hide()
+		self.clearButton.clicked.connect(self.clearSelection)
+
+		# operator button ( is / is_not )
+		self.operatorButton = OperatorButton(self)
+		self.operatorButton.setCheckable(True)
+		self.operatorButton.clicked.connect(self.setOperator)
+		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
+
+		for but in (self.clearButton, self.operatorButton):
+			but.setFixedSize(15, 20)
+			but.setFlat(True)
+			layout.addWidget(but)
+
+
+	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+		combo = QtGui.QComboBox(self)
+		combo.setFocusPolicy(Qt.NoFocus)
+		count = 0
+		if comboValues:
+			if comboValues[0]!='' and firstEmpty:
+				combo.addItem('')
+				count += 1
+			for v in comboValues:
+				if v not in (None,''):
+					combo.addItem(v)
+					count += 1
+			height = count * 13
+			if height > 666:
+				height = 666
+			combo.view().setMinimumHeight(height)
+		if comboWidth:
+			combo.setMinimumWidth(comboWidth)
+			combo.setMaximumWidth(comboWidth)
+		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
+
+		combo.currentIndexChanged.connect(self.onChanged)
+		combo.currentIndexChanged.connect(self.setClearButtonVisibility)
+		return combo
+
+	def setValue(self, value, blockSignals=False, setClearButton=True):
+		qth.setValue(self.combo, value, blockSignals)
+		if setClearButton and blockSignals:
+			self.setClearButtonVisibility()
+
+	def getValue(self):
+		return self.combo.currentText()
+
+	def isActive(self):
+		value = qth.getComboValue(self.combo)
+		return value not in (None, [], '')
+
+	def onChanged(self, i=None):
+		if i is None:
+			i = self.combo.currentIndex()
+		self.setClearButtonVisibility()
+		self.currentIndexChanged.emit(i)
+
+	def clearSelection(self, *x):
+		self.combo.blockSignals(True)
+		self.combo.setCurrentIndex(0)
+		self.combo.blockSignals(False)
+		self.setClearButtonVisibility()
+		self.onChanged()
+
+	def setOperator(self, state, blockSignals=False, setChecked=False):
+		if setChecked:
+			self.operatorButton.blockSignals(True)
+			self.operatorButton.setChecked(state)
+			self.operatorButton.blockSignals(False)
+		self.operator = self._operators[state]
+		self.operatorButton.setShit()
+		self.operatorButton.repaint()
+		if not blockSignals:
+			self.onChanged()
+
+	def setClearButtonVisibility(self, *x):
+		if self.isActive():
+			if not self.combo.WIDTH:
+				self.combo.WIDTH = self.combo.width()
+			self.combo.setMinimumWidth(self.combo.WIDTH-17)
+			self.combo.setMaximumWidth(self.combo.WIDTH-17)
+			self.clearButton.show()
+		else:
+			self.combo.setMinimumWidth(self.combo.WIDTH)
+			self.combo.setMaximumWidth(self.combo.WIDTH)
+			self.clearButton.hide()
+
+	def enterEvent(self, event):
+		self.operatorButton.setShit(True)
+
+	def leaveEvent(self, event):
+		self.operatorButton.setShit()
+
+
+class _DateOperatorMenu(q.QMenu):
 	signal_changed = QtCore.Signal()
 
 	def __init__(self, parent, defaultValue='is'):
-		super(MenuButton, self).__init__(parent)
+		super(_DateOperatorMenu, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.value = defaultValue
 		if defaultValue:
 			self.on_changed(defaultValue)			
 
 		qth.makeAction(self, 'Before', lambda *x: self.on_changed('before'), 
-		               icon=qicons2.arrow.thin_left_8)
+	                   icon=qicons2.arrow.thin_left_8)
 		qth.makeAction(self, 'On', lambda *x: self.on_changed('is'), 
-		               icon=qicons2.view.equal)
+	                   icon=qicons2.view.equal)
 		qth.makeAction(self, 'After', lambda *x: self.on_changed('after'), 
-		               icon=qicons2.arrow.thin_right_8)
+	                   icon=qicons2.arrow.thin_right_8)
 
 	def on_changed(self, when):
 		if when == 'before':
@@ -365,6 +547,7 @@ class MenuButton(q.QMenu):
 
 class DateFilter(q.QWidget):
 	signal_changed = QtCore.Signal()	
+
 	def __init__(self, parent, config):
 		super(DateFilter, self).__init__(parent)
 		self._config = config
@@ -375,7 +558,7 @@ class DateFilter(q.QWidget):
 		from qshot.qt.qtwidgets import DateEdit
 		butt = FlatHoverButt(self)
 		butt.setMaximumWidth(20)
-		self.menu = MenuButton(butt)
+		self.menu = _DateOperatorMenu(butt)
 		butt.setMenu(self.menu)
 		butt.setIcon(qicons2.arrow.thin_right_8.QIcon)
 		butt.setStyleSheet("""QPushButton::menu-indicator {
