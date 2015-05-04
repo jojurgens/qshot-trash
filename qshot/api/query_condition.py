@@ -83,7 +83,7 @@ def _get_and_or(condition):
 	and_or = (_or, _and)[condition['operator'] == kw.all_]
 	return and_or
 
-def _get_comparision(predicate )
+#def _get_comparision(predicate )
 
 def do_condition(E, condition):
 	"""

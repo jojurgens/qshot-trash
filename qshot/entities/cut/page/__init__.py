@@ -27,7 +27,7 @@
 EDL_PATHS = [
     ('knutsen',r'N:\knutsen\promotion_presentation\trailer\editorial\publish'),
     ('knutsen',r'N:\knutsen\editorial\publish\edl_movie'),
-    ('solan2', r'C:\QVISTEN\solan2\editorial\publish\edl')]
+    ('solan2', r'C:\QVISTEN\solan2\editorial\publish\edl2')]
 from qshot import Path
 EDLS = []
 for projectname, edldir in EDL_PATHS:

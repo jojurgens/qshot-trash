@@ -676,7 +676,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 		#sqh.print_query(shot_query)
 		return shot_query
 	"""
-	# this code is godamn hard to undersytand, and it doesnt really work, haha
+	# this code is godamn hard to understand, and it doesnt really work, haha
 	none_user_clauses = []
 	MULTI_ALIAS = True
 	if MULTI_ALIAS: # huh?

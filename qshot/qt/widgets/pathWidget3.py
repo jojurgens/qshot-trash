@@ -8,10 +8,10 @@
 import os, sys
 
 from qshot.qt import QtCore, QtGui
-import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.lineEdit as lineEdit
-import qshot.icons2 as qicons
-from qshot import Path
+import qshot.qt.qthelpers as _qth
+import qshot.qt.widgets.lineEdit as _lineEdit
+import qshot.icons2 as _qicons
+from qshot import Path as _Path
 
 
 class PathWidget(QtGui.QWidget):
@@ -43,8 +43,8 @@ class PathWidget(QtGui.QWidget):
 
 		self.defaultValue = 'sdsdd'
 		self.fileMode = fileMode
-		self._icon_folder_open = qicons.folder_open.getQIcon()
-		self._icon_clear       = qicons.actions.clear_small.getQIcon()
+		self._icon_folder_open = _qicons.folder_open.getQIcon()
+		self._icon_clear       = _qicons.actions.clear_small.getQIcon()
 		self._currentDir       = currentDir
 
 		self.mainLayout = QtGui.QHBoxLayout(self)
@@ -53,10 +53,10 @@ class PathWidget(QtGui.QWidget):
 		self.mainLayout.setSpacing(6)
 		self.setLayout(self.mainLayout)
 
-		self._build_label(name)
-		self._build_lineEdit(name, editable)
-		self._build_resetButton(editable, showResetButton)
-		self._build_browseFolderButton()
+		self._add_label(name)
+		self._add_lineEdit(name, editable)
+		self._add_resetButton(editable, showResetButton)
+		self._add_browseFolderButton()
 
 		self.mainLayout.addWidget(self.lineEdit)
 		self.mainLayout.addWidget(self.buttonOpen)
@@ -74,12 +74,12 @@ class PathWidget(QtGui.QWidget):
 		return self.__dict__[key]
 
 
-	def _build_lineEdit(self, name, editable):
+	def _add_lineEdit(self, name, editable):
 		self.lineEdit_horLayout = QtGui.QHBoxLayout()
 		self.mainLayout.addLayout(self.lineEdit_horLayout)
 		self.lineEdit_horLayout.setSpacing(0)
 
-		self.lineEdit = lineEdit.DragDrop_LineEdit(self)
+		self.lineEdit = _lineEdit.DragDrop_LineEdit(self)
 		#self.lineEdit._parenObject = self
 
 		def afterDrop(lineEdit, dropped):
@@ -96,7 +96,7 @@ class PathWidget(QtGui.QWidget):
 		return self.lineEdit
 
 
-	def _build_resetButton(self, editable, showResetButton):
+	def _add_resetButton(self, editable, showResetButton):
 		self.resetButton = QtGui.QPushButton(self)
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Minimum)
 		sizePolicy.setHorizontalStretch(0)
@@ -119,7 +119,7 @@ class PathWidget(QtGui.QWidget):
 		return self.resetButton
 
 
-	def _build_label(self, name):
+	def _add_label(self, name):
 		self.label = QtGui.QLabel(self)
 		self.label.setMinimumSize(QtCore.QSize(69, 0))
 		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -128,7 +128,7 @@ class PathWidget(QtGui.QWidget):
 		return self.label
 
 
-	def _build_browseFolderButton(self):
+	def _add_browseFolderButton(self):
 		self.buttonOpen = QtGui.QPushButton(self)
 		#self.mainLayout.addWidget(self.buttonOpen)
 		self.buttonOpen.setMinimumSize(QtCore.QSize(16, 0))
@@ -164,7 +164,7 @@ class PathWidget(QtGui.QWidget):
 			color = self.colors['default']
 
 		try:
-			qth.setTextColor(self.lineEdit, color)
+			_qth.setTextColor(self.lineEdit, color)
 		except Exception as err:
 			self._handleErrors(err, errors)
 	"""
@@ -213,7 +213,7 @@ class PathWidget(QtGui.QWidget):
 ##			# the one currently being edited
 ##			self.lineEdit.setText(str(pth))
 ##		else:
-##			# Get cursor position before inserting the text. The Path class may have
+##			# Get cursor position before inserting the text. The _Path class may have
 ##			# made adjustments to the input, such as replacing spaces with
 ##			# underscores, so we update it while the user is still typing
 ##			pos = self.lineEdit.cursorPosition()
@@ -315,10 +315,10 @@ class PathWidget(QtGui.QWidget):
 				selected = fd.getExistingDirectory()
 
 		if selected:
-			if Path(selected[0]).isdir():
+			if _Path(selected[0]).isdir():
 				self._currentDir = selected[0]
 			else:
-				self._currentDir = Path(selected[0]).parent
+				self._currentDir = _Path(selected[0]).parent
 				
 			self.setText(';'.join(selected), blockSignals=True, defaultValue=False)
 			self.selectionChanged.emit(selected)
