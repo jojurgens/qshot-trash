@@ -199,8 +199,8 @@ class Grid(object):
 		time_build = 0
 		shot = 1
 		try:
-			called_from = 'loadprog %s %s' % (entity_type,
-			                                  ','.join([x['code'] for x in filters['sequences']]))
+			seqs = ','.join([x['code'] for x in filters.get('sequences',[])])
+			called_from = 'loadprog %s %s' % (entity_type, seqs)
 		except:
 			called_from = 'loadprog %s ' % entity_type
 
