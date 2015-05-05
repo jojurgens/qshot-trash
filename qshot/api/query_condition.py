@@ -29,7 +29,7 @@ predicate:
 clause_operator
 predicate_operator
 
-CLAUSE 
+CLAUSE
     SELECT UPDATE INSERT
 
 
@@ -77,7 +77,8 @@ def _get_and_or(condition):
 	elif condition['operator'] in ('all','and'):
 		condition['operator'] = kw.all_
 	elif condition['operator'] in ('any','or'):
-		condition['operator'] = kw.any_
+		condition['operator'] = kw.any_r
+
 	elif condition['operator'] not in (kw.all_,kw.any_):
 		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
 	and_or = (_or, _and)[condition['operator'] == kw.all_]
@@ -100,7 +101,7 @@ def do_condition(E, condition):
 	The latter only occurs when this function is called recursively by itself.
 	"""
 	if isinstance(condition, dict):
-		"""If dict, this is a complete ENTRY - 
+		"""If dict, this is a complete ENTRY -
 		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
 		more_conditions = []
 		for cond in condition['conditions']:
@@ -201,7 +202,7 @@ def do_condition(E, condition):
 			if comparison=='like':
 				print "WARNING: Search operator is 'contains', not 'like'"
 				comparison = 'contains'
-			
+
 			if comparison == 'is not':
 				print "WARNING: Search operator is 'is_not', not 'is not'"
 				comparison = 'is_not'
@@ -209,7 +210,7 @@ def do_condition(E, condition):
 			if comparison=='is':
 				clause = field==value
 
-			elif comparison=='is_null':				
+			elif comparison=='is_null':
 				clause = _or(field=='', field==None)
 
 			elif comparison == 'is_not':

@@ -1042,9 +1042,9 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	while 1:
-		set_solan_shoot_week()
-		time.sleep(300)
+	#while 1:
+	set_solan_shoot_week()
+	#time.sleep(300)
 	#set_solan_animator_dop()
 	#note_set_thumbnail(projectname='solan2')
 	#note_set_thumbnail(projectname='knutsen')
