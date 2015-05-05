@@ -124,3 +124,67 @@ td.lightGreyBorder {
 	padding:3px;
 	background-color: white;
 }
+
+
+#BANG_layer {
+    border: 1px grey;
+    margin-left:5px;
+    height:30px;
+    padding:5px;
+    font-size:12px;
+    border-collapse: collapse;
+    background-color: white
+}
+
+#BANG_props {
+    border: 1px solid grey;
+    margin-left:5px;
+    height:80px;
+    padding:5px;
+    font-size:12px;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+#rig {
+    border: 1px solid grey;
+    margin-left:5px;
+    height:80px;
+    padding:5px;
+    font-size:12px;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+#BANG_Puppets {
+    border: 1px solid grey;
+    margin-top:5px;
+    padding:2px;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+#BANG_group {
+    border: 1px solid grey;
+    margin-top:5px;
+    margin-left:5px;
+    padding:5px;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+#td_title {
+    vertical-align:bottom;
+    padding-bottom:5px;
+    font-size:18px
+    color:rgb(111,111,111);
+}
+
+#td_length {
+    text-align:right;
+    vertical-align:bottom;
+    padding-bottom:5px;
+    color:rgb(111,111,111);
+}
+
+

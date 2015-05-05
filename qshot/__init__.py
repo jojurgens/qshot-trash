@@ -13,7 +13,6 @@ UPDATE shot SET shoot_week = NULL WHERE shoot_week = 666 AND projectname='solan2
 HIDE_OFFLINE = True # 2.4 compatibility hack
 import os as _os
 import sys as _sys
-import subprocess as _subproces
 
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
@@ -116,6 +115,8 @@ class ShotgunError(Exception):
 class DatabaseError(BaseException):
 	pass
 class QueryError(BaseException):
+	pass
+class FindOneError(BaseException):
 	pass
 
 def catch_errors(func):

@@ -78,7 +78,7 @@ class TreeItem(object):
 			if default != qshot.NO_VALUE:
 				return default
 			else:
-				raise KeyError(key)
+				raise KeyError('%s #1341'%key)
 		return self.get(key).get('value_display')
 
 	def getSortValue(self, key, default=qshot.NO_VALUE):
@@ -87,7 +87,7 @@ class TreeItem(object):
 			if default != qshot.NO_VALUE:
 				return default
 			else:
-				raise KeyError(key)
+				raise KeyError('%s #2312'%key)
 		return self.get(key).get('value_sort')
 
 	def cell(self, what):

@@ -9,6 +9,7 @@ import qshot.gui.widgetss.statusCombo
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+LABEL_WIDTH = 65 # move to config
 
 class TaskFilters(QtGui.QWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.TaskFilters').debug
@@ -296,7 +297,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	def __init__(self, parent,
 	             labelText = '',
 	             comboValues=None,
-	             labelWidth = 65,
+	             labelWidth = LABEL_WIDTH,
 	             comboWidth = None,
 	             showClearButton=True,
 	             showOperatorButton=True,

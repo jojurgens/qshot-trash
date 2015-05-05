@@ -968,7 +968,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.__debug('')
 		values = self.get_values()
 		if key not in values and default==-666:
-			raise KeyError(key)
+			raise KeyError('%s #9398'%key)
 		return values.get(key, default)
 
 
