@@ -491,9 +491,10 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks.append('666')
 		entries = [
 		    ['sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS],
+		    #['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
 		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
 		    ['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
-		    ['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]]]
+		    ['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]]
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
 		return self._add_any_none_to_entries(entries)

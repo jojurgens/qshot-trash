@@ -659,7 +659,7 @@ def internalShell(parent, commands=None):
 A couple of globals:
 qs          {qs}
 page        {page}
-data        {data}
+data        dict
 subtabs     {subtabs}
 noteWidget  {noteWidget}
 controller  {controller}

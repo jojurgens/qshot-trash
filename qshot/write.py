@@ -39,7 +39,7 @@ def assetfile_remove_entries(rows):
 def	set_value(rows, key, value):
 	records = resolve(rows)
 	if key not in records[0].columns():
-		raise KeyError(key)
+		raise KeyError('%s #85712'%key)
 	for rec in records:
 		setattr(rec, key, value)
 	rec.commit()

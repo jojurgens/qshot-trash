@@ -20,7 +20,11 @@ if __name__=='__main__':
 	for s in shots.records:
 		paths = takepaths.get_paths(**s.extract())
 		xsheet = paths['xsheet']
-		xml = xml_read.read(xsheet)
+		try:
+			xml = xml_read.read(xsheet)
+		except IOError:
+			print 'ERROR', xsheet
+			continue
 		norwegian = []
 		english = []
 		frames = []
@@ -35,7 +39,7 @@ if __name__=='__main__':
 			if f not in frames:
 				english.append(xml['notes']['english'][f])
 			frames.append(f)
-		print '\n',s
+		#print '\n',s
 		#print xml['notes']['norwegian']
 		norwegian =  (' '.join(norwegian)).replace('  ',' ')
 		english   =  (' '.join(english)).replace('  ',' ')
