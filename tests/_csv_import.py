@@ -59,3 +59,14 @@ if __name__=='__main__':
 	tm = time.time()
 	csv_to_qshot()
 	print 'go gaga', round(time.time()-tm, 3)
+
+##ass = ['code','status', 'path_root', 'path_ref']
+##rows = [ass]
+##for x in assetdata:
+##	line = []
+##	for k in ass:
+##		line.append(x[k])
+##	rows.append(line)
+##
+##for line in rows:
+##	print '\t'.join(line)
