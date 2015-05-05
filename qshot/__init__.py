@@ -116,6 +116,8 @@ class DatabaseError(BaseException):
 	pass
 class QueryError(BaseException):
 	pass
+class FindOneError(BaseException):
+	pass
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
