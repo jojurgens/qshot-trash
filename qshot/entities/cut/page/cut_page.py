@@ -8,6 +8,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 import qshot
 from qshot.qt import QtGui, QtCore
+from qshot import Path
 
 import time
 TM_TOTAL = time.time()
@@ -64,7 +65,7 @@ class Page(shot_page.Page):
 	def set_step(self, x):
 		pass
 
-	def filterData(self, filters):		
+	def filterData(self, filters):
 		import qshot.entities.cut.page.cut_page as kuk
 		reload(kuk)
 		edl = filters.pop('edl')
@@ -91,6 +92,13 @@ class Page(shot_page.Page):
 								          caller = 'filterData',
 								          emit_selection_changed = False)
 		self.pathWidget.setText(self.currentEdl)
+		self.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
+
+	def _get_quicktime(self):
+		for x in ('.mov','.mp4','m4v','avi'):
+			if Path(self.currentEdl.lower().replace('.edl',x)).exists():
+				return Path(self.currentEdl.lower().replace('.edl',x))
+		return ''
 
 
 	def load(self, filters=None, _caller=''):
@@ -128,9 +136,9 @@ class Page(shot_page.Page):
 		layout.insertWidget(0, self.filterBar)
 		layout.setMargin(0)
 		layout.setSpacing(5)
-			
+
 		from qshot.qt.widgets.pathWidget3 import PathWidget
-		self.pathWidget = PathWidget(self.widget)	
+		self.pathWidget = PathWidget(self.widget)
 		def selectionChanged(paths):
 			qth.setValue(self.filterBar.reel_combo, 0, True)
 			filters = self.filterBar.getFilters()
@@ -142,13 +150,17 @@ class Page(shot_page.Page):
 		filters = self.filterBar.getFilters()
 		self.filterData(filters)
 		if not NOTEWIDGET:
-			self.note_widget.hide()
+			self.note_widget.hide
+
 
 	def currentStep(self):
 		# implement version menu later
 		return 'date'
 
 	def _command_delegator(self, what, args):
+		if what == 'play_quicktime_sjksjk':# 2.37 CutPage
+			mov = self._get_quicktime()
+			mov.startfile()
 		if what == 'hiero:build_reel':# 2.37 CutPage
 			import qshot.programs.hiero.build_reel as build_reel
 			reload(build_reel)
@@ -157,6 +169,7 @@ class Page(shot_page.Page):
 			build_reel.build_reel(self.currentEdl, self.ENTITY_LIST2)
 		else:
 			super(Page, self)._command_delegator(what, args)
+
 
 
 import fnmatch
@@ -260,7 +273,7 @@ class CutListWindow(QtGui.QMainWindow):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('qshot', 'CutListWindow2')
+		self._app_id = ('qshot', 'CutListWindow3')
 		self.config_global = main_config.Config(self,
 		                                        standalone=True,
 		                                        app_id=self._app_id)
