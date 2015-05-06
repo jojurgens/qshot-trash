@@ -18,7 +18,7 @@ class ToolBar(ToolBar):
 		self.addWidget(butt)
 		butt = QtGui.QPushButton('Convert Quicktimes')
 		butt.setIcon(qicons.shotgun.dlvr.getQIcon())
-		butt.clicked.connect(self.scan_movies)
+		butt.clicked.connect(self.convert_quicktimes)
 		self.addWidget(butt)
 
 		#ac = qth.makeAction(self, 'Update', self.scan_movies, qicons.actions.search)
