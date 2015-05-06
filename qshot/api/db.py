@@ -250,6 +250,7 @@ class ConnectionWrapper(object): # waste of time
 		tm_total = time.time()
 
 		tm = time.time()
+		querystring = querystring.replace('"Asset".','Asset.')
 		self.cursor().execute(querystring)
 		self._timing['cursor.execute'] = round(time.time()-tm, 4)
 

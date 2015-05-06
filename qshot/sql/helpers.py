@@ -151,7 +151,7 @@ def setup_many_to_many(First, Second,
 		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
 		                   Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
 		                   Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id")))
-	
+
 	TABLES_JOIN[(first_name, second_name)] = join_table
 	TABLES_JOIN[(second_name, first_name)] = join_table
 	return join_table
@@ -305,7 +305,7 @@ def setup_one_to_many(One, Many, print_=False):
 import logging, logging.handlers
 rootLogger = logging.getLogger('')
 
-def format_query(statement, bind=None):
+def format_query(statement, bind=None, pretty=True):
 	"""
 	http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query
 
@@ -385,35 +385,41 @@ def format_query(statement, bind=None):
 ##		rootLogger.setLevel(logging.ERROR)
 ##	else:
 ##		rootLogger.setLevel(logging.INFO)
-	text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')
-	text = text.replace(' INNER JOIN ', '\n\tINNER JOIN ').replace(' ORDER BY ', '\n\tORDER BY ')
-	text = text.replace(' GROUP BY ', '\n\tGROUP BY ')
 
-	text = text.replace('retired != 1\n\tOR', 'retired != 1 OR')
-	text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")
+	if 'SQLite' in str(dialect):
+		text = text.replace('"Asset"', 'Asset')
 
-	lines = text.split('\n')
+	if pretty:
+		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')
+		text = text.replace(' INNER JOIN ', '\n\tINNER JOIN ').replace(' ORDER BY ', '\n\tORDER BY ')
+		text = text.replace(' GROUP BY ', '\n\tGROUP BY ')
 
-	bracket = False
-	#prinxt '\n'.join(lines)
+		text = text.replace('retired != 1\n\tOR', 'retired != 1 OR')
+		text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")
 
-	for i, l in enumerate(lines):
+		lines = text.split('\n')
 
-		if '(' in l and ')' in l:
-			continue
+		bracket = False
+		#prinxt '\n'.join(lines)
 
-		if '(' in l:
-			bracket = True
-			continue
+		for i, l in enumerate(lines):
 
-		if ')' in l:
-			lines[i] = '\t'+l
-			bracket = False
+			if '(' in l and ')' in l:
+				continue
 
-		if bracket:
-			lines[i] = '\t'+l
+			if '(' in l:
+				bracket = True
+				continue
 
-	return '\n'.join(lines)
+			if ')' in l:
+				lines[i] = '\t'+l
+				bracket = False
+
+			if bracket:
+				lines[i] = '\t'+l
+
+		return '\n'.join(lines)
+	return text
 
 
 def print_query(statement, bind=None):

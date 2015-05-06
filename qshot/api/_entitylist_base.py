@@ -37,7 +37,7 @@ class _basebase(object):
 		return other_side
 
 
-	def _fetch_many_to_many(self, other_type='Shot', return_class=None):
+	def _fetch_many_to_many(self, other_type='Shot', return_class=None, back_merge=False):
 		tm = time.time()
 		if isinstance(self, EntityList):
 			this_by_id = dict((s.id,s) for s in self)
@@ -50,7 +50,7 @@ class _basebase(object):
 		tm = time.time()
 		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (Shot.assets)
 		here_backref  = other_type.lower()+'s'        # eg 'shots'  (Asset.shots)
-		# link table	
+		# link table
 		jointable     = m.TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
 		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
@@ -381,7 +381,7 @@ class EntityList(_List_BaseClass, _basebase):
 		This method uses MySQLdb unless an SqlALchemy ``session`` object is passed.
 		"""
 		self._errorcheck(expire, whats_this)
-		self._querystring = _sqh.format_query(self._queryset.query)
+		self._querystring = _sqh.format_query(self._queryset.query, pretty=False)
 
 		self._connection = _db.ConnectionWrapper(self._querystring,
 		                                         whats_this,

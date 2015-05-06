@@ -1,5 +1,5 @@
 import time
-from qshot.api._entitylist_base import EntityList, Entity 
+from qshot.api._entitylist_base import EntityList, Entity
 import qshot.api._base as _base
 import qshot.api.find as _api_find
 import qshot.api.db as _db
@@ -71,10 +71,10 @@ class _ShotMixin(object):
 			_base.merge_one_to_many(self, 'shots',
 				                    other_side, 'sequence', 'sequence_id')
 			return other_side
-		else:			
+		else:
 			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'qshot.api.entitylist.ShotList'>s
-			return self._fetch_many_to_many('Shot', ShotList)
-			
+			return self._fetch_many_to_many('Shot', ShotList, back_merge=False)
+
 
 
 def __entities(): pass
@@ -94,6 +94,29 @@ class UserList(EntityList):
 
 class AssetEntity(Entity, _TaskMixin, _ShotMixin):
 	entity_type = 'Asset'
+
+	def __init__(self, *args, **kwargs):
+		super(AssetEntity, self).__init__(*args, **kwargs)
+		self._path = None
+
+
+	@property
+	def path(self):
+		if not self._path:
+			import qshot.projectpaths.assetpath as asp
+			project = self.project
+			self._path = asp.AssetPath(projectname = project['code'],
+			                           project_type = "project['project_type']",
+			                           project_client = "project['client']",
+			                           projectdir = project['path_root'],
+			                           code = self['code'],
+			                           asset_type = self['type'],
+			                           root = self['path_root'],
+			                           master = self['path_ref'],
+			                           projectdata = project,
+			                           assetdata = self)
+		return self._path
+
 
 class AssetList(EntityList, _TaskMixin, _ShotMixin):
 	entity_type = 'Asset'
