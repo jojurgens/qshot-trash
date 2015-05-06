@@ -147,8 +147,9 @@ class PlaybackMixin(object):
 
 		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
 
+		# bug #383471: Shouldnt playback.do_rv() take step argument?
 		rrvv = do_rv(self.page_type, entities,
-		             step = getattr(self, 'step', None),
+		             #step = getattr(self, 'step', None),
 	                 playback_settings = self.config_global['playback'],
 	                 error_callback = self.show_error) # step arg is 2.4
 		if rrvv:
