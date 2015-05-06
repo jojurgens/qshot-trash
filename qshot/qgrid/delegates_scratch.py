@@ -61,7 +61,7 @@ def pretty_date(date, date_format='%B %d'):
 ##
 ##class ProjectStatusIcons(ProjectTypeIcons):
 
-
+FAEN_ERROR = {1:0}
 def paintarooni(data):
 	data = data.copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
@@ -86,8 +86,13 @@ def paintarooni(data):
 			if task['step'] in ('xsheet','editorial','focus'):
 				continue
 			tasks_html.append(info.task_row(task))
-		sortweight = x[0].weight if x[0] else 666
-		tasks_html = sorted(tasks_html, key=lambda x: sortweight)
+		try:
+			sortweight = x[0].weight if x[0] else 666
+			tasks_html = sorted(tasks_html, key=lambda x: sortweight)
+		except:
+			if FAEN_ERROR[1]==0:
+				print "GODDAMN ERROR #e393839"
+				FAEN_ERROR[1]=1
 		tasks_html = [t[1] for t in tasks_html]
 
 	if 'entity_type' in data:
@@ -141,8 +146,6 @@ def paintarooni(data):
 def _paintCardText(self, img, index, doc):
 	item = index.internalPointer()
 	html, data = paintarooni(item.sourceData())
-
-
 
 	if not doc:
 		doc = QtGui.QTextDocument(self)
