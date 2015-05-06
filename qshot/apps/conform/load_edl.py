@@ -36,7 +36,8 @@ def load(projectname, edlpath,
          load_versions=True,
          load_tasks=False,
          fallback=None,
-         step=None):
+         step=None,
+         use_proxy=True):
 	tm = time.time()
 	cutlist = edl.EditList(edlpath)
 	#cutlist = cutlist[:20]
@@ -182,7 +183,10 @@ def load(projectname, edlpath,
 				if version['step'] in ('cleanup','denoise'):
 					version['path_proxy'] = version['path_base'].replace('.%s','.jpeg')
 				else:
-					version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.'+filetype) # rv expects this
+					if version['path_root'] and version['path_base']:
+						version['path_proxy'] = version['path_root'] + '/' + version['path_base'].replace('.%s','.'+filetype) # rv expects this
+					else:
+						version['path_proxy'] = ''
 			version['path_proxy'] = version['path_proxy'].replace('//','/')
 			entry.update({
 			    'footage':     version['path_proxy'],

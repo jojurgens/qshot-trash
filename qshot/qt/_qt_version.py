@@ -2,7 +2,7 @@ import sys, os
 import __main__
 
 QT_VERSION = getattr(__main__,'QT_VERSION', None)
-#QT_VERSION = 'PySide'
+QT_VERSION = 'PySide'
 is_maya_nuke_hiero = any([x in sys.executable.lower() \
                            for x in ('maya', 'hiero', 'rv', 'nuke')])
 

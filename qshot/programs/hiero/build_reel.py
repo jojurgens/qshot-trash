@@ -28,7 +28,7 @@ except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 CLIPS = hhiero.CLIPS
-def build_reel(name, cutlist, project=None, sequence=None):
+def build_reel(name, cutlist, project=None, sequence=None, proxy=True):
 	tm = time.time()
 	#project = None
 	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
@@ -56,8 +56,9 @@ def build_reel(name, cutlist, project=None, sequence=None):
 		version = cut['version_latest']
 		if version:
 			footage = version['path_proxy']# + '/' + version['path_base']
-			footage = version['path_proxy'].replace('jpeg','dpx')
-			footage = footage.replace('jpg','dpx')
+			if not proxy:
+				footage = version['path_proxy'].replace('jpeg','dpx')
+				footage = footage.replace('jpg','dpx')
 			#footage = footage.replace('%s','jpeg')
 ##			if 'anim' in footage:
 ##				footage

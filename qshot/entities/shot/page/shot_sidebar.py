@@ -785,16 +785,18 @@ class Box_SolanVfx(sidebar_box2.Box):
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
 			    .value('widgets///'+self._settings_name, {})
-		clauses = dict((x[0], x[2]) for x in settings['clauses'])
 
 		self.setOperator(settings.get('operator'), True)
 		self.setComparision(settings.get('comparision'), True)
 
-		for name, (widget, default) in self.statefulWidgets.items():
-			if name in clauses:
-				qth.setValue(widget, clauses[name], True, True)
-			else:
-				qth.setValue(widget, default, True, True)
+		if settings:
+			clauses = dict((x[0], x[2]) for x in settings['clauses'])
+
+			for name, (widget, default) in self.statefulWidgets.items():
+				if name in clauses:
+					qth.setValue(widget, clauses[name], True, True)
+				else:
+					qth.setValue(widget, default, True, True)
 
 		if not blockSignals:
 			#self.onChanged()

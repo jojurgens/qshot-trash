@@ -415,6 +415,6 @@ def cutlistWindow(SPLASH=None):
 	return gui
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	app = QtGui.QApplication.instance() or QtGui.QApplication([]) # PySide huh?
 	cutlistWindow()
 	sys.exit(app.exec_())

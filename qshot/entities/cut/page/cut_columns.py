@@ -12,7 +12,7 @@ import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
 import socket
-SOLAN = socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
+SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
 
 class FileSizeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
@@ -195,10 +195,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			named[k]['tooltip'] = 'Editorial changes (when rendeed footage is longer than cut. Double check these in Hiero'
 
 		for i, c in enumerate(self._columns_config):
-			try:
+			if isinstance(c, list):
 				c[4]['tooltip'] = c[0]
-			except:
-				pass
+			else:
+				c.tooltip = str(c)
 
 	def insert_task_columns(self, insert_after): # move to super
 		steps = config_tasks.get_steps('Cut', self.projectname)

@@ -4,7 +4,7 @@ import os, sys, socket
 # MySQL
 mysql_db = 'qshot'
 mysql_test_database = False
-TEST_DB = True
+TEST_DB = False
 TEST_CARL = False
 
 USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = False
