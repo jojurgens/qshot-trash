@@ -845,22 +845,31 @@ def show_database_error(parent, what, err, message=''):
 	if what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
-		           'Please wait a little, then try again - you probably don\'t '
-		           'need to restart Qshot. \n\n'
-		           'If the problem continues  for more than 5 minutes - even '
-		           'after restarting Qshot -  please alert Jo and Alexander')
+		           'Please wait a little, then try again. \n\n'
+		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
 	win = qtwin.MessageDialog(parent,
 	                          title='Database Error',
 	                          message = message,
+	                          height = 200,
 	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
 	                          exitOnClose = what=='connection')
+
+	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
+	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)
+	label.setOpenExternalLinks(True)
+	win.gui.verticalLayout.addWidget(label)
 	win.show()
 	def onButtonClicked(what):
 		if what=='OK':
 			restart(parent)
 	win.buttonClicked.connect(onButtonClicked)
 
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	show_database_error(None, 'connection', 'fuckwith')
+	app.exec_()
 
 def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 	_LOG('show_stacktrace')
