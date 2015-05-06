@@ -148,8 +148,9 @@ class PlaybackMixin(object):
 		entities = self.get_selected_entities() if slectedOnly else self.ENTITY_LIST2
 
 		# bug #383471: Shouldnt playback.do_rv() take step argument?
+		# yes, it should. Maybe some merge error
 		rrvv = do_rv(self.page_type, entities,
-		             #step = getattr(self, 'step', None),
+		             step = getattr(self, 'step', None),
 	                 playback_settings = self.config_global['playback'],
 	                 error_callback = self.show_error) # step arg is 2.4
 		if rrvv:
@@ -338,7 +339,8 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
 			if PLAYBACK.get('play_with') is None:
-				PLAYBACK['play_with'] = 'quicktime'
+				# bug #3786736746 faens meny funkekke
+				PLAYBACK['play_with'] = 'rv'
 			if parent.project['code']=="solan2":
 				quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
 		               actionGroup_proxy_quicktime_rv,
@@ -736,7 +738,7 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 		return 'djv'
 	return 'rv'
 
-def do_rv(entity_type, entities, playback_settings, error_callback):
+def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 	import qshot.programs.rv.rv as rv
 	reload(rv)
 	global RV_PUSH_TAG
