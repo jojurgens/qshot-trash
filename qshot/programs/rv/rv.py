@@ -631,7 +631,6 @@ class PlayList(sdict):
 		except:
 			is_quicktime = False
 
-
 		# solan take hack
 		for i, entry in enumerate(INPUT):
 			version = entry.get('_version',{})
@@ -640,6 +639,10 @@ class PlayList(sdict):
 				continue
 			step = version.get('step')
 			if step == 'shoot':
+				# bug #89341k - Rv playback hack to work with cutPage shoot versions
+				if entry['_entity']['entity_type'] == 'Cut':
+					entry['source'] = entry['_version']['path_base']
+					entry['source____CUT_AGE_HACKSHIT'] = True
 				INPUT[i]= self._take_hack(entry)
 
 		for shot in INPUT:
