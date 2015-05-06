@@ -35,12 +35,20 @@ class ToolBar(ToolBar):
 ##		layout.addWidget(self.play_button)
 ##		self.play_button.clicked.connect(lambda x: self.play.emit())
 
-		if qshot.EXECUTABLE == 'hiero':
+		if qshot.EXECUTABLE == 'hiero' or 'qshot-dev' in __file__:
 			self.add_spacer(20,1,False)
-			self.hiero_button = QtGui.QPushButton('Build Reel')
-			self.hiero_button.setIcon(qicons.logos.hiero.getQIcon())
-			layout.addWidget(self.hiero_button)
-			self.hiero_button.clicked.connect(
+			self.hieroButton = QtGui.QPushButton('Build Reel')
+			self.hieroButton.setIcon(qicons.logos.hiero.getQIcon())
+			layout.addWidget(self.hieroButton)
+
+			self.add_spacer(20,1,False)
+			self.hieroOptionsButton = QtGui.QPushButton('Options ')
+			self.hieroOptionsButton.setIcon(qicons.logos.hiero.getQIcon())
+			self.hieropOptionsMenu = _OptionsMenu(self)
+			self.hieroOptionsButton.setMenu(self.hieropOptionsMenu)
+			layout.addWidget(self.hieroOptionsButton)
+
+			self.hieroButton.clicked.connect(
 				lambda *x: self.signal_command.emit('hiero:build_reel', {}))
 		else:
 			self.add_spacer(1,1,True)
@@ -104,6 +112,21 @@ class ReelCombo(QtGui.QComboBox):
 			else:
 				selectedReel = 2
 		self.setCurrentIndex(selectedReel)
+
+
+class _OptionsMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(_OptionsMenu, self).__init__(parent)
+		#self.layout = QtGui.QVBoxLayout(self)
+		#self.layout.setMargin(0)
+		self.options = {}
+		for code, label, checked in [('proxy', 'Use Proxy (jpg/png)', True),
+		                             ('comp_only', 'Comp Only', False)]:
+			#lay = QtGui.QVBoxLayout()
+			qth.makeAction(self, label,
+				           lambda x, c=code: self.onChecked(x, c),
+				           checkable=True, checked=checked)
+
 
 
 class FilterWidget(QtGui.QWidget):
