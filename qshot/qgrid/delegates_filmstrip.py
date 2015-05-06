@@ -40,7 +40,7 @@ _TIMING2 = {
     'index>item>data': [],
     'index>item>data2': []
 }
-    
+
 ##TIMING = None
 ##TIMING_PIXMAPS = None
 
@@ -51,7 +51,7 @@ imgClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
 # SCALE = qshot.SCALE
 SCALE = {
     'scale': True,
-    'quality': [0,1], # IgnoreAspectRatio, SmoothTransformation
+    'quality': [Qt.IgnoreAspectRatio,Qt.SmoothTransformation], # IgnoreAspectRatio, SmoothTransformation
     'single': True,
     'testScaling': False,
     'testImage': False,
@@ -91,7 +91,7 @@ if 1:
 							img = imgClass(path_template)
 					else:
 						img = imgClass(TRANSPARENT)
-		else:	
+		else:
 			if path_template and QCONFIG.THUMBNAIL_PROXY:
 				if '%' in path_template:
 					img = imgClass(path_template % 64)
@@ -336,7 +336,6 @@ if 1:
 		return item, cell, rowSourceData, filmstrip, thumbnail
 
 
-
 	def _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
 	                 thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
 
@@ -358,8 +357,13 @@ if 1:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
 
 		elif thumbnail:
-			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
-			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight)
+		return pixmap
+
+
+	def _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight):
+			# This will print 'QPixmap::scaled: Pixmap is a null pixmap' if file missing
+			scaledImageWidth, scaledImageHeight = rectWidth, int(imageHeight)
 			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
 				# square thumb
 				scaledImageWidth = scaledImageHeight
@@ -367,20 +371,22 @@ if 1:
 			if SCALE['single']:
 				if TIMING_PIXMAPS:
 					tm = time.time()
+
 				pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
 					                   *SCALE['quality'])
 				if TIMING_PIXMAPS:
 					TIMING_PIXMAPS['scale_1'] += time.time()-tm
 			else:
+				# First scale up image to twice the diesired size, then scal down to target size
+				# This gives better quality, but is slower
 				if TIMING_PIXMAPS:
 					tm = time.time()
-				pixmap = pixmap.scaled(scaledImageWidth*12, scaledImageHeight*2)\
+				pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 					           .scaled(scaledImageWidth, scaledImageHeight,
 					                   *SCALE['quality'])
 				if TIMING_PIXMAPS:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
-		return pixmap
-
+			return pixmap
 
 
 	# SPEED TEST
