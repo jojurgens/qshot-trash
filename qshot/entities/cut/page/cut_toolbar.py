@@ -25,6 +25,7 @@ class ToolBar(ToolBar):
 		self.add_spacer(20,1,False)
 		self.add_play_button(None, self.mainLayout, label='Play All')
 		self.add_play_selected_button(None, self.mainLayout, label='Play Selected')
+		self.add_play_quicktime_button(None, self.mainLayout, label='Play Quicktime')
 
 		if 'qshot-dev' in __file__:
 			import qshot.gui.misc as misc

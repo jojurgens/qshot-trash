@@ -494,7 +494,7 @@ class PlaybackButtons(object):
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = tb3.make_iconbutton(owner, layout, label,
 		                                       qicons2.film.play_darktheme,
-		                                       self._emit_play,
+		                                       lambda *x: self.play.emit(),
 		                                       #iconWidth=18, iconHeight=18,
 		                                       tooltip = 'Play All in Rv (Control+Spacebar)')
 		return self.play_button
@@ -504,7 +504,16 @@ class PlaybackButtons(object):
 		self.play_selected_button = tb3.make_iconbutton(
 		                                owner, layout, label,
 		                                qicons2.film.play_smallArrow_darktheme,
-		                                self._emit_play_selected,
+		                                lambda *x: self.play_selected.emit(),
+		                                tooltip = 'Play Selected in Rv (Spacebar)')
+		return self.play_selected_button
+
+
+	def add_play_quicktime_button(self, owner, layout, label='Play Quicktime', w=25, h=20):
+		self.play_quicktime_button = tb3.make_iconbutton(
+		                                owner, layout, label,
+		                                qicons2.filetypes.mov,
+		                                lambda *x: self.signal_command.emit('play_quicktime_sjksjk', {}),
 		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
 
@@ -513,21 +522,9 @@ class PlaybackButtons(object):
 ##		self.play_selected_button = tb3.make_iconbutton(
 ##		                                owner, layout, label,
 ##		                                qicons2.film.play_versions_darktheme_16,
-##		                                self._emit_play_both_solan_hack,
+##		                                lambda *x: self.play_both_solan_hack.emit(),
 ##		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
 ##		return self.play_selected_button
-
-	def _emit_play(self, *x):
-		self._signal('emit play')
-		self.play.emit()
-
-	def _emit_play_selected(self, *x):
-		self._signal('emit play_selected')
-		self.play_selected.emit()
-
-	def _emit_play_both_solan_hack(self, *x):
-		self._signal('emit play_both_solan_hack')
-		self.play_both_solan_hack.emit()
 
 
 class StepCombo(QtGui.QComboBox):
