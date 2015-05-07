@@ -2,7 +2,7 @@ import sys, os
 import __main__
 
 QT_VERSION = getattr(__main__,'QT_VERSION', None)
-QT_VERSION = 'PySide'
+#QT_VERSION = 'PySide'
 if str(QT_VERSION).lower() == 'pyside':
 	print 'PySide'
 

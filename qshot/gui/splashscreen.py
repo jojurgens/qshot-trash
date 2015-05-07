@@ -17,7 +17,7 @@ SPLASHES = {
             'messageColor': (166,166,166),
 	    },
 	    'pig': {
-	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\2.4_pig.jpg",
+	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\qshot_2.4.jpg",
 	        'versionColor': (22,22,22),
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
