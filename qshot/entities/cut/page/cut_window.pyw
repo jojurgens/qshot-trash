@@ -1,5 +1,4 @@
-from cut_page import *
-
+from qshot.qt import QtGui, QtCore, Qt
 if __name__=='__main__':
 	APP = QtGui.QApplication([])
 
@@ -11,12 +10,9 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-	#gui = standaloneCutlist(SPLASH)
-
-#import qshot.qt.window2 as qt_window
-
-
-
+import qshot
+qshot.NO_SPLASHSCREEN = True
+from cut_page import *
 
 if __name__=='__main__':
 	#app = QtGui.QApplication([])
