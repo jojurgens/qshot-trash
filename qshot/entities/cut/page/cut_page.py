@@ -67,7 +67,6 @@ class Page(shot_page.Page):
 
 	def filterData(self, filters):
 		import qshot.entities.cut.page.cut_page as kuk
-		reload(kuk)
 		edl = filters.pop('edl')
 		projectname = filters.pop('projectname')
 		if edl != self.currentEdl:
