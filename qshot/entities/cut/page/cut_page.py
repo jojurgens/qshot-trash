@@ -280,6 +280,7 @@ class CutListWindow(QtGui.QMainWindow):
 		self.build()
 		self.setWindowTitle('Qshot Conform (%s)' % qshot.__detailed_version__)
 		self.setWindowIcon(qicons.launcher.conform_blue.QIcon)
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
 
 	def build(self):
 		ARGS = {
