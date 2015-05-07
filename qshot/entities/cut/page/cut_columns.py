@@ -97,7 +97,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    		FilmStripColumn(nicename='\nThumbnail', gridConfig=gridConfig, draggable=True, width=128),
 
 		            ('id',              '\nid',               'int', False, {'hidden':True}),
-		            ('code',          '\nClip',             'str',    True,     {
+		            ('code',          '\nClip',             'str',    False,     {
 		                'hidden': SOLAN,
 		                'html': True,
 		                'cellClass':version_cell.VersionCodeCell,
@@ -107,12 +107,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('shotname',        '\nShot',             'str', False, {'hidden':not SOLAN, 'textColor': shotnameText}),
 		            ('shot_title',      'Shot\nTitle',        'str', False, {'hidden':not SOLAN}),
 		            ('length_edit',     'Edit\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
-		            ('sched_date',    'Shoot\nDate', 'datetime', True,      {'wordwrap': not SOLAN,
+		            ('sched_date',    'Shoot\nDate', 'datetime', False,      {'wordwrap': not SOLAN,
 		                                                                     'cellClass':task_cell.TaskDateCell2,
 		                                                                     'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
 		                                                                     'width':80}),
-		            ('shoot_week',      'Week\nShoot',     'int',      True, {'hidden': not SOLAN,
+		            ('shoot_week',      'Week\nShoot',     'int',      False, {'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
 		                                                                     'cellClass': qgrid.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),

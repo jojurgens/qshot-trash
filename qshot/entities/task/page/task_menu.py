@@ -235,6 +235,10 @@ class _TaskSummaryMenu_base(object):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'._TaskSummaryMenu_base').debug
 
 	def setup_menu(self, parent_menu=None):
+		if self.first.sourcedata['entity_type'] == 'Cut':
+			print 'Cut not supported'
+			return
+
 		step = self.columnConfig.step
 		DATE = step not in ('breakdown', 'xsheet', 'shoot', 'editorial', 'convert')
 		USER = DATE
@@ -386,7 +390,6 @@ class _TaskSummaryMenu_base(object):
 
 	def _add_statuses(self, show_clear=True):
 		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
-
 		for status in statuses:
 			qth.makeAction(self.parent_menu,
 			               status.name,
