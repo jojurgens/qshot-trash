@@ -97,6 +97,7 @@ class Entity(_basebase):
 		self._columns = data.keys()
 		self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		self.entity_type = self.entity_type
+		self._path = None
 
 	def __repr__(self):
 		classname = self.__class__.__name__

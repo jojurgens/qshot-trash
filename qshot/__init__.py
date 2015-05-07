@@ -192,9 +192,20 @@ def log(level, text):
 
 
 # api functions
-def find(*args, **kwargs):
+def _find(wat, *args, **kwargs):
+	import qshot.api
+	qshot.api.RETURN_TYPE = 2
 	import qshot.api.find as api_find
-	return api_find.find(*args, **kwargs)
+	if wat=='find':
+		return api_find.find(*args, **kwargs)
+	else:
+		return api_find.find_one(*args, **kwargs)
+
+def find(*args, **kwargs):
+	return _find('find', *args, **kwargs)
+
+def find_one(*args, **kwargs):
+	return _find('find_one', *args, **kwargs)
 
 def _color_scheme():
 	import qshot.configg.gui as gnfgui
