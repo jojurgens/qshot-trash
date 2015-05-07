@@ -3,9 +3,11 @@ import __main__
 
 QT_VERSION = getattr(__main__,'QT_VERSION', None)
 QT_VERSION = 'PySide'
+if str(QT_VERSION).lower() == 'pyside':
+	print 'PySide'
+
 is_maya_nuke_hiero = any([x in sys.executable.lower() \
                            for x in ('maya', 'hiero', 'rv', 'nuke')])
-
 if not QT_VERSION:
 	_maya_version = 0
 	if 'Maya2012' in sys.executable:

@@ -1001,6 +1001,17 @@ def main(*args, **kwargs):
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
+		"""
+		Just testing alternative style. Not compatible at all
+		https://github.com/ColinDuquesnoy/QDarkStyleSheet
+		app = QtGui.QApplication.instance()
+		sys.path.append(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet')
+		import qdarkstyle
+		app.setStyleSheet(qdarkstyle.load_stylesheet(pyside=True))
+		gui = QshotWindow()
+		gui.show()
+		app.exec_()
+		"""
 		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
 		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,

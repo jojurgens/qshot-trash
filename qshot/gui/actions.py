@@ -30,6 +30,7 @@ def _show_task_status_action(parent, qtype, entity_type, projectname, text=''):
 		b.setText(text or 'Task Status')
 	else:
 		b = QtGui.QAction(parent)
+		# triggered bool huh?
 		b.triggered.connect(
             lambda: show_task_status_window(parent, entity_type, projectname))
 		b.setText(text or 'Task Status...')

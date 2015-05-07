@@ -845,7 +845,7 @@ class Ui_MainWindow(object):
 
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit
-from qshot.gui.widgetss.statusWidgets import StatusCombo
+from qshot.gui.widgets.statusWidgets import StatusCombo
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

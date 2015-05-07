@@ -1139,7 +1139,7 @@ class Click(QtCore.QObject):
 		super(Click, self).__init__(parent)
 
 		self.soundFile = soundFile
-		from PyQt4.phonon import Phonon
+		from qshot.qt.phonon import Phonon
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)

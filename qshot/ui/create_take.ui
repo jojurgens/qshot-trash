@@ -1723,7 +1723,7 @@ background-color:   transparent;</string>
   <customwidget>
    <class>StatusCombo</class>
    <extends>QComboBox</extends>
-   <header>qshot.gui.widgetss.statusWidgets</header>
+   <header>qshot.gui.widgets.statusWidgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>
