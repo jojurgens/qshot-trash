@@ -388,8 +388,7 @@ def format_query(statement, bind=None, pretty=True):
 
 	if 'SQLite' in str(dialect):
 		text = text.replace('"Asset"', 'Asset')
-
-	if pretty:
+	elif pretty:
 		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')
 		text = text.replace(' INNER JOIN ', '\n\tINNER JOIN ').replace(' ORDER BY ', '\n\tORDER BY ')
 		text = text.replace(' GROUP BY ', '\n\tGROUP BY ')

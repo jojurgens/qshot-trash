@@ -5,8 +5,8 @@ qshot.api.RETURN_TYPE = 2
 ##asset = find_one('Asset', project='knutsen', code='knutsen')
 ##asset.path
 ##asset
-#from qshot.sql.model_sqlite import Project, Asset, Sequence, Shot, Take, Version
-from qshot.sql.model import Project, Asset, Sequence, Shot, Take, Version
+from qshot.sql.model_sqlite import Project, Asset, Sequence, Shot, Take, Version
+##from qshot.sql.model import Project, Asset, Sequence, Shot, Take, Version
 
 def make_ass(project, code, subtype=None, description=None):
 	a = m.Asset(code,
@@ -31,13 +31,13 @@ if __name__=='__main__':
 	project.add_to_session()
 	project.commit()
 
-##	assert project.id==1
-##	assert [x.id for x in project.shots] == [1, 2, 3, 4, 5]
-##	assert [x.id for x in project.assets] == [1, 2, 3]
-##	assert [x.id for x in project.sequences] == [1, 2]
+	assert project.id==1
+	assert [x.id for x in project.shots] == [1, 2, 3, 4, 5]
+	assert [x.id for x in project.assets] == [1, 2, 3]
+	assert [x.id for x in project.sequences] == [1, 2]
 
 	assets[0].shots = [shots[0], shots[1], shots[2]]
-	shots[1].assets =  [assets[1], assets[2]]
+	shots[3].assets =  [assets[1], assets[2]]
 
 	from qshot.api.find import find, find_one
 	assfind = find_one('Asset', id=assets[0].id)

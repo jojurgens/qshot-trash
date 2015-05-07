@@ -236,6 +236,12 @@ def init(database = config.DATABASE,
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 
+	if database == 'sqlite' and event_logging:
+		# store the main session (not the EventLog session),
+		# so that all queries go to the same session
+		import qshot.api.db
+		qshot.api.db._UNITTEST_SQLITE_SESSION = session
+
 	return session
 
 class SessionError(BaseException):

@@ -256,8 +256,8 @@ class ProjectCache(object):
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
 			              'knerten_02','knerten_03',
 			              'rulletrappen', 'hakkebakke_pilot',
-			              'kongsberg','kongsbeg_dc','konsgberg_uae'
-			              'goretex_lucywalker'
+			              'kongsberg','kongsberg_dc','konsgberg_uae', 
+			              'goretex_lucywalker',
 			              'big_buck_bunny', 'assetlib')
 			ORDER BY name'''% ', '.join(self._columns)
 			self.__class__._more_projects_hack =\

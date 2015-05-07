@@ -1,5 +1,6 @@
 import qshot.sql.config as _config
 import qshot.sql.events as _events
+import qshot.api.db
 _config.DATABASE = 'sqlite'
 _config.IN_MEMORY = True
 
@@ -36,4 +37,5 @@ def set_sqlite_session(database = 'sqlite',
 	# TODOTODOTODO: Events MUST work with sqlite unittesting
 	_events.NO_EVENTS2 = events
 
+	qshot.api.db._UNITTEST_SQLITE_SESSION = SESSION
 	return SESSION

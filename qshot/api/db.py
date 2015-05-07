@@ -3,6 +3,7 @@ import database_config as db
 import MySQLdb
 import MySQLdb.cursors
 import qshot
+_UNITTEST_SQLITE_SESSION = None
 
 __all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
 
@@ -200,9 +201,12 @@ class ConnectionWrapper(object): # waste of time
 	**session**: Execute query on given session, rather than opening a new
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
-	def __init__(self, query='', whats_this='',
-		         connection=None, session=None,
-		         _timing=None, lazy=False):
+	def __init__(self, query = '', 
+	             whats_this = '',
+		         connection = None, 
+	             session = None,
+		         _timing = None, 
+	             lazy = False):
 		self.querystring = self._compile_sqlalchemy_query(query)
 
 		self._whats_this = whats_this
@@ -222,9 +226,9 @@ class ConnectionWrapper(object): # waste of time
 		else:
 			querystring = self.querystring
 
-		if self.session:
-			self.result = self._execute_sqlalchemy_session(querystring)
-		else:
+		if self.session or _UNITTEST_SQLITE_SESSION:
+			self.result = _execute_sqlalchemy_session(self.session, querystring)
+		else:				
 			if not self.connection:
 				self.connect()
 			self.result = self._execute_mysqldb(querystring)
@@ -275,11 +279,6 @@ class ConnectionWrapper(object): # waste of time
 		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
 
 		return list(result)
-
-	def _execute_sqlalchemy_session(self):
-		import qshot.sql.helpers as sqh
-		sqh.execute(self.querystring, session=self.session)
-
 
 	def connect(self):
 		"""
@@ -339,6 +338,9 @@ def connect(dictcursor=True):
 
 def execute(querystring, connection=None,
             print_query=False, print_timing=False, caller='', **inject):
+	if _UNITTEST_SQLITE_SESSION:
+		return _execute_sqlalchemy_session(_UNITTEST_SQLITE_SESSION, querystring)
+
 	connection = connection or connect()
 	tm = time.time()
 	cursor = connection.cursor()
@@ -349,6 +351,11 @@ def execute(querystring, connection=None,
 		for res in result:
 			res[k] = v
 	return list(result)
+
+
+def _execute_sqlalchemy_session(session, querystring):
+	import qshot.sql.helpers as sqh
+	return sqh.execute(querystring, session=session)
 
 ##	def _debug__execute(self, whats_this):
 ##		if CONFIG.FANCY_EXECUTE_COMPARE:
