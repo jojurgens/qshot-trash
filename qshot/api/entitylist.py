@@ -201,7 +201,7 @@ class ShotList(EntityList, _TaskMixin):
 		                                       inject_thumbnail, columns, caller)
 
 	def fetch_takes(self):
-		return self._fetch_many_to_many(self, 'Take')
+		return self._fetch_many_to_many('Take')
 
 	@property
 	def frames(self):
