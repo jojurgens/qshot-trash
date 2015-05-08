@@ -407,7 +407,6 @@ class DisplayData(QtCore.QObject):
 				if isinstance(row, QtCore.QModelIndex) and row.isValid():
 					item = row.internalPointer()
 					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-						#cell = row.internalPointer()
 						if not getattr(item, 'itemData', None):
 							print item, 'has no itemData'
 							continue
@@ -439,15 +438,7 @@ class DisplayData(QtCore.QObject):
 				self.emitLayoutChanged.emit()
 				#if callable(callback):
 				#	callback()
-			QtCore.QTimer.singleShot(1000, restore_color)
-
-##
-##	def highlight(self, settings=None):
-##		self.foregroundColor = Color2((71,127,83))
-##		def restore_color():
-##			self.foregroundColor = None
-##			#model.layoutChanged.emit()
-##		QtCore.QTimer.singleShot(500, restore_color)
+			QtCore.QTimer.singleShot(1500, restore_color)
 
 
 	def append(self, row):#, highlight=True, highlight_callback=None, highlight_settings=None):

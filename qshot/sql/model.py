@@ -61,7 +61,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 	key              = sq.Column(sq.String(256), default='')    #uc
 	code             = sq.Column(sq.String(256), default='')    #uc
 	value            = sq.Column(sq.Unicode(9999), default=u'') #uc
-	code             = sq.Column(sq.String(256), default='')    #lc
+	datatype         = sq.Column(sq.String(16), default='')    #lc
 	retired          = sq.Column(sq.Boolean, default=False)
 	description      = sq.Column(sq.Unicode(9999), default=u'') #uc
 

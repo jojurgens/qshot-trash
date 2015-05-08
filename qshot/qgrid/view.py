@@ -767,7 +767,7 @@ class ViewBase(DragDropMixin):
 
 	def __init__(self, gridConfig):
 		self.DICT = self.__dict__
-		if qshot.userprefs()['flick']:
+		if qshot.userprefs().get('flick'):
 			from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
 			self.flickCharm = FlickCharm()
 			self.flickCharm.activateOn(self)
