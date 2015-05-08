@@ -183,6 +183,23 @@ def execute_update(statements, close=True):
 ##	return connection.result
 
 
+def duplicate(entry):
+	import qshot.api._base
+	import qshot.sql.model as m
+	entry = qshot.api._base.resolve('Config', entry)
+
+	data = {}
+	for k in entry.columns():
+		if k not in ('id','sg','created_at','created_by','created_by_str',
+		             'updated_at', 'updated_by', 'updated_by_id', 'updated_by_str'):
+			data[k] = entry[k]
+	new = m.Config(**data) # scoped_session
+	new.add_to_session()
+	new.commit()
+	return new
+
+
+
 DICT_CURSOR = True
 
 class ConnectionWrapper(object): # waste of time
@@ -201,11 +218,11 @@ class ConnectionWrapper(object): # waste of time
 	**session**: Execute query on given session, rather than opening a new
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
-	def __init__(self, query = '', 
+	def __init__(self, query = '',
 	             whats_this = '',
-		         connection = None, 
+		         connection = None,
 	             session = None,
-		         _timing = None, 
+		         _timing = None,
 	             lazy = False):
 		self.querystring = self._compile_sqlalchemy_query(query)
 
@@ -228,7 +245,7 @@ class ConnectionWrapper(object): # waste of time
 
 		if self.session or _UNITTEST_SQLITE_SESSION:
 			self.result = _execute_sqlalchemy_session(self.session, querystring)
-		else:				
+		else:
 			if not self.connection:
 				self.connect()
 			self.result = self._execute_mysqldb(querystring)
