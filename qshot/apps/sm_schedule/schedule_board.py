@@ -96,6 +96,11 @@ class ScheduleBoard(Qg.QMainWindow):
 
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self)
+
+##		from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
+##		self.flickCharm = FlickCharm()
+##		self.flickCharm.activateOn(self.gui.scrollArea)
+
 		self.setFixedWidth(880)
 		toolbar = self._buildToolbar()
 
@@ -537,7 +542,7 @@ class UnitBox(Qg.QFrame):
 			self.repaint()
 			Qg.QApplication.processEvents()
 		else:
-			event.ignore()
+			return super(UnitBox, self).dragEnterEvent(event)
 
 
 	def dropEvent( self, event ):
