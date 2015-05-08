@@ -161,9 +161,17 @@ class FileInfoTab(QtGui.QWidget):
 		references = mscene.getReferences()
 		framerange = mscene.getRange()
 		fileinfo = mscene.getFileInfo()
+		requires = mscene.getRequires()
+		requires.sort()  
+		eqdict = {'ai':[],'mia':[],'mib':[],'other':[]}
+##		fett = ['ai', 'mia', 'mib', 'other']
+##		for req in requires:
+##			fo x in fett:
+##				if req.startswit
+		
 		print 'READ MAYA SCENE', time.time()-tm
 
-		self.treewidget.fill_maya(fileinfo, framerange, cameras, references)
+		self.treewidget.fill_maya(fileinfo, framerange, cameras, references, requires)
 
 		self.treewidget.show()
 		self.text.hide()
@@ -242,7 +250,7 @@ class FishList(QtGui.QTreeWidget):
 		self.setMouseTracking(True)
 		#self.setSortingEnabled(True)
 
-	def fill_maya(self, fileinfo, framerange, cameras, references):
+	def fill_maya(self, fileinfo, framerange, cameras, references, requires):
 		self.clear()
 		fileinfo = sdict(dict((k, v) for k,v in fileinfo.items() \
 		                if k not in ('osv', 'application', '_file', '_initing', 'cutIdentifier')))
@@ -261,8 +269,9 @@ class FishList(QtGui.QTreeWidget):
 
 		items = [('File Info', fileinfo),
 		         ('References', references),
-		         ('Cameras', cameras),]
+		         ('Cameras', cameras)]
 		self.fill(items)
+		self.fill([('Requires', requires)], 'list')
 
 	def fill_nuke(self, root, readnodes, writenodes, plugins):
 		self.clear()
@@ -312,23 +321,30 @@ class FishList(QtGui.QTreeWidget):
 					nodeitem.addChild(item)
 
 
-	def fill(self, entries):
+	def fill(self, entries, datatype='dict'):
 		for category, data in entries:
 			if category:
 				groupitem = QtGui.QTreeWidgetItem();
 				groupitem.setText(0+ROTFYLLING, category)
 				self.addTopLevelItem(groupitem)
-				if category!='Cameras':
+				if category not in ('Cameras','Requires','Clips'):
 					groupitem.setExpanded(True)
 
-			for k,v in data.items():
-				item = QtGui.QTreeWidgetItem();
-				item.setText(0+ROTFYLLING, k)
-				item.setText(1+ROTFYLLING, str(v))
-				if category:
+			if datatype=='list':
+				for v in data:
+					item = QtGui.QTreeWidgetItem();
+					item.setText(0, '')
+					item.setText(1+ROTFYLLING, v)
 					groupitem.addChild(item)
-				else:
-					self.addTopLevelItem(item)
+			else:				
+				for k,v in data.items():
+					item = QtGui.QTreeWidgetItem();
+					item.setText(0+ROTFYLLING, k)
+					item.setText(1+ROTFYLLING, str(v))
+					if category:
+						groupitem.addChild(item)
+					else:
+						self.addTopLevelItem(item)
 
 	def selected_entities(self):
 		return [x.DATA for x in self.selectedItems()]
@@ -373,10 +389,21 @@ class SvnTab(QtGui.QWidget):
 		self.text.setHtml(text)
 
 	
-if __name__=='__main__':
-	app = QtGui.QApplication([])
+def mayaInfoWidget(path=''):
+	standalone = False
+	if not QtGui.QApplication.instance():
+		app = QtGui.QApplication([])
+		standalone = True
 	widget = FileInfoTab(None, None)
-	widget.set_maya_info('N:/knutsen/footage/q002.0/anim/q002.0_anim.ma')
+	if path:
+		widget.set_maya_info(path)
+	if standalone:
+		import qshot.qt.darkscheme as ds
+		ds.applyScheme(widget)
+		widget.resize(400,500)
+		widget.show()
+		sys.exit(app.exec_())
+	return widget
 	
-	widget.show()
-	app.exec_()
+if __name__=='__main__':
+	mayaInfoWidget('N:/knutsen/footage/q002.0/anim/q002.0_anim.ma')
