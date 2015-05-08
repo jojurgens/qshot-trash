@@ -271,7 +271,7 @@ class Controller(QtCore.QObject):
 		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
 
 
-	def _setupData(self, data, inject=False, highlightRows=True):
+	def _setupData(self, data, inject=False):
 		self.__debug2014__ID_DATA__setupData = id(data)
 		self.__debug('')
 		if inject:
@@ -281,11 +281,7 @@ class Controller(QtCore.QObject):
 			assert len(data)==len(new_rows)
 			for i, d in enumerate(data):
 				assert d['id']==int(new_rows[i]['id']['value'])
-
-			self.__debug('call highlightRows')
-			if highlightRows:
-				self.DATA.highlightRows(new_rows)
-
+			self.DATA.highlightRows(new_rows)
 		else:
 			data_class = self._classes['Data']
 
@@ -488,8 +484,34 @@ class Controller(QtCore.QObject):
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
 				self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
+
+		if inject:
+			self._afterInsertRows(data)
+
 	updateView = load
 
+	def _afterInsertRows(self, rowdata):
+		self.__debug('call highlightRows')
+
+		# if we just inserted new rows, select them and scroll to
+		new_row_ids = [x['id'] for x in rowdata]
+		new_row_indexes = []
+		view = self.views.currentView
+		view
+		for modelIndex in view.getIndexes():
+			item = modelIndex.internalPointer()
+			#print "   item.get('id')['value']", item.get('id')['value'], item
+			if isinstance(item.get('id').get('value'), basestring):
+				print 'Warning: id is string'
+			itemId = item.get('id')
+			#print item.get('id').get('value')
+			if item.get('id').get('value') in new_row_ids:
+				new_row_indexes.append(modelIndex)
+
+		if new_row_indexes:
+			view.selectRows(new_row_indexes)
+			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+			self.DATA.highlightRows(new_row_indexes)
 
 	def clear(self):
 		self.__debug('')
