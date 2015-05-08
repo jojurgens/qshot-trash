@@ -1,7 +1,12 @@
 '''Various utility functions for submitting renders. Note that more such
 functions are available in :mod:`~qrender.renderargs`'''
 
-import os
+import os, sys
+try:
+	import qrender.config as config
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	import qrender.config as config
 
 def get_reservations(project='', reservations=None, **args):
 	'''Project specific overrides for Knerten and Jotun. **DEPRECATEd**.'''
