@@ -214,6 +214,9 @@ class MayaScene(Path):
 	def getShots(self):
 		return readShots(self)
 
+	def getRequires(self):
+		return readRequires(self)
+
 ##	def getCameras(self):
 ##		'''Returns cameras in scene by reading Maya Ascii file as text.
 ##		Can be run from outside Maya.'''
@@ -394,13 +397,13 @@ class FileInfo(object):
 	def pop(self, *args):
 		return p.fileInfo.pop(*args)
 
-	@property
-	def project_name(self):
-		return 'knerten_03'
-
-	@property
-	def project_id(self):
-		return 69
+##	@property
+##	def project_name(self):
+##		return 'knerten_03'
+##
+##	@property
+##	def project_id(self):
+##		return 69
 
 	def isShot(self, name):
 		return name.startswith('q') and '_s' in name and len(name.split('.'))==3
@@ -496,6 +499,25 @@ def readNodes(self):
 			else:
 				pass
 	return nodes
+
+@mayaFileErrors
+def readRequires(self):
+	things = []
+	requiresLine = False
+	for line in open(self):
+		if 'requires maya ' in line:
+			continue
+		line = line.strip()
+		if line.startswith('requires'):
+			requiresLine = True
+		if requiresLine:
+			linex = line.replace('requires ','').replace(';','')
+			words = [w.strip().replace('"','')\
+			         for w in linex.split('-nodeType ') if w.strip()]
+			things.extend(words)
+		if requiresLine and line.endswith(';'):
+			requiresLine = False
+	return things
 
 _attrs_shot = (('startFrame', 'sf', 'float'),
               ('endFrame',           'ef',   'float'),
@@ -641,7 +663,10 @@ def get_svn_revision():
 		return -666
 
 if __name__=='__main__':
-	mf = MayaScene(r"N:\pelle2\footage\q053.0\anim\q053.0_anim.ma")
+	mf = MayaScene(r"N:\knutsen\footage\q002.0\anim\q002.0_anim.ma")
+	req = readRequires(mf)
+	shots = readShots(mf)
+	print '\n'.join(shots)
 	tm = time.time()
 	info = mf.all(nodes=False)
 	tm = round(time.time()-tm, 4)
