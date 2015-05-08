@@ -402,6 +402,9 @@ class TaskList(EntityList):
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 
+	def get_step(self, step):
+		return [x for x in self if x.step==step]
+
 
 class NoteEntity(Entity):
 	entity_type = 'Note'
