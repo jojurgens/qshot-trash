@@ -39,6 +39,20 @@ def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
 	return action
 '''
 
+def makeColor(arg):
+	if isinstance(arg, (list,tuple)):
+		return QtGui.QColor(*arg)
+	elif isinstance(arg, basestring):
+		return QtGui.QColor(arg)
+	elif isinstance(arg, QtGui.QColor):
+		return arg
+	elif isinstance(arg, QtGui.QBrush):
+		return arg.color()
+
+def makeBrush(arg):
+	return QtGui.QBrush(makColor(arg))
+
+
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None):
 	action = QtGui.QAction(parent)
