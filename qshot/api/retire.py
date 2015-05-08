@@ -106,18 +106,21 @@ def retire(entity_type, records):
 	for rec in records:
 		if entity_type=='Asset':
 			retire_asset(rec, commit=False)
-		if entity_type=='Sequence':
+		elif entity_type=='Sequence':
 			retire_sequence(rec, commit=False)
-		if entity_type=='Shot':
+		elif entity_type=='Shot':
 			retire_shot(rec, commit=False)
-		if entity_type=='Take':
+		elif entity_type=='Take':
 			retire_take(rec, commit=False)
-		if entity_type=='Task':
+		elif entity_type=='Task':
 			retire_task(rec, commit=False)
-		if entity_type=='Note':
+		elif entity_type=='Note':
 			retire_note(rec, commit=False)
-		if entity_type=='Version':
+		elif entity_type=='Version':
 			retire_version(rec, commit=False)
+		else:
+			for r in records:
+				r.retired = 1
 	records[0].commit()
 
 
