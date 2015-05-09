@@ -4,25 +4,9 @@ from qshot.config import FEATURE, COMMERCIAL
 import qshot.projectpaths
 
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
-DEBUG = register_logger(_LOGNAME).debug
+DEBUG = register_logger('qshot.gui.explorer_widget').debug
 
 if 1:
-	def fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
-##		if 'Task' in daddy._WIDGETNAMEX:
-##			# hack hack hack 2014-11-11
-##			if what:
-##				self.WHAT_HACK_2 = what
-##			else:
-##				what = self.WHAT_HACK_2
-		if not what:
-			what = self.what
-			if not what:
-				what='shot_dir'
-		if what=='shot_dir' and what not in self.toolbar.buttons and 'shotdir' in self.toolbar.buttons:
-			what = 'shotdir'
-		self.toolbar.buttons[what].setChecked(True)
-
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		#prinxt 'set_shitfucker', (entity_type, what, len(data), kwargs)
 		DEBUG (str([entity_type, what]))
@@ -365,21 +349,6 @@ def set_button_visibility(self, entity_type):
 
 	select = self.selected_buttons[entity_type]
 	try:
-		setCheckState(self, self.buttons2[entity_type][select], True)
+		self.setCheckState(self.buttons2[entity_type][select], True)
 	except Exception as err:
 		print 'Failed to set button checkState:',err
-
-def setCheckState(self, checked_button, True):
-	# set check state on all buttons (we have buttons for all entity_types, with
-	# the ones for the active type currently visible, so we need to make sure
-	# that none of the none-visible ones is selected)
-	self
-	for butt in self.buttons.values():
-		if butt is not checked_button:
-			butt.blockSignals(True)
-			butt.setChecked(False)
-			butt.blockSignals(False)
-
-		checked_button.blockSignals(True)
-		checked_button.setChecked(True)
-		checked_button.blockSignals(False)

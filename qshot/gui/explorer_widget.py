@@ -211,7 +211,7 @@ class ExplorerWidget(QtGui.QWidget):
 		hlayout.addWidget(self.spacer)
 
 		self.sub_panel = QtGui.QTabWidget(self)
-		self.tab_fileinfo = fileinfo_widget.FileInfoTab(self.sub_panel,
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
 		                                                SUBTAB_ARGS['app_id'])
 		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
 ##		self.tab_debug = DebugTab(self.sub_panel)
@@ -380,10 +380,29 @@ class ExplorerWidget(QtGui.QWidget):
 			         'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
 			        QtGui.QMessageBox.Ok)
 
+	def _fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
+		self.__debug('%s %s' % (entity_type, what))
+##		if 'Task' in daddy._WIDGETNAMEX:
+##			# hack hack hack 2014-11-11
+##			if what:
+##				self.WHAT_HACK_2 = what
+##			else:
+##				what = self.WHAT_HACK_2
+		if not what:
+			what = self.what
+			if not what:
+				what='shot_dir'
+		if what=='shot_dir' and what not in self.toolbar.buttons and 'shotdir' in self.toolbar.buttons:
+			what = 'shotdir'
+		self.toolbar.buttons[what].setChecked(True)
+
 
 class ToolBar(QtGui.QToolBar):
+	__debug = loggers.register_logger(_LOGNAME+'.ToolBar').debug
+
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
 		super(ToolBar, self).__init__(parent)
+		self.__debug('')
 		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
 		self.SUBTAB_ARGS = SUBTAB_ARGS
@@ -573,10 +592,42 @@ class ToolBar(QtGui.QToolBar):
 			widget.setEnabled(on_off)
 
 	def set_button_visibility(self, entity_type):
-		if CONFIG.debug['reload_exploretab']:
-			reload(scratch)#
-		scratch.set_button_visibility(self, entity_type)
+		self.__debug('set_button_visibility %s'%entity_type)
+		for k, thing in self.buttons.items():
+			thing.setVisible(thing.entity_type==entity_type)
+	
+		if entity_type == 'Asset':
+			self.dev_checkBox.setEnabled(True)
+			self.dev_checkBox.setText('dev')
+			self.dev_checkBox.setMaximumHeight(22)
+			self.dev_checkBox.setMaximumWidth(222)
+		elif entity_type=='Shot':
+			self.dev_checkBox.setEnabled(False)
+			self.dev_checkBox.setText('')
+			self.dev_checkBox.setMaximumHeight(1)
+			self.dev_checkBox.setMaximumWidth(1)
+		else:
+			return
+	
+		select = self.selected_buttons[entity_type]
+		try:
+			self.setCheckState(self.buttons2[entity_type][select], True)
+		except Exception as err:
+			print 'Failed to set button checkState:',repr(err)
 
+	def setCheckState(self, checked_button, True):
+		"""Set check state on all buttons (we have buttons for all entity_types, with
+		the ones for the active type currently visible, so we need to make sure
+		that none of the none-visible ones is selected)"""
+		self.__debug('')
+		for butt in self.buttons.values():
+			if butt is not checked_button:
+				butt.blockSignals(True)
+				butt.setChecked(False)
+				butt.blockSignals(False)	
+			checked_button.blockSignals(True)
+			checked_button.setChecked(True)
+			checked_button.blockSignals(False)
 
 
 
@@ -689,8 +740,6 @@ def tortoise_svn(operation, path):
 	process = subprocess.Popen(cmd, shell=False)
 	#print process.communicate()
 	#print 1
-
-
 
 
 def copy_path(filenames):
