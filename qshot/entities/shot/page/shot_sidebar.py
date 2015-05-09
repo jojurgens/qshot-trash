@@ -36,7 +36,7 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
 	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = __log.debug if loggers.annoying_logging['sidebar'] else lambda *x: x
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 

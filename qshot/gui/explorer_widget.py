@@ -20,8 +20,9 @@ import qshot.projectpaths
 import qshot.gui.explorer_widget_scratch as scratch
 import qshot.gui.fileinfo_widget as fileinfo_widget
 
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+_log = loggers.register_logger(_LOGNAME).debug
 ADRESSBAR = False
 
 
@@ -140,7 +141,7 @@ class AdressBar(QtGui.QToolBar):
 
 class ExplorerWidget(QtGui.QWidget):
 
-	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
+	__debug = loggers.register_logger(_LOGNAME+'.ExplorerWidget').debug
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
@@ -229,6 +230,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
 
 	def on_selection_changed(self, paths):
+		self.__debug('')
 		#prinxt paths[0]
 		if paths:
 			if self.sub_panel.currentIndex() == 0:
@@ -298,16 +300,19 @@ class ExplorerWidget(QtGui.QWidget):
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
 	def hide_widgets(self):
+		self.__debug('')
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
 
 	def show_widgets(self):
+		self.__debug('')
 		self.treewidget.show()
 		self.sub_panel.show()
 		self.spacer.hide()
 
 	def chdir(self, path):
+		self.__debug('CHDIR '+path)
 		if not path:
 			return False
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
@@ -348,6 +353,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 
 	def show_message(self, text='Folder not found - showing nearest existing parent', timeout=1000):
+		self.__debug(text)
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if self.popup:
 			self.popup.hide()
@@ -359,6 +365,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.popup.linkClicked.connect(self._on_link_clicked)
 
 	def _on_link_clicked(self, link):
+		self.__debug(link)
 		Path(link).mkdir()
 		self.popup.hide()
 		args = self._shitfuck_args
@@ -428,6 +435,7 @@ class ToolBar(QtGui.QToolBar):
 			# this is a cheap hack to ensure that the widget becomes visible again
 			# when pressing the navigation buttons
 			# actually, we may not need this
+			self.__debug('go to %s'%slot)
 			changed_dir = slot()
 			if changed_dir:
 				self.parent().treewidget.show()
@@ -560,6 +568,7 @@ class ToolBar(QtGui.QToolBar):
 		return names_codes#, switch_dir
 
 	def set_shot_enabled(self, on_off):
+		self.__debug('set_shot_enabled %s'%on_off)
 		for widget in self.buttons.values():
 			widget.setEnabled(on_off)
 
@@ -598,6 +607,7 @@ class SideBar(QtGui.QFrame):
 
 def _override__create_context_menu_actions(self):
 	"""Create context menu actions"""
+	_log.debug('')
 	actions = []
 	fnames = self.get_selected_filenames()
 	new_actions = self.create_file_new_actions(fnames)
@@ -612,6 +622,7 @@ def _override__create_context_menu_actions(self):
 
 def _override_create_file_manage_actions(self, fnames):
 	"""Return file management actions"""
+	_log.debug('')
 
 	actions = []
 
@@ -667,6 +678,7 @@ def _override_create_file_manage_actions(self, fnames):
 	return actions
 
 def tortoise_svn(operation, path):
+	_log.debug('%s %s' % (operation, path))
 	exe = r"C:\Program Files\TortoiseSVN\bin\TortoiseProc.exe"
 	if not Path(exe).exists():
 		exe = r"C:\Program Files (x86)\TortoiseSVN\bin\TortoiseProc.exe"
@@ -684,8 +696,10 @@ def tortoise_svn(operation, path):
 def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
+	_log.debug(unicode(filenames))
 
 def maya_filecommand(action, path, save=True):
+	_log.debug('%s %s'  %(action, path))
 	from qshot.programs.maya import MayaConnection
 	maya = MayaConnection()
 	maya.send(action, path=path, save=save)

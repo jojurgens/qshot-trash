@@ -29,7 +29,6 @@ ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.low
 
 import qshot.loggers
 NAG = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
-NAG = True
 
 class ComboModel(QStandardItemModel):
 	def __init__(self, *args):
@@ -102,6 +101,9 @@ class CheckBoxCombo(QComboBox):
 	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
 		    if NAG else lambda *x: x
 	__critical = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').critical
+	
+	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
+	    if NAG else lambda *x: x
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
 	             completion=False, completarooni=False):

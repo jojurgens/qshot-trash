@@ -604,7 +604,7 @@ class DateBox(QtGui.QWidget):
 
 import qshot.entities.note.ui.filterbox_ui as filterbox_ui
 class NoteFilters(QtGui.QWidget):
-	signal_boxfilters_changed = QtCore.pyqtSignal()
+##	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent):
 		super(NoteFilters, self).__init__(parent)

@@ -209,13 +209,8 @@ class PageManager(QtGui.QWidget):
 
 
 	def emit_signal(self, name, signal, *args):
-		try:
-			self.__signal(u'emit %s(*%s)' % (name, str(args)[:200]))
-		except:
-			self.__signal(u'emit %s(...)' % name)
-
 		signal.emit(*args)
-		self.__signal(u'emit %s done' % name)
+		self.__debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
 
 
 	def _get_module(self, entity_type, projectname):

@@ -140,7 +140,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		summary_html, summary_data = self.get_version_summary()
 		self.value_display = summary_html
 
-		self.__debug(VERSION['code'])
+		#self.__debug(VERSION['code'])
 		self.set_color()
 
 		self._time = time.time()-tm

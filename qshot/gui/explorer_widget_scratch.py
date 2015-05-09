@@ -88,6 +88,7 @@ if 1:
 
 
 	def set_project(self, what, data):
+		DEBUG(what)
 		what = what or 'root'
 		if not data[0]['path_root']:
 			self.show_message('Project root folder not defined', timeout=2000)
@@ -100,12 +101,14 @@ if 1:
 
 
 	def set_asset(self, what, dev, data, step=''):
+		DEBUG(what)
 		import qshot.projectpaths.commands as cmd
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
 		self.chdir(path)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
+		DEBUG(what)
 		d = data[0]
 		if d['path_root']:
 			return self.chdir(d['path_root'])
@@ -113,15 +116,18 @@ if 1:
 		return self.chdir(path)
 
 	def set_take(self, what, data, step=''):
+		DEBUG(what)
 		import qshot.programs.dragon.paths as take_paths
 		paths = take_paths.get_paths(**data[0])
 		return self.chdir(paths['take_dir'])
 
 	def set_assetfile(self, what, data, step=''):
+		DEBUG(what)
 		path = Path(data[0]['path_origin']).parent
 		return self.chdir(path)
 
 	def set_version(self, what, data):
+		DEBUG(what)
 		path = data[0]['path_base']
 		if ':' not in path:
 			path = '%s/%s' % (data[0]['path_root'], data[0]['path_base'])
@@ -130,6 +136,7 @@ if 1:
 			return self.chdir(path)
 
 	def set_movie(self, what, data):# 2.4 only
+		DEBUG(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
 		#self.s
@@ -139,6 +146,7 @@ if 1:
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):
+		DEBUG(what)
 		if not projectname:
 			projectname = data[0]['projectname']
 		if not seqname:
@@ -299,6 +307,7 @@ if 1:
 
 	def set_shot_solan2(self, what, data, projectname='', seqname='', shotname='',
 	                    projectpaths=None, change_shot=True, step='', called_from=''):
+		DEBUG(what)
 		import qshot.programs.dragon.paths
 		reload(qshot.programs.dragon.paths)
 		what = what or self.what
@@ -337,6 +346,7 @@ if 1:
 
 
 def set_button_visibility(self, entity_type):
+	DEBUG(entity_type)
 	for k, thing in self.buttons.items():
 		thing.setVisible(thing.entity_type==entity_type)
 

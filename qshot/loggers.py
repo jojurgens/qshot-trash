@@ -2,10 +2,21 @@ import time, sys, os
 #import qshot.config
 import qshot.config as CONFIG
 
-LOGGING = False
+LOGGING = True
 LOCALS = False
 LOG_TO_STDOUT = False
-LOGLEVEL = 1
+LOGLEVEL = 9 # logger.DEBUG
+LOADLOG = lambda x: x
+LOADLOG2 = lambda x: x
+
+##logging.CRITICAL: 50
+##logging.ERROR: 40
+##logging.WARNING: 30
+##logging.INFO: 20
+##logging.DEBUG: 10
+CUSTOM_LEVELS = {'debugv': 9,
+                 'nag': 8,
+                 'insane': 1}
 
 TIMING = {
     'build': [],
@@ -34,6 +45,7 @@ THREADS = True
 
 annoying_logging = {
     'qgrid': False,
+    'sidebar': False,
     'Accordion.mouseMove': False,
     'view_mouseMoveEvent': DEFAULT,
     'View.getSelected': DEFAULT,
@@ -140,6 +152,17 @@ if LOGGING:
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
 
+	import logging
+	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
+	def debugv(self, message, *args, **kws):
+		# Yes, logger takes its '*args' as 'args'.
+		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
+			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws) 
+	logging.Logger.debugv = debugv
+
+	LOADLOG = register_logger('loading').warn
+	LOADLOG2 = register_logger('loading').info
+
 def start(log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
 	global LOGGING
@@ -208,3 +231,10 @@ def get_logname(path):
 
 if LOGGING:
 	start()
+
+if __name__=='__main__':
+	logger = register_logger('debug')
+	logger.debug('hello')
+	logger.debugv('debugv1 a')
+	rootLogger.setLevel(1)
+	logger.debugv('debugv1 b')

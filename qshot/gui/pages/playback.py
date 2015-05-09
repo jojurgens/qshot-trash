@@ -25,8 +25,7 @@ BETA = qshot.__version__.startswith('2.4')
 
 
 class PlaybackMixin(object):
-	_debug = register_logger('.PlaybackMixin').debug
-	_signal = register_logger('.PlaybackMixin.signals').warn
+	_debug = register_logger(_LOGNAME+'.PlaybackMixin').debug
 
 	_rvpush_tag = str(int(time.time()))
 
@@ -34,11 +33,11 @@ class PlaybackMixin(object):
 		self._debug('')
 
 		def play(*x):
-			self._signal('call play')
+			self._debug('call play')
 			self.cmd_play(False)
 
 		def play_selected(*x):
-			self._signal('call play (selected)')
+			self._debug('call play (selected)')
 			self.cmd_play(True)
 
 		def play_both_solan_hack(*x):
@@ -66,19 +65,19 @@ class PlaybackMixin(object):
 
 
 	def _mixin__on_show_contextmenu(self, menu):
-		self._signal('')
+		self._debug('')
 		if hasattr(menu, 'signal_play'):
 			menu.signal_play.connect(lambda: self.cmd_play(False))
 			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
 
 		if hasattr(menu, 'export'):
 			menu.export.connect(lambda: self.cmd_export())
-			self._signal(self.SIGNALS.connect(
+			self._debug(self.SIGNALS.connect(
 			        menu, 'export', self, 'cmd_export'))
 
 
 	def _mixin__on_double_clicked(self, view, index):
-		self._signal('')
+		self._debug('')
 		item = index.internalPointer()
 		if item:
 			cell = item.cell(index)
