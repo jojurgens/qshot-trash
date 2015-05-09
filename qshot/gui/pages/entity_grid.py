@@ -550,7 +550,7 @@ class Grid(object):
 ####		#tm, xx = self._print_timing('3 - Grid._on_data_loaded - called controller.updateView', tm)
 
 
-		if self._selected_rows:
+		if self._selected_rows and not inject:
 			self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 			self.select_rows_by_id(self._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
@@ -778,6 +778,38 @@ class Grid(object):
 		except Exception as err:
 			print err
 		self.view2().selectRows(new_rows)
+
+
+	def insertRows(self, rows):
+		# This really belongs to Controller, but various issues with grid having to
+		# have loaded first and so on
+		self.__debug('')
+
+		import copy
+		rows = copy.deepcopy(rows)
+
+		if not isinstance(rows, (list,tuple)):
+			raise TypeError('39238: Expected list')
+		self._on_data_loaded(rows, inject=True,
+		                     caller='Grid.insertRows')
+		self._emit_layoutChanged()
+
+##		new_row_ids = [x['id'] for x in rows]
+##		new_row_indexes = []
+##		view = self.view2()
+##		for modelIndex in view.getIndexes():
+##			item = modelIndex.internalPointer()
+##			#print "   item.get('id')['value']", item.get('id')['value'], item
+##			if isinstance(item.get('id').get('value'), basestring):
+##				print 'Warning: id is string'
+##			itemId = item.get('id')
+##			print item.get('id').get('value')
+##			if item.get('id').get('value') in new_row_ids:
+##				new_row_indexes.append(modelIndex)
+##
+##		if new_row_indexes:
+##			view.selectRows(new_row_indexes)
+##			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
 
 	def inject2(self, changed, load_id=None):

@@ -9,6 +9,7 @@ QtCore, QtGui = Qc, Qu
 import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
+import qshot.api.config as config_api
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
@@ -21,6 +22,8 @@ _LOGNAME = get_logname(__file__)
 
 
 class ViewContextMenu(QtGui.QMenu):
+	DBCONFIG = config_api.Config()
+
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
 	signal__reload_data = QtCore.pyqtSignal()
@@ -156,9 +159,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
-		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
-
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
+		if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
 			and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
@@ -169,6 +170,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+
+		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())

@@ -201,7 +201,7 @@ class ShotList(EntityList, _TaskMixin):
 		                                       inject_thumbnail, columns, caller)
 
 	def fetch_takes(self):
-		return self._fetch_many_to_many(self, 'Take')
+		return self._fetch_many_to_many('Take')
 
 	@property
 	def frames(self):
@@ -401,6 +401,9 @@ class TaskList(EntityList):
 
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
+
+	def get_step(self, step):
+		return [x for x in self if x.step==step]
 
 
 class NoteEntity(Entity):

@@ -1,6 +1,8 @@
 import time
 import qshot
 import qshot.api.db as db
+import qshot.api._base as api_base
+import qshot.sql.model as m
 
 
 class Config(object):
@@ -31,6 +33,9 @@ class Config(object):
 
 	#@classmethod
 	def get(self, projectname, key=None, default=qshot.NO_VALUE):
+		if projectname and not key:
+			key = projectname
+			projectname = key
 		if key is None:
 			value = self.config[projectname]
 		elif not projectname:
@@ -42,7 +47,7 @@ class Config(object):
 		if not value:
 			if default != qshot.NO_VALUE:
 				return default
-			return self.projects['default'][key]
+			return self.config[key]
 		return value
 
 	#@classmethod
@@ -64,32 +69,36 @@ class Config(object):
 		prefs = {}
 		for x in self.all:
 			if x['projectname'] == 'UserPrefs' and x['category']=='default':
-				prefs[x['key']] = x['value'] 
+				prefs[x['key']] = x['value']
 		for x in self.all:
 			if x['projectname'] == 'UserPrefs' and x['category']==username:
 				prefs[x['key']] = x['value']
 		return prefs
-			
-		
+
+
 
 	def _do_ding_dong(self, res):
-		if res['datatype'] == 'int':
-			res['value'] = int(res['value'])
-		if res['datatype'] == 'bool':
-			res['value'] = res['value'] == '1'
-		if res['datatype'] == 'list':
-			res['value'] = res['value'].split('#')
-			for i, v in enumerate(res['value']):
-				if all([x.isdigit() for x in v]):
-					res['value'][i] = int(v)
-				elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.')]):
-					res['value'][i] = float(v)
-				elif v=='True':
-					res['value'][i] = True
-				elif v=='False':
-					res['value'][i] = False
-				elif v=='None':
-					res['value'][i] = None
+		if 1:
+			if res['datatype'] == 'int':
+				res['value'] = int(res['value'])
+			if res['datatype'] == 'bool':
+				res['value'] = res['value'] == '1'
+			if res['datatype'] == 'list':
+				res['value'] = res['value'].split('#')
+				for i, v in enumerate(res['value']):
+					if all([x.isdigit() for x in v]):
+						res['value'][i] = int(v)
+					elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.') for x in v]):
+						res['value'][i] = float(v)
+					elif v=='True':
+						res['value'][i] = True
+					elif v=='False':
+						res['value'][i] = False
+					elif v=='None':
+						res['value'][i] = None
+##		except Exception as err:
+##			print 'ERROR', res, repr(err)
+##			res['description'] = 'GODAMN FUCKERROR'
 
 		pname = res['projectname']# or 'no_project'
 		if pname:
@@ -97,7 +106,6 @@ class Config(object):
 			self.projects[pname][res['key']] = res['value']
 		else:
 			self.config[res['key']] = res['value']
-
 
 
 

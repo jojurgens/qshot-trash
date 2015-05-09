@@ -77,6 +77,8 @@ class TreeItem(object):
 	def get(self, colname):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
 		#print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
+		if self.isGroupingRow:
+			return {}
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
 		return entry and entry[0] or {}
 
