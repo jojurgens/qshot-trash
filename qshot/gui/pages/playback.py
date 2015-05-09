@@ -50,39 +50,29 @@ class PlaybackMixin(object):
 				continue
 
 			if hasattr(bar, 'play'):
-				self._signal(self.SIGNALS.connect(
-					bar, 'play', self, '_init_slots_after_build', play))
+				bar.play.connect(lambda: self.play())
 
 			if hasattr(bar, 'play_selected'):
-				self._signal(self.SIGNALS.connect(
-			        bar, 'play_selected', self, '_init_slots_after_build', play_selected))
+				bar.play_selected.connect(lambda: self.play_selected())
 
 			if hasattr(bar, 'play_both_solan_hack'):
-				self._signal(self.SIGNALS.connect(
-				    bar, 'play_both_solan_hack', self, '_init_slots_after_build', play_both_solan_hack))
+				bar.play_both_solan_hack.connect(lambda: self.play_both_solan_hack())
 
 			if hasattr(bar, 'export'):
-				self._signal(self.SIGNALS.connect(
-			        bar, 'export', self, 'lambda: cmd_export(True)',
-			        lambda: self.cmd_export(True)))
+				bar.export.connect(lambda: self.cmd_export(True))
 
 			if hasattr(bar, 'set_playback_option'):
-				self._signal('connect set_playback_option')
-				bar.set_playback_option.connect(self.set_playback_option)
+				bar.set_playback_option.connect(lambda *x: self.set_playback_option(*x))
 
 
 	def _mixin__on_show_contextmenu(self, menu):
 		self._signal('')
 		if hasattr(menu, 'signal_play'):
-			self._signal(self.SIGNALS.connect(
-				menu, 'signal_play', self, 'self.cmd_play(False)',
-			    lambda: self.cmd_play(False)))
-
-			self._signal(self.SIGNALS.connect(
-				menu, 'signal_play_selected', self, 'self.cmd_play(True)',
-			    lambda: self.cmd_play(True)))
+			menu.signal_play.connect(lambda: self.cmd_play(False))
+			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
 
 		if hasattr(menu, 'export'):
+			menu.export.connect(lambda: self.cmd_export())
 			self._signal(self.SIGNALS.connect(
 			        menu, 'export', self, 'cmd_export'))
 

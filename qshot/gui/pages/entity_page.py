@@ -47,32 +47,9 @@ import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 
-class SignalSlotManager(object): # deprecate
-	__debug = loggers.register_logger(_LOGNAME+'.SignalSlotManager').debug
-	def __init__(self, daddy):
-		self.__debug('')
-		self.daddy = daddy
-		self.connections = {}
-
-	def connect(self, sender, signal, receiver, slot, lambda_=None):
-		self.__debug('')
-		if lambda_:
-			getattr(sender, signal).connect(lambda_)
-		else:
-			getattr(sender, signal).connect(getattr(receiver, slot))
-
-		sender_name = sender.__class__.__name__
-		receiver_name = receiver.__class__.__name__
-
-		self.connections[(sender_name, signal, receiver_name, slot)] \
-			= (sender, signal, receiver, slot)
-
-		return 'Connect %s.%s > %s.%s' \
-			   % (sender_name, signal, receiver_name, slot)
-
 
 class LazyWidget(QtGui.QWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.LazyWidget').debug
+	__log = loggers.register_logger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
@@ -926,20 +903,10 @@ class EntityPage(object):
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
-					self.__signal(self.SIGNALS.connect(
-					    view, 'showingTaskMenu', self, '_on_show_taskmenu'))
+					view.showingTaskMenu.connect(self._on_show_taskmenu)
 
-			self.__signal(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
-
-			self.__signal(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
-
-			def emit_data_loaded(x):
-				self.__signal('EntityPage emit data_loaded')
-				self.widget.signal_data_loaded.emit(x)
-			self.CONTROLLER.signal_dataLoaded.connect(emit_data_loaded)
-
+			self.CONTROLLER.signal_dataLoaded.connect(
+			    lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
@@ -1386,13 +1353,11 @@ class EntityPage(object):
 
 
 	def _on_show_contextmenu(self, menu):
-		self.__debug('')
+		self.__log.debug('')
 
 		if hasattr(menu, 'signal_set_task_value'):
-			self.__signal(self.SIGNALS.connect(
-				menu, 'signal_set_task_value', self, 'set_task_value'))
-			self.__signal(self.SIGNALS.connect(
-				menu, 'signal_set_task_multiple_values', self, 'set_task_multiple_values'))
+			menu.signal_set_task_value.connect(self.set_task_value)
+			menu.signal_set_task_multiple_values.connect(self.set_task_multiple_values)
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(
@@ -1422,16 +1387,6 @@ class EntityPage(object):
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
-
-
-	def _on_view_changed(self):
-		self.__debug('')
-		if CONFIG.BETA_DELAYED_BUILD:
-			self.__debug('delayed build')
-			if self.page_type=='Shot' and not self.sidebar.BUILT:
-				QtGui.QApplication.processEvents()
-				self.sidebar.build_widgets()
-		return
 
 
 	def _on_grid_selection_changed_DATA(self, view, rows):
