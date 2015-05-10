@@ -502,9 +502,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
-		if qshot.EXECUTABLE=='maya':
-			self.top_navBar_scrollArea.hide()
-			self.widget.setMaximumHeight(29)
+##		if qshot.EXECUTABLE=='maya':
+##			self.top_navBar_scrollArea.hide()
+##			self.widget.setMaximumHeight(29)
 
 		if qshot._SESSION['location'] == 'grini':
 			self.pageLink_Overview.hide()

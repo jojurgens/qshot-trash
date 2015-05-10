@@ -3,18 +3,18 @@
 """
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
-MERGE CHECK
-C:\qvisten_pipeline\qshot-dev\qshot\entities\version\summary.py
 
-rv official
-NotesDemo
-    self.setSizePolicy(QtGui.QSizePolicy.MinimumExpanding)
-    TypeError: arguments did not match any overloaded call:
-    QWidget.setSizePolicy(QSizePolicy): argument 1 has unexpected type 'Policy'
-    QWidget.setSizePolicy(QSizePolicy.Policy, QSizePolicy.Policy): not enough arguments
 
+When you set Exception handling to 'Immediately', Wing will also die on
+errors in the standard library (os.path.isdir(), for example). Being able to
+die on handled exceptions is very useful - since it lets you detect errors
+cause that are gidden by try/except statememnts. because your mommy sucks
+eggs - but it's very unpracticakl
+
+ I really want Wing to blow up on every exception, to find an eror caused by anothe error 
 """
 import os, sys, time
+os.pardir
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 

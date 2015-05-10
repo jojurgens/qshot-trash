@@ -28,13 +28,13 @@ IMGFILES = '.jpg .jpeg .png .gif .tif .tiff .tga .exr .dpx'.split(' ')
 TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml'.split(' ')
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
-class FileInfoTab(QtGui.QWidget):
+class FileInfoWidget(QtGui.QWidget):
 	def __init__(self, parent, app_id):
-		super(FileInfoTab, self).__init__(parent)
+		super(FileInfoWidget, self).__init__(parent)
 		self.main_layout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.main_layout)
 
-		self.treewidget = FishList(self)
+		self.treewidget = InfoTreeWidget(self)
 
 		self.text = QtGui.QTextEdit(self)
 		self.text.setFont(QtGui.QFont('courier'))
@@ -226,9 +226,9 @@ class FileInfoTab(QtGui.QWidget):
 
 ROTFYLLING = 0
 from qshot.lib.dicts import sdict
-class FishList(QtGui.QTreeWidget):
+class InfoTreeWidget(QtGui.QTreeWidget):
 	def __init__(self, *args, **kwargs):
-		super(FishList, self).__init__(*args, **kwargs)
+		super(InfoTreeWidget, self).__init__(*args, **kwargs)
 		#self.header().setHidden(True)
 		self.setSelectionMode(QtGui.QTreeWidget.SingleSelection)
 		self.header().setHorizontalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
@@ -254,8 +254,12 @@ class FishList(QtGui.QTreeWidget):
 		self.clear()
 		fileinfo = sdict(dict((k, v) for k,v in fileinfo.items() \
 		                if k not in ('osv', 'application', '_file', '_initing', 'cutIdentifier')))
-		fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
-		fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
+
+		fileinfo['range timeline'] = fileinfo['range animation'] = 'error'
+		if framerange['min'] is not None and framerange['max'] is not None:
+			fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
+		if framerange['min'] is not None and framerange['max'] is not None:
+			fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
 		references = sdict(dict((k, v['path']) for k,v in references.items()))
 		cameras = sdict(dict((x[0], x[1]) for x in cameras))
 
@@ -394,7 +398,7 @@ def mayaInfoWidget(path=''):
 	if not QtGui.QApplication.instance():
 		app = QtGui.QApplication([])
 		standalone = True
-	widget = FileInfoTab(None, None)
+	widget = FileInfoWidget(None, None)
 	if path:
 		widget.set_maya_info(path)
 	if standalone:
