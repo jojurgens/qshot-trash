@@ -102,7 +102,7 @@ if 1:
 	def set_asset(self, what, dev, data, step=''):
 		import qshot.projectpaths.commands as cmd
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
-		self.chdir(path)
+		return self.chdir(path)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
