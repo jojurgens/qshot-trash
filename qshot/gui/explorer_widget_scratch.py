@@ -76,39 +76,35 @@ if 1:
 		what = what or 'root'
 		if not data[0]['path_root']:
 			self.show_message('Project root folder not defined', timeout=2000)
-			self.hide_widgets()
-##			self.treewidget.hide()
-##			self.spacer.show()
-			return
-		set_dir = self.chdir(data[0]['path_root'])
-		return (False, True)[set_dir]
+		else:
+			return self.chdir(data[0]['path_root'], False)
 
 
 	def set_asset(self, what, dev, data, step=''):
 		DEBUG(what)
 		import qshot.projectpaths.commands as cmd
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
-		self.chdir(path)
+		return self.chdir(path, False)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
 		DEBUG(what)
 		d = data[0]
 		if d['path_root']:
-			return self.chdir(d['path_root'])
+			return self.chdir(d['path_root'], False)
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
-		return self.chdir(path)
+		return self.chdir(path, False)
 
 	def set_take(self, what, data, step=''):
 		DEBUG(what)
 		import qshot.programs.dragon.paths as take_paths
 		paths = take_paths.get_paths(**data[0])
-		return self.chdir(paths['take_dir'])
+		return self.chdir(paths['take_dir'], False)
 
 	def set_assetfile(self, what, data, step=''):
 		DEBUG(what)
 		path = Path(data[0]['path_origin']).parent
-		return self.chdir(path)
+		return self.chdir(path, False)
 
 	def set_version(self, what, data):
 		DEBUG(what)
@@ -117,14 +113,14 @@ if 1:
 			path = '%s/%s' % (data[0]['path_root'], data[0]['path_base'])
 			path = Path(path).parent
 			#if path.exists():
-			return self.chdir(path)
+			return self.chdir(path, False)
 
 	def set_movie(self, what, data):# 2.4 only
 		DEBUG(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
 		#self.s
-		return self.chdir(Path(path).parent)
+		return self.chdir(Path(path).parent, False)
 
 		#index = self.treewidget.get_index(path) # fix this later, gater
 
@@ -267,7 +263,7 @@ if 1:
 		tm = time.time()
 
 		#self.__debug('Set folder: '+ path)
-		set_dir = self.chdir(path)
+		set_dir = self.chdir(path, False)
 		if not set_dir:
 			return False
 
@@ -326,29 +322,29 @@ if 1:
 			if what=='output_comp':
 				path  = Path(path).parent
 		if path:
-			return self.chdir(path)
+			return self.chdir(path, False)
 
 
-def set_button_visibility(self, entity_type):
-	DEBUG(entity_type)
-	for k, thing in self.buttons.items():
-		thing.setVisible(thing.entity_type==entity_type)
-
-	if entity_type == 'Asset':
-		self.dev_checkBox.setEnabled(True)
-		self.dev_checkBox.setText('dev')
-		self.dev_checkBox.setMaximumHeight(22)
-		self.dev_checkBox.setMaximumWidth(222)
-	elif entity_type=='Shot':
-		self.dev_checkBox.setEnabled(False)
-		self.dev_checkBox.setText('')
-		self.dev_checkBox.setMaximumHeight(1)
-		self.dev_checkBox.setMaximumWidth(1)
-	else:
-		return
-
-	select = self.selected_buttons[entity_type]
-	try:
-		self.setCheckState(self.buttons2[entity_type][select], True)
-	except Exception as err:
-		print 'Failed to set button checkState:',err
+##def set_button_visibility(self, entity_type):
+##	DEBUG(entity_type)
+##	for k, thing in self.buttons.items():
+##		thing.setVisible(thing.entity_type==entity_type)
+##
+##	if entity_type == 'Asset':
+##		self.dev_checkBox.setEnabled(True)
+##		self.dev_checkBox.setText('dev')
+##		self.dev_checkBox.setMaximumHeight(22)
+##		self.dev_checkBox.setMaximumWidth(222)
+##	elif entity_type=='Shot':
+##		self.dev_checkBox.setEnabled(False)
+##		self.dev_checkBox.setText('')
+##		self.dev_checkBox.setMaximumHeight(1)
+##		self.dev_checkBox.setMaximumWidth(1)
+##	else:
+##		return
+##
+##	select = self.selected_buttons[entity_type]
+##	try:
+##		self.setCheckState(self.buttons2[entity_type][select], True)
+##	except Exception as err:
+##		print 'Failed to set button checkState:',err

@@ -221,7 +221,7 @@ class ExplorerWidget(QtGui.QWidget):
 ##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
 		hlayout.addWidget(self.sub_panel)
-		self.show_widgets
+##		self.show_widgets
 		self.spacer.show()
 
 		self.treewidget.dir_changed.connect(self.set_url_field)
@@ -299,31 +299,36 @@ class ExplorerWidget(QtGui.QWidget):
 
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
-	def hide_widgets(self):
+	def hide_widgets(self, yes_really_do_it_hack=True):
+		if not yes_really_do_it_hack:
+			return
 		self.__debug('')
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
 
-	def show_widgets(self):
+	def show_widgets(self, yes_really_do_it_hack=True):
+		if not yes_really_do_it_hack:
+			return
 		self.__debug('')
 		self.treewidget.show()
 		self.sub_panel.show()
 		self.spacer.hide()
 
-	def chdir(self, path):
+	def chdir(self, path, showHideWidgets=True):
 		self.__debug('CHDIR '+path)
 		if not path:
 			return False
+		# qvisten specific
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
 			self.show_message('Qvisten only', timeout=500)
-			self.hide_widgets()
+			self.hide_widgets(showHideWidgets)
 			return False
 
 		if not os.path.exists(path):
 			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
-			self.hide_widgets()
+			self.hide_widgets(showHideWidgets)
 			self.set_url_field(path)
 			return False
 		elif self.popup:
@@ -331,10 +336,9 @@ class ExplorerWidget(QtGui.QWidget):
 
 		try:
 			self.treewidget.chdir(path)
-			self.show_widgets()
+			self.show_widgets(showHideWidgets)
 			return True
 		except Exception as err:
-			#self.hide_widgets()
 			self.show_message(u'OS Error: %s'%err)
 
 			# find nearest existing parent
@@ -347,7 +351,7 @@ class ExplorerWidget(QtGui.QWidget):
 			try:
 				self.treewidget.chdir(parent)
 			except Exception as err:
-				self.hide_widgets()
+				self.hide_widgets(showHideWidgets)
 				self.show_message('Python error:\n'+unicode(err))
 			return False
 
@@ -658,7 +662,7 @@ class SideBar(QtGui.QFrame):
 
 def _override__create_context_menu_actions(self):
 	"""Create context menu actions"""
-	_log.debug('')
+	_log('')
 	actions = []
 	fnames = self.get_selected_filenames()
 	new_actions = self.create_file_new_actions(fnames)
@@ -673,7 +677,7 @@ def _override__create_context_menu_actions(self):
 
 def _override_create_file_manage_actions(self, fnames):
 	"""Return file management actions"""
-	_log.debug('')
+	_log('')
 
 	actions = []
 
@@ -729,7 +733,7 @@ def _override_create_file_manage_actions(self, fnames):
 	return actions
 
 def tortoise_svn(operation, path):
-	_log.debug('%s %s' % (operation, path))
+	_log('%s %s' % (operation, path))
 	exe = r"C:\Program Files\TortoiseSVN\bin\TortoiseProc.exe"
 	if not Path(exe).exists():
 		exe = r"C:\Program Files (x86)\TortoiseSVN\bin\TortoiseProc.exe"
@@ -745,10 +749,10 @@ def tortoise_svn(operation, path):
 def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
-	_log.debug(unicode(filenames))
+	_log(unicode(filenames))
 
 def maya_filecommand(action, path, save=True):
-	_log.debug('%s %s'  %(action, path))
+	_log('%s %s'  %(action, path))
 	from qshot.programs.maya import MayaConnection
 	maya = MayaConnection()
 	maya.send(action, path=path, save=save)
