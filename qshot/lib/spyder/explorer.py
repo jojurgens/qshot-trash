@@ -31,6 +31,7 @@ LOG_DRAG_DROP = False
 # jj import fixes
 spyder_root = os.path.dirname(os.path.dirname(__file__))
 import qshot.lib.spyder as spyder
+is_pyqt46 = False
 
 from qshot.qt.QtGui import (QVBoxLayout, QLabel, QHBoxLayout, QInputDialog,
                             QFileSystemModel, QMenu, QWidget, QToolButton,
@@ -383,8 +384,9 @@ class DirView(QTreeView):
 	def setup_view(self):
 		"""Setup view"""
 		self.install_model()
-		self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-				     lambda: self.resizeColumnToContents(0))
+		if not is_pyqt46:
+			self.fsmodel.directoryLoaded.connect(
+				lambda: self.resizeColumnToContents(0))
 		self.setAnimated(False)
 		self.setSortingEnabled(True)
 		self.sortByColumn(0, Qt.AscendingOrder)
@@ -571,7 +573,7 @@ class DirView(QTreeView):
 				               triggered=lambda fnames=fnames:
 				               self.open_terminal(fnames))
 		actions.append(action)
-		_title = _("Open Python interpreter here")
+		_title = _("Open Python console here")
 		action = create_action(self, _title, icon="python.png",
 				               triggered=lambda fnames=fnames:
 				               self.open_interpreter(fnames))
@@ -617,12 +619,12 @@ class DirView(QTreeView):
 		add_actions(self.menu, self.create_context_menu_actions())
 
 	#---- Events
-	def viewportEvent(self, event): # 2.2 beta
+	def viewportEvent(self, event):
 		"""Reimplement Qt method"""
 
 		# Prevent Qt from crashing or showing warnings like:
-		# "QSortFilterProxyModel: index from wrong model passed to
-		# mapFromSource", probably due to the fact that the file system model
+		# "QSortFilterProxyModel: index from wrong model passed to 
+		# mapFromSource", probably due to the fact that the file system model 
 		# is being built. See Issue 1250.
 		#
 		# This workaround was inspired by the following KDE bug:
@@ -631,7 +633,7 @@ class DirView(QTreeView):
 		# Apparently, this is a bug from Qt itself.
 		self.executeDelayedItemsLayout()
 
-		return QTreeView.viewportEvent(self, event)
+		return QTreeView.viewportEvent(self, event)        
 
 	def contextMenuEvent(self, event):
 		"""Override Qt method"""
@@ -770,7 +772,7 @@ then deleted permanently within a few days.
 		"""Delete file"""
 		if multiple:
 			buttons = QMessageBox.Yes|QMessageBox.YesAll| \
-			    QMessageBox.No|QMessageBox.Cancel
+				QMessageBox.No|QMessageBox.Cancel
 		else:
 			buttons = QMessageBox.Yes|QMessageBox.No
 		if yes_to_all is None:
@@ -796,12 +798,10 @@ Do you really want to delete <b>%s</b>?'''
 		try:
 			if osp.isfile(fname):
 				misc.remove_file(fname)
-				self.parent_widget.emit(SIGNAL("removed(QString)"),
-								        fname)
+				self.parent_widget.removed.emit(fname)
 			else:
 				self.remove_tree(fname)
-				self.parent_widget.emit(SIGNAL("removed_tree(QString)"),
-								        fname)
+				self.parent_widget.removed_tree.emit(fname)
 			return yes_to_all
 		except EnvironmentError as error:
 			action_str = _('delete')
@@ -853,8 +853,7 @@ Do you really want to delete <b>%s</b>?'''
 					return
 			try:
 				misc.rename_file(fname, path)
-				self.parent_widget.emit( \
-					SIGNAL("renamed(QString,QString)"), fname, path)
+				self.parent_widget.renamed.emit(fname, path)
 				return path
 			except EnvironmentError as error:
 				QMessageBox.critical(self, _("Rename"),
@@ -877,9 +876,9 @@ Do you really want to delete <b>%s</b>?'''
 			fnames = self.get_selected_filenames()
 		orig = fixpath(osp.dirname(fnames[0]))
 		while True:
-			self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), False)
+			self.parent_widget.redirect_stdio.emit(False)
 			folder = getexistingdirectory(self, _("Select directory"), orig)
-			self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), True)
+			self.parent_widget.redirect_stdio.emit(True)
 			if folder:
 				folder = fixpath(folder)
 				if folder != orig:
@@ -918,7 +917,8 @@ Do you really want to delete <b>%s</b>?'''
 				if is_package:
 					fname = osp.join(dirname, '__init__.py')
 					try:
-						open(fname, 'wb').write('#')
+						with open(fname, 'wb') as f:
+							f.write(to_binary_string('#'))
 						return dirname
 					except EnvironmentError as error:
 						QMessageBox.critical(self, title,
@@ -947,9 +947,9 @@ Do you really want to delete <b>%s</b>?'''
 			current_path = ''
 		if osp.isfile(current_path):
 			current_path = osp.dirname(current_path)
-		self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), False)
+		self.parent_widget.redirect_stdio.emit(False)
 		fname, _selfilter = getsavefilename(self, title, current_path, filters)
-		self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), True)
+		self.parent_widget.redirect_stdio.emit(True)
 		if fname:
 			try:
 				create_func(fname)
@@ -969,7 +969,8 @@ Do you really want to delete <b>%s</b>?'''
 			if osp.splitext(fname)[1] in ('.py', '.pyw', '.ipy'):
 				create_script(fname)
 			else:
-				open(fname, 'wb').write('')
+				with open(fname, 'wb') as f:
+					f.write(to_binary_string(''))
 		fname = self.create_new_file(basedir, title, filters, create_func)
 		if fname is not None:
 			self.open([fname])
@@ -978,8 +979,7 @@ Do you really want to delete <b>%s</b>?'''
 		"""New module"""
 		title = _("New module")
 		filters = _("Python scripts")+" (*.py *.pyw *.ipy)"
-		create_func = lambda fname: self.parent_widget.emit( \
-			SIGNAL("create_module(QString)"), fname)
+		create_func = lambda fname: self.parent_widget.create_module.emit(fname)
 		self.create_new_file(basedir, title, filters, create_func)
 
 	#----- VCS actions
@@ -1050,9 +1050,8 @@ Do you really want to delete <b>%s</b>?'''
 					self._to_be_loaded = []
 				self._to_be_loaded.append(path)
 				self.setExpanded(self.get_index(path), True)
-		if not self.__expanded_state:
-			self.disconnect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-						    self.restore_directory_state)
+		if not self.__expanded_state and not is_pyqt46:
+			self.fsmodel.directoryLoaded.disconnect(self.restore_directory_state)
 
 	def follow_directories_loaded(self, fname):
 		"""Follow directories loaded during startup"""
@@ -1061,9 +1060,10 @@ Do you really want to delete <b>%s</b>?'''
 		path = osp.normpath(to_text_string(fname))
 		if path in self._to_be_loaded:
 			self._to_be_loaded.remove(path)
-		if self._to_be_loaded is not None and len(self._to_be_loaded) == 0:
-			self.disconnect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-						    self.follow_directories_loaded)
+		if self._to_be_loaded is not None and len(self._to_be_loaded) == 0 \
+		   and not is_pyqt46:
+			self.fsmodel.directoryLoaded.disconnect(
+				self.follow_directories_loaded)
 			if self._scrollbar_positions is not None:
 				# The tree view need some time to render branches:
 				QTimer.singleShot(50, self.restore_scrollbar_positions)
@@ -1072,11 +1072,11 @@ Do you really want to delete <b>%s</b>?'''
 		"""Restore all items expanded state"""
 		if self.__expanded_state is not None:
 			# In the old project explorer, the expanded state was a dictionnary:
-			if isinstance(self.__expanded_state, list):
-				self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-							 self.restore_directory_state)
-				self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-							 self.follow_directories_loaded)
+			if isinstance(self.__expanded_state, list) and not is_pyqt46:
+				self.fsmodel.directoryLoaded.connect(
+					self.restore_directory_state)
+				self.fsmodel.directoryLoaded.connect(
+					self.follow_directories_loaded)
 
 
 class ProxyModel(QSortFilterProxyModel):
@@ -1169,6 +1169,9 @@ class ExplorerTreeWidget(DirView):
 
 	dir_changed = QtCore.Signal(to_text_string) # jj
 	on_selection_changed = QtCore.Signal(list) # jj
+	
+	set_previous_enabled = QtCore.Signal(bool) # 2014
+	set_next_enabled = QtCore.Signal(bool) # 2014
 
 	def __init__(self, parent=None, show_cd_only=None):
 		DirView.__init__(self, parent)
@@ -1275,11 +1278,10 @@ class ExplorerTreeWidget(DirView):
 			index = self.set_current_folder(new_path)
 			self.expand(index)
 			self.setCurrentIndex(index)
-		self.emit(SIGNAL("set_previous_enabled(bool)"),
-				  self.histindex is not None and self.histindex > 0)
-		self.emit(SIGNAL("set_next_enabled(bool)"),
-				  self.histindex is not None and \
-				  self.histindex < len(self.history)-1)
+		self.set_previous_enabled.emit(
+			self.histindex is not None and self.histindex > 0)
+		self.set_next_enabled.emit(self.histindex is not None and \
+				                   self.histindex < len(self.history)-1)
 
 	#---- Events
 	def directory_clicked(self, dirname):
