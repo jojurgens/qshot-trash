@@ -12,21 +12,41 @@ import qshot.api.thumbnail as api_thumbnail
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
                         refresh_thumbnail=True, refresh_filmstrip=True):
 	# get entities from database
-	entities = api.resolve(entity_type, entities)
 
+	# Update versions when calling from shotlist.
+	versions = None
 	#if entity_type in ('Shot','Version'):
 	#	qshot.log(3, 'Shot is probably using Version thumbnail')
-
 	if entity_type == 'Version':
+		versions = entities
+	elif entity_type == 'Shot':
+		# sooo...
+		# Shots CAN have their own thumbnails, though usually they just use the Version thumbnail
+		# Do we want to support shot specific thumbnails at all?
+		versions = []
+		shots_wo_versions = []
+		for x in entities:
+			if x.get('version_latest'):
+				versions.append(x['version_latest'])
+			else:
+				shots_wo_versions.append(x)	
+
+	if versions:
 		# haha, incompetent shithack - dont know why
-		reload(filmstrip)
+		versions = api.resolve('Version', versions)
 		filmstrip.do_filmstrip_lalala('Version',
 		                              refresh = True,
 		                              rotate = rotate,
 		                              create_thumbnail=refresh_thumbnail,
 		                              create_filmstrip=refresh_filmstrip,
-		                              versions = entities)
-		return
+		                              versions = versions)
+
+		if shots_wo_versions:
+			# continue with the shots that have no versions
+			entities = shots_wo_versions
+		else:
+			return
+	entities = api.resolve(entity_type, entities)
 
 	for i, ent in enumerate(entities):
 ##		target = ent['path_thumbnail']
@@ -53,6 +73,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			#from qshot.sql.model import Assetfile
 			#record = Assetfile.find(Assetfile.id==ent['id'])
 
+		# source origin is the original file; souce_path is Qshot's copy of the
+		# original. This is for Assets; not Versions - not sure about other types
 		source_origin = Path(thumb_db['thumbnail_origin'])
 		source_path   = Path(thumb_db['thumbnail_source'])
 
@@ -61,7 +83,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		else:
 			if '%' in source_origin and 'thumbnail_sourceframe' in thumb_db:
 				source_origin = Path(source_origin % (thumb_db['thumbnail_sourceframe'],
-				                                      thumb_db['ext']))
+			                                          thumb_db['ext']))
 			if source_origin.exists():
 				source = source_origin
 			else:
