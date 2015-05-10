@@ -244,18 +244,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _on_hotkey_pressed(self, hotkey):
 		super(Page, self)._on_hotkey_pressed(hotkey)
 		if hotkey == 'Ctrl+E':
-			#import qshot.gui.thumbnail.thumbnail as thumb
-			#reload(thumb)
-			#thumb.SHOT_export_quciktime(self, self.get_selected_entities())
-			import qshot.gui.pages.playback as playback
-			reload(playback)
-			def error_callback(text):
-				self.show_error(text)
-			playback.export_quicktime_command('Shot',
-			                                  self.get_selected_entities(),
-			                                  self.config_global['playback'],
-			                                  error_callback)
-		if hotkey == 'Ctrl+Alt+E':
+# some kind of attempt at a new exporter - not working
+##			#import qshot.gui.thumbnail.thumbnail as thumb
+##			#reload(thumb)
+##			#thumb.SHOT_export_quciktime(self, self.get_selected_entities())
+##			import qshot.gui.pages.playback as playback
+##			reload(playback)
+##			def error_callback(text):
+##				self.show_error(text)
+##			playback.export_quicktime_command('Shot',
+##			                                  self.get_selected_entities(),
+##			                                  self.config_global['playback'],
+##			                                  error_callback)
+##		if hotkey == 'Ctrl+Alt+E':
+			# Run MovieDrop
 			import qshot.gui.thumbnail.thumbnail as thumb
 			reload(thumb)
 			print 'START thumb.SHOT_export_quciktime'

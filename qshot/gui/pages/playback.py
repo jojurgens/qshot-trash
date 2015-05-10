@@ -614,10 +614,11 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
                  **options)
 	return rrvv
 
-def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
-	shits = []
-	for e in entities:
-		playlist = do_rv(entity_type, e, playback_settings, error_callback)
-		shits.append((e, playlist))
-		session = playlist.save_session()
-		submit_rvio_qube(e, playlist)
+# some kind of attempt at a new exporter - not working
+##def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
+##	shits = []
+##	for e in entities:
+##		playlist = do_rv(entity_type, e, playback_settings, error_callback)
+##		shits.append((e, playlist))
+##		session = playlist.save_session()
+##		submit_rvio_qube(e, playlist)
