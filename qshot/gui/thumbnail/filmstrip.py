@@ -266,10 +266,19 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	frames = frames[:]
 	if '%' in path_filmstrip:
 		path_filmstrip = path_filmstrip % w
+
+	if 'solan' in pth['source']:
+		# goddamn aspect ratio - i give up
+		##	if 'comp' in pth['source']:
+		##		for i,f in enumerate(frames):
+		##			# source is 1998x1080 + + 1158
+		##			frames[i] = f+'[1998x1178+0+0]'
+		##			#frames[i] = f+'[1998x1080+0+1]'
 	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
 		if '/solan/' in frames[0] or '_exr' in frames[0] or 'plate' in frames[0]:
 			for i,f in enumerate(frames):
-				# from 2103x1401
+					# Solan shoot - original resolution is 2103x1401
+					# To get a 16:9 thumbnail, use 2103x1183 and crop 109 above and below
 				frames[i] = f+'[2103x1183+0+109]'
 		else:
 			# only if dragon ugly jpg
