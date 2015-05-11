@@ -329,7 +329,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 ##		self.pages.signal_set_url.connect(self.__set_url)
-		self.pages.signal_set_dirty.connect(self.set_dirty)
 		self.pages.set_pagebuttons_checkstate.connect(self.gui._set_pagebuttons_checkstate)
 		self.pages.signal_show_message.connect(self.show_message2)
 		self.pages.signal_show_info_popup.connect(self.show_info_popup)
@@ -656,13 +655,14 @@ class QshotWindow(qtwindow.MainWindow):
 	def reload_page(self):
 		self.current_page().GRID.reload()
 
-	def set_dirty(self, args):
+	def setDirtyPage(self, page_type, projectname):
 		"""This is only used right now to update the sequence page when the user
-		selects a sequence thumbnail in the shot page. Quick hack that ought to be
-		implemented in a much better way"""
-		page = self.pages.pages[args['page_type']].get(args['projectname'])
+		selects a sequence thumbnail in the shot page - and when adding stiff to
+		the project gallery. Quick hack that ought to be implemented in a much
+		better way"""
+		page = self.pages.pages[page_type].get(projectname)
 		if page:
-			page.GRID.reload('set_dirty', busyCursor=False)
+			page.reload('setDirtyPage', busyCursor=False)
 
 	def _set_initial_page(self):
 		# add the initial page
@@ -888,6 +888,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
+		if what == 'snarke-telefon':
+			print '_command_delegator: Yes, I got the signal'
+			return
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
 			reload(take_actions)
@@ -913,7 +916,6 @@ class QshotWindow(qtwindow.MainWindow):
 			          'shot_ids': [shot.id]}
 			self._command_delegator('jump_to', aaargs)
 			return
-
 
 		elif what == 'jump_to':
 			if self.current_page().page_type == 'Shot':
@@ -960,6 +962,9 @@ class QshotWindow(qtwindow.MainWindow):
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
+
+		elif what == 'setDirtyPage':
+			self.setDirtyPage(**args)
 
 
 	def _setup_database_error_callbacks(self):

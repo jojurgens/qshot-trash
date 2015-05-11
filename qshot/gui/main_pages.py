@@ -67,7 +67,6 @@ class PageManager(QtGui.QWidget):
 	signal_command                = QtCore.pyqtSignal(str, dict)
 	signal_set_window_title       = QtCore.pyqtSignal(str)
 	signal_set_url                = QtCore.pyqtSignal(dict)
-	signal_set_dirty              = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
 
@@ -195,10 +194,6 @@ class PageManager(QtGui.QWidget):
 
 		page.widget.signal_set_url.connect(
 		    lambda *x: EMIT('signal_set_url', self.signal_set_url, *x))
-
-		def emit_set_dirty(*x):
-			self.signal_set_dirty.emit(*x)
-		page.widget.signal_set_dirty.connect(emit_set_dirty)
 
 		page.widget.signal_show_message.connect(
 	        lambda *x: EMIT('signal_show_message',

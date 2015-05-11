@@ -138,7 +138,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_set_url = QtCore.pyqtSignal(dict)
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup = QtCore.pyqtSignal(str, int)
-	signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	# dont know anout these
 	kuk = pyqtSignal()
@@ -1012,6 +1011,8 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
 
+	def reload(self, *args, **kwargs):
+		self.GRID.reload(*args, **kwargs)
 
 	def length(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -1385,13 +1386,6 @@ class EntityPage(object):
 			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
-
-		if hasattr(menu, 'signal_set_dirty'):
-			def emit_set_dirty(x):
-				self.widget.signal_set_dirty.emit(x)
-			menu.signal_set_dirty.connect(emit_set_dirty)
-		else:
-			print 'menus has no signal_set_dirty'
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
@@ -1866,7 +1860,9 @@ class EntityPage(object):
 			                                thumbnailButton=what=='thumbnail_screengrab',
 			                                galleryButton=what=='gallery_screengrab')
 		else:
-			self.widget.signal_command.emit(what, args)
+			self.widget.signal_command.emit('snarke-telefon', args)
+			window = self.config_global['mainwindow_instance']
+			window._command_delegator(what, args)
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
