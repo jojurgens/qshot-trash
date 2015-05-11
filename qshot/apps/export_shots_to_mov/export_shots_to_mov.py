@@ -214,8 +214,6 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 			UPDATE.append(entry)
 		else:
 			SAME.append(entry)
-	#print '%i of %i: %s' % (i+1, len(entities), cmd)
-
 
 
 def do_submit(what, projectname, project_id, entries, batch, qube):
@@ -284,10 +282,11 @@ if __name__=='__main__':
 ##	if PROJECT=='solan2':
 ##		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
 
-	shots = get_shots(PROJECT, STEP)
+	shots = get_shots(PROJECT, STEP, 'q012.0')
 
 	export_quicktime('Shot', shots,
 	                 create_new = True,
 	                 update_existing = True,
 	                 update_same = False,
+	                 batch = True,
 	                 qube = True)

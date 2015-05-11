@@ -10,6 +10,30 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 """
+UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';
+UPDATE Activity SET `group`='set_solan_main_takes' WHERE CODE LIKE 'set_solan_main_takes%';
+UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'purged_version%';
+UPDATE Activity SET `group`='quicktime' WHERE CODE LIKE 'quicktime_%';
+UPDATE Activity SET `group`='update_sequence_tasks' WHERE CODE LIKE 'update_sequence_tasks%';
+UPDATE Activity SET `group`='update_bid_days' WHERE CODE LIKE 'update_bid_days_%';
+UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'version_already_purged%';
+UPDATE Activity SET `text`='' WHERE `text` IS NULL;
+UPDATE Activity SET `description`='' WHERE `description` IS NULL;
+SELECT COUNT(`group`), `group` FROM Activity GROUP BY `group`
+
+
+SELECT *  FROM EventLog WHERE attribute_name='_thumbnail';
+DELETE FROM EventLog WHERE attribute_name='_metadata';
+DELETE FROM EventLog WHERE attribute_name='projectname';
+DELETE FROM EventLog WHERE attribute_name='_path_meta';
+DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
+
+
+
+"""
+
+
+"""
 from qshot import Path
 import datetime
 from qshot.api.find import fancyfind

@@ -11,7 +11,6 @@ die on handled exceptions is very useful - since it lets you detect errors
 cause that are gidden by try/except statememnts. because your mommy sucks
 eggs - but it's very unpracticakl
 
- I really want Wing to blow up on every exception, to find an eror caused by anothe error 
 """
 import os, sys, time
 os.pardir

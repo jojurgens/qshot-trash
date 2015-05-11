@@ -173,8 +173,8 @@ class User(_b.EntityBase, DeclarativeBase):
 	#timetracker_id = sq.deferred(sq.Column(sq.Integer))
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	_read_notes     = sq.Column(sq.String(777), nullable=True)
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	_read_notes   = sq.Column(sq.String(777), nullable=True)
+	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	#bookmarks      = sq.deferred(sq.Column(sq.PickleType))
 
 
@@ -1380,11 +1380,11 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(_cap('Version.id')))
 
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
-	entity_type     = sq.Column(sq.String(16), nullable=False)
+	entity_type     = sq.Column(sq.String(16),   nullable=False)
 	projectname     = sq.Column(sq.Unicode(256), nullable=False)
 	code            = sq.Column(sq.Unicode(256), nullable=False)
-	entity_id       = sq.Column(sq.Integer, nullable=False)
-	data            = sq.Column(sq.PickleType, nullable=True)
+	entity_id       = sq.Column(sq.Integer,      nullable=False)
+	data            = sq.Column(sq.PickleType,   nullable=True)
 
 
 
