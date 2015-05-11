@@ -6,22 +6,6 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-##def billy_banana(entity_type, entity_id, source):
-##	source = Path(source)
-##	source_backup = Path(r'S:\pipeline\qshot_storage\thumbnail_source', entity_type, entity_id, source.name)
-##	source_exists = source!= '.' and source.exists()
-##
-##	if source_exists and not source_backup.exists():
-##		try:
-##			source.copy(source_backup)
-##		except:
-##			prinxt 'FAIL', ent, source
-##	elif not source_exists:
-##		prinxt 'MISSING', source
-##
-##	return source_backup
-
-
 def convert_thumbnail(self, source, target, fit='16:9',
                       source_width=0, source_height=0,
                       target_width=0, target_height=0,
@@ -46,7 +30,6 @@ def convert_thumbnail(self, source, target, fit='16:9',
 	w, h = target_width, target_height
 	if 1:
 		flagstring = ''
-		#fit = fit or 'width'
 		crop = ''
 		if fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
@@ -128,9 +111,10 @@ def convert_thumbnail(self, source, target, fit='16:9',
 					size = 'x320'
 					extent = '320^x320'
 
-			FLAGSTRING ="""
--thumbnail {size} -gravity center -background transparent -extent {extent} """[1:]
-			FLAGSTRING = FLAGSTRING.format(**locals())
+			FLAGSTRING = ('-thumbnail {size} '
+			              '-gravity center '
+			              '-background transparent '
+			              '-extent {extent}').format(**locals())
 
 			image.convert(source, target,
 		                  #define = 'jpeg:size=640x480',
@@ -144,7 +128,7 @@ def convert_thumbnail(self, source, target, fit='16:9',
 
 
 """
-FUCK THIS GODDAMN SHITBANG COCK
+The remains of an old struggle:
 		else: # square asset
 			if source_width==source_height:
 				size = '{width}x{height}'
@@ -165,24 +149,6 @@ FUCK THIS GODDAMN SHITBANG COCK
 			FLAGSTRING ='''
 -resize 320x -gravity center'''[1:]
 			FLAGSTRING = FLAGSTRING.format(**locals())
-
-			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '300x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
-			              mogrify=False)
-		return target
-##	except Exception as err:
-##		prinxt err
-##		# dont do gui stuff here, silly. move to caller
-##		QtGui.QMessageBox.information(widget, 'Error',
-##		                              ('Could not convert image.\n'
-##		                               'Try saving it as png from Photoshop first.'),
-##		                              QtGui.QMessageBox.Ok)
-		return False
 """
 
 def clear_thumbnails(SELF, entities):
@@ -237,12 +203,6 @@ def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 		return
 
 	for ent in entities:
-##		target = ent['path_thumbnail']
-##		if not target:
-##			target = thumbnail_path(ent['entity_type'], ent['id'], [300])
-##		if not ent['_thumbnail']\
-##		   or not Path(ent['path_thumbnail_source']).exists():
-##			continue
 		thumbnail = ent['thumbnail']
 		if thumbnail == 'deferred':
 			print 'thumbnail still deferred'
@@ -258,8 +218,6 @@ def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 			                         fit = fit,
 			                         save_to_database = True)
 			return
-			#from qshot.sql.model import Assetfile
-			#record = Assetfile.find(Assetfile.id==ent['id'])
 
 		source_origin = Path(thumbnail.get('thumbnail_origin',
 		                                   thumbnail.get('source')))
@@ -298,7 +256,5 @@ def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 		                         fit = fit,
 		                         rotate = rotate,
 		                         thumbnail_data = thumbnail)
-##		except OSError as err:
-##			prinxt err
 		if die:
 			break
