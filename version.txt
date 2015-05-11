@@ -2,13 +2,16 @@
 2.3.7
 api:23714
 doc:2.3.7
-hotfix 11
+hotfix 12
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
-2.3.7 hotfix 10 2015-05-05
+2.3.7 hotfix 12 2015-05-11
+* Fix TaskBox height
+* Fix Explorer on Asset page
+* 
 
 2.3.7 hotfix 10 2015-05-07
 * Fixed submit Quicktime movies bug
