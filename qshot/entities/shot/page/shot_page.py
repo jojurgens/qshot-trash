@@ -244,23 +244,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _on_hotkey_pressed(self, hotkey):
 		super(Page, self)._on_hotkey_pressed(hotkey)
 		if hotkey == 'Ctrl+E':
-			#import qshot.gui.thumbnail.thumbnail as thumb
-			#reload(thumb)
-			#thumb.SHOT_export_quciktime(self, self.get_selected_entities())
-			import qshot.gui.pages.playback as playback
-			reload(playback)
-			def error_callback(text):
-				self.show_error(text)
-			playback.export_quicktime_command('Shot',
-			                                  self.get_selected_entities(),
-			                                  self.config_global['playback'],
-			                                  error_callback)
-		if hotkey == 'Ctrl+Alt+E':
-			import qshot.gui.thumbnail.thumbnail as thumb
-			reload(thumb)
-			print 'START thumb.SHOT_export_quciktime'
-			thumb.SHOT_export_quciktime(self, self.ENTITY_LIST2)
-			print 'END thumb.SHOT_export_quciktime'
+			import qshot.entities.shot.shot_commands as sc
+			gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
+			#import weakref
+			#gui = weakref.proxy(gui)
+			w = self.widget.topLevelWidget()
+			w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
 
 
 	def cmd_create(self):
@@ -274,8 +263,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			if len(slected_seq) != 1:
 				self.show_error2('Error', 'More than one sequence loaded')
 				return
-
-
 			gui = cr.show_dialog(self.widget, self.page_type,
 				                 project = self.projectname,
 				                 sequence = slected_seq[0])
