@@ -37,7 +37,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_refresh_thumbnails = QtCore.pyqtSignal(str)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
-	signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
@@ -450,8 +449,9 @@ class ViewContextMenu(QtGui.QMenu):
 		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
 
-		self.signal_set_dirty.emit({'page_type': 'Sequence',
-		                            'projectname': data['projectname']})
+		self.signal_command.emit('setDirtyPage',
+		                         {'page_type': 'Sequence',
+		                          'projectname': data['projectname']})
 		self.setCursor(Qt.ArrowCursor)
 
 	def make_folder_action2(self, parent, name, key,
@@ -529,6 +529,15 @@ class ViewContextMenu(QtGui.QMenu):
 	def _emit_signal(self, what, signal, *args):
 		self.__signal('GridContextMenu emit '+what)
 		signal.emit(*args)
+
+	def selectedEntities(self):
+		if self.selected:
+			return [x.sourcedata for x in self.selected]
+	
+	def firstEntity(self):
+		if self.first:
+			return self.first.soucedata 
+		return {}
 
 
 class SelectionMenu(QtGui.QMenu):
