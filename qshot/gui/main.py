@@ -1000,6 +1000,7 @@ def main(*args, **kwargs):
 			                         sysexit = 'cProfile' not in args,
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
+			print 'qshot.gui.main._INSTANCE:', _INSTANCE
 	else:
 		"""
 		Just testing alternative style. Not compatible at all

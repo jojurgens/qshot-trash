@@ -20,11 +20,11 @@ HOSTNAME = _socket.gethostname().lower()
 
 def __QSHOT_VERSION(): pass
 
-EXECUTABLE = 'python26-32'
-for k in ('maya','hiero','nuke','rv'):
-	if k in _sys.executable.lower():
-		EXECUTABLE = k
-		NO_SPLASHSCREEN = False
+import qshot.startup as _startup
+from qshot.startup import EXECUTABLE, NO_SPLASHSCREEN
+
+if EXECUTABLE == 'maya':
+	_startup.maya_startup()
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
 try:

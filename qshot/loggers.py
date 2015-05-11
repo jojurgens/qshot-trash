@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot.config
 import qshot.config as CONFIG
 
-LOGGING = True
+LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG

@@ -613,13 +613,19 @@ def readShots(self):
 
 
 
-def savePrompt():#checkNeedSaving=True, checkIsEmpty=True):
-	if isEmptyScene():
-		print "Scene is empty."# Don't bother saving"
+def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
+	"""Save command that behaves just like standard save in Maya gui. Checks if
+	scene needs saving, then asks user if he wants to save. Does Svn Save/commit
+	where applicable.
+
+	Unlike Maya, this does not ask about saving when scene is empty (ie it has 4
+	cameras and less than 100 nodes)."""
+	if ignoreEmptyScene and isEmptyScene():
+		#print "Scene is empty."# Don't bother saving"
 		return 2
 	needsSave = p.mel.eval('file -q -amf')
 	if not needsSave:
-		print "Scene doesn't need saving"
+		#print "Scene doesn't need saving"
 		return 2
 	else:
 		sceneName = p.sceneName() or 'untitled scene'

@@ -1,5 +1,12 @@
 import os, sys
 
+EXECUTABLE = 'python26-32'
+NO_SPLASHSCREEN = False
+for k in ('maya','hiero','nuke','rv'):
+	if k in sys.executable.lower():
+		EXECUTABLE = k
+		NO_SPLASHSCREEN = False
+
 def startup():
 	dirname = os.path.dirname
 	qshot_dir = dirname(dirname(__file__))
@@ -22,8 +29,19 @@ def startup():
 	#print '-'*80
 	#print '\n'.join(sys.path)
 	#print '-'*80
-	#sys
+	#sys	
+	if EXECUTABLE == 'maya':
+		maya_startup()
 
+def maya_startup():
+	import pymel.all as p
+	if 'scripts/others' in p.mel.whatIs('performFileDropAction'):
+		import qshot.programs.maya.maya_overrides as ovr
+		ovr.performFileDropAction()
+		print 'performFileDropAction:',p.mel.whatIs('performFileDropAction')
+		#print qshotDrop
+	if not any(['py27-x64' in x for x in sys.path]):
+		sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
 
 if __name__=='__main__':
 	startup()

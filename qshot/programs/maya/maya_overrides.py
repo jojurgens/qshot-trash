@@ -1,7 +1,6 @@
 import sys
 import __main__
 import os
-from qshot import Path
 import qshot.config as CONFIG
 DONT_CREATE_IF_NO_TASK = False
 """
