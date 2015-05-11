@@ -1390,11 +1390,12 @@ class Retired(_b.EntityBase, DeclarativeBase):
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
-	code  = sq.Column(sq.String(256), nullable=False)
-	name  = sq.Column(sq.String(256), nullable=False)
-	group = sq.Column(sq.String(64))
-	text  = sq.Column(sq.Unicode(2048))
-	data  = sq.Column(sq.PickleType)
+	code  = sq.Column(sq.String(256),         default='')
+	name  = sq.Column(sq.String(256),         default='')
+	group = sq.Column(sq.String(64),          default='')
+	text  = sq.Column(sq.Unicode(25000),      default='',  info={'no_events': True})
+	data  = sq.Column(sq.PickleType,                       info={'no_events': True})
+	description = sq.Column(sq.String(25000), default='',  info={'no_events': True})
 
 
 

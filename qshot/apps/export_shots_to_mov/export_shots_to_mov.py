@@ -253,17 +253,29 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 	text += '\n\n' + '\n\n'.join(TEXT)
 	print text
 
+	args = {'projectname': projectname, 'what': what, 'What': what.capitalize(),
+	        'now': now, 'count': len(entries), 's': ['','s'][len(entries)>1],
+	        'username': qshot.LoggedInUser.name.capitalize()}
+
+	code = 'quicktime_{what}-{projectname}-{now}'.format(**args)
+	name = '{What} {count} Quicktime{s} ({projectname})'.format(**args)
+	description = ('{username} submitted {count} Quicktime '
+	               '{what} job{s} on {projectname}').format(**args)
+
+	activity = m.Activity(code        = code,
+                          name        = name,
+	                      group       = 'quicktime',
+                          text        = text,
+                          data        = entries,
+		                  description = description,
+                          project_id  = project_id,
+                          projectname = projectname)
+
 	if batch or not qube:
-		submit.submit_batch_command(BATCH_COMMANDS, qube)
-		return
-	activity = m.Activity(code = 'quicktime_%s-%s-%s' % (what, projectname,now),
-                          name = ('%s %i Quicktimes (%s)' \
-                                  % (what.capitalize(),len(entries), projectname)),
-                          project_id = project_id,
-                          projectname = projectname,
-                          text = text,
-                          data = entries)
+		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
+		activity.description += ' (Qube id: %i)' % job['id']
 	activity.add_to_session()
+	activity.commit()
 
 if __name__=='__main__':
 	PROJECT = 'knutsen'
