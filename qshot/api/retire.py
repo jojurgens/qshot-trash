@@ -142,18 +142,13 @@ def retire_asset(rec, commit=True):
 
 	#for children in
 	_retire_children(rec)
-##	for x in rec.tasks:
-##		retire_task(x, False)
-##	for x in rec.notes:
-##		retire_note(x, False)
-	for x in rec.shots[:]:
-		retire_shot(x, False)
-	for x in rec.files[:]:
-		if not x.show_in_project_gallery:
-			x.retired = True
-
-
+	rec.shots = []
 	rec.project = None
+	rec.retired = True
+	rec.code =  rec.code+'(RETIRED)'
+	rec.commit()
+
+
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
 	rec.commit()
