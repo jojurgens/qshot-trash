@@ -19,6 +19,9 @@ config = {
         'children': ['Note', 'Task', 'Assetfile'],
         'parents': ['Project']
         },
+    'Assetfile': {
+        'parents': ['Project','Asset','Sequence','Shot']
+        },
     'Sequence': {
         'children': ['Note', 'Task', 'Shot', 'Asset', 'Scene'],
         'parents': ['Project']
@@ -57,6 +60,10 @@ def _unlink_parents(rec):
 		rec.sequence = None
 		if hasattr(rec, 'seqname'):
 			rec.seqname = None
+	if 'Asset' in parents:
+		rec.asset = None
+		if hasattr(rec, 'assetname'):
+			rec.assetname = None
 	if 'Scene' in parents:
 		rec.scene = None
 		if hasattr(rec, 'scenename'):
@@ -149,9 +156,26 @@ def retire_asset(rec, commit=True):
 	rec.commit()
 
 
+def retire_assetfile(rec, commit=True):
+	rec = resolve_entity('Assetfile', rec)
+
+	retire = Retired(entity_type = rec.__tablename__,
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'project_id': rec.project_id,
+	                         'asset':  rec.asset_id,
+	                         'sequence':  rec.sequence_id,
+	                         'shot':  rec.shot_id})
+	retire.add_to_session()
+	prnt(rec)
+
+	#for children in
+	_unlink_parents(rec)
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
 	rec.commit()
+
 
 
 
