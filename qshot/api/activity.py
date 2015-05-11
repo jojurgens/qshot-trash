@@ -4,9 +4,16 @@ ACTIONS = {
     'project_gallery-add': [
         'project_gallery', 'Project Gallery - Add items',
         "{u} added {count} file{s} to {p}'s Project Gallery"],
-    'project_gallery-remove': [
-        'project_gallery', 'Project Gallery - Remove items',
-        "{u} removed {count} entries{s} from {p}'s Project Gallery"]
+
+	'project_gallery-remove': [
+		'project_gallery', 'Project Gallery - Remove items',
+		"{u} removed {count} entries{s} from {p}'s Project Gallery"],
+
+    'gallery-show_as_imseq': [
+        'gallery', 'Show as image sequence',
+        "fisk"],
+
+
 }
     
 
@@ -18,7 +25,7 @@ def create(changes, result, what, uuid='', entities=None):
 	
 	entry = ACTIONS.get(what)
 	if not entry:
-		return
+		raise qshot.ArgumentError('Unknown activity type: '+what)
 	group, name, description = entry
 
 	name = entry[0].format(**locals())

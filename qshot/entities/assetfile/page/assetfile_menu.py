@@ -81,7 +81,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Remove from Project Gallery",
 		                lambda x: actions.remove_from_project_gallery(self))
 			
-		self.makeAction("Remove from Qshot", lambda x: actions.remove_entry(self))
+		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
 		self.addSeparator()
 
 		if CONFIG.debug['show_menu_labels']:
