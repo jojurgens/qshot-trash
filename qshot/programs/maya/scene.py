@@ -397,14 +397,6 @@ class FileInfo(object):
 	def pop(self, *args):
 		return p.fileInfo.pop(*args)
 
-##	@property
-##	def project_name(self):
-##		return 'knerten_03'
-##
-##	@property
-##	def project_id(self):
-##		return 69
-
 	def isShot(self, name):
 		return name.startswith('q') and '_s' in name and len(name.split('.'))==3
 
@@ -652,9 +644,9 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 
 
 
-def get_svn_revision():
+def get_svn_revision(scene=None):
 	try:
-		scene = p.sceneName()
+		scene = scene or p.sceneName()
 		revision = p.mel.system("svn info \"%s\"" % scene)
 		if 'Not a versioned' in revision:
 			return ' - svn: none'
