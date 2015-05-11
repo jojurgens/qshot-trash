@@ -3,7 +3,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.write as write
+import qshot.entities.assetfile.page.assetfile_actions as actions
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot import Path
 
@@ -46,7 +46,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		filetype = Path(self.first.sourcedata['path']).filetype
 		self.makeAction("Show as Image Sequence",
-		                lambda x: set_show_as_image_sequence(self),
+		                lambda x: actions.set_show_as_image_sequence(self),
 		                icon = qicons.apps.rv,
 		                enabled = filetype=='image')
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
@@ -72,9 +72,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
 		self.addSeparator()
 
-		self.makeAction("Add to Main Project Gallery",
-		                lambda x: add_to_project_gallery(self))
-		self.makeAction("Remove from qShot", lambda x: remove_entry(self))
+		show_in_project_gallery = [x['show_in_project_gallery'] 
+		                           for x in self.selectedEntities()]
+		if not all(show_in_project_gallery):
+			self.makeAction("Add to Project Gallery",
+		                lambda x: actions.add_to_project_gallery(self))
+		if any(show_in_project_gallery):
+			self.makeAction("Remove from Project Gallery",
+		                lambda x: actions.remove_from_project_gallery(self))
+			
+		self.makeAction("Remove from Qshot", lambda x: actions.remove_entry(self))
 		self.addSeparator()
 
 		if CONFIG.debug['show_menu_labels']:
@@ -96,15 +103,6 @@ def export_quicktime(self):
 	reload(thumb)
 	thumb.ASSETFILE_export_quicktime(self, self.selected)
 
-def add_to_project_gallery(self):
-	qshot.write.set_value(self.selected, 'show_in_project_gallery', True)
-	self.signal_set_dirty.emit({'page_type': 'Overview',
-	                            'projectname': self.first.sourcedata['projectname']})
-
-
-def set_show_as_image_sequence(self):
-	write.assetfile_set_show_as_image_sequence(self.selected)
-	self.signal__reload_data.emit()
 
 def open_sourcefile_parent(self):
 	open_sourcefile(self, True)
@@ -187,34 +185,6 @@ def get_db_entities_from_selection(self):
 	entities = Assetfile.find(Assetfile.id.in_(ids))
 	return entities
 
-##def add_to_project_gallery(self):
-##	qshot.write.set_value(self.selected, 'show_in_project_gallery'
-##	import qshot.api.assetfile as api_assetfile
-##	sourcedata = self.first.sourcedata
-##	api_assetfile.duplicate('Project', sourcedata['project_id'], sourcedata)
-
-
-
-def remove_entry(self):
-	debug('')
-	view = self.parent()
-	ids = [row.sourcedata['id'] for row in self.selected]
-	sss = ('','s')[len(ids)>1]
-	reply = QtGui.QMessageBox.question(view,
-	                                   'Remove %i file%s' % (len(ids), sss),
-		                        ('Do you want to remove the selected file%s from qShot?\n'
-	                             'The original file%s will not be affected' % (sss, sss)),
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
-
-	if reply==QtGui.QMessageBox.Yes:
-		write.assetfile_remove_entries(self.selected)
-##		print 'DIE MUTHAFUCKA'
-##		entities = get_db_entities_from_selection(self)
-##		for ent in entities:
-##			ent.retired = True
-##		ent.commit()
-		self.signal__reload_data.emit()
 
 
 def set_type(self, typ):
