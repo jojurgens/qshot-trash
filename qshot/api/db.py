@@ -1,4 +1,5 @@
 import time
+import datetime as dt
 import database_config as db
 import MySQLdb
 import MySQLdb.cursors
@@ -9,6 +10,7 @@ __all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
 
 def batch_update(entity_type,
                  changes,
+                 activity = '',
                  declarative = True,
                  events = None,
                  callback = None):
@@ -29,6 +31,18 @@ def batch_update(entity_type,
 ##			qshot.sql.events.NO_EVENTS2 = events_now
 	else:
 		result = _update_raw(entity_type, changes)
+
+	if activity:
+		import qshot.api.activity as api_activity
+		if isinstance(activity, (list, tuple)):
+			api_activity.create(changes, result, *activity)
+		else:
+			api_activity.create(changes, result, **activity)
+
+	if callback:
+		callback(entity_type=entity_type,  changes=changes,
+                 declarative=declarative, events=events, result=result)
+	return result
 
 # sqlalchemy.core
 ##		for change in changes:
@@ -53,11 +67,6 @@ def batch_update(entity_type,
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api_find.fancyfind(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
-	if callback:
-		callback(entity_type=entity_type,  changes=changes,
-                 declarative=declarative, events=events, result=result)
-	return result
-
 
 def _update_raw(entity_type, changes):
 	"""Execute a update SQL statement, using MySQLdb"""
