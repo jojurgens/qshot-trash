@@ -52,6 +52,7 @@ del(sess)
 
 _tm = time.time()
 import qshot
+import qshot.startup
 from qshot.gui.splashscreen import SPLASH
 
 SPLASH.showMessage('Loading Scripts', True)
@@ -695,7 +696,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
-		qshot._update_session_info('result', 'started')
+		qshot.startup._update_session_info('result', 'started')
 
 
 	def closeEvent(self, event):
@@ -985,8 +986,9 @@ class NoteCountThread(QtCore.QThread):
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(60)
 _INSTANCE = None
+
 def main(*args, **kwargs):
-	qshot._save_session_info()
+	qshot.startup._save_session_info()
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
