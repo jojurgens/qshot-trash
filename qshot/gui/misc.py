@@ -855,15 +855,15 @@ def show_database_error(parent, what, err, message=''):
 	                          text = 'Original error message:\n' + '\n'.join(trace),
 	                          exitOnClose = what=='connection')
 
-	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
-	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)
-	label.setOpenExternalLinks(True)
-	win.gui.verticalLayout.addWidget(label)
-	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			restart(parent)
-	win.buttonClicked.connect(onButtonClicked)
+##	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
+##	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)
+##	label.setOpenExternalLinks(True)
+##	win.gui.verticalLayout.addWidget(label)
+##	win.show()
+##	def onButtonClicked(what):
+##		if what=='OK':
+##			restart(parent)
+##	win.buttonClicked.connect(onButtonClicked)
 
 
 if __name__=='__main__':
