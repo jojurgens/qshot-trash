@@ -1,6 +1,6 @@
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
-import qshot.entities.config.config_actions as config_actions
+#import qshot.entities.config.config_actions as config_actions
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
