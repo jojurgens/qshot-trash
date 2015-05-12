@@ -73,7 +73,7 @@ class LazyWidget(QtGui.QWidget):
 
 class LoadManager(object):
 	__log    = loggers.register_logger(_LOGNAME+'.LoadManager')
-	_loadlog = loggers.LOADLOG 
+	_loadlog = loggers.LOADLOG
 	def __init__(self, page):
 		self.page = page
 
@@ -177,7 +177,7 @@ _DEFAULT_CLASSES = {
 
 class EntityPage(object):
 	__log = loggers.register_logger(_LOGNAME+'.EntityPage')
-	_loadlog = loggers.LOADLOG 
+	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
 	_config_overrides = {}
@@ -232,6 +232,7 @@ class EntityPage(object):
 	             parentPage = None, # PARENT GRID HACK
 	             select_initial_entity = None,
 	             is_subtab = False,
+	             gridConfig = None,
 	             **swallow):
 		tm = time.time()
 		self.__log.critical('%s.__init__()' % self.__class__.__name__)
@@ -286,11 +287,9 @@ class EntityPage(object):
 			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
 			                                             self.config_page['project'], k)
 
-		try:
-			if project['code']=='solan2' and self.page_type == 'Shot':
-				self.config_page['gridConfig']['enableDragXXX'] = True
-		except:
-			pass
+		self.config_page['gridConfig'] = gridConfig or {}
+		if project and project['code']=='solan2' and self.page_type == 'Shot':
+			self.config_page['gridConfig']['enableDragXXX'] = True
 
 
 		for k in ('note_widget','movie_view','sidebar_right_tabwidget',

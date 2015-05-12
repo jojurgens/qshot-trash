@@ -63,7 +63,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('Qshot ConfigWindow', '2.4') 
+		self._app_id = ('Qshot ConfigWindow', '2.4')
 		self.config_global = main_config.Config(self, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
@@ -78,8 +78,9 @@ class ConfigWindow(QtGui.QMainWindow):
 		tm = TM = time.time()
 		self.page = Page(None, projectname=None,
 		                 app_id = self._app_id,
-		                 config_global = self.config_global)
-		
+		                 config_global = self.config_global,
+		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
+
 		self.page.build()
 		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
@@ -98,8 +99,8 @@ class ConfigWindow(QtGui.QMainWindow):
 	def restoreSettings(self):
 		qsettings = QtCore.QSettings(*self._app_id)
 		if not qsettings.allKeys():
-			self.page.GRID.CONTROLLER.setGroupingNEW('categoy')
-		elif qsettings.value('ConfigWindow_geo'):
+			self.resize(1500, 800)
+		if qsettings.value('ConfigWindow_geo'):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
 
