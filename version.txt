@@ -8,10 +8,10 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
-2.3.7 hotfix 12 2015-05-11
+2.3.7 hotfix 12 2015-05-12
 * Fix TaskBox height
 * Fix Explorer on Asset page
-* 
+* Added QConfig to Qtray
 
 2.3.7 hotfix 10 2015-05-07
 * Fixed submit Quicktime movies bug
