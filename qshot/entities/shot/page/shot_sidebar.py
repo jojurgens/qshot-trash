@@ -58,6 +58,8 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+		elif self.config_page['projectname']=='knutsen':
+			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
 		boxes.tasks = ('tasks', 'Tasks')
 
@@ -118,6 +120,8 @@ class SideBar(sidebar.SideBar):
 			                     config_page=self.config_page,
 			                     _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
 			                     objectName = self._WIDGETNAMEX+'/seqlist')
+		elif code == 'knutsen_box':
+			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -269,6 +273,7 @@ class SideBar(sidebar.SideBar):
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		filters['conditions'] = {'operator': 'all', 'conditions': []}
+		# todo 2015-05-12: Find boxes automatically
 		if 'sm_vfx' in self.boxes:
 			vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters')
 			if vfx_conditions:
@@ -282,6 +287,11 @@ class SideBar(sidebar.SideBar):
 			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
+
+		elif 'knutsen_box' in self.boxes:
+			knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
+			if knut_conditions:
+				filters['conditions']['conditions'].append(knut_conditions)
 
 
 		def solan_lalala(filters):
@@ -360,7 +370,7 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def _add_any_none_to_entries(self, entries):
 		for i, x in enumerate(entries):
-			entries[i][3] = ['- None','- Any'] + entries[i][3]
+			entries[i][3] = ['- None','- Any'] + list(entries[i][3])
 		return entries
 
 	def _getClearableComboFilters(self):
@@ -472,6 +482,26 @@ class Box_FilterRows(sidebar_box2.Box):
 				widget.setOperator(operatorButtonChecked,
 				                   blockSignals=True, setChecked=True)
 		return settings
+
+
+class Box_Knutsen(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_Knutsen').debug
+	_settings_name = 'knutsen_box'
+
+	def build(self):
+		self.__debug('')
+		super(Box_Knutsen, self).build()
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		weeks = [str(i) for i in range(1, 15)]
+		weeks.append('666')
+		entries = [
+		    ['sm_breakdown_status', 'Fix Shots',  ['is','is_not'], qshot.KNUTSEN_FIX_SHOT] ]
+		return self._add_any_none_to_entries(entries)
 
 
 class Box_SolanShoot(Box_FilterRows):
