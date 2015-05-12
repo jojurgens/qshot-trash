@@ -5,9 +5,9 @@ class Huds(object):
 	def __init__(self, cut):
 		self.cut = cut
 		self.entity = cut['_entity']
-		self.version = cut['_version']
+		self.version = cut['_version'] or {}
 		self.projectname = self.entity['projectname']
-		self.step = self.version['step']
+		self.step = self.version.get('step')
 		self.task = {}
 
 		if 'qshot.sql.model.Take' not in str(type(self.entity))\
@@ -63,9 +63,10 @@ class Huds(object):
 			d['Step']  = '%s (%s)' % (self.step, self.task['status'])
 		else:
 			d['Step']  = self.step
-		d['Version'] = self.version['code']
-		age = h.time_ago(self.version['newest'])
-		d['Date']    = '%s (%s)' % (self.version['newest'], age)
+		d['Version'] = self.version.get('code', self.entity['code'])
+		if self.version.get('newest'):
+			age = h.time_ago(self.version['newest'])
+			d['Date']    = '%s (%s)' % (self.version['newest'], age)
 
 		return self.compile('hud_bottom_left', d)
 
