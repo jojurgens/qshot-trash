@@ -680,6 +680,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			TIMING['BaseDelegate.getColors-refactor'][0] += 1
 			TIMING['BaseDelegate.getColors-refactor'][1] += time.time()-tm
 
+		if not backgroundColor:
+			backgroundColor
 		return fontColor, backgroundColor.qbrush
 
 # not in use yet
