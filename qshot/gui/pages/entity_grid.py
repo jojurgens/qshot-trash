@@ -575,15 +575,15 @@ class Grid(object):
 		#               Take         status
 		if self.page_type=='Asset' and column.code=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or it exists in any of\n'
-			           'Georg\'s schedules, this may cause a lot of problems.\n\n'
+			           'If any work has been done on it, or tasks have already been\n'
+			           'this may cause a lot of problems.\n\n'
 			           'If you\'re currently setting up a new project, or are simply \n'
 			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
 			           'probably be fine. Otherwise, talk to Jo first.')
 			reply = QtGui.QMessageBox.question(self.view(),
 		            'Careful, young Skywalker', message,
 		            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		            QtGui.QMessageBox.No)
+		            QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.No:
 				self.reload()
 				return
