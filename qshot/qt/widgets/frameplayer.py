@@ -45,7 +45,7 @@ from qshot.qt.QtCore import QObject,Qt,SIGNAL,QTimer
 from qshot.qt.QtGui import (QMainWindow,QLabel,QToolBar,
                             QAction,QIcon,QSlider,
                             QPixmap,QSpinBox)
-import qshot.icons as qicons2
+import qshot.icons2 as qicons2
 
 #import icons_rc
 

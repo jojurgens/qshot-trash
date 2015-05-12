@@ -2,7 +2,6 @@
 import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt import icons as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
@@ -116,7 +115,7 @@ class LoginMenu(QtGui.QMenu):
 			for usr in users:
 				ac = qth.makeAction(menu, usr['name'],
 					                lambda x, u=usr: self.signal_user_selected.emit(u),
-					                qicons.shotgun.HumanUser,
+					                qicons2.shotgun.HumanUser,
 					                checkable=False)
 				if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
 					#ac.setChecked(True)
@@ -280,11 +279,11 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(apps, 'MovieDrop',
 		           lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
-		           icon=qicons.icons.monkey128)
+		           icon=qicons2.icons.monkey128)
 
 		qth.makeAction(apps, 'Import XML',
 		           lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
-		           icon=qicons.filetypes.xml)
+		           icon=qicons2.filetypes.xml)
 		apps.addSeparator()
 
 		schedule = QtGui.QMenu(self)
@@ -294,21 +293,21 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
 		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
-		               icon=qicons.apps.msproject)
+		               icon=qicons2.apps.msproject)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-		               icon=qicons.filetypes.csv)
+		               icon=qicons2.filetypes.csv)
 		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-		               icon=qicons.filetypes.csv)
+		               icon=qicons2.filetypes.csv)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Set Bid Days',
 		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-		               icon=qicons.view.calendar)
+		               icon=qicons2.view.calendar)
 		qth.makeAction(schedule, 'Tripletex Sync',
 		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
-		               icon=qicons.logos.tripletex_16)
+		               icon=qicons2.logos.tripletex_16)
 
 		# TaskStatus
 		ac = actions._show_task_status_action(self.mainWindow(),
@@ -334,18 +333,18 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self,
 				    'Start new Qshot',
 				    lambda *x: restart_command(self.owner, False),
-		            qicons.actions.duplicate_window_darkbg)
+		            qicons2.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
 				    lambda *x: restart_command(self.owner, True),
-				    qicons.actions.undo_grey_16)
+				    qicons2.actions.undo_grey_16)
 		self.addSeparator()
 
 		#self.add_theme_menu()
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
-	                qicons.film.clapper_blue)
+	                qicons2.film.clapper_blue)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
@@ -387,7 +386,7 @@ class ConfigMenu(QtGui.QMenu):
 		submenu = DebugMenu(self)
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
+	                   lambda *x: report_bug(self, self.owner), qicons2.icons.bug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent
@@ -426,19 +425,19 @@ class DebugMenu(QtGui.QMenu):
 
 ##		qth.makeAction(submenu, 'Show Database Queries',
 ##		               lambda x: parent.signal_show_database_queries.emit(),
-##		               qicons.icons.database)
+##		               qicons2.icons.database)
 
 		qth.makeAction(submenu, 'Create Database Error',
 		               lambda *x: self.create_database_error(),
-		               qicons.icons.firebug)
+		               qicons2.icons.firebug)
 
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raise_exception(),
-		               qicons.icons.firebug)
+		               qicons2.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: parent.show_database_connections.emit(),
-	                qicons.icons.database)
+	                qicons2.icons.database)
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Resize 1280x1024',
@@ -538,7 +537,7 @@ restart = restart_command
 
 def setup_new_qshot_button(parent):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.duplicate_window.getQIcon())
+	button.setIcon(qicons2.actions.duplicate_window.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Start new Qshot')
@@ -549,7 +548,7 @@ def setup_new_qshot_button(parent):
 
 def setup_restart_button(window):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
+	button.setIcon(qicons2.actions.undo_grey_16.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Restart')
@@ -560,7 +559,7 @@ def setup_restart_button(window):
 
 def setup_reload_button(pyfile):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.refresh.getQIcon())
+	button.setIcon(qicons2.actions.refresh.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Restart')
@@ -574,7 +573,7 @@ def setup_reload_button(pyfile):
 
 def setup_fullscreen_button(self):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.fullscreen.getQIcon())
+	button.setIcon(qicons2.actions.fullscreen.getQIcon())
 	button.setFlat(True)
 	button.resize(16, 16)
 	button.setToolTip('Show in FullScreen')
@@ -585,13 +584,13 @@ def setup_fullscreen_button(self):
 			self.showFullScreen()
 			button.setToolTip('Show in FullScreen')
 			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
+			button.setIcon(qicons2.actions.fullscreen_exit.getQIcon())
 			self.FULLSCREEN = True
 		else:
 			self.showNormal()
 			button.setToolTip('Return from FullScreen')
 			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
+			button.setIcon(qicons2.actions.fullscreen.getQIcon())
 			self.FULLSCREEN = False
 	button.clicked[bool].connect(command)
 	return button
