@@ -1,8 +1,7 @@
-2.3.7
-2.3.7
-api:23714
+2.3.8
+2.3.8
+api:23800
 doc:2.3.7
-hotfix 12
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
