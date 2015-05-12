@@ -201,8 +201,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					source = Path(frames[0])
 				else:
 					source = Path(frames[int(len(frames)/2)])
-				print 'FIRST FRAME GAGA'
-				source = Path(frames[0])
+				#print 'FIRST FRAME GAGA'
+				#source = Path(frames[0])
 				result = _do_create_thumbnail(v, entry, source, path_thumbnail, w, h, rotate)
 				if result is not True:
 					# frame probably didnt exist. Strip existing thumbnail
