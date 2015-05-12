@@ -1,12 +1,13 @@
 """
 Plugin for Pyramid apps to submit errors to Rollbar
 """
-__version__ = '0.9.2'
+__version__ = '0.9.9'
 
 import copy
 import inspect
 import json
 import logging
+import os
 import socket
 import sys
 import threading
@@ -15,6 +16,7 @@ import traceback
 import types
 import urllib
 import uuid
+import wsgiref.util
 
 import requests
 
@@ -78,6 +80,11 @@ except ImportError:
     BottleRequest = None
 
 try:
+    from google.appengine.api.urlfetch import fetch as AppEngineFetch
+except ImportError:
+    AppEngineFetch = None
+
+try:
     from tornado.gen import coroutine as tornado_coroutine
     from tornado.httpclient import AsyncHTTPClient as TornadoAsyncHTTPClient
 except ImportError:
@@ -87,7 +94,6 @@ except ImportError:
         return wrap
 
     TornadoAsyncHTTPClient = None
-
 
 def get_request():
     """
@@ -114,21 +120,29 @@ def get_request():
 
 
 def _get_bottle_request():
+    if BottleRequest is None:
+        return None
     from bottle import request
     return request
 
 
 def _get_flask_request():
+    if WerkzeugRequest is None:
+        return None
     from flask import request
     return request
 
 
 def _get_pyramid_request():
+    if WebobBaseRequest is None:
+        return None
     from pyramid.threadlocal import get_current_request
     return get_current_request()
 
 
 def _get_pylons_request():
+    if WebobBaseRequest is None:
+        return None
     from pylons import request
     return request
 
@@ -166,7 +180,7 @@ SETTINGS = {
     'root': None,  # root path to your code
     'branch': None,  # git branch name
     'code_version': None,
-    'handler': 'thread',  # 'blocking', 'thread', 'agent' or 'tornado'
+    'handler': 'thread',  # 'blocking', 'thread', 'agent', 'tornado' or 'gae'
     'endpoint': DEFAULT_ENDPOINT,
     'timeout': DEFAULT_TIMEOUT,
     'agent.log_file': 'log.rollbar',
@@ -294,6 +308,11 @@ def send_payload(payload):
             log.error('Unable to find tornado')
             return
         _send_payload_tornado(payload)
+    elif handler == 'gae':
+        if AppEngineFetch is None:
+            log.error('Unable to find AppEngine URLFetch module')
+            return
+        _send_payload_appengine(payload)
     else:
         # default to 'thread'
         thread = threading.Thread(target=_send_payload, args=(payload,))
@@ -393,10 +412,33 @@ class PagedResult(Result):
 
 ## internal functions
 
+# Python 2.x and 3.x compatible string test
+try:
+    isinstance('', basestring)
+    def isstr(s):
+        return isinstance(s, basestring)
+except NameError:
+    def isstr(s):
+        return isinstance(s, str)
+
+
+def _resolve_exception_class(idx, filter):
+    cls, level = filter
+    if isstr(cls):
+        # Lazily resolve class name
+        parts = cls.split('.')
+        module = ".".join(parts[:-1])
+        if module in sys.modules and hasattr(sys.modules[module], parts[-1]):
+            cls = getattr(sys.modules[module], parts[-1])
+            SETTINGS['exception_level_filters'][idx] = (cls, level)
+        else:
+            cls = None
+    return cls, level
 
 def _filtered_level(exception):
-    for cls, level in SETTINGS['exception_level_filters']:
-        if isinstance(exception, cls):
+    for i, filter in enumerate(SETTINGS['exception_level_filters']):
+        cls, level = _resolve_exception_class(i, filter)
+        if cls and isinstance(exception, cls):
             return level
 
     return None
@@ -451,21 +493,19 @@ def _report_exc_info(exc_info, request, extra_data, payload_data, level=None):
     # most recent call last
     raw_frames = traceback.extract_tb(trace)
     frames = [{'filename': f[0], 'lineno': f[1], 'method': f[2], 'code': f[3]} for f in raw_frames]
-##    class_name = 'None'
-##    if cls:
-##        class_name = cls.__name__
 
     data['body'] = {
         'trace': {
             'frames': frames,
             'exception': {
                 'class': cls.__name__,
-                'message': str(exc),
+                'message': _to_str(exc),
             }
         }
     }
 
     if extra_data:
+        extra_data = _scrub_obj(extra_data)
         if isinstance(extra_data, dict):
             data['custom'] = extra_data
         else:
@@ -502,6 +542,7 @@ def _report_message(message, level, request, extra_data, payload_data):
     }
 
     if extra_data:
+        extra_data = _scrub_obj(extra_data)
         data['body']['message'].update(extra_data)
 
     _add_request_data(data, request)
@@ -657,12 +698,16 @@ def _add_locals_data(data, exc_info):
         try:
             arginfo = inspect.getargvalues(tb_frame)
             local_vars = arginfo.locals
+            argspec = None
 
             func = _get_func_from_frame(tb_frame)
             if func:
-                argspec = inspect.getargspec(func)
-            else:
-                argspec = None
+                if inspect.isfunction(func) or inspect.ismethod(func):
+                    argspec = inspect.getargspec(func)
+                elif inspect.isclass(func):
+                    init_func = getattr(func, '__init__', None)
+                    if init_func:
+                        argspec = inspect.getargspec(init_func)
 
             # Fill in all of the named args
             for named_arg in arginfo.args:
@@ -764,6 +809,10 @@ def _build_request_data(request):
     if BottleRequest and isinstance(request, BottleRequest):
         return _build_bottle_request_data(request)
 
+    # Plain wsgi (should be last)
+    if isinstance(request, dict) and 'wsgi.version' in request:
+        return _build_wsgi_request_data(request)
+
     return None
 
 
@@ -772,11 +821,9 @@ def _scrub_request_data(request_data):
     Scrubs out sensitive information out of request data
     """
     if request_data:
-        if request_data.get('POST'):
-            request_data['POST'] = _scrub_obj(request_data['POST'])
-
-        if request_data.get('GET'):
-            request_data['GET'] = _scrub_obj(request_data['GET'])
+        for field in ['POST', 'GET', 'headers']:
+            if request_data.get(field):
+                request_data[field] = _scrub_obj(request_data[field])
 
         if request_data.get('url'):
             request_data['url'] = _scrub_request_url(request_data['url'])
@@ -804,7 +851,7 @@ def _scrub_request_url(url_string):
 def _scrub_obj(obj, replacement_character='*'):
     """
     Given an object, (e.g. dict/list/string) return the same object with sensitive
-    data scrubbed out, (replaced with astrickses.)
+    data scrubbed out, (replaced with asterisks.)
 
     Fields to scrub out are defined in SETTINGS['scrub_fields'].
     """
@@ -813,7 +860,7 @@ def _scrub_obj(obj, replacement_character='*'):
     def _scrub(obj, k=None):
         if k is not None and _in_scrub_fields(k, scrub_fields):
             if isinstance(obj, string_types):
-                return replacement_character * len(obj)
+                return replacement_character * min(50, len(obj))
             elif isinstance(obj, list):
                 return [_scrub(v, k) for v in obj]
             elif isinstance(obj, dict):
@@ -830,15 +877,18 @@ def _scrub_obj(obj, replacement_character='*'):
     return _scrub(obj)
 
 
-def _to_str(x):
-    try:
-        return str(x)
-    except UnicodeEncodeError:
+if sys.version_info[0] > 2:
+    def _to_str(x):
+        return str(x).encode('utf-8')
+else:
+    def _to_str(x):
         try:
-            return unicode(x).encode('utf8')
+            return str(x)
         except UnicodeEncodeError:
-            return x.encode('utf8')
-
+            try:
+                return unicode(x).encode('utf-8')
+            except UnicodeEncodeError:
+                return x.encode('utf-8')
 
 def _in_scrub_fields(val, scrub_fields):
     val = _to_str(val).lower()
@@ -890,13 +940,21 @@ def _build_webob_request_data(request):
     return request_data
 
 
+def _extract_wsgi_headers(items):
+    headers = {}
+    for k, v in items:
+        if k.startswith('HTTP_'):
+            header_name = '-'.join(k[len('HTTP_'):].replace('_', ' ').title().split(' '))
+            headers[header_name] = v
+    return headers
+
 def _build_django_request_data(request):
     request_data = {
         'url': request.build_absolute_uri(),
         'method': request.method,
         'GET': dict(request.GET),
         'POST': dict(request.POST),
-        'user_ip': _django_extract_user_ip(request),
+        'user_ip': _wsgi_extract_user_ip(request.environ),
     }
 
     try:
@@ -904,13 +962,7 @@ def _build_django_request_data(request):
     except:
         pass
 
-    # headers
-    headers = {}
-    for k, v in request.environ.items():
-        if k.startswith('HTTP_'):
-            header_name = '-'.join(k[len('HTTP_'):].replace('_', ' ').title().split(' '))
-            headers[header_name] = v
-    request_data['headers'] = headers
+    request_data['headers'] = _extract_wsgi_headers(request.environ.items())
 
     return request_data
 
@@ -945,6 +997,7 @@ def _build_tornado_request_data(request):
 
     return request_data
 
+
 def _build_bottle_request_data(request):
     request_data = {
         'url': request.url,
@@ -964,6 +1017,34 @@ def _build_bottle_request_data(request):
 
     return request_data
 
+
+def _build_wsgi_request_data(request):
+    request_data = {
+        'url': wsgiref.util.request_uri(request),
+        'user_ip': _wsgi_extract_user_ip(request),
+        'method': request.get('REQUEST_METHOD'),
+    }
+    if 'QUERY_STRING' in request:
+        request_data['GET'] = urlparse.parse_qs(request['QUERY_STRING'], keep_blank_values=True)
+        # Collapse single item arrays
+        request_data['GET'] = dict((k, v[0] if len(v) == 1 else v) for k, v in request_data['GET'].items())
+
+    request_data['headers'] = _extract_wsgi_headers(request.items())
+
+    try:
+        length = int(request.get('CONTENT_LENGTH', 0))
+    except ValueError:
+        length = 0
+    input = request.get('wsgi.input')
+    if length and input and hasattr(input, 'seek') and hasattr(input, 'tell'):
+        pos = input.tell()
+        input.seek(0, 0)
+        request_data['body'] = input.read(length)
+        input.seek(pos, 0)
+
+    return request_data
+
+
 def _build_server_data():
     """
     Returns a dictionary containing information about the server environment.
@@ -971,7 +1052,8 @@ def _build_server_data():
     # server environment
     server_data = {
         'host': socket.gethostname(),
-        'argv': sys.argv
+        'argv': sys.argv,
+        'pid': os.getpid()
     }
 
     for key in ['branch', 'root']:
@@ -998,6 +1080,31 @@ def _send_payload(payload):
     except Exception as e:
         log.exception('Exception while posting item %r', e)
 
+def _send_payload_appengine(payload):
+    try:
+        _post_api_appengine('item/', payload, access_token=payload.get('access_token'))
+    except Exception as e:
+        log.exception('Exception while posting item %r', e)
+
+def _post_api_appengine(path, payload, access_token=None):
+    headers = {'Content-Type': 'application/json'}
+
+    if access_token is not None:
+        headers['X-Rollbar-Access-Token'] = access_token
+
+    # Serialize this ourselves so we can handle error cases more gracefully
+    payload = ErrorIgnoringJSONEncoder().encode(payload)
+
+    url = urlparse.urljoin(SETTINGS['endpoint'], path)
+    resp = AppEngineFetch(url,
+                          method="POST",
+                         payload=payload,
+                         headers=headers,
+                         allow_truncated=False,
+                         deadline=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
+                         validate_certificate=SETTINGS.get('verify_https', True))
+
+    return _parse_response(path, SETTINGS['access_token'], payload, resp)
 
 def _post_api(path, payload, access_token=None):
     headers = {'Content-Type': 'application/json'}
@@ -1059,6 +1166,15 @@ def _post_api_tornado(path, payload, access_token=None):
 
 
 def _parse_response(path, access_token, params, resp, endpoint=None):
+    if isinstance(resp, requests.Response):
+        try:
+            data = resp.text
+        except Exception as e:
+            data = resp.content
+            log.error('resp.text is undefined, resp.content is %r', resp.content)
+    else:
+        data = resp.content
+
     if resp.status_code == 429:
         log.warning("Rollbar: over rate limit, data was dropped. Payload was: %r", params)
         return
@@ -1067,13 +1183,7 @@ def _parse_response(path, access_token, params, resp, endpoint=None):
         return
     elif resp.status_code != 200:
         log.warning("Got unexpected status code from Rollbar api: %s\nResponse:\n%s",
-            resp.status_code, resp.text)
-
-    try:
-        data = resp.text
-    except Exception as e:
-        data = resp.content
-        log.error('resp.text is undefined, resp.content is %r', resp.content)
+            resp.status_code, data)
 
     try:
         json_data = json.loads(data)
@@ -1103,14 +1213,14 @@ def _extract_user_ip(request):
     return request.remote_addr
 
 
-def _django_extract_user_ip(request):
-    forwarded_for = request.environ.get('HTTP_X_FORWARDED_FOR')
+def _wsgi_extract_user_ip(environ):
+    forwarded_for = environ.get('HTTP_X_FORWARDED_FOR')
     if forwarded_for:
         return forwarded_for
-    real_ip = request.environ.get('HTTP_X_REAL_IP')
+    real_ip = environ.get('HTTP_X_REAL_IP')
     if real_ip:
         return real_ip
-    return request.environ['REMOTE_ADDR']
+    return environ['REMOTE_ADDR']
 
 
 # http://www.xormedia.com/recursively-merge-dictionaries-in-python.html
