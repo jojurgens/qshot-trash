@@ -205,7 +205,7 @@ if 1:
 						what = 'seqdir'
 				else:
 					raise ValueError('what')
-			setCheckState(self.toolbar, self.toolbar.buttons[what], True)
+			self.toolbar.setCheckState(self.toolbar.buttons[what], True)
 
 		else:
 			self.what = what

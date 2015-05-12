@@ -6,8 +6,8 @@ LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG
-LOADLOG = lambda x: x
-LOADLOG2 = lambda x: x
+LOADLOG = lambda *x: x
+LOADLOG2 = lambda *x: x
 
 ##logging.CRITICAL: 50
 ##logging.ERROR: 40

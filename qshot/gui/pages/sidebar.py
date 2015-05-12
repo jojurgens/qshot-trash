@@ -415,7 +415,7 @@ class FilterBox(Box):
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	#signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	__debug = loggers.register_logger(_LOGNAME+'.FilterBox').debug
+	__log = loggers.register_logger(_LOGNAME+'.FilterBox')
 
 	def __init__(self, parent=None,
 	             what = '',
