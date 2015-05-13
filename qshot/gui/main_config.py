@@ -43,6 +43,7 @@ class Config(DictMixin):
 	_defaults = {
         'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
+	    'fontSize': None,
 	    #'fast_load': True,
 	    'widgets': {},
         'main_window': {
@@ -258,6 +259,7 @@ class Config(DictMixin):
 			elif isinstance(v, QtGui.QWidget):
 				continue
 			else:
+				print 'sett', k
 				qsettings.setValue(k, v)
 
 		self.save_pages(qsettings)
