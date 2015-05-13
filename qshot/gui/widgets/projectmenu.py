@@ -25,6 +25,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
 		self.button = button
+		self._project = None
 		if button:
 			self.button.setMenu(self)
 		self.projects = {}
@@ -81,14 +82,26 @@ class ProjectMenu(QtGui.QMenu):
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self._add_project_actions(self, [x])
 
-	def setProject(self, project,  blockSignals=True):
-		name = project['name']
+	def setProject(self, project,  blockSignals=True):		
+		if isinstance(project, basestring):
+			self._project = self.findProject(project)
+		else:
+			self._project = project
+
+		name = self._project['name']
 		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
 		self.button.setText(name+' ')
-		icon = self._get_icon(project)
+		icon = self._get_icon(self._project)
 		if icon:
 			self.button.setIcon(icon.getQIcon())
+		return self._project
+
+	def project(self):
+		return self._project
+
+	def findProject(self, projectname):		
+		return api_cache.ProjectCache().get(projectname)
 
 	def _add_project_actions(self, parent, projects):
 		for prj in projects:
@@ -187,15 +200,17 @@ class ProjectMenuButton(QtGui.QPushButton):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)
-		def onChanged(x):
-			self.project = x
 		self.menu.changed.connect(self.changed)
-		self.menu.changed.connect(onChanged)
 
 	def setProject(self, project):
-		self.project = project
-		self.menu.setProject(project)
+		return self.menu.setProject(project)
 
+	def project(self):
+		return self.menu.project()
+
+	def findProject(self):
+		return self.menu.findProject()
+		
 	def getValue(self):
 		return self.project
 
@@ -208,7 +223,11 @@ if __name__=='__main__':
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 	button = ProjectMenuButton('Select Project')
+	button.setProject('knerten_01')
 	button.changed.connect(callback)
 	layout.addWidget(button)
 	mainWidget.show()
 	app.exec_()
+
+	import qshot.api.find
+	#qshot.api.find('Project', code='knutsen')

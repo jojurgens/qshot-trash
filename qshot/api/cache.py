@@ -2,6 +2,7 @@ import time
 import qshot
 import qshot.config as CONFIG
 from qshot.loggers import TIMING_QUERY
+import qshot.api as api
 import qshot.api.db as db
 
 
@@ -138,8 +139,7 @@ _PRINT_QUERY_TIMING = True
 whore = str.capitalize
 class ProjectCache(object):
 	__shared_state__ = {}
-	_columns = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
-	            'Project.name', 'Project.project_type', 'Project.technique')
+	_columns = api.DEFAULT_PROJECT_COLUMNS
 
 	projects = {}
 	projects_by_id = {}
@@ -193,7 +193,7 @@ class ProjectCache(object):
 				if result:
 					cls._add_shit(result)
 				else:
-					raise Exception('no matching project')
+					raise qshot.FindOneError('No project found')
 
 			return cls.projects_by_id[id]
 
@@ -204,7 +204,7 @@ class ProjectCache(object):
 				if result:
 					cls._add_shit(result)
 				else:
-					raise Exception('no matching project')
+					raise qshot.FindOneError('No project found')
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 
