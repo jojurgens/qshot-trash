@@ -1,5 +1,5 @@
 2.3.8
-2.3.8 beta 1
+2.3.8 beta 2
 api:23801
 doc:2.3.7
 
@@ -7,8 +7,9 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
-2.3.8 beta 1
+2.3.8
 
+* Lots of Rv Stuff
 * Refresh version thumbnail from Sshot context menu
 * Added QConfig gui to Qtray
 * Added shot_commands.py - moved exportMovieWindow there
@@ -19,7 +20,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 
 
-================================================================================
+--------------------------------------------------------------------------------
 
 2.3.7 hotfix 12 2015-05-12
 * Fix TaskBox height
