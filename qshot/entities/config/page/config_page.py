@@ -17,7 +17,7 @@ if __name__=='__main__':
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
-	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\plunkert_config.jpeg")
+	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot_beta\splashscreens\plunkert_config.jpeg")
 
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
@@ -71,11 +71,11 @@ class ConfigWindow(QtGui.QMainWindow):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = qshot.__id__
+		self._app_id = ('Qshot ConfigWindow', '2.4')
 		self.config_global = main_config.Config(self, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
-		self.setWindowTitle('Qvisten Config')
+		self.setWindowTitle('QConfig')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
@@ -89,7 +89,8 @@ class ConfigWindow(QtGui.QMainWindow):
 		tm = TM = time.time()
 		self.page = Page(None, projectname=None,
 		                 app_id = self._app_id,
-		                 config_global = self.config_global)
+		                 config_global = self.config_global,
+		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
 		self.page.build()
 		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
@@ -97,7 +98,7 @@ class ConfigWindow(QtGui.QMainWindow):
 	def show(self):
 		self.restoreSettings()
 		super(ConfigWindow, self).show()
-		SPLASH.hide()
+		#SPLASH.hide()
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
@@ -107,6 +108,8 @@ class ConfigWindow(QtGui.QMainWindow):
 	#@qshot.catch_errors
 	def restoreSettings(self):
 		qsettings = QtCore.QSettings(*self._app_id)
+		if not qsettings.allKeys():
+			self.resize(1500, 800)
 		if qsettings.value('ConfigWindow_geo'):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)

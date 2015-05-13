@@ -1118,7 +1118,7 @@ class EntityPage(object):
 		print message
 
 		if emit:
-			self.__signal("Page.get_sequences > emit got_sequences([%s])" \
+			self.__log.debug("Page.get_sequences > emit got_sequences([%s])" \
 			              % len(self.sequences))
 			self.widget.signal_got_sequence_list.emit(self.sequences)
 
@@ -1311,7 +1311,7 @@ class EntityPage(object):
 
 
 	def on_double_clicked(self, view, index):
-		self.__signal('%i/%i' % (index.row(),index.column()))
+		self.__log.debug('%i/%i' % (index.row(),index.column()))
 		if index.internalPointer().isGroupingRow:
 			# if isCollapsed lalalal, oh and move this to grid
 			view.collapse(index)
@@ -1667,9 +1667,9 @@ class EntityPage(object):
 	def _toggle_views(self, which):
 		self.__log.debug('')
 		if not self.widget.isVisible():
-			self.__signal('cancelled; page not visible')
+			self.__log.debug('cancelled; page not visible')
 		else:
-			self.__signal('call controller.views.setLayout')
+			self.__log.debug('call controller.views.setLayout')
 			self.CONTROLLER.views.setLayout(which)
 
 

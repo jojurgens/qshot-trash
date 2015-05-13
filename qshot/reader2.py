@@ -37,16 +37,19 @@ if 1:
 
 		if entity_type == 'Config':
 			from qshot.api.db import execute
-			query = 'SELECT * FROM Config'
+			query = 'SELECT * FROM Config WHERE retired=0'
+			predicates = ''
 			if filters and filters['text']:
-				query += " WHERE "
 				if filters['column']:
-					query += "%s LIKE '%%%s%%'" % (filters['column'], filters['text'])
+					predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
 				else:
 					predicates = []
 					for k in ('projectname','category','code','description','value'):
 						predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
-					query += ' OR '.join(predicates)
+					#query += ' OR '.join(predicates)
+			if predicates:
+				query += ' AND ' +  ' OR '.join(predicates)
+
 			data = execute(query)
 			for d in data:
 				d['entity_type'] = 'Config'
