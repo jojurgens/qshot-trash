@@ -82,7 +82,7 @@ class ProjectMenu(QtGui.QMenu):
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self._add_project_actions(self, [x])
 
-	def setProject(self, project,  blockSignals=True):		
+	def setProject(self, project,  blockSignals=True):
 		if isinstance(project, basestring):
 			self._project = self.findProject(project)
 		else:
@@ -100,7 +100,7 @@ class ProjectMenu(QtGui.QMenu):
 	def project(self):
 		return self._project
 
-	def findProject(self, projectname):		
+	def findProject(self, projectname):
 		return api_cache.ProjectCache().get(projectname)
 
 	def _add_project_actions(self, parent, projects):
@@ -210,24 +210,35 @@ class ProjectMenuButton(QtGui.QPushButton):
 
 	def findProject(self):
 		return self.menu.findProject()
-		
+
 	def getValue(self):
 		return self.project
 
 
-if __name__=='__main__':
-	from qshot.gui.widgets.projectmenu import ProjectMenuButton
-	def callback(x):
-		print 'Selection changed:', x
+def _demo():
 	app = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
-	button = ProjectMenuButton('Select Project')
-	button.setProject('knerten_01')
-	button.changed.connect(callback)
+	button = ProjectMenuButton(mainWidget)
 	layout.addWidget(button)
+	label = QtGui.QLabel('knerten_01 preselected')
+	layout.addWidget(label)
+
+	# To set a project programaically, call `button.setProject()` with the project
+	# code (not the same as project name; check Qshot if unsure)
+	button.setProject('knerten_01')
+
+	# The `changed` signal is triggered when the user selects a project
+	def callback(project):
+		label.setText(project['name']+' selected')
+	button.changed.connect(callback)
+
+	# Use button.project() to find out what is currently selected.
+	project = button.project()
+
 	mainWidget.show()
 	app.exec_()
 
-	import qshot.api.find
-	#qshot.api.find('Project', code='knutsen')
+
+if __name__=='__main__':
+	_demo()
