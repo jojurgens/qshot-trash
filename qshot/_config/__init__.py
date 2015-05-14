@@ -1,6 +1,6 @@
 import time, os, sys
 import socket as _socket
-from configg.gui import look, NO_CHROME
+from qshot.configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -23,17 +23,6 @@ ARCHIVE_INC    = r'\\qarchive01\archive'
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
 		raise Exception('must end with /')
-
-# ------------------------------------------------------------------------------
-
-class ArgumentError(Exception):
-	pass
-class UserError(Exception):
-	pass
-class ShotgunError(Exception):
-	pass
-class DatabaseError(BaseException):
-	pass
 
 # ------------------------------------------------------------------------------
 

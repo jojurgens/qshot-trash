@@ -10,7 +10,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 Note, Reply = m.Note, m.Reply
 
 import qshot.qt.qthelpers as qth

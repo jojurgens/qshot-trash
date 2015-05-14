@@ -17,7 +17,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget

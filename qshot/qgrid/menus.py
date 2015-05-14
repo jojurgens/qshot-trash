@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
 from qshot.lib.qpath import Path # blehrrrgggh
-import qshot.config as QCONFIG
+import qshot._config as QCONFIG
 #from _import_modules import *
 #import _import_modules as fitte
 

@@ -18,7 +18,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 RELOAD = False#CONFIG.IS_DEV
 if RELOAD:
 	print 'RELOADING TASK_SIDEBAR'

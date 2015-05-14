@@ -195,7 +195,7 @@ def ASSETFILE_export_quicktime(self, rows):
 
 def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	LOG(dropped)
-	import qshot.config as CONFIG
+	import qshot._config as CONFIG
 	if CONFIG.IS_DEV:
 		import qshot.api.gallery as api_gallery
 		reload(api_gallery)
@@ -650,7 +650,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width', rotate=0,
                    thumbnail_data=None, save_to_database=True,
                    fancy_return='DEPRECATED'):
 	LOG('%s, %s, %s' % (entity_type, id, source))
-	import qshot.config as CONFIG
+	import qshot._config as CONFIG
 
 	# Qshot 2.4 thumbnail refactor
 	import qshot.api.thumbnail as api_thumbnail

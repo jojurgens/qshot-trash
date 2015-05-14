@@ -1,7 +1,7 @@
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-import qshot.config
+import qshot._config as config
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
 
@@ -86,7 +86,7 @@ class Status(sdict):
 		self.steps = steps
 		self.weight = weight
 
-		if qshot.config.NEW_STYLE_STATUSES:
+		if config.NEW_STYLE_STATUSES:
 			if not unique:
 				self.id = self.__class__.STATUS_IDS
 				self.__class__.STATUS_IDS += 1
@@ -97,7 +97,7 @@ class Status(sdict):
 			self.__class__.STATUS_IDS += 1
 
 	def __repr__(self):
-		if qshot.config.NEW_STYLE_STATUSES:
+		if config.NEW_STYLE_STATUSES:
 			if self.id:
 				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
 			else:

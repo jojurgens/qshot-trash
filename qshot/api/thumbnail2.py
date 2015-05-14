@@ -2,7 +2,7 @@ import subprocess
 import warnings
 import qshot
 from qshot import Path
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.gui.thumbnail.thumbnail as thumbnail

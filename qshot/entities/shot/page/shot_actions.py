@@ -2,7 +2,7 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot import Path
 
 def open_takefolder(menu):

@@ -11,7 +11,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.programs.dragon.solan_audio as aud
 import qshot.programs.dragon.create_take as crt
 import qshot.programs.dragon.cuts as cuts

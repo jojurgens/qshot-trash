@@ -1,7 +1,7 @@
 import os, time
 import datetime as dt
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
 from qshot.lib.qpath import Path

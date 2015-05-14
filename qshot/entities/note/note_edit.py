@@ -8,7 +8,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.entities.user.find as user_find
 
 import qshot.entities.note.note_edit_scratch as scratch

@@ -28,7 +28,7 @@ import qshot.sql.model as m
 from qshot.sql.model import Version
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
-from qshot.config import FEATURE, COMMERCIAL
+from qshot._config import FEATURE, COMMERCIAL
 
 def LOG(text, prnt=False):
 	try:

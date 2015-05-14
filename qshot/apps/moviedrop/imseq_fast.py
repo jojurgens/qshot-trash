@@ -3,7 +3,7 @@ from UserList import UserList
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 

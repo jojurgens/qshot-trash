@@ -6,7 +6,7 @@ import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.gui.actions as actions
 
 from qshot.loggers import register_logger, get_logname

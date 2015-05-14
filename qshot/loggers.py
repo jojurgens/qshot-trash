@@ -1,6 +1,6 @@
 import time, sys, os
-#import qshot.config
-import qshot.config as CONFIG
+#import qshot._config
+import qshot._config as CONFIG
 
 LOGGING = False
 LOCALS = False

@@ -43,7 +43,7 @@ from qshot.qt.widgets.misc import RotatedLabel
 SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 
@@ -1268,7 +1268,7 @@ class EntityPage(object):
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
-			err = CONFIG.UserError('No %ss loaded' % self.page_type.lower())
+			err = qshot.UserError('No %ss loaded' % self.page_type.lower())
 			self.show_error(err)
 			if 'qshot-dev' in __file__:
 				raise err # dangerous to raise this

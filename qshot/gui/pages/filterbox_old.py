@@ -1,5 +1,5 @@
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import register_logger, get_logname

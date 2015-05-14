@@ -23,7 +23,7 @@ from _import_modules import *
 # print '   ',round(time.time()-tm, 3), 'qgrid imports 2'
 import _import_modules as CONFIG
 # print '   ',round(time.time()-tm, 3), 'qgrid imports 3'
-import qshot.config as qshotConfig
+import qshot._config as qshotConfig
 # print '   ',round(time.time()-tm, 3), 'qgrid imports 4'
 from qshot.lib.dicts import sdict
 # print '   ',round(time.time()-tm, 3), 'qgrid imports 5 '

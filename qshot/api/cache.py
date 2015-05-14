@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.loggers import TIMING_QUERY
 import qshot.api as api
 import qshot.api.db as db

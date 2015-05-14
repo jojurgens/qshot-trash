@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.reader2 as qr
 from qshot.qt.widgets.splitterWidget import SplitterWidget
 from qshot.qt.widgets.misc import FlatHoverButt

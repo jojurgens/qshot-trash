@@ -234,7 +234,7 @@ if __name__=='__main__':
 	               #'viewLayout_box': 1,
 	               #'viewLayout_card': 1
 	               }
-	import qshot.config as CONFIG
+	import qshot._config as CONFIG
 	from qshot.qt.launch import launch
 	from qshot.qt.darkscheme import applyScheme
 	from qshot.entities.note.note_sidepanel import *

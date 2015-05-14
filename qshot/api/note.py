@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.api._base as base

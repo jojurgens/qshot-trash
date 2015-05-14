@@ -4,7 +4,7 @@ os_path_getsize = os.path.getsize
 import qshot.lib.helpers as h
 import qshot.entities.version.version as _version
 import qshot.lib.qpath.pathstr as pathstr
-import qshot.config
+import qshot._config
 import qshot.configg.gui
 
 

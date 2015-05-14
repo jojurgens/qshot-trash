@@ -3,7 +3,7 @@ from qshot import loggers
 from qshot import Path
 from qshot.qt import QtGui
 import qshot.programs.rv.rv as rv
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.apps.export_movie.rvio_qthread as rvio_qthread
 import qshot.apps.export_movie.outputlog_window as outputlog_window
 

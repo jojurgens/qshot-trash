@@ -23,7 +23,7 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as config_gui
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')

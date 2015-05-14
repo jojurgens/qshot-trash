@@ -1,6 +1,6 @@
 import weakref
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.take.page.take_menu as take_menu
 import qshot.entities.take.page.take_actions as take_actions

@@ -1,4 +1,4 @@
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 def time2datetime(job):
 	'''Converts qube timestamps to datetime. Also calculates total'''

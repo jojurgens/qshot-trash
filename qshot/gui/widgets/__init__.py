@@ -2,7 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.loggers
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 class EntityMenu(QtGui.QMenu):
 	signal_entitymenu_changed = QtCore.pyqtSignal(object)

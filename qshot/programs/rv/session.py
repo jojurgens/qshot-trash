@@ -1,7 +1,7 @@
 import qshot
 BETA = qshot.__version__.startswith('2.4')
 OVERLAY = True
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot import Path
 from random import randint
 import qshot.programs.rv.overlay as overlay_hud

@@ -2,7 +2,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot.config as QCONFIG
+import qshot._config as QCONFIG
 import qshot.configg.gui as config_gui
 import qshot.qgrid.menus
 

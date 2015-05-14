@@ -3,7 +3,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets.combos as widgets
 import qshot.sql.helpers as sqh
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 

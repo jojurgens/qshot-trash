@@ -28,7 +28,7 @@ import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 
 import qshot.loggers as loggers
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui

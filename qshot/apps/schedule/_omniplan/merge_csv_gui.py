@@ -12,7 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2

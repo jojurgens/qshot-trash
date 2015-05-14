@@ -2,7 +2,7 @@ import os, sys, time
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.column as version_columns

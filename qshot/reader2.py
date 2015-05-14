@@ -5,7 +5,7 @@ All requests should go through here
 
 import time
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.api.query as api_query
 import qshot.api.find as api_find
 import qshot.api.project as api_project
@@ -39,7 +39,7 @@ if 1:
 			from qshot.api.db import execute
 			query = 'SELECT * FROM Config WHERE retired=0'
 			predicates = ''
-			if filters and filters['text']:
+			if filters and filters.get('text'):
 				if filters['column']:
 					predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
 				else:

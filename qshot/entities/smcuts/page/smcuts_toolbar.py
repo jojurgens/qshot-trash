@@ -1,7 +1,7 @@
 import subprocess
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.programs.dragon.commands as drcommands

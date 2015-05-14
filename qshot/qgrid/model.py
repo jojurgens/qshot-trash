@@ -3,7 +3,7 @@ import datetime as dt
 from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot
-import qshot.config as qsconfig
+import qshot._config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks

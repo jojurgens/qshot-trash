@@ -5,7 +5,7 @@ import qshot.sql.model as m
 from qshot.api._base import m, sqh, resolve
 import qshot.api.query as api_query
 import qshot.api.find as api_find
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 def find(conditions = None,
          project = None,

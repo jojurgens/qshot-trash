@@ -22,7 +22,7 @@ import qshot.icons2 as qicons2
 # print round(time.time()-tm, 3), 'delegates 5'
 import qshot.qgrid.editors
 # print round(time.time()-tm, 3), 'delegates 6'
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 # print round(time.time()-tm, 3), 'delegates 7'
 import qshot.configg.gui as guiConfig
 # print round(time.time()-tm, 3), 'delegates 8'

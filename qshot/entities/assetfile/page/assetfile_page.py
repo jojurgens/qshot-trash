@@ -189,7 +189,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			entity = self.current_entities[0]
 
 
-		import qshot.config as CONFIG
+		import qshot._config as CONFIG
 		#if CONFIG.IS_DEV:
 		import qshot.api.gallery as api_gallery
 		reload(api_gallery)

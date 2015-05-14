@@ -2,7 +2,7 @@
 http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 """
 from qshot.qt import Qg, Qc, Qt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (

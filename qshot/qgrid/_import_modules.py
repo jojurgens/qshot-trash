@@ -115,9 +115,6 @@ RAISE_ON = { # to defaults
 }
 
 def dark_scheme():
-	import qshot.config
-	#if qshot.config.SCHEME in ('white', 'motif','cde'):
-	#	return False
 	executable = sys.executable.lower()
 	if 'maya' in executable or 'nuke' in executable:
 		dark = True

@@ -14,7 +14,7 @@ from qshot.sql.model import Note, Reply, Task, Asset, TABLES
 import qshot.qt.qthelpers as qth
 from qshot.entities.note.page.note_columns import _ICONS
 import qshot.entities.note.note_edit_scratch as note_edit_scratch
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))

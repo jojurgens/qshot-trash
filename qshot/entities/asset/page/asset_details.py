@@ -5,7 +5,7 @@ from qshot.lib.qpath import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.details_tab as details_tab
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 TIP = CONFIG._set_tooltip
 import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
 

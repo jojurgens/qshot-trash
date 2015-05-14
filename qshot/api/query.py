@@ -11,7 +11,7 @@ __critical = register_logger(_LOGNAME).critical
 
 from qshot.sql.model import _or, _and
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
