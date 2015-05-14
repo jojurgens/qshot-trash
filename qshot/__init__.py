@@ -160,9 +160,9 @@ _rv_path_hack()
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
-def projectconfig():
-	import qshot.api.project as api_project
-	return api_project.ProjectConfig()
+def config():
+	import qshot.api.config as api_config
+	return api_config.Config()
 
 def playlist():
 	import qshot.programs.maya.playlist
@@ -266,6 +266,7 @@ USER_SIGNATURES = {
 
 if __name__=='__main__':
 	print get_environment()['text']
+	find('Asset', projectname='knutsen', code='amanda')
 ##	import qshot
 ##	print qshot.LoggedInUser.name
 ##	print qshot.LoggedInUser.user
