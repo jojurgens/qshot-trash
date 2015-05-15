@@ -199,6 +199,20 @@ class EditDelegate_mixin(object):
 	def createEditor(self, parent, option, index):
 		self.__debug('')
 		item = index.internalPointer()
+
+		if item.columnConfig(index).code == 'value' \
+		   and item._sourceData_['entity_type'] == 'Config'\
+		   and item._sourceData_['datatype'] == 'list':
+			value = item.value(index).split(',')
+			from qshot.qt.widgets.editDataTable import GAbbaGabba
+			self.editWidget = GAbbaGabba(parent, value)
+			self.editWidget.show()
+
+			def whenDOne(x):
+				self.parent().model().setData(index, u','.join(x), QtCore.Qt.EditRole)
+			self.editWidget.didTheThingsDone.connect(whenDOne)
+			return
+
 		if not self.columnSingle:
 			return
 		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
@@ -291,12 +305,13 @@ class EditDelegate_mixin(object):
 
 		if not self.editable:
 			return
-		value = self.eeditor.getValue()
+		value = value or self.eeditor.getValue()
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing edtor on code column
 			# todo: have validators and shit
 			print 'Cannot set code to nada'
 			return
+		model = model or self.parent().model()
 		model.setData(index, value, QtCore.Qt.EditRole)
 		if hasattr(self.eeditor, 'afterSetModelData'):
 			self.eeditor.afterSetModelData(index, value)

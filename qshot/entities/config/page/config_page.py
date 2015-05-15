@@ -95,6 +95,21 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
+##		self.view().doubleClicked.connect(self._onDoubleClicked)
+##		
+##
+##	def _onDoubleClicked(self, modelIndex):
+##		item = modelIndex.internalPointer()
+##		colConfig = item.columnConfig(modelIndex)
+##		if colConfig.code == 'value' and item._sourceData_['datatype'] == 'list':
+##			value = item.value(modelIndex).split(',')
+##			from qshot.qt.widgets.editDataTable import GAbbaGabba
+##			self.editWidget = GAbbaGabba(self.view(), value)
+##			self.editWidget.show()
+	def view(self):
+		return self.page.GRID.view2()
+		
+
 	def show(self):
 		self.restoreSettings()
 		super(ConfigWindow, self).show()
