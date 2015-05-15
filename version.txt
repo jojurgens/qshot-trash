@@ -1,7 +1,7 @@
 2.3.8
-2.3.8 beta 2
-api:23801
-doc:2.3.7
+2.3.8 beta 3
+api:23803
+doc:2.3.8
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
