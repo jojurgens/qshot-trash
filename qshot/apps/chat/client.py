@@ -1,22 +1,27 @@
 import os,sys,time
+print sys.executable
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot_beta')
+import qshot.qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-from PyQt4.QtNetwork import *
-
+if qshot.qt.QT_VERSION=='PySide':
+    from PySide.QtNetwork import *
+else:
+    from PyQt4.QtNetwork import * 
+   
 SERVER = 'localhost'
 PORTS = (9998, 9999)
 PORT = 9999
 SIZEOF_UINT32 = 4
 USERNAME = '%s-%i' % (os.getenv('USERNAME'), time.time())
-USERNAME = 'SKukken'
+USERNAME = 'pissepikk'
 import socket
 HOSTNAME = socket.gethostname()
 
-class Form(QDialog):
+class Client(QDialog):
 
     def __init__(self, parent=None, parentType='gui'):
-        super(Form, self).__init__(parent)
+        super(Client, self).__init__(parent)
         self.uuid = '%s-%i/%s@%s' % (parentType,id(self),USERNAME,HOSTNAME)
         self.setEnabled(False)
 
@@ -62,6 +67,10 @@ class Form(QDialog):
     # Update GUI
     def updateUi(self, text):
         self.browser.append(text)
+
+    def showEvent(self, event):
+        super(Client, self).showEvent(event)
+        self.connectToServer()
 
     # Create connection to server
     def connectToServer(self):
@@ -114,11 +123,24 @@ class Form(QDialog):
         self.connectButton.setEnabled(True)
 
     def serverHasError(self):
-        self.updateUi("Error: {}".format(
+        self.updateUi("Error: {0}".format(
                 self.socket.errorString()))
         self.socket.close()
         self.connectToServer()
         self.connectButton.setEnabled(True)
+
+    def destroy(self, *x):
+        print 'DESTROY', x
+        super(Client, self).destroy(*x)
+
+    def closeEvent(self, event):
+        print 'closeEvent'
+        self.socket.close()
+        self.hide()
+        self.issueRequest('close %s' % self.uuid)
+        self.deleteLater()
+        #super(Client, self).closeEvent(event)
+        
 
 class Menu(QMenu):
     def __init__(self, parent):
@@ -127,8 +149,23 @@ class Menu(QMenu):
         qth.makeAction(self, 'Show connections', 
                        lambda: self.parent().issueRequest('::connections'))
 
-app = QApplication(sys.argv)
-form = Form()
-form.show()
-form.connectToServer()
-app.exec_()
+MAYA_WEAKREF = None
+MAYA_GUI = None
+def mayaLoad(new=False):
+    global MAYA_GUI
+    import weakref
+    from qshot.qt.launch import getMayaWindow
+    mayaWindow = getMayaWindow() 
+    if new or not MAYA_WEAKREF: 
+        gui = Client(mayaWindow, parentType='maya')
+        #MAYA_WEAKREF = weakref.proxy(gui)
+        MAYA_GUI = gui
+    gui.show()
+    return gui
+        
+
+if __name__=='__main__':
+    app = QApplication(sys.argv)
+    form = Client()
+    form.show()
+    app.exec_()

@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 
 import sys
+print sys.executable
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-from PyQt4.QtNetwork import *
+import qshot.qt
+if qshot.qt.QT_VERSION=='PySide':
+    from PySide.QtNetwork import *
+else:
+    from PyQt4.QtNetwork import * 
 
 PORT = 9999
 SIZEOF_UINT32 = 4
@@ -28,24 +33,30 @@ class ServerDlg(QDialog):
         self.tcpServer.listen(QHostAddress("0.0.0.0"), PORT)
         self.connect(self.tcpServer, SIGNAL("newConnection()"),
                     self.addConnection)
-        self.connections = []
-        self.socketIds = {}
+        self.connections = {}
+        self.connectedHosts = {}
 
     def addConnection(self):
         clientConnection = self.tcpServer.nextPendingConnection()
+        socketDescriptor = clientConnection.socketDescriptor()
         clientConnection.nextBlockSize = 0
-        self.connections.append(clientConnection)
-
-        self.connect(clientConnection, SIGNAL("readyRead()"),
-                self.receiveMessage)
-        self.connect(clientConnection, SIGNAL("disconnected()"),
-                self.removeConnection)
-        self.connect(clientConnection, SIGNAL("error()"),
-                self.socketError)
+        self.connections[socketDescriptor] = [None, clientConnection]
+        
+        #clientConnection.stateChanged.connect(onStateChanged)
+        clientConnection.readyRead.connect(self.receiveMessage)
+        clientConnection.disconnected.connect(
+            lambda: self.removeConnection(socketDescriptor))
+        clientConnection.error.connect(self.socketError)
+##        self.connect(clientConnection, SIGNAL("readyRead()"),
+##                self.receiveMessage)
+##        self.connect(clientConnection, SIGNAL("disconnected()"),
+##                self.removeConnection)
+##        self.connect(clientConnection, SIGNAL("error()"),
+##                self.socketError)
         self.textBrowser.append('Added connection %i' % len(self.connections))
 
     def receiveMessage(self):
-        for s in self.connections:
+        for uuid, s in self.connections.values():
             if s.bytesAvailable() > 0:
                 stream = QDataStream(s)
                 stream.setVersion(QDataStream.Qt_4_2)
@@ -61,37 +72,42 @@ class ServerDlg(QDialog):
                 senderSocketId = s.socketDescriptor()
                 #print 'got textFromClient', textFromClient
                 if textFromClient.startswith('::'): 
-                    #if '>' in textFromClient:
-                    splat = [x.strip() for x in textFromClient[2:].split(' ') if x]
-                    command = splat[0]
-                    args = splat[1:] if len(splat)>1 else []
-
-                    if command == 'hello':
-                        uuid = args[0]
-                        self.socketIds[senderSocketId] = uuid
-                        message = ('Added socket %i: %s' % (senderSocketId, uuid))
-                        self.textBrowser.append(message)
-                        self.sendMessage(message, senderSocketId, senderSocketId)
-                    elif command == 'connections':
-                        text = ['# Result:']
-                        text.extend(['  %s: %s'%(x,y) 
-                                     for x,y in self.socketIds.items()])
-                        s.nextBlockSize = 0                        
-                        self.sendMessage('\n'.join(text), senderSocketId, senderSocketId)                        
-                    else:
-                        self.textBrowser.append('%s: %s' % (s.socketDescriptor(), textFromClient[3:]))
+                    self.handleCommand(textFromClient, senderSocketId, s)
                 else:                                    
                     s.nextBlockSize = 0
                     self.sendMessage(textFromClient, senderSocketId)
                 s.nextBlockSize = 0
 
+    def handleCommand(self, textFromClient, senderSocketId, s):
+        #if '>' in textFromClient:
+        splat = [x.strip() for x in textFromClient[2:].split(' ') if x]
+        command = splat[0]
+        args = splat[1:] if len(splat)>1 else []
+
+        if command == 'hello':
+            uuid = args[0]
+            self.connections[senderSocketId][0] = uuid
+            message = ('Added socket %i: %s' % (senderSocketId, uuid))
+            self.textBrowser.append(message)
+            self.sendMessage(message, senderSocketId, senderSocketId)
+
+        elif command == 'connections':
+            text = ['# Result:']
+            text.extend(['  %s: %s'%(x,y) 
+                         for x,y in self.connectedHosts.items()])
+            s.nextBlockSize = 0                        
+            self.sendMessage('\n'.join(text), senderSocketId, senderSocketId)    
+
+        else:
+            self.textBrowser.append('%s: %s' % (s.socketDescriptor(), textFromClient[3:]))                    
+
     def sendMessage(self, text, senderSocketId, recipient=None):
-        if senderSocketId in self.socketIds:
-            uuid = self.socketIds[senderSocketId]
+        if senderSocketId in self.connections:
+            uuid = self.connections[senderSocketId][0]
         else:
             uuid = '?'
         message = "%s: %s" % (uuid, text)
-        for s in self.connections:
+        for uuid, s in self.connections.values():
             if recipient and s.socketDescriptor()!=recipient:
                 continue
             #if s.socketDescriptor() == senderSocketId:
@@ -103,17 +119,24 @@ class ServerDlg(QDialog):
             stream.writeQString(message)
             stream.device().seek(0)
             stream.writeUInt32(reply.size() - SIZEOF_UINT32)
-            s.write(reply)
+            #print 'WRITE', s.write(reply)
+            write = s.write(reply)
+            self.textBrowser.append('write %s' % s.write(reply))
 
-    def removeConnection(self):
-        pass
+    def removeConnection(self, socketDescriptor):
+        print 'removeConnection',socketDescriptor
+        del(self.connections[socketDescriptor])
+##        for uuid, sock in self.connectedHosts.items():
+##            if sock == socketDescriptor:
+##                del(self.connectedHosts[uuid])
+        
 
     def socketError(self):
         pass
 
-
-app = QApplication(sys.argv)
-form = ServerDlg()
-form.show()
-form.move(0, 0)
-app.exec_()
+if __name__=='__main__':
+    app = QApplication(sys.argv)
+    form = ServerDlg()
+    form.show()
+    form.move(0, 0)
+    app.exec_()
