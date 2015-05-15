@@ -1,17 +1,23 @@
-import sys
+import os,sys,time
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot_beta')
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from PyQt4.QtNetwork import *
 
+SERVER = 'localhost'
 PORTS = (9998, 9999)
 PORT = 9999
 SIZEOF_UINT32 = 4
+USERNAME = '%s-%i' % (os.getenv('USERNAME'), time.time())
+USERNAME = 'SKukken'
+import socket
+HOSTNAME = socket.gethostname()
 
 class Form(QDialog):
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, parentType='gui'):
         super(Form, self).__init__(parent)
+        self.uuid = '%s-%i/%s@%s' % (parentType,id(self),USERNAME,HOSTNAME)
         self.setEnabled(False)
 
         # Ititialize socket
@@ -34,11 +40,16 @@ class Form(QDialog):
         self.setLayout(layout)
         self.lineedit.setFocus()
 
+        self.commandButton = QPushButton('Commands')
+        self.popupMenu = Menu(self)
+        self.commandButton.setMenu(self.popupMenu)
+        layout.addWidget(self.commandButton)
+
         # Signals and slots for line edit and connect button
         self.lineedit.returnPressed.connect(self.issueRequest)
         self.connectButton.clicked.connect(self.connectToServer)
 
-        self.setWindowTitle("Client")
+        self.setWindowTitle("Client %s"%USERNAME)
         # Signals and slots for networking
         self.socket.readyRead.connect(self.readFromServer)
         self.socket.disconnected.connect(self.serverHasStopped)
@@ -56,10 +67,9 @@ class Form(QDialog):
     def connectToServer(self):
         self.lineedit.setText('Connecting...')
         self.connectButton.show()
-        self.socket.connectToHost("STASJON70", PORT)
+        self.socket.connectToHost(SERVER, PORT)
         import socket, os
-        self.issueRequest('MeSsAgE:::%s@%s connected' % (os.getenv('USERNAME'),
-                                                         socket.gethostname()))
+        self.issueRequest('::hello %s' % self.uuid)
         self.lineedit.setText('')
         self.setEnabled(True)
 
@@ -110,6 +120,12 @@ class Form(QDialog):
         self.connectToServer()
         self.connectButton.setEnabled(True)
 
+class Menu(QMenu):
+    def __init__(self, parent):
+        super(Menu, self).__init__(parent)
+        import qshot.qt.qthelpers as qth
+        qth.makeAction(self, 'Show connections', 
+                       lambda: self.parent().issueRequest('::connections'))
 
 app = QApplication(sys.argv)
 form = Form()

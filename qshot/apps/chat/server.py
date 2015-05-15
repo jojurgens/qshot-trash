@@ -8,24 +8,28 @@ from PyQt4.QtNetwork import *
 PORT = 9999
 SIZEOF_UINT32 = 4
 
-class ServerDlg(QPushButton):
+class ServerDlg(QDialog):
 
     def __init__(self, parent=None):
-        super(ServerDlg, self).__init__(
-                "&Close Server", parent)
+        super(ServerDlg, self).__init__(parent)
         self.setWindowFlags(Qt.WindowStaysOnTopHint)
+        self.setWindowTitle("Server")
 
+        # Create widgets/layout
+        self.textBrowser = QTextBrowser()
+
+        layout = QVBoxLayout()
+        layout.addWidget(self.textBrowser)
+        self.setLayout(layout)
+        self.setupServer()
+        
+    def setupServer(self):
         self.tcpServer = QTcpServer(self)
         self.tcpServer.listen(QHostAddress("0.0.0.0"), PORT)
         self.connect(self.tcpServer, SIGNAL("newConnection()"),
                     self.addConnection)
         self.connections = []
-
-        self.connect(self, SIGNAL("clicked()"), self.close)
-        font = self.font()
-        font.setPointSize(24)
-        self.setFont(font)
-        self.setWindowTitle("Server")
+        self.socketIds = {}
 
     def addConnection(self):
         clientConnection = self.tcpServer.nextPendingConnection()
@@ -38,6 +42,7 @@ class ServerDlg(QPushButton):
                 self.removeConnection)
         self.connect(clientConnection, SIGNAL("error()"),
                 self.socketError)
+        self.textBrowser.append('Added connection %i' % len(self.connections))
 
     def receiveMessage(self):
         for s in self.connections:
@@ -53,20 +58,44 @@ class ServerDlg(QPushButton):
                     return
 
                 textFromClient = stream.readQString()
+                senderSocketId = s.socketDescriptor()
                 #print 'got textFromClient', textFromClient
-                #if textFromClient.startswith('MeSsAgE:::'):
-                #   textFromClient = textFromClient.split(':::')[1]
-                s.nextBlockSize = 0
-                self.sendMessage(textFromClient,
-                                 s.socketDescriptor())
+                if textFromClient.startswith('::'): 
+                    #if '>' in textFromClient:
+                    splat = [x.strip() for x in textFromClient[2:].split(' ') if x]
+                    command = splat[0]
+                    args = splat[1:] if len(splat)>1 else []
+
+                    if command == 'hello':
+                        uuid = args[0]
+                        self.socketIds[senderSocketId] = uuid
+                        message = ('Added socket %i: %s' % (senderSocketId, uuid))
+                        self.textBrowser.append(message)
+                        self.sendMessage(message, senderSocketId, senderSocketId)
+                    elif command == 'connections':
+                        text = ['# Result:']
+                        text.extend(['  %s: %s'%(x,y) 
+                                     for x,y in self.socketIds.items()])
+                        s.nextBlockSize = 0                        
+                        self.sendMessage('\n'.join(text), senderSocketId, senderSocketId)                        
+                    else:
+                        self.textBrowser.append('%s: %s' % (s.socketDescriptor(), textFromClient[3:]))
+                else:                                    
+                    s.nextBlockSize = 0
+                    self.sendMessage(textFromClient, senderSocketId)
                 s.nextBlockSize = 0
 
-    def sendMessage(self, text, socketId):
+    def sendMessage(self, text, senderSocketId, recipient=None):
+        if senderSocketId in self.socketIds:
+            uuid = self.socketIds[senderSocketId]
+        else:
+            uuid = '?'
+        message = "%s: %s" % (uuid, text)
         for s in self.connections:
-            if s.socketDescriptor() == socketId:
-                message = "You> {0}".format(text)
-            else:
-                message = "{0}> {1}".format(socketId, text)
+            if recipient and s.socketDescriptor()!=recipient:
+                continue
+            #if s.socketDescriptor() == senderSocketId:
+            #    message = "%s@%s (you): %s" % (user, host, text)
             reply = QByteArray()
             stream = QDataStream(reply, QIODevice.WriteOnly)
             stream.setVersion(QDataStream.Qt_4_2)
