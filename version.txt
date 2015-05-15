@@ -1,11 +1,16 @@
 2.4
-2.4-beta-4
-api:24000
+2.4-beta-5
+api:0
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
-2.4 beta 3/4
+
+2.4 beta 5 - 2015-05-14
+* Always close db connetion when inside Maya
+* Take page tasks disabled
+
+2.4 beta 3/4 - 2015-05-14
 
 * ProjectMenuButton - setProject(), project(), findProject() methods
 * QConfig WORKS
@@ -51,7 +56,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Rv playback hack to work with cutPage shoot versions
 * CutPage: launch Quicktime
 * Added 'Play Quicktime' button to toolbar
-* CutPage: Added Hiero options menu to toolbar. NOt done
+* CutPage: Added Hiero options menu to toolbar. Not done
 * api: Copied expand_shotname() qconfig.naming usage from 2.3.7
 
 
@@ -72,7 +77,7 @@ Cut page changes:
 * Added more edls
 * export_shots_to_mov_command
 
-================================================================================
+--------------------------------------------------------------------------------
 
 2.3.7 hotfix 9 - 2015-04-29
 * Qread: Load rainsplash etc - and custom,fix and fx layers

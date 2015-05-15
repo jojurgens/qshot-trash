@@ -415,7 +415,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons2.icons.kukmerke)
-	
+
 		shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
 		shitACtion.setShortcut('F2')
@@ -460,14 +460,14 @@ class DebugMenu(QtGui.QMenu):
 		import pprint
 		from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
 
-		text = [] 
+		text = []
 		for k in sorted(TIMING):
 			if k=='path':
 				continue
 			if isinstance(TIMING[k], float):
 				tm = str(round(TIMING[k], 4)).rjust(8)
 			else:
-				tm = str(TIMING[k]).rjust(8)				
+				tm = str(TIMING[k]).rjust(8)
 			text.append('%s - %s' % (tm, k))
 
 		text.append('\n')
@@ -546,6 +546,7 @@ def setup_new_qshot_button(parent):
 	return button
 
 
+
 def setup_restart_button(window):
 	button = QtGui.QPushButton()
 	button.setIcon(qicons2.actions.undo_grey_16.getQIcon())
@@ -557,12 +558,14 @@ def setup_restart_button(window):
 	                                            pyw='qshot-dev' not in __file__))
 	return button
 
-def setup_reload_button(pyfile):
+def setup_reload_button(what='Qshot'):
 	button = QtGui.QPushButton()
+	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
+	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
+
 	button.setIcon(qicons2.actions.refresh.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
-	button.setToolTip('Restart')
 	button.setStatusTip('Restart')
 	def command(*x):
 		import qshot.lib.refresh

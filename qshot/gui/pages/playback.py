@@ -72,8 +72,6 @@ class PlaybackMixin(object):
 
 		if hasattr(menu, 'export'):
 			menu.export.connect(lambda: self.cmd_export())
-			self._debug(self.SIGNALS.connect(
-			        menu, 'export', self, 'cmd_export'))
 
 
 	def _mixin__on_double_clicked(self, view, index):
