@@ -144,8 +144,8 @@ class TreeItem(object):
 		return self.cell(what)._columnConfig
 
 	def value(self, modelIndex):
-		raise Exception('deprecated?')
-##		return self.itemData[modelIndex.column()].value
+		#raise Exception('deprecated?')
+		return self.itemData[modelIndex.column()].value
 
 	def toDict(self): # not touched
 		'''Returns dict of cells keyed by column name'''
