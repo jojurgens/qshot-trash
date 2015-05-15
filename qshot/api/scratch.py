@@ -212,6 +212,13 @@ q082_007
 def text_search(self, entity_type, text, hacky_args=None):
 	q = self.query
 	text_orig = text
+	text = text.replace(' ', ',').replace('\n', ',')
+	text.replace(',,',',')
+	if ',' in text:
+		codes = [x.strip() for x in text.split(',')]
+		q = q.filter(m.or_(self.table.code.in_(codes)))
+		return q
+	# todo 2015-05-15: replace space with % - but shouldnt that be separate words?
 	text = text.replace('*', '%').replace(' ', '%')
 
 	if entity_type=='Asset':
