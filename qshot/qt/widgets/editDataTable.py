@@ -223,6 +223,8 @@ class GAbbaGabba(QtGui.QDialog):
 		self.build()
 		self.textArea.setPlainText(','.join(data))
 		self.fillTable(data)
+		self.resize(300, 450)
+		self.setWindowTitle('Edit data')
 
 	def build(self):
 		t = self.table = RowDragTable(self)
@@ -233,16 +235,16 @@ class GAbbaGabba(QtGui.QDialog):
 		t.rowMoved.connect(lambda *x: self.encodeText())
 
 		lay1 = QtGui.QHBoxLayout()
-		self.textArea  = QtGui.QPlainTextEdit(self)	
+		self.textArea  = QtGui.QPlainTextEdit(self)
 		self.textArea.textChanged.connect(lambda: self.onEncodedTexttxt())
 
-		cancelButt =  QtGui.QPushButton('Cancel')	
+		cancelButt =  QtGui.QPushButton('Cancel')
 		cancelButt.clicked.connect(lambda: self.close())
 
 		insertButt =  QtGui.QPushButton('Insert Row')
 		insertButt.clicked.connect(lambda *x: self.insertRow())
 
-		okButt =  QtGui.QPushButton('OK')	
+		okButt =  QtGui.QPushButton('OK')
 		okButt.clicked.connect(lambda: self.onOkay())
 
 		lay1.addWidget(self.table)
@@ -251,7 +253,7 @@ class GAbbaGabba(QtGui.QDialog):
 		lab = QtGui.QLabel('Drag rows, or use Control + Up/Down Arrow to move them')
 		lab.setStyleSheet('color:grey')
 
-		lay2 = QtGui.QHBoxLayout()		
+		lay2 = QtGui.QHBoxLayout()
 		lay2.addWidget(lab)
 		lay2.addWidget(okButt)
 		lay2.addWidget(insertButt)
@@ -260,7 +262,7 @@ class GAbbaGabba(QtGui.QDialog):
 		mainLay = QtGui.QVBoxLayout(self)
 		mainLay.addLayout(lay1)
 		mainLay.addLayout(lay2)
-	
+
 	def fillTable(self, data):
 		t = self.table
 		t.blockSignals(True)
@@ -268,13 +270,13 @@ class GAbbaGabba(QtGui.QDialog):
 		rowCount = len(data)
 		t.setRowCount(rowCount+1)
 		for i in range(rowCount):
-			item = QtGui.QTableWidgetItem(data[i])	
+			item = QtGui.QTableWidgetItem(data[i])
 			t.setItem(i, 0, item)
 			t.setRowHeight(i, 20)
 
 		emptyItem = QtGui.QTableWidgetItem('')
 		t.setItem(i+1, 0, emptyItem)
-		t.setRowHeight(i+1, 20)	
+		t.setRowHeight(i+1, 20)
 		t.blockSignals(False)
 
 	def insertRow(self, *x):
@@ -306,7 +308,7 @@ class GAbbaGabba(QtGui.QDialog):
 			if item:
 				data.append(self.table.item(i, 0).text())
 		self.textArea.setPlainText(','.join(data))
-		
+
 	def onOkay(self):
 		self.didTheThingsDone.emit(self.getData())
 		self.close()

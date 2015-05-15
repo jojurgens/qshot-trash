@@ -305,7 +305,7 @@ class EditDelegate_mixin(object):
 
 		if not self.editable:
 			return
-		value = value or self.eeditor.getValue()
+		value = self.eeditor.getValue()
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing edtor on code column
 			# todo: have validators and shit
