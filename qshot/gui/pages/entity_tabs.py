@@ -1078,6 +1078,9 @@ class LinkedTasksTab(EntityTab):
 			shot_ids = set([x['shot_id'] for x in data])
 			result = fancyfind('Task', Task.shot_id.in_(shot_ids))
 
+		elif page_type=='Take':
+			print 'Take page tasks disabled'
+			return
 		result.limit(666)
 
 		if not result.execute(True):
