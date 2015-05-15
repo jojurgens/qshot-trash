@@ -1,4 +1,4 @@
-import time
+import time, sys
 import datetime as dt
 import database_config as db
 import MySQLdb
@@ -304,6 +304,10 @@ class ConnectionWrapper(object): # waste of time
 
 		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
 
+		if 'maya' in sys.executable.lower():
+			self.connection.close()
+			self.connection = None
+
 		return list(result)
 
 	def connect(self):
@@ -376,6 +380,9 @@ def execute(querystring, connection=None,
 	for k,v in inject.items():
 		for res in result:
 			res[k] = v
+
+	if 'maya' in sys.executable.lower():
+		connection.close()
 	return list(result)
 
 
