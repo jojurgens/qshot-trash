@@ -493,9 +493,18 @@ class ConfigMenu(QtGui.QMenu):
 		self.add_debug_menu()
 		self.addSeparator()
 
+		fontMenu = QtGui.QMenu(self)
+		if fontMenu:
+			fontMenu.setTearOffEnabled(True)
+			fontMenu.setTitle('Font Size')
+			qth.makeAction(fontMenu, 'Increase (Control +)', lambda *x: self.parent.setFontSize('+'))
+			qth.makeAction(fontMenu, 'Decrease (Control -)', lambda *x: self.parent.setFontSize('-'))
+			qth.makeAction(fontMenu, 'Restore', lambda *x: self.parent.setFontSize(-1))
+		self.addMenu(fontMenu)
+
 		qth.makeAction(self,
-				    'Restore Defaults',
-				    lambda *x: self._emit_restore_defaults())
+			           'Restore Defaults',
+			           lambda *x: self._emit_restore_defaults())
 
 		qth.makeAction(self,
 				    'Save Settings',

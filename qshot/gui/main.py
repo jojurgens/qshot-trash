@@ -421,15 +421,21 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setFontSize(self, x=''):
 		cnf = self.config_global
-		if x and not cnf.fontSize:
-			cnf.fontSize = 12
-		if x=='+':
-			cnf.fontSize += 1
-		elif x=='-':
-			cnf.fontSize -= 1
+		if x==-1:
+			styleSheet = self.pages.styleSheet()
+			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+			self.pages.setStyleSheet(styleSheet)
+			cnf.fontSize = None
+		else:
+			if x and not cnf.fontSize:
+				cnf.fontSize = 12
+			if x=='+':
+				cnf.fontSize += 1
+			elif x=='-':
+				cnf.fontSize -= 1
 
-		if cnf.fontSize:
-			self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
+			if cnf.fontSize:
+				self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
 
 
 	def _setupHotkeys(self):
