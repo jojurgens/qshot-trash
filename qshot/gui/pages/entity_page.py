@@ -1,55 +1,33 @@
-import sys, os, time, datetime
-import imp
-from copy import deepcopy
-_now = datetime.datetime.now
-import socket
+import sys, os, time
+ttm = time.time
 
-from qshot.qt import QtCore, QtGui#, QtWebKit
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+_time_load = _loggers._time_load
+
+from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
-from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading entity_page ', True)
+
 import qshot
-SPLASH.showMessage('Loaded qshot', True)
 import qshot.config_tasks
-SPLASH.showMessage('Loaded config_tasks', True)
-from qshot import _get_page_module
-SPLASH.showMessage('Loaded _get_page_module', True)
 import qshot.lib.helpers as h
-SPLASH.showMessage('Loaded helpers', True)
 import qshot.qt.qthelpers as qth
-SPLASH.showMessage('Loaded qthelpers', True)
 from qshot.qt.color import Color2
-SPLASH.showMessage('Loaded color', True)
 import qshot.configg.gui as config2
-SPLASH.showMessage('Loaded config2', True)
-
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
-#SPLASH.showMess_onDataLoadedage('Loaded loggers', True)
-
 import qshot.qgrid.controller
-SPLASH.showMessage('Loaded qgrid.controller', True)
-
 import qshot.gui.menus
-SPLASH.showMessage('Loaded gui.menus', True)
 import qshot.gui.toolbar3 as toolbar
-SPLASH.showMessage('Loaded toolbar', True)
 import qshot.qt.widgets.stateful
-SPLASH.showMessage('Loaded toolbar', True)
-
-LABELS = False
-from qshot.qt.widgets.misc import RotatedLabel
-SPLASH.showMessage('Loaded qshot.gui.widgets')
-
 from qshot.lib.qpath import Path
 import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
+LABELS = False
 
 
 class LazyWidget(QtGui.QWidget):
-	__log = loggers.register_logger(_LOGNAME+'.LazyWidget')
+	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
@@ -72,8 +50,8 @@ class LazyWidget(QtGui.QWidget):
 
 
 class LoadManager(object):
-	__log    = loggers.register_logger(_LOGNAME+'.LoadManager')
-	_loadlog = loggers.LOADLOG
+	__log    = _loggers.register_logger(_LOGNAME+'.LoadManager')
+	_loadlog = _loggers.LOADLOG
 	def __init__(self, page):
 		self.page = page
 
@@ -176,9 +154,9 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	__log = loggers.register_logger(_LOGNAME+'.EntityPage')
-	_loadlog = loggers.LOADLOG
-	_loadlog2 = loggers.LOADLOG2
+	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
+	_loadlog = _loggers.LOADLOG
+	_loadlog2 = _loggers.LOADLOG2
 
 	_config_overrides = {}
 	_defaults = {}
@@ -234,7 +212,7 @@ class EntityPage(object):
 	             is_subtab = False,
 	             gridConfig = None,
 	             **swallow):
-		tm = time.time()
+		tm = ttm()
 		self.__log.critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
@@ -317,7 +295,7 @@ class EntityPage(object):
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
-		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 	def sourceDataX(self, grid=None):
 		"""Used by 2.4 only"""
@@ -385,7 +363,7 @@ class EntityPage(object):
 		elif what.capitalize() in self.config_page['classes2']:
 			print 'WARNING: Capitalized class name'
 			return self.config_page['classes2'][what.capitalize()]
-		import qshot
+		import qshot # wtf
 		return qshot._get_page_module(self.page_type, projectname, what)
 
 	#---------------------------------------------------------------------------
@@ -578,8 +556,9 @@ class EntityPage(object):
 		return layout, rightTabs
 
 
+	@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
-		tm = time.time()
+		tm = ttm()
 		self.__log.critical('Build %sPage' % self.page_type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
@@ -622,8 +601,8 @@ class EntityPage(object):
 			self._build_details_tab()
 
 		self._hide_stuff()
-		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
-		loggers.timing('Build', 'Built page %s' % self.page_type, tm)
+		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 		self.allThemPanels()
 
 
@@ -651,7 +630,7 @@ class EntityPage(object):
 			parent_layout.addWidget(widget)
 			parent_widget.show()
 
-		tm = time.time()
+		tm = ttm()
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
@@ -677,7 +656,7 @@ class EntityPage(object):
 			if CONFIG.TAB_NAVIGATION:
 				sub_tabs.currentChanged.connect(self._setCustomTabOrder)
 
-			loggers.timing('Build subtabs', 'EntityTabWidget done', tm)
+			_loggers.timing('Build subtabs', 'EntityTabWidget done', tm)
 			return sub_tabs
 
 
@@ -687,7 +666,7 @@ class EntityPage(object):
 		module = self._get_module(self.projectname, 'sidebar')
 		if not module:
 			return None
-		tm = time.time()
+		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 		if qshot.EXECUTABLE == 'rv':
@@ -698,7 +677,7 @@ class EntityPage(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
 			             saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
-		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
+		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
 
 		if CONFIG.IS_MAYA:
 			sidebar.hide()
@@ -729,13 +708,13 @@ class EntityPage(object):
 	def _build_sidebar_details_form(self):
 		"""Only used to build the Project page details panel at the moment"""
 		# Todo: Make this page and project dependent
-		tm = time.time()
+		tm = ttm()
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'details_form')
 		if not module:
 			return None
 		details = module.DetailsForm(self.widget, self.projectname)
-		print '_build_details_tab', round(time.time()-tm, 2)
+		print '_build_details_tab', round(ttm()-tm, 2)
 		return details
 
 
@@ -743,7 +722,7 @@ class EntityPage(object):
 		self.__log.debug('')
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
-			tm = time.time()
+			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
@@ -754,7 +733,7 @@ class EntityPage(object):
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
 				                                         tab_details.gui.gridCombo)
 
-			loggers.timing('Build', 'details_tab', tm)
+			_loggers.timing('Build', 'details_tab', tm)
 
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
@@ -800,7 +779,7 @@ class EntityPage(object):
 	def _build_note_panel(self):
 		'''Todo: Make this page and project dependent'''
 		self.__log.debug('')
-		tm = time.time()
+		tm = ttm()
 		if self.page_type == 'Cut':# 2.37 CutPage
 			# the cut page shows notes for shots
 			config_page = self.config_page.copy()
@@ -810,7 +789,7 @@ class EntityPage(object):
 
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		noteWidget = note_sidepanel.NoteWidget(self.widget, config_page)
-		loggers.timing('Build', 'note widget', tm)
+		_loggers.timing('Build', 'note widget', tm)
 		return noteWidget
 
 
@@ -1107,13 +1086,13 @@ class EntityPage(object):
 			self.__log.debug('get_sequences > no projectname')
 			return
 		self.__log.debug('')
-		tm = time.time()
+		tm = ttm()
 
 		import qshot.reader2
 		self.sequences = qshot.reader2.get_seqnames(projectname, status=True,
 		                                            title=True, caller='Shotpage.get_sequences')
 
-		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(time.time()-tm, 4))
+		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(ttm()-tm, 4))
 		self.__log.critical(message)
 		print message
 
@@ -1264,7 +1243,7 @@ class EntityPage(object):
 
 	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
 		self.__log.debug('')
-		#tm = time.time()
+		#tm = ttm()
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
@@ -1276,8 +1255,8 @@ class EntityPage(object):
 				print err
 
 		rows = self.view2().getSelected() # something selected signal
-		#self.__log.debug('GOT SELECTED: %s sec' % round(time.time()-tm, 3))
-		#print('GOT SELECTED: %s sec' % round(time.time()-tm, 3))
+		#self.__log.debug('GOT SELECTED: %s sec' % round(ttm()-tm, 3))
+		#print('GOT SELECTED: %s sec' % round(ttm()-tm, 3))
 		return [row.sourcedata for row in rows]
 
 
@@ -1404,7 +1383,7 @@ class EntityPage(object):
 	def set_load_id(self):
 		selected = self.get_selected_entities()
 		if not selected:
-			self.LOAD_ID = str(time.time())
+			self.LOAD_ID = str(ttm())
 			return
 		selected = selected[0]
 		page_or_tab = ['page','subtab'][self.sub_tabs is not None]
@@ -1412,7 +1391,7 @@ class EntityPage(object):
 		                                       self._PAGE_ID, page_or_tab,
 		                                       selected['entity_type'],
 		                                       selected['id'],
-		                                       time.time())
+		                                       ttm())
 
 
 	def _after_grid_selection_changed_DATA(self, view, rows):
@@ -1588,10 +1567,10 @@ class EntityPage(object):
 			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
 			# this messes up with load - initial load is always a pain
 			# todo: autoload yeah no
-			tm = time.time()
+			tm = ttm()
 			self.build()
 
-			loggers.timing('Build', '%s %s' % (self.projectname,
+			_loggers.timing('Build', '%s %s' % (self.projectname,
 			                                  self.config_page['page_type']), tm)
 
 		if kwargs.get('names'):
@@ -1615,12 +1594,12 @@ class EntityPage(object):
 
 			# very very cheap hack to have all ui elements in place immediately,
 			# not after load has finished
-			tm = time.time()
+			tm = ttm()
 			self.widget.hide()
 			QtGui.QApplication.processEvents()
 			self.widget.show()
 			QtGui.QApplication.processEvents()
-			print 'force widget position hack', round(time.time()-tm, 3)
+			print 'force widget position hack', round(ttm()-tm, 3)
 
 			self._initial_load()
 			if CONFIG.debug['print_build_timing']:
@@ -1653,7 +1632,7 @@ class EntityPage(object):
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
-					  LOAD_ID='EntityPage._initial_load-#78851-%i' % time.time(),
+					  LOAD_ID='EntityPage._initial_load-#78851-%i' % ttm(),
 			          _caller='_initial_load()')
 
 		if self.config_page['auto_load'] \

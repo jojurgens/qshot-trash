@@ -2,6 +2,7 @@ from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
 import qshot._config as config
+import qshot.loggers as _loggers
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
 
@@ -449,13 +450,6 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	return status_list
 
 
-STATUSES = Statuses()
-GALLERY_STATUSES = GalleryStatuses()
-STEPS = Steps()
-STEPS2 = Steps2()
-STEPS3 = Steps3()
-
-
 def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	## first see if a specific list of statuses have been defined for entities of given type on given project
 	cached_statuses = STATUSES.__class__._projects
@@ -550,6 +544,21 @@ def get_status_color(status, projectname=''):
 		return c['ip']
 	else:
 		return _scheme.look['colors']['text']
+
+
+STATUSES =  GALLERY_STATUSES =  STEPS =  STEPS2 =  STEPS3 = None
+tm = time.time()
+STATUSES = Statuses()
+tm = _loggers._time_load('  config_tasks.STATUSES', tm)
+GALLERY_STATUSES = GalleryStatuses()
+tm = _loggers._time_load('  config_tasks.GALLERY_STATUSES', tm)
+STEPS = Steps()
+tm = _loggers._time_load('  config_tasks.STEPS', tm)
+STEPS2 = Steps2()
+tm = _loggers._time_load('  config_tasks.STEPS2', tm)
+STEPS3 = Steps3()
+tm = _loggers._time_load('  config_tasks.STEPS3', tm)
+
 
 
 if __name__=='__main__':

@@ -32,7 +32,6 @@ import time
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot._config as QCONFIG
 import qshot.icons2 as qicons2
-import qshot.api.find as api_find
 
 
 ##import qshot.apps.qtray.launcher as launcher
@@ -449,6 +448,7 @@ def Assetfile_build_query(self):
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api as api
+	import qshot.api.find as api_find
 	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted

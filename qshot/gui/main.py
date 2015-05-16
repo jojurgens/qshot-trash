@@ -12,12 +12,11 @@ cause that are gidden by try/except statememnts. because your mommy sucks
 eggs - but it's very unpracticakl
 
 """
+
 import os, sys, time
-os.pardir
 TOTAL_TIME = time.time()
 print __file__ + '\n'
 
-NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
 # remember EntityList selection hack 38k39x
 
 # ------------------------------------------------------------------------------
@@ -36,89 +35,26 @@ QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 
 # ------------------------------------------------------------------------------
-_tm = time.time()
-import qshot.loggers as _loggers
-_logger = _loggers.register_logger(_loggers.get_logname(__file__))
-_LOG = _logger.debug
-_LOGNAME = _loggers.get_logname(__file__)
-
-_loggers.timing('Startup', 'Import loggers', time.time()-_tm)
-#print 'TIME LOGGERS', round(time.time()-tm, 3)
-# ------------------------------------------------------------------------------
-_tm = time.time()
-import qshot.sql.session as sess
-_loggers.timing('Startup', 'Connect to database', time.time()-_tm)
-del(sess)
 
 _tm = time.time()
 import qshot
 import qshot.startup
-from qshot.gui.splashscreen import SPLASH
 
+from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
+
 import qshot._config as CONFIG
-SPLASH.showMessage('Loaded config', True)
 import qshot.configg.gui as config_gui
-SPLASH.showMessage('Loaded config_gui', True)
-import qshot.ui.qshot_header_ui as qshot_ui
-SPLASH.showMessage('Loaded ui', True)
-from qshot.lib.qpath import Path
-SPLASH.showMessage('Loaded qpath', True)
+import qshot.gui.header as header
 import qshot.qt.window as qtwindow
-SPLASH.showMessage('Loaded qtwindow', True)
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
-SPLASH.showMessage('Loaded qicons', True)
 import qshot.gui.main_pages
-SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
-SPLASH.showMessage('Loaded misc', True)
 import qshot.gui.main_config as main_config
 
-_loggers.timing('Startup', 'MAIN IMPORTS', time.time()-_tm)
-# ==============================================================================
-
-# qvisten hack
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '2534weq222',
-        'status': 'Test'}
-}
-
-
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
-NOTE_COUNT_THREAD = True
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = extra_header_shit
-SHOW_SAVEBUTT = extra_header_shit
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_DB_WARNING = extra_header_shit
-
-NO_CHROME = CONFIG.NO_CHROME
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
-	NO_CHROME = False
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+_loggers.timing('Startup', 'Main Imports', time.time()-_tm)
 
 # ==============================================================================
 
@@ -152,18 +88,19 @@ class QshotWindow(qtwindow.MainWindow):
 	             step='',
 	             columns=None,
 	             FUCK_YEAH = False,
-	             no_chrome = NO_CHROME,
+	             no_chrome = False,
 	             error_log = '',
 	             clear_settings = False,
 	             load_entity = None,
 	             **kwargs):
 		self.__debug('START')
+		self.DICT = self.__dict__
 		qshot.qt.set_windows_app_id('Qshot')
 
-		# parts_of_gui_hidden - used by self._hideThings(); keeps track of whether gui elements have been temporarily hidden
+		# Used by self._hideThings(); keeps track of whether gui elements
+		# have been temporarily hidden
 		self.parts_of_gui_hidden = False
 
-		self.DICT = self.__dict__
 		tm = time.time()
 
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
@@ -261,7 +198,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
-		import qshot.gui.header as header
 		self.gui = header.Header(self, self.no_chrome)
 		self.gui.setupUi(self)
 
@@ -341,10 +277,10 @@ class QshotWindow(qtwindow.MainWindow):
 			self.gui.url.hide()
 ####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
 ####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
-####			self.gui.previousButton.setIcon(qicons2.gui.transparent.getQIcon())
-####			self.gui.nextButton.setIcon(qicons2.gui.transparent.getQIcon())
-####			self.gui.previousButton_2.setIcon(qicons2.arrow.thin_left_12.getQIcon())
-####			self.gui.nextButton_2.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+####			self.gui.previousButton.setIcon(qicons.gui.transparent.getQIcon())
+####			self.gui.nextButton.setIcon(qicons.gui.transparent.getQIcon())
+####			self.gui.previousButton_2.setIcon(qicons.arrow.thin_left_12.getQIcon())
+####			self.gui.nextButton_2.setIcon(qicons.arrow.thin_right_12.getQIcon())
 
 	def __build(self): pass
 
@@ -369,7 +305,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.showNormal()
 		self._shown = True # deprecate?
 
-		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
+		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
 		if self.gui._note_count[1]:
