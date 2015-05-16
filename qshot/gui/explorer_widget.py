@@ -279,25 +279,9 @@ class ExplorerWidget(QtGui.QWidget):
 					self.__debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
-##				else:
-##					step =  kwargs.get('step')
-##					if step == 'light':
-##						self.__debug('setChecked light step button')
-##						self.toolbar.buttons['lightdir'].setChecked(True)
-##						self.what = 'light'
-##					if step == 'sim':
-##						self.__debug('setChecked sim step button')
-##						self.toolbar.buttons['animdir'].setChecked(True)
-##						self.what = 'animdir'
-##						what = 'animdir'
 
-		if CONFIG.debug['reload_exploretab']:
-			reload(scratch)#
-		# let's try to fix this button stuff
-		if data[0].get('projectname')=='solan2':
-			scratch.fix_stupid_buttons(self, entity_type, what, data, set_button, **kwargs)
-
-		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
+		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)		
+		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
