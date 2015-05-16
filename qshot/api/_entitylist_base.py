@@ -95,7 +95,10 @@ class Entity(_basebase):
 	def __init__(self, data):
 		self.__dict__ = data
 		self._columns = data.keys()
-		self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
+		if hasattr(self, 'projectname'):
+			self.NAME = '%s (%s/%s)' % (self.projectname, self.code, self.id)
+		else:
+			self.NAME = '%s/%s' % (self.code, self.id)
 		self.entity_type = self.entity_type
 		self._path = None
 
@@ -103,8 +106,12 @@ class Entity(_basebase):
 		classname = self.__class__.__name__
 		if classname=='Entity':
 			classname = 'Entity (%s)' % self.entity_type
-		return '<%s %s (%s/%s)>' \
-		       % (classname, self.code, self.projectname, self.id)
+		if hasattr(self, 'projectname'):
+			return '<%s %s (%s/%s)>' \
+				   % (classname, self.code, self.projectname, self.id)
+		else:
+			return '<%s %s (%s)>' \
+				   % (classname, self.code, self.id)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -408,22 +415,23 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def _add_some_shit_and_make_nice(self):
 		#for row in self._raw:
+		for row in self._raw:
+			row['entity_type'] = self.entity_type
 		if self._raw:# and 'project_id' in self._raw[0].keys():
 			# THIS IS GODDAMN FUCKING STUPID
 			import qshot.api.cache as api_cache
 			tmxx = time.time()
 			for row in self._raw:
-				if row['project_id']:
-					project = PROJECTCACHE.get(row['project_id'])
-					row['project'] = project
-				else:
-					row['project'] = None
+				if 'project_id' in row:
+					if row['project_id']:
+						project = PROJECTCACHE.get(row['project_id'])
+						row['project'] = project
+					else:
+						row['project'] = None
 
 				#row['project'] = self.cache('Project', row['project_id'])
 			#print '            STUPID PROJECT CACHE', round(time.time()-tmxx, 3)
 
-		for row in self._raw:
-			row['entity_type'] = self.entity_type
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
 ##			# this may fail if we're only fetching subset of columns
