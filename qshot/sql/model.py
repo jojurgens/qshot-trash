@@ -78,60 +78,61 @@ class Project(_b.EntityBase, DeclarativeBase):
 	``User`` are children of projects.
 	"""
 	__tablename__ =  _cap('Project')
-
+	
 	agency      = sq.Column(sq.Unicode(256), nullable=True)    #uc
 	client      = sq.Column(sq.Unicode(256), nullable=True)    #uc
-	description = sq.Column(sq.Unicode(2000), nullable=True)   #uc
+	description = sq.deferred(sq.Column(sq.Unicode(2000), nullable=True))  #uc
 	status      = sq.Column(sq.String(32), nullable=True)      #make lc
-	pitch       = sq.Column(sq.Boolean, nullable=True)
+	pitch       = sq.deferred(sq.Column(sq.Boolean, nullable=True))
 	due         = sq.Column(sq.Date, nullable=True)
 	name        = sq.Column(sq.Unicode(256), nullable=True)    #uc
 	resolution  = sq.Column(sq.String(32), nullable=True)      #lc
 	fps         = sq.Column(sq.Integer, nullable=True)
-	shortname   = sq.Column(sq.String(256), nullable=True)     #lc
-	start_date  = sq.Column(sq.Date, nullable=True)
-	due_date    = sq.Column(sq.Date, nullable=True)
+	shortname   = sq.deferred(sq.Column(sq.String(256), nullable=True))     #lc
+	start_date  = sq.deferred(sq.Column(sq.Date, nullable=True))
+	due_date    = sq.deferred(sq.Column(sq.Date, nullable=True))
 	year        = sq.Column(sq.Integer,    nullable=True)
 	technique   = sq.Column(sq.String(32), nullable=True)      #make lc
 	project_type= sq.Column(sq.String(32), nullable=True)      #make lc
-	pitch       = sq.Column(sq.Boolean, nullable=True)
+	pitch       = sq.deferred(sq.Column(sq.Boolean, nullable=True))
 
-	credits       = sq.Column(sq.Unicode(2345), nullable=True)  #uc
-	crew_director = sq.Column(sq.Unicode(64), nullable=True)    #uc
-	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)#uc
-	crew_producer = sq.Column(sq.Unicode(64), nullable=True)    #uc
-	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)  #uc
-	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True) #uc
+	credits           = sq.deferred(sq.Column(sq.Unicode(2345), nullable=True))  #uc
+	crew_director     = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
+	crew_art_director = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
+	crew_producer     = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
+	crew_supervisor   = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))    #uc
+	crew_production_manager = sq.deferred(sq.Column(sq.Unicode(64), nullable=True)) #uc
 
-	project_id     = sq.Column(sq.Integer)
+	#project_id     = sq.Column(sq.Integer) you idiot
 	#timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
 	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
 
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) #uc
-	path_movie     = sq.Column(sq.Unicode(256), nullable=True) #uc
-	path_online    = sq.Column(sq.Unicode(256), nullable=True) #uc
-	path_offline   = sq.Column(sq.Unicode(256), nullable=True) #uc
+	path_movie     = sq.deferred(sq.Column(sq.Unicode(256), nullable=True)) #uc
+	path_online    = sq.deferred(sq.Column(sq.Unicode(256), nullable=True)) #uc
+	path_offline   = sq.deferred(sq.Column(sq.Unicode(256), nullable=True)) #uc
 
-	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
-	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
-	path_online_exists  = sq.Column(sq.Boolean, nullable=True)
-	path_offline_exists = sq.Column(sq.Boolean, nullable=True)
-	_thumbnail_source_exists = sq.Column(sq.Boolean, nullable=True)
+	path_root_exists    = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	path_movie_exists   = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	path_online_exists  = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	path_offline_exists = sq.deferred(sq.Column(sq.Boolean, nullable=True))
+	_thumbnail_source_exists = sq.deferred(sq.Column(sq.Boolean, nullable=True))
 
-	online_verified=sq.Column(sq.Boolean, nullable=True)
-	tag_str        = sq.Column(sq.Unicode(512), nullable=True) #uc
+##	online_verified=sq.Column(sq.Boolean, nullable=True)
+	tag_str        = sq.deferred(sq.Column(sq.Unicode(512), nullable=True)) #uc
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc='silly monkey fucker')
 
-	# still in use (Overview)
-	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+##	# still in use (Overview)
+##	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+##	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 
-	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
-	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
-	report         = sq.Column(sq.String(256), nullable=True)
-	size           = sq.Column(sq.Integer, nullable=True)
-	file_count     = sq.Column(sq.Integer, nullable=True)
-	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
+	youtube        = sq.deferred(sq.Column(sq.String(256),  nullable=True)) #lc
+	vimeo          = sq.deferred(sq.Column(sq.String(256), nullable=True))  #lc
+	report         = sq.deferred(sq.Column(sq.String(256), nullable=True))
+	size           = sq.deferred(sq.Column(sq.Integer, nullable=True))
+	file_count     = sq.deferred(sq.Column(sq.Integer, nullable=True))
+	tape           = sq.deferred(sq.Column(sq.String(32), nullable=True))  #force lc
+
 
 #  too many unicode problems with Project.name
 ##	def __repr__(self):

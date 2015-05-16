@@ -20,8 +20,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('hack',              '  .',           'str',    False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig, width=30),
 			('id',                'Database id',  'id',      False,  {'hidden': not IS_DEV}),
-			('sg',                'Shotgun id',   'int',     False,  {'hidden': not IS_DEV, 'private':not IS_DEV}),
-			('project_id',        'Project id',   'int',     True,   None),
+##			('sg',                'Shotgun id',   'int',     False,  {'hidden': not IS_DEV, 'private':not IS_DEV}),
+##			('project_id',        'Project id',   'int',     True,   None),
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
 			('client',            'Product',     'str',      True,   None),
@@ -43,10 +43,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                                                             'lineBreaks': False}),
 
 
-			('crew_director',     'Director',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-			('crew_producer',     'Producer',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+##			('crew_director',     'Director',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+##			('crew_producer',     'Producer',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+##			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+##			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
 			('credits',           'Art Director',  'str',    True,  {'hidden': True,
 		                                                             'lineBreaks': True,
 		                                                             'columnGroup': 'Crew'}),
@@ -62,24 +62,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
 		                                                             'cellClass': ProjectFileCountCell}),
-		    ('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
+##		    ('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
 		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+##			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+##			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+##			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+##			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
-			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
+##			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
 			('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count',     'int',      False,    {'width': 30}),
 			#('count_user',     'User Count', 'int',      False,    {'hidden':True, 'width': 30}),
-			('path_thumbnail_source', 'Thumbnail Source', 'str', False, {'hidden': True, 'private':not IS_DEV, }),
+##			('path_thumbnail_source', 'Thumbnail Source', 'str', False, {'hidden': True, 'private':not IS_DEV, }),
 
 			('hack2',          ' ',           'str',      False,   {'width':1})
 		]
