@@ -105,3 +105,10 @@ def set_windows_app_id(name):
 			ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(name)
 		except:
 			pass
+
+
+class Base(object):
+	def topLevelWidget(self):
+		"""Step up in widget hierarchy until we hit a QMainWindow or QDialog"""	
+		self
+		

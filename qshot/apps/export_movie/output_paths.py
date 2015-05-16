@@ -44,6 +44,7 @@ class OutputPaths(object):
 	             run_local=False,
 	             ):
 		self.__debug('')
+		prefix = prefix or ''
 		self.__dict__= locals().copy()
 		del(self.self)
 

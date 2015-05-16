@@ -120,8 +120,8 @@ class QshotWindow(qtwindow.MainWindow):
 ##		# DEPRECATED
 ##		self.classes = classes or {}
 
-		# stores child windows that have been opened. Windows are saved is done
-		# in multiple places; should only use this (I guess).
+		# Stores child windows that have been opened.
+		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'sm_schedule_board':[],
@@ -386,6 +386,24 @@ class QshotWindow(qtwindow.MainWindow):
 					widget.hide()
 		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
 
+	def setFontSize(self, x=''):
+		cnf = self.config_global
+		if x==-1:
+			styleSheet = self.pages.styleSheet()
+			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+			self.pages.setStyleSheet(styleSheet)
+			cnf.fontSize = None
+		else:
+			if x and not cnf.fontSize:
+				cnf.fontSize = 12
+			if x=='+':
+				cnf.fontSize += 1
+			elif x=='-':
+				cnf.fontSize -= 1
+
+			if cnf.fontSize:
+				self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
+
 
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
@@ -465,6 +483,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
+
+		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
+		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
@@ -696,6 +717,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.restoreState(cnf['state'], 1)
 		else:
 			self.resize(1300, 1000)
+		self.setFontSize()
 
 
 	#---------------------------------------------------------------------------
