@@ -18,6 +18,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 from qshot.qgrid.config import colors as COLORS
+import datetime as dt
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -599,7 +600,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				})
 
 
-		if data.get('textColor'):
+		if columnCode in ('xsheet_created','audio_created')\
+		   and data.value and data.value > dt.date(2015, 3, 1):
+			fontColor = QtGui.QColor(246,255,0) # temp hack 2015-04-30
+		elif data.get('textColor'):
 			fontColor = data['textColor'].qcolor
 		elif 'Shot>' in data._columnConfig.code:
 			fontColor = self._CACHED_COLORS['textDimmed']

@@ -78,6 +78,26 @@ Cut page changes:
 * export_shots_to_mov_command
 
 --------------------------------------------------------------------------------
+2.3.7 hotfix 10 2015-05-05
+
+* xsheet extract bugfix
+* Shotcards: Moved a bunch of inline styles to css
+* Shot menu Dragonframe submenu w xsheet actions; removed Create Xsheet command
+* Xsheet fuckup - Added xsheet_audio_offset filter
+* Xsheet fuckup - Added columns:
+                          xsheet_created
+                          audio_created
+                          xsheet_audio_offset
+* Xsheet fuckup - Added editorial task statuses:
+                          audio_xsheet_error
+                          audio_error
+                          audio_fixed
+                          audio_correct
+* qgrid.delgates: Stupid hack to color highlight Solan xhseet/audio dates
+* 2.3.7: Tag all KeyErrors - still cant find the one
+* api: Improve expand_shotname; understands q001.0, s001.0 (use qconfig.is_sename() etc)
+
+
 
 2.3.7 hotfix 9 - 2015-04-29
 * Qread: Load rainsplash etc - and custom,fix and fx layers

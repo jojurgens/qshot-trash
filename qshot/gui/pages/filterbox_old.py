@@ -95,6 +95,7 @@ class FilterBoxOLD(QtGui.QFrame):
 		                       alternatingRowColors = False)
 
 		self.grid.VIEW.header().hide()
+		self.grid.VIEW.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
 		if CONFIG.EMIT_DATA:
 			self.grid.signal_afterSelectionChanged_DATA.connect(
@@ -229,10 +230,10 @@ class FilterBoxOLD(QtGui.QFrame):
 
 	def set_height(self):
 		self.__debug('')
-		row_height = 20
+		row_height = 21
 		box_chrome = 25
 		if self.what=='status2':
-			box_chrome = 45
+			box_chrome = 50
 		grid_height = (len(self.records)*row_height)
 		if grid_height < 20:
 			grid_height = 20
@@ -243,3 +244,5 @@ class FilterBoxOLD(QtGui.QFrame):
 		self.setMinimumHeight(grid_height+box_chrome)
 		self.setMaximumHeight(grid_height+box_chrome)
 		self.show()
+		self.setToolTip('FilterBoxOld (%i*%i)+%i = %i' \
+		                % (row_height, len(self.records), box_chrome, grid_height+box_chrome))

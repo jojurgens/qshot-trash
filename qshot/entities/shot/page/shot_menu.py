@@ -71,7 +71,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction("Export Quicktime",
-	                    self.export_quicktime,
+	                    self.showExportMovieWindow,
 	                    icon = qicons2.apps.quicktime)
 
 	def load_siblings(self, *x):
@@ -107,10 +107,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.parent().setCursor(Qt.ArrowCursor)
 
 
-	def export_quicktime(self, *x):
-		import qshot.gui.thumbnail.thumbnail as thumb
-		reload(thumb)
-		thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
+	def showExportMovieWindow(self, *x):
+		import qshot.entities.shot_commands as sc
+		sc.exportMovieWindow([x.sourcedata for x in self.selected], self)
 
 
 	def scan_versions(self):

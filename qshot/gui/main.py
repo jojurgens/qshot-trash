@@ -124,7 +124,8 @@ class QshotWindow(qtwindow.MainWindow):
 		# in multiple places; should only use this (I guess).
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'sm_schedule_board':[]}
+		                                                      'sm_schedule_board':[],
+		                                                      'exportMovieWindow': []}
 
 		if load_entity:
 			# not in use (I think)
