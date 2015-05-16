@@ -1,10 +1,14 @@
-##import qshot.qt
-##from qshot.qt import QtCore, QtGui, Qt, __version__
+import os, sys, time
 import qshot
+from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
 import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.gui.misc as misc
+import qshot._config as CONFIG
+import qshot.icons2 as qicons
+import qshot.configg.gui as config_gui
 ##import qshot.gui.misc as misc
-from qshot.gui.main import *
+#from qshot.gui.main import *
 
 extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
@@ -13,6 +17,8 @@ SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
+NO_CHROME = False
+NO_CHROME_HOTSPOTS = False
 
 
 class Header(qshot_ui.Ui_MainWindow):
@@ -94,10 +100,10 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		self.history_menu = HistoryMenu(self._parent)
 ##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
 ##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-		#self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
-		#self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+		#self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
+		#self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
 
-		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
+		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
 
@@ -254,7 +260,7 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		helpButton.setStatusTip('Maximize window on left side of monitor')
 ##		maxLeftButton.setFlat(True)
 ##		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
-##		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
+##		maxLeftButton.setIcon(qicons.gui.maximize_window_left.getQIcon())
 ##		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
 
 ##		maxRightButton = QtGui.QPushButton()
@@ -262,7 +268,7 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		helpButton.setStatusTip('Maximize window on right side of monitor')
 ##		maxRightButton.setFlat(True)
 ##		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
-##		maxRightButton.setIcon(qicons2.gui.maximize_window_right.getQIcon())
+##		maxRightButton.setIcon(qicons.gui.maximize_window_right.getQIcon())
 ##		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
 ##
 ##		self.horizontalLayout_3.setSpacing(0)
@@ -272,7 +278,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_SAVEBUTT:
 			savButt = QtGui.QPushButton()
 			savButt.setFlat(True)
-			savButt.setIcon(qicons2.actions.save_grey.QIcon)
+			savButt.setIcon(qicons.actions.save_grey.QIcon)
 			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
 			self.horizontalLayout_3.insertWidget(1, savButt)
 		if SHOW_RELOADBUTT:
