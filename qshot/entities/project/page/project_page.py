@@ -314,3 +314,56 @@ def pretty_number(n):
 		if rows:
 			self.__debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
+
+
+class ProjectWindow(QtGui.QMainWindow):
+	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
+	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
+	def __init__(self, parent=None):
+		self._tm = time.time()
+		super(ProjectWindow, self).__init__(parent)
+		from qshot.gui.main_config import Config
+		self.config_global = Config(self)
+		self.page = Page(self, 
+		                 app_id = ('qScripts', 'qShot_2.4'),
+		                 project = {'code': 'HACK SHIT', 'config': {}},
+		                 projectname = 'HACK SHIT',
+		                 config_global = self.config_global)
+		self.setCentralWidget(self.page.widget)
+		self.page.build()
+
+	def showEvent(self, event):
+		super(ProjectWindow, self).showEvent(event)
+		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+		self.page.load()
+
+	@classmethod
+	def launch(cls):
+		import qshot.qt.launch
+		import qshot.startup
+		qshot.startup._save_session_info()
+		qshot.qt.launch.launch(cls)
+	
+if __name__=='__main__':
+	import time
+	tm = time.time()
+	ProjectWindow.launch()
+##	from qshot.gui.main_config import Config
+##	#app = QtGui.QApplication([])
+##	class ProjectWindow(QtGui.QMainWindow):		
+##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
+##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
+##	window = ProjectWindow(None)
+##	config = Config(window)
+##	window.config_global = config
+##	print config
+##	page = Page(window, 
+##	            app_id = ('qScripts', 'qShot_2.4'),
+##	            project = {'code': 'HACK SHIT', 'config': {}},
+##	            projectname = 'HACK SHIT',
+##	            config_global = config)
+##	window.setCentralWidget(page.widget)
+##	page.build()
+##	window.show()
+	print 'BUILD WINDOW', round(time.time()-tm, 3)
+	app.exec_()
