@@ -8,6 +8,7 @@ import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu
+
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 

@@ -91,14 +91,14 @@ SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny
 _SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
 
 SKIP_PROJECT_IDS = [e['id'] for e in sqh.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
-TIMING = {}
+_TIMING = {}
 
 def timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
 		tm = time.time()
 		result = func(*args, **kwargs)
-		TIMING[(name, args)] = round(time.time()-tm, 3)
+		_TIMING[(name, args)] = round(time.time()-tm, 3)
 		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
 		return result
 	return wrapper

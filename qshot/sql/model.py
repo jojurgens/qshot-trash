@@ -133,6 +133,10 @@ class Project(_b.EntityBase, DeclarativeBase):
 	file_count     = sq.deferred(sq.Column(sq.Integer, nullable=True))
 	tape           = sq.deferred(sq.Column(sq.String(32), nullable=True))  #force lc
 
+##	_columns = {
+##	    'main': [id, code, name, status, project_type, technique, path_root],
+##	    'extra': [_thumbnail, resolution, fps, year, crew_director]}
+
 
 #  too many unicode problems with Project.name
 ##	def __repr__(self):

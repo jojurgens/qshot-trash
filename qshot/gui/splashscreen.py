@@ -8,6 +8,15 @@ _LOGNAME = loggers.get_logname(__file__)
 
 
 SPLASHES = {
+	    'wolf': {
+	        'path': r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\wolf.jpg",
+	        'versionColor': (222,222,222),
+	        'titleOffsetX': 12,
+	        'titleOffsetY': 1,
+            'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+            'messageColor': (166,166,166),
+            'fontSize':     11
+	    },
 	    'plunkert': {
 	        'path': r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\spur.typepad.com dave plunkert.jpg",
 	        'versionColor': (222,222,222),
@@ -15,6 +24,7 @@ SPLASHES = {
 	        'titleOffsetY': 0,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
             'messageColor': (166,166,166),
+            'fontSize':     11
 	    },
 	    'pig': {
 	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\qshot_2.4.jpg",
@@ -22,10 +32,11 @@ SPLASHES = {
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-            'messageColor': (166,166,166)
+            'messageColor': (166,166,166),
+            'fontSize':     12
 	    }
 	}
-X = SPLASHES['pig']
+X = SPLASHES['wolf']
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
@@ -93,7 +104,7 @@ else:
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
-			font.setPixelSize(12)
+			font.setPixelSize(X['fontSize'])
 			painter.setFont(font)
 
 			r = self.rect()

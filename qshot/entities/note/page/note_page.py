@@ -34,6 +34,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
+	@qshot.catch_errors
 	def build(self):
 		super(Page, self).build()
 		self.note_widget._set_show_closed_notes_visibility(False)

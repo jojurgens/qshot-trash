@@ -7,7 +7,7 @@ TODO (big ones)
 Multi level grouping
 Multi columns sorting
 Grouping in ListView (thumbnail mode)
-Card view
+Card view DONE
 '''
 
 import os, time

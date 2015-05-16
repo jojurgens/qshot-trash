@@ -2,8 +2,13 @@ import sys, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+
+import qshot
 import qshot._config as QCONFIG
 import qshot.configg.gui as guiConfig
+
 import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
@@ -13,16 +18,15 @@ import columns as _columns
 import menus
 
 from _import_modules import dark_scheme
-import qshot.loggers
 
 HEADER_STATE = False
 
 class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
-	__debug   = qshot.loggers.register_logger(__logname).debug
-	__warn   = qshot.loggers.register_logger(__logname).warn
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-	__error   = qshot.loggers.register_logger(__logname).error
+	__debug   = _loggers.register_logger(_LOGNAME).debug
+	__warn    = _loggers.register_logger(_LOGNAME).warn
+	__signal  = _loggers.register_logger(_LOGNAME+'.signals').debug
+	__error   = _loggers.register_logger(_LOGNAME).error
 
 
 ##	__debug  = lambda *x: x
@@ -45,7 +49,7 @@ class Controller(QtCore.QObject):
 
 	if QCONFIG.EMIT_DATA:
 		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list)
-		'''Emits view instance and data for seected rows. During drag operations, this is emitted
+		'''Emits view instance and data for selected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
 		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
