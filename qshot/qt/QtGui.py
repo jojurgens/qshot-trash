@@ -1,6 +1,7 @@
 from qshot.qt._qt_version import QT_VERSION
 
 if QT_VERSION.lower() == 'pyside':
+	print 'PySide.QtGui'
 	from PySide.QtGui import *
 
 	def _setMargin(self, value):

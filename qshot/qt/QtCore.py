@@ -3,6 +3,7 @@ from qshot.qt._qt_version import QT_VERSION
 if QT_VERSION.lower() == 'pyside':
 	import PySide
 	from PySide.QtCore import *
+	print 'PySide.QtGui', PySide
 
 	# https://github.com/matplotlib/matplotlib/blob/master/lib/matplotlib/backends/qt4_compat.py
 	PYSIDE     = True

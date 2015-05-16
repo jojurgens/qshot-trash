@@ -182,7 +182,7 @@ class Grid(object):
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				# @project_config.has_tasks
+				cnf = qshot.config() # todo
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
 				                        'knutsen',  'solan2',
 				                        'solan2_animatic3', 'kutoppen', 'pelle2',

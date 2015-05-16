@@ -169,6 +169,8 @@ class String(Concatenable, TypeEngine):
 
     def literal_processor(self, dialect):
         def process(value):
+            if 'entitylist' in str(type(value)): # jj
+				raise BufferError('Shit for brains')
             value = value.replace("'", "''")
             return "'%s'" % value
         return process
