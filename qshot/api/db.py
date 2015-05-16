@@ -232,11 +232,13 @@ class ConnectionWrapper(object): # waste of time
 		         connection = None,
 	             session = None,
 		         _timing = None,
-	             lazy = False):
+	             lazy = False,
+	             auto_close = True):
 		self.querystring = self._compile_sqlalchemy_query(query)
 
 		self._whats_this = whats_this
-		self._timing = _timing or {}
+		self._timing = _timing or {}	
+		self._auto_close = auto_close
 		self.result = None
 ##		self._execute__errorcheck()
 		self.connection = connection # MySQLdb
@@ -271,6 +273,7 @@ class ConnectionWrapper(object): # waste of time
 			for res in self.result:
 				res[k] = v
 
+		print self._timing['execute total']
 		return self.result
 
 	def _execute_mysqldb(self, querystring):
@@ -304,7 +307,7 @@ class ConnectionWrapper(object): # waste of time
 
 		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
 
-		if 'maya' in sys.executable.lower():
+		if self._auto_close:
 			self.connection.close()
 			self.connection = None
 
