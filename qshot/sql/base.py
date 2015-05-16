@@ -635,8 +635,8 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-	# COLUMN PROPERTIES
-	sg = sq.Column(sq.Integer, unique=True)
+##	# COLUMN PROPERTIES
+##	sg = sq.Column(sq.Integer, unique=True)
 
 
 	# TODO: EntityBase.__init__ not touched
@@ -662,22 +662,18 @@ class EntityBase(Base):
 
 	@sq.orm.reconstructor
 	def init_on_load(self):
-		"""http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization"""
 		super(EntityBase, self).init_on_load()
-		self._set_id()
+		self.ID = {'type': self.__tablename__, 'id': self.id}
+		if 'code' in self.columns():
+			self.ID['code'] = self.code
+		elif 'name' in self.columns():
+			self.ID['name'] = self.name
 
 	def __repr__(self):
 		return u"%s(code='%s', id=%s)"\
 				   % (self.__class__.__name__, self.code, self.id)
 
 	__str__ = __repr__
-
-	def _set_id(self):
-		self.ID = {'type': self.__tablename__, 'id': self.id}
-		if 'code' in self.columns():
-			self.ID['code'] = self.code
-		elif 'name' in self.columns():
-			self.ID['name'] = self.name
 
 ##	@property
 ##	def thumbnail(self):
