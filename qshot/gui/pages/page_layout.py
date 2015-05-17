@@ -141,7 +141,6 @@ class PageLayout(qWidget):
 		self.kakkakak = silly[1]
 		TIP(self.kakkakak_widget, 'kakkakak_widget 92898')
 
-
 		#self.kakkakak = qVBoxLayout()
 		if WITH(self.kakkakak):
 			#self.main_layoutX.addLayout(self.kakkakak)
@@ -377,6 +376,7 @@ class AssetDetails(object): # is this in use?
 
 class SidebarWidget(qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
+
 	def __init__(self, parent, config_page):
 		self.__debug('')
 		super(SidebarWidget, self).__init__(parent)
@@ -453,15 +453,14 @@ class SidebarWidget(qWidget):
 			#self._sidebar_layout.addLayout(qHbox)
 			qHbox.setContentsMargins(*SPACE_AROUND_SEARCHBOX) # searchField area
 
-			save_search = QtGui.QPushButton('')
-			TIP(save_search, 'debug:2092')
-
-			save_search.setMaximumWidth(16)
-			save_search.setMaximumHeight(16)
-			save_search.setFlat(True)
-			save_search.setIcon(qicons.actions.search.getQIcon())
-			qHbox.addWidget(save_search)
-
+			
+			# HACK $$af212: The search lineEdit and button are built by
+			# page_layout.SideBarWidget, but then they're connected to the sidebar by
+			# entity_page._build_sidebar()
+			self.searchButton_UGLY = SearchIconButton(self)
+			
+			TIP(self, 'SearchIconButton:af212')
+			qHbox.addWidget(self.searchButton_UGLY)
 
 			if not _MAIN_AREA_TABS:
 				#	self.spacer(qHbox, 1, 1)
@@ -477,10 +476,14 @@ class SidebarWidget(qWidget):
 
 
 	def _buildSearchField(self, config_page):
+		# HACK $$af213: The search lineEdit and button are built by
+		# page_layout.SideBarWidget, but then they're connected to the sidebar by
+		# entity_page._build_sidebar()
 		cnf = CONFIG2.default_page_config
 		prj = config_page['projectname']
 
 		self.search_lineedit_UGLY = SearchField(self)
+		TIP(self.search_lineedit_UGLY, 'kw131')
 
 		delay = cnf['textsearch_delay']
 		self.search_lineedit_UGLY.setDelay(
@@ -490,7 +493,7 @@ class SidebarWidget(qWidget):
 		self.search_lineedit_UGLY.setMinimumLength(
 	            minLength.get(prj, minLength['default']))
 
-		TIP(self.search_lineedit_UGLY, 'debug:928132')
+		TIP(self.search_lineedit_UGLY, 'SearchField:af213')
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 
 		if not self.config_page['has_text_search']:
@@ -517,6 +520,31 @@ class SidebarWidget(qWidget):
 
 		bookmarks_button.setMenu(menu)
 
+
+
+class SearchIconButton(QtGui.QPushButton):
+	def __init__(self, parent):		
+		super(SearchIconButton, self).__init__(parent)
+		self.setMaximumWidth(16)
+		self.setMaximumHeight(16)
+		self.setFlat(True)
+		self.setIcon(qicons.actions.search.getQIcon())
+		self.menu = UrlMenu(self)
+		self.setMenu(self.menu)
+
+
+class UrlMenu(QtGui.QMenu):
+	copyLink_all = QtCore.Signal()
+	copyLink_selected = QtCore.Signal()
+	pasteLink = QtCore.Signal()
+	def __init__(self, parent):		
+		super(UrlMenu, self).__init__(parent)
+		import qshot.qt.qthelpers as qth
+		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
+		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
+		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
+
+		
 
 if __name__=='__main__':
 	def demo():

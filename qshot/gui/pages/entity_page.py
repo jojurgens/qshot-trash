@@ -425,7 +425,7 @@ class EntityPage(object):
 		if config['has_sidebar']: # TODO: maybe not need this - enough to look for module?
 			self.sidebar = self._build_sidebar()
 			if self.sidebar:
-				pg._sidebar_layout.addWidget(self.sidebar)
+				pg.sidebar_widget._sidebar_layout.addWidget(self.sidebar)
 			else:
 				print 'WARNING: %s has not sidebar' % self.page_type
 		if not self.sidebar:
@@ -648,7 +648,20 @@ class EntityPage(object):
 			return None
 		tm = time.time()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
-		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
+
+		
+		# HACK $$af213: The search lineEdit and button are built by
+		# page_layout.SideBarWidget, but then they're connected to the sidebar by
+		# entity_page._build_sidebar()
+		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY
+		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebar_widget.searchButton_UGLY
+				
+		b.menu.copyLink_all.connect(
+		    lambda: self._command_delegator('copyLink_all', {'caller': self}))
+		b.menu.copyLink_selected.connect(
+		    lambda: self._command_delegator('copyLink_selected', {'caller': self}))
+		b.menu.pasteLink.connect(
+		    lambda: self._command_delegator('pasteLink', {'caller': self}))
 
 		saved_text = sidebar.get_saved_settings().get('text_search')
 		if saved_text:
