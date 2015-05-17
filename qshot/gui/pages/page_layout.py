@@ -124,10 +124,8 @@ class PageLayout(qWidget):
 			if CONFIG.IS_MAYA:
 				self.sidebar_widget.hide()
 
-			# refactor hacks
-			self.search_lineedit_UGLY = self.sidebar_widget.search_lineedit_UGLY
-			self._sidebar_layout = self.sidebar_widget._sidebar_layout
-			self.sidebar_tab = self.sidebar_widget.sidebar_tab
+			# 2.3.8: Removed references to SidebarWidget widgets from PageLayout
+			# (_sidebar_layout, sidebar_tab,search_lineedit_UGLY etc)
 			self.main_layoutX.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
