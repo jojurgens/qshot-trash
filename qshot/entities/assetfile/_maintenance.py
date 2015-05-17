@@ -1,34 +1,43 @@
 from qshot.qt import QtGui
 app = QtGui.QApplication([])
 
-from qshot.sql.model import Asset, Assetfile, not_
+from qshot.sql.model import Asset, Assetfile, not_, or_, sqh
 from qshot import Path
 import qshot.gui.thumbnail.thumbnail as thumbnail
 
-ASSETFILES = Assetfile.find(joinedload=['asset','project'])
-ASSETFILES = sorted(ASSETFILES, key=lambda af: (af.projectname, af.path))
+def set_project_on_assetfiles():
+	ASSETFILES = Assetfile.query(joinedload=['asset','project'])\
+	    .filter(or_(Assetfile.projectname=='', 
+	                Assetfile.projectname==None, 
+	                Assetfile.code=='', 
+	                Assetfile.code==None))
+	ASSETFILES = sorted(ASSETFILES, key=lambda af: (af.projectname, af.path))
+	
+	
+	changed = False
+	for af in ASSETFILES:
+		if not af.project_id:
+			af.project = af.asset.project
+			changed = True
+	
+		if not af.projectname:
+			af.projectname = af.project.code
+			print af.projectname, af
+			changed = True
+	
+		if not af.code:
+			af.code = Path(af.path).name
+			changed = True
+	if changed:
+		Assetfile.commit()
 
-changed = False
-for af in ASSETFILES:
-	if not af.project_id:
-		af.project = af.asset.project
-		changed = True
-
-	if not af.projectname:
-		af.projectname = af.project.code
-		print af.projectname, af
-		changed = True
-
-	if not af.code:
-		af.code = Path(af.path).name
-		changed = True
-if changed:
-	Assetfile.commit()
+if __name__=='__main__':
+	set_project_on_assetfiles()
 
 
-for af in ASSETFILES:
-	if not Path(af.path).exists():
-		print af.projectname, af.id, af.asset, af.path, af.path_origin
+##for af in ASSETFILES:
+##	if not Path(af.path).exists():
+##		print af.projectname, af.id, af.asset, af.path, af.path_origin
 
 ##	if 'qshot_storage' in af.path:
 ##		continue
@@ -47,7 +56,7 @@ for af in ASSETFILES:
 ##		thumb_entry['thumbnail_source'] = af.path
 ##		af._thumbnail = str(thumb_entry)
 
-Assetfile.commit()
+##Assetfile.commit()
 
 
 
