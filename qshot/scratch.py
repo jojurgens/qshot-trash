@@ -33,6 +33,7 @@ def move_to_server(menu):
 	pass
 
 def rv_play(input_string):
+	"""Play command executed inside Rv"""
 	from rv import rvtypes, extra_commands, commands
 	#import wing
 	#wing.Ensure()
@@ -40,55 +41,7 @@ def rv_play(input_string):
 	commands.addSource(input_string)
 	commands.play()
 
-def handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
-	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
-	projectname, step = version['project']['code'],version['step']
-	play_range = options['playback_range'].get(projectname)
-
-	if projectname == 'solan2':
-		# solan playback hackhack
-		if play_range == 'all' or (single_cut and play_range != 'handles'):
-			cut_in, cut_out = version['source_in'], version['source_out']
-			if audio_offset in (0,10):
-				audio_offset = 0
-		elif play_range == 'handles':
-			cut_in = version['source_in'] + 4
-			cut_out = cut_in + shot['cut_duration'] - 4
-			cut_out -= 1 # carl was right, i was wrong
-		elif version['step']!='animatic':
-			# problem with q045.0_s009.0 - different audio_offset on shot
-			cut_in = version['source_in'] + 10
-			cut_out = cut_in + shot['cut_duration']
-			cut_out -= 1 # carl was right, i was wrong
-			#print shot['code'], cut_in, cut_out
-		return cut_in, cut_out, audio_offset
-
-	if play_range == 'all':
-		head = cut_in - version['source_in']
-		cut_in, cut_out = version['source_in'], version['source_out']
-		audio_offset -= head
-	elif play_range == 'handles':
-		handles_project = options['handle_length'].get(projectname,
-				                                       options['handle_length']['default'])
-		#if handles_project:
-		handles = handles_project.get(version['step'],
-				                      handles_project.get('default'))
-		handles = handles[0]
-
-		audio_offset -= cut_in - version['source_in'] # i THINK this works
-		cut_in -= handles
-		cut_out += handles
-	elif cut_in and version['source_in']:
-		#if projectname == 'solan2':
-		# i dont understand this
-		audio_offset -= (cut_in - version['source_in'])
-
-##	print 'HANDLES', version['code']
-##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
-##	print '      new:', cut_in, cut_out, audio_offset
-##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
-	return cut_in, cut_out, audio_offset
 
 THUMBS = {
     'count':0,
