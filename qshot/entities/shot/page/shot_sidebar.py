@@ -837,8 +837,6 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 	@qshot.catch_errors
 	def apply_settings(self, blockSignals=True):
-		#reload(qshot.scratch)
-		#qshot.scratch.FUNC_1(self)
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
 			    .value('widgets///'+self._settings_name, {})
