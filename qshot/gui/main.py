@@ -204,15 +204,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
-
-	def set_url(self, **kwargs):
-		# Test of page specific urls. Not in Use
-		if not CONFIG.DEMO:
-			return
-		import qshot.gui.scratch as scrath
-		scrath.set_url(self, **kwargs)
-
-
 	def setupUi(self, parent):
 		self.__debug('')
 
