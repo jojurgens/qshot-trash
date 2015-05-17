@@ -412,14 +412,13 @@ class BuildBoxQuery(object):
 		"""Return grid data entry, with weight (for sorting) and icon"""
 		# #self.__debug('')
 		PROJECTS = []
-		import qshot.gui.datatypes.project as pp
 		prj = self._PROJECTS.get(record['projectname'])
 		if prj:
 			entries.append({
 		        'id': prj['id'],
 		        'code': prj['code'],
 		        'name': prj['name'],
-		        'icon': pp.get_icon('project_type', prj['project_type']),
+		        'icon': qicons.getProjectIcon('project_type', prj['project_type']),
 		        'weight': i,
 		        'count': int(record['count'])
 		    })

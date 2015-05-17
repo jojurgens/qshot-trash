@@ -191,11 +191,10 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
-		from qshot.gui.datatypes.project import get_icon
 		prj = self.projects.get(prj['id'], prj)
-		icon = prj['project_type'] and get_icon('project_type', prj['project_type']) or None
+		icon = prj['project_type'] and qicons.getProjectIcon('project_type', prj['project_type']) or None
 		if prj.get('status')=='Test':
-			icon = get_icon('status', 'test')
+			icon = qicons.getProjectIcon('status', 'test')
 		return icon
 
 	def _on_project_selected(self, project, icon):
