@@ -5,7 +5,7 @@ import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = False#os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = True
@@ -302,17 +302,15 @@ class Header(qshot_ui.Ui_MainWindow):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
 
-		def show_qtray_man(parent, button):
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.qtrayGAGA(parent, button)
+		def show_qtray_man(parent, button):			 
+			import qshot.apps.qtray.launcher as launcher
+			launcher.buildParentedLauncher(parent, button)
 
-		qtrayIcon = qicons.qvistenIcons.qvisten_bw
-		#qtrayIcon = qicons.qvistenIcons.qvistenGreen
-##		if 'qshot-dev' in __file__.lower():
-##			qtrayIcon = qicons.qvistenIcons.qvistenRed
-##		elif '/qshot/' not in __file__:
-##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+		qtrayIcon = qicons.qvistenIcons.qvistenGreen
+		if 'qshot-dev' in __file__.lower():
+			qtrayIcon = qicons.qvistenIcons.qvistenRed
+		elif '/qshot/' not in __file__:
+			qtrayIcon = qicons.qvistenIcons.qvistenYellow
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())

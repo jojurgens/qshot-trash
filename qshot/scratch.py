@@ -22,35 +22,6 @@ import qshot.icons2 as qicons2
 ##				k = k.split('>')[1]
 ##				cell.inject(version[k])
 
-def qtrayGAGA(parent, button):
-	import qshot.apps.qtray.launcher as launcher
-	top = button.topLevelWidget()
-	if not parent.launcher:
-		launch = parent.launcher = launcher.QLaunch(top)#, moveStuffLala=False)
-		launch.setAnchor(launch.Anchor.TopCenter)
-		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
-		launch.setStyleSheet("background-color:rgb(55,55,55)")
-		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
-	else:
-		launch = parent.launcher
-	if launch.isVisible():
-		launch.hide()
-		return
-
-	launch.show()
-	pos = button.pos()
-	#pos = QtGui.QCursor().pos()
-	pos = top.mapToGlobal(pos)
-	print 'BUTT POS', pos
-	#pos = launch.mapFromGlobal(pos)
-	#pos = top
-	print 'MOVE POS', pos
-	#pos = QtCore.QPoint((pos.x()-launch.width()/2) + 3,
-	#                    pos.y())#+383
-	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
-	                    pos.y()+22)#+383
-	parent.launcher.move(pos)
-	parent.parent().config_global.save()
 
 def quickFilters_change_task_status(self, status, blockSignals):
 	"""

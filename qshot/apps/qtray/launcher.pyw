@@ -476,7 +476,36 @@ class ToolsMenu(QtGui.QMenu):
 			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
 		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
 
+def buildParentedLauncher(parent, button):
+	"""Build a QLaunch widget as child of another widget, for example Qshot window"""
+	top = button.topLevelWidget()
+	if not parent.launcher:
+		launch = parent.launcher = QLaunch(top)#, moveStuffLala=False)
+		launch.setAnchor(launch.Anchor.TopCenter)
+		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+		launch.setStyleSheet("background-color:rgb(55,55,55)")
+		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
+	else:
+		launch = parent.launcher
+	if launch.isVisible():
+		launch.hide()
+		return
 
+	launch.show()
+	pos = button.pos()
+##	pos = QtGui.QCursor().pos()
+	pos = top.mapToGlobal(pos)
+##	print 'BUTT POS', pos
+##	#pos = launch.mapFromGlobal(pos)
+##	#pos = top
+##	print 'MOVE POS', pos
+##	#pos = QtCore.QPoint((pos.x()-launch.width()/2) + 3,
+##	#                    pos.y())#+383
+	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
+	                    pos.y()+22)#+383
+	parent.launcher.move(pos)
+	parent.parent().config_global.save()
+	return launch
 if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)
