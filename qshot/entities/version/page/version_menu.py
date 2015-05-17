@@ -24,7 +24,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				            self.jump_to_shotlist,
 				            icon = qicons2.arrow.thin_left_12)
 			self.makeAction("Load All Shot versions",
-				            self.load_siblings,
+				            self.loadSiblings,
 				            icon = qicons2.arrow.thin_down_8)
 		self.addSeparator()
 		self.makeAction("Purge Files",
@@ -50,14 +50,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		vact.purge(self, self.selectedEntities())
 
 	def loadSiblings(self, *x):
-		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
-		sidebar = self.parent_page().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
-		sidebar.custom_search_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
-		sidebar._emit_filters_changed()
+		import qshot.entities.version.page.version_actions as vact
+		vact.loadSiblings(self, self.selectedEntities())
 
 	def parent_page(self):
 		# hacky

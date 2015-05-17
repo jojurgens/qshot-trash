@@ -37,3 +37,13 @@ def purge(widget, entities):
 ##			bat.write('\n'.join(commands))
 ##			import os
 ##			os.system.startfile()
+
+def loadSiblings(widget, entities):
+	shot_ids =  [x['shot_id'] for x in entities]
+	sidebar = widget.parent_page().daddy.sidebar
+	sidebar.custom_search_checkbox.setVisible(True)
+	sidebar.custom_search.setVisible(False)
+	sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+	sidebar.custom_search_checkbox.setChecked(True)
+	sidebar.accordion_widget.setEnabled(False)
+	sidebar._emit_filters_changed()
