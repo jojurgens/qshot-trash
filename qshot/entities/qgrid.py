@@ -185,10 +185,30 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		tm = time.time()
-
-		import qshot.scratch
-		#reload(qshot.scratch)
-		qshot.scratch.StatusCell_set_data(self)
+		status_code = self._celldata
+		if not status_code:
+			self.value, self.value_display, self.value_sort = '','',''
+		self.pixmap = ''
+	
+		entity_type = self._rowSourceData['entity_type']
+		projectname = self._rowSourceData['projectname']
+		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
+		status = [st for st in project_statuses if st.code==status_code]
+		if not status:
+			self.value, self.value_display, self.value_sort = status_code,status_code,status_code
+			self.pixmap = ''
+		else:
+			self.value = status[0]
+			self.value_display = status[0].name
+			self.value_sort = status[0].weight
+			if status[0].icon:
+				self.pixmap = status[0].icon.getQPixmap()
+##				img = self._icons.get(status[0].code)
+##				if img:
+##					self.pixmap = self.PIXMAP(img)
+##				else:
+##					self._icons[status[0].code] = QtGui.QPixmap(img)
+##					self.pixmap = self._icons[status[0].code]
 
 		self._time = time.time()-tm
 		return self.value_display
