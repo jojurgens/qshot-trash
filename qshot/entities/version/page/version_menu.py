@@ -46,44 +46,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                     'sequences': sequence_ids})
 
 	def purge(self, *x):
-		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
-		                            ('Are you absolutely sure about this?\n'
-		                             'The files will be REMOVED from the server!'),
-		                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                            QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.Yes:
-			ids = [q.sourcedata['id'] for q in self.selected]
-			purgepy = qshot.rootdir + '/entities/version/purge.py'
-			bat = Path('R:/purgatory/history/purge_versions.bat')
-			bat.write(purgepy + ' ' + ' '.join(map(str, ids)))
-			bat.startfile()
-			#import os
-			#os.system(purgepy + ' ' + ' '.join(map(str, ids)))
-##			versions = [s.sourcedata for s in self.selected]
-##			commands = []
-##			bat = Path('R:/purgatory/history/purge_versions.bat')
-##			bat = bat.append_date(now=True)
-##
-##			for v in versions:
-##				source = (v['path_root']+'/'+v['path_base']).replace('\\','/')
-##				dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
-##				sourcedir = Path(source).parent
-##				destdir = Path(dest).parent
-##				print source
-##				print dest
-##
-####				log = Path('R:/purgatory/history/{code}--{id}--.txt'.format(**v))
-####				log = log.append_date().replace('--_','--').write('')
-####				log
-##				commands.append('robocopy /MOVE "{sourcedir}" "{destdir}" /E'\
-##				                .format(**locals()))
-####				                '/E /LOG:"{log}"').format(**locals()))
-##			print '\n'.join(commands)
-##			bat.write('\n'.join(commands))
-##			import os
-##			os.system.startfile()
+		import qshot.entities.version.page.version_actions as vact
+		vact.purge(self, self.selectedEntities())
 
-	def load_siblings(self, *x):
+	def loadSiblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
 		sidebar = self.parent_page().daddy.sidebar
 		sidebar.custom_search_checkbox.setVisible(True)
