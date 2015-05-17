@@ -1,5 +1,5 @@
 2.3.8
-2.3.8 beta 3
+2.3.8 beta x
 api:23803
 doc:2.3.8
 
@@ -11,7 +11,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 * Lots and lots of Rv Stuff - added HUD, Djv 
 * Search for multiple shots in SearchBox
-* Added Knutsen FixSHots column/FilterBox
+* Added Knutsen FixShots column/FilterBox
 * Set font size
 * Some kind of handles playback modification - not sure
 * Refresh version thumbnail from Shot context menu

@@ -1657,15 +1657,14 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible when pressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
-			if self.custom_filter():
-				bar.clear_custom_search()
-			else:
+			if hasattr(self, 'custom_filter') and self.custom_filter():
+				self.sidebar.clear_custom_search()
+			elif hasattr(self, 'GRID'):
 				self.GRID.CONTROLLER.clearSelection(True)
 
 		elif hotkey=='Backspace':

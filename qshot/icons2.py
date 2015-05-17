@@ -257,11 +257,11 @@ def getProjectIcon(type, what):
 	if what is None:
 		return
 	if type in ('type', 'project_type'):
-		icons = qicons.ProjectTypeIcons()
+		icons = ProjectTypeIcons()
 	elif type=='status':
-		icons = qicons.ProjectStatusIcons()
+		icons = ProjectStatusIcons()
 	elif type=='technique':
-		icons = qicons.ProjectTechniqueIcons()
+		icons = ProjectTechniqueIcons()
 	else:
 		raise ValueError('Unknown type: '+type)
 

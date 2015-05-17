@@ -5,7 +5,7 @@ import qshot.ui.qshot_header_ui as qshot_ui
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = False#os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = True
@@ -14,8 +14,6 @@ SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
 
 class Header(qshot_ui.Ui_MainWindow):
-##	signal_set_page = QtCore.pyqtSignal(str)
-	# gonna move ui stuff here
 	def __init__(self, parent, no_chrome):
 		self._parent = parent
 		self = self
