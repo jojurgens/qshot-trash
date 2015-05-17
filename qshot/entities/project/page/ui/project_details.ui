@@ -35,7 +35,7 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-364</y>
+        <y>0</y>
         <width>305</width>
         <height>1241</height>
        </rect>
@@ -306,6 +306,11 @@
               <item>
                <property name="text">
                 <string/>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2015</string>
                </property>
               </item>
               <item>
@@ -698,7 +703,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../status/pitch.png</normaloff>../status/pitch.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/status/pitch.png</normaloff>../../../../../../qshot/icons/qshot/project/status/pitch.png</iconset>
                </property>
               </item>
               <item>
@@ -707,7 +712,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../../gui/resources/shotgun/status/icon_ip.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_ip.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/shotgun/status/icon_ip.png</normaloff>../../../../../../qshot/icons/shotgun/status/icon_ip.png</iconset>
                </property>
               </item>
               <item>
@@ -716,7 +721,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../../gui/resources/shotgun/status/icon_hld.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_hld.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/shotgun/status/icon_hld.png</normaloff>../../../../../../qshot/icons/shotgun/status/icon_hld.png</iconset>
                </property>
               </item>
               <item>
@@ -725,7 +730,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../../gui/resources/shotgun/status/icon_fin.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_fin.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/shotgun/status/icon_fin.png</normaloff>../../../../../../qshot/icons/shotgun/status/icon_fin.png</iconset>
                </property>
               </item>
               <item>
@@ -734,7 +739,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../status/cleanup.png</normaloff>../status/cleanup.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/status/cleanup.png</normaloff>../../../../../../qshot/icons/qshot/project/status/cleanup.png</iconset>
                </property>
               </item>
               <item>
@@ -743,7 +748,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../status/ready_to_archive.png</normaloff>../status/ready_to_archive.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/status/ready_to_archive.png</normaloff>../../../../../../qshot/icons/qshot/project/status/ready_to_archive.png</iconset>
                </property>
               </item>
               <item>
@@ -752,7 +757,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../status/archive.png</normaloff>../status/archive.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/status/archive.png</normaloff>../../../../../../qshot/icons/qshot/project/status/archive.png</iconset>
                </property>
               </item>
               <item>
@@ -761,7 +766,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../../gui/resources/icons/firebug_16.png</normaloff>../../../../../../../gui/resources/icons/firebug_16.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/icons/bug.png</normaloff>../../../../../../qshot/icons/icons/bug.png</iconset>
                </property>
               </item>
              </widget>
@@ -813,7 +818,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/commercial.png</normaloff>../project_type/commercial.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/commercial.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/commercial.png</iconset>
                </property>
               </item>
               <item>
@@ -822,7 +827,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/design.png</normaloff>../project_type/design.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/design.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/design.png</iconset>
                </property>
               </item>
               <item>
@@ -831,7 +836,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/feature.png</normaloff>../project_type/feature.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/feature_film.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/feature_film.png</iconset>
                </property>
               </item>
               <item>
@@ -840,7 +845,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/illustration.png</normaloff>../project_type/illustration.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/illustration.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/illustration.png</iconset>
                </property>
               </item>
               <item>
@@ -849,7 +854,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/misc.png</normaloff>../project_type/misc.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/misc.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/misc.png</iconset>
                </property>
               </item>
               <item>
@@ -858,7 +863,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/music_video.png</normaloff>../project_type/music_video.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/music_video.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/music_video.png</iconset>
                </property>
               </item>
               <item>
@@ -867,7 +872,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/short_film.png</normaloff>../project_type/short_film.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/short_film.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/short_film.png</iconset>
                </property>
               </item>
               <item>
@@ -876,7 +881,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/promotion.png</normaloff>../project_type/promotion.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/promotion.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/promotion.png</iconset>
                </property>
               </item>
               <item>
@@ -885,7 +890,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/reversioning.png</normaloff>../project_type/reversioning.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/reversioning.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/reversioning.png</iconset>
                </property>
               </item>
               <item>
@@ -894,7 +899,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/stills.png</normaloff>../project_type/stills.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/stills.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/stills.png</iconset>
                </property>
               </item>
               <item>
@@ -903,7 +908,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/tv_series.png</normaloff>../project_type/tv_series.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/tv_series.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/tv_series.png</iconset>
                </property>
               </item>
               <item>
@@ -912,7 +917,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../project_type/web_app.png</normaloff>../project_type/web_app.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/project_type/web_app.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/web_app.png</iconset>
                </property>
               </item>
              </widget>
@@ -964,7 +969,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../technique/3d.png</normaloff>../technique/3d.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/technique/3d.png</normaloff>../../../../../../qshot/icons/qshot/project/technique/3d.png</iconset>
                </property>
               </item>
               <item>
@@ -973,7 +978,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../technique/2d_digital.png</normaloff>../technique/2d_digital.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/technique/2d_digital.png</normaloff>../../../../../../qshot/icons/qshot/project/technique/2d_digital.png</iconset>
                </property>
               </item>
               <item>
@@ -982,7 +987,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../technique/2d_hand_drawn.png</normaloff>../technique/2d_hand_drawn.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/technique/2d_hand_drawn.png</normaloff>../../../../../../qshot/icons/qshot/project/technique/2d_hand_drawn.png</iconset>
                </property>
               </item>
               <item>
@@ -991,7 +996,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../technique/editorial.png</normaloff>../technique/editorial.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/technique/editorial.png</normaloff>../../../../../../qshot/icons/qshot/project/technique/editorial.png</iconset>
                </property>
               </item>
               <item>
@@ -1000,7 +1005,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../technique/misc.png</normaloff>../technique/misc.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/technique/misc.png</normaloff>../../../../../../qshot/icons/qshot/project/technique/misc.png</iconset>
                </property>
               </item>
               <item>
@@ -1009,7 +1014,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../technique/stop_motion2.png</normaloff>../technique/stop_motion2.png</iconset>
+                 <normaloff>../../../../../../qshot/icons/qshot/project/technique/stop_motion.png</normaloff>../../../../../../qshot/icons/qshot/project/technique/stop_motion.png</iconset>
                </property>
               </item>
              </widget>

@@ -232,7 +232,7 @@ def get_qvisten_icon():
 
 class ProjectTypeIcons(_Icons):
 	__shared_state__ = {}	
-	_icon_path = _qshot.rootdir + '/entities/project/page/project_type'
+	_icon_path = _ROOT + '/qshot/project/project_type'
 
 	def __init__(self):
 		if not self.__dict__:
@@ -243,11 +243,11 @@ class ProjectTypeIcons(_Icons):
 
 class ProjectTechniqueIcons(ProjectTypeIcons):
 	__shared_state__ = {}
-	_icon_path = _qshot.rootdir + '/entities/project/page/technique'
+	_icon_path = _ROOT + '/qshot/project/technique'
 
 class ProjectStatusIcons(ProjectTypeIcons):
 	__shared_state__ = {}
-	_icon_path = _qshot.rootdir + '/entities/project/page/status'
+	_icon_path = _ROOT + '/qshot/project/status'
 
 
 
