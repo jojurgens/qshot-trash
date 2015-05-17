@@ -153,20 +153,6 @@ if __name__=='__main__':
 	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
 	set_main_take(take)
 
-def after_shoot_finished(self):
-	#def do_it():
-	page = self.current_page()
-	slected = page.get_selected_entities()
-	# todo: check that qtake's shot/take is actually showing
-	page.GRID.reload('after_shoot_finished',
-		             busyCursor=False,
-		             include_ids = [slected[0]['id']],
-		             emit_selection_changed=True)
-	take_subtab_grid = page.sub_tabs.tabs['Take'].content.GRID
-##	# need to clear saved filters on Take tab in order to force reload to happen
-##	take_subtab_grid._current_filters = None
-	take_subtab_grid.reload()
-
 
 
 def Assetfile_build_query(self):

@@ -24,13 +24,6 @@ def show_gui(parent, **args):
 	return gui
 
 
-##def on_take_edited(page, takes, what):
-##	import qshot.scratch as scr
-##	reload(scr)
-##	print 'reload #9302', scr
-##	scr.after_shoot_finished(page)
-
-
 def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
 	tm = time.time()
 	import qshot.programs.dragon.commands as dragon_commands

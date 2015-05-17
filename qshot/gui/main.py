@@ -878,10 +878,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
-			import qshot.scratch
-##			if 'qshot-dev' in __file__:
-##				reload(qshot.scratch)
-			qshot.scratch.after_shoot_finished(self)
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			shot_actions.after_shoot_finished(self)
 
 ##		elif what == 'after_shoot_approved':
 ##			import qshot.scratch
