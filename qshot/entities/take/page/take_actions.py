@@ -185,13 +185,13 @@ def show_qtake__called_from_takepage(page, noisy=True):
 ##	return gui
 
 
-def submit_denoise(takes):
+def submit_denoise(takes, widget=None, callback=None):
 	import qshot.apps.sm_raw_to_exr.denoise as denoise
 	import qshot.programs.dragon.scan_scene as scan
 	from qshot.config_tasks import STATUSES
 	result = []
 	errors = []
-	#from qshot.sql.model import Shot
+
 	for take in takes:
 		if take['status'] in ('ip','rdy','hld'):
 			try:
@@ -208,11 +208,52 @@ def submit_denoise(takes):
 			continue
 
 		take_db = scan.scan_takedir(take)
-##		jobs = [take['id']]
 		jobs = denoise.submit(take)
 		result.extend(map(str, jobs))
-	if result:
-		result = ('Submitted %i Qube job(s) %s'\
-		          % (len(result), ', '.join(result)))
+		
+	# callback	
+	if not result:
+		result_text = 'No jobs submitted'
+	else:
+		result_text = ('Submitted %i Qube job%s: %s'\
+	               % (len(result), ['s',''][len(result)==1], ', '.join(result)))
+	if errors:
+		result_text += '\n\n' + '\n'.join(errors)
 
-	return result, '\n'.join(errors)
+	if widget:
+		import qshot.qt.all as q
+		mbox = q.QMessageBox.warning if errors else q.QMessageBox.information
+		mbox(widget, 'Submit Denoise', result_text, q.QMessageBox.Ok)
+
+	return {'errors': result, 'result_text':result_text, 'errors':errors} 
+
+
+def move_to_server(takes, widget=None):
+	import qshot.programs.dragon.move_takes_qube as move
+	shotnames = set([e['code'][:13] for e in takes])
+	count = len(shotnames)
+	for shotname in shotnames:
+		move.submit_move_job(shotname)
+	if widget:
+		import qshot.qt.all as qt
+		message = 'Submitted %i move job%s' % (count, ['','s'][count>1])
+		if 'qshot-dev' in __file__:
+			message += '\n\n'+move.__file__.replace('.pyc','.py')
+		qt.QMessageBox.information(widget, 'Move Takes', 
+		                           message, qt.QMessageBox.Ok)
+	
+	
+def compare_local_server(take):
+	import qshot.programs.dragon.move_takes as move_takes
+	move_takes.beyond_compare(take['projectname'],'',
+                              take['shotname'],
+                              take['machine'])
+
+
+def scan_scene(takes, widget=None):
+	import qshot.programs.dragon.scan_scene as scan
+	for t in entities:
+		scan.scan_takedir(t,
+	                      refresh_thumbnail=False)
+		if widget:
+			widget.signal__reload_data.emit()
