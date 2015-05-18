@@ -1,4 +1,4 @@
-import sys, time, subprocess, uuid
+import sys, time, subprocess, uuid, socket
 sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
 import apps.qube as qb
 sys.path.pop(0)
@@ -23,7 +23,10 @@ def submit_move_job(shotname):
 		        'prototype':     'cmdrange'
 		        }
 		}
-	job = qb.submit(args)
+	if 'knut' in socket.gethostname():
+		job = {'id':-1}
+	else:
+		job = qb.submit(args)
 	print args
 	print job
 	return job

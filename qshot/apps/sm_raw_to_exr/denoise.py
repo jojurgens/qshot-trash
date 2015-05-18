@@ -4,10 +4,20 @@ Converter and ImageMagick. This is deprecated, as doing the whole thing with
 Nuke is more practical, now that Nuke supports raw.
 """
 
-import os, sys, time, imp, uuid
-sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
-import apps.qube as qb
-sys.path.pop(0)
+import os, sys, time, imp, uuid, socket
+if socket.gethostname()=='knut' and '-dev' in __file__:
+	class FakeQube:
+		def submit(self, args):
+			args = args.copy()
+			args['id'] = -1
+			return [args]
+		def genchunks(self, *args, **kwargs):
+			return 'XXX'
+	qb = FakeQube()
+else:
+	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
+	import apps.qube as qb
+	sys.path.pop(0)
 
 try:
 	from qrender import config as rconfig
