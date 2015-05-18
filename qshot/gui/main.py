@@ -2,6 +2,7 @@
 
 """
 9780
+11070
 
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
@@ -658,6 +659,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('set initial page: %s' % initial_page)
 		self.pages.set_page(self.project, initial_page)
 
+
+
+	def pasteLink(self, url=''):	
+		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:', 
+		                                   QtGui.QLineEdit.Normal, '')
+		if valid:
+			print url
+
 	#---------------------------------------------------------------------------
 
 	def __save_restore_setting(self):
@@ -932,6 +941,9 @@ class QshotWindow(qtwindow.MainWindow):
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
+
+		elif what == 'pasteLink':
+			self.pasteLink()
 
 
 	def _setup_database_error_callbacks(self):

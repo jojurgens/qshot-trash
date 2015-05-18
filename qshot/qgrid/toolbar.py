@@ -10,6 +10,7 @@ WIDTH = 193
 WIDTH_W_SLIDER = 298
 utf = str
 INDIVIDUAL_BUTTONS = True
+TIP = QCONFIG._set_tooltip
 
 class ViewButtonsController(QtCore.QObject):
 	signal_setView = QtCore.pyqtSignal(str)
@@ -98,6 +99,7 @@ class ViewButtonRow(QtGui.QFrame):
 		self.DICT = self.__dict__
 		self.config = config
 		self.sliderBelow = sliderBelow
+		#self.setStyleSheet('background-color:pink')
 
 		if sliderBelow:
 			vertLayout = QtGui.QVBoxLayout()
@@ -154,6 +156,8 @@ class ViewButtonRow(QtGui.QFrame):
 			lambda x: self.showSlider())
 		self.buttons['setviewLayout_box'].clicked[bool].connect(
 			lambda x: self.showSlider())
+
+##		self.buttons['link'].setMenu(UrlMenu(self))
 
 
 	def _addSlider(self):
@@ -240,6 +244,7 @@ class ViewMenuButton(QtGui.QPushButton):
 	def __init__(self, parent):#, viewButtonRow):
 		super(ViewMenuButton, self).__init__(parent)
 		self.DICT = self.__dict__
+		TIP(self, 'ViewMenuButton:ef021')
 		self._hasButtonRow = False
 		self._menu = ViewWidgetMenu(parent)
 		self.setStyleSheet('color:rgb(175,175,175)')
@@ -341,6 +346,7 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
 		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
 		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
+##		('link',               'link-darkbg-arrow.png',                 'link@#32334',                             True, layout, False),
 		('reload',             'reload.png',                 'Reload',                             True, layout, False)]
 	#if direction=='rightToLeft':
 	#widgets.reverse()
@@ -368,4 +374,3 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 
 	return buttons
-

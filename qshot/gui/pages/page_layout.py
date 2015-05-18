@@ -531,6 +531,13 @@ class SearchIconButton(QtGui.QPushButton):
 		self.setIcon(qicons.actions.search.getQIcon())
 		self.menu = UrlMenu(self)
 		self.setMenu(self.menu)
+		self.setStyleSheet("""
+                QPushButton::menu-indicator {
+		            image: url(:ice.png);
+                    subcontrol-origin: padding;
+                    subcontrol-position: right bottom;
+                    left: 116px;
+                }""") 
 
 
 class UrlMenu(QtGui.QMenu):
