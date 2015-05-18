@@ -101,6 +101,9 @@ border-bottom-color: rgb(0, 0, 0);</string>
            <property name="spacing">
             <number>0</number>
            </property>
+           <property name="leftMargin">
+            <number>4</number>
+           </property>
            <property name="topMargin">
             <number>0</number>
            </property>
@@ -156,7 +159,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../gui/resources/icons/qvisten/rulletrappen.png</normaloff>../../../../../gui/resources/icons/qvisten/rulletrappen.png</iconset>
+                 <normaloff>../../../qshot/icons/icons/qvisten/cow_big.png</normaloff>../../../qshot/icons/icons/qvisten/cow_big.png</iconset>
                </property>
                <property name="iconSize">
                 <size>
@@ -226,7 +229,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
                  </property>
                  <property name="sizeHint" stdset="0">
                   <size>
-                   <width>15</width>
+                   <width>12</width>
                    <height>20</height>
                   </size>
                  </property>
@@ -3671,6 +3674,35 @@ QPushButton:hover{color:orange;}</string>
           <property name="bottomMargin">
            <number>4</number>
           </property>
+          <item>
+           <widget class="QPushButton" name="linkButton">
+            <property name="minimumSize">
+             <size>
+              <width>20</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>20</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../icons/icons/link.png</normaloff>../../icons/icons/link.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
           <item>
            <widget class="QPushButton" name="previousButton">
             <property name="minimumSize">

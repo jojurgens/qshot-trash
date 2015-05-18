@@ -93,6 +93,12 @@ class Header(qshot_ui.Ui_MainWindow):
 		#self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
 		#self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
+		self.urlMenu = UrlMenu(self.centralwidget)
+		self.linkButton.setMenu(self.urlMenu)
+		self.urlMenu.copyLink_all.connect(     lambda: self.copyPasteUrlCommand('copyLink_all'))
+		self.urlMenu.copyLink_selected.connect(lambda: self.copyPasteUrlCommand('copyLink_selected'))
+		self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
+
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
@@ -195,6 +201,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
 		self.set_note_count(all_notes, new_notes)
 
+	def copyPasteUrlCommand(self, what):
+		self._parent.current_page()._command_delegator(what, {})
 
 	def show_takes(self, state):
 		self.pageLink_Take.setVisible(state)
@@ -779,3 +787,16 @@ class StatusBarContents(object):
 ##		except Exception as err:
 ##			self.memory_thingy.setText(str(err))
 """
+
+
+
+class UrlMenu(QtGui.QMenu):
+	copyLink_all = QtCore.Signal()
+	copyLink_selected = QtCore.Signal()
+	pasteLink = QtCore.Signal()
+	def __init__(self, parent):		
+		super(UrlMenu, self).__init__(parent)
+		import qshot.qt.qthelpers as qth
+		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
+		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
+		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())

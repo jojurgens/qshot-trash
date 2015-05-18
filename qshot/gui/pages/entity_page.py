@@ -1778,10 +1778,53 @@ class EntityPage(object):
 			                                callback=lambda what, path: grabbed(self, what, path),
 			                                thumbnailButton=what=='thumbnail_screengrab',
 			                                galleryButton=what=='gallery_screengrab')
+
+		elif what.startswith('copyLink'):
+			self.copyLink(what == 'copyLink_selected')
 		else:
 			self.widget.signal_command.emit(what, args)
 
 
+	def copyLink(self, slectedOnly=False):
+		if slectedOnly:
+			ids = [x['id'] for x in self.get_selected_entities()]
+		else:
+			ids = [x['id'] for x in self.ENTITY_LIST2]
+		try:
+			project_id = self.project['id'] 
+		except:
+			project_id = 0
+		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
+		
+		#try:
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+		#except:
+		#	pass
+
+##		from qshot import Path
+##		copied_note = self._copied_note.copy()
+##		if copied_note['step'] and not isinstance(copied_note['step'], basestring):
+##			# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
+##			copied_note['step'] = copied_note['step'].code
+##		#for k,v in copied_note.items():
+##		#	#if v is not None and not isinstance(v, (basestring,int,float,long)
+##		pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
+##	        .write(copied_note, pickle=True)
+##
+##		check_paste = pastefile.read(pickle=True)
+##		if check_paste != copied_note:
+##			qshot.DEBUG['copy_note'] = copied_note
+##			print Exception('saved paste doesnt match copied note')
+
+		return text
+
+##		filters, valid = QtGui.QInputDialog(self.widget)
+##		dialog.setMinimumWidth(254)
+##		dialog.setLabelText('Cut your cunt')
+##		x = dialog.exec_()
+##		print x
+		
 	def cmd_refresh_thumbnails(self, fit=None):
 		entities = self.get_selected_entities()
 ##		if CONFIG.THUMBNAIL_CLEANUP:
