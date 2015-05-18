@@ -212,7 +212,7 @@ q082_007
 def text_search(self, entity_type, text, hacky_args=None):
 	q = self.query
 	text_orig = text
-	text = text.replace(' ', ',').replace('\n', ',')
+##	text = text.replace(' ', ',').replace('\n', ',')
 	text.replace(',,',',')
 	if ',' in text:
 		codes = [x.strip() for x in text.split(',')]
