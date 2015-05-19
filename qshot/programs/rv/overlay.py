@@ -48,6 +48,18 @@ class Huds(object):
 		}
 		return self.compile('metadata', self.metadata)
 
+	def _datestring(self, version):
+		if not version or not version.get('newest'):
+			return ''
+
+		date = version['newest']
+		if '2015' in str(date): # hack
+			date = date.strftime('%b %d')
+		else:
+			date = date.strftime('%b %d, %Y')
+		age = h.time_ago(self.version['newest'])
+		return '%s (%s)' % (date, age)
+
 
 	def get_bottom_left(self):
 		d = self.hud_bottom_left = odict()
@@ -64,9 +76,7 @@ class Huds(object):
 		else:
 			d['Step']  = self.step
 		d['Version'] = self.version.get('code', self.entity['code'])
-		if self.version.get('newest'):
-			age = h.time_ago(self.version['newest'])
-			d['Date']    = '%s (%s)' % (self.version['newest'], age)
+		d['Render_Date'] = self._datestring(self.version)
 
 		return self.compile('hud_bottom_left', d)
 
@@ -134,6 +144,18 @@ class Huds(object):
 	def get_bottom_right_stopmotion(self):
 		#if not self.task:
 		#	return ''
+		if self.entity['entity_type'] == 'Take':
+			d = self.hud_bottom_right = odict()#'shutter',
+			d['pos'] = POSITION['default-right'][SIZE]
+	# 'camera', 'machine','status', ('Shot>shoot_week','week')
+			for k in ('animator',('lighting_camera','Dop'),
+			           'lens', 'aperture', 'shutter'):
+				if isinstance(k, tuple):
+					k, label = k
+				else:
+					label = k.capitalize()
+				d[label] = self.entity.get(k, '').replace("Morten.S","Morten")
+			return self.compile('hud_bottom_right', d)
 		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
 
 		shoot = tasks.get('shoot')
