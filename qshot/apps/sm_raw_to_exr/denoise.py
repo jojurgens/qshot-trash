@@ -61,10 +61,48 @@ CHUNKS = 10
 ##nuke.scriptOpen('C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk')
 ##
 ##"""
+BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
+def get_X2_X3_framerange(take, paths):
+	"""If this is a X2/X3/etc take, check the real frame range on disk, as the
+	DOP may have chosen to only shoot a subrange of the take with multiple
+	exposures"""
+	files = paths['exposure_dir'].files('*.cr2')
+	if not files:
+		files = paths['exposure_dir'].files('*.jpg')
+	if not files:
+		return False, False
+	first = files[0].splitnum()
+	last = files[-1].splitnum()
+##	if first != 1:
+##		first = int(first[1])-1
+##	else:
+##		first = int(first[1])
+
+	return int(first[1]), int(last[1])
+
+##	if first != 1:
+##		cocksucker = Path(paths['exposure_dir'], 'stupid_hack--dont_move_this_file')
+##		if not cocksucker.exists():
+##			fake_frame = '%s_%04d.cr2' % (first[0], int(first[1])-1)
+##			BLACK_FRAME.copy(fake_frame)
+##			cocksucker.write('FUCK YOU J-OPS')
+##			first = int(first[1])-1
+##		else:
+##			first = int(first[1])
+
+##	return '%i-%i' % (first, last)
 
 def submit_denoise(take, paths, exposure=1):
-	range_str = '1-%i' % take['length_real']
+	if exposure > 1:
+		# if this is a X2,X3 etc take, check the real frame range on disk
+		first, last = get_X2_X3_framerange(take, paths)
+		if first is False:
+			return False
+	else:
+		first, last = 1, take['length_real']
+
+	range_str = '%i-%i' % (first, last)
 	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
@@ -80,6 +118,7 @@ def submit_denoise(take, paths, exposure=1):
 	jobname = str('solan2: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 	q200 = 'q200' in take['code']
 	chunks = [CHUNKS,3][q200]
+	#chunks = [chunks, 1][exposure>1]
 	args = {
 		    'name':           jobname,
 		    'agenda':         qb.genchunks(chunks, range_str),
@@ -108,8 +147,8 @@ def submit_denoise(take, paths, exposure=1):
 		    'env': {
 	            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
 		        'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
-		        'NUKE_STARTFRAME':  '1',
-		        'NUKE_ENDFRAME':    str(take['length_real']),
+		        'NUKE_STARTFRAME':  str(first),
+		        'NUKE_ENDFRAME':    str(last),
 		        'NUKE_OUTPUT_EXR':  str(output)+'.exr',
 		        'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
 		        'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
@@ -202,6 +241,9 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 
 	jobs = []
 	for exposure in exposures:
+		if take['id'] == 4026 and exposure < 3:
+			continue
+
 		args = take.copy()
 		args['exposure_num'] = exposure
 		paths = take_paths.get_paths(**args)
@@ -214,6 +256,8 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 
 		if nuke:
 			job_nuke = submit_denoise(take, paths, exposure=exposure)
+			if job_nuke is False:
+				continue
 			jobs.append(job_nuke['id'])
 
 			if not q200 and rvio and exposure == 1 and 'anim1' in take['code']:
