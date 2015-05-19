@@ -78,7 +78,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	``User`` are children of projects.
 	"""
 	__tablename__ =  _cap('Project')
-	
+
 	agency      = sq.Column(sq.Unicode(256), nullable=True)    #uc
 	client      = sq.Column(sq.Unicode(256), nullable=True)    #uc
 	description = sq.deferred(sq.Column(sq.Unicode(2000), nullable=True))  #uc
@@ -1403,7 +1403,7 @@ class Activity(_b.EntityBase, DeclarativeBase):
 	code  = sq.Column(sq.String(256),         default='')
 	name  = sq.Column(sq.String(256),         default='')
 	group = sq.Column(sq.String(64),          default='')
-	text  = sq.Column(sq.Unicode(25000),      default='',  info={'no_events': True})
+	text  = sq.Column(sq.Unicode(25000),      default=u'', info={'no_events': True})
 	data  = sq.Column(sq.PickleType,                       info={'no_events': True})
 	description = sq.Column(sq.String(25000), default='',  info={'no_events': True})
 

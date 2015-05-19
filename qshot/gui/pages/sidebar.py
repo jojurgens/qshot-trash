@@ -14,7 +14,7 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
-import qshot.loggers as loggers 
+import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 # page
@@ -233,9 +233,11 @@ class SideBar(stateful.StatefulScrollArea):
 	def set_accordion_clearButton(self):
 		self.__debug2('')
 		for code, box in self.boxes.items():
-			state = box.has_filters() # use dirty
-			self.accordions[code].setShowClearButton(state, repaint=True)
-
+			if hasattr(box, 'has_filters'):
+				state = box.has_filters() # use dirty
+				self.accordions[code].setShowClearButton(state, repaint=True)
+			else:
+				print 'no has_filters(): %s:' % box
 	@qshot.catch_errors
 	def apply_sidebar_settings(self):
 		self.__debug2('')

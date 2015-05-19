@@ -649,7 +649,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				if HOVER:
 					backgroundColor = self._CACHED_COLORS['rowSelected_hover']
 
-			backgroundColor = backgroundColor
 			self.__colorWhere = 2
 
 		# hover

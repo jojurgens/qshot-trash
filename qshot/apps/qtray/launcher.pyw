@@ -431,7 +431,7 @@ class ToolsMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
-		               icon=qicons2.actions.config_dark)
+		               icon=qicons.actions.config_dark)
 
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
