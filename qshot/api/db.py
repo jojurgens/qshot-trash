@@ -70,6 +70,7 @@ def batch_update(entity_type,
 
 def _update_raw(entity_type, changes):
 	"""Execute a update SQL statement, using MySQLdb"""
+	# TODO: Raise if not all entities matched when doing batch_update
 	statements = []
 	for change in changes:
 		for k, value in change.items():
@@ -100,6 +101,8 @@ def _update_declarative(entity_type, changes, events, commit):
 
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
 	entities = table.find(table.id.in_(ids))
+	if len(ids) != len(entities):
+		raise qshot.FilterError('Could not find all entities specified in update list')
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 	result = {'changed': {},
@@ -237,7 +240,7 @@ class ConnectionWrapper(object): # waste of time
 		self.querystring = self._compile_sqlalchemy_query(query)
 
 		self._whats_this = whats_this
-		self._timing = _timing or {}	
+		self._timing = _timing or {}
 		self._auto_close = auto_close
 		self.result = None
 ##		self._execute__errorcheck()
