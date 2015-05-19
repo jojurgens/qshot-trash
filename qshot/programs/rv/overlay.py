@@ -1,30 +1,6 @@
 from qshot import odict
 import qshot.lib.helpers as h
 
-SIZES = {
-    'normal': ['0.0017', '0.04'],
-    'small':  ['0.0013', '0.034'],
-    'tiny':   ['0.001', '0.025']
-}
-SIZE = 'tiny'
-
-POSITION = {
-    'default-right':  {'normal': '0.75,-0.49',
-                       'small':  '0.80,-0.49',
-                       'tiny':   '0.82,-0.49'},
-
-    'default-left':{'normal': '-0.91,-0.49',
-                    'small':  '-0.91,-0.49',
-                    'tiny':   '-0.91,-0.49'},
-
-    # matte/no matte
-    'stop_motion_shoot':  {'normal': '0.75,-0.49',
-                           'small':  '0.80,-0.49',
-                           'tiny':   '0.82,-0.49'},
-}
-
-SIZE_BETA = True
-
 class Huds(object):
 	def __init__(self, cut):
 		self.cut = cut
@@ -35,7 +11,7 @@ class Huds(object):
 		self.task = {}
 
 		if 'qshot.sql.model.Take' not in str(type(self.entity))\
-		   and 'tasks' in self.entity:
+		  and 'tasks' in self.entity:
 			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
 			self.task = self.task[0] if self.task else {}
 
@@ -54,7 +30,6 @@ class Huds(object):
 		for key, value in values.items():
 			value = '' if value is None else value
 			properties.append('string %s = "%s"' % (key, value))
-		#properties.append('string size = "0.0005"')
 
 		text = '\n\t\t\t'.join(properties)
 
@@ -71,10 +46,6 @@ class Huds(object):
 		    'projectname': self.projectname,
 		    'banana': 'kuke'
 		}
-		if SIZE_BETA:
-			self.metadata['size'] = SIZES[SIZE][0]
-			self.metadata['spacing'] = SIZES[SIZE][1]
-
 		return self.compile('metadata', self.metadata)
 
 	def _datestring(self, version):
@@ -97,10 +68,7 @@ class Huds(object):
 		if self.step in ('layout','block','anim'):
 			d['pos'] = '-0.91,-0.46' # compensate for text in maya hud
 		elif self.step in ('shoot',):#'denoise','cleanup'):
-			if SIZE_BETA:
-				d['pos'] = POSITION['stop_motion_shoot'][SIZE]
-			else:
-				d['pos'] = '-0.85,-0.49'
+			d['pos'] = '-0.85,-0.49'
 
 		d['Name']    = self.cut['code']
 		if self.task.get('status'):
@@ -118,15 +86,12 @@ class Huds(object):
 
 		if self.entity['entity_type']=='Version':
 			e = self.entity
-			if SIZE_BETA:
-				d['pos'] = POSITION['default-left'][SIZE]
+			if self.step=='shoot' :
+				d['pos'] = '0.74,-0.49'
+			elif self.projectname=='solan2':
+				d['pos'] = '0.76,-0.49'
 			else:
-				if self.step=='shoot' :
-					d['pos'] = '0.74,-0.49'
-				elif self.projectname=='solan2':
-					d['pos'] = '0.76,-0.49'
-				else:
-					d['pos'] = '0.71,-0.49'
+				d['pos'] = '0.71,-0.49'
 
 			d['Layer'] = e['layer']
 			if e['status']:
@@ -182,9 +147,9 @@ class Huds(object):
 		if self.entity['entity_type'] == 'Take':
 			d = self.hud_bottom_right = odict()#'shutter',
 			d['pos'] = POSITION['default-right'][SIZE]
-	# 'camera', 'machine','status', ('Shot>shoot_week','week')
+			# 'camera', 'machine','status', ('Shot>shoot_week','week')
 			for k in ('animator',('lighting_camera','Dop'),
-			          'lens', 'aperture', 'shutter'):
+			           'lens', 'aperture', 'shutter'):
 				if isinstance(k, tuple):
 					k, label = k
 				else:
@@ -205,10 +170,8 @@ class Huds(object):
 
 
 		d = self.hud_bottom_right = odict()
-		if SIZE_BETA:
-			d['pos'] = POSITION['default-right'][SIZE]
-		else:
-			d['pos'] = '0.75,-0.49'
+		d['pos'] = '0.75,-0.49'
+
 		d['Anim'] = anim
 		d['Photo'] = photo
 		d['Clean'] = tasks.get('cleanup',{}).get('usernames')
@@ -219,9 +182,9 @@ class Huds(object):
 
 	def get_positions(self):
 		return {
-		    'bottom_left_x': -0.88,
-		    'bottom_left_y': -0.49,
-		    'bottom_right_x': 0.6,
-		    #'bottom_right_y':-0.49,
-		    'bottom_right_y':-0.49,
-		}
+	        'bottom_left_x': -0.88,
+	        'bottom_left_y': -0.49,
+	        'bottom_right_x': 0.6,
+	        #'bottom_right_y':-0.49,
+	        'bottom_right_y':-0.49,
+	    }
