@@ -12,6 +12,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
+import qshot.api
+qshot.api.RETURN_TYPE = 2
 import qshot.apps.export_shots_to_mov.submit as submit
 import qshot.api.entitylist as _entitylist
 #from qshot.api.find import find
@@ -39,12 +41,15 @@ _OPTIONS = {'audio_offset': 0,
 
 
 
-def get_shots(projectname, step, seqname=''):
+def get_shots(projectname, step, seqname='', shotnames=None):
 	"""Returns list of shots for given project, with 'latest_version' on each
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
 	from qshot.api.entitylist import VersionList
 	tm = time.time()
+	if isinstance(shotnames, basestring):
+		shotnames = [shotnames]
+
 	args = {
 	    'projectname': projectname,
 	    #step = ['layout','anim','block','render'],
@@ -80,6 +85,8 @@ def get_shots(projectname, step, seqname=''):
 
 	shots = _entitylist.ShotList()._inject_data(shots)
 	tasks = shots.fetch_tasks()
+	if shotnames: # If shotnames passe, filter out those that doent match. This is INCREDIBLY inefficient of course, but Im on a deadline here, so shut up
+		shots = [s for s in shots if s.code in shotnames]
 	return shots
 
 def export_quicktime(entity_type,
@@ -275,18 +282,46 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 	activity.add_to_session()
 	activity.commit()
 
+
+def export_shot(project, steps, seq=None, shots=None,
+                create_new=True, update_existing=True, update_same=True, qube=True):
+	if isinstance(shots, basestring):
+		shots = [shots]
+##	if not seq:
+##		seqs = list(set([s[:13] for s in shotnames]))
+
+	shots = get_shots(project, steps, seq, shots)
+	export_quicktime('Shot', shots, steps,
+	                 create_new, update_existing, update_same,
+	                 qube = qube)
+
 if __name__=='__main__':
-	PROJECT = 'knutsen'
-	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
-	api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
-##	if PROJECT=='solan2':
-##		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
+##	export_shot('solan2', 'comp', 'q036.0', 'q036.0_s026.0')
+	export_shot('solan2', 'comp', 'q027.0', 'q027.0_s014.0')
+	export_shot('solan2', 'comp', 'q054.0', 'q054.0_s003.0')
+	export_shot('solan2', 'comp', 'q071.0', 'q071.0_s024.0')
+	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s001.0')
+	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s007.0')
 
-	shots = get_shots(PROJECT, STEP, 'q012.0')
 
-	export_quicktime('Shot', shots,
-	                 create_new = True,
-	                 update_existing = True,
-	                 update_same = False,
-	                 batch = True,
-	                 qube = True)
+	export_shot('solan2', 'comp', 'q027.0', 'q027.0_s014.0')
+	export_shot('solan2', 'comp', 'q054.0', 'q054.0_s003.0')
+	export_shot('solan2', 'comp', 'q071.0', 'q071.0_s024.0')
+	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s001.0')
+	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s007.0')
+
+##if __name__=='__main__':
+##	PROJECT = 'knutsen'
+##	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
+##	api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
+####	if PROJECT=='solan2':
+####		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
+##
+##	shots = get_shots(PROJECT, STEP, 'q012.0')
+##
+##	export_quicktime('Shot', shots,
+##	                 create_new = True,
+##	                 update_existing = True,
+##	                 update_same = False,
+##	                 batch = True,
+##	                 qube = True)
