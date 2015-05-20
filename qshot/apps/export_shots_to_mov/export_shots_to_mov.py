@@ -45,7 +45,7 @@ def get_shots(projectname, step, seqname='', shotnames=None):
 	"""Returns list of shots for given project, with 'latest_version' on each
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
-	from qshot.api.entitylist import VersionList
+	#from qshot.api.entitylist import VersionList
 	tm = time.time()
 	if isinstance(shotnames, basestring):
 		shotnames = [shotnames]
@@ -57,6 +57,9 @@ def get_shots(projectname, step, seqname='', shotnames=None):
 	    'master': True}
 	if seqname:
 		args['magic'] = ['code','contains',seqname+'*']
+	elif shotnames:
+		args['magic'] = ['code','contains', [s+'%' for s in shotnames]]
+		
 	versions = api_find.find('Version', **args)
 	versions
 
@@ -75,7 +78,6 @@ def get_shots(projectname, step, seqname='', shotnames=None):
 	# that here may be multiple entries for some shots - each with their own
 	# version_latest, since there may be several versions for the same shot to
 	# convert
-
 	shots = []
 	for version in versions:
 		shot = version['shot'].copy()
@@ -297,18 +299,16 @@ def export_shot(project, steps, seq=None, shots=None,
 
 if __name__=='__main__':
 ##	export_shot('solan2', 'comp', 'q036.0', 'q036.0_s026.0')
-	export_shot('solan2', 'comp', 'q027.0', 'q027.0_s014.0')
-	export_shot('solan2', 'comp', 'q054.0', 'q054.0_s003.0')
-	export_shot('solan2', 'comp', 'q071.0', 'q071.0_s024.0')
-	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s001.0')
-	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s007.0')
-
-
-	export_shot('solan2', 'comp', 'q027.0', 'q027.0_s014.0')
-	export_shot('solan2', 'comp', 'q054.0', 'q054.0_s003.0')
-	export_shot('solan2', 'comp', 'q071.0', 'q071.0_s024.0')
-	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s001.0')
-	export_shot('solan2', 'comp', 'q100.0', 'q100.0_s007.0')
+	project, steps, shots = sys.argv[1:]
+	steps = steps.split(',')
+	shots = shots.split(',')
+	export_shot(project, steps, '', shots)
+##	solan2 comp q027.0_s014.0,q054.0_s003.0,q071.0_s024.0,q100.0_s001.0,q100.0_s007.0 
+##	export_shot('solan2', 'comp', '', ['q027.0_s014.0',
+##	                                   'q054.0_s003.0',
+##	                                   'q071.0_s024.0',
+##	                                   'q100.0_s001.0',
+##	                                   'q100.0_s007.0'])
 
 ##if __name__=='__main__':
 ##	PROJECT = 'knutsen'
