@@ -97,20 +97,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		elif result:
 			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
 			                          QtGui.QMessageBox.Ok)
-##		if err:
-##			QtGui.QMessageBox.warning(self, 'Error', errors,
-##			                          QtGui.QMessageBox.Ok)
-##
-##		import qshot.apps.sm_raw_to_exr.denoise as denoise
-##		ids = []
-##		for slected in self.selected:
-##			take = slected.sourcedata
-##			jobs = denoise.submit(take)
-##			ids.extend(map(str, jobs))
-##		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
-##		                              'Submitted %i Qube job(s) %s'\
-##		                              % (len(ids), ', '.join(ids)),
-##							  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -125,9 +111,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
-				#print process.communicate()
-
-	#def submit_nuke_denoise
 
 
 	def beyond_compare(self):
