@@ -8,8 +8,8 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
-
-* Fixed framerange on X2/X3/etc takes
+* Rv HUD show Take info
+* Fixed framerange on X2/X3/etc takes - submit individual jobs fo each chunk of frames
 * Rv playback audio relative paths
 * Show frame count in status bar Version info
 * Removed spaces to comma magic from text search

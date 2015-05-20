@@ -23,7 +23,7 @@ POSITION = {
                            'tiny':   '0.82,-0.49'},
 }
 
-SIZE_BETA = True
+SIZE_BETA = False
 
 class Huds(object):
 	def __init__(self, cut):
@@ -108,7 +108,7 @@ class Huds(object):
 		else:
 			d['Step']  = self.step
 		d['Version'] = self.version.get('code', self.entity['code'])
-		d['Render_Date'] = self._datestring(self.version)
+		d['Rendered'] = self._datestring(self.version)
 
 		return self.compile('hud_bottom_left', d)
 
