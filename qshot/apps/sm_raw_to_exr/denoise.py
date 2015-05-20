@@ -63,23 +63,27 @@ CHUNKS = 10
 ##"""
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
-def get_X2_X3_framerange(take, paths):
+def get_framerage(take, paths):
 	"""If this is a X2/X3/etc take, check the real frame range on disk, as the
 	DOP may have chosen to only shoot a subrange of the take with multiple
 	exposures"""
+	import qshot.lib.helpers as h
 	files = paths['exposure_dir'].files('*.cr2')
-	if not files:
-		files = paths['exposure_dir'].files('*.jpg')
-	if not files:
-		return False, False
-	first = files[0].splitnum()
-	last = files[-1].splitnum()
-##	if first != 1:
-##		first = int(first[1])-1
-##	else:
-##		first = int(first[1])
-
-	return int(first[1]), int(last[1])
+	framenums = map(int, [f.splitnum()[1] for f in files])
+	framerages = h.group_ranges(framenums)
+	return framerages
+##	if not files:
+##		files = paths['exposure_dir'].files('*.jpg')
+##	if not files:
+##		return False, False
+##	first = files[0].splitnum()
+##	last = files[-1].splitnum()
+####	if first != 1:
+####		first = int(first[1])-1
+####	else:
+####		first = int(first[1])
+##
+##	return int(first[1]), int(last[1])
 
 ##	if first != 1:
 ##		cocksucker = Path(paths['exposure_dir'], 'stupid_hack--dont_move_this_file')
@@ -94,15 +98,17 @@ def get_X2_X3_framerange(take, paths):
 ##	return '%i-%i' % (first, last)
 
 def submit_denoise(take, paths, exposure=1):
-	if exposure > 1:
-		# if this is a X2,X3 etc take, check the real frame range on disk
-		first, last = get_X2_X3_framerange(take, paths)
-		if first is False:
-			return False
-	else:
-		first, last = 1, take['length_real']
+	if exposure==1:
+		return False
+##	if exposure > 1:
+##		# if this is a X2,X3 etc take, check the real frame range on disk
+##		first, last = get_framerage(take, paths)
+##		if first is False:
+##			return False
+##	else:
+##		first, last = 1, take['length_real']
 
-	range_str = '%i-%i' % (first, last)
+	framerages = get_framerage(take, paths)
 	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
 	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
@@ -112,54 +118,65 @@ def submit_denoise(take, paths, exposure=1):
 ##	if camera:
 ##		camera = ' - camera ' + take['camera'][:2]
 
-	cmd = str((r'"%(nuke_exe)s" -t -x '
+	jobs = []
+	for framerage in framerages:
+		cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-	jobname = str('solan2: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
-	q200 = 'q200' in take['code']
-	chunks = [CHUNKS,3][q200]
-	#chunks = [chunks, 1][exposure>1]
-	args = {
-		    'name':           jobname,
-		    'agenda':         qb.genchunks(chunks, range_str),
-		    'agenda_timeout': 60,
-		    'retrysubjob':    [5,0][q200],
-		    'retrywork':      [5,0][q200],
-		    'cpus':           6,
-		    'prototype':      'cmdrange',
-		    'priority':       35,
-	        'groups':         'nuke',
-	        'omitgroups':     'hq',
-		    'label':          UUID,
-		    'prod_show':      'solan2',
-		    'hostorder':      '+host.cores.avail1',
-		    'reservations':  'host.processors=1+,global.nuke=1',
-		    'package' : {
-	            'executable':     nuke_exe,
-		        'cmdline':        cmd,
-	            'simpleCmdType':  'Nuke (cmdline)',
-	            'script':         nukefile,
-	            'rangeChunkSize': chunks,
-	            'rangeExecution': 'chunks:%i'%chunks,
-	            'range':          range_str,
-	            'allNodes_Write': 'WriteEXR,WriteJPEG'
-		        },
-		    'env': {
-	            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
-		        'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
-		        'NUKE_STARTFRAME':  str(first),
-		        'NUKE_ENDFRAME':    str(last),
-		        'NUKE_OUTPUT_EXR':  str(output)+'.exr',
-		        'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
-		        'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
-	            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
-	            'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
-	            'NUKE_DISABLE_NODES': '',
-	            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic',
-		    }
-		}
+		jobname = str('solan2: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
+		q200 = 'q200' in take['code']
+		chunks = [CHUNKS,3][q200]
+		if len(framerage)==1:
+			RAGE = str(framerage[0]) # RAGE is not a typo!
+		else:
+			RAGE = '%i-%i' % (framerage[0], framerage[-1])
 
-	return qb.submit(args)[0]
+		if len(framerages) > 1:
+			jobname += ' frames %s' % RAGE
+		#chunks = [chunks, 1][exposure>1]
+		args = {
+			    'name':           jobname,
+			    'agenda':         qb.genchunks(chunks, RAGE),
+			    'agenda_timeout': 60,
+			    'retrysubjob':    [5,0][q200],
+			    'retrywork':      [5,0][q200],
+			    'cpus':           6,
+			    'prototype':      'cmdrange',
+			    'priority':       35,
+			    'groups':         'nuke',
+			    'omitgroups':     'hq',
+			    'label':          UUID,
+			    'prod_show':      'solan2',
+			    'hostorder':      '+host.cores.avail1',
+			    'reservations':  'host.processors=1+,global.nuke=1'
+		}
+		package =  {
+			        'executable':     nuke_exe,
+			        'cmdline':        cmd,
+			        'simpleCmdType':  'Nuke (cmdline)',
+			        'script':         nukefile,
+			        'rangeChunkSize': chunks,
+			        'rangeExecution': 'chunks:%i'%chunks,
+			        'range':          RAGE,
+			        'allNodes_Write': 'WriteEXR,WriteJPEG'
+			        }
+		env = {
+            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+            'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
+            'NUKE_STARTFRAME':  str(framerage[0]),
+            'NUKE_ENDFRAME':    str(framerage[-1]),
+            'NUKE_OUTPUT_EXR':  str(output)+'.exr',
+            'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
+            'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
+            'NUKE_PATH':       'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
+            'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
+            'NUKE_DISABLE_NODES': '',
+            'FOUNDRY_LICENSE': '\\\\qlicense\\license\\foundry_client.lic'}
+		package.update(env)
+		args['package'] = package
+		args['env'] = env
+		jobs.append(qb.submit(args)[0])
+	return jobs
 
 
 def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
@@ -255,20 +272,22 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None):
 		q200 = 'q200' in take['code']
 
 		if nuke:
-			job_nuke = submit_denoise(take, paths, exposure=exposure)
-			if job_nuke is False:
+			jobs_nuke = submit_denoise(take, paths, exposure=exposure)
+			if jobs_nuke in (False, []):
 				continue
-			jobs.append(job_nuke['id'])
+			jobs.extend([j['id'] for j in jobs_nuke])
+			job_nuke = jobs_nuke[0]
 
-			if not q200 and rvio and exposure == 1 and 'anim1' in take['code']:
-				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
-					                     audio, audio_offset, job_nuke['id'])
-				jobs.append(job_rvio['id'])
-			if not q200 and qshot:
-				job_qshot = submit_qshot('solan2', take['code'],
-					                     dependencies=job_nuke['id'],
-				                         exposure=exposure)
-				jobs.append(job_qshot['id'])
+			if exposure == 1: # todo: what if x2 s main?
+				if not q200 and rvio and 'anim1' in take['code']:
+					job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
+						                     audio, audio_offset, job_nuke['id'])
+					jobs.append(job_rvio['id'])
+				if not q200 and qshot:
+					job_qshot = submit_qshot('solan2', take['code'],
+						                     dependencies=job_nuke['id'],
+						                     exposure=exposure)
+					jobs.append(job_qshot['id'])
 		else:
 			if not q200 and rvio and exposure == 1 and 'anim1' in take['code']:
 				job_rvio  = submit_movie(take['code'], exr_frame, movie_path,
