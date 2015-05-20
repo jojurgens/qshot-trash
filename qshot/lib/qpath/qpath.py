@@ -833,6 +833,7 @@ class PathStr(_base):
 		return self.__class__(drive), rel
 
 	def splitnum(self, numstring='', join=False):
+		# todo 2015-05-20: Deal with tar.gz, ass.gz
 		if self=='':
 			raise ValueError('empty path')
 		splat = _pathstr.splitnum(self, numstring, join)
