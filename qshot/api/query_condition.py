@@ -126,9 +126,8 @@ def do_condition(E, condition):
 		# eg field='usernames', comparison='is', value=['Jo']
 		field, comparison, value = condition
 
-##		# Values are expected to be passed as lists - if not, just fix quietly.
-##		if not isinstance(value, list):
-##			value = list(value)
+		# make sure comparision argument is named correctly
+		comparison = _check_comparision_argument(comparison)
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
@@ -199,14 +198,6 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
-			if comparison=='like':
-				print "WARNING: Search operator is 'contains', not 'like'"
-				comparison = 'contains'
-
-			if comparison == 'is not':
-				print "WARNING: Search operator is 'is_not', not 'is not'"
-				comparison = 'is_not'
-
 			if comparison=='is':
 				clause = field==value
 
@@ -245,6 +236,37 @@ def do_condition(E, condition):
 
 		return clause
 
+def _check_comparision_argument(comparison):
+	if comparison == '!is':
+		comparison = 'is_not'
+	elif comparison.startswith('!'):
+		comparison = 'not_'+comparison[1:]
+	if comparison=='like':
+		print "WARNING: Search operator is 'contains', not 'like'"
+		comparison = 'contains'
+	elif comparison == 'is not':
+		print "WARNING: Search operator is 'is_not', not 'is not'"
+		comparison = 'is_not'
+	return comparison
+
+def like(field, operator, value): # contains, startswith, endswith
+	if not isinstance(value, basestring):
+		raise TypeError('LIKE predicate must be string')
+	if '%' not in value:
+		value = value.replace('*', '%')
+		if '%' not in value:
+			if operator in ('startswith', 'not_startswith'):
+				value = '%'+value
+			elif operator in ('endswith', 'not_endswith'):
+				value = value+'%'
+			else:
+				value = '%'+value+'%'
+	if operator in ('startswith','endswith','contains'):
+		return field.like(value) # ilike
+	else:
+		return field.notlike(value) # ilike
+		
+			
 
 def any_or_none(field, comparison, value):
 	if value in (None,''):
