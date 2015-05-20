@@ -156,8 +156,13 @@ def do_condition(E, condition):
 
 		if isinstance(value, (list,tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
-			if any([isinstance(v, (list, tuple)) for v in value]):
-				raise FilterError('filters contain list inside a list')
+# no, dont die yet
+			if len(value)==1 and isinstance(value, (list,tuple)):
+				# slightly misformed filters. Just fix it
+				value = value[0]
+			elif any([isinstance(v, (list, tuple)) for v in value]):
+				raise FilterError('Filters contain list inside a list')
+
 			values = []
 			for i, v in enumerate(value):
 				# Slightly different in fancy_find
@@ -191,6 +196,9 @@ def do_condition(E, condition):
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = _not(field.in_(values))
+				elif comparison in ('startswith', 'not_startswith', 'contains',
+				                    'not_contains', 'endswith', 'not_endswith'):
+					clause = _or(*[like(field, comparison, v) for v in values])
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -208,7 +216,7 @@ def do_condition(E, condition):
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
-					clause = _and(field!='', field!=None)
+				clause = _and(field!='', field!=None)
 
 			elif comparison == 'contains':
 				if '*' in value:
