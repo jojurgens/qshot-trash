@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import unittest
+import qshot
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
@@ -18,34 +19,31 @@ class test_Api_Note(unittest.TestCase):
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
 		task = api_task.create(ass, 'anim')
-		#m.Task('anim', step='anim', status='ip',
-		#              asset=ass, project=project)
-		ass
-		# api.note.create
 
-		note1 = api_note.create(subject='laidi dai',
+		note1 = api_note.create(subject='N1',
 		                        assets=ass,
 		                        commit=False)
+		
+		# raises "Neither asset or shot passed, and task hasnt been committed, so
+		# I'm just gonna give up here"
+		err = assert_raises(qshot.UserError, api_note.create, 'x', tasks=task)
+		assert 'Neither asset or shot passed' in str(err)
 
+		# Okay, then commit the project
 		project.add_to_session()
-		task.add_to_session()
-		note1.add_to_session()
-		note1.commit()
+		project.commit()
 
-
-		assert_raises('ValueError', api_note.create, subject='laidi dai',
-		            error_message='Note must be linked to an asset or a shot')
-
-		assert note1.code == 'laidi_dai', "note1.code"
+		assert note1.code == 'N1', "note1.code"
 		assert note1.tasks == [], "note1.tasks"
 		assert ass.notes == [note1]
 
-		note2 = api_note.create(subject=u'svikk plaink æ ø å', tasks=task)
+		# try again
+		note2 = api_note.create('N2', tasks=task) 
 
 		assert note2.assets == [ass], 'note2.assets == [ass]'
 		assert note2.linked_entity_type == 'Asset', "note2.linked_entity_type == 'Asset'"
 		assert note2.link_code == 'ass', "note2.link_code"
-		assert note2.code == 'svikk_plaink_e_o_a', "note2.code"
+		assert note2.code == 'N2', "note2.code"
 		assert note2.tasks == [task], "note2.tasks"
 		assert ass.notes == [note1, note2]
 
@@ -53,7 +51,39 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.linked_entity_type == note1.linked_entity_type == 'Asset', "note.linked_entity_type == 'Asset'"
 		assert note1.link_code          == note2.link_code          == 'ass',   "note.link_code == 'ass'"
 		assert note1.project            == note2.project            == project, "note.project == project"
-		note1
+
+	def test_add_multiple_linked(self):
+		project = m.Project('p')	
+		shot1 = m.Shot('s1', project=project)
+		shot2 = m.Shot('s2', project=project)
+		
+		#api_note.create('x', 'y', shots=[shot1, shot2])
+		err = assert_raises(NotImplementedError, 
+		              api_note.create, 'x', 'y', shots=[shot1, shot2])
+		assert 'Notes can be linked to one shot only' in str(err)
+
+	def test_missing_arguments(self):	
+		p = m.Project('p')
+		s = m.Shot('s1', project=p)
+		#api_note.create('x')
+		
+		assert_raises(ValueError, api_note.create, 
+		              error_message='Subject and content fields are empty')
+		assert_raises(ValueError,  api_note.create, 'x',
+		              error_message='Note must be linked to an asset or a shot')
+		
+	def test_add_note_to_entitity_without_project(self):
+
+		project = m.Project('p')	
+		shot1 = m.Shot('s1')
+		shot2 = m.Shot('s2')
+
+		# linked shot has no project - should raise error
+		err = assert_raises(qshot.UserError, api_note.create, 'x', shots=[shot1])
+		assert 'does not belong to a project' in err.message
+		
+		# Should work if shot has no project, BUT we're passing project
+		api_note.create('x', project=project, shots=[shot1])
 
 """
 	def test_attach_image(self):

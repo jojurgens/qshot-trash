@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import qshot
 import qshot._config as CONFIG
 import qshot.sql.model as m
 import qshot.api.db as db
@@ -89,8 +90,12 @@ def create(
 			    'Notes can be linked to one %s only for the time being'%name)
 
 	if not assets and not shots:
-		# try to figure ot shot or asset based on what the task is linked to
+		# try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
+			if not tasks[0].id:
+				raise qshot.UserError(("Neither asset or shot passed, and task "
+				                       "hasn't been committed, so I'm just gonna "
+				                       "give up here"))
 			linked = tasks[0].get_linked()
 			if linked and linked.entity_type=='Shot':
 				shots = [linked]
@@ -124,6 +129,7 @@ def create(
 			linked = NOTE.shots = shots
 			NOTE.linked_entity_type = 'Shot'
 		else:
+			# note isnt attached to session yet, so safe to raise here
 			raise ValueError(u'Note must be linked to an asset or a shot')
 
 	if not ticket:
@@ -131,12 +137,19 @@ def create(
 
 		# SET PROJECT
 		if not project:
-			if len(linked) != 1:
-				raise ValueError(('Can only auto set project when Note is linked '
-					              'to a single entity'))
+			if not linked[0].project:
+				raise qshot.UserError('Linked entity %s does not belong to a project'  % linked[0])
+			
+			# test that all linked entities belong to same project. Pointless, as long
+			# as we only support one entity
+			if not all([l.project is linked[0].project for l in linked]):
+				raise qshot.UserError(('Can only auto set project when Note is linked '
+				                       'to entities that all belong to the same project'))
 			project = linked[0].project
-		elif project != linked[0].project:
-			raise Exception('project mismatch')
+
+		elif linked[0].project and project != linked[0].project:
+			raise qshot.UserError('project mismatch')
+
 		NOTE.project = project
 
 
