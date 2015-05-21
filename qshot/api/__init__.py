@@ -19,6 +19,9 @@ class Keywords:
     no_value = '$NULL'
     any_value = '$ANY'
 
+    like_operators = ('startswith', 'not_startswith', 'contains',
+                      'not_contains', 'endswith', 'not_endswith')
+
 
 """
 	A ``condition`` is a ``condition_group`` dict, containing

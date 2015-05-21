@@ -196,8 +196,7 @@ def do_condition(E, condition):
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = _not(field.in_(values))
-				elif comparison in ('startswith', 'not_startswith', 'contains',
-				                    'not_contains', 'endswith', 'not_endswith'):
+				elif comparison in kw.like_operators:
 					clause = _or(*[like(field, comparison, v) for v in values])
 
 		elif isinstance(value, dict):
@@ -216,29 +215,33 @@ def do_condition(E, condition):
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
+				# todo: Should we use * and / - or maybe * !, or *, !*, or...
+				print 'api.query - Deprecatish value *' # breakpoint
 				clause = _and(field!='', field!=None)
 
-			elif comparison == 'contains':
-				if '*' in value:
-					value = value.replace('*','%')
-				if '%' not in value:
-					value = '%{0}%'.format(value)
-##				if not value.startswith('%'):
-##					value = '%'+value
-##				if not value.endswith('%'):
-##					value += '%'
-				clause = field.like(value)
-
-			elif comparison == 'not_contains':
-				if '*' in value:
-					value = value.replace('*','%')
-				if '%' not in value:
-					value = '%{0}%'.format(value)
-##				if not value.startswith('%'):
-##					value = '%'+value
-##				if not value.endswith('%'):
-##					value += '%'
-				clause = ~field.like(value)
+			elif comparison in kw.like_operators:
+				clause = like(field, comparison, value)
+##				in  'contains':
+##				if '*' in value:
+##					value = value.replace('*','%')
+##				if '%' not in value:
+##					value = '%{0}%'.format(value)
+####				if not value.startswith('%'):
+####					value = '%'+value
+####				if not value.endswith('%'):
+####					value += '%'
+##				clause = field.like(value)
+##
+##			elif comparison == 'not_contains':
+##				if '*' in value:
+##					value = value.replace('*','%')
+##				if '%' not in value:
+##					value = '%{0}%'.format(value)
+####				if not value.startswith('%'):
+####					value = '%'+value
+####				if not value.endswith('%'):
+####					value += '%'
+##				clause = ~field.like(value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -260,13 +263,14 @@ def _check_comparision_argument(comparison):
 def like(field, operator, value): # contains, startswith, endswith
 	if not isinstance(value, basestring):
 		raise TypeError('LIKE predicate must be string')
+	#if operator not in ('contains', 'not_contains') and '%s' in 
 	if '%' not in value:
 		value = value.replace('*', '%')
 		if '%' not in value:
 			if operator in ('startswith', 'not_startswith'):
-				value = '%'+value
-			elif operator in ('endswith', 'not_endswith'):
 				value = value+'%'
+			elif operator in ('endswith', 'not_endswith'):
+				value = '%'+value
 			else:
 				value = '%'+value+'%'
 	if operator in ('startswith','endswith','contains'):

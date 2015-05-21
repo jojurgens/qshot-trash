@@ -229,8 +229,8 @@ class QuerySet(object):
 
 		if conditions not in (None, qshot.NO_VALUE, {}, -1,
 		                      {'conditions': [], 'operator': 'and'}):
-			self.query = self.query.filter(self.do_condition(self.table,
-			                                                 conditions))
+			self.query = self.query.filter(
+			    self.do_condition(self.table, conditions))
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
