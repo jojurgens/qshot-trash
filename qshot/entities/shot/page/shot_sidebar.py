@@ -469,12 +469,18 @@ class Box_FilterRows(sidebar_box2.Box):
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self._settings_name, {})
 		for key, (value, operatorButtonChecked) in settings.items():
-			#settings.pop(key)
-			widget = getattr(self, 'f_'+key, None)
-			if not widget:
+			try:
+				getattr(self, 'f_'+key, None)
+			except:
+				print 'getattr raised'
+				
+			if hasattr(self, 'f_'+key):
+				widget = getattr(self, 'f_'+key, None)
+			elif hasattr(self, key):  
 				widget = getattr(self, key, None)
-			if not widget:
+			else:
 				continue
+			
 			if hasattr(widget, 'setValue'):
 				widget.setValue(value, True)
 			else:

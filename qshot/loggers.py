@@ -61,7 +61,7 @@ def timing(what, text, tm): # 2.4 only
 	TIMING.setdefault(what, [])
 	TIMING[what].append((text, tm))
 	message = ' --- %s: {0:>5}: {1}'.format(what, round(tm, 3), text)
-	print message
+	#print message
 	_log_time(message)
 	return time.time()
 
