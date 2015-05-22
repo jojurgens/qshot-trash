@@ -41,68 +41,80 @@ _TIMING2 = {
     'index>item>data2': []
 }
 
+___t = True
+
 ##TIMING = None
 ##TIMING_PIXMAPS = None
 
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
-imgClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
+QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
 
 
 # SCALE = qshot.SCALE
 SCALE = {
-    'scale': True,
-    'quality': [Qt.IgnoreAspectRatio,Qt.SmoothTransformation], # IgnoreAspectRatio, SmoothTransformation
-    'single': True,
+    'scale':       True,
+    'quality':     [Qt.IgnoreAspectRatio,
+                    Qt.SmoothTransformation],
+    'single':      True,
     'testScaling': False,
-    'testImage': False,
+    'testImage':   False,
 }
 
 TEST_IMAGE = r"S:\pipeline\qshot_storage\thumbnails\Note\8\thumbnail_320.jpg"
+TEST_IMAGE2 = "S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
 TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
+REPLACE_IMAGE = False
 
 if 1:
-	#if SCALE['testImage']:
 	TESTIMAGE = QtGui.QImage(TEST_IMAGE)
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
 		if SCALE['testImage']:
 			return TESTIMAGE
-		if TIMING_PIXMAPS:
+		if ___t:
 			tm = time.time()
+
+		# path template is, for example, u'S...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (path_template, thumbOrigWidth)
+
 		if self._guiType == 'QStyledItemDelegate':
+			# When this is called by a delegate, the QPixmap loading *may* be
+			# done in a separate thread
 			if not QCONFIG.THUMBNAIL_THREAD:
+				# Not threaded load; instance QImage directly
 				if '%' in path_template:
-					img = imgClass(path_template % thumbOrigWidth)
+					img = QtImageClass(path_template % thumbOrigWidth)
 				else:
-					img = imgClass(path_template)
+					img = QtImageClass(path_template)
 			else:
 				if key in self._loadedPixmaps:
 					if QIMAGE:
 						img = self._loadedPixmaps[key]
 					else:
-						img = imgClass(self._loadedPixmaps[key])
+						# QPixMap can't be created in a thread, so the cache
+						# only contains QImage instances
+						img = QtGui.QPixmap(self._loadedPixmaps[key])
 				else:
 					self._pixmapThread.PENDING.insert(0, [path_template, thumbOrigWidth,
 						                                  index.row(), index.column()])
 					if path_template and QCONFIG.THUMBNAIL_PROXY:
 						if '%' in path_template:
-							img = imgClass(path_template % 64)
+							img = QtImageClass(path_template % 64)
 						else:
-							img = imgClass(path_template)
+							img = QtImageClass(path_template)
 					else:
-						img = imgClass(TRANSPARENT)
+						img = QtImageClass(TRANSPARENT)
 		else:
+			# Used in widget; no threaded image loading
 			if path_template and QCONFIG.THUMBNAIL_PROXY:
 				if '%' in path_template:
-					img = imgClass(path_template % 64)
+					img = QtImageClass(path_template % 64)
 				else:
-					img = imgClass(path_template)
+					img = QtImageClass(path_template)
 			else:
-				img = imgClass(TRANSPARENT)
+				img = QtImageClass(TRANSPARENT)
 
-		if TIMING_PIXMAPS:
+		if ___t:
 			TIMING_PIXMAPS['init_pixmap'] += time.time()-tm
-		#img = imgClass("C:/qvisten_pipeline/qshot/icons/gui/transparent.png")
 		return img
 
 
@@ -113,7 +125,7 @@ if 1:
 	                    filmstrip=None,
 	                    isLabel=False,
 	                    showQuicktimeIcon=False):
-		if TIMING:
+		if ___t:
 			tm_total = time.time()
 			tm_ix_in_dt = time.time()
 			TIMING['calls_paintFilmStrip'] += 1
@@ -135,7 +147,7 @@ if 1:
 			VIEW_TYPE = None
 			entity_type = None
 
-		if TIMING:
+		if ___t:
 			tm_a = time.time()
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
@@ -144,14 +156,14 @@ if 1:
 		pixmap = None
 
 		if is_filmstrip:
-			#if SCALE['testScaling']:global SCALE['single'];SCALE['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
+##			if SCALE['testScaling']:global SCALE['single'];SCALE['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = \
 		        _get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
 
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
 				is_filmstrip = False
 				is_thumbnail = True
-		if TIMING:
+		if ___t:
 			TIMING['A'] += time.time() - tm_a
 
 		if is_thumbnail and thumbnail:
@@ -161,7 +173,7 @@ if 1:
 			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 		#-----------------------------------------------------------------------
 
-		if TIMING:
+		if ___t:
 			tm_b = time.time()
 		if VIEW_TYPE=='boxView':
 			borderX1,borderX2,borderY = 5,5,5
@@ -170,7 +182,7 @@ if 1:
 		else:
 			borderX1,borderX2,borderY  = 0,0,0
 
-		rectWidth = RECT.width() - borderX1#-borderX2
+		rectWidth = RECT.width() - borderX1##-borderX2
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
@@ -192,34 +204,32 @@ if 1:
 		except:
 			# UGLY UGLY UGLY - none standard aspect rations hack
 			origFactor = finalFactor = 1
-		if TIMING:
+		if ___t:
 			TIMING['B'] += time.time()-tm_b
 			tm_scale = time.time()
 
 		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
-			pixmap = QtGui.QImage(r'D:\Google Drive\pix_SATAN\_phun\858.jpg')
-		if not pixmap:
-			if QIMAGE:
-				pixmap = QtGui.QImage(r'D:\Google Drive\pix_SATAN\_phun\Flip-the-frog.jpg')
-			else:
-				pixmap = QtGui.QImage(r'D:\Google Drive\pix_SATAN\_phun\Flip-the-frog.jpg')
+			pixmap = QtImageClass(TEST_IMAGE) # deprecate
+		if not pixmap or REPLACE_IMAGE:
+			pixmap = QtImageClass(TEST_IMAGE2)
 
 		if SCALE['scale']:
+			# scale the image to fit inside area
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 			                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 			                      thumbOrigHeight)
 
 
-		if TIMING:
+		if ___t:
 			TIMING['scale'] += time.time()-tm_scale
 		painter.save()
 
 		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 		if pixmap:
-			if TIMING:
+			if ___t:
 				tm_c = time.time()
 			pixmap_width = pixmap.width()
-			if TIMING:
+			if ___t:
 				TIMING['pixmap_width'] += time.time() - tm_c
 				tm_c = time.time()
 
@@ -246,25 +256,26 @@ if 1:
 				                    pixmap_width - borderX2,
 				                    imageHeight)
 			painter.setClipRect(clipRect)
-			if TIMING:
+			if ___t:
 				TIMING['C'] += time.time() - tm_c
 				tm_c = time.time()
 
 			if QIMAGE:
 				if isinstance(pixmap, QtGui.QPixmap):
+					print 'what the fuck man'
 					painter.drawImage(imageRect, QtGui.QImage(r'D:\Google Drive\pix_SATAN\_phun\Flip-the-frog.jpg'))
 				else:
 					painter.drawImage(imageRect, pixmap)
 			else:
 				painter.drawPixmap(imageRect, pixmap)
-			if TIMING:
+			if ___t:
 				TIMING['drawPixmap'] += time.time() - tm_c
 				tm_c = time.time()
 
-##		loc = locals().copy()
-##		del(loc['self'], loc['option'])
-##		self._drawDebugTooltip(option, **loc)
-##		del(loc)
+		loc = locals().copy()
+		del(loc['self'], loc['option'])
+		self._drawDebugTooltip(option, **loc)
+		del(loc)
 
 		if is_filmstrip and DRAW_FILMSTRIP_DATA:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
@@ -305,7 +316,7 @@ if 1:
 		if index:
 			self.drawGrid(painter, option, index)
 
-		if TIMING:
+		if ___t:
 			TIMING['C'] += time.time() - tm_c
 			TIMING['total'] += time.time() - tm_total
 
@@ -313,7 +324,7 @@ if 1:
 	def _getData(index):
 		tm = time.time()
 		item = index.internalPointer()
-		cell = item.getCell('thumbnail')#_rowSourceData['thumbnail']
+		cell = item.getCell('thumbnail')##_rowSourceData['thumbnail']
 		rowSourceData = cell._rowSourceData
 
 		if cell.value == 'deferred':
@@ -329,7 +340,7 @@ if 1:
 			filmstrip = cell.value.get('filmstrip', {})
 			thumbnail = cell.value.get('thumbnail', {})
 
-		#entity_type = cell._rowSourceData.get('entity_type')
+##		entity_type = cell._rowSourceData.get('entity_type')
 
 		if _TIMING2:
 			_TIMING2['index>item>data2'].append(time.time()-tm)
@@ -341,19 +352,19 @@ if 1:
 
 		if is_thumbnail and int(origFactor) != int(finalFactor):
 			if SCALE['single']:
-				if TIMING_PIXMAPS:
+				if ___t:
 					tm = time.time()
 				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 					                   *SCALE['quality'])
-				if TIMING_PIXMAPS:
+				if ___t:
 					TIMING_PIXMAPS['scale_1'] += time.time()-tm
 			else:
-				if TIMING_PIXMAPS:
+				if ___t:
 					tm = time.time()
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 					           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 					                   *SCALE['quality'])
-				if TIMING_PIXMAPS:
+				if ___t:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
 
 		elif thumbnail:
@@ -369,22 +380,22 @@ if 1:
 				scaledImageWidth = scaledImageHeight
 
 			if SCALE['single']:
-				if TIMING_PIXMAPS:
+				if ___t:
 					tm = time.time()
 
 				pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
 					                   *SCALE['quality'])
-				if TIMING_PIXMAPS:
+				if ___t:
 					TIMING_PIXMAPS['scale_1'] += time.time()-tm
 			else:
 				# First scale up image to twice the diesired size, then scal down to target size
 				# This gives better quality, but is slower
-				if TIMING_PIXMAPS:
+				if ___t:
 					tm = time.time()
 				pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 					           .scaled(scaledImageWidth, scaledImageHeight,
 					                   *SCALE['quality'])
-				if TIMING_PIXMAPS:
+				if ___t:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
 			return pixmap
 
@@ -439,19 +450,18 @@ if 1:
 		'''Figure out scale and offset amount in order to show the correct
 		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
-		crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
+		crop, scaleFactor = _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
 
 		if scaleFactor is None:
 			# appearantly no filmstrip of given size exists?
 			return None, None, None, None
-##				is_thumbnail = True
-##				crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, RECT, filmstrip, pixmap,
-##			                                                       stupidArgumentWeDontNeed=index is not None)
-##			else:
+
 		imageHeight = filmstrip['imageHeight'] / scaleFactor
 
 		if crop is None:
+			print 'crop is none'
 			return
+
 		pixmap = pixmap.copy(*crop)
 		thumbOrigHeight = 180 # oh lordie lord
 		thumbOrigWidth = 320
@@ -459,7 +469,7 @@ if 1:
 
 
 	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
-		if TIMING:
+		if ___t:
 			tm = time.time()
 		currentWidth = RECT.width() # - offset if thumbbox
 		thumbOrigWidth, thumbOrigHeight = None, None
@@ -504,11 +514,11 @@ if 1:
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
 
-			if TIMING:
+			if ___t:
 				TIMING['get_thumbnail_size'] += time.time() - tm
 				tm = time.time()
 
-			thumbnail['imageHeight'] = thumbOrigHeight# pixmap.height()
+			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
 				return
 			scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
@@ -520,7 +530,7 @@ if 1:
 
 		imageHeight = thumbOrigHeight / scaleFactor
 
-		if TIMING:
+		if ___t:
 			TIMING['get_thumbnail_size'] += time.time() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
@@ -576,7 +586,7 @@ if 1:
 
 	def _getFilmstripCropScale(self, rect, filmstrip, deprecated_pixmap_arg, stupidArgumentWeDontNeed=True):
 
-		# Get mouse position. This is relative to the TreeView, NOT the hovered
+		# Get mouse position. This is relative to the QTreeView, NOT the hovered
 		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
 		mouseLocalX -= rect.x()
@@ -590,7 +600,7 @@ if 1:
 			# file probably missing
 			return None, None, None
 
-		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
+		unitsPerFrame = frameWidth / filmstrip['frames']##12#config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
@@ -606,12 +616,7 @@ if 1:
 			offset = 0
 
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
-		# i think locals() is for debug. DEPRECATE
-		loc = locals().copy()
-		for k in ('self', 'crop', 'scaleFactor', 'deprecated_pixmap_arg',
-		          'filmstrip', 'rect', 'frameWidth'):
-			del(loc[k])
-		return crop, scaleFactor, loc
+		return crop, scaleFactor
 
 
 	def _paintImage(self, painter, option, index, data, pth=''):
@@ -625,12 +630,12 @@ if 1:
 			# one for current column width
 			pth = pth % self._delegatesSharedConfig['thumbSize']
 
-		"""if BACKGROUND_IMAGE_LOAD:
-			if pth not in self.PIXMAPS:
-				self.pixThread.queue.append(pth)
-				PICFUCK = self.PICFUCK
-		else:
-		"""
+##		"""if BACKGROUND_IMAGE_LOAD:
+##			if pth not in self.PIXMAPS:
+##				self.pixThread.queue.append(pth)
+##				PICFUCK = self.PICFUCK
+##		else:
+
 		# load all at once
 		if pth not in self.PIXMAPS:
 			self.PIXMAPS[pth] = QtGui.QPixmap(pth)
@@ -656,8 +661,8 @@ if 1:
 
 		self.drawGrid(painter, option, index)
 
-		#QPaintDevice: Cannot destroy paint device that is being painted
-		#Process terminated with an exit code of -1073741819
+##		QPaintDevice: Cannot destroy paint device that is being painted
+##		Process terminated with an exit code of -1073741819
 
 
 	def draw_filmstrip_data(self, painter, x, y, kw):
@@ -672,7 +677,7 @@ if 1:
 		debug_text = [
 			    line('thumbOrig', '%sx%s' % (kw['thumbOrigWidth'], kw['thumbOrigHeight'])),
 			    line('imageHeight', int(kw['imageHeight'])),
-			    #line('crop', '%ix%i %ix%i'%kw['crop']),
+##			    line('crop', '%ix%i %ix%i'%kw['crop']),
 			    line('scaleFactor', kw['scaleFactor']),
 			    line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
 			    line('centerImageOffset', kw['centerImageOffset']),
@@ -698,7 +703,7 @@ if 1:
 		w = rect.width() - borderX2
 		h = rect.height()-2
 
-		textRect = QtCore.QRect(rect.x() + borderX1,# - int(offset/scaleFactor),
+		textRect = QtCore.QRect(rect.x() + borderX1, ## - int(offset/scaleFactor),
 		                        imageHeight + 2,
 		                        rect.width() - borderX2,
 		                        rect.height())
