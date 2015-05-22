@@ -40,7 +40,9 @@ PROGRAMS  = {
 		        'Nuke 9':  [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
 		        'NukeX 9': [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat']
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat'],
+		        'Nuke 9 (no scripts/plugins)': [qicons.logos.nuke8,
+                                                r'\\qfile01\pipeline\pipeline\programfiles\run_nuke9_no_plugins_or_scripts.bat']
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -158,7 +160,8 @@ class QLaunch(_base):
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9', 'NukeX 9']:
+		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9',
+		                'NukeX 9', 'Nuke 9 (no scripts/plugins)']:
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -433,7 +436,6 @@ class ToolsMenu(QtGui.QMenu):
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
 		               icon=qicons2.actions.config_dark)
-
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
 		self.addSeparator()

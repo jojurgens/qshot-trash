@@ -200,6 +200,10 @@ def NOTEEDIT_load_note_in_form(self, note):
 
 		field = getattr(self.gui, 'f_'+k, None)
 		if field:
+			if k=='content' and note['type'] == 'bug':
+				# todo: set richText here
+				# Ticket HTML
+				pass
 			qth.setValue(field, v, blockSignals=True)
 
 ##	# get that goddamn textbox to set its height properly

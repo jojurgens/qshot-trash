@@ -90,20 +90,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		elif result:
 ##			q.QMessageBox.information(self, 'Submit Denoise', result,
 ##			                          q.QMessageBox.Ok)
-####		if err:
-####			q.QMessageBox.warning(self, 'Error', errors,
-####			                          q.QMessageBox.Ok)
-####
-####		import qshot.apps.sm_raw_to_exr.denoise as denoise
-####		ids = []
-####		for slected in self.selected:
-####			take = slected.sourcedata
-####			jobs = denoise.submit(take)
-####			ids.extend(map(str, jobs))
-####		q.QMessageBox.information(self, 'Happy SeaTurtle',
-####		                              'Submitted %i Qube job(s) %s'\
-####		                              % (len(ids), ', '.join(ids)),
-####							  q.QMessageBox.Ok)
+##		if err:
+##			QtGui.QMessageBox.warning(self, 'Error', errors,
+##			                          QtGui.QMessageBox.Ok)
+##
+##		import qshot.apps.sm_raw_to_exr.denoise as denoise
+##		ids = []
+##		for slected in self.selected:
+##			take = slected.sourcedata
+##			jobs = denoise.submit(take)
+##			ids.extend(map(str, jobs))
+##		QtGui.QMessageBox.information(self, 'Happy SeaTurtle',
+##		                              'Submitted %i Qube job(s) %s'\
+##		                              % (len(ids), ', '.join(ids)),
+##							  QtGui.QMessageBox.Ok)
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
@@ -118,7 +118,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
-				#print process.communicate()
 
 
 	def jump_to_shotlist(self, *x):

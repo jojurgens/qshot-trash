@@ -72,9 +72,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            qicons2.actions.search)
 		self.addSeparator()
 
-		self.makeAction("Export Quicktime",
-	                    self.showExportMovieWindow,
-	                    icon = qicons2.apps.quicktime)
+		self.makeAction("Export Quicktime...",
+			            lambda: self.showExportMovieWindow(),
+			            icon = qicons2.apps.quicktime)
+		self.makeAction("Batch Export Quicktime",
+	                    lambda: self.batchExportMovies(),
+	                    icon = qicons2.apps.qube)
 
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
@@ -110,8 +113,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def showExportMovieWindow(self, *x):
-		import qshot.entities.shot_commands as sc
+		import qshot.entities.shot.shot_commands_branch_fail as sc
 		sc.exportMovieWindow([x.sourcedata for x in self.selected], self)
+
+	def batchExportMovies(self):
+		import qshot.entities.shot.shot_commands_branch_fail as sc
+		sc.batch_export_quicktime([x.sourcedata for x in self.selected])
+
 
 
 	def scan_versions(self):

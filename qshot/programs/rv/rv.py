@@ -118,6 +118,8 @@ def DO_SHOT_BANG(e, options):
 
 	if audio_offset is None:
 		audio_offset = 0
+	if ':' not in audio:
+		audio
 	audio_offset += options['audio_offset']
 
 	return {
@@ -375,6 +377,13 @@ def get_playlist_from_shotlist(self, entities, step_DEPRECATED='',
 	OPTIONS.pop('playback_format', None)
 ##	OPTIONS.pop('rvpush', None) # cleanup
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
+
+
+	# final fixes - these may belomg in different places
+	for cut in playback_shots:
+		if cut['audio']:
+			if ':' not in cut['audio']:
+				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
 	return OPTIONS, playback_shots
 
 def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
