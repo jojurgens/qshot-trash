@@ -58,8 +58,12 @@ def get_shots(projectname, step, seqname='', shotnames=None):
 	if seqname:
 		args['magic'] = ['code','contains',seqname+'*']
 	elif shotnames:
-		args['magic'] = ['code','contains', [s+'%' for s in shotnames]]
-		
+		# FUCKING BUG HERE
+		if len(shotnames)==1:
+			args['magic'] = ['code','contains', shotnames[0]+'%']
+		else:
+			args['magic'] = ['code','contains', [s+'%' for s in shotnames]]
+
 	versions = api_find.find('Version', **args)
 	versions
 
@@ -269,20 +273,20 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 	description = ('{username} submitted {count} Quicktime '
 	               '{what} job{s} on {projectname}').format(**args)
 
-	activity = m.Activity(code        = code,
-                          name        = name,
-	                      group       = 'quicktime',
-                          text        = text,
-                          data        = entries,
-		                  description = description,
-                          project_id  = project_id,
-                          projectname = projectname)
+##	activity = m.Activity(code        = code,
+##                          name        = name,
+##	                      group       = 'quicktime',
+##                          text        = text,
+##                          #data        = entries,
+##		                  description = description,
+##                          project_id  = project_id,
+##                          projectname = projectname)
 
 	if batch or not qube:
 		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
-		activity.description += ' (Qube id: %i)' % job['id']
-	activity.add_to_session()
-	activity.commit()
+##		activity.description += ' (Qube id: %i)' % job['id']
+##	activity.add_to_session()
+##	activity.commit()
 
 
 def export_shot(project, steps, seq=None, shots=None,
@@ -293,17 +297,23 @@ def export_shot(project, steps, seq=None, shots=None,
 ##		seqs = list(set([s[:13] for s in shotnames]))
 
 	shots = get_shots(project, steps, seq, shots)
-	export_quicktime('Shot', shots, steps,
+	return export_quicktime('Shot', shots,
 	                 create_new, update_existing, update_same,
-	                 qube = qube)
+	                 batch=len(shots)>1, qube = qube)
 
 if __name__=='__main__':
 ##	export_shot('solan2', 'comp', 'q036.0', 'q036.0_s026.0')
-	project, steps, shots = sys.argv[1:]
+	if len(sys.argv) == 5:
+		project, steps, shots, show_feedback = sys.argv[1:]
 	steps = steps.split(',')
 	shots = shots.split(',')
-	export_shot(project, steps, '', shots)
-##	solan2 comp q027.0_s014.0,q054.0_s003.0,q071.0_s024.0,q100.0_s001.0,q100.0_s007.0 
+	result = export_shot(project, steps, '', shots)
+	if show_feedback:
+		print 'Created %i movies' % len(result['new'])
+		print 'Updated %i movies' % len(result['update'])
+		print 'Resubmitted %i movies' % len(result['same'])
+		raw_input('\nDone')
+##	solan2 comp q027.0_s014.0,q054.0_s003.0,q071.0_s024.0,q100.0_s001.0,q100.0_s007.0
 ##	export_shot('solan2', 'comp', '', ['q027.0_s014.0',
 ##	                                   'q054.0_s003.0',
 ##	                                   'q071.0_s024.0',
