@@ -1,12 +1,15 @@
 2.4
-2.4-beta-5
+2.4-beta-6
 api:0
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
-2.4 beta 5 - 2015-05-14
+2.4 beta 6 - 2015-05-22 (2.3.8 v2)
+* Export movie stuff
+
+2.4 beta 5 - 2015-05-21
 * Always close db connetion when inside Maya
 * Take page tasks disabled
 
