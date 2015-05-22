@@ -151,6 +151,7 @@ def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
 	# move/merge to api.query
+	# BUG f387: Match against empty list
 	for k, v in ARGS.items():
 		if k not in TABLE.columns():
 			continue

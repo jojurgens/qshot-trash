@@ -339,6 +339,8 @@ class VersionList(EntityList):
 
 	def fetch_movies(self, connection=None):
 		ids = [x['id'] for x in self._raw]
+		if not ids: # BUG f387: Match against empty list
+			return MovieList(empty=True)
 		movies = _api_find.find('Movie', version_id=ids).execute()
 		_base.merge_one_to_many(self._raw, 'movie',
 		                        movies._raw, 'version', 'version_id')
