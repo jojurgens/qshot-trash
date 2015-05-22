@@ -157,7 +157,7 @@ def do_condition(E, condition):
 		if isinstance(value, (list,tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
 # no, dont die yet
-			if len(value)==1 and isinstance(value, (list,tuple)):
+			if len(value)==1 and isinstance(value[0], (list,tuple)):
 				# slightly misformed filters. Just fix it
 				value = value[0]
 			elif any([isinstance(v, (list, tuple)) for v in value]):
@@ -263,7 +263,7 @@ def _check_comparision_argument(comparison):
 def like(field, operator, value): # contains, startswith, endswith
 	if not isinstance(value, basestring):
 		raise TypeError('LIKE predicate must be string')
-	#if operator not in ('contains', 'not_contains') and '%s' in 
+	#if operator not in ('contains', 'not_contains') and '%s' in
 	if '%' not in value:
 		value = value.replace('*', '%')
 		if '%' not in value:
@@ -277,8 +277,8 @@ def like(field, operator, value): # contains, startswith, endswith
 		return field.like(value) # ilike
 	else:
 		return field.notlike(value) # ilike
-		
-			
+
+
 
 def any_or_none(field, comparison, value):
 	if value in (None,''):
