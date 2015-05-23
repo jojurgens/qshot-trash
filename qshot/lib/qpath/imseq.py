@@ -335,6 +335,8 @@ def extract_frameranges(files, start=None, end=None):
 	return result
 
 
+
+
 def extract_sequences(files,
                       minimum_length = MINIMUM_LENGTH,
                       return_split = False,
@@ -346,7 +348,26 @@ def extract_sequences(files,
 
 	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
+	
+	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
+	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple, set)):
+		raise TypeError('exclude_filetypes must be list')
+	if not isinstance(files,  (list, tuple, set)):
+		raise TypeError('files must be list')
+	
+	# modify `files` if it's from scandir.walk()
+	if len(files)==3 and isinstance(files[0], basestring) \
+	   and isinstance(files[1], list) and isinstance(files[2], list): 
+		f, ff = None, []
+		for f in files[2]:
+			ff.append('%s/%s' % (files[0], f))
+		files = ff
+		del(f, ff)
+	
+	if not files:
+		return []	
+
 	# remove goddamn '+4+300' files created by stupid ImageMagick
 	for f in files:
 		if f.endswith('+4+300'):
@@ -355,42 +376,37 @@ def extract_sequences(files,
 			except Exception as err:
 				# Rollbar warn
 				print 'Failed to remove '+f
-	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
-		raise TypeError('exclude_filetypes must be list')
+
 	exclude_filetypes = exclude_filetypes or []
 	exclude_filetypes.extend(['thumbs.db', '.rv', '.nk', '.tmp', '+4+300'])
 
-	assert isinstance(files, (list, tuple))
-	# def quniqueify_them_fuckers
-	if isinstance(files[0], (list,tuple)):
-		# test this!
-		files = sorted(files, key=lambda f: f[0])
-		files_no_dupes = []
-		for f in files:
-			if f not in files_no_dupes:
-				files_no_dupes.append(f)
-	else:
-		files = sorted(set(files), key=lambda f: f) # get rid of duplicates
+##	# def quniqueify_them_fuckers
+##	if isinstance(files[0], (list,tuple)):
+##		# test this!
+##		files = sorted(files, key=lambda f: f[0])
+##		files_no_dupes = []
+##		for f in files:
+##			if f not in files_no_dupes:
+##				files_no_dupes.append(f)
+##	else:
+	files_no_dupes = sorted(set(files), key=lambda f: f) # get rid of duplicates
+	if len(files) != len(files_no_dupes):
+		raise Exception('files_no_dupes')
 
 	seqs = {}
 	for f in files:
-		# BANNED SUCKERS
-
-		#if f.lower().endswith('thumbs.db') or f.lower().endswith('.rv') or f.lower().endswith('.nk'):
-		#	continue
-		#if exclude_filetypes:
 		if any([f.lower().endswith(x.lower()) for x in exclude_filetypes]):
 			continue
-		#if f.lower().endswith('.tmp'):
-		#	continue
-		# extract frame number
-		# ``files`` can be list of files, or tuple of file, date, size
+
 		if isinstance(f, (list, tuple)):
 			base, num, ext = pathstr.splitnum(f[0])
 		else:
 			base, num, ext = pathstr.splitnum(f)
+
 		if not base:
+			# file does not have a frame number at the end - ignore
 			continue
+
 		# name is file path with # as placeholder for frame number
 		name = '%s#%s' % (base, ext)
 		seqs.setdefault(name, [])
