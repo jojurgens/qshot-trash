@@ -30,6 +30,7 @@ import qshot.qgrid.model
 import qshot.qgrid.menus
 
 from qshot.lib.qpath import Path
+#import qshot.apps.moviedrop.moviedrop
 import qshot.apps.export_movie.ui.export_movie_ui as ui
 import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
@@ -38,7 +39,7 @@ import qshot.qt.widgets.progressbar as progressbar
 RELOAD = False
 
 from qshot import loggers
-LOG_ALL = True
+LOG_ALL = False
 
 import qshot.qgrid.data as data
 
@@ -105,9 +106,7 @@ class ExportMovieWindow(MainWindow):
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
 	windowIcon = qicons.icons.monkey128
 
-	__logname = 'apps.export_movie.gui.ExportMovieWindow'
-	__debug = loggers.register_logger(__logname).debug
-	__signal = loggers.register_logger(__logname+'.signals').warn
+	__debug = loggers.register_logger('mov.gui.ExportMovieWindow').debug
 
 
 	defaults = (
@@ -579,9 +578,7 @@ class ExportMovieWindow(MainWindow):
 	def __settings(): pass
 
 	def set_defaults(self):
-		self.__debug('')
-		if QtCore.PYSIDE:
-			return
+		if LOG_ALL: self.__debug('')
 		pr = self.get_qsetting
 		values = {}
 		for name, default, datatype in self.defaults:
@@ -828,17 +825,26 @@ class ToolBar(tb2.ToolBar):
 	tb_open_outputdir = QtCore.pyqtSignal()
 	tb_open_movie = QtCore.pyqtSignal()
 
+	__debug = loggers.register_logger('mov.gui.ToolBar').debug
+
 	def __init__(self, *args, **kwargs):
+		self.__debug('')
 		self.config_global = kwargs.pop('config_global')
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
+		self.__debug('')
 		self.play_button = QtGui.QPushButton('Play')
 		self.play_selected_button = QtGui.QPushButton('Play Selected')
 		self.play_options_button = QtGui.QPushButton(' Playback')
 		self.open_sourcedir = QtGui.QPushButton('Open Source')
 		self.open_outputdir = QtGui.QPushButton('Open Output')
 		self.open_movie = QtGui.QPushButton('Open Movie')
+
+		self.logging = QtGui.QPushButton('LogWindow')
+		logIcon = qicons.Icon(qshot.shitdir + '/external/logview/atagar.com__section_devLog.png').QIcon
+		logCommand = lambda: os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
+		
 
 ##		self.play_button.setIcon(qicons.film.play_darktheme.getQIcon())
 ##		self.play_selected_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
@@ -850,6 +856,7 @@ class ToolBar(tb2.ToolBar):
 		    [self.open_sourcedir,       90, qicons.actions.nounproject_folder_open.getQIcon(), self.tb_open_sourcedir,        ],
 		    [self.open_outputdir,       90, qicons.actions.nounproject_folder_open.getQIcon(), self.tb_open_outputdir],
 		    [self.open_movie,           90, qicons.shotgun.Shot.getQIcon(),                    self.tb_open_movie],
+		    [self.logging,              90, logIcon,                                           logCommand],
 		    ):
 			self.mainLayout.addWidget(butt)
 			butt.setFlat(True)

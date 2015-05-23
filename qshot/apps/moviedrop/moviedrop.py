@@ -1,70 +1,107 @@
+# -*- coding: utf-8-*-
+
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.apps.moviedrop.gui import ExportMovieWindow
 import qshot.qt.darkscheme as darkscheme
 import qshot.apps.export_movie.output_paths as output_paths
 from qshot import Path
+from qshot import loggers
 
-RELOAD = True
+RELOAD = False
 class MovieDrop(QtCore.QObject):
 	snabel = QtCore.Signal(str)
+	__debug = loggers.register_logger('mov.moviedrop.MovieDrop').debug
 
 	def __init__(self, parent=None):
 		super(MovieDrop, self).__init__(parent)
+		self.__debug('')
 		self.gui = ExportMovieWindow(parent)
+		self.__debug('FINISHED GUI')
 		self.gui.DADDY_HACK = self
-		self.dropDaddy = DropDaddy(self, self._onFoundImseq)
+
+		self.scanner = Scanner(self, self._onFoundImseq)
 
 		darkscheme.applyScheme(self.gui)
-		self.gui.signal_receivedDrop.connect(lambda files: self.handleDrop(files))
+		self.gui.signal_receivedDrop.connect(lambda files: self._handleDrop(files))
 		self.gui.signal_refresh.connect(self.refresh)
 		self.gui.signal_command.connect(self.commandDelegator)
 
-	def _onFoundImseq(self, imq):
-		print imq
 
-	def show(self):
-		self.snabel.emit('anal')
-		self.gui.show()
+	def _handleDrop(self, files):
+		"""Called when ``self.gui.signal_receivedDrop`` is emitted. Calls ``self.scan()``"""
+		self.__debug('')
+		svanShit = self.scan(files)
+		
+	def scan(self, files):
+		"""Called automatically when user drops files or folders into the window.
+		Can also be called manually, in order to load specific folders into the
+		gui. For example: ::
 
-	def refresh(self):
-		dropped = self.dropDaddy.dropped[:]
-		self.dropDaddy.clear()
-		self.handleDrop(dropped)
+		  app = QtGui.QApplication([])
+		  gui = MovieDrop()
+		  def print_(x):
+			  print x
+		  gui.snabel.connect(prant)
+		  gui.show()
+		  gui.handleDrop([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg'])
+		  gui.handleDrop([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001/q003.0_s007.0_comp_v001.2901.jpeg'])
+		  app.exec_()
 
-	def handleDrop(self, files):
+		"""
+		self.__debug('')
 		print '\nhandleDrop', files
 		gui = self.gui
 
 		filetypes = []
-		if gui.getValue('scan_proxy'):
+		if self.getOption('scan_proxy'):
 			filetypes = ['jpg','jpeg','png']
-		elif gui.getValue('scan_fullres'):
+		elif self.getOption('scan_fullres'):
 			filetypes = ['exr','dpx']
 
-		GUI_ARGS = gui.get_args()
-		self.dropDaddy.scan(files, filetypes,
-		                    movies = gui.getValue('scan_movies'),
-		                    use_proxy = gui.getValue('use_proxy'),
-		                    find_proxy = gui.getValue('scan_all'),
-		                    minimum_length = gui.getValue('minimum_length'))
+		GUI_ARGS = gui.get_args()		
+		GUI_OUTPUT_ARGS = gui.get_args()
 
-		self.updateGrid(self.dropDaddy.data)
-		gui.setCursor(Qt.ArrowCursor)
+		self.scanner.scan(files, filetypes,
+		                    movies = self.getOption('scan_movies'),
+		                    use_proxy = self.getOption('use_proxy'),
+		                    find_proxy = self.getOption('scan_all'),
+		                    minimum_length = self.getOption('minimum_length'))
+
+		self.load(self.scanner.data)
+		gui.setCursor(Qt.ArrowCursor)	
+		
+	def load(self, data=None):
+		self.__debug('')
+		data = data or self.scanner.data
+		self.gui.CONTROLLER.updateView(self.scanner.data)
+		QtGui.QApplication.processEvents()
+
+	def clear(self):
+		self.__debug('')
+		self.scanner.clear()
+
+	def _onFoundImseq(self, imq):
+		#self.__debug(str(img))
+		print imq
+		self.load()
+
+	def refresh(self):
+		self.__debug('')
+		dropped = self.scanner.dropped[:]
+		self.scanner.clear()
+		self.handleDrop(dropped)
+
+	# --------------------------------------------------------------------------
 
 	def commandDelegator(self, what, args):
+		self.__debug(what)
 		if what=='startfile':
 			self.startfile(**args)
 		if what=='play':
 			self.play(**args)
 
-
-	def updateGrid(self, data):
-		self.gui.CONTROLLER.updateView(self.dropDaddy.data)
-
-	def clear(self):
-		self.dropDaddy.clear()
-
 	def startfile(self, what, data):
+		self.__debug('')
 		try:
 			# i think this works with drop
 			#rowdata = dict([(c['name'],c) for c in rows[0].rowdata])
@@ -87,6 +124,7 @@ class MovieDrop(QtCore.QObject):
 			self.gui.showError('%s not found' % ('Folder', 'Movie')[what=='movie'])
 
 	def play(self, shotdata, rvpush_operation, fps):
+		self.__debug('')
 		import qshot.programs.rv.rv as rv
 
 		playback = self.gui.config_global['playback']
@@ -101,10 +139,24 @@ class MovieDrop(QtCore.QObject):
 			       outfps=fps)
 		RV.play()
 
+	def __gui_stuff(): pass
+
+	def show(self):
+		self.__debug('')
+		self.snabel.emit('anal')
+		self.gui.show()
+	
+	def getOption(self, key):
+		return self.gui.getValue(key)
 
 
-class DropDaddy(object):
+
+class Scanner(object):
+	"""Handles dropped folders. This class is independent of Qt"""
+	__debug = loggers.register_logger('mov.moviedrop.Scanner').debug
+
 	def __init__(self, parent, callback):
+		self.__debug('')
 		self.parent = parent
 		self.callback = callback
 		self.imseq_parser = None
@@ -114,6 +166,7 @@ class DropDaddy(object):
 		self.dropped = []
 
 	def clear(self):
+		self.__debug('')
 		self.imseq_dict.clear()
 		del(self.imseq_list[:])
 		del(self.data[:])
@@ -122,9 +175,10 @@ class DropDaddy(object):
 	def scan(self, files, filetypes, movies=False,
 	         use_proxy=True, find_proxy=True,
 	         minimum_length=2, **kwargs):
+		self.__debug('')
 		self.dropped.extend(files)
 		self.dropped = sorted(set(self.dropped))
-		import qshot.apps.export_movie.imseq as imseq
+		import qshot.apps.moviedrop.imseq as imseq
 		if RELOAD: reload(imseq)
 
 		#if gui.getValue('scan_movies'):
@@ -139,33 +193,11 @@ class DropDaddy(object):
 
 
 	def handleDroppedImseq(self, imseq, **kwargs):
-		gui = self.parent.gui
-# dropping movie disabled
-##		if isinstance(imseq, basestring): # does that happen?
-##			# probably movie
-##			if imseq in self.imseq_dict:
-##				print 'Already loaded:', imseq.imseq_path
-##				return
-##
-##			imseq_data = {'imseq_path': imseq,
-##			              'name': Path(imseq).stem,
-##			              'movie': True}
-##			for k in ('_files', 'cut_duration', 'cut_in', 'image_info', 'thumbnail'):
-##				imseq_data[k] = None
-##
-##			try:
-##				info = get_movie_info(imseq)
-##			except:
-##				info = 'error'
-##
-##			imseq_data['image_info'] = info
-##			imseq_data['info'] = info
-##
-##			self.imseq_dict[imseq] = imseq_data
-##			self.imseq_list[imseq] = imseq_data
+		self.__debug(str(imseq))
+		# removed dropping movie 
 		if 1:
 			if imseq.imseq_path in self.imseq_dict:
-				#prinxt 'Already loaded:',imseq.imseq_path
+				print 'Already loaded:',imseq.imseq_path
 				return
 
 			self.imseq_dict[imseq.imseq_path] = imseq
@@ -179,17 +211,19 @@ class DropDaddy(object):
 			    'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
 		self.getData_updateView_WTF()
+		if self.callback:
+			self.callback(self.data[-1])
 		#gui.model().layoutChanged.emit()
 
 	def getData_updateView_WTF(self):
+		self.__debug('')
 		gui = self.parent.gui
 		#gui.__debug('')
 		if not self.imseq_list:
 			return
 		GUI_OUTPUT_ARGS = gui.get_args()
-
-		if RELOAD: reload(output_paths)
-
+		
+		# removed kwargs handling		
 ##		kwargs = {}
 ##		kwargs.update({'shots': self.imseq_list})
 ##		kwargs.update({'projectname': gui.projectname})
@@ -221,16 +255,8 @@ class DropDaddy(object):
 			self.imseq_list[i]['movie_exists'] = path['_full_path'].exists()
 			self.imseq_list[i]['entity_type'] = 'Shot' # delegates expect this
 			self.imseq_list[0]['output_name'] = 'whatever, dude'
+		# removed selectionChanged stuff
 
-##		gui.on_selectionChanged()
-##
-##		if not self.imseq_list:
-##			gui.view().clear()
-##		else:
-##			slectedRows = [x.sourcedata['image_sequence']\
-##		                   for x in gui.view().getSelected()\
-##		                   if not x.item.isGroupingRow]
-		#self.data = []
 		already_dropped = [d['imseq_path'] for d in self.data]
 
 		for imseq in self.imseq_list:
@@ -241,36 +267,8 @@ class DropDaddy(object):
 					self.data[-1]['seconds'] = int(s['cut_duration']/24)
 				except:
 					self.data[-1]['seconds'] = ''
-		self
+		# removed selectRows and more
 
-##		gui.CONTROLLER.updateView(shotdata)
-
-##			def select_rows_by_id(ids):
-##				indexes = []
-##				view = gui.CONTROLLER.viewManager.currentView
-##				for index in view.getRows(indexes=True):
-##					item = index.internalPointer()
-##					if item.isGroupingRow:
-##						continue
-##					image_sequence = item.get('image_sequence')['value']
-##					if image_sequence in ids:
-##						indexes.append(index)
-##				view.selectRows(indexes)
-##
-##			if slectedRows:
-##				select_rows_by_id(slectedRows)
-
-			# restore selection
-			# todo: move this to qgrid.controller
-
-		# ugly temp hacking
-
-##		# cheap hack to ensure that boxView refreshes
-##		if gui.CONTROLLER.viewManager.currentViewType in ('kuk_boxView', 'boxView', 'all'):
-##			gui.CONTROLLER.boxView.hide()
-##			gui.CONTROLLER.boxView.show()
-##
-##		QtGui.QApplication.processEvents()
 
 def get_movie_info(movie):
 	import qshot.lib.video as video
@@ -283,7 +281,7 @@ def get_imseq_info(img):
 		info = image.identify(img, errors='return')
 	except Exception as err:
 		if "'ascii' codec" in str(err):
-			return (u'<font color=red>∆ÿ≈ error</font>', {})
+			return (u'<font color=red>√Ü√ò√Ö error</font>', {})
 		else:
 			return (u'<font color=red>Error: %s</font>'%str(err), {})
 
@@ -293,55 +291,14 @@ def get_imseq_info(img):
 	return ('%(dimensions)s (%(aspect_str)s) %(filesize)s' % info, info)
 
 
-
-##			def select_rows_by_id(ids):
-##				indexes = []
-##				view = gui.CONTROLLER.viewManager.currentView
-##				for index in view.getRows(indexes=True):
-##					item = index.internalPointer()
-##					if item.isGroupingRow:
-##						continue
-##					image_sequence = item.get('image_sequence')['value']
-##					if image_sequence in ids:
-##						indexes.append(index)
-##				view.selectRows(indexes)
-##
-##			if slectedRows:
-##				select_rows_by_id(slectedRows)
-
-
-##	def _fix_name_clashes(self, x):
-##		# todo: output_paths.output_name doesnt work properly - N:\solan\asset\element
-##		return
-##		output_names = {}
-##		for s in self.shots:
-##			output_names.setdefault(s['output_name'], [])
-##			output_names[s['output_name']].append(s)
-##			if 'imseq_path' not in s:
-##				s['imseq_path'] = s['image_sequence'] # hack blaaahhrggh
-##
-##		for name, movies in output_names.items():
-##			if len(movies) > 1:
-##				for i, mov in enumerate(sorted(movies, key=lambda x: x['imseq_path'])):
-##					parentdir = Path(mov['imseq_path']).parent.name
-##					mov['output_name'] = output_paths.output_name('', '%s - %s' % (parentdir,  mov['output_name']))
-##
-##		output_names = {}
-##		for s in self.shots:
-##			output_names.setdefault(s['output_name'], [])
-##			output_names[s['output_name']].append(s)
-##		for name, movies in output_names.items():
-##			if len(movies) > 1:
-##				for i, mov in enumerate(sorted(movies, key=lambda x: x['imseq_path'])):
-##					name, ext = os.path.splitext(mov['output_name'])
-##					mov['output_name'] = '%s(%i)%s' % (name, i+1, ext)
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = MovieDrop()
+	gui = MovieDrop()
 	def prant(x):
-		x
-	widget.snabel.connect(prant)
-	widget.show()
-	widget.handleDrop([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg'])
-	widget.handleDrop([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001/q003.0_s007.0_comp_v001.2901.jpeg'])
+		print 'SNABEL', x
+	gui.snabel.connect(prant)
+	gui.show()
+	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
+	          r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
+	gui.scan([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001/q003.0_s007.0_comp_v001.2901.jpeg'])
 	app.exec_()
