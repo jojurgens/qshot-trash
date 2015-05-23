@@ -77,7 +77,8 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_last(self):
-		project = self.config_page['project']
+		project = self.config_page.get('project', {})
+		# MovieDrop has no project
 		if 'config' not in project:
 			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
 			project['config'] = {}

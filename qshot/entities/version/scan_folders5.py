@@ -232,16 +232,16 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                            render_subdirs,
-                            metadata=None,
-                            cut_in = None,
-                            cut_out = None,
-                            minimum_length = 1, # project config
-                            get_dates=True,
-                            get_size=True,
-                            prnt=True,
-                            exclude_filetypes=None,
-                            **swallow):
+                             render_subdirs,
+                             metadata=None,
+                             cut_in = None,
+                             cut_out = None,
+                             minimum_length = 1, # project config
+                             get_dates=True,
+                             get_size=True,
+                             prnt=True,
+                             exclude_filetypes=None,
+                             **swallow):
 
 	if not render_subdirs:
 		return []
@@ -272,24 +272,22 @@ def	find_versions_on_disk(step,
 		                                       get_date=get_dates,
 		                                       exclude_filetypes=exclude_filetypes)
 
-		if not imseqs:
-			#LOG('no imseqs found (%i files)'  % len(files))
-			continue
-		version = extract_filesystem_version(imseqs, step, metadata)
-
-		if version:
-			versions.append(version)
-			message = ('%i files - fullres: %i, proxy: %i' \
-			           % (len(files),
-			              version._fullres and len(version._fullres[0].files) or 0,
-			              version._proxy   and len(version._proxy[0].files)   or 0))
-			print message
-			LOG(message)
+		if imseqs:
+			version = extract_filesystem_version(imseqs, step, metadata)
+	
+			if version:
+				versions.append(version)
+				message = ('%i files - fullres: %i, proxy: %i' \
+					       % (len(files),
+					          version._fullres and len(version._fullres[0].files) or 0,
+					          version._proxy   and len(version._proxy[0].files)   or 0))
+				print message
+				LOG(message)
 	return versions
 
 
-def extract_filesystem_version(imseqs, step='',
-                               metadata=None, version_class=None, extract_passes=True):
+def extract_filesystem_version(imseqs, step='', metadata=None, 
+                               version_class=None, extract_passes=True):
 	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
 
@@ -335,8 +333,9 @@ def extract_filesystem_version(imseqs, step='',
 		                                     metadata=metadata)
 
 	else:
-		version = qversion.FileSystemVersion('CODE', name, imseqs,
-		                                     metadata=metadata)
+		version_class = version_class or qversion.FileSystemVersion
+		version = version_class('CODE', name, imseqs,
+		                        metadata=metadata)
 
 	if not version.equal_length: # all imseqs inside folder are same length
 		# TODO: Missing frames when length mismatch

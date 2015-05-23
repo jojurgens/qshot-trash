@@ -16,7 +16,7 @@ scandir is released under the new BSD 3-clause license. See
 LICENSE.txt for the full license text.
 """
 
-from _scandir_orig import scandir
+from _scandir_orig import scandir, join, islink
 
 
 def walk(top, topdown=True, onerror=None, followlinks=False):

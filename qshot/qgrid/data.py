@@ -462,7 +462,7 @@ class DisplayData(QtCore.QObject):
 	def setRowData(self, i, rowdata):
 		tm = time.time()
 		#rowdata = rowdata
-		row = rowdata.copy() # is this necessary? 2014-10-30
+		row = rowdata.copy() # is this necessary? 2014-10-30 - yes, seriously? 2015-05-23
 
 		for cn in self.columnNames: # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,

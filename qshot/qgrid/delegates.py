@@ -554,8 +554,19 @@ class PixmapThread(QtCore.QThread):
 						path = pathTemplate % thumbSize
 					else:
 						path = pathTemplate
+						
+					"""
+					QImageReader is a specialized class which gives you more control when
+					reading images. For example, you can read an image into a specific size by
+					calling setScaledSize(), and you can select a clip rect, effectively loading
+					only parts of an image, by calling setClipRect(). Depending on the underlying
+					support in the image format, this can save memory and speed up loading of
+					images."""
+##					imageReader = QtGui.QImageReader(path)
+##					imageReader.setScaledSize(QtCore.QSize(320,240))
+##					pixmap = imageReader.read()
 
-					pixmap = QtGui.QImage(path)
+					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
 						self.loadedPixmap.emit(None, 0, row, col)
@@ -563,10 +574,10 @@ class PixmapThread(QtCore.QThread):
 					else:
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if CONFIG.THUMBNAIL_QIMAGE:
-							if '%' in pathTemplate:
-								self.LOADED[key] = pixmap
-							else:
-								self.LOADED[key] = pixmap
+							#if '%' in pathTemplate:
+							self.LOADED[key] = pixmap
+							#else:
+							#	self.LOADED[key] = pixmap
 						else:
 							if '%' in pathTemplate:
 								self.LOADED[key] = pathTemplate % thumbSize

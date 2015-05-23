@@ -720,7 +720,7 @@ def assert_raises(exception, function, *args, **kw):
 			if err.__class__.__name__ == exception:
 				# got the expected exception, now test that the error message is correct
 				assert_message(err)
-				return True
+				return err
 			else:
 				raise AssertionError("Expected %s; caught %s" \
 								     % (exception, err.__class__.__name__))
@@ -731,7 +731,7 @@ def assert_raises(exception, function, *args, **kw):
 		except exception as err:
 			# got the expected exception, now test that the error message is correct
 			assert_message(err)
-			return True
+			return err
 		except Exception as err:
 			raise AssertionError("expected %s; got %s"
 						         % (exception.__name__, err.__class__.__name__))
