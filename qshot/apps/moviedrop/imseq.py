@@ -1,13 +1,20 @@
+# -*- coding: utf-8-*-
+
 import os, time
 from UserList import UserList
 from qshot.lib.qpath import Path
+from qshot.lib.qpath import scandir
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
 import qshot._config as CONFIG
+import qshot.entities.version.scan_folders5 as scan
+import qshot.lib.qpath.imseq as qpath_imseq
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 
 
+
+		
 class ImSeq(sdict):
 	def __init__(self, files, **swallow):
 		if not files:
@@ -70,6 +77,83 @@ class ImSeq(sdict):
 
 
 
+class ScanDir(UserList):
+
+	def __init__(self, folders, imseq_class=ImSeq, filetypes=FILETYPES,
+	             use_proxy=False, find_proxy=True, minimum_length=24, movies=False,
+	             callback=None):
+
+##		self.filetypes = filetypes or FILETYPES
+##		self.movies = movies
+##		if self.movies:
+##			self.filetypes = self.filetypes[:] + ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']
+##		self.use_proxy = use_proxy
+##		self.find_proxy = find_proxy
+##		self.minimum_length = minimum_length
+
+		if isinstance(folders, basestring):
+			folders = [folders]
+		elif isinstance(folders, tuple):
+			folders = list(folders,)
+##		folders = map(Path, folders)
+##
+##		self.folders = folders
+##		self.imseq_class = imseq_class
+##		#if 'solan' in folders[0]:
+##		#	self.minimum_length = 1
+##		#else:
+##
+		self.imseqs = []
+		self.errors = []
+		self.versions = []
+
+		for f in folders:
+			for entry in scandir.walk(f):				
+				imseqs = qpath_imseq.extract_sequences(entry,
+						                               minimum_length=6,
+						                               get_size=False,
+						                               get_date=False,
+						                               exclude_filetypes=None)
+				if imseqs:
+					self.imseqs.extend(imseqs)
+					version = scan.extract_filesystem_version(imseqs)
+					if version:
+						self._add_more_data_to_versions(version)
+						self.versions.append(version)
+						callback(version)
+
+	def _add_more_data_to_versions(self, version):
+		imseq_info = get_imseq_info(version.files2()[0])
+		version.image_info = imseq_info[0]
+		version.info = imseq_info[1]
+	
+		thumbnail = get_thumbnail(version.files2())			
+		
+		try:
+			version.thumbnail = {'thumbnail': {
+		                            'path': thumbnail,
+		                            'sizes': [(imseq_info[1]['width'], 
+		                                       imseq_info[1]['height'])]}}
+		except:
+			pass # fail 2015
+
+
+
+def get_imseq_info(img):
+	import qshot.lib.image as image
+	try:
+		info = image.identify(img, errors='return')
+	except Exception as err:
+		if "'ascii' codec" in str(err):
+			return (u'<font color=red>ÆØÅ error</font>', {})
+		else:
+			return (u'<font color=red>Error: %s</font>'%str(err), {})
+
+	if isinstance(info, basestring):
+		return ('READ ERROR: '+info, {})
+	return ('%(dimensions)s (%(aspect_str)s) %(filesize)s' % info, info)
+
+
 def get_thumbnail(files):
 	try:
 		frame = files[int(len(files)/2)]
@@ -79,13 +163,13 @@ def get_thumbnail(files):
 	def get_proxy(f, ext): # NOT case sensitive!
 		for x in ('.exr','.dpx','.tif','.tiff','.iff','.EXR','.DPX','.TIF','.TIFF','.IFF'):
 			f = f.replace(x, ext)
-		return f
+		return unicode(f)
 
 	if not any([frame.lower().endswith(x) for x in ('jpg','jpeg','png')]):
 		for ext in ('.jpeg', '.png', '.jpg'):
 			proxy = get_proxy(frame, ext)
 			if os.path.exists(proxy):
-				return proxy
+				return unicode(proxy)
 	return frame
 
 

@@ -31,9 +31,9 @@ import qshot.qgrid.menus
 
 from qshot.lib.qpath import Path
 #import qshot.apps.moviedrop.moviedrop
-import qshot.apps.export_movie.ui.export_movie_ui as ui
-import qshot.apps.export_movie.export as export
-import qshot.apps.export_movie.output_paths as output_paths
+import qshot.apps.moviedrop.ui.export_movie_ui as ui
+import qshot.apps.moviedrop.export as export
+import qshot.apps.moviedrop.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
 RELOAD = False
@@ -471,7 +471,7 @@ class ExportMovieWindow(MainWindow):
 		if selected_only:
 			# figure out which shots to convert based on the imseq path for each selected row
 			selected = [r.sourcedata['image_sequence'] for r in self.views().getSelected()]
-			shots = [s for s in self.shots if s.get('image_sequence', s.get('imseq_path')) in selected]
+			shots = [x for x in self.shots if x['path_full'] in selected]
 		else:
 			shots = self.shots
 
@@ -798,7 +798,7 @@ class ExportMovieWindow(MainWindow):
 		QtGui.QMainWindow.setWindowTitle(self, title)
 
 	def show_overlay_dialog(self):
-		import qshot.apps.export_movie.ui.rvio_overlay_ui as ui
+		import qshot.apps.moviedrop.ui.rvio_overlay_ui as ui
 		dialog = QtGui.QDialog(self)
 		gui = ui.Ui_Dialog()
 		gui.setupUi(dialog)
@@ -957,11 +957,14 @@ class Model(qshot.qgrid.model.TreeModel):
 		outputpath = Path(rowData['output_dir']['value'],
 		                  rowData['output_name']['value'])
 
-		if outputpath.exists():
-			date = outputpath.created().format('%A, %B %d, %Y, %H:%M')
-			rowData['output_name'].update({
-			    'value_display': '<font color=red>%s</font>' % rowData['output_name']['value'],
-				'tooltip': self._dupe_file_warning % date})
+		try:
+			if outputpath.exists():
+				date = outputpath.created().format('%A, %B %d, %Y, %H:%M')
+				rowData['output_name'].update({
+					'value_display': '<font color=red>%s</font>' % rowData['output_name']['value'],
+					'tooltip': self._dupe_file_warning % date})
+		except:
+			pass # fail 2015
 
 
 

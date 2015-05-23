@@ -3,8 +3,9 @@
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.apps.moviedrop.gui import ExportMovieWindow
 import qshot.qt.darkscheme as darkscheme
-import qshot.apps.export_movie.output_paths as output_paths
+import qshot.apps.moviedrop.output_paths as output_paths
 from qshot import Path
+import qshot.lib.qpath.scandir
 from qshot import loggers
 
 RELOAD = False
@@ -67,13 +68,19 @@ class MovieDrop(QtCore.QObject):
 		                    find_proxy = self.getOption('scan_all'),
 		                    minimum_length = self.getOption('minimum_length'))
 
-		self.load(self.scanner.data)
+		self.load(self.scanner.imseq_list)
 		gui.setCursor(Qt.ArrowCursor)	
 		
 	def load(self, data=None):
 		self.__debug('')
-		data = data or self.scanner.data
-		self.gui.CONTROLLER.updateView(self.scanner.data)
+		data = data or self.scanner.imseq_list
+		dadata = []
+		for d in data:
+			if not isinstance(d, dict):
+				dadata.append(d.__dict__)
+			else:
+				dadata.append(d)
+		self.gui.CONTROLLER.updateView(dadata)
 		QtGui.QApplication.processEvents()
 
 	def clear(self):
@@ -107,7 +114,7 @@ class MovieDrop(QtCore.QObject):
 			#rowdata = dict([(c['name'],c) for c in rows[0].rowdata])
 			sourcefolder = Path(data['image_sequence']['value']).parent
 			destfolder   = Path(data['output_dir']['value'])
-			outputfile   = Path(destfolder, rowdata['output_name']['value'])
+			outputfile   = Path(destfolder, rowdata['output_name  ']['value'])
 		except:
 			#sourcedata = rows[0].sourcedata
 			sourcefolder = Path(data['image_sequence']).parent
@@ -162,14 +169,14 @@ class Scanner(object):
 		self.imseq_parser = None
 		self.imseq_dict = {}
 		self.imseq_list = parent.gui.shots
-		self.data = []
+##		self.data = []
 		self.dropped = []
 
 	def clear(self):
 		self.__debug('')
 		self.imseq_dict.clear()
 		del(self.imseq_list[:])
-		del(self.data[:])
+##		del(self.data[:])
 		del(self.dropped[:])
 
 	def scan(self, files, filetypes, movies=False,
@@ -183,36 +190,35 @@ class Scanner(object):
 
 		#if gui.getValue('scan_movies'):
 		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
+		SCAN = True
 
-		self.imseq_parser = imseq.GetImSeqs(
-		    files, filetypes=filetypes, movies=movies, use_proxy=use_proxy,
-		    find_proxy=find_proxy, minimum_length=minimum_length)
+		if SCAN:
+			imseq.ScanDir(
+				files, minimum_length=6, callback=self.handleDroppedImseq)		
+		else:
+			self.imseq_parser = imseq.GetImSeqs(
+				files, filetypes=filetypes, movies=movies, use_proxy=use_proxy,
+				find_proxy=find_proxy, minimum_length=minimum_length)
+	
+			for imseq in self.imseq_parser.scan():
+				self.handleDroppedImseq(imseq)
 
-		for imseq in self.imseq_parser.scan():
-			self.handleDroppedImseq(imseq)
 
-
-	def handleDroppedImseq(self, imseq, **kwargs):
-		self.__debug(str(imseq))
+	def handleDroppedImseq(self, version, **kwargs):
+		self.__debug(str(version))
 		# removed dropping movie 
 		if 1:
-			if imseq.imseq_path in self.imseq_dict:
-				print 'Already loaded:',imseq.imseq_path
+			version.image_sequence = version.path_full # temp compatibility hack
+			if version.path_full in self.imseq_dict:
+				print 'Already loaded:',version.path_full
 				return
 
-			self.imseq_dict[imseq.imseq_path] = imseq
-			self.imseq_list.append(imseq)
-
-			imseq_info = get_imseq_info(imseq._files[0])
-			imseq['image_info'] = imseq_info[0]
-			imseq['info'] = imseq_info[1]
-			imseq.thumbnail = {'thumbnail': {
-			    'path': imseq['thumbnail'],
-			    'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
+			self.imseq_dict[version.path_full] = version
+			self.imseq_list.append(version)
 
 		self.getData_updateView_WTF()
 		if self.callback:
-			self.callback(self.data[-1])
+			self.callback(self.imseq_list[-1])
 		#gui.model().layoutChanged.emit()
 
 	def getData_updateView_WTF(self):
@@ -245,50 +251,35 @@ class Scanner(object):
 		shots__ = self.imseq_list
 
 		# PROJECT OVERRIDE
-		for i, s in enumerate(self.imseq_list):
-			path = gui.shot_paths.data[i]
-			if '_full_path' not in path:
-				# 2015-04-07 oh what the fuck
-				path['_full_path'] = Path('{output_dir}/{output_name}'.format(**path).replace('//','/'))
+##		for i, s in enumerate(self.imseq_list):
+##			path = gui.shot_paths.data[i]
+##			if '_full_path' not in path:
+##				# 2015-04-07 oh what the fuck
+##				path['_full_path'] = Path('{output_dir}/{output_name}'.format(**path).replace('//','/'))
+##
+##			self.imseq_list[i].update(path)
+##			self.imseq_list[i]['movie_exists'] = path['_full_path'].exists()
+##			self.imseq_list[i]['entity_type'] = 'Shot' # delegates expect this
+##			self.imseq_list[0]['output_name'] = 'whatever, dude'
+##		# removed selectionChanged stuff
 
-			self.imseq_list[i].update(path)
-			self.imseq_list[i]['movie_exists'] = path['_full_path'].exists()
-			self.imseq_list[i]['entity_type'] = 'Shot' # delegates expect this
-			self.imseq_list[0]['output_name'] = 'whatever, dude'
-		# removed selectionChanged stuff
-
-		already_dropped = [d['imseq_path'] for d in self.data]
-
-		for imseq in self.imseq_list:
-			if imseq.imseq_path not in already_dropped:
-				self.data.append(imseq.__dict__.copy())
-				#shotdata[-1]['name'] = shotdata[-1].pop('imseq_name')
-				try:# todo: fix in htmlbox delegate
-					self.data[-1]['seconds'] = int(s['cut_duration']/24)
-				except:
-					self.data[-1]['seconds'] = ''
-		# removed selectRows and more
+##		already_dropped = [v.path_full for v in self.data]
+##
+##		for imseq in self.imseq_list:
+##			if imseq.path_full not in already_dropped:
+##				self.data.append(imseq.__dict__.copy())
+##				#shotdata[-1]['name'] = shotdata[-1].pop('imseq_name')
+##				try:# todo: fix in htmlbox delegate
+##					self.data[-1]['seconds'] = int(s['cut_duration']/24)
+##				except:
+##					self.data[-1]['seconds'] = ''
+##		# removed selectRows and more
 
 
 def get_movie_info(movie):
 	import qshot.lib.video as video
 	info = video.MediaInfo(movie)
 	return '{width}x{height}, {frame_rate} fps, {codec_name}'.format(**info.__dict__)
-
-def get_imseq_info(img):
-	import qshot.lib.image as image
-	try:
-		info = image.identify(img, errors='return')
-	except Exception as err:
-		if "'ascii' codec" in str(err):
-			return (u'<font color=red>ÆØÅ error</font>', {})
-		else:
-			return (u'<font color=red>Error: %s</font>'%str(err), {})
-
-	if isinstance(info, basestring):
-		return ('READ ERROR: '+info, {})
-
-	return ('%(dimensions)s (%(aspect_str)s) %(filesize)s' % info, info)
 
 
 if __name__=='__main__':
@@ -299,6 +290,6 @@ if __name__=='__main__':
 	gui.snabel.connect(prant)
 	gui.show()
 	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
-	          r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
-	gui.scan([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001/q003.0_s007.0_comp_v001.2901.jpeg'])
+	         r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
+	gui.scan([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001'])
 	app.exec_()
