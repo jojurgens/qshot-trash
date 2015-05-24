@@ -49,28 +49,40 @@ ___t = True
 QIMAGE = QCONFIG.THUMBNAIL_QIMAGE
 QtImageClass = [QtGui.QPixmap, QtGui.QImage][QIMAGE]
 
-
-# SCALE = qshot.SCALE
-SCALE = {
-    'scale':       True,
-    'quality':     [Qt.IgnoreAspectRatio,
-                    Qt.SmoothTransformation],
-    'single':      True,
-    'testScaling': False,
-    'testImage':   False,
-}
-if SCALE['testScaling']:
-	SCALE['single'] = True
+from qshot._config import THUMBNAIL_CONFIG as TCNF
+if TCNF['testScaling']:
+	TCNF['single'] = True
 
 TEST_IMAGE = r"S:\pipeline\qshot_storage\thumbnails\Note\8\thumbnail_320.jpg"
 TEST_IMAGE2 = "S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
 TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 REPLACE_IMAGE = False
 
+def _useTheading(self):
+	TCNF = QCONFIG.THUMBNAIL_CONFIG
+	if not TCNF['thread']:
+		return False
+	if TCNF['mouseDown'] \
+        and QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+		return True
+
+##	co = len(self.parent().CONTROLLER.DATA) \
+##        > QCONFIG.THUMBNAIL_CONFIG['threadMinimum']
+
+	if TCNF['scrollWheel']:
+		view = self.parent()
+		if view._wheelEventHappened:
+			when = time.time()-view._wheelEventHappened
+			if when < 0.5 and len(view.CONTROLLER.DATA)>20:
+				return True
+			else:
+				view._wheelEventHappened = None				
+	return False
+
 if 1:
 	TESTIMAGE = QtGui.QImage(TEST_IMAGE)
 	def _getPixmap(self, index, path_template, thumbOrigWidth):
-		if SCALE['testImage']:
+		if TCNF['testImage']:
 			return TESTIMAGE
 		if ___t:
 			tm = time.time()
@@ -79,14 +91,18 @@ if 1:
 		key = (path_template, thumbOrigWidth)
 
 		if self._guiType == 'QStyledItemDelegate':
-			# When this is called by a delegate, the QPixmap loading *may* be
-			# done in a separate thread
-			if not QCONFIG.THUMBNAIL_THREAD:
+		# When this is called by a delegate, the QPixmap loading *may* be
+		# done in a separate thread
+			threaded = _useTheading(self)
+
+			if not threaded:
 				# Not threaded load; instance QImage directly
 				if '%' in path_template:
 					img = QtImageClass(path_template % thumbOrigWidth)
 				else:
 					img = QtImageClass(path_template)
+				if key not in self._loadedPixmaps:
+					self._loadedPixmaps[key] = img
 			else:
 				if key in self._loadedPixmaps:
 					if QIMAGE:
@@ -159,7 +175,7 @@ if 1:
 			tm_a = time.time()
 
 		if is_filmstrip:
-##			if SCALE['testScaling']:global SCALE['single'];SCALE['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
+##			if TCNF['testScaling']:global TCNF['single'];TCNF['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = \
 		        _get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
 
@@ -170,7 +186,7 @@ if 1:
 		elif is_thumbnail and thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
-			print pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
+			#print pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 			if ___t:
 				TIMING['A'] += time.time() - tm_a
 		else:
@@ -203,7 +219,7 @@ if 1:
 			origFactor = float(thumbOrigWidth)/float(thumbOrigHeight)
 			finalFactor =  float(rectWidth)/float(imageHeight)
 		except:
-			# UGLY UGLY UGLY - none standard aspect rations hack
+			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
 		if ___t:
 			TIMING['B'] += time.time()-tm_b
@@ -214,7 +230,7 @@ if 1:
 		if not pixmap or REPLACE_IMAGE:
 			pixmap = QtImageClass(TEST_IMAGE2)
 
-		if SCALE['scale']:
+		if TCNF['scale']:
 			# scale the image to fit inside area
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 			                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
@@ -273,10 +289,11 @@ if 1:
 				TIMING['drawPixmap'] += time.time() - tm_c
 				tm_c = time.time()
 
-		"""loc = locals().copy()
-		del(loc['self'], loc['option'])
-		self._drawDebugTooltip(option, **loc)
-		del(loc)"""
+		if QCONFIG.THUMBNAIL_CONFIG['tooltip']:
+			loc = locals().copy()
+			del(loc['self'], loc['option'])
+			self._drawDebugTooltip(option, **loc)
+			del(loc)
 
 		if is_filmstrip and DRAW_FILMSTRIP_DATA:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
@@ -355,11 +372,11 @@ if 1:
 	                 thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
 
 		if is_thumbnail and int(origFactor) != int(finalFactor):
-			if SCALE['single']:
+			if TCNF['single']:
 				if ___t:
 					tm = time.time()
 				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-					                   *SCALE['quality'])
+					                   *TCNF['quality'])
 				if ___t:
 					TIMING_PIXMAPS['scale_1'] += time.time()-tm
 			else:
@@ -367,7 +384,7 @@ if 1:
 					tm = time.time()
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 					           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-					                   *SCALE['quality'])
+					                   *TCNF['quality'])
 				if ___t:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
 
@@ -383,12 +400,12 @@ if 1:
 				# square thumb
 				scaledImageWidth = scaledImageHeight
 
-			if SCALE['single']:
+			if TCNF['single']:
 				if ___t:
 					tm = time.time()
 
 				pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-					                   *SCALE['quality'])
+					                   *TCNF['quality'])
 				if ___t:
 					TIMING_PIXMAPS['scale_1'] += time.time()-tm
 			else:
@@ -398,7 +415,7 @@ if 1:
 					tm = time.time()
 				pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 					           .scaled(scaledImageWidth, scaledImageHeight,
-					                   *SCALE['quality'])
+					                   *TCNF['quality'])
 				if ___t:
 					TIMING_PIXMAPS['scale_2'] += time.time()-tm
 			return pixmap
@@ -412,13 +429,13 @@ if 1:
 
 			tm = time.time()
 			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-		                           *SCALE['quality'])
+		                           *TCNF['quality'])
 			TIMING_PIXMAPS['scale_1'] += time.time()-tm
 
 			tm = time.time()
 			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
 		                   .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-		                           *SCALE['quality'])
+		                           *TCNF['quality'])
 			TIMING_PIXMAPS['scale_2'] += time.time()-tm
 
 		elif thumbnail:
@@ -430,14 +447,14 @@ if 1:
 
 			tm = time.time()
 			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-		                           *SCALE['quality'])
+		                           *TCNF['quality'])
 			TIMING_PIXMAPS['scale_1'] += time.time()-tm
 
 
 			tm = time.time()
 			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 		                   .scaled(scaledImageWidth, scaledImageHeight,
-		                           *SCALE['quality'])
+		                           *TCNF['quality'])
 			TIMING_PIXMAPS['scale_2'] += time.time()-tm
 		return pixmap
 
@@ -479,7 +496,7 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if HOSTNAME in ('qlap01','kn2ut'):
+		if HOSTNAME in ('qlap01','knut'):
 			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 

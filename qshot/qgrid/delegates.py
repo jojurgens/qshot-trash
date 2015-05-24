@@ -716,24 +716,24 @@ class FilmStripDelegate(_FilmStripMixin):
 		self._paintFilmStrip(painter, option, index)
 
 
-	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
-			return self.sizeHint_groupRow(option, index)
-		"""
-		# speedup fail
-		elif isinstance(data, dict):
-			class_ = data.pop('class')
-			args = data.copy()
-			args.pop('isGroupingRow')
-			data = class_(**args)
-			index.internalPointer().itemData[index.column()] = data
-		"""
-
-		if data._columnConfig.datatype=='icon':
-			pixmap = QtGui.QPixmap(data['value'])
-			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
-		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
+##	def sizeHint(self, option, index):
+##		data = index.internalPointer().itemData[index.column()]
+##		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+##			return self.sizeHint_groupRow(option, index)
+##		"""
+##		# speedup fail
+##		elif isinstance(data, dict):
+##			class_ = data.pop('class')
+##			args = data.copy()
+##			args.pop('isGroupingRow')
+##			data = class_(**args)
+##			index.internalPointer().itemData[index.column()] = data
+##		"""
+##
+##		if data._columnConfig.datatype=='icon':
+##			pixmap = QtGui.QPixmap(data['value'])
+##			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
+##		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
 
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
