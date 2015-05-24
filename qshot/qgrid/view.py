@@ -891,7 +891,7 @@ class ViewBase(DragDropMixin):
 			                               QtGui.QItemSelectionModel.Current)
 			self.setCurrentIndex(index)
 
-		if indexes[0] not in self.getVisibleRows():
+		if indexes[0] not in self.visibleIndexes():
 			self.scrollTo(indexes[-1], QtGui.QAbstractItemView.EnsureVisible)
 			self.scrollTo(indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
@@ -984,16 +984,19 @@ class ViewBase(DragDropMixin):
 		return self.getRowData()
 
 
-	def getVisibleRows(self):
+	def visibleIndexes(self):
 		'''Returns QModelIndexes for currenty visible rows'''
 		# use first visible column, or we won't be able to get the visualRect
+		if isinstance(self, ListView):
+			colNum = 0
+		else:
 		columns = self.columns()
 		if not columns:
 			return []
-		visibleRows = columns.getVisible()
-		if not visibleRows:
+			visibleColumns = columns.getVisible()
+			if not visibleColumns:
 			return []
-		colNum = visibleRows[0]['num']
+			colNum = visibleColumns[0]['num']
 
 		visibleRows = []
 		for rowNum in range(self.model().rowCount()):
