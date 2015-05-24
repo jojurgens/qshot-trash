@@ -430,7 +430,7 @@ class Details(QtGui.QWidget):
 				#view.selectRows([index], blockSignals=True)
 				view.setCurrentIndex(index)
 				view.visualRect(index).y()
-				#if index not in view.getVisibleRows():
+				#if index not in view.visibleIndexes():
 				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 				view.setAutoScroll(True)
 				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)

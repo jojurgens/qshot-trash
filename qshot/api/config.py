@@ -14,7 +14,7 @@ class Config(object):
 		result = db.execute("SELECT * FROM config WHERE retired=0",
 		                    print_timing=True,
 		                    caller='Config')
-		print 'Config Query', round(time.time()-tm, 3)
+		#print 'Config Query', round(time.time()-tm, 3)
 		for res in result:
 			self._do_ding_dong(res)
 		self.all = result

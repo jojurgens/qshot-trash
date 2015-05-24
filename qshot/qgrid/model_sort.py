@@ -263,7 +263,7 @@ if 1:
 					value = data[numcol].friendly_sort_hack()
 				else:
 					try:
-						print '\n\n\n\nERROR: SORT VALUE IS DICT IS DICT\n\n\n\n'
+						print 'Model.sortySort ERROR: SORT VALUE IS DICT IS DICT'
 						value = str(value)
 					except:
 						value = 'faen i helvete'

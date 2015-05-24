@@ -222,7 +222,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def get_info(self):
-
+		
 		def total_size_count(slected):
 			totalsize, totalsize_all   = 0, True
 			totalcount, totalcount_all = 0, True

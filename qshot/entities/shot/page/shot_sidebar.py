@@ -791,7 +791,12 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 	def setComparision(self, comparision, blockSignals=False):
 		if comparision not in ('is','is not'):
-			raise ValueError("comparision not in ('is','is not')")
+			if comparision is None:
+				print 'DEBUG WARNING: comparision is None' # 2015-05-24
+				return
+				comparision = 'is'
+			else:
+				raise ValueError("comparision not in ('is','is not')")
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):

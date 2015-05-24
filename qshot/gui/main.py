@@ -8,8 +8,8 @@ test = l.Cache_master()
 When you set Exception handling to 'Immediately', Wing will also die on
 errors in the standard library (os.path.isdir(), for example). Being able to
 die on handled exceptions is very useful - since it lets you detect errors
-cause that are gidden by try/except statememnts. because your mommy sucks
-eggs - but it's very unpracticakl
+cause that are hidden by try/except statememnts. because your mommy sucks
+eggs - but it's very unpractical
 
 """
 
@@ -966,10 +966,10 @@ def main(*args, **kwargs):
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
-	else:
+	else:		
+		# Just testing alternative style. Not compatible at all
+		# https://github.com/ColinDuquesnoy/QDarkStyleSheet
 		"""
-		Just testing alternative style. Not compatible at all
-		https://github.com/ColinDuquesnoy/QDarkStyleSheet
 		app = QtGui.QApplication.instance()
 		sys.path.append(r'S:\pipeline\resources\python\pyqt\QDarkStyleSheet')
 		import qdarkstyle
@@ -1014,7 +1014,6 @@ def _run_with_rollbar():
 		sys.excepthook = shitfuck
 
 	try:
-		print 'roll', rollbar
 		main(*sys.argv)
 	except:
 		pass
