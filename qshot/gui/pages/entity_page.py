@@ -14,7 +14,7 @@ import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
-import qshot.configg.gui as config2
+import qshot.configg.gui as gui_config
 import qshot.qgrid.controller
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
@@ -159,7 +159,7 @@ class EntityPage(object):
 	_loadlog2 = _loggers.LOADLOG2
 
 	_config_overrides = {}
-	_defaults = {}
+	#_defaults = {}
 	_column_config = None
 	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
@@ -235,59 +235,26 @@ class EntityPage(object):
 		if project and not isinstance(project, dict):
 			raise TypeError('project')
 
-		# ----------------------------------------------------------------------
-		# this is passed to all children
-		self.config_page = {'gridConfig': {}}
-		self.config_page.update(self._config_overrides.get('config', {}))
-
-		self.config_page.update({
-		    'page_type':    self.page_type,
-		    'app_id':       app_id,
-		    'name':         self._NAME,
-##		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-##		                                    if projectname else self.page_type),
-		    'project':      project,
-		    'projectname':  projectname,
-		    'config_global':config_global,
-		    'initialView': initialView,
-		    'is_subtab':   is_subtab,
-		    'select_initial_entity': select_initial_entity,
-		    'hello':       'dkjsiw3u'
-		})
-		if CONFIG.NEW_WIDGETNAME_HACKS:
-			self.config_page['widget_name__aug2014'] = self.config_page['name'] # huh?
-			if self.config_page['name'] in self._PAGES_BY_NAMES:
-				print 'widget name %s already registered'
-			else:
-				self._PAGES_BY_NAMES[self.config_page['name']] = self
-
-		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
-			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
-			                                             self.config_page['project'], k)
-
-		if gridConfig:
-			self.config_page['gridConfig'].update(gridConfig)
-		if project and project['code']=='solan2' and self.page_type == 'Shot':
-			self.config_page['gridConfig']['enableDragXXX'] = True
+		self._app_id = app_id
+		self.project = project
+		self.projectname = projectname
+		self._current_filters = qshot.NO_VALUE
+		self._is_loading = False
+		self._parentPage = parentPage
 
 		for k in ('note_widget','movie_view','sidebar_right_tabwidget',
 		          'toolBar','sub_tabs','sidebar','sidebar_right','details','tab_details'):
 			setattr(self, k, None)
-		self._current_filters = qshot.NO_VALUE
-		self._is_loading = False
-		self._parentPage = parentPage
-		#self.DADDY = parent
 
-		self._app_id = app_id
-		self.project = project
-		self.projectname = projectname
 		self.args = locals().copy()
 		del(self.args['self'], self.args['projectname'])
 
-		self.config_page['classes2'] = _DEFAULT_CLASSES.copy()
-		self.config_page['classes2'].update(self._config_overrides.get('classes', {}))
+		# ----------------------------------------------------------------------
+		# this is passed to all children
+		self.config_global = config_global
+		self._set_config(config_page, initialView, is_subtab, gridConfig)
+		# ----------------------------------------------------------------------
 
-		self._set_config(config_global, config_page)
 
 		self.widget = EntityPage_mainWidget(parent, self)
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
@@ -310,48 +277,92 @@ class EntityPage(object):
 		return self.ENTITY_LIST2
 
 
-	def _set_config(self, config_global, config_page):
-		self.config_global = config_global
+	def _set_config(self, config_page_passed, initialView, is_subtab, gridConfig):
+		config_page = {'gridConfig': gridConfig or {}}
+		config_page.update(self._config_overrides.get('config', {}))
 
-		for k, v in self._defaults.items():
-			if self.args.get(k) is None:
-				print 'HEY, its in use after all'
-				self.args[k] = self.config_page['page_type'] in values
+		config_page.update({
+		    'page_type':    self.page_type,
+		    'app_id':       self._app_id,
+		    'name':         self._NAME,
+##		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
+##		                                    if projectname else self.page_type),
+		    'project':      self.project,
+		    'projectname':  self.projectname,
+		    'config_global':self.config_global,
+		    'initialView':  initialView,
+		    'is_subtab':    is_subtab,
+		    #'select_initial_entity': select_initial_entity,
+		    'hello':       'dkjsiw3u'
+		})
+		#if CONFIG.NEW_WIDGETNAME_HACKS: # always true
+		config_page['widget_name__aug2014z'] = config_page['name'] # huh?
+		if config_page['name'] in self._PAGES_BY_NAMES:
+			print 'widget name %s already registered'
+		else:
+			self._PAGES_BY_NAMES[config_page['name']] = self
 
-		for key, pages in config2.pages.items():
-			if key not in self.config_page:
-				self.config_page[key] = self.config_page['page_type'] in pages
+		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
+			config_page[k] = gui_config.get_gui_config(config_page['page_type'],
+			                                             config_page['project'], k)
 
-		for k, v in self._defaults.items():
-			if k not in self.config_page:
-				self.config_page[k] = v
+		if self.project and self.project['code']=='solan2' \
+		   and self.page_type == 'Shot':
+			# project specific gui config - allow drag dropping solan shots to nuke
+			config_page['gridConfig']['enableDragXXX'] = True
 
-		for k, v in config2.default_page_config.items():
-			if k not in self.config_page:
-				self.config_page[k] = v
+		config_page['classes2'] = _DEFAULT_CLASSES.copy()
+		config_page['classes2'].update(self._config_overrides.get('classes', {}))
+		
+##		for k, v in self._defaults.items():
+##			if self.args.get(k) is None:
+##				print 'HEY, its in use after all'
+##				self.args[k] = config_page['page_type'] in values
+
+		for key, pages in gui_config.pages.items():
+			# Some gui settings are stored in qshot.configg.gui
+			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
+			#	has_add_entity has_tabs has_movie has_open_dir
+			# Add thse if they haven't been passed or set in page override
+			if key not in config_page:
+				config_page[key] = config_page['page_type'] in pages
+
+		if hasattr(self, '_defaults'):
+			print Exception('oh, so you do have')
+			for k, v in self._defaults.items():
+				if k not in config_page:
+					config_page[k] = v
+
+		# default page config
+		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box 
+		# has_details has_subtabs viewLayout_card sidebar_width auto_load textsearch_delay
+		# These are often overridden in Page._config_overrides
+		for k, v in gui_config.default_page_config.items():
+			if k not in config_page:
+				config_page[k] = v
 
 		if config_page:
 			# configs that are passed explicitely to this constructor trump everything else
 			for k, v in config_page.items():
 				if isinstance(v, dict):
-					if self.config_page.get(k, -38837837) is None:
+					if config_page.get(k, -38837837) is None:
 						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
-						self.config_page[k] = v
+						config_page[k] = v
 					else:
 						# eh, so should we update the dict if values not present or what?
-						self.config_page.setdefault(k, {})
+						config_page.setdefault(k, {})
 						for kk, vv in v.items():
-							self.config_page[k][kk] = vv
+							config_page[k][kk] = vv
 				else:
-					self.config_page[k] = v
+					config_page[k] = v
 
-		if 'gridConfig' not in self.config_page:
-			raise Exception('this is supposed to be done already')# - self.config_page['gridConfig'] = {}
+		# enableDragXXX, acceptDropXXX			
+		for k, v in gui_config.grids.items():
+			if k not in config_page['gridConfig']:
+				config_page['gridConfig'][k] = \
+				    config_page['page_type'] in gui_config.grids[k]
 
-		for k, v in config2.grids.items():
-			if k not in self.config_page['gridConfig']:
-				self.config_page['gridConfig'][k] = \
-				    self.config_page['page_type'] in config2.grids[k]
+		self.config_page = config_page		
 
 
 	def _get_module(self, projectname, what):
@@ -539,7 +550,7 @@ class EntityPage(object):
 		                                 parentLayout = layout,
 		                                 hideOnTearOff = self.page_layout._widget_right)
 		rightTabs.setTabPosition(QtGui.QTabWidget.East)
-		rightTabs.setDocumentMode(config2.look['documentMode'])
+		rightTabs.setDocumentMode(gui_config.look['documentMode'])
 		rightTabs.setStyleSheet('''{
                 border-top: 1px solid red;
                 border-right: 1px solid red;
