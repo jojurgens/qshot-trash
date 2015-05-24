@@ -159,6 +159,7 @@ if 1:
 			return transparent.png"""
 			item, cell, rowSourceData, filmstrip, thumbnail = _getData(index)
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
+			self.viewType = VIEW_TYPE
 
 			if _TIMING2:
 				_TIMING2['index>item>data'].append(time.time()-tm_ix_in_dt)
@@ -198,8 +199,9 @@ if 1:
 
 		# Decide border (how much space around thumbnail in cell). This varies
 		# depending on whether this is grid, box or card view
-		borderX2, borderY, borderX1 = _getBorders(VIEW_TYPE)
-		rectWidth = RECT.width() - borderX1##-borderX2
+		rectWidth = RECT.width()  
+		borderX2, borderY, borderX1 = _getBorders(self, VIEW_TYPE, rectWidth)
+		rectWidth = rectWidth - borderX1##-borderX2
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
@@ -305,7 +307,7 @@ if 1:
 		if showQuicktimeIcon:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
 
-		if VIEW_TYPE=='boxView':
+		if VIEW_TYPE=='boxView' and paintWhat(self, 'text', w):
 			thumbBox_paintText(self, painter, option, index,
 			                   imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
@@ -566,11 +568,14 @@ if 1:
 
 		return thumbOrigWidth, thumbOrigHeight
 
-	def _getBorders(VIEW_TYPE):
+	def _getBorders(self, VIEW_TYPE, rectWidth):
 		""" Decide border (how much space around thumbnail in cell). This varies
 		depending on whether this is grid, box or card view"""
 		if VIEW_TYPE=='boxView':
-			borderX1,borderX2,borderY = 5,5,5
+			if paintWhat(self, 'boxBorder', rectWidth):
+				borderX1,borderX2,borderY = 5,5,5
+			else:
+				borderX1,borderX2,borderY = 0,0,0
 		elif VIEW_TYPE=='cardView':
 			borderX1,borderX2,borderY = 5,0,6
 		else:
@@ -578,6 +583,8 @@ if 1:
 		return borderX2, borderY, borderX1
 
 	def _paintGalleryIcons(self, rowSourceData, painter, w, x, y, borderX1, borderY):
+		if not paintWhat(self, 'galleryIcon', w):
+			return
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
 
 		status = rowSourceData['status']
@@ -769,6 +776,19 @@ if 1:
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
 
+def paintWhat(self, what, width):
+	MINIMUM_WIDTH = 100
+	print width
+	if what == 'galleryIcon':
+		if self.viewType == 'boxView' and width < MINIMUM_WIDTH:
+			return False
+	if what == 'boxBorder':
+		if self.viewType == 'boxView' and width < MINIMUM_WIDTH:
+			return False
+	if what == 'text' and self.viewType == 'boxView' and width < MINIMUM_WIDTH:
+			return False
+	return True
+	
 
 ##	def rectum(self, indexAt, event):
 ##		rect = self.visualRect(indexAt)
