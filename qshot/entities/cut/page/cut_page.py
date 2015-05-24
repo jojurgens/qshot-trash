@@ -44,7 +44,7 @@ class Page(shot_page.Page):
 		    'has_toolbar': True,
 		    'has_sidebar': True,
 		    'has_details': False,
-		    'has_subtabs': True,
+		    'has_subtabs': False,
 		    'config overrides hello': __file__,
 		    'sidebar_width': 280,
 		    'gridConfig': {
@@ -150,6 +150,31 @@ class Page(shot_page.Page):
 		self.filterData(filters)
 		if not NOTEWIDGET:
 			self.note_widget.hide
+
+	def _build_pagelayout(self):
+		super(Page, self)._build_pagelayout()
+		import qshot.entities.cut.page.cut_widgets as cut_widgets
+		self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
+		rightTabs = self.sidebar_right_tabwidget
+		rightTabs.insertTab(0, self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
+		rightTabs.setTabPosition(QtGui.QTabWidget.North)
+		rightTabs.setContentsMargins(0,10,0,0)
+		try:
+			# HIERO HACK 2015-04-12
+			mainWindow = self.config_global.mainwindow_instance
+			if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
+				layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
+				layout.addWidget(self.note_widget)
+				#self.note_widget.build()
+				self.note_widget.setVisible(True)
+
+				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
+				layout.addWidget(self.cutInfoPanel)
+				#self.cutInfoPanel.build()
+
+				pg._widget_right.hide()
+		except:
+			pass
 
 
 	def currentStep(self):
