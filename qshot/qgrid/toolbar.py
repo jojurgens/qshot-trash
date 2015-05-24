@@ -14,6 +14,7 @@ INDIVIDUAL_BUTTONS = True
 class ViewButtonsController(QtCore.QObject):
 	signal_setView = QtCore.pyqtSignal(str)
 	signal_setThumbSize = QtCore.pyqtSignal(int)
+	signal_viewSliderPressed = QtCore.pyqtSignal()
 
 	def __init__(self, parent, viewController):
 		super(ViewButtonsController, self).__init__(parent)
@@ -26,10 +27,12 @@ class ViewButtonsController(QtCore.QObject):
 
 		self._setupButtons(viewController)
 
-		self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
-	        lambda x: self.signal_setThumbSize.emit(x))
-		self.menuRow.viewSlider_thumbnails.valueChanged.connect(
-	        lambda x: self.signal_setThumbSize.emit(x))
+		slider1 = self.buttonWidget.viewSlider_thumbnails
+		slider2 = self.buttonWidget.viewSlider_thumbnails
+		slider1.valueChanged.connect(lambda x: self.signal_setThumbSize.emit(x))
+		slider2.valueChanged.connect(lambda x: self.signal_setThumbSize.emit(x))
+		slider1.viewSlider_mousePressed.connect(lambda: self.signal_viewSliderPressed.emit())
+		slider2.viewSlider_mousePressed.connect(lambda: self.signal_viewSliderPressed.emit())
 
 		# ugly hack: Call controller from here, to hook up the signals etc
 		viewController.setupViewButtons2(self)
@@ -158,14 +161,23 @@ class ViewButtonRow(QtGui.QFrame):
 
 
 	def _addSlider(self):
-		slider = QtGui.QSlider(self)
-		slider.setMinimumWidth(40)
-		slider.setMaximumWidth(100)
-		slider.setMinimum(20)
-		slider.setMaximum(512)
-		slider.setPageStep(1)
-		slider.setValue(200)
-		slider.setOrientation(QtCore.Qt.Horizontal)
+		class ViewSlider(QtGui.QSlider):
+			viewSlider_mousePressed = QtCore.Signal()
+			def __init__(self, parent):
+				super(ViewSlider, self).__init__(parent)				
+				self.setMinimumWidth(40)
+				self.setMaximumWidth(100)
+				self.setMinimum(20)
+				self.setMaximum(512)
+				self.setPageStep(1)
+				self.setValue(200)
+				self.setOrientation(QtCore.Qt.Horizontal)
+
+			def mousePressEvent(self, event):
+				super(ViewSlider, self).mousePressEvent(event)
+				self.viewSlider_mousePressed.emit()
+
+		slider = ViewSlider(self)
 		return slider
 
 

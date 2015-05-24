@@ -990,12 +990,12 @@ class ViewBase(DragDropMixin):
 		if isinstance(self, ListView):
 			colNum = 0
 		else:
-		columns = self.columns()
-		if not columns:
-			return []
+			columns = self.columns()
+			if not columns:
+				return []
 			visibleColumns = columns.getVisible()
 			if not visibleColumns:
-			return []
+				return []
 			colNum = visibleColumns[0]['num']
 
 		visibleRows = []
@@ -1962,6 +1962,14 @@ class ListView(QtGui.QListView, ViewBase):
 	def setThumbSize(self, size):
 		self.__debug('')
 		self.delegate.setDimensions(size)
+		firstVisible = self._visibleRowsWhenSizeSliderPressed[0]
+		firstVisible = self.model().index(*firstVisible)
+		lastRow = self.model().index(self.model().rowCount()-1, 0)
+		
+		# hacky and maybe stupid: Scroll to last row first, to try to ensure that
+		# firstRow is top of view when we scroll back to it	
+		self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
+		self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
 		self.model().layoutChanged.emit()
 
 	def wheelEvent(self, event):

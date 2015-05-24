@@ -547,6 +547,7 @@ class Controller(QtCore.QObject):
 	                     thumbSlider = None,
 	                     cardSlider=None):
 		self.__debug('')
+		raise DeprecationWarning('fuck')
 
 		if button_grid:
 			button_grid.clicked[bool].connect(lambda: self.setViewLayout('gridView'))
@@ -589,6 +590,12 @@ class Controller(QtCore.QObject):
 		#	viewButtonsController.buttons['setView_cards'].hide()
 		viewSlider = viewButtonsController.buttonWidget.viewSlider_thumbnails
 		viewSlider.setVisible(self.savedSettings.get('currentView') in ('boxView','cardView'))
+
+		def shitfuckBanana():
+			view = self.viewManager.currentView
+			view._visibleRowsWhenSizeSliderPressed = \
+			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
+		viewButtonsController.signal_viewSliderPressed.connect(shitfuckBanana)
 
 
 	def __grouping__sorting(): pass
