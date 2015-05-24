@@ -59,6 +59,8 @@ SCALE = {
     'testScaling': False,
     'testImage':   False,
 }
+if SCALE['testScaling']:
+	SCALE['single'] = True
 
 TEST_IMAGE = r"S:\pipeline\qshot_storage\thumbnails\Note\8\thumbnail_320.jpg"
 TEST_IMAGE2 = "S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
@@ -135,25 +137,26 @@ if 1:
 			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
 			                    RECT.width()-20, RECT.height()-20)
 
-		if index:
+		if 1:#index:
+			"""Get item and cell from index, and the thumbnail entry from the 
+			original sourcedata. If no thumbnail specified, or deferred load, 
+			return transparent.png"""
 			item, cell, rowSourceData, filmstrip, thumbnail = _getData(index)
-			entity_type = rowSourceData.get('entity_type')
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 
 			if _TIMING2:
 				_TIMING2['index>item>data'].append(time.time()-tm_ix_in_dt)
 				del(tm_ix_in_dt)
-		else:
+		"""else: # huh
 			VIEW_TYPE = None
-			entity_type = None
+			entity_type = None"""
 
-		if ___t:
-			tm_a = time.time()
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
 
 		#-----------------------------------------------------------------------
-		pixmap = None
+		if ___t:
+			tm_a = time.time()
 
 		if is_filmstrip:
 ##			if SCALE['testScaling']:global SCALE['single'];SCALE['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
@@ -163,25 +166,23 @@ if 1:
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
 				is_filmstrip = False
 				is_thumbnail = True
-		if ___t:
-			TIMING['A'] += time.time() - tm_a
 
-		if is_thumbnail and thumbnail:
-			if SCALE['testScaling']:
-				SCALE['single'] = True
+		elif is_thumbnail and thumbnail:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 			    _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
+			print pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
+			if ___t:
+				TIMING['A'] += time.time() - tm_a
+		else:
+			pixmap = None
 		#-----------------------------------------------------------------------
 
 		if ___t:
 			tm_b = time.time()
-		if VIEW_TYPE=='boxView':
-			borderX1,borderX2,borderY = 5,5,5
-		elif VIEW_TYPE=='cardView':
-			borderX1,borderX2,borderY = 5,0,6
-		else:
-			borderX1,borderX2,borderY  = 0,0,0
 
+		# Decide border (how much space around thumbnail in cell). This varies
+		# depending on whether this is grid, box or card view
+		borderX2, borderY, borderX1 = _getBorders(VIEW_TYPE)
 		rectWidth = RECT.width() - borderX1##-borderX2
 
 		if VIEW_TYPE=='cardView':
@@ -272,16 +273,16 @@ if 1:
 				TIMING['drawPixmap'] += time.time() - tm_c
 				tm_c = time.time()
 
-		loc = locals().copy()
+		"""loc = locals().copy()
 		del(loc['self'], loc['option'])
 		self._drawDebugTooltip(option, **loc)
-		del(loc)
+		del(loc)"""
 
 		if is_filmstrip and DRAW_FILMSTRIP_DATA:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if entity_type=='Assetfile' and VIEW_TYPE=='boxView':
+		if rowSourceData.get('entity_type')=='Assetfile' and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, rowSourceData, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
@@ -302,15 +303,16 @@ if 1:
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
 
-		if index:
-			if VIEW_TYPE=='boxView' and entity_type == 'Shot'\
+		"""if index:
+			if VIEW_TYPE=='boxView' \
+			   and rowSourceData.get('entity_type') == 'Shot'\
 			   and QCONFIG.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 					reload(qshot.scratch)
 				qshot.scratch.draw_progress_bar(painter,
 				                                item.get('status'),
 				                                66,
-				                                x, y, w, -1, RECT)
+				                                x, y, w, -1, RECT)"""
 		painter.restore()
 
 		if index:
@@ -322,6 +324,10 @@ if 1:
 
 
 	def _getData(index):
+		"""
+		Get item and cell from index, and the thumbnail entry from the original
+		sourcedata. If no thumbnail specified, or deferred load, return
+		transparent.png"""
 		tm = time.time()
 		item = index.internalPointer()
 		cell = item.getCell('thumbnail')##_rowSourceData['thumbnail']
@@ -339,8 +345,6 @@ if 1:
 		else:
 			filmstrip = cell.value.get('filmstrip', {})
 			thumbnail = cell.value.get('thumbnail', {})
-
-##		entity_type = cell._rowSourceData.get('entity_type')
 
 		if _TIMING2:
 			_TIMING2['index>item>data2'].append(time.time()-tm)
@@ -471,39 +475,7 @@ if 1:
 	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
 		if ___t:
 			tm = time.time()
-		currentWidth = RECT.width() # - offset if thumbbox
-		thumbOrigWidth, thumbOrigHeight = None, None
-
-		if len(thumbnail['sizes'])==1:
-			# OLD STYLE (EVER REACHED?)
-			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
-				thumbOrigWidth = thumbnail['sizes'][0]
-				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
-			                       320:180, 512:288, 720:405}[thumbOrigWidth]
-			else:
-				thumbOrigWidth = thumbnail['sizes'][0][0]
-				thumbOrigHeight = thumbnail['sizes'][0][1]
-
-		for size in thumbnail['sizes']:
-			if isinstance(size, int):
-				# TEMP UGLY BUD
-				width = size
-				height = None
-			else:
-				width, height = size
-			if width >= currentWidth:
-				thumbOrigWidth = width
-				thumbOrigHeight = height
-				break
-
-		if not thumbOrigHeight:
-			if thumbOrigWidth:
-				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
-			                       320:180, 512:288, 720:405}[thumbOrigWidth]
-			else:
-				thumbOrigHeight = 111
-		if not thumbOrigWidth:
-			thumbOrigWidth = 100
+		thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
@@ -534,6 +506,59 @@ if 1:
 			TIMING['get_thumbnail_size'] += time.time() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
+
+	def _getSizeFromThumbnailEntity(self, RECT, thumbnail):
+		currentWidth = RECT.width() # - offset if thumbbox
+		if len(thumbnail['sizes'])==1:
+			# oold style sizes - eg Project: [(320, 180)]
+			#raise DeprecationWarning('sizes')
+			# OLD STYLE (EVER REACHED?)
+			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
+				thumbOrigWidth = thumbnail['sizes'][0]
+				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
+			                       320:180, 512:288, 720:405}[thumbOrigWidth]
+			else:
+				thumbOrigWidth = thumbnail['sizes'][0][0]
+				thumbOrigHeight = thumbnail['sizes'][0][1]
+
+		for size in thumbnail['sizes']:
+			if isinstance(size, int):
+				# 2.3 style: Storing only width. Are we gonna store both?
+				# TEMP UGLY BUD
+				width = size
+				height = None
+			else:
+				width, height = size
+			if width >= currentWidth:
+				thumbOrigWidth = width
+				thumbOrigHeight = height
+				break
+
+		if not thumbOrigHeight:
+			if thumbOrigWidth:
+				thumbOrigHeight = { 64:  36, 
+				                   128:  72, 
+				                   240: 135,
+			                       320: 180, 
+				                   512: 288, 
+				                   720: 405}[thumbOrigWidth]
+			else:
+				thumbOrigHeight = 111
+		if not thumbOrigWidth:
+			thumbOrigWidth = 100
+
+		return thumbOrigWidth, thumbOrigHeight
+
+	def _getBorders(VIEW_TYPE):
+		""" Decide border (how much space around thumbnail in cell). This varies
+		depending on whether this is grid, box or card view"""
+		if VIEW_TYPE=='boxView':
+			borderX1,borderX2,borderY = 5,5,5
+		elif VIEW_TYPE=='cardView':
+			borderX1,borderX2,borderY = 5,0,6
+		else:
+			borderX1,borderX2,borderY  = 0,0,0
+		return borderX2, borderY, borderX1
 
 	def _paintGalleryIcons(self, rowSourceData, painter, w, x, y, borderX1, borderY):
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
@@ -598,7 +623,7 @@ if 1:
 
 		if filmstrip['imageWidth']==0:
 			# file probably missing
-			return None, None, None
+			return None, None
 
 		unitsPerFrame = frameWidth / filmstrip['frames']##12#config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
