@@ -683,8 +683,6 @@ class ResizeImage_mixin(object):
 			return (columnWidth,
 			        self.gridConfig['delegates']['minimumRowHeight'],
 			        1)
-
-
 		minimumWidth = self.gridConfig['delegates']['minimumColumnWidth']# 35
 		displayWidth = ((columnWidth >= minimumWidth) \
 		                 and columnWidth or minimumWidth)
@@ -777,6 +775,7 @@ class ViewBase(DragDropMixin):
 		self.gridConfig = gridConfig
 		self.selectedRowsOnMouseDown = []
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
+		self._wheelEventHappened = None
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{noFocus}{header}'.format(**self._styleSheets))
 
@@ -1807,6 +1806,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.resizingColumns = False
 
 	def wheelEvent(self, event):
+		self._wheelEventHappened = time.time()
 		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
@@ -1962,6 +1962,7 @@ class ListView(QtGui.QListView, ViewBase):
 		self.model().layoutChanged.emit()
 
 	def wheelEvent(self, event):
+		self._wheelEventHappened = time.time()
 		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
