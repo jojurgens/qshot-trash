@@ -162,7 +162,7 @@ class ViewButtonRow(QtGui.QFrame):
 		slider.setMinimumWidth(40)
 		slider.setMaximumWidth(100)
 		slider.setMinimum(20)
-		slider.setMaximum(720)
+		slider.setMaximum(512)
 		slider.setPageStep(1)
 		slider.setValue(200)
 		slider.setOrientation(QtCore.Qt.Horizontal)
