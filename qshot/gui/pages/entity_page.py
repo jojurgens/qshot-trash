@@ -237,7 +237,7 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
-		self.config_page = {}
+		self.config_page = {'gridConfig': {}}
 		self.config_page.update(self._config_overrides.get('config', {}))
 
 		self.config_page.update({
@@ -265,10 +265,10 @@ class EntityPage(object):
 			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
 			                                             self.config_page['project'], k)
 
-		self.config_page['gridConfig'] = gridConfig or {}
+		if gridConfig:
+			self.config_page['gridConfig'].update(gridConfig)
 		if project and project['code']=='solan2' and self.page_type == 'Shot':
 			self.config_page['gridConfig']['enableDragXXX'] = True
-
 
 		for k in ('note_widget','movie_view','sidebar_right_tabwidget',
 		          'toolBar','sub_tabs','sidebar','sidebar_right','details','tab_details'):
@@ -346,7 +346,7 @@ class EntityPage(object):
 					self.config_page[k] = v
 
 		if 'gridConfig' not in self.config_page:
-			self.config_page['gridConfig'] = {}
+			raise Exception('this is supposed to be done already')# - self.config_page['gridConfig'] = {}
 
 		for k, v in config2.grids.items():
 			if k not in self.config_page['gridConfig']:
