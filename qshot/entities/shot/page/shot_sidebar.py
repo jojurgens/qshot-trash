@@ -360,10 +360,6 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_settings_name = 'knutsen_box'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
 
-##	def build(self):
-##		self._debug2('')
-##		super(Box_Knutsen, self).build()
-
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
@@ -380,19 +376,9 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
-
-		TIP = {
-	        'sched_date': ('The date that the shot is supposed to start shooting. '
-	                       'This is set by Hugo in the Schedule editor. '
-	                       "This may be different from the <i>Shoot Started</i>, "
-	                       'which is set automatically when the first frame is taken'),
-	        'shoot_started': ('The date that the shot is supposed to start shooting. '
-	                          'This is set by Hugo in the Schedule editor. '
-	                          "This may be different from the <i>Shoot Started</i>, "
-	                          'which is set automatically when the first frame is taken'),
-	        'shoot_finished':('The time the <b>first</b> frame was taken on the shot. This is set '
-	                          'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-	                          'which is set by Hugo')}
+		import qshot.entities.shot.shot_help as hlp
+		def tip(key):
+			return hlp.COLUMNS.get(key, '')
 
 		entries = [
 	        self._addRow('sched_anim',  'Animator',    dconfig.ANIMATORS),
@@ -403,24 +389,24 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 	        self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
 	        self._addRow('sched_date', 'Scheduled',  
-	                        widgetType='date',  tip=TIP['sched_date'], 
-	                        start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+		                 widgetType='date',  tip=tip('sched_date'), 
+		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
 	        self._addRow('shoot_started', 'Shoot Start',  
-	                        widgetType='date',  tip=TIP['shoot_started'], 
-	                        start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+		                 widgetType='date',  tip=tip('shoot_started'), 
+		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
 	        self._addRow('shoot_finished', 'Shoot End',  
-	                        widgetType='date', tip=TIP['shoot_finished'], 
-	                        start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+		                 widgetType='date', tip=tip('shoot_finished'), 
+		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-	        self._addRow('audio_created', 'Xsheet Date', 
-	                        widgetType='date',  
-	                        defaultDate=dt.date(2015,3,1)),
-
-	        self._addRow('xsheet_created',  'Audio Date',  
-	                        widgetType='date',  
-	                        defaultDate=dt.date(2015,3,1))
+##	        self._addRow('audio_created', 'Xsheet Date', 
+##	                        widgetType='date',  
+##	                        defaultDate=dt.date(2015,3,1)),
+##
+##	        self._addRow('xsheet_created',  'Audio Date',  
+##	                        widgetType='date',  
+##	                        defaultDate=dt.date(2015,3,1))
 	    ]
 		return entries
 
@@ -453,8 +439,8 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		    self._addRow('sm_puppet',       'Puppet',     dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
 		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
 		    self._addRow('sm_prop_anim',    'Prop',       dconfig.PROP,          ['contains','not_contains']),
-		    self._addRow('time_of_day',    'Time of Day', dconfig.TIME_OF_DAY),
-		    self._addRow('splitscreen',    'Splitscreen', ['Tv Split','Extra Shot'])]
+		    self._addRow('time_of_day',     'Time of Day', dconfig.TIME_OF_DAY),
+		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
 
 	def get_filters(self, called_from='?'):
 		return {}
