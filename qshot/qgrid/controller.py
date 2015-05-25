@@ -9,6 +9,7 @@ import qshot
 import qshot._config as QCONFIG
 import qshot.configg.gui as guiConfig
 
+import qshot.qgrid
 import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
@@ -16,8 +17,6 @@ import model as _model
 import data as _data
 import columns as _columns
 import menus
-
-from _import_modules import dark_scheme
 
 HEADER_STATE = False
 
@@ -161,6 +160,8 @@ class Controller(QtCore.QObject):
 			app_id_REFACTOR_2015
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self._name = name
+		self._widgets = {'viewButtons': None,
+		                 'toolBar': None}
 
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
@@ -538,52 +539,11 @@ class Controller(QtCore.QObject):
 		self.MODEL.layoutChanged.emit()
 
 
-	def setupViewButtons(self, parent,
-	                     button_grid = None,
-	                     button_thumbnails = None,
-	                     button_cards = None,
-	                     button_visibility = None,
-	                     button_grouping = None,
-	                     thumbSlider = None,
-	                     cardSlider=None):
-		self.__debug('')
-		raise DeprecationWarning('fuck')
+	def _setupViewButtons(self, viewButtonsController):
+		self._widgets['viewButtons'] = viewButtonsController
+		if not self._widgets['toolBar']:
+			self._widgets['toolBar'] = viewButtonsController.parent()
 
-		if button_grid:
-			button_grid.clicked[bool].connect(lambda: self.setViewLayout('gridView'))
-
-		if button_thumbnails:
-			button_thumbnails.clicked[bool].connect(lambda: self.setViewLayout('boxView'))
-
-		if button_cards:
-			button_cards.clicked[bool].connect(lambda: self.setViewLayout('cardView'))
-
-		if button_visibility:
-			menu = menus.ColumnsMenu(parent, self.COLUMNS)
-			def gagag(X):
-				self.gridView.showHideColumn(X)
-			menu.sig_showHideColumn.connect(lambda x: self.gridView.showHideColumn(x))
-			menu.sig_showHideMultipleColumns.connect(
-			    lambda *x: self.gridView.showHideColumns(*x))
-			button_visibility.setMenu(menu)
-
-		if button_grouping:
-			menu = menus.GroupingMenu(parent, self.COLUMNS, '', self.gridView)
-			menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
-			menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
-			menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
-			menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
-
-			button_grouping.setMenu(menu)
-
-		if thumbSlider:
-			if self.views.currentViewType != 'boxView':
-				thumbSlider.hide()
-			thumbSlider.valueChanged.connect(lambda *x: self.boxView.setThumbSize(*x))
-			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
-
-
-	def setupViewButtons2(self, viewButtonsController):
 		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
 		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
 		#if self.config_page['page_type'] in ('Note','Take'):
@@ -832,6 +792,9 @@ class Controller(QtCore.QObject):
 
 	def model(self):
 		return self.MODEL
+
+	def toolBar(self):
+		return self._toolBar
 
 	def _debugarooni(self):
 		data = self.DATA.data

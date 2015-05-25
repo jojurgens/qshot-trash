@@ -35,13 +35,7 @@ class ViewButtonsController(QtCore.QObject):
 		slider2.viewSlider_mousePressed.connect(lambda: self.signal_viewSliderPressed.emit())
 
 		# ugly hack: Call controller from here, to hook up the signals etc
-		viewController.setupViewButtons2(self)
-
-##		try:
-##			if self.parent().config_page['page_type'] in ('Note','Take'):
-##				self.buttons['setView_cards'].hide()
-##		except:
-##			pass
+		viewController._setupViewButtons(self)
 
 	def _setupButtons(self, viewController):
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
