@@ -228,7 +228,7 @@ class EntityPage(object):
 				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
 				self._NAME = 'x-%s' % (self.page_type)
 		if widget_name:
-			print 'widget_name passed',widget_name
+			print('widget_name passed: %s' % widget_name)
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -362,6 +362,12 @@ class EntityPage(object):
 				config_page['gridConfig'][k] = \
 				    config_page['page_type'] in gui_config.grids[k]
 
+##		# Some extra settings to make things easier to locate in the code
+##		config_page.update({
+##		    'subTabs_hideSidebar': config_page['has_sidebar'] and config_page['is_ subtab'],
+##		    'subTabs_hideSubtabs': config_page['has_subtabs'] and config_page['is_ subtab'],
+##		    'subTabs_hideDetails': config_page['has_details'] and config_page['is_ subtab']})
+		    
 		self.config_page = config_page		
 
 
@@ -392,73 +398,12 @@ class EntityPage(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
+		if self.config_page.get('main_area_tabs_for_fucks_sake')\
+		   and not self.config_page['is_subtab']:
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		config = self.config_page
 		pg = self.page_layout
-
-		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
-			self.sub_tabs = self._build_subtabs()
-		else:
-			pg._splitter_center__bottom_frame.hide()
-
-		if config['has_sidebar']: # TODO: maybe not need this - enough to look for module?
-			self.sidebar = self._build_sidebar()
-			if self.sidebar:
-				pg._sidebar_layout.addWidget(self.sidebar)
-			else:
-				print 'WARNING: %s has not sidebar' % self.page_type
-		if not self.sidebar: # double huh
-			pg.sidebar_widget.hide()
-			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
-
-		if (config['has_details']) \
-		   or config.get('has_notes') or config.get('has_movie'):
-			# build the right side panel that will contain notes, project details, etc
-			rightSideLayout, rightTabs = self._hacky_sidebar_right_tabs(pg)
-			self.sidebar_right_tabwidget = rightTabs
-		else:
-			pg._widget_right.hide()
-			return
-
-		if config['has_details']:
-			self.details = self._build_sidebar_details_form()
-			rightTabs.addTab(self.details,
-			           qicons.gui.form.getQIcon(),
-			           self.config_page['page_type'] + ' Details')
-
-		if config.get('has_notes'):
-			self.note_widget = self._build_note_panel()
-			if CONFIG2.note_space:
-				self.note_widget.setContentsMargins(5,10,5,5) # ltrb
-			else:
-				self.note_widget.setContentsMargins(5,5,5,5) # ltrb
-
-			# reparent the Note header thing to top of layout
-			rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
-##			notewidget.noteHeaderWidget.setFixedHeight(27)
-##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-
-			rightTabs.addTab(self.note_widget,
-			           qicons.qshot.Note.getQIcon(),
-			           'Notes')
-
-			self.note_widget.tearoffButton.clicked.connect(rightTabs.tearOff)
-
-		if config['has_movie']:
-			import qshot.entities.movie.page.movie_widgets as movie_widgets
-			self.movie_view = movie_widgets.MoviePanel()
-			rightTabs.addTab(self.movie_view,
-			           qicons.filetypes.mov.getQIcon(),
-			           'Movies')
-
-		if self.page_type == 'Cut':# 2.37 CutPage
-			import qshot.entities.cut.page.cut_widgets as cut_widgets
-			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
-			rightTabs.insertTab(0, self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
-			rightTabs.setTabPosition(QtGui.QTabWidget.North)
-			rightTabs.setContentsMargins(0,10,0,0)
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -466,23 +411,63 @@ class EntityPage(object):
 		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
-		if self.page_type == 'Cut':
-			try:
-				# HIERO HACK 2015-04-12
-				mainWindow = self.config_global.mainwindow_instance
-				if hasattr(mainWindow, '_NOTES_DADDY_WIDGET_HACK'):
-					layout = mainWindow._NOTES_DADDY_WIDGET_HACK.layout()
-					layout.addWidget(self.note_widget)
-					#self.note_widget.build()
-					self.note_widget.setVisible(True)
+		if config['is_subtab']:
+			pg.sidebar_widget.hide()
+			pg._widget_right.hide()
+			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
+			pg._splitter_center__bottom_frame.hide()
+			return
+		else:
+			if config['has_sidebar']: 
+				self.sidebar = self._build_sidebar()
+				if self.sidebar:
+					pg._sidebar_layout.addWidget(self.sidebar)
+				else:
+					print 'WARNING: %s has not sidebar' % self.page_type
+						
+			if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
+				self.sub_tabs = self._build_subtabs()
+			else:
+				pg._splitter_center__bottom_frame.hide()
 
-					layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
-					layout.addWidget(self.cutInfoPanel)
-					#self.cutInfoPanel.build()
-
-					pg._widget_right.hide()
-			except:
-				pass
+			if (config['has_details']) \
+		       or config.get('has_notes') or config.get('has_movie'):
+				# build the right side panel that will contain notes, project details, etc
+				rightSideLayout, rightTabs = self._hacky_sidebar_right_tabs(pg)
+				self.sidebar_right_tabwidget = rightTabs
+			else:
+				return # nothing more to do
+	
+			if config['has_details']:
+				self.details = self._build_sidebar_details_form()
+				rightTabs.addTab(self.details,
+			               qicons.gui.form.getQIcon(),
+			               self.config_page['page_type'] + ' Details')
+	
+			if config.get('has_notes'):
+				self.note_widget = self._build_note_panel()
+				if CONFIG2.note_space:
+					self.note_widget.setContentsMargins(5,10,5,5) # ltrb
+				else:
+					self.note_widget.setContentsMargins(5,5,5,5) # ltrb
+	
+				# reparent the Note header thing to top of layout
+				rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
+	##			notewidget.noteHeaderWidget.setFixedHeight(27)
+	##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
+	
+				rightTabs.addTab(self.note_widget,
+			               qicons.qshot.Note.getQIcon(),
+			               'Notes')
+	
+				self.note_widget.tearoffButton.clicked.connect(rightTabs.tearOff)
+	
+			if config['has_movie'] and not config['is_subtab']:
+				import qshot.entities.movie.page.movie_widgets as movie_widgets
+				self.movie_view = movie_widgets.MoviePanel()
+				rightTabs.addTab(self.movie_view,
+			               qicons.filetypes.mov.getQIcon(),
+			               'Movies')
 
 	def allThemPanels(self):
 		panels = {}
@@ -502,8 +487,6 @@ class EntityPage(object):
 			panels.update(self.sub_tabs.tabs)
 		if self.tab_details:
 			panels['tab_details'] = self.tab_details
-
-
 
 
 	# DEPRECATE

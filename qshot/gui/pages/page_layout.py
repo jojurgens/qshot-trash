@@ -147,11 +147,11 @@ class PageLayout(qWidget):
 		self.__debug('')
 		self.main_layoutX = qHBoxLayout(self, 'main_layoutX')#.main_layoutX
 
-		if self.config_page['main_area_tabs_for_fucks_sake']:
+		if self.config_page['main_area_tabs_for_fucks_sake']\
+		   and not self.config_page['is_subtab']:
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.shitTab = ShitTab(self, self.config_page['name']+'/shitTab')
-			#self.shitTab.setTabPosition(QtGui.QTabWidget.South)
 
 		if WITH(self.main_layoutX):
 			if _DEBUG:
@@ -296,7 +296,8 @@ class PageLayout(qWidget):
 
 	def insert_grid(self, grid):
 		self.grid_mainLayout = grid.views.setupLayout(self)
-		if self.config_page['main_area_tabs_for_fucks_sake']:
+		if self.config_page['main_area_tabs_for_fucks_sake']\
+		   and not self.config_page['is_subtab']:
 			TIP(self.shitTab, 'shitTab 0303-2')
 			self.shitTab.setDocumentMode(True)
 			if _DEBUG:
