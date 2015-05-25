@@ -56,11 +56,15 @@ def makeBrush(arg):
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None):
 	action = QtGui.QAction(parent)
-
+##	try:
+##		print '   -- makeAction', label
+##	except:
+##		print '   -- makeAction - unicode error'
+		
 	action.setText(label)
 
 	if callback:
-		action.triggered.connect(callback)
+		action.triggered[bool].connect(callback)
 
 	if icon:
 		if not isinstance(icon, QtGui.QIcon):
