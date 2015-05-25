@@ -113,15 +113,17 @@ class ToolBar(QtGui.QToolBar):
 		self.playbackMenu = PlaybackOptionsMenu(self, self.config_global, self.config_page)
 		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
-		#butt.setFlat(True)
+##		#butt.setFlat(True)
 		def set_solanhack_icon(*x):
-			if self.config_page['page_type'] in ('Shot','Sequence')\
-			   and self.config_page['projectname']=='solan2':
-				if self.config_global['playback'].get('play_with') != 'rv':
-					b.setIcon(qicons2.apps.quicktime.getQIcon())
-				else:
-					b.setIcon(qicons2.apps.rv.getQIcon())
-				b.setMinimumWidth(90)
+			#if self.config_page['page_type'] in ('Shot','Sequence')\
+			#   and self.config_page['projectname']=='solan2':
+			if 'djv' in self.config_global['playback'].get('play_with'):
+				b.setIcon(qicons2.apps.djv.getQIcon()) # 2.2.8 djv
+			elif self.config_global['playback'].get('play_with') != 'rv':
+				b.setIcon(qicons2.apps.quicktime.getQIcon())
+			else:
+				b.setIcon(qicons2.apps.rv.getQIcon())
+		b.setMinimumWidth(90)
 		set_solanhack_icon()
 		self.playbackMenu.playbackMenuChanged.connect(set_solanhack_icon)
 

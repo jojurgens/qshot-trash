@@ -3,6 +3,7 @@ from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page
 import qshot.entities.project.page.project_columns as project_columns
+import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
 #import qshot.entities.project.page.project_toolbar as project_toolbar
@@ -238,14 +239,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 					totalcount_all = False
 			return totalsize, totalsize_all, totalcount, totalcount_all
 
-		def sizeof_fmt(num):
-			#num = num / 1024.0 / 1024.0
-			#num = num * 1024
-			for x in [' mb',' gb',' tb']:
-				if num < 1024.0:
-					return "%3.1f %s" % (num, x)
-				num /= 1024.0
-
 		if not self.ENTITY_LIST2:
 			return ''
 		count_all = len(self.ENTITY_LIST2)
@@ -271,7 +264,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				at_least = 'at least '
 			else:
 				at_least = ''
-			text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
+			text += ' - %s%s / %s files' % (at_least, project_cell._sizeof_fmt(totalsize), totalcount)
 		return text
 
 
@@ -314,3 +307,37 @@ def pretty_number(n):
 		if rows:
 			self.__debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
+
+
+class ProjectWindow(QtGui.QMainWindow):
+	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
+	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
+	def __init__(self, parent=None):
+		self._tm = time.time()
+		super(ProjectWindow, self).__init__(parent)
+		from qshot.gui.main_config import Config
+		self.config_global = Config(self)
+		self.page = Page(self, 
+		                 app_id = ('qScripts', 'qShot_2.4'),
+		                 project = {'code': 'HACK SHIT', 'config': {}},
+		                 projectname = 'HACK SHIT',
+		                 config_global = self.config_global)
+		self.setCentralWidget(self.page.widget)
+		self.page.build()
+
+	def showEvent(self, event):
+		super(ProjectWindow, self).showEvent(event)
+		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+		self.page.load()
+
+	@classmethod
+	def launch(cls):
+		import qshot.qt.launch
+		import qshot.startup
+		#qshot.startup._save_session_info()
+		qshot.qt.launch.launch(cls, dark=True)
+	
+if __name__=='__main__':
+	import time
+	tm = time.time()
+	ProjectWindow.launch()

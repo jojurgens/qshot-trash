@@ -5,12 +5,8 @@
 import os, sys
 import time
 import qshot
-from qshot.qt import QtCore as Qc
-from qshot.qt import QtGui as Qu
+import qshot.qt.all as q
 from qshot.qt import Qt
-from qshot import Path
-QtCore, QtGui = Qc, Qu
-
 
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -18,18 +14,17 @@ from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
-if CONFIG.debug['reload_menu']:
-	reload(qshot.gui.menus)
+import qshot.entities.take.page.take_actions as ac
 
 TAKE_RESIZE = False
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	export = QtCore.pyqtSignal()
-	export_data = QtCore.pyqtSignal(str)
-	send_mail = QtCore.pyqtSignal(unicode)
-	show_panel = QtCore.pyqtSignal(unicode)
-	switch_to = QtCore.pyqtSignal(unicode)
+	export = q.Signal()
+	export_data = q.Signal(str)
+	send_mail = q.Signal(unicode)
+	show_panel = q.Signal(unicode)
+	switch_to = q.Signal(unicode)
 
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
@@ -50,7 +45,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('Refresh Take Data',
-		                self.scan_scene,
+		                lambda: ac.scan_scene(self.selectedEntities(), self),
 		                icon = qicons2.actions.search)
 
 		self.makeAction('Refresh Thumbnail',
@@ -62,41 +57,39 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		                icon = qicons.gui.checkbox_12_green)
 		self.addSeparator()
 
+		self.makeAction('Submit Nuke Denoise',
+		                lambda: ac.submit_denoise(self.selectedEntities(), self),
+		                icon = qicons2.apps.nuke)
 		if TAKE_RESIZE:
 			self.makeAction('Imagemagick Resize',
 				            self.convert_take,
 				            icon = qicons2.qshot.processing)
-		self.makeAction('Submit Nuke Denoise',
-		                self.submit_denoise,
-		                icon = qicons2.apps.nuke)
-		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 			                self.rv_compare,
 			                icon = qicons2.apps.rv)
 		self.addSeparator()
 		self.makeAction('Copy to Server',
-		                self.move_to_server,
+		                lambda: ac.move_to_server(self.selectedEntities(), self),
 		                icon = qicons.actions.move_files)
 		self.makeAction('Compare Local/Server',
-		                self.beyond_compare,
+		                lambda: ac.compare_local_server(self.firstEntity()),
 		                icon = qicons.apps.beyond_compare)
 		self.addSeparator()
 
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		shot_actions.solan_search_for_comp_versions(self)
 
-	def submit_denoise(self, *x):
-		takes = [slected.sourcedata for slected in self.selected]
-		import qshot.entities.take.page.take_actions as ac
-		errors, result = ac.submit_denoise(takes)
-		text = ''
-		if errors:
-			text = (errors + '\n\n' + result) if result else errors
-			QtGui.QMessageBox.warning(self, 'Submit Denoise', text,
-			                          QtGui.QMessageBox.Ok)
-		elif result:
-			QtGui.QMessageBox.information(self, 'Submit Denoise', result,
-			                          QtGui.QMessageBox.Ok)
+##	def submit_denoise(self, *x):
+##		takes = [slected.sourcedata for slected in self.selected]
+##		errors, result = ac.submit_denoise(takes)
+##		text = ''
+##		if errors:
+##			text = (errors + '\n\n' + result) if result else errors
+##			q.QMessageBox.warning(self, 'Submit Denoise', text,
+##			                          q.QMessageBox.Ok)
+##		elif result:
+##			q.QMessageBox.information(self, 'Submit Denoise', result,
+##			                          q.QMessageBox.Ok)
 ##		if err:
 ##			QtGui.QMessageBox.warning(self, 'Error', errors,
 ##			                          QtGui.QMessageBox.Ok)
@@ -125,18 +118,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				print cmd
 				import subprocess
 				process = subprocess.Popen(cmd)
-				#print process.communicate()
-
-	#def submit_nuke_denoise
-
-
-	def beyond_compare(self):
-		take = self.first.sourcedata
-		import qshot.programs.dragon.move_takes as move_takes
-		reload(move_takes)
-		move_takes.beyond_compare(take['projectname'],'',
-		                          take['shotname'],
-		                          take['machine'])
 
 
 	def jump_to_shotlist(self, *x):
@@ -162,6 +143,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			ff(self, 'Path error', None, None, icon=qicons.firebug, enabled=False)
 			return
 		#shotfolder = d['path_root'] or self.get_paths()['take']
+		from  qshot import Path
 		takedir = Path(d['path_base'] or self.get_paths()['take_dir'])
 
 		ff(self, 'Open Main Take Folder', takedir,
@@ -172,22 +154,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	if TAKE_RESIZE:
 		def convert_take(self, *x):
 			self.parent().setCursor(Qt.BusyCursor)
-			self._singleShotTimer = QtCore.QTimer.singleShot(5000,
+			self._singleShotTimer = q.QTimer.singleShot(5000,
 				                    lambda: self.parent().setCursor(Qt.ArrowCursor))
 			import qshot.apps.sm_raw_to_exr.convert_frames as conv
 			for sel in self.selected:
 				conv.main(sel.sourcedata['id'])
 			self.parent().setCursor(Qt.ArrowCursor)
 			self.parent().showPopupMessage('Submitted conversions jobs to Qube', 2000)
-
-
-	def scan_scene(self, *x):
-		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
-		for t in self.selected:
-			scan.scan_takedir(t.sourcedata,
-			                  refresh_thumbnail=False)
-			self.signal__reload_data.emit()
 
 
 	def refresh_thumbnails(self, *x):

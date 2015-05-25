@@ -104,9 +104,8 @@ def group_ranges(numbers):
 	  >>> group_ranges([1,2,3,6,7,8,11])
 	  [[1, 2, 3], [6, 7, 8], [11]]
 
-	If ``string``, returns a string formatted like this: ::
-	'1-3,6-8,11
--	'''
+	Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**
+	'''
 	def _group(numbers):
 		from itertools import groupby, count
 		def as_range(iterable): # not sure how to do this part elegantly

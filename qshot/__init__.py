@@ -52,15 +52,15 @@ try:
 	__version__	 = _text[0]
 	__detailed_version__  = _text[1]
 	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = '2.3.7'#_text[3].split(':')[-1]
+	__doc_version__  = '2.3.8'#_text[3].split(':')[-1]
 except:
-	__version__ = '2.3.7'
-	__detailed_version__  = '2.3.7?'
-	__doc_version__ = '2.3.7'
-	__api_version__  = 23702
+	__version__ = '2.3.8'
+	__detailed_version__  = '2.3.8'
+	__doc_version__ = '2.3.8'
+	__api_version__  = 23800
 del(_version)
 
-__packagename__ = 'qShot'
+__packagename__ = 'Qshot'
 __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 
@@ -116,6 +116,8 @@ class DatabaseError(BaseException):
 	pass
 class QueryError(BaseException):
 	pass
+class FindOneError(BaseException):
+	pass
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
@@ -133,7 +135,7 @@ def catch_errors(func):
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
-
+KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
 DEBUG = {}

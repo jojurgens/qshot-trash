@@ -10,6 +10,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
 import qshot.icons as qicons
+import qshot.icons2 as qicons2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
@@ -39,7 +40,9 @@ PROGRAMS  = {
 		        'Nuke 9':  [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
 		        'NukeX 9': [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat']
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat'],
+		        'Nuke 9 (no scripts/plugins)': [qicons.logos.nuke8,
+                                                r'\\qfile01\pipeline\pipeline\programfiles\run_nuke9_no_plugins_or_scripts.bat']
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -157,7 +160,8 @@ class QLaunch(_base):
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9', 'NukeX 9']:
+		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9',
+		                'NukeX 9', 'Nuke 9 (no scripts/plugins)']:
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -429,6 +433,9 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
 
+		qth.makeAction(self, 'QConfig',
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
+		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
 		self.addSeparator()
@@ -471,7 +478,36 @@ class ToolsMenu(QtGui.QMenu):
 			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
 		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
 
+def buildParentedLauncher(parent, button):
+	"""Build a QLaunch widget as child of another widget, for example Qshot window"""
+	top = button.topLevelWidget()
+	if not parent.launcher:
+		launch = parent.launcher = QLaunch(top)#, moveStuffLala=False)
+		launch.setAnchor(launch.Anchor.TopCenter)
+		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+		launch.setStyleSheet("background-color:rgb(55,55,55)")
+		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
+	else:
+		launch = parent.launcher
+	if launch.isVisible():
+		launch.hide()
+		return
 
+	launch.show()
+	pos = button.pos()
+##	pos = QtGui.QCursor().pos()
+	pos = top.mapToGlobal(pos)
+##	print 'BUTT POS', pos
+##	#pos = launch.mapFromGlobal(pos)
+##	#pos = top
+##	print 'MOVE POS', pos
+##	#pos = QtCore.QPoint((pos.x()-launch.width()/2) + 3,
+##	#                    pos.y())#+383
+	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
+	                    pos.y()+22)#+383
+	parent.launcher.move(pos)
+	parent.parent().config_global.save()
+	return launch
 if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)

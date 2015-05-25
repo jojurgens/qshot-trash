@@ -133,10 +133,8 @@ class PlaybackMixin(object):
 		if self.projectname == 'solan2'\
 		   and self.config_global['playback'].get('play_with') == 'quicktime'\
 		   and self.config_page['page_type'] in ('Shot','Sequence'):
-
 			self._solan_play_qucikckc(slected, slectedOnly)
 			return
-		# deprecated hack down below
 
 		if not self.ENTITY_LIST2:
 			self.show_error('No shots loaded')
@@ -151,7 +149,8 @@ class PlaybackMixin(object):
 		rrvv = do_rv(self.page_type, entities,
 	                 playback_settings=self.config_global['playback'],
 	                 error_callback=self.show_error)
-		rrvv.play()
+		if rrvv:
+			rrvv.play()
 
 
 
@@ -234,7 +233,6 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.config_global = config_global
 		self.config_page = config_page
-##		PLAYBACK = self.config_global['playback']
 
 		self.actions = {}
 
@@ -248,31 +246,23 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		           lambda x: self.set_rv_option('play_audio', x),
 		           tooltip='Rv will load much faster when audio playback is off.')
 
-		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset,
-		               tooltip='Set audio offset in frames')
+		self.actions['set_audio_offset'] = \
+		    qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset,
+		                   tooltip='Set audio offset in frames')
 		self.addSeparator()
 
 		self._actions_playbackFormat()
 
 		if parent.project['code']=="solan2":
 			self._actions_dragonTakes()
-			self.addSeparator()
+			self._actions_matte()	
 
-		self._actions_matte()
-
+		self._actions_overlay()
 		self.addSeparator()
 
-		if CONFIG.HANDLES_V2 and parent.project['code'] in ('knutsen', 'solan', 'solan2'):
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2'):
 			self._actions_handles(parent)
 			self.addSeparator()
-
-
-		"""
-		if config_page['projectname'] == 'solan2':
-			self.addFuckAction('Play Raw', 'fullres', actionGroup_proxy_fullres,
-		           lambda x: self.set_rv_option('format', 'fullres'),
-		           checked=PLAYBACK['format']=='fullres')
-		"""
 
 
 ##		# quicktime_in_rv
@@ -339,20 +329,27 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	def _actions_playWithQuicktime(self, parent):
 		PLAYBACK = self.config_global['playback']
 
-		if parent.project['code']=="solan2"\
-	       and parent.config_page['page_type'] in ('Shot','Sequence'):
+		if 1:#parent.config_page['page_type'] in ('Shot','Sequence'):
 			actionGroup_proxy_quicktime_rv = QtGui.QActionGroup(self, enabled=True)
 			actionGroup_proxy_quicktime_rv.setExclusive(True)
 
 			if PLAYBACK.get('play_with') is None:
 				PLAYBACK['play_with'] = 'quicktime'
-			quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
+			if parent.project['code']=="solan2":
+				quicktime = self.addFuckAction('Play with Quicktime', 'play_quicktime',
 		               actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'quicktime'),
 		               checked=PLAYBACK['play_with'] == 'quicktime')
 			rv = self.addFuckAction('Play in Rv', 'play_rv', actionGroup_proxy_quicktime_rv,
 		               lambda x: self.set_rv_option('play_with', 'rv'),
 		               checked=PLAYBACK['play_with'] == 'rv')
+			# 2.2.8 djv
+			djv = self.addFuckAction('Play in Djv', 'play_djv', actionGroup_proxy_quicktime_rv,
+		               lambda x: self.set_rv_option('play_with', 'djv'),
+		               checked=PLAYBACK['play_with'] == 'djv')
+			djv = self.addFuckAction('Auto Select Djv/Rv', 'play_some_djv', actionGroup_proxy_quicktime_rv,
+		               lambda x: self.set_rv_option('play_with', 'play_some_djv'),
+		               checked=PLAYBACK['play_with'] == 'play_some_djv')
 			self.addSeparator()
 		else:
 			PLAYBACK['play_with'] = 'rv'
@@ -362,15 +359,40 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_matte.setExclusive(True)
 
-		self.addFuckAction('No Matte', 'matte', actionGroup_matte,
-	           lambda x: self.set_rv_option('matte', 'none'),
-	           checked=PLAYBACK['matte']=='none')
-		self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
-	           lambda x: self.set_rv_option('matte', 'matte_185_66'),
-	           checked=PLAYBACK['matte']=='matte_185_66')
-		self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
-	           lambda x: self.set_rv_option('matte', 'matte_185_100'),
-	           checked=PLAYBACK['matte']=='matte_185_100')
+		matteMenu = QtGui.QMenu(self)
+		if matteMenu:
+			matteMenu.setTitle("Matte")
+			self.addAction(matteMenu.menuAction())
+
+			self.addFuckAction('No Matte', 'matte', actionGroup_matte,
+				   lambda x: matteMenu.set_rv_option('matte', 'none'),
+				   checked=PLAYBACK['matte']=='none',
+			       parent=matteMenu)
+			self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
+				   lambda x: matteMenu.set_rv_option('matte', 'matte_185_66'),
+				   checked=PLAYBACK['matte']=='matte_185_66',
+			       parent=matteMenu)
+			self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
+				   lambda x: matteMenu.set_rv_option('matte', 'matte_185_100'),
+				   checked=PLAYBACK['matte']=='matte_185_100',
+			       parent=matteMenu)
+
+	def _actions_overlay(self):
+		PLAYBACK = self.config_global['playback']
+		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_fontSize.setExclusive(True)
+
+		matteMenu = QtGui.QMenu(self)
+		if matteMenu:
+			matteMenu.setTitle("Text Overlay")
+			self.addAction(matteMenu.menuAction())
+
+			fontSize = PLAYBACK.get('fontSize', 'medium')
+			for code in ('medium', 'small', 'tiny'):
+				self.addFuckAction(code.capitalize(), code, actionGroup_fontSize,
+				                   lambda x, c=code: self.set_rv_option('fontSize', c),
+				                   checked=fontSize==code,
+				                   parent=matteMenu)
 
 
 	def _actions_dragonTakes(self):
@@ -379,21 +401,22 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_1k_5k_raw.setExclusive(True)
 
 		dragonMenu = QtGui.QMenu(self)
-		dragonMenu.setTitle("Dragon Takes")
 		if dragonMenu:
+			dragonMenu.setTitle("Dragon Takes")
+			self.addAction(dragonMenu.menuAction())
+
 			self.addFuckAction('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
 		               lambda x: self.set_rv_option('take_version', '1k'),
 		               checked=PLAYBACK['take_version']=='1k',
-			           parent=dragonMenu)
+		               parent=dragonMenu)
 			self.addFuckAction('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
 		               lambda x: self.set_rv_option('take_version', '5k'),
 		               checked=PLAYBACK['take_version']=='5k',
-			           parent=dragonMenu)
+		               parent=dragonMenu)
 			self.addFuckAction('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
 		                   lambda x: self.set_rv_option('take_version', 'raw'),
 		                   checked=PLAYBACK['take_version']=='raw',
-			               parent=dragonMenu)
-			self.addAction(dragonMenu.menuAction())
+		                   parent=dragonMenu)
 
 
 	def _actions_playbackFormat(self):
@@ -402,10 +425,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_proxy_fullres.setExclusive(True)
 
 		formatMenu =  QtGui.QMenu(self)
-		formatMenu.setTitle("Format")
+		formatMenu.setTitle("Highres/Proxy")
 		label_proxy   = 'Use Proxy (jpg/png)'
 		label_fullres = 'Use Fullres (exr/dpx/raw)'
-		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 
 		# proxy
 		self.addFuckAction(label_proxy,   'proxy', actionGroup_proxy_fullres,
@@ -450,11 +472,20 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def update(self):
 		options = self.config_global['playback']
+
 		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self.actions['play_audio'].setChecked(options['play_audio'])
-		self.actions['play_audio'].setDisabled(options['rvpush']=='merge')
+
+		play_in_rv = options['play_with'] not in ('djv','quicktime')
+		for k in ['matte_185_66','rvpush_new', 'set_audio_offset',
+	              'rvpush_replace','raw','matte','rvpush_merge',
+	              'matte_185_100']:
+			if k in self.actions:
+				self.actions[k].setEnabled(play_in_rv)
+		self.actions['play_audio'].setDisabled(options['rvpush']=='merge' or not play_in_rv)
+
 ##		if options['play_audio']:
 ##			self.actions['rvpush_new'].setChecked(True)
 ##			self.actions['rvpush_replace'].setDisabled(True)
@@ -591,9 +622,55 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 			error_callback(message, 'No footage found')
 	return options, playlist
 
+# 2.2.8 djv
+def select_rv_djv(entity_type, playlist, playback_settings):
+	"""
+	Since we keep running out of Rv licenses quite often, I have added an option
+	to play image sequences with the open source player Djv. While it is a lot
+	more basic than Rv - it really ought to be sufficient in a lot of cases. Its
+	main limitations are that it can only play one shot at a time, and it doesn't
+	play audio.
+
+	You can select whether to use Rv or Djv, or to have Qshot decide for you,
+	from the Playback menu on each page.
+
+	'Auto Select Djv/Rv' has been set as the default. This mode will decide which program
+	to use based on the following factors.
+
+	    * Whenever multiple shots are selected, they are loaded in Rv.
+	    * If a single animatic, layout, block or anim shot is selected, it is loaded in
+	    Rv, since people usually would want to hear the audio.
+	    The same goes for Solan shots that are currently shooting.
+	    * When playing a single Solan shot, it will load.
+	    * All other types of shots, as well as vesions and takes, are played in Djv
+
+	Please be considerate and use Djv if all you want to do is to check a single comp
+	or render and you don't need any of Rv's advanced functionality.
+	"""
+	play_with = playback_settings.get('play_with')
+	if playback_settings.get('play_with') == 'djv':
+		return 'djv'
+		#import subprocess
+		# damnit, why havent we stored padding on version
+		#imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		#if imseq.exists():
+		#	subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
+		#return 'djv'
+	elif playback_settings.get('play_with') == 'play_some_djv':
+		if len(playlist) > 1:
+			return 'rv'
+		if entity_type == 'Sequence':
+			return 'rv'
+		if entity_type == 'Shot':
+			steps = [p['_version']['step'] for p in playlist]
+			if steps[0] in ('animatic','layout','block','anim','shoot'):
+				return 'rv'
+		return 'djv'
+	return 'rv'
 
 def do_rv(entity_type, entities, playback_settings, error_callback):
 	import qshot.programs.rv.rv as rv
+	reload(rv)
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
@@ -606,6 +683,15 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
 		RV_PUSH_TAG = str(int(time.time()))
 	outfps = 24
 
+	play_with = select_rv_djv(entity_type, playlist, playback_settings)
+	if play_with == 'djv':
+		import subprocess
+		imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
+		# damnit, why havent we stored padding on version
+		#imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		return
+
 	rrvv = rv.Rv(playlist,
                  rvpush = True,
                  rvpush_operation = rvpush_operation,
@@ -614,10 +700,64 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
                  **options)
 	return rrvv
 
+# 2.2.8
 def export_quicktime_command(entity_type, entities, playback_settings, error_callback):
+	import datetime as dt
+	import qshot.apps.export_movie.output_paths as outpaths
+
 	shits = []
-	for e in entities:
-		playlist = do_rv(entity_type, e, playback_settings, error_callback)
-		shits.append((e, playlist))
-		session = playlist.save_session()
-		submit_rvio_qube(e, playlist)
+	import qshot.programs.rv.session as rvsession
+	dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+	now = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+	commands, exists = [],[]
+
+	import qshot.projectpaths.projectpaths as prp
+	prpaths = prp.ProjectPaths('knutsen')
+	for i, e in enumerate(entities):
+		if not e['version_latest']:
+			continue
+		version = e['version_latest']
+		session = do_rv(entity_type, e, playback_settings, error_callback)
+		session.playlist.rv_options.update({
+		    'max_width': 1280,
+		    'max_height': 720})
+		session.playlist.RVIO_HACK_2014 = True
+
+		import qshot.projectpaths.projectpaths as prp
+		outpath = prpaths.get('movie_shot', seqname=e['seqname'],
+			                  shotname=e['code'], step=version['step'])
+		outpath = outpath.parent / version['code'] + '.mov'
+		if outpath.exists():
+			exists.append(outpath)
+			continue
+		cmd = session.get_command(outpath, max_width=1280, max_height=720)
+		commands.append(cmd)
+		print '%i of %i: %s' % (i+1, len(entities), cmd)
+
+	if commands:
+		import qshot.programs.rv.session as sessionfile
+		sessionfilepath = sessionfile._session_path()
+		sessionfilepath = Path(sessionfilepath).up(2) / 'quicktime_export'
+		sessionfilepath = sessionfilepath.append_date()
+		for i, cmd in enumerate(commands):
+			Path(sessionfilepath, 'movie_%05d.bat' % i).write(cmd)
+			sessionfilepath
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = PlaybackOptionsMenu(None, {'playback':{
+            'fullscreen':      False,
+	        'quicktime_in_rv': True,
+	        'session_beta':    True,
+            'format':          'proxy',
+            'play_audio':      True,
+            'rvpush':          'set',
+	        'audio_offset':     0,
+	        'take_version':     '1k',
+	        'matte':            (None,None),
+	        'playback_range':   {},
+	        'handle_length':    {'default': (2,2),
+	                             'solan':   {'default': (6,6)}}
+	        }}, {})
+	widget.show()
+	app.exec_()

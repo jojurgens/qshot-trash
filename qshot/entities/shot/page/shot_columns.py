@@ -211,6 +211,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		if SOLAN:
 			self.add_sm_columns(SOLAN2, SOLAN)
+		elif 'knutsen' in projectname:
+			self._columns_config.insert(12, ('sm_breakdown_status',  'Fix Shots',   'str',      True,
+			                                 {'hidden': False,
+			                                  'multiEdit': False,
+			                                  'cellDelegateClass': shot_cell.FuckYouMaipoDelegate}))
+##				('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': False,
+##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+##				                                                             'columnGroup': 'Solan Breakdown'})])
 
 
 		self.args = {
@@ -249,6 +257,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			    'lut':             det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
 	            #'sm_prop_special': det.AssetContextMenu
+	        }
+
+			for code, col in self.columns_by_name.items():
+				if not self.columns_by_name[code].get('cellContextMenu')\
+				   and contextmenus.get(code):
+					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+
+		elif 'knutsen' in projectname:
+			import qshot.gui.pages.details as det
+			contextmenus = {
+			    'sm_breakdown_status': det.AssetContextMenu
 	        }
 
 			for code, col in self.columns_by_name.items():

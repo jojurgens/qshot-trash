@@ -14,8 +14,6 @@ SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
 
 class Header(qshot_ui.Ui_MainWindow):
-##	signal_set_page = QtCore.pyqtSignal(str)
-	# gonna move ui stuff here
 	def __init__(self, parent, no_chrome):
 		self._parent = parent
 		self = self
@@ -94,6 +92,12 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
 		#self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
 		#self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+
+		self.urlMenu = UrlMenu(self.centralwidget)
+		self.linkButton.setMenu(self.urlMenu)
+		self.urlMenu.copyLink_all.connect(     lambda: self.copyPasteUrlCommand('copyLink_all'))
+		self.urlMenu.copyLink_selected.connect(lambda: self.copyPasteUrlCommand('copyLink_selected'))
+		self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
 
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
@@ -197,6 +201,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
 		self.set_note_count(all_notes, new_notes)
 
+	def copyPasteUrlCommand(self, what):
+		self._parent.current_page()._command_delegator(what, {})
 
 	def show_takes(self, state):
 		self.pageLink_Take.setVisible(state)
@@ -302,17 +308,15 @@ class Header(qshot_ui.Ui_MainWindow):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
 
-		def show_qtray_man(parent, button):
-			import qshot.scratch
-			reload(qshot.scratch)
-			qshot.scratch.qtrayGAGA(parent, button)
+		def show_qtray_man(parent, button):			 
+			import qshot.apps.qtray.launcher as launcher
+			launcher.buildParentedLauncher(parent, button)
 
-		qtrayIcon = qicons.qvistenIcons.qvisten_bw
-		#qtrayIcon = qicons.qvistenIcons.qvistenGreen
-##		if 'qshot-dev' in __file__.lower():
-##			qtrayIcon = qicons.qvistenIcons.qvistenRed
-##		elif '/qshot/' not in __file__:
-##			qtrayIcon = qicons.qvistenIcons.qvistenYellow
+		qtrayIcon = qicons.qvistenIcons.qvistenGreen
+		if 'qshot-dev' in __file__.lower():
+			qtrayIcon = qicons.qvistenIcons.qvistenRed
+		elif '/qshot/' not in __file__:
+			qtrayIcon = qicons.qvistenIcons.qvistenYellow
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
@@ -783,3 +787,16 @@ class StatusBarContents(object):
 ##		except Exception as err:
 ##			self.memory_thingy.setText(str(err))
 """
+
+
+
+class UrlMenu(QtGui.QMenu):
+	copyLink_all = QtCore.Signal()
+	copyLink_selected = QtCore.Signal()
+	pasteLink = QtCore.Signal()
+	def __init__(self, parent):		
+		super(UrlMenu, self).__init__(parent)
+		import qshot.qt.qthelpers as qth
+		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
+		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
+		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())

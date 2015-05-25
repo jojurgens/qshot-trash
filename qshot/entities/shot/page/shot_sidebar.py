@@ -61,6 +61,8 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+		elif self.config_page['projectname']=='knutsen':
+			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
 		boxes.tasks = ('tasks', 'Tasks')
 
@@ -99,6 +101,8 @@ class SideBar(sidebar.SideBar):
 			                     config_page=self.config_page,
 			                     _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
 			                     objectName = self._WIDGETNAMEX+'/seqlist')
+		elif code == 'knutsen_box':
+			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -140,10 +144,64 @@ class SideBar(sidebar.SideBar):
 
 
 	def _change_task_status(self, status, blockSignals=False):
+		"""
+		Example
+		::
+
+		  {'clause_operator': 'is',
+		   'group_operator': 'all',
+		   'clauses': [{'enabled': True, 'operator': 'is', 'status': ['fin', 'omt'],        'step': 'shoot',     'user': None},
+					   {'enabled': True, 'operator': 'is', 'status': ['apr', 'fin', 'omt'], 'step': 'comp',      'user': None},
+					   {'enabled': True, 'operator': 'is', 'status': ['apr', 'fin', 'omt'], 'step': 'cleanup',   'user': None},
+					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'editorial', 'user': None},
+					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'vfx',       'user': None},
+					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'xsheet',    'user': None}]}
+		"""
 		self.__debug('')
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.quickFilters_change_task_status(self, status, blockSignals)
+		clauses = dict((step,
+			            {'operator': 'is', 'status': [], 'step': step, 'user': None})
+			           for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
+	
+		status = self.boxes['quickfilters'].status
+		self.boxes['tasks'].clear_selection(blockSignals=True)
+##		if not blockSignals: # why the hell would we don that?
+		shoot_values, clean_values, comp_values = [],[],[]
+		if 'shoot_wtg' in status:
+			shoot_values.extend(['wtg','rdy'])
+		if 'shoot_ip' in status:
+			shoot_values.extend(['ip','hld'])
+		if 'shoot_fin' in status:
+			shoot_values.extend(['apr','fin'])
+##
+		if 'clean_ip' in status:
+			clean_values = ['ip','rdy',]
+		if 'comp_ip' in status:
+			comp_values = ['ip']
+##
+		if 'fin' in status:
+			shoot_values.extend(['omt','fin'])
+			clean_values.extend(['apr','omt','fin'])
+			comp_values.extend(['apr','omt','fin'])
+##
+	
+		clauses = dict((step,
+			            {'operator': 'is', 'status': [], 'step': step, 'user': None})
+			           for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
+		clauses['shoot']['status'] = shoot_values
+		clauses['cleanup']['status'] = clean_values
+		clauses['comp']['status'] = comp_values
+	
+		settings =  {'clause_operator': 'is',
+			         'group_operator': 'all',
+			         'clauses': clauses.values()}
+		self.boxes['tasks'].content.applySettings(settings)
+		self._emit_filters_changed('_change_task_status')
+	
+##			for step, values in [('shoot',shoot_values),
+##			                     ('cleanup',clean_values),  ('comp',comp_values)]:
+##				if values:
+##					self.boxes['tasks'].set_values(step, None, values)
+##			self._emit_filters_changed('_change_task_status')
 
 
 	def _change_task_status2(self, steps_statuses,
@@ -223,6 +281,7 @@ class SideBar(sidebar.SideBar):
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		filters['conditions'] = {'operator': 'all', 'conditions': []}
+		# todo 2015-05-12: Find boxes automatically
 		if 'sm_vfx' in self.boxes:
 			vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters') # old get_filters
 			if vfx_conditions:
@@ -236,6 +295,11 @@ class SideBar(sidebar.SideBar):
 			shoot_conditions = self.boxes['sm_shoot_more'].getFilters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
+
+		elif 'knutsen_box' in self.boxes:
+			knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
+			if knut_conditions:
+				filters['conditions']['conditions'].append(knut_conditions)
 
 
 		def solan_lalala(filters):
@@ -625,8 +689,6 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 	@qshot.catch_errors
 	def apply_settings(self, blockSignals=True):
-		#reload(qshot.scratch)
-		#qshot.scratch.FUNC_1(self)
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
 			    .value('widgets///'+self._settings_name, {})

@@ -21,14 +21,6 @@ import qshot
 #import qshot.api.note as api_note
 import qshot.apps.bug_report.ui.bug_report_ui as bug_report_ui
 
-USERS = [
-    'jo',
-    'steven', 'raymond', 'frode', 'even', 'martin',
-    'dani.s', 'hilde.d', 'will.a', 'yaprak', 'morten',
-    'fredrik', 'rune', 'georg',
-    'carl'
-]
-
 if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten':
 	import database_config
 	database_config.force_qvisten()
@@ -53,12 +45,9 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 
 
 	def setupUi(self, parent):
-		#if self.built:
-		#	return
 		self.built = True
 		bug_report_ui.Ui_MainWindow.setupUi(self, parent)
 		self.sendButton.clicked.connect(self.send)
-		#self.setWindowSize(300, 350)
 
 	def refresh(self, subject):
 		self.subject = subject
@@ -72,12 +61,6 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 
 	def closeEvent(self, event):
 		self.settingsWrite()
-
-##	def settingsWrite(self): # move to qtlib_window
-##		settings = super(MailWindow, self).settingsWrite()
-##		settings.beginGroup("MainWindow")
-##		settings.setValue("from", self.getValue(self.field_from))
-##		settings.endGroup()
 
 
 

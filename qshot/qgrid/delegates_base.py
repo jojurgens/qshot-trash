@@ -582,7 +582,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 		if columnCode in ('xsheet_created','audio_created')\
-		   and data.value > dt.date(2015, 3, 1):
+		   and data.value and data.value > dt.date(2015, 3, 1):
 			fontColor = QtGui.QColor(246,255,0) # temp hack 2015-04-30
 		elif data.get('textColor'):
 			fontColor = data['textColor'].qcolor

@@ -191,11 +191,10 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
-		from qshot.gui.datatypes.project import get_icon
 		prj = self.projects.get(prj['id'], prj)
-		icon = prj['project_type'] and get_icon('project_type', prj['project_type']) or None
+		icon = prj['project_type'] and qicons.getProjectIcon('project_type', prj['project_type']) or None
 		if prj.get('status')=='Test':
-			icon = get_icon('status', 'test')
+			icon = qicons.getProjectIcon('status', 'test')
 		return icon
 
 	def _on_project_selected(self, project, icon):
@@ -493,9 +492,18 @@ class ConfigMenu(QtGui.QMenu):
 		self.add_debug_menu()
 		self.addSeparator()
 
+		fontMenu = QtGui.QMenu(self)
+		if fontMenu:
+			fontMenu.setTearOffEnabled(True)
+			fontMenu.setTitle('Font Size')
+			qth.makeAction(fontMenu, 'Increase (Control +)', lambda *x: self.parent.setFontSize('+'))
+			qth.makeAction(fontMenu, 'Decrease (Control -)', lambda *x: self.parent.setFontSize('-'))
+			qth.makeAction(fontMenu, 'Restore', lambda *x: self.parent.setFontSize(-1))
+		self.addMenu(fontMenu)
+
 		qth.makeAction(self,
-				    'Restore Defaults',
-				    lambda *x: self._emit_restore_defaults())
+			           'Restore Defaults',
+			           lambda *x: self._emit_restore_defaults())
 
 		qth.makeAction(self,
 				    'Save Settings',
@@ -845,22 +853,31 @@ def show_database_error(parent, what, err, message=''):
 	if what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
-		           'Please wait a little, then try again - you probably don\'t '
-		           'need to restart Qshot. \n\n'
-		           'If the problem continues  for more than 5 minutes - even '
-		           'after restarting Qshot -  please alert Jo and Alexander')
+		           'Please wait a little, then try again. \n\n'
+		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
 	win = qtwin.MessageDialog(parent,
 	                          title='Database Error',
 	                          message = message,
+	                          height = 200,
 	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
 	                          exitOnClose = what=='connection')
-	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			restart(parent)
-	win.buttonClicked.connect(onButtonClicked)
 
+##	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
+##	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)
+##	label.setOpenExternalLinks(True)
+##	win.gui.verticalLayout.addWidget(label)
+##	win.show()
+##	def onButtonClicked(what):
+##		if what=='OK':
+##			restart(parent)
+##	win.buttonClicked.connect(onButtonClicked)
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	show_database_error(None, 'connection', 'fuckwith')
+	app.exec_()
 
 def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 	_LOG('show_stacktrace')

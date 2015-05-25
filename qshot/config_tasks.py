@@ -50,11 +50,11 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':
 			self.icon = _qicons2.actions.kill
-		elif code=='audio_error':
+		elif code=='audio_xsheet_error':
 			self.icon = _qicons2.qshot.audio_error
-		elif code=='audio_skip':
+		elif code=='audio_error':
 			self.icon = _qicons2.qshot.audio_skip
-		elif code=='audio_fx':
+		elif code=='audio_fixed':
 			self.icon = _qicons2.qshot.audio_fx
 		elif code=='tv_crowd':
 			self.icon = _qicons2.qshot.tv_crowd

@@ -52,18 +52,16 @@ else:
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
-			painter.setRenderHint( painter.Antialiasing )
+			painter.setRenderHint(painter.Antialiasing)
 			pen = QtGui.QPen(QtGui.QColor(252,252,252))
 			painter.setPen(pen)
-
 			font = QtGui.QFont('Arial')
-
 			painter.setFont(font)
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 70, y + h -15,  65, 15,
-		                     Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+		                     Qt.AlignRight | Qt.AlignTop, qshot.__version__)
 			painter.end()
 
 		def hideEvent(self, event):
@@ -84,7 +82,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.3.7.jpg'
+		f = 'qshot_2.3.8.jpg'
 ##		if qshot.LOCATION == 'grini' \
 ##		   or socket.gethostname().lower() in ('sm01','sm05','sm06','sm04','smunit11','stasjon76','stasjon70','stasjon56'):
 ##			f = 'wagner.jpg'

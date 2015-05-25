@@ -51,7 +51,7 @@ def catch_errors(func):
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
                                             path='', ext='', length=None,
                                             rotate = 0,
-                                            create_thumbnail=True,
+                                            create_thumbnail =True,
                                             create_filmstrip=True,
                                             commit=True):
 	create_thumbnail, create_filmstrip= True, True
@@ -192,9 +192,6 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					time.sleep(1)
 					LOG('filmstrip - try again')
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
-# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
-##		else:
-##			entry.update({'filmstrip_path':'', 'filmstrip_frames': ''})
 
 # ------------------------------------------------------------------------------
 # MAKE THUMBNAILS - IMAGEMAGICK
@@ -204,18 +201,13 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					source = Path(frames[0])
 				else:
 					source = Path(frames[int(len(frames)/2)])
-
+				#print 'FIRST FRAME GAGA'
+				#source = Path(frames[0])
 				result = _do_create_thumbnail(v, entry, source, path_thumbnail, w, h, rotate)
 				if result is not True:
 					# frame probably didnt exist. Strip existing thumbnail
 					# todo: maybe convert the old ones to bw?
 					_add_error_message('filmstrip', entry, result)
-# shitfuck, this is probably a nasty bug when doing one thumbnail or filmstrip separately #2.4
-##		else:
-##			entry.update({'thumbnail_path':'',
-##			              'thumbnail_sizes':''})
-##
-##		#entry['time_convert'] = round(time.time()-tmm, 4)
 
 	# --------------------------------------------------------------------------
 
@@ -266,20 +258,26 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	frames = frames[:]
 	if '%' in path_filmstrip:
 		path_filmstrip = path_filmstrip % w
-	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-		if '/solan/' in frames[0] or '_exr' in frames[0] or 'plate' in frames[0]:
-			for i,f in enumerate(frames):
-				# from 2103x1401
-				frames[i] = f+'[2103x1183+0+109]'
-		else:
-			# only if dragon ugly jpg
-			for i,f in enumerate(frames):
-				frames[i] = f+'[1056x594+0+55]'
-##	elif 'knerten_02' in frames[0]: for i,f in enumerate(frames): frames[i] = f+'[1920x1080+64+28]'
 
-##	rotate = ['','-rotate %s '%rotate][rotate>0]
-##	frame_string = ' '.join(frames)
-##	out_path = path_filmstrip % w
+	if 'solan' in pth['source']:
+		# goddamn aspect ratio - i give up
+		##	if 'comp' in pth['source']:
+		##		for i,f in enumerate(frames):
+		##			# source is 1998x1080 + + 1158
+		##			frames[i] = f+'[1998x1178+0+0]'
+		##			#frames[i] = f+'[1998x1080+0+1]'
+		if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+			if '/solan/' in frames[0] or '_exr' in frames[0] or 'plate' in frames[0]:
+				for i,f in enumerate(frames):
+					# Solan shoot - original resolution is 2103x1401
+					# To get a 16:9 thumbnail, use 2103x1183 and crop 109 above and below
+					frames[i] = f+'[2103x1183+0+109]'
+			else:
+				# only if dragon ugly jpg
+				for i,f in enumerate(frames):
+					frames[i] = f+'[1056x594+0+55]'
+		# knerten2: '[1920x1080+64+28]'
+
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
 	               '-background rgb(57,57,57) '
 	               '-tile x1 '
@@ -292,7 +290,6 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	            frame_string = ' '.join(frames),
 	            out_path = path_filmstrip)
 
-	#	   % (IMAGEMAGICK, w,h, rotate, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
 	LOG('.'*100)
 	LOG(montage_cmd.strip())
 	tm = time.time()
@@ -304,11 +301,9 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	                           stderr=subprocess.STDOUT)
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
-	#print 'imagemagick/montage', process.communicate()
 	process.stdin.close()
 	LOG(str(process.communicate()))
 	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
-	#path_filmstrip = Path(path_filmstrip)
 	LOG('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
 	LOG('.'*100)
 	return path_filmstrip
@@ -338,11 +333,7 @@ def do_filmstrip_lalala(projectname,
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
-		# errors
-		# wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
-		#if ' ' in v.path_base:
-		#	continue
-		if CONFIG.IS_DEV2:
+		if CONFIG.IS_DEV2: # monkey brain, use catch errors
 			Version__create_thumbnail_and_filmstrip(v,
 			                                        refresh=refresh,
 			                                        print_=print_,

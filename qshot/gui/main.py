@@ -1,6 +1,9 @@
 # -*- coding: utf-
 
 """
+9780
+11070
+
 import qCache.cache_viewer.lighters_tool_boc as l
 test = l.Cache_master()
 MERGE CHECK
@@ -151,11 +154,12 @@ class QshotWindow(qtwindow.MainWindow):
 		# DEPRECATED
 		self.classes = classes or {}
 
-		# stores child windows that have been opened. Windows are saved is done
-		# in multiple places; should only use this (I guess).
+		# Stores child windows that have been opened.
+		# Todo 2015-05-13: How to store page and project specific things
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
-		                                                      'sm_schedule_board':[]}
+		                                                      'sm_schedule_board':[],
+		                                                      'exportMovieWindow': []}
 
 		if load_entity:
 			# not in use (I think)
@@ -181,7 +185,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+		self.setWindowTitle('Qshot %s' % qshot.__version__.replace('_', ' '))
 
 		if CONFIG.look['colors']['MainWindow']:
 			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
@@ -202,15 +206,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
-
-
-	def set_url(self, **kwargs):
-		# Test of page specific urls. Not in Use
-		if not CONFIG.DEMO:
-			return
-		import qshot.gui.scratch as scrath
-		scrath.set_url(self, **kwargs)
-
 
 	def setupUi(self, parent):
 		self.__debug('')
@@ -418,6 +413,24 @@ class QshotWindow(qtwindow.MainWindow):
 					widget.hide()
 		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
 
+	def setFontSize(self, x=''):
+		cnf = self.config_global
+		if x==-1:
+			styleSheet = self.pages.styleSheet()
+			styleSheet = styleSheet.replace('font-size:%ipx' % cnf.fontSize, '')
+			self.pages.setStyleSheet(styleSheet)
+			cnf.fontSize = None
+		else:
+			if x and not cnf.fontSize:
+				cnf.fontSize = 12
+			if x=='+':
+				cnf.fontSize += 1
+			elif x=='-':
+				cnf.fontSize -= 1
+
+			if cnf.fontSize:
+				self.pages.setStyleSheet('font-size:%ipx' % cnf.fontSize)
+
 
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
@@ -496,6 +509,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
+
+		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
+		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
@@ -643,6 +659,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('set initial page: %s' % initial_page)
 		self.pages.set_page(self.project, initial_page)
 
+
+
+	def pasteLink(self, url=''):	
+		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:', 
+		                                   QtGui.QLineEdit.Normal, '')
+		if valid:
+			print url
+
 	#---------------------------------------------------------------------------
 
 	def __save_restore_setting(self):
@@ -716,6 +740,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.restoreState(cnf['state'], 1)
 		else:
 			self.resize(1300, 1000)
+		self.setFontSize()
 
 
 	#---------------------------------------------------------------------------
@@ -855,10 +880,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
-			import qshot.scratch
-##			if 'qshot-dev' in __file__:
-##				reload(qshot.scratch)
-			qshot.scratch.after_shoot_finished(self)
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			shot_actions.after_shoot_finished(self)
 
 ##		elif what == 'after_shoot_approved':
 ##			import qshot.scratch
@@ -918,6 +941,9 @@ class QshotWindow(qtwindow.MainWindow):
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
+
+		elif what == 'pasteLink':
+			self.pasteLink()
 
 
 	def _setup_database_error_callbacks(self):
