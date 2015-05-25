@@ -58,7 +58,7 @@ class SideBar(sidebar.SideBar):
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
 		                                       'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			boxes.sm_shoot_more = ('sm_shoot', 'Shoot')
+			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
@@ -511,7 +511,7 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self):
+	def saveSettings(self): # Box_SolanMisc
 		qsettings, data = super(Box_SolanMisc, self).saveSettings()
 		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
 		               'textSearch':        [qth.getValue(self.textSearch), None],
@@ -519,7 +519,7 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		for k,v in more_values.items():
 			if v[0]:
 				data[k] = v
-		qsettings.setValue('widgets///'+self._settings_name, data)
+		qsettings.setValue('widgets///'+self.objectName(), data)
 
 
 		import pprint
@@ -644,7 +644,7 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		return len(self.get_filters('has_filters')) > 0
 
 	#@qshot.catch_errors
-	def saveSettings(self):
+	def saveSettings(self): # Box_SolanVfx
 		q = qshot
 		filters = self.get_filters()
 		data = {
@@ -654,17 +654,17 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		    'clauses':     filters.get('conditions',[]) # conditions
 		}
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._settings_name, data)
+		qsettings.setValue('widgets///'+self.objectName(), data)
 
 		import pprint
 		self.setToolTip('<pre>%s</pre>' % pprint.pformat(filters))
 		return qsettings, data
 
 	@qshot.catch_errors
-	def applySettings(self, blockSignals=True):
+	def applySettings(self, blockSignals=True): # Box_SolanVfx
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///'+self._settings_name, {})
+		    .value('widgets///'+self.objectName(), {})
 		clauses = dict((x[0], x[2]) for x in settings['clauses'])
 
 		self.setOperator(settings.get('operator'), True)
@@ -952,7 +952,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self):
+	def saveSettings(self): # SmQuickFilters
 		values = {}
 		if self.date_filter:
 			values['date'] = self.date_filter
@@ -970,7 +970,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 
 
 	@qshot.catch_errors
-	def applySettings(self):
+	def applySettings(self): # SmQuickFilters
 		# This is called from sidebar after everything has been built, since we
 		# need the taskfilters box to exist
 		settings = self.get_saved_settings()

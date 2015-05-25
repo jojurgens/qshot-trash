@@ -167,16 +167,8 @@ class SideBar(stateful.StatefulScrollArea):
 ##            self._emit_filters_changed()
 
 		self.custom_search_checkbox.clicked.connect(self.clear_custom_search)
-##        self.solan_quickLinks = SolanQuickLinks(self)
-##        self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
-##        self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
-##        self.solan_quickLinks.dateChanged.connect(lambda x: self._emit_filters_changed())
-##
-##        self.mainLayout.insertWidget(0, self.solan_quickLinks)
 		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
 		self.mainLayout.insertWidget(1, self.custom_search)
-		#self.mainLayout.insertWidget(2, Separator())
-##        self.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
 	def clear_custom_search(self, *x):
 		self._debug('')
@@ -271,9 +263,9 @@ class SideBar(stateful.StatefulScrollArea):
 	@qshot.catch_errors
 	def set_accordion_clearButton(self):
 		self._debug('')
-		for code, box in self.boxes.items():
-			state = box.hasFilters() # use dirty
-			self.accordions[code].setShowClearButton(state, repaint=True)
+##		for code, box in self.boxes.items():
+##			state = box.hasFilters() # use dirty
+##			self.accordions[code].setShowClearButton(state, repaint=True)
 
 	@qshot.catch_errors
 	def _applySidebarSettings(self):
@@ -290,13 +282,15 @@ class SideBar(stateful.StatefulScrollArea):
 ##            quickf.applySettings()
 
 		for box in self.boxes.values():
-			box.applySettings()
-
+			try:
+				box.applySettings()
+			except:
+				print 'FAIL applySettings', box
 		self.set_accordion_clearButton()
 
 
 	#@qshot.catch_errors
-	def saveSettings(self):
+	def saveSettings(self): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 		# save accordion collapse state
@@ -383,7 +377,7 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveSettings(self, values):
+	def saveSettings(self, values): # sidebar.Box
 		if values:
 			self.qsettings().setValue(self.settingsId, values)
 
@@ -416,7 +410,7 @@ class Box_TaskFilters(Box):
 	def clear_selection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
 
-	def saveSettings(self):
+	def saveSettings(self): # Box_TaskFilters
 		self.content.saveSettings()
 
 
@@ -515,7 +509,7 @@ class FilterBox(Box):
 		self._debug('')
 		super(FilterBox, self).destroy()
 
-	def saveSettings(self, settings=None):
+	def saveSettings(self, settings=None): # FilterBox
 		self._debug('')
 		import time
 		tm = time.time()
@@ -532,7 +526,7 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
-	def applySettings(self):
+	def applySettings(self): # FilterBox
 		self._debug('')
 		qsettings = self.get_saved_settings()
 		slected = qsettings.get('selected')

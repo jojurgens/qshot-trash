@@ -209,13 +209,13 @@ class TaskFilters(QtGui.QWidget):
 		steps3 = qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
 		return [st.code for st in steps3]
 
-	def saveSettings(self):
+	def saveSettings(self): # TaskFilters
 		settings = self.get_filters(newStyleBitch=True)
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
 	#@qshot.catch_errors
-	def applySettings(self, settings=None):
+	def applySettings(self, settings=None): # TaskFilters
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()
 		if 'clause_operator' in settings:

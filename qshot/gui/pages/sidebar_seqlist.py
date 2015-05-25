@@ -175,7 +175,7 @@ class Box_SeqList(sidebar.Box):
 		return len(self.content.selectedItems())>0
 
 
-	def saveSettings(self):
+	def saveSettings(self): # Box_SeqList
 		"""Saves the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
 		self._debug('')
@@ -187,7 +187,7 @@ class Box_SeqList(sidebar.Box):
 		super(Box_SeqList, self).saveSettings(values)
 		self._debug('saveSettings done')
 
-	def applySettings(self):
+	def applySettings(self): # Box_SeqList nada
 		# does nothing, that shit is all done by build() when building SeqListWidget
 		pass
 

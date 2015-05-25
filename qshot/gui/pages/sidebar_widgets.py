@@ -90,7 +90,8 @@ class ClearableComboWidget(QtGui.QWidget):
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):
-		self._debug2('')
+		try: self._debug2(str(value))
+		except: pass
 		qth.setValue(self.combo, value, blockSignals)
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()
@@ -132,7 +133,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.onChanged()
 
 	def setClearButtonVisibility(self, *x):
-		self._debug2('')
+		self._debug3('')
 		if self.isActive():
 			if not self.combo.WIDTH:
 				self.combo.WIDTH = self.combo.width()
