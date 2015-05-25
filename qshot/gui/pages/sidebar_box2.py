@@ -39,7 +39,7 @@ class Box2(q.QFrame):
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
 		self.setLayout(self.mainLayout)
 
-			self.build()
+		self.build()
 		self._debug2('Box2.__init__ DONE')
 
 
@@ -102,8 +102,14 @@ class Box2(q.QFrame):
 		self.widgets.append(widget)
 		return row
 
+	def qsettings(self, values=False):
+		return QtCore.QSettings(*qshot.__id__)
 
-class Box_FilterRows(Box):
+	def settings(self): # new qt naming
+		return self.qsettings().value('widgets///'+self.objectName(), {})
+
+
+class Box_FilterRows(Box2):
 	"""oogga boogaa"""
 
 	def __init__(self, *args, **kwargs):
@@ -152,6 +158,11 @@ class Box_FilterRows(Box):
 		               'operator': operator, 
 		               'guiType':  widgetType})
 		return kwargs
+
+	def getWidget(self, key):
+		if hasattr(self, 'f_'+key):
+			return getattr(self, 'f_'+key)
+		return getattr(self, key)
 
 
 	def getValues(self):
@@ -269,42 +280,46 @@ class Box_FilterRows(Box):
 		return combo 
 
 	#@qshot.catch_errors
-	def saveSettings(self):
+	def saveSettings(self): # Box_FilterRows
 		self._debug2('')
 		data = {}
 		for entry in self.rows():
-			widget = getattr(self, 'f_'+entry['code'])
-			value = widget.getValue()
-			data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
-
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._settings_name, data)
+			try:
+				widget = getattr(self, 'f_'+entry['code'])
+				value = widget.getValue()
+				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
+			except:
+				print 'saveSettings FAIL', entry['code']
+		qsettings = self.qsettings()
+		#QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self.objectName(), data)
 
 		import pprint
-		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
+		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.getFilters()),
 		                                         pprint.pformat(data)))
 		return qsettings, data
 
 
 	#@qshot.catch_errors
-	def applySettings(self):
+	def applySettings(self): # Box_FilterRows
 		self._debug2('')
-		settings = QtCore.QSettings(*qshot.__id__)\
-		    .value('widgets///'+self._settings_name, {})
-		for key, (value, operatorButtonChecked, active) in settings.items():
-			#settings.pop(key)
-			widget = getattr(self, 'f_'+key, None)
-			if not widget:
-				widget = getattr(self, key, None)
-			if not widget:
-				continue
+		settings = self.settings()
+		for key, entry in settings.items():
+			if len(entry)==2:
+				value, operatorButtonChecked, active = entry[0], entry[1], True
+			else:
+				value, operatorButtonChecked, active = entry
+				
+			widget = self.getWidget(key)
+
 			if hasattr(widget, 'setValue'):
 				widget.setValue(value, True)
 			else:
 				qth.setValue(widget, value, True)
-			if operatorButtonChecked:
+			if hasattr(widget, 'setOperator'):
 				widget.setOperator(operatorButtonChecked,
-				                   blockSignals=True, setChecked=True)
+				                   blockSignals=True, 
+				                   setChecked=True)
 		return settings
 
 
