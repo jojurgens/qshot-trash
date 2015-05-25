@@ -354,26 +354,22 @@ class SideBar(sidebar.SideBar):
 		self.field_comments.setFixedHeight(40)
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
-
+		
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_settings_name = 'knutsen_box'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
 
-	def build(self):
-		self._debug2('')
-		super(Box_Knutsen, self).build()
+##	def build(self):
+##		self._debug2('')
+##		super(Box_Knutsen, self).build()
 
-		# Misc search combos
-		for entry in self.entries():
-			self._buildComboWidget(*entry)
-
-	def entries(self):
+	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
-		entries = [
-		    ['sm_breakdown_status', 'Fix Shots',  ['is','is_not'], qshot.KNUTSEN_FIX_SHOT] ]
-		return self._add_any_none_to_entries(entries)
+		return [
+	        sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',  
+	                         ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
 
 
@@ -381,51 +377,51 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 	_settings_name = 'solan_shoot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanShoot')
 
-	def entries(self):
+	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 
 		TIP = {
-		    'sched_date': ('The date that the shot is supposed to start shooting. '
-		                   'This is set by Hugo in the Schedule editor. '
-		                   "This may be different from the <i>Shoot Started</i>, "
-		                   'which is set automatically when the first frame is taken'),
-		    'shoot_started': ('The date that the shot is supposed to start shooting. '
-		                      'This is set by Hugo in the Schedule editor. '
-		                      "This may be different from the <i>Shoot Started</i>, "
-		                      'which is set automatically when the first frame is taken'),
-		    'shoot_finished':('The time the <b>first</b> frame was taken on the shot. This is set '
-		                      'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                      'which is set by Hugo')}
+	        'sched_date': ('The date that the shot is supposed to start shooting. '
+	                       'This is set by Hugo in the Schedule editor. '
+	                       "This may be different from the <i>Shoot Started</i>, "
+	                       'which is set automatically when the first frame is taken'),
+	        'shoot_started': ('The date that the shot is supposed to start shooting. '
+	                          'This is set by Hugo in the Schedule editor. '
+	                          "This may be different from the <i>Shoot Started</i>, "
+	                          'which is set automatically when the first frame is taken'),
+	        'shoot_finished':('The time the <b>first</b> frame was taken on the shot. This is set '
+	                          'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
+	                          'which is set by Hugo')}
 
 		entries = [
-		    self._makeEntry('sched_anim',  'Animator',    dconfig.ANIMATORS),
-		    self._makeEntry('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
-		    self._makeEntry('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-		    self._makeEntry('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),		    
-		    self._makeEntry('rotate',      'Rotate',   ['0','180']),
-		    self._makeEntry('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
+	        self._addRow('sched_anim',  'Animator',    dconfig.ANIMATORS),
+	        self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
+	        self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
+	        self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),		    
+	        self._addRow('rotate',      'Rotate',   ['0','180']),
+	        self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
-		    self._makeEntry('sched_date', 'Scheduled',  
-		                    widgetType='date',  tip=TIP['sched_date'], 
-		                    start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+	        self._addRow('sched_date', 'Scheduled',  
+	                        widgetType='date',  tip=TIP['sched_date'], 
+	                        start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-		    self._makeEntry('shoot_started', 'Shoot Start',  
-		                    widgetType='date',  tip=TIP['shoot_started'], 
-		                    start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+	        self._addRow('shoot_started', 'Shoot Start',  
+	                        widgetType='date',  tip=TIP['shoot_started'], 
+	                        start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-		    self._makeEntry('shoot_finished', 'Shoot End',  
-		                    widgetType='date', tip=TIP['shoot_finished'], 
-		                    start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+	        self._addRow('shoot_finished', 'Shoot End',  
+	                        widgetType='date', tip=TIP['shoot_finished'], 
+	                        start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-		    self._makeEntry('audio_created', 'Xsheet Date', 
-		                    widgetType='date',  
-		                    defaultDate=dt.date(2015,3,1)),
+	        self._addRow('audio_created', 'Xsheet Date', 
+	                        widgetType='date',  
+	                        defaultDate=dt.date(2015,3,1)),
 
-		    self._makeEntry('xsheet_created',  'Audio Date',  
-		                    widgetType='date',  
-		                    defaultDate=dt.date(2015,3,1))
-		]
+	        self._addRow('xsheet_created',  'Audio Date',  
+	                        widgetType='date',  
+	                        defaultDate=dt.date(2015,3,1))
+	    ]
 		return entries
 
 
@@ -451,16 +447,14 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		# Misc search combos
 		super(Box_SolanMisc, self).build()
 
-	def entries(self):
-		entries =  [
-		    self._makeEntry('location',        'Set',        dconfig.SETS),
-		    self._makeEntry('sm_puppet',       'Puppet',     dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
-		    self._makeEntry('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
-		    self._makeEntry('sm_prop_anim',    'Prop',       dconfig.PROP,          ['contains','not_contains']),
-		    self._makeEntry('time_of_day',    'Time of Day', dconfig.TIME_OF_DAY),
-		    self._makeEntry('splitscreen',    'Splitscreen', ['Tv Split','Extra Shot'])
-		]
-		return entries
+	def _setRows(self):
+		return [
+		    self._addRow('location',        'Set',        dconfig.SETS),
+		    self._addRow('sm_puppet',       'Puppet',     dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
+		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
+		    self._addRow('sm_prop_anim',    'Prop',       dconfig.PROP,          ['contains','not_contains']),
+		    self._addRow('time_of_day',    'Time of Day', dconfig.TIME_OF_DAY),
+		    self._addRow('splitscreen',    'Splitscreen', ['Tv Split','Extra Shot'])]
 
 	def get_filters(self, called_from='?'):
 		return {}
@@ -1168,13 +1162,13 @@ class SolanQuickLinks(sidebar_box2.Box):
 ##	app.exec_()
 
 if __name__ == '__main__':
+	SideBar._debug('CLEAR_LOGVIEW!')
 ##	sidebar._demo(SideBar, {'projectname': 'knutsen',
-##	                        'project': {'code':'solan2','id':408},
-##	                        'name':'solan2',
+##	                        'project': {'code':'knutsen','id':409},
+##	                        'name':'knutsen',
 ##	                        'page_type':'Shot'},
 ##	              )
 
-	SideBar._debug('CLEAR_LOGVIEW!')
 	sidebar._demo(SideBar, {'projectname': 'solan2',
 	                        'project': {'code':'solan2','id':408},
 	                        'name':'solan2',

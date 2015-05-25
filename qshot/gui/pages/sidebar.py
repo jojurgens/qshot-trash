@@ -16,6 +16,49 @@ from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
 import qshot.loggers as loggers
 
+class RowConfig(object):
+	_all = []
+	def __init__(self, widgetType, code, label, operator, values, active=True, negate=False):
+		self.widgetType, self.code, self.label, self.operator, self.values, self.active, self.negate = \
+		    widgetType, code, label, operator, values, active, negate
+
+		"""Add 'none 'and 'all' to combos. entries - if the combo values are given
+        as a old style list)"""
+		# MOVE THIS TO COMBO OR SOMETHING
+		if widgetType == 'combo':
+			self.width = 135
+			self.values = ['- None','- Any'] + self.values
+		self._all.append(self)
+
+	def __getitem__(self, k):
+		return self.__dict__[k]
+
+	def __repr__(self):
+		return '<RowConfig %s>' % self.code 
+
+	def html(self):
+		d = self.__dict__.copy()
+		d['values_str'] = ','.join(self.values)
+		html = """<b>{code} - {label}</b><br>
+		          {widgetType} - <i>{operator_str}</i><br>
+		          {values_str}<br>
+		          """.format(operator_str=', '.join(self.operator), 
+		                                       values_str=','.join(self.values), 
+		                                       **self.__dict__)
+##		html = """
+##<table border=1><tr>
+##     <td>active: {active}<td>
+##     <td><b>{label}</b><td>
+##     <td><i>{values_str}</i><td>
+##     <td>{operator_str}<td>
+##     <td>{negate}<td>
+##     <td>clear<td>
+##</tr></table>""".format(operator_str=', '.join(self.operator), 
+##		                values_str=','.join(self.values), 
+##		                **self.__dict__)
+		return html
+
+
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None

@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
-
+import qshot.loggers as loggers
 import qshot.sql.helpers as sqh
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as cnf_tasks
@@ -15,7 +14,7 @@ class SideBar(shot_sidebar.SideBar):
 
 
 	def add_items(self, seqlist_height=120):
-		self.__debug2('')
+		self._debug2('')
 		seqlist_height = 250
 
 		from qshot.lib.dicts import odict
@@ -49,6 +48,7 @@ class SideBar(shot_sidebar.SideBar):
 
 
 	def _addBoxEntry(self, code, label, height, class_, **kwargs):
+		self._debug3(code)
 		standard_args = {'parent': self,
 	                     'entity_type': self.page_type,
 	                     'projectname': self._projectname,
@@ -125,11 +125,11 @@ class SideBar(shot_sidebar.SideBar):
 			    make_condition([['layer','is',layers]]))
 
 
-		shoot = self.boxes['shoot'].get_filters('SideBar.get_filters')
+		shoot = self.boxes['shoot'].getFilters('SideBar.get_filters')
 		if shoot:
 			condition_groups.append(shoot)
 
-		camera = self.boxes['camera'].get_filters('SideBar.get_filters')
+		camera = self.boxes['camera'].getFilters('SideBar.get_filters')
 		if camera:
 			condition_groups.append(camera)
 
@@ -167,11 +167,11 @@ class Box_Layer(sidebar.FilterBox):
 		return  [x.text() for x in slected]
 
 
-class Box_Shoot(shot_sidebar.Box_FilterRows):
+class Box_Shoot(sidebar_box2.Box_FilterRows):
 	_settings_name = 'Solane/Take.shoot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Shoot')
 
-	def entries(self):
+	def _setRows(self):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
 		machines = ['Smunit%02d'%i for i in (1,2,3,4,5,6,7,8,9,10,12,14)]
@@ -183,20 +183,20 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 		    ['machine',     'Machine',      ['is','is_not'], machines],
 		    ['moved',       'Moved',        ['is','is_not'], ['yes','no']],
 		    ['local_purged','Loc. Purged',  ['is','is_not'], ['yes','no']]]
-		return self._add_any_none_to_entries(entries)
+		return entries
 
 
 	def build(self):
 		super(Box_Shoot, self).build()
-		for entry in self.entries():
-			self._buildComboWidget(*entry)
+		for row in self.rows():
+			self._buildComboWidget(*row)
 
 
-class Box_Camera(shot_sidebar.Box_FilterRows):
+class Box_Camera(sidebar_box2.Box_FilterRows):
 	_settings_name = 'Solane/Take.camera'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterRows')
 
-	def entries(self):
+	def rows(self):
 		import qshot.programs.dragon.config as take_config
 		lens = sqh.execute("SELECT lens FROM Take WHERE projectname='solan2' "
 		                     "AND retired = 0 GROUP BY lens ORDER BY lens")
@@ -216,7 +216,7 @@ class Box_Camera(shot_sidebar.Box_FilterRows):
 
 	def build(self):
 		super(Box_Camera, self).build()
-		for entry in self.entries():
+		for entry in self.rows():
 			self._buildComboWidget(*entry)
 
 

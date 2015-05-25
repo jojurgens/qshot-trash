@@ -100,15 +100,20 @@ class Box_FilterRows(Box):
 
 	def __init__(self, *args, **kwargs):
 		self._debug2("Box_FilterRows <%s>'" % (self.__class__.__name__))
+		self._entries = None
 		super(Box_FilterRows, self).__init__(*args, **kwargs)
 		self.setContentsMargins(0,0,0,0) # l t r b
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 		self._debug2('Box_FilterRows.__init__ DONE')
 
+	def rows(self):	
+		if not self._entries:
+			self._entries = self._setRows()
+		return self._entries
 
 	def build(self):
 		self._debug2('Box_FilterRows.build()')
-		for entry in self.entries():
+		for entry in self.rows():
 			if isinstance(entry, dict):
 				if entry['guiType'] == 'date':
 					#self._debug('_buildNewStyleWidget')
@@ -117,15 +122,15 @@ class Box_FilterRows(Box):
 					#self._debug('_buildComboWidget')
 					self._buildComboWidget(entry['code'], entry['label'],
 					                       entry['operator'], entry['values'])                    
-			else:                
-				self._buildComboWidget(*entry)
+			else:
+				if isinstance(entry, list):
+					self._buildComboWidget(*entry)
+				else:
+					self._buildComboWidget_REFACTOR(entry)
 		self._debug2('Box_FilterRows.build DONE')
 
 
-	def entries(self):
-		return []
-
-	def _makeEntry (self, code, label, values=None, operator=None, widgetType='combo', 
+	def _addRow(self, code, label, values=None, operator=None, widgetType='combo', 
 	                any_none=None, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
@@ -134,10 +139,12 @@ class Box_FilterRows(Box):
 			else:
 				operator = ['is','is_not']
 
-		if widgetType == 'combo' and any_none is not False:
+		if widgetType == 'combo':
 			values = values or []
-			values = ['- None','- Any'] + values
-
+			#values = ['- None','- Any'] + values
+			import sidebar
+			return sidebar.RowConfig('combo', code, label, operator, values)
+		
 		kwargs.update({'code':  code,   
 		               'label': label,  
 		               'values': values, 
@@ -151,7 +158,7 @@ class Box_FilterRows(Box):
 		from qshot.qt.qthelpers import getValue
 
 		values = {}
-		for entry in self.entries():
+		for entry in self.rows():
 			if isinstance(entry, (list,tuple)):
 				k = entry[0]
 			else:
@@ -254,7 +261,22 @@ class Box_FilterRows(Box):
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+code, comboWidget)
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (code,label))    
+		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (code,label))   
+
+
+	def _buildComboWidget_REFACTOR(self, entry):
+		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))    
+		comboWidget = ClearableComboWidget(self, entry.label, 
+		                                   entry.values,
+		                                   comboWidth=entry.width, 
+		                                   operator=entry.operator)
+		comboWidget.currentIndexChanged.connect(
+		    lambda *x: self.onChanged())
+		self.mainLayout.addWidget(comboWidget)
+		self.widgets.append(comboWidget)
+		setattr(self, 'f_'+entry.code, comboWidget)
+		self.setToolTip(entry.html())
+		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))    
 
 	def _add_any_none_to_entries(self, entries):
 		self._debug2('')
@@ -271,7 +293,7 @@ class Box_FilterRows(Box):
 	def save_settings(self):
 		self._debug2('')
 		data = {}
-		for entry in self.entries():
+		for entry in self.rows():
 			widget = getattr(self, 'f_'+entry['code'])
 			value = widget.getValue()
 			data[entry['code']] = [value, widget.operatorButton.isChecked()]
