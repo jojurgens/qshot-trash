@@ -58,7 +58,7 @@ class SideBar(sidebar.SideBar):
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
 		                                       'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+			boxes.sm_shoot_more = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
@@ -81,14 +81,14 @@ class SideBar(sidebar.SideBar):
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None and 'qshot-dev' not in __file__:
 			# default collapse some boxes
-			collapsed = code in ('sm_vfx','sm_shoot_more')
+			collapsed = code in ('sm_vfx','sm_shoot')
 
 		if self.config_page['project']['code']=='solan2'\
 		   and code=='tasks' and collapsed is None:
 			collapsed = True
 
 		if code == 'quickfilters':
-			box = SolanQuickLinks(self, 'solan2_quickfilters')
+			box = SmQuickFilters(self, 'solan2_quickfilters', self.config_page)
 ##			box.signal_change_task_status.connect(self._change_task_status)
 			box.signal_box_changed_2015.connect(self._change_task_status)
 
@@ -103,11 +103,11 @@ class SideBar(sidebar.SideBar):
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
-			box = Box_SolanMisc(self, self.page_type, self._projectname)
-		elif code == 'sm_shoot_more':
-			box = Box_SolanShoot(self, self.page_type, self._projectname)
+			box = Box_SolanMisc(self, 'sm_misc', self.config_page)
+		elif code == 'sm_shoot':
+			box = Box_SolanShoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
-			box = Box_SolanVfx(self, self.page_type, self._projectname)
+			box = Box_SolanVfx(self, 'sm_vfx', self.config_page)
 		elif code=='tasks':
 			box = sidebar.Box_TaskFilters(self, self.page_type,
 			                              self._projectname,
@@ -291,7 +291,7 @@ class SideBar(sidebar.SideBar):
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
-			shoot_conditions = self.boxes['sm_shoot_more'].getFilters('SideBar.get_filters')
+			shoot_conditions = self.boxes['sm_shoot'].getFilters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
@@ -357,7 +357,6 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
-	_settings_name = 'knutsen_box'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
 
 	def _setRows(self):
@@ -370,7 +369,6 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 
 
 class Box_SolanShoot(sidebar_box2.Box_FilterRows):
-	_settings_name = 'solan_shoot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanShoot')
 
 	def _setRows(self):
@@ -413,7 +411,6 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 
 
 class Box_SolanMisc(sidebar_box2.Box_FilterRows):
-	_settings_name = 'solan_misc'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanMisc')
 
 	def build(self):
@@ -532,8 +529,7 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 
 
 
-class Box_SolanVfx(sidebar_box2.Box):
-	_settings_name = 'shot_solan_vfx'
+class Box_SolanVfx(sidebar_box2.Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanVfx')
 
 	def build(self):
@@ -729,16 +725,13 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 import qshot.qt.qthelpers as qth
-class SolanQuickLinks(sidebar_box2.Box):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SolanQuickLinks')
+class SmQuickFilters(sidebar_box2.Box2):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SmQuickFilters')
 
 	def __init__(self, *args, **kwargs):
-		super(SolanQuickLinks, self).__init__(*args, **kwargs)
+		super(SmQuickFilters, self).__init__(*args, **kwargs)
 		self.date_filter = None
 		self.status = []
-		self._WIDGETNAMEX = 'solan_quickfilters'
-		self.DICT = self.__dict__
-
 
 	def build(self):
 		self.setMaximumWidth(230)

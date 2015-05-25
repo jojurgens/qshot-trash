@@ -10,21 +10,25 @@ import sidebar_widgets as sbwidgets
 
 COMBO_WIDTH = 1
 
-class Box(q.QFrame):
+class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
 
-	def __init__(self, parent=None, what='', values=None, height=None,
-	             show_count=False, lazy=False, **swallow):
-		super(Box, self).__init__(parent)
-		self.logname = "Box <%s> '%s'" % (self.__class__.__name__, what)
-		self._debug("INIT %s" % (self.logname))
-		assert isinstance(what, basestring)
+	def __init__(self, parent, name, config_page, height=None, **swallow):
+		super(Box2, self).__init__(parent)
+		assert isinstance(parent, QtGui.QWidget)
+		assert isinstance(name, basestring)
+		assert isinstance(config_page, dict)	
+		
+		self._name = '%s/%s/%s' % (config_page['page_type'], 
+		                           config_page['projectname'], name)
+		self.setObjectName(self._name)
+		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
+		self._debug("INIT %s" % (logname))
 		self.DICT = self.__dict__
-##        self.current_filters = []
-		self.values = values
-		self.dirty = False
-		self.what = what
+##		self.values = values
+##		self.dirty = False
+##		#self.name = name
 		self.widgets = []
 
 		if height:
@@ -35,9 +39,8 @@ class Box(q.QFrame):
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
 		self.setLayout(self.mainLayout)
 
-		if not lazy:
 			self.build()
-		self._debug2('Box.__init__ DONE')
+		self._debug2('Box2.__init__ DONE')
 
 
 	def build(self):
