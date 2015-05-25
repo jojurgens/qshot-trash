@@ -23,7 +23,7 @@ class RowConfig(object):
 		    widgetType, code, label, operator, values, active, negate
 
 		"""Add 'none 'and 'all' to combos. entries - if the combo values are given
-        as a old style list)"""
+		as a old style list)"""
 		# MOVE THIS TO COMBO OR SOMETHING
 		if widgetType == 'combo':
 			self.width = 135
@@ -43,8 +43,8 @@ class RowConfig(object):
 		          {widgetType} - <i>{operator_str}</i><br>
 		          {values_str}<br>
 		          """.format(operator_str=', '.join(self.operator), 
-		                                       values_str=','.join(self.values), 
-		                                       **self.__dict__)
+		                     values_str=','.join(self.values), 
+		                     **self.__dict__)
 ##		html = """
 ##<table border=1><tr>
 ##     <td>active: {active}<td>
@@ -107,10 +107,9 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
 		self.setContentsMargins(0,0,0,0)
 
-		if not CONFIG.BETA_DELAYED_BUILD:
-			self.build_widgets()
-			self.apply_sidebar_settings()
-			self._setupBoxSignals()
+		self.build_widgets()
+		self._applySidebarSettings()
+		self._setupBoxSignals()
 
 
 	def build_widgets(self):
@@ -201,8 +200,8 @@ class SideBar(stateful.StatefulScrollArea):
 					self.accordions[code].setShowClearButton(True, repaint=True)
 
 		for code, box in self.boxes.items():
-			if hasattr(box, 'has_filters'):
-				state = box.has_filters()
+			if hasattr(box, 'hasFilters'):
+				state = box.hasFilters()
 				if state:
 					self.accordions[code].setShowClearButton(state, repaint=True)
 
@@ -238,9 +237,9 @@ class SideBar(stateful.StatefulScrollArea):
 		return filters
 
 
-	def has_filters(self):
+	def hasFilters(self):
 		self._debug3('')
-		return self.get_filters('has_filters') != {}
+		return self.get_filters('hasFilters') != {}
 
 	def clear(self):
 		self._debug('')
@@ -273,13 +272,13 @@ class SideBar(stateful.StatefulScrollArea):
 	def set_accordion_clearButton(self):
 		self._debug('')
 		for code, box in self.boxes.items():
-			state = box.has_filters() # use dirty
+			state = box.hasFilters() # use dirty
 			self.accordions[code].setShowClearButton(state, repaint=True)
 
 	@qshot.catch_errors
-	def apply_sidebar_settings(self):
+	def _applySidebarSettings(self):
 		self._debug2('')
-		#super(SideBar, self).apply_sidebar_settings()
+		#super(SideBar, self)._applySidebarSettings()
 ##        if 'quickfilters' in self.boxes:
 ##            quickf = self.boxes['quickfilters']
 ##            #status = quickf.get_saved_settings().get('status')
@@ -288,19 +287,16 @@ class SideBar(stateful.StatefulScrollArea):
 ##            were previously checked. Note that this should NOT fire a filters changed
 ##            event that will then call grid.load, as that is done no matter what by
 ##            EntityPage."""
-##            quickf.apply_settings()
+##            quickf.applySettings()
 
 		for box in self.boxes.values():
-			if hasattr(box, 'applySettings'):
-				box.applySettings()
-			elif hasattr(box, 'apply_settings'):
-				box.apply_settings()
+			box.applySettings()
 
 		self.set_accordion_clearButton()
 
 
-	@qshot.catch_errors
-	def save_settings(self):
+	#@qshot.catch_errors
+	def saveSettings(self):
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 		# save accordion collapse state
@@ -411,7 +407,7 @@ class Box_TaskFilters(Box):
 		self.content.taskfilters_changed.connect(
 		    lambda *x: self.signal_box_changed_2015.emit(*x))
 
-	def has_filters(self):
+	def hasFilters(self):
 		return self.content.has_filters()
 
 	def set_values(self, step, user, status):
@@ -420,7 +416,7 @@ class Box_TaskFilters(Box):
 	def clear_selection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
 
-	def save_settings(self):
+	def saveSettings(self):
 		self.content.saveSettings()
 
 
@@ -501,7 +497,7 @@ class FilterBox(Box):
 		else:
 			self.dirty = state
 
-	def has_filters(self):
+	def hasFilters(self):
 		self._debug('')
 		return len(self.listWidget.selectedItems())>0
 
@@ -539,7 +535,7 @@ class FilterBox(Box):
 	def hideEvent(self, event):
 		self._debug('')
 		if self._built:
-			self.save_settings()
+			self.saveSettings()
 		super(FilterBox, self).hideEvent(event)
 
 
@@ -547,7 +543,7 @@ class FilterBox(Box):
 		self._debug('')
 		super(FilterBox, self).destroy()
 
-	def save_settings(self, settings=None):
+	def saveSettings(self, settings=None):
 		self._debug('')
 		import time
 		tm = time.time()
@@ -564,7 +560,7 @@ class FilterBox(Box):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
-	def apply_settings(self):
+	def applySettings(self):
 		self._debug('')
 		qsettings = self.get_saved_settings()
 		slected = qsettings.get('selected')

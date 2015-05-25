@@ -187,9 +187,6 @@ class Box_SeqList(sidebar.Box):
 		super(Box_SeqList, self).saveSettings(values)
 		self._debug('saveSettings done')
 
-	def save_settings(self):
-		self.saveSettings() # breakpoint
-
 	def applySettings(self):
 		# does nothing, that shit is all done by build() when building SeqListWidget
 		pass

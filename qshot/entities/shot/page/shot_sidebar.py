@@ -354,7 +354,7 @@ class SideBar(sidebar.SideBar):
 		self.field_comments.setFixedHeight(40)
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
-		
+
 
 class Box_Knutsen(sidebar_box2.Box_FilterRows):
 	_settings_name = 'knutsen_box'
@@ -364,8 +364,8 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		return [
-	        sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',  
-	                         ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
+		    sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',  
+		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
 
 
@@ -381,22 +381,22 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 			return hlp.COLUMNS.get(key, '')
 
 		entries = [
-	        self._addRow('sched_anim',  'Animator',    dconfig.ANIMATORS),
-	        self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
-	        self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-	        self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),		    
-	        self._addRow('rotate',      'Rotate',   ['0','180']),
-	        self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
+		    self._addRow('sched_anim',  'Animator',    dconfig.ANIMATORS),
+		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
+		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
+		    self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),		    
+		    self._addRow('rotate',      'Rotate',   ['0','180']),
+		    self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
-	        self._addRow('sched_date', 'Scheduled',  
+		    self._addRow('sched_date', 'Scheduled',  
 		                 widgetType='date',  tip=tip('sched_date'), 
 		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-	        self._addRow('shoot_started', 'Shoot Start',  
+		    self._addRow('shoot_started', 'Shoot Start',  
 		                 widgetType='date',  tip=tip('shoot_started'), 
 		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-	        self._addRow('shoot_finished', 'Shoot End',  
+		    self._addRow('shoot_finished', 'Shoot End',  
 		                 widgetType='date', tip=tip('shoot_finished'), 
 		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
@@ -407,7 +407,7 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 ##	        self._addRow('xsheet_created',  'Audio Date',  
 ##	                        widgetType='date',  
 ##	                        defaultDate=dt.date(2015,3,1))
-	    ]
+		]
 		return entries
 
 
@@ -424,10 +424,10 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		project_id = self.parent().config_page['project']['id']
 
 		# Tags
-		self._build_tags_field(api_cache, project_id)
+		self._buildTagsRow(api_cache, project_id)
 
 		# Text search combo
-		self._build_textSearchj_field()
+		self._buildTextSearchWidget()
 		self.mainLayout.addWidget(Separator())
 
 		# Misc search combos
@@ -471,7 +471,7 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		return filters
 
 
-	def _build_textSearchj_field(self):
+	def _buildTextSearchWidget(self):
 		self.textSearchCombo = q.QComboBox()
 		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:
@@ -500,9 +500,9 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		self.textSearchCombo.setToolTip(tip)
 
 
-	def _build_tags_field(self, api_cache, project_id):
+	def _buildTagsRow(self, api_cache, project_id):
 		tags = api_cache.Tags.get('Shot', project_id)
-		self.f_tagstr = self._build_comboBox(tags)
+		self.f_tagstr = self._buildComboBox(tags)
 		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
 		icon = q.QPushButton('')
 		icon.setFlat(True)
@@ -513,9 +513,9 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		row.label.setMaximumWidth(50)
 
 
-	@qshot.catch_errors
-	def save_settings(self):
-		qsettings, data = super(Box_SolanMisc, self).save_settings()
+	#@qshot.catch_errors
+	def saveSettings(self):
+		qsettings, data = super(Box_SolanMisc, self).saveSettings()
 		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
 		               'textSearch':        [qth.getValue(self.textSearch), None],
 		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
@@ -529,22 +529,6 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
 		                                         pprint.pformat(data)))
 		return qsettings, data
-
-
-##	@qshot.catch_errors
-##	def apply_settings(self):
-##		from qshot.qt.qthelpers import getValue
-##		settings = super(Box_SolanMisc, self).apply_settings()
-####		more_widgets = {'tagstr':             [self.f_tagstr, None],
-####		                'text_search':        [self.textSearch, None],
-####		                'text_search_column': [self.textSearchCombo, None]}
-####		for key, widget in more_widgets.items():
-####			if settings.get(key) is not None:
-####				if hasattr(widget, 'setValue'):
-####					widget.setValue(settings[key], True)
-####				else:
-####					qth.setValue(widget, settings[key], True)
-##		self.textSearch.updateClearButton(settings.get('textSearch'))
 
 
 
@@ -601,13 +585,13 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.widgets.append(self.gui.f_sm_vfx)
 		self.widgets.append(self.gui.f_sm_mattepaint)
 
-##		butt1 = q.QPushButton('Save Settings')
-##		butt1.clicked.connect(lambda *x: self.save_settings())
-##		self.mainLayout.addWidget(butt1)
-##
-##		butt2 = q.QPushButton('Apply Settings')
-##		butt2.clicked.connect(lambda *x: self.apply_settings())
-##		self.mainLayout.addWidget(butt2)
+		butt1 = q.QPushButton('Save Settings')
+		butt1.clicked.connect(lambda *x: self.saveSettings())
+		self.mainLayout.addWidget(butt1)
+
+		butt2 = q.QPushButton('Apply Settings')
+		butt2.clicked.connect(lambda *x: self.applySettings())
+		self.mainLayout.addWidget(butt2)
 
 
 
@@ -670,8 +654,8 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self._debug2('')
 		return len(self.get_filters('has_filters')) > 0
 
-	@qshot.catch_errors
-	def save_settings(self):
+	#@qshot.catch_errors
+	def saveSettings(self):
 		q = qshot
 		filters = self.get_filters()
 		data = {
@@ -688,7 +672,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		return qsettings, data
 
 	@qshot.catch_errors
-	def apply_settings(self, blockSignals=True):
+	def applySettings(self, blockSignals=True):
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self._settings_name, {})
@@ -1094,8 +1078,8 @@ class SolanQuickLinks(sidebar_box2.Box):
 			self.onChanged()
 
 
-	@qshot.catch_errors
-	def save_settings(self):
+	#@qshot.catch_errors
+	def saveSettings(self):
 		values = {}
 		if self.date_filter:
 			values['date'] = self.date_filter
@@ -1113,7 +1097,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 
 	@qshot.catch_errors
-	def apply_settings(self):
+	def applySettings(self):
 		# This is called from sidebar after everything has been built, since we
 		# need the taskfilters box to exist
 		settings = self.get_saved_settings()

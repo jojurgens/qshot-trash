@@ -189,7 +189,7 @@ class Box_Shoot(sidebar_box2.Box_FilterRows):
 	def build(self):
 		super(Box_Shoot, self).build()
 		for row in self.rows():
-			self._buildComboWidget(*row)
+			_buildComboWidget(*row)
 
 
 class Box_Camera(sidebar_box2.Box_FilterRows):
@@ -212,12 +212,12 @@ class Box_Camera(sidebar_box2.Box_FilterRows):
 		    ['lens',            'Lens',    ['is','is_not'], lens],
 		    ['aperture',        'Aperture',['is','is_not'], aperture],
 		    ['shutter',         'Shutter', ['is','is_not'], take_config.SHUTTER]]
-		return self._add_any_none_to_entries(entries)
+		return entries
 
 	def build(self):
 		super(Box_Camera, self).build()
 		for entry in self.rows():
-			self._buildComboWidget(*entry)
+			_buildComboWidget(*entry)
 
 
 if __name__ == '__main__':

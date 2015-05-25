@@ -142,12 +142,12 @@ class StatusBox(sidebar.FilterBox):
 		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())
 
-	def save_settings(self):
+	def saveSettings(self):
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).save_settings(settings)
+		super(StatusBox, self).saveSettings(settings)
 
-	def apply_settings(self):
-		super(StatusBox, self).apply_settings()
+	def applySettings(self):
+		super(StatusBox, self).applySettings()
 		settings = self.get_saved_settings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)

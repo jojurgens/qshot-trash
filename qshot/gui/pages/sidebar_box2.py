@@ -1,6 +1,7 @@
 import datetime as dt
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
+import qshot
 import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -48,8 +49,8 @@ class Box(q.QFrame):
 ##        raise Exception('The load method must be implemented on the subclass')
 ##    def getFilters(self, called_from='?'):
 ##        raise Exception('The get_filters method must be implemented on the subclass')
-##    def has_filters(self):
-##        raise Exception('The has_filters method must be implemented on the subclass')
+##    def hasFilters(self):
+##        raise Exception('The hasFilters method must be implemented on the subclass')
 
 
 	def onChanged(self, *x):
@@ -114,24 +115,15 @@ class Box_FilterRows(Box):
 	def build(self):
 		self._debug2('Box_FilterRows.build()')
 		for entry in self.rows():
-			if isinstance(entry, dict):
-				if entry['guiType'] == 'date':
-					#self._debug('_buildNewStyleWidget')
-					self._buildNewStyleWidget(entry)
-				else:
-					#self._debug('_buildComboWidget')
-					self._buildComboWidget(entry['code'], entry['label'],
-					                       entry['operator'], entry['values'])                    
+			if isinstance(entry, dict) and entry['guiType'] == 'date':
+				self._buildNewStyleWidget(entry)
 			else:
-				if isinstance(entry, list):
-					self._buildComboWidget(*entry)
-				else:
-					self._buildComboWidget_REFACTOR(entry)
+				self._buildComboWidget(entry)
 		self._debug2('Box_FilterRows.build DONE')
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo', 
-	                any_none=None, **kwargs):
+	            any_none=None, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
 			if widgetType == 'date':
@@ -144,7 +136,7 @@ class Box_FilterRows(Box):
 			#values = ['- None','- Any'] + values
 			import sidebar
 			return sidebar.RowConfig('combo', code, label, operator, values)
-		
+
 		kwargs.update({'code':  code,   
 		               'label': label,  
 		               'values': values, 
@@ -196,7 +188,8 @@ class Box_FilterRows(Box):
 
 
 	def getFilters(self, called_from='?'):
-		self._debug('')
+		if called_from!='hasFilters':
+			self._info('')
 		values = self.getValues()
 		entries = []
 		url = []
@@ -207,26 +200,50 @@ class Box_FilterRows(Box):
 		if entries:
 			filters = {
 			    'operator': 'all',
-			    'hello': 'shot_solan_filters',
+			    'hello': 'Box_FilterRows.getFilters',
+			    'called_from': called_from,
 			    'conditions': entries
 			}
 		else:
 			filters = {}
-		#import     pprint
-		#print 'Box_FilterRows.get_filters():'
-		#pprint.pprint(filters)
 		return filters
 
 
-	def has_filters(self):
+	def hasFilters(self):
 		self._debug2('')
 		#self._debug('')
-		filters = self.getFilters('has_filters')
+		filters = self.getFilters('hasFilters')
 		if not filters:
 			return False
 		return True
 
-	def _build_comboBox(self, values):
+	def _buildNewStyleWidget(self, config):
+		self._debug3("_buildNewStyleWidget '%s'" % config['code'])
+		dateFilter = DateFilter(self, config)
+		self.mainLayout.addWidget(dateFilter)
+		dateFilter.signal_changed.connect(
+		    lambda *x: self.onChanged())
+		setattr(self, 'f_'+config['code'], dateFilter)
+		return dateFilter  
+
+
+	def _buildComboWidget(self, entry):
+		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))    
+		comboWidget = ClearableComboWidget(self, entry.label, 
+		                                   entry.values,
+		                                   comboWidth=entry.width, 
+		                                   operator=entry.operator)
+		comboWidget.currentIndexChanged.connect(
+		    lambda *x: self.onChanged())
+		self.mainLayout.addWidget(comboWidget)
+		self.widgets.append(comboWidget)
+		setattr(self, 'f_'+entry.code, comboWidget)
+		self.setToolTip(entry.html())
+		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))   
+
+
+	def _buildComboBox(self, values):
+		"""Used by Tagstr"""
 		self._debug2('')
 		# only used by tagstr combo
 		combo = q.QComboBox(self)
@@ -240,57 +257,10 @@ class Box_FilterRows(Box):
 			height = 666
 		combo.view().setMinimumHeight(height)
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
-		return combo
-
-	def _buildNewStyleWidget(self, config):
-		self._debug3("_buildNewStyleWidget '%s'" % config['code'])
-		dateFilter = DateFilter(self, config)
-		self.mainLayout.addWidget(dateFilter)
-		dateFilter.signal_changed.connect(
-		    lambda *x: self.onChanged())
-		setattr(self, 'f_'+config['code'], dateFilter)
-		return dateFilter
-
-
-	def _buildComboWidget(self, code, label, operator, data):
-		self._debug3("_buildNewStyleWidget '%s' '%s'" % (code,label))    
-		comboWidget = ClearableComboWidget(
-		    self, label, data, comboWidth=135, operator=operator)
-		comboWidget.currentIndexChanged.connect(
-		    lambda *x: self.onChanged())
-		self.mainLayout.addWidget(comboWidget)
-		self.widgets.append(comboWidget)
-		setattr(self, 'f_'+code, comboWidget)
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (code,label))   
-
-
-	def _buildComboWidget_REFACTOR(self, entry):
-		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))    
-		comboWidget = ClearableComboWidget(self, entry.label, 
-		                                   entry.values,
-		                                   comboWidth=entry.width, 
-		                                   operator=entry.operator)
-		comboWidget.currentIndexChanged.connect(
-		    lambda *x: self.onChanged())
-		self.mainLayout.addWidget(comboWidget)
-		self.widgets.append(comboWidget)
-		setattr(self, 'f_'+entry.code, comboWidget)
-		self.setToolTip(entry.html())
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))    
-
-	def _add_any_none_to_entries(self, entries):
-		self._debug2('')
-		"""Adds 'none 'and 'all' to combos. entries - if the combo values are given
-        as a old style list)"""
-		# MOVE THIS TO COMBO OR SOMETHING
-		for i, x in enumerate(entries):
-			if not isinstance(x, dict):
-				entries[i][3] = ['- None','- Any'] + entries[i][3]
-		return entries
-
+		return combo 
 
 	#@qshot.catch_errors
-	def save_settings(self):
+	def saveSettings(self):
 		self._debug2('')
 		data = {}
 		for entry in self.rows():
@@ -308,7 +278,7 @@ class Box_FilterRows(Box):
 
 
 	#@qshot.catch_errors
-	def apply_settings(self):
+	def applySettings(self):
 		self._debug2('')
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self._settings_name, {})
@@ -399,33 +369,32 @@ class OperatorButton(QtGui.QPushButton):
 
 class _SecretClickLabel(QtGui.QLabel):
 	"""Label with mouseover. Not in use"""
-	pass
-##    checkStateChanged = QtCore.pyqtSignal(bool)
-##    def __init__(self, parent):
-##        super(_SecretClickLabel, self).__init__(parent)
-##        self.setMouseTracking(True)
-##        self.checkState = False
-##
-##    def mouseReleaseEvent(self, event):
-##        super(_SecretClickLabel, self).mouseReleaseEvent(event)
-##        if self.checkState:
-##            self.setStyleSheet('color:orange')
-##        else:
-##            self.setStyleSheet('color:yellow')
-##        self.checkState = not self.checkState
-##        self.checkStateChanged.emit(self.checkState)
-##
-##    def mousePressEvent(self, event):
-##        super(_SecretClickLabel, self).mousePressEvent(event)
-##        self.setStyleSheet('color:%s' % ['yellow','orange'][self.checkState])
-##
-##    def enterEvent(self, event):
-##        if not self.checkState:
-##            self.setStyleSheet('color:orange')
-##
-##    def leaveEvent(self, event):
-##        if not self.checkState:
-##            self.setStyleSheet('')
+	checkStateChanged = QtCore.pyqtSignal(bool)
+	def __init__(self, parent):
+		super(_SecretClickLabel, self).__init__(parent)
+		self.setMouseTracking(True)
+		self.checkState = False
+
+	def mouseReleaseEvent(self, event):
+		super(_SecretClickLabel, self).mouseReleaseEvent(event)
+		if self.checkState:
+			self.setStyleSheet('color:orange')
+		else:
+			self.setStyleSheet('color:yellow')
+		self.checkState = not self.checkState
+		self.checkStateChanged.emit(self.checkState)
+
+	def mousePressEvent(self, event):
+		super(_SecretClickLabel, self).mousePressEvent(event)
+		self.setStyleSheet('color:%s' % ['yellow','orange'][self.checkState])
+
+	def enterEvent(self, event):
+		if not self.checkState:
+			self.setStyleSheet('color:orange')
+
+	def leaveEvent(self, event):
+		if not self.checkState:
+			self.setStyleSheet('')
 
 
 class ClearableComboWidget(QtGui.QWidget):
@@ -461,14 +430,14 @@ class ClearableComboWidget(QtGui.QWidget):
 		layout.addWidget(self.label)
 
 		# task assignee combo
-		self.combo = self._build_comboBox(comboValues, comboWidth, firstEmpty)
+		self.combo = self._buildComboBox(comboValues, comboWidth, firstEmpty)
 		self.combo.WIDTH = comboWidth
 		layout.addWidget(self.combo)
 
 		self.clearButton = QtGui.QPushButton(self)
 		self.clearButton_ID = id(self.clearButton)
 		self.clearButton.setText('x')
-		#self.clearButton.hide()
+		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
@@ -483,7 +452,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			layout.addWidget(but)
 
 
-	def _build_comboBox(self, comboValues, comboWidth, firstEmpty):
+	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
 		self._debug3('')
 		combo = QtGui.QComboBox(self)
 		combo.setFocusPolicy(Qt.NoFocus)
