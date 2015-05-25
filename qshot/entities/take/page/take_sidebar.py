@@ -11,9 +11,7 @@ import qshot.gui.pages.sidebar as sidebar
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
-
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Take)')
 
 
 	def add_items(self, seqlist_height=120):
@@ -146,6 +144,8 @@ class SideBar(shot_sidebar.SideBar):
 
 
 class Box_Status(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
+
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
 		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
@@ -160,6 +160,8 @@ class Box_Status(sidebar.FilterBox):
 
 
 class Box_Layer(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
+
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]
@@ -167,6 +169,8 @@ class Box_Layer(sidebar.FilterBox):
 
 class Box_Shoot(shot_sidebar.Box_FilterRows):
 	_settings_name = 'Solane/Take.shoot'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Shoot')
+
 	def entries(self):
 		weeks = [str(i) for i in range(1, 20)]
 		weeks.append('666')
@@ -190,6 +194,7 @@ class Box_Shoot(shot_sidebar.Box_FilterRows):
 
 class Box_Camera(shot_sidebar.Box_FilterRows):
 	_settings_name = 'Solane/Take.camera'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterRows')
 
 	def entries(self):
 		import qshot.programs.dragon.config as take_config

@@ -1,17 +1,16 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
+import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as qr
+import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget
 from qshot.config_tasks import STEPS3
-
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
-import qshot.gui.widgets as widgets
 
 
 class Gui(object):
@@ -22,15 +21,16 @@ class Gui(object):
 
 
 class Box_SeqList(sidebar.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 
 	def __init__(self, *args, **kwargs):
+		self._debug2('')
 		self._built = False
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(*args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug2('')
 		super(Box_SeqList, self).build()
 
 		settings = self.Xsettings()
@@ -41,7 +41,7 @@ class Box_SeqList(sidebar.Box):
 			step = 'shoot'
 
 		self.content = SeqListWidget(self,
-	                                 config_page=self.config_page,
+		                             config_page=self.config_page,
 		                             select = settings.get('selected'),
 		                             order_by = settings.get('order_by'),
 		                             step = step)
@@ -76,6 +76,7 @@ class Box_SeqList(sidebar.Box):
 
 
 	def _buildStepButton(self, step):
+		self._debug2('')
 		self.gui['button_step'] = self._makeButton(step.capitalize(), 55, None,
 		                                           'Set what statuses to show')
 		menu = QtGui.QMenu(self)
@@ -89,15 +90,16 @@ class Box_SeqList(sidebar.Box):
 		menu.addSeparator()
 		for st in steps:
 			qth.makeAction(menu, st,
-		                   lambda x, step=st: self.load('step', step.lower()),
-		                   STEPS3.Shot.get(st.lower()).icon)
+			               lambda x, step=st: self.load('step', step.lower()),
+			               STEPS3.Shot.get(st.lower()).icon)
 		self.gui['button_step'].setMenu(menu)
-##		self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
+##        self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
 
 
 	def _buildSortButton(self, order_by):
+		self._debug2('')
 		self.gui['button_sort'] = self._makeButton(order_by.capitalize(), 55, None,
-		                                    'Order list by name or status')
+		                                           'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
 		               lambda *x: self.load('order_by', 'name'),
@@ -106,12 +108,13 @@ class Box_SeqList(sidebar.Box):
 		               lambda *x: self.load('order_by', 'status'),
 		               qicons2.actions.sort_az)
 		self.gui['button_sort'].setMenu(menu)
-##		self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
+##        self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
 
 
 	def _makeButton(self, label, width, callback, tip=''):
+		self._debug2('')
 		stylesheet = """QPushButton {color: rgb(180,180,180);}
-	                    QPushButton::hover {color: orange;}"""
+                        QPushButton::hover {color: orange;}"""
 		butt = widgets.FlatHoverButt(label, width=width)
 		butt.setStyleSheet(stylesheet)
 		if callback:
@@ -126,6 +129,7 @@ class Box_SeqList(sidebar.Box):
 	def __load(): pass
 
 	def load(self, key, value):
+		self._debug('')
 		if key=='step':
 			self.gui['button_step'].setText(value.capitalize())
 			self.content.step = value
@@ -137,15 +141,15 @@ class Box_SeqList(sidebar.Box):
 	def __get_set(): pass
 
 	def set_value(self, seqs, blockSignals=True):
-		self.__debug('')
+		self._debug('')
 		self.content.select_items(seqs, blockSignals)
 
 	def get_sequences(self):
-		self.__debug('')
+		self._debug('')
 		return self.content.sequences
 
 	def select_all(self, blockSignals=False):
-		self.__debug('')
+		self._debug('')
 		self.content.blockSignals(True)
 		self.content.selectAll()
 		self.content.blockSignals(False)
@@ -153,7 +157,7 @@ class Box_SeqList(sidebar.Box):
 			self.onChanged()
 
 	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
-		self.__debug('')
+		self._debug('')
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
 		if not self.content.selectedIndexes():
@@ -167,18 +171,21 @@ class Box_SeqList(sidebar.Box):
 
 
 	def has_filters(self):
+		self._debug2('')
 		return len(self.content.selectedItems())>0
 
 
 	def saveSettings(self):
 		"""Saves the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
+		self._debug('')
 		values = {
 		    'selected': [x['id'] for x in self.content.selectedEntities()],
 		    'step': self.content.step,
 		    'order_by': self.content.order_by
 		}
 		super(Box_SeqList, self).saveSettings(values)
+		self._debug('saveSettings done')
 
 	def save_settings(self):
 		self.saveSettings() # breakpoint
@@ -191,7 +198,7 @@ class Box_SeqList(sidebar.Box):
 
 class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SeqListWidget')
 
 	def __init__(self, parent,
 	             config_page = None,
@@ -199,7 +206,7 @@ class SeqListWidget(QtGui.QListWidget):
 	             order_by = 'name',
 	             select = None,
 	             height = None):
-		self.__debug('')
+		self._debug('INIT SeqListWidget')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.step = step or ''
@@ -223,12 +230,12 @@ class SeqListWidget(QtGui.QListWidget):
 			self.select(select)
 
 
-##	def selectedNames(self):
-##		self.__debug('')
-##		return map(x['code'], self.selectedItems())
+##    def selectedNames(self):
+##        self._debug('')
+##        return map(x['code'], self.selectedItems())
 
 	def selectedEntities(self, allData=True):
-		self.__debug('')
+		self._debug2('')
 		if allData:
 			return [x.DATA for x in self.selectedItems()]
 		else:
@@ -247,7 +254,7 @@ class SeqListWidget(QtGui.QListWidget):
 		super(SeqListWidget, self).selectionChanged(*x)
 		if mouse_state==Qt.LeftButton:
 			# user is probably drag selecting, so dont emit anything
-##			super(SeqListWidget, self).selectionChanged(*x)
+##            super(SeqListWidget, self).selectionChanged(*x)
 			return
 		slected = self.selectedEntities(False)
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
@@ -257,20 +264,20 @@ class SeqListWidget(QtGui.QListWidget):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
-		self.__debug('mouseReleaseEvent - emit entitylist_selectionChanged')
+		self._debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
-##		self.selectionChanged()
+##        self.selectionChanged()
 		slected = self.selectedEntities(False)
 
-##		# goddamn double load if SELECT ALL true and then we click
-##		slected_names = [x['code'] for x in slected]
-##		if self._previousEmit != slected_names: # self._previousEmit, [x['id'] for x in slected]
+##        # goddamn double load if SELECT ALL true and then we click
+##        slected_names = [x['code'] for x in slected]
+##        if self._previousEmit != slected_names: # self._previousEmit, [x['id'] for x in slected]
 		self.entitylist_selectionChanged.emit(slected)
-####		print 'mouseReleaseEvent', self._previousEmit, slected_names
-##		self._previousEmit = slected_names
+####        print 'mouseReleaseEvent', self._previousEmit, slected_names
+##        self._previousEmit = slected_names
 
 	def clearSelection(self, blockSignals=False):
-		self.__debug('')
+		self._debug('')
 		self.blockSignals(True) # emit afterwards, if blockSIgnals is False
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
@@ -304,7 +311,7 @@ class SeqListWidget(QtGui.QListWidget):
 		sequences = sequences or self.fetchSequences(step, order_by)
 		self._previousSelection = self.selectedEntities()
 
-		self.__debug('')
+		self._debug("Load %i seqs, step='%s', order_by='%s'" % (len(sequences), step, order_by))
 		self.blockSignals(True)
 		self.clear()
 		self.items = []
@@ -333,7 +340,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def select_items(self, seqnames, blockSignals=True):
-		self.__debug('') # breakpoint
+		self._debug('') # breakpoint
 		if blockSignals:
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):
@@ -360,7 +367,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def select(self, sequences, blockSignals=True, saveSelection=True):
-		self.__debug('')
+		self._debug('')
 		if blockSignals:
 			self.blockSignals(True)
 
@@ -378,7 +385,7 @@ class SeqListWidget(QtGui.QListWidget):
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]
-##			print text in sequences, text
+##            print text in sequences, text
 			item.setSelected(text in sequences)
 			if text in sequences:
 				items.append(item)
@@ -424,7 +431,7 @@ if __name__ == '__main__':
 	                                    'project': {'code':'solan2','id':408},
 	                                    'name':'solan2',
 	                                    'page_type':'Shot'})
-##	sidebar.SideBar, {'projectname': 'solan2',
-##	                                'project': {'code':'solan2','id':408},
-##	                                'name':'solan2',
-##	                                'page_type':'Shot'})
+##    sidebar.SideBar, {'projectname': 'solan2',
+##                                    'project': {'code':'solan2','id':408},
+##                                    'name':'solan2',
+##                                    'page_type':'Shot'})

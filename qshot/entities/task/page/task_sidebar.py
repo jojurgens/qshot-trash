@@ -27,6 +27,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
+import qshot.loggers as loggers
 import qshot.icons2 as qicons
 from qshot.qt.widgets.separator import Separator
 from qshot import odict
@@ -38,9 +39,6 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.filterbox_old as filterbox
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
-
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
 
 import os
 MYTASKS_ONLY = True
@@ -69,10 +67,7 @@ _BLUE_BUTTON_CSS = """
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
-	__debug = register_logger(_LOGNAME+'.SideBar').debug
-	__debug2 = register_logger(_LOGNAME+'.SideBar').debug
-	__critical = register_logger(_LOGNAME+'.SideBar').critical
-	__signal = register_logger(_LOGNAME+'.SideBar.signals').warn
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Task)')
 
 
 	def build(self):
@@ -91,7 +86,7 @@ class SideBar(sidebar.SideBar):
 				if k == 'dates':
 					coerce
 				if isinstance(box, filterbox.FilterBoxOLD):
-					self.__debug("call load on box '%s'" % k)
+					self._debug("call load on box '%s'" % k)
 
 					# Load the box contents. Note that we're passing previously
 					# saved gui_values, not the result of self.get_gui_values(),
@@ -107,23 +102,23 @@ class SideBar(sidebar.SideBar):
 					if saved_gui_values[k]:
 						self.showAccordionClearButton(k, True)
 
-					self.__debug("finished load on box '%s'" % k)
+					self._debug("finished load on box '%s'" % k)
 
 		else:
 			gui_values = self.get_gui_values()
-			self.__debug('using gui values')
+			self._debug('using gui values')
 
 			for k, box in self.boxes.items():
 				if isinstance(box, filterbox.FilterBoxOLD):
-					self.__debug("call load on box '%s'" % k)
+					self._debug("call load on box '%s'" % k)
 					box.load(gui_values)
-					self.__debug("finished load on box '%s'" % k)
+					self._debug("finished load on box '%s'" % k)
 		self._set_box_height('build')
-		self.__debug('task-SideBar.build done')
+		self._debug('task-SideBar.build done')
 
 
 	def add_items(self):
-		self.__debug2('')
+		self._debug2('')
 		self.boxes = odict()
 		self.accordion_items = {}
 		self.loading = False
@@ -204,7 +199,7 @@ class SideBar(sidebar.SideBar):
 		pass
 
 	def _add_checkBoxes(self):
-		self.__debug2('')
+		self._debug2('')
 		def set_debug_printing(state):
 			self._debug_printing = state
 			for box in self.boxes.values():
@@ -235,14 +230,14 @@ class SideBar(sidebar.SideBar):
 
 
 	def __set_saved_filters(self, gui_values):
-		self.__debug('')
+		self._debug('')
 		import pprint
 		print pprint.pformat(gui_values)
 		self.show_what.set_show_type(gui_values, blockSignals=True)
 
 
 	def clear_filters(self, *x):
-		self.__debug('')
+		self._debug('')
 		for name, box in self.boxes.items():
 			box.clear_selection(blockSignals=True)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
@@ -255,7 +250,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
-		self.__debug('called_from:'+called_from)
+		self._debug('called_from:'+called_from)
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -308,7 +303,7 @@ class SideBar(sidebar.SideBar):
 			return filters
 		if not isinstance(called_from, basestring):
 			raise TypeError('called_from')
-		self.__critical('%s-SideBar.get_filters() - called from: %s' \
+		self._info('%s-SideBar.get_filters() - called from: %s' \
 		             % (self.config_page['page_type'], called_from))
 
 		filters = self.get_standard_filters()
@@ -321,7 +316,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _save_gui_settings_on_close_balooba_haha(self):
-		self.__debug('')
+		self._debug('')
 		if RELOAD: reload(task_sidebar_scratch)
 		gui_values = self.get_gui_values(self)
 
@@ -332,23 +327,23 @@ class SideBar(sidebar.SideBar):
 
 
 	def _getSavedGuiSettings(self):
-		self.__debug('')
+		self._debug('')
 		return self.config_page['config_global']['pages']['Task'].get('filters')
 
 
 	def get_gui_values(self, prnt=False):
-		self.__debug2('')
+		self._debug2('')
 		if RELOAD: reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_gui_values(self)
 
 
 	def has_filters(self):
-		self.__debug('')
+		self._debug('')
 		return self.get_filters('has_filters') != {}
 
 
 	def showAccordionClearButton(self, accordion, state):
-		self.__debug2('')
+		self._debug2('')
 		if isinstance(accordion, basestring):
 			if accordion=='project':
 				accordion = 'project2'
@@ -363,10 +358,10 @@ class SideBar(sidebar.SideBar):
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	__debug = register_logger(_LOGNAME+'.ShowWhatBoxes').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ShowWhatBoxes')
 
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
-		self.__debug('')
+		self._debug('')
 		super(ShowWhatBoxes, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setMaximumWidth(210)
@@ -418,7 +413,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def set_show_type(self, gui_values, blockSignals=True):
-		self.__debug('')
+		self._debug('')
 		self.show_asset.blockSignals(blockSignals)
 		self.show_shot.blockSignals(blockSignals)
 		self.show_all.blockSignals(blockSignals)
@@ -436,7 +431,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
-		self.__debug('')
+		self._debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
 		self.show_my_tasks.setChecked(gui_values.get('my_tasks') is not False)
 		if gui_values.get('my_tasks') is False:
@@ -445,7 +440,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def on_toggle_show_my_tasks(self, state, blockSignals=False):
-		self.__debug('')
+		self._debug('')
 		acc = self.accordions[kUSERS]
 		self.accordions[kUSERS].setCollapsed(state)
 		self.accordions[kUSERS].setDisabled(state)
@@ -461,7 +456,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			                     resize_boxes_after_load=True)
 
 	def set_highlights(self, *x):
-		self.__debug('')
+		self._debug('')
 		default_color = QtGui.QColor(200,200,200)
 		highlight_color = QtGui.QColor(103,170,255)
 
@@ -482,14 +477,14 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox2(filterbox.FilterBoxOLD):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	__debug = register_logger(_LOGNAME+'.StatusBox2').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox2')
 
 ##	def __init__(self, *args, **kwargs):
-##		self.__debug('')
+##		self._debug('')
 ##		super(StatusBox2, self).__init__(*args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		super(StatusBox2, self).build()
 		self.work_only = QtGui.QCheckBox('Show Work Statuses Only')
 		self.work_only.setChecked(True)
@@ -500,7 +495,7 @@ class StatusBox2(filterbox.FilterBoxOLD):
 
 	def _load_data_in_grid(self):
 		# sort status by weight
-		self.__debug('')
+		self._debug('')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
@@ -508,23 +503,22 @@ class StatusBox2(filterbox.FilterBoxOLD):
 		super(StatusBox2, self)._load_data_in_grid()
 
 class UserBox(filterbox.FilterBoxOLD):
-	pass
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.UserBox')
 
 class ProjectBox(filterbox.FilterBoxOLD):
-	pass
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.ProjectBox')
 
-class ProjectBox(filterbox.FilterBoxOLD):
-	def __init__(self, parent, what):
-		super(ProjectBox, self).__init__(parent, what)
+
 
 
 class StepBox2(filterbox.FilterBoxOLD):
-	pass
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox2')
 
 
 class DateBox(QtGui.QWidget):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_boxfilters2_changed = QtCore.pyqtSignal()
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.DateBox')
 
 	def __init__(self, parent):
 		super(DateBox, self).__init__(parent)
@@ -603,19 +597,20 @@ class DateBox(QtGui.QWidget):
 
 
 import qshot.entities.note.ui.filterbox_ui as filterbox_ui
-class NoteFilters(QtGui.QWidget):
-	signal_boxfilters_changed = QtCore.pyqtSignal()
-
-	def __init__(self, parent):
-		super(NoteFilters, self).__init__(parent)
-		self.gui = filterbox_ui.Ui_Form()
-		self.gui.setupUi(self)
-
-		layout = QtGui.QHBoxLayout(self)
-		self.setLayout(layout)
-
-	def clear_selection(self, blockSignals):
-		pass
+##class NoteFilters(QtGui.QWidget):
+##	signal_boxfilters_changed = QtCore.pyqtSignal()
+##	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.NoteFilters')
+##
+##	def __init__(self, parent):
+##		super(NoteFilters, self).__init__(parent)
+##		self.gui = filterbox_ui.Ui_Form()
+##		self.gui.setupUi(self)
+##
+##		layout = QtGui.QHBoxLayout(self)
+##		self.setLayout(layout)
+##
+##	def clear_selection(self, blockSignals):
+##		pass
 
 
 def _demo(sidebar_class, **kwargs):

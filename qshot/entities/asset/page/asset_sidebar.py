@@ -17,7 +17,7 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
-
+import qshot.loggers as loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config2
 import qshot.config_tasks as config_tasks
@@ -27,18 +27,13 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.asset.page.asset_columns as asset_columns
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
 
-# Asset
 class SideBar(sidebar.SideBar):
-	__debug = register_logger(_LOGNAME+'SideBar').debug
-	__critical = register_logger(_LOGNAME+'SideBar').critical
-	__signal = register_logger(_LOGNAME+'SideBar.signals').warn
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 
 	def add_items(self):
-		self.__debug('')
+		self._debug('')
 		self.boxes = {}
 		self.accordion_items = {}
 
@@ -112,7 +107,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _on_sidebar_filters_changed(self):
-		self.__signal('')
+		self._debug('')
 		if not self.sidebar.has_filters():
 			self.views().clear()
 			self.set_sequence('', update_combo=True, update_sidebar=False)
@@ -163,13 +158,14 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 	def has_filters(self):
-		self.__debug('')
+		self._debug('')
 		return self.get_filters('has_filters') != {}
 
 
 #class Box_FilterColumn(sidebar.Box):
 
 class Box_FilterColumn(sidebar.Box):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterColumn')
 
 	def __init__(self, parent, entity_type, projectname, column, objectName=''):
 		self._column = column

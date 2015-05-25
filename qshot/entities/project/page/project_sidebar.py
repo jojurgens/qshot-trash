@@ -19,6 +19,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot
+import qshot.loggers as loggers
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.sidebar as sidebar
@@ -93,40 +94,41 @@ LOCATION = [
 
 del(ICONS, FOLDER)
 
+class Fitte(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('Fitte')
+	
 # Asset
 class SideBar(sidebar.SideBar):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
 
 	def add_items(self):
-		self.__debug('')
+		self._debug('')
 
 		ADD = self.accordion_widget.addItem
 
-		self.boxes['status'] = sidebar.FilterBox(self, 'status',
-		                                         self._WIDGETNAMEX+'/box/status',
-		                                         STATUS, 130)
+		self.boxes['status'] = Fitte(self, 'status',
+		                             self._WIDGETNAMEX+'/box/status',
+		                             STATUS, 130)
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
-		self.boxes['project_type'] = sidebar.FilterBox(self, 'project_type',
-		                                         self._WIDGETNAMEX+'/box/project_type',
-		                                         TYPE, 210)
+		self.boxes['project_type'] = Fitte(self, 'project_type',
+		                                   self._WIDGETNAMEX+'/box/project_type',
+		                                TYPE, 210)
 		self.accordions['project_type'] = ADD('project_type', 'Type', self.boxes['project_type'], False)
 
-		self.boxes['technique'] = sidebar.FilterBox(self, 'technique',
-		                                         self._WIDGETNAMEX+'/box/technique',
-		                                         TECHNIQUE, 120)
+		self.boxes['technique'] = Fitte(self, 'technique',
+		                                self._WIDGETNAMEX+'/box/technique',
+		                                TECHNIQUE, 120)
 		self.accordions['technique'] = ADD('technique', 'Technique', self.boxes['technique'], False)
 
-		self.boxes['year'] = sidebar.FilterBox(self, 'year',
-		                                         self._WIDGETNAMEX+'/box/year',
-		                                         YEAR, 100)
+		self.boxes['year'] = Fitte(self, 'year',
+		                           self._WIDGETNAMEX+'/box/year',
+		                           YEAR, 100)
 		self.accordions['year'] = ADD('year', 'Year', self.boxes['year'], False)
 
-		self.boxes['location'] = sidebar.FilterBox(self, 'location',
-		                                         self._WIDGETNAMEX+'/box/location',
-		                                         LOCATION, 140)
+		self.boxes['location'] = Fitte(self, 'location',
+		                               self._WIDGETNAMEX+'/box/location',
+		                               LOCATION, 140)
 		self.accordions['location'] = ADD('location', 'Location', self.boxes['location'], False)
 
 		for name in self.boxes.keys():
@@ -137,7 +139,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _emit_filters_changed(self):
-		self.__signal('')
+		self._debug('emit sidebar_filters_changed')
 		self.sidebar_filters_changed.emit()
 
 
@@ -205,7 +207,7 @@ class SideBar(sidebar.SideBar):
 
 
 ##	def _on_sidebar_filters_changed(self):
-##		self.__signal('')
+##		self._debug('')
 ##		if not self.sidebar.has_filters():
 ##			self.views().clear()
 ##			self.set_sequence('', update_combo=True, update_sidebar=False)
@@ -249,7 +251,7 @@ class SideBar(sidebar.SideBar):
 ##		return filters
 ##
 ##	def has_filt ers(self):
-##		self.__debug('')
+##		self._debug('')
 ##		return self.g et_filters() != {}
 
 

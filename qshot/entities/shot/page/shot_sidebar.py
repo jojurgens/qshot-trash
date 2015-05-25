@@ -37,18 +37,17 @@ LABEL_WIDTH = 65 # move to config
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
-
-	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
 	def __init__(self, *args, **kwargs):
+		self._debug2('shot_sidebar.SideBar.__init__')
 		super(SideBar, self).__init__(*args, **kwargs)
+		self._debug('')
 		self.SOLAN_QUCKLINK_HACK = None
+		self._debug2('shot_sidebar.SideBar.__init__ DONE')
 
 	def add_items(self, seqlist_height=120):
-		self.__debug2('')
+		self._debug2('')
 		from qshot.lib.dicts import odict
 		boxes = odict()
 		if self.config_page['project']['code'] == 'solan2':
@@ -57,7 +56,7 @@ class SideBar(sidebar.SideBar):
 		boxes.seqlist = ('seqlist', 'Sequence')
 
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
-		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
+		                                       'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
@@ -77,7 +76,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def _add_box(self, code, title):
-		self.__debug2('')
+		self._debug2('')
 		tm = time.time()
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None and 'qshot-dev' not in __file__:
@@ -130,15 +129,15 @@ class SideBar(sidebar.SideBar):
 				box.signal_box_changed_2015.connect(
 				    lambda *x: self._emit_filters_changed(*x))
 			self.accordions[code].clear_selection.connect(
-		            lambda b=box: b.clear_selection(False))
+			    lambda b=box: b.clear_selection(False))
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \
-			    self.boxes['quickfilters'].clear_selection(blockSignals=True,
-			                                               clearDateFilters=False))
+			                                                    self.boxes['quickfilters'].clear_selection(blockSignals=True,
+			                                                                                               clearDateFilters=False))
 
 	def _emit_filters_changed(self, *x, **xx):
-		self.__debug('')
+		self._info('')
 		self.set_accordion_clearButton()
 		self.sidebar_filters_changed.emit()
 
@@ -157,11 +156,11 @@ class SideBar(sidebar.SideBar):
 					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'vfx',       'user': None},
 					   {'enabled': True, 'operator': 'is', 'status': [],                    'step': 'xsheet',    'user': None}]}
 		"""
-		self.__debug('')
+		self._debug2('')
 		clauses = dict((step,
-			            {'operator': 'is', 'status': [], 'step': step, 'user': None})
-			           for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
-	
+		                {'operator': 'is', 'status': [], 'step': step, 'user': None})
+		               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
+
 		status = self.boxes['quickfilters'].status
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 ##		if not blockSignals: # why the hell would we don that?
@@ -183,20 +182,20 @@ class SideBar(sidebar.SideBar):
 			clean_values.extend(['apr','omt','fin'])
 			comp_values.extend(['apr','omt','fin'])
 ##
-	
+
 		clauses = dict((step,
-			            {'operator': 'is', 'status': [], 'step': step, 'user': None})
-			           for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
+		                {'operator': 'is', 'status': [], 'step': step, 'user': None})
+		               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
 		clauses['shoot']['status'] = shoot_values
 		clauses['cleanup']['status'] = clean_values
 		clauses['comp']['status'] = comp_values
-	
+
 		settings =  {'clause_operator': 'is',
-			         'group_operator': 'all',
-			         'clauses': clauses.values()}
+		             'group_operator': 'all',
+		             'clauses': clauses.values()}
 		self.boxes['tasks'].content.applySettings(settings)
 		self._emit_filters_changed('_change_task_status')
-	
+
 ##			for step, values in [('shoot',shoot_values),
 ##			                     ('cleanup',clean_values),  ('comp',comp_values)]:
 ##				if values:
@@ -207,7 +206,7 @@ class SideBar(sidebar.SideBar):
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
 		"""Only used by task_status window"""
-		self.__debug('')
+		self._debug2('')
 		self.boxes['seqlist'].clear_selection(blockSignals=True)
 		self.boxes['tasks'].clear_selection(blockSignals=True)
 		for step, status in steps_statuses.items():
@@ -217,7 +216,7 @@ class SideBar(sidebar.SideBar):
 
 
 	def has_filters(self):
-		self.__debug2('')
+		self._debug2('')
 		return any([box.has_filters() for box in self.boxes.values()])
 
 
@@ -297,7 +296,7 @@ class SideBar(sidebar.SideBar):
 				filters['conditions']['conditions'].append(shoot_conditions)
 
 		elif 'knutsen_box' in self.boxes:
-			knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
+			knut_conditions = self.boxes['knutsen_box'].getFilters('SideBar.get_filters')
 			if knut_conditions:
 				filters['conditions']['conditions'].append(knut_conditions)
 
@@ -329,13 +328,13 @@ class SideBar(sidebar.SideBar):
 
 
 	def _on_clear_taskfilters(self, *x):
-		self.__debug('')
+		self._debug2('')
 		self.taskfilters.clear()
 		self.sidebar_filters_changed.emit()
 
 
 	def fill_seqlist(self, sequences):
-		self.__debug2('')
+		self._debug2('')
 		if CONFIG.BETA_DELAYED_BUILD:
 			if not self.boxes: # delayed load
 				self.SEQUENCES = sequences
@@ -349,7 +348,7 @@ class SideBar(sidebar.SideBar):
 				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 	def add_comments_filter(self):
-		self.__debug2('')
+		self._debug2('')
 		self.gui.field_comments_placeholder.hide()
 		self.field_comments = PlainTextEdit(self)
 		self.field_comments.setFixedHeight(40)
@@ -357,10 +356,31 @@ class SideBar(sidebar.SideBar):
 
 
 
+class Box_Knutsen(sidebar_box2.Box_FilterRows):
+	_settings_name = 'knutsen_box'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
+
+	def build(self):
+		self._debug2('')
+		super(Box_Knutsen, self).build()
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		weeks = [str(i) for i in range(1, 15)]
+		weeks.append('666')
+		entries = [
+		    ['sm_breakdown_status', 'Fix Shots',  ['is','is_not'], qshot.KNUTSEN_FIX_SHOT] ]
+		return self._add_any_none_to_entries(entries)
+
+
+
 class Box_SolanShoot(sidebar_box2.Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanShoot').debug
 	_settings_name = 'solan_shoot'
-				
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanShoot')
+
 	def entries(self):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
@@ -371,9 +391,9 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 		                   "This may be different from the <i>Shoot Started</i>, "
 		                   'which is set automatically when the first frame is taken'),
 		    'shoot_started': ('The date that the shot is supposed to start shooting. '
-			               'This is set by Hugo in the Schedule editor. '
-			               "This may be different from the <i>Shoot Started</i>, "
-			               'which is set automatically when the first frame is taken'),
+		                      'This is set by Hugo in the Schedule editor. '
+		                      "This may be different from the <i>Shoot Started</i>, "
+		                      'which is set automatically when the first frame is taken'),
 		    'shoot_finished':('The time the <b>first</b> frame was taken on the shot. This is set '
 		                      'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                      'which is set by Hugo')}
@@ -405,17 +425,17 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 		    self._makeEntry('xsheet_created',  'Audio Date',  
 		                    widgetType='date',  
 		                    defaultDate=dt.date(2015,3,1))
-		    ]
+		]
 		return entries
 
 
 
 class Box_SolanMisc(sidebar_box2.Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 	_settings_name = 'solan_misc'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanMisc')
 
 	def build(self):
-		self.__debug('')
+		self._debug2('')
 
 		# TEXT SEARCH
 		import qshot.api.cache as api_cache
@@ -460,9 +480,9 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
 		if entries:
 			filters = {
-				'operator': 'all',
-				'hello': 'shot_solan_filters',
-				'conditions': entries
+			    'operator': 'all',
+			    'hello': 'shot_solan_filters',
+			    'conditions': entries
 			}
 		else:
 			filters = {}
@@ -493,9 +513,9 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
-	           'Use * for wildards.\n'
-	           'Enter * to search for all shots with text in given field.\n'
-	           'Enter / to search for all shots with no text in given field.')
+		       'Use * for wildards.\n'
+		       'Enter * to search for all shots with text in given field.\n'
+		       'Enter / to search for all shots with no text in given field.')
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
 
@@ -548,12 +568,12 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 
 
 
-
 class Box_SolanVfx(sidebar_box2.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
 	_settings_name = 'shot_solan_vfx'
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanVfx')
+
 	def build(self):
-		self.__debug('')
+		self._debug2('')
 		super(Box_SolanVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
@@ -634,9 +654,9 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 		if entries:
 			result = {
-		        qshot.CONDITION_GROUP_OPERATOR: self.operator(),
-		        qshot.CLAUSES: entries
-		    }
+			    qshot.CONDITION_GROUP_OPERATOR: self.operator(),
+			    qshot.CLAUSES: entries
+			}
 			return result
 		return {}
 	get_values = get_filters
@@ -667,7 +687,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):
-		self.__debug('')
+		self._debug2('')
 		return len(self.get_filters('has_filters')) > 0
 
 	@qshot.catch_errors
@@ -691,7 +711,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 	def apply_settings(self, blockSignals=True):
 		import qshot.qt.qthelpers as qth
 		settings = QtCore.QSettings(*qshot.__id__)\
-			    .value('widgets///'+self._settings_name, {})
+		    .value('widgets///'+self._settings_name, {})
 		clauses = dict((x[0], x[2]) for x in settings['clauses'])
 
 		self.setOperator(settings.get('operator'), True)
@@ -707,43 +727,45 @@ class Box_SolanVfx(sidebar_box2.Box):
 			#self.onChanged()
 			raise ArithmeticError('wasnt supposed to happen')
 
-class Box_VersionFilters(sidebar.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
-	def build(self):
-		self.__debug('')
-		super(Box_VersionFilters, self).build()
-		import qshot.gui.ui.scratch.filter_versions_ui as v_ui
-
-		Frame = q.QFrame()
-		self.mainLayout.addWidget(Frame)
-		ui = v_ui.Ui_Frame()
-		ui.setupUi(Frame)
-
-
-class Box_TakeFilters(sidebar.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
-	def build(self):
-		self.__debug('')
-		super(Box_TakeFilters, self).build()
-		import qshot.gui.ui.scratch.filter_takes_ui as v_ui
-
-		Frame = q.QFrame()
-		self.mainLayout.addWidget(Frame)
-		ui = v_ui.Ui_Frame()
-		ui.setupUi(Frame)
+##class Box_VersionFilters(sidebar.Box):
+##    _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_VersionFilters')
+##
+##    def build(self):
+##        self._debug2('')
+##        super(Box_VersionFilters, self).build()
+##        import qshot.gui.ui.scratch.filter_versions_ui as v_ui
+##
+##        Frame = q.QFrame()
+##        self.mainLayout.addWidget(Frame)
+##        ui = v_ui.Ui_Frame()
+##        ui.setupUi(Frame)
 
 
-class Box_QubeFilters(sidebar.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
-	def build(self):
-		self.__debug('')
-		super(Box_QubeFilters, self).build()
-		import qshot.gui.ui.scratch.filter_qube_ui as v_ui
+##class Box_TakeFilters(sidebar.Box):
+##    _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_TakeFilters')
+##
+##    def build(self):
+##        self._debug2('')
+##        super(Box_TakeFilters, self).build()
+##        import qshot.gui.ui.scratch.filter_takes_ui as v_ui
+##
+##        Frame = q.QFrame()
+##        self.mainLayout.addWidget(Frame)
+##        ui = v_ui.Ui_Frame()
+##        ui.setupUi(Frame)
 
-		Frame = q.QFrame()
-		self.mainLayout.addWidget(Frame)
-		ui = v_ui.Ui_Frame()
-		ui.setupUi(Frame)
+
+##class Box_QubeFilters(sidebar.Box):
+##    _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_QubeFilters')
+##    def build(self):
+##        self._debug2('')
+##        super(Box_QubeFilters, self).build()
+##        import qshot.gui.ui.scratch.filter_qube_ui as v_ui
+##
+##        Frame = q.QFrame()
+##        self.mainLayout.addWidget(Frame)
+##        ui = v_ui.Ui_Frame()
+##        ui.setupUi(Frame)
 
 
 
@@ -826,6 +848,7 @@ class DateEdit(q.QDateEdit):
 class QuickFilterButton(q.QPushButton):
 	signal_clicked = QtCore.Signal()
 	signal_toggle = QtCore.Signal(str)
+
 	def __init__(self, parent, what, label, icon):
 		super(QuickFilterButton, self).__init__(parent)
 		self.what = what
@@ -863,7 +886,7 @@ class QuickFilterButton(q.QPushButton):
 
 import qshot.qt.qthelpers as qth
 class SolanQuickLinks(sidebar_box2.Box):
-##	signal_change_task_status = QtCore.Signal(list, bool)
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SolanQuickLinks')
 
 	def __init__(self, *args, **kwargs):
 		super(SolanQuickLinks, self).__init__(*args, **kwargs)
@@ -880,7 +903,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		labelLayout = self._build_labels()
 		vert.addLayout(labelLayout)
 		vert.addItem(q.QSpacerItem(1, 5, q.QSizePolicy.Minimum,
-			                                   q.QSizePolicy.Fixed))
+		                           q.QSizePolicy.Fixed))
 
 		firstRow = q.QHBoxLayout()
 
@@ -1014,7 +1037,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				label.setAlignment(Qt.AlignRight)
 			else:
 				hoLayout1.addItem(q.QSpacerItem(1, 1, q.QSizePolicy.Expanding,
-				                                    q.QSizePolicy.Minimum))
+				                                q.QSizePolicy.Minimum))
 			if code == today:
 				label.setStyleSheet('font-weight: bold')
 				label.today = True
@@ -1033,7 +1056,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 				label.setAlignment(Qt.AlignRight)
 			if code != 'next_week':
 				hoLayout2.addItem(q.QSpacerItem(1, 1, q.QSizePolicy.Expanding,
-				                                    q.QSizePolicy.Minimum))
+				                                q.QSizePolicy.Minimum))
 			label.linkActivated.connect(self.on_label_clicked)
 			label.today = False
 
@@ -1143,13 +1166,15 @@ class SolanQuickLinks(sidebar_box2.Box):
 ##	                           'end':    dt.date(2015,7,1)})
 ##	widget.show()
 ##	app.exec_()
-	
+
 if __name__ == '__main__':
 ##	sidebar._demo(SideBar, {'projectname': 'knutsen',
 ##	                        'project': {'code':'solan2','id':408},
 ##	                        'name':'solan2',
 ##	                        'page_type':'Shot'},
 ##	              )
+
+	SideBar._debug('CLEAR_LOGVIEW!')
 	sidebar._demo(SideBar, {'projectname': 'solan2',
 	                        'project': {'code':'solan2','id':408},
 	                        'name':'solan2',

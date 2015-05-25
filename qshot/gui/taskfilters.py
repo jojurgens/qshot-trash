@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
@@ -8,22 +9,18 @@ import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
 LABEL_WIDTH = 65 # move to config
 
 class TaskFilters(QtGui.QWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.TaskFilters').debug
-
 	taskfilters_changed = QtCore.pyqtSignal() # decrepating
-##	signal_something_changed = QtCore.pyqtSignal(str, object)
-##	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
+
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('TaskFilters')
 
 	def __init__(self, parent, entity_type, steps, projectname='',
 	             useBoringCombo=False, lazy=False, objectName=''):
 		super(TaskFilters, self).__init__(parent)
 		self.DICT = self.__dict__
-		self.__debug('')
+		self._debug('')
 		self.setObjectName(objectName)
 		self
 
@@ -49,7 +46,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def build(self):
-		self.__debug('')
+		self._debug2('')
 		self.users_per_step = self._get_things_from_db()
 ##		all_users = []
 ##		for step_users in self.users_per_step.values():
@@ -96,6 +93,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def set_values(self, step, user, status):
+		self._debug('')
 		self.rows[step].setStatus(status)
 
 	def setValues(self, values):
@@ -105,11 +103,12 @@ class TaskFilters(QtGui.QWidget):
 		                                      operator: is/is_not}
 		NO IT DOESNT, BITCH
 		"""
+		self._debug('')
 		self
 
 
 	def clear_selection(self, blockSignals=False):
-		self.__debug('')
+		self._debug('')
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
 			row.status_combo.setValues('', blockSignals=True)
@@ -119,7 +118,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def clear(self, blockSignals=True):
-		self.__debug('')
+		self._debug('')
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
 			row.status_combo.set_value('', blockSignals=True)
@@ -129,7 +128,7 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def _emit_changed(self): # decrepating, this has no args
-		self.__debug('')
+		self._debug('')
 		self.taskfilters_changed.emit()
 
 
@@ -140,7 +139,7 @@ class TaskFilters(QtGui.QWidget):
 	def get_filters(self, called_from='?', newStyleBitch=False):
 		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
 		# if Solan QuickFilters are being used
-		self.__debug('')
+		self._debug('')
 		values = []
 
 		operator = ['any','all'][self.matchOptions.rb_groupOperator_all.isChecked()]
@@ -237,30 +236,31 @@ class TaskFilters(QtGui.QWidget):
 
 
 class _ClearButton(QtGui.QPushButton):
-	#__debug = loggers.register_logger(_LOGNAME+'._ClearButton').debug
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._ClearButton')
 	def __init__(self, parent):
 		super(_ClearButton, self).__init__(parent)
+		self._debug3('')
 		self.setMouseTracking(True)
 		self.setText('x')
 
 	def enterEvent(self, event):
+		self._debug3('')
 		self.setStyleSheet('color:orange')
 
 	def leaveEvent(self, event):
+		self._debug3('')
 		self.setStyleSheet('')
 
 
 class TaskFilterRow(QtGui.QWidget):
-	__debug = loggers.register_logger(_LOGNAME+'.TaskFilterRow').debug
+	_debug = loggers.register_logger('Sidebar.TaskFilterRow').debug
 
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
-##	signal_something_changed = QtCore.pyqtSignal(str, object)
-##	signal_something_changed2 = QtCore.pyqtSignal(str, str, object)
 
 
 	def __init__(self, parent, entity_type, step, projectname, users, useBoringCombo=False, lazy=False):
 		super(TaskFilterRow, self).__init__(parent)
-		self.__debug('')
+		self._debug('')
 		self.DICT = self.__dict__
 		self.entity_type = entity_type
 		self.step = step
@@ -273,7 +273,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.build()
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)
 		layout.setSpacing(0)
@@ -341,7 +341,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def clearSelection(self, *x):
-		self.__debug('')
+		self._debug('')
 		self.artist_combo.blockSignals(True)
 		self.artist_combo.setCurrentIndex(0)
 		self.artist_combo.blockSignals(False)
@@ -385,7 +385,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def setOperator(self, *x): # hnggh, rename this method, or merge with setValues
-		self.__debug('')
+		self._debug('')
 		self.is_not = self.operatorButton.isChecked()
 		self.operatorButton.setShit()
 		self.operatorButton.repaint()
@@ -393,7 +393,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def setClearButtonVisibility(self, *x):
-		self.__debug('')
+		self._debug('')
 		if self.isActive():
 			self.clearButton.show()
 		else:
@@ -401,7 +401,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def _buildStatusCombo(self, step):
-		self.__debug('')
+		self._debug('')
 		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
 		statuses = statuses[:]
@@ -442,7 +442,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def _buildArtistCombo(self, step):
-		self.__debug('')
+		self._debug('')
 		users = self.users
 		if step=='breakdown':
 			users = []
@@ -465,7 +465,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 	def _on_something_selected(self, what, thing):
-		self.__debug('')
+		self._debug('')
 		print 'Missing signal: TaskFilterRow.signal_something_changed2'
 		#self.signal_something_changed2.emit(what, self.step, thing)
 
