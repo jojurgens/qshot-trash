@@ -217,7 +217,17 @@ HTML = {
 	          <tr><td><b><font color=grey>Aperture</b></font></td> <td>{aperture}</td></tr>
 	          <tr><td><b><font color=grey>Shutter</b></font></td>  <td>{shutter}</td></tr>
 	          <tr><td><b><font color=grey>Camera</b></font></td>   <td>{camera}</td></tr>
-	    </table>'''
+	    </table>''',
+
+    'Movie':  u'''
+    <strong><font size="+1">{code}</strong></font>
+<table border="0" width=200>
+  <tr>
+    <tr>{tdr}<b> {c}Step:{/c} </b></td> <td>{step}</td></tr>
+    <tr>{tdr}<b> {c}ratio:{/c} </b></td> <td>{ratio}</td></tr>
+    <tr>{tdr}<b> {c}file_date:{/c} </b></td> <td>{file_date}</td></tr>
+</table>
+''',
 }
 
 from qshot.config_tasks import STATUSES, STEPS3

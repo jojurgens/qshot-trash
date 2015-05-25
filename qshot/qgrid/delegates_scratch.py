@@ -62,7 +62,7 @@ def pretty_date(date, date_format='%B %d'):
 ##class ProjectStatusIcons(ProjectTypeIcons):
 
 FAEN_ERROR = {1:0}
-def paintarooni(data):
+def getCardHtml(self, data, doc=None):
 	data = data.copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['tdWidth'] = data['imageWidth'] + 1
@@ -97,7 +97,7 @@ def paintarooni(data):
 
 	if 'entity_type' in data:
 		if data['entity_type']=='Project':
-			return _paintCardText__project(self, img, data, doc)
+			return getCardHtml__project(self, data, doc)
 		if data['entity_type']=='Note':
 			data['content'] = data['content'] or ''
 
@@ -111,8 +111,8 @@ def paintarooni(data):
 				html = cw.getHtml(data, False)
 				return html, data
 		else:
-			if data['entity_type']=='Assetfile' and data['asset']:
-				data['asset'] = data['asset']['code']
+			if data['entity_type']=='Assetfile':
+				data['asset'] = data.get('asset',{}).get('code', 'No idea, man')
 			elif data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
 			elif  data['entity_type']=='Shot':
@@ -143,38 +143,6 @@ def paintarooni(data):
 	return html, data
 
 
-def _paintCardText(self, img, index, doc):
-	item = index.internalPointer()
-	html, data = paintarooni(item.sourceData())
-
-	if not doc:
-		doc = QtGui.QTextDocument(self)
-
-	if data['entity_type'] == 'Note':
-		doc.setTextWidth(180)
-
-
-##	if not self._icons['transparent']:
-##		self._icons['transparent'] = qicons.gui.transparent
-##
-##	# thumbnail
-##	if img:
-##		data['url'] = 'file:///'+img
-##		pixmap = self.pixmaps[img][0]
-##		doc.addResource(QtGui.QTextDocument.ImageResource,
-##			            QtCore.QUrl(data['url']), self.pixmaps[img][0])
-##	else:
-##		data['url'] = self._icons['transparent'].url
-
-	# status icon
-	# status, type., technique icons
-	#for k in ('status', 'technique', 'project_type'):
-##	_addPixmapUrlResource(self, doc, 'status', data)
-
-	# add task status icons
-	return doc, html
-
-
 def _addPixmapUrlResource(self, doc, k, data):
 	v = data.get(k)
 	if not v:
@@ -191,12 +159,7 @@ def _addPixmapUrlResource(self, doc, k, data):
 		data['icon_url_'+k] = qicons.firebug.url
 
 
-def _paintCardText__project(self, img, data, doc):
-	#data['in_harvest'] = False#data['timetracker_id'] is not None
-	#data['imageWidth'] = self.imageWidth > 100 and self.imageWidth or 100
-	#data['tdWidth'] = data['imageWidth'] + 1
-
-
+def getCardHtml__project(self, data, doc):
 	doc.addResource(QtGui.QTextDocument.ImageResource,
 	                self._icons['transparent'].QUrl,
 	                self._icons['transparent'].QPixmap)

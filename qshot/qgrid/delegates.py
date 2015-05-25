@@ -892,8 +892,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
 
-			# do paint
-			self._paintFilmStrip(painter, option, index)
+			# do paint			
+			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
 			self._TIMING['total+paint'] += time.time()-tm_total
 			self._TIMING['paint'] += time.time()-tm_paint
@@ -966,6 +966,17 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if self.isUnderCursor(index) and img or img != 'Loading...':
 ##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
 
+	def _getCardHtml(self, item, doc):
+		import qshot.qgrid.delegates_scratch as scratch
+		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
+	
+		if not doc:
+			doc = QtGui.QTextDocument(self)
+	
+		if data['entity_type'] == 'Note':
+			doc.setTextWidth(180)
+		return doc, html
+	
 
 	def _get_html__thumbBox_empty(self, item, doc):
 		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"
