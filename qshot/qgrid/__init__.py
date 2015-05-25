@@ -39,3 +39,22 @@ def import_all():
 	
 	import menus
 	tm = _time_load('qgrid.menus', tm)
+
+
+def darkScheme():
+	import sys
+	executable = sys.executable.lower()
+	if 'maya' in executable or 'nuke' in executable:
+		dark = True
+	else:
+		try:
+			dark = QtGui.QApplication.instance().dark # this doesn't work, damnit!
+		except:
+			dark = False
+	return dark
+
+def _setDarkScheme(view):
+	if darkScheme():
+		import qshot.qt.darkscheme
+		colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
+		colorScheme.applyViewScheme(view)		

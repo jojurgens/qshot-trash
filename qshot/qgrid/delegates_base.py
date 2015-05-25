@@ -86,9 +86,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
 	def setScheme(self, colors=None, dark=None, gradiated=None):
-		if dark is None:
-			dark = dark_scheme()
-		self.dark = dark
+		self.dark = dark or qshot.qgrid.darkScheme()
 
 		colors = colors or COLORS
 		self.colors = {}
