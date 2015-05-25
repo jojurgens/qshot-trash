@@ -421,34 +421,6 @@ class Box_TaskFilters(Box):
 
 
 
-class PlainTextEdit(QtGui.QPlainTextEdit):
-	'''LineEdit with key events'''
-	# todo: fix unicode - scandinavian chars etc
-	plainTextEdit_changed = QtCore.pyqtSignal(unicode)
-	def __init__(self, parent=None):
-		super(PlainTextEdit, self).__init__(parent)
-		self.setTabChangesFocus(True)
-		CONFIG._set_tooltip(self, '7862 - PlainTextEdit')
-
-
-	def event(self, event):
-		# The Tab and Shift+Tab keys are only passed to the widget if they are
-		# not used by the focus-change mechanisms.
-		if event.type() == QtCore.QEvent.KeyPress:
-			if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Backtab, Qt.Key_Tab):
-				self.plainTextEdit_changed.emit(self.toPlainText())
-				return super(PlainTextEdit, self).event(event)
-			elif event.key() == Qt.Key_Escape:
-				self.setPlainText('')
-				self.plainTextEdit_changed.emit('')
-				return True
-			else:
-				return super(PlainTextEdit, self).event(event)
-		else:
-			return super(PlainTextEdit, self).event(event)
-
-
-
 class FilterBox(Box):
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()

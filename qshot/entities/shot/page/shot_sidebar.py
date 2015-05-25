@@ -25,6 +25,7 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 
@@ -32,7 +33,6 @@ import qshot.loggers as loggers
 import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
-LABEL_WIDTH = 65 # move to config
 
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
@@ -350,7 +350,7 @@ class SideBar(sidebar.SideBar):
 	def add_comments_filter(self):
 		self._debug2('')
 		self.gui.field_comments_placeholder.hide()
-		self.field_comments = PlainTextEdit(self)
+		self.field_comments = sbwidgets.PlainTextEdit(self)
 		self.field_comments.setFixedHeight(40)
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
@@ -585,14 +585,7 @@ class Box_SolanVfx(sidebar_box2.Box):
 		self.widgets.append(self.gui.f_sm_vfx)
 		self.widgets.append(self.gui.f_sm_mattepaint)
 
-		butt1 = q.QPushButton('Save Settings')
-		butt1.clicked.connect(lambda *x: self.saveSettings())
-		self.mainLayout.addWidget(butt1)
-
-		butt2 = q.QPushButton('Apply Settings')
-		butt2.clicked.connect(lambda *x: self.applySettings())
-		self.mainLayout.addWidget(butt2)
-
+		self._buildDebugBar()
 
 
 	def get_filters(self, called_from='?'):
@@ -733,119 +726,6 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 
 
-class LinkLabel(q.QLabel):
-	linkColor = 'rgb(200,200,200)'
-	def __init__(self, parent, url, text, width):
-		super(LinkLabel, self).__init__(parent)
-		self._selected = False
-		#self.setAttribute(Qt.WA_Hover)
-		self.setMouseTracking(True)
-		#self.linkActivated.connect(self.magickLINKSclickeddd)
-		self._url = url
-		self._text = text
-		self._currentColor = None
-		self.setText()
-		self.setMaximumWidth(width)
-		#self.setFlat(True)
-
-	def setText(self, color=None):
-		if self._url == 'clear':
-			color = 'yellow'
-		elif self._currentColor:
-			color = self._currentColor
-		else:
-			color = color or self.linkColor
-		#decoration = ('decoration:none','')[color=='lightBlue']
-		super(LinkLabel, self).setText('<a href="%s" style="color:%s;">%s</a>' \
-		                               % (self._url,color,self._text))# background-color:blue
-
-	def mousePressEvent(self,event):
-		super(LinkLabel, self).mousePressEvent(event)
-		self._currentColor = 'orange'
-		self.setText()
-
-	def enterEvent(self,event):
-		super(LinkLabel, self).enterEvent(event)
-		self.setText('lightBlue')
-
-	def leaveEvent(self,event):
-		super(LinkLabel, self).enterEvent(event)
-		self.setText()
-
-	def setActive(self, state):
-		self._currentColor = 'orange'
-		self.setText()
-
-
-class DateEdit(q.QDateEdit):
-	clicked = QtCore.pyqtSignal()
-	def __init__(self, parent):
-		super(DateEdit, self).__init__(parent)
-		self.setMinimumSize(QtCore.QSize(88, 0))
-		self.setMaximumSize(QtCore.QSize(88, 16777215))
-		self.setCalendarPopup(True)
-		import datetime as dt
-		self.setDate(dt.datetime.now())
-		self.setDisplayFormat('MMM d')
-		self._isEnabled = False
-		#self.lineEdit.mousePressEvent = lambda
-
-		class LineEdit(q.QLineEdit):
-			clicked = QtCore.Signal()
-			def mousePressEvent(self, event):
-				super(LineEdit, self).mousePressEvent(event)
-				self.clicked.emit()
-		self.setLineEdit(LineEdit())
-
-		self.lineEdit().clicked.connect(lambda: self.setEnabled(True))
-
-	def mousePressEvent(self, event):
-		super(DateEdit, self).mousePressEvent(event)
-		self.setEnabled(True)
-
-
-	def setEnabled(self, state):
-		if label.today:
-			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
-		self._isEnabled = state
-
-class QuickFilterButton(q.QPushButton):
-	signal_clicked = QtCore.Signal()
-	signal_toggle = QtCore.Signal(str)
-
-	def __init__(self, parent, what, label, icon):
-		super(QuickFilterButton, self).__init__(parent)
-		self.what = what
-		self.setStyleSheet("""QPushButton {
-				                    padding-top: 4px;
-				                    padding-bottom: 4px;
-				                    padding-left: 5px;
-				                    /*padding-right: 1px;*/
-				                    background: rgb(85,85,85);
-				                    color: #FFF;
-				                    border: solid 1px #20538D;
-				                    border-radius: 4px;
-				                 }
-				                QPushButton::hover {
-				                    background: rgb(99,99,99);
-				                 }
-				                QPushButton::checked {
-				                    background: green;
-				                    color: white;
-				                 }""")
-		self.setIcon(icon)
-		self.setCheckable(True)
-		self.setText(label)
-		self.clicked.connect(self.onClicked)
-		self.setFocusPolicy(Qt.NoFocus)
-
-	def onClicked(self, *x):
-		if q.QApplication.keyboardModifiers() in (Qt.AltModifier, Qt.ControlModifier):
-			print 'ALT KEY DOWN'
-			self.signal_toggle.emit(self.what)
-		else:
-			self.signal_clicked.emit()
-
 
 
 import qshot.qt.qthelpers as qth
@@ -883,7 +763,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 
 		if CONFIG.NUKE_FILTERBUTTONS:
 			def statusFilterButton(layout, label, what, icon):
-				b = QuickFilterButton(self, what, label, icon)
+				b = sbwidgets.QuickFilterButton(self, what, label, icon)
 				b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
 				b.signal_toggle.connect(lambda wat: self._on_status_buttons_clicked(toggle=True, what=wat))
 				layout.addWidget(b)
@@ -993,7 +873,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		                   ('wednesday','Wed'),
 		                   ('thursday','Thursday'),
 		                   ('friday','Friday')]:
-			label = LinkLabel(self, code, name, 45)
+			label = sbwidgets.LinkLabel(self, code, name, 45)
 			self.labels[code] = label
 			hoLayout1.addWidget(label)
 			label.linkActivated.connect(self.on_label_clicked)
@@ -1011,7 +891,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 		for code, name in [('prev_week','Previous Week'),
 		                   ('this_week','This Week'),
 		                   ('next_week','Next Week')]:
-			label = LinkLabel(self, code, name, 70)
+			label = sbwidgets.LinkLabel(self, code, name, 70)
 			self.labels[code] = label
 			hoLayout2.addWidget(label)
 			if code == 'this_week':
@@ -1114,22 +994,7 @@ class SolanQuickLinks(sidebar_box2.Box):
 			self.date_filter = settings['date']
 
 
-
-
-
-
-
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	widget = DateFilter(None, config={
-##	                           'code':  'comp_week',   
-##	                           'label': 'Shoot Date',   
-##	                           'operator': ['before', 'on', 'after'], 
-##	                           'type':  'date',
-##	                           'start':  dt.date(2014,8,1),
-##	                           'end':    dt.date(2015,7,1)})
-##	widget.show()
-##	app.exec_()
+ 
 
 if __name__ == '__main__':
 	SideBar._debug('CLEAR_LOGVIEW!')

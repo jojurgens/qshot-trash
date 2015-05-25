@@ -8,6 +8,7 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
+import qshot.gui.pages.sidebar_widgets as sbwidgets
 
 LABEL_WIDTH = 65 # move to config
 
@@ -288,7 +289,7 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = box._SecretClickLabel(self)
+		self.label = sbwidgets._SecretClickLabel(self)
 		self.label.setText('%s  '% self.step.capitalize())
 
 		self.label.setFixedSize(48, 15)
@@ -310,7 +311,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = box.OperatorButton(self)
+		self.operatorButton = sbwidgets.OperatorButton(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
