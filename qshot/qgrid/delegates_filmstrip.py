@@ -57,6 +57,7 @@ TEST_IMAGE = r"S:\pipeline\qshot_storage\thumbnails\Note\8\thumbnail_320.jpg"
 TEST_IMAGE2 = "S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
 TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 REPLACE_IMAGE = False
+LOCAL_CACHE = False #if HOSTNAME in ('qlap01','knut'):
 
 def _useTheading(self):
 	TCNF = QCONFIG.THUMBNAIL_CONFIG
@@ -463,7 +464,7 @@ if 1:
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
-		if HOSTNAME in ('qlap01','kn2ut'):
+		if LOCAL_CACHE:
 			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 
@@ -497,7 +498,7 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if HOSTNAME in ('qlap01','knut'):
+		if LOCAL_CACHE:
 			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 

@@ -110,19 +110,8 @@ class ProjectMenu(QtGui.QMenu):
 			name = name.replace('&', '&&')
 			icon = self._get_icon(prj)
 
-			if QtCore.PYSIDE:
-				# Dear lord, how can there be a difference between PyQt and PySide on
-				# something as basic as the clicked signal?
-				callback = lambda p=prj, ic=icon: self._on_project_selected(p, ic)
-			else:
-				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
-
+			callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 			ac = qth.makeAction(parent, name, callback, icon)
-##			if name in ('knutsen','solan2'):
-##				project_subMenu = QtGui.QMenu(self)
-##				project_subMenu.setTearOffEnabled(True)
-##				project_subMenu.setTitle(name + 'Pages')
-
 
 			ac._DATA = prj
 		self.projects.update(dict((e['id'], e) for e in projects))

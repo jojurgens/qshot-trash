@@ -9,7 +9,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 SPLASHES = {
 	    'wolf': {
-	        'path': r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\wolf.jpg",
+	        'path': r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.4-wolf.jpg",
 	        'versionColor': (222,222,222),
 	        'titleOffsetX': 12,
 	        'titleOffsetY': 1,

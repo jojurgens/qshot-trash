@@ -2,6 +2,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 from qshot import Path
 import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
@@ -185,26 +186,20 @@ class Page(EntityPage):
 
 
 	def _set_projectdata(self):
-		if self.project['path_thumbnail']:
-			icon = QtGui.QIcon()
-			icon.addPixmap(
-		        QtGui.QPixmap(self.project['path_thumbnail'].split('|')[0]%320))
-		values = self.project.copy()
-		self.detailsTabHack.set_values([values])
-
+		self.detailsTabHack.set_values([self.project])
 
 		self.gui.label.setText(u'''
 <table>
     <tr><td><b>Client/Product:</b></td><td>{client}</td></tr>
     <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
-    <tr><td><b>Project Id:</b></td>    <td>{project_id}</td></tr>
     <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
     <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
     <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
     <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
-    <tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
-    <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
-</table>'''.format(**values))
+</table>'''.format(**self.project))
+    #<tr><td><b>Description:</b>        </td><td>{description}</td></tr>
+    #<tr><td><b>Project Id:</b></td>    <td>{project_id}</td></tr>
+    #<tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass

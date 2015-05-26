@@ -92,7 +92,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		for p in projects:
 			for typ in ('sequence', 'shot', 'task'):
 				p['count_'+typ] = 666
-		p['count_user'] = 666
+		p['count_user'] = 666 # huh?
 		pprojects = []
 		#for i, p in enumerate(projects):
 		pprojects = [p.extract() for p in projects]
