@@ -17,14 +17,12 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
-from qshot.qgrid.config import colors as COLORS
 import datetime as dt
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 import qshot.configg.gui as config_gui
-KOLLER = config_gui.look['colors']['grid']
 
 
 TIMING = {
@@ -67,13 +65,17 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.delegateConfig = delegateConfig
 		self.columnSingle = columnSingle
 		self.underCursor = underCursor
-		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self.editable = editable
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
 
 		self.setScheme(colors, dark, gradiated)
+
+		self._gridPen = QtGui.QPen(Qt.SolidLine)
+		self._gridPen.setColor(self._CACHED_COLORS['gridLines'].qcolor)
+
 		self.destroyed.connect(self.aboutToBeDestroyed)
+		self._gridPen = QtGui.QPen(Qt.SolidLine)
 
 		if TIMING:
 			TIMING['__init__'][1] += time.time()-tm
@@ -87,47 +89,24 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def setScheme(self, colors=None, dark=None, gradiated=None):
 		self.dark = 'dark' in qshot._color_scheme()
-
-		colors = colors or COLORS
-		self.colors = {}
-		for name, color in colors.items():
-			self.colors[name] = \
-			    isinstance(color, Color2) and color or Color2(color, self.dark)
-		self._gridPen.setColor(self.colors['gridLines'].qcolor)
-
+		gridColors = config_gui.look['colors']['grid']
+		
 		self._CACHED_COLORS = {
-			  'rowVerticalSelect': Color2(KOLLER['rowSelected']).hsvChange(0, 20, 0),
-			  'rowVerticalSelectDark': Color2(KOLLER['rowSelected']).hsvChange(0, 20, 10),
-			  'rowSelected':     Color2(KOLLER['rowSelected']),
-			  'rowSelectedDark': Color2(KOLLER['rowSelected']).hsvChange(200, 0, 10),
-			  'rowHover':        Color2(KOLLER['rowHover']),
-##			  'rowHoverLight':   self.colors['rowHoverLight'],
-##			  'rowHoverDark':   self.colors['rowHoverDark'],
-##			  'rowDark':         self.colors['rowLight'],
-##			  'rowLight':        self.colors['rowDark'],
-			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
+			  'rowVerticalSelect': Color2(gridColors['rowSelected']).hsvChange(0, 20, 0),
+			  'rowVerticalSelectDark': Color2(gridColors['rowSelected']).hsvChange(0, 20, 10),
+			  'rowSelected':     Color2(gridColors['rowSelected']),
+			  'rowSelectedDark': Color2(gridColors['rowSelected']).hsvChange(200, 0, 10),
+			  'rowHover':        Color2(gridColors['rowHover']),
+			  'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
+			  'fontQColor':      Color2(gridColors['text']).qcolor,
 		      'textDimmed':      QtGui.QColor(175,175,175),
 
-		      'rowLightRefactor': Color2(KOLLER['rowLightRefactor']),
-		      'rowDarkRefactor':  Color2(KOLLER['rowDarkRefactor']),
+		      'rowLightRefactor': Color2(gridColors['rowLightRefactor']),
+		      'rowDarkRefactor':  Color2(gridColors['rowDarkRefactor']),
+		      'gridLines':        Color2(gridColors['gridLines']),
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
-
-
-	def drawGradient(self, painter, option, index):
-		gradient = QtGui.QLinearGradient()
-		gradientStartColor = self.colors['gradient1'].qcolor
-		gradientEndColor   = self.colors['gradient2'].qcolor
-		gradient.setColorAt(0.0, gradientStartColor)
-		gradient.setColorAt(1.0, gradientEndColor)
-		gradient.setStart(option.rect.left(), option.rect.top())
-		gradient.setFinalStop(option.rect.left(), option.rect.bottom())
-
-		brush = QtGui.QBrush(gradient)
-		painter.setPen(Qt.NoPen)
-		painter.setBrush(brush)
-		painter.drawRect(option.rect)
 
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
@@ -139,7 +118,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
-		painter.setPen(self._gridPen)
+
+		pen = QtGui.QPen(self._CACHED_COLORS['gridLines'].qcolor)
+		painter.setPen(pen)
+		#painter.setPen(self._gridPen)
 
 		# draw the lines
 		lines = []
@@ -434,10 +416,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		height = rect.height()
 
 		painter.save()
-		try:
-			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
-		except:
-			painter.setPen(fontColor)
+		painter.setPen(self._CACHED_COLORS['fontQColor'])
 
 		if data._rowSourceData.get('entity_type')=='Note'\
 		   and data._columnConfig['code']=='subject':

@@ -18,7 +18,6 @@ import qshot._config as QCONFIG
 import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
-COLORS = QGRID_CONFIG2.colors
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

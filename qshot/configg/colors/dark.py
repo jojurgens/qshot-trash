@@ -33,22 +33,22 @@ look = sdict(**{
         'view_window_button': 40, # QHeader?
 
         'grid': {
-            'gridLines':   (51,51,51),
-	        'rowDark':     (62,62,62), # rowDark/rowLight are named wrong; it's the other way around
-	        'rowLight':    (57,57,57),
-
-##	        'rowLightRefactor':     (62,62,162), # rowDark/rowLight are named wrong; it's the other way around
-##	        'rowDarkRefactor':    (57,57,157),
-	        'rowLightRefactor':     (57,57,57), # rowDark/rowLight are named wrong; it's the other way around
-	        'rowDarkRefactor':    (65,65,65),
-
-	        'rowSelected': (61,81,53),
-	        'rowSelectedBlue': (57, 102, 157),
-	        'rowHover':    (36,50,87),
-	        #'rowHoverLight':    (136,1,1),
-	        #'rowHoverDark':    (1,1,187),
-	        'hoverCells':  (62,76,52)
+            'gridLines':        (51,51,51),
+	        'rowDark':          (62,62,62), # rowDark/rowLight are named wrong; it's the other way around
+	        'rowLight':         (57,57,57),
+	        'rowLightRefactor': (57,57,57), # rowDark/rowLight are named wrong; it's the other way around
+	        'rowDarkRefactor':  (65,65,65),
+	        'rowSelected':      (61,81,53),
+	        'rowSelectedBlue':  (57, 102, 157),
+	        'rowHover':         (36,50,87),
+	        'hoverCells':       (62,76,52)
 	    },
+        ##_dark, _light = 54,42
+        ##_dark, _light, _grid = 65,57, 45
+        ##_niceGreen = (61,81,53)
+        ##_rowSelectBlue = (55,69,104)
+        ##_whatever = (67, 107, 150)
+        ##_niceGreenSaturated = (61,81,53)
 
         'accordion':{
             'show_border': NOISY,

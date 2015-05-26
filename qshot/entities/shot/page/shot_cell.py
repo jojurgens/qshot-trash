@@ -4,7 +4,6 @@ import qshot.qgrid.delegates
 import qshot.qgrid.delegates_base
 import qshot.gui.scratch as guiscratch
 from qshot.qt.color import Color2
-from qshot.qgrid.config import colors as COLORS
 
 RELOAD_SHOTNAME_PAINT = False
 class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):

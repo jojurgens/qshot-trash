@@ -30,7 +30,6 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
-COLORS = QGRID_CONFIG2.colors
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.lib.timedate as timedate
 THIS_WEEK = timedate.get_days_in_week()
@@ -39,198 +38,6 @@ NEXT_WEEK = timedate.get_days_in_week(offset=1)
 DURATION_STR = True
 DONT_CREATE_IF_NO_TASK = False
 
-"""
-asset actions refactor
-
-def _show_error(parent, text):
-	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
-
-from qshot import Path
-def create_shitbang(parent, rows, create_rootdir=False):
-	import qshot.projectpaths.assetpath as assetpath
-	if CONFIG.IS_DEV:
-		reload(assetpath)
-	assetdirs = []
-	if len(rows)>1:
-		_show_error(parent, 'Please only select only one row')
-		return
-
-	asset = rows[0].sourcedata
-
-	if asset['entity_type']=='Task':
-		from qshot.sql.model import Asset
-		asset = Asset.find_one(Asset.id==asset['asset_id'])
-		asset = asset.extract()
-		task = rows[0].sourcedata
-		step = task['step']
-	else:
-		task = rows[0].celldata.value
-		step = rows[0].columnConfig.step
-
-	valid = create_shitbang_validate(parent, asset, step, task, rows[0].treeItemx)
-	if not valid:
-		return
-
-	for row in rows:
-		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], step))
-# dont create sculpt folder
-##		if task['step']=='model':
-##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
-##			assetdirs.append(assetpath.assetdir(task['projectname'], asset['id'], 'sculpt'))
-	files_create = []
-	files_exist = []
-	files_create = []
-	files_exist = []
-	for ass in assetdirs:
-		all_files_dirs = ass.default_files() + ass.default_dirs()
-		for f in all_files_dirs:
-			if f.exists():
-				files_exist.append(f)
-			else:
-				files_create.append(f)
-
-
-	# --------------------------------------------------------------------------
-	# Error warning, return
-	if not files_create and not files_exist:
-		_show_error(parent, 'Couldn\'t figure out what needs to be created. Please complain to Jo')
-		return
-
-	# All files exist, return
-	if not files_create:
-		message = 'All default files already exist. Nothing to do here.'
-		if parent:
-			QtGui.QMessageBox.warning(parent, 'Warning', message, QtGui.QMessageBox.Ok)
-		else:
-			raise Exception(message)
-		return
-
-	message = ''
-	if task:
-		if task['status'] in ('',None,'wtg'):
-			message += ('<font color=yellow>The selected task has not started yet. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font><br><br>')
-		elif task['status'] == ('omt'):
-			message += ('<font color=yellow>The selected task is set to Omit. '
-				       'Please double check that you\'ve selected the '
-				       'right asset and step.</font><br><br>')
-
-	space = 6
-	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
-	message += ('<br>'+' '*space).join(sorted(files_create))
-
-	if parent:
-		reply = QtGui.QMessageBox.question(parent,
-                        'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
-	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
-                        QtGui.QMessageBox.Yes)
-	# --------------------------------------------------------------------------
-
-	#reply = QtGui.QMessageBox.Yes
-	if not parent or reply == QtGui.QMessageBox.Yes:
-##		shortest = min(files_create, key=len)
-##		if '.ma' in shortest or '.mb' in shortest or 'xgen'shortest.isfile():
-##			shortest = shortest.parent
-		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
-
-		create_shitbang_folders(assetdirs[0], files_create)
-
-		# Hacky: pretend stuff was selected in order to refresh subtabs,
-		# in case FileBrowser is showing
-		if parent:
-			parent._emit_AFTER_selectionChanged()
-
-def create_shitbang_folders(rootdir, files_create, force_svn_add=False):
-	svn_add = []
-	for entry in files_create:
-		print entry.create()
-		#if row.sourcedata['step'] != 'design':
-		if force_svn_add \
-		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-			svn_add.append(entry)
-
-	if svn_add:
-		if 'XX' in __file__:
-			import qsvn.svn as qsvn
-			client = qsvn.Client()
-			client.add_commit(svn_add, 'qShot')
-			client.commit(svn_add, 'qShot')
-			Path(str(shortest)).startfile()
-		else:
-			import qshot.programs.subversion as qsvn
-			svnpath = Path(qsvn.__file__).parent / 'svn.py'
-			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
-			cmd = 'start "" "%s"\n' % rootdir
-			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(cmd)
-
-			bat = Path().tempfile(suffix='.bat').write(cmd)
-			print bat
-			print cmd
-			bat.startfile()
-	else:
-		rootdir.startfile()
-
-
-def create_shitbang_validate(parent, asset, step, task, item):
-
-	if not task and DONT_CREATE_IF_NO_TASK:
-		_show_error(parent, "Some of the selected assets don't have tasks "
-		            "on the selected step. Can't continue.")
-		return False
-
-	if not asset['type']:
-		if not asset['path_root']:
-			_show_error(parent, ("Asset type has not been set. "
-			                     "Can't figure out path to asset folder."))
-			return False
-	elif 'subasset' in asset['type'].lower():
-		_show_error(parent, "The selected assets is a SubAssets. "
-		     "These do not have their own files; they are simply part of the "
-		     "main asset. Please only select real assets")
-
-		return False
-
-	if asset['path_root']:
-		illegal = [x for x in asset['path_root']\
-		           if x in ('<','>','"','|','?','*')]
-		if illegal:
-			item.cell('path_root').highlightCell(parent.model(), (200,1,1), 4000)
-			_show_error(parent, "The Root Folder that has been defined in qShot for\n"
-			           "this  asset contains one of the following illegal characters:\n"
-			           "< > : \" | ? *\n\n"
-			           "Please correct the Root Folder path, then try again.")
-			return False
-
-	#step = task['step']
-	if step == 'setdress':
-		_show_error(parent, "The SetDress step has not been implemented. Can't continue.")
-		return False
-
-	if step == 'proxy':
-		_show_error(parent, "The Proxy step is simply the first "
-		            "part of the model workflow, so there are no separate proxy files. "
-		            "Create files on the Model step if they don't exist. "
-		            "Please deselect all Proxy tasks before continuing")
-		return False
-
-	if step == 'sim':
-		_show_error(parent, "The Sim step does not have it's own files and folders. "
-		           "Create files on the Rig step if they don't exist. "
-		           "Please deselect all Sim tasks before continuing")
-		return False
-
-	if step == 'setdress':
-		_show_error(parent, "The SetDress step has not been implemented. "
-		           "Please deselect all SetDress tasks before continuing")
-		return False
-
-	return True
-
-"""
 def is_this_week(date):
 	if not date:
 		return False
@@ -271,9 +78,6 @@ def show_dates(status, start_date, due_date):
 		if (start_date, due_date) == (None, None):
 			return 0
 		return 1
-
-
-
 
 if 1:
 	import qshot.configg.gui
@@ -368,9 +172,7 @@ if 1:
 				painter.drawPixmap((option.rect.left() + 6),
 								   option.rect.y()+2, data['pixmap'])
 
-		fontColor = QtGui.QColor(*COLORS['text'][1])
-		painter.setPen(fontColor.toRgb())
-
+		painter.setPen(self._CACHED_COLORS['fontColor'])
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
@@ -423,7 +225,7 @@ if 1:
 					font.setBold(True)
 					painter.setFont(font)
 					bold = True
-					fontColor = QtGui.QColor(*COLORS['text'][1])
+					fontColor = self._CACHED_COLORS['fontQColor']
 				painter.setPen(fontColor.toRgb())
 
 			has_notes = True if task['note_count'] else False
@@ -668,58 +470,3 @@ def add_BREAKDOWN_days_fucketi(self):
 		qth.makeAction(active_users_subMenu,
 	                   'Day %i' % i,
 	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
-
-
-def _build_datewidget(self):
-	from qshot.entities.task.page.task_menu import Ui_Form
-
-	def on_set_date(x):
-		self.close()
-		self.emit_signal(None, None, x)
-	submenu = QtGui.QMenu(self)
-	submenu.setTitle("Dates")
-	submenu.setIcon(qicons2.view.calendar.getQIcon())
-	self.addMenu(submenu)
-
-	if self.data['entity_type']=='Task':
-		self.form = Ui_Form(submenu, **self.data)
-	elif self.columnConfig.step=='breakdown':
-		import qshot.entities.task.page.task_menu as task_menu
-		reload(task_menu)
-
-		try:
-			kwargs = dict((str(k), v) for k,v in self.data.items())
-			self.form = task_menu.Ui_Form__SOLAN_BREAKDOWN(submenu, **kwargs)
-		except:
-			print 'Failed to build breakdown date widget'
-	else:
-		#start_date, due_date = None, None
-
-		if len(self.selected)==1:
-			step = self.columnConfig.step
-			tasks = [t for t in self.data['tasks'] if t['step']==step]
-			if tasks:
-				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
-				data = dict((str(k),v) for k, v in tasks[0].items())
-				self.form = Ui_Form(submenu, **data)
-			else:
-				self.form = Ui_Form(submenu)
-				submenu.setDisabled(True)
-		else:
-			self.form = Ui_Form(submenu)
-		# todo: assert that tasks exist, dim if not
-
-	if self.first.sourcedata['projectname'] == 'solan2':
-		self.form.startDateLabel.hide()
-		self.form.f_start_date.hide()
-		self.form.deadlineLabel.setText('Shoot Date')
-		self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
-
-
-	self.form.signal_set_task_multiple_values.connect(on_set_date)
-	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
-
-	wac=QtGui.QWidgetAction(submenu)
-	wac.setDefaultWidget(self.form)
-	submenu.addAction(wac)
-	self.parent_menu.addSeparator()

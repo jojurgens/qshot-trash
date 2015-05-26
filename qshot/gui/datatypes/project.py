@@ -13,13 +13,6 @@ import qshot.qgrid.menus
 
 import qshot
 import qshot.qgrid.config as QGRID_CONFIG2
-COLORS = QGRID_CONFIG2.colors
-
-#_status_icons = qicons.Shotgun().status
-
-#from qshot.lib.dicts import DictMixin
-
-
 PROJECT_ICONS = qshot.rootdir + '/entities/project/page'
 
 class ProjectTypeIcons(qicons._Icons):
@@ -202,21 +195,15 @@ class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 		painter.save()
 
 		data = index.internalPointer().itemData[index.column()]
-
 		if data['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, data)
 
 		self.paintBackground(painter, option, index)
+		painter.setPen(self._CACHED_COLORS['fontColor'])
 
 		if data.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
 			                   option.rect.y()+2, data['pixmap'])
-
-		#if data.get('pixmap'):
-		#QtGui.QColor(*self.colors['text'].rgb)
-		fontColor = QtGui.QColor(*COLORS['text'][1])
-		painter.setPen(fontColor.toRgb())
-
 		r = option.rect
 		if r.width() > 50:
 			painter.drawText(r.x() + 22,

@@ -74,6 +74,9 @@ look['colors'].update({
     'view_background': 240, 
     'view_window_button': 40, # QHeader?
 
+    'window': 245,
+    'base': 230,
+
     'grid': {
         'text':   (22,22,22),
         'gridLines':   (200,200,200),

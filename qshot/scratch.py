@@ -592,7 +592,6 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks
-COLORS = QGRID_CONFIG2.colors
 
 def StatusCell_set_data(self):
 	status_code = self._celldata
@@ -681,8 +680,7 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	   and data.value.code not in ('rej', 'omt','hld'):
 		draw_progress_bar(painter, data, x, y+16, w, 2)
 
-	fontColor = QtGui.QColor(*COLORS['text'][1])
-	painter.setPen(fontColor.toRgb())
+	painter.setPen(self._CACHED_COLORS['fontColor'])
 
 	if data['pixmap']:
 		if w > 30:
@@ -748,8 +746,7 @@ def CurrentStepDelegate__paint(self, painter, option, index, data):
 ##		else:
 ##			return
 
-	fontColor = QtGui.QColor(180,180,180) # COLORS['text'][1]
-	painter.setPen(fontColor.toRgb())
+	painter.setPen(self._CACHED_COLORS['fontColor'])
 
 	try:
 		data['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()

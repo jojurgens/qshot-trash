@@ -213,10 +213,13 @@ if 1:
 
 		else:
 			# standard grid view
-			if self.isUnderCursor(index) and filmstrip:
-				imageHeight = thumbOrigHeight / scaleFactor
+			if thumbOrigHeight and scaleFactor:
+				if self.isUnderCursor(index) and filmstrip:
+					imageHeight = thumbOrigHeight / scaleFactor
+				else:
+					imageHeight = thumbOrigHeight / scaleFactor
 			else:
-				imageHeight = thumbOrigHeight / scaleFactor
+				imageHeight = 123
 
 		try:
 			origFactor = float(thumbOrigWidth)/float(thumbOrigHeight)
@@ -742,8 +745,7 @@ if 1:
 
 	def thumbBox_paintText(self, painter, option, index, imageHeight, borderX1, borderX2):
 		rect = option.rect
-		fontColor = QtGui.QColor(*self.colors['text'].rgb)
-		painter.setPen(fontColor.toRgb())
+		painter.setPen(self._CACHED_COLORS['fontColor'])
 
 		if rect.height()<60:
 			return
