@@ -1,5 +1,5 @@
 2.3.8
-2.3.8-v3
+2.3.8-v4
 api:shitfuck
 doc:2.3.8
 
@@ -8,7 +8,9 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
-* v2 - 2015-05-26
+* v4 - 2015-05-26
+  - Separate Export Quicktime comp/render commands
+* v3 - 2015-05-26
   - QLaunch: Added Nuke icons; Nuke Studio
 * v2 - 2015-05-22 (2.4 b6):
   - Batch export movie command
