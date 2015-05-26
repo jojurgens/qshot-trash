@@ -592,9 +592,9 @@ class QshotWindow(qtwindow.MainWindow):
 		"""Now, THIS is the way to do it"""
 		project = project or self.project
 		if isinstance(project, basestring):
-			project = _DEFAULT_PROJECTS[project]
+			project = main_config._DEFAULT_PROJECTS[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
-			self.set_project(project, set_page=False)
+			self.setProject(project, set_page=False)
 		return self.pages.setPage(project, page_type)
 
 
@@ -946,9 +946,13 @@ class NoteCountThread(QtCore.QThread):
 			time.sleep(60)
 _INSTANCE = None
 
-def main(*args, **kwargs):
+def main(exec_=True, show=None, args=None):
 	qshot.startup._save_session_info()
-	args = list(args)
+	if show is None:
+		show = exec_
+	args = args or []
+	if len(sys.argv)>1:
+		args.extend(list(sys.argv[1:]))
 	args.append('load:Shot/21716')
 	load_entity = []
 ##	for a in args:
@@ -966,7 +970,7 @@ def main(*args, **kwargs):
 			                         clear_settings = 'clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 			print 'qshot.gui.main._INSTANCE:', _INSTANCE
-	else:		
+	else:
 		# Just testing alternative style. Not compatible at all
 		# https://github.com/ColinDuquesnoy/QDarkStyleSheet
 		"""
@@ -980,13 +984,14 @@ def main(*args, **kwargs):
 		"""
 		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
 		                         load_entity = load_entity,
+		                         exec_ = exec_,
+		                         show = show,
 		                         sysexit = 'cProfile' not in args,
-		                         clear_settings='clear_settings' in args,
-		                         **kwargs)
+		                         clear_settings='clear_settings' in args)
 	return gui
 
 
-def _run_with_rollbar():
+def _run_with_rollbar(exec_=True):
 	qshot.ROLLBAR = True
 	try:
 		sys.path.append('c:/qvisten_pipeline/qshot-dev/external/')
@@ -1013,14 +1018,15 @@ def _run_with_rollbar():
 	if rollbar:
 		sys.excepthook = shitfuck
 
-	try:
-		main(*sys.argv)
-	except:
-		pass
+	gui = main(exec_=exec_)
+	return gui
 
 ROLLBAR = False
 if __name__=='__main__':
 	if ROLLBAR:
 		_run_with_rollbar()
 	else:
-		main(*sys.argv)
+		gui = main()
+#gui.setPage('Cut', 'knutsen')
+#exec_=False gui.show()
+#sys.exit(QtGui.QApplication.instance().exec_())

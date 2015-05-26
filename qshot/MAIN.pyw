@@ -36,7 +36,7 @@ class SwallowStdOut:
 ##		if 'Could not parse stylesheet' in string:# sys.stderr
 ##			string
 		if string not in ('','\n',' '):
-			string 
+			string
 		string
 	def close(self):
 		pass
@@ -67,7 +67,7 @@ def main(no_chrome=True, dark=True):
 		except:
 			pass
 
-	qshot.gui.main.main(error_log=error_log)
+	return qshot.gui.main.main(error_log=error_log)
 
 
 if __name__=='__main__':
@@ -75,8 +75,13 @@ if __name__=='__main__':
 		try:
 			sys.stdout = SwallowStdOut()
 			sys.stderr = SwallowStdOut()
-			qshot.gui.main._run_with_rollbar()
+			gui = qshot.gui.main._run_with_rollbar()
 		except Exception as err:
 			print err
-			main()
-	main()
+			gui = main(exec_=True)
+	else:
+		gui = main(exec_=True)
+
+##	gui.show()
+##	from qshot.qt import QtGui
+##	sys.exit(QtGui.QApplication.instance().exec_())

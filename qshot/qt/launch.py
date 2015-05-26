@@ -59,7 +59,7 @@ def getMayaWindow():
 
 
 def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
-           child=None, sysexit=True,  *args, **kwargs):
+           child=None, sysexit=True, exec_=True, *args, **kwargs):
 	'''
 	There are several ways of launching a gui. To load any gui - whether it be an
 	instance of QMainWindow or any QWidget, you can call launch directly
@@ -137,7 +137,7 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 			_showWidget(widget, parent)
 
 		# from orig:
-		if not child: # how to know if this belongs to a running app instance? query for other app children?
+		if exec_ and not child: # how to know if this belongs to a running app instance? query for other app children?
 			if sysexit:
 				sys.exit(app.exec_())
 			else:
