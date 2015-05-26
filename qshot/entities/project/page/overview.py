@@ -70,15 +70,13 @@ class Page(EntityPage):
 
 	def cmd_open_dir(self, *x):
 		if not self.project['path_root']:
-			self.show_error2('No idea where this is',
-			                'No root folder has been defined for this project')
+			qth.showMessageBox(self.widget, 'No root folder has been defined for this project')
 		elif Path(self.project['path_root']).exists():
 			Path(self.project['path_root']).startfile()
 		else:
-			self.show_error2('Lost in space',
-			                ("Could not find folder %s. \n"
-			                "It may have been archived, or some monkey with a Wacom\n"
-			                "has dragged it into another project folder.") % self.project['path_root'])
+			qth.showMessageBox(self.widget, ("Could not find folder %s. \n"
+						        "It may have been archived, or some monkey with a Wacom\n"
+						        "has dragged it into another project folder.") % self.project['path_root'])
 
 
 	def load_image(self, cache=True):

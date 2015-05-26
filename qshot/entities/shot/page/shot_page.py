@@ -1,8 +1,10 @@
 import time
 import imp
 import pprint
-from qshot.qt import QtCore, QtGui, Qt
+
 import qshot
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qthelpers as qth
 import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
@@ -263,7 +265,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
 			if len(slected_seq) != 1:
-				self.show_error2('Error', 'More than one sequence loaded')
+				qth.showMessageBox(self, 'More than one sequence loaded')
 				return
 			gui = cr.show_dialog(self.widget, self.page_type,
 				                 project = self.projectname,

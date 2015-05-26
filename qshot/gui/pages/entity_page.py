@@ -446,6 +446,7 @@ class EntityPage(object):
 	
 			if config.get('has_notes'):
 				self.note_widget = self._build_note_panel()
+
 				if CONFIG2.note_space:
 					self.note_widget.setContentsMargins(5,10,5,5) # ltrb
 				else:
@@ -1669,9 +1670,6 @@ class EntityPage(object):
 
 		QtGui.QMessageBox.critical(self.widget, title,  message,
 				                   QtGui.QMessageBox.Ok)
-
-	def show_error2(self, title, err):
-		self.show_error(err, title)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------

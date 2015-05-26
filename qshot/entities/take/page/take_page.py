@@ -1,5 +1,6 @@
 import weakref
 import qshot
+import qshot.qt.qthelpers as qth
 import qshot._config as CONFIG
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.take.page.take_menu as take_menu
@@ -69,16 +70,17 @@ class Page(shot_page.Page):
 		else:
 			shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
-			return self.show_error('No shot selected', title='Error')
+			return qth.showMessageBox(self.widget, 'No shot selected')
 		take_actions.quick_create(shots[0], text,
-		                          lambda x: self.show_error2('Error', x))
+		                          lambda x: qth.showMessageBox(self.widget, x))
 		self.GRID.reload(_caller='cmd_quick_create')
 
 
 	def cmd_create(self): # deprecate
 		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
-			return self.show_error('No shot selected', title='Error')
+			qth.showMessageBox(self.widget, 'No shot selected')
+			return
 		#take_actions.show_create_gui(self.widget, self, shots[0])
 		self.show_create_gui2(shots[0])
 

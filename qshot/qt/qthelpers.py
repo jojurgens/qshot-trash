@@ -341,3 +341,19 @@ def findTopParent(widget):
 			papa = granpa
 		else:
 			return papa
+
+
+
+def showMessageBox(widget, level, title='', message=''):
+	if not title and not message:
+		message = level 
+		level = 'error'
+		title = 'Error' 
+		
+	if level.lower() in ('critical','error'):
+		box = QtGui.QMessageBox.critical
+	elif 'warn' in level.lower():
+		box = QtGui.QMessageBox.warning
+	else:
+		box = QtGui.QMessageBox.information
+	box = box(widget, title, message)
