@@ -124,22 +124,18 @@ class ProjectButtonMenu(QtGui.QMenu):
 		show_last = []
 		for p in projects1:
 			if p['code'] in ('knutsen',
-			                 'rulletrappen',
-			                 'kongsberg_uae',
-			                 'kongsberg_dc',
+			                 'amnesty_international',
 			                 'hakkebakke',
-			                 #'solan2_animatic35',
-			                 'solan2_animatic4',
 			                 'solan2'):
 				main_projects.append(p)
 			else:
 				more_projects.append(p)
 
-		for p in projects2:
-			if p['code'] in ('rulletrappen',
-			                 'solan',
-			                 'hakkebakke_pilot'):
-				show_last.append(p)
+##		for p in projects2:
+##			if p['code'] in ('rulletrappen',
+##			                 'solan',
+##			                 'hakkebakke_pilot'):
+##				show_last.append(p)
 
 		self.addSeparator()
 

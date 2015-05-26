@@ -45,12 +45,12 @@ class CachedQueries(object):
 
 	def get_more_projects_hack(self, refresh=False):
 		if not self.more_projects_hack or refresh:
+			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type FROM %s
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
 			              'rulletrappen', 'hakkebakke_pilot',
-			              'solan2_animatic35', 'goretex_lucywalker',
-			              'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
-			              'knerten_03', 'big_buck_bunny', 'sintel', 'EXTW_rigs', 'assetlib')
+			              'kongsberg','kongsberg_uae','kongsberg_dc',
+			              'goretex_lucywalker',   'knerten_03', 'big_buck_bunny')
 			ORDER BY Name''' % whore('Project')
 			self.more_projects_hack =\
 			    sqh.execute(query,

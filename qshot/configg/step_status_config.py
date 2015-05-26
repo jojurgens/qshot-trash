@@ -204,7 +204,7 @@ CONFIG = _(
         amnesty_international = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('plate', 'mocap', 'render', 'vfx', 'comp'),
+                      Shot  = ('plate', 'anim', 'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
