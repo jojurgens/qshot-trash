@@ -15,24 +15,23 @@ def setupQmenu():
 ##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_blue.png"))
 ##	qshotAction = QAction(qshotIcon, 'Qshot Debug...', None)
 ##	qshotAction.triggered.connect(lambda *x: qshot(True))
-##	m.qshotDebugAction = qshotAction
-##	m.addAction(m.qshotDebugAction)
-
+##	m.qshotPanelAction = qshotAction
+##	m.addAction(m.qshotPanelAction)
 
 	qshotIcon = QIcon()
 	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_blue.png"))
-	qshotAction = QAction(qshotIcon, 'Qshot Panel', None)
+	qshotAction = QAction(qshotIcon, 'Qshot', None)
 	qshotAction.triggered.connect(lambda *x: qshot_pyside(False))
 	qshotAction.setShortcut(QKeySequence('Alt+Q'))
-	m.qshotDebugAction = qshotAction
-	m.addAction(m.qshotDebugAction)
+	m.qshotPanelAction = qshotAction
+	m.addAction(m.qshotPanelAction)
 
-	qshotIcon = QIcon()
-	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_red.png"))
-	qshotAction = QAction(qshotIcon, 'Qshot Window...', None)
-	qshotAction.triggered.connect(qshot)
-	m.qshotAction = qshotAction
-	m.addAction(m.qshotAction)
+##	qshotIcon = QIcon()
+##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_red.png"))
+##	qshotAction = QAction(qshotIcon, 'Qshot Window...', None)
+##	qshotAction.triggered.connect(qshot)
+##	m.qshotAction = qshotAction
+##	m.addAction(m.qshotAction)
 
 ##	qshotIcon = QIcon()
 ##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_blue.png"))
@@ -52,7 +51,8 @@ def qshot_pyside(wingdb=False):
 	if wingdb:
 		import qshot.programs.hiero.wing
 	import qshot.programs.hiero.hiero_qshot_pyside as hiero_qshot
-	hiero_qshot.main()
+	gui = hiero_qshot.main()
+	return gui
 
 setupQmenu()
 
