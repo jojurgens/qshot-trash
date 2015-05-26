@@ -754,7 +754,7 @@ class ViewBase(DragDropMixin):
 	}
 
 	def __init__(self, controller, viewManager, gridConfig, classes, groupBy, sortBy, **swallow):
-		
+
 		self.DICT = self.__dict__
 
 		self.CONTROLLER = controller
@@ -791,6 +791,9 @@ class ViewBase(DragDropMixin):
 				qshot.qt.delayedSignalProxy.SignalProxy(
 				        self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
 
+		self.setContextMenuPolicy(Qt.CustomContextMenu)
+		self.customContextMenuRequested.connect(self.contextMenu)
+
 ##		if qshotConfig.FLICKCHARM:
 ##			import qshot.qt.flickcharm.flickcharm as flick
 ##			self.flickCharm = flick.FlickCharm()
@@ -807,12 +810,6 @@ class ViewBase(DragDropMixin):
 		self.__debug('')
 		scle = self.getSelected()
 		self.signal_afterSelectionChanged_delayed.emit(self, self.getSelected())
-
-
-	def initSlots(self):
-		self.__debug('')
-		self.setContextMenuPolicy(Qt.CustomContextMenu)
-		self.customContextMenuRequested.connect(self.contextMenu)
 
 	def __selectionChanges(self):pass
 
@@ -1346,7 +1343,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		         ):
 		loc = locals().copy()
 		del(loc['self'])
-		
+
 		QtGui.QTreeView.__init__(self, parent)
 		ViewBase.__init__(self, **loc)
 
@@ -1912,7 +1909,6 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.CONTROLLER = controller
 		self.viewManager = viewManager
-		self.initSlots()
 
 	def setThumbSize(self, size):
 		self.__debug('')
@@ -1920,9 +1916,9 @@ class ListView(QtGui.QListView, ViewBase):
 		firstVisible = self._visibleRowsWhenSizeSliderPressed[0]
 		firstVisible = self.model().index(*firstVisible)
 		lastRow = self.model().index(self.model().rowCount()-1, 0)
-		
+
 		# hacky and maybe stupid: Scroll to last row first, to try to ensure that
-		# firstRow is top of view when we scroll back to it	
+		# firstRow is top of view when we scroll back to it
 		self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
 		self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
 		self.model().layoutChanged.emit()
