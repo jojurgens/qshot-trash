@@ -31,5 +31,6 @@ EDL_PATHS = [
 from qshot import Path
 EDLS = []
 for projectname, edldir in EDL_PATHS:
-    for edl in Path(edldir).files('*.edl'):
-        EDLS.append((projectname, edl.stem, edl))
+    if Path(edldir).exists():
+        for edl in Path(edldir).files('*.edl'):
+            EDLS.append((projectname, edl.stem, edl))

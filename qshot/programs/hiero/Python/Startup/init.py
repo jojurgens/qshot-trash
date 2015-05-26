@@ -3,7 +3,7 @@ import os, sys, socket
 if socket.gethostname().lower() in ('knut','stasjon70'):
 	sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 else:
-	sys.path.append(r'C:\qvisten_pipeline\qshot_beta')
+	sys.path.append(r'C:\qvisten_pipeline\qshot_alpha')
 
 def setupQmenu():
 	from PySide.QtGui import QIcon, QPixmap, QAction, QKeySequence
@@ -51,7 +51,7 @@ def qshot(wingdb=False):
 def qshot_pyside(wingdb=False):
 	if wingdb:
 		import qshot.programs.hiero.wing
-	import qshot.programs.hiero.hiero_qshot_pyside as 	hiero_qshot
+	import qshot.programs.hiero.hiero_qshot_pyside as hiero_qshot
 	hiero_qshot.main()
 
 setupQmenu()
