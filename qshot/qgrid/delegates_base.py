@@ -86,7 +86,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
 	def setScheme(self, colors=None, dark=None, gradiated=None):
-		self.dark = dark or qshot.qgrid.darkScheme()
+		self.dark = 'dark' in qshot._color_scheme()
 
 		colors = colors or COLORS
 		self.colors = {}
@@ -96,15 +96,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._gridPen.setColor(self.colors['gridLines'].qcolor)
 
 		self._CACHED_COLORS = {
-			  'rowVerticalSelect': Color2(COLORS['rowSelected']).hsvChange(0, 20, 0),
-			  'rowVerticalSelectDark': Color2(COLORS['rowSelected']).hsvChange(0, 20, 10),
-			  'rowSelected':     Color2(COLORS['rowSelected']),
-			  'rowSelectedDark': Color2(COLORS['rowSelected']).hsvChange(200, 0, 10),
-			  'rowHover':        self.colors['rowHover'],
+			  'rowVerticalSelect': Color2(KOLLER['rowSelected']).hsvChange(0, 20, 0),
+			  'rowVerticalSelectDark': Color2(KOLLER['rowSelected']).hsvChange(0, 20, 10),
+			  'rowSelected':     Color2(KOLLER['rowSelected']),
+			  'rowSelectedDark': Color2(KOLLER['rowSelected']).hsvChange(200, 0, 10),
+			  'rowHover':        Color2(KOLLER['rowHover']),
 ##			  'rowHoverLight':   self.colors['rowHoverLight'],
 ##			  'rowHoverDark':   self.colors['rowHoverDark'],
-			  'rowDark':         self.colors['rowLight'],
-			  'rowLight':        self.colors['rowDark'],
+##			  'rowDark':         self.colors['rowLight'],
+##			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
 		      'textDimmed':      QtGui.QColor(175,175,175),
 

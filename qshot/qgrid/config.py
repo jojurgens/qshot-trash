@@ -17,9 +17,9 @@ colors = {
     'text':        [clr['text'], clr['text']],
     'hoverCells':  [clr['hoverCells'], clr['hoverCells']],
     'rowSelected':  clr['rowSelected'],
-    'rowDark':     [clr['rowDark'],  clr['rowDark']],
-    'rowLight':    [clr['rowDark'], clr['rowLight']],
-    'rowHover':    [clr['rowDark'], clr['rowHover']],
+##    'rowDark':     [clr['rowLightRefactor'],  clr['rowDark']],
+##    'rowLight':    [clr['rowDark'], clr['rowLight']],
+##    'rowHover':    [clr['rowDark'], clr['rowHover']],
     #'rowHoverLight':    [clr['rowHoverLight'], clr['rowHoverLight']],
     #'rowHoverDark':    [clr['rowHoverDark'], clr['rowHoverDark']]
 }

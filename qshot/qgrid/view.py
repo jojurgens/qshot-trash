@@ -20,8 +20,9 @@ from qshot import Path
 
 from _import_modules import *
 import _import_modules as CONFIG
-import qshot._config as qshotConfig
+import qshot._config as qshotConfig	
 from qshot.lib.dicts import sdict
+import qshot.qt.darkscheme	
 import delegates
 from model import TreeModel
 import data
@@ -739,17 +740,24 @@ class ViewBase(DragDropMixin):
 
 	#_timers = {'getSelected':[0,0,0],
 	#           'selectionChanged':[0,0,0]}
+	if 'dark' in qshot._color_scheme():
+		_focusColor = '87,102,124'
+		_noFocusColor = 'rgb(22,22,22)' # transparent
+	else:
+		_focusColor = '95,150,223'
+		_noFocusColor = 'rgb(155,155,155)' # transparent
+		
 	_styleSheets = {
 	    'focused': """
 	         QTreeView{
-	            border: 1px solid rgb(87,102,124);
+	            border: 1px solid rgb(%s);
 	            padding:2px;
-	            border-radius: 3px;}""",
+	            border-radius: 3px;}""" % _focusColor,
 	    'noFocus': """
 	        QTreeView {
-	            border: 1px solid transparent;
+	            border: 1px solid %s;
 	            padding:2px;
-	            border-radius: 3px;}""",
+	            border-radius: 3px;}""" % _noFocusColor,
 	    'header': 'QTreeView QHeaderView:section{}'
 	}
 
@@ -793,6 +801,9 @@ class ViewBase(DragDropMixin):
 
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
+
+		colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
+		colorScheme.applyViewScheme(self)
 
 ##		if qshotConfig.FLICKCHARM:
 ##			import qshot.qt.flickcharm.flickcharm as flick
@@ -1359,7 +1370,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self._build_setDelegates()
 		self._build_setupHeader()
 		self._build_setDefaults()
-		qshot.qgrid._setDarkScheme(self)
 
 		if groupBy:
 			self.spanAll()

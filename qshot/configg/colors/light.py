@@ -9,19 +9,19 @@ look['stylesheets'].update({
 
             border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
 
-            'header_subBar': 'background-color: rgb(159,182,205);', # (159,182,205) -- 185
+            'header_subBar': 'background-color: rgb(95,150,223);', # (159,182,205) -- 185
 
             'header_buttons': '''
-                QPushButton{color: rgb(66,66,66);
+                QPushButton{color: rgb(22,22,22);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color: orange}
-                QPushButton:checked{color: rgb(250,250,250);
+                QPushButton:checked{color: rgb(255,255,255);
                                     font-weight: bold}''',
 
 
             'subheader_buttons': '''
-                QPushButton{color: rgb(10,10,10);
+                QPushButton{color: rgb(1,222,22);
                             background-color: transparent;
                             border-color: transparent;}
                 QPushButton:hover{color:orange}
@@ -67,16 +67,18 @@ a,b = 230,230
 TEXT = 40
 
 look['colors'].update({
-    'window': 250,
-    'base': 245,
+    'window': 255,
+    'base': 250,
     'text': TEXT,
-    'view_background': 240, # QTreeView, part with no rows
+    'button': 230,
+    'view_background': 240, 
+    'view_window_button': 40, # QHeader?
 
     'grid': {
         'text':   (22,22,22),
         'gridLines':   (200,200,200),
-        'rowDark':     (ROW_DARK,ROW_DARK,ROW_DARK),
-        'rowLight':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
+        'rowLightRefactor':     (ROW_DARK,ROW_DARK,ROW_DARK),
+        'rowDarkRefactor':    (ROW_LIGHT,ROW_LIGHT,ROW_LIGHT),
         'rowSelected': (218,234,254),
         'rowHover':    (255,251,209),
         'hoverCells':  (255,1,1)

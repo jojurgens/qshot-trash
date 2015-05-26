@@ -27,7 +27,10 @@ look = sdict(**{
         'base':   67, # default color of widgets *combos, views, etc)
         'text': TEXT,
         'text_grid': 220,
-        'view_background': 60, # QTreeView, part with no rows
+        'view_background': 57, # QTreeView, part with no rows
+        'view_backgroundDisabled': 50, # QTreeView, part with no rows
+        'view_button': 50, # QTreeView, part with no rows, 
+        'view_window_button': 40, # QHeader?
 
         'grid': {
             'gridLines':   (51,51,51),

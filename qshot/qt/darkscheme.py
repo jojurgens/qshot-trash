@@ -345,17 +345,22 @@ class DarkScheme(object):
 		WHERES_MY_FUCKING_COLOR = True
 		#return
 		palette = widget.palette()
+		#activeInactive = [QPalette.Active, QPalette.Inactive]
 
-		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
-		brush.setStyle(Qt.SolidPattern)
-		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
+		setPaletteBrush(palette, [QPalette.Active, QPalette.Inactive],
+		                QPalette.Base, COLORS['view_background'])
+		setPaletteBrush(palette, [QPalette.Active, QPalette.Inactive],
+		                [QPalette.Button, QPalette.Window], COLORS['view_window_button'])
+		#brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
+		#brush.setStyle(Qt.SolidPattern)
+		#palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
 
-		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
-		brush.setStyle(Qt.SolidPattern)
-		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
+##		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
+##		brush.setStyle(Qt.SolidPattern)
+##		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
 
 		# grid background when disabled (doesnt cover row colors)
-		brush = Qg.QBrush(Qg.QColor(50,50,50))
+		brush = Qg.QBrush(Qg.QColor(COLORS['view_background']))
 
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
@@ -378,13 +383,13 @@ class DarkScheme(object):
 
 		widget.setPalette(palette)
 
-		def setBrush(whats, values):
+		def __setBrush(whats, values):
 			brush = Qg.QBrush(Qg.QColor(*values))
 			brush.setStyle(Qt.SolidPattern)
 			for what in whats:
 				self.palette.setBrush(QPalette.Active, what, brush)
 
-		setBrush((QPalette.WindowText, QPalette.Dark,
+		__setBrush((QPalette.WindowText, QPalette.Dark,
 		          QPalette.Text, QPalette.ButtonText), WINDOW_BUTTON_TEXT)
 
 
@@ -439,6 +444,21 @@ def applyMenuPalette(menu):
 ##			self.setPalette(palette)
 ##		except Exception as err:
 ##			print 'pyside error',393931, err
+
+
+def setPaletteBrush(palette, groups, roles, rgb):
+	if not isinstance(groups, (list, tuple)):
+		groups = [groups]
+	if not isinstance(roles, (list, tuple)):
+		roles = [roles]
+
+	brush = Qg.QBrush(Qg.QColor(*rgb))
+	brush.setStyle(Qt.SolidPattern)
+
+	for group in groups:
+		for role in roles:
+			palette.setBrush(group, role, brush)
+
 
 if __name__=='__main__':
 	from window2 import MainWindow, launch

@@ -10,6 +10,7 @@ import qshot.configg.gui as config_gui
 
 MOVE_WINDOW = False
 DEFAULT_STYLE = 'Plastique'
+DEFAULT_STYLE = 'Plastique'
 
 if config_gui.SCHEME=='motif':
 	DEFAULT_STYLE = 'motif'
