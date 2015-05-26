@@ -22,6 +22,7 @@ class BuildWindow(q.QMainWindow):
 		self.seqCombo = q.QComboBox(self)
 		self.seqCombo.setMinimumWidth(200)
 		self.seqCombo.view().setMinimumWidth(240)
+		self.fillSequenceList()
 		lay.addWidget(self.seqCombo)
 		self.widgets['sequence'] = self.seqCombo
 
@@ -71,6 +72,7 @@ class BuildWindow(q.QMainWindow):
 
 
 if 'hiero' in sys.executable.lower():
+	import hiero as hi
 	def getSequences():
 		seqs = {}
 		projects = hi.core.projects()

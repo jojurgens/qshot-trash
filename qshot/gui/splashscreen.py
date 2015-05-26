@@ -5,8 +5,6 @@ import qshot
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-
-
 SPLASHES = {
 	    'wolf': {
 	        'path': r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.4-wolf.jpg",
@@ -36,7 +34,7 @@ SPLASHES = {
             'fontSize':     12
 	    }
 	}
-X = SPLASHES['wolf']
+X = SPLASHES['pig']
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 

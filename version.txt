@@ -1,5 +1,5 @@
 2.4
-2.4-beta-6b
+2.4-beta-x7
 api:0
 doc:2.4
 

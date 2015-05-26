@@ -77,7 +77,7 @@ def _findAll(rootbin=None, clips=None, sequences=None): # rootbin,clips,sequence
 					if isinstance(item.activeItem(), hi.core.Sequence):
 						sequences.append(item.activeItem())
 				elif isinstance(item, hi.core.Bin):
-					findAllItems([item], clips, sequences)
+					_findAll([item], clips, sequences)
 		elif isinstance(s, hi.core.BinItem) and hasattr(s, "activeItem"):
 			if isinstance(s.activeItem(), hi.core.Clip):
 				clips.append(s.activeItem())

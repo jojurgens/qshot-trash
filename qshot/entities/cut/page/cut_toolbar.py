@@ -22,7 +22,6 @@ class ToolBar(ToolBar):
 		layout = self.mainLayout#self.layout()
 		layout.setContentsMargins(0,0,0,0)
 
-
 		self.add_spacer(20,1,False)
 		self.add_play_button(None, self.mainLayout, label='Play All')
 		self.add_play_selected_button(None, self.mainLayout, label='Play Selected')
@@ -44,17 +43,16 @@ class ToolBar(ToolBar):
 			self.hieroButton.clicked.connect(self.showBuildWindow)
 			layout.addWidget(self.hieroButton)
 
-			self.add_spacer(20,1,False)
-			self.hieroOptionsButton = q.QPushButton('Options ')
-			self.hieroOptionsButton.setIcon(qicons.logos.hiero.getQIcon())
-			self.hieropOptionsMenu = _OptionsMenu(self)
-			self.hieroOptionsButton.setMenu(self.hieropOptionsMenu)
-			layout.addWidget(self.hieroOptionsButton)
+##			self.add_spacer(20,1,False)
+##			self.hieroOptionsButton = q.QPushButton('Options ')
+##			self.hieroOptionsButton.setIcon(qicons.logos.hiero.getQIcon())
+##			self.hieropOptionsMenu = _OptionsMenu(self)
+##			self.hieroOptionsButton.setMenu(self.hieropOptionsMenu)
+##			layout.addWidget(self.hieroOptionsButton)
 
 ##			self.hieroButton.clicked.connect(
 ##				lambda *x: self.signal_command.emit('hiero:build_reel', {}))
-		else:
-			self.add_spacer(1,1,True)
+		self.add_spacer(1,1,True)
 
 	def showBuildWindow(self):
 		#self.__dict__.setdefault('buildWindow', None)
@@ -90,6 +88,7 @@ class ReelCombo(q.QComboBox):
 		self.restoreSettings()
 		self.currentIndexChanged.connect(self._onReelChanged)
 		self.setFocusPolicy(Qt.NoFocus)
+		self.view().setMinimumHeight(150)
 
 	def _onReelChanged(self, index):
 		if index == 0:

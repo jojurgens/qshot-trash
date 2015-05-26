@@ -7,6 +7,7 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 if __name__=='__main__':
 	APP = QtGui.QApplication([])
