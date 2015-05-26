@@ -20,64 +20,70 @@ class Gui(object):
 		self.__dict__[key] = value
 
 
-class Box_SeqList(sidebar.Box):
+class Box_SeqList(sidebar_box2.Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, parent, name, config_page):
 		self._debug2('')
-		self._built = False
 		self.gui = Gui()
-		super(Box_SeqList, self).__init__(*args, **kwargs)
+		super(Box_SeqList, self).__init__(parent, name, config_page)
 
 	def build(self):
 		self._debug2('')
 		super(Box_SeqList, self).build()
 
-		settings = self.Xsettings()
-		step = settings.get('step')
-		if not step:
-			step = 'all'
+		settings = self.settings()
+		step = settings.get('step', 'all')
 		if step == 'all' and self.config_page['projectname'] == 'solan2':
 			step = 'shoot'
+		order_by = settings.get('order_by', 'name')
 
 		self.content = SeqListWidget(self,
 		                             config_page=self.config_page,
 		                             select = settings.get('selected'),
-		                             order_by = settings.get('order_by'),
+		                             order_by = order_by,
 		                             step = step)
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content._previousSelection = settings.get('selected')
 
 		gui = self.gui
-		gui['mainLayout'] = self.mainLayout
-		gui['mainLayout'].addWidget(self.content)
-		gui['mainLayout'].setSpacing(0)
-		gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
+		
+		if self.mainLayout is not None:
+			gui['mainLayout'] = self.mainLayout
+			gui['mainLayout'].addWidget(self.content)
+			gui['mainLayout'].setSpacing(0)
+			gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
+	
+			gui['buttonLayout'] = QtGui.QHBoxLayout()
+			if gui['buttonLayout'] is not None:
+				gui['buttonLayout'].setMargin(0)
+				gui['mainLayout'].addLayout(gui['buttonLayout'])
+		
+				gui['button_selectAll'] = self._makeButton('Select All', 60,
+					                                       lambda *x: self.select_all(),
+					                                       tip='Select all sequences in list')
+		
+				gui['button_clear'] = self._makeButton('Clear', 35,
+					                                   lambda *x: self.clear_selection(),
+					                                   'Clear list selection')
+		
+				gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		
+				gui['button_step'] = self._buildStepButton(step)
+				gui['buttonLayout'].addWidget(gui['button_step'])
 
-		gui['buttonLayout'] = QtGui.QHBoxLayout()
-		gui['buttonLayout'].setMargin(0)
-		gui['mainLayout'].addLayout(gui['buttonLayout'])
+				gui['button_sort'] = self._buildSortButton(order_by)
+				gui['buttonLayout'].addWidget(gui['button_step'])
+		
+			gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
+			gui['mainLayout'].addWidget(self.gui['button_resize'])
 
-		gui['button_selectAll'] = self._makeButton('Select All', 60,
-		                                           lambda *x: self.select_all(),
-		                                           tip='Select all sequences in list')
-
-		gui['button_clear'] = self._makeButton('Clear', 35,
-		                                       lambda *x: self.clear_selection(),
-		                                       'Clear list selection')
-
-		gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-
-		self._buildStepButton(settings.get('step', step))
-		self._buildSortButton(settings.get('order_by', 'name'))
-
-		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
-		gui['mainLayout'].addWidget(self.gui['button_resize'])
+		self._buildDebugBar()
 
 
 	def _buildStepButton(self, step):
 		self._debug2('')
-		self.gui['button_step'] = self._makeButton(step.capitalize(), 55, None,
+		butt = self._makeButton(step.capitalize(), 55, None,
 		                                           'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		steps = ('Layout','Block','Anim','Sim','Focus',
@@ -92,7 +98,8 @@ class Box_SeqList(sidebar.Box):
 			qth.makeAction(menu, st,
 			               lambda x, step=st: self.load('step', step.lower()),
 			               STEPS3.Shot.get(st.lower()).icon)
-		self.gui['button_step'].setMenu(menu)
+		butt.setMenu(menu)
+		return butt
 ##        self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
 
 
@@ -148,6 +155,7 @@ class Box_SeqList(sidebar.Box):
 		self._debug('')
 		return self.content.sequences
 
+
 	def select_all(self, blockSignals=False):
 		self._debug('')
 		self.content.blockSignals(True)
@@ -186,6 +194,13 @@ class Box_SeqList(sidebar.Box):
 		}
 		super(Box_SeqList, self).saveSettings(values)
 		self._debug('saveSettings done')
+
+		try:
+			import pprint
+			self.setToolTip('<pre>%s\n\n%s</pre>' % (values))
+		except:
+			pass
+
 
 	def applySettings(self): # Box_SeqList nada
 		# does nothing, that shit is all done by build() when building SeqListWidget

@@ -30,6 +30,8 @@ class Box2(q.QFrame):
 ##		self.dirty = False
 ##		#self.name = name
 		self.widgets = []
+		self.dwidgets = {}
+		self.config_page = config_page
 
 		if height:
 			self.setMinimumHeight(height)
@@ -107,6 +109,19 @@ class Box2(q.QFrame):
 
 	def settings(self): # new qt naming
 		return self.qsettings().value('widgets///'+self.objectName(), {})
+	
+	def saveSettings(self, data):
+		qsettings = self.qsettings()
+		qsettings.setValue('widgets///'+self.objectName(), data)
+
+		try:
+			import pprint
+			self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.getFilters()),
+				                                     pprint.pformat(data)))
+		except:
+			pass
+		return qsettings, data
+	
 
 
 class Box_FilterRows(Box2):
@@ -290,14 +305,7 @@ class Box_FilterRows(Box2):
 				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
 			except:
 				print 'saveSettings FAIL', entry['code']
-		qsettings = self.qsettings()
-		#QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), data)
-
-		import pprint
-		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.getFilters()),
-		                                         pprint.pformat(data)))
-		return qsettings, data
+		return super(Box_FilterRows, self).saveSettings(data)
 
 
 	#@qshot.catch_errors

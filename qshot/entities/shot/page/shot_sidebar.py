@@ -94,12 +94,7 @@ class SideBar(sidebar.SideBar):
 
 		if code == 'seqlist':
 			import qshot.gui.pages.sidebar_seqlist as sb
-			box = sb.Box_SeqList(self,
-			                     self._projectname,
-			                     height=250,
-			                     config_page=self.config_page,
-			                     _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
-			                     objectName = self._WIDGETNAMEX+'/seqlist')
+			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
