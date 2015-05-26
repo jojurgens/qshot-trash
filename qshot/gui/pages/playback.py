@@ -261,7 +261,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if parent.project['code'] in ('knutsen', 'solan', 'solan2'):
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2', 'amnesty_international'): # dbconfig
 			self._actions_handles(parent)
 			self.addSeparator()
 
