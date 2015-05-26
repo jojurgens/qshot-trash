@@ -106,7 +106,7 @@ def export_quicktime(entity_type,
                      playback_settings = _OPTIONS, ):
 	kwargs = locals().copy()
 	kwargs.pop('entities')
-	if not entities: 
+	if not entities:
 		print 'ERROR: No shots specified'
 		return {'new': [], 'update': [], 'same': []}
 
@@ -173,7 +173,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 		print 'Skip',version['code']
 		return
 
-	if entity['projectname'] == 'solan2' and 'q20' in entity['code']:
+	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
 		return
 	if 'q666' in entity['code']:
 		return
@@ -306,41 +306,27 @@ def export_shot(project, steps, seq=None, shots=None,
 	                 batch=len(shots)>1, qube = qube)
 
 if __name__=='__main__':
-##	export_shot('solan2', 'comp', 'q036.0', 'q036.0_s026.0')
-	if len(sys.argv) == 5:
-		project, steps, shots, show_feedback = sys.argv[1:]
-	else:
-		project, steps, shots = sys.argv[1:]
-		show_feedback = False
-	steps = steps.split(',')
-	shots = shots.split(',')
-	result = export_shot(project, steps, '', shots)
-	if show_feedback:
-		print'\n'
-		print '-'*80
-		print 'Created %i movies' % len(result['new'])
-		print 'Updated %i movies' % len(result['update'])
-		print 'Resubmitted %i movies' % len(result['same'])
-		raw_input('\nDone. Press Enter to quit.')
-##	solan2 comp q027.0_s014.0,q054.0_s003.0,q071.0_s024.0,q100.0_s001.0,q100.0_s007.0
-##	export_shot('solan2', 'comp', '', ['q027.0_s014.0',
-##	                                   'q054.0_s003.0',
-##	                                   'q071.0_s024.0',
-##	                                   'q100.0_s001.0',
-##	                                   'q100.0_s007.0'])
+	try:
+		if len(sys.argv) == 5:
+			project, steps, shots, show_feedback = sys.argv[1:]
+		else:
+			project, steps, shots = sys.argv[1:]
+			show_feedback = False
+		steps = steps.split(',')
+		shots = shots.split(',')
+		result = export_shot(project, steps, '', shots)
+		if show_feedback:
+			print'\n'
+			print '-'*80
+			print 'Created %i movies' % len(result['new'])
+			print 'Updated %i movies' % len(result['update'])
+			print 'Resubmitted %i movies' % len(result['same'])
+			raw_input('\nDone. Press Enter to quit.')
+	except Exception as err:
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
 
-##if __name__=='__main__':
-##	PROJECT = 'knutsen'
-##	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
-##	api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
-####	if PROJECT=='solan2':
-####		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
-##
-##	shots = get_shots(PROJECT, STEP, 'q012.0')
-##
-##	export_quicktime('Shot', shots,
-##	                 create_new = True,
-##	                 update_existing = True,
-##	                 update_same = False,
-##	                 batch = True,
-##	                 qube = True)
+		print repr(err)
+		print 'That didnt work. Please maximize this window and send a screengrab of it to Jo'
+		raw_input('')
