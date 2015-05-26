@@ -1,4 +1,4 @@
-import time
+import time, sys
 import database_config as db
 import MySQLdb
 import MySQLdb.cursors
@@ -201,11 +201,11 @@ class ConnectionWrapper(object): # waste of time
 	**session**: Execute query on given session, rather than opening a new
 	MySQLdb session. Note that the session will not be auto committed.
 	"""
-	def __init__(self, query = '', 
+	def __init__(self, query = '',
 	             whats_this = '',
-		         connection = None, 
+		         connection = None,
 	             session = None,
-		         _timing = None, 
+		         _timing = None,
 	             lazy = False):
 		self.querystring = self._compile_sqlalchemy_query(query)
 
@@ -228,7 +228,7 @@ class ConnectionWrapper(object): # waste of time
 
 		if self.session or _UNITTEST_SQLITE_SESSION:
 			self.result = _execute_sqlalchemy_session(self.session, querystring)
-		else:				
+		else:
 			if not self.connection:
 				self.connect()
 			self.result = self._execute_mysqldb(querystring)
