@@ -37,12 +37,14 @@ PROGRAMS  = {
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
 		        'NukeX 8': [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
-		        'Nuke 9':  [qicons.logos.nuke8,
+		        'Nuke 9':  [qicons.logos.nuke9,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
-		        'NukeX 9': [qicons.logos.nuke8,
+		        'NukeX 9': [qicons.logos.nukeX9,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat'],
-		        'Nuke 9 (no scripts/plugins)': [qicons.logos.nuke8,
-                                                r'\\qfile01\pipeline\pipeline\programfiles\run_nuke9_no_plugins_or_scripts.bat']
+		        'Nuke 9 (no scripts/plugins)': [qicons.logos.nuke9grey,
+                                                r'\\qfile01\pipeline\pipeline\programfiles\run_nuke9_no_plugins_or_scripts.bat'],
+		        'Nuke Studio': [qicons.logos.nukeStudio,
+                                r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_STUDIO.bat']
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -161,7 +163,7 @@ class QLaunch(_base):
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
 		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9',
-		                'NukeX 9', 'Nuke 9 (no scripts/plugins)']:
+		                'NukeX 9', 'Nuke 9 (no scripts/plugins)', 'Nuke Studio']:
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -226,7 +228,12 @@ class QLaunch(_base):
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('nuke', version)
 			self.gui.b_nuke.setIcon(self.config['nuke'][version][0].getQIcon())
-			self.gui.l_nuke.setText(version)
+			label = version
+			if label  == 'Nuke 9 (no scripts/plugins)':
+				label = 'N Default'
+			if label  == 'Nuke Studio':
+				label = 'N Studio'
+			self.gui.l_nuke.setText(label)
 		if what == 'maya':
 			self.versions['maya'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
