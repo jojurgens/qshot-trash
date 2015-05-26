@@ -190,6 +190,7 @@ class Page(shot_page.Page):
 			reload(build_reel)
 			from qshot import Path
 			Path(self.currentEdl).stem.replace('knutsen_','').replace('Knutsen_','')
+			args['cutlist'] = self.ENTITY_LIST2
 			build_reel.build_reel(self.currentEdl, self.ENTITY_LIST2)
 		else:
 			super(Page, self)._command_delegator(what, args)

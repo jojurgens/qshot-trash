@@ -1881,6 +1881,15 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\lib\\qpath\\scandir.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-CStsWK9XMLBVNZvD',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\qshot_beta\\qshot\\apps\\export_shots_to_mov\\export_shots_to_mov.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'excludes': [u'_dependencies'],
@@ -2037,4 +2046,8 @@ proj.file-type = 'shared'
 proj.launch-config = {loc('apps/export_shots_to_mov/export_shots_to_mov_command.py'): ('p'\
         'roject',
         (u'knutsen',
+         '')),
+                      loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
+        'roject',
+        (u'solan2 comp 309 1',
          ''))}

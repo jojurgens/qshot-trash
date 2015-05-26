@@ -1,5 +1,6 @@
 import qshot
 from qshot.entities.shot.page.shot_toolbar import *
+q = QtGui
 import qshot.entities.cut.page as cut_page
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 #import qshot.qt.qthelpers as qth
@@ -31,48 +32,54 @@ class ToolBar(ToolBar):
 			import qshot.gui.misc as misc
 			reloadButtn = misc.setup_reload_button(__file__)
 			layout.addWidget(reloadButtn)
-##		self.play_button = QtGui.QPushButton('Play Selected')
+##		self.play_button = q.QPushButton('Play Selected')
 ##		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
 ##		layout.addWidget(self.play_button)
 ##		self.play_button.clicked.connect(lambda x: self.play.emit())
 
 		if qshot.EXECUTABLE == 'hiero' or 'qshot-dev' in __file__:
 			self.add_spacer(20,1,False)
-			self.hieroButton = QtGui.QPushButton('Build Reel')
+			self.hieroButton = q.QPushButton('Build Reel')
 			self.hieroButton.setIcon(qicons.logos.hiero.getQIcon())
+			self.hieroButton.clicked.connect(self.showBuildWindow)
 			layout.addWidget(self.hieroButton)
 
 			self.add_spacer(20,1,False)
-			self.hieroOptionsButton = QtGui.QPushButton('Options ')
+			self.hieroOptionsButton = q.QPushButton('Options ')
 			self.hieroOptionsButton.setIcon(qicons.logos.hiero.getQIcon())
 			self.hieropOptionsMenu = _OptionsMenu(self)
 			self.hieroOptionsButton.setMenu(self.hieropOptionsMenu)
 			layout.addWidget(self.hieroOptionsButton)
 
-			self.hieroButton.clicked.connect(
-				lambda *x: self.signal_command.emit('hiero:build_reel', {}))
+##			self.hieroButton.clicked.connect(
+##				lambda *x: self.signal_command.emit('hiero:build_reel', {}))
 		else:
 			self.add_spacer(1,1,True)
 
+	def showBuildWindow(self):
+		#self.__dict__.setdefault('buildWindow', None)
+		#if not self.buildWindow:
+		import qshot.programs.hiero.build_reel_gui as gui
+		reload(gui)
+		self.buildWindow = gui.BuildWindow(self)
+		self.buildWindow.show()
 
 	def showHelp(self, *x):
-		class Dialog(QtGui.QDialog):
+		class Dialog(q.QDialog):
 			def __init__(self, parent=None):
-				QtGui.QDialog.__init__(self, parent)
+				q.QDialog.__init__(self, parent)
 
-				self.layout = QtGui.QHBoxLayout(self)
+				self.layout = q.QHBoxLayout(self)
 				self.layout.setMargin(0)
 
-				pixmap = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\cut\page\conform.png")
-				label = QtGui.QLabel()
+				pixmap = q.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\cut\page\conform.png")
+				label = q.QLabel()
 				label.setPixmap(pixmap)
 				self.layout.addWidget(label)
 				self.show()
 		Dialog(self)
 
-
-
-class ReelCombo(QtGui.QComboBox):
+class ReelCombo(q.QComboBox):
 	signal_reelChanged = QtCore.Signal(str)
 	def __init__(self, parent, app_id=None):
 		super(ReelCombo, self).__init__(parent)
@@ -115,34 +122,34 @@ class ReelCombo(QtGui.QComboBox):
 		self.setCurrentIndex(selectedReel)
 
 
-class _OptionsMenu(QtGui.QMenu):
+class _OptionsMenu(q.QMenu):
 	def __init__(self, parent):
 		super(_OptionsMenu, self).__init__(parent)
-		#self.layout = QtGui.QVBoxLayout(self)
+		#self.layout = q.QVBoxLayout(self)
 		#self.layout.setMargin(0)
 		self.options = {}
 		for code, label, checked in [('proxy', 'Use Proxy (jpg/png)', True),
 		                             ('comp_only', 'Comp Only', False)]:
-			#lay = QtGui.QVBoxLayout()
+			#lay = q.QVBoxLayout()
 			qth.makeAction(self, label,
 				           lambda x, c=code: self.onChecked(x, c),
 				           checkable=True, checked=checked)
 
 
 
-class FilterWidget(QtGui.QWidget):
+class FilterWidget(q.QWidget):
 	filters_changed = QtCore.Signal(dict)
 	#signal_reelChanged = QtCore.Signal(dict)
 
 	def __init__(self, parent, app_id):
 		super(FilterWidget, self).__init__(parent)
 		self.setContentsMargins(0,0,0,0)
-		lay = QtGui.QHBoxLayout()
+		lay = q.QHBoxLayout()
 		lay.setContentsMargins(0,0,0,0)
 		self.setLayout(lay)
 		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
 
-		lay.addWidget(QtGui.QLabel('Select Reel: '))
+		lay.addWidget(q.QLabel('Select Reel: '))
 		self.reel_combo = ReelCombo(self, app_id)
 		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
 		lay.addWidget(self.reel_combo)
@@ -157,12 +164,12 @@ class FilterWidget(QtGui.QWidget):
 		self.searchLine.textEditedDelayed.connect(self.emitChanged)
 		lay.addWidget(self.searchLine)
 
-		self.cb_all       = QtGui.QRadioButton('All ')
-		self.cb_ok        = QtGui.QRadioButton('Ok ')
-		self.cb_errors    = QtGui.QRadioButton('Errors ')
-		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
+		self.cb_all       = q.QRadioButton('All ')
+		self.cb_ok        = q.QRadioButton('Ok ')
+		self.cb_errors    = q.QRadioButton('Errors ')
+		self.cb_not_fin   = q.QRadioButton('Not Final ')
 		self.cb_all.setChecked(True)
-		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
+		#self.cb_head_tail = q.QCheckBox('Head/Tail ')
 
 		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
 			lay.addWidget(cb)
@@ -170,12 +177,12 @@ class FilterWidget(QtGui.QWidget):
 			cb.setFocusPolicy(Qt.NoFocus)
 			cb.clicked.connect(self.emitChanged)
 		qth.createSpacer(lay, 1, 1, True)
-##		lay.addWidget(QtGui.QLabel('Filter This'))
-##		lay.addWidget(QtGui.QComboBox())
-##		lay.addWidget(QtGui.QLabel('Filter That'))
-##		lay.addWidget(QtGui.QComboBox())
-##		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
-##		lay.addWidget(QtGui.QComboBox())
+##		lay.addWidget(q.QLabel('Filter This'))
+##		lay.addWidget(q.QComboBox())
+##		lay.addWidget(q.QLabel('Filter That'))
+##		lay.addWidget(q.QComboBox())
+##		lay.addWidget(q.QLabel('Ding Dong Daddy'))
+##		lay.addWidget(q.QComboBox())
 
 	def emitChanged(self, *x):
 		projectname, edl = self.reel_combo.currentEdl()
