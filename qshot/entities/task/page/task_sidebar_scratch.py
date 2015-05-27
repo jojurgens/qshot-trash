@@ -3,6 +3,7 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
+import qshot.api.cache as api_cache
 
 import qshot.api.cache as api_cache
 PROJECTCACHE = api_cache.ProjectCache()
@@ -214,8 +215,6 @@ def get_filters(self, called_from, **gui_values):
 
 
 class BuildBoxQuery(object):
-	_PROJECTS = None
-	_STEPS = {}
 	__debug = loggers.register_logger(_LOGNAME+'.SideBar').debug
 
 	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
@@ -392,8 +391,7 @@ class BuildBoxQuery(object):
 	def _entry_project(self, i, record, nada, entries):
 		"""Return grid data entry, with weight (for sorting) and icon"""
 		# #self.__debug('')
-		PROJECTS = []
-		prj = self._PROJECTS.get(record['projectname'])
+		prj = PROJECTCACHE.get(record['projectname'])
 		if prj:
 			entries.append({
 		        'id': prj['id'],

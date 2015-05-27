@@ -422,9 +422,7 @@ class EntityPage(object):
 			if config['has_sidebar']: 
 				self.sidebar = self._build_sidebar()
 				if self.sidebar:
-					pg._sidebar_layout.addWidget(self.sidebar)
-				else:
-					print 'WARNING: %s has not sidebar' % self.page_type
+					pg.sidebar_widget._sidebar_layout.addWidget(self.sidebar)
 						
 			if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 				self.sub_tabs = self._build_subtabs()

@@ -3,9 +3,10 @@
 import time
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.loggers import register_logger, get_logname
+import qshot.icons2 as qicons
 import qshot.api.cache as api_cache
 import qshot.qt.qthelpers as qth
-from qshot.gui.datatypes.project import get_icon
+
 _LOGNAME = get_logname(__file__)
 
 class ProjectMenu(QtGui.QMenu):
@@ -118,9 +119,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _get_icon(self, prj):
 		prj = self.projects.get(prj['id'], prj)
-		icon = prj['project_type'] and get_icon('project_type', prj['project_type']) or None
-		if prj.get('status')=='Test':
-			icon = get_icon('status', 'test')
+		icon = qicons.getProjectIcon('project_type', prj['project_type']) 
 		return icon
 
 	def _on_project_selected(self, project, icon):

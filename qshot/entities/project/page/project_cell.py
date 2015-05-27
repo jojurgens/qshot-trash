@@ -3,7 +3,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qgrid.data
 import qshot.icons2 as qicons
 import qshot.qgrid.config as QGRID_CONFIG2
-COLORS = QGRID_CONFIG2.colors
 
 class ProjectTypeCell(qshot.qgrid.data.Cell):
 	pixmaps = {}
@@ -106,10 +105,7 @@ class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 			painter.drawPixmap((option.rect.left() + 2),
 			                   option.rect.y()+2, data['pixmap'])
 
-		#if data.get('pixmap'):
-		#QtGui.QColor(*self.colors['text'].rgb)
-		fontColor = QtGui.QColor(*COLORS['text'][1])
-		painter.setPen(fontColor.toRgb())
+		painter.setPen(QtGui.QColor(self._CACHED_COLORS['fontColor']))
 
 		r = option.rect
 		if r.width() > 50:

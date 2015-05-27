@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-from qshot.qt import Qt, QtGui
+from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful

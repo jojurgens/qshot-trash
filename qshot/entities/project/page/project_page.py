@@ -72,7 +72,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##'''
 ##		print 'SKIP setToolTip flt_search_text'
 ##		self.page_layout.search_lineedit_UGLY.setToolTip(doc)
-		self.page_layout.search_lineedit_UGLY.setStatusTip('Search by text')
+		self.page_layout.sidebar_widget.search_lineedit_UGLY.setStatusTip('Search by text')
 
 
 
