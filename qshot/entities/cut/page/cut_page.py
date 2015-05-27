@@ -308,6 +308,9 @@ class CutListWindow(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.launcher.conform_blue.QIcon)
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
 
+		#import qshot.qt.darkscheme as scheme
+		#scheme.applyScheme(self)
+
 	def build(self):
 		ARGS = {
 		    'app_id': qshot.__id__,

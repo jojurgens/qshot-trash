@@ -77,7 +77,7 @@ def _useTheading(self):
 			if when < 0.5 and len(view.CONTROLLER.DATA)>20:
 				return True
 			else:
-				view._wheelEventHappened = None				
+				view._wheelEventHappened = None
 	return False
 
 if 1:
@@ -155,8 +155,8 @@ if 1:
 			                    RECT.width()-20, RECT.height()-20)
 
 		if 1:#index:
-			"""Get item and cell from index, and the thumbnail entry from the 
-			original sourcedata. If no thumbnail specified, or deferred load, 
+			"""Get item and cell from index, and the thumbnail entry from the
+			original sourcedata. If no thumbnail specified, or deferred load,
 			return transparent.png"""
 			item, cell, rowSourceData, filmstrip, thumbnail = _getData(index)
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
@@ -200,7 +200,7 @@ if 1:
 
 		# Decide border (how much space around thumbnail in cell). This varies
 		# depending on whether this is grid, box or card view
-		rectWidth = RECT.width()  
+		rectWidth = RECT.width()
 		borderX2, borderY, borderX1 = _getBorders(self, VIEW_TYPE, rectWidth)
 		rectWidth = rectWidth - borderX1##-borderX2
 
@@ -471,7 +471,8 @@ if 1:
 			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
 		                                            'C:/qvisten_pipeline/qshot_storage')
 
-		pixmap = QtGui.QImage(filmstrip_path % frameWidth)
+		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
+		pixmap = QtGui.QImage(filmstrip_path)
 
 		'''Figure out scale and offset amount in order to show the correct
 		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
@@ -479,7 +480,7 @@ if 1:
 		crop, scaleFactor = _getFilmstripCropScale(self, RECT, filmstrip, pixmap)
 
 		if scaleFactor is None:
-			# appearantly no filmstrip of given size exists?
+			# appearantly no filmstrip of given size exists? OR GODDAMN QT IS BEING A CUNT
 			return None, None, None, None
 
 		imageHeight = filmstrip['imageHeight'] / scaleFactor
@@ -558,11 +559,11 @@ if 1:
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
-				thumbOrigHeight = { 64:  36, 
-				                   128:  72, 
+				thumbOrigHeight = { 64:  36,
+				                   128:  72,
 				                   240: 135,
-			                       320: 180, 
-				                   512: 288, 
+			                       320: 180,
+				                   512: 288,
 				                   720: 405}[thumbOrigWidth]
 			else:
 				thumbOrigHeight = 111
@@ -790,7 +791,7 @@ def paintWhat(self, what, width):
 	if what == 'text' and self.viewType == 'boxView' and width < MINIMUM_WIDTH:
 			return False
 	return True
-	
+
 
 ##	def rectum(self, indexAt, event):
 ##		rect = self.visualRect(indexAt)

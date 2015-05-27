@@ -7,14 +7,13 @@ from qshot.qt.QtGui import *
 if qshot.qt.QT_VERSION=='PySide':
     from PySide.QtNetwork import *
 else:
-    from PyQt4.QtNetwork import * 
-   
-SERVER = 'localhost'
+    from PyQt4.QtNetwork import *
+
+SERVER = 'stasjon70'
 PORTS = (9998, 9999)
 PORT = 9999
 SIZEOF_UINT32 = 4
 USERNAME = '%s-%i' % (os.getenv('USERNAME'), time.time())
-USERNAME = 'pissepikk'
 import socket
 HOSTNAME = socket.gethostname()
 
@@ -140,13 +139,13 @@ class Client(QDialog):
         self.issueRequest('close %s' % self.uuid)
         self.deleteLater()
         #super(Client, self).closeEvent(event)
-        
+
 
 class Menu(QMenu):
     def __init__(self, parent):
         super(Menu, self).__init__(parent)
         import qshot.qt.qthelpers as qth
-        qth.makeAction(self, 'Show connections', 
+        qth.makeAction(self, 'Show connections',
                        lambda: self.parent().issueRequest('::connections'))
 
 MAYA_WEAKREF = None
@@ -155,14 +154,14 @@ def mayaLoad(new=False):
     global MAYA_GUI
     import weakref
     from qshot.qt.launch import getMayaWindow
-    mayaWindow = getMayaWindow() 
-    if new or not MAYA_WEAKREF: 
+    mayaWindow = getMayaWindow()
+    if new or not MAYA_WEAKREF:
         gui = Client(mayaWindow, parentType='maya')
         #MAYA_WEAKREF = weakref.proxy(gui)
         MAYA_GUI = gui
     gui.show()
     return gui
-        
+
 
 if __name__=='__main__':
     app = QApplication(sys.argv)
