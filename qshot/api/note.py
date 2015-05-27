@@ -139,7 +139,7 @@ def create(
 		if not project:
 			if not linked[0].project:
 				raise qshot.UserError('Linked entity %s does not belong to a project'  % linked[0])
-			
+
 			# test that all linked entities belong to same project. Pointless, as long
 			# as we only support one entity
 			if not all([l.project is linked[0].project for l in linked]):

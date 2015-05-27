@@ -348,25 +348,25 @@ def extract_sequences(files,
 
 	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
-	
+
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple, set)):
 		raise TypeError('exclude_filetypes must be list')
 	if not isinstance(files,  (list, tuple, set)):
 		raise TypeError('files must be list')
-	
+
 	# modify `files` if it's from scandir.walk()
 	if len(files)==3 and isinstance(files[0], basestring) \
-	   and isinstance(files[1], list) and isinstance(files[2], list): 
+	   and isinstance(files[1], list) and isinstance(files[2], list):
 		f, ff = None, []
 		for f in files[2]:
 			ff.append('%s/%s' % (files[0], f))
 		files = ff
 		del(f, ff)
-	
+
 	if not files:
-		return []	
+		return []
 
 	# remove goddamn '+4+300' files created by stupid ImageMagick
 	for f in files:
@@ -391,7 +391,7 @@ def extract_sequences(files,
 ##	else:
 	files_no_dupes = sorted(set(files), key=lambda f: f) # get rid of duplicates
 	if len(files) != len(files_no_dupes):
-		raise Exception('files_no_dupes')
+		raise RuntimeError("Duplicate entries in 'files'")
 
 	seqs = {}
 	for f in files:

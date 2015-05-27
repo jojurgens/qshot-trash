@@ -3,6 +3,7 @@ import doctest
 
 from qshot.lib.qpath.imseq import *
 import qshot.lib.qpath.imseq as imq
+from qshot.lib.helpers import assert_raises
 
 class Test_Functions(unittest.TestCase):
 	def test_padding(self):
@@ -82,11 +83,8 @@ class Test_Functions(unittest.TestCase):
 	def test_extract_sequence__duplicate_entries(self):
 		files = ['a/x.%02d.exr'%i for i in range(100)]
 		files += files
-		imseqs = imq.extract_sequences(files)
-		assert len(files)==200
-		assert len(imseqs)==1
-		assert len(imseqs[0].files)==100
-		imseqs
+		x = assert_raises(RuntimeError, imq.extract_sequences, files,
+		                  error_message="Duplicate entries in 'files'")
 
 
 class Test_Imseq(unittest.TestCase):

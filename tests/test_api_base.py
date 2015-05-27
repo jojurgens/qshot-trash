@@ -73,8 +73,8 @@ class test_Api_Base(unittest.TestCase):
 		a = base.resolve_columns(m.Shot, a)
 		assert a.key == 'code'
 
-		b = base.resolve_columns(m.Shot, ['code','id', m.Shot.sg])
-		assert [b[0].key,b[1].key,b[2].key] == ['code','id','sg']
+		b = base.resolve_columns(m.Shot, ['code','id', m.Shot.audio])
+		assert [b[0].key,b[1].key,b[2].key] == ['code','id','audio']
 
 		c = base.resolve_columns(m.Shot, m.Shot.code)
 		assert c.key=='code'

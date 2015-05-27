@@ -1,7 +1,10 @@
 import os, sys, time
 import fnmatch
 import unittest
+import database_config
+database_config.force_debug_db()
 import qshot.sql.model as m
+
 from qshot.sql.session import SESSION
 from qshot.sql.events import EventLog
 from qshot.lib.helpers import assert_raises, run_test
