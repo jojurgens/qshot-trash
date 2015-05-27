@@ -7,12 +7,13 @@ import qshot.gui.misc as misc
 import qshot._config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
+from qshot import Path
 ##import qshot.gui.misc as misc
 #from qshot.gui.main import *
 
 extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = 1
+SHOW_RELOADBUTT = False
 SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
@@ -304,6 +305,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 			self.horizontalLayout_3.insertWidget(7, self.login_button)
 			self.horizontalLayout_3.insertWidget(8, self.toolButton)
+			self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
@@ -494,7 +496,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 
-		if qshot.EXECUTABLE in ('hiero','rv'):
+		if qshot.EXECUTABLE in ('hiero', 'rv', 'nuke'):
 			self.top_navBar_scrollArea.hide()
 			for k in ('Overview','Asset','Assetfile'):
 				if hasattr(self, 'pageLinkSep_'+k):
@@ -502,11 +504,50 @@ class Header(qshot_ui.Ui_MainWindow):
 				getattr(self, 'pageLink_'+k).hide()
 			self.pageLinkSep_Movie.hide()
 			self.widget.setMaximumHeight(30)
+			self.previousButton.hide()
+			self.nextButton.hide()
+			self.menu_frame.hide()
+				
+			#self.horizontalLayout_4.addWidget(self.login_button)
+			self.horizontalLayout_4.addWidget(self.toolButton)
+			self.toolButton.setIcon(qicons.actions.config.QIcon)
+			self.toolButton.setStyleSheet("""QPushButton{color:rgb(164,164,164);
+				                                         background-color: transparent;}
+				                             QPushButton:hover{color:orange;}""")
 
-		self.pushButton.hide()
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
+	
+		fitteMENY = QtGui.QMenu(self.centralwidget)
+		import qshot.qt.qthelpers as qth
+		qw = self._parent
+		qth.makeAction(fitteMENY, 'Projects', lambda: qw.setPage('Project'))
+		qth.makeAction(fitteMENY, 'Users',    lambda: qw.setPage('User'))
+		qth.makeAction(fitteMENY, 'Tasks',    lambda: qw.setPage('Task'))
+		qth.makeAction(fitteMENY, 'Notes',    lambda: qw.setPage('Note'))
+		fitteMENY.addSeparator()
+		qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
+		qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
+		qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage('Assetfile'))
+		self.qshotButton.setMenu(fitteMENY)
+		self.pushButton.hide()	
+
+
+		pisseMENY = QtGui.QMenu(self.centralwidget)
+		qth.makeAction(pisseMENY, 'Copy Link')
+		qth.makeAction(pisseMENY, 'Paste Link')
+		qth.makeAction(pisseMENY, 'Add Bookmark')
+		qth.makeAction(pisseMENY, 'Edit Bookmarks...')
+		pisseMENY.addSeparator()
+		qth.makeAction(pisseMENY, 'Shots April 21', icon=qicons.shotgun.Shot)
+		qth.makeAction(pisseMENY, 'My Fixes', icon=qicons.shotgun.Shot)
+		qth.makeAction(pisseMENY, 'lalala', icon=qicons.shotgun.Shot)
+		qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
+		self.button_open_projectdir_2.setMenu(pisseMENY)
+		#else:
+		#	self.qshotButton.hide()
+			
 
 ##		if qshot.EXECUTABLE=='maya':
 ##			self.top_navBar_scrollArea.hide()
