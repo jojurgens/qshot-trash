@@ -30,7 +30,7 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
-	if 'qshot-dev' in __file__:
+	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 	bat.startfile()
