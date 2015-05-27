@@ -470,3 +470,56 @@ def add_BREAKDOWN_days_fucketi(self):
 		qth.makeAction(active_users_subMenu,
 	                   'Day %i' % i,
 	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
+def _build_datewidget(self):
+	from qshot.entities.task.page.task_menu import Ui_Form
+
+	def on_set_date(x):
+		self.close()
+		self.emit_signal(None, None, x)
+	submenu = QtGui.QMenu(self)
+	submenu.setTitle("Dates")
+	submenu.setIcon(qicons2.view.calendar.getQIcon())
+	self.addMenu(submenu)
+
+	if self.data['entity_type']=='Task':
+		self.form = Ui_Form(submenu, **self.data)
+	elif self.columnConfig.step=='breakdown':
+		import qshot.entities.task.page.task_menu as task_menu
+		reload(task_menu)
+
+		try:
+			kwargs = dict((str(k), v) for k,v in self.data.items())
+			self.form = task_menu.Ui_Form__SOLAN_BREAKDOWN(submenu, **kwargs)
+		except:
+			print 'Failed to build breakdown date widget'
+	else:
+		#start_date, due_date = None, None
+
+		if len(self.selected)==1:
+			step = self.columnConfig.step
+			tasks = [t for t in self.data['tasks'] if t['step']==step]
+			if tasks:
+				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
+				data = dict((str(k),v) for k, v in tasks[0].items())
+				self.form = Ui_Form(submenu, **data)
+			else:
+				self.form = Ui_Form(submenu)
+				submenu.setDisabled(True)
+		else:
+			self.form = Ui_Form(submenu)
+		# todo: assert that tasks exist, dim if not
+
+	if self.first.sourcedata['projectname'] == 'solan2':
+		self.form.startDateLabel.hide()
+		self.form.f_start_date.hide()
+		self.form.deadlineLabel.setText('Shoot Date')
+		self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
+
+
+	self.form.signal_set_task_multiple_values.connect(on_set_date)
+	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
+
+	wac=QtGui.QWidgetAction(submenu)
+	wac.setDefaultWidget(self.form)
+	submenu.addAction(wac)
+	self.parent_menu.addSeparator()
