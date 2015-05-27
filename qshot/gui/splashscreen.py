@@ -65,7 +65,7 @@ if NO_SPLASHSCREEN:# or 'python' not in qshot.EXECUTABLE:
 
 else:
 	if 'python' in qshot.EXECUTABLE:
-		app = QtGui.QApplication([])
+		app = QtGui.QApplication.instance() or QtGui.QApplication([])
 	VERSION_COLOR = (44,44,44)
 
 	class Splash(QtGui.QSplashScreen):
