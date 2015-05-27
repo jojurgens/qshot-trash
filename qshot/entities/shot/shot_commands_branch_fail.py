@@ -109,11 +109,11 @@ def rotate_shots(shots):
 	shots[0].commit()
 
 
-def batch_export_quicktime(shots):
+def batch_export_quicktime(shots, step):
 	shotnames = ','.join([s['code'] for s in shots])
 	projectname = shots[0]['projectname']
 	pyfile = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov.py'
-	command = '{pyfile} {projectname} comp {shotnames} 1'.format(**locals())
+	command = '{pyfile} {projectname} {step} {shotnames} 1'.format(**locals())
 	from  qshot import Path
 	print command
 	Path().tempfile(suffix='.bat').write(command).startfile()

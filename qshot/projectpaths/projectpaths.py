@@ -294,6 +294,9 @@ class ProjectPaths(sdict):
 			path = path.replace('/edit/', '/editorial/') # groan
 
 		self._time_get += time.time()-tm
+		# dbconfig
+		if 'Amnesty_international/footage/q001.0/shots' in path:
+			path = path.replace('q001.0/shots','q001.0')
 		return Path(path)
 
 

@@ -1,13 +1,46 @@
-2.3.8
-2.3.8-X
+2.3.9
+2.3.9
 api:shitfuck
 doc:2.3.8
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+2.3.9 (rv branch - probably won't release this)
+* Moved A LOT of things from qshot.scratch etc to their proper places
+  - launcher.buildParentedLauncher
+  - project_columns.ProjectStatusColumn, ProjectTypeColumn, ProjectTechniqueColumn
+  - shot_actions.after_shoot_finished
+  - shot_cell.ShortNameDelegate.getColors (scratch.ShortNameDelegate__getColors)
+  - _shot_sidebar._change_task_status
+  - shot_commands.rotate_shots
+  - take_actions.move_to_server, compare_local_server, scan_scene
+  - version_actions.purge, loadSiblings
+  - qgrid.set_data (scratch.  StatusCell_set_data)
+  - rv._do_handles
+  - qicons.ProjectTypeIcons, ProjectTechniqueIcons, ProjectStatusIcons, getProjectIcon()
+* Rv overlay fontsize
+* Moved all project icons to qshot/icons/qshot
+* denoise - fake Qube submit
+* entity_page/page_layout
+  - hacky access to SearchButton; add link menu
+  - copyLink(), SearchIconButton(), UrlMenu()
+* contextMenus: entities(), selectedEntities(), firstEntity()
+* Added ProjectWindow
+* take.actions.submit_denoise - nice error message (backport to 2.3.8?)
+
+
+--------------------------------------------------------------------------------
 
 2.3.8
+* v6 - 2015-05-27
+  - Copy Scan For Versions command to clipboard
+  - set master - fix if no 'main' folder
+* v3/4/5 - 2015-05-26
+  - Amnesty International hacks & fixes
+  - Cleaned project menu
+  - Separate Export Quicktime comp/render commands
+  - QLaunch: Added Nuke icons; Nuke Studio
 * v2 - 2015-05-22 (2.4 b6):
   - Batch export movie command
   - Only show main version number in splash screem/titlebar

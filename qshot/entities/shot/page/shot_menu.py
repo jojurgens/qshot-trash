@@ -72,12 +72,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            qicons2.actions.search)
 		self.addSeparator()
 
-		self.makeAction("Export Quicktime...",
-			            lambda: self.showExportMovieWindow(),
-			            icon = qicons2.apps.quicktime)
-		self.makeAction("Batch Export Quicktime",
-	                    lambda: self.batchExportMovies(),
-	                    icon = qicons2.apps.qube)
+		xmenu = QtGui.QMenu(self)
+		xmenu.setTitle('Export')
+		xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
+		self.addAction(xmenu.menuAction())
+		makeAction(xmenu, "Export Quicktime...",
+		           lambda: self.showExportMovieWindow(),
+		           icon = qicons2.apps.quicktime)
+		makeAction(xmenu, "Batch Export Quicktime (comp)",
+		           lambda: self.batchExportMovies('comp'),
+		           icon = qicons2.apps.qube)
+		makeAction(xmenu, "Batch Export Quicktime (render)",
+		           lambda: self.batchExportMovies('render'),
+		           icon = qicons2.apps.qube)
 
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
@@ -116,9 +123,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import qshot.entities.shot.shot_commands_branch_fail as sc
 		sc.exportMovieWindow([x.sourcedata for x in self.selected], self)
 
-	def batchExportMovies(self):
+	def batchExportMovies(self, step):
 		import qshot.entities.shot.shot_commands_branch_fail as sc
-		sc.batch_export_quicktime([x.sourcedata for x in self.selected])
+		sc.batch_export_quicktime([x.sourcedata for x in self.selected], step)
 
 
 
