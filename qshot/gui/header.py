@@ -518,33 +518,11 @@ class Header(qshot_ui.Ui_MainWindow):
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
-	
-		fitteMENY = QtGui.QMenu(self.centralwidget)
-		import qshot.qt.qthelpers as qth
-		qw = self._parent
-		qth.makeAction(fitteMENY, 'Projects', lambda: qw.setPage('Project'))
-		qth.makeAction(fitteMENY, 'Users',    lambda: qw.setPage('User'))
-		qth.makeAction(fitteMENY, 'Tasks',    lambda: qw.setPage('Task'))
-		qth.makeAction(fitteMENY, 'Notes',    lambda: qw.setPage('Note'))
-		fitteMENY.addSeparator()
-		qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
-		qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
-		qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage('Assetfile'))
-		self.qshotButton.setMenu(fitteMENY)
+		
+		self.qshotButton.setMenu(linksMenu(self))
+		self.button_open_projectdir_2.setMenu(linksMenu(self))
 		self.pushButton.hide()	
 
-
-		pisseMENY = QtGui.QMenu(self.centralwidget)
-		qth.makeAction(pisseMENY, 'Copy Link')
-		qth.makeAction(pisseMENY, 'Paste Link')
-		qth.makeAction(pisseMENY, 'Add Bookmark')
-		qth.makeAction(pisseMENY, 'Edit Bookmarks...')
-		pisseMENY.addSeparator()
-		qth.makeAction(pisseMENY, 'Shots April 21', icon=qicons.shotgun.Shot)
-		qth.makeAction(pisseMENY, 'My Fixes', icon=qicons.shotgun.Shot)
-		qth.makeAction(pisseMENY, 'lalala', icon=qicons.shotgun.Shot)
-		qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
-		self.button_open_projectdir_2.setMenu(pisseMENY)
 		#else:
 		#	self.qshotButton.hide()
 			
@@ -746,6 +724,35 @@ class NoteCountThread(QtCore.QThread):
 			all_notes, new_notes = scratch.get_user_note_count()
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(60)
+
+
+	
+import qshot.qt.qthelpers as qth
+def pageMenu(widget):
+	fitteMENY = QtGui.QMenu(widget.centralwidget)
+	qw = widget._parent
+	qth.makeAction(fitteMENY, 'Projects', lambda: qw.setPage('Project'))
+	qth.makeAction(fitteMENY, 'Users',    lambda: qw.setPage('User'))
+	qth.makeAction(fitteMENY, 'Tasks',    lambda: qw.setPage('Task'))
+	qth.makeAction(fitteMENY, 'Notes',    lambda: qw.setPage('Note'))
+	fitteMENY.addSeparator()
+	qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
+	qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
+	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage('Assetfile'))
+	return fitteMENY
+
+def linksMenu(widget):
+	pisseMENY = QtGui.QMenu(widget.centralwidget)
+	qth.makeAction(pisseMENY, 'Copy Link')
+	qth.makeAction(pisseMENY, 'Paste Link')
+	qth.makeAction(pisseMENY, 'Add Bookmark')
+	qth.makeAction(pisseMENY, 'Edit Bookmarks...')
+	pisseMENY.addSeparator()
+	qth.makeAction(pisseMENY, 'Shots April 21', icon=qicons.shotgun.Shot)
+	qth.makeAction(pisseMENY, 'My Fixes', icon=qicons.shotgun.Shot)
+	qth.makeAction(pisseMENY, 'lalala', icon=qicons.shotgun.Shot)
+	qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
+	return pisseMENY
 
 
 # GODDAMN BIZARRO BUTTFUCKER
