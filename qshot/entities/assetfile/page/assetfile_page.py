@@ -204,7 +204,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
-			# to parent task's step. We add the curent step to AssetFileTypes so that
+			# to parent task's step. We add the current step to AssetFileTypes so that
 			# it'll show up in filter combo and contextmenu
 			# TODO: Absurd to do this here
 			import qshot.entities.assetfile.page.assetfile_types as assetfile_types

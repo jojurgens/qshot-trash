@@ -351,23 +351,16 @@ class DarkScheme(object):
 		                QPalette.Base, COLORS['view_background'])
 		setPaletteBrush(palette, [QPalette.Active, QPalette.Inactive],
 		                [QPalette.Button, QPalette.Window], COLORS['view_window_button'])
-		#brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
-		#brush.setStyle(Qt.SolidPattern)
-		#palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
 
-##		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
-##		brush.setStyle(Qt.SolidPattern)
-##		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
-
-		# grid background when disabled (doesnt cover row colors)
-		brush = Qg.QBrush(Qg.QColor(COLORS['view_background']))
+		# grid background when disabled (doesn't affect row colors)
+		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
 		# Focus border color rgb(87,102,124)
 		#palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
-		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(72,78,94)))
+		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(87,102,124)))
 
 		TEXTCOLOR = self.makeBrush(look['colors']['text_grid'])
 		#QBrush(Qg.QColor(*look['colors']['text_grid']))
