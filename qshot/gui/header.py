@@ -221,33 +221,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Take.setVisible(state)
 
 
-	def _setup_login_button(self):
-		self.loginMenu = misc.LoginMenu(self.centralwidget)
-		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
-		self.login_button.setMenu(self.loginMenu)
-		self._on_user_selected(self.loginMenu.user, True)
-
-
-	def _on_user_selected(self, user, blockSignals=False):
-		if user:
-			qshot.LoggedInUser.set_user(user)
-			self.login_button.setStyleSheet('''
-			QPushButton{
-				   color:rgb(50,50,50);
-				   background-color: transparent;}
-			QPushButton:hover{color:orange;}''')
-			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
-
-			# ask daddy to change page that depends on which user is selected
-			# TODO: Use signal
-			if not blockSignals:
-				if self._parent.current_page().page_type in ('Note', 'Task'):
-					self._parent.current_page().load()
-
-		self.set_note_count()
-
-
 	def _setup_chrome(self):
 		if CONFIG.SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
@@ -312,7 +285,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.window_minimizeButton.hide()
 			self.window_maximizeButton.hide()
 
-			self.horizontalLayout_3.insertWidget(7, self.login_button)
+			self.horizontalLayout_3.insertWidget(7, self.loginButton)
 			self.horizontalLayout_3.insertWidget(8, self.toolButton)
 			self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
 
@@ -515,7 +488,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.nextButton.hide()
 			self.menu_frame.hide()
 				
-			#self.horizontalLayout_4.addWidget(self.login_button)
+			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
 			self.toolButton.setStyleSheet("""QPushButton{color:rgb(164,164,164);

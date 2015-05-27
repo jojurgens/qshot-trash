@@ -3416,7 +3416,7 @@ QPushButton:focus:pressed {color:orange;}
                 </widget>
                </item>
                <item>
-                <widget class="QPushButton" name="login_button">
+                <widget class="LoginButton" name="loginButton">
                  <property name="minimumSize">
                   <size>
                    <width>60</width>
@@ -3572,6 +3572,9 @@ QPushButton:hover{color:orange;}</string>
           <enum>QFrame::Raised</enum>
          </property>
          <layout class="QHBoxLayout" name="horizontalLayout_4">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
           <property name="topMargin">
            <number>5</number>
           </property>
@@ -9920,6 +9923,13 @@ QPushButton:hover{color:orange;}</string>
    </property>
   </action>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>LoginButton</class>
+   <extends>QPushButton</extends>
+   <header>qshot.gui.widgets.loginWidget</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections>
   <connection>

@@ -1222,11 +1222,11 @@ class Ui_MainWindow(object):
 		self.test_db_warning.setObjectName(_fromUtf8("test_db_warning"))
 
 		self.horizontalLayout_5.addWidget(self.test_db_warning)
-		self.login_button = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.login_button.setMinimumSize(QtCore.QSize(60, 0))
-		self.login_button.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.login_button.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.login_button.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.loginButton = LoginButton(self.top_navBar_scrollAreaWidgetContents)
+		self.loginButton.setMinimumSize(QtCore.QSize(60, 0))
+		self.loginButton.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.loginButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.loginButton.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(240,0,0);\n"
 "	background-color: transparent;\n"
 "	text-align:right;\n"
@@ -1234,12 +1234,12 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 		icon5 = QtGui.QIcon()
 		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.login_button.setIcon(icon5)
-		self.login_button.setIconSize(QtCore.QSize(14, 14))
-		self.login_button.setFlat(True)
-		self.login_button.setObjectName(_fromUtf8("login_button"))
+		self.loginButton.setIcon(icon5)
+		self.loginButton.setIconSize(QtCore.QSize(14, 14))
+		self.loginButton.setFlat(True)
+		self.loginButton.setObjectName(_fromUtf8("loginButton"))
 
-		self.horizontalLayout_5.addWidget(self.login_button)
+		self.horizontalLayout_5.addWidget(self.loginButton)
 		self.toolButton = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.toolButton.setMaximumSize(QtCore.QSize(67, 16777215))
 		self.toolButton.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -1286,7 +1286,7 @@ class Ui_MainWindow(object):
 		self.subTopBar.setObjectName(_fromUtf8("subTopBar"))
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout(self.subTopBar)
-		self.horizontalLayout_4.setContentsMargins(-1, 5, 9, 4)
+		self.horizontalLayout_4.setContentsMargins(0, 5, 9, 4)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.qshotButton = QtGui.QPushButton(self.subTopBar)
@@ -3634,7 +3634,7 @@ class Ui_MainWindow(object):
 		self.noteCountLabel.setText(QtGui.QApplication.translate("MainWindow", "1", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLinkSep_Pages.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Pages.setText(QtGui.QApplication.translate("MainWindow", "Pages", None, QtGui.QApplication.UnicodeUTF8))
-		self.login_button.setText(QtGui.QApplication.translate("MainWindow", "Not Logged In", None, QtGui.QApplication.UnicodeUTF8))
+		self.loginButton.setText(QtGui.QApplication.translate("MainWindow", "Not Logged In", None, QtGui.QApplication.UnicodeUTF8))
 		self.toolButton.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_projectdir_2.setText(QtGui.QApplication.translate("MainWindow", "Links  ", None, QtGui.QApplication.UnicodeUTF8))
 		self.qshotButton.setText(QtGui.QApplication.translate("MainWindow", "QSHOT ", None, QtGui.QApplication.UnicodeUTF8))
@@ -3700,6 +3700,7 @@ class Ui_MainWindow(object):
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
 
+from qshot.gui.widgets.loginWidget import LoginButton
 
 if __name__ == "__main__":
 	import sys
