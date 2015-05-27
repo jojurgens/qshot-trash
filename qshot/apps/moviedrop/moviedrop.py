@@ -22,7 +22,6 @@ class MovieDrop(QtCore.QObject):
 
 		self.scanner = Scanner(self, self._onFoundImseq)
 
-		darkscheme.applyScheme(self.gui)
 		self.gui.signal_receivedDrop.connect(lambda files: self._handleDrop(files))
 		self.gui.signal_refresh.connect(self.refresh)
 		self.gui.signal_command.connect(self.commandDelegator)
@@ -32,7 +31,7 @@ class MovieDrop(QtCore.QObject):
 		"""Called when ``self.gui.signal_receivedDrop`` is emitted. Calls ``self.scan()``"""
 		self.__debug('')
 		svanShit = self.scan(files)
-		
+
 	def scan(self, files):
 		"""Called automatically when user drops files or folders into the window.
 		Can also be called manually, in order to load specific folders into the
@@ -59,7 +58,7 @@ class MovieDrop(QtCore.QObject):
 		elif self.getOption('scan_fullres'):
 			filetypes = ['exr','dpx']
 
-		GUI_ARGS = gui.get_args()		
+		GUI_ARGS = gui.get_args()
 		GUI_OUTPUT_ARGS = gui.get_args()
 
 		self.scanner.scan(files, filetypes,
@@ -69,8 +68,8 @@ class MovieDrop(QtCore.QObject):
 		                    minimum_length = self.getOption('minimum_length'))
 
 		self.load(self.scanner.imseq_list)
-		gui.setCursor(Qt.ArrowCursor)	
-		
+		gui.setCursor(Qt.ArrowCursor)
+
 	def load(self, data=None):
 		self.__debug('')
 		data = data or self.scanner.imseq_list
@@ -152,7 +151,7 @@ class MovieDrop(QtCore.QObject):
 		self.__debug('')
 		self.snabel.emit('anal')
 		self.gui.show()
-	
+
 	def getOption(self, key):
 		return self.gui.getValue(key)
 
@@ -194,19 +193,19 @@ class Scanner(object):
 
 		if SCAN:
 			imseq.ScanDir(
-				files, minimum_length=6, callback=self.handleDroppedImseq)		
+				files, minimum_length=6, callback=self.handleDroppedImseq)
 		else:
 			self.imseq_parser = imseq.GetImSeqs(
 				files, filetypes=filetypes, movies=movies, use_proxy=use_proxy,
 				find_proxy=find_proxy, minimum_length=minimum_length)
-	
+
 			for imseq in self.imseq_parser.scan():
 				self.handleDroppedImseq(imseq)
 
 
 	def handleDroppedImseq(self, version, **kwargs):
 		self.__debug(str(version))
-		# removed dropping movie 
+		# removed dropping movie
 		if 1:
 			version.image_sequence = version.path_full # temp compatibility hack
 			if version.path_full in self.imseq_dict:
@@ -228,8 +227,8 @@ class Scanner(object):
 		if not self.imseq_list:
 			return
 		GUI_OUTPUT_ARGS = gui.get_args()
-		
-		# removed kwargs handling		
+
+		# removed kwargs handling
 ##		kwargs = {}
 ##		kwargs.update({'shots': self.imseq_list})
 ##		kwargs.update({'projectname': gui.projectname})
@@ -288,8 +287,9 @@ if __name__=='__main__':
 	def prant(x):
 		print 'SNABEL', x
 	gui.snabel.connect(prant)
+	darkscheme.applyScheme(gui)
 	gui.show()
 	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
 	         r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
-	gui.scan([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001'])
+	gui.scan([r'N:\knutsen\footage\q002.0\shots\q002.0_s001.0\output_render\main-v003'])
 	app.exec_()
