@@ -93,7 +93,7 @@ CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
-                      'denoise', 'fx', VFX,'comp',
+                      'denoise', 'fx', VFX,'comp','plate','mocap',
                       'shoot', 'clean','slap', 'offline'],
 
     playable_steps_2 = _(
@@ -196,6 +196,15 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'focus', 'light',
                                'render', 'vfx', 'comp', 'offline'),
+                      Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
+                      ),
+            status = _(Task = _TASK_STATUS_KNUTSEN)
+            ),
+
+        amnesty_international = _(
+            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+                               'shapes', 'rig', 'sim', 'setdress'),
+                      Shot  = ('plate', 'anim', 'render', 'vfx', 'comp'),
                       Sequence = ('layout', 'block', 'anim', 'sim', 'focus', 'light', 'render', 'comp')
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)

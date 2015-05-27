@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
-import qshot.gui.datatypes.project as dt_project
 import qshot.config_tasks as config_tasks
 import qshot.gui.info as info
 from qshot.gui.info import TAGS, HTML
@@ -37,29 +36,7 @@ def pretty_date(date, date_format='%B %d'):
 
 	return date_display, icon
 
-
-##class ProjectTypeIcons(qicons._Icons):
-##	__shared_state__ = {}
-##	_icon_path = PROJECT_ICONS + '/project_type'
-##
-##	def __init__(self):
-##		if not self.__dict__:
-##			self.__dict__ = self.__shared_state__
-##
-##		for ic in Path(self._icon_path).files('*.png'):
-##			setattr(self, ic.stem, qicons.Icon(ic))
-
-##icons_type   = dt_project.ProjectTypeIcons()
-##icons_status = dt_project.ProjectStatusIcons()
-##icons_tech   = dt_project.ProjectTechniqueIcons()
-
 #TASK_R = dt_project.ProjectStatusColumn._defaults
-##
-##class ProjectTechniqueIcons(ProjectTypeIcons):
-##	__shared_state__ = {}
-##	_icon_path = PROJECT_ICONS + '/technique'
-##
-##class ProjectStatusIcons(ProjectTypeIcons):
 
 FAEN_ERROR = {1:0}
 def getCardHtml(self, data, doc=None):
@@ -148,7 +125,7 @@ def _addPixmapUrlResource(self, doc, k, data):
 	if not v:
 		ic = self._icons[k][v] = self._icons['transparent']
 	elif v not in self._icons[k]:
-		ic = self._icons[k][v] = dt_project.get_icon(k, v)
+		ic = self._icons[k][v] = qicons.getProjectIcon(k, v)
 	else:
 		ic = self._icons[k][v]
 
@@ -170,7 +147,7 @@ def getCardHtml__project(self, data, doc):
 		if not v:
 			ic = self._icons[k][v] = self._icons['transparent']
 		elif v not in self._icons[k]:
-			ic = self._icons[k][v] = dt_project.get_icon(k, v)
+			ic = self._icons[k][v] = qicons.getProjectIcon(k, v)
 		else:
 			ic = self._icons[k][v]
 

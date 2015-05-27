@@ -256,10 +256,12 @@ class TaskFilters(QtGui.QWidget):
 			for clause in settings['clauses']:
 				if clause['step']=='offline' and CONFIG.HIDE_OFFLINE:
 					continue
-				widget = self.rows[clause['step']]
-				widget.setValues(status = clause['status'],
-					             artist = clause['user'],
-					             operator = clause['operator'])
+				# bugfix 2.3.8 - 2015-05-26
+				widget = self.rows.get(clause['step'])
+				if widget:
+					widget.setValues(status = clause['status'],
+						             artist = clause['user'],
+						             operator = clause['operator'])
 
 
 

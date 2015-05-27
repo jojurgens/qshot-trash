@@ -246,13 +246,12 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		if parent.project['code']=="solan2":
 			self._actions_dragonTakes()
-			self.addSeparator()
+			self._actions_matte()	
 
-		self._actions_matte()
-
+		self._actions_overlay()
 		self.addSeparator()
 
-		if parent.project['code'] in ('knutsen', 'solan', 'solan2'):
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2', 'amnesty_international'): # dbconfig
 			self._actions_handles(parent)
 			self.addSeparator()
 
@@ -352,15 +351,40 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_matte = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_matte.setExclusive(True)
 
-		self.addFuckAction('No Matte', 'matte', actionGroup_matte,
-	           lambda x: self.set_rv_option('matte', 'none'),
-	           checked=PLAYBACK['matte']=='none')
-		self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
-	           lambda x: self.set_rv_option('matte', 'matte_185_66'),
-	           checked=PLAYBACK['matte']=='matte_185_66')
-		self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
-	           lambda x: self.set_rv_option('matte', 'matte_185_100'),
-	           checked=PLAYBACK['matte']=='matte_185_100')
+		matteMenu = QtGui.QMenu(self)
+		if matteMenu:
+			matteMenu.setTitle("Matte")
+			self.addAction(matteMenu.menuAction())
+
+			self.addFuckAction('No Matte', 'matte', actionGroup_matte,
+				   lambda x: matteMenu.set_rv_option('matte', 'none'),
+				   checked=PLAYBACK['matte']=='none',
+			       parent=matteMenu)
+			self.addFuckAction('66% Matte', 'matte_185_66', actionGroup_matte,
+				   lambda x: matteMenu.set_rv_option('matte', 'matte_185_66'),
+				   checked=PLAYBACK['matte']=='matte_185_66',
+			       parent=matteMenu)
+			self.addFuckAction('100% Matte', 'matte_185_100', actionGroup_matte,
+				   lambda x: matteMenu.set_rv_option('matte', 'matte_185_100'),
+				   checked=PLAYBACK['matte']=='matte_185_100',
+			       parent=matteMenu)
+
+	def _actions_overlay(self):
+		PLAYBACK = self.config_global['playback']
+		actionGroup_fontSize = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_fontSize.setExclusive(True)
+
+		matteMenu = QtGui.QMenu(self)
+		if matteMenu:
+			matteMenu.setTitle("Text Overlay")
+			self.addAction(matteMenu.menuAction())
+
+			fontSize = PLAYBACK.get('fontSize', 'medium')
+			for code in ('medium', 'small', 'tiny'):
+				self.addFuckAction(code.capitalize(), code, actionGroup_fontSize,
+				                   lambda x, c=code: self.set_rv_option('fontSize', c),
+				                   checked=fontSize==code,
+				                   parent=matteMenu)
 
 
 	def _actions_dragonTakes(self):
@@ -369,21 +393,22 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_1k_5k_raw.setExclusive(True)
 
 		dragonMenu = QtGui.QMenu(self)
-		dragonMenu.setTitle("Dragon Takes")
 		if dragonMenu:
+			dragonMenu.setTitle("Dragon Takes")
+			self.addAction(dragonMenu.menuAction())
+
 			self.addFuckAction('Dragon Takes: Play 1k jpg', '1k', actionGroup_1k_5k_raw,
 		               lambda x: self.set_rv_option('take_version', '1k'),
 		               checked=PLAYBACK['take_version']=='1k',
-			           parent=dragonMenu)
+		               parent=dragonMenu)
 			self.addFuckAction('Dragon Takes: Play 5k jpg', '5k', actionGroup_1k_5k_raw,
 		               lambda x: self.set_rv_option('take_version', '5k'),
 		               checked=PLAYBACK['take_version']=='5k',
-			           parent=dragonMenu)
+		               parent=dragonMenu)
 			self.addFuckAction('Dragon Takes: Play raw', 'raw', actionGroup_1k_5k_raw,
 		                   lambda x: self.set_rv_option('take_version', 'raw'),
 		                   checked=PLAYBACK['take_version']=='raw',
-			               parent=dragonMenu)
-			self.addAction(dragonMenu.menuAction())
+		                   parent=dragonMenu)
 
 
 	def _actions_playbackFormat(self):
@@ -392,10 +417,9 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 		actionGroup_proxy_fullres.setExclusive(True)
 
 		formatMenu =  QtGui.QMenu(self)
-		formatMenu.setTitle("Format")
+		formatMenu.setTitle("Highres/Proxy")
 		label_proxy   = 'Use Proxy (jpg/png)'
 		label_fullres = 'Use Fullres (exr/dpx/raw)'
-		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 
 		# proxy
 		self.addFuckAction(label_proxy,   'proxy', actionGroup_proxy_fullres,

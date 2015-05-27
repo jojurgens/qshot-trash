@@ -1,30 +1,71 @@
 import time
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.delegates
-import qshot.qgrid.delegates_base
-import qshot.gui.scratch as guiscratch
+import qshot.qgrid.delegates as delegates
+import qshot.qgrid.delegates_base as delegates_base
 from qshot.qt.color import Color2
 
-RELOAD_SHOTNAME_PAINT = False
-class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
+class ShortNameDelegate(delegates.BaseDelegate):
+	"""Solan a9 e32 f21"""
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item = index.internalPointer()
 		data = item.itemData[index.column()]
 		fontColor, backgroundColor = super(ShortNameDelegate, self).getColors(painter, option, index, data)
-		if RELOAD_SHOTNAME_PAINT:
-			reload(guiscratch)
-		fontColor = guiscratch.ShortNameDelegate__getColors(data)
+
+		from qshot.configg.gui import SCHEME
+		NAMES = ['red','blue','green','pink','orange','brown',
+			     'cock', 'shit', 'pussy', 'piss']
+		# dark /' light
+		COLORS = {
+			'red':  [(1,1,1), (255,57,57)],
+			'green': [(1,1,1), (59,167,0)],
+			'pink': [(1,1,1), (255,90,241)],
+			'orange': [(255,198,0), (255,156,0)],
+			'brown': [(190,85,0), (184,108,0)],
+			'turquoise': [(0,234,255), (0,176,189)],
+			'blue': [(112,159,255),    (0,96,255)],
+			'fuchsia': [(201, 137, 255), (172,32,207)]
+			}
+	
+		color = data._rowSourceData['_color']
+		if not color:
+			fontColor = QtGui.QColor(220,220,220)
+		else:
+			rgb = COLORS[color][SCHEME=='light']
+			if rgb == (1,1,1):
+				rgb = COLORS[color][1]
+			fontColor = QtGui.QColor(*rgb)
+
 		return fontColor, backgroundColor
 
 	def paintText(self, painter, option, index,
 	              fontColor, data, text, margin_left=0, margin_right=0,
 	              horizontal_align=None, vertical_align=Qt.AlignTop):
-		guiscratch.ShortNameDelegate__paintText(self, painter, option, index,
-		                                        fontColor, data, text, margin_left, margin_right,
-		                                        horizontal_align, vertical_align)
+		rect = option.rect
+		height = rect.height()
+	
+		painter.save()
+		try:
+			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
+		except:
+			painter.setPen(fontColor)
+	
+		font = QtGui.QFont('Trebuchet')
+		font.setBold(True)
+		font.setLetterSpacing(font.AbsoluteSpacing, 1.2)
+		#font.setPixelSize(16)
+		painter.setFont(font)
+	
+		#text += ' ' + data._rowSourceData['_color']
+		painter.drawText(rect.x() + 2 + margin_left,
+			             rect.y() + 2,
+			             rect.width() - 4 - (margin_left + margin_right),
+			             height - 4, # not -10, because the row might not be high enough for this
+			             Qt.AlignLeft | Qt.AlignTop,
+			             text)
+		painter.restore()
 
 
-class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
+class PriorityColorDelegate(delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
@@ -43,7 +84,7 @@ class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
+class FuckYouRasmusDelegate(delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
@@ -66,7 +107,7 @@ class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
+class FuckYouMaipoDelegate(delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = \
@@ -100,7 +141,7 @@ class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
+class FuckYouShortcutDelegate(delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
@@ -118,7 +159,7 @@ class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
-class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
+class TagDelegate(delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
 		import qshot.qgrid.editors
 		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
@@ -126,7 +167,7 @@ class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def setModelData(self, editor, model, index):
 		#super(TagDelegate, self).setModelData(editor, model, index)
-		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
+		delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
 		import qshot.api.cache as api_cache
 		item = index.internalPointer()
 		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],

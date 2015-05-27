@@ -61,11 +61,10 @@ _projects = sqh.execute(
     ORDER BY Project.name"""% INCLUDE_BUNNY)
 
 PROJECTS = []
-import qshot.gui.datatypes.project as pp
-pp.get_icon('project_type', 'commetrcial')
 
 for p in _projects:
-	PROJECTS.append([ p['code'], pp.get_icon('project_type', p['project_type'])])
+	PROJECTS.append([p['code'],
+	                 qicons.getProjectIcon('project_type', p['project_type'])])
 
 
 from qshot.qt import QtCore, QtGui

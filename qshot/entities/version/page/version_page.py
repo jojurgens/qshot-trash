@@ -66,16 +66,24 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		count_all = len(self.ENTITY_LIST2)
 		slected = self.get_selected_entities()
 		count_selected = len(slected)
+		all_frames = 0
+		for v in self.ENTITY_LIST2:
+			if v['length']:
+				all_frames += v['length']
+		slected_frames = 0
+		for v in slected:
+			if v['length']:
+				slected_frames += v['length']
 
 		totalsize = 0
 		if count_selected and count_all!=count_selected:
-			text = '%i/%s versions' % (count_selected, count_all)
+			text = '%i/%s versions (%i frames)' % (count_selected, count_all, slected_frames)
 			for v in slected:
 				if v['size']:
 					totalsize += v['size']
 
 		elif self.ENTITY_LIST2:
-			text = '%i version%s' % (count_all, ('','s')[count_all>1])
+			text = '%i version%s (%i frames)' % (count_all, ('','s')[count_all>1], all_frames)
 			for v in self.ENTITY_LIST2:
 				if v['size']:
 					totalsize += v['size']

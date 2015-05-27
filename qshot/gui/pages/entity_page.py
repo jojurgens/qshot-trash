@@ -404,7 +404,8 @@ class EntityPage(object):
 
 		config = self.config_page
 		pg = self.page_layout
-
+		
+# 2.3.8 conflict:
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
@@ -451,7 +452,7 @@ class EntityPage(object):
 					self.note_widget.setContentsMargins(5,10,5,5) # ltrb
 				else:
 					self.note_widget.setContentsMargins(5,5,5,5) # ltrb
-	
+# / 2.3.8 conflict	
 				# reparent the Note header thing to top of layout
 				rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
 	##			notewidget.noteHeaderWidget.setFixedHeight(27)
@@ -663,9 +664,22 @@ class EntityPage(object):
 			return None
 		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
-		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
-		if qshot.EXECUTABLE == 'rv':
+
+		
+		# HACK $$af213: The search lineEdit and button are built by
+		# page_layout.SideBarWidget, but then they're connected to the sidebar by
+		# entity_page._build_sidebar()
+		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebar_widget.search_lineedit_UGLY
+		if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
 			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebar_widget.search_frame)
+		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebar_widget.searchButton_UGLY
+				
+		b.menu.copyLink_all.connect(
+		    lambda: self._command_delegator('copyLink_all', {'caller': self}))
+		b.menu.copyLink_selected.connect(
+		    lambda: self._command_delegator('copyLink_selected', {'caller': self}))
+		b.menu.pasteLink.connect(
+		    lambda: self._command_delegator('pasteLink', {'caller': self}))
 
 		saved_text = sidebar.get_saved_settings().get('text_search')
 		if saved_text:
@@ -1003,15 +1017,7 @@ class EntityPage(object):
 			return iter(entity_list._raw) # query iter
 
 
-	def set_url(self, filters):
 		return
-		cnf_page = self.config_page
-		if not cnf_page['is_subtab']:
-			self.config_global['mainwindow_instance'].set_url(
-			    projectname = cnf_page['projectname'],
-			    page_type = cnf_page['page_type'],
-			    filters = filters)
-
 	def _onDataLoaded(self, sourceData):
 		# Receiving sourceData from Grid, which is just list, not queryresult.
 		# Need to use queryResult
@@ -1725,15 +1731,14 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		bar = self.sidebar
 		if hasattr(self, 'note_widget') \
 		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D'):
 			# todo: ensure note_widget is visible when pressing Control-N
 			self.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
-			if self.custom_filter():
-				bar.clear_custom_search()
-			else:
+			if hasattr(self, 'custom_filter') and self.custom_filter():
+				self.sidebar.clear_custom_search()
+			elif hasattr(self, 'GRID'):
 				self.GRID.CONTROLLER.clearSelection(True)
 
 		elif hotkey=='Backspace':
@@ -1829,12 +1834,55 @@ class EntityPage(object):
 			                                callback=lambda what, path: grabbed(self, what, path),
 			                                thumbnailButton=what=='thumbnail_screengrab',
 			                                galleryButton=what=='gallery_screengrab')
+
+		elif what.startswith('copyLink'):
+			self.copyLink(what == 'copyLink_selected')
 		else:
 			self.widget.signal_command.emit('snarke-telefon', args)
 			window = self.config_global['mainwindow_instance']
 			window._command_delegator(what, args)
 
 
+	def copyLink(self, slectedOnly=False):
+		if slectedOnly:
+			ids = [x['id'] for x in self.get_selected_entities()]
+		else:
+			ids = [x['id'] for x in self.ENTITY_LIST2]
+		try:
+			project_id = self.project['id'] 
+		except:
+			project_id = 0
+		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
+		
+		#try:
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+		#except:
+		#	pass
+
+##		from qshot import Path
+##		copied_note = self._copied_note.copy()
+##		if copied_note['step'] and not isinstance(copied_note['step'], basestring):
+##			# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
+##			copied_note['step'] = copied_note['step'].code
+##		#for k,v in copied_note.items():
+##		#	#if v is not None and not isinstance(v, (basestring,int,float,long)
+##		pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
+##	        .write(copied_note, pickle=True)
+##
+##		check_paste = pastefile.read(pickle=True)
+##		if check_paste != copied_note:
+##			qshot.DEBUG['copy_note'] = copied_note
+##			print Exception('saved paste doesnt match copied note')
+
+		return text
+
+##		filters, valid = QtGui.QInputDialog(self.widget)
+##		dialog.setMinimumWidth(254)
+##		dialog.setLabelText('Cut your cunt')
+##		x = dialog.exec_()
+##		print x
+		
 	def cmd_refresh_thumbnails(self, fit=None):
 		entities = self.get_selected_entities()
 ##		if CONFIG.THUMBNAIL_CLEANUP:

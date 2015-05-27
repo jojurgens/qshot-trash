@@ -530,6 +530,10 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__signal('GridContextMenu emit '+what)
 		signal.emit(*args)
 
+	def entities(self):
+		items = parent.getItems()
+		return [x.sourcedata for x in items]
+
 	def selectedEntities(self):
 		if self.selected:
 			return [x.sourcedata for x in self.selected]

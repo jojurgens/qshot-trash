@@ -152,8 +152,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
-		if config_gui.SCHEME=='motif':
-			self.setStyleSheet('font-weight:bold')
 
 		# select what to show initially
 		self.project = None
@@ -169,20 +167,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
-
-	def set_url(self, **kwargs):
-		# Test of page specific urls. Not in Use
-		if not CONFIG.DEMO:
-			return
-		import qshot.gui.scratch as scrath
-		scrath.set_url(self, **kwargs)
-
-	def keyPressEvent(self, event):
-		if event.key() == QtCore.Qt.Key_Meta:
-			print 'META'
-		if event.key() == QtCore.Qt.Key_Left:
-			print 'LEFT'
-		return super(QshotWindow, self).keyPressEvent(event)
 
 	def setupUi(self, parent):
 		self.__debug('')
@@ -644,6 +628,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('set initial page: %s' % initial_page)
 		self.pages.set_page(self.project, initial_page)
 
+
+
+	def pasteLink(self, url=''):	
+		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:', 
+		                                   QtGui.QLineEdit.Normal, '')
+		if valid:
+			print url
+
 	#---------------------------------------------------------------------------
 
 	def __save_restore_setting(self):
@@ -860,10 +852,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what in ('after_take_edited',
 		              'after_shoot_finished','after_shoot_approved'):
-			import qshot.scratch
-##			if 'qshot-dev' in __file__:
-##				reload(qshot.scratch)
-			qshot.scratch.after_shoot_finished(self)
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			shot_actions.after_shoot_finished(self)
 
 ##		elif what == 'after_shoot_approved':
 ##			import qshot.scratch
@@ -922,6 +912,9 @@ class QshotWindow(qtwindow.MainWindow):
 			                    % (qshot.__version_string__.replace('_', ' '),
 			                       projectname, self.current_page().page_type))
 			self.settingsWrite()
+
+		elif what == 'pasteLink':
+			self.pasteLink()
 
 		elif what == 'setDirtyPage':
 			self.setDirtyPage(**args)

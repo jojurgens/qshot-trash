@@ -631,9 +631,11 @@ def set_master(versions, step, take=None, commit=False):
 		   and not any([v.master for v in main_versions]):
 			# All versions are purge/omit; simp[ly set master on the last one
 			print 'NO MASTER; use last one'#      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
-			main_versions[0].master = True
-			if commit:
-				Version.commit()
+			if main_versions:
+				# silly man, maybe there ISNT andy main folder - knutsen q087.0_s029.0
+				main_versions[0].master = True
+				if commit:
+					Version.commit()
 			return
 		for v in main_versions:
 			if v.layer == 'main':

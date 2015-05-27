@@ -1,16 +1,16 @@
 
-import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.columns
+import qshot.icons2 as qicons
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, \
-     ProjectStatusColumn, ProjectFileSizeCell, ProjectFileCountCell
-
+import qshot.entities.project.page.project_cell as project_cell 
 _LOGNAME = 'qshot.entities.project.page.project_page'
+
 
 
 IS_DEV = False
 
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
@@ -58,10 +58,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('vimeo',             '',            'str',      True,  {'hidden': True}),
 
 		    ('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
-		                                                             'cellClass': ProjectFileSizeCell}),
+		                                                             'cellClass': project_cell.ProjectFileSizeCell}),
 
 		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
-		                                                             'cellClass': ProjectFileCountCell}),
+		                                                             'cellClass': project_cell.ProjectFileCountCell}),
 ##		    ('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
 		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
@@ -123,7 +123,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, qgrid_columns.Column):
+				if not isinstance(entry, qshot.qgrid.columns.Column):
 					raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]
@@ -135,3 +135,56 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+
+
+class ProjectStatusColumn(qshot.qgrid.columns.Column):
+	_icon_class = qicons.ProjectStatusIcons
+	_defaults = {
+	    'datatype':          'str',
+	    'code':              'status',
+	    'name':              'status',
+	    'nicename':          'Status',
+	    'width':              69, # todo: why not work when setting in columns config
+	    'cellClass':          project_cell.ProjectStatusCell,
+	    'cellDelegateClass': project_cell.ProjectDelegate,
+	    'listValues':        ('Pitch', 'Active', 'On Hold', 'Done', 'Cleanup',
+	                          'Ready to Archive', 'Archive', 'Test')
+	}
+
+	def icons(self):
+		if not self.__dict__.get('_icons'):
+			self._icons = self._icon_class()
+		return self._icons
+
+
+class ProjectTypeColumn(ProjectStatusColumn):
+	_icon_class = qicons.ProjectTypeIcons
+	_defaults = {
+	    'datatype':          'list',
+	    'code':              'project_type',
+	    'name':              'project_type',
+	    'nicename':          'Type',
+	    'width':             98,
+	    'cellClass':         project_cell.ProjectTypeCell,
+	    'cellDelegateClass': project_cell.ProjectDelegate,
+	    'listValues':       ('Commercial','Design','Feature Film','Illustration', 
+	                         'Misc', 'Music Video', 'Short Film', 'Promotion', 
+	                         'Reversioning', 'Stills', 'Tv Series', 'Web/App')
+	}
+
+
+
+class ProjectTechniqueColumn(ProjectStatusColumn):
+	_icon_class = qicons.ProjectTechniqueIcons
+	_defaults = {
+	    'datatype':          'str',
+	    'code':              'technique',
+	    'name':              'technique',
+	    'nicename':          'Technique',
+	    'width': 78,
+	    'cellClass':         project_cell.ProjectTechniqueCell,
+	    'cellDelegateClass': project_cell.ProjectDelegate,
+	    'listValues':       ('3d','2d Digital','2d hand Drawn','Editorial', 'Misc',
+	                         'Stop Motion')
+	}

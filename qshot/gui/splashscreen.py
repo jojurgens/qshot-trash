@@ -97,10 +97,9 @@ else:
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
-			painter.setRenderHint( painter.Antialiasing )
+			painter.setRenderHint(painter.Antialiasing)
 			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
 			painter.setPen(pen)
-
 			font = QtGui.QFont('Arial')
 			font.setPixelSize(X['fontSize'])
 			painter.setFont(font)

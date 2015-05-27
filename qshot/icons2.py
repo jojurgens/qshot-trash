@@ -1,6 +1,7 @@
 import time
 import os as _os
 tm = time.time()
+
 import qshot as _qshot__init__
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
@@ -238,3 +239,40 @@ def get_qvisten_icon():
 	return systray_icon
 
 
+class ProjectTypeIcons(_Icons):
+	__shared_state__ = {}	
+	_icon_path = _ROOT + '/qshot/project/project_type'
+
+	def __init__(self):
+		if not self.__dict__:
+			self.__dict__ = self.__shared_state__
+
+		for ic in Path(self._icon_path).files('*.png'):
+			setattr(self, ic.stem, Icon(ic))
+
+class ProjectTechniqueIcons(ProjectTypeIcons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/technique'
+
+class ProjectStatusIcons(ProjectTypeIcons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/status'
+
+
+
+
+def getProjectIcon(type, what):
+	"""Returns project specific icons for type, status and technique"""
+	if what is None:
+		return
+	if type in ('type', 'project_type'):
+		icons = ProjectTypeIcons()
+	elif type=='status':
+		icons = ProjectStatusIcons()
+	elif type=='technique':
+		icons = ProjectTechniqueIcons()
+	else:
+		raise ValueError('Unknown type: '+type)
+
+	name = what.lower().replace(' ','_').replace('/','_')
+	return icons.get(name)

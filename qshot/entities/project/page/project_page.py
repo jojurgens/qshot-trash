@@ -3,6 +3,7 @@ from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page
 import qshot.entities.project.page.project_columns as project_columns
+import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
 #import qshot.entities.project.page.project_toolbar as project_toolbar
@@ -342,8 +343,8 @@ class ProjectWindow(QtGui.QMainWindow):
 	def launch(cls):
 		import qshot.qt.launch
 		import qshot.startup
-		qshot.startup._save_session_info()
-		qshot.qt.launch.launch(cls)
+		#qshot.startup._save_session_info()
+		qshot.qt.launch.launch(cls, dark=True)
 	
 if __name__=='__main__':
 	import time

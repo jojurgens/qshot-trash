@@ -73,8 +73,10 @@ class ''' + script[1]
 				b = b.split('../../icons/')[1]
 				line = '{a}("{icondir}{b}'.format(**locals())
 
-			if any([x in line for x in ('../project_type/', '../technique/', '../status/')]):
-				line = line.replace('../', parentdir + '/qshot/entities/project/page/')
+			#if any([x in line for x in ('/qshot/project/project_type/', '/qshot/project/technique/', 
+			#                            '/qshot/project/status/', 'qshot/icons/shotgun')]):
+			if '"../../../../../../qshot' in line:
+				line = line.replace('../../../../../../', 'C:/qvisten_pipeline/')
 
 			else:
 				line = line.replace('import qrc_rc', 'import qshot.ui.icons.qrc')

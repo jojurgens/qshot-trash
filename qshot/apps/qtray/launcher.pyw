@@ -36,10 +36,14 @@ PROGRAMS  = {
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
 		        'NukeX 8': [qicons.logos.nuke8,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
-		        'Nuke 9':  [qicons.logos.nuke8,
+		        'Nuke 9':  [qicons.logos.nuke9,
 		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'],
-		        'NukeX 9': [qicons.logos.nuke8,
-		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat']
+		        'NukeX 9': [qicons.logos.nukeX9,
+		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx9.bat'],
+		        'Nuke 9 (no scripts/plugins)': [qicons.logos.nuke9grey,
+                                                r'\\qfile01\pipeline\pipeline\programfiles\run_nuke9_no_plugins_or_scripts.bat'],
+		        'Nuke Studio': [qicons.logos.nukeStudio,
+                                r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_STUDIO.bat']
 		        },
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
@@ -157,7 +161,8 @@ class QLaunch(_base):
 
 		# nuke
 		self.menu_nuke = QtGui.QMenu(self)
-		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9', 'NukeX 9']:
+		for version in ['Nuke 7', 'NukeX 7', 'Nuke 8', 'NukeX 8', 'Nuke 9',
+		                'NukeX 9', 'Nuke 9 (no scripts/plugins)', 'Nuke Studio']:
 			icon, path = self.config['nuke'][version]
 			action = qth.makeAction(self.menu_nuke, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -222,7 +227,12 @@ class QLaunch(_base):
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('nuke', version)
 			self.gui.b_nuke.setIcon(self.config['nuke'][version][0].getQIcon())
-			self.gui.l_nuke.setText(version)
+			label = version
+			if label  == 'Nuke 9 (no scripts/plugins)':
+				label = 'N Default'
+			if label  == 'Nuke Studio':
+				label = 'N Studio'
+			self.gui.l_nuke.setText(label)
 		if what == 'maya':
 			self.versions['maya'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
@@ -432,7 +442,6 @@ class ToolsMenu(QtGui.QMenu):
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
 		               icon=qicons.actions.config_dark)
-
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
 		self.addSeparator()
@@ -475,7 +484,36 @@ class ToolsMenu(QtGui.QMenu):
 			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
 		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
 
+def buildParentedLauncher(parent, button):
+	"""Build a QLaunch widget as child of another widget, for example Qshot window"""
+	top = button.topLevelWidget()
+	if not parent.launcher:
+		launch = parent.launcher = QLaunch(top)#, moveStuffLala=False)
+		launch.setAnchor(launch.Anchor.TopCenter)
+		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+		launch.setStyleSheet("background-color:rgb(55,55,55)")
+		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
+	else:
+		launch = parent.launcher
+	if launch.isVisible():
+		launch.hide()
+		return
 
+	launch.show()
+	pos = button.pos()
+##	pos = QtGui.QCursor().pos()
+	pos = top.mapToGlobal(pos)
+##	print 'BUTT POS', pos
+##	#pos = launch.mapFromGlobal(pos)
+##	#pos = top
+##	print 'MOVE POS', pos
+##	#pos = QtCore.QPoint((pos.x()-launch.width()/2) + 3,
+##	#                    pos.y())#+383
+	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
+	                    pos.y()+22)#+383
+	parent.launcher.move(pos)
+	parent.parent().config_global.save()
+	return launch
 if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)

@@ -182,6 +182,10 @@ if __name__=='__main__':
 	check_shotname('s001.0',        's001.0')
 
 	print
+	check_shotname('120 1',         'q120.0_s001.0')
+	check_shotname('q120 s1',       'q120.0_s001.0')
+
+	print
 	x = '1';      print x.rjust(16), expand_shotname(x)
 	x = '001';    print x.rjust(16), expand_shotname(x)
 	x = 'q1';     print x.rjust(16), expand_shotname(x)
@@ -214,14 +218,28 @@ q082_007
 def text_search(self, entity_type, text, hacky_args=None):
 	q = self.query
 	text_orig = text
-	text = text.replace(' ', ',').replace('\n', ',')
-	text.replace(',,',',')
+##	text = text.replace(' ', ',').replace('\n', ',')
+	text = text.replace(',,',',')
 	if ',' in text:
 		codes = [x.strip() for x in text.split(',')]
 		q = q.filter(m.or_(self.table.code.in_(codes)))
 		return q
-	# todo 2015-05-15: replace space with % - but shouldnt that be separate words?
-	text = text.replace('*', '%').replace(' ', '%')
+
+# too much magic - ow to treat spoaces in search string
+##	elif ' ' in text:
+##		if entity_type == 'Shot':
+##			# spaces can denote multiple search citerias (same as comma, but we allow
+##			# spaces to make life easier for the user), but may ALSO be some shortform
+##			# of a shot name. So try expand_shotname first on the string
+##			shotname_expanded = expand_shotname(text)
+##			if shotname_expanded:
+##				q = q.filter(m.Shot.code.like(shotname_expanded+'%'))
+##				return q
+##		# silly man: What if the space is part of a text string. Lord, just too much magic going on here
+##		text = text.replace(' ',',')
+
+	# todo: Handle space as comma when searching for multiple_ But can interfere with expand shiotname
+	text = text.replace('*', '%')
 
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
@@ -244,53 +262,13 @@ def text_search(self, entity_type, text, hacky_args=None):
 		q = q.filter(m.Task.code.like(text))
 
 	elif entity_type=='Shot':
-		fittefest = expand_shotname(text)
-		if fittefest:
-			q = q.filter(m.Shot.code.like(fittefest+'%'))
+		shotname_expanded = expand_shotname(text)
+		if shotname_expanded:
+			q = q.filter(m.Shot.code.like(shotname_expanded+'%'))
 		elif len(text)==3\
 			 and text[0] not in ('q','s')\
 			 and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
 			q = q.filter(m.Shot.shortname==text)
-			"""
-		def isdigit(text):
-			return all([x.isdigit() for x in text])
-
-		splat = [x for x in text_orig.split(' ') if x]
-		if len(splat)==1 and isdigit(splat[0]):
-			# seq number - but if seq selected bladibladibla
-			text = 'q{0:03d}.%'.format(int(text))
-			q = q.filter(m.Shot.code.like(text))
-		elif len(splat)==2 and isdigit(splat[0]) and isdigit(splat[1]):
-			# seq/shot number
-			text = 'q{0:03d}.%_s{1:03d}.%'.format(int(splat[0]), int(splat[1]))
-			q = q.filter(m.Shot.code.like(text))
-
-		elif len(text)==3\
-		and text[0] not in ('q','s')\
-		and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
-			q = q.filter(m.Shot.shortname==text)
-
-		# qvisten specific
-		elif text.startswith('q') and len(text)>1\
-			 and all([x.isdigit() for x in text[1:]]):
-			# string is q1, q01, q001
-			num = int(text[1:])
-			if num < 10:
-				q = q.filter(m.or_(m.Shot.code.like('%%q%03d%%' % num),
-								   m.Shot.code.like('%%q%02d%%' % num),
-								   m.Shot.code.like('%%%s%%' % text)))
-			elif num < 100:
-				q = q.filter(m.or_(m.Shot.code.like('%%q%02d%%' % num),
-								   m.Shot.code.like('%%%s%%' % text)))
-			else:
-				q = q.filter(m.Shot.code.like('%%%s%%' % text))
-
-		else:
-			text = text.replace('*','%').replace('%%','%')
-			text = expand_shotname(text)
-			text = '%{0}%'.format(text)
-			text = text.replace('%%','%')
-			"""
 		else:
 			text = text.replace('*','%').replace('%%','%')
 			#if self.args.get('project') == 'solan2':

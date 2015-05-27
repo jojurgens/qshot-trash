@@ -253,7 +253,7 @@ def _do_cut(cut, options, i):
 	if 'qshot-dev' in __file__:
 		reload(overlay_hud)
 	if '_entity' in cut or '_version' in cut:
-		huds = overlay_hud.Huds(cut)
+		huds = overlay_hud.Huds(cut, options)
 		cut.update(huds.text)
 	else:
 		# probably from MovieDrop

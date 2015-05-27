@@ -17,6 +17,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	versions = None
 	#if entity_type in ('Shot','Version'):
 	#	qshot.log(3, 'Shot is probably using Version thumbnail')
+	shots_wo_versions = []
 	if entity_type == 'Version':
 		versions = entities
 	elif entity_type == 'Shot':
@@ -24,7 +25,6 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		# Shots CAN have their own thumbnails, though usually they just use the Version thumbnail
 		# Do we want to support shot specific thumbnails at all?
 		versions = []
-		shots_wo_versions = []
 		for x in entities:
 			if x.get('version_latest'):
 				versions.append(x['version_latest'])
