@@ -71,7 +71,6 @@ class PageManager(QtGui.QWidget):
 	signal_set_url                = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
-
 	set_pagebuttons_checkstate = QtCore.pyqtSignal(str)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(list)

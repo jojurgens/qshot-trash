@@ -113,28 +113,25 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_data_loaded = pyqtSignal(list)
 
 	signal_set_window_title = QtCore.pyqtSignal(str)
-	signal_set_url = QtCore.pyqtSignal(dict)
-	signal_show_message = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup = QtCore.pyqtSignal(str, int)
+	signal_set_url          = QtCore.pyqtSignal(dict)
+	signal_show_message     = QtCore.pyqtSignal(str, str, str)
+	signal_show_info_popup  = QtCore.pyqtSignal(str, int)
 
 	# dont know anout these
 	kuk = pyqtSignal()
 	signal_got_sequence_list = pyqtSignal(list)
-	data_loaded = pyqtSignal(list)
-	got_imseq = pyqtSignal(unicode, unicode, unicode)
-	restore_defaults = pyqtSignal()
-	show_panel = pyqtSignal(str)
-	model_sorted = pyqtSignal(int, int, str) # does nothing
-
-	#set_debug_text = QtCore.pyqtSignal(str)
-
+	data_loaded              = pyqtSignal(list)
+	got_imseq                = pyqtSignal(unicode, unicode, unicode)
+	restore_defaults         = pyqtSignal()
+	show_panel               = pyqtSignal(str)
+	model_sorted             = pyqtSignal(int, int, str) # does nothing
 	switch_to = QtCore.pyqtSignal(str, list)
 
 	# belongs to VersionPage
-	load_media_from_versionpage = QtCore.pyqtSignal(list)
+	load_media_from_versionpage   = QtCore.pyqtSignal(list)
 
 	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
-	_sig_recv_detailpage_updated = QtCore.pyqtSignal(list)
+	_sig_recv_detailpage_updated  = QtCore.pyqtSignal(list)
 	TISSEFANT = QtCore.pyqtSignal()
 
 

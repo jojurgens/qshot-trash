@@ -3,7 +3,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot._config as CONFIG
 from qshot.qt import QtCore
-from qshot.loggers import register_logger, get_logname 
+from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
@@ -107,7 +107,7 @@ class Config(DictMixin):
 		self.playback['audio_offset'] = 0
 
 	def __repr__(self):
-		return ('Config(None, app_id=%s, app_id_REFACTOR_2015=%s' 
+		return ('Config(None, app_id=%s, app_id_REFACTOR_2015=%s'
 		        % (self.app_id, self.app_id_REFACTOR_2015))
 
 	def get_saved_settings(self):
@@ -145,6 +145,7 @@ class Config(DictMixin):
 		prj  = settings.get('initial_project', 'solan2')
 		if isinstance(prj, dict):
 			prj = prj['code']
+
 		settings['initial_project'] = self.projects.get(prj)
 		self._saved_settings = settings
 
@@ -287,7 +288,7 @@ class Config(DictMixin):
 			widgets = []
 			def recurse_children(widget):
 				if hasattr(widget, 'saveSettings')\
-					or hasattr(widget, 'save_settings'):					
+					or hasattr(widget, 'save_settings'):
 					widgets.append(widget)
 				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)

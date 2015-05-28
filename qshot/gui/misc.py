@@ -1019,6 +1019,7 @@ class HelpPage(QtGui.QWidget):
 		super(HelpPage, self).__init__(parent)
 		self.config_page = {'auto_load': True} # hacky schmacky
 		self.page_type = 'Help'
+		self.setObjectName('HelpPage')
 
 		from qshot.qt import QtWebKit
 
@@ -1103,8 +1104,8 @@ class NoteCountLabel(QtGui.QLabel):
 		import qshot.entities.note.page.note_page_scratch as scratch
 		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
 		self.set_note_count(all_notes, new_notes)
- 
-	
+
+
 
 class NoteCountThread(QtCore.QThread):
 	got_count = QtCore.pyqtSignal(list, list)
@@ -1123,6 +1124,15 @@ class NoteCountThread(QtCore.QThread):
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(self._sleepAmount)
 
+
+
+##class HeaderLinkButton(QtGui.QPushButton):
+##	def __init__(self, parent):
+##		super(HeaderLinkButton, self).__init__(parent)
+##		self.clicked.connect(self.onClicked)
+##
+##	def onClicked(self):
+##		self
 
 
 """
