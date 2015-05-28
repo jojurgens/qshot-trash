@@ -152,7 +152,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# window things
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
 
-
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
@@ -184,7 +183,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
 		self.gui = header.Header(self, self.no_chrome)
-		self.gui.setupUi(self)
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 
@@ -197,32 +195,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if self.no_chrome:
 			self.setFrameless()
-
-
-	def paintEvent(self, event):
-		'''Draw border around window if no chrome'''
-		# hasnt this been moved to qt.window.MainWindow?
-
-		super(QshotWindow, self).paintEvent(event)
-		if self.no_chrome:
-			rect = self.rect()
-			x,y,w,h,l,r = rect.x(), rect.y(), rect.width(), rect.height(), \
-				rect.left(), rect.right()
-			painter = QtGui.QPainter()
-
-			painter.begin(self)
-
-			border_color = [(30,30,30),(130,130,130)][config_gui.SCHEME=='light']
-			pen = QtGui.QPen(QtGui.QColor(*border_color))
-			pen.setWidth(1)
-			painter.setPen(pen)
-
-			painter.drawLine(x, y, x, h) # left
-			painter.drawLine(w-1, y, w-1, h) # right
-			painter.drawLine(x, h-1, w, h-1) # bottom
-
-			painter.save()
-			painter.restore()
 
 
 	def setup_pages(self):
@@ -298,7 +270,7 @@ class QshotWindow(qtwindow.MainWindow):
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
-		if self.gui._note_count[1]:
+		if self.gui.noteCountLabel._noteCount[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
 		SPLASH.hide()
@@ -306,6 +278,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# Repaint the window in order to show it before load starts.
 		# QtGui.QApplication may cause crashing
 		self.repaint()
+
 		def on_window_shown():
 			page = self.current_page()
 			if hasattr(page, '_initial_load'):
@@ -317,8 +290,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
-
-
 
 
 	def __signals(self): pass
@@ -378,6 +349,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
 
 	def setFontSize(self, x=''):
+		"""FITTESMULT"""
 		cnf = self.config_global
 		if x==-1:
 			styleSheet = self.pages.styleSheet()
@@ -530,7 +502,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
-		self.gui.show_takes(project['code'] in config_gui.projects['has_takes'])
+		self.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
@@ -560,6 +532,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.signal_project_changed.emit(project)
 
+
 	def set_page(self, project, page_type, setProject=False,
 	             clear=False, processEvents=None,
 	             after_switch_args=None):
@@ -571,6 +544,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setProject()
 		return page
 
+
 	def set_page2(self, project, page_type, setProject=True):
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -578,6 +552,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setProject(project, set_page=False)
 		#self.gui.set_link_visibility(projectname)
 		self.pages.set_page(project, page_type)
+
 
 	def setPage(self, page_type, project=None, setProject=True):
 		"""Now, THIS is the way to do it"""
@@ -605,6 +580,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def reload_page(self):
 		self.current_page().GRID.reload()
 
+
 	def setDirtyPage(self, page_type, projectname):
 		"""This is only used right now to update the sequence page when the user
 		selects a sequence thumbnail in the shot page - and when adding stiff to
@@ -613,6 +589,7 @@ class QshotWindow(qtwindow.MainWindow):
 		page = self.pages.pages[page_type].get(projectname)
 		if page:
 			page.reload('setDirtyPage', busyCursor=False)
+
 
 	def _set_initial_page(self):
 		# add the initial page
@@ -635,8 +612,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('set initial page: %s' % initial_page)
 		self.pages.set_page(self.project, initial_page)
 
-
-
 	def pasteLink(self, url=''):	
 		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:', 
 		                                   QtGui.QLineEdit.Normal, '')
@@ -655,7 +630,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.resize(width, height-1)
 		qshot.startup._update_session_info('result', 'started')
 
-
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
@@ -667,37 +641,10 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot._update_session_info('result', 'closed')
 			sys.exit(0)
 
-
-	def toggleMaximize(self, restorePosition=True):
-		"""Maximize window; taking Windows taskbar into account."""
-		# TODO: move to qt.window
-		desktop = QtGui.QApplication.desktop()
-		geometry = desktop.screenGeometry(self.gui.widget)
-		availableGeometry = desktop.availableGeometry(self.gui.widget)
-
-		if self._unMaximisedSize:
-			siz = self._unMaximisedSize
-			self.resize(siz[0], siz[1])
-			if restorePosition:
-				self.move(siz[2], siz[3])
-			self._unMaximisedSize = None
-		else:
-			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.resize(availableGeometry.width(), availableGeometry.height())
-			self.move(geometry.x(), geometry.y())
-
-
-	def setHalfBitch(self, corner):
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.setHalfBitch(self, corner)
-
-
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
 		by ``Config``'''
 		self.config_global.save()
-
 
 	def restore_settings(self):
 		self.__debug('')
@@ -755,9 +702,11 @@ class QshotWindow(qtwindow.MainWindow):
 
 		return self.popup
 
+
 	def hide_info_popup(self):
 		if self.popup:
 			self.popup.hide()
+
 
 	def show_message2(self, what, title, message):
 		messageBox = QtGui.QMessageBox.information
@@ -933,6 +882,52 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
+		
+	# NO CHROME SHIT
+
+	def toggleMaximize(self, restorePosition=True):
+		"""Maximize window; taking Windows taskbar into account."""
+		# TODO: move to qt.window
+		desktop = QtGui.QApplication.desktop()
+		geometry = desktop.screenGeometry(self.gui.widget)
+		availableGeometry = desktop.availableGeometry(self.gui.widget)
+
+		if self._unMaximisedSize:
+			siz = self._unMaximisedSize
+			self.resize(siz[0], siz[1])
+			if restorePosition:
+				self.move(siz[2], siz[3])
+			self._unMaximisedSize = None
+		else:
+			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
+			self.resize(availableGeometry.width(), availableGeometry.height())
+			self.move(geometry.x(), geometry.y())
+
+	def paintEvent(self, event):
+		'''Draw border around window if no chrome'''
+		# hasnt this been moved to qt.window.MainWindow?
+
+		super(QshotWindow, self).paintEvent(event)
+		if self.no_chrome:
+			rect = self.rect()
+			x,y,w,h,l,r = rect.x(), rect.y(), rect.width(), rect.height(), \
+				rect.left(), rect.right()
+			painter = QtGui.QPainter()
+
+			painter.begin(self)
+
+			border_color = [(30,30,30),(130,130,130)][config_gui.SCHEME=='light']
+			pen = QtGui.QPen(QtGui.QColor(*border_color))
+			pen.setWidth(1)
+			painter.setPen(pen)
+
+			painter.drawLine(x, y, x, h) # left
+			painter.drawLine(w-1, y, w-1, h) # right
+			painter.drawLine(x, h-1, w, h-1) # bottom
+
+			painter.save()
+			painter.restore()
+
 
 class NoteCountThread(QtCore.QThread):
 	got_count = QtCore.pyqtSignal(list, list)
@@ -1037,9 +1032,9 @@ class Qshot(object):
 		c.hide           = w.hide
 		c.move           = w.move
 		c.resize         = w.resize
-		c.setProject     = w.setProject
-		c.page           = w.page
-		c.setPage        = w.setPage
+		#c.setProject     = w.setProject
+		#c.page           = w.page
+		#c.setPage        = w.setPage
 		c.reloadPage     = w.reload_page
 		c.setDirtyPage   = w.setDirtyPage
 		c.pasteLink      = w.pasteLink
@@ -1053,6 +1048,34 @@ class Qshot(object):
 		c.restoreAllSettings = w.restore_settings
 		c.restoreWindowSettings = w.restoreWindowSettings
 
+	def project(self):
+		return self.window.project
+
+	def setProject(self, *args, **kwargs):
+		return self.window.setProject(*args, **kwargs)
+
+	def page(self):
+		return self.window.page()
+
+	def setPage(self, *args, **kwargs):
+		return self.window.setPage(*args, **kwargs)
+
+	def grid(self):
+		return self.page().GRID
+
+	def entities(self):	
+		return self.page().GRID.ENTITY_LIST2
+
+	def clearPage(self):	
+		return self.page().clear()
+
+	def panels(self):	
+		return self.page().allThemPanels()
+
+	def copyLink(self):	
+		return self.page().allThemPanels()
+
+
 ##	#delegat
 ##	def showQtake(self):
 ##		self.window._command_delegator('
@@ -1064,6 +1087,7 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	qshotgui  = Qshot()
 	qshotgui.show()
+	qshotgui.grid()
 	app.exec_()
 
 ##ROLLBAR = False
