@@ -301,19 +301,6 @@ class QshotWindow(qtwindow.MainWindow):
 		super(QshotWindow, self).initSlots()
 		self.__debug('super > QshotWindow')
 
-		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
-		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take', 'Movie'):
-			button = getattr(self.gui, 'pageLink_'+typ, None)
-##			def set_page_w_project_fix(t):
-##				project = self.project or self.config_global['initial_project']
-##				self.pages.set_page(project, t)
-##			if button:
-##				button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
-			if button:
-				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
-				button.clicked[bool].connect(callback)
-
 		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
 
 
@@ -554,14 +541,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.set_page(project, page_type)
 
 
-	def setPage(self, page_type, project=None, setProject=True):
+	def setPage(self, pageType, project=None, setProject=True):
 		"""Now, THIS is the way to do it"""
 		project = project or self.project
 		if isinstance(project, basestring):
 			project = main_config._DEFAULT_PROJECTS[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.setProject(project, set_page=False)
-		return self.pages.setPage(project, page_type)
+		return self.pages.setPage(project, pageType)
 
 
 	def current_page(self):
@@ -612,8 +599,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('set initial page: %s' % initial_page)
 		self.pages.set_page(self.project, initial_page)
 
-	def pasteLink(self, url=''):	
-		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:', 
+	def pasteLink(self, url=''):
+		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:',
 		                                   QtGui.QLineEdit.Normal, '')
 		if valid:
 			print url
@@ -882,7 +869,7 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
-		
+
 	# NO CHROME SHIT
 
 	def toggleMaximize(self, restorePosition=True):
@@ -929,16 +916,6 @@ class QshotWindow(qtwindow.MainWindow):
 			painter.restore()
 
 
-class NoteCountThread(QtCore.QThread):
-	got_count = QtCore.pyqtSignal(list, list)
-
-	def run(self):
-		# Do not execute queries here, just tell the main thread to do stuff?
-		while 1:
-			import qshot.entities.note.page.note_page_scratch as scratch
-			all_notes, new_notes = scratch.get_user_note_count()
-			self.got_count.emit(all_notes, new_notes)
-			time.sleep(60)
 _INSTANCE = None
 
 def main(exec_=True, show=None, args=None):
@@ -1016,86 +993,12 @@ def _run_with_rollbar(exec_=True):
 	gui = main(exec_=exec_)
 	return gui
 
-def loc(args):
-	args = args.copy()
-	del(args['self'])
-	return args
-
-class Qshot(object):
-	def __init__(self):
-		self.window = QshotWindow()
-		import qshot.qt.darkscheme
-		qshot.qt.darkscheme.applyScheme(self.window)
-		c, w = self.__class__, self.window
-		c.show           = w.show
-		c.close          = w.close
-		c.hide           = w.hide
-		c.move           = w.move
-		c.resize         = w.resize
-		#c.setProject     = w.setProject
-		#c.page           = w.page
-		#c.setPage        = w.setPage
-		c.reloadPage     = w.reload_page
-		c.setDirtyPage   = w.setDirtyPage
-		c.pasteLink      = w.pasteLink
-		c.showMessageBox = w.show_message2	
-		c.showPopup      = w.show_info_popup
-		c.hidePopup      = w.hide_info_popup
-		c.showHelp       = w.show_help
-		c.play           = w.cmd_play
-		c.setFontSize    = w.setFontSize
-		c.saveSettings   = w.settingsWrite
-		c.restoreAllSettings = w.restore_settings
-		c.restoreWindowSettings = w.restoreWindowSettings
-
-	def project(self):
-		return self.window.project
-
-	def setProject(self, *args, **kwargs):
-		return self.window.setProject(*args, **kwargs)
-
-	def page(self):
-		return self.window.page()
-
-	def setPage(self, *args, **kwargs):
-		return self.window.setPage(*args, **kwargs)
-
-	def grid(self):
-		return self.page().GRID
-
-	def entities(self):	
-		return self.page().GRID.ENTITY_LIST2
-
-	def clearPage(self):	
-		return self.page().clear()
-
-	def panels(self):	
-		return self.page().allThemPanels()
-
-	def copyLink(self):	
-		return self.page().allThemPanels()
-
-
-##	#delegat
-##	def showQtake(self):
-##		self.window._command_delegator('
-##	showScheduleBoard
-##	jumpTo
-##	setDirtyPage
-		
+ROLLBAR = False
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	qshotgui  = Qshot()
-	qshotgui.show()
-	qshotgui.grid()
-	app.exec_()
-
-##ROLLBAR = False
-##if __name__=='__main__':
-##	if ROLLBAR:
-##		_run_with_rollbar()
-##	else:
-##		gui = main()
-###gui.setPage('Cut', 'knutsen')
-###exec_=False gui.show()
-###sys.exit(QtGui.QApplication.instance().exec_())
+	if ROLLBAR:
+		_run_with_rollbar()
+	else:
+		gui = main()
+#gui.setPage('Cut', 'knutsen')
+#exec_=False gui.show()
+#sys.exit(QtGui.QApplication.instance().exec_())

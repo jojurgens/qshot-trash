@@ -50,9 +50,13 @@ class Header(qshot_ui.Ui_MainWindow):
 		super(Header, self).setupUi(parent)
 		self._whatev = _GuiWhatever(self, self)
 
+		self.headerButtons = _HeaderButtons(self)
 
 		self._setup_buttons_stylesheet()
 		self._setup_chrome()
+		#self._setupHeaderButtons()
+		#self._setupHeaderButtonsMenu()
+
 		self._add_projectMenu()
 		self._add_toolMenuButton()
 		self._setup_dragging()
@@ -67,10 +71,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.loginButton.setup(self._parent) # hacky, should use signals
 		self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
 
-		self.pageMenu = _PagesMenu(self.centralwidget, self)
-		self.pageLink_Pages.setMenu(self.pageMenu)
-		self.pageLink_Pages.setMinimumWidth(63)
-
 		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
 
 
@@ -78,35 +78,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
-		self._setup_header_contextmenus()
 
 		self.noteCountLabel.setup(self._parent)
 		if NOTE_COUNT_THREAD:
 			self.noteCountLabel.noteCountThread.start()
-
-
-	def _setup_header_contextmenus(self):
-		#self.pageLink_menus = {}
-		class ProjectMenuHackbang(projectmenu.ProjectMenu):
-			signal_select_shit = QtCore.pyqtSignal(dict, str)
-			def _on_project_selected(self, project, icon):
-				name = project['name'].replace('&','&&')
-				self.signal_select_shit.emit(project, self.ENTITY_TYPE)
-
-		def switchSHIT(project, page_type):
-			self._parent.set_page2(project, page_type)
-
-		self._page_switch_menu = ProjectMenuHackbang(self.centralwidget, None)
-		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
-		def contextMenuEvent(entity_type, event, button):
-			self._page_switch_menu.ENTITY_TYPE = entity_type
-			self._page_switch_menu.exec_(event.globalPos())
-
-		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-		              'Version', 'Assetfile', 'Take', 'Cut','Movie'):
-			button = getattr(self, 'pageLink_'+thing)
-			button.contextMenuEvent = lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
-
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -186,7 +161,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
-		def show_qtray_man(parent, button):			 
+		def show_qtray_man(parent, button):
 			import qshot.apps.qtray.launcher as launcher
 			launcher.buildParentedLauncher(parent, button)
 
@@ -247,8 +222,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		if dev or database_config.mysql_test_database:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
-
-
 
 	def _add_projectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
@@ -380,7 +353,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.previousButton.hide()
 			self.nextButton.hide()
 			self.menu_frame.hide()
-				
+
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
@@ -391,13 +364,13 @@ class Header(qshot_ui.Ui_MainWindow):
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
-		
+
 		self._whatev.leftLinkButton(self.qshotButton)
-		self.pushButton.hide()	
+		self.pushButton.hide()
 
 		#else:
 		#	self.qshotButton.hide()
-			
+
 
 ##		if qshot.EXECUTABLE=='maya':
 ##			self.top_navBar_scrollArea.hide()
@@ -454,6 +427,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _set_pagebuttons_checkstate(self, currentpage): # kind'a decrepatish
+		return
 		currentpage = str(currentpage)
 		#self.__debug('')
 		pageLink_buttons = dict((name,widget) for name, widget in self.__dict__.items() \
@@ -585,9 +559,9 @@ class StatusBarContents(object):
 		self.info_thingy.setText(info+'  ')
 
 
-	
+
 import qshot.qt.qthelpers as qth
-def pageMenu(widget):
+def pageButtonMenu(widget):
 	fitteMENY = QtGui.QMenu(widget.centralwidget)
 	qw = widget._parent
 	qth.makeAction(fitteMENY, 'Projects', lambda: qw.setPage('Project'))
@@ -708,6 +682,57 @@ class StatusBarContents(object):
 """
 
 
+
+class _HeaderButtons(object):
+
+	class __ProjectMenuHackbang(projectmenu.ProjectMenu):
+		signal_select_shit = QtCore.pyqtSignal(dict, str)
+		def _on_project_selected(self, project, icon):
+			name = project['name'].replace('&','&&')
+			self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+
+	def __init__(self, header):
+		self._header = header
+		self._mainWindow = header._parent
+
+		self._buttons = {}
+		for pageType in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
+		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
+		            'Cut', 'Take', 'Movie'):
+			button = getattr(header, 'pageLink_'+pageType, None)
+			if button:
+				self._buttons[pageType] = button
+				button.clicked[bool].connect(lambda x, t=pageType: \
+				                              self._mainWindow.setPage(pageType))
+				self._setupHeaderButtonMenu(pageType, button)
+
+		self.__dict__.update(self._buttons)
+
+		self._setupProjectMenu()
+		self._setupPageButtonMenu()
+
+	def _setupProjectMenu(self):
+		self._projectMenu = self.__ProjectMenuHackbang(self._header.centralwidget, None)
+		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
+
+	def _setupPageButtonMenu(self):
+		menu = _PagesMenu(self._header.pageLink_Pages, self._header)
+		self._header.pageLink_Pages.setMenu(menu)
+		self._header.pageLink_Pages.setMinimumWidth(63)
+		self._header.pageButtonMenu = menu
+
+	def _setupHeaderButtonMenu(self, code, button):
+		button.contextMenuEvent = lambda event, et=code,  b=button: \
+		                                     self.contextMenuEvent(et, event, button)
+
+	def switchSHIT(self, project, page_type):
+		self._mainWindow.set_page2(project, page_type)
+
+	def contextMenuEvent(self, entity_type, event, button):
+		self._projectMenu.ENTITY_TYPE = entity_type
+		self._projectMenu.exec_(event.globalPos())
+
+
 class _GuiWhatever(object):
 	def __init__(self, parent, owner):
 		self.parent = parent
@@ -727,38 +752,47 @@ class _GuiWhatever(object):
 			self.urlMenu.copyLink_all.connect(     lambda: self.copyPasteUrlCommand('copyLink_all'))
 			self.urlMenu.copyLink_selected.connect(lambda: self.copyPasteUrlCommand('copyLink_selected'))
 			self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
-		else:
-			print 'NO LINNK BUTTON'
+
 
 class _PagesMenu(QtGui.QMenu):
-	def __init__(self, parent, daddy):
+	def __init__(self, parent, header):
 		super(_PagesMenu, self).__init__(parent)
 		import qshot.qt.qthelpers as qth
+		self._header = header
+		projects = {'Qvisten': {'code':'Qvisten',
+		                        'id': 0,
+		                        'project_type': None,
+		                        'name':'Qvisten'},
+		            'assetlib_demo': {'code':'assetlib_demo',
+		                              'id': 834,
+		                              'project_type': None,
+		                              'name':'Blender Assets'}}
 
 		qth.makeAction(self, 'Qvisten Assets',
-                       lambda: self._parent.set_page({'code':'Qvisten',
-                                                      'id': 0,
-                                                      'project_type': None,
-                                                      'name':'Qvisten'}, 'Asset'))
+		               lambda: self.setPage('Asset', projects['Qvisten']))
 		qth.makeAction(self, 'Blender Assets',
-                       lambda: self._parent.set_page({'code':'assetlib_demo',
-                                                      'id': 834,
-                                                      'project_type': None,
-                                                      'name':'Blender Assets'}, 'Asset'))
+                       lambda: self.setPage('Asset', projects['assetlib_demo']))
 		self.addSeparator()
 
 		qth.makeAction(self, 'Bug Reports',
-                       lambda: self._parent.set_page(None, 'Ticket'))
+                       lambda: self.setPage('Ticket', None))
 
 		qth.makeAction(self, 'Help',
-                       lambda: self._parent.set_page(None, 'Help'))
+                       lambda: self.setPage('Help', None))
+
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
+
+	def setPage(self, pageType, project):
+		self._header._parent.setPage(pageType, project)
+		self._header.pageLink_Pages.setChecked(True)
+
+
 
 class UrlMenu(QtGui.QMenu):
 	copyLink_all = QtCore.Signal()
 	copyLink_selected = QtCore.Signal()
 	pasteLink = QtCore.Signal()
-	def __init__(self, parent):		
+	def __init__(self, parent):
 		super(UrlMenu, self).__init__(parent)
 		import qshot.qt.qthelpers as qth
 		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
@@ -767,7 +801,8 @@ class UrlMenu(QtGui.QMenu):
 
 
 
-# DEPRECATED: 
+
+# DEPRECATED:
 
 
 ##		self._setup_bookmarks_menu()
