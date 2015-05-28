@@ -183,6 +183,13 @@ class ProjectCache(object):
 
 	@classmethod
 	def get(cls, code_or_id):
+		if code_or_id == 'Qvisten':
+			# cheap hack: This project is used for displaying *all* assets that exist in Qshot
+			return {'code':'Qvisten',
+			        'id': 0,
+			        'project_type': None,
+			        'name':'Qvisten'}
+
 		id, code = (code_or_id, None) \
 		    if isinstance(code_or_id, (int,long)) else (None, code_or_id)
 
@@ -256,7 +263,7 @@ class ProjectCache(object):
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
 			              'knerten_02','knerten_03',
 			              'rulletrappen', 'hakkebakke_pilot',
-			              'kongsberg','kongsberg_dc','konsgberg_uae', 
+			              'kongsberg','kongsberg_dc','konsgberg_uae',
 			              'goretex_lucywalker',
 			              'big_buck_bunny', 'assetlib')
 			ORDER BY name'''% ', '.join(self._columns)
