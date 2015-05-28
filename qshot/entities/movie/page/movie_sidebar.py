@@ -1,21 +1,16 @@
 from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
 
-import qshot._config as CONFIG
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.config as CONFIG
 
 # Shot
 class SideBar(SideBar):
 	page_type = 'Movie'
-
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
 
 
 	def add_items(self, seqlist_height=120):
-		self.__debug2('')
+		self._debug2('')
 		ADD = self.accordion_widget.addItem
 
 		self._settings = self.get_saved_settings()
@@ -95,6 +90,8 @@ class SideBar(SideBar):
 
 
 class Box_Status(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
+
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
 		statuses = [cnf_tasks.STATUSES.get(x.text()) for x in statuses]
@@ -103,6 +100,8 @@ class Box_Status(sidebar.FilterBox):
 
 
 class Box_Step(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Step')
+
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]

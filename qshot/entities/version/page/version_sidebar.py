@@ -1,4 +1,5 @@
 from qshot.qt import Qg, Qc, Qt
+import qshot.loggers as loggers
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
@@ -9,7 +10,10 @@ import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
 
+	
 class SideBar(shot_sidebar.SideBar):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Version)')
+
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
@@ -30,10 +34,10 @@ class SideBar(shot_sidebar.SideBar):
 		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 		steps3 = [(st.name, st.icon) for st in steps3]
 
-		self.boxes['step'] = sidebar.FilterBox(self, 'step',
-		                                       objectName = self._WIDGETNAMEX+'/box/step',
-		                                       values = steps3,
-		                                       height = 130) # used to be 90, with less steps on none-knutsen
+		self.boxes['step'] = StepBox(self, 'step',
+		                             objectName = self._WIDGETNAMEX+'/box/step',
+		                             values = steps3,
+		                             height = 130) # used to be 90, with less steps on none-knutsen
 
 		self.accordions['step'] = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 
@@ -64,9 +68,9 @@ class SideBar(shot_sidebar.SideBar):
 			if 'main' in layers:
 				layers.insert(0, layers.pop(layers.index('main')))
 
-			self.boxes['layer'] = sidebar.FilterBox(self, 'layer',
-			                                        self._WIDGETNAMEX+'/box/layer',
-			                                        layers, 205)
+			self.boxes['layer'] = LayerBox(self, 'layer',
+			                               self._WIDGETNAMEX+'/box/layer',
+			                               layers, 205)
 			self.accordions['layer'] = ADD('layer', 'Render Layer', self.boxes['layer'], False)
 
 		# ----------------------------------------------------------------------
@@ -122,7 +126,15 @@ class SideBar(shot_sidebar.SideBar):
 		return filters
 
 
+class StepBox(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
+
+class LayerBox(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.LayerBox')
+
 class StatusBox(sidebar.FilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
+
 	def build(self):
 		super(StatusBox, self).build()
 		self.hidePurgedCheckbox = Qg.QCheckBox('Hide purge/omit')
@@ -130,12 +142,12 @@ class StatusBox(sidebar.FilterBox):
 		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())
 
-	def save_settings(self):
+	def saveSettings(self):
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).save_settings(settings)
+		super(StatusBox, self).saveSettings(settings)
 
-	def apply_settings(self):
-		super(StatusBox, self).apply_settings()
+	def applySettings(self):
+		super(StatusBox, self).applySettings()
 		settings = self.get_saved_settings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)

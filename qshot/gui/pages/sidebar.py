@@ -15,22 +15,60 @@ import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
 import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+
+class RowConfig(object):
+	_all = []
+	def __init__(self, widgetType, code, label, operator, values, active=True, negate=False):
+		self.widgetType, self.code, self.label, self.operator, self.values, self.active, self.negate = \
+		    widgetType, code, label, operator, values, active, negate
+
+		"""Add 'none 'and 'all' to combos. entries - if the combo values are given
+		as a old style list)"""
+		# MOVE THIS TO COMBO OR SOMETHING
+		if widgetType == 'combo':
+			self.width = 135
+			self.values = ['- None','- Any'] + self.values
+		self._all.append(self)
+
+	def __getitem__(self, k):
+		return self.__dict__[k]
+
+	def __repr__(self):
+		return '<RowConfig %s>' % self.code
+
+	def html(self):
+		d = self.__dict__.copy()
+		d['values_str'] = ','.join(self.values)
+		html = """<b>{code} - {label}</b><br>
+		          {widgetType} - <i>{operator_str}</i><br>
+		          {values_str}<br>
+		          """.format(operator_str=', '.join(self.operator),
+		                     values_str=','.join(self.values),
+		                     **self.__dict__)
+##		html = """
+##<table border=1><tr>
+##     <td>active: {active}<td>
+##     <td><b>{label}</b><td>
+##     <td><i>{values_str}</i><td>
+##     <td>{operator_str}<td>
+##     <td>{negate}<td>
+##     <td>clear<td>
+##</tr></table>""".format(operator_str=', '.join(self.operator),
+##		                values_str=','.join(self.values),
+##		                **self.__dict__)
+		return html
+
 
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
-	__log = loggers.register_logger(_LOGNAME+'.SideBar')
-	__debug2 = __log.debug if loggers.annoying_logging['sidebar'] else lambda *x: x
-	_loadlog = loggers.LOADLOG
-
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-		self.__log.debug('')
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+		self._info("SideBar <%s> name='%s'" % (self.__class__.__name__, _WIDGETNAMEX))
 
 		if CONFIG.BETA_DELAYED_BUILD:
 			self.CALLBACK_WHEN_BUILT = None
@@ -49,12 +87,12 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def leaveEvent(self, event):
-		self.__debug2('')
+		self._debug3('')
 		self._set_box_height()
 
 
 	def build(self):
-		self.__log.debug('')
+		self.__debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -70,12 +108,12 @@ class SideBar(stateful.StatefulScrollArea):
 		self.setContentsMargins(0,0,0,0)
 
 		self.build_widgets()
-		self.apply_sidebar_settings()
+			self.apply_sidebar_settings()
 		self._setupBoxSignals()
 
 
 	def build_widgets(self):
-		self.__debug2('')
+		self.__debug('')
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
 		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
@@ -95,10 +133,9 @@ class SideBar(stateful.StatefulScrollArea):
 				self.CALLBACK_WHEN_BUILT()
 
 	def _setupBoxSignals(self):
-		self.__debug2('')
 		for code, box in self.boxes.items():
 			box.signal_box_changed_2015.connect(
-					lambda *x: self._emit_filters_changed(*x))
+			    lambda *x: self._emit_filters_changed(*x))
 			if code in self.accordions:
 				self.accordions[code].clear_selection.connect(
 				    lambda b=box: b.clear_selection(False))
@@ -107,7 +144,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _setup_custom_search_widgets(self):
-		self.__debug2('')
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Filter')
 		self.custom_search_checkbox.setStyleSheet('color:yellow')
 		self.custom_search_checkbox.hide()
@@ -120,28 +156,19 @@ class SideBar(stateful.StatefulScrollArea):
 		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
 		                    'shot_sidebar 02w2js')
 
-##		def onClicked(*x):
-##			self.accordion_widget.setEnabled(True)
-##			self.custom_search.hide()
-##			self.custom_search_checkbox.hide()
-##			qth.setValue(self.custom_search, '', True)
-##			QtGui.QApplication.processEvents() # 2015-02-01
-##			self._emit_filters_changed()
+##        def onClicked(*x):
+##            self.accordion_widget.setEnabled(True)
+##            self.custom_search.hide()
+##            self.custom_search_checkbox.hide()
+##            qth.setValue(self.custom_search, '', True)
+##            QtGui.QApplication.processEvents() # 2015-02-01
+##            self._emit_filters_changed()
 
 		self.custom_search_checkbox.clicked.connect(self.clear_custom_search)
-##		self.solan_quickLinks = SolanQuickLinks(self)
-##		self.solan_quickLinks.setContentsMargins(10,7,10,15) # ltrb
-##		self.solan_quickLinks.linkActivated.connect(self.magickLINKSclickeddd)
-##		self.solan_quickLinks.dateChanged.connect(lambda x: self._emit_filters_changed())
-##
-##		self.mainLayout.insertWidget(0, self.solan_quickLinks)
 		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
 		self.mainLayout.insertWidget(1, self.custom_search)
-		#self.mainLayout.insertWidget(2, Separator())
-##		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
 	def clear_custom_search(self, *x):
-		self.__debug2('')
 		self.accordion_widget.setEnabled(True)
 		self.custom_search.hide()
 		self.custom_search_checkbox.hide()
@@ -152,7 +179,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _after_build(self):
-		self.__debug2('')
+		self._debug2('')
 		self._setup_custom_search_widgets()
 
 		for code, box in self.boxes.items():
@@ -162,18 +189,18 @@ class SideBar(stateful.StatefulScrollArea):
 					self.accordions[code].setShowClearButton(True, repaint=True)
 
 		for code, box in self.boxes.items():
-			if hasattr(box, 'has_filters'):
-				state = box.has_filters()
+			if hasattr(box, 'hasFilters'):
+				state = box.hasFilters()
 				if state:
 					self.accordions[code].setShowClearButton(state, repaint=True)
 
 
 	def get_standard_filters(self, called_from=''):
+		self._debug('')
 		if not isinstance(called_from, basestring):
 			raise TypeError('called_from')
-		message = ('%s-SideBar.get_filters() - called from %s' \
-		             % (self.config_page['page_type'], called_from))
-		self.__log.debug(message)
+		self._info('%s-SideBar.get_filters() - called from %s' \
+		           % (self.config_page['page_type'], called_from))
 
 		ID = int(time.time())
 		self.LOAD_IDS.append(time.time())
@@ -185,8 +212,8 @@ class SideBar(stateful.StatefulScrollArea):
 			filters.update({
 			    'custom_search_filter': True,
 			    'conditions': {'operator': 'all',
-			                     'conditions': [[key, 'is', value.split(',')]]}
-			               })
+			                   'conditions': [[key, 'is', value.split(',')]]}
+			})
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
@@ -199,12 +226,11 @@ class SideBar(stateful.StatefulScrollArea):
 		return filters
 
 
-	def has_filters(self):
-		self.__debug2('')
-		return self.get_filters('has_filters') != {}
+	def hasFilters(self):
+		self._debug3('')
+		return self.get_filters('hasFilters') != {}
 
 	def clear(self):
-		self.__log.debug('')
 		for code, box in self.boxes.items():
 			box.clear_selection(blockSignals=True)
 			self.accordions[code].setShowClearButton(False, repaint=True)
@@ -217,58 +243,59 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _emit_filters_changed(self, *x):
-		self.__log.debug('')
+		self.__debug('')
 		self.sidebar_filters_changed.emit()
 
 
 	def _set_box_height(self, caller=None):
-		self.__debug2('_set_box_height start - called from %s'%caller)
+		self._debug3('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
-			self.__debug2(str(box))
+			self._debug(str(box))
 			if isinstance(box, FilterBoxOLD):
 				box.set_height()
-		self.__debug2('_set_box_height end')
+		self._debug('_set_box_height end')
 
 	#@qshot.catch_errors
 	def set_accordion_clearButton(self):
 		self.__debug2('')
 		for code, box in self.boxes.items():
 			try:
-				if hasattr(box, 'has_filters'):
-					state = box.has_filters() # use dirty
+				if hasattr(box, 'hasFilters'):
+					state = box.hasFilters() # use dirty
 					self.accordions[code].setShowClearButton(state, repaint=True)
 				else:
-					print 'no has_filters(): %s:' % box
+					print 'no hasFilters(): %s:' % box
 			except:
 				print 'set_accordion_clearButton error'
-			
-	@qshot.catch_errors
-	def apply_sidebar_settings(self):
-		self.__debug2('')
-		#super(SideBar, self).apply_sidebar_settings()
-##		if 'quickfilters' in self.boxes:
-##			quickf = self.boxes['quickfilters']
-##			#status = quickf.get_saved_settings().get('status')
-##			#if status:
-##			"""Set QuickFilters box, AND Task box if any relevant status buttons
-##			were previously checked. Note that this should NOT fire a filters changed
-##			event that will then call grid.load, as that is done no matter what by
-##			EntityPage."""
-##			quickf.apply_settings()
+
+	#@qshot.catch_errors
+	def _applySidebarSettings(self):
+		self._debug2('')
+		#super(SideBar, self)._applySidebarSettings()
+##        if 'quickfilters' in self.boxes:
+##            quickf = self.boxes['quickfilters']
+##            #status = quickf.get_saved_settings().get('status')
+##            #if status:
+##            """Set QuickFilters box, AND Task box if any relevant status buttons
+##            were previously checked. Note that this should NOT fire a filters changed
+##            event that will then call grid.load, as that is done no matter what by
+##            EntityPage."""
+##            quickf.applySettings()
 
 		for box in self.boxes.values():
 			if hasattr(box, 'applySettings'):
 				box.applySettings()
 			elif hasattr(box, 'apply_settings'):
 				box.apply_settings()
-
+			else:
+				print 'FAIL applySettings', box
 		self.set_accordion_clearButton()
 
 
-	@qshot.catch_errors
-	def save_settings(self):
+	#@qshot.catch_errors
+	def saveSettings(self): # SideBar
 		"""Save filterBox order and collapse state"""
-		self.__debug2('')
+		self._debug('')
 		# save accordion collapse state
 		collapse_state = {}
 		for code, accordion in self.accordions.items():
@@ -284,7 +311,7 @@ class SideBar(stateful.StatefulScrollArea):
 				print 'ERROR accordion save'
 
 		save =  {'collapse': collapse_state,
-	             'box_order': box_order}
+		         'box_order': box_order}
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
@@ -293,19 +320,20 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def get_saved_settings(self):
-		self.__debug2('')
+		#if not CONFIG.SAVE_SIDEBAR_SETTINGS:
+		#    return {}
+		self._debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
 
 
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	_loadlog = loggers.LOADLOG
 
 	def __init__(self, parent=None, entity_type='', projectname='', what='',
 	             config_page=None, objectName='', **kwargs):
 		super(Box, self).__init__(parent)
-
+		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
 		if 'objectname' in kwargs:
 			raise ArithmeticError('Argument should be objectName, not objectname')
 		if not objectName:
@@ -352,13 +380,15 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveSettings(self, values):
+	def saveSettings(self, values): # sidebar.Box
 		if values:
 			self.qsettings().setValue(self.settingsId, values)
 
 
 
 class Box_TaskFilters(Box):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_TaskFilters')
+
 	def __init__(self, *args, **kwargs):
 		super(Box_TaskFilters, self).__init__(*args, **kwargs)
 
@@ -374,7 +404,7 @@ class Box_TaskFilters(Box):
 		self.content.taskfilters_changed.connect(
 		    lambda *x: self.signal_box_changed_2015.emit(*x))
 
-	def has_filters(self):
+	def hasFilters(self):
 		return self.content.has_filters()
 
 	def set_values(self, step, user, status):
@@ -383,45 +413,15 @@ class Box_TaskFilters(Box):
 	def clear_selection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
 
-	def save_settings(self):
+	def saveSettings(self): # Box_TaskFilters
 		self.content.saveSettings()
-
-
-
-class PlainTextEdit(QtGui.QPlainTextEdit):
-	'''LineEdit with key events'''
-	# todo: fix unicode - scandinavian chars etc
-	plainTextEdit_changed = QtCore.pyqtSignal(unicode)
-	def __init__(self, parent=None):
-		super(PlainTextEdit, self).__init__(parent)
-		self.setTabChangesFocus(True)
-		CONFIG._set_tooltip(self, '7862 - PlainTextEdit')
-
-
-	def event(self, event):
-		# The Tab and Shift+Tab keys are only passed to the widget if they are
-		# not used by the focus-change mechanisms.
-		if event.type() == QtCore.QEvent.KeyPress:
-			if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Backtab, Qt.Key_Tab):
-				self.plainTextEdit_changed.emit(self.toPlainText())
-				return super(PlainTextEdit, self).event(event)
-			elif event.key() == Qt.Key_Escape:
-				self.setPlainText('')
-				self.plainTextEdit_changed.emit('')
-				return True
-			else:
-				return super(PlainTextEdit, self).event(event)
-		else:
-			return super(PlainTextEdit, self).event(event)
 
 
 
 class FilterBox(Box):
 	# used by Version step, Project page boxes
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
-	#signal_boxfilters_changed = QtCore.pyqtSignal()
-
-	__log = loggers.register_logger(_LOGNAME+'.FilterBox')
+	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent=None,
 	             what = '',
@@ -430,7 +430,7 @@ class FilterBox(Box):
 	             height = None,
 	             show_count = False,
 	             objectName = '', **swallow):
-		self.__log.debug('')
+		self._debug('')
 		if name and not objectName:
 			print 'FilterBox: Got name, not objectName argument'
 			objectName = name
@@ -441,11 +441,11 @@ class FilterBox(Box):
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
-##		if name:
-##			# deprecating
-##			name
-####		self._NAME = objectName
-####		self.setObjectName(objectName)
+##        if name:
+##            # deprecating
+##            name
+####        self._NAME = objectName
+####        self.setObjectName(objectName)
 		#self.content = self
 		#self.checkboxes = {}
 		#self.all_shit = []
@@ -460,20 +460,20 @@ class FilterBox(Box):
 			print 'LALALALALALALALAL'
 
 	def set_box_dirty(self, state=None):
-		self.__log.debug('')
+		self._debug('')
 		if state is None:
 			self.dirty = len(self.listWidget.selectedItems())>0
 		else:
 			self.dirty = state
 
-	def has_filters(self):
-		self.__log.debug('')
+	def hasFilters(self):
+		self._debug('')
 		return len(self.listWidget.selectedItems())>0
 
 	def build(self):
-		self.__log.debug('1')
+		self._debug('1')
 		super(FilterBox, self).build()
-		self.__log.debug('2')
+		self._debug('2')
 		#self.grid = FAEN_I_HELVETE(self.values)
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selectionChanged.connect(
@@ -483,7 +483,7 @@ class FilterBox(Box):
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
 	def load(self, values):
-		self.__log.debug('')
+		self._debug('')
 		self.listWidget.load(values)
 
 	def clear_selection(self, blockSignals):
@@ -493,26 +493,26 @@ class FilterBox(Box):
 		self.set_box_dirty(False)
 
 	def closeEvent(self, event):
-		self.__log.debug('')
+		self._debug('')
 		super(FilterBox, self).closeEvent(event)
 
 	def showEvent(self, event):
-		self.__log.debug('')
+		self._debug('')
 		super(FilterBox, self).showEvent(event)
 		self._built = True
 
 	def hideEvent(self, event):
-		self.__log.debug('')
+		self._debug('')
 		if self._built:
-			self.save_settings()
+			self.saveSettings()
 		super(FilterBox, self).hideEvent(event)
 
 	def destroy(self):
-		self.__log.debug('')
+		self._debug('')
 		super(FilterBox, self).destroy()
 
-	def save_settings(self, settings=None):
-		self.__log.debug('')
+	def saveSettings(self, settings=None): # FilterBox
+		self._debug('')
 		import time
 		tm = time.time()
 		settings = settings or {}
@@ -524,12 +524,12 @@ class FilterBox(Box):
 		#print 'save_settings_on_this', round(time.time()-tm, 3), self._WIDGETNAMEX
 
 	def get_saved_settings(self):
-		self.__log.debug('')
+		self._debug('')
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self.objectName(), {})
 
-	def apply_settings(self):
-		self.__log.debug('')
+	def applySettings(self): # FilterBox
+		self._debug('')
 		qsettings = self.get_saved_settings()
 		slected = qsettings.get('selected')
 		if slected:
@@ -560,9 +560,9 @@ class ListWidget(QtGui.QListWidget):
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
 
-##		import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-##		colorScheme = qshot.qt.darkscheme.DarkScheme()
-##		colorScheme.applyViewScheme(self)
+##        import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
+##        colorScheme = qshot.qt.darkscheme.DarkScheme()
+##        colorScheme.applyViewScheme(self)
 
 		self.load(values)
 
@@ -622,22 +622,22 @@ class ListWidget(QtGui.QListWidget):
 		self.blockSignals(False)
 		self.BLOCK_YOU_FUCKER = False
 
-##		prinxt self.previous_selection
-##		prinxt current_selection
-##		if current_selection == self.previous_selection:
-##			prinxt 'Selection not changed'
-##			return
-##		selected_indexes   = selected.indexes()
-##		deselected_indexes = deselected.indexes()
+##        prinxt self.previous_selection
+##        prinxt current_selection
+##        if current_selection == self.previous_selection:
+##            prinxt 'Selection not changed'
+##            return
+##        selected_indexes   = selected.indexes()
+##        deselected_indexes = deselected.indexes()
 		#prinxt 'selectionChanged', len(selected_indexes), len(deselected_indexes)
 
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 ##
-##		if deselected_indexes >= selected_indexes and selected_indexes:
-##			self.clearSelection()
-##			self.setSelection(selected_indexes[0])
+##        if deselected_indexes >= selected_indexes and selected_indexes:
+##            self.clearSelection()
+##            self.setSelection(selected_indexes[0])
 ##
-##		#if len(deselected
+##        #if len(deselected
 		self.signal_selectionChanged.emit(self.what)
 
 	def selectByValue(self, column, values, blockSignals=True):
@@ -763,7 +763,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                        config_page=config_page)
+			                             config_page=config_page)
 			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
 			self.sidebar.sidebar_filters_changed.connect(self.onChanged_filters)
 			widget.setLayout(self.sidebar.mainLayout)

@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot._config
 import qshot._config as CONFIG
 
-LOGGING = False
+LOGGING = True
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG
@@ -69,6 +69,8 @@ DEFAULT = False
 THREADS = True
 
 annoying_logging = {
+    'Sidebar': True,
+    'Sidebar-LogALot': True,
     'qgrid': False,
     'sidebar': False,
     'Accordion.mouseMove': False,
@@ -182,6 +184,12 @@ if LOGGING:
 	import logging, logging.handlers
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
+	sideBarLog = register_logger('SideBar')
+	sideBarLog2 = register_logger('SideBar')
+else:
+	sideBarLog  = lambda x: x
+	sideBarLog2 = lambda x: x
+	
 
 	import logging
 	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
@@ -261,6 +269,16 @@ def get_logname(path):
 	path = path.split('.py')[0]
 	return 'qshot.'+path.replace('/','.')
 
+
+
+def _make_sidebar_loggers(name):
+	NAG     = annoying_logging['Sidebar']
+	LOGALOT = annoying_logging['Sidebar-LogALot']
+	logger = register_logger(name)
+	return (logger.info, 
+	        logger.debug, 
+	        logger.warn if NAG else lambda *x: x, 
+	        logger.critical if LOGALOT else lambda *x: x)
 
 if LOGGING:
 	start()

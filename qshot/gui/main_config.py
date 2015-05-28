@@ -286,7 +286,8 @@ class Config(DictMixin):
 			entitylists = []
 			widgets = []
 			def recurse_children(widget):
-				if hasattr(widget, 'save_settings'):
+				if hasattr(widget, 'saveSettings')\
+					or hasattr(widget, 'save_settings'):					
 					widgets.append(widget)
 				if isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
@@ -315,7 +316,12 @@ class Config(DictMixin):
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
-			widget.save_settings()
+			if hasattr(widget, 'saveSettings'):
+				if hasattr(widget, 'save_settings'):
+					raise Exception('save_settings')
+				widget.saveSettings()
+			else:
+				widget.save_settings()
 
 		widgetdata = stateful.getStates(self._parent.centralWidget())
 		savedata = qsettings.value('widgets', {})

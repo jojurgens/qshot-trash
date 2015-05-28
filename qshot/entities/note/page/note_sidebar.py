@@ -21,13 +21,14 @@ del(imp, startup)
 
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.icons2 as qicons
-from qshot.qt.widgets.separator import Separator
 from qshot import odict
-import qshot._config as CONFIG
+import qshot.icons2 as qicons
+import qshot.loggers as loggers
+import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
@@ -96,13 +97,10 @@ QPushButton::checked {
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
 	def add_items(self):
-		self.__debug2('')
+		self._debug2('')
 
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)
