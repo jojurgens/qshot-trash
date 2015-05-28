@@ -45,7 +45,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1155, 62))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1215, 62))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -1256,21 +1256,6 @@ class Ui_MainWindow(object):
 		self.toolButton.setObjectName(_fromUtf8("toolButton"))
 
 		self.horizontalLayout_5.addWidget(self.toolButton)
-		self.button_open_projectdir_2 = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.button_open_projectdir_2.setMaximumSize(QtCore.QSize(63, 16777215))
-		self.button_open_projectdir_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_open_projectdir_2.setStyleSheet(_fromUtf8("QPushButton{\n"
-"               color:rgb(64,64,64);\n"
-"               background-color: transparent;\n"
-"}\n"
-"QPushButton:hover{color:orange;}"))
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_open_projectdir_2.setIcon(icon7)
-		self.button_open_projectdir_2.setFlat(True)
-		self.button_open_projectdir_2.setObjectName(_fromUtf8("button_open_projectdir_2"))
-
-		self.horizontalLayout_5.addWidget(self.button_open_projectdir_2)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_5)
 		spacerItem9 = QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
 		self.verticalLayout_5.addItem(spacerItem9)
@@ -1286,7 +1271,7 @@ class Ui_MainWindow(object):
 		self.subTopBar.setObjectName(_fromUtf8("subTopBar"))
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout(self.subTopBar)
-		self.horizontalLayout_4.setContentsMargins(0, 5, 9, 4)
+		self.horizontalLayout_4.setContentsMargins(0, 5, 4, 4)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.qshotButton = QtGui.QPushButton(self.subTopBar)
@@ -1458,9 +1443,9 @@ class Ui_MainWindow(object):
 		self.previousButton.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.previousButton.setIcon(icon8)
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.previousButton.setIcon(icon7)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
 
@@ -1470,9 +1455,9 @@ class Ui_MainWindow(object):
 		self.nextButton.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.nextButton.setIcon(icon9)
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.nextButton.setIcon(icon8)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
 
@@ -3433,13 +3418,28 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setMaximumSize(QtCore.QSize(22, 16777215))
 		self.button_open_projectdir.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_open_projectdir.setText(_fromUtf8(""))
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_open_projectdir.setIcon(icon10)
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_open_projectdir.setIcon(icon9)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
 
 		self.horizontalLayout_4.addWidget(self.button_open_projectdir)
+		self.button_open_projectdir_2 = QtGui.QPushButton(self.subTopBar)
+		self.button_open_projectdir_2.setMaximumSize(QtCore.QSize(68, 16777215))
+		self.button_open_projectdir_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_open_projectdir_2.setStyleSheet(_fromUtf8("QPushButton{\n"
+"               color:rgb(224,224,224);\n"
+"               background-color: transparent;\n"
+"}\n"
+"QPushButton:hover{color:orange;}"))
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_open_projectdir_2.setIcon(icon10)
+		self.button_open_projectdir_2.setFlat(True)
+		self.button_open_projectdir_2.setObjectName(_fromUtf8("button_open_projectdir_2"))
+
+		self.horizontalLayout_4.addWidget(self.button_open_projectdir_2)
 		self.pushButton = QtGui.QPushButton(self.subTopBar)
 		self.pushButton.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.pushButton.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -3636,7 +3636,6 @@ class Ui_MainWindow(object):
 		self.pageLink_Pages.setText(QtGui.QApplication.translate("MainWindow", "Pages", None, QtGui.QApplication.UnicodeUTF8))
 		self.loginButton.setText(QtGui.QApplication.translate("MainWindow", "Not Logged In", None, QtGui.QApplication.UnicodeUTF8))
 		self.toolButton.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_open_projectdir_2.setText(QtGui.QApplication.translate("MainWindow", "Links  ", None, QtGui.QApplication.UnicodeUTF8))
 		self.qshotButton.setText(QtGui.QApplication.translate("MainWindow", "QSHOT ", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Overview.setText(QtGui.QApplication.translate("MainWindow", "Overview", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLinkSep_Overview.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
@@ -3660,6 +3659,7 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Movie.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Movie.setText(QtGui.QApplication.translate("MainWindow", "Movies", None, QtGui.QApplication.UnicodeUTF8))
 		self.projectButton.setText(QtGui.QApplication.translate("MainWindow", "Knutsen og Ludvigsen", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_projectdir_2.setText(QtGui.QApplication.translate("MainWindow", "Links  ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_All.setText(QtGui.QApplication.translate("MainWindow", "Play All", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Selected.setText(QtGui.QApplication.translate("MainWindow", "Play Selected", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Versions.setText(QtGui.QApplication.translate("MainWindow", "Play Versions", None, QtGui.QApplication.UnicodeUTF8))

@@ -40,7 +40,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		if not state:
 			self.widget.setCursor(Qt.BusyCursor)
 			self.widget.setEnabled(False)
-			QtCore.QTimer.singleShot(6000, lambda: self.setActive(True))
+			QtCore.QTimer.singleShot(3000, lambda: self.setActive(True))
 		else:
 			self.widget.setEnabled(True)
 			self.widget.setCursor(Qt.ArrowCursor)
@@ -48,8 +48,9 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
-##		self.centralwidget.setStyleSheet('')
-		self._setup_login_button()
+		self._whatev = _GuiWhatever(self, self)
+
+
 		self._setup_buttons_stylesheet()
 		self._setup_chrome()
 		self._add_projectMenu()
@@ -59,54 +60,21 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 		self._adjust_button_widths()
+
 		if SHOW_DB_WARNING:
 			self._add_test_db_warning()
 
-		MENU = QtGui.QMenu(self.centralwidget)
-		import qshot.qt.qthelpers as qth
+		self.loginButton.setup(self._parent) # hacky, should use signals
+		self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
 
-		qth.makeAction(MENU, 'Qvisten Assets',
-		               lambda: self._parent.set_page({'code':'Qvisten',
-		                                              'id': 0,
-		                                              'project_type': None,
-		                                              'name':'Qvisten'}, 'Asset'))
-		qth.makeAction(MENU, 'Blender Assets',
-		               lambda: self._parent.set_page({'code':'assetlib_demo',
-		                                              'id': 834,
-		                                              'project_type': None,
-		                                              'name':'Blender Assets'}, 'Asset'))
-		MENU.addSeparator()
-
-		qth.makeAction(MENU, 'Bug Reports',
-		               lambda: self._parent.set_page(None, 'Ticket'))
-
-		qth.makeAction(MENU, 'Help',
-		               lambda: self._parent.set_page(None, 'Help'))
-
-		self.pageLink_Pages.setMenu(MENU)
+		self.pageMenu = _PagesMenu(self.centralwidget, self)
+		self.pageLink_Pages.setMenu(self.pageMenu)
 		self.pageLink_Pages.setMinimumWidth(63)
-
-		MENU.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
 
-		if NOTE_COUNT_THREAD:
-			self.note_count_thread.start()
 
-##		self.history_menu = HistoryMenu(self._parent)
-##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
-##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-		#self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
-		#self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
-
-		self.urlMenu = UrlMenu(self.centralwidget)
-		if hasattr(self, 'linkButton'):
-			self.linkButton.setMenu(self.urlMenu)
-			self.urlMenu.copyLink_all.connect(     lambda: self.copyPasteUrlCommand('copyLink_all'))
-			self.urlMenu.copyLink_selected.connect(lambda: self.copyPasteUrlCommand('copyLink_selected'))
-			self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
-		else:
-			print 'NO LINNK BUTTON'
+		self._whatev.fistfuck()
 
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
@@ -160,7 +128,7 @@ class Header(qshot_ui.Ui_MainWindow):
 	def copyPasteUrlCommand(self, what):
 		self._parent.current_page()._command_delegator(what, {})
 
-	def show_takes(self, state):
+	def _showTakesLink(self, state):
 		self.pageLink_Take.setVisible(state)
 		self.pageLinkSep_Take.setVisible(state)
 
@@ -182,26 +150,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		helpButton.setStatusTip('Show Help')
 		self.horizontalLayout_3.insertWidget(1, helpButton)
 
-##		maxLeftButton = QtGui.QPushButton()
-##		helpButton.setToolTip('Maximize window on left side of monitor')
-##		helpButton.setStatusTip('Maximize window on left side of monitor')
-##		maxLeftButton.setFlat(True)
-##		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
-##		maxLeftButton.setIcon(qicons.gui.maximize_window_left.getQIcon())
-##		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
-
-##		maxRightButton = QtGui.QPushButton()
-##		helpButton.setToolTip('Maximize window on right side of monitor')
-##		helpButton.setStatusTip('Maximize window on right side of monitor')
-##		maxRightButton.setFlat(True)
-##		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
-##		maxRightButton.setIcon(qicons.gui.maximize_window_right.getQIcon())
-##		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
-##
-##		self.horizontalLayout_3.setSpacing(0)
-##		self.horizontalLayout_3.insertWidget(1, QtGui.QLabel(' '))
-##		self.horizontalLayout_3.insertWidget(1, maxRightButton)
-##		self.horizontalLayout_3.insertWidget(1, maxLeftButton)
 		if SHOW_SAVEBUTT:
 			savButt = QtGui.QPushButton()
 			savButt.setFlat(True)
@@ -231,7 +179,8 @@ class Header(qshot_ui.Ui_MainWindow):
 
 			self.horizontalLayout_3.insertWidget(7, self.loginButton)
 			self.horizontalLayout_3.insertWidget(8, self.toolButton)
-			self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
+			#self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
+			self.button_open_projectdir_2.setMenu(linksMenu(self))
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
@@ -443,8 +392,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 		
-		self.qshotButton.setMenu(linksMenu(self))
-		self.button_open_projectdir_2.setMenu(linksMenu(self))
+		self._whatev.leftLinkButton(self.qshotButton)
 		self.pushButton.hide()	
 
 		#else:
@@ -637,7 +585,7 @@ class StatusBarContents(object):
 		self.info_thingy.setText(info+'  ')
 
 
-
+	
 import qshot.qt.qthelpers as qth
 def pageMenu(widget):
 	fitteMENY = QtGui.QMenu(widget.centralwidget)
@@ -760,6 +708,51 @@ class StatusBarContents(object):
 """
 
 
+class _GuiWhatever(object):
+	def __init__(self, parent, owner):
+		self.parent = parent
+		self.owner = owner
+
+	def leftLinkButton(self, button):
+		button.setMenu(linksMenu(self.parent))
+		button.setText('')
+		button.setFixedWidth(50)
+		button.setIcon(qicons.icons.link.QIcon)
+
+	def fistfuck(self):
+		self = self.parent
+		self.urlMenu = UrlMenu(self.centralwidget)
+		if hasattr(self, 'linkButton'):
+			self.linkButton.setMenu(self.urlMenu)
+			self.urlMenu.copyLink_all.connect(     lambda: self.copyPasteUrlCommand('copyLink_all'))
+			self.urlMenu.copyLink_selected.connect(lambda: self.copyPasteUrlCommand('copyLink_selected'))
+			self.urlMenu.pasteLink.connect(        lambda: self.copyPasteUrlCommand('pasteLink'))
+		else:
+			print 'NO LINNK BUTTON'
+
+class _PagesMenu(QtGui.QMenu):
+	def __init__(self, parent, daddy):
+		super(_PagesMenu, self).__init__(parent)
+		import qshot.qt.qthelpers as qth
+
+		qth.makeAction(self, 'Qvisten Assets',
+                       lambda: self._parent.set_page({'code':'Qvisten',
+                                                      'id': 0,
+                                                      'project_type': None,
+                                                      'name':'Qvisten'}, 'Asset'))
+		qth.makeAction(self, 'Blender Assets',
+                       lambda: self._parent.set_page({'code':'assetlib_demo',
+                                                      'id': 834,
+                                                      'project_type': None,
+                                                      'name':'Blender Assets'}, 'Asset'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'Bug Reports',
+                       lambda: self._parent.set_page(None, 'Ticket'))
+
+		qth.makeAction(self, 'Help',
+                       lambda: self._parent.set_page(None, 'Help'))
+		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 class UrlMenu(QtGui.QMenu):
 	copyLink_all = QtCore.Signal()
@@ -771,3 +764,21 @@ class UrlMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
 		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
+
+
+
+# DEPRECATED: 
+
+
+##		self._setup_bookmarks_menu()
+##
+##	def _setup_bookmarks_menu(self):
+##		self._bookmarkMenu = BookmarkMenu(self.centralwidget, self._parent)
+##		self.pushButton.setMenu(self._bookmarkMenu)
+
+
+##		self.history_menu = HistoryMenu(self._parent)
+##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
+##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
+		#self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
+		#self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1155</width>
+    <width>1215</width>
     <height>363</height>
    </rect>
   </property>
@@ -91,7 +91,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1155</width>
+            <width>1215</width>
             <height>62</height>
            </rect>
           </property>
@@ -3494,36 +3494,6 @@ QPushButton:hover{color:orange;}</string>
                  </property>
                 </widget>
                </item>
-               <item>
-                <widget class="QPushButton" name="button_open_projectdir_2">
-                 <property name="maximumSize">
-                  <size>
-                   <width>63</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
-}
-QPushButton:hover{color:orange;}</string>
-                 </property>
-                 <property name="text">
-                  <string>Links  </string>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../qshot/icons/icons/link.png</normaloff>../../../qshot/icons/icons/link.png</iconset>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
               </layout>
              </item>
              <item>
@@ -3579,7 +3549,7 @@ QPushButton:hover{color:orange;}</string>
            <number>5</number>
           </property>
           <property name="rightMargin">
-           <number>9</number>
+           <number>4</number>
           </property>
           <property name="bottomMargin">
            <number>4</number>
@@ -9617,6 +9587,36 @@ QPushButton:focus:pressed {
             <property name="icon">
              <iconset>
               <normaloff>../../icons/icons/actions/nounproject_folder_open.png</normaloff>../../icons/icons/actions/nounproject_folder_open.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="button_open_projectdir_2">
+            <property name="maximumSize">
+             <size>
+              <width>68</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton{
+               color:rgb(224,224,224);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}</string>
+            </property>
+            <property name="text">
+             <string>Links  </string>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../../qshot/icons/icons/link.png</normaloff>../../../qshot/icons/icons/link.png</iconset>
             </property>
             <property name="flat">
              <bool>true</bool>
