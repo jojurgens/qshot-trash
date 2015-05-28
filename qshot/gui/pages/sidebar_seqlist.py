@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.reader2 as qr
 from qshot.qt.widgets.splitterWidget import SplitterWidget
 from qshot.qt.widgets.misc import FlatHoverButt
@@ -12,6 +12,7 @@ from qshot.config_tasks import STEPS3
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+NAG = qshot.loggers.annoying_logging['sidebar']
 
 
 class Gui(object):
@@ -22,15 +23,17 @@ class Gui(object):
 
 
 class Box_SeqList(sidebar.Box):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	__log = loggers.register_logger(_LOGNAME+'.Box_SeqList')
+	__debug2 = __log.debug if NAG else lambda *x: x
 
 	def __init__(self, *args, **kwargs):
+		self.__log.debug('')
 		self._built = False
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(*args, **kwargs)
 
 	def build(self):
-		self.__debug('')
+		self.__log.debug('')
 		super(Box_SeqList, self).build()
 
 		settings = self.Xsettings()
@@ -137,15 +140,15 @@ class Box_SeqList(sidebar.Box):
 	def __get_set(): pass
 
 	def set_value(self, seqs, blockSignals=True):
-		self.__debug('')
+		self.__log.debug('')
 		self.content.select_items(seqs, blockSignals)
 
 	def get_sequences(self):
-		self.__debug('')
+		self.__log.debug('')
 		return self.content.sequences
 
 	def select_all(self, blockSignals=False):
-		self.__debug('')
+		self.__log.debug('')
 		self.content.blockSignals(True)
 		self.content.selectAll()
 		self.content.blockSignals(False)
@@ -153,7 +156,7 @@ class Box_SeqList(sidebar.Box):
 			self.onChanged()
 
 	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
-		self.__debug('')
+		self.__log.debug('')
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
 		if not self.content.selectedIndexes():
@@ -191,7 +194,9 @@ class Box_SeqList(sidebar.Box):
 
 class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqListWidget').debug
+	
+	__log = loggers.register_logger(_LOGNAME+'.SeqListWidget')
+	__debug2 = __log.debug if NAG else lambda *x: x
 
 	def __init__(self, parent,
 	             config_page = None,
@@ -199,7 +204,7 @@ class SeqListWidget(QtGui.QListWidget):
 	             order_by = 'name',
 	             select = None,
 	             height = None):
-		self.__debug('')
+		self.__log.debug('')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.step = step or ''
@@ -224,11 +229,11 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 ##	def selectedNames(self):
-##		self.__debug('')
+##		self.__log.debug('')
 ##		return map(x['code'], self.selectedItems())
 
 	def selectedEntities(self, allData=True):
-		self.__debug('')
+		self.__debug2('')
 		if allData:
 			return [x.DATA for x in self.selectedItems()]
 		else:
@@ -243,6 +248,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def selectionChanged(self, *x):
+		self.__log.debug('')
 		mouse_state = QtGui.QApplication.instance().mouseButtons()
 		super(SeqListWidget, self).selectionChanged(*x)
 		if mouse_state==Qt.LeftButton:
@@ -257,7 +263,7 @@ class SeqListWidget(QtGui.QListWidget):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
-		self.__debug('mouseReleaseEvent - emit entitylist_selectionChanged')
+		self.__log.debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
 ##		self.selectionChanged()
 		slected = self.selectedEntities(False)
@@ -270,7 +276,7 @@ class SeqListWidget(QtGui.QListWidget):
 ##		self._previousEmit = slected_names
 
 	def clearSelection(self, blockSignals=False):
-		self.__debug('')
+		self.__log.debug('')
 		self.blockSignals(True) # emit afterwards, if blockSIgnals is False
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
@@ -282,11 +288,13 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def fill(self, sequences):
-		print 'SeqList.fill() has been deprecated' # breakpoint
+		if 'qshot-dev' in __file__:
+			raise DeprecationWarning('SeqList.fill() has been deprecated') # breakpoint
 		#self.load(sequences)
 
 
 	def fetchSequences(self, step='', order_by=''):
+		self.__log.debug('call reader.get_seqnames()')
 		step = step.lower() or self.step
 		order_by = order_by.lower() or self.order_by
 		self.sequences = qr.get_seqnames(self.config_page['projectname'],
@@ -297,6 +305,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def load(self, sequences=None, step='', order_by=''):
+		self.__log.debug('load 1')
 		import qshot.config_tasks as cnf
 		c = cnf.status_colors
 		step = step or self.step
@@ -304,7 +313,7 @@ class SeqListWidget(QtGui.QListWidget):
 		sequences = sequences or self.fetchSequences(step, order_by)
 		self._previousSelection = self.selectedEntities()
 
-		self.__debug('')
+		self.__log.debug('load 2')
 		self.blockSignals(True)
 		self.clear()
 		self.items = []
@@ -330,10 +339,11 @@ class SeqListWidget(QtGui.QListWidget):
 		if self._previousSelection:
 			self.select(self._previousSelection)
 		self.blockSignals(False)
+		self.__log.debug('load 3 done')
 
 
 	def select_items(self, seqnames, blockSignals=True):
-		self.__debug('') # breakpoint
+		self.__log.debug('') # breakpoint
 		if blockSignals:
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):
@@ -360,7 +370,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def select(self, sequences, blockSignals=True, saveSelection=True):
-		self.__debug('')
+		self.__log.debug('')
 		if blockSignals:
 			self.blockSignals(True)
 
@@ -393,12 +403,14 @@ class SeqListWidget(QtGui.QListWidget):
 		self.blockSignals(False)
 
 	def reload(self):
+		self.__log.debug('')
 		self.fetchSequences()
 		self.clear()
 		self.load(self.sequences)
 		#self.clearSelection()
 
 	def contextMenuEvent(self, event):
+		self.__log.debug('')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		menu.exec_(event.globalPos())
@@ -412,6 +424,7 @@ class SeqListWidget(QtGui.QListWidget):
 		value = verticalScrollBar.value()
 
 		if value >= maximum and event.delta()==-120:
+			self.__debug2('')
 			return
 		super(SeqListWidget, self).wheelEvent(event)
 

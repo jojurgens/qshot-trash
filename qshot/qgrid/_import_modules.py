@@ -114,19 +114,6 @@ RAISE_ON = { # to defaults
              'missing_column': True
 }
 
-def dark_scheme():
-	import qshot.config
-	#if qshot.config.SCHEME in ('white', 'motif','cde'):
-	#	return False
-	executable = sys.executable.lower()
-	if 'maya' in executable or 'nuke' in executable:
-		dark = True
-	else:
-		try:
-			dark = QtGui.QApplication.instance().dark # this doesmnt work, damnit!
-		except:
-			dark = False
-	return dark
 
 
 class ColumnError(Exception):

@@ -9,7 +9,7 @@ TEST_CARL = False
 
 USE_JOS_MACHINE_BECAUSE_QMAN_FUCKING_DIED = False
 
-if os.getenv('USERDOMAIN', '').lower() == 'kn2ut': # joju at home
+if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_hostname = 'localhost'
 	mysql_user = 'root'
 	mysql_password = 'a'
@@ -45,7 +45,7 @@ else:
 
 mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
-print 'mysql_hostname',mysql_hostname
+print 'mysql_hostname:',mysql_hostname
 # ------------------------------------------------------------------------------
 
 def force_qvisten():
@@ -58,6 +58,18 @@ def force_qvisten():
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 	             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+
+def force_debug_db():
+	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+	mysql_hostname = 'stasjon70'
+	mysql_user = 'root'
+	mysql_password = 'a'
+	mysql_port = 3307
+	mysql_test_database = True
+
+	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+	             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()
+	print 'USING TEST DATABASE', mysql_url
 
 """
 des 22 - 20 000

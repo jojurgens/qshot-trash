@@ -1,4 +1,23 @@
 import os, sys
+import socket as _socket
+
+EXECUTABLE = 'python26-32'
+NO_SPLASHSCREEN = False
+for k in ('maya','hiero','nuke','rv'):
+	if k in sys.executable.lower():
+		EXECUTABLE = k
+		NO_SPLASHSCREEN = False
+
+##PYTHON_QTRAY   = r"C:\Python26\pythonw.exe"
+##PYTHON_QLAUNCH = r"C:\Python26\pythonw.exe"
+##PYTHON_QSHOT   = r"C:\Python26\pythonw.exe"
+##
+##if os.path.exists(r"C:\Python26\qtray.exe"):
+##	PYTHON_QTRAY = r"C:\Python26\qtray.exe"
+##if os.path.exists(r"C:\Python26\qtray.exe"):
+##	PYTHON_QLAUNCH = r"C:\Python26\qtray.exe"
+##if os.path.exists(r"C:\Python26\qshot.exe"):
+##	PYTHON_QSHOT = r"C:\Python26\qshot.exe"
 
 def startup():
 	dirname = os.path.dirname
@@ -22,7 +41,239 @@ def startup():
 	#print '-'*80
 	#print '\n'.join(sys.path)
 	#print '-'*80
-	#sys
+	#sys	
+	if EXECUTABLE == 'maya':
+		maya_startup()
+
+def maya_startup():
+	import pymel.all as p
+	if 'scripts/others' in p.mel.whatIs('performFileDropAction'):
+		import qshot.programs.maya.maya_overrides as ovr
+		ovr.performFileDropAction()
+		print 'performFileDropAction:',p.mel.whatIs('performFileDropAction')
+		#print qshotDrop
+	if not any(['py27-x64' in x for x in sys.path]):
+		sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
+
+# ------------------------------------------------------------------------------
+
+class LoggedInUser(object):
+	_USERNAME = os.getenv('USERNAME', os.getenv('USER'))
+	if _USERNAME=='joju':
+		_USERNAME = 'jo'
+	_USER = None
+
+	def _get_username(cls):
+		return cls._USERNAME
+	_get_username=classmethod(_get_username)
+
+	def _get_user(cls):
+		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
+			from qshot.sql.model import User
+			users = User.find(User.shortname==cls._USERNAME)
+			if len(users)==1:
+				cls._USER = users[0]
+			else:
+				cls._USER = None
+				raise Exception("No user named '%s' exists" % cls._USERNAME)
+		return cls._USER
+	_get_user=classmethod(_get_user)
+
+	def _get_signature(cls):
+		shortname = cls.user.shortname.lower()
+		return USER_SIGNATURES.get(shortname, shortname)
+	_get_signature=classmethod(_get_signature)
+
+	class _ClassProperty(property):
+		def __get__(self, cls, owner):
+			return self.fget.__get__(None, owner)()
+
+	name = _ClassProperty(_get_username, None)
+	user = _ClassProperty(_get_user, None)
+	signature = _ClassProperty(_get_signature, None)
+
+	@classmethod
+	def set_user(cls, user):
+		if user is None:
+			cls._USERNAME = None
+			cls._USER = None
+		elif isinstance(user, basestring):
+			cls._USERNAME = user
+			cls._USER = None
+		elif isinstance(user, dict) and user.get('shortname'):
+			cls._USERNAME = user['shortname']
+			cls._USER = None
+		else:
+			from qshot.sql.model import User
+			if isinstance(user, User):
+				cls._USERNAME = user.shortname
+				cls._USER = User
+			else:
+				raise TypeError('user must be string, dict or dadatabase record')
+
+# ------------------------------------------------------------------------------
+
+_SESSION = {'error_log':''}
+
+def _set_session_data():
+	import datetime as _datetime
+	_SESSION['started'] = _datetime.datetime.now()
+
+	import uuid as _uuid
+	UUID = str(_uuid.uuid1())
+	_SESSION['id'] = None
+
+	_SESSION['hostname'] = _socket.gethostname()
+
+	# Qvisten specific - are we in Oslo or at the stop motion studio
+	if _socket.gethostbyname(_SESSION['hostname']).split('.')[1] == '2'\
+	   and _SESSION['hostname'].lower() not in ('sm01','sm05','sm06','sm04','smunit11',
+	                                            'stasjon76','stasjon68'):
+		_SESSION['location'] = 'grini'
+	else:
+		_SESSION['location'] = 'oslo'
+
+		# wifi
+		# 10.3.1
+		# 10.4.1
+_set_session_data()
+
+
+def get_environment():
+	import sys
+	import qshot
+	import qshot.qt
+	from qshot.sql.session import SESSION, EVENTLOG_SESSION
+	import MySQLdb
+	import sqlalchemy
+	import database_config
+	import datetime as dt
+
+	syspath= sorted([p for p in sys.path if 'python26' not in p.lower()
+	                 and p.lower() not in ('c:/','c:\\')])
+	syspath = '\n'.join(syspath)
+
+	syspath2= sorted([p for p in sys.path if 'python26' in p.lower()])
+	syspath2 = '\n'.join(syspath2)
+
+	version1 = qshot.__version__
+	version2 = qshot.__detailed_version__
+	if version2 and version2!=version1:
+		version2 += '\n'
+
+	#started = _SESSION['started']
+	#tdelta = _datetime.datetime.now() - _SESSION['started']
+	from qshot.lib.helpers import time_ago
+
+	data = dict(qshot_version_string = version1,
+	            qscripts_version      = qshot.__qscripts_version__,
+	            started               = _SESSION['started'],
+	            uptime                = (dt.datetime.now() - _SESSION['started']).seconds,
+	            uptime_pretty         = time_ago(_SESSION['started'], suffix=''),
+	            qshot_version_details = version2,
+	            error_log             = _SESSION['error_log'],
+	            sqlalchemy_version    = sqlalchemy.__version__,
+	            pysideqt_version      = qshot.qt.__version__[0],
+	            qt_version            = qshot.qt.__version__[1],
+	            python_version        = sys.version,
+	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
+	            pyqt_path             = os.path.dirname(str(qshot.qt.PyQt_or_PySide).split("'")[3]),
+	            mysqldb_path          = os.path.dirname(str(MySQLdb).split("'")[3]),
+	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
+	            #env = env,
+	            syspath               = syspath,
+	            syspath2              = syspath2,
+	            session_id            = _SESSION['id'],
+	            mysql_host            = database_config.mysql_hostname,
+	            connection_id         = SESSION._CONNECTION_ID,
+	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
+	            hostname              = _SESSION['hostname'],
+	            username              = os.getenv('USERNAME', os.getenv('USER')))
+
+	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
+	           '{qshot_version_details}\n'
+	           '\n'
+	           'Started: {started}\n'
+	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
+	           'Error Log: {error_log}\n'
+	           '\n'
+	           'Database Server: {mysql_host}\n'
+	           'Main Connection id: {connection_id}\n'
+	           'EventLog Connection id: {eventlog_connection_id}\n'
+	           'Qshot Session id: {session_id}'
+	           'Host Name: {hostname}'
+	           'User Name: {username}'
+	           '\n'
+	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
+	           'SqlAlchemy {sqlalchemy_version}\n'
+	           'Python {python_version}\n'
+	           '\nPATHS:\n'
+	           '{qshot_path}\n'
+	           '{pyqt_path}\n'
+	           '{mysqldb_path}\n'
+	           '{sqlalchemy_path}\n\n'
+	           'SYS.PATH:\n{syspath}'
+	           ).format(**data)
+
+	if qshot.qt.QtCore.PYSIDE:
+		message = message % 'PySide'
+	else:
+		message = message % 'PyQt'
+
+	data['text'] = message
+	return data
+
+
+def _save_session_info():
+	import time
+	import qshot
+	tm = time.time()
+	env = get_environment()
+	import qshot.sql.helpers as sqh
+	import qshot.sql.session as sess
+	shitbang = [('code', 'qshot'),
+	            ('version', qshot.__detailed_version__),
+	            #('error_log', ERROR_LOG),
+	            ('hostname', _SESSION['hostname']),
+	            ('username', os.getenv('USERNAME', os.getenv('USER'))),
+	            ('started', str(_SESSION['started'])),
+	            ('connection_id', sess.SESSION._CONNECTION_ID),
+	            ('connection_opened', str(sess.SESSION._OPENED)),
+	            ('eventlog_connection_id', sess.EVENTLOG_SESSION._CONNECTION_ID),
+	            ('path', qshot.rootdir),
+	            ('result', '')]
+	cols, values = [],[]
+	for col, value in shitbang:
+		cols.append(col)
+		if isinstance(value, basestring):
+			values.append("'%s'" % value)
+		else:
+			values.append(str(value))
+	statement = 'INSERT INTO sessions (%s) VALUES (%s)' \
+	    % (','.join(cols), ','.join(values))
+	try:
+		result = sqh.execute(statement)
+	except Exception as err:
+		print 'Save db session error:',repr(err)
+		print '   '+statement
+		return
+	#print round(time.time()-tm, 3), result.lastrowid, statement
+
+	_SESSION['id'] = result.lastrowid
+	return result.lastrowid
+
+def _update_session_info(column, value):
+	try:
+		import qshot.sql.helpers as sqh
+		closed = ''
+		if value in ('closed','restart'):
+			closed = ", closed='%s'" % _datetime.datetime.now()
+			statement = "UPDATE sessions set %s='%s'%s WHERE id=%i" \
+			    % (column, value, closed, _SESSION['id'])
+		print statement
+		sqh.execute(statement)
+	except:
+		pass
 
 
 if __name__=='__main__':

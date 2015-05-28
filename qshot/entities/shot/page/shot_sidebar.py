@@ -28,7 +28,7 @@ import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 
 import qshot.loggers as loggers
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
@@ -36,7 +36,7 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
 	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = __log.debug if loggers.annoying_logging['sidebar'] else lambda *x: x
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
@@ -59,6 +59,8 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
+		elif self.config_page['projectname']=='knutsen':
+			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
 		boxes.tasks = ('tasks', 'Tasks')
 
@@ -119,6 +121,8 @@ class SideBar(sidebar.SideBar):
 			                     config_page=self.config_page,
 			                     _WIDGETNAMEX = self._WIDGETNAMEX+'/seqlist',
 			                     objectName = self._WIDGETNAMEX+'/seqlist')
+		elif code == 'knutsen_box':
+			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
 		elif code == 'sm_shoot_more':
@@ -270,6 +274,7 @@ class SideBar(sidebar.SideBar):
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		filters['conditions'] = {'operator': 'all', 'conditions': []}
+		# todo 2015-05-12: Find boxes automatically
 		if 'sm_vfx' in self.boxes:
 			vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters')
 			if vfx_conditions:
@@ -283,6 +288,11 @@ class SideBar(sidebar.SideBar):
 			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
+
+		elif 'knutsen_box' in self.boxes:
+			knut_conditions = self.boxes['knutsen_box'].get_filters('SideBar.get_filters')
+			if knut_conditions:
+				filters['conditions']['conditions'].append(knut_conditions)
 
 
 		def solan_lalala(filters):
@@ -361,7 +371,7 @@ class Box_FilterRows(sidebar_box2.Box):
 
 	def _add_any_none_to_entries(self, entries):
 		for i, x in enumerate(entries):
-			entries[i][3] = ['- None','- Any'] + entries[i][3]
+			entries[i][3] = ['- None','- Any'] + list(entries[i][3])
 		return entries
 
 	def _getClearableComboFilters(self):
@@ -459,12 +469,18 @@ class Box_FilterRows(sidebar_box2.Box):
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self._settings_name, {})
 		for key, (value, operatorButtonChecked) in settings.items():
-			#settings.pop(key)
-			widget = getattr(self, 'f_'+key, None)
-			if not widget:
+			try:
+				getattr(self, 'f_'+key, None)
+			except:
+				print 'getattr raised'
+				
+			if hasattr(self, 'f_'+key):
+				widget = getattr(self, 'f_'+key, None)
+			elif hasattr(self, key):  
 				widget = getattr(self, key, None)
-			if not widget:
+			else:
 				continue
+			
 			if hasattr(widget, 'setValue'):
 				widget.setValue(value, True)
 			else:
@@ -473,6 +489,26 @@ class Box_FilterRows(sidebar_box2.Box):
 				widget.setOperator(operatorButtonChecked,
 				                   blockSignals=True, setChecked=True)
 		return settings
+
+
+class Box_Knutsen(Box_FilterRows):
+	__debug = loggers.register_logger(_LOGNAME+'.Box_Knutsen').debug
+	_settings_name = 'knutsen_box'
+
+	def build(self):
+		self.__debug('')
+		super(Box_Knutsen, self).build()
+
+		# Misc search combos
+		for entry in self.entries():
+			self._buildComboWidget(*entry)
+
+	def entries(self):
+		weeks = [str(i) for i in range(1, 15)]
+		weeks.append('666')
+		entries = [
+		    ['sm_breakdown_status', 'Fix Shots',  ['is','is_not'], qshot.KNUTSEN_FIX_SHOT] ]
+		return self._add_any_none_to_entries(entries)
 
 
 class Box_SolanShoot(Box_FilterRows):
@@ -492,9 +528,10 @@ class Box_SolanShoot(Box_FilterRows):
 		weeks.append('666')
 		entries = [
 		    ['sched_anim',  'Animator',     ['is','is_not'], dconfig.ANIMATORS],
+		    #['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]],
 		    ['shoot_week',  'Shoot Week',   ['is','is_not'], [str(i) for i in range(1, 41)]],
 		    ['comp_week',   'Comp Week',    ['is','is_not'], [str(i) for i in range(8, 20)]],
-		    ['sched_unit',  'Unit',         ['is','is_not'], [str(i) for i in range(1, 12)]]]
+		    ['xsheet_audio_offset',  'XsheetOffset',         ['is','is_not'], ['0','10']]]
 		if 'qshot-dev' in __file__:
 			entries.append(['rotate', 'Rotate', ['is','is_not'], ['0','180']])
 		return self._add_any_none_to_entries(entries)
@@ -754,7 +791,12 @@ class Box_SolanVfx(sidebar_box2.Box):
 
 	def setComparision(self, comparision, blockSignals=False):
 		if comparision not in ('is','is not'):
-			raise ValueError("comparision not in ('is','is not')")
+			if comparision is None:
+				print 'DEBUG WARNING: comparision is None' # 2015-05-24
+				return
+				comparision = 'is'
+			else:
+				raise ValueError("comparision not in ('is','is not')")
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 	def has_filters(self):

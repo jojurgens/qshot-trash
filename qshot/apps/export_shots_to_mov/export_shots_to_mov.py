@@ -12,6 +12,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
+import qshot.api
+qshot.api.RETURN_TYPE = 2
 import qshot.apps.export_shots_to_mov.submit as submit
 import qshot.api.entitylist as _entitylist
 #from qshot.api.find import find
@@ -39,12 +41,15 @@ _OPTIONS = {'audio_offset': 0,
 
 
 
-def get_shots(projectname, step, seqname=''):
+def get_shots(projectname, step, seqname='', shotnames=None):
 	"""Returns list of shots for given project, with 'latest_version' on each
 	shot set to the newest version or the given step. If requesting multiple
 	steps, returns multiple entries for the same shot - one for each step"""
-	from qshot.api.entitylist import VersionList
+	#from qshot.api.entitylist import VersionList
 	tm = time.time()
+	if isinstance(shotnames, basestring):
+		shotnames = [shotnames]
+
 	args = {
 	    'projectname': projectname,
 	    #step = ['layout','anim','block','render'],
@@ -52,6 +57,13 @@ def get_shots(projectname, step, seqname=''):
 	    'master': True}
 	if seqname:
 		args['magic'] = ['code','contains',seqname+'*']
+	elif shotnames:
+		# FUCKING BUG HERE
+		if len(shotnames)==1:
+			args['magic'] = ['code','contains', shotnames[0]+'%']
+		else:
+			args['magic'] = ['code','contains', [s+'%' for s in shotnames]]
+
 	versions = api_find.find('Version', **args)
 	versions
 
@@ -70,7 +82,6 @@ def get_shots(projectname, step, seqname=''):
 	# that here may be multiple entries for some shots - each with their own
 	# version_latest, since there may be several versions for the same shot to
 	# convert
-
 	shots = []
 	for version in versions:
 		shot = version['shot'].copy()
@@ -80,6 +91,8 @@ def get_shots(projectname, step, seqname=''):
 
 	shots = _entitylist.ShotList()._inject_data(shots)
 	tasks = shots.fetch_tasks()
+	if shotnames: # If shotnames passe, filter out those that doent match. This is INCREDIBLY inefficient of course, but Im on a deadline here, so shut up
+		shots = [s for s in shots if s.code in shotnames]
 	return shots
 
 def export_quicktime(entity_type,
@@ -93,6 +106,10 @@ def export_quicktime(entity_type,
                      playback_settings = _OPTIONS, ):
 	kwargs = locals().copy()
 	kwargs.pop('entities')
+	if not entities:
+		print 'ERROR: No shots specified'
+		return {'new': [], 'update': [], 'same': []}
+
 	del(entity_type, create_new, update_existing, update_same, batch, qube,
 	    error_callback, playback_settings)
 	NEW, SAME, UPDATE, ACTIVITY = [],[],[],[]
@@ -156,7 +173,7 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 		print 'Skip',version['code']
 		return
 
-	if entity['projectname'] == 'solan2' and 'q20' in entity['code']:
+	if entity['projectname'] == 'solan2' and 'q200.0' in entity['code']:
 		return
 	if 'q666' in entity['code']:
 		return
@@ -214,8 +231,6 @@ def _get_rvio_command(entity, NEW, SAME, UPDATE, ACTIVITY, playback_settings, pr
 			UPDATE.append(entry)
 		else:
 			SAME.append(entry)
-	#print '%i of %i: %s' % (i+1, len(entities), cmd)
-
 
 
 def do_submit(what, projectname, project_id, entries, batch, qube):
@@ -253,29 +268,65 @@ def do_submit(what, projectname, project_id, entries, batch, qube):
 	text += '\n\n' + '\n\n'.join(TEXT)
 	print text
 
+	args = {'projectname': projectname, 'what': what, 'What': what.capitalize(),
+	        'now': now, 'count': len(entries), 's': ['','s'][len(entries)>1],
+	        'username': qshot.LoggedInUser.name.capitalize()}
+
+	code = 'quicktime_{what}-{projectname}-{now}'.format(**args)
+	name = '{What} {count} Quicktime{s} ({projectname})'.format(**args)
+	description = ('{username} submitted {count} Quicktime '
+	               '{what} job{s} on {projectname}').format(**args)
+
+##	activity = m.Activity(code        = code,
+##                          name        = name,
+##	                      group       = 'quicktime',
+##                          text        = text,
+##                          #data        = entries,
+##		                  description = description,
+##                          project_id  = project_id,
+##                          projectname = projectname)
+
 	if batch or not qube:
-		submit.submit_batch_command(BATCH_COMMANDS, qube)
-		return
-	activity = m.Activity(code = 'quicktime_%s-%s-%s' % (what, projectname,now),
-                          name = ('%s %i Quicktimes (%s)' \
-                                  % (what.capitalize(),len(entries), projectname)),
-                          project_id = project_id,
-                          projectname = projectname,
-                          text = text,
-                          data = entries)
-	activity.add_to_session()
+		entries, batchfile, job = submit.submit_batch_command(what, projectname, qube, BATCH_COMMANDS)
+##		activity.description += ' (Qube id: %i)' % job['id']
+##	activity.add_to_session()
+##	activity.commit()
+
+
+def export_shot(project, steps, seq=None, shots=None,
+                create_new=True, update_existing=True, update_same=True, qube=True):
+	if isinstance(shots, basestring):
+		shots = [shots]
+##	if not seq:
+##		seqs = list(set([s[:13] for s in shotnames]))
+
+	shots = get_shots(project, steps, seq, shots)
+	return export_quicktime('Shot', shots,
+	                 create_new, update_existing, update_same,
+	                 batch=len(shots)>1, qube = qube)
 
 if __name__=='__main__':
-	PROJECT = 'knutsen'
-	STEP = ['render','comp'] # single step, or ['layout','anim','block','render']
-	api_movie._sync_movies_versions('knutsen', ['layout','anim','block','render', 'comp'])
-##	if PROJECT=='solan2':
-##		api_movie._sync_movies_versions('solan2', ['shoot', 'comp'])
+	try:
+		if len(sys.argv) == 5:
+			project, steps, shots, show_feedback = sys.argv[1:]
+		else:
+			project, steps, shots = sys.argv[1:]
+			show_feedback = False
+		steps = steps.split(',')
+		shots = shots.split(',')
+		result = export_shot(project, steps, '', shots)
+		if show_feedback:
+			print'\n'
+			print '-'*80
+			print 'Created %i movies' % len(result['new'])
+			print 'Updated %i movies' % len(result['update'])
+			print 'Resubmitted %i movies' % len(result['same'])
+			raw_input('\nDone. Press Enter to quit.')
+	except Exception as err:
+		from qshot.lib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
 
-	shots = get_shots(PROJECT, STEP)
-
-	export_quicktime('Shot', shots,
-	                 create_new = True,
-	                 update_existing = True,
-	                 update_same = False,
-	                 qube = True)
+		print repr(err)
+		print 'That didnt work. Please maximize this window and send a screengrab of it to Jo'
+		raw_input('')

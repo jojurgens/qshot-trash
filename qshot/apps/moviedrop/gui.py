@@ -17,7 +17,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
@@ -30,15 +30,16 @@ import qshot.qgrid.model
 import qshot.qgrid.menus
 
 from qshot.lib.qpath import Path
-import qshot.apps.export_movie.ui.export_movie_ui as ui
-import qshot.apps.export_movie.export as export
-import qshot.apps.export_movie.output_paths as output_paths
+#import qshot.apps.moviedrop.moviedrop
+import qshot.apps.moviedrop.ui.export_movie_ui as ui
+import qshot.apps.moviedrop.export as export
+import qshot.apps.moviedrop.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
 RELOAD = False
 
 from qshot import loggers
-LOG_ALL = True
+LOG_ALL = False
 
 import qshot.qgrid.data as data
 
@@ -105,9 +106,7 @@ class ExportMovieWindow(MainWindow):
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
 	windowIcon = qicons.icons.monkey128
 
-	__logname = 'apps.export_movie.gui.ExportMovieWindow'
-	__debug = loggers.register_logger(__logname).debug
-	__signal = loggers.register_logger(__logname+'.signals').warn
+	__debug = loggers.register_logger('mov.gui.ExportMovieWindow').debug
 
 
 	defaults = (
@@ -472,7 +471,7 @@ class ExportMovieWindow(MainWindow):
 		if selected_only:
 			# figure out which shots to convert based on the imseq path for each selected row
 			selected = [r.sourcedata['image_sequence'] for r in self.views().getSelected()]
-			shots = [s for s in self.shots if s.get('image_sequence', s.get('imseq_path')) in selected]
+			shots = [x for x in self.shots if x['path_full'] in selected]
 		else:
 			shots = self.shots
 
@@ -579,9 +578,7 @@ class ExportMovieWindow(MainWindow):
 	def __settings(): pass
 
 	def set_defaults(self):
-		self.__debug('')
-		if QtCore.PYSIDE:
-			return
+		if LOG_ALL: self.__debug('')
 		pr = self.get_qsetting
 		values = {}
 		for name, default, datatype in self.defaults:
@@ -801,7 +798,7 @@ class ExportMovieWindow(MainWindow):
 		QtGui.QMainWindow.setWindowTitle(self, title)
 
 	def show_overlay_dialog(self):
-		import qshot.apps.export_movie.ui.rvio_overlay_ui as ui
+		import qshot.apps.moviedrop.ui.rvio_overlay_ui as ui
 		dialog = QtGui.QDialog(self)
 		gui = ui.Ui_Dialog()
 		gui.setupUi(dialog)
@@ -828,17 +825,26 @@ class ToolBar(tb2.ToolBar):
 	tb_open_outputdir = QtCore.pyqtSignal()
 	tb_open_movie = QtCore.pyqtSignal()
 
+	__debug = loggers.register_logger('mov.gui.ToolBar').debug
+
 	def __init__(self, *args, **kwargs):
+		self.__debug('')
 		self.config_global = kwargs.pop('config_global')
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
+		self.__debug('')
 		self.play_button = QtGui.QPushButton('Play')
 		self.play_selected_button = QtGui.QPushButton('Play Selected')
 		self.play_options_button = QtGui.QPushButton(' Playback')
 		self.open_sourcedir = QtGui.QPushButton('Open Source')
 		self.open_outputdir = QtGui.QPushButton('Open Output')
 		self.open_movie = QtGui.QPushButton('Open Movie')
+
+		self.logging = QtGui.QPushButton('LogWindow')
+		logIcon = qicons.Icon(qshot.shitdir + '/external/logview/atagar.com__section_devLog.png').QIcon
+		logCommand = lambda: os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
+		
 
 ##		self.play_button.setIcon(qicons.film.play_darktheme.getQIcon())
 ##		self.play_selected_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
@@ -850,6 +856,7 @@ class ToolBar(tb2.ToolBar):
 		    [self.open_sourcedir,       90, qicons.actions.nounproject_folder_open.getQIcon(), self.tb_open_sourcedir,        ],
 		    [self.open_outputdir,       90, qicons.actions.nounproject_folder_open.getQIcon(), self.tb_open_outputdir],
 		    [self.open_movie,           90, qicons.shotgun.Shot.getQIcon(),                    self.tb_open_movie],
+		    [self.logging,              90, logIcon,                                           logCommand],
 		    ):
 			self.mainLayout.addWidget(butt)
 			butt.setFlat(True)
@@ -950,11 +957,14 @@ class Model(qshot.qgrid.model.TreeModel):
 		outputpath = Path(rowData['output_dir']['value'],
 		                  rowData['output_name']['value'])
 
-		if outputpath.exists():
-			date = outputpath.created().format('%A, %B %d, %Y, %H:%M')
-			rowData['output_name'].update({
-			    'value_display': '<font color=red>%s</font>' % rowData['output_name']['value'],
-				'tooltip': self._dupe_file_warning % date})
+		try:
+			if outputpath.exists():
+				date = outputpath.created().format('%A, %B %d, %Y, %H:%M')
+				rowData['output_name'].update({
+					'value_display': '<font color=red>%s</font>' % rowData['output_name']['value'],
+					'tooltip': self._dupe_file_warning % date})
+		except:
+			pass # fail 2015
 
 
 

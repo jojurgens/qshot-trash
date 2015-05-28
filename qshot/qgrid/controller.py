@@ -2,8 +2,14 @@ import sys, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
-import qshot.config as QCONFIG
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+
+import qshot
+import qshot._config as QCONFIG
 import qshot.configg.gui as guiConfig
+
+import qshot.qgrid
 import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
@@ -12,17 +18,14 @@ import data as _data
 import columns as _columns
 import menus
 
-from _import_modules import dark_scheme
-import qshot.loggers
-
 HEADER_STATE = False
 
 class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
-	__debug   = qshot.loggers.register_logger(__logname).debug
-	__warn   = qshot.loggers.register_logger(__logname).warn
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-	__error   = qshot.loggers.register_logger(__logname).error
+	__debug   = _loggers.register_logger(_LOGNAME).debug
+	__warn    = _loggers.register_logger(_LOGNAME).warn
+	__signal  = _loggers.register_logger(_LOGNAME+'.signals').debug
+	__error   = _loggers.register_logger(_LOGNAME).error
 
 
 ##	__debug  = lambda *x: x
@@ -30,7 +33,7 @@ class Controller(QtCore.QObject):
 ##	__signal = lambda *x: x
 ##	__error  = lambda *x: x
 
-	signal_load_called = QtCore.pyqtSignal(object, dict)
+##	signal_load_called = QtCore.pyqtSignal(object, dict)
 	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
 
 	signal_command = QtCore.pyqtSignal(str, dict)
@@ -45,7 +48,7 @@ class Controller(QtCore.QObject):
 
 	if QCONFIG.EMIT_DATA:
 		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list)
-		'''Emits view instance and data for seected rows. During drag operations, this is emitted
+		'''Emits view instance and data for selected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
 		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
@@ -157,6 +160,8 @@ class Controller(QtCore.QObject):
 			app_id_REFACTOR_2015
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self._name = name
+		self._widgets = {'viewButtons': None,
+		                 'toolBar': None}
 
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
@@ -271,7 +276,7 @@ class Controller(QtCore.QObject):
 		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
 
 
-	def _setupData(self, data, inject=False, highlightRows=True):
+	def _setupData(self, data, inject=False):
 		self.__debug2014__ID_DATA__setupData = id(data)
 		self.__debug('')
 		if inject:
@@ -281,11 +286,7 @@ class Controller(QtCore.QObject):
 			assert len(data)==len(new_rows)
 			for i, d in enumerate(data):
 				assert d['id']==int(new_rows[i]['id']['value'])
-
-			self.__debug('call highlightRows')
-			if highlightRows:
-				self.DATA.highlightRows(new_rows)
-
+			self.DATA.highlightRows(new_rows)
 		else:
 			data_class = self._classes['Data']
 
@@ -488,8 +489,34 @@ class Controller(QtCore.QObject):
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
 				self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
+
+		if inject:
+			self._afterInsertRows(data)
+
 	updateView = load
 
+	def _afterInsertRows(self, rowdata):
+		self.__debug('call highlightRows')
+
+		# if we just inserted new rows, select them and scroll to
+		new_row_ids = [x['id'] for x in rowdata]
+		new_row_indexes = []
+		view = self.views.currentView
+		view
+		for modelIndex in view.getIndexes():
+			item = modelIndex.internalPointer()
+			#print "   item.get('id')['value']", item.get('id')['value'], item
+			if isinstance(item.get('id').get('value'), basestring):
+				print 'Warning: id is string'
+			itemId = item.get('id')
+			#print item.get('id').get('value')
+			if item.get('id').get('value') in new_row_ids:
+				new_row_indexes.append(modelIndex)
+
+		if new_row_indexes:
+			view.selectRows(new_row_indexes)
+			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
+			self.DATA.highlightRows(new_row_indexes)
 
 	def clear(self):
 		self.__debug('')
@@ -512,57 +539,23 @@ class Controller(QtCore.QObject):
 		self.MODEL.layoutChanged.emit()
 
 
-	def setupViewButtons(self, parent,
-	                     button_grid = None,
-	                     button_thumbnails = None,
-	                     button_cards = None,
-	                     button_visibility = None,
-	                     button_grouping = None,
-	                     thumbSlider = None,
-	                     cardSlider=None):
-		self.__debug('')
+	def _setupViewButtons(self, viewButtonsController):
+		self._widgets['viewButtons'] = viewButtonsController
+		if not self._widgets['toolBar']:
+			self._widgets['toolBar'] = viewButtonsController.parent()
 
-		if button_grid:
-			button_grid.clicked[bool].connect(lambda: self.setViewLayout('gridView'))
-
-		if button_thumbnails:
-			button_thumbnails.clicked[bool].connect(lambda: self.setViewLayout('boxView'))
-
-		if button_cards:
-			button_cards.clicked[bool].connect(lambda: self.setViewLayout('cardView'))
-
-		if button_visibility:
-			menu = menus.ColumnsMenu(parent, self.COLUMNS)
-			def gagag(X):
-				self.gridView.showHideColumn(X)
-			menu.sig_showHideColumn.connect(lambda x: self.gridView.showHideColumn(x))
-			menu.sig_showHideMultipleColumns.connect(
-			    lambda *x: self.gridView.showHideColumns(*x))
-			button_visibility.setMenu(menu)
-
-		if button_grouping:
-			menu = menus.GroupingMenu(parent, self.COLUMNS, '', self.gridView)
-			menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
-			menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
-			menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
-			menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
-
-			button_grouping.setMenu(menu)
-
-		if thumbSlider:
-			if self.views.currentViewType != 'boxView':
-				thumbSlider.hide()
-			thumbSlider.valueChanged.connect(lambda *x: self.boxView.setThumbSize(*x))
-			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
-
-
-	def setupViewButtons2(self, viewButtonsController):
 		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
 		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
 		#if self.config_page['page_type'] in ('Note','Take'):
 		#	viewButtonsController.buttons['setView_cards'].hide()
 		viewSlider = viewButtonsController.buttonWidget.viewSlider_thumbnails
 		viewSlider.setVisible(self.savedSettings.get('currentView') in ('boxView','cardView'))
+
+		def shitfuckBanana():
+			view = self.viewManager.currentView
+			view._visibleRowsWhenSizeSliderPressed = \
+			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
+		viewButtonsController.signal_viewSliderPressed.connect(shitfuckBanana)
 
 
 	def __grouping__sorting(): pass
@@ -799,6 +792,9 @@ class Controller(QtCore.QObject):
 
 	def model(self):
 		return self.MODEL
+
+	def toolBar(self):
+		return self._toolBar
 
 	def _debugarooni(self):
 		data = self.DATA.data

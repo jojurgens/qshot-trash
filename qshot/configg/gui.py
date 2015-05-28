@@ -51,7 +51,6 @@ pages = {
     'has_open_dir':   ['Asset','Sequence','Take','Shot','Version'],
     'has_tabs': ['Shot'],
     'has_details_tabXXX': ['Shot'],
-    #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
     'has_retire': ['Asset', 'Shot','Version','Task']
 }
 if 'qshot-dev' in __file__:
@@ -79,7 +78,8 @@ def get_gui_config(page_type, project, what, **kwargs):
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version', 'Note', 'Movie'],
-    'acceptDropXXX': ['Asset','Assetfile','Sequence','Shot', 'Movie'],
+    'acceptDropXXX': ['Asset','Assetfile', 'Sequence','Shot', 'Movie', 
+                      'Project', 'User'],
 ##    'dropFileTypes': {
 ##        'Assetfile': ['image'],
 ##        'Asset': ['image','movie','scene','folder'],

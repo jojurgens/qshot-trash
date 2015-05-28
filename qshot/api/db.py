@@ -1,4 +1,5 @@
 import time, sys
+import datetime as dt
 import database_config as db
 import MySQLdb
 import MySQLdb.cursors
@@ -9,6 +10,7 @@ __all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
 
 def batch_update(entity_type,
                  changes,
+                 activity = '',
                  declarative = True,
                  events = None,
                  callback = None):
@@ -29,6 +31,18 @@ def batch_update(entity_type,
 ##			qshot.sql.events.NO_EVENTS2 = events_now
 	else:
 		result = _update_raw(entity_type, changes)
+
+	if activity:
+		import qshot.api.activity as api_activity
+		if isinstance(activity, (list, tuple)):
+			api_activity.create(changes, result, *activity)
+		else:
+			api_activity.create(changes, result, **activity)
+
+	if callback:
+		callback(entity_type=entity_type,  changes=changes,
+                 declarative=declarative, events=events, result=result)
+	return result
 
 # sqlalchemy.core
 ##		for change in changes:
@@ -53,14 +67,10 @@ def batch_update(entity_type,
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api_find.fancyfind(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
-	if callback:
-		callback(entity_type=entity_type,  changes=changes,
-                 declarative=declarative, events=events, result=result)
-	return result
-
 
 def _update_raw(entity_type, changes):
 	"""Execute a update SQL statement, using MySQLdb"""
+	# TODO: Raise if not all entities matched when doing batch_update
 	statements = []
 	for change in changes:
 		for k, value in change.items():
@@ -91,6 +101,8 @@ def _update_declarative(entity_type, changes, events, commit):
 
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
 	entities = table.find(table.id.in_(ids))
+	if len(ids) != len(entities):
+		raise qshot.FilterError('Could not find all entities specified in update list')
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 	result = {'changed': {},
@@ -183,6 +195,23 @@ def execute_update(statements, close=True):
 ##	return connection.result
 
 
+def duplicate(entry):
+	import qshot.api._base
+	import qshot.sql.model as m
+	entry = qshot.api._base.resolve('Config', entry)
+
+	data = {}
+	for k in entry.columns():
+		if k not in ('id','sg','created_at','created_by','created_by_str',
+		             'updated_at', 'updated_by', 'updated_by_id', 'updated_by_str'):
+			data[k] = entry[k]
+	new = m.Config(**data) # scoped_session
+	new.add_to_session()
+	new.commit()
+	return new
+
+
+
 DICT_CURSOR = True
 
 class ConnectionWrapper(object): # waste of time
@@ -206,11 +235,13 @@ class ConnectionWrapper(object): # waste of time
 		         connection = None,
 	             session = None,
 		         _timing = None,
-	             lazy = False):
+	             lazy = False,
+	             auto_close = True):
 		self.querystring = self._compile_sqlalchemy_query(query)
 
 		self._whats_this = whats_this
 		self._timing = _timing or {}
+		self._auto_close = auto_close
 		self.result = None
 ##		self._execute__errorcheck()
 		self.connection = connection # MySQLdb
@@ -245,6 +276,7 @@ class ConnectionWrapper(object): # waste of time
 			for res in self.result:
 				res[k] = v
 
+		print self._timing['execute total']
 		return self.result
 
 	def _execute_mysqldb(self, querystring):
@@ -278,9 +310,10 @@ class ConnectionWrapper(object): # waste of time
 
 		self._timing['_execute_mysqldb total'] = round(time.time()-tm_total, 4)
 
-		if 'maya' in sys.executable.lower():
+		if self._auto_close:
 			self.connection.close()
 			self.connection = None
+
 		return list(result)
 
 	def connect(self):
@@ -353,6 +386,7 @@ def execute(querystring, connection=None,
 	for k,v in inject.items():
 		for res in result:
 			res[k] = v
+
 	if 'maya' in sys.executable.lower():
 		connection.close()
 	return list(result)

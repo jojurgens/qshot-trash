@@ -27,9 +27,10 @@
 EDL_PATHS = [
     ('solan2', r'C:\QVISTEN\solan2\editorial\publish\edl2'),
     ('knutsen',r'N:\knutsen\promotion_presentation\trailer\editorial\publish'),
-    ('knutsen',r'N:\knutsen\editorial\publish\edl_movie')]
+    ('knutsen',r'N:\knutsen\editorial\publish\edl_reels')]
 from qshot import Path
 EDLS = []
 for projectname, edldir in EDL_PATHS:
-    for edl in Path(edldir).files('*.edl'):
-        EDLS.append((projectname, edl.stem, edl))
+    if Path(edldir).exists():
+        for edl in Path(edldir).files('*.edl'):
+            EDLS.append((projectname, edl.stem, edl))

@@ -1,6 +1,7 @@
 import time
 import pprint
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -34,8 +35,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
+	#@qshot.catch_errors
 	def build(self):
-		super(Page, self).build()
+		try:
+			super(Page, self).build()
+		except:
+			qth.showMessageBox(self.widget,
+			                   'Note Page is broken in 2.4 beta. Sorry')
+			return
 		self.note_widget._set_show_closed_notes_visibility(False)
 
 		self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)

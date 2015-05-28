@@ -95,11 +95,6 @@ class UserList(EntityList):
 class AssetEntity(Entity, _TaskMixin, _ShotMixin):
 	entity_type = 'Asset'
 
-	def __init__(self, *args, **kwargs):
-		super(AssetEntity, self).__init__(*args, **kwargs)
-		self._path = None
-
-
 	@property
 	def path(self):
 		if not self._path:
@@ -130,6 +125,15 @@ def __seq_shot_take_version(): pass
 
 class SequenceEntity(Entity, _TaskMixin, _ShotMixin):
 	entity_type = 'Sequence'
+
+	@property
+	def path(self):
+		if not self._path:
+			import qshot.projectpaths.seqpath as seqp
+			project = self.project
+			self._path = seqp.SeqPath(projectname = project['code'],
+			                          code = self['code'])
+		return self._path
 class SequenceList(EntityList, _TaskMixin, _ShotMixin):
 	entity_type = 'Sequence'
 	__entity_class__ = SequenceEntity
@@ -197,7 +201,7 @@ class ShotList(EntityList, _TaskMixin):
 		                                       inject_thumbnail, columns, caller)
 
 	def fetch_takes(self):
-		return self._fetch_many_to_many(self, 'Take')
+		return self._fetch_many_to_many('Take')
 
 	@property
 	def frames(self):
@@ -335,6 +339,8 @@ class VersionList(EntityList):
 
 	def fetch_movies(self, connection=None):
 		ids = [x['id'] for x in self._raw]
+		if not ids: # BUG f387: Match against empty list
+			return MovieList(empty=True)
 		movies = _api_find.find('Movie', version_id=ids).execute()
 		_base.merge_one_to_many(self._raw, 'movie',
 		                        movies._raw, 'version', 'version_id')
@@ -398,6 +404,9 @@ class TaskList(EntityList):
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 
+	def get_step(self, step):
+		return [x for x in self if x.step==step]
+
 
 class NoteEntity(Entity):
 	entity_type = 'Note'
@@ -453,13 +462,21 @@ def _get_class(entity_type, entitylist=True):
 		return entityclass or Entity
 
 if __name__=='__main__':
-	assets = _api_find.find('Asset', projectname='knutsen',
-	                       type='char')
+	seq = _api_find.find_one('Sequence', projectname='knutsen', code='q025.0')
+	pth = seq.path
 	tasks =  assets.fetch_tasks()
 	assets[1]
 	for s in assets:
 		print s['code']
 	assets
+##if __name__=='__main__':
+##	assets = _api_find.find('Asset', projectname='knutsen',
+##	                       type='char')
+##	tasks =  assets.fetch_tasks()
+##	assets[1]
+##	for s in assets:
+##		print s['code']
+##	assets
 
 ##if __name__=='__main__':
 ##	shots = _api_find.find('Shot', projectname='knutsen',

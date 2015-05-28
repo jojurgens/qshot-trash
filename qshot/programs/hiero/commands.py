@@ -56,11 +56,13 @@ def currentSequence():
 ##	selected = _geTseleCtioN()
 ##	return selected._selection
 
+
+# not sure we need this
 def _findAll(rootbin=None, clips=None, sequences=None): # rootbin,clips,sequences=None,[],[]
 	"""Recursively find all clips and sequences in a bin.
-     If started from the root bin of a project it will return
-     all clips and sequences in the entire project.
-     """
+	If started from the root bin of a project it will return
+	all clips and sequences in the entire project.
+	"""
 	if not rootbin:
 		rootbin = currentProject().clipsBin()
 	clips = clips or []
@@ -77,7 +79,7 @@ def _findAll(rootbin=None, clips=None, sequences=None): # rootbin,clips,sequence
 					if isinstance(item.activeItem(), hi.core.Sequence):
 						sequences.append(item.activeItem())
 				elif isinstance(item, hi.core.Bin):
-					findAllItems([item], clips, sequences)
+					_findAll([item], clips, sequences)
 		elif isinstance(s, hi.core.BinItem) and hasattr(s, "activeItem"):
 			if isinstance(s.activeItem(), hi.core.Clip):
 				clips.append(s.activeItem())
@@ -86,15 +88,34 @@ def _findAll(rootbin=None, clips=None, sequences=None): # rootbin,clips,sequence
 
 	return clips, sequences
 
+
+# not sure we need this
 def clips():
+	"""Not sure we need this""" # well, maybe all, in project, in bin"""
 	return _findAll()[0]
 
 def sequences():
+	"""Not sure we need this""" # well, maybe all, in project, in bin"""
 	return _findAll()[0]
 
+def findAll(what, *args, **kwargs):
+	"""Calls hiero.corefindItems on all open projects"""
+	projects = hc.projects()
+	things = []
+	for pr in projects:
+		things.extend(hc.findItems(pr, what, *args, **kwargs))
+	return things
+
+def mediaSources():
+	sources = {}
+	for c in findAll('Clip'):
+		source = c.mediaSource()
+		sources[source.firstpath()] = source
+	return sources
+
+
 def openViewers():
-	'''Find all open Viewers
-	'''
+	"""Find all open Viewers"""
 	allViewers = []
 	for widget in QApplication.allWidgets():
 		if "viewer" in widget.objectName():

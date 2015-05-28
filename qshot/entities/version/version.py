@@ -103,6 +103,8 @@ class FileSystemVersion(object):
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
 
 	def _detect_errors(self):
 		if self.missing_frames:
@@ -184,12 +186,12 @@ class FileSystemVersion(object):
 		for passes in render_passes.values():
 			for p in passes:
 				p.type = 'render_pass'
-				p.code = '%s-%s' % (p.name, Path(p.files[0]).parent.name)
+				p.code = '%s-%s' % (p.name, Path(p.files[0]).parent.name) # breakpoint 2015-05-23
 
 		for passes in id_passes:
 			for p in passes:
 				p.type = 'idpass'
-				p.code = '%s(%s)' % (p.name, Path(p.files[0]).parent.name)
+				p.code = '%s(%s)' % (p.name, Path(p.files[0]).parent.name) # breakpoint 2015-05-23
 
 		# all imseqs
 		self.imseqs = imseqs
@@ -241,7 +243,7 @@ class FileSystemVersion(object):
 		return os.path.exists(self.files[0])
 
 
-	def __files(self):#, prefer_proxy=True):
+	def files2(self):#, prefer_proxy=True):
 		# todo: bounce or copy down to Imseq
 		files = None
 		if self._proxy:# and prefer_proxy:
@@ -257,7 +259,7 @@ class FileSystemVersion(object):
 
 	@property
 	def files(self):
-		return self.__files()
+		return self.files2()
 
 
 	def imseq(self, prefer='fullres'):
@@ -266,7 +268,7 @@ class FileSystemVersion(object):
 		elif self._proxy:
 			return self._proxy[0]
 
-		last_file = self.__files()[0]
+		last_file = self.files2()[0]
 		self.date_lastfile = Path(last_file).modified().datetime
 		#self.modified_str = self.modified_datetime.str
 

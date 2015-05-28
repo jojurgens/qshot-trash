@@ -3,9 +3,9 @@
 import time
 import datetime as dt
 import qshot
-import qshot.config
+import qshot._config
 from qshot.sql import whore
-from qshot.config import ArgumentError
+from qshot import ArgumentError
 import qshot.lib.helpers as h
 import qshot.sql._sqlalchemy_imports as sq
 from sqlalchemy.orm.collections import InstrumentedList
@@ -321,8 +321,8 @@ class Base(object):
 	@classmethod
 	def commit(cls):
 		'''Shortcut to ``session.commit``.'''
-		import qshot.config
-		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
+		import qshot._config
+		if qshot._config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
 			try:
 				cls.session.commit()
 			except Exception as err:
@@ -635,8 +635,8 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-	# COLUMN PROPERTIES
-	sg = sq.Column(sq.Integer, unique=True)
+##	# COLUMN PROPERTIES
+##	sg = sq.Column(sq.Integer, unique=True)
 
 
 	# TODO: EntityBase.__init__ not touched
@@ -662,22 +662,18 @@ class EntityBase(Base):
 
 	@sq.orm.reconstructor
 	def init_on_load(self):
-		"""http://docs.sqlalchemy.org/en/rel_0_7/orm/mapper_config.html#constructors-and-object-initialization"""
 		super(EntityBase, self).init_on_load()
-		self._set_id()
+		self.ID = {'type': self.__tablename__, 'id': self.id}
+		if 'code' in self.columns():
+			self.ID['code'] = self.code
+		elif 'name' in self.columns():
+			self.ID['name'] = self.name
 
 	def __repr__(self):
 		return u"%s(code='%s', id=%s)"\
 				   % (self.__class__.__name__, self.code, self.id)
 
 	__str__ = __repr__
-
-	def _set_id(self):
-		self.ID = {'type': self.__tablename__, 'id': self.id}
-		if 'code' in self.columns():
-			self.ID['code'] = self.code
-		elif 'name' in self.columns():
-			self.ID['name'] = self.name
 
 ##	@property
 ##	def thumbnail(self):
@@ -704,7 +700,7 @@ class EntityBase(Base):
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
 
-import qshot.config as qconfig
+import qshot._config as qconfig
 def extract_thumbnail(thumbnail_string, force=False):
 	tm = time.time()
 ##	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:

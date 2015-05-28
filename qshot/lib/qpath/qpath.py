@@ -330,12 +330,9 @@ class PathStr(_base):
 
 	# Adding a path and a string yields a path.
 	def __add__(self, more): # orendorff
-		'''
-		Adding a path and a string yields a path.
-
-		It's possible that this ought to be deprecated. 'very long text ' + Path will give
-		us a new path object, even though what we probably expect is a text string.
-		Then again, people should just use 'very long text %s' % path'''
+		"""
+		Adding a Path and a string yields a path. Adding a string and *then** a
+		Path yields a string."""
 		if not isinstance(more, basestring):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
@@ -353,20 +350,19 @@ class PathStr(_base):
 ##		return self.__class__(unicode(self[i]))
 ##	__getslice___ = __getitem___
 
-	def __radd__(self, other): # orendorff
-		if isinstance(other, basestring):
-			return self.__class__(other.__add__(self))
-		else:
-			return NotImplemented
+	def __radd__(self, other):
+		return other + unicode(self)
 
-	# The / operator joins paths.
+	# 
 	def __div__(self, rel): # orendorff
-		""" fp.__div__(rel) == fp / rel == fp.joinpath(rel)
+		""" The / operator joins paths. :: 
+
+		  fp.__div__(rel) == fp / rel == fp.joinpath(rel)
 
 		Join two path components, adding a separator character if
 		needed.
 		"""
-		return self.__class__(self.str, rel)
+		return self.__class__(unicode(self), rel)
 
 	# Make the / operator work even when true division is enabled.
 	__truediv__ = __div__
@@ -833,6 +829,7 @@ class PathStr(_base):
 		return self.__class__(drive), rel
 
 	def splitnum(self, numstring='', join=False):
+		# todo 2015-05-20: Deal with tar.gz, ass.gz
 		if self=='':
 			raise ValueError('empty path')
 		splat = _pathstr.splitnum(self, numstring, join)

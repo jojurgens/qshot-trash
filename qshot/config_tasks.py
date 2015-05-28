@@ -1,7 +1,8 @@
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-import qshot.config
+import qshot._config as config
+import qshot.loggers as _loggers
 from qshot.configg.step_status_config import CONFIG, CLEAN, VFX, get_step_icon, STATUS_CODES_NAMES
 
 
@@ -47,11 +48,11 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		elif code=='purge':
 			self.icon = _qicons.actions.kill
-		elif code=='audio_error':
+		elif code=='audio_xsheet_error':
 			self.icon = _qicons.qshot.audio_error
-		elif code=='audio_skip':
+		elif code=='audio_error':
 			self.icon = _qicons.qshot.audio_skip
-		elif code=='audio_fx':
+		elif code=='audio_fixed':
 			self.icon = _qicons.qshot.audio_fx
 		elif code=='tv_crowd':
 			self.icon = _qicons.qshot.tv_crowd
@@ -86,7 +87,7 @@ class Status(sdict):
 		self.steps = steps
 		self.weight = weight
 
-		if qshot.config.NEW_STYLE_STATUSES:
+		if config.NEW_STYLE_STATUSES:
 			if not unique:
 				self.id = self.__class__.STATUS_IDS
 				self.__class__.STATUS_IDS += 1
@@ -97,7 +98,7 @@ class Status(sdict):
 			self.__class__.STATUS_IDS += 1
 
 	def __repr__(self):
-		if qshot.config.NEW_STYLE_STATUSES:
+		if config.NEW_STYLE_STATUSES:
 			if self.id:
 				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
 			else:
@@ -449,13 +450,6 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	return status_list
 
 
-STATUSES = Statuses()
-GALLERY_STATUSES = GalleryStatuses()
-STEPS = Steps()
-STEPS2 = Steps2()
-STEPS3 = Steps3()
-
-
 def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	## first see if a specific list of statuses have been defined for entities of given type on given project
 	cached_statuses = STATUSES.__class__._projects
@@ -550,6 +544,21 @@ def get_status_color(status, projectname=''):
 		return c['ip']
 	else:
 		return _scheme.look['colors']['text']
+
+
+STATUSES =  GALLERY_STATUSES =  STEPS =  STEPS2 =  STEPS3 = None
+tm = time.time()
+STATUSES = Statuses()
+tm = _loggers._time_load('  config_tasks.STATUSES', tm)
+GALLERY_STATUSES = GalleryStatuses()
+tm = _loggers._time_load('  config_tasks.GALLERY_STATUSES', tm)
+STEPS = Steps()
+tm = _loggers._time_load('  config_tasks.STEPS', tm)
+STEPS2 = Steps2()
+tm = _loggers._time_load('  config_tasks.STEPS2', tm)
+STEPS3 = Steps3()
+tm = _loggers._time_load('  config_tasks.STEPS3', tm)
+
 
 
 if __name__=='__main__':

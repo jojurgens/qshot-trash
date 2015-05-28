@@ -1,9 +1,9 @@
 import time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.qt import QtCore
-from qshot.loggers import register_logger, get_logname
+from qshot.loggers import register_logger, get_logname 
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
@@ -45,6 +45,7 @@ class Config(DictMixin):
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
+	    'fontSize': None,
 	    #'fast_load': True,
 	    'widgets': {},
 	    'main_window': {
@@ -104,6 +105,10 @@ class Config(DictMixin):
 		self.set_defaults()
 
 		self.playback['audio_offset'] = 0
+
+	def __repr__(self):
+		return ('Config(None, app_id=%s, app_id_REFACTOR_2015=%s' 
+		        % (self.app_id, self.app_id_REFACTOR_2015))
 
 	def get_saved_settings(self):
 		tm = time.time()
@@ -239,6 +244,7 @@ class Config(DictMixin):
 			elif isinstance(v, QtGui.QWidget):
 				continue
 			else:
+				print 'sett', k
 				qsettings.setValue(k, v)
 
 		if not self._standalone:

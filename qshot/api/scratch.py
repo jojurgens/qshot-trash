@@ -182,25 +182,25 @@ if __name__=='__main__':
 	check_shotname('s001.0',        's001.0')
 
 	print
-	x = '1';    print x.rjust(16), expand_shotname(x)
+	x = '1';      print x.rjust(16), expand_shotname(x)
 	x = '001';    print x.rjust(16), expand_shotname(x)
-	x = 'q1';    print x.rjust(16), expand_shotname(x)
+	x = 'q1';     print x.rjust(16), expand_shotname(x)
 	x = 'q01';    print x.rjust(16), expand_shotname(x)
-	x = 'q001';    print x.rjust(16), expand_shotname(x)
+	x = 'q001';   print x.rjust(16), expand_shotname(x)
 	x = '1_2';    print x.rjust(16), expand_shotname(x)
 	x = 'q1_s2';  print x.rjust(16), expand_shotname(x)
 	x = '1.5 2';  print x.rjust(16), expand_shotname(x)
 	x = '1.5 2.5';print x.rjust(16), expand_shotname(x)
 	x = '001.5 002.5';print x.rjust(16), expand_shotname(x)
-	x = 'q1s1';   print x.rjust(16), expand_shotname(x)
-	x = 'q01s01';   print x.rjust(16), expand_shotname(x)
+	x = 'q1s1';       print x.rjust(16), expand_shotname(x)
+	x = 'q01s01';     print x.rjust(16), expand_shotname(x)
 	x = 'q1';         print x.rjust(16), expand_shotname(x)
-	x = 'q1 s1';  print x.rjust(16), expand_shotname(x)
-	x = 'q1_s1';  print x.rjust(16), expand_shotname(x)
-	x = 'q001_s01';  print x.rjust(16), expand_shotname(x)
+	x = 'q1 s1';      print x.rjust(16), expand_shotname(x)
+	x = 'q1_s1';      print x.rjust(16), expand_shotname(x)
+	x = 'q001_s01';   print x.rjust(16), expand_shotname(x)
 	x = 'q001.5_s01';  print x.rjust(16), expand_shotname(x)
 	x = 'q001.5_s01.5';  print x.rjust(16), expand_shotname(x)
-	x = 'q1s1';   print x.rjust(16), expand_shotname(x)
+	x = 'q1s1';          print x.rjust(16), expand_shotname(x)
 	x = 'q001.0_s001.0'; print x.rjust(16), expand_shotname(x)
 	x = 'q001-0_s001-0'; print x.rjust(16), expand_shotname(x)
 	x = 'q001-0_s001-0.dgn'; print x.rjust(16), expand_shotname(x)
@@ -214,6 +214,13 @@ q082_007
 def text_search(self, entity_type, text, hacky_args=None):
 	q = self.query
 	text_orig = text
+	text = text.replace(' ', ',').replace('\n', ',')
+	text.replace(',,',',')
+	if ',' in text:
+		codes = [x.strip() for x in text.split(',')]
+		q = q.filter(m.or_(self.table.code.in_(codes)))
+		return q
+	# todo 2015-05-15: replace space with % - but shouldnt that be separate words?
 	text = text.replace('*', '%').replace(' ', '%')
 
 	if entity_type=='Asset':

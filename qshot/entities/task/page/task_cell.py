@@ -9,16 +9,15 @@ import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
 import qshot.qgrid.columns
 #import qshot.qgrid.data
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.gui.datatypes.status
 import qshot.gui.datatypes.thumbnail
 import qshot.entities.qgrid
 import qshot.entities.task.page.task_menu as task_menu
-import qshot.config as QCONFIG
+import qshot._config as QCONFIG
 import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
-COLORS = QGRID_CONFIG2.colors
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

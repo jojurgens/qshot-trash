@@ -3,7 +3,7 @@ import os, sys, socket
 if socket.gethostname().lower() in ('knut','stasjon70'):
 	sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 else:
-	sys.path.append(r'C:\qvisten_pipeline\qshot_beta')
+	sys.path.append(r'C:\qvisten_pipeline\qshot_alpha')
 
 def setupQmenu():
 	from PySide.QtGui import QIcon, QPixmap, QAction, QKeySequence
@@ -15,24 +15,23 @@ def setupQmenu():
 ##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\icons\film\clapper_blue.png"))
 ##	qshotAction = QAction(qshotIcon, 'Qshot Debug...', None)
 ##	qshotAction.triggered.connect(lambda *x: qshot(True))
-##	m.qshotDebugAction = qshotAction
-##	m.addAction(m.qshotDebugAction)
-
+##	m.qshotPanelAction = qshotAction
+##	m.addAction(m.qshotPanelAction)
 
 	qshotIcon = QIcon()
 	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_blue.png"))
-	qshotAction = QAction(qshotIcon, 'Qshot Panel', None)
+	qshotAction = QAction(qshotIcon, 'Qshot', None)
 	qshotAction.triggered.connect(lambda *x: qshot_pyside(False))
 	qshotAction.setShortcut(QKeySequence('Alt+Q'))
-	m.qshotDebugAction = qshotAction
-	m.addAction(m.qshotDebugAction)
+	m.qshotPanelAction = qshotAction
+	m.addAction(m.qshotPanelAction)
 
-	qshotIcon = QIcon()
-	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_red.png"))
-	qshotAction = QAction(qshotIcon, 'Qshot Window...', None)
-	qshotAction.triggered.connect(qshot)
-	m.qshotAction = qshotAction
-	m.addAction(m.qshotAction)
+##	qshotIcon = QIcon()
+##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_red.png"))
+##	qshotAction = QAction(qshotIcon, 'Qshot Window...', None)
+##	qshotAction.triggered.connect(qshot)
+##	m.qshotAction = qshotAction
+##	m.addAction(m.qshotAction)
 
 ##	qshotIcon = QIcon()
 ##	qshotIcon.addPixmap(QPixmap(r"C:\qvisten_pipeline\qshot_beta\icons\icons\film\clapper_blue.png"))
@@ -51,8 +50,9 @@ def qshot(wingdb=False):
 def qshot_pyside(wingdb=False):
 	if wingdb:
 		import qshot.programs.hiero.wing
-	import qshot.programs.hiero.hiero_qshot_pyside as 	hiero_qshot
-	hiero_qshot.main()
+	import qshot.programs.hiero.hiero_qshot_pyside as hiero_qshot
+	gui = hiero_qshot.main()
+	return gui
 
 setupQmenu()
 

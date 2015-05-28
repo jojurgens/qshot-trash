@@ -34,6 +34,7 @@ from qshot.qt.QtGui import QColor
 import qshot.loggers
 
 import qshot
+from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.configg.gui as config_gui
 import qshot.icons2 as qicons
 WHITE = config_gui.SCHEME=='light'
@@ -53,8 +54,17 @@ class AccordionItem(QGroupBox):
 		self.__debug('')
 		QGroupBox.__init__( self, accordion )
 
-		# create the layout
+# never mind
+##		self.setStyleSheet('background-color:yellow')
+##		palette = self.palette()
+##		bgColor = QtGui.QColor('#323741')
+##		palette.setBrush(QPalette.Base,
+##		                 QtGui.QBrush(QtGui.QColor(bgColor)))
+##		palette.setBrush(QPalette.Window,
+##		                 QtGui.QBrush(QtGui.QColor(bgColor)))
+##		self.setPalette(palette)
 
+		# create the layout
 		layout = QVBoxLayout()
 		layout.setContentsMargins( 6, 6, 6, 6 )
 		layout.setSpacing( 0 )
@@ -563,7 +573,7 @@ class AccordionItem(QGroupBox):
 				#painter.fillRect(rect, QColor(*COLORS['highlightColor']))
 				painter.fillRect(rect, QColor(54,106,60))
 			else:
-				painter.fillRect(rect, QColor(*COLORS['headerColor']))
+				painter.fillRect(rect, makeColor(COLORS['headerColor']))
 
 		# titlebar border
 		if COLORS['show_border']:
@@ -727,6 +737,10 @@ class AccordionWidget( QScrollArea ):
 			print 'AccordionWidget PYSIDE ERROR'
 			QScrollArea.__init__( self, None )
 
+##		if qshot.userprefs()['flick']:
+##			from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
+##			self.flickCharm = FlickCharm()
+##			self.flickCharm.activateOn(self)
 		self.setFrameShape( QScrollArea.NoFrame )
 		self.setAutoFillBackground( False )
 		self.setWidgetResizable( True )

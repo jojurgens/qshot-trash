@@ -4,7 +4,6 @@ import qshot.qgrid.delegates
 import qshot.qgrid.delegates_base
 import qshot.gui.scratch as guiscratch
 from qshot.qt.color import Color2
-from qshot.qgrid.config import colors as COLORS
 
 RELOAD_SHOTNAME_PAINT = False
 class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
@@ -70,18 +69,34 @@ class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
 class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
+		fontColor, backgroundColor = \
+		    super(FuckYouMaipoDelegate, self).getColors(
+		        painter, option, index, data, alternatingRowColors, hover)
 		columnCode = data._columnConfig['code']
 
 		fontColor =  QtGui.QColor(1,1,1)
+		value = data['value']
+		value = value.lower() if value else ''
 
-		if data['value'] ==  'same':
-			backgroundColor = Color2((124,190,124)).qbrush
-		elif data['value'] ==  'reject':
-			backgroundColor = Color2((240,95,95)).qbrush
-		elif data['value'] == 'missing':
+		if value ==  'new shot':
 			backgroundColor = Color2((255,189,68)).qbrush
-		else:
+		elif value == 'anim':#,'comp') or 'comp' in value:
+			backgroundColor = Color2((240,95,95)).qbrush
+		elif 'comp' in value:
+			backgroundColor = Color2((112,195,95)).qbrush
+		elif value == 'ignore':
 			backgroundColor = Color2((120,120,120)).qbrush
+		elif value =='hold':
+			backgroundColor = Color2((211,190,159)).qbrush
+		elif value =='slowdown':
+			backgroundColor = Color2((121,189,168)).qbrush
+		elif value =='speedup':
+			backgroundColor = Color2((122,171,200)).qbrush
+		elif value =='reversed':
+			backgroundColor = Color2((162,176,209)).qbrush
+		elif value =='edit':
+			backgroundColor = Color2((155,121,221)).qbrush
+
 		return fontColor, backgroundColor
 
 

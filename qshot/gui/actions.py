@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 from qshot.qt.widgets.misc import FlatHoverButt
 from qshot import Path
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 def show_task_status_window(mainWindow, entity_type, projectname):
 	if 'TaskStatus' in mainWindow.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT:

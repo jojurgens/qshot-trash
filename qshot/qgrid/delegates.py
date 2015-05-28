@@ -22,7 +22,7 @@ import qshot.icons2 as qicons2
 # print round(time.time()-tm, 3), 'delegates 5'
 import qshot.qgrid.editors
 # print round(time.time()-tm, 3), 'delegates 6'
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 # print round(time.time()-tm, 3), 'delegates 7'
 import qshot.configg.gui as guiConfig
 # print round(time.time()-tm, 3), 'delegates 8'
@@ -554,8 +554,19 @@ class PixmapThread(QtCore.QThread):
 						path = pathTemplate % thumbSize
 					else:
 						path = pathTemplate
+						
+					"""
+					QImageReader is a specialized class which gives you more control when
+					reading images. For example, you can read an image into a specific size by
+					calling setScaledSize(), and you can select a clip rect, effectively loading
+					only parts of an image, by calling setClipRect(). Depending on the underlying
+					support in the image format, this can save memory and speed up loading of
+					images."""
+##					imageReader = QtGui.QImageReader(path)
+##					imageReader.setScaledSize(QtCore.QSize(320,240))
+##					pixmap = imageReader.read()
 
-					pixmap = QtGui.QImage(path)
+					pixmap = QtGui.QImage(str(path).replace('\\','/').replace('jpeg','jpg'))
 					# check what happens with disconnected drives!
 					if (pixmap.width(),pixmap.height()) == (0,0):
 						self.loadedPixmap.emit(None, 0, row, col)
@@ -563,10 +574,10 @@ class PixmapThread(QtCore.QThread):
 					else:
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if CONFIG.THUMBNAIL_QIMAGE:
-							if '%' in pathTemplate:
-								self.LOADED[key] = pixmap
-							else:
-								self.LOADED[key] = pixmap
+							#if '%' in pathTemplate:
+							self.LOADED[key] = pixmap
+							#else:
+							#	self.LOADED[key] = pixmap
 						else:
 							if '%' in pathTemplate:
 								self.LOADED[key] = pathTemplate % thumbSize
@@ -632,13 +643,13 @@ class _FilmStripMixin(BaseDelegate):
 			reload(delegates_filmstrip)#
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
-	def _drawDebugTooltip(self, option, **kwargs):
+	def _drawDebugTooltip(self, option, cell, **kwargs):
 		# show a tooltip BELOW the cell
 		rect = option.rect
 
 		text = ('row/column: %i/%i'
-		        '<br>F@red>x/F  F@orange>y/F  F@lightGreen>w/F  F@lightBlue>h/F'
-		        ' = F@red>%s/F  F@orange>%s/F  F@lightGreen>%s/F  F@lightBlue>%s/F')\
+		        '<br>F@red>x/F  F@brown>y/F  F@green>w/F  F@blue>h/F'
+		        ' = F@red>%s/F  F@brown>%s/F  F@green>%s/F  F@blue>%s/F')\
 		    % (kwargs['index'].row(), kwargs['index'].column(),
 		       rect.x(), rect.y(), rect.width(), rect.height())
 		text = text.replace('F@', '<font color=').replace('/F', '</font>')
@@ -650,16 +661,15 @@ class _FilmStripMixin(BaseDelegate):
 ##				   self.delegateConfig['minimumRowHeight'])
 
 		r = option.rect
-		text += '<br><font color=orange>option.rect: %s</font>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
+		text += '<table>'
+		text += '<tr><td>option.rect:</td><td>%s</td></tr>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
 		r = option.rect
-		text += '<br><font color=lightBlue>image rect: %s</font>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
+		text += '<tr><td>image rect:</td><td>%s</td></tr>' % '%s/%s %s/%s' % (r.x(),r.y(),r.width(),r.height())
 
 ##		coords = option.rect.getCoords()
 ##		coords_widget = self.parent().mapToGlobal(
 ##		    QtCore.QPoint(coords[0]+rect.width()+10, coords[3]))
 
-		if self.isUnderCursor(kwargs['index']):
-			self
 		if 'filmstrip' in kwargs:
 			#'<br>mouseLocalX:{mouseLocalX}'
 			#'<br>unitsPerFrame: {unitsPerFrame}'
@@ -668,17 +678,20 @@ class _FilmStripMixin(BaseDelegate):
 			# '<br>crop:{crop}<br>'
 
 			kwargs.update(kwargs['filmstrip'])
-			text += ('<br>scaleFactor:{scaleFactor}'
-			         '<br>final w/h : {rectWidth}/{imageHeight}'
+			text += ('<tr><td>scaleFactor:</td><td>{scaleFactor}</td></tr>'
+			         '<tr><td>final w/h:</td><td>  {rectWidth}/{imageHeight}</td></tr>'
+			         '</table>'
 				     ).format(**kwargs)
 		else:
 			mapToGlobal = option.rect
 			text += ('<br>option.rect: %s').format(**kwargs)
-			#text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
+			text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
 
 
 		mousePos = self.parent().mapToGlobal(self.parent().cursor().pos())
-		QtGui.QToolTip.showText(self.parent().cursor().pos(), text, self.parent())
+		cell.tooltip = text
+		#QtGui.QToolTip.showText(QtCore.QPoint(1,2), text, self.parent())
+		#self.parent().setToolTip(text)
 
 
 
@@ -703,24 +716,24 @@ class FilmStripDelegate(_FilmStripMixin):
 		self._paintFilmStrip(painter, option, index)
 
 
-	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
-			return self.sizeHint_groupRow(option, index)
-		"""
-		# speedup fail
-		elif isinstance(data, dict):
-			class_ = data.pop('class')
-			args = data.copy()
-			args.pop('isGroupingRow')
-			data = class_(**args)
-			index.internalPointer().itemData[index.column()] = data
-		"""
-
-		if data._columnConfig.datatype=='icon':
-			pixmap = QtGui.QPixmap(data['value'])
-			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
-		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
+##	def sizeHint(self, option, index):
+##		data = index.internalPointer().itemData[index.column()]
+##		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+##			return self.sizeHint_groupRow(option, index)
+##		"""
+##		# speedup fail
+##		elif isinstance(data, dict):
+##			class_ = data.pop('class')
+##			args = data.copy()
+##			args.pop('isGroupingRow')
+##			data = class_(**args)
+##			index.internalPointer().itemData[index.column()] = data
+##		"""
+##
+##		if data._columnConfig.datatype=='icon':
+##			pixmap = QtGui.QPixmap(data['value'])
+##			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
+##		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
 
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
@@ -879,8 +892,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
 
-			# do paint
-			self._paintFilmStrip(painter, option, index)
+			# do paint			
+			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
 			self._TIMING['total+paint'] += time.time()-tm_total
 			self._TIMING['paint'] += time.time()-tm_paint
@@ -953,6 +966,17 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if self.isUnderCursor(index) and img or img != 'Loading...':
 ##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
 
+	def _getCardHtml(self, item, doc):
+		import qshot.qgrid.delegates_scratch as scratch
+		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
+	
+		if not doc:
+			doc = QtGui.QTextDocument(self)
+	
+		if data['entity_type'] == 'Note':
+			doc.setTextWidth(180)
+		return doc, html
+	
 
 	def _get_html__thumbBox_empty(self, item, doc):
 		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"

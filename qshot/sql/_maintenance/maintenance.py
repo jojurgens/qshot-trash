@@ -10,6 +10,30 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 """
+UPDATE Activity SET `group`='tripletex' WHERE CODE LIKE 'tripletex%';
+UPDATE Activity SET `group`='set_solan_main_takes' WHERE CODE LIKE 'set_solan_main_takes%';
+UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'purged_version%';
+UPDATE Activity SET `group`='quicktime' WHERE CODE LIKE 'quicktime_%';
+UPDATE Activity SET `group`='update_sequence_tasks' WHERE CODE LIKE 'update_sequence_tasks%';
+UPDATE Activity SET `group`='update_bid_days' WHERE CODE LIKE 'update_bid_days_%';
+UPDATE Activity SET `group`='purge_version' WHERE CODE LIKE 'version_already_purged%';
+UPDATE Activity SET `text`='' WHERE `text` IS NULL;
+UPDATE Activity SET `description`='' WHERE `description` IS NULL;
+SELECT COUNT(`group`), `group` FROM Activity GROUP BY `group`
+
+
+SELECT *  FROM EventLog WHERE attribute_name='_thumbnail';
+DELETE FROM EventLog WHERE attribute_name='_metadata';
+DELETE FROM EventLog WHERE attribute_name='projectname';
+DELETE FROM EventLog WHERE attribute_name='_path_meta';
+DELETE FROM EventLog WHERE entity_type='Version' AND attribute_name IN ('size','age_difference','_filetypes');
+
+
+
+"""
+
+
+"""
 from qshot import Path
 import datetime
 from qshot.api.find import fancyfind
@@ -67,14 +91,14 @@ SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny
 _SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
 
 SKIP_PROJECT_IDS = [e['id'] for e in sqh.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
-TIMING = {}
+_TIMING = {}
 
 def timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
 		tm = time.time()
 		result = func(*args, **kwargs)
-		TIMING[(name, args)] = round(time.time()-tm, 3)
+		_TIMING[(name, args)] = round(time.time()-tm, 3)
 		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
 		return result
 	return wrapper

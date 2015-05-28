@@ -1,6 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.loggers
 import qshot.loggers as loggers
 import qshot.config_tasks
@@ -10,6 +10,7 @@ import qshot.gui.widgets.statusCombo
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+LABEL_WIDTH = 65 # move to config
 
 
 class UsersPerStepThread(QtCore.QThread):
@@ -327,7 +328,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	def __init__(self, parent,
 	             labelText = '',
 	             comboValues=None,
-	             labelWidth = 65,
+	             labelWidth = LABEL_WIDTH,
 	             comboWidth = None,
 	             showClearButton=True,
 	             showOperatorButton=True,

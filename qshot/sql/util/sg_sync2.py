@@ -380,7 +380,7 @@ class ShotgunSync(object):
 	def _sync_field(self, sg_entity, sg_field, db_entity, db_field, entity_type):#, step):
 		if sg_field not in sg_entity:
 			return
-			raise KeyError('%s.%s' % (entity_type, sg_field))
+			raise KeyError('%s.%s #31408`' % (entity_type, sg_field))
 		if db_field not in db_entity.columns():
 			return
 ##		# tag_list

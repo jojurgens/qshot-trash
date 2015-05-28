@@ -5,7 +5,7 @@ All requests should go through here
 
 import time
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.api.query as api_query
 import qshot.api.find as api_find
 import qshot.api.project as api_project
@@ -37,7 +37,20 @@ if 1:
 
 		if entity_type == 'Config':
 			from qshot.api.db import execute
-			data = execute('SELECT * FROM Config')
+			query = 'SELECT * FROM Config WHERE retired=0'
+			predicates = ''
+			if filters and filters.get('text'):
+				if filters['column']:
+					predicates.append("%s LIKE '%%%s%%'" % (filters['column'], filters['text']))
+				else:
+					predicates = []
+					for k in ('projectname','category','code','description','value'):
+						predicates.append("%s LIKE '%%%s%%'" % (k, filters['text']))
+					#query += ' OR '.join(predicates)
+			if predicates:
+				query += ' AND ' +  ' OR '.join(predicates)
+
+			data = execute(query)
 			for d in data:
 				d['entity_type'] = 'Config'
 			return data
@@ -198,7 +211,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	if not entity_list:
 		return {}
 	if not caller:# != '_TaskMixin.fetch_tasks':
-		caller # breakpoint 2015-04-27 	
+		caller # breakpoint 2015-04-27
 
 	if isinstance(entity_list[0], dict)\
 	   or 'Entity' in str(entity_list[0]):

@@ -7,10 +7,10 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
 import qshot.config_tasks as config_tasks
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
-from qshot.config import FEATURE, COMMERCIAL
+from qshot._config import FEATURE, COMMERCIAL
 
 import qshot.icons2 as qicons
 import qshot.qgrid.controller
@@ -25,8 +25,7 @@ BETA = qshot.__version__.startswith('2.4')
 
 
 class PlaybackMixin(object):
-	_debug = register_logger('.PlaybackMixin').debug
-	_signal = register_logger('.PlaybackMixin.signals').warn
+	_debug = register_logger(_LOGNAME+'.PlaybackMixin').debug
 
 	_rvpush_tag = str(int(time.time()))
 
@@ -34,11 +33,11 @@ class PlaybackMixin(object):
 		self._debug('')
 
 		def play(*x):
-			self._signal('call play')
+			self._debug('call play')
 			self.cmd_play(False)
 
 		def play_selected(*x):
-			self._signal('call play (selected)')
+			self._debug('call play (selected)')
 			self.cmd_play(True)
 
 		def play_both_solan_hack(*x):
@@ -50,45 +49,33 @@ class PlaybackMixin(object):
 				continue
 
 			if hasattr(bar, 'play'):
-				self._signal(self.SIGNALS.connect(
-					bar, 'play', self, '_init_slots_after_build', play))
+				bar.play.connect(lambda: self.play())
 
 			if hasattr(bar, 'play_selected'):
-				self._signal(self.SIGNALS.connect(
-			        bar, 'play_selected', self, '_init_slots_after_build', play_selected))
+				bar.play_selected.connect(lambda: self.play_selected())
 
 			if hasattr(bar, 'play_both_solan_hack'):
-				self._signal(self.SIGNALS.connect(
-				    bar, 'play_both_solan_hack', self, '_init_slots_after_build', play_both_solan_hack))
+				bar.play_both_solan_hack.connect(lambda: self.play_both_solan_hack())
 
 			if hasattr(bar, 'export'):
-				self._signal(self.SIGNALS.connect(
-			        bar, 'export', self, 'lambda: cmd_export(True)',
-			        lambda: self.cmd_export(True)))
+				bar.export.connect(lambda: self.cmd_export(True))
 
 			if hasattr(bar, 'set_playback_option'):
-				self._signal('connect set_playback_option')
-				bar.set_playback_option.connect(self.set_playback_option)
+				bar.set_playback_option.connect(lambda *x: self.set_playback_option(*x))
 
 
 	def _mixin__on_show_contextmenu(self, menu):
-		self._signal('')
+		self._debug('')
 		if hasattr(menu, 'signal_play'):
-			self._signal(self.SIGNALS.connect(
-				menu, 'signal_play', self, 'self.cmd_play(False)',
-			    lambda: self.cmd_play(False)))
-
-			self._signal(self.SIGNALS.connect(
-				menu, 'signal_play_selected', self, 'self.cmd_play(True)',
-			    lambda: self.cmd_play(True)))
+			menu.signal_play.connect(lambda: self.cmd_play(False))
+			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
 
 		if hasattr(menu, 'export'):
-			self._signal(self.SIGNALS.connect(
-			        menu, 'export', self, 'cmd_export'))
+			menu.export.connect(lambda: self.cmd_export())
 
 
 	def _mixin__on_double_clicked(self, view, index):
-		self._signal('')
+		self._debug('')
 		item = index.internalPointer()
 		if item:
 			cell = item.cell(index)

@@ -6,7 +6,7 @@ from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 #import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
 #import qshot.gui.thumbnail as thumbnail
@@ -430,7 +430,7 @@ class Details(QtGui.QWidget):
 				#view.selectRows([index], blockSignals=True)
 				view.setCurrentIndex(index)
 				view.visualRect(index).y()
-				#if index not in view.getVisibleRows():
+				#if index not in view.visibleIndexes():
 				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 				view.setAutoScroll(True)
 				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
@@ -1469,7 +1469,7 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.makeAction(entry, callback)
 
 		if code =='sm_breakdown_status':
-			for value in ('same','reject','missing'):
+			for value in qshot.KNUTSEN_FIX_SHOT:
 				callback = lambda x, value=value: \
 			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
 				self.makeAction(value, callback)

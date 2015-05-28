@@ -1,6 +1,6 @@
 import time
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api as api
 import qshot.api.find as api_find

@@ -7,6 +7,7 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 if __name__=='__main__':
 	APP = QtGui.QApplication([])
@@ -19,9 +20,9 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-import qshot
 qshot.NO_SPLASHSCREEN = True
 from qshot.entities.cut.page.cut_page import cutlistWindow
+
 
 if __name__=='__main__':
 	#app = QtGui.QApplication([])

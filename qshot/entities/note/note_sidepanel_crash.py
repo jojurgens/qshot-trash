@@ -3,7 +3,7 @@
 import time
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2

@@ -28,16 +28,16 @@ except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 CLIPS = hhiero.CLIPS
-def build_reel(name, cutlist, project=None, sequence=None, proxy=True):
+def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=True):
 	tm = time.time()
 	#project = None
 	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
 	#name = 'knutsen_reel_01'
-	project, sequence, subBin = hiero.selectedItems
+	#project, sequence, subBin = hiero.selectedItems
 ##	project = project or hc.newProject()
 ##	clipsBin = project.clipsBin() # help(project.clipsBin)
 ##
-##	subBin = hc.Bin('footage')
+	subBin = project.bins()[0]
 ##	clipsBin.addItem(subBin)
 ##
 ##	# create the sequence

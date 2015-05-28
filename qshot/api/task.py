@@ -1,7 +1,7 @@
 import time
 import datetime as dt
 import qshot
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m

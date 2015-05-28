@@ -29,7 +29,15 @@ import qshot.gui.main
 
 class SwallowStdOut:
 	def write(self, string):
-		pass
+		# Receive all print statements and swallows them. Put breakpoints here to
+		# figure out where prints we want to get rid of are coming from
+##		if 'Attempting to add QLayout' in string: # sys.stderr
+##			string
+##		if 'Could not parse stylesheet' in string:# sys.stderr
+##			string
+		if string not in ('','\n',' '):
+			string
+		string
 	def close(self):
 		pass
 	def flush(self):
@@ -59,15 +67,21 @@ def main(no_chrome=True, dark=True):
 		except:
 			pass
 
-	qshot.gui.main.main(error_log=error_log)
+	return qshot.gui.main.main(error_log=error_log)
 
 
 if __name__=='__main__':
 	if os.path.exists('C:/qvisten_pipeline/ENABLE_QSHOT_ERROR_REPORTING.txt'):
 		try:
 			sys.stdout = SwallowStdOut()
-			qshot.gui.main._run_with_rollbar()
+			sys.stderr = SwallowStdOut()
+			gui = qshot.gui.main._run_with_rollbar()
 		except Exception as err:
 			print err
-			main()
-	main()
+			gui = main(exec_=True)
+	else:
+		gui = main(exec_=True)
+
+##	gui.show()
+##	from qshot.qt import QtGui
+##	sys.exit(QtGui.QApplication.instance().exec_())

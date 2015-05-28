@@ -16,7 +16,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.gui.menus
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)

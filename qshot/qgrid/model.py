@@ -3,7 +3,7 @@ import datetime as dt
 from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot
-import qshot.config as qsconfig
+import qshot._config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
@@ -77,6 +77,8 @@ class TreeItem(object):
 	def get(self, colname):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
 		#print 'TreeItem.get() is deprecated; use TreeItem.getCell()'
+		if self.isGroupingRow:
+			return {}
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
 		return entry and entry[0] or {}
 
@@ -142,8 +144,8 @@ class TreeItem(object):
 		return self.cell(what)._columnConfig
 
 	def value(self, modelIndex):
-		raise Exception('deprecated?')
-##		return self.itemData[modelIndex.column()].value
+		#raise Exception('deprecated?')
+		return self.itemData[modelIndex.column()].value
 
 	def toDict(self): # not touched
 		'''Returns dict of cells keyed by column name'''

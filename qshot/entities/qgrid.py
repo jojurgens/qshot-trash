@@ -2,12 +2,11 @@ import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.data
 import qshot.qgrid.delegates
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth
-COLORS = QGRID_CONFIG2.colors
 
 # merge w project.ProjectDelegate
 # deprecate identical class in task_cell
@@ -41,8 +40,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			# closed notes textColor hack
 			fontColor = QtGui.QColor(155,155,155)
 		else:
-			fontColor = QtGui.QColor(*COLORS['text'][1])
-
+			fontColor = QtGui.QColor(self._CACHED_COLORS['fontQColor'])
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect
@@ -105,7 +103,7 @@ def paint(self, painter, option, index):
 	font.setBold(True)
 	painter.setFont(font)
 
-	fontColor = QtGui.QColor(*COLORS['text'][1])
+	fontColor = self._CACHED_COLORS['fontQColor']
 	#fontColor = QtGui.QColor(235,235,235)
 	painter.setPen(fontColor.toRgb())
 

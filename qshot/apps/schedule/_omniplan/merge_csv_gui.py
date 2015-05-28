@@ -12,7 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2
@@ -301,7 +301,7 @@ class ChangeList(QtGui.QMainWindow):
 		if self.directionCombo.currentText()=='omni>qshot':
 			reply = QtGui.QMessageBox.question(self,
 		                        'You sure about this',
-		                        ('This will overwrite data in the qShot database.\n'
+		                        ('This will overwrite data in the Qshot database.\n'
 			                    'Are you absolutely sure that this is what you want to do?'),
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.Yes)

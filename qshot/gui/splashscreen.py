@@ -5,9 +5,16 @@ import qshot
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
-
-
 SPLASHES = {
+	    'wolf': {
+	        'path': r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.4-wolf.jpg",
+	        'versionColor': (222,222,222),
+	        'titleOffsetX': 12,
+	        'titleOffsetY': 1,
+            'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+            'messageColor': (166,166,166),
+            'fontSize':     11
+	    },
 	    'plunkert': {
 	        'path': r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\spur.typepad.com dave plunkert.jpg",
 	        'versionColor': (222,222,222),
@@ -15,6 +22,7 @@ SPLASHES = {
 	        'titleOffsetY': 0,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
             'messageColor': (166,166,166),
+            'fontSize':     11
 	    },
 	    'pig': {
 	        'path': r"C:\qvisten_pipeline\qshot_beta\splashscreens\qshot_2.4.jpg",
@@ -22,7 +30,8 @@ SPLASHES = {
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-            'messageColor': (166,166,166)
+            'messageColor': (166,166,166),
+            'fontSize':     12
 	    }
 	}
 X = SPLASHES['pig']
@@ -56,7 +65,7 @@ if NO_SPLASHSCREEN:# or 'python' not in qshot.EXECUTABLE:
 
 else:
 	if 'python' in qshot.EXECUTABLE:
-		app = QtGui.QApplication([])
+		app = QtGui.QApplication.instance() or QtGui.QApplication([])
 	VERSION_COLOR = (44,44,44)
 
 	class Splash(QtGui.QSplashScreen):
@@ -93,7 +102,7 @@ else:
 			painter.setPen(pen)
 
 			font = QtGui.QFont('Arial')
-			font.setPixelSize(12)
+			font.setPixelSize(X['fontSize'])
 			painter.setFont(font)
 
 			r = self.rect()

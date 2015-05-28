@@ -220,59 +220,60 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__debug('')
 		self._cmd_open_thing('root folder')
 
-
 	def get_info(self):
-
-		def total_size_count(slected):
-			totalsize, totalsize_all   = 0, True
-			totalcount, totalcount_all = 0, True
-
-			for x in slected:
-				if x['size']:
-					totalsize += x['size']
-				else:
-					totalsize_all = False
-				if x['file_count']:
-					totalcount += x['file_count']
-				else:
-					totalcount_all = False
-			return totalsize, totalsize_all, totalcount, totalcount_all
-
-		def sizeof_fmt(num):
-			#num = num / 1024.0 / 1024.0
-			#num = num * 1024
-			for x in [' mb',' gb',' tb']:
-				if num < 1024.0:
-					return "%3.1f %s" % (num, x)
-				num /= 1024.0
-
-		if not self.ENTITY_LIST2:
-			return ''
-		count_all = len(self.ENTITY_LIST2)
-		slected = self.get_selected_entities()
-		count_selected = len(slected)
-
-		if count_selected and count_all!=count_selected:
-			text = '%i/%s projects' % (count_selected, count_all)
-			totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(slected)
-
-		elif self.ENTITY_LIST2:
-			text = '%i projects%s' % (count_all, ('','s')[count_all>1])
-			totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(self.ENTITY_LIST2)
-		else:
-			text = ''
-		if totalcount:
-			totalcount = pretty_number(totalcount)
-
-		if count_all and totalsize == 0:
-			pass#text += ' - 0 kb'
-		elif totalsize:
-			if not totalcount_all:
-				at_least = 'at least '
+		try:
+			def total_size_count(slected):
+				totalsize, totalsize_all   = 0, True
+				totalcount, totalcount_all = 0, True
+	
+				for x in slected:
+					if x['size']:
+						totalsize += x['size']
+					else:
+						totalsize_all = False
+					if x['file_count']:
+						totalcount += x['file_count']
+					else:
+						totalcount_all = False
+				return totalsize, totalsize_all, totalcount, totalcount_all
+	
+			def sizeof_fmt(num):
+				#num = num / 1024.0 / 1024.0
+				#num = num * 1024
+				for x in [' mb',' gb',' tb']:
+					if num < 1024.0:
+						return "%3.1f %s" % (num, x)
+					num /= 1024.0
+	
+			if not self.ENTITY_LIST2:
+				return ''
+			count_all = len(self.ENTITY_LIST2)
+			slected = self.get_selected_entities()
+			count_selected = len(slected)
+	
+			if count_selected and count_all!=count_selected:
+				text = '%i/%s projects' % (count_selected, count_all)
+				totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(slected)
+	
+			elif self.ENTITY_LIST2:
+				text = '%i projects%s' % (count_all, ('','s')[count_all>1])
+				totalsize, totalsize_all, totalcount, totalcount_all = total_size_count(self.ENTITY_LIST2)
 			else:
-				at_least = ''
-			text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
-		return text
+				text = ''
+			if totalcount:
+				totalcount = pretty_number(totalcount)
+	
+			if count_all and totalsize == 0:
+				pass#text += ' - 0 kb'
+			elif totalsize:
+				if not totalcount_all:
+					at_least = 'at least '
+				else:
+					at_least = ''
+				text += ' - %s%s / %s files' % (at_least, sizeof_fmt(totalsize), totalcount)
+			return text
+		except Exception as err:
+			return 'ERROR 39301'
 
 
 def pretty_number(n):
@@ -314,3 +315,56 @@ def pretty_number(n):
 		if rows:
 			self.__debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
+
+
+class ProjectWindow(QtGui.QMainWindow):
+	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
+	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
+	def __init__(self, parent=None):
+		self._tm = time.time()
+		super(ProjectWindow, self).__init__(parent)
+		from qshot.gui.main_config import Config
+		self.config_global = Config(self)
+		self.page = Page(self, 
+		                 app_id = ('qScripts', 'qShot_2.4'),
+		                 project = {'code': 'HACK SHIT', 'config': {}},
+		                 projectname = 'HACK SHIT',
+		                 config_global = self.config_global)
+		self.setCentralWidget(self.page.widget)
+		self.page.build()
+
+	def showEvent(self, event):
+		super(ProjectWindow, self).showEvent(event)
+		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+		self.page.load()
+
+	@classmethod
+	def launch(cls):
+		import qshot.qt.launch
+		import qshot.startup
+		qshot.startup._save_session_info()
+		qshot.qt.launch.launch(cls)
+	
+if __name__=='__main__':
+	import time
+	tm = time.time()
+	ProjectWindow.launch()
+##	from qshot.gui.main_config import Config
+##	#app = QtGui.QApplication([])
+##	class ProjectWindow(QtGui.QMainWindow):		
+##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
+##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
+##	window = ProjectWindow(None)
+##	config = Config(window)
+##	window.config_global = config
+##	print config
+##	page = Page(window, 
+##	            app_id = ('qScripts', 'qShot_2.4'),
+##	            project = {'code': 'HACK SHIT', 'config': {}},
+##	            projectname = 'HACK SHIT',
+##	            config_global = config)
+##	window.setCentralWidget(page.widget)
+##	page.build()
+##	window.show()
+	print 'BUILD WINDOW', round(time.time()-tm, 3)
+	app.exec_()

@@ -2,12 +2,11 @@
 import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt import icons as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.gui.actions as actions
 
 from qshot.loggers import register_logger, get_logname
@@ -116,7 +115,7 @@ class LoginMenu(QtGui.QMenu):
 			for usr in users:
 				ac = qth.makeAction(menu, usr['name'],
 					                lambda x, u=usr: self.signal_user_selected.emit(u),
-					                qicons.shotgun.HumanUser,
+					                qicons2.shotgun.HumanUser,
 					                checkable=False)
 				if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
 					#ac.setChecked(True)
@@ -280,11 +279,11 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(apps, 'MovieDrop',
 		           lambda: os.startfile(qshot.ROOT + '/apps/export_movie/gui.pyw'),
-		           icon=qicons.icons.monkey128)
+		           icon=qicons2.icons.monkey128)
 
 		qth.makeAction(apps, 'Import XML',
 		           lambda: os.startfile(qshot.ROOT + '/apps/qcut/cutlist_gui.py'),
-		           icon=qicons.filetypes.xml)
+		           icon=qicons2.filetypes.xml)
 		apps.addSeparator()
 
 		schedule = QtGui.QMenu(self)
@@ -294,21 +293,21 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
 		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
-		               icon=qicons.apps.msproject)
+		               icon=qicons2.apps.msproject)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-		               icon=qicons.filetypes.csv)
+		               icon=qicons2.filetypes.csv)
 		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-		               icon=qicons.filetypes.csv)
+		               icon=qicons2.filetypes.csv)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Set Bid Days',
 		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-		               icon=qicons.view.calendar)
+		               icon=qicons2.view.calendar)
 		qth.makeAction(schedule, 'Tripletex Sync',
 		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
-		               icon=qicons.logos.tripletex_16)
+		               icon=qicons2.logos.tripletex_16)
 
 		# TaskStatus
 		ac = actions._show_task_status_action(self.mainWindow(),
@@ -319,9 +318,18 @@ class ConfigMenu(QtGui.QMenu):
 		self.add_debug_menu()
 		self.addSeparator()
 
+		fontMenu = QtGui.QMenu(self)
+		if fontMenu:
+			fontMenu.setTearOffEnabled(True)
+			fontMenu.setTitle('Font Size')
+			qth.makeAction(fontMenu, 'Increase (Control +)', lambda *x: self.parent.setFontSize('+'))
+			qth.makeAction(fontMenu, 'Decrease (Control -)', lambda *x: self.parent.setFontSize('-'))
+			qth.makeAction(fontMenu, 'Restore', lambda *x: self.parent.setFontSize(-1))
+		self.addMenu(fontMenu)
+
 		qth.makeAction(self,
-				    'Restore Defaults',
-				    lambda *x: self._emit_restore_defaults())
+			           'Restore Defaults',
+			           lambda *x: self._emit_restore_defaults())
 
 		qth.makeAction(self,
 				    'Save Settings',
@@ -334,18 +342,18 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self,
 				    'Start new Qshot',
 				    lambda *x: restart_command(self.owner, False),
-		            qicons.actions.duplicate_window_darkbg)
+		            qicons2.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
 				    lambda *x: restart_command(self.owner, True),
-				    qicons.actions.undo_grey_16)
+				    qicons2.actions.undo_grey_16)
 		self.addSeparator()
 
 		#self.add_theme_menu()
 		qth.makeAction(self, 'About QShot',
 	                lambda *x: self.show_about_qshot.emit(),
-	                qicons.film.clapper_blue)
+	                qicons2.film.clapper_blue)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
@@ -387,7 +395,7 @@ class ConfigMenu(QtGui.QMenu):
 		submenu = DebugMenu(self)
 
 		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.owner), qicons.icons.bug.getQIcon())
+	                   lambda *x: report_bug(self, self.owner), qicons2.icons.bug.getQIcon())
 
 	def mainWindow(self):
 		return self.parent
@@ -416,7 +424,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons2.icons.kukmerke)
-	
+
 		shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
 		shitACtion.setShortcut('F2')
@@ -426,19 +434,19 @@ class DebugMenu(QtGui.QMenu):
 
 ##		qth.makeAction(submenu, 'Show Database Queries',
 ##		               lambda x: parent.signal_show_database_queries.emit(),
-##		               qicons.icons.database)
+##		               qicons2.icons.database)
 
 		qth.makeAction(submenu, 'Create Database Error',
 		               lambda *x: self.create_database_error(),
-		               qicons.icons.firebug)
+		               qicons2.icons.firebug)
 
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raise_exception(),
-		               qicons.icons.firebug)
+		               qicons2.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: parent.show_database_connections.emit(),
-	                qicons.icons.database)
+	                qicons2.icons.database)
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Resize 1280x1024',
@@ -461,14 +469,14 @@ class DebugMenu(QtGui.QMenu):
 		import pprint
 		from qshot.qgrid.delegates_filmstrip import TIMING, TIMING_PIXMAPS
 
-		text = [] 
+		text = []
 		for k in sorted(TIMING):
 			if k=='path':
 				continue
 			if isinstance(TIMING[k], float):
 				tm = str(round(TIMING[k], 4)).rjust(8)
 			else:
-				tm = str(TIMING[k]).rjust(8)				
+				tm = str(TIMING[k]).rjust(8)
 			text.append('%s - %s' % (tm, k))
 
 		text.append('\n')
@@ -538,7 +546,7 @@ restart = restart_command
 
 def setup_new_qshot_button(parent):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.duplicate_window.getQIcon())
+	button.setIcon(qicons2.actions.duplicate_window.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Start new Qshot')
@@ -547,9 +555,10 @@ def setup_new_qshot_button(parent):
 	return button
 
 
+
 def setup_restart_button(window):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
+	button.setIcon(qicons2.actions.undo_grey_16.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Restart')
@@ -558,12 +567,14 @@ def setup_restart_button(window):
 	                                            pyw='qshot-dev' not in __file__))
 	return button
 
-def setup_reload_button(pyfile):
+def setup_reload_button(what='Qshot'):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.refresh.getQIcon())
+	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
+	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
+
+	button.setIcon(qicons2.actions.refresh.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
-	button.setToolTip('Restart')
 	button.setStatusTip('Restart')
 	def command(*x):
 		import qshot.lib.refresh
@@ -574,7 +585,7 @@ def setup_reload_button(pyfile):
 
 def setup_fullscreen_button(self):
 	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.fullscreen.getQIcon())
+	button.setIcon(qicons2.actions.fullscreen.getQIcon())
 	button.setFlat(True)
 	button.resize(16, 16)
 	button.setToolTip('Show in FullScreen')
@@ -585,13 +596,13 @@ def setup_fullscreen_button(self):
 			self.showFullScreen()
 			button.setToolTip('Show in FullScreen')
 			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
+			button.setIcon(qicons2.actions.fullscreen_exit.getQIcon())
 			self.FULLSCREEN = True
 		else:
 			self.showNormal()
 			button.setToolTip('Return from FullScreen')
 			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
+			button.setIcon(qicons2.actions.fullscreen.getQIcon())
 			self.FULLSCREEN = False
 	button.clicked[bool].connect(command)
 	return button
@@ -723,22 +734,31 @@ def show_database_error(parent, what, err, message=''):
 	if what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
-		           'Please wait a little, then try again - you probably don\'t '
-		           'need to restart Qshot. \n\n'
-		           'If the problem continues  for more than 5 minutes - even '
-		           'after restarting Qshot -  please alert Jo and Alexander')
+		           'Please wait a little, then try again. \n\n'
+		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
 	win = qtwin.MessageDialog(parent,
 	                          title='Database Error',
 	                          message = message,
+	                          height = 200,
 	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
 	                          exitOnClose = what=='connection')
-	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			restart(parent)
-	win.buttonClicked.connect(onButtonClicked)
 
+##	label = QtGui.QLabel('<a href="file:///C:/qvisten_pipeline/qshot-dev/docs/restart_db.html" style="color:lightBlue">How to restart the database</a>')
+##	label.setTextInteractionFlags(Qt.LinksAccessibleByMouse)
+##	label.setOpenExternalLinks(True)
+##	win.gui.verticalLayout.addWidget(label)
+##	win.show()
+##	def onButtonClicked(what):
+##		if what=='OK':
+##			restart(parent)
+##	win.buttonClicked.connect(onButtonClicked)
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	show_database_error(None, 'connection', 'fuckwith')
+	app.exec_()
 
 def show_stacktrace(parent, err, message2='Do you want to restart Qshot?'):
 	_LOG('show_stacktrace')

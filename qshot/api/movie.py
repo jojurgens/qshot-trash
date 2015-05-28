@@ -404,7 +404,6 @@ def _copy_info_lalala():
 ##	_copy_info_lalala()
 
 
-
 if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')

@@ -1,7 +1,7 @@
 import os
 from qshot.lib.qpath import Path
 from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
+_LOGNAME = 'mov.output_paths'
 
 import qshot.projectpaths.projectpaths as prp
 
@@ -44,6 +44,7 @@ class OutputPaths(object):
 	             run_local=False,
 	             ):
 		self.__debug('')
+		prefix = prefix or ''
 		self.__dict__= locals().copy()
 		del(self.self)
 

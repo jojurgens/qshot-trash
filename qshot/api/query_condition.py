@@ -126,9 +126,8 @@ def do_condition(E, condition):
 		# eg field='usernames', comparison='is', value=['Jo']
 		field, comparison, value = condition
 
-##		# Values are expected to be passed as lists - if not, just fix quietly.
-##		if not isinstance(value, list):
-##			value = list(value)
+		# make sure comparision argument is named correctly
+		comparison = _check_comparision_argument(comparison)
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
@@ -157,8 +156,13 @@ def do_condition(E, condition):
 
 		if isinstance(value, (list,tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
-			if any([isinstance(v, (list, tuple)) for v in value]):
-				raise FilterError('filters contain list inside a list')
+# no, dont die yet
+			if len(value)==1 and isinstance(value[0], (list,tuple)):
+				# slightly misformed filters. Just fix it
+				value = value[0]
+			elif any([isinstance(v, (list, tuple)) for v in value]):
+				raise FilterError('Filters contain list inside a list')
+
 			values = []
 			for i, v in enumerate(value):
 				# Slightly different in fancy_find
@@ -192,6 +196,8 @@ def do_condition(E, condition):
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = _not(field.in_(values))
+				elif comparison in kw.like_operators:
+					clause = _or(*[like(field, comparison, v) for v in values])
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -199,14 +205,6 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
-			if comparison=='like':
-				print "WARNING: Search operator is 'contains', not 'like'"
-				comparison = 'contains'
-
-			if comparison == 'is not':
-				print "WARNING: Search operator is 'is_not', not 'is not'"
-				comparison = 'is_not'
-
 			if comparison=='is':
 				clause = field==value
 
@@ -217,33 +215,69 @@ def do_condition(E, condition):
 				clause = field != value
 
 			elif comparison == 'contains' and value == '*':
-					clause = _and(field!='', field!=None)
+				# todo: Should we use * and / - or maybe * !, or *, !*, or...
+				print 'api.query - Deprecatish value *' # breakpoint
+				clause = _and(field!='', field!=None)
 
-			elif comparison == 'contains':
-				if '*' in value:
-					value = value.replace('*','%')
-				if '%' not in value:
-					value = '%{0}%'.format(value)
-##				if not value.startswith('%'):
-##					value = '%'+value
-##				if not value.endswith('%'):
-##					value += '%'
-				clause = field.like(value)
-
-			elif comparison == 'not_contains':
-				if '*' in value:
-					value = value.replace('*','%')
-				if '%' not in value:
-					value = '%{0}%'.format(value)
-##				if not value.startswith('%'):
-##					value = '%'+value
-##				if not value.endswith('%'):
-##					value += '%'
-				clause = ~field.like(value)
+			elif comparison in kw.like_operators:
+				clause = like(field, comparison, value)
+##				in  'contains':
+##				if '*' in value:
+##					value = value.replace('*','%')
+##				if '%' not in value:
+##					value = '%{0}%'.format(value)
+####				if not value.startswith('%'):
+####					value = '%'+value
+####				if not value.endswith('%'):
+####					value += '%'
+##				clause = field.like(value)
+##
+##			elif comparison == 'not_contains':
+##				if '*' in value:
+##					value = value.replace('*','%')
+##				if '%' not in value:
+##					value = '%{0}%'.format(value)
+####				if not value.startswith('%'):
+####					value = '%'+value
+####				if not value.endswith('%'):
+####					value += '%'
+##				clause = ~field.like(value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 		return clause
+
+def _check_comparision_argument(comparison):
+	if comparison == '!is':
+		comparison = 'is_not'
+	elif comparison.startswith('!'):
+		comparison = 'not_'+comparison[1:]
+	if comparison=='like':
+		print "WARNING: Search operator is 'contains', not 'like'"
+		comparison = 'contains'
+	elif comparison == 'is not':
+		print "WARNING: Search operator is 'is_not', not 'is not'"
+		comparison = 'is_not'
+	return comparison
+
+def like(field, operator, value): # contains, startswith, endswith
+	if not isinstance(value, basestring):
+		raise TypeError('LIKE predicate must be string')
+	#if operator not in ('contains', 'not_contains') and '%s' in
+	if '%' not in value:
+		value = value.replace('*', '%')
+		if '%' not in value:
+			if operator in ('startswith', 'not_startswith'):
+				value = value+'%'
+			elif operator in ('endswith', 'not_endswith'):
+				value = '%'+value
+			else:
+				value = '%'+value+'%'
+	if operator in ('startswith','endswith','contains'):
+		return field.like(value) # ilike
+	else:
+		return field.notlike(value) # ilike
+
 
 
 def any_or_none(field, comparison, value):

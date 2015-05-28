@@ -1,7 +1,7 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.gui.toolbar3
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 

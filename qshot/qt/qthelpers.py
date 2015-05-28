@@ -39,14 +39,32 @@ def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
 	return action
 '''
 
+def makeColor(arg):
+	if isinstance(arg, (list,tuple)):
+		return QtGui.QColor(*arg)
+	elif isinstance(arg, basestring):
+		return QtGui.QColor(arg)
+	elif isinstance(arg, QtGui.QColor):
+		return arg
+	elif isinstance(arg, QtGui.QBrush):
+		return arg.color()
+
+def makeBrush(arg):
+	return QtGui.QBrush(makColor(arg))
+
+
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None):
 	action = QtGui.QAction(parent)
-
+##	try:
+##		print '   -- makeAction', label
+##	except:
+##		print '   -- makeAction - unicode error'
+		
 	action.setText(label)
 
 	if callback:
-		action.triggered.connect(callback)
+		action.triggered[bool].connect(callback)
 
 	if icon:
 		if not isinstance(icon, QtGui.QIcon):
@@ -323,3 +341,19 @@ def findTopParent(widget):
 			papa = granpa
 		else:
 			return papa
+
+
+
+def showMessageBox(widget, level, title='', message=''):
+	if not title and not message:
+		message = level 
+		level = 'error'
+		title = 'Error' 
+		
+	if level.lower() in ('critical','error'):
+		box = QtGui.QMessageBox.critical
+	elif 'warn' in level.lower():
+		box = QtGui.QMessageBox.warning
+	else:
+		box = QtGui.QMessageBox.information
+	box = box(widget, title, message)

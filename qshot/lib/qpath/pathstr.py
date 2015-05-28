@@ -41,6 +41,7 @@ def splitnum(path, numstring='', join=False):
 	* TODO: Refactor '#'
 	* TODO: Replace number with same padding (like in cutList)
 	'''
+	# todo 2015-05-20: Deal with tar.gz, ass.gz
 	# Split out the frame number by reading the file name backwards,
 	# up to the first non digit character
 	path, ext = os.path.splitext(path)

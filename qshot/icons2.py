@@ -164,30 +164,29 @@ class StatusIcons(_Icons):
 
 # ------------------------------------------------------------------------------
 
-
-
 balls = _sdict()
 for _color in ('blue', 'green', 'grey', 'greyDark', 'red', 'yellow'):
 	balls[_color] = ICONS + 'icons/ball/%s.png' % _color
 del(_color)
 
-filetype_jpg   = ICONS + 'fileicons/img_jpg_16.png'
-filetype_xml   = ICONS + 'fileicons/excel_csv__postcodeaddresslist.png'
+#filetype_jpg   = ICONS + 'fileicons/img_jpg_16.png'
+#filetype_xml   = ICONS + 'fileicons/excel_csv__postcodeaddresslist.png'
 
-shotgun_logo  = ICONS + 'shotgun/shotgun_logo.png'
+#shotgun_logo  = ICONS + 'shotgun/shotgun_logo.png'
 maya_logo     = ICONS + 'fileicons/maya_2011_16.png'
-view_grouping = ICONS + 'icons/view/icon-attribute-grouping.png'
+#view_grouping = ICONS + 'icons/view/icon-attribute-grouping.png'
 filetype_folder_open = ICONS + 'icons/folder_open_16.png' #!
 
 folder_open   = ICONS + 'icons/folder_open_16.png' #!
-folder_open   = ICONS + 'icons/actions/nounproject_folder_open.png'
+#folder_open   = ICONS + 'icons/actions/nounproject_folder_open.png'
 
-executable    = ICONS + 'applications/executable.png'
 
 #film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'
 #clapper = ICONS + 'icons/film/clapper_blue.png'
 firebug = ICONS + 'icons/firebug_16.png'
 
+# only used by QTray (i think)
+executable =       ICONS + 'applications/executable.png'
 app_qube =         ICONS + 'applications/executable.png'
 app_djv =          ICONS + 'applications/djv.png'
 app_executable =   ICONS + 'applications/executable.png'
@@ -204,7 +203,7 @@ app_wingIDE =      ICONS + 'applications/wingIDE.png'
 
 
 # qvisten icons
-qvisten_logo = ICONS + 'logos/qvisten-32.png'
+#qvisten_logo = ICONS + 'logos/qvisten-32.png'
 qvistenYellow = ICONS + 'icons/qvisten/qvistenYellow.png'
 qvistenGreen  = ICONS + 'icons/qvisten/qvistenGreen.png'
 qvistenRed    = ICONS + 'icons/qvisten/qvistenRed.png'
@@ -213,7 +212,6 @@ qvistenIcons   =_Icons(ICONS + 'icons/qvisten')
 # package logos
 qshot_logo =  ICONS + 'icons/film/clapper_blue.png'
 qRender =     actions.render
-qrender =     actions.render
 healthCheck = ICONS + 'icons/medicine.png'
 sg_project =  ICONS + 'shotgun/entities/icon_Project.png'
 

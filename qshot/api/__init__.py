@@ -1,5 +1,8 @@
 RETURN_TYPE = 1
 
+DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
+                           'Project.name', 'Project.project_type', 'Project.technique')
+
 class Keywords:
     is_ = 'is'
     isnot = 'is_not'
@@ -15,6 +18,9 @@ class Keywords:
     
     no_value = '$NULL'
     any_value = '$ANY'
+
+    like_operators = ('startswith', 'not_startswith', 'contains',
+                      'not_contains', 'endswith', 'not_endswith')
 
 
 """

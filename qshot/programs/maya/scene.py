@@ -214,6 +214,9 @@ class MayaScene(Path):
 	def getShots(self):
 		return readShots(self)
 
+	def getRequires(self):
+		return readRequires(self)
+
 ##	def getCameras(self):
 ##		'''Returns cameras in scene by reading Maya Ascii file as text.
 ##		Can be run from outside Maya.'''
@@ -394,14 +397,6 @@ class FileInfo(object):
 	def pop(self, *args):
 		return p.fileInfo.pop(*args)
 
-	@property
-	def project_name(self):
-		return 'knerten_03'
-
-	@property
-	def project_id(self):
-		return 69
-
 	def isShot(self, name):
 		return name.startswith('q') and '_s' in name and len(name.split('.'))==3
 
@@ -497,6 +492,25 @@ def readNodes(self):
 				pass
 	return nodes
 
+@mayaFileErrors
+def readRequires(self):
+	things = []
+	requiresLine = False
+	for line in open(self):
+		if 'requires maya ' in line:
+			continue
+		line = line.strip()
+		if line.startswith('requires'):
+			requiresLine = True
+		if requiresLine:
+			linex = line.replace('requires ','').replace(';','')
+			words = [w.strip().replace('"','')\
+			         for w in linex.split('-nodeType ') if w.strip()]
+			things.extend(words)
+		if requiresLine and line.endswith(';'):
+			requiresLine = False
+	return things
+
 _attrs_shot = (('startFrame', 'sf', 'float'),
               ('endFrame',           'ef',   'float'),
               ('sequenceStartFrame', 'ssf',  'float'),
@@ -591,13 +605,19 @@ def readShots(self):
 
 
 
-def savePrompt():#checkNeedSaving=True, checkIsEmpty=True):
-	if isEmptyScene():
-		print "Scene is empty."# Don't bother saving"
+def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
+	"""Save command that behaves just like standard save in Maya gui. Checks if
+	scene needs saving, then asks user if he wants to save. Does Svn Save/commit
+	where applicable.
+
+	Unlike Maya, this does not ask about saving when scene is empty (ie it has 4
+	cameras and less than 100 nodes)."""
+	if ignoreEmptyScene and isEmptyScene():
+		#print "Scene is empty."# Don't bother saving"
 		return 2
 	needsSave = p.mel.eval('file -q -amf')
 	if not needsSave:
-		print "Scene doesn't need saving"
+		#print "Scene doesn't need saving"
 		return 2
 	else:
 		sceneName = p.sceneName() or 'untitled scene'
@@ -624,9 +644,9 @@ def savePrompt():#checkNeedSaving=True, checkIsEmpty=True):
 
 
 
-def get_svn_revision():
+def get_svn_revision(scene=None):
 	try:
-		scene = p.sceneName()
+		scene = scene or p.sceneName()
 		revision = p.mel.system("svn info \"%s\"" % scene)
 		if 'Not a versioned' in revision:
 			return ' - svn: none'
@@ -641,7 +661,10 @@ def get_svn_revision():
 		return -666
 
 if __name__=='__main__':
-	mf = MayaScene(r"N:\pelle2\footage\q053.0\anim\q053.0_anim.ma")
+	mf = MayaScene(r"N:\knutsen\footage\q002.0\anim\q002.0_anim.ma")
+	req = readRequires(mf)
+	shots = readShots(mf)
+	print '\n'.join(shots)
 	tm = time.time()
 	info = mf.all(nodes=False)
 	tm = round(time.time()-tm, 4)

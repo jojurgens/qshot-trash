@@ -19,7 +19,7 @@ import qshot.qt.widgets.stateful
 from qshot import Path
 from qshot.configg.gui import look
 from qshot.qt.widgets.misc import FlatHoverButt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as config_gui
 from qshot.configg.gui import scheme
 
@@ -1078,6 +1078,9 @@ class LinkedTasksTab(EntityTab):
 			shot_ids = set([x['shot_id'] for x in data])
 			result = fancyfind('Task', Task.shot_id.in_(shot_ids))
 
+		elif page_type=='Take':
+			print 'Take page tasks disabled'
+			return
 
 		if not result.execute(True):
 			self.content.clear()

@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
 from qshot.lib.qpath import Path # blehrrrgggh
-import qshot.config as QCONFIG
+import qshot._config as QCONFIG
 #from _import_modules import *
 #import _import_modules as fitte
 
@@ -75,12 +75,8 @@ class ViewMenu(BaseMenu):
 
 	__logname = 'qshot.qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
-
-	TIMING = {
-	    'init': 0,
-	    'build': 0,
-	    'calls': 0
-	}
+	
+	TIMING = qshot.loggers.TIMING['menu']
 
 	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
 		tm = time.time()
@@ -251,21 +247,45 @@ class ViewMenu(BaseMenu):
 		if QCONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-7133')
 
-		from qshot.qgrid.delegates_filmstrip import SCALE
-		def setScaleOption(key, value):
-			SCALE[key] = value
+		from qshot._config import THUMBNAIL_CONFIG as TCNF
+		def setThumbnailOption(key, value):
+			TCNF[key] = value
+			if key=='testScaling' and value is True:
+				TCNF['single'] = True
+				
+		qth.makeAction(self, 'Thumbnail Threading', 
+		               lambda *x: setThumbnailOption('thread', not TCNF['thread']),
+		               checkable=True, 
+		               checked=TCNF['thread'])
+		qth.makeAction(self, 'Thumbnail Threading - MouseDown', 
+		               lambda *x: setThumbnailOption('mouseDown', not TCNF['mouseDown']),
+		               checkable=True, 
+		               checked=TCNF['mouseDown'])
+		qth.makeAction(self, 'Thumbnail Threading - ScrollWheel', 
+		               lambda *x: setThumbnailOption('scrollWheel', not TCNF['scrollWheel']),
+		               checkable=True, 
+		               checked=TCNF['scrollWheel'])
+		self.addSeparator()
+
 		qth.makeAction(self, 'Debug Thumbnails: High Quality', 
-		               lambda *x: setScaleOption('quality', [0,1]),
-		               checkable=True, checked=len(SCALE['quality'])==2)
+		               lambda *x: setThumbnailOption('quality', [Qt.IgnoreAspectRatio,
+		                                                         Qt.SmoothTransformation]),
+		               checkable=True, checked=len(TCNF['quality'])==2)
 		qth.makeAction(self, 'Debug Thumbnails: Low Quality', 
-		               lambda *x: setScaleOption('quality', [0]),
-		               checkable=True, checked=len(SCALE['quality'])==1)
+		               lambda *x: setThumbnailOption('quality', [Qt.IgnoreAspectRatio]),
+		               checkable=True, checked=len(TCNF['quality'])==1)
+
 		qth.makeAction(self, 'Debug Thumbnails: Scale', 
-		               lambda *x: setScaleOption('scale', not SCALE['scale']),
-		               checkable=True, checked=SCALE['scale'])
-		qth.makeAction(self, 'Debug Thumbnails: Single Image', 
-		               lambda *x: setScaleOption('testImage', not SCALE['testImage']),
-		               checkable=True, checked=SCALE['testImage'])
+		               lambda *x: setThumbnailOption('scale', not TCNF['scale']),
+		               checkable=True, checked=TCNF['scale'])
+		self.addSeparator()
+		qth.makeAction(self, 'Debug Thumbnails: Test Image', 
+		               lambda *x: setThumbnailOption('testImage', not TCNF['testImage']),
+		               checkable=True, checked=TCNF['testImage'])
+		qth.makeAction(self, 'Debug Thumbnails: ToolTip', 
+		               lambda *x: setThumbnailOption('tooltip', not TCNF['tooltip']),
+		               checkable=True, checked=TCNF['tooltip'])
+		self.addSeparator()
 
 	#if 'qshot-dev' in __file__:
 	def showEvent(self, event):

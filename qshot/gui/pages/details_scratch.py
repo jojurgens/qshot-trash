@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 import qshot
-import qshot.config as CONFIG
-from qshot.config import FEATURE, COMMERCIAL
+import qshot._config as CONFIG
+from qshot._config import FEATURE, COMMERCIAL
 import qshot.icons2 as qicons2
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -16,7 +16,7 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME).debug
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc

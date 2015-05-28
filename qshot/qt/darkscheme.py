@@ -7,7 +7,7 @@ from qshot.qt.QtCore import Qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
-import qshot.config
+import qshot._config
 from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
 
 COLORS = look['colors']
@@ -64,9 +64,9 @@ SIDEBAR     = look['colors']['base'] #?
 #SIDEBAR_BOX = (1,159,222) #?
 #SIDEBAR_BOX_CONTENT = (4,154,254) # dark only
 ##BOX_BORDER = True
-##BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
-##HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
-##borderColor = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
+##BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot._config.SCHEME == 'white']
+##HEADER_COLOR = [(58,58,58), (136,201,134)][qshot._config.SCHEME == 'white']
+##borderColor = [(40,40,40), (93,174,90)][qshot._config.SCHEME == 'white']
 
 
 c67 = 77
@@ -345,24 +345,22 @@ class DarkScheme(object):
 		WHERES_MY_FUCKING_COLOR = True
 		#return
 		palette = widget.palette()
+		#activeInactive = [QPalette.Active, QPalette.Inactive]
 
+		setPaletteBrush(palette, [QPalette.Active, QPalette.Inactive],
+		                QPalette.Base, COLORS['view_background'])
+		setPaletteBrush(palette, [QPalette.Active, QPalette.Inactive],
+		                [QPalette.Button, QPalette.Window], COLORS['view_window_button'])
+
+		# grid background when disabled (doesn't affect row colors)
 		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
-		brush.setStyle(Qt.SolidPattern)
-		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
-
-		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
-		brush.setStyle(Qt.SolidPattern)
-		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
-
-		# grid background when disabled (doesnt cover row colors)
-		brush = Qg.QBrush(Qg.QColor(50,50,50))
 
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
 		# Focus border color rgb(87,102,124)
 		#palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
-		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(72,78,94)))
+		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(87,102,124)))
 
 		TEXTCOLOR = self.makeBrush(look['colors']['text_grid'])
 		#QBrush(Qg.QColor(*look['colors']['text_grid']))
@@ -378,13 +376,13 @@ class DarkScheme(object):
 
 		widget.setPalette(palette)
 
-		def setBrush(whats, values):
+		def __setBrush(whats, values):
 			brush = Qg.QBrush(Qg.QColor(*values))
 			brush.setStyle(Qt.SolidPattern)
 			for what in whats:
 				self.palette.setBrush(QPalette.Active, what, brush)
 
-		setBrush((QPalette.WindowText, QPalette.Dark,
+		__setBrush((QPalette.WindowText, QPalette.Dark,
 		          QPalette.Text, QPalette.ButtonText), WINDOW_BUTTON_TEXT)
 
 
@@ -439,6 +437,21 @@ def applyMenuPalette(menu):
 ##			self.setPalette(palette)
 ##		except Exception as err:
 ##			print 'pyside error',393931, err
+
+
+def setPaletteBrush(palette, groups, roles, rgb):
+	if not isinstance(groups, (list, tuple)):
+		groups = [groups]
+	if not isinstance(roles, (list, tuple)):
+		roles = [roles]
+
+	brush = Qg.QBrush(Qg.QColor(*rgb))
+	brush.setStyle(Qt.SolidPattern)
+
+	for group in groups:
+		for role in roles:
+			palette.setBrush(group, role, brush)
+
 
 if __name__=='__main__':
 	from window2 import MainWindow, launch

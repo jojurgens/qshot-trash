@@ -11,7 +11,7 @@ __critical = register_logger(_LOGNAME).critical
 
 from qshot.sql.model import _or, _and
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
@@ -229,8 +229,8 @@ class QuerySet(object):
 
 		if conditions not in (None, qshot.NO_VALUE, {}, -1,
 		                      {'conditions': [], 'operator': 'and'}):
-			self.query = self.query.filter(self.do_condition(self.table,
-			                                                 conditions))
+			self.query = self.query.filter(
+			    self.do_condition(self.table, conditions))
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):

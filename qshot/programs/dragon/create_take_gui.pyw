@@ -54,7 +54,7 @@ if __name__=='__main__':
 import time
 tm = time.time()
 
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.api._base as api
 import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth
@@ -968,7 +968,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.__debug('')
 		values = self.get_values()
 		if key not in values and default==-666:
-			raise KeyError(key)
+			raise KeyError('%s #9398'%key)
 		return values.get(key, default)
 
 

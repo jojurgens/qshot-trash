@@ -199,8 +199,8 @@ def init(database = config.DATABASE,
 			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
 		# +'?charset=utf8'
 
-		import qshot.config
-		if qshot.config.CONNECTION_POOLING:
+		import qshot._config
+		if qshot._config.CONNECTION_POOLING:
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
 		else:
@@ -258,7 +258,7 @@ def fetch_all(query): # NOT IN USE
 			result = query.all()
 		except Exception as err:
 			print 'ERROR 3912: '+str(err)
-			from qshot.config import DatabaseError
+			from qshot import DatabaseError
 			raise DatabaseError(err)
 	return result
 
@@ -269,8 +269,8 @@ SESSION = init()
 
 
 def _init_events():
-	import qshot.config
-	if qshot.config.SESSION_EVENTS:
+	import qshot._config
+	if qshot._config.SESSION_EVENTS:
 		from distutils.version import LooseVersion
 		if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
 			from sqlalchemy import event

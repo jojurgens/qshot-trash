@@ -3,32 +3,41 @@ sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
 import qb
 #sys.path.pop(0) # maybe it's pyd path
+import qshot
 from qrender import config as rconfig
 from qshot import Path
 
 
-BATCH_TEMPLATE = """import sys, subprocess, pprint, datetime
+BATCH_TEMPLATE = """import sys, subprocess, pprint, datetime, os
 
 BATCH_COMMANDS = {0}
 
 if __name__=='__main__':
-	print 'SYS.ARGV:', sys.argv
-	index = int(sys.argv[1])
-	print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
+    print 'SYS.ARGV:', sys.argv
+    if len(sys.argv)==1:
+        raise RuntimeError('Command arguments error')
+    index = int(sys.argv[1])
+    print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
 
-	entry = BATCH_COMMANDS[index]
-	pprint.pprint(entry)
-	print '-'*80
-	print 'Writing '+entry['movie']
-	process = subprocess.Popen(entry['command'])
-	print 'RESULT:', process.communicate()
-	print '-'*80
-	print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
-	print entry['command']
-	print entry['movie']
-	sys.exit(0)"""
+    entry = BATCH_COMMANDS[index]
+    pprint.pprint(entry)
+    print '-'*80
+    print 'Writing '+entry['movie']
 
-BATCH_TEMPLATE_STANDALONE ="""import sys, subprocess, pprint, datetime, time
+    parentdir = os.path.dirname(entry['movie'])
+    if not os.path.exists(parentdir):
+        os.mkdir(parentdir)
+
+    process = subprocess.Popen(entry['command'])
+    print 'RESULT:', process.communicate()
+
+    print '-'*80
+    print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+    print 'COMMAND:', entry['command']
+    print entry['movie']
+    sys.exit(0)"""
+
+BATCH_TEMPLATE_STANDALONE = """import sys, subprocess, pprint, datetime, time
 from qshot import Path
 
 BATCH_COMMANDS = {0}
@@ -61,22 +70,36 @@ def add_timeout(args):
 	                   'triggers': 'timeout-work-self-*',
 	                   'code': 'fail-work-self'}],
 	    'agendatimeout': 1
-	    })
+	})
 
-def submit_batch_command(entries, qube=True):
+def submit_batch_command(what='create', projectname='', qube=False, entries=None):
+	if not entries:
+		print 'WARNING: No jobs defined. Aborting.'
+		return None, None, None
 	import pprint
 	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
-	batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
+	if qube:
+		batchfile.write(BATCH_TEMPLATE.format(pprint.pformat(entries)))
+	else:
+		batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
 	#import os
 	#os.system(batchfile)
-	range_str = '%i-%i' % (0, len(entries)+1)
+	if len(entries)==1:
+		range_str = '0'
+	else:
+		range_str = '%i-%i' % (0, len(entries)-1)
+	instances = [len(entries), 5][len(entries)>5]
+
+	if projectname:
+		projectname += ': '
 	ARGS = {
-	    'name': 'qshot_batch_rvio',
-	    #'agenda':    qb.genchunks(1, range_str),
+	    'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
+	             % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+	    'agenda':    qb.genchunks(1, range_str),
 	    'agenda_timeout': 60,
-##	    'retrysubjob':    5,
-##	    'retrywork':      5,
-	    'cpus':           5,
+	    ##	    'retrysubjob':    5,
+	    ##	    'retrywork':      5,
+	    'cpus':           instances,
 	    'prototype':     'cmdrange',
 	    'priority':      20,
 	    'prod_show':     'solan2',
@@ -89,16 +112,16 @@ def submit_batch_command(entries, qube=True):
 	    #'hosts': 'rb25,Stasjon78',
 	    'reservations':  'host.processors=1+,global.rvio=1',
 	    'package' : {
-	        'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
-	        'prototype':       'cmdrange',
-	        'instances':        5,
-	        'priority':         30,
-	        'padding':          0,
-	        'range':            range_str,
-	        'regex_errors':     rconfig.get_regex_errors('rvio'),
-	        'regex_highlights': rconfig.regex_highlights['rvio'],
-	        'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-	        }
+	'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
+	'prototype':       'cmdrange',
+	#'instances':        instances,
+	'priority':         30,
+	'padding':          0,
+	'range':            range_str,
+	'regex_errors':     rconfig.get_regex_errors('rvio'),
+	'regex_highlights': rconfig.regex_highlights['rvio'],
+	'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+}
 	}
 	if qube:
 		job = qb.submit(ARGS)[0]

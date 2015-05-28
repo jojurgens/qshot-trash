@@ -1,18 +1,25 @@
-##import qshot.qt
-##from qshot.qt import QtCore, QtGui, Qt, __version__
+import os, sys, time
 import qshot
+from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
 import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.gui.misc as misc
+import qshot._config as CONFIG
+import qshot.icons2 as qicons
+import qshot.configg.gui as config_gui
+from qshot import Path
 ##import qshot.gui.misc as misc
-from qshot.gui.main import *
+#from qshot.gui.main import *
 
 extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = 1
+SHOW_RELOADBUTT = False
 SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
 NOTE_COUNT_THREAD = True
+NO_CHROME = False
+NO_CHROME_HOTSPOTS = False
 
 
 class Header(qshot_ui.Ui_MainWindow):
@@ -94,10 +101,10 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		self.history_menu = HistoryMenu(self._parent)
 ##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
 ##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-		#self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
-		#self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+		#self.previousButton.setIcon(qicons.arrow.thin_left_12.getQIcon())
+		#self.nextButton.setIcon(qicons.arrow.thin_right_12.getQIcon())
 
-		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
+		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
 
@@ -254,7 +261,7 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		helpButton.setStatusTip('Maximize window on left side of monitor')
 ##		maxLeftButton.setFlat(True)
 ##		maxLeftButton.setMaximumSize(QtCore.QSize(16, 16))
-##		maxLeftButton.setIcon(qicons2.gui.maximize_window_left.getQIcon())
+##		maxLeftButton.setIcon(qicons.gui.maximize_window_left.getQIcon())
 ##		maxLeftButton.clicked.connect(lambda *x: self._parent.setHalfBitch('left'))
 
 ##		maxRightButton = QtGui.QPushButton()
@@ -262,7 +269,7 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		helpButton.setStatusTip('Maximize window on right side of monitor')
 ##		maxRightButton.setFlat(True)
 ##		maxRightButton.setMaximumSize(QtCore.QSize(18, 16))
-##		maxRightButton.setIcon(qicons2.gui.maximize_window_right.getQIcon())
+##		maxRightButton.setIcon(qicons.gui.maximize_window_right.getQIcon())
 ##		maxRightButton.clicked.connect(lambda *x: self._parent.setHalfBitch('right'))
 ##
 ##		self.horizontalLayout_3.setSpacing(0)
@@ -272,7 +279,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		if SHOW_SAVEBUTT:
 			savButt = QtGui.QPushButton()
 			savButt.setFlat(True)
-			savButt.setIcon(qicons2.actions.save_grey.QIcon)
+			savButt.setIcon(qicons.actions.save_grey.QIcon)
 			savButt.clicked.connect(lambda *x: self._parent.settingsWrite())
 			self.horizontalLayout_3.insertWidget(1, savButt)
 		if SHOW_RELOADBUTT:
@@ -298,6 +305,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 			self.horizontalLayout_3.insertWidget(7, self.login_button)
 			self.horizontalLayout_3.insertWidget(8, self.toolButton)
+			self.horizontalLayout_3.insertWidget(9, self.button_open_projectdir_2)
 
 			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
 			if hasattr(self, 'menubarLayout'):
@@ -488,7 +496,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 
-		if qshot.EXECUTABLE in ('hiero','rv'):
+		if qshot.EXECUTABLE in ('hiero', 'rv', 'nuke'):
 			self.top_navBar_scrollArea.hide()
 			for k in ('Overview','Asset','Assetfile'):
 				if hasattr(self, 'pageLinkSep_'+k):
@@ -496,15 +504,54 @@ class Header(qshot_ui.Ui_MainWindow):
 				getattr(self, 'pageLink_'+k).hide()
 			self.pageLinkSep_Movie.hide()
 			self.widget.setMaximumHeight(30)
+			self.previousButton.hide()
+			self.nextButton.hide()
+			self.menu_frame.hide()
+				
+			#self.horizontalLayout_4.addWidget(self.login_button)
+			self.horizontalLayout_4.addWidget(self.toolButton)
+			self.toolButton.setIcon(qicons.actions.config.QIcon)
+			self.toolButton.setStyleSheet("""QPushButton{color:rgb(164,164,164);
+				                                         background-color: transparent;}
+				                             QPushButton:hover{color:orange;}""")
 
-		self.pushButton.hide()
 		#if not CONFIG.IS_DEV2:
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
+	
+		fitteMENY = QtGui.QMenu(self.centralwidget)
+		import qshot.qt.qthelpers as qth
+		qw = self._parent
+		qth.makeAction(fitteMENY, 'Projects', lambda: qw.setPage('Project'))
+		qth.makeAction(fitteMENY, 'Users',    lambda: qw.setPage('User'))
+		qth.makeAction(fitteMENY, 'Tasks',    lambda: qw.setPage('Task'))
+		qth.makeAction(fitteMENY, 'Notes',    lambda: qw.setPage('Note'))
+		fitteMENY.addSeparator()
+		qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
+		qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
+		qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage('Assetfile'))
+		self.qshotButton.setMenu(fitteMENY)
+		self.pushButton.hide()	
 
-		if qshot.EXECUTABLE=='maya':
-			self.top_navBar_scrollArea.hide()
-			self.widget.setMaximumHeight(29)
+
+		pisseMENY = QtGui.QMenu(self.centralwidget)
+		qth.makeAction(pisseMENY, 'Copy Link')
+		qth.makeAction(pisseMENY, 'Paste Link')
+		qth.makeAction(pisseMENY, 'Add Bookmark')
+		qth.makeAction(pisseMENY, 'Edit Bookmarks...')
+		pisseMENY.addSeparator()
+		qth.makeAction(pisseMENY, 'Shots April 21', icon=qicons.shotgun.Shot)
+		qth.makeAction(pisseMENY, 'My Fixes', icon=qicons.shotgun.Shot)
+		qth.makeAction(pisseMENY, 'lalala', icon=qicons.shotgun.Shot)
+		qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
+		self.button_open_projectdir_2.setMenu(pisseMENY)
+		#else:
+		#	self.qshotButton.hide()
+			
+
+##		if qshot.EXECUTABLE=='maya':
+##			self.top_navBar_scrollArea.hide()
+##			self.widget.setMaximumHeight(29)
 
 		if qshot._SESSION['location'] == 'grini':
 			self.pageLink_Overview.hide()

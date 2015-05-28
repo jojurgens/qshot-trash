@@ -2,6 +2,7 @@
 
 import unittest
 import datetime
+import qshot.sql.model_sqlite as m
 import qshot.api.find as api_find
 import qshot.api.task as api_task
 from qshot.lib.helpers import assert_raises, run_test

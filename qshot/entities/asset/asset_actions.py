@@ -1,6 +1,6 @@
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.icons2 as qicons2
 from qshot import Path
 import qshot.qt.qthelpers as qth

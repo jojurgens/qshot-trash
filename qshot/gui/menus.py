@@ -9,9 +9,10 @@ QtCore, QtGui = Qc, Qu
 import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
+import qshot.api.config as config_api
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.config_tasks
 from qshot import Path
@@ -21,6 +22,8 @@ _LOGNAME = get_logname(__file__)
 
 
 class ViewContextMenu(QtGui.QMenu):
+	DBCONFIG = config_api.Config()
+
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
 	signal__reload_data = QtCore.pyqtSignal()
@@ -34,7 +37,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_refresh_thumbnails = QtCore.pyqtSignal(str)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
-	signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
@@ -156,9 +158,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_rv_actions()
 			self.addSeparator()
 
-		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
-
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile')\
+		if self.parent_page().daddy.page_type in self.DBCONFIG.get('selectionMenu', False)\
 			and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
@@ -169,6 +169,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
+
+		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
@@ -447,8 +449,9 @@ class ViewContextMenu(QtGui.QMenu):
 		seq._thumbnail = latest_version.values()[0]['_thumbnail']
 		seq.session.commit()
 
-		self.signal_set_dirty.emit({'page_type': 'Sequence',
-		                            'projectname': data['projectname']})
+		self.signal_command.emit('setDirtyPage',
+		                         {'page_type': 'Sequence',
+		                          'projectname': data['projectname']})
 		self.setCursor(Qt.ArrowCursor)
 
 	def make_folder_action2(self, parent, name, key,
@@ -526,6 +529,15 @@ class ViewContextMenu(QtGui.QMenu):
 	def _emit_signal(self, what, signal, *args):
 		self.__signal('GridContextMenu emit '+what)
 		signal.emit(*args)
+
+	def selectedEntities(self):
+		if self.selected:
+			return [x.sourcedata for x in self.selected]
+	
+	def firstEntity(self):
+		if self.first:
+			return self.first.soucedata 
+		return {}
 
 
 class SelectionMenu(QtGui.QMenu):

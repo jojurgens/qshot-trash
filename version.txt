@@ -1,10 +1,26 @@
 2.4
-2.4-beta-3b
-api:24000
+2.4-beta-8
+api:0
 doc:2.4
 
 https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
+
+2.4 beta 8 - 2015-05-28
+  A LOT of stuff. This version was used for Knutsen Reel 1
+
+2.4 beta 6b - 2015-05-26
+* Submit solan q20* jobs, show traceback
+
+2.4 beta 6 - 2015-05-22 (2.3.8 v2)
+* Export movie stuff
+
+2.4 beta 5 - 2015-05-21
+* Always close db connetion when inside Maya
+* Take page tasks disabled
+
+2.4 beta 3/4 - 2015-05-14
+  Way too much shit to write it all down
 
 2.4 beta 2
 Lots and lots of stuff - including major improvements to API and merged latest 2.3.7-9
@@ -22,7 +38,35 @@ Cut page changes:
 * Added more edls
 * export_shots_to_mov_command
 
-================================================================================
+--------------------------------------------------------------------------------
+
+2.3.7 hotfix 12 2015-05-12
+* Fix TaskBox height
+* Fix Explorer on Asset page
+* Added QConfig to Qtray
+
+2.3.7 hotfix 10 2015-05-07
+* Fixed submit Quicktime movies bug
+* Database restart docs
+
+* xsheet extract bugfix
+* Shotcards: Moved a bunch of inline styles to css
+* Shot menu Dragonframe submenu w xsheet actions; removed Create Xsheet command
+* Xsheet fuckup - Added xsheet_audio_offset filter
+* Xsheet fuckup - Added columns:
+                          xsheet_created
+                          audio_created
+                          xsheet_audio_offset
+* Xsheet fuckup - Added editorial task statuses:
+                          audio_xsheet_error
+                          audio_error
+                          audio_fixed
+                          audio_correct
+* qgrid.delgates: Stupid hack to color highlight Solan xhseet/audio dates
+* 2.3.7: Tag all KeyErrors - still cant find the one
+* api: Improve expand_shotname; understands q001.0, s001.0 (use qconfig.is_sename() etc)
+
+
 
 2.3.7 hotfix 9 - 2015-04-29
 * Qread: Load rainsplash etc - and custom,fix and fx layers

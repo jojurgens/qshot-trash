@@ -2,7 +2,7 @@ import os, sys, time
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.column as version_columns
@@ -123,12 +123,29 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##			('fps',           '',          'int',      False,   {'align': 'right',
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Editorial'}),
-		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
+		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
 		                                                         'hidden':True,
 		                                                         'showTooltip': True,
 		                                                         'columnGroup': 'Editorial'}),
-		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
+		    ('audio_offset',  '',         'int',       True,    {'hidden':True,
 		                                                         'columnGroup': 'Editorial'}),
+		    ('xsheet_audio_offset','',    'int',       True,    {'hidden':True,
+		                                                         'columnGroup': 'Editorial'}),
+
+		    ('xsheet_created', '',        'datetime',  True,    {'wordwrap': False,
+		                                                         #'cellClass':task_cell.TaskDateCell2,
+		                                                         'tooltip': ('Goddamn cocksucker'),
+		                                                         'hidden': True,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Editorial',
+		                                                         'width':80}),
+		    ('audio_created',  '',        'datetime', True,     {'wordwrap': False,
+		                                                         #'cellClass':task_cell.TaskDateCell2,
+		                                                         'tooltip': ('Goddamn cocksucker'),
+		                                                         'hidden': True,
+		                                                         'private': not SOLAN2,
+		                                                         'columnGroup': 'Editorial',
+		                                                         'width':80}),
 
 ##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
 ##		                                                         'private': 'solan2_animatic2' not in projectname,
@@ -196,6 +213,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		if SOLAN:
 			self.add_sm_columns(SOLAN2, SOLAN)
+		elif 'knutsen' in projectname:
+			self._columns_config.insert(12, ('sm_breakdown_status',  'Fix Shots',   'str',      True,
+			                                 {'hidden': False,
+			                                  'multiEdit': False,
+			                                  'cellDelegateClass': shot_cell.FuckYouMaipoDelegate}))
+##				('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': False,
+##				                                                             'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+##				                                                             'columnGroup': 'Solan Breakdown'})])
 
 
 		self.args = {
@@ -244,6 +269,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
 			self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
+		elif 'knutsen' in projectname:
+			import qshot.gui.pages.details as det
+			contextmenus = {
+			    'sm_breakdown_status': det.AssetContextMenu
+	        }
+
+			for code, col in self.columns_by_name.items():
+				if not self.columns_by_name[code].get('cellContextMenu')\
+				   and contextmenus.get(code):
+					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+
 
 	def add_sm_columns(self, SOLAN2, SOLAN): #  sm_passes
 		for code in ('sm_puppet sm_puppet_count sm_anim sm_set sm_prop_anim '
@@ -272,16 +308,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                  'showTooltip': code.startswith('sm_'),
 			                                  'cellClass': cellClass,
 			                                  'width': 50}])
-		self._columns_config.extend([
-	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
-	                                                                     'private': not SOLAN2,
-	                                                                     'multiEdit': False,
-	                                                                     'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
-	                                                                     'columnGroup': 'Solan Breakdown'}),
-	        ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
-	                                                                     'private': not SOLAN2,
-	                                                                     'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
-	                                                                     'columnGroup': 'Solan Breakdown'})])
+##		self._columns_config.extend([
+##	        ('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': True,
+##	                                                                     'private': not SOLAN2,
+##	                                                                     'multiEdit': False,
+##	                                                                     'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
+##	                                                                     'columnGroup': 'Solan Breakdown'}),
+##	        ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': True,
+##	                                                                     'private': not SOLAN2,
+##	                                                                     'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+##	                                                                     'columnGroup': 'Solan Breakdown'})])
 		SCHEDULE_COLS = [
 
 			('dialogue',       'Dialogue Norwegian',
@@ -305,16 +341,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Solan Schedule'}),
-		    ('sched_date',    'Shoot Date', 'datetime', True,    {'wordwrap': False,
-		                                                          'cellClass':task_cell.TaskDateCell2,
-		                                                          'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                      'This is set by Hugo in the TinyBoard Schedule editor. '
-		                                                                      "This may be differnt from the <i>Shoot Started</i>, "
-		                                                                      'which is set automatically when the first frame is taken'),
-		                                                          'hidden': not SOLAN2,
-		                                                          'private': not SOLAN2,
-		                                                          'columnGroup': 'Solan Schedule',
-		                                                          'width':80}),
+		    ('sched_date',    'Sceduled Start', 'datetime', True,    {'wordwrap': False,
+		                                                                    'cellClass':task_cell.TaskDateCell2,
+		                                                                    'tooltip': ('The date that the shot is supposed to start shooting. '
+		                                                                                'This is set by Hugo in the Schedule editor. '
+		                                                                                "This may be different from the <i>Shoot Started</i>, "
+		                                                                                'which is set automatically when the first frame is taken'),
+		                                                                    'hidden': not SOLAN2,
+		                                                                    'private': not SOLAN2,
+		                                                                    'columnGroup': 'Solan Schedule',
+		                                                                    'width':80}),
 		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
 		                                                             'private': not SOLAN2,
 		                                                             'tooltip': ('The week that the shoot was finished. This is used by '
@@ -332,7 +368,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                             'columnGroup': 'Solan Schedule'}),
 		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
-		                                                                        'automatically by Qshot, and should not be confused with <i>Shoot date</i>, '
+		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                        'which is set by Hugo'),
 		                                                            'cellClass':task_cell.TaskDateCell2,
 		                                                            'hidden': True, 'private': not SOLAN2,

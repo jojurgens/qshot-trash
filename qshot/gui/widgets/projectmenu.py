@@ -25,6 +25,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
 		self.button = button
+		self._project = None
 		if button:
 			self.button.setMenu(self)
 		self.projects = {}
@@ -82,13 +83,25 @@ class ProjectMenu(QtGui.QMenu):
 			self._add_project_actions(self, [x])
 
 	def setProject(self, project,  blockSignals=True):
-		name = project['name']
+		if isinstance(project, basestring):
+			self._project = self.findProject(project)
+		else:
+			self._project = project
+
+		name = self._project['name']
 		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
 		self.button.setText(name+' ')
-		icon = self._get_icon(project)
+		icon = self._get_icon(self._project)
 		if icon:
 			self.button.setIcon(icon.getQIcon())
+		return self._project
+
+	def project(self):
+		return self._project
+
+	def findProject(self, projectname):
+		return api_cache.ProjectCache().get(projectname)
 
 	def _add_project_actions(self, parent, projects):
 		for prj in projects:
@@ -97,19 +110,8 @@ class ProjectMenu(QtGui.QMenu):
 			name = name.replace('&', '&&')
 			icon = self._get_icon(prj)
 
-			if QtCore.PYSIDE:
-				# Dear lord, how can there be a difference between PyQt and PySide on
-				# something as basic as the clicked signal?
-				callback = lambda p=prj, ic=icon: self._on_project_selected(p, ic)
-			else:
-				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
-
+			callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 			ac = qth.makeAction(parent, name, callback, icon)
-##			if name in ('knutsen','solan2'):
-##				project_subMenu = QtGui.QMenu(self)
-##				project_subMenu.setTearOffEnabled(True)
-##				project_subMenu.setTitle(name + 'Pages')
-
 
 			ac._DATA = prj
 		self.projects.update(dict((e['id'], e) for e in projects))
@@ -187,28 +189,45 @@ class ProjectMenuButton(QtGui.QPushButton):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)
-		def onChanged(x):
-			self.project = x
 		self.menu.changed.connect(self.changed)
-		self.menu.changed.connect(onChanged)
 
 	def setProject(self, project):
-		self.project = project
-		self.menu.setProject(project)
+		return self.menu.setProject(project)
+
+	def project(self):
+		return self.menu.project()
+
+	def findProject(self):
+		return self.menu.findProject()
 
 	def getValue(self):
 		return self.project
 
 
-if __name__=='__main__':
-	from qshot.gui.widgets.projectmenu import ProjectMenuButton
-	def callback(x):
-		print 'Selection changed:', x
+def _demo():
 	app = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
-	button = ProjectMenuButton('Select Project')
-	button.changed.connect(callback)
+	button = ProjectMenuButton(mainWidget)
 	layout.addWidget(button)
+	label = QtGui.QLabel('knerten_01 preselected')
+	layout.addWidget(label)
+
+	# To set a project programaically, call `button.setProject()` with the project
+	# code (not the same as project name; check Qshot if unsure)
+	button.setProject('knerten_01')
+
+	# The `changed` signal is triggered when the user selects a project
+	def callback(project):
+		label.setText(project['name']+' selected')
+	button.changed.connect(callback)
+
+	# Use button.project() to find out what is currently selected.
+	project = button.project()
+
 	mainWidget.show()
 	app.exec_()
+
+
+if __name__=='__main__':
+	_demo()

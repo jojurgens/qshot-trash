@@ -40,7 +40,7 @@ def setup_versions():
 class test_Model_Version(unittest.TestCase):
 
 
-	def __test_versions_fancyfind(self):
+	def test_versions_fancyfind(self):
 		s1, s2, s3, _versions_s1, _versions_s2, _versions_s3 \
 			= setup_versions()
 

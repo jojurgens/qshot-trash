@@ -1,16 +1,35 @@
 import time, sys, os
-#import qshot.config
-import qshot.config as CONFIG
+#import qshot._config
+import qshot._config as CONFIG
 
 LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
-LOGLEVEL = 1
+LOGLEVEL = 9 # logger.DEBUG
+LOADLOG = lambda *x: x
+LOADLOG2 = lambda *x: x
+_timelog = lambda *x: x
+_startup = lambda *x: x
+
+##logging.CRITICAL: 50
+##logging.ERROR: 40
+##logging.WARNING: 30
+##logging.INFO: 20
+##logging.DEBUG: 10
+CUSTOM_LEVELS = {'debugv': 9,
+                 'nag': 8,
+                 'insane': 1}
 
 TIMING = {
+    'startup': [],
     'build': [],
     'query': [],
-    'load': []
+    'load': [],
+    'menu': {
+	    'init': 0,
+	    'build': 0,
+	    'calls': 0
+	}
 }
 TIMING_QUERY = []
 TIMING_LOAD = []
@@ -24,16 +43,34 @@ EXCLUDE = []
 ##    '.main_pages',
 ##]
 
+def _log_time(x):
+	pass
+def _log_startup(x):
+	pass
+
+def _time_load(text, tm):
+	now = time.time()
+	tm = now-tm
+	if tm > 0.001:
+		TIMING['startup'].append((text, round(tm, 4)))
+	#print text, round(tm, 4)
+	return now
+
 def timing(what, text, tm): # 2.4 only
-	TIMING['build'].append((what, text, tm))
+	tm = time.time()-tm
+	TIMING.setdefault(what, [])
+	TIMING[what].append((text, tm))
+	message = ' --- %s: {0:>5}: {1}'.format(what, round(tm, 3), text)
+	#print message
+	_log_time(message)
 	return time.time()
-	print ' --- BUILD: {0:>5}: {1}'.format(round(time.time()-tm, 3), x)
 
 DEFAULT = False
 THREADS = True
 
 annoying_logging = {
     'qgrid': False,
+    'sidebar': False,
     'Accordion.mouseMove': False,
     'view_mouseMoveEvent': DEFAULT,
     'View.getSelected': DEFAULT,
@@ -71,6 +108,11 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	"""
 	#if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 	#	return
+	if self.name=='startup':
+		if msg.endswith(' 0.0'):
+			return
+		TIMING['startup'].append(msg)
+		
 	import logging, logging.handlers
 	if INCLUDE:
 		if not any([x in self.name for x in EXCLUDE]):
@@ -114,6 +156,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 			# incompatibility with other loggers
 			return
 	self.handle(record)
+	return 123
 
 class FakeLogger(object):
 	def debug(self, x):
@@ -139,6 +182,19 @@ if LOGGING:
 	import logging, logging.handlers
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
+
+	import logging
+	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
+	def debugv(self, message, *args, **kws):
+		# Yes, logger takes its '*args' as 'args'.
+		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
+			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws) 
+	logging.Logger.debugv = debugv
+
+	LOADLOG = register_logger('loading').warn
+	LOADLOG2 = register_logger('loading').info
+	_timelog = register_logger('timer').info
+	_startup = register_logger('startup').info
 
 def start(log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
@@ -208,3 +264,10 @@ def get_logname(path):
 
 if LOGGING:
 	start()
+
+if __name__=='__main__':
+	logger = register_logger('debug')
+	logger.debug('hello')
+	logger.debugv('debugv1 a')
+	rootLogger.setLevel(1)
+	logger.debugv('debugv1 b')

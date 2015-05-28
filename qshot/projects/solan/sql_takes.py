@@ -10,7 +10,7 @@ startup.startup()
 del(imp, startup)
 ### ------------------------------------------------------------------------------
 from qshot.sql.model import Project, Shot, Take, Version
-from qshot.config import FEATURE, COMMERCIAL
+from qshot._config import FEATURE, COMMERCIAL
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 from qshot import Path

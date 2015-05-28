@@ -17,15 +17,19 @@ if __name__=='__main__':
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
-	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\uncles\plunkert_config.jpeg")
+	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot_beta\splashscreens\plunkert_config.jpeg")
 
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
+
+import qshot.icons2 as qicons
+import qshot.api.db as db
 import qshot.gui.pages.entity_page
-from qshot.api.db import execute
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
+import qshot.entities.config.page.config_menu as config_menu
+
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 TM_QUERY = 0
 
@@ -33,42 +37,49 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Config'
 
 	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': config_menu.ViewContextMenu,
+	        'GridContextMenuX_module': config_menu
+	    },
 	    'config': {
 	        'auto_load': True
 	    }
 	}
-##	def load(self, *args, **kwargs):
-##		self._before_load(clear=False,
-##		                  maintain_selection=True,
-##		                  new_rows=kwargs.get(')
-##
-##		data = execute('SELECT * FROM Config')
-##		for d in data:
-##			d['entity_type'] = 'Config'
-##		self.GRID._on_data_loaded(data,
-##				                  caller='ConfigPage.load',
-##				                  emit_selection_changed=False)
-##
-##	def reload(self, *args, **kwargs):
-##		self.load()
-##
-##	def reload(self, *args, **kwargs):
-##		self.load()
 
+	def build(self, *args, **kwargs):
+		super(Page, self).build(*args, **kwargs)
+		self.toolBar.filters_changed.connect(self.filterData)
 
-#class SHitDarkSCheme(scheme.DarkScheme):
+	def filterData(self, filters):
+		self.GRID.load(filters)
+
+	def _command_delegator(self, what, args):
+		if what == 'duplicate_entry':
+			import qshot.api.config as config_api
+			new = db.duplicate(args['firstSelected'])
+			self.GRID.insertRows([new.extract()])
+		elif what == 'delete_entry':
+			import qshot.api.retire as retire
+			retire.retire('Config', args['selected'])
+			self.GRID.reload()
+		else:
+			super(Page, self)._command_delegator(what, args)
+
 
 class ConfigWindow(QtGui.QMainWindow):
 	def __init__(self):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = qshot.__id__
+		self._app_id = ('Qshot ConfigWindow', '2.4')
 		self.config_global = main_config.Config(self, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
-		self.setWindowTitle('Qshot Config')
-		#self.setWindowIcon(qicons.launcher.conform_blue.QIcon)
+		self.setWindowTitle('QConfig')
+		#self.setWindowIcon(qicons.launcher.tools.QIcon)
+		self.setWindowIcon(qicons.actions.config_dark.QIcon)
+		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
+		                                                      'sm_schedule_board':[]}
 
 	def build(self):
 		ARGS = {
@@ -78,15 +89,31 @@ class ConfigWindow(QtGui.QMainWindow):
 		tm = TM = time.time()
 		self.page = Page(None, projectname=None,
 		                 app_id = self._app_id,
-		                 config_global = self.config_global)
+		                 config_global = self.config_global,
+		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
 		self.page.build()
 		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
+##		self.view().doubleClicked.connect(self._onDoubleClicked)
+##		
+##
+##	def _onDoubleClicked(self, modelIndex):
+##		item = modelIndex.internalPointer()
+##		colConfig = item.columnConfig(modelIndex)
+##		if colConfig.code == 'value' and item._sourceData_['datatype'] == 'list':
+##			value = item.value(modelIndex).split(',')
+##			from qshot.qt.widgets.editDataTable import GAbbaGabba
+##			self.editWidget = GAbbaGabba(self.view(), value)
+##			self.editWidget.show()
+	def view(self):
+		return self.page.GRID.view2()
+		
+
 	def show(self):
 		self.restoreSettings()
 		super(ConfigWindow, self).show()
-		SPLASH.hide()
+		#SPLASH.hide()
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
@@ -96,6 +123,8 @@ class ConfigWindow(QtGui.QMainWindow):
 	#@qshot.catch_errors
 	def restoreSettings(self):
 		qsettings = QtCore.QSettings(*self._app_id)
+		if not qsettings.allKeys():
+			self.resize(1500, 800)
 		if qsettings.value('ConfigWindow_geo'):
 			self.restoreGeometry(qsettings.value('ConfigWindow_geo'))
 			self.restoreState(qsettings.value('ConfigWindow_state'), 1)
@@ -109,6 +138,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		                                base = (b,b,b),
 		                                spread = 1.4)
 		colorScheme.applyStyle(self.page.widget)
+
 
 def standaloneCutlist():
 	tm_build = time.time()

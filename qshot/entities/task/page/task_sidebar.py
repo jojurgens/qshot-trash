@@ -18,7 +18,7 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 RELOAD = False#CONFIG.IS_DEV
 if RELOAD:
 	print 'RELOADING TASK_SIDEBAR'
@@ -604,7 +604,7 @@ class DateBox(QtGui.QWidget):
 
 import qshot.entities.note.ui.filterbox_ui as filterbox_ui
 class NoteFilters(QtGui.QWidget):
-	signal_boxfilters_changed = QtCore.pyqtSignal()
+##	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent):
 		super(NoteFilters, self).__init__(parent)

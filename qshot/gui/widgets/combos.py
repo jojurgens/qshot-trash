@@ -2,7 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.loggers
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 
 class EntityCombo(QtGui.QComboBox):
 	changed = QtCore.pyqtSignal(object) # DEPRECATE!

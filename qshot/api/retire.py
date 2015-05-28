@@ -19,6 +19,9 @@ config = {
         'children': ['Note', 'Task', 'Assetfile'],
         'parents': ['Project']
         },
+    'Assetfile': {
+        'parents': ['Project','Asset','Sequence','Shot']
+        },
     'Sequence': {
         'children': ['Note', 'Task', 'Shot', 'Asset', 'Scene'],
         'parents': ['Project']
@@ -57,6 +60,10 @@ def _unlink_parents(rec):
 		rec.sequence = None
 		if hasattr(rec, 'seqname'):
 			rec.seqname = None
+	if 'Asset' in parents:
+		rec.asset = None
+		if hasattr(rec, 'assetname'):
+			rec.assetname = None
 	if 'Scene' in parents:
 		rec.scene = None
 		if hasattr(rec, 'scenename'):
@@ -106,18 +113,21 @@ def retire(entity_type, records):
 	for rec in records:
 		if entity_type=='Asset':
 			retire_asset(rec, commit=False)
-		if entity_type=='Sequence':
+		elif entity_type=='Sequence':
 			retire_sequence(rec, commit=False)
-		if entity_type=='Shot':
+		elif entity_type=='Shot':
 			retire_shot(rec, commit=False)
-		if entity_type=='Take':
+		elif entity_type=='Take':
 			retire_take(rec, commit=False)
-		if entity_type=='Task':
+		elif entity_type=='Task':
 			retire_task(rec, commit=False)
-		if entity_type=='Note':
+		elif entity_type=='Note':
 			retire_note(rec, commit=False)
-		if entity_type=='Version':
+		elif entity_type=='Version':
 			retire_version(rec, commit=False)
+		else:
+			for r in records:
+				r.retired = 1
 	records[0].commit()
 
 
@@ -139,21 +149,33 @@ def retire_asset(rec, commit=True):
 
 	#for children in
 	_retire_children(rec)
-##	for x in rec.tasks:
-##		retire_task(x, False)
-##	for x in rec.notes:
-##		retire_note(x, False)
-	for x in rec.shots[:]:
-		retire_shot(x, False)
-	for x in rec.files[:]:
-		if not x.show_in_project_gallery:
-			x.retired = True
-
-
+	rec.shots = []
 	rec.project = None
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
 	rec.commit()
+
+
+def retire_assetfile(rec, commit=True):
+	rec = resolve_entity('Assetfile', rec)
+
+	retire = Retired(entity_type = rec.__tablename__,
+	                 entity_id = rec.id,
+	                 code = rec.code,
+	                 projectname = rec.projectname,
+	                 data = {'project_id': rec.project_id,
+	                         'asset':  rec.asset_id,
+	                         'sequence':  rec.sequence_id,
+	                         'shot':  rec.shot_id})
+	retire.add_to_session()
+	prnt(rec)
+
+	#for children in
+	_unlink_parents(rec)
+	rec.retired = True
+	rec.code =  rec.code+'(RETIRED)'
+	rec.commit()
+
 
 
 

@@ -23,11 +23,13 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading qshot.qgrid')
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.configg.gui as config_gui
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
+tm = time.time()
 import qshot.gui.pages.entity_page
+tm = loggers._time_load('entity_page', tm)
 
 
 
@@ -67,7 +69,6 @@ class PageManager(QtGui.QWidget):
 	signal_command                = QtCore.pyqtSignal(str, dict)
 	signal_set_window_title       = QtCore.pyqtSignal(str)
 	signal_set_url                = QtCore.pyqtSignal(dict)
-	signal_set_dirty              = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
 
@@ -196,10 +197,6 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_set_url.connect(
 		    lambda *x: EMIT('signal_set_url', self.signal_set_url, *x))
 
-		def emit_set_dirty(*x):
-			self.signal_set_dirty.emit(*x)
-		page.widget.signal_set_dirty.connect(emit_set_dirty)
-
 		page.widget.signal_show_message.connect(
 	        lambda *x: EMIT('signal_show_message',
 		                    self.signal_show_message, *x))
@@ -209,13 +206,8 @@ class PageManager(QtGui.QWidget):
 
 
 	def emit_signal(self, name, signal, *args):
-		try:
-			self.__signal(u'emit %s(*%s)' % (name, str(args)[:200]))
-		except:
-			self.__signal(u'emit %s(...)' % name)
-
 		signal.emit(*args)
-		self.__signal(u'emit %s done' % name)
+		self.__debug(u'EMIT %s(*%s)' % (name, str(args)[:200]))
 
 
 	def _get_module(self, entity_type, projectname):

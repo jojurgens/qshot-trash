@@ -30,9 +30,8 @@
 
 import time
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
-import qshot.config as QCONFIG
+import qshot._config as QCONFIG
 import qshot.icons2 as qicons2
-import qshot.api.find as api_find
 
 
 ##import qshot.apps.qtray.launcher as launcher
@@ -449,6 +448,7 @@ def Assetfile_build_query(self):
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api as api
+	import qshot.api.find as api_find
 	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
@@ -592,7 +592,6 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks
-COLORS = QGRID_CONFIG2.colors
 
 def StatusCell_set_data(self):
 	status_code = self._celldata
@@ -681,8 +680,7 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	   and data.value.code not in ('rej', 'omt','hld'):
 		draw_progress_bar(painter, data, x, y+16, w, 2)
 
-	fontColor = QtGui.QColor(*COLORS['text'][1])
-	painter.setPen(fontColor.toRgb())
+	painter.setPen(self._CACHED_COLORS['fontColor'])
 
 	if data['pixmap']:
 		if w > 30:
@@ -748,8 +746,7 @@ def CurrentStepDelegate__paint(self, painter, option, index, data):
 ##		else:
 ##			return
 
-	fontColor = QtGui.QColor(180,180,180) # COLORS['text'][1]
-	painter.setPen(fontColor.toRgb())
+	painter.setPen(self._CACHED_COLORS['fontColor'])
 
 	try:
 		data['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()

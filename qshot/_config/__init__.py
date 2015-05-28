@@ -1,6 +1,6 @@
 import time, os, sys
 import socket as _socket
-from configg.gui import look, NO_CHROME
+from qshot.configg.gui import look, NO_CHROME
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -23,17 +23,6 @@ ARCHIVE_INC    = r'\\qarchive01\archive'
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
 		raise Exception('must end with /')
-
-# ------------------------------------------------------------------------------
-
-class ArgumentError(Exception):
-	pass
-class UserError(Exception):
-	pass
-class ShotgunError(Exception):
-	pass
-class DatabaseError(BaseException):
-	pass
 
 # ------------------------------------------------------------------------------
 
@@ -71,6 +60,21 @@ CONNECTION_POOLING = True
 SESSION_EVENTS = True
 
 # refactor 2.4
+from qshot.qt import Qt # temp
+THUMBNAIL_CONFIG = {
+    'thread':      True,
+    'mouseDown':   True,
+    'scrollWheel': True,
+    'threadMinimum': 100,
+    'scale':       True,
+    'quality':     [Qt.IgnoreAspectRatio,
+                    Qt.SmoothTransformation],
+    'single':      True,
+    'testScaling': False,
+    'testImage':   False,
+    'tooltip':     False
+}
+
 THUMBNAIL_THREAD = True
 THUMBNAIL_PROXY = False
 THUMBNAIL_QIMAGE = True

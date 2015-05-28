@@ -2,7 +2,7 @@
 # -*- coding: utf-8-*-
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
-from qshot.config import FEATURE, COMMERCIAL
+from qshot._config import FEATURE, COMMERCIAL
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
@@ -380,7 +380,7 @@ class AssetStepDir(_AssetPathbase):
 		#return files
 
 		if '_master' in self.__dict__:
-			KeyError('_master')
+			KeyError('_master #9790')
 
 		return self._apply_dict(files)
 
@@ -442,7 +442,7 @@ class AssetLook(AssetStepDir):
 			self,
 			Folder('{root}/look/dev'.format(**self.__dict__))]
 		if '_master' in self.__dict__:
-			KeyError('_master')
+			KeyError('_master #3738')
 		return self._apply_dict(files)
 
 	#@property

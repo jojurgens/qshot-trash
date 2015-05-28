@@ -35,7 +35,7 @@ import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
 from qshot.sql.session import SESSION
 import qshot.entities.version.version as version
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.sql.helpers as sqh
 NO_VALUE = qshot.NO_VALUE
 FLUSH = False

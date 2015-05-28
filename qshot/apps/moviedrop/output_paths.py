@@ -65,7 +65,7 @@ class OutputPaths(object):
 		self.paths = prp.GetImageSequence(self.projectname)
 
 		for s in self.shots:
-			s['image_sequence'] = Path(s.get('imseq_path', s.get('image_sequence')))
+			s['image_sequence'] = s['path_full']
 
 		self.set_imseq_name()
 
@@ -105,9 +105,9 @@ class OutputPaths(object):
 			#if self.prefix_parentdir:
 			#s['imseq_name'] = imseq.stem.replace('-beauty','')
 
-			# qshot specific
-			if s.get('step') and s['step'] not in s['imseq_name']:
-				s['imseq_name'] += '_' + s['step']
+##			# qshot specific
+##			if s.get('step') and s['step'] not in s['imseq_name']:
+##				s['imseq_name'] += '_' + s['step']
 
 
 	def set_audio_paths(self):

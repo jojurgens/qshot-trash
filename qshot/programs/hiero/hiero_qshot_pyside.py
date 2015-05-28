@@ -45,8 +45,11 @@ def main(wing=False):
 		import qshot.hiero.commands as cmd
 		cmd.wing()
 
+
 	from qshot.programs.hiero.hiero_qshot import HieroQshot
 	import hiero.ui as hiero_ui
+##	from qshot.qt import QtGui, Qt
+##	hiero_ui.mainWindow().setCursor(Qt.BusyCursor)
 
 	if hasattr(hiero_ui, 'QSHOT'):
 		hiero_ui.QSHOT.setVisible(True)
@@ -62,8 +65,10 @@ def main(wing=False):
 
 		noteWidget = panelWidget('qshot_notes', 'Qshot Notes')
 		infoWidget = panelWidget('qshot_cutInfo', 'Qshot Cut Info')
-
+		#noteWidget.setCursor(QtCore.Qt.BusyCursor)
 		gui = HieroQshot(noteWidget, infoWidget)
+		gui.setPage('Cut', 'knutsen')
+
 		hiero_ui.QSHOT = gui#weakref.proxy(gui)
 		import __main__
 		setattr(__main__, 'QSHOT', gui)
@@ -73,6 +78,10 @@ def main(wing=False):
 		widget.setObjectName('qshot')
 		wm.addWindow(widget)
 
+		gui.show()
+		import qshot.gui.main
+		qshot.gui.main.SPLASH.hide()
+##		hiero_ui.mainWindow().setCursor(Qt.ArrowCursor)
 		return gui
 
 if __name__=='__main__':
