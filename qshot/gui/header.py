@@ -27,13 +27,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._parent = parent
 		self = self
 		self.no_chrome = no_chrome
-		self._note_count = None,None
 		self._active = True
 		self.launcher = None
 
-		if NOTE_COUNT_THREAD:
-			self.note_count_thread = NoteCountThread(parent)
-			self.note_count_thread.got_count.connect(self.set_note_count)
+		self.setupUi(parent)
 
 	def parent(self):
 		return self._parent
@@ -115,6 +112,11 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 		self._setup_header_contextmenus()
 
+		self.noteCountLabel.setup(self._parent)
+		if NOTE_COUNT_THREAD:
+			self.noteCountLabel.noteCountThread.start()
+
+
 	def _setup_header_contextmenus(self):
 		#self.pageLink_menus = {}
 		class ProjectMenuHackbang(projectmenu.ProjectMenu):
@@ -153,65 +155,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self._parent.show_error('Lost in space',
 			                        'The registered project folder could not be found:\n%s' % root)
 
-	def set_note_count(self, all_notes=None, new_notes=None):
-		import qshot.entities.note.page.note_page_scratch as scratch
-		if all_notes:
-			ARGS = all_notes[:], new_notes[:]
 
-		if all_notes is None:
-			all_notes, new_notes = scratch.get_user_note_count()
-
-		count_all, count_new = len(all_notes), len(new_notes)
-
-		if self._note_count != (None, None) \
-		   and count_new > self._note_count[1]:
-			self._parent.show_info_popup('You have received a new note', 6000)
-			current_page = self._parent.current_page()
-			if current_page.page_type == 'Note':
-				current_page.load()
-
-		self._note_count = count_all, count_new
-
-		self.noteCountLabel.hide()
-
-		if count_new:
-##			self.noteCountLabel.setPixmap(qicons.qshot.note_yellow_10.getQPixmap())
-			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: red;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-weight: bold;
-			                                     font-size: 11px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
-			self.noteCountLabel.show()
-
-		elif all_notes:
-			count_notes = [n for n in all_notes if n['type'] == 'todo']
-			if count_notes:
-				self.noteCountLabel.setText('%i'%len(count_notes))
-				self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: grey;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-size: 10px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
-				self.noteCountLabel.show()
-
-##		self._setup_bookmarks_menu()
-##
-##	def _setup_bookmarks_menu(self):
-##		self._bookmarkMenu = BookmarkMenu(self.centralwidget, self._parent)
-##		self.pushButton.setMenu(self._bookmarkMenu)
-
-	def mark_notes_as_read(self):
-		import qshot.entities.note.page.note_page_scratch as scratch
-		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
-		self.set_note_count(all_notes, new_notes)
 
 	def copyPasteUrlCommand(self, what):
 		self._parent.current_page()._command_delegator(what, {})
@@ -694,19 +638,6 @@ class StatusBarContents(object):
 
 
 
-class NoteCountThread(QtCore.QThread):
-	got_count = QtCore.pyqtSignal(list, list)
-
-	def run(self):
-		# Do not execute queries here, just tell the main thread to do stuff?
-		while 1:
-			import qshot.entities.note.page.note_page_scratch as scratch
-			all_notes, new_notes = scratch.get_user_note_count()
-			self.got_count.emit(all_notes, new_notes)
-			time.sleep(60)
-
-
-	
 import qshot.qt.qthelpers as qth
 def pageMenu(widget):
 	fitteMENY = QtGui.QMenu(widget.centralwidget)

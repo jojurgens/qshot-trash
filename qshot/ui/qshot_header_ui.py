@@ -950,7 +950,7 @@ class Ui_MainWindow(object):
 
 		self.buttonGroup.addButton(self.pageLink_Note)
 		self.horizontalLayout_7.addWidget(self.pageLink_Note)
-		self.noteCountLabel = QtGui.QLabel(self.top_navBar_scrollAreaWidgetContents)
+		self.noteCountLabel = NoteCountLabel(self.top_navBar_scrollAreaWidgetContents)
 		self.noteCountLabel.setMinimumSize(QtCore.QSize(0, 24))
 		self.noteCountLabel.setMaximumSize(QtCore.QSize(16777215, 23))
 		self.noteCountLabel.setStyleSheet(_fromUtf8("border-radius: 5px;\n"
@@ -3700,6 +3700,7 @@ class Ui_MainWindow(object):
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
 
+from qshot.gui.misc import NoteCountLabel
 from qshot.gui.widgets.loginWidget import LoginButton
 
 if __name__ == "__main__":
