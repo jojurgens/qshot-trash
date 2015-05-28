@@ -95,6 +95,9 @@ class MainWindow(QtGui.QMainWindow):
 			self.setWindowIcon(icon)
 
 		# Set up signals/slots
+		if hasattr(self, '_setupSignals'):
+			self._setupSignals()
+		else:
 		self.initSlots()
 
 		if frameLess:

@@ -319,9 +319,11 @@ class QshotWindow(qtwindow.MainWindow):
 		self.signal_window_shown.emit()
 
 
-	def __slots(self): pass
 
-	def initSlots(self):
+
+	def __signals(self): pass
+
+	def _setupSignals(self):
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 		self.__debug('QshotWindow > super')
