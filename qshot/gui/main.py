@@ -1021,12 +1021,57 @@ def _run_with_rollbar(exec_=True):
 	gui = main(exec_=exec_)
 	return gui
 
-ROLLBAR = False
+def loc(args):
+	args = args.copy()
+	del(args['self'])
+	return args
+
+class Qshot(object):
+	def __init__(self):
+		self.window = QshotWindow()
+		import qshot.qt.darkscheme
+		qshot.qt.darkscheme.applyScheme(self.window)
+		c, w = self.__class__, self.window
+		c.show           = w.show
+		c.close          = w.close
+		c.hide           = w.hide
+		c.move           = w.move
+		c.resize         = w.resize
+		c.setProject     = w.setProject
+		c.page           = w.page
+		c.setPage        = w.setPage
+		c.reloadPage     = w.reload_page
+		c.setDirtyPage   = w.setDirtyPage
+		c.pasteLink      = w.pasteLink
+		c.showMessageBox = w.show_message2	
+		c.showPopup      = w.show_info_popup
+		c.hidePopup      = w.hide_info_popup
+		c.showHelp       = w.show_help
+		c.play           = w.cmd_play
+		c.setFontSize    = w.setFontSize
+		c.saveSettings   = w.settingsWrite
+		c.restoreAllSettings = w.restore_settings
+		c.restoreWindowSettings = w.restoreWindowSettings
+
+##	#delegat
+##	def showQtake(self):
+##		self.window._command_delegator('
+##	showScheduleBoard
+##	jumpTo
+##	setDirtyPage
+		
 if __name__=='__main__':
-	if ROLLBAR:
-		_run_with_rollbar()
-	else:
-		gui = main()
-#gui.setPage('Cut', 'knutsen')
-#exec_=False gui.show()
-#sys.exit(QtGui.QApplication.instance().exec_())
+	app = QtGui.QApplication([])
+	qshotgui  = Qshot()
+	qshotgui.show()
+	app.exec_()
+
+##ROLLBAR = False
+##if __name__=='__main__':
+##	if ROLLBAR:
+##		_run_with_rollbar()
+##	else:
+##		gui = main()
+###gui.setPage('Cut', 'knutsen')
+###exec_=False gui.show()
+###sys.exit(QtGui.QApplication.instance().exec_())
