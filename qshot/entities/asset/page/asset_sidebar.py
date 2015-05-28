@@ -162,7 +162,17 @@ class SideBar(sidebar.SideBar):
 		return self.get_filters('has_filters') != {}
 
 
-#class Box_FilterColumn(sidebar.Box):
+##class Box_FilterColumn(sidebar_box2.Box2):
+##	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterColumn')
+### underlying c++ deleted wtf
+##	def __init__(self, parent, objectName, config_page, column):
+##		self._column = column
+##		self.DICT = self.__dict__
+##		self.content = self
+##		self.checkboxes = {}
+##		self.all_shit = []
+##		#super(Box_FilterColumn, self).__init__(parent, objectName, self.config_page)
+##		#sidebar_box2.Box2.__init__(self, parent, objectName, self.config_page)
 
 class Box_FilterColumn(sidebar.Box):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_FilterColumn')
