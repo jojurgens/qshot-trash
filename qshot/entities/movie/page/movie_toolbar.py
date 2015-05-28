@@ -1,3 +1,4 @@
+import qshot
 from qshot.entities.shot.page.shot_toolbar import *
 _LOGNAME = get_logname(__file__)
 
@@ -26,17 +27,27 @@ class ToolBar(ToolBar):
 
 	def scan_movies(self, *x):
 		from qshot import Path
-		cmd = 'C:/Python26/python.exe ' + qshot.rootdir + '/api/movie.py ' + self.config_page['projectname']
+		cmd = ('%s %s/api/movie.py %s'
+		       % (qshot.PYTHON, qshot.rootdir, self.config_page['projectname']))
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
+
+		if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+
 		bat.startfile()
 
 	def convert_quicktimes(self, *x):
 		from qshot import Path
-		cmd = (r'C:\Python26\python.exe '
-		       r'c:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
-		       % self.config_page['projectname']
+		cmd = (r'%s %s/apps/export_shots_to_mov/export_shots_to_mov_command.py %s'
+		       % (qshot.PYTHON, qshot.rootdir, self.config_page['projectname']))
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print cmd
 		print bat
+
+		if os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+
 		bat.startfile()
