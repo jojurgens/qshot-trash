@@ -272,6 +272,11 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show(self):
 		self.__debug('')
+		self._beforeShow()
+		self.showNormal()
+		self._afterShow()
+
+	def _beforeShow(self):
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 		if self._shown:
@@ -287,7 +292,7 @@ class QshotWindow(qtwindow.MainWindow):
 			          self.pos().y() + randint(1, 100))
 			#delattr(self.config_global, 'OVERRIDE_offset_window')
 
-		self.showNormal()
+	def _afterShow(self):
 		self._shown = True # deprecate?
 
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
