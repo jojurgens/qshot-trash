@@ -8,7 +8,7 @@ import qshot.reader_new as read3
 import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 
-import qshot.loggers as loggers 
+import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 LOAD_LOGGING = False
 
@@ -180,7 +180,6 @@ class Grid(object):
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				cnf = qshot.config() # todo
 				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
 				                        'knutsen',  'solan2',
 				                        'solan2_animatic3', 'kutoppen', 'pelle2',
@@ -287,7 +286,7 @@ class Grid(object):
 		self._on_data_loaded(entity_list, caller='Grid._load_progressively',
 		                     emit_selection_changed=emit_selection_changed)
 
-		tm, time_build, message = self._print_timing2('build %i rows' 
+		tm, time_build, message = self._print_timing2('build %i rows'
 		                    % self.length(entity_list), tm, time_build=time_build)
 		self._loadlog(message)
 
@@ -325,7 +324,7 @@ class Grid(object):
 				print entity_type+' TOTAL', time.time()-TM
 				print ('-'*80) + '# 8788','\n'
 
-			koj30 = '%s time load: ' % entity_type	
+			koj30 = '%s time load: ' % entity_type
 			self._loadlog(koj30+'load: %s' % time_load)
 			self._loadlog(koj30+'build: %s' % time_build)
 			self._loadlog(koj30+'thumbnails: %s' % round(CONFIG.LOAD_SETTINGS['extract_thumbs'], 3))

@@ -6,6 +6,8 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
+from qshot.qt.widgets.misc import FlatHoverButt
+from qshot.qt.qtwidgets import DateEdit
 LABEL_WIDTH = 65 # move to config
 
 class ClearableComboWidget(QtGui.QWidget):
@@ -182,13 +184,13 @@ class _DateOperatorMenu(q.QMenu):
 		self.DICT = self.__dict__
 		self.value = defaultValue
 		if defaultValue:
-			self.on_changed(defaultValue, False)            
+			self.on_changed(defaultValue, False)
 
-		qth.makeAction(self, 'Before', lambda *x: self.on_changed('before'), 
+		qth.makeAction(self, 'Before', lambda *x: self.on_changed('before'),
 		               icon=qicons.arrow.thin_left_8)
-		qth.makeAction(self, 'On', lambda *x: self.on_changed('is'), 
+		qth.makeAction(self, 'On', lambda *x: self.on_changed('is'),
 		               icon=qicons.view.equal)
-		qth.makeAction(self, 'After', lambda *x: self.on_changed('after'), 
+		qth.makeAction(self, 'After', lambda *x: self.on_changed('after'),
 		               icon=qicons.arrow.thin_right_8)
 
 	def on_changed(self, when, *x):
@@ -252,8 +254,6 @@ class DateFilter(q.QWidget):
 		#widget.setStyleSheet('background-color:orange')
 		layout = q.QHBoxLayout(self)
 
-		from qshot.gui.widgets import FlatHoverButt
-		from qshot.qt.qtwidgets import DateEdit
 		butt = FlatHoverButt(self)
 		butt.setMaximumWidth(20)
 		self.menu = _DateOperatorMenu(butt)
@@ -270,7 +270,7 @@ class DateFilter(q.QWidget):
 		layout.setContentsMargins(0,0,0,0)
 		layout.setSpacing(4)
 
-		LABEL = q.QLabel(config['label'])    
+		LABEL = q.QLabel(config['label'])
 		#LABEL.setStyleSheet('background-color:orange')
 		LABEL.setFixedSize(LABEL_WIDTH, 15)
 		LABEL.setAlignment(Qt.AlignRight|Qt.AlignBottom)
@@ -292,6 +292,9 @@ class DateFilter(q.QWidget):
 			return [key, self.menu.value, self.dateEdit.date().toPyDate()]
 		else:
 			return []
+
+	def getValue(self):
+		return self.dateEdit.date().toPyDate()
 
 
 
@@ -443,10 +446,10 @@ class DebugWidget(q.QWidget):
 		lay.setContentsMargins(0,0,0,0)
 		lay.setSpacing(0)
 
-		butt1 = widgets.FlatHoverButt(self, tip='Save Settings',
+		butt1 = FlatHoverButt(self, tip='Save Settings',
 		                              icon=qicons.actions.save_grey.QIcon)
 
-		butt2 = widgets.FlatHoverButt(self, tip='Restore Settings',
+		butt2 = FlatHoverButt(self, tip='Restore Settings',
 		                              icon=qicons.actions.undo_grey_16.QIcon)
 		butt1.clicked.connect(lambda *x: parent.saveSettings())
 		butt2.clicked.connect(lambda *x: parent.applySettings())
@@ -459,9 +462,9 @@ class DebugWidget(q.QWidget):
 ##if __name__=='__main__':
 ##	app = QtGui.QApplication([])
 ##	widget = DateFilter(None, config={
-##	                           'code':  'comp_week',   
-##	                           'label': 'Shoot Date',   
-##	                           'operator': ['before', 'on', 'after'], 
+##	                           'code':  'comp_week',
+##	                           'label': 'Shoot Date',
+##	                           'operator': ['before', 'on', 'after'],
 ##	                           'type':  'date',
 ##	                           'start':  dt.date(2014,8,1),
 ##	                           'end':    dt.date(2015,7,1)})

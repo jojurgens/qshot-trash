@@ -18,9 +18,9 @@ class Box2(q.QFrame):
 		super(Box2, self).__init__(parent)
 		assert isinstance(parent, QtGui.QWidget)
 		assert isinstance(name, basestring)
-		assert isinstance(config_page, dict)	
-		
-		self._name = '%s/%s/%s' % (config_page['page_type'], 
+		assert isinstance(config_page, dict)
+
+		self._name = '%s/%s/%s' % (config_page['page_type'],
 		                           config_page['projectname'], name)
 		self.setObjectName(self._name)
 		logname = "Box2 <%s> '%s'" % (self.__class__.__name__, self._name)
@@ -109,7 +109,7 @@ class Box2(q.QFrame):
 
 	def settings(self): # new qt naming
 		return self.qsettings().value('widgets///'+self.objectName(), {})
-	
+
 	def saveSettings(self, data):
 		qsettings = self.qsettings()
 		qsettings.setValue('widgets///'+self.objectName(), data)
@@ -121,7 +121,7 @@ class Box2(q.QFrame):
 		except:
 			pass
 		return qsettings, data
-	
+
 
 
 class Box_FilterRows(Box2):
@@ -135,7 +135,7 @@ class Box_FilterRows(Box2):
 		self.mainLayout.setContentsMargins(5,10,0,10) # l t r b
 		self._debug2('Box_FilterRows.__init__ DONE')
 
-	def rows(self):	
+	def rows(self):
 		if not self._entries:
 			self._entries = self._setRows()
 		return self._entries
@@ -152,7 +152,7 @@ class Box_FilterRows(Box2):
 		self._buildDebugBar()
 
 
-	def _addRow(self, code, label, values=None, operator=None, widgetType='combo', 
+	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',
 	            any_none=None, **kwargs):
 		self._debug2('%s/%s' % (code, label))
 		if not operator:
@@ -167,10 +167,10 @@ class Box_FilterRows(Box2):
 			import sidebar
 			return sidebar.RowConfig('combo', code, label, operator, values)
 
-		kwargs.update({'code':  code,   
-		               'label': label,  
-		               'values': values, 
-		               'operator': operator, 
+		kwargs.update({'code':  code,
+		               'label': label,
+		               'values': values,
+		               'operator': operator,
 		               'guiType':  widgetType})
 		return kwargs
 
@@ -198,11 +198,11 @@ class Box_FilterRows(Box2):
 				if widgetValue:
 					k, operator, value = widgetValue
 				else:
-					k, operator, value = k, None, None                    
+					k, operator, value = k, None, None
 				values[k] = {'code': k,
 				             'enabled': True,
 				             'negate': False,
-				             'operator': operator, 
+				             'operator': operator,
 				             'value': value}
 			else:
 				if hasattr(widget, 'operator'):
@@ -217,7 +217,7 @@ class Box_FilterRows(Box2):
 				values[k] = {'code': k,
 				             'enabled': True,
 				             'negate': False,
-				             'operator': operator, 
+				             'operator': operator,
 				             'value': value}
 		return values
 
@@ -259,14 +259,14 @@ class Box_FilterRows(Box2):
 		dateFilter.signal_changed.connect(
 		    lambda *x: self.onChanged())
 		setattr(self, 'f_'+config['code'], dateFilter)
-		return dateFilter  
+		return dateFilter
 
 
 	def _buildComboWidget(self, entry):
-		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))    
-		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label, 
+		self._debug3("_buildNewStyleWidget '%s' '%s'" % (entry.code,entry.label))
+		comboWidget = sbwidgets.ClearableComboWidget(self, entry.label,
 		                                             entry.values,
-		                                             comboWidth=entry.width, 
+		                                             comboWidth=entry.width,
 		                                             operator=entry.operator)
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
@@ -274,7 +274,7 @@ class Box_FilterRows(Box2):
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+entry.code, comboWidget)
 		self.setToolTip(entry.html())
-		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))   
+		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))
 
 
 	def _buildComboBox(self, values):
@@ -292,19 +292,19 @@ class Box_FilterRows(Box2):
 			height = 666
 		combo.view().setMinimumHeight(height)
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
-		return combo 
+		return combo
 
 	#@qshot.catch_errors
 	def saveSettings(self): # Box_FilterRows
 		self._debug2('')
 		data = {}
 		for entry in self.rows():
-			try:
-				widget = getattr(self, 'f_'+entry['code'])
-				value = widget.getValue()
+			widget = getattr(self, 'f_'+entry['code'])
+			value = widget.getValue()
+			if hasattr(widget, 'operatorButton'):
 				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
-			except:
-				print 'saveSettings FAIL', entry['code']
+			else:
+				print 'widget %s has no operatorButton' % widget
 		return super(Box_FilterRows, self).saveSettings(data)
 
 
@@ -317,7 +317,7 @@ class Box_FilterRows(Box2):
 				value, operatorButtonChecked, active = entry[0], entry[1], True
 			else:
 				value, operatorButtonChecked, active = entry
-				
+
 			widget = self.getWidget(key)
 
 			if hasattr(widget, 'setValue'):
@@ -326,7 +326,7 @@ class Box_FilterRows(Box2):
 				qth.setValue(widget, value, True)
 			if hasattr(widget, 'setOperator'):
 				widget.setOperator(operatorButtonChecked,
-				                   blockSignals=True, 
+				                   blockSignals=True,
 				                   setChecked=True)
 		return settings
 

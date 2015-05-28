@@ -92,7 +92,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def build(self):
-		self.__debug('')
+		self._debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -108,12 +108,15 @@ class SideBar(stateful.StatefulScrollArea):
 		self.setContentsMargins(0,0,0,0)
 
 		self.build_widgets()
+		try:
 			self.apply_sidebar_settings()
+		except:
+			print 'WERRROR: apply_sidebar_settings'
 		self._setupBoxSignals()
 
 
 	def build_widgets(self):
-		self.__debug('')
+		self._debug('')
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
 		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
@@ -131,6 +134,7 @@ class SideBar(stateful.StatefulScrollArea):
 			self.BUILT = True
 			if self.CALLBACK_WHEN_BUILT:
 				self.CALLBACK_WHEN_BUILT()
+
 
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
@@ -167,6 +171,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.custom_search_checkbox.clicked.connect(self.clear_custom_search)
 		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
 		self.mainLayout.insertWidget(1, self.custom_search)
+
 
 	def clear_custom_search(self, *x):
 		self.accordion_widget.setEnabled(True)
@@ -230,6 +235,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug3('')
 		return self.get_filters('hasFilters') != {}
 
+
 	def clear(self):
 		for code, box in self.boxes.items():
 			box.clear_selection(blockSignals=True)
@@ -243,7 +249,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _emit_filters_changed(self, *x):
-		self.__debug('')
+		self._debug('')
 		self.sidebar_filters_changed.emit()
 
 
@@ -255,9 +261,10 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self._debug('_set_box_height end')
 
+
 	#@qshot.catch_errors
 	def set_accordion_clearButton(self):
-		self.__debug2('')
+		self._debug2('')
 		for code, box in self.boxes.items():
 			try:
 				if hasattr(box, 'hasFilters'):
@@ -267,6 +274,7 @@ class SideBar(stateful.StatefulScrollArea):
 					print 'no hasFilters(): %s:' % box
 			except:
 				print 'set_accordion_clearButton error'
+
 
 	#@qshot.catch_errors
 	def _applySidebarSettings(self):

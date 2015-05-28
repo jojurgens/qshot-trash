@@ -313,7 +313,7 @@ class EntityPage(object):
 
 		config_page['classes2'] = _DEFAULT_CLASSES.copy()
 		config_page['classes2'].update(self._config_overrides.get('classes', {}))
-		
+
 ##		for k, v in self._defaults.items():
 ##			if self.args.get(k) is None:
 ##				print 'HEY, its in use after all'
@@ -334,7 +334,7 @@ class EntityPage(object):
 					config_page[k] = v
 
 		# default page config
-		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box 
+		# textsearch_minimumLength has_toolbar has_sidebar has_notes viewLayout_box
 		# has_details has_subtabs viewLayout_card sidebar_width auto_load textsearch_delay
 		# These are often overridden in Page._config_overrides
 		for k, v in gui_config.default_page_config.items():
@@ -356,7 +356,7 @@ class EntityPage(object):
 				else:
 					config_page[k] = v
 
-		# enableDragXXX, acceptDropXXX			
+		# enableDragXXX, acceptDropXXX
 		for k, v in gui_config.grids.items():
 			if k not in config_page['gridConfig']:
 				config_page['gridConfig'][k] = \
@@ -367,8 +367,8 @@ class EntityPage(object):
 ##		    'subTabs_hideSidebar': config_page['has_sidebar'] and config_page['is_ subtab'],
 ##		    'subTabs_hideSubtabs': config_page['has_subtabs'] and config_page['is_ subtab'],
 ##		    'subTabs_hideDetails': config_page['has_details'] and config_page['is_ subtab']})
-		    
-		self.config_page = config_page		
+
+		self.config_page = config_page
 
 
 	def _get_module(self, projectname, what):
@@ -404,7 +404,7 @@ class EntityPage(object):
 
 		config = self.config_page
 		pg = self.page_layout
-		
+
 # 2.3.8 conflict:
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -419,11 +419,11 @@ class EntityPage(object):
 			pg._splitter_center__bottom_frame.hide()
 			return
 		else:
-			if config['has_sidebar']: 
+			if config['has_sidebar']:
 				self.sidebar = self._build_sidebar()
 				if self.sidebar:
 					pg.sidebar_widget._sidebar_layout.addWidget(self.sidebar)
-						
+
 			if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 				self.sub_tabs = self._build_subtabs()
 			else:
@@ -436,13 +436,13 @@ class EntityPage(object):
 				self.sidebar_right_tabwidget = rightTabs
 			else:
 				return # nothing more to do
-	
+
 			if config['has_details']:
 				self.details = self._build_sidebar_details_form()
 				rightTabs.addTab(self.details,
 			               qicons.gui.form.getQIcon(),
 			               self.config_page['page_type'] + ' Details')
-	
+
 			if config.get('has_notes'):
 				self.note_widget = self._build_note_panel()
 
@@ -450,18 +450,18 @@ class EntityPage(object):
 					self.note_widget.setContentsMargins(5,10,5,5) # ltrb
 				else:
 					self.note_widget.setContentsMargins(5,5,5,5) # ltrb
-# / 2.3.8 conflict	
+# / 2.3.8 conflict
 				# reparent the Note header thing to top of layout
 				rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
 	##			notewidget.noteHeaderWidget.setFixedHeight(27)
 	##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-	
+
 				rightTabs.addTab(self.note_widget,
 			               qicons.qshot.Note.getQIcon(),
 			               'Notes')
-	
+
 				self.note_widget.tearoffButton.clicked.connect(rightTabs.tearOff)
-	
+
 			if config['has_movie'] and not config['is_subtab']:
 				import qshot.entities.movie.page.movie_widgets as movie_widgets
 				self.movie_view = movie_widgets.MoviePanel()
@@ -663,7 +663,7 @@ class EntityPage(object):
 		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 
-		
+
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
@@ -671,7 +671,7 @@ class EntityPage(object):
 		if qshot.EXECUTABLE == 'rv': # possible conflict w 2.3.8
 			sidebar.mainLayout.insertWidget(0, self.page_layout.sidebar_widget.search_frame)
 		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebar_widget.searchButton_UGLY
-				
+
 		b.menu.copyLink_all.connect(
 		    lambda: self._command_delegator('copyLink_all', {'caller': self}))
 		b.menu.copyLink_selected.connect(
@@ -1847,11 +1847,11 @@ class EntityPage(object):
 		else:
 			ids = [x['id'] for x in self.ENTITY_LIST2]
 		try:
-			project_id = self.project['id'] 
+			project_id = self.project['id']
 		except:
 			project_id = 0
 		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
-		
+
 		#try:
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
@@ -1880,7 +1880,7 @@ class EntityPage(object):
 ##		dialog.setLabelText('Cut your cunt')
 ##		x = dialog.exec_()
 ##		print x
-		
+
 	def cmd_refresh_thumbnails(self, fit=None):
 		entities = self.get_selected_entities()
 ##		if CONFIG.THUMBNAIL_CLEANUP:
@@ -2063,7 +2063,11 @@ class SolanAnimaticTab(QtGui.QWidget):
 		import qshot.gui.pages.details_scratch as details_scratch
 		details_scratch.load_shitbang(self, data)
 
-
+class PageWrapper(object):
+	def __init__(self, page):
+		self.page = page
+		self.widget = page
+		self.parent = page.widget.parent()
 ##			def sync_selection(self, view, indexes):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
 ##				relo ad(s cratch)

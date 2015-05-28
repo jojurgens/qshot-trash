@@ -10,7 +10,7 @@ import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
 
-	
+
 class SideBar(shot_sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Version)')
 
@@ -23,10 +23,9 @@ class SideBar(shot_sidebar.SideBar):
 		boxes, accordions = self.boxes, self.accordions
 
 		# Sequences
-		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(self, self.page_type,
-		                                               self._projectname, height=250,
-		                                               config_page=self.config_page,
-		                                               objectName = self._WIDGETNAMEX+'/seqlist')
+		boxes['seqlist'] = sidebar_seqlist.Box_SeqList(self,
+		                                               self.objectName()+'/seqlist',
+		                                               self.config_page)
 		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		# ----------------------------------------------------------------------

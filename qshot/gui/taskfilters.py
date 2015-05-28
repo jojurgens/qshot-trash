@@ -1,7 +1,7 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers as loggers
 import qshot.icons2 as qicons2
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
@@ -9,6 +9,8 @@ import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 import qshot.gui.pages.sidebar_widgets as sbwidgets
+import qshot.gui.widgets.combos as combos
+import qshot.gui.widgets.statusCombo as statusCombo
 
 LABEL_WIDTH = 65 # move to config
 
@@ -55,29 +57,28 @@ class TaskFilters(QtGui.QWidget):
 		if not lazy:
 			self.build()
 
-	if CONFIG.LAZY_ARTIST_COMBOS:
-		def _get_things_from_db(self):
-			self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
-			self._userQueryThread.start()
-			self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
-			return []
+	def _get_things_from_db(self):
+		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
+		self._userQueryThread.start()
+		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
+		return []
 
-		def _lazyLoad_userCombos(self, data):
-			for step, users in data.items():
-				if users and step in self.rows:
-					combo = self.rows[step].artist_combo
-					combo.add_items(data[step],
-					                display_key = 'shortname',
-					                first_empty=True)
-					combo.setEnabled(True)
+	def _lazyLoad_userCombos(self, data):
+		for step, users in data.items():
+			if users and step in self.rows:
+				combo = self.rows[step].artist_combo
+				combo.add_items(data[step],
+			                    display_key = 'shortname',
+			                    first_empty=True)
+				combo.setEnabled(True)
 
 
-	else:
-		def _get_things_from_db(self):
-			import qshot.api.task as api_task
-			shit = api_task.get_user_task_count_by_step(self.entity_type,
-				                                        self.projectname)
-			return shit
+##	else:
+##		def _get_things_from_db(self):
+##			import qshot.api.task as api_task
+##			shit = api_task.get_user_task_count_by_step(self.entity_type,
+##				                                        self.projectname)
+##			return shit
 
 
 
@@ -91,14 +92,9 @@ class TaskFilters(QtGui.QWidget):
 				continue
 			if self.projectname=='solan2' and step in ('animatic','resize','denoise'):
 				continue
-			if CONFIG.LAZY_ARTIST_COMBOS:
-				row = TaskFilterRow(self, 'Shot', step, self.projectname,
-					                users = [],
-					                useBoringCombo = self.useBoringCombo)
-			else:
-				row = TaskFilterRow(self, 'Shot', step, self.projectname,
-					                users = self.users_per_step[step],
-					                useBoringCombo = self.useBoringCombo)
+			row = TaskFilterRow(self, 'Shot', step, self.projectname,
+		                        users = [],
+		                        useBoringCombo = self.useBoringCombo)
 			self.layout().addWidget(row)
 			self.rows[step] = row
 
@@ -106,9 +102,9 @@ class TaskFilters(QtGui.QWidget):
 ##			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
 		# add match options - all/any, is/is_not
-		self.matchOptions = MatchOptions(self)
-		self.layout().addWidget(self.matchOptions)
-		self.matchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
+		self._MatchOptions = _MatchOptions(self)
+		self.layout().addWidget(self._MatchOptions)
+		self._MatchOptions.signal_matchOptionsChanged.connect(self._emit_changed)
 
 
 		self.applySettings()
@@ -173,8 +169,8 @@ class TaskFilters(QtGui.QWidget):
 		self._debug('')
 		values = []
 
-		operator = ['any','all'][self.matchOptions.rb_groupOperator_all.isChecked()]
-		clause_operator = self.matchOptions.combo_comparison.currentText()
+		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
+		clause_operator = self._MatchOptions.combo_comparison.currentText()
 		clause_operator = ['is_not','is'][clause_operator=='Status is']
 
 		guishit = {
@@ -249,9 +245,9 @@ class TaskFilters(QtGui.QWidget):
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()
 		if 'clause_operator' in settings:
-			self.matchOptions.setClauseOperator(settings['clause_operator'])
+			self._MatchOptions.setClauseOperator(settings['clause_operator'])
 		if 'group_operator' in settings:
-			self.matchOptions.setGroupOperator(settings['group_operator'])
+			self._MatchOptions.setGroupOperator(settings['group_operator'])
 		if 'clauses' in settings:
 			for clause in settings['clauses']:
 				if clause['step']=='offline' and CONFIG.HIDE_OFFLINE:
@@ -467,7 +463,7 @@ class TaskFilterRow(QtGui.QWidget):
 			combo.signal_combo_changed.connect(
 			    lambda thing: self._on_something_selected('status', thing))
 		else:
-			combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, statuses)
+			combo = statusCombo.IconCheckBoxCombo(self, statuses)
 			combo.finishedEditing.connect(
 				        lambda *x: self.task_filters_changed.emit())
 		combo.setMinimumWidth(40)
@@ -476,50 +472,26 @@ class TaskFilterRow(QtGui.QWidget):
 		combo.setEnabled(len(statuses)>0)
 		return combo
 
-	if CONFIG.LAZY_ARTIST_COMBOS:
-		def _buildArtistCombo(self, step):
-			users = self.users
-			combo = combos.ArtistCombo(self)
+	def _buildArtistCombo(self, step):
+		users = self.users
+		combo = combos.ArtistCombo(self)
 
-			combo.setDisabled(True)
-			combo.setMinimumWidth(70)
-			combo.setMaxVisibleItems(40)
-			combo.setFocusPolicy(Qt.NoFocus)
+		combo.setDisabled(True)
+		combo.setMinimumWidth(70)
+		combo.setMaxVisibleItems(40)
+		combo.setFocusPolicy(Qt.NoFocus)
 
-			combo.signal_combo_changed.connect(
-				lambda *x: self.task_filters_changed.emit())
-			combo.signal_combo_changed.connect(
-				lambda thing: self._on_something_selected('artist', thing))
-			return combo
+		combo.signal_combo_changed.connect(
+	        lambda *x: self.task_filters_changed.emit())
+		combo.signal_combo_changed.connect(
+	        lambda thing: self._on_something_selected('artist', thing))
+		return combo
 
-		def fill_user_combo(self, users):
-			self.artist_combo.add_items(users, display_key='shortname')
-			self.users = users
-			self.artist_combo.ARTISTS = users
-			self.artist_combo.setEnabled(len(users)>0)
-	else:
-		def _buildArtistCombo(self, step):
-		self._debug('')
-			users = self.users
-			if step=='breakdown':
-				users = []
-				for i in range(1,40):
-					day = 'Day %i' % i
-					users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
-
-			combo = combos.ArtistCombo(self, users)
-			combo.ARTISTS = self.users
-
-			combo.setEnabled(len(users)>0)
-			combo.setMinimumWidth(60)
-			combo.setMaxVisibleItems(40)
-			combo.setFocusPolicy(Qt.NoFocus)
-
-			combo.signal_combo_changed.connect(
-				lambda *x: self.task_filters_changed.emit())
-			combo.signal_combo_changed.connect(
-				lambda thing: self._on_something_selected('artist', thing))
-			return combo
+	def fill_user_combo(self, users):
+		self.artist_combo.add_items(users, display_key='shortname')
+		self.users = users
+		self.artist_combo.ARTISTS = users
+		self.artist_combo.setEnabled(len(users)>0)
 
 
 	def _on_something_selected(self, what, thing):

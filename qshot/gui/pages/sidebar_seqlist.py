@@ -10,6 +10,7 @@ import qshot.config as CONFIG
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget
+from qshot.qt.widgets.misc import FlatHoverButt
 from qshot.config_tasks import STEPS3
 
 
@@ -47,34 +48,34 @@ class Box_SeqList(sidebar_box2.Box2):
 		self.content._previousSelection = settings.get('selected')
 
 		gui = self.gui
-		
+
 		if self.mainLayout is not None:
 			gui['mainLayout'] = self.mainLayout
 			gui['mainLayout'].addWidget(self.content)
 			gui['mainLayout'].setSpacing(0)
 			gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
-	
+
 			gui['buttonLayout'] = QtGui.QHBoxLayout()
 			if gui['buttonLayout'] is not None:
 				gui['buttonLayout'].setMargin(0)
 				gui['mainLayout'].addLayout(gui['buttonLayout'])
-		
+
 				gui['button_selectAll'] = self._makeButton('Select All', 60,
 					                                       lambda *x: self.select_all(),
 					                                       tip='Select all sequences in list')
-		
+
 				gui['button_clear'] = self._makeButton('Clear', 35,
 					                                   lambda *x: self.clear_selection(),
 					                                   'Clear list selection')
-		
+
 				gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-		
+
 				gui['button_step'] = self._buildStepButton(step)
 				gui['buttonLayout'].addWidget(gui['button_step'])
 
 				gui['button_sort'] = self._buildSortButton(order_by)
 				gui['buttonLayout'].addWidget(gui['button_step'])
-		
+
 			gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
 			gui['mainLayout'].addWidget(self.gui['button_resize'])
 
@@ -178,7 +179,7 @@ class Box_SeqList(sidebar_box2.Box2):
 	def __misc(): pass
 
 
-	def has_filters(self):
+	def hasFilters(self):
 		self._debug2('')
 		return len(self.content.selectedItems())>0
 
@@ -210,7 +211,7 @@ class Box_SeqList(sidebar_box2.Box2):
 
 class SeqListWidget(QtGui.QListWidget):
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
-	
+
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SeqListWidget')
 
 	def __init__(self, parent,

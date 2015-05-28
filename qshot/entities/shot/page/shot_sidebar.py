@@ -96,7 +96,7 @@ class SideBar(sidebar.SideBar):
 			import qshot.gui.pages.sidebar_seqlist as sb
 			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
 		elif code == 'knutsen_box':
-			box = Box_Knutsen(self, self.page_type, self._projectname)
+			box = Box_Knutsen(self, 'knutsen_box', self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, 'sm_misc', self.config_page)
 		elif code == 'sm_shoot':
@@ -212,7 +212,7 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self._debug2('')
-		return any([box.has_filters() for box in self.boxes.values()])
+		return any([box.hasFilters() for box in self.boxes.values()])
 
 
 	def get_filters(self, called_from='?'):
@@ -358,7 +358,7 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
 		return [
-		    sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',  
+		    sidebar.RowConfig('combo', 'sm_breakdown_status', 'Fix Shots',
 		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
 
@@ -377,28 +377,28 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 		    self._addRow('sched_anim',  'Animator',    dconfig.ANIMATORS),
 		    self._addRow('sched_unit',  'Unit',        [str(i) for i in range(1, 12)]),
 		    self._addRow('shoot_week',  'Shoot Week',  [str(i) for i in range(1, 41)]),
-		    self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),		    
+		    self._addRow('comp_week',   'Comp Week',   [str(i) for i in range(8, 50)]),
 		    self._addRow('rotate',      'Rotate',   ['0','180']),
 		    self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
-		    self._addRow('sched_date', 'Scheduled',  
-		                 widgetType='date',  tip=tip('sched_date'), 
+		    self._addRow('sched_date', 'Scheduled',
+		                 widgetType='date',  tip=tip('sched_date'),
 		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-		    self._addRow('shoot_started', 'Shoot Start',  
-		                 widgetType='date',  tip=tip('shoot_started'), 
+		    self._addRow('shoot_started', 'Shoot Start',
+		                 widgetType='date',  tip=tip('shoot_started'),
 		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-		    self._addRow('shoot_finished', 'Shoot End',  
-		                 widgetType='date', tip=tip('shoot_finished'), 
+		    self._addRow('shoot_finished', 'Shoot End',
+		                 widgetType='date', tip=tip('shoot_finished'),
 		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
-##	        self._addRow('audio_created', 'Xsheet Date', 
-##	                        widgetType='date',  
+##	        self._addRow('audio_created', 'Xsheet Date',
+##	                        widgetType='date',
 ##	                        defaultDate=dt.date(2015,3,1)),
 ##
-##	        self._addRow('xsheet_created',  'Audio Date',  
-##	                        widgetType='date',  
+##	        self._addRow('xsheet_created',  'Audio Date',
+##	                        widgetType='date',
 ##	                        defaultDate=dt.date(2015,3,1))
 		]
 		return entries
@@ -987,7 +987,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 			self.date_filter = settings['date']
 
 
- 
+
 
 if __name__ == '__main__':
 	SideBar._debug('CLEAR_LOGVIEW!')
