@@ -17,6 +17,7 @@ del(imp, startup)
 
 import qshot
 from qshot.qt import QtCore, QtGui
+import qshot.qt.qthelpers as qth
 from qshot.qt.QtCore import Qt
 from qshot.gui.splashscreen import SPLASH
 
@@ -246,8 +247,10 @@ class PageManager(QtGui.QWidget):
 
 	def set_page(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, processEvents=None,
-	             select_initial_entity=None):
+	             select_initial_entity=None, called_from=''):
 		self.__debug('')
+		if called_from != 'MainWindow':
+			called_from
 
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -344,8 +347,6 @@ class PageManager(QtGui.QWidget):
 		except:
 			pass
 		return page
-
-	setPage = set_page
 
 	def cyclePages(self, direction):
 		currentPage =  self.current_page()

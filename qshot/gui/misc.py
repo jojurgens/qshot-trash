@@ -1157,7 +1157,7 @@ class NoteCountThread(QtCore.QThread):
 ##		super(BookmarkMenu, self).showEvent(x)
 ##
 ##	def	setPage(self, project, page):
-##		self._parent_window.set_page2(project, page)
+##		self._parent_window.setPage(page, project)
 ##
 ##	def addBookmark(self, *x):
 ##		reload(misc)
