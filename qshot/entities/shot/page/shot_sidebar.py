@@ -57,7 +57,7 @@ class SideBar(sidebar.SideBar):
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
 		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
-			boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
+			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
@@ -102,7 +102,7 @@ class SideBar(sidebar.SideBar):
 		collapsed = self._settings.get('collapse',{}).get(code)
 		if collapsed is None:
 			# default collapse some boxes
-			collapsed = code in ('sm_vfx','sm_shoot_more')
+			collapsed = code in ('sm_vfx','sm_shoot')
 
 		if self.config_page['project']['code']=='solan2'\
 		   and code=='tasks' and collapsed is None:
@@ -125,7 +125,7 @@ class SideBar(sidebar.SideBar):
 			box = Box_Knutsen(self, self.page_type, self._projectname)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, self.page_type, self._projectname)
-		elif code == 'sm_shoot_more':
+		elif code == 'sm_shoot':
 			box = Box_SolanShoot(self, self.page_type, self._projectname)
 		elif code == 'sm_vfx':
 			box = Box_SolanVfx(self, self.page_type, self._projectname)
@@ -285,7 +285,7 @@ class SideBar(sidebar.SideBar):
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
 
-			shoot_conditions = self.boxes['sm_shoot_more'].get_filters('SideBar.get_filters')
+			shoot_conditions = self.boxes['sm_shoot'].get_filters('SideBar.get_filters')
 			if shoot_conditions:
 				filters['conditions']['conditions'].append(shoot_conditions)
 
@@ -473,14 +473,14 @@ class Box_FilterRows(sidebar_box2.Box):
 				getattr(self, 'f_'+key, None)
 			except:
 				print 'getattr raised'
-				
+
 			if hasattr(self, 'f_'+key):
 				widget = getattr(self, 'f_'+key, None)
-			elif hasattr(self, key):  
+			elif hasattr(self, key):
 				widget = getattr(self, key, None)
 			else:
 				continue
-			
+
 			if hasattr(widget, 'setValue'):
 				widget.setValue(value, True)
 			else:
