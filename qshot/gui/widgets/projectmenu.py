@@ -45,12 +45,8 @@ class ProjectMenu(QtGui.QMenu):
 		show_last = []
 		for p in projects1:
 			if p['code'] in ('knutsen',
-			                 'rulletrappen',
-			                 #'kongsberg_uae',
-			                 #'kongsberg_dc',
+			                 'amnesty_international',
 			                 'hakkebakke',
-			                 #'solan2_animatic35',
-			                 #'solan2_animatic4',
 			                 'solan2'):
 				main_projects.append(p)
 			else:

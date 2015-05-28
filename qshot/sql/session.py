@@ -40,6 +40,8 @@ exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 
 OperationalError: (OperationalError) (2013, 'Lost connection to MySQL server during query')
 
+ResourceClosedError: This transaction is closed
+
 InvalidRequestError: This transaction is inactive
 This session is in 'prepared' state; no further SQL can be emitted within this transaction."
 '''

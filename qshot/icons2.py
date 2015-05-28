@@ -265,6 +265,8 @@ def getProjectIcon(type, what):
 	"""Returns project specific icons for type, status and technique"""
 	if what is None:
 		return
+	if type=='project_type' and str(what).lower()=='test':
+		return getProjectIcon('status','test')
 	if type in ('type', 'project_type'):
 		icons = ProjectTypeIcons()
 	elif type=='status':
