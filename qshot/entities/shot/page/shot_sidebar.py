@@ -65,9 +65,18 @@ class SideBar(sidebar.SideBar):
 
 		boxes.tasks = ('tasks', 'Tasks')
 
+		# Restore box order from prefs
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
+		if any([x not in box_order for x in boxes]):
+			# new box has been added since last time prefs were saved
+			box_order = boxes.keys()					       
 		if len(box_order) != len(boxes):
 			box_order = boxes.keys()
+		for x in box_order:
+			if x not in boxes:
+				# remembering the old box
+				box_order.pop(box_order.index(x))
+
 
 		for code in box_order:
 			if code in boxes:
