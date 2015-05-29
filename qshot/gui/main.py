@@ -281,7 +281,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.repaint()
 
 		def on_window_shown():
-			page = self.page()
+			page = self.currentPage()
 			if hasattr(page, '_initial_load'):
 				# probably redundant; also called by EntityPage._after_page_selected()
 				page._initial_load()
@@ -304,15 +304,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
 
-
-		def _toggle_project(*x):
-			if self.project['code'] not in ('solan2','knutsen'):
-				self.setProject('knutsen')
-			elif self.projectname=='solan2':
-				self.setProject('knutsen')
-			else:
-				self.setProject('solan2')
-		self.gui.logoButton.clicked[bool].connect(_toggle_project)
+		self.gui.logoButton.clicked[bool].connect(self.loadManager._toggle_project)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
 
 		self._setupHotkeys()
@@ -324,7 +316,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _hideThings(self):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
-		page_layout = self.current_page().page_layout
+		page_layout = self.currentPage().page_layout
 		showhide = not self.parts_of_gui_hidden
 
 		for name in ('_splitter_center__bottom_frame', '_widget_right'):
@@ -359,17 +351,17 @@ class QshotWindow(qtwindow.MainWindow):
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
-			page = self.current_page()
+			page = self.currentPage()
 			page.set_focus_searchfield()
 
 		def open_dir(*x):
-			page = self.current_page()
+			page = self.currentPage()
 			page.cmd_open_dir()
 
 		def hotkey_pressed(key):
 			# pass on to current page
-			if hasattr(self.current_page(), '_on_hotkey_pressed'):
-				self.current_page()._on_hotkey_pressed(key)
+			if hasattr(self.currentPage(), '_on_hotkey_pressed'):
+				self.currentPage()._on_hotkey_pressed(key)
 
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
@@ -378,7 +370,7 @@ class QshotWindow(qtwindow.MainWindow):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
-			self.current_page().GRID.CONTROLLER.clearSelection(True)
+			self.currentPage().GRID.CONTROLLER.clearSelection(True)
 
 
 		self._hotkeyActions = [
@@ -389,7 +381,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
 		    #('Ctrl+Left',  lambda: self.pages.history_go(-1)(), 'Go to previous sequence (left arrow button)'),
-		    #('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
+		    #('Ctrl+Right', lambda: self.currentPage().set_sequence_next(), 'Go to next sequence (right arrow button)'),
 
 		    ('Alt+Left',  lambda: self.pages.history_go(-1), 'Go to previous page'),
 		    ('Alt+Right', lambda: self.pages.history_go(1), 'Go to previous page'),
@@ -402,9 +394,9 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
 
-##		    ('Alt+1',      lambda: self.current_page().set_step(1), 'Select first pipeline step in step menu'),
-##		    ('Alt+2',      lambda: self.current_page().set_step(2), 'Select second pipeline step in step menu'),
-##		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
+##		    ('Alt+1',      lambda: self.currentPage().set_step(1), 'Select first pipeline step in step menu'),
+##		    ('Alt+2',      lambda: self.currentPage().set_step(2), 'Select second pipeline step in step menu'),
+##		    ('Alt+3',      lambda: self.currentPage().set_step(3), 'Select third pipeline step in step menu'),
 ##		    ('-','-','-'),
 
 		    ('Alt+A',      lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
@@ -459,12 +451,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def set_thumbnail_size(sz):
 			self.__debug('set_thumbnail_size %i'%sz)
-			self.current_page()._set_thumbnail_size(sz)
+			self.currentPage()._set_thumbnail_size(sz)
 
 	def _on_data_loaded(self, data):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
-		self.statusbar_contents.set_info('', self.page())
+		self.statusbar_contents.set_info('', self.currentPage())
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)
@@ -481,26 +473,17 @@ class QshotWindow(qtwindow.MainWindow):
 	def set_page(self, project, page_type, setProject=False,
 	             clear=False, processEvents=None,
 	             after_switch_args=None):
-		#self.gui.set_link_visibility(projectname)
-		page = self.pages.set_page(project, page_type,
-		                           clear=clear, processEvents=processEvents,
-		                           after_switch_args = after_switch_args)
-		if setProject:
-			self.setProject()
-		return page
+		kwargs = locals().copy(); del(kwargs['self'])
+		return self.loadManager.setPage(**kwargs)
 
-
-	def setPage(self, pageType, project=None, setProject=True):
-		return self.loadManager.setPage(pageType, project, setProject)
-
-	def current_page(self):
-		return self.pages.current_page()
+	def setPage(self, pageType, project=None, setProject=True, 
+	            after_switch_args=None, add_to_history=True, clear=False,
+	            processEvents=None, select_initial_entity=None, called_from='MainWindow'):
+		kwargs = locals().copy(); del(kwargs['self'])
+		return self.loadManager.setPage(**kwargs)
 
 	def currentPage(self):
-		return self.pages.current_page()
-
-	def getPage(self, projectname, pageType):
-		return self.pagswqdqaes.current_page()
+		return self.loadManager.page()
 
 	def page(self):
 		#print 'DEPRECATED METHOD: page()'
@@ -689,7 +672,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def cmd_play(self, slected_only=False):
 		self.__debug('')
-		page = self.current_page()
+		page = self.currentPage()
 		if CONFIG.use_view_under_mouse:
 			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
@@ -730,8 +713,8 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		elif what == 'jump_to':
-			if self.current_page().page_type == 'Shot':
-				page = self.current_page()
+			if self.currentPage().page_type == 'Shot':
+				page = self.currentPage()
 			else:
 				page = self.set_page(self.project, 'Shot',
 					                 setProject = True,
@@ -759,20 +742,20 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
-			page = self.current_page()
+			page = self.currentPage()
 			if page.page_type == entity_type and page.projectname==projectname\
 			   and entity_type=='Shot':
 				page.sidebar._change_task_status2(steps_statuses)
 
 		elif what=='page_selected':
-			page = self.current_page()
+			page = self.currentPage()
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
 			import qshot
 			self.setWindowTitle('Qshot %s - %s %ss' \
 			                    % (qshot.__version_string__.replace('_', ' '),
-			                       projectname, self.current_page().page_type))
+			                       projectname, self.currentPage().page_type))
 			self.settingsWrite()
 
 		elif what == 'pasteLink':
@@ -835,113 +818,7 @@ class QshotWindow(qtwindow.MainWindow):
 			painter.restore()
 
 
-class PageLoader(object):
-	"""Not in use yet"""	
-	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
-	def __init__(self, window):
-		self.w = window
 
-	def setProject(self, project=None, set_page=True):
-		w = self.w
-		#self.__debug('')
-##		w.statusbar_contents.set_info('', 'setProject')
-		if not project:
-			project = w.project or w.config_global['initial_project']
-			self.__debug('project:'+project['code'])
-
-		if isinstance(project, basestring):
-			project = w.config_global.projects.get(project)
-		if  'config' not in project:
-			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
-			project['config'] = {} # breakpoint
-		w.projectname = project['code']
-		w.project = project
-
-		w.gui._update_projectbutton(project)
-		w.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
-
-		if set_page:
-			#self.__debug('call w.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
-			current_page = w.current_page()
-
-			if current_page is None:
-				self.__debug('')
-				print('ERROR: current_page not set; can\'t set project')
-				return
-			if current_page.page_type in ('User', 'Render', 'Machines'):
-				self.__debug('')
-				pass # single page (use setting)
-			elif current_page.page_type in ('Project', 'Task', 'MyTasks',
-			                                'Note', 'User', 'Help', 'Ticket'):
-				self.__debug('')
-				w.pages.set_page(project, 'Overview')
-			else:
-				self.__debug('')
-				w.pages.set_page(project, current_page.page_type)
-
-		if hasattr(w, 'url_field'):
-			w.url_field.setText('p=%s'%project['id'])
-
-		if w.projectname=='solan':
-			w.gui.pageLink_Take.show()
-			w.gui.pageLinkSep_Take.show()
-
-		w.signal_project_changed.emit(project)
-
-
-	def setPage(self, pageType, project=None, setProject=True):
-		"""Now, THIS is the way to do it"""
-		project = project or self.w.project
-		if isinstance(project, basestring):
-			project = main_config._DEFAULT_PROJECTS[project]
-		if setProject: # todo 2015-04-09: Check if this resets already set project
-			self.w.setProject(project, set_page=False)
-		return self.w.pages.set_page(project, pageType, called_from='MainWindow')
-
-
-	def page(self):
-		return self.w.pages.current_page()
-
-	def reloadPage(self):
-		self.w.current_page().GRID.reload()
-
-
-	def setDirtyPage(self, page_type, projectname):
-		"""This is only used right now to update the sequence page when the user
-		selects a sequence thumbnail in the shot page - and when adding stiff to
-		the project gallery. Quick hack that ought to be implemented in a much
-		better way"""
-		page = self.w.pages.pages[page_type].get(projectname)
-		if page:
-			page.reload('setDirtyPage', busyCursor=False)
-
-
-	def _setInitialPage(self):
-		# add the initial page
-		initial_page = self.w.config_global.get('initial_page')
-##		if self.w.gui._note_count[1]:
-##			if initial_page!='Help':
-##				initial_page = 'Note'
-##			#self.w.show_info_popup('You have %i unread notes'%self.w.gui._note_count[1], 10)
-		if 'rv' in sys.executable:
-			initial_page = 'Shot'
-		else:# or  # default initial page> move
-			if 'maya' in sys.executable and not initial_page:
-				# maya silliness: default value isnt used
-				initial_page = 'Project'
-			if initial_page=='Task':
-				initial_page = 'MyTasks' # hahaha
-
-		if initial_page=='emptyWidget':
-			initial_page = 'Help'
-		self.__debug('set initial page: %s' % initial_page)
-		self.w.setPage(initial_page)
-
-	def pasteLink(self, url=''):
-		url, valid = QtGui.QInputDialog.getText(self.w.widget, 'Paste Url', 'Paste Url:',
-		                                        QtGui.QLineEdit.Normal, '')
-		if valid:
-			print url
 
 _INSTANCE = None
 
@@ -989,6 +866,124 @@ def main(exec_=True, show=None, args=None):
 		                         clear_settings='clear_settings' in args)
 	return gui
 
+
+
+class PageLoader(object):
+	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
+	def __init__(self, window):
+		self.w = window	
+
+	def setProject(self, project=None, set_page=True):
+		w = self.w
+		self.__debug('')
+##		w.statusbar_contents.set_info('', 'setProject')
+		if not project:
+			project = w.project or w.config_global['initial_project']
+			self.__debug('project:'+project['code'])
+
+		if isinstance(project, basestring):
+			project = w.config_global.projects.get(project)
+		if  'config' not in project:
+			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
+			project['config'] = {} # breakpoint
+		w.projectname = project['code']
+		w.project = project
+
+		w.gui._update_projectbutton(project)
+		w.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
+
+		if set_page:
+			#self.__debug('call self.page().set_page(%s, %s)' % (project['code'], current_page.page_type))
+			current_page = self.page()
+
+			if current_page is None:
+				self.__debug('')
+				print('ERROR: current_page not set; can\'t set project')
+				return
+			if current_page.page_type in ('User', 'Render', 'Machines'):
+				self.__debug('')
+				pass # single page (use setting)
+			elif current_page.page_type in ('Project', 'Task', 'MyTasks',
+			                                'Note', 'User', 'Help', 'Ticket'):
+				self.__debug('')
+				self.setPage('Overview', project)
+			else:
+				self.__debug('')
+				self.setPage(current_page.page_type, project)
+
+		if hasattr(w, 'url_field'):
+			w.url_field.setText('p=%s'%project['id'])
+
+		if w.projectname=='solan':
+			w.gui.pageLink_Take.show()
+			w.gui.pageLinkSep_Take.show()
+
+		w.signal_project_changed.emit(project)
+
+
+	def setPage(self, pageType, project=None, setProject=True, 
+	            called_from='PageLoader', **kwargs):
+		"""Now, THIS is the way to do it"""
+		project = project or self.w.project
+		if isinstance(project, basestring):
+			project = main_config._DEFAULT_PROJECTS[project]
+		if setProject: # todo 2015-04-09: Check if this resets already set project
+			self.setProject(project, set_page=False)
+		return self.w.pages.set_page(project, pageType, called_from=called_from, **kwargs)
+
+
+	def page(self):
+		return self.w.pages.currentPage()
+
+	def reloadPage(self):
+		self.w.pages.currentPage().GRID.reload()
+
+
+	def setDirtyPage(self, page_type, projectname):
+		"""This is only used right now to update the sequence page when the user
+		selects a sequence thumbnail in the shot page - and when adding stiff to
+		the project gallery. Quick hack that ought to be implemented in a much
+		better way"""
+		page = self.w.pages[page_type].get(projectname)
+		if page:
+			page.reload('setDirtyPage', busyCursor=False)
+
+
+	def _setInitialPage(self):
+		# add the initial page
+		initial_page = self.w.config_global.get('initial_page')
+##		if w.gui._note_count[1]:
+##			if initial_page!='Help':
+##				initial_page = 'Note'
+##			#self.w.show_info_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+		if 'rv' in sys.executable:
+			initial_page = 'Shot'
+		else:# or  # default initial page> move
+			if 'maya' in sys.executable and not initial_page:
+				# maya silliness: default value isnt used
+				initial_page = 'Project'
+			if initial_page=='Task':
+				initial_page = 'MyTasks' # hahaha
+
+		if initial_page=='emptyWidget':
+			initial_page = 'Help'
+		self.__debug('set initial page: %s' % initial_page)
+		self.setPage(initial_page)
+
+	def pasteLink(self, url=''):
+		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',
+		                                        QtGui.QLineEdit.Normal, '')
+		if valid:
+			print url
+
+
+	def _toggle_project(self, *x):
+		if self.w.project['code'] not in ('solan2','knutsen'):
+			self.setProject('knutsen')
+		elif self.w.projectname=='solan2':
+			self.setProject('knutsen')
+		else:
+			self.setProject('solan2')
 
 def _run_with_rollbar(exec_=True):
 	qshot.ROLLBAR = True
