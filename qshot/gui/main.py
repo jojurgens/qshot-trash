@@ -143,6 +143,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# CONFIG
 		self.config_global = main_config.Config(self, clear_settings)
 		self.config_global.mainwindow_instance = self
+		self.loadManager = PageLoader(self)
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
@@ -271,7 +272,7 @@ class QshotWindow(qtwindow.MainWindow):
 		print '-'*80
 
 		if self.gui.noteCountLabel._noteCount[1]:
-			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
+			self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)
 
 		SPLASH.hide()
 
@@ -280,7 +281,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.repaint()
 
 		def on_window_shown():
-			page = self.current_page()
+			page = self.page()
 			if hasattr(page, '_initial_load'):
 				# probably redundant; also called by EntityPage._after_page_selected()
 				page._initial_load()
@@ -463,7 +464,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def _on_data_loaded(self, data):
 		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
-		self.statusbar_contents.set_info('', self.current_page())
+		self.statusbar_contents.set_info('', self.page())
 
 ##	def mousePressEvent(self, event): # doesnt work with Qlaunch hiding
 ##		super(QshotWindow, self).mousePressEvent(event)
@@ -474,50 +475,7 @@ class QshotWindow(qtwindow.MainWindow):
 		pass
 
 	def setProject(self, project=None, set_page=True):
-		self.__debug('')
-##		self.statusbar_contents.set_info('', 'setProject')
-		if not project:
-			project = self.project or self.config_global['initial_project']
-			self.__debug('project:'+project['code'])
-
-		if isinstance(project, basestring):
-			project = self.config_global.projects.get(project)
-		if  'config' not in project:
-			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
-			project['config'] = {} # breakpoint
-		self.projectname = project['code']
-		self.project = project
-
-		self.gui._update_projectbutton(project)
-		self.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
-
-		if set_page:
-			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
-			current_page = self.current_page()
-
-			if current_page is None:
-				self.__debug('')
-				print('ERROR: current_page not set; can\'t set project')
-				return
-			if current_page.page_type in ('User', 'Render', 'Machines'):
-				self.__debug('')
-				pass # single page (use setting)
-			elif current_page.page_type in ('Project', 'Task', 'MyTasks',
-			                                'Note', 'User', 'Help', 'Ticket'):
-				self.__debug('')
-				self.pages.set_page(project, 'Overview')
-			else:
-				self.__debug('')
-				self.pages.set_page(project, current_page.page_type)
-
-		if hasattr(self, 'url_field'):
-			self.url_field.setText('p=%s'%project['id'])
-
-		if self.projectname=='solan':
-			self.gui.pageLink_Take.show()
-			self.gui.pageLinkSep_Take.show()
-
-		self.signal_project_changed.emit(project)
+		self.loadManager.setProject(project, set_page)
 
 
 	def set_page(self, project, page_type, setProject=False,
@@ -533,14 +491,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def setPage(self, pageType, project=None, setProject=True):
-		"""Now, THIS is the way to do it"""
-		project = project or self.project
-		if isinstance(project, basestring):
-			project = main_config._DEFAULT_PROJECTS[project]
-		if setProject: # todo 2015-04-09: Check if this resets already set project
-			self.setProject(project, set_page=False)
-		return self.pages.set_page(project, pageType, called_from='MainWindow')
-
+		return self.loadManager.setPage(pageType, project, setProject)
 
 	def current_page(self):
 		return self.pages.current_page()
@@ -553,10 +504,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def page(self):
 		#print 'DEPRECATED METHOD: page()'
-		return self.pages.current_page()
+		return self.loadManager.page()
 
 	def reload_page(self):
-		self.current_page().GRID.reload()
+		self.loadManager.reloadPage()
 
 
 	def setDirtyPage(self, page_type, projectname):
@@ -564,37 +515,14 @@ class QshotWindow(qtwindow.MainWindow):
 		selects a sequence thumbnail in the shot page - and when adding stiff to
 		the project gallery. Quick hack that ought to be implemented in a much
 		better way"""
-		page = self.pages.pages[page_type].get(projectname)
-		if page:
-			page.reload('setDirtyPage', busyCursor=False)
+		self.loadManager.setDirtyPage(page_type, projectname)
 
 
 	def _setInitialPage(self):
-		# add the initial page
-		initial_page = self.config_global.get('initial_page')
-##		if self.gui._note_count[1]:
-##			if initial_page!='Help':
-##				initial_page = 'Note'
-##			#self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 10)
-		if 'rv' in sys.executable:
-			initial_page = 'Shot'
-		else:# or  # default initial page> move
-			if 'maya' in sys.executable and not initial_page:
-				# maya silliness: default value isnt used
-				initial_page = 'Project'
-			if initial_page=='Task':
-				initial_page = 'MyTasks' # hahaha
-
-		if initial_page=='emptyWidget':
-			initial_page = 'Help'
-		self.__debug('set initial page: %s' % initial_page)
-		self.setPage(initial_page)
+		self.loadManager._setInitialPage()
 
 	def pasteLink(self, url=''):
-		url, valid = QtGui.QInputDialog.getText(self.widget, 'Paste Url', 'Paste Url:',
-		                                   QtGui.QLineEdit.Normal, '')
-		if valid:
-			print url
+		self.loadManager.pasteLink(url)
 
 	#---------------------------------------------------------------------------
 
@@ -908,17 +836,18 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 class PageLoader(object):
-	"""Not in use yet"""
+	"""Not in use yet"""	
+	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
 	def __init__(self, window):
 		self.w = window
 
 	def setProject(self, project=None, set_page=True):
-		w = self.w.w
-		#w.__debug('')
+		w = self.w
+		#self.__debug('')
 ##		w.statusbar_contents.set_info('', 'setProject')
 		if not project:
 			project = w.project or w.config_global['initial_project']
-			w.__debug('project:'+project['code'])
+			self.__debug('project:'+project['code'])
 
 		if isinstance(project, basestring):
 			project = w.config_global.projects.get(project)
@@ -932,22 +861,22 @@ class PageLoader(object):
 		w.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
 
 		if set_page:
-			#w.__debug('call w.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
+			#self.__debug('call w.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
 			current_page = w.current_page()
 
 			if current_page is None:
-				w.__debug('')
+				self.__debug('')
 				print('ERROR: current_page not set; can\'t set project')
 				return
 			if current_page.page_type in ('User', 'Render', 'Machines'):
-				w.__debug('')
+				self.__debug('')
 				pass # single page (use setting)
 			elif current_page.page_type in ('Project', 'Task', 'MyTasks',
 			                                'Note', 'User', 'Help', 'Ticket'):
-				w.__debug('')
+				self.__debug('')
 				w.pages.set_page(project, 'Overview')
 			else:
-				w.__debug('')
+				self.__debug('')
 				w.pages.set_page(project, current_page.page_type)
 
 		if hasattr(w, 'url_field'):
@@ -973,7 +902,7 @@ class PageLoader(object):
 	def page(self):
 		return self.w.pages.current_page()
 
-	def reload(self):
+	def reloadPage(self):
 		self.w.current_page().GRID.reload()
 
 
@@ -1005,7 +934,7 @@ class PageLoader(object):
 
 		if initial_page=='emptyWidget':
 			initial_page = 'Help'
-		self.w.__debug('set initial page: %s' % initial_page)
+		self.__debug('set initial page: %s' % initial_page)
 		self.w.setPage(initial_page)
 
 	def pasteLink(self, url=''):
