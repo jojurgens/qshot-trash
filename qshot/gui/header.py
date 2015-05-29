@@ -727,7 +727,7 @@ class _HeaderButtons(object):
 		                                     self.contextMenuEvent(et, event, button)
 
 	def switchSHIT(self, project, page_type):
-		self._mainWindow.set_page2(project, page_type)
+		self._mainWindow.setPage(page_type, project)
 
 	def contextMenuEvent(self, entity_type, event, button):
 		self._projectMenu.ENTITY_TYPE = entity_type

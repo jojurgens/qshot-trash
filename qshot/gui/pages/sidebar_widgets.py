@@ -446,10 +446,10 @@ class DebugWidget(q.QWidget):
 		lay.setContentsMargins(0,0,0,0)
 		lay.setSpacing(0)
 
-		butt1 = FlatHoverButt(self, tip='Save Settings',
-		                              icon=qicons.actions.save_grey.QIcon)
+		butt1 = FlatHoverButt(self, tip='Save Settings b579',
+		                      icon=qicons.actions.save_grey.QIcon)
 
-		butt2 = FlatHoverButt(self, tip='Restore Settings',
+		butt2 = FlatHoverButt(self, tip='Restore Settings b579',
 		                              icon=qicons.actions.undo_grey_16.QIcon)
 		butt1.clicked.connect(lambda *x: parent.saveSettings())
 		butt2.clicked.connect(lambda *x: parent.applySettings())

@@ -1317,7 +1317,7 @@ class EntityPage(object):
 			self.clear()
 			return
 		try:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+			filters = self.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
 		except:
 			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
