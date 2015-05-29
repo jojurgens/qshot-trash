@@ -105,7 +105,7 @@ class SideBar(sidebar.SideBar):
 			import qshot.gui.pages.sidebar_seqlist as sb
 			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
 		elif code == 'knutsen_box':
-			box = Box_Knutsen(self, 'knutsen_box', self._projectname)
+			box = Box_Knutsen(self, 'knutsen_box', self.config_page)
 		elif code == 'sm_misc':
 			box = Box_SolanMisc(self, 'sm_misc', self.config_page)
 		elif code == 'sm_shoot':

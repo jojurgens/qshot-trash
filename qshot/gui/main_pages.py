@@ -267,7 +267,7 @@ class PageManager(QtGui.QWidget):
 				self.history_current = -1
 			if not self.history or self.history[-1] != (project, page_type):
 				self.history.append((project, page_type))
-		previous_page = self.current_page()
+		previous_page = self.currentPage()
 
 		if previous_page:
 			# dont try to load page if it is already selected
@@ -349,7 +349,7 @@ class PageManager(QtGui.QWidget):
 		return page
 
 	def cyclePages(self, direction):
-		currentPage =  self.current_page()
+		currentPage =  self.currentPage()
 		if currentPage.page_type in self._topShitBangs:
 			self.__debug('Top links selected; go to shot')
 			self.set_page(currentPage.project, 'Shot')
@@ -382,7 +382,7 @@ class PageManager(QtGui.QWidget):
 		misc.history_go(self, where)
 
 
-	def current_page(self):
+	def currentPage(self):
 		self.__debug2('')
 		try:
 			return self.stackedLayout.currentWidget().daddy
@@ -392,7 +392,7 @@ class PageManager(QtGui.QWidget):
 
 	def reload_page(self):
 		self.__debug('')
-		page = self.current_page()
+		page = self.currentPage()
 		page.load('Main.reload_page', maintain_selection=True)
 
 

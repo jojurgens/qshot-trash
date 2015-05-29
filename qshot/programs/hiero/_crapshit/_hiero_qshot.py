@@ -30,7 +30,7 @@ import qshot.gui.main
 QSHOT = qshot.gui.main.QshotWindow()
 #QSHOT.show()
 
-QPAGE = QSHOT.current_page()
+QPAGE = QSHOT.currentPage()
 
 import hiero.ui as hiero_ui
 wm = hiero_ui.windowManager()
@@ -69,8 +69,8 @@ tasks = QPAGE.sub_tabs.tabs['Task']
 tasks.setWindowTitle('q Tasks')
 tasks.setObjectName('qshot_shot_tasks')
 wm.addWindow(tasks)
-##PAGE = QSHOT.current_page()
-##    PAGE = QSHOT.current_page()
+##PAGE = QSHOT.currentPage()
+##    PAGE = QSHOT.currentPage()
 ##    sideBar = PAGE.sidebar
 ##    grid = PAGE.view().parent()
 ##    notes = PAGE.note_widget

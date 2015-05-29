@@ -646,7 +646,7 @@ def internalShell(parent, commands=None):
 		import qshot
 		glob['qs'] = parent
 		def refreshGlobals(*x):
-			glob['page'] = glob['qs'].current_page()
+			glob['page'] = glob['qs'].currentPage()
 			glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
 			glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
 			if glob['grid']:

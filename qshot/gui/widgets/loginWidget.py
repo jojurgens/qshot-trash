@@ -30,8 +30,8 @@ class LoginButton(QtGui.QPushButton):
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
-				if self.mainWindow.current_page().page_type in ('Note', 'Task'):
-					self.mainWindow.current_page().load()
+				if self.mainWindow.currentPage().page_type in ('Note', 'Task'):
+					self.mainWindow.currentPage().load()
 
 		#self.mainWindow.gui.set_note_count()
 		self.signal_userSelected.emit(user)

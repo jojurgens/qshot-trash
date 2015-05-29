@@ -230,7 +230,7 @@ class Config(DictMixin):
 		qsettings = QtCore.QSettings(*self.app_id)
 
 		if not self._standalone:
-			self.initial_page = self._parent.current_page().page_type
+			self.initial_page = self._parent.currentPage().page_type
 			self.initial_project = self._parent.project
 
 			if self._parent._unMaximisedSize:

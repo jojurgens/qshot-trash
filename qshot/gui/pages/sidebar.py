@@ -388,9 +388,11 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveSettings(self, values): # sidebar.Box
+	def saveSettings(self, values=None): # sidebar.Box
 		if values:
 			self.qsettings().setValue(self.settingsId, values)
+		else:
+			print '2015-05-29',self,'no settings to save'
 
 
 

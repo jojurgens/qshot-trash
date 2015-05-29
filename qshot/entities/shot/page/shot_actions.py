@@ -331,7 +331,7 @@ def scan_versions(parent):
 
 def after_shoot_finished(parent):
 	#def do_it():
-	page = parent.current_page()
+	page = parent.currentPage()
 	slected = page.get_selected_entities()
 	# todo: check that qtake's shot/take is actually showing
 	page.GRID.reload('after_shoot_finished',

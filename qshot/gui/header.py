@@ -13,7 +13,7 @@ from qshot import Path
 
 extra_header_shit = False# os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = False
+SHOW_RELOADBUTT = 1
 SHOW_RESTARTBUTT = True
 SHOW_SAVEBUTT = extra_header_shit
 SHOW_DB_WARNING = extra_header_shit
@@ -101,7 +101,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def copyPasteUrlCommand(self, what):
-		self._parent.current_page()._command_delegator(what, {})
+		self._parent.currentPage()._command_delegator(what, {})
 
 	def _showTakesLink(self, state):
 		self.pageLink_Take.setVisible(state)
@@ -438,25 +438,26 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
+		self.logoButton.setIcon(qicons.icons.rails_unicorn.QIcon)
 
-		if 'pelle' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
-		elif 'knutsen' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
-		elif 'solan' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
-		elif 'hakkebakke' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
-		elif 'rulletrappen' == project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
-		elif project['code'] == 'big_buck_bunny':
-			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
-		elif project['code'] in ('all','assetlib','assetlib_demo'):
-			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
-		elif 'kongsberg' in project['code']:
-			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
-		else:
-			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+##		if 'pelle' in project['code'].lower():
+##			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
+##		elif 'knutsen' in project['code'].lower():
+##			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
+##		elif 'solan' in project['code'].lower():
+##			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+##		elif 'hakkebakke' in project['code'].lower():
+##			self.logoButton.setIcon(qicons.qvisten.klatremus.getQIcon())
+##		elif 'rulletrappen' == project['code'].lower():
+##			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
+##		elif project['code'] == 'big_buck_bunny':
+##			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
+##		elif project['code'] in ('all','assetlib','assetlib_demo'):
+##			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
+##		elif 'kongsberg' in project['code']:
+##			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
+##		else:
+##			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 		if SOLAN_KNUTSEN_HEADERCOLOR:
 			if project['code'] == 'solan2':
 				self.subTopBar.setStyleSheet('background-color: rgb(36,75,49);')
@@ -552,7 +553,7 @@ class StatusBarContents(object):
 			return
 
 		if not info:
-			page = page or self.daddy.current_page() # calling owner class is for cowards
+			page = page or self.daddy.currentPage() # calling owner class is for cowards
 			if not page or not hasattr(page, 'get_info'):
 				return
 			info = page.get_info()
@@ -650,7 +651,7 @@ class StatusBarContents(object):
 			self._set_memory_info(tm)
 
 		if not info:
-			page = page or self.daddy.current_page() # calling owner class is for cowards
+			page = page or self.daddy.currentPage() # calling owner class is for cowards
 			if not page or not hasattr(page, 'get_info'):
 				return
 			info = page.get_info()
@@ -703,7 +704,7 @@ class _HeaderButtons(object):
 			if button:
 				self._buttons[pageType] = button
 				button.clicked[bool].connect(lambda x, t=pageType: \
-				                              self._mainWindow.setPage(pageType))
+				                              self._mainWindow.setPage(t))
 				self._setupHeaderButtonMenu(pageType, button)
 
 		self.__dict__.update(self._buttons)

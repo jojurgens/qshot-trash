@@ -31,7 +31,7 @@ def PANEL_close_note(self):
 	PANEL_reload_all(self, qshot.NO_VALUE)
 	if self.box._note_values:
 		if self.config_page.get('page_type') == 'Ticket':
-			self.topLevelWidget().current_page().reload()
+			self.topLevelWidget().currentPage().reload()
 		else:
 			self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
 	else:

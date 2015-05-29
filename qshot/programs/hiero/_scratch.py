@@ -13,7 +13,7 @@ def entitiesOnFrame(frame=None):
 	if frame is None:
 		frame = ui.currentViewer().time()
 	qs = ui.QSHOT
-	page = qs.current_page()
+	page = qs.currentPage()
 	if page.page_type != 'Cut':
 		return
 	cuts = page.ENTITY_LIST2

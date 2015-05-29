@@ -64,7 +64,7 @@ def history_go(self, where): # self.history_current, self.history = -1,[]
 	except:
 		return
 	print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-	if project != self.current_page().project:
+	if project != self.currentPage().project:
 		self.signal_go_to_project.emit(project, False)
 
 	self.set_page(project, page, add_to_history=False)
@@ -1063,9 +1063,9 @@ class NoteCountLabel(QtGui.QLabel):
 		if self._noteCount != (None, None) \
 		   and count_new > self._noteCount[1]:
 			self.mainWindow.show_info_popup('You have received a new note', 10000)
-			current_page = self.mainWindow.current_page()
-			if current_page.page_type == 'Note':
-				current_page.load()
+			currentPage = self.mainWindow.currentPage()
+			if currentPage.page_type == 'Note':
+				currentPage.load()
 
 		self._noteCount = count_all, count_new
 		self = self
