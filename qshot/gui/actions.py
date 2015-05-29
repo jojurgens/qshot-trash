@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
-from qshot.qt.widgets.misc import FlatHoverButt
+from qshot.qt.qtwidgets import FlatHoverButt2
 from qshot import Path
 import qshot._config as CONFIG
 
@@ -23,11 +23,9 @@ def onTaskStatusSelectionChangedLaidiDai(entity_type, projectname, steps_statuse
 
 def _show_task_status_action(parent, qtype, entity_type, projectname, text=''):
 	if qtype=='button':
-		b = FlatHoverButt(parent)
-		b.clicked.connect(
-            lambda: show_task_status_window(parent, entity_type, projectname))
-		b.setFlat(True)
-		b.setText(text or 'Task Status')
+		b = FlatHoverButt2(parent, text=(text or 'Task Status'),
+		                  clicked = lambda: show_task_status_window(
+		                      parent, entity_type, projectname))
 	else:
 		b = QtGui.QAction(parent)
 		# triggered bool huh?

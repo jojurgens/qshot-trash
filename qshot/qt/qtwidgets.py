@@ -1,15 +1,15 @@
 from qshot.qt import QtGui, QtCore, Qt
 q = QtGui
-DRAW_OBJECTNAME = False
+DRAW_OBJECTNAME = 1
 
 class _Base(object):
 	def __init__(self,
 	             objectName = '',
-	             value = None,
 	             minimumWidth = None,
 	             minimumHeight = None,
 	             maximumWidth = None,
 	             maximumHeight = None,
+	             focusPolicy = Qt.NoFocus,
 	             styleSheet = '',
 	             tip = None,
 	             toolTip = None,
@@ -17,7 +17,7 @@ class _Base(object):
 	             enabled = None,
 	             disabled = None,
 	             visible = True,
-	             onChanged = None,
+	             #onChanged = None,
 	             parentLayout = None,
 
 	             debugColor = 'green',
@@ -46,8 +46,10 @@ class _Base(object):
 		if parentLayout:
 			parentLayout.addWidget(self)
 
-		if value is not None:
-			self.setValue(value)
+		for key, function in (['text', 'setText'], ['value', 'setValue'],
+		                      ['icon', 'setIcon']):
+			if kwargs.get(key) is not None:
+				getattr(self, function)(kwargs[key])
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
@@ -72,7 +74,7 @@ class _Base(object):
 			print 'leaveEvent'
 	
 		def paintEvent(self, event):
-			q.QWidget.paintEvent(self, event)
+			self.__class__.paintEvent(self, event)
 			if self._mouseOver:
 				r = self.rect()
 				x,y,w,h = r.x(),r.y(),r.width(),r.height()
@@ -94,13 +96,27 @@ class _Base(object):
 
 class SpinBox(q.QSpinBox, _Base):
 	def __init__(self, parent = None,
-	             objectName = '',
 	             value = None,
-
 	             minimum = None,
 	             maximum = None,
 	             suffix = '',
-	             **kwargs):
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green',
+	             ):
 		q.QSpinBox.__init__(self, parent)
 
 		kwargs.update(locals())
@@ -125,13 +141,26 @@ class SpinBox(q.QSpinBox, _Base):
 
 class LineEdit(q.QLineEdit, _Base):
 	def __init__(self, parent = None, 
-	             objectName = '', 
 	             value = '',
 	             readOnly = False,
-	             **kwargs):
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green'):
 		q.QLineEdit.__init__(self, parent)
-		args = locals().copy()
-		del(args['self'])
+		args = locals().copy();del(args['self'])
 		_Base.__init__(self, **args)
 
 		self.set(self.setReadOnly, readOnly)
@@ -188,18 +217,90 @@ class DateEdit(q.QDateEdit, _Base):
 			self.active = True
 			self.lineEdit().repaint()
 		
+class PushButton(q.QPushButton, _Base):
+	def __init__(self, parent,
+	             text = '',
+	             icon = None,
+	             flat = False,	             
+	             clicked = None,
 
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green'):
+		q.QPushButton.__init__(self, parent)
+		args = locals().copy();del(args['self'])
+		_Base.__init__(self, **args)
+		if clicked:
+			self.clicked.connect(clicked)
+		
+
+
+class FlatHoverButt2(PushButton):
+	def __init__(self, parent,
+	             text = '',
+	             icon = None,
+	             flat = True,	           
+	             clicked = None,             
+
+	             objectName = '',
+	             minimumWidth = None,
+	             minimumHeight = None,
+	             maximumWidth = None,
+	             maximumHeight = None,
+	             styleSheet = '',
+	             tip = None,
+	             toolTip = None,
+	             statusTip = None,
+	             enabled = None,
+	             disabled = None,
+	             visible = True,
+	             #onChanged = None,
+	             parentLayout = None,
+	             debugColor = 'green',):
+		kwargs = locals().copy();del(kwargs['self'], kwargs['flat'])
+		super(FlatHoverButt, self).__init__(flat=True, **kwargs)
+		self.setFlat(True)
+		self.setMouseTracking(True)
+		self.setFocusPolicy(Qt.NoFocus)
+
+	def enterEvent(self, e):
+		super(FlatHoverButt, self).enterEvent(e)
+		self.setFlat(False)
+
+	def leaveEvent(self, e):
+		super(FlatHoverButt, self).leaveEvent(e)
+		self.setFlat(True)
 
 if __name__=='__main__':
 	app = q.QApplication([])
-	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
-	w1.setValue(QtCore.QDate.currentDate(), True)
-	def onChanged(x):
-		print x
-	w1.dateChanged.connect(onChanged)
-	w1.show()
-##	w2 = SpinBox(value=10101)
-##	w2.show()
-##	w3 = LineEdit(value='abcdefg')
-##	w3.show()
+	def callback():
+		print 'CLICKED'
+	b = FlatHoverButt(None, text='Hello, shitbrain', flat=True, 
+                  styleSheet='color:blue', objectName='balle',
+	              clicked=callback)
+	#fb = FlatHoverButt(None, 'fittekule')
+	
+	b.show()
+##	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
+##	w1.setValue(QtCore.QDate.currentDate(), True)
+##	def onChanged(x):
+##		print x
+##	w1.dateChanged.connect(onChanged)
+##	w1.show()
+####	w2 = SpinBox(value=10101)
+####	w2.show()
+####	w3 = LineEdit(value='abcdefg')
+####	w3.show()
 	app.exec_()
