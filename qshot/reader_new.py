@@ -341,6 +341,10 @@ def find_shots(conditions = None,
 
 	assert 'seqnames' not in kwargs
 	if sequences:
+		if len(sequences)==3 and isinstance(sequences[0], basestring) \
+		   and isinstance(sequences[1], basestring)\
+		   and isinstance(sequences[2], list):
+			sequences = sequences[2]
 		assert isinstance(sequences, list)
 		assert 'id' in sequences[0]
 

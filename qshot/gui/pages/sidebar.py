@@ -200,40 +200,14 @@ class SideBar(stateful.StatefulScrollArea):
 					self.accordions[code].setShowClearButton(state, repaint=True)
 
 
-	def get_standard_filters(self, called_from=''):
-		self._debug('')
-		if not isinstance(called_from, basestring):
-			raise TypeError('called_from')
-		self._info('%s-SideBar.get_filters() - called from %s' \
-		           % (self.config_page['page_type'], called_from))
-
-		ID = int(time.time())
-		self.LOAD_IDS.append(time.time())
-		filters = {'uid': ID, 'custom_search_filter': False}
-
-		if hasattr(self, 'custom_search_checkbox')\
-		   and self.custom_search_checkbox.isChecked():
-			key, value = self.custom_search.text().split(':')
-			filters.update({
-			    'custom_search_filter': True,
-			    'conditions': {'operator': 'all',
-			                   'conditions': [[key, 'is', value.split(',')]]}
-			})
-		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK')\
-		   and self.SEARCH_FIELD_UGLY_HACK.text():
-			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
-
-		if 'seqlist' in self.boxes:
-			sequences = self.boxes['seqlist'].content.selected_entities()
-			if sequences:
-				filters['sequences'] = sequences
-
-		return filters
+	def getFiltersNEW(self, called_from):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.getFiltersNEW(self, called_from)
 
 
 	def hasFilters(self):
 		self._debug3('')
-		return self.get_filters('hasFilters') != {}
+		return self.getFiltersNEW('hasFilters') != {}
 
 
 	def clear(self):
@@ -787,7 +761,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 		def onChanged_filters(self, *x):
 			print '-'*80
-			filters = self.sidebar.get_filters()
+			filters = self.sidebar.getFiltersNEW('Demo.onChanged_filters')
 			print pprint.pformat(filters)
 
 

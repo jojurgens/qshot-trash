@@ -143,7 +143,7 @@ class SideBar(sidebar.SideBar):
 	def _emit_filters_changed(self, *x, **xx):
 		self._info('')
 		self.set_accordion_clearButton()
-		self.sidebar_filters_changed.emit()
+		return self.sidebar_filters_changed.emit()
 
 
 	def _change_task_status(self, status, blockSignals=False):
@@ -222,113 +222,6 @@ class SideBar(sidebar.SideBar):
 	def has_filters(self):
 		self._debug2('')
 		return any([box.hasFilters() for box in self.boxes.values()])
-
-
-	def get_filters(self, called_from='?'):
-		filters = self.get_standard_filters(called_from)
-		if filters.pop('custom_search_filter', None):
-			return filters
-##		ID = filters['uid'] # this should be defined elsewhere, just ONE place
-
-		if filters.pop('custom_search_filter', None):
-			return filters
-
-		if hasattr(self, 'custom_search_checkbox')\
-		   and self.custom_search_checkbox.isChecked():
-			key, value = self.custom_search.text().split(':')
-			filters['conditions'] = {'operator': 'all',
-			                         'conditions': [[key, 'is', value.split(',')]]}
-			return filters
-
-		sequences = self.boxes['seqlist'].content.selected_entities()
-
-		if 'tasks' in self.boxes:
-			linked_tasks = self.boxes['tasks'].content.get_values()
-			#WHAT THE FLYING FUCK!
-			if linked_tasks \
-			   and 'quickfilters' in self.boxes \
-			   and self.boxes['quickfilters'].has_status_filters():
-				# hacky business - need to use 'any' operator if user has
-				# selected shoot AND clean/comp buttons
-				# Todo: Disable TaskBox while QuickFilters are active
-				# ToDoDo: Have a hidden TaskBox that QuickFilters can use
-				# ToDoDoDo: Don't depend on TaskBox at all
-				# ToDoDoDoDo: Why 'any' queries so goddamn slow
-				values = self.boxes['quickfilters'].status
-				status_shoot = [x for x in values \
-				                if x in ('shoot_wtg','shoot_ip','shoot_fin')]
-				if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
-				   or sorted(values)==['clean_ip', 'comp_ip']:
-					linked_tasks['operator'] = 'any'
-				else:
-					linked_tasks['operator'] = 'all'
-
-
-##				import pprint
-##				print '-'*80
-##				print 'shot.Sidebar.get_filters()'
-##				pprint.pprint(linked_tasks)
-##				print '-'*80
-
-		else:
-			# no tasks in movie page, which inherits this
-			linked_tasks = None
-		#filters['deleted'] = not self.hide_deleted.isChecked()
-
-##		if sequences:
-##			filters['sequences'] = sequences
-		if linked_tasks:
-			filters['linked'] = {'Task': linked_tasks}
-		del(linked_tasks)
-
-		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
-
-		filters['conditions'] = {'operator': 'all', 'conditions': []}
-		# todo 2015-05-12: Find boxes automatically
-		if 'sm_vfx' in self.boxes:
-			vfx_conditions = self.boxes['sm_vfx'].get_filters('SideBar.get_filters') # old get_filters
-			if vfx_conditions:
-				filters['conditions']['conditions'].append(vfx_conditions)
-
-			# SOLAN MISC SHOT SEARCHES
-			shot_data_conditions = self.boxes['sm_misc'].getFilters('SideBar.get_filters')
-			if shot_data_conditions:
-				filters['conditions']['conditions'].append(shot_data_conditions)
-
-			shoot_conditions = self.boxes['sm_shoot'].getFilters('SideBar.get_filters')
-			if shoot_conditions:
-				filters['conditions']['conditions'].append(shoot_conditions)
-
-		elif 'knutsen_box' in self.boxes:
-			knut_conditions = self.boxes['knutsen_box'].getFilters('SideBar.get_filters')
-			if knut_conditions:
-				filters['conditions']['conditions'].append(knut_conditions)
-
-
-		def solan_lalala(filters):
-			quick_conditions = self.boxes['quickfilters'].get_filters('SideBar.get_filters')
-			if quick_conditions:
-				filters['conditions']['conditions'].extend(quick_conditions)
-
-			# filthy hacking to make sure seqlist lights up in pretty blue if this
-			# is still initial load and something has been selected
-			if filters.get('sequences'):
-				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
-
-			return filters
-
-		if self.config_page['page_type']=='Shot' and self.config_page['project']['code']=='solan2':
-			if 'qshot-dev' in __file__:
-				filters = solan_lalala(filters)
-			elif self.config_page['page_type']=='Shot':
-				try:
-					filters = solan_lalala(filters)
-				except:
-					pass
-
-		if not filters['conditions']['conditions']:
-			del(filters['conditions'])
-		return filters
 
 
 	def _on_clear_taskfilters(self, *x):
@@ -443,33 +336,10 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		    self._addRow('time_of_day',     'Time of Day', dconfig.TIME_OF_DAY),
 		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
 
-	def get_filters(self, called_from='?'):
-		return {}
-		entries = self.getValues()
-
-		import qshot.gui.pages.details_config as dconfig
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchCombo)
-			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is_null', None])
-			else:
-				entries.append([code, 'contains', searchText])
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
-		if entries:
-			filters = {
-			    'operator': 'all',
-			    'hello': 'shot_solan_filters',
-			    'conditions': entries
-			}
-		else:
-			filters = {}
-##		if ID:
-##			self.current_filters = filters
-		return filters
+	
+	def getFiltersNEW(self, called_from='?'):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_SolanMisc__getCondition(self, called_from)
 
 
 	def _buildTextSearchWidget(self):
@@ -524,11 +394,6 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 			if v[0]:
 				data[k] = v
 		qsettings.setValue('widgets///'+self.objectName(), data)
-
-
-		import pprint
-		self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.get_filters()),
-		                                         pprint.pformat(data)))
 		return qsettings, data
 
 
@@ -588,35 +453,10 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		self._buildDebugBar()
 
 
-	def get_filters(self, called_from='?'):
-		comparision = self.comparision()
-##		match_how = 'all'
-##		if self.gui.rb_match_any.isChecked():
-##			match_how = 'any'
+	def getFiltersNEW(self, called_from='?'):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_SolanVfx__getFiltersNEW(self, called_from)
 
-		entries = []
-		for name, widget in self.gui.__dict__.items():
-			name = name.replace('f_','')
-			if isinstance(widget, q.QCheckBox) and widget.isChecked():
-				entries.append(([name, comparision, True]))
-
-		searchText = self.gui.f_sm_vfx.text()
-		if searchText == '/':
-			entries.append(['sm_vfx', 'is_null', None])
-		elif searchText:
-			entries.append(['sm_vfx', 'contains', searchText])
-
-		if self.gui.f_sm_mattepaint.getValue():
-			entries.append(self.gui.f_sm_mattepaint.getCondition())
-
-		if entries:
-			result = {
-			    qshot.CONDITION_GROUP_OPERATOR: self.operator(),
-			    qshot.CLAUSES: entries
-			}
-			return result
-		return {}
-	get_values = get_filters
 
 	def operator(self):
 		if self.gui.rb_match_any.isChecked():
@@ -652,16 +492,19 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		self._debug2('')
 		return len(self.get_filters('has_filters')) > 0
 
-	#@qshot.catch_errors
-	def saveSettings(self): # Box_SolanVfx
-		q = qshot
-		filters = self.get_filters()
+	def getGuiValues(self):
+		filters = self.getFiltersNEW()
 		data = {
 		    'enabled':     True,
 		    'comparision': self.comparision(), # comparision
 		    'operator':    self.operator(), # operator
 		    'clauses':     filters.get('conditions',[]) # conditions
 		}
+		return data
+
+	#@qshot.catch_errors
+	def saveSettings(self): # Box_SolanVfx
+		data = self.getGuiValues()
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), data)
 

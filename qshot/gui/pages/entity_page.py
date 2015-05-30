@@ -975,14 +975,47 @@ class EntityPage(object):
 
 	def __data():pass
 
+	def _on_sidebar_filters_changed(self, caller=''):
+		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
+		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
+		              % (self.page_type, caller))
+
+		if self.page_type in ('Take','Version','Movie')\
+		   and not self.sidebar.has_filters():
+			# suddenly got this bug 2015-02-03
+			self.__log.debug('no filters - clear grid')
+			self.clear()
+			return
+
+		filters = self.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
+
+		if not filters or self.empty_filters(filters):
+			#raise Exception('yeah okay, so that happened')
+			if self.config_page['auto_load']:
+				# clean up this: supposed to show ALL assets etc on load
+				# ie show everything when no filters
+				# Shot Task Version NO.
+				# Asset yes
+				self._loadlog("no filters - show everything")
+				self.load(filters=None, _caller='_on_sidebar_filters_changed')
+			else:
+				self._loadlogg('call views clear()')
+				self.views().clear()
+		else:
+			self.load(filters=filters, _caller=caller, SECRET_ARGUMENT='kuk')
+
+
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         _caller='', LOAD_ID=None):
+	         _caller='', LOAD_ID=None, SECRET_ARGUMENT=''):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		_caller += 'EntityPage.load > '
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
-		filters = filters or self.get_filters('load')
+		if not filters and qshot.NEW_FILTERS:
+			filters = self.sidebar.getFiltersNEW('EntityPage.load')
+		else:
+			filters = filters or self.getFFilters('load')
 
 		self.GRID.load(filters,
 		               clear=clear,
@@ -1010,9 +1043,9 @@ class EntityPage(object):
 			return iter(entity_list)
 		else:
 			return iter(entity_list._raw) # query iter
-
-
 		return
+
+
 	def _onDataLoaded(self, sourceData):
 		# Receiving sourceData from Grid, which is just list, not queryresult.
 		# Need to use queryResult
@@ -1050,12 +1083,12 @@ class EntityPage(object):
 			self.sub_tabs.clear()
 
 
-	def get_filters(self, called_from='?'):
+	def getFFilters(self, called_from='?'):
 		self.__log.debug('')
-		self._loadlog('EntityPage.get_filters')
-		called_from += '/EntityPage.get_filters'
+		self._loadlog('EntityPage.getFFilters')
+		called_from += '/EntityPage.getFFilters'
 		if self.sidebar:
-			return self.sidebar.get_filters(called_from)
+			return self.sidebar.getFiltersNEW(called_from)
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters(called_from)
 
@@ -1296,7 +1329,7 @@ class EntityPage(object):
 
 
 	def empty_filters(self, filters=None):
-		filters = filters or self.sidebar.get_filters('empty_filters')
+		filters = filters or self.getFFilters('empty_filters')
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -1304,35 +1337,6 @@ class EntityPage(object):
 			elif v not in ('',None,[]):
 				return False
 		return True
-
-
-	def _on_sidebar_filters_changed(self, caller=''):
-		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
-		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
-		              % (self.page_type, caller))
-		if self.page_type in ('Take','Version','Movie')\
-		   and not self.sidebar.has_filters():
-			# suddenly got this bug 2015-02-03
-			self.__log.debug('no filters - clear grid')
-			self.clear()
-			return
-		try:
-			filters = self.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
-		except:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
-		if not filters or self.empty_filters(filters):
-			if self.config_page['auto_load']:
-				# clean up this: supposed to show ALL assets etc on load
-				# ie show everything when no filters
-				# Shot Task Version NO.
-				# Asset yes
-				self._loadlog("no filters - show everything")
-				self.load(filters=None, _caller='_on_sidebar_filters_changed')
-			else:
-				self._loadlogg('call views clear()')
-				self.views().clear()
-		else:
-			self.load(filters=filters, _caller=caller)
 
 
 	def _on_show_contextmenu(self, menu):

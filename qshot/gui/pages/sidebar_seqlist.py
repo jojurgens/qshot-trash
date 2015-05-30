@@ -6,7 +6,7 @@ import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot._config as CONFIG
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
 from qshot.qt.widgets.splitterWidget import SplitterWidget
@@ -178,10 +178,26 @@ class Box_SeqList(sidebar_box2.Box2):
 
 	def __misc(): pass
 
+	def getCondition(self, called_from=''): # not in use yet
+		filters = {
+			    'operator': 'all',
+			    'hello': 'SeqListWidget.getFilters',
+			    'called_from': called_from,
+			    'conditions': self.getFilters()
+			}
+		return filters
+
+	def getFiltersNEW(self): # not in use yet
+		seqs = [{'id': x['id'],'entity_type':'Sequence'} 
+		        for x in self.content.selectedEntities()]
+		if seqs:
+			return ['%s.sequence' % self.config_page['page_type'], 'is', seqs]
+		return []
+
 
 	def hasFilters(self):
 		self._debug2('')
-		return len(self.content.selectedItems())>0
+		return len(self.getFiltersNEW())>0
 
 
 	def saveSettings(self): # Box_SeqList

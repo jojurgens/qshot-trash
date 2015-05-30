@@ -53,19 +53,9 @@ class Box2(q.QFrame):
 		self.debugWidget = sbwidgets.DebugWidget(self)
 		self.mainLayout.addWidget(self.debugWidget)
 
-
-##    def load(self, gui_values):
-##        raise Exception('The load method must be implemented on the subclass')
-##    def getFilters(self, called_from='?'):
-##        raise Exception('The get_filters method must be implemented on the subclass')
-##    def hasFilters(self):
-##        raise Exception('The hasFilters method must be implemented on the subclass')
-
-
 	def onChanged(self, *x):
 		self._debug('')
 		self.signal_box_changed_2015.emit('abcde')
-
 
 	def clear_selection(self, blockSignals=False):
 		self._debug('')
@@ -113,13 +103,6 @@ class Box2(q.QFrame):
 	def saveSettings(self, data):
 		qsettings = self.qsettings()
 		qsettings.setValue('widgets///'+self.objectName(), data)
-
-		try:
-			import pprint
-			self.setToolTip('<pre>%s\n\n%s</pre>' % (pprint.pformat(self.getFilters()),
-				                                     pprint.pformat(data)))
-		except:
-			pass
 		return qsettings, data
 
 
@@ -222,32 +205,15 @@ class Box_FilterRows(Box2):
 		return values
 
 
-	def getFilters(self, called_from='?'):
-		if called_from!='hasFilters':
-			self._info('')
-		values = self.getValues()
-		entries = []
-		url = []
-		for k, entry in values.items():
-			if entry['value'] not in ('',None):
-				entries.append([k, entry['operator'], entry['value']])
-
-		if entries:
-			filters = {
-			    'operator': 'all',
-			    'hello': 'Box_FilterRows.getFilters',
-			    'called_from': called_from,
-			    'conditions': entries
-			}
-		else:
-			filters = {}
-		return filters
+	def getFiltersNEW(self, called_from='?'):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_FilterRows__getFilters(self, called_from)
 
 
 	def hasFilters(self):
 		self._debug2('')
 		#self._debug('')
-		filters = self.getFilters('hasFilters')
+		filters = self.getFiltersNEW('hasFilters')
 		if not filters:
 			return False
 		return True

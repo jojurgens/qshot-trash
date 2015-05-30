@@ -166,7 +166,8 @@ class Grid(object):
 
 		if self.page_type in ('Asset', 'Shot'):
 			if filters != qshot.NO_VALUE\
-			   and (sorted(filters.keys()) == ['text_search', 'uid'] and not filters['text_search']\
+			   and (sorted(filters.keys()) == ['text_search', 'uid'] \
+			        and not filters['text_search']\
 			   or filters.keys() == ['uid']):
 				#self.CONTROLLER.clear()
 				return
