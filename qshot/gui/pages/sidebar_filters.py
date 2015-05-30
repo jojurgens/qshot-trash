@@ -29,11 +29,6 @@ if 1:
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
-		if 'seqlist' in self.boxes:
-			sequences = self.boxes['seqlist'].getFiltersNEW()
-			if sequences:
-				filters['sequences'] = sequences
-
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].content.get_values()
 			#WHAT THE FLYING FUCK!
@@ -58,12 +53,16 @@ if 1:
 				filters['linked'] = {'Task': linked_tasks}	
 
 		for code, box in self.boxes.items():
-			if code in ('tasks', 'seqlist'):
+			if code in ('tasks', ):
 				continue
+				
 			if code=='quickfilters':
 				print 'skip quickfilters'
 				continue
-			conditions = box.getFiltersNEW('SideBar.getFiltersNEW') 
+			if box._boxType == 'entityList':
+				conditions = box.getCondition('SideBar.getFiltersNEW') 
+			else:
+				conditions = box.getFiltersNEW('SideBar.getFiltersNEW') 
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
 

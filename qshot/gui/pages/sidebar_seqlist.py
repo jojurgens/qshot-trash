@@ -23,6 +23,8 @@ class Gui(object):
 
 class Box_SeqList(sidebar_box2.Box2):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
+	_boxType = 'entityList'
+	_fistFuck = False
 
 	def __init__(self, parent, name, config_page):
 		self._debug2('')
@@ -33,7 +35,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		self._debug2('')
 		super(Box_SeqList, self).build()
 
-		settings = self.settings()
+		settings = {}#self.settings()
 		step = settings.get('step', 'all')
 		if step == 'all' and self.config_page['projectname'] == 'solan2':
 			step = 'shoot'
@@ -176,47 +178,35 @@ class Box_SeqList(sidebar_box2.Box2):
 		if not blockSignals:
 			self.onChanged()
 
-	def __misc(): pass
-
-	def getCondition(self, called_from=''): # not in use yet
-		filters = {
-			    'operator': 'all',
-			    'hello': 'SeqListWidget.getFilters',
-			    'called_from': called_from,
-			    'conditions': self.getFilters()
-			}
-		return filters
-
-	def getFiltersNEW(self): # not in use yet
-		seqs = [{'id': x['id'],'entity_type':'Sequence'} 
-		        for x in self.content.selectedEntities()]
-		if seqs:
-			return ['%s.sequence' % self.config_page['page_type'], 'is', seqs]
-		return []
-
+	def __filters(): pass
 
 	def hasFilters(self):
 		self._debug2('')
-		return len(self.getFiltersNEW())>0
+		return len(self.getFilterValues('hasFilters'))>0
 
-
-	def saveSettings(self): # Box_SeqList
-		"""Saves the selected step (in the bottom combo) and sorting.
-		Saving/restoring selected list items is handled by SeqListWidget."""
-		self._debug('')
+	def getGuiValues(self, called_from):
 		values = {
-		    'selected': [x['id'] for x in self.content.selectedEntities()],
+		    'selected': [int(x['id']) for x in self.content.selectedEntities()],
 		    'step': self.content.step,
 		    'order_by': self.content.order_by
 		}
-		super(Box_SeqList, self).saveSettings(values)
-		self._debug('saveSettings done')
+		return values
+	def join_path(self):
+		return 'sequence.Sequence'
+		
 
-		try:
-			import pprint
-			self.setToolTip('<pre>%s\n\n%s</pre>' % (values))
-		except:
-			pass
+##	def saveSettings(self): # Box_SeqList
+##		"""Saves the selected step (in the bottom combo) and sorting.
+##		Saving/restoring selected list items is handled by SeqListWidget."""
+##		self._debug('')
+##		super(Box_SeqList, self).saveSettings(values)
+##		self._debug('saveSettings done')
+##
+##		try:
+##			import pprint
+##			self.setToolTip('<pre>%s\n\n%s</pre>' % (values))
+##		except:
+##			pass
 
 
 	def applySettings(self): # Box_SeqList nada

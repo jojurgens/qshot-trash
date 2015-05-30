@@ -321,7 +321,7 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 # todo: why joinedload, fancyfilters NO_VALUE
 def find_shots(conditions = None,
                project = None,
-               sequences = None,
+               #sequences = None,
                linked = None,
                text_search = '',
                joinedload = qshot.NO_VALUE_WHY,
@@ -340,19 +340,20 @@ def find_shots(conditions = None,
 		joinedload = []
 
 	assert 'seqnames' not in kwargs
-	if sequences:
-		if len(sequences)==3 and isinstance(sequences[0], basestring) \
-		   and isinstance(sequences[1], basestring)\
-		   and isinstance(sequences[2], list):
-			sequences = sequences[2]
-		assert isinstance(sequences, list)
-		assert 'id' in sequences[0]
+	assert 'sequences' not in kwargs
+##	if sequences:
+##		if len(sequences)==3 and isinstance(sequences[0], basestring) \
+##		   and isinstance(sequences[1], basestring)\
+##		   and isinstance(sequences[2], list):
+##			sequences = sequences[2]
+##		assert isinstance(sequences, list)
+##		assert 'id' in sequences[0]
 
 	args = dict(conditions = conditions,
 	            fancyfilters = fancyfilters,
 	            include_ids = include_ids,
 	            project = project,
-	            sequences = sequences,
+	            #sequences = sequences,
 	            linked = linked,
 	            text_search = text_search,
 	            called_from = kwargs['called_from'],
