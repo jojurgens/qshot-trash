@@ -195,20 +195,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		return 'sequence.Sequence'
 		
 
-##	def saveSettings(self): # Box_SeqList
-##		"""Saves the selected step (in the bottom combo) and sorting.
-##		Saving/restoring selected list items is handled by SeqListWidget."""
-##		self._debug('')
-##		super(Box_SeqList, self).saveSettings(values)
-##		self._debug('saveSettings done')
-##
-##		try:
-##			import pprint
-##			self.setToolTip('<pre>%s\n\n%s</pre>' % (values))
-##		except:
-##			pass
-
-
 	def applySettings(self): # Box_SeqList nada
 		# does nothing, that shit is all done by build() when building SeqListWidget
 		pass

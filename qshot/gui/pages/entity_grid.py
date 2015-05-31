@@ -156,10 +156,6 @@ class Grid(object):
 		                  new_rows=select_rows)
 		self.current_load_id = time.time()
 
-# 2.4 dont set filters, lets see how it goes
-##		if filters==qshot.NO_VALUE:
-##			filters = {}
-
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()

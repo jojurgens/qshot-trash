@@ -24,7 +24,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'GridContextMenuX_module': shot_menu
 	    },
 	    'config': {
-	        'auto_load123': True,
 	        'viewLayout_box': True,
 	        'viewLayout_card': True,
 	        'has_toolbar': True,
@@ -54,24 +53,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
-	def _on_sidebar_filters_changed(self, caller=''):
-		self.__debug('')
-		caller += 'shot.Page._on_sidebar_filters_changed > '
-		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
-		# reset this, in case something goes wrong.
-		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
-		if self._is_loading:
-			return
-		self._is_loading = True
-		def self_loading_false():
-			self._is_loading = False
-		QtCore.QTimer.singleShot(1000, self_loading_false)
-
-		super(Page, self)._on_sidebar_filters_changed(caller)
-		self._is_loading = False
-
 	def __build(): pass
-
 
 	def _after_build(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
