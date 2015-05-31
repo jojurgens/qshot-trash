@@ -59,17 +59,17 @@ if 1:
 			if code=='quickfilters':
 				print 'skip quickfilters'
 				continue
-			if box._boxType == 'entityList':
+			if box._boxType in ('entityList',):
 				conditions = box.getCondition('SideBar.getFiltersNEW') 
+				if conditions:
+					filters['conditions']['conditions'].append(conditions)
 			else:
-				conditions = box.getFiltersNEW('SideBar.getFiltersNEW') 
-			if conditions:
-				filters['conditions']['conditions'].append(conditions)
-
+				print 'SKIP BOX', box.__class__.__name__
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
 		if filters['conditions'] == {'conditions': []}:
 			del(filters['conditions'])
+		CONDITIONS = filters['conditions']['conditions']
 
 		import pprint
 		try:

@@ -21,7 +21,7 @@ class Gui(object):
 		self.__dict__[key] = value
 
 
-class Box_SeqList(sidebar_box2.Box2):
+class Box_SeqList(sidebar_box2.Box_EntityList):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 	_boxType = 'entityList'
 	_fistFuck = False
@@ -30,6 +30,9 @@ class Box_SeqList(sidebar_box2.Box2):
 		self._debug2('')
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(parent, name, config_page)
+
+	def join_path(self):
+		return 'sequence.Sequence'
 
 	def build(self):
 		self._debug2('')
@@ -63,11 +66,11 @@ class Box_SeqList(sidebar_box2.Box2):
 				gui['mainLayout'].addLayout(gui['buttonLayout'])
 
 				gui['button_selectAll'] = self._makeButton('Select All', 60,
-					                                       lambda *x: self.select_all(),
+					                                       lambda *x: self.selectAll(),
 					                                       tip='Select all sequences in list')
 
 				gui['button_clear'] = self._makeButton('Clear', 35,
-					                                   lambda *x: self.clear_selection(),
+					                                   lambda *x: self.clearSelection(),
 					                                   'Clear list selection')
 
 				gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
@@ -150,24 +153,8 @@ class Box_SeqList(sidebar_box2.Box2):
 
 	def __get_set(): pass
 
-	def set_value(self, seqs, blockSignals=True):
-		self._debug('')
-		self.content.select_items(seqs, blockSignals)
 
-	def get_sequences(self):
-		self._debug('')
-		return self.content.sequences
-
-
-	def select_all(self, blockSignals=False):
-		self._debug('')
-		self.content.blockSignals(True)
-		self.content.selectAll()
-		self.content.blockSignals(False)
-		if not blockSignals:
-			self.onChanged()
-
-	def clear_selection(self, whateverArgumentTestThis=None, blockSignals=False):
+	def clearSelection(self, whateverArgumentTestThis=None, blockSignals=False):
 		self._debug('')
 		if whateverArgumentTestThis is not None:
 			whateverArgumentTestThis # breakpoint
@@ -177,23 +164,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:
 			self.onChanged()
-
-	def __filters(): pass
-
-	def hasFilters(self):
-		self._debug2('')
-		return len(self.getFilterValues('hasFilters'))>0
-
-	def getGuiValues(self, called_from):
-		values = {
-		    'selected': [int(x['id']) for x in self.content.selectedEntities()],
-		    'step': self.content.step,
-		    'order_by': self.content.order_by
-		}
-		return values
-	def join_path(self):
-		return 'sequence.Sequence'
-		
 
 	def applySettings(self): # Box_SeqList nada
 		# does nothing, that shit is all done by build() when building SeqListWidget
@@ -291,7 +261,7 @@ class SeqListWidget(QtGui.QListWidget):
 		if not blockSignals:
 			self.entitylist_selectionChanged.emit([])
 
-	def clear_selection(self, blockSignals=False):
+	def clearSelection(self, blockSignals=False):
 		self.clearSelection(blockSignals) # breakpoint
 
 
@@ -371,7 +341,7 @@ class SeqListWidget(QtGui.QListWidget):
 			if text in seqnames:
 				items.append(item)
 		if not seqnames or seqnames==['']:
-			self.clear_selection()
+			self.clearSelection()
 		elif items:
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
@@ -402,7 +372,7 @@ class SeqListWidget(QtGui.QListWidget):
 				items.append(item)
 
 		if not sequences or sequences==['']:
-			self.clear_selection()
+			self.clearSelection()
 		elif items:
 			# todo: dont scroll if already visible
 			# top = self.indexAt(self.rect().topLeft()).row()

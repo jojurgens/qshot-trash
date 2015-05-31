@@ -13,6 +13,8 @@ COMBO_WIDTH = 1
 class Box2(q.QFrame):
 ##    signal_box2_changed = QtCore.pyqtSignal(object)
 	signal_box_changed_2015 = QtCore.Signal(object)
+	_boxType = None
+	
 
 	def __init__(self, parent, name, config_page, height=None, **swallow):
 		super(Box2, self).__init__(parent)
@@ -44,6 +46,7 @@ class Box2(q.QFrame):
 		self.build()
 		self._debug2('Box2.__init__ DONE')
 
+	def __build(): pass
 
 	def build(self):
 		#raise Exception('The build method must be implemented on the subclass')
@@ -52,6 +55,32 @@ class Box2(q.QFrame):
 	def _buildDebugBar(self):
 		self.debugWidget = sbwidgets.DebugWidget(self)
 		self.mainLayout.addWidget(self.debugWidget)
+
+
+	def __filters(): pass
+
+
+	def getCondition(self, called_from=''): # not in use yet
+		filters = self.getFiltersSHITBANG()
+		if not filters:
+			return {}
+		condition = {
+			    'operator': 'all',
+			    'hello': 'Box2.getCondition',
+		        'widget': self.objectName(),
+		        'join_path': self.join_path(),
+			    'called_from': called_from,
+			    'conditions': [self.getFiltersSHITBANG()]
+			}
+		if self.join_path():
+			condition['join_path'] = self.join_path()
+		return condition
+
+
+	def join_path(self):
+		return ''
+
+	def __misc(): pass
 
 	def onChanged(self, *x):
 		self._debug('')
@@ -100,12 +129,58 @@ class Box2(q.QFrame):
 	def settings(self): # new qt naming
 		return self.qsettings().value('widgets///'+self.objectName(), {})
 
-	def saveSettings(self, data):
+	def saveSettings(self, data=None, called_from=''):
+		data = data or self.getGuiValues('saveSettings')
 		qsettings = self.qsettings()
 		qsettings.setValue('widgets///'+self.objectName(), data)
 		return qsettings, data
 
 
+class Box_EntityList(Box2):
+
+	def selectItems(self, entities, blockSignals=True):
+		self._debug('')
+		self.content.select_items(entities, blockSignals)
+	setValue = selectItems
+	set_value = selectItems
+
+	def selectAll(self, blockSignals=False):
+		self._debug('')
+		self.content.blockSignals(True)
+		self.content.selectAll()
+		self.content.blockSignals(False)
+		if not blockSignals:
+			self.onChanged()
+
+	def getGuiValues(self, called_from):
+		values = {
+		    'selected': [{'id': int(x['id']), 
+		                  'code': x['code'], 
+		                  'entity_type': 'Sequence'}
+		                 for x in self.content.selectedEntities()],
+		    'step': self.content.step,
+		    'order_by': self.content.order_by
+		}
+		return values
+
+	def getFilterValues(self, called_from):
+		guiValues = self.getGuiValues('getFilterValues')
+		#if 'seqlist' in self.objectName(): 
+		return [{'id': int(x['id']),'entity_type':'Sequence'} 
+	            for x in self.content.selectedEntities()]
+
+	def getFiltersSHITBANG(self): 
+		if 'seqlist' in self.objectName(): 
+			filterValues = self.getFilterValues('getFiltersNEW')
+			if filterValues:
+				return ['id', 'is', filterValues]
+			return []
+		else:
+			raise Exception('failwhale')
+	
+	def hasFilters(self):
+		self._debug2('')
+		return len(self.getFilterValues('hasFilters'))>0
 
 class Box_FilterRows(Box2):
 	"""oogga boogaa"""
