@@ -261,9 +261,6 @@ class SeqListWidget(QtGui.QListWidget):
 		if not blockSignals:
 			self.entitylist_selectionChanged.emit([])
 
-	def clearSelection(self, blockSignals=False):
-		self.clearSelection(blockSignals) # breakpoint
-
 
 	def fill(self, sequences):
 		if 'qshot-dev' in __file__:

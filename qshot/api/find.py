@@ -9,6 +9,7 @@ import qshot._config as _CONFIG
 import qshot.config_tasks as _config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
+import qshot.api.db as db
 from sqlalchemy.sql.expression import _BinaryExpression
 
 import qshot.api.cache as api_cache
@@ -394,8 +395,6 @@ class QueryResult2(object):
 		"""
 		self._errorcheck(expire, whats_this, overwrite)
 		self._querystring = _sqh.format_query(self._queryset.query)
-
-		import qshot.api.db as db
 
 		self._wrapper = db.ConnectionWrapper(self._querystring,
 				                             whats_this,

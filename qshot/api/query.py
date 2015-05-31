@@ -196,7 +196,9 @@ class QuerySet(object):
 		if kwargs.get('with_path'): # Assetlib hack
 			self.query = self.query.filter(m.Asset.path_root != None)
 
-		if entity_type=='Shot':
+		if all_seqs:
+			raise Exception('deprecated')
+		if entity_type=='Shot' and conditions:
 			sequences = None
 			for i, cond in enumerate(conditions['conditions']):
 				if cond.get('join_path') == 'sequence.Sequence':	

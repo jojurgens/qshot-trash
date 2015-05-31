@@ -223,6 +223,15 @@ def userprefs(username=''): # nooooo
 	return SETTINGS.get_userprefs(username)
 
 
+def _pprintTooltip(widget, data, hello):
+	import pprint
+	try:
+		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
+	except Exception as err:
+		widget.setToolTip('_set_pprintTooltip error: %s>' % repr(err))
+		
+		
+
 def __SESSION():pass
 
 def get_page_module(page_type, projectname, what):

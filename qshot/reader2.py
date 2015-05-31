@@ -31,7 +31,7 @@ if 1:
 		COUNT_CALLS += 1
 		if reader_call_balooba:
 			reader_call_balooba = ' - '+reader_call_balooba
-		print "\n%s  READ%s" % (COUNT_CALLS,reader_call_balooba)
+		print "\n%s  READ%s #9210" % (COUNT_CALLS,reader_call_balooba)
 
 		caller += 'reader.GET_FUCKSHIT > '
 
@@ -250,7 +250,7 @@ def _fetch_linked_tasks(entity_type, entity_list, inject=False, steps=None,
 	tm = time.time()
 	tasks = api_find.execute_query(query,
 	                               called_from='reader._fetch_linked_tasks #348239')
-	print '    LINKED TASK QUERY', round(time.time()-tm, 3)
+	#print '    LINKED TASK QUERY', round(time.time()-tm, 3)
 
 	tasks_by_id = {}
 	for t in tasks:

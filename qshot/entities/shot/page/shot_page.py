@@ -53,7 +53,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
-	def __build(): pass
+	def __build(): pass	
 
 	def _after_build(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED

@@ -402,7 +402,6 @@ class EntityPage(object):
 		config = self.config_page
 		pg = self.page_layout
 
-# 2.3.8 conflict:
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
@@ -776,7 +775,7 @@ class EntityPage(object):
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.gridLoader.reload(called_from='_on_switch_tabs')
+					self.gridLoader.reload(caller='_on_switch_tabs')
 					self.tab_details.DIRTY = False
 
 
@@ -823,14 +822,14 @@ class EntityPage(object):
 		# if this has a parent grid, reroute requests for refresh to the parent
 		if self._parentPage:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self._parentPage.GRID.reload(called_from='button', busyCursor=False))
+			                                   self._parentPage.GRID.reload(caller='button', busyCursor=False))
 		else:
 			# temp reload hack - gota use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
 				toolbar.signal_reload_grid.connect(lambda: self.load())
 			else:
 				toolbar.signal_reload_grid.connect(lambda: \
-				                                   self.gridLoader.reload(called_from='button', busyCursor=False))
+				                                   self.gridLoader.reload(caller='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
@@ -860,7 +859,7 @@ class EntityPage(object):
 		            classes        = self.config_page['classes2'],
 		            gridConfig     = gridConfig
 		            )
-		self.GRID = module.Grid(**args)
+		self.grid = self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
@@ -976,10 +975,23 @@ class EntityPage(object):
 
 	def __data():pass
 
-	def _on_sidebar_filters_changed(self, caller=''):
-		#self.__log.info('_on_sidebar_filters_changed (caller: %s)'%caller)
-		self._loadlog("%s page _on_sidebar_filters_changed() - caller: %s" \
-		              % (self.page_type, caller))
+	def _on_sidebar_filters_changed(self, called_from=''):
+		#self.__log.info('_on_sidebar_filters_changed (called_from: %s)'%called_from)
+		self._loadlog("%s page _on_sidebar_filters_changed() - called_from: %s" \
+		              % (self.page_type, called_from))
+		called_from += '/_on_sidebar_filters_changed'
+
+		#caller += 'shot.Page._on_sidebar_filters_changed > '
+		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
+		# reset this, in case something goes wrong.
+		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
+		if self.page_type == 'Shot':
+			if self._is_loading:
+				return
+			self._is_loading = True
+			def self_loading_false():
+				self._is_loading = False
+			QtCore.QTimer.singleShot(1000, self_loading_false)
 
 		if self.page_type in ('Take','Version','Movie')\
 		   and not self.sidebar.has_filters():
@@ -992,38 +1004,43 @@ class EntityPage(object):
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
-			if self.config_page['auto_load']:
-				# clean up this: supposed to show ALL assets etc on load
+			if self.config_page['auto_load'] in (True,1):
+				# Clean up this: supposed to show ALL assets etc on load
 				# ie show everything when no filters
 				# Shot Task Version NO.
 				# Asset yes
 				self._loadlog("no filters - show everything")
-				self.load(filters=None, _caller='_on_sidebar_filters_changed')
+				self.load(filters=None, called_from='_on_sidebar_filters_changed')
 			else:
-				self._loadlogg('call views clear()')
+				self._loadlog('call views clear()')
 				self.views().clear()
 		else:
-			self.load(filters=filters, _caller=caller, SECRET_ARGUMENT='kuk')
+			self.load(filters=filters, called_from=called_from, SECRET_ARGUMENT='kuk')
 
+		if self.page_type in ('Shot','Task'):
+			self._is_loading = False
+	
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         _caller='', LOAD_ID=None, SECRET_ARGUMENT=''):
-		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		_caller += 'EntityPage.load > '
+	         called_from='', LOAD_ID=None, SECRET_ARGUMENT=''):
+		self._loadlog2("%s.load() - called_from: %s" % (self.__class__.__name__, called_from))
+		called_from += 'EntityPage.load > '
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
 		if not filters and qshot.NEW_FILTERS:
+			if not hasattr(self.sidebar, 'getFiltersNEW'):
+				return
 			filters = self.sidebar.getFiltersNEW('EntityPage.load')
 		else:
 			filters = filters or self.getFFilters('load')
 
 		self.gridLoader.load(filters,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               LOAD_ID=LOAD_ID,
-		               _caller=_caller)
+		                     clear=clear,
+		                     force=force,
+		                     inject=inject,
+		                     LOAD_ID=LOAD_ID,
+		                     caller=called_from)
 		self.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
 
@@ -1469,14 +1486,14 @@ class EntityPage(object):
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.gridLoader.reload(called_from='_on_received_drop')
+				self.gridLoader.reload(caller='_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.gridLoader.reload(called_from='_on_received_drop')
+				self.gridLoader.reload(caller='_on_received_drop')
 				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
@@ -1491,7 +1508,7 @@ class EntityPage(object):
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 					    % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 					       sourcedata['code']), 3000)
-				self.gridLoader.reload(called_from='_on_received_drop')
+				self.gridLoader.reload(caller='_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -1516,7 +1533,7 @@ class EntityPage(object):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
-		self.gridLoader.reload(called_from='_on_received_drop')
+		self.gridLoader.reload(caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
@@ -1547,12 +1564,12 @@ class EntityPage(object):
 
 
 	def _on_deselected(self):
-		'''Called by StackedLayout.set_page > on_page_selected'''
+		'''Called by StackedLayout.setPage > on_page_selected'''
 		pass
 
 
 	def _after_page_selected(self, previous_page, **kwargs):
-		'''Called by Main.set_page. Page has already been switched when we get
+		'''Called by Main.setPage. Page has already been switched when we get
 		here.
 
 		Automatic loading of data when showing a page for the first time is
@@ -1634,13 +1651,12 @@ class EntityPage(object):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
 					  LOAD_ID='EntityPage._initial_load-#78851-%i' % ttm(),
-			          _caller='_initial_load()')
+			          called_from='_initial_load()')
 
 		if self.config_page['auto_load'] \
-		   or self.config_page.get('auto_load123') is True \
 		   or (self.config_page.get('auto_load_if_filters') is True\
 		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_initial_load()')
+			self.load(None, called_from='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
@@ -1798,9 +1814,10 @@ class EntityPage(object):
 			reload(ac)
 			ac.create_xsheets(self, args)
 
-		elif what == 'show_qtake__called_from_takepage':
+		elif what == 'show_qtake_called_from_takepage':
 			# BUG 3920: signal isnt passed upstairs when called from subtab
-			self.show_qtake()
+			#self.show_qtake()
+			raise Exception('this isnt supposed to be in use')
 
 		elif what == 'show_qtake__selected_shot':
 			slected = self.get_selected_entities()

@@ -144,10 +144,10 @@ class ComboBox(Qg.QComboBox):
 	def getValue(self):
 		return self.lineEdit().text()
 
-	def getCondition(self, key='sm_mattepaint'):
-		# todo: use contains if this is partial value; is if its same as original values
-		value = self.getValue()
-		return ([key, 'contains', value])
+##	def getCondition(self, key='sm_mattepaint'):
+##		# todo: use contains if this is partial value; is if its same as original values
+##		value = self.getValue()
+##		return ([key, 'contains', value])
 
 	def fill(self, data, displayKey=None, firstEmpty=None):
 		self._data = data

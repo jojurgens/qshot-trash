@@ -186,6 +186,10 @@ if LOGGING:
 	rootLogger = logging.getLogger('')
 	sideBarLog = register_logger('SideBar')
 	sideBarLog2 = register_logger('SideBar')
+	LOADLOG = register_logger('loading').warn
+	LOADLOG2 = register_logger('loading').info
+	_timelog = register_logger('timer').info
+	_startup = register_logger('startup').info
 else:
 	sideBarLog  = lambda x: x
 	sideBarLog2 = lambda x: x
@@ -198,11 +202,6 @@ else:
 		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
 			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws) 
 	logging.Logger.debugv = debugv
-
-	LOADLOG = register_logger('loading').warn
-	LOADLOG2 = register_logger('loading').info
-	_timelog = register_logger('timer').info
-	_startup = register_logger('startup').info
 
 def start(log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers

@@ -77,7 +77,7 @@ def _get_and_or(condition):
 	elif condition['operator'] in ('all','and'):
 		condition['operator'] = kw.all_
 	elif condition['operator'] in ('any','or'):
-		condition['operator'] = kw.any_r
+		condition['operator'] = kw.any_
 
 	elif condition['operator'] not in (kw.all_,kw.any_):
 		raise ValueError("Operator must be '%s' or '%s'" % (all_,kw.any_))
@@ -216,7 +216,7 @@ def do_condition(E, condition):
 
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
-				print 'api.query - Deprecatish value *' # breakpoint
+				# only used by 	Box_SolanVfx (I think)
 				clause = _and(field!='', field!=None)
 
 			elif comparison in kw.like_operators:

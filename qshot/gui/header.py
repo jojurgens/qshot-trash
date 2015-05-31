@@ -135,7 +135,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			reloadButtn = misc.setup_reload_button(__file__)
 			self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
-		helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
+		helpButton.clicked[bool].connect(lambda x: self._parent.pages.setPage(None, 'Help'))
 
 		if self.no_chrome:
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
@@ -426,16 +426,6 @@ class Header(qshot_ui.Ui_MainWindow):
 					widget.setMinimumWidth(widget.width()+10)
 
 
-	def _set_pagebuttons_checkstate(self, currentpage): # kind'a decrepatish
-		return
-		currentpage = str(currentpage)
-		#self.__debug('')
-		pageLink_buttons = dict((name,widget) for name, widget in self.__dict__.items() \
-		                        if name.startswith('pageLink'))
-		for name, widget in pageLink_buttons.items():
-			widget.setChecked(name=='pageLink_'+currentpage)
-
-
 	def _update_projectbutton(self, project):
 		self.projectMenu.setProject(project, blockSignals=True)
 		self.logoButton.setIcon(qicons.icons.rails_unicorn.QIcon)
@@ -470,6 +460,13 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		super(QshotWindow, self).mousePressEvent(event)
 ##		if self.launcher and self.launcher.isVisible():
 ##			self.launcher.hide()
+	def setCheckedLink(self, pageType, blockSignals=True):
+		name = 'pageLink_'+pageType
+		if hasattr(self, name):
+			button = getattr(self, name)
+			button.blockSignals(blockSignals)
+			button.setChecked(True)
+			button.blockSignals(False)
 
 
 class StatusBarContents(object):
@@ -784,7 +781,7 @@ class _PagesMenu(QtGui.QMenu):
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 	def setPage(self, pageType, project):
-		self._header._parent.setPage(pageType, project)
+		self._header._parent.setPage(pageType, project, called_from='PagesMenu')
 		self._header.pageLink_Pages.setChecked(True)
 
 

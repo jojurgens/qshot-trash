@@ -469,7 +469,7 @@ class DebugWidget(q.QWidget):
 		if hasattr(box, 'getCondition'):
 			filters = self.parent().getCondition()
 		else:
-		filters = self.parent().getFiltersNEW()
+			filters = self.parent().getFiltersNEW()
 
 		try:
 			values = self.parent().getValues()
@@ -477,7 +477,7 @@ class DebugWidget(q.QWidget):
 			try:
 				values = self.parent().getGuiValues('showDebugDialog')
 			except:
-			values = 'fuck no'
+				values = 'fuck no'
 		import pprint
 
 		text = [str(self.parent()),
