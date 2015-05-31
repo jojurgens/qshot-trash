@@ -776,7 +776,7 @@ class EntityPage(object):
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
-					self.GRID.reload(_caller='_on_switch_tabs')
+					self.gridLoader.reload(called_from='_on_switch_tabs')
 					self.tab_details.DIRTY = False
 
 
@@ -823,14 +823,14 @@ class EntityPage(object):
 		# if this has a parent grid, reroute requests for refresh to the parent
 		if self._parentPage:
 			toolbar.signal_reload_grid.connect(lambda: \
-			                                   self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+			                                   self._parentPage.GRID.reload(called_from='button', busyCursor=False))
 		else:
 			# temp reload hack - gota use reload command on EntityPage 2015-04-09
 			if self.page_type == 'Cut':
 				toolbar.signal_reload_grid.connect(lambda: self.load())
 			else:
 				toolbar.signal_reload_grid.connect(lambda: \
-				                                   self.GRID.reload(_caller='button', busyCursor=False))
+				                                   self.gridLoader.reload(called_from='button', busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
@@ -862,6 +862,7 @@ class EntityPage(object):
 		            )
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()
+		self.gridLoader = self.GRID.LOADER
 		self.CONTROLLER = self.GRID.CONTROLLER
 		self.CONTROLLER.signal_dataLoaded.connect(self._onDataLoaded)
 
@@ -1017,7 +1018,7 @@ class EntityPage(object):
 		else:
 			filters = filters or self.getFFilters('load')
 
-		self.GRID.load(filters,
+		self.gridLoader.load(filters,
 		               clear=clear,
 		               force=force,
 		               inject=inject,
@@ -1027,7 +1028,7 @@ class EntityPage(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 
 	def reload(self, *args, **kwargs):
-		self.GRID.reload(*args, **kwargs)
+		self.gridLoader.reload(*args, **kwargs)
 
 	def length(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -1172,7 +1173,7 @@ class EntityPage(object):
 		if CONFIG.INJECT:
 			self.GRID.inject_task(tasks, step, key, value)
 		else:
-			self.GRID.reload('after task saved', busyCursor=False)
+			self.gridLoader.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -1186,7 +1187,7 @@ class EntityPage(object):
 		import qshot.api.task as api_task
 		api_task.create_or_update(step, entities, **values)
 
-		self.GRID.reload('after task saved', busyCursor=False)
+		self.gridLoader.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def __controller():pass
@@ -1348,7 +1349,7 @@ class EntityPage(object):
 
 		if hasattr(menu, 'signal__reload_data'):
 			menu.signal__reload_data.connect(
-			    lambda: self.GRID.reload(clear=True))
+			    lambda: self.gridLoader.reload(clear=True))
 
 		if hasattr(menu, 'signal_show_message'):
 			menu.signal_show_message.connect(
@@ -1441,7 +1442,7 @@ class EntityPage(object):
 			reload(scan)
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
 			                                      dropped):
-				self.GRID.reload('Version _on_received_drop')
+				self.gridLoader.reload('Version _on_received_drop')
 			return
 
 		self.__log.debug('')
@@ -1468,14 +1469,14 @@ class EntityPage(object):
 				if not ass.path_root:
 					ass.path_root = Path(dropped[0]).parent
 				Asset.commit()
-				self.GRID.reload(_caller='_on_received_drop')
+				self.gridLoader.reload(called_from='_on_received_drop')
 				return
 			elif Path(dropped[0]).isdir():
 				from qshot.sql.model import Asset
 				ass = Asset.find_one(Asset.id==id)
 				ass.path_root = Path(dropped[0])
 				Asset.commit()
-				self.GRID.reload(_caller='_on_received_drop')
+				self.gridLoader.reload(called_from='_on_received_drop')
 				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
@@ -1490,7 +1491,7 @@ class EntityPage(object):
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
 					    % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
 					       sourcedata['code']), 3000)
-				self.GRID.reload(_caller='_on_received_drop')
+				self.gridLoader.reload(called_from='_on_received_drop')
 				return
 			else:
 				self.show_error('Images only, thank you')
@@ -1515,7 +1516,7 @@ class EntityPage(object):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
-		self.GRID.reload(_caller='_on_received_drop')
+		self.gridLoader.reload(called_from='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
@@ -1889,7 +1890,7 @@ class EntityPage(object):
 		print 'RELOAD api_thumbnail2'
 		reload(api_thumbnail2)
 		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-		self.GRID.reload('cmd_refresh_thumbnails')
+		self.gridLoader.reload('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):
@@ -1997,7 +1998,7 @@ class EntityPage(object):
 	def cmd_create(self):
 		def after_save(records):
 			ids = [r['id'] for r in records]
-			self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			self.gridLoader.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
