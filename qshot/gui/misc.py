@@ -53,42 +53,6 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 
 
-def history_go(self, where): # self.history_current, self.history = -1,[]
-	if (self.history_current, where) == (-1, 1):
-		return
-##	if self.history_current == where:
-##		return
-
-	try:
-		project, page = self.history[self.history_current + where]
-	except:
-		return
-	print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
-	if project != self.currentPage().project:
-		self.signal_go_to_project.emit(project, False)
-
-	self.set_page(project, page, add_to_history=False)
-
-	self.history_current = self.history_current + where
-
-def __historyMenu__showMenu(self, pos):
-	for ac in self.actions():
-		self.removeAction(ac)
-	from qshot.qt.qthelpers import makeAction
-	history = self.parent().pages.history
-	if len(history)<2:
-		return
-	history = history[:-1]
-	history.reverse()
-	for entry in history:
-		if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
-			projectname = ''
-		else:
-			projectname = entry[0]['name'] + ' - '
-		makeAction(self, '%s%s' % (projectname, entry[1]))
-
-	self.exec_(QtGui.QCursor.pos())
-
 # DEPERACTED
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)

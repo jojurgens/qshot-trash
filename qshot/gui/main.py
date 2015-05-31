@@ -143,7 +143,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# CONFIG
 		self.config_global = main_config.Config(self, clear_settings)
 		self.config_global.mainwindow_instance = self
-		self.loadManager = PageLoader(self)
+		self.pageLoader = PageLoader(self)
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
@@ -157,11 +157,11 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = None
 		self.projectname = ''
 		if load_entity: # 2014-08-21 not finished
-			self.setProject(main_config._DEFAULT_PROJECTS['solan2'], set_page=False)
-			self.pages.set_page(self.project, 'Shot',
+			self.setProject(main_config._DEFAULT_PROJECTS['solan2'], setPage=False)
+			self.pages.setPage(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
-			self.setProject(set_page=False)
+			self.setProject(setPage=False)
 			self._setInitialPage()
 
 		self._setup_database_error_callbacks()
@@ -224,17 +224,16 @@ class QshotWindow(qtwindow.MainWindow):
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 ##		self.pages.signal_set_url.connect(self.__set_url)
-		self.pages.set_pagebuttons_checkstate.connect(self.gui._set_pagebuttons_checkstate)
 		self.pages.signal_show_message.connect(self.show_message2)
 		self.pages.signal_show_info_popup.connect(self.show_info_popup)
 
-		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
-		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
+		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
+		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
 
 		if not CONFIG.DEMO:
 			self.gui.url.hide()
-####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
-####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
+####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pageLoader.go(-1))
+####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pageLoader.go(1))
 ####			self.gui.previousButton.setIcon(qicons.gui.transparent.getQIcon())
 ####			self.gui.nextButton.setIcon(qicons.gui.transparent.getQIcon())
 ####			self.gui.previousButton_2.setIcon(qicons.arrow.thin_left_12.getQIcon())
@@ -304,7 +303,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.projectMenu.project_menu_changed.connect(self.setProject)
 
-		self.gui.logoButton.clicked[bool].connect(self.loadManager._toggle_project)
+		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
 
 		self._setupHotkeys()
@@ -380,11 +379,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('`',      lambda: self._hideThings(),   'Only show shit'),
 		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
-		    #('Ctrl+Left',  lambda: self.pages.history_go(-1)(), 'Go to previous sequence (left arrow button)'),
+		    #('Ctrl+Left',  lambda: self.pageLoader.go(-1)(), 'Go to previous sequence (left arrow button)'),
 		    #('Ctrl+Right', lambda: self.currentPage().set_sequence_next(), 'Go to next sequence (right arrow button)'),
 
-		    ('Alt+Left',  lambda: self.pages.history_go(-1), 'Go to previous page'),
-		    ('Alt+Right', lambda: self.pages.history_go(1), 'Go to previous page'),
+		    ('Alt+Left',  lambda: self.pageLoader.go(-1), 'Go to previous page'),
+		    ('Alt+Right', lambda: self.pageLoader.go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
 		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
@@ -466,31 +465,24 @@ class QshotWindow(qtwindow.MainWindow):
 	def __pages(self):
 		pass
 
-	def setProject(self, project=None, set_page=True):
-		self.loadManager.setProject(project, set_page)
-
-
-	def set_page(self, project, page_type, setProject=False,
-	             clear=False, processEvents=None,
-	             after_switch_args=None):
-		kwargs = locals().copy(); del(kwargs['self'])
-		return self.loadManager.setPage(**kwargs)
+	def setProject(self, project=None, setPage=True):
+		self.pageLoader.setProject(project, setPage)
 
 	def setPage(self, pageType, project=None, setProject=True, 
 	            after_switch_args=None, add_to_history=True, clear=False,
 	            processEvents=None, select_initial_entity=None, called_from='MainWindow'):
 		kwargs = locals().copy(); del(kwargs['self'])
-		return self.loadManager.setPage(**kwargs)
+		return self.pageLoader.setPage(**kwargs)
 
 	def currentPage(self):
-		return self.loadManager.page()
+		return self.pageLoader.page()
 
 	def page(self):
 		#print 'DEPRECATED METHOD: page()'
-		return self.loadManager.page()
+		return self.pageLoader.page()
 
 	def reload_page(self):
-		self.loadManager.reloadPage()
+		self.pageLoader.reloadPage()
 
 
 	def setDirtyPage(self, page_type, projectname):
@@ -498,14 +490,14 @@ class QshotWindow(qtwindow.MainWindow):
 		selects a sequence thumbnail in the shot page - and when adding stiff to
 		the project gallery. Quick hack that ought to be implemented in a much
 		better way"""
-		self.loadManager.setDirtyPage(page_type, projectname)
+		self.pageLoader.setDirtyPage(page_type, projectname)
 
 
 	def _setInitialPage(self):
-		self.loadManager._setInitialPage()
+		self.pageLoader._setInitialPage()
 
 	def pasteLink(self, url=''):
-		self.loadManager.pasteLink(url)
+		self.pageLoader.pasteLink(url)
 
 	#---------------------------------------------------------------------------
 
@@ -716,7 +708,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if self.currentPage().page_type == 'Shot':
 				page = self.currentPage()
 			else:
-				page = self.set_page(self.project, 'Shot',
+				page = self.setPage(self.project, 'Shot',
 					                 setProject = True,
 					                 processEvents = False,
 					                 clear = True,
@@ -762,7 +754,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pasteLink()
 
 		elif what == 'setDirtyPage':
-			self.setDirtyPage(**args)
+			self.pageLoader.setDirtyPage(**args)
 
 
 	def _setup_database_error_callbacks(self):
@@ -872,8 +864,10 @@ class PageLoader(object):
 	__debug  = _loggers.register_logger(_LOGNAME+'.PageLoader').debug
 	def __init__(self, window):
 		self.w = window	
+		self.history = []
+		self.history_current = 0
 
-	def setProject(self, project=None, set_page=True):
+	def setProject(self, project=None, setPage=True):
 		w = self.w
 		self.__debug('')
 ##		w.statusbar_contents.set_info('', 'setProject')
@@ -892,24 +886,24 @@ class PageLoader(object):
 		w.gui._update_projectbutton(project)
 		w.gui._showTakesLink(project['code'] in config_gui.projects['has_takes'])
 
-		if set_page:
-			#self.__debug('call self.page().set_page(%s, %s)' % (project['code'], current_page.page_type))
-			current_page = self.page()
+		if setPage:
+			#self.__debug('call self.page().setPage(%s, %s)' % (project['code'], curentPage.page_type))
+			curentPage = self.page()
 
-			if current_page is None:
+			if curentPage is None:
 				self.__debug('')
-				print('ERROR: current_page not set; can\'t set project')
+				print('ERROR: curentPage not set; can\'t set project')
 				return
-			if current_page.page_type in ('User', 'Render', 'Machines'):
+			if curentPage.page_type in ('User', 'Render', 'Machines'):
 				self.__debug('')
 				pass # single page (use setting)
-			elif current_page.page_type in ('Project', 'Task', 'MyTasks',
+			elif curentPage.page_type in ('Project', 'Task', 'MyTasks',
 			                                'Note', 'User', 'Help', 'Ticket'):
 				self.__debug('')
 				self.setPage('Overview', project)
 			else:
 				self.__debug('')
-				self.setPage(current_page.page_type, project)
+				self.setPage(curentPage.page_type, project)
 
 		if hasattr(w, 'url_field'):
 			w.url_field.setText('p=%s'%project['id'])
@@ -922,14 +916,56 @@ class PageLoader(object):
 
 
 	def setPage(self, pageType, project=None, setProject=True, 
-	            called_from='PageLoader', **kwargs):
+	            called_from='PageLoader', addToHistory=True, **kwargs):
 		"""Now, THIS is the way to do it"""
+		if called_from=='PagesMenu':
+			self.w.gui.setCheckedLink('Pages', True)
+		else:
+			self.w.gui.setCheckedLink(pageType, True)
 		project = project or self.w.project
 		if isinstance(project, basestring):
 			project = main_config._DEFAULT_PROJECTS[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
-			self.setProject(project, set_page=False)
-		return self.w.pages.set_page(project, pageType, called_from=called_from, **kwargs)
+			self.setProject(project, setPage=False)
+		page = self.w.pages.setPageXXX(project, pageType, called_from=called_from, **kwargs)
+
+		if addToHistory:
+			self._addToHistory(pageType, project)
+			
+
+	def _addToHistory(self, pageType, project):		
+		# this may have some issues with double entries, but i dont remember how it works
+		#if pages.history_current != -1:
+##		self.history = self.history[:self.history_current+1]
+##		#self.history_current = -1
+##		if not self.history or self.history[-1] != (pageType, project):
+##			self.history.append((pageType, project))
+
+		if self.history_current != -1:
+			self.history = self.history[:self.history_current+1]
+			self.history_current = -1
+		if not self.history or self.history[-1] != (pageType, project):
+			self.history.append((pageType, project))
+
+		tip = []
+		for i,h in enumerate(self.history):
+			tip.append('%i: %s/%s' % (i,h[0],h[1]['code']))
+		self.w.gui.nextButton.setStyleSheet('color:yellow;margin')
+		self.w.gui.previousButton.setStyleSheet('color:yellow')
+		self.w.gui.nextButton.setToolTip('\n'.join(tip))
+		self.w.gui.previousButton.setToolTip('\n'.join(tip))
+
+	def go(self, where):
+		self.__debug('history_go')
+		if (self.history_current, where) == (-1, 1):
+			return
+		#try:
+		page, project = self.history[self.history_current + where]
+		#except:
+		#	return
+		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
+		self.setPage(page, project, addToHistory=False)	
+		self.history_current = self.history_current + where
 
 
 	def page(self):
@@ -941,7 +977,7 @@ class PageLoader(object):
 
 	def setDirtyPage(self, page_type, projectname):
 		"""This is only used right now to update the sequence page when the user
-		selects a sequence thumbnail in the shot page - and when adding stiff to
+		sets a sequence thumbnail in the shot page - and when adding stuff to
 		the project gallery. Quick hack that ought to be implemented in a much
 		better way"""
 		page = self.w.pages[page_type].get(projectname)
@@ -977,13 +1013,33 @@ class PageLoader(object):
 			print url
 
 
-	def _toggle_project(self, *x):
+	def toggleProject(self, *x):
 		if self.w.project['code'] not in ('solan2','knutsen'):
 			self.setProject('knutsen')
 		elif self.w.projectname=='solan2':
 			self.setProject('knutsen')
 		else:
 			self.setProject('solan2')
+
+
+	def __historyMenu__showMenu(self, pos):
+		for ac in self.actions():
+			self.removeAction(ac)
+		from qshot.qt.qthelpers import makeAction
+		history = self.parent().pages.history
+		if len(history)<2:
+			return
+		history = history[:-1]
+		history.reverse()
+		for entry in history:
+			if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
+				projectname = ''
+			else:
+				projectname = entry[0]['name'] + ' - '
+			makeAction(self, '%s%s' % (projectname, entry[1]))
+	
+		self.exec_(QtGui.QCursor.pos())
+
 
 def _run_with_rollbar(exec_=True):
 	qshot.ROLLBAR = True

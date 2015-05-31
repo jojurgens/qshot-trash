@@ -72,7 +72,6 @@ class PageManager(QtGui.QWidget):
 	signal_set_url                = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
-	set_pagebuttons_checkstate = QtCore.pyqtSignal(str)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(list)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
@@ -95,8 +94,6 @@ class PageManager(QtGui.QWidget):
 
 		self._app_id = app_id
 		self.DICT = self.__dict__
-		self.history = []
-		self.history_current = -1
 
 		self.config_global = config_global
 
@@ -245,7 +242,7 @@ class PageManager(QtGui.QWidget):
 		return page
 
 
-	def set_page(self, project, page_type, after_switch_args=None,
+	def setPageXXX(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, processEvents=None,
 	             select_initial_entity=None, called_from=''):
 		self.__debug('')
@@ -260,15 +257,7 @@ class PageManager(QtGui.QWidget):
 			page_type = 'Shot'
 		self.__debug('')
 
-		if add_to_history:
-			# this may have some issues with double entries, but i dont remember how it works
-			if self.history_current != -1:
-				self.history = self.history[:self.history_current+1]
-				self.history_current = -1
-			if not self.history or self.history[-1] != (project, page_type):
-				self.history.append((project, page_type))
 		previous_page = self.currentPage()
-
 		if previous_page:
 			# dont try to load page if it is already selected
 			top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
@@ -292,10 +281,9 @@ class PageManager(QtGui.QWidget):
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
-		self.set_pagebuttons_checkstate.emit(page_type)
 
 		if processEvents:
-			print 'DEPRECTATED ARGUMENT: processEvents'
+			raise Exception('DEPRECTATED ARGUMENT: processEvents')
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
@@ -352,7 +340,7 @@ class PageManager(QtGui.QWidget):
 		currentPage =  self.currentPage()
 		if currentPage.page_type in self._topShitBangs:
 			self.__debug('Top links selected; go to shot')
-			self.set_page(currentPage.project, 'Shot')
+			self.setPage(currentPage.project, 'Shot')
 			return
 		widget = QtGui.QApplication.focusWidget()
 		subtabHasFocus = False
@@ -373,13 +361,7 @@ class PageManager(QtGui.QWidget):
 		if goTo == 'Take' and currentPage.project.get('technique') != 'Stop Motion':
 			goTo = 'Shot' if direction==-1 else 'Version'
 		self.__debug('Go to page %s/%s' % (currentPage.project['code'], goTo))
-		self.set_page(currentPage.project, goTo)
-
-
-	def history_go(self, where):
-		self.__debug('history_go')
-		import qshot.gui.misc as misc
-		misc.history_go(self, where)
+		self.setPage(currentPage.project, goTo)
 
 
 	def currentPage(self):
@@ -398,7 +380,7 @@ class PageManager(QtGui.QWidget):
 
 	# ugly hack party
 	def _on_page_selected(self, name):
-		'''self.set_page(name) > StackedLayout.set_page(name) > StackedLayout.page_selected.emit(name)> here'''
+		'''self.setPage(name) > StackedLayout.setPage(name) > StackedLayout.page_selected.emit(name)> here'''
 		self.__debug(name)
 		name = str(name)
 		self.__debug('PageManager._on_page_selected')
