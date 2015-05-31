@@ -137,6 +137,7 @@ class Box2(q.QFrame):
 
 
 class Box_EntityList(Box2):
+	_boxType = 'EntityList'
 
 	def selectItems(self, entities, blockSignals=True):
 		self._debug('')
@@ -183,7 +184,7 @@ class Box_EntityList(Box2):
 		return len(self.getFilterValues('hasFilters'))>0
 
 class Box_FilterRows(Box2):
-	"""oogga boogaa"""
+	_boxType = 'FilterRows'
 
 	def __init__(self, *args, **kwargs):
 		self._debug2("Box_FilterRows <%s>'" % (self.__class__.__name__))
@@ -238,17 +239,13 @@ class Box_FilterRows(Box2):
 		return getattr(self, key)
 
 
-	def getValues(self):
+	def getGuiValues(self):
 		self._debug2('')
 		from qshot.qt.qthelpers import getValue
 
 		values = {}
 		for entry in self.rows():
-			if isinstance(entry, (list,tuple)):
-				k = entry[0]
-			else:
-				k = entry['code']
-
+			k = entry['code']
 			widget = getattr(self, 'f_'+k)
 
 			if hasattr(widget, 'getFiltersYeah'):
@@ -280,18 +277,31 @@ class Box_FilterRows(Box2):
 		return values
 
 
-	def getFiltersNEW(self, called_from='?'):
+
+	def getFilterValues(self, called_from):
+		guiValues = self.getGuiValues('getFilterValues')
+		#if 'seqlist' in self.objectName(): 
+		return [{'id': int(x['id']),'entity_type':'Sequence'} 
+	            for x in self.content.selectedEntities()]
+
+	def getFiltersSHITBANG(self): 
+		if 'seqlist' in self.objectName(): 
+			filterValues = self.getFilterValues('getFiltersNEW')
+			if filterValues:
+				return ['id', 'is', filterValues]
+			return []
+		else:
+			raise Exception('failwhale')
+
+	def getCondition(self, called_from='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getFilters(self, called_from)
+		return epl.Box_FilterRows__getCondition(self, called_from)
 
 
 	def hasFilters(self):
 		self._debug2('')
-		#self._debug('')
-		filters = self.getFiltersNEW('hasFilters')
-		if not filters:
-			return False
-		return True
+		return self.getCondition('hasFilters') != {}
+
 
 	def _buildNewStyleWidget(self, config):
 		self._debug3("_buildNewStyleWidget '%s'" % config['code'])
@@ -336,7 +346,7 @@ class Box_FilterRows(Box2):
 		return combo
 
 	#@qshot.catch_errors
-	def saveSettings(self): # Box_FilterRows
+	def saveSettings(self, called_from=''): # Box_FilterRows
 		self._debug2('')
 		data = {}
 		for entry in self.rows():

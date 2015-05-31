@@ -15,6 +15,7 @@ del(imp, startup)
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
+import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
@@ -143,7 +144,7 @@ class SideBar(sidebar.SideBar):
 	def _emit_filters_changed(self, *x, **xx):
 		self._info('')
 		self.set_accordion_clearButton()
-		return self.sidebar_filters_changed.emit()
+		self.sidebar_filters_changed.emit()
 
 
 	def _change_task_status(self, status, blockSignals=False):
@@ -412,11 +413,11 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		self.gui.setupUi(Frame)
 		self.gui.f_sm_mattepaint.setInsertPolicy(q.QComboBox.NoInsert)
 
-		self.widgets = []
 		self.statefulWidgets = {
 		    'sm_mattepaint': [self.gui.f_sm_mattepaint, None],
 		    'sm_vfx': [self.gui.f_sm_vfx, '']
 		}
+		self.widgets = []
 
 		import qshot.gui.pages.details_config as cnf
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
@@ -426,10 +427,10 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		for name, widget in self.gui.__dict__.items():
 			if isinstance(widget, q.QCheckBox):
 				widget.clicked.connect(lambda *x: self.onChanged())
-				self.widgets.append(widget)
 				if name.startswith('f_'):
 					name = name[2:]
 				self.statefulWidgets[name] = [widget, False]
+				self.widgets.append(widget)
 
 			if isinstance(widget, q.QRadioButton):
 				widget.clicked.connect(lambda *x: self.onChanged())
@@ -453,15 +454,16 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		self._buildDebugBar()
 
 
-	def getFiltersNEW(self, called_from='?'):
+	def getCondition(self, called_from='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SolanVfx__getFiltersNEW(self, called_from)
+		return epl.Box_SolanVfx__getCondition(self, called_from)
 
 
 	def operator(self):
 		if self.gui.rb_match_any.isChecked():
 			return 'any'
 		return 'all'
+
 
 	def setOperator(self, operator, blockSignals=False):
 		if operator is None:
@@ -475,104 +477,59 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		self.gui.rb_match_all.blockSignals(True)
 		self.gui.rb_match_any.blockSignals(True)
 
+
 	def comparision(self):
 		return self.gui.combo_comparison.currentText()
+
 
 	def setComparision(self, comparision, blockSignals=False):
 		if comparision not in ('is','is not'):
 			if comparision is None:
-				print 'DEBUG WARNING: comparision is None' # 2015-05-24
-				return
 				comparision = 'is'
+				raise Exception('DEBUG WARNING: comparision is None') # 2015-05-24
 			else:
 				raise ValueError("comparision not in ('is','is not')")
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
+
 
 	def has_filters(self):
 		self._debug2('')
 		return len(self.get_filters('has_filters')) > 0
 
+
 	def getGuiValues(self):
-		filters = self.getFiltersNEW()
-		data = {
-		    'enabled':     True,
-		    'comparision': self.comparision(), # comparision
-		    'operator':    self.operator(), # operator
-		    'clauses':     filters.get('conditions',[]) # conditions
-		}
-		return data
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_SolanVfx__getGuiValues(self)
+
 
 	#@qshot.catch_errors
-	def saveSettings(self): # Box_SolanVfx
+	def saveSettings(self, called_from=''): # Box_SolanVfx
 		data = self.getGuiValues()
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), data)
-
-		import pprint
-		self.setToolTip('<pre>%s</pre>' % pprint.pformat(filters))
+		qshot._pprintTooltip(self, data, 's203')
 		return qsettings, data
 
-	@qshot.catch_errors
+	#@qshot.catch_errors
 	def applySettings(self, blockSignals=True): # Box_SolanVfx
-		import qshot.qt.qthelpers as qth
+		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
-		clauses = dict((x[0], x[2]) for x in settings['clauses'])
-
-		self.setOperator(settings.get('operator'), True)
-		self.setComparision(settings.get('comparision'), True)
-
-		for name, (widget, default) in self.statefulWidgets.items():
-			if name in clauses:
-				qth.setValue(widget, clauses[name], True, True)
-			else:
-				qth.setValue(widget, default, True, True)
-
-		if not blockSignals:
-			#self.onChanged()
-			raise ArithmeticError('wasnt supposed to happen')
-
-##class Box_VersionFilters(sidebar.Box):
-##    _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_VersionFilters')
-##
-##    def build(self):
-##        self._debug2('')
-##        super(Box_VersionFilters, self).build()
-##        import qshot.gui.ui.scratch.filter_versions_ui as v_ui
-##
-##        Frame = q.QFrame()
-##        self.mainLayout.addWidget(Frame)
-##        ui = v_ui.Ui_Frame()
-##        ui.setupUi(Frame)
-
-
-##class Box_TakeFilters(sidebar.Box):
-##    _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_TakeFilters')
-##
-##    def build(self):
-##        self._debug2('')
-##        super(Box_TakeFilters, self).build()
-##        import qshot.gui.ui.scratch.filter_takes_ui as v_ui
-##
-##        Frame = q.QFrame()
-##        self.mainLayout.addWidget(Frame)
-##        ui = v_ui.Ui_Frame()
-##        ui.setupUi(Frame)
-
-
-##class Box_QubeFilters(sidebar.Box):
-##    _info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_QubeFilters')
-##    def build(self):
-##        self._debug2('')
-##        super(Box_QubeFilters, self).build()
-##        import qshot.gui.ui.scratch.filter_qube_ui as v_ui
-##
-##        Frame = q.QFrame()
-##        self.mainLayout.addWidget(Frame)
-##        ui = v_ui.Ui_Frame()
-##        ui.setupUi(Frame)
-
-
+		if settings:
+			#clauses = dict((x[0], x[2]) for x in settings['clauses'])
+	
+			self.setOperator(settings.get('operator'), True)
+			self.setComparision(settings.get('comparision'), True)
+	
+			for name, (widget, default) in self.statefulWidgets.items():
+				if name in settings['clauses']:
+					qth.setValue(widget, settings['clauses'][name], True, True)
+				else:
+					qth.setValue(widget, default, True, True)
+	
+			if not blockSignals:
+				self.onChanged()
+				raise ArithmeticError('wasnt supposed to happen')
 
 
 

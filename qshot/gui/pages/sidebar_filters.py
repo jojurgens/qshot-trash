@@ -1,3 +1,4 @@
+import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 if 1:
@@ -59,10 +60,10 @@ if 1:
 			if code=='quickfilters':
 				print 'skip quickfilters'
 				continue
-			if box._boxType in ('entityList',):
-				conditions = box.getCondition('SideBar.getFiltersNEW') 
-				if conditions:
-					filters['conditions']['conditions'].append(conditions)
+			#if hasattr._boxType in ('entityList',):
+			conditions = box.getCondition('SideBar.getFiltersNEW') 
+			if conditions:
+				filters['conditions']['conditions'].append(conditions)
 			else:
 				print 'SKIP BOX', box.__class__.__name__
 		if filters == {'conditions': {'conditions': []}}:
@@ -71,22 +72,19 @@ if 1:
 			del(filters['conditions'])
 		CONDITIONS = filters['conditions']['conditions']
 
-		import pprint
-		try:
-			self.setToolTip('<pre>%s</pre> #3920' % pprint.pformat(filters))	
-		except Exception as err:
-			self.setToolTip('%s - #3920' % repr(err))
-	
+		qshot._pprintTooltip(self, filters, 'k920')	
 		return filters
 
-	#def _build_condition(condition, entries):
-	#	if entries:
+	def _cleanupConditionResult(condition):
+		if condition['conditions']:
+			return condition
+		return {}
 			
 
-	def Box_FilterRows__getFilters(self, called_from='?', returnEmpty=False):
+	def Box_FilterRows__getCondition(self, called_from='?', returnEmpty=False):
 		if called_from!='hasFilters':
 			self._info('')
-		values = self.getValues()
+		values = self.getGuiValues()
 		entries = []
 		url = []
 		for k, entry in values.items():
@@ -100,18 +98,11 @@ if 1:
 	        'called_from': called_from,
 	        'conditions': entries
 	    }
-		return condition
+		return _cleanupConditionResult(condition)
 
-	def _cleanupConditionResult(condition, filtersOnly):
-		if filtersOnly:
-			return condition['condition']
-		else:
-			if condition['conditions']:
-				return condition
-		return []
 
-	def Box_SolanMisc__getCondition(self, called_from='?', filtersOnly=False):
-		condition = Box_FilterRows__getFilters(self, called_from, True)
+	def Box_SolanMisc__getCondition(self, called_from='?'):
+		condition = Box_FilterRows__getCondition(self, called_from, True)
 		entries = [] 
 		import qshot.gui.pages.details_config as dconfig
 		searchText = self.textSearch.text()
@@ -126,37 +117,56 @@ if 1:
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
 
 		if entries:
-			condition['hello2'] = 'Box_SolanMisc'
+			condition['hello-9898'] = 'Box_SolanMisc'
 			condition['conditions'].extend(entries)	
 
-		return _cleanupConditionResult(condition, filtersOnly)
+		return _cleanupConditionResult(condition)
 
-
-	def Box_SolanVfx__getFiltersNEW(self, called_from='?'):
-		comparision = self.comparision()
-##		match_how = 'all'
-##		if self.gui.rb_match_any.isChecked():
-##			match_how = 'any'
-
-		entries = []
+	#---------------------------------------------------------------------------
+	# VFX
+	def Box_SolanVfx__getGuiValues(self):
+		values = {}
 		for name, widget in self.gui.__dict__.items():
 			name = name.replace('f_','')
-			if isinstance(widget, q.QCheckBox) and widget.isChecked():
+			if isinstance(widget, q.QCheckBox):# and widget.isChecked():
+				values[name] = widget.isChecked()
+		values['sm_vfx'] = self.gui.f_sm_vfx.text()
+		values['sm_mattepaint'] = self.gui.f_sm_mattepaint.currentText()
+
+		data = {
+		    'enabled':     True,
+		    'comparision': self.comparision(), # comparision
+		    'operator':    self.operator(), # operator
+		    'clauses':     values # conditions
+		}
+		return data
+
+	def Box_SolanVfx__getFiltersSHITBANG(self, called_from='?'):
+		fittebjelke = self.getGuiValues()
+		mattepaint = fittebjelke['clauses'].pop('sm_mattepaint')
+		searchText = fittebjelke['clauses'].pop('sm_vfx')
+		comparision = fittebjelke['comparision']
+		entries = []
+
+		for name, value in fittebjelke['clauses'].items():
+			if value:
 				entries.append(([name, comparision, True]))
 
-		searchText = self.gui.f_sm_vfx.text()
 		if searchText == '/':
 			entries.append(['sm_vfx', 'is_null', None])
 		elif searchText:
 			entries.append(['sm_vfx', 'contains', searchText])
 
-		if self.gui.f_sm_mattepaint.getValue():
-			entries.append(self.gui.f_sm_mattepaint.getCondition())
+		if mattepaint:
+			entries.append(['sm_mattepaint','is',mattepaint])	
 
-		if entries:
-			result = {
-			    qshot.CONDITION_GROUP_OPERATOR: self.operator(),
-			    qshot.CLAUSES: entries
-			}
-			return result
-		return {}
+		return entries
+	
+	def Box_SolanVfx__getCondition(self, called_from='?'):
+		entries = Box_SolanVfx__getFiltersSHITBANG(self, called_from)
+
+		result = {
+	        qshot.CONDITION_GROUP_OPERATOR: self.operator(),
+	        qshot.CLAUSES: entries
+	    }
+		return _cleanupConditionResult(result)
