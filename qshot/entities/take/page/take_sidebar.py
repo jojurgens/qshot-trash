@@ -13,7 +13,7 @@ class SideBar(shot_sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Take)')
 
 
-	def add_items(self, seqlist_height=120):
+	def _addItems(self, seqlist_height=120):
 		self._debug2('')
 		seqlist_height = 250
 
@@ -86,7 +86,7 @@ class SideBar(shot_sidebar.SideBar):
 ##		box.signal_box_changed_2015.connect(
 ##		    lambda *x: self._emit_filters_changed(*x))
 ##		self.accordions[code].clear_selection.connect(
-##				lambda b=box: b.clear_selection(False))
+##				lambda b=box: b.clearSelection(False))
 
 
 	def get_filters(self, called_from='?'):

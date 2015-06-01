@@ -74,7 +74,7 @@ class Ui_Form(object):
 
 class SideBar(note_sidebar.SideBar):
 
-	def add_items(self):
+	def _addItems(self):
 
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)

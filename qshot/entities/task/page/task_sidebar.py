@@ -117,7 +117,7 @@ class SideBar(sidebar.SideBar):
 		self._debug('task-SideBar.build done')
 
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug2('')
 		self.boxes = odict()
 		self.accordion_items = {}
@@ -173,7 +173,7 @@ class SideBar(sidebar.SideBar):
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
 				lambda dirty: self.showAccordionClearButton(self.accordions[code], dirty))
-			self.accordions[code].clear_selection.connect(BOX.clear_selection)
+			self.accordions[code].clear_selection.connect(BOX.clearSelection)
 			self.accordions[code].clear_selection.connect(self._set_box_height)
 
 			if code=='status2':
@@ -239,7 +239,7 @@ class SideBar(sidebar.SideBar):
 	def clear_filters(self, *x):
 		self._debug('')
 		for name, box in self.boxes.items():
-			box.clear_selection(blockSignals=True)
+			box.clearSelection(blockSignals=True)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
 		self.SEARCH_FIELD_UGLY_HACK.setText('')
 		task_sidebar_scratch.on_searchfield_textChanged(

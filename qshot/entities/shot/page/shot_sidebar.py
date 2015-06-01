@@ -35,7 +35,6 @@ import qshot._config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 
 
-# Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
@@ -47,7 +46,7 @@ class SideBar(sidebar.SideBar):
 		self.SOLAN_QUCKLINK_HACK = None
 		self._debug2('shot_sidebar.SideBar.__init__ DONE')
 
-	def add_items(self, seqlist_height=120):
+	def _addItems(self, seqlist_height=120):
 		self._debug2('')
 		from qshot.lib.dicts import odict
 		boxes = odict()
@@ -134,12 +133,12 @@ class SideBar(sidebar.SideBar):
 				box.signal_box_changed_2015.connect(
 				    lambda *x: self._emit_filters_changed(*x))
 			self.accordions[code].clear_selection.connect(
-			    lambda b=box: b.clear_selection(False))
+			    lambda b=box: b.clearSelection(False))
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
-			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \
-			                                                    self.boxes['quickfilters'].clear_selection(blockSignals=True,
-			                                                                                               clearDateFilters=False))
+			clear = lambda *x: self.boxes['quickfilters'].clearSelection(blockSignals=True,
+			                                                              clearDateFilters=False)
+			self.boxes['tasks'].signal_box_changed_2015.connect(clear)
 
 	def _emit_filters_changed(self, *x, **xx):
 		self._info('')
@@ -167,7 +166,7 @@ class SideBar(sidebar.SideBar):
 		               for step in ('xsheet','shoot','editorial','cleanup','vfx','comp'))
 
 		status = self.boxes['quickfilters'].status
-		self.boxes['tasks'].clear_selection(blockSignals=True)
+		self.boxes['tasks'].clearSelection(blockSignals=True)
 ##		if not blockSignals: # why the hell would we don that?
 		shoot_values, clean_values, comp_values = [],[],[]
 		if 'shoot_wtg' in status:
@@ -212,8 +211,8 @@ class SideBar(sidebar.SideBar):
 	                         blockSignals=False): # @2qr21
 		"""Only used by task_status window"""
 		self._debug2('')
-		self.boxes['seqlist'].clear_selection(blockSignals=True)
-		self.boxes['tasks'].clear_selection(blockSignals=True)
+		self.boxes['seqlist'].clearSelection(blockSignals=True)
+		self.boxes['tasks'].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():
 			self.boxes['tasks'].set_values(step, None, status)
 		if not blockSignals:
@@ -390,8 +389,8 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self, called_from=''): # Box_Sm_ShotData
-		qsettings, data = super(Box_Sm_ShotData, self).saveSettings()
+	def saveBoxSettings(self, called_from=''): # Box_Sm_ShotData
+		qsettings, data = super(Box_Sm_ShotData, self).saveBoxSettings()
 		more_values = {'tagstr':          [qth.getValue(self.f_tagstr), None],
 		               'textSearch':      [qth.getValue(self.textSearch), None],
 		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
@@ -507,15 +506,16 @@ class Box_SolanVfx(sidebar_box2.Box2):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self, called_from=''): # Box_SolanVfx
+	def saveBoxSettings(self, called_from=''): # Box_SolanVfx
 		data = self.getGuiValues()
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), data)
 		qshot._pprintTooltip(self, data, 's203')
 		return qsettings, data
 
+
 	#@qshot.catch_errors
-	def applySettings(self, blockSignals=True): # Box_SolanVfx
+	def applyBoxSettings(self, blockSignals=True): # Box_SolanVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
@@ -728,6 +728,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 
 
 	def get_filters(self, called_from='?'):
+		raise Exception('get_filters')
 		filters = []
 		if self.date_filter:
 			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
@@ -765,7 +766,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self): # SmQuickFilters
+	def saveBoxSettings(self): # SmQuickFilters
 		values = {}
 		if self.date_filter:
 			values['date'] = self.date_filter
@@ -777,16 +778,16 @@ class SmQuickFilters(sidebar_box2.Box2):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///solan_quickLinks', values)
 
-	def get_saved_settings(self):
+	def boxSettings(self): # rename
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///solan_quickLinks', {})
 
 
 	@qshot.catch_errors
-	def applySettings(self): # SmQuickFilters
+	def applyBoxSettings(self): # SmQuickFilters
 		# This is called from sidebar after everything has been built, since we
 		# need the taskfilters box to exist
-		settings = self.get_saved_settings()
+		settings = self.boxSettings()
 		statuses = settings.get('status', [])
 		for status in statuses:
 			for k, butt in self.status_buttons.items():

@@ -101,7 +101,7 @@ class Fitte(sidebar.FilterBox):
 class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug('')
 
 		ADD = self.accordion_widget.addItem

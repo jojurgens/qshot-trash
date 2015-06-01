@@ -18,7 +18,7 @@ class SideBar(shot_sidebar.SideBar):
 		super(SideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
-	def add_items(self):
+	def _addItems(self):
 		ADD = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
 
@@ -141,13 +141,13 @@ class StatusBox(sidebar.FilterBox):
 		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())
 
-	def saveSettings(self):
+	def saveBoxSettings(self): # version.Status
 		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveSettings(settings)
+		super(StatusBox, self).saveBoxSettings(settings)
 
-	def applySettings(self):
-		super(StatusBox, self).applySettings()
-		settings = self.get_saved_settings()
+	def applyBoxSettings(self): # version.Status
+		super(StatusBox, self).applyBoxSettings()
+		settings = self.boxSettings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 

@@ -675,10 +675,10 @@ class EntityPage(object):
 		b.menu.pasteLink.connect(
 		    lambda: self._command_delegator('pasteLink', {'caller': self}))
 
-		saved_text = sidebar.get_saved_settings().get('text_search')
+		saved_text = sidebar.sidebarSettings().get('text_search')
 		if saved_text:
-			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
-			             saved_text, True)
+			# todo 2015-06-02: completely wrong place for this to happen
+			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
 

@@ -38,7 +38,7 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		self._debug2('')
 		super(Box_SeqList, self).build()
 
-		settings = {}#self.settings()
+		settings = self.boxSettings()
 		step = settings.get('step', 'all')
 		if step == 'all' and self.config_page['projectname'] == 'solan2':
 			step = 'shoot'
@@ -165,7 +165,7 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		if not blockSignals:
 			self.onChanged()
 
-	def applySettings(self): # Box_SeqList nada
+	def applyBoxSettings(self): # Box_SeqList nada
 		# does nothing, that shit is all done by build() when building SeqListWidget
 		pass
 

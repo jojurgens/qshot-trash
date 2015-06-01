@@ -84,7 +84,7 @@ class Box2(q.QFrame):
 		self._debug('')
 		self.signal_box_changed_2015.emit('abcde')
 
-	def clear_selection(self, blockSignals=False):
+	def clearSelection(self, blockSignals=False):
 		self._debug('')
 		#print 'clear_selection', self
 		for widget in self.widgets:
@@ -124,11 +124,11 @@ class Box2(q.QFrame):
 	def qsettings(self, values=False):
 		return QtCore.QSettings(*qshot.__id__)
 
-	def settings(self): # new qt naming
+	def boxSettings(self): # rename
 		return self.qsettings().value('widgets///'+self.objectName(), {})
 
-	def saveSettings(self, data=None, called_from=''):
-		data = data or self.getGuiValues('saveSettings')
+	def saveBoxSettings(self, data=None, called_from=''):
+		data = data or self.getGuiValues('saveBoxSettings')
 		qsettings = self.qsettings()
 		qsettings.setValue('widgets///'+self.objectName(), data)
 		return qsettings, data
@@ -344,7 +344,7 @@ class Box_FilterRows(Box2):
 		return combo
 
 	#@qshot.catch_errors
-	def saveSettings(self, called_from=''): # Box_FilterRows
+	def saveBoxSettings(self, called_from=''): # Box_FilterRows
 		self._debug2('')
 		data = {}
 		for entry in self.rows():
@@ -354,13 +354,13 @@ class Box_FilterRows(Box2):
 				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
 			else:
 				print 'widget %s has no operatorButton' % widget
-		return super(Box_FilterRows, self).saveSettings(data)
+		return super(Box_FilterRows, self).saveBoxSettings(data)
 
 
 	#@qshot.catch_errors
-	def applySettings(self): # Box_FilterRows
+	def applyBoxSettings(self): # Box_FilterRows
 		self._debug2('')
-		settings = self.settings()
+		settings = self.boxSettings()
 		for key, entry in settings.items():
 			if len(entry)==2:
 				value, operatorButtonChecked, active = entry[0], entry[1], True

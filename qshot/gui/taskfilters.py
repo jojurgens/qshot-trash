@@ -488,7 +488,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 	def fill_user_combo(self, users):
-		self.artist_combo.add_items(users, display_key='shortname')
+		self.artist_combo._addItems(users, display_key='shortname')
 		self.users = users
 		self.artist_combo.ARTISTS = users
 		self.artist_combo.setEnabled(len(users)>0)

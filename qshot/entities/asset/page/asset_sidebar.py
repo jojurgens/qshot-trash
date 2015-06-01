@@ -32,7 +32,7 @@ class SideBar(sidebar.SideBar):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug('')
 		self.boxes = {}
 		self.accordion_items = {}
@@ -102,7 +102,7 @@ class SideBar(sidebar.SideBar):
 ##			box.signal_box_changed_2015.connect(
 ##					lambda *x: self._emit_filters_changed(*x))
 ##			self.accordions[code].clear_selection.connect(
-##				    lambda b=box: b.clear_selection(False))
+##				    lambda b=box: b.clearSelection(False))
 
 
 

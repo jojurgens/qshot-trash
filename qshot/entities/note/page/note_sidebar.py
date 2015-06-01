@@ -99,7 +99,7 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Shot)')
 
-	def add_items(self):
+	def _addItems(self):
 		self._debug2('')
 
 		from qshot.qt.widgets.separator import Separator
