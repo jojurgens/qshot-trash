@@ -66,10 +66,8 @@ class Box2(q.QFrame):
 			return {}
 		condition = {
 			    'operator': 'all',
-			    'hello': 'Box2.getCondition',
-		        'widget': self.objectName(),
+		        '_hello': self.objectName()+'/e891',
 		        'join_path': self.join_path(),
-			    'called_from': called_from,
 			    'conditions': [self.getFiltersSHITBANG()]
 			}
 		if self.join_path():

@@ -390,7 +390,7 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self): # Box_Sm_ShotData
+	def saveSettings(self, called_from=''): # Box_Sm_ShotData
 		qsettings, data = super(Box_Sm_ShotData, self).saveSettings()
 		more_values = {'tagstr':          [qth.getValue(self.f_tagstr), None],
 		               'textSearch':      [qth.getValue(self.textSearch), None],

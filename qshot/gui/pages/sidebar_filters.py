@@ -70,33 +70,42 @@ if 1:
 			return {}
 		if filters['conditions'] == {'conditions': []}:
 			del(filters['conditions'])
-		CONDITIONS = filters['conditions']['conditions']
 
-		qshot._pprintTooltip(self, filters, 'k920')	
-		return filters
+		__CONDITIONS = filters['conditions']['conditions']
+		__FILTERS = filters
 
-	def _cleanupConditionResult(condition):
-		if condition['conditions']:
-			return condition
+		def clean_condition(fliters):
+			cleaned = []
+			if 'conditions' in fliters['conditions']:
+				for i, c2 in enumerate(fliters['conditions']['conditions']):
+					if c2['conditions']:
+						cleaned.append(c2)#['conditions']#fliters['conditions']['conditions'].pop(i)
+				fliters['conditions']['conditions']	= cleaned
+		clean_condition(filters)
+					
+		qshot._pprintTooltip(self, filters, 'k920')
+	
+		if filters['conditions']['conditions']:
+			return filters
 		return {}
 			
 
-	def Box_FilterRows__getCondition(self, called_from='?', returnEmpty=False):
+	def Box_FilterRows__getCondition(self, called_from='?', ignore=None):
 		if called_from!='hasFilters':
 			self._info('')
 		values = self.getGuiValues()
 		entries = []
-		url = []
+		ignore = ignore or []
 		for k, entry in values.items():
-			if entry['value'] not in ('',None):
+			if entry['value'] not in ('',None)\
+			   and k not in ignore:
 				entries.append([k, entry['operator'], entry['value']])
 
 		#if entries:
 		condition = {
 	        'operator': 'all',
-	        'hello': 'Box_FilterRows.getFilters',
-	        'called_from': called_from,
-	        'conditions': entries
+	        'conditions': entries,
+		    '_hello': self.objectName()+'/e789'
 	    }
 		return condition
 
@@ -106,39 +115,40 @@ if 1:
 		values['textSearch'] = {'code': 'textSearch',
 		                        'enabled': True,
 		                        'negate': False,
-		                        'operator': 'whatever',
+		                        'operator': 'contains',
 		                        'value': self.textSearch.text()}
 		values['tagstr']    =  {'code': 'tagstr',
 		                        'enabled': True,
 		                        'negate': False,
-		                        'operator': 'whatever',
+		                        'operator': 'contains',
 		                        'value': qth.getComboValue(self.f_tagstr)}
 		return values
 		
 	def Box_Sm_ShotData__getCondition(self, called_from='?'):
-		condition = Box_FilterRows__getCondition(self, called_from, True)
+		condition = Box_FilterRows__getCondition(self, called_from,
+		                                         ignore=['textSearch','tagstr'])
 		guiValues = self.getGuiValues()
 		textSearch = guiValues['textSearch']
-		tagstr = guiValues['textSearch']
+		tagstr = guiValues['tagstr']
 		entries = [] 
 		import qshot.gui.pages.details_config as dconfig
 
 		if textSearch:
 			name = qth.getValue(self.textSearchCombo)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-			if textSearch=='/':
-				entries.append([code, 'is_null', None])
-			else:
-				entries.append([code, 'contains', textSearch])
+			if textSearch['value']=='/':
+				entries.append([code, 'is', '$NULL'])
+			elif textSearch['value']:
+				entries.append([code, 'contains', textSearch['value']])
 
 		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+			entries.append(['tagstr', 'contains', 
+			                qth.getComboValue(self.f_tagstr)])
 
-		if entries:
-			condition['hello-9898'] = 'Box_Sm_ShotData'
-			condition['conditions'].extend(entries)	
+		condition['_hello'] = self.objectName()+'/e271'
+		condition['conditions'].extend(entries)	
 
-		return _cleanupConditionResult(condition)
+		return condition
 
 	#---------------------------------------------------------------------------
 	# VFX
@@ -183,8 +193,9 @@ if 1:
 	def Box_SolanVfx__getCondition(self, called_from='?'):
 		entries = Box_SolanVfx__getFiltersSHITBANG(self, called_from)
 
-		result = {
+		condition = {
 	        qshot.CONDITION_GROUP_OPERATOR: self.operator(),
-	        qshot.CLAUSES: entries
+	        qshot.CLAUSES: entries,
+		    '_hello': self.objectName()+'/e214'
 	    }
-		return _cleanupConditionResult(result)
+		return condition

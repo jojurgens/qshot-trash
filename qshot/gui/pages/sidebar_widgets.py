@@ -472,12 +472,9 @@ class DebugWidget(q.QWidget):
 			filters = self.parent().getFiltersNEW()
 
 		try:
-			values = self.parent().getValues()
+			values = self.parent().getGuiValues()
 		except:
-			try:
-				values = self.parent().getGuiValues('showDebugDialog')
-			except:
-				values = 'fuck no'
+			values = 'fuck no'
 		import pprint
 
 		text = [str(self.parent()),
