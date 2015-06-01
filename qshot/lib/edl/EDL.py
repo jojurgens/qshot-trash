@@ -184,7 +184,6 @@ class EditList(UserList):
 			self.edl_file, self.edl_lines, self.text = None, None, None
 			return
 
-
 		if edl_file and not os.path.exists(edl_file):
 			raise OSError("File does not exist: "+edl_file)
 
@@ -334,66 +333,6 @@ class EditList(UserList):
 			return self.__class__([c for c in self \
 			                       if c.edit_type_str == 'video'])
 
-
-	def find_overlap(self, cut):
-		'''Given a single cut, looks through list for other edits whose in or
-		out frames overlap with given.
-
-		As an example, here's what we get when shot 2 intrudes on shot 3 by three frames: ::
-
-		  [{'amount': 2,
-			'direction': 'next',
-			'edit':          002  A110C060 V  C  16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10,
-			'overlaps_with': 003  BL       V  C  00:00:00:00 00:00:03:06 00:00:28:08 00:00:31:21}]
-		'''
-
-		E = cut.number # debug
-		edit_in = int(cut.edit_in)
-		edit_out = int(cut.edit_out)
-
-		overlap = []
-		for other in self.data:
-			if other is cut:
-				continue
-
-			other_in = int(other.edit_in)
-			other_out = int(other.edit_out)
-			this = (cut.edit_in,  cut.get('type'),  cut.number,  cut.edit_in,  cut.edit_out)
-			that = (other.edit_in, other.get('type'), other.number, other.edit_in, other.edit_out)
-
-			if (edit_out > other_in) and (edit_in < other_in):
-				overlap.append({
-				    'cut': cut,
-				    'overlaps_with': other,
-				    'direction': 'next',
-				    'this': this, 'that': that,
-				    'amount': edit_out-other_in
-				    })
-				pass
-
-			if (other_out > edit_in) and (other_out < edit_out):
-				overlap.append({
-				    'cut': cut,
-				    'overlaps_with': other,
-				    'direction': 'previous',
-				    'this': this, 'that': that,
-				    'amount': other_out-edit_in
-				    })
-				pass
-		return overlap
-
-
-	def rekey(self, keys):
-		'''Returns a dict with edits keyed by given key or list of keys.'''
-		rekeyed = sdict()
-		if isinstance(keys, basestring):
-			keys = keys,
-		for ed in self.data:
-			key = tuple([ed[k] for k in keys])
-			rekeyed[key] = ed
-		return rekeyed
-
-
 	def __questionable(self, min_length=2, max_length=3):
 		'''Returns all list of clips that don't match the expected number of lines.
 
@@ -428,33 +367,7 @@ class EditList(UserList):
 
 		return reels
 
-##	def getImSeqs(self):
-##		#from edl.pretty import Pretty # refactor this, you monkey
-##		#self.pretty = Pretty(self)
-##		imseqs = []
-##		for ed in self.data:
-##			ed.IMSEQ = self.pretty.getImSeq(ed)
-##			imseqs.append(ed.IMSEQ)
-##		return imseqs
-##
-##	def getImSeqs2(self, func=None): # refactored COCK
-##		imseqs = []
-##		for ed in self.data:
-##			IMSEQ = self.pretty.get_imseq_one(ed, func=func)
-##			#imseqs.append(ed.IMSEQ)
-##			imseqs.append((ed, IMSEQ))
-##		return imseqs
 
-##	def html(self, pth='', thumbnails=True, **kwargs):
-##		return self.pretty.html(pth, thumbnails=thumbnails, **kwargs)
-##
-##	def csv(self, thumbnails=True):
-##		'''Make a pretty page.'''
-##		from edl.pretty import Pretty
-##		return Pretty(self).csv()
-##
-##	def shotgun_csv(self, **kwargs):
-##		return self.pretty.shotgun_csv(**kwargs)
 
 class Parser(object):
 	'''Reads an edl and extracts data for each cut to |Cut| objects.'''
@@ -608,40 +521,6 @@ class Parser(object):
 			self._parse_m2(has_m2, edits_m2)
 		return self.edits
 
-	def _handle_fcp_double_clips(self, EDIT, i, line):
-		"""
-		Handle cases where two cuts are merged into one clip.
-
-		BL indicates a gap in the timeline. Premiere writes these as separate clips, ie...::
-
-		  002  A110C060 V     C        16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10
-		  * FROM CLIP NAME: liveaction_002
-
-		  003  BL       V     C        00:00:00:00 00:00:03:06 00:00:28:10 00:00:31:16
-
-		  004  A110C064 V     C        16:57:57:22 16:58:09:06 00:00:31:16 00:00:42:28
-		  * FROM CLIP NAME: liveaction_004
-
-		Whereas FinalCut writes them to the same clip... ::
-
-		  049        BL V     K B      00:00:00:00 00:00:02:20 01:03:16:05 01:03:19:01
-		  049  A109C005 V     K    000 14:44:55:13 14:44:55:13 01:03:16:05 01:03:16:05
-		  * KEY CLIP NAME:  A109_C005_1007T8.MOV
-		"""
-		nxt = self.edl_lines[i+1]
-		if not nxt and not self.is_black(line):
-			raise('This wasnt supposed to happen')
-
-		if nxt and self.is_clip_start(nxt) and not self.is_black(nxt):
-			EDIT.lines.append(nxt)
-			if SKIP_BLACK and self.is_black(nxt):
-				return True
-			self.wtf.append(EDIT)
-			self.edl_lines[i+1] = 'IGNORE'
-			del(nxt)
-			return True
-		return False
-
 
 	def _readline_header(self, line):
 		if line.startswith('TITLE:'):
@@ -749,7 +628,7 @@ class Parser(object):
 		for item in edits_m2:
 			if isinstance(item, _M2):
 				# jj: Set indexing of M2s? Continous renumbering if there are several in a
-				# row, then rresatrt numbering. Oh well.
+				# row, then restart numbering. Oh well.
 				item.index = i
 				i +=1
 			else:
@@ -1133,8 +1012,15 @@ class _M2(object):
 
 
 if __name__=='__main__':
-	edlFile = r'C:\qvisten\N\pelle2\edit\reels\reel_01.edl'
+	edlFile = r"N:\knutsen\editorial\publish\edl_reels\Knutsen Reel1 (q1-q20) - 2015-05-26.edl"
 	edl = EditList(edlFile)
+
+##	for cut in edl[:10]:
+##		#['002  AX       V     C        00:00:00:01 00:00:51:19 01:00:00:00 01:00:51:18',
+##		# '* FROM CLIP NAME: q001.0_s001.0_comp_v001.mov'],
+##		ax_c_p = ' AX       V     C        '
+##		if
+##		print ('{num} {reel}
 
 	CUTS = EditList()
 	edlFiles = (
