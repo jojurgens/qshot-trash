@@ -65,7 +65,7 @@ if 1:
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
 			else:
-				print 'SKIP BOX', box.__class__.__name__
+				print 'NO CONDITIONS', box.__class__.__name__
 		if filters == {'conditions': {'conditions': []}}:
 			return {}
 		if filters['conditions'] == {'conditions': []}:
@@ -98,26 +98,44 @@ if 1:
 	        'called_from': called_from,
 	        'conditions': entries
 	    }
-		return _cleanupConditionResult(condition)
+		return condition
 
 
-	def Box_SolanMisc__getCondition(self, called_from='?'):
+	def Box_Sm_ShotData__getGuiValues(self, GUIVALUES):
+		values = GUIVALUES
+		values['textSearch'] = {'code': 'textSearch',
+		                        'enabled': True,
+		                        'negate': False,
+		                        'operator': 'whatever',
+		                        'value': self.textSearch.text()}
+		values['tagstr']    =  {'code': 'tagstr',
+		                        'enabled': True,
+		                        'negate': False,
+		                        'operator': 'whatever',
+		                        'value': qth.getComboValue(self.f_tagstr)}
+		return values
+		
+	def Box_Sm_ShotData__getCondition(self, called_from='?'):
 		condition = Box_FilterRows__getCondition(self, called_from, True)
+		guiValues = self.getGuiValues()
+		textSearch = guiValues['textSearch']
+		tagstr = guiValues['textSearch']
 		entries = [] 
 		import qshot.gui.pages.details_config as dconfig
-		searchText = self.textSearch.text()
-		if searchText:
+
+		if textSearch:
 			name = qth.getValue(self.textSearchCombo)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-			if searchText=='/':
+			if textSearch=='/':
 				entries.append([code, 'is_null', None])
 			else:
-				entries.append([code, 'contains', searchText])
+				entries.append([code, 'contains', textSearch])
+
 		if qth.getComboValue(self.f_tagstr):
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
 
 		if entries:
-			condition['hello-9898'] = 'Box_SolanMisc'
+			condition['hello-9898'] = 'Box_Sm_ShotData'
 			condition['conditions'].extend(entries)	
 
 		return _cleanupConditionResult(condition)

@@ -108,9 +108,9 @@ class SideBar(sidebar.SideBar):
 		elif code == 'knutsen_box':
 			box = Box_Knutsen(self, 'knutsen_box', self.config_page)
 		elif code == 'sm_misc':
-			box = Box_SolanMisc(self, 'sm_misc', self.config_page)
+			box = Box_Sm_ShotData(self, 'sm_misc', self.config_page)
 		elif code == 'sm_shoot':
-			box = Box_SolanShoot(self, 'sm_shoot', self.config_page)
+			box = Box_Sm_Shoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
 			box = Box_SolanVfx(self, 'sm_vfx', self.config_page)
 		elif code=='tasks':
@@ -266,8 +266,8 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 
 
 
-class Box_SolanShoot(sidebar_box2.Box_FilterRows):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanShoot')
+class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Sm_Shoot')
 
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
@@ -308,8 +308,8 @@ class Box_SolanShoot(sidebar_box2.Box_FilterRows):
 
 
 
-class Box_SolanMisc(sidebar_box2.Box_FilterRows):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanMisc')
+class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Sm_ShotData')
 
 	def build(self):
 		self._debug2('')
@@ -326,7 +326,7 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		self.mainLayout.addWidget(Separator())
 
 		# Misc search combos
-		super(Box_SolanMisc, self).build()
+		super(Box_Sm_ShotData, self).build()
 
 	def _setRows(self):
 		return [
@@ -337,10 +337,14 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 		    self._addRow('time_of_day',     'Time of Day', dconfig.TIME_OF_DAY),
 		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
 
-	
-	def getFiltersNEW(self, called_from='?'):
+	def getGuiValues(self):
+		values = super(Box_Sm_ShotData, self).getGuiValues()
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SolanMisc__getCondition(self, called_from)
+		return epl.Box_Sm_ShotData__getGuiValues(self, values)
+		
+	def getCondition(self, called_from='?'):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_Sm_ShotData__getCondition(self, called_from)
 
 
 	def _buildTextSearchWidget(self):
@@ -386,10 +390,10 @@ class Box_SolanMisc(sidebar_box2.Box_FilterRows):
 
 
 	#@qshot.catch_errors
-	def saveSettings(self): # Box_SolanMisc
-		qsettings, data = super(Box_SolanMisc, self).saveSettings()
-		more_values = {'tagstr':             [qth.getValue(self.f_tagstr), None],
-		               'textSearch':        [qth.getValue(self.textSearch), None],
+	def saveSettings(self): # Box_Sm_ShotData
+		qsettings, data = super(Box_Sm_ShotData, self).saveSettings()
+		more_values = {'tagstr':          [qth.getValue(self.f_tagstr), None],
+		               'textSearch':      [qth.getValue(self.textSearch), None],
 		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
 		for k,v in more_values.items():
 			if v[0]:
