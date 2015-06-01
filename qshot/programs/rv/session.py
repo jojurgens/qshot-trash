@@ -252,7 +252,7 @@ def _do_cut(cut, options, i):
 
 	if 'qshot-dev' in __file__:
 		reload(overlay_hud)
-	huds = overlay_hud.Huds(cut)
+	huds = overlay_hud.Huds(cut, options)
 	cut.update(huds.text)
 
 	cut_text = CUT_TEMPLATE.format(i=i, **cut)
