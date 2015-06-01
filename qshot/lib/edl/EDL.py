@@ -1,4 +1,4 @@
-# ***** BEGIN GPL LICENSE BLOCK *****
+#***** BEGIN GPL LICENSE BLOCK *****
 #
 # Copyright (C) 2009: Campbell Barton, ideasman42@gmail.com
 #
@@ -54,15 +54,14 @@ See xxx for an extended explanation with several examples.
 '''
 
 '''DEBUG
+http://www.soundsinsync.com/forum_images/DUC_Bingo_SShot.png
+http://duc.avid.com/showthread.php?t=335900
 
-no lines s0321_act1_vfx_73
-no lines s0330_act1_liveaction_328
-no lines s0562_act2_vfx_18
-no lines s0563_act2_liveaction_233
-no lines s0884_act3_vfx_31
-no lines s0886_act3_liveaction_321
-no lines s1063_act4_vfx_19
-no lines s1064_act4_liveaction_177
+AX = roll name
+V = video
+C = cut/dissolve
+C = cut
+D = dissovle
 '''
 
 
@@ -176,7 +175,7 @@ class EditList(UserList):
 
 	'''
 	def __init__(self, edl_file='', fps=24, edits=None, text='',
-	             lazy=False, parser=None, pretty=None):
+	             lazy=False, parser=None, pretty=None, skip_black=SKIP_BLACK):
 		# Hack: UserList may call this class with self.data as first argument,
 		# but we want file to be the first arguiment
 		if isinstance(edl_file, list):
@@ -184,12 +183,12 @@ class EditList(UserList):
 			self.edl_file, self.edl_lines, self.text = None, None, None
 			return
 
-
 		if edl_file and not os.path.exists(edl_file):
 			raise OSError("File does not exist: "+edl_file)
 
 		self.edl_file = edl_file
 		self.text = text
+		self.skip_black = skip_black
 
 		self.fps = fps
 		self.title = os.path.basename(edl_file)
@@ -256,7 +255,8 @@ class EditList(UserList):
 			elif '* FROM CLIP NAME' in line:
 				break
 
-		self.parser = Parser(edl_file=self.edl_file, fps=self.fps)
+		self.parser = Parser(edl_file=self.edl_file,
+		                     fps=self.fps, skip_black=self.skip_black)
 		self.data = self.parser.main()
 
 
@@ -334,66 +334,6 @@ class EditList(UserList):
 			return self.__class__([c for c in self \
 			                       if c.edit_type_str == 'video'])
 
-
-	def find_overlap(self, cut):
-		'''Given a single cut, looks through list for other edits whose in or
-		out frames overlap with given.
-
-		As an example, here's what we get when shot 2 intrudes on shot 3 by three frames: ::
-
-		  [{'amount': 2,
-			'direction': 'next',
-			'edit':          002  A110C060 V  C  16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10,
-			'overlaps_with': 003  BL       V  C  00:00:00:00 00:00:03:06 00:00:28:08 00:00:31:21}]
-		'''
-
-		E = cut.number # debug
-		edit_in = int(cut.edit_in)
-		edit_out = int(cut.edit_out)
-
-		overlap = []
-		for other in self.data:
-			if other is cut:
-				continue
-
-			other_in = int(other.edit_in)
-			other_out = int(other.edit_out)
-			this = (cut.edit_in,  cut.get('type'),  cut.number,  cut.edit_in,  cut.edit_out)
-			that = (other.edit_in, other.get('type'), other.number, other.edit_in, other.edit_out)
-
-			if (edit_out > other_in) and (edit_in < other_in):
-				overlap.append({
-				    'cut': cut,
-				    'overlaps_with': other,
-				    'direction': 'next',
-				    'this': this, 'that': that,
-				    'amount': edit_out-other_in
-				    })
-				pass
-
-			if (other_out > edit_in) and (other_out < edit_out):
-				overlap.append({
-				    'cut': cut,
-				    'overlaps_with': other,
-				    'direction': 'previous',
-				    'this': this, 'that': that,
-				    'amount': other_out-edit_in
-				    })
-				pass
-		return overlap
-
-
-	def rekey(self, keys):
-		'''Returns a dict with edits keyed by given key or list of keys.'''
-		rekeyed = sdict()
-		if isinstance(keys, basestring):
-			keys = keys,
-		for ed in self.data:
-			key = tuple([ed[k] for k in keys])
-			rekeyed[key] = ed
-		return rekeyed
-
-
 	def __questionable(self, min_length=2, max_length=3):
 		'''Returns all list of clips that don't match the expected number of lines.
 
@@ -428,39 +368,14 @@ class EditList(UserList):
 
 		return reels
 
-##	def getImSeqs(self):
-##		#from edl.pretty import Pretty # refactor this, you monkey
-##		#self.pretty = Pretty(self)
-##		imseqs = []
-##		for ed in self.data:
-##			ed.IMSEQ = self.pretty.getImSeq(ed)
-##			imseqs.append(ed.IMSEQ)
-##		return imseqs
-##
-##	def getImSeqs2(self, func=None): # refactored COCK
-##		imseqs = []
-##		for ed in self.data:
-##			IMSEQ = self.pretty.get_imseq_one(ed, func=func)
-##			#imseqs.append(ed.IMSEQ)
-##			imseqs.append((ed, IMSEQ))
-##		return imseqs
 
-##	def html(self, pth='', thumbnails=True, **kwargs):
-##		return self.pretty.html(pth, thumbnails=thumbnails, **kwargs)
-##
-##	def csv(self, thumbnails=True):
-##		'''Make a pretty page.'''
-##		from edl.pretty import Pretty
-##		return Pretty(self).csv()
-##
-##	def shotgun_csv(self, **kwargs):
-##		return self.pretty.shotgun_csv(**kwargs)
 
 class Parser(object):
 	'''Reads an edl and extracts data for each cut to |Cut| objects.'''
-	def __init__(self, edl_file='', text='', fps=FPS):
+	def __init__(self, edl_file='', text='', fps=FPS, skip_black=SKIP_BLACK):
 		self.edl_file = edl_file
 		self._edl_lines = None
+		self.skip_black = skip_black
 		self.text = text and text.strip() or ''
 		self.fps = FPS
 		self.header = {}
@@ -518,6 +433,10 @@ class Parser(object):
 		line = ' '.join(line.split()).strip()
 		return line.strip().split(' ')[1] =='BL'
 
+	def is_blip(self, line):
+		line = ' '.join(line.split()).strip()
+		return 'Bars and Tone' in line
+
 	def main(self):
 		'''Does the magic stuff. Returns/sets ``self.edits``.'''
 		self.edits = []
@@ -536,23 +455,19 @@ class Parser(object):
 				continue
 
 			if self.is_clip_start(line): # line is the beginning of a new cut
-				if self.is_black(line):
-					if SKIP_BLACK:
-						# For the time being, - finalCUNT only - JUST FUCKING NUKE IT!
-						continue
+				if self.is_black(line) and self.skip_black:
+					continue
 
 				# redeclare EDIT with the new clip
 				EDIT = self._parse_defineCut(EDIT, line)
 				#EDIT.lines.append(line_raw)
 
-				if self.is_black(line):
-					EDIT.black = True
-				#else:
-				#	EDIT.lines.append(nxt)
+				EDIT.black = self.is_black(line)
+				EDIT.blip = self.is_blip(line)
 
-				if self._handle_fcp_double_clips(EDIT, i, line):
-					continue
-
+# 2015-06-01 removed _handle_fcp_double_clips
+##				if self._handle_fcp_double_clips(EDIT, i, line):
+##					continue
 
 			elif i==len(self.edl_lines):
 				# last line of edl (usually, there'll be some crap at the end, but we
@@ -607,40 +522,6 @@ class Parser(object):
 		if has_m2:
 			self._parse_m2(has_m2, edits_m2)
 		return self.edits
-
-	def _handle_fcp_double_clips(self, EDIT, i, line):
-		"""
-		Handle cases where two cuts are merged into one clip.
-
-		BL indicates a gap in the timeline. Premiere writes these as separate clips, ie...::
-
-		  002  A110C060 V     C        16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10
-		  * FROM CLIP NAME: liveaction_002
-
-		  003  BL       V     C        00:00:00:00 00:00:03:06 00:00:28:10 00:00:31:16
-
-		  004  A110C064 V     C        16:57:57:22 16:58:09:06 00:00:31:16 00:00:42:28
-		  * FROM CLIP NAME: liveaction_004
-
-		Whereas FinalCut writes them to the same clip... ::
-
-		  049        BL V     K B      00:00:00:00 00:00:02:20 01:03:16:05 01:03:19:01
-		  049  A109C005 V     K    000 14:44:55:13 14:44:55:13 01:03:16:05 01:03:16:05
-		  * KEY CLIP NAME:  A109_C005_1007T8.MOV
-		"""
-		nxt = self.edl_lines[i+1]
-		if not nxt and not self.is_black(line):
-			raise('This wasnt supposed to happen')
-
-		if nxt and self.is_clip_start(nxt) and not self.is_black(nxt):
-			EDIT.lines.append(nxt)
-			if SKIP_BLACK and self.is_black(nxt):
-				return True
-			self.wtf.append(EDIT)
-			self.edl_lines[i+1] = 'IGNORE'
-			del(nxt)
-			return True
-		return False
 
 
 	def _readline_header(self, line):
@@ -749,7 +630,7 @@ class Parser(object):
 		for item in edits_m2:
 			if isinstance(item, _M2):
 				# jj: Set indexing of M2s? Continous renumbering if there are several in a
-				# row, then rresatrt numbering. Oh well.
+				# row, then restart numbering. Oh well.
 				item.index = i
 				i +=1
 			else:
@@ -1133,28 +1014,48 @@ class _M2(object):
 
 
 if __name__=='__main__':
-	edlFile = r'C:\qvisten\N\pelle2\edit\reels\reel_01.edl'
-	edl = EditList(edlFile)
+	edlFile = r"N:\knutsen\editorial\publish\edl_reels\Knutsen Reel1 (q1-q20) - 2015-05-26.edl"
+	edl = EditList(edlFile, skip_black=False)
 
-	CUTS = EditList()
-	edlFiles = (
-	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_01_XMLimport.edl",
-	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_02_XMLimport.edl",
-	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_03_XMLimport.edl",
-	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_04_XMLimport.edl")
+	lines = []
+	for cut in edl:
+		#['002  AX       V     C        00:00:00:01 00:00:51:19 01:00:00:00 01:00:51:18',
+		# '* FROM CLIP NAME: q001.0_s001.0_comp_v001.mov'],
+		reel = ['AX','BL'][cut.black]#       V     C        '
+		num = cut.number
+		source_in, source_out, edit_in, edit_out = (cut['source_in'], cut['source_out'],
+		                                            cut['edit_in'], cut['edit_out'])
+		lines.append('{num:03d}  {reel}       V     C        {edit_in} {edit_out} {edit_in} {edit_out}'\
+		             .format(**locals()))
+		if not cut.black:
+			lines.append('* FROM CLIP NAME: BOBBY_BANG')
+		lines.append('')
 
-	for edlFile in edlFiles:
-		eddie = EditList(edlFile)
-		CUTS.extend([c for c in eddie if c.edit_type_str=='video'])
+	text = '\n'.join(lines)
+	from  qshot import Path
+	pth = Path(edlFile).replace('.edl','-REWRITE.edl').replace('.EDL','-REWRITE.edl')
+	Path(pth).write(text)
 
 
-	for cut in CUTS:
-		if cut.source_in == 0:
-			print cut.clip_name.ljust(20), cut.source_in, cut.source_out
-
-	eddie = EditList('_testfiles/knerten_new.edl')
-	import doctest
-	doctest.testmod(verbose=True)
+##	CUTS = EditList()
+##	edlFiles = (
+##	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_01_XMLimport.edl",
+##	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_02_XMLimport.edl",
+##	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_03_XMLimport.edl",
+##	    r"C:\Users\joju\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\edl\_pelle2_from_fcp\reel_04_XMLimport.edl")
+##
+##	for edlFile in edlFiles:
+##		eddie = EditList(edlFile)
+##		CUTS.extend([c for c in eddie if c.edit_type_str=='video'])
+##
+##
+##	for cut in CUTS:
+##		if cut.source_in == 0:
+##			print cut.clip_name.ljust(20), cut.source_in, cut.source_out
+##
+##	eddie = EditList('_testfiles/knerten_new.edl')
+##	import doctest
+##	doctest.testmod(verbose=True)
 
 
 
