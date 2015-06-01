@@ -294,6 +294,8 @@ class ProjectPaths(sdict):
 			path = path.replace('/edit/', '/editorial/') # groan
 
 		self._time_get += time.time()-tm
+		if 'Amnesty_international/footage/q001.0/shots' in path:
+			path = path.replace('q001.0/shots','q001.0')
 		return Path(path)
 
 
@@ -656,7 +658,9 @@ def find_versions(shot, step, projectpaths=None, db_versions=None):
 
 	return version
 
-
+if __name__=='__main__':
+	pp = ProjectPaths('amnesty_international', seqname='q001.0', projectdir='P:/Amnesty_international')
+	pp.get('animdir', shotname='q001.0_s002.0').startfile()
 
 ##	if check_exists and not PATH(path).exists():
 ##		path = '{projectdir_}/assets/'
