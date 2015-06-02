@@ -3,8 +3,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 if 1:
 
-	def getFiltersNEW(self, called_from):
-		m = ('%s-SideBar.getFiltersNEW() - called from %s' \
+	def getSidebarFilters(self, called_from):
+		m = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		     % (self.config_page['page_type'], called_from))
 		self._info(m)
 		print m

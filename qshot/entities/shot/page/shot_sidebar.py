@@ -219,11 +219,6 @@ class SideBar(sidebar.SideBar):
 			self._emit_filters_changed('_change_task_status2')
 
 
-	def has_filters(self):
-		self._debug2('')
-		return any([box.hasFilters() for box in self.boxes.values()])
-
-
 ##	def _on_clear_taskfilters(self, *x):
 ##		self._debug2('')
 ##		self.taskfilters.clear()
@@ -694,6 +689,10 @@ class SmQuickFilters(sidebar_box2.Box2):
 			label.setText()
 		self.signal_box_changed_2015.emit(object)
 
+	def hasFilters(self): # SmQuickFilters
+		return False
+
+	def __load_and_filters(): pass
 
 	def get_filters(self, called_from='?'):
 		raise Exception('get_filters')

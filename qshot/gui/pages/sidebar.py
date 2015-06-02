@@ -176,14 +176,25 @@ class SideBar(stateful.StatefulScrollArea):
 		self._emit_filters_changed()
 
 
-	def getFiltersNEW(self, called_from):
+	def _set_box_height(self, caller=None):
+		self._debug3('_set_box_height start - called from %s'%caller)
+		for box in self.boxes.values():
+			self._debug(str(box))
+			if isinstance(box, FilterBoxOLD):
+				box.set_height()
+		self._debug('_set_box_height end')
+
+		
+	def __load_and_filters(): pass
+
+	def getSidebarFilters(self, called_from):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.getFiltersNEW(self, called_from)
+		return epl.getSidebarFilters(self, called_from)
 
 
-	def hasFilters(self):
+	def hasFilters(self): # SideBar
 		self._debug3('')
-		return self.getFiltersNEW('hasFilters') != {}
+		return self.getSidebarFilters('hasFilters') != {}
 
 
 	def clear(self):
@@ -344,7 +355,7 @@ class Box_TaskFilters(Box):
 		self.content.taskfilters_changed.connect(
 		    lambda *x: self.signal_box_changed_2015.emit(*x))
 
-	def hasFilters(self):
+	def hasFilters(self): # Box_TaskFilters
 		return self.content.has_filters()
 
 	def set_values(self, step, user, status):
@@ -409,7 +420,8 @@ class FilterBox(Box):
 		else:
 			self.dirty = state
 
-	def hasFilters(self):
+	def hasFilters(self): # FilterBox (listWidget)
+		raise Exception('self.listWidget.selectedItems')
 		self._debug('')
 		return len(self.listWidget.selectedItems())>0
 

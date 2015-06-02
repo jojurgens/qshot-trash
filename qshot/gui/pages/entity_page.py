@@ -995,13 +995,13 @@ class EntityPage(object):
 			QtCore.QTimer.singleShot(1000, self_loading_false)
 
 		if self.page_type in ('Take','Version','Movie')\
-		   and not self.sidebar.has_filters():
+		   and not self.sidebar.hasFilters():
 			# suddenly got this bug 2015-02-03
 			self.__log.debug('no filters - clear grid')
 			self.clear()
 			return
 
-		filters = self.sidebar.getFiltersNEW('EntityPage._on_sidebar_filters_changed')
+		filters = self.sidebar.getSidebarFilters('EntityPage._on_sidebar_filters_changed')
 
 		if not filters or self.empty_filters(filters):
 			#raise Exception('yeah okay, so that happened')
@@ -1098,12 +1098,12 @@ class EntityPage(object):
 			self.sub_tabs.clear()
 
 
-	def getFFilters(self, called_from='?'):
+	def getPageFilters(self, called_from='?'):
 		self.__log.debug('')
-		self._loadlog('EntityPage.getFFilters')
-		called_from += '/EntityPage.getFFilters'
+		self._loadlog('EntityPage.getPageFilters')
+		called_from += '/EntityPage.getPageFilters'
 		if self.sidebar:
-			return self.sidebar.getFiltersNEW(called_from)
+			return self.sidebar.getSidebarFilters(called_from)
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters(called_from)
 
@@ -1342,9 +1342,8 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__on_double_clicked'):
 			self._mixin__on_double_clicked(view, index)
 
-
 	def empty_filters(self, filters=None):
-		filters = filters or self.getFFilters('empty_filters')
+		filters = filters or self.getPageFilters('empty_filters')
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -1650,7 +1649,7 @@ class EntityPage(object):
 
 		if self.config_page['auto_load'] \
 		   or (self.config_page.get('auto_load_if_filters') is True\
-		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+		       and self.sidebar.hasFilters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, called_from='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 

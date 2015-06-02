@@ -60,15 +60,15 @@ class Box2(q.QFrame):
 	def __filters(): pass
 
 
-	def getCondition(self, called_from=''): # not in use yet
-		filters = self.getFiltersSHITBANG()
+	def getCondition(self, called_from=''): 
+		filters = self.getBoxFilters()
 		if not filters:
 			return {}
 		condition = {
 			    'operator': 'all',
 		        '_hello': self.objectName()+'/e891',
 		        'join_path': self.join_path(),
-			    'conditions': [self.getFiltersSHITBANG()]
+			    'conditions': filters
 			}
 		if self.join_path():
 			condition['join_path'] = self.join_path()
@@ -162,18 +162,15 @@ class Box_EntityList(Box2):
 		}
 		return values
 
-	def getFiltersSHITBANG(self): 
+	def getBoxFilters(self): 
 		if 'seqlist' in self.objectName(): 
-			slected = self.getGuiValues('getFiltersSHITBANG')['selected']
+			slected = self.getGuiValues('getBoxFilters')['selected']
 			if slected:
 				return ['id', 'is', slected]
 			return []
 		else:
 			raise Exception('failwhale')
 	
-	def hasFilters(self):
-		self._debug2('')
-		return len(self.getFilterValues('hasFilters'))>0
 
 class Box_FilterRows(Box2):
 	_boxType = 'FilterRows'
@@ -268,14 +265,10 @@ class Box_FilterRows(Box2):
 				             'value': value}
 		return values
 
-	def getCondition(self, called_from='?'):
+	def getCondition(self, called_from='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getCondition(self, called_from)
-
-
-	def hasFilters(self):
-		self._debug2('')
-		return self.getCondition('hasFilters') != {}
+		return epl.Box_FilterRows__getCondition(self, called_from, 
+		                                    ignore=ignore, returnEmpty=returnEmpty)
 
 
 	def _buildNewStyleWidget(self, config):
