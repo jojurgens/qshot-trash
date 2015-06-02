@@ -102,7 +102,6 @@ if 1:
 			   and k not in ignore:
 				entries.append([k, entry['operator'], entry['value']])
 
-		#if entries:
 		condition = {
 	        'operator': 'all',
 	        'conditions': entries,
@@ -110,7 +109,7 @@ if 1:
 	    }
 		
 		if entries or returnEmpty:
-		return condition
+			return condition
 		else:
 			return {}
 
@@ -153,9 +152,9 @@ if 1:
 
 		condition['_hello'] = self.objectName()+'/e271'
 		condition['conditions'].extend(entries)	
-
+		
 		if entries:
-		return condition
+			return condition
 		else:
 			return {}
 	#---------------------------------------------------------------------------
@@ -177,7 +176,7 @@ if 1:
 		}
 		return data
 
-	def Box_SolanVfx__getFiltersSHITBANG(self, called_from='?'):
+	def Box_SmVfx__getFiltersSHITBANG(self, called_from='?'):
 		fittebjelke = self.getGuiValues()
 		mattepaint = fittebjelke['clauses'].pop('sm_mattepaint')
 		searchText = fittebjelke['clauses'].pop('sm_vfx')
@@ -198,8 +197,8 @@ if 1:
 
 		return entries
 	
-	def Box_SolanVfx__getCondition(self, called_from='?'):
-		entries = Box_SolanVfx__getFiltersSHITBANG(self, called_from)
+	def Box_SmVfx__getCondition(self, called_from='?'):
+		entries = Box_SmVfx__getFiltersSHITBANG(self, called_from)
 
 		condition = {
 	        qshot.CONDITION_GROUP_OPERATOR: self.operator(),

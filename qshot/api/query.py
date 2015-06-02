@@ -198,6 +198,7 @@ class QuerySet(object):
 
 		if all_seqs:
 			raise Exception('deprecated')
+
 		if entity_type=='Shot' and conditions:
 			sequences = None
 			for i, cond in enumerate(conditions['conditions']):

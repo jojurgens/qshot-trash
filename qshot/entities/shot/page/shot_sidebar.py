@@ -111,7 +111,7 @@ class SideBar(sidebar.SideBar):
 		elif code == 'sm_shoot':
 			box = Box_Sm_Shoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
-			box = Box_SolanVfx(self, 'sm_vfx', self.config_page)
+			box = Box_SmVfx(self, 'sm_vfx', self.config_page)
 		elif code=='tasks':
 			box = sidebar.Box_TaskFilters(self, self.page_type,
 			                              self._projectname,
@@ -262,6 +262,7 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 
 
 class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):
+	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Sm_Shoot')
 
 	def _setRows(self):
@@ -304,7 +305,9 @@ class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):
 
 
 class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
+	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Sm_ShotData')
+
 
 	def build(self):
 		self._debug2('')
@@ -322,25 +325,6 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 
 		# Misc search combos
 		super(Box_Sm_ShotData, self).build()
-
-	def _setRows(self):
-		return [
-		    self._addRow('location',        'Set',        dconfig.SETS),
-		    self._addRow('sm_puppet',       'Puppet',     dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
-		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
-		    self._addRow('sm_prop_anim',    'Prop',       dconfig.PROP,          ['contains','not_contains']),
-		    self._addRow('time_of_day',     'Time of Day', dconfig.TIME_OF_DAY),
-		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
-
-	def getGuiValues(self):
-		values = super(Box_Sm_ShotData, self).getGuiValues()
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_Sm_ShotData__getGuiValues(self, values)
-		
-	def getCondition(self, called_from='?'):
-		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_Sm_ShotData__getCondition(self, called_from)
-
 
 	def _buildTextSearchWidget(self):
 		self.textSearchCombo = q.QComboBox()
@@ -383,6 +367,28 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 		row.label.setMinimumWidth(50)
 		row.label.setMaximumWidth(50)
 
+	def __load_and_filters(): pass
+
+	def _setRows(self):
+		return [
+		    self._addRow('location',        'Set',        dconfig.SETS),
+		    self._addRow('sm_puppet',       'Puppet',     dconfig.PUPPETS_ONLY,  ['contains','not_contains']),
+		    self._addRow('sm_puppet_count', 'Pup. Count', map(str, range(0,15))),
+		    self._addRow('sm_prop_anim',    'Prop',       dconfig.PROP,          ['contains','not_contains']),
+		    self._addRow('time_of_day',     'Time of Day', dconfig.TIME_OF_DAY),
+		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
+
+	def getGuiValues(self):
+		values = super(Box_Sm_ShotData, self).getGuiValues()
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_Sm_ShotData__getGuiValues(self, values)
+		
+	def getCondition(self, called_from='?'):
+		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
+		return epl.Box_Sm_ShotData__getCondition(self, called_from)
+	
+
+	def __settings(): pass
 
 	#@qshot.catch_errors
 	def saveBoxSettings(self, called_from=''): # Box_Sm_ShotData
@@ -398,12 +404,13 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 
 
 
-class Box_SolanVfx(sidebar_box2.Box2):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanVfx')
+class Box_SmVfx(sidebar_box2.Box2):
+	"""Filterbox for stop motion projects"""
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmVfx')
 
 	def build(self):
 		self._debug2('')
-		super(Box_SolanVfx, self).build()
+		super(Box_SmVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
 		Frame = q.QWidget()
@@ -452,10 +459,11 @@ class Box_SolanVfx(sidebar_box2.Box2):
 
 		self._buildDebugBar()
 
+	def __load_and_filters(): pass
 
 	def getCondition(self, called_from='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SolanVfx__getCondition(self, called_from)
+		return epl.Box_SmVfx__getCondition(self, called_from)
 
 
 	def operator(self):
@@ -491,18 +499,15 @@ class Box_SolanVfx(sidebar_box2.Box2):
 		qth.setComboValue(self.gui.combo_comparison, comparision, blockSignals)
 
 
-	def has_filters(self):
-		self._debug2('')
-		return len(self.get_filters('has_filters')) > 0
-
-
 	def getGuiValues(self):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_SolanVfx__getGuiValues(self)
+		return epl.Box_SmVfx__getGuiValues(self)
 
+
+	def __settings(): pass
 
 	#@qshot.catch_errors
-	def saveBoxSettings(self, called_from=''): # Box_SolanVfx
+	def saveBoxSettings(self, called_from=''): # Box_SmVfx
 		data = self.getGuiValues()
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), data)
@@ -511,7 +516,7 @@ class Box_SolanVfx(sidebar_box2.Box2):
 
 
 	#@qshot.catch_errors
-	def applyBoxSettings(self, blockSignals=True): # Box_SolanVfx
+	def applyBoxSettings(self, blockSignals=True): # Box_SmVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
@@ -535,6 +540,7 @@ class Box_SolanVfx(sidebar_box2.Box2):
 
 import qshot.qt.qthelpers as qth
 class SmQuickFilters(sidebar_box2.Box2):
+	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SmQuickFilters')
 
 	def __init__(self, *args, **kwargs):
@@ -563,22 +569,22 @@ class SmQuickFilters(sidebar_box2.Box2):
 		secondRow = q.QHBoxLayout()
 		vert.addLayout(secondRow)
 
-			def statusFilterButton(layout, label, what, icon):
-				b = sbwidgets.QuickFilterButton(self, what, label, icon)
-				b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
-				b.signal_toggle.connect(lambda wat: self._on_status_buttons_clicked(toggle=True, what=wat))
-				layout.addWidget(b)
-				return b
-			self.status_buttons = {
-			    'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
-			    'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
-			    'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
-			    'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
-			    'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
-			    'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
-			}
-			unitLabel.hide()
-			unitCombo.hide()
+		def statusFilterButton(layout, label, what, icon):
+			b = sbwidgets.QuickFilterButton(self, what, label, icon)
+			b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
+			b.signal_toggle.connect(lambda wat: self._on_status_buttons_clicked(toggle=True, what=wat))
+			layout.addWidget(b)
+			return b
+		self.status_buttons = {
+	        'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
+	        'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
+	        'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
+	        'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
+	        'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
+	        'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
+	    }
+		unitLabel.hide()
+		unitCombo.hide()
 		self.setDisabled(True)
 		for w in self.mainLayout.children():
 			try:
@@ -588,20 +594,20 @@ class SmQuickFilters(sidebar_box2.Box2):
 
 
 	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
-			if toggle:
-				for k, butt in self.status_buttons.items():
-					butt.blockSignals(True)
-					butt.setChecked(k==what)
-					butt.blockSignals(False)
-				if processEvents:
-					q.QApplication.processEvents()
-				self._on_status_buttons_clicked()
-				return
+		if toggle:
+			for k, butt in self.status_buttons.items():
+				butt.blockSignals(True)
+				butt.setChecked(k==what)
+				butt.blockSignals(False)
+			if processEvents:
+				q.QApplication.processEvents()
+			self._on_status_buttons_clicked()
+			return
 
-			self.status = []
-			for k in self.status_buttons.keys():
-				if self.status_buttons[k].isChecked():
-					self.status.append(k)
+		self.status = []
+		for k in self.status_buttons.keys():
+			if self.status_buttons[k].isChecked():
+				self.status.append(k)
 
 		if not blockSignals:
 			self.onChanged()
@@ -705,7 +711,6 @@ class SmQuickFilters(sidebar_box2.Box2):
 ##			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
 		return filters
 
-
 	def has_filters(self):
 		return len(self.get_filters('has_filters')) > 0 or len(self.status) > 0
 
@@ -731,6 +736,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 		if not blockSignals:
 			self.onChanged()
 
+	def __settings(): pass
 
 	#@qshot.catch_errors
 	def saveBoxSettings(self): # SmQuickFilters

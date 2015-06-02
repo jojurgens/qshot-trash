@@ -216,7 +216,7 @@ def do_condition(E, condition):
 
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
-				# only used by 	Box_SolanVfx (I think)
+				# only used by 	Box_SmVfx (I think)
 				clause = _and(field!='', field!=None)
 
 			elif comparison in kw.like_operators:

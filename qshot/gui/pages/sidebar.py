@@ -86,11 +86,6 @@ class SideBar(stateful.StatefulScrollArea):
 		self._BUILDING = False
 
 
-	def leaveEvent(self, event):
-		self._debug3('')
-		self._set_box_height()
-
-
 	def build(self):
 		self._debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -117,21 +112,10 @@ class SideBar(stateful.StatefulScrollArea):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		self._addItems()
+		self._addItems()					
 		self.refreshClearButtons()
 		self.applySidebarSettings()	
 		self._setupBoxSignals()
-
-
-	def _setupBoxSignals(self):
-		for code, box in self.boxes.items():
-			box.signal_box_changed_2015.connect(
-			    lambda *x: self._emit_filters_changed(*x))
-			if code in self.accordions:
-				self.accordions[code].clear_selection.connect(
-				    lambda b=box: b.clearSelection(False))
-			else:
-				print 'Missing accordion:',code
 
 	def refreshClearButtons(self):
 		for code, box in self.boxes.items():
@@ -214,15 +198,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._debug('')
 		self.sidebar_filters_changed.emit()
 
-
-	def _set_box_height(self, caller=None):
-		self._debug3('_set_box_height start - called from %s'%caller)
-		for box in self.boxes.values():
-			self._debug(str(box))
-			if isinstance(box, FilterBoxOLD):
-				box.set_height()
-		self._debug('_set_box_height end')
-
+	def __settings(): pass
 
 	#@qshot.catch_errors
 	def applySidebarSettings(self):
@@ -275,6 +251,21 @@ class SideBar(stateful.StatefulScrollArea):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
 
+	def __signals(): pass
+
+	def leaveEvent(self, event):
+		self._debug3('')
+		self._set_box_height()
+
+	def _setupBoxSignals(self):
+		for code, box in self.boxes.items():
+			box.signal_box_changed_2015.connect(
+			    lambda *x: self._emit_filters_changed(*x))
+			if code in self.accordions:
+				self.accordions[code].clear_selection.connect(
+				    lambda b=box: b.clearSelection(False))
+			else:
+				print 'Missing accordion:',code
 
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()

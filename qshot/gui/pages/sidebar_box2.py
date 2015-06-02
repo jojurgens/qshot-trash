@@ -172,7 +172,7 @@ class Box_EntityList(Box2):
 			return []
 		else:
 			raise Exception('failwhale')
-	
+
 
 class Box_FilterRows(Box2):
 	_boxType = 'FilterRows'

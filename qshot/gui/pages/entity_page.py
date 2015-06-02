@@ -97,7 +97,7 @@ class LoadManager(object):
 
 
 
-class EntityPage_mainWidget(QtGui.QWidget):
+class _MainPageWidget(QtGui.QWidget):
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
 	signal_go_to_project = pyqtSignal(object, bool)
@@ -136,7 +136,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 
 
 	def __init__(self, parent, page):
-		super(EntityPage_mainWidget, self).__init__(parent)
+		super(_MainPageWidget, self).__init__(parent)
 		self.config_page = page.config_page# or self.__class__.__name__
 		self.page = page
 		self._NAME = page.objectName()+'/widget'
@@ -164,36 +164,6 @@ class EntityPage(object):
 
 	if CONFIG.NEW_WIDGETNAME_HACKS:
 		_PAGES_BY_NAMES = {}
-
-	if CONFIG.TAB_NAVIGATION:
-		def _setCustomTabOrder(self):
-			if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
-			   and self.page_type == 'Shot':
-				self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
-				                        self.sidebar.boxes['seqlist'].content)
-				self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
-				                        self.GRID.view())
-				subTabWhat = self.sub_tabs.mainShitWidget()
-				if subTabWhat:
-					kuk = self.GRID.view()
-					fitte = self.sub_tabs.mainShitWidget()
-					self.widget.setTabOrder(self.GRID.view(),
-					                        self.sub_tabs.mainShitWidget())
-
-		def focused(self):
-			mainShit = self.sub_tabs.mainShitWidget()
-			if mainShit and mainShit.hasFocus():
-				return mainShit
-			elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
-			     and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
-				return self.sidebar.SEARCH_FIELD_UGLY_HACK
-			elif self.GRID.view().hasFocus():
-				return self.GRID.view()
-			else:
-				mainShit = self.sub_tabs.mainShitWidget()
-				if mainShit and mainShit.hasFocus():
-					return self.sub_tabs.mainShitWidget()
-
 
 	def __init__(self, parent,
 	             project = None,
@@ -253,7 +223,7 @@ class EntityPage(object):
 		# ----------------------------------------------------------------------
 
 
-		self.widget = EntityPage_mainWidget(parent, self)
+		self.widget = _MainPageWidget(parent, self)
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
@@ -1031,7 +1001,7 @@ class EntityPage(object):
 			self.GRID.STEPSTEPSTEP = self.step
 		if not filters:
 			filters = filters or self.getPageFilters('load')
-
+		
 		self.gridLoader.load(filters,
 		                     clear=clear,
 		                     force=force,
@@ -1204,7 +1174,7 @@ class EntityPage(object):
 		self.gridLoader.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-	def __controller():pass
+	def __qgrid():pass
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1350,7 +1320,7 @@ class EntityPage(object):
 					return False
 			elif v not in ('',None,[]):
 				return False
-		return True
+		return True	
 
 
 	def _on_show_contextmenu(self, menu):
@@ -1662,6 +1632,33 @@ class EntityPage(object):
 			self.__log.debug('call controller.views.setLayout')
 			self.CONTROLLER.views.setLayout(which)
 
+	def _setCustomTabOrder(self):
+		if hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK') \
+	       and self.page_type == 'Shot':
+			self.widget.setTabOrder(self.sidebar.SEARCH_FIELD_UGLY_HACK,
+		                            self.sidebar.boxes['seqlist'].content)
+			self.widget.setTabOrder(self.sidebar.boxes['seqlist'].content,
+		                            self.GRID.view())
+			subTabWhat = self.sub_tabs.mainShitWidget()
+			if subTabWhat:
+				kuk = self.GRID.view()
+				fitte = self.sub_tabs.mainShitWidget()
+				self.widget.setTabOrder(self.GRID.view(),
+			                            self.sub_tabs.mainShitWidget())
+
+	def focused(self):
+		mainShit = self.sub_tabs.mainShitWidget()
+		if mainShit and mainShit.hasFocus():
+			return mainShit
+		elif hasattr(self.sidebar, 'SEARCH_FIELD_UGLY_HACK')\
+	         and self.sidebar.SEARCH_FIELD_UGLY_HACK.hasFocus():
+			return self.sidebar.SEARCH_FIELD_UGLY_HACK
+		elif self.GRID.view().hasFocus():
+			return self.GRID.view()
+		else:
+			mainShit = self.sub_tabs.mainShitWidget()
+			if mainShit and mainShit.hasFocus():
+				return self.sub_tabs.mainShitWidget()
 
 	def _set_thumbnail_size(self, value):
 		self.__log.debug('')
