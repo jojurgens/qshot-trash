@@ -224,32 +224,33 @@ class SideBar(sidebar.SideBar):
 		return any([box.hasFilters() for box in self.boxes.values()])
 
 
-	def _on_clear_taskfilters(self, *x):
-		self._debug2('')
-		self.taskfilters.clear()
-		self.sidebar_filters_changed.emit()
+##	def _on_clear_taskfilters(self, *x):
+##		self._debug2('')
+##		self.taskfilters.clear()
+##		self.sidebar_filters_changed.emit()
 
 
 	def fill_seqlist(self, sequences):
-		self._debug2('')
-		if CONFIG.BETA_DELAYED_BUILD:
-			if not self.boxes: # delayed load
-				self.SEQUENCES = sequences
-			else:
-				self.boxes['seqlist'].content.fill(sequences)
-		else:
-			self.boxes['seqlist'].content.fill(sequences)
-			if self.boxes['seqlist'].has_filters():
-				# ugly hacking to get accordion highlight to work
-				# refactor needed
-				self.accordions['seqlist'].setShowClearButton(True, repaint=True)
+		raise Exception('fill_seqlist')
+##		self._debug2('')
+##		if CONFIG.BETA_DELAYED_BUILD:
+##			if not self.boxes: # delayed load
+##				self.SEQUEN CES = seque nces
+##			else:
+##				self.bo xes['se qlist'].cont ent.fi l(sequences)
+##		else:
+##			self.bo xes['seqli st'].con tent.fi ll(sequences)
+##			if self.bo xes['se qlist'].has_fi lters():
+##				# ugly hacking to get accordion highlight to work
+##				# refactor needed
+##				self.accord ions['seql ist'].setShowC learButton(True, repaint=True)
 
-	def add_comments_filter(self):
-		self._debug2('')
-		self.gui.field_comments_placeholder.hide()
-		self.field_comments = sbwidgets.PlainTextEdit(self)
-		self.field_comments.setFixedHeight(40)
-		self.gui.verticalLayout_4.addWidget(self.field_comments)
+##	def add_comments_filter(self):
+##		self._debug2('')
+##		self.gui.field_comments_placeholder.hide()
+##		self.field_comments = sbwidgets.PlainTextEdit(self)
+##		self.field_comments.setFixedHeight(40)
+##		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
 
 
@@ -567,7 +568,6 @@ class SmQuickFilters(sidebar_box2.Box2):
 		secondRow = q.QHBoxLayout()
 		vert.addLayout(secondRow)
 
-		if CONFIG.NUKE_FILTERBUTTONS:
 			def statusFilterButton(layout, label, what, icon):
 				b = sbwidgets.QuickFilterButton(self, what, label, icon)
 				b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
@@ -584,42 +584,15 @@ class SmQuickFilters(sidebar_box2.Box2):
 			}
 			unitLabel.hide()
 			unitCombo.hide()
-		else:
-			b = self.status_ip = q.QPushButton(' Shooting ')
-			#b.setEnabled(False)
-			b.setCheckable(True)
-			b.clicked.connect(lambda *x: self._on_status_buttons_clicked()) # _on_status_changed
-			b.setIcon(qicons2.shotgun.ip.getQIcon())
-			firstRow.addWidget(b)
-
-			b = self.status_apr_fin = q.QPushButton(' Apr/Fin ')
-			#b.setEnabled(False)
-			b.setCheckable(True)
-			b.clicked.connect(lambda *x: self._on_status_buttons_clicked()) # _on_status_changed
-			b.setIcon(qicons2.qshot.sg_task.getQIcon())
-			firstRow.addWidget(b)
-			for b in (self.status_ip, self.status_apr_fin):
-				b.setStyleSheet("""QPushButton {
-				                    padding: 4px;
-				                    padding-left: 7px;
-				                    padding-right: 7px;
-				                    background: rgb(85,85,85);
-				                    color: #FFF;
-				                    border: solid 1px #20538D;
-				                    border-radius: 4px;
-				                 }
-				                QPushButton::hover {
-				                    background: rgb(99,99,99);
-				                 }
-				                QPushButton::checked {
-				                    background: green;
-				                    color: white;
-				                 }""")
-
+		self.setDisabled(True)
+		for w in self.mainLayout.children():
+			try:
+				w.setDisabled(0)
+			except:
+				pass
 
 
 	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
-		if CONFIG.NUKE_FILTERBUTTONS:
 			if toggle:
 				for k, butt in self.status_buttons.items():
 					butt.blockSignals(True)
@@ -634,12 +607,7 @@ class SmQuickFilters(sidebar_box2.Box2):
 			for k in self.status_buttons.keys():
 				if self.status_buttons[k].isChecked():
 					self.status.append(k)
-		else:
-			self.status = []
-			if self.status_ip.isChecked():
-				self.status.extend(['ip','hld'])
-			if self.status_apr_fin.isChecked():
-				self.status.extend(['apr','fin'])
+
 		if not blockSignals:
 			self.onChanged()
 			#self.signal_change_task_status.emit(self.status, False)

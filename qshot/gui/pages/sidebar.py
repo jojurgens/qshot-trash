@@ -491,21 +491,11 @@ class ListWidget(QtGui.QListWidget):
 		self.what = what
 		self.scrollBarWidgets
 		self.setMovement(QtGui.QListWidget.Static);
-		self.setResizeMode(QtGui.QListWidget.Adjust);
-		#self.setFrameShape(QtGui.QFrame.NoFrame)
-
-		#self.setMouseTracking(True)
-		#self.setAlternatingRowColors(True)
+		self.setResizeMode(QtGui.QListWidget.Adjust)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setFocusPolicy(Qt.NoFocus)
-		#self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
-		#self.itemClicked.connect(self.listItemClickedX)
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
-
-##        import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-##        colorScheme = qshot.qt.darkscheme.DarkScheme()
-##        colorScheme.applyViewScheme(self)
 
 		self.load(values)
 
@@ -564,23 +554,7 @@ class ListWidget(QtGui.QListWidget):
 			self.model().layoutChanged.emit()
 		self.blockSignals(False)
 		self.BLOCK_YOU_FUCKER = False
-
-##        prinxt self.previous_selection
-##        prinxt current_selection
-##        if current_selection == self.previous_selection:
-##            prinxt 'Selection not changed'
-##            return
-##        selected_indexes   = selected.indexes()
-##        deselected_indexes = deselected.indexes()
-		#prinxt 'selectionChanged', len(selected_indexes), len(deselected_indexes)
-
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
-##
-##        if deselected_indexes >= selected_indexes and selected_indexes:
-##            self.clearSelection()
-##            self.setSelection(selected_indexes[0])
-##
-##        #if len(deselected
 		self.signal_selectionChanged.emit(self.what)
 
 	def selectByValue(self, column, values, blockSignals=True):

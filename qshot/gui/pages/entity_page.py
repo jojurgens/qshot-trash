@@ -1029,12 +1029,8 @@ class EntityPage(object):
 
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
-		if not filters and qshot.NEW_FILTERS:
-			if not hasattr(self.sidebar, 'getFiltersNEW'):
-				return
-			filters = self.sidebar.getFiltersNEW('EntityPage.load')
-		else:
-			filters = filters or self.getFFilters('load')
+		if not filters:
+			filters = filters or self.getPageFilters('load')
 
 		self.gridLoader.load(filters,
 		                     clear=clear,
