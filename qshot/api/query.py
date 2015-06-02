@@ -202,7 +202,7 @@ class QuerySet(object):
 			sequences = None
 			for i, cond in enumerate(conditions['conditions']):
 				if cond.get('join_path') == 'sequence.Sequence':	
-					sequences = cond['conditions'][0][2]
+					sequences = cond['conditions'][2]
 					del(conditions['conditions'][i])
 			if all_seqs or sequences:	
 				self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY

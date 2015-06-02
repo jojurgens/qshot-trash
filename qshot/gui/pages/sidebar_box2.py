@@ -170,9 +170,9 @@ class Box_EntityList(Box2):
 
 	def getFiltersSHITBANG(self): 
 		if 'seqlist' in self.objectName(): 
-			filterValues = self.getFilterValues('getFiltersNEW')
-			if filterValues:
-				return ['id', 'is', filterValues]
+			slected = self.getGuiValues('getFiltersSHITBANG')['selected']
+			if slected:
+				return ['id', 'is', slected]
 			return []
 		else:
 			raise Exception('failwhale')
