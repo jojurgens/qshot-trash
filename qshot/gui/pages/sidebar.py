@@ -118,20 +118,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(0, acc)
 
 		self._addItems()
-
-		#self._after_build()
-		for code, box in self.boxes.items():
-			if hasattr(box, 'apply_settings_on_this'):
-				box.apply_settings_on_this()
-				if box.dirty:
-					self.accordions[code].setShowClearButton(True, repaint=True)
-
-		for code, box in self.boxes.items():
-			if hasattr(box, 'hasFilters'):
-				state = box.hasFilters()
-				if state:
-					self.accordions[code].setShowClearButton(state, repaint=True)
-					
+		self.refreshClearButtons()
 		self.applySidebarSettings()	
 		self._setupBoxSignals()
 
@@ -146,6 +133,12 @@ class SideBar(stateful.StatefulScrollArea):
 			else:
 				print 'Missing accordion:',code
 
+	def refreshClearButtons(self):
+		for code, box in self.boxes.items():
+			state = box.hasFilters()
+			print'box.hasFilters():', box.objectName(), state
+			state = box.hasFilters()
+			self.accordions[code].setShowClearButton(state, repaint=True)		
 
 	def _setup_custom_search_widgets(self):
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Filter')
@@ -196,7 +189,8 @@ class SideBar(stateful.StatefulScrollArea):
 	def clear(self):
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
-			self.accordions[code].setShowClearButton(False, repaint=True)
+			#self.accordions[code].setShowClearButton(False, repaint=True)
+			self.refreshClearButtons()
 
 		if self.custom_search_checkbox.isChecked():
 			qth.setValue(self.custom_search_checkbox, False, True)
@@ -220,20 +214,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	#@qshot.catch_errors
-	def set_accordion_clearButton(self):
-		self._debug2('')
-		for code, box in self.boxes.items():
-			try:
-				if hasattr(box, 'hasFilters'):
-					state = box.hasFilters() # use dirty
-					self.accordions[code].setShowClearButton(state, repaint=True)
-				else:
-					print 'no hasFilters(): %s:' % box
-			except:
-				print 'set_accordion_clearButton error'
-
-
-	#@qshot.catch_errors
 	def applySidebarSettings(self):
 		self._debug2('')
 		#super(SideBar, self).applySidebarSettings()
@@ -249,7 +229,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		for box in self.boxes.values():
 			box.applyBoxSettings()
-		self.set_accordion_clearButton()
+		self.refreshClearButtons()
 
 
 	#@qshot.catch_errors

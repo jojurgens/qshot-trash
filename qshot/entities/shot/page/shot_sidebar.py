@@ -142,7 +142,7 @@ class SideBar(sidebar.SideBar):
 
 	def _emit_filters_changed(self, *x, **xx):
 		self._info('')
-		self.set_accordion_clearButton()
+		self.refreshClearButtons()
 		self.sidebar_filters_changed.emit()
 
 
