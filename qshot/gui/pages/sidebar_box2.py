@@ -74,6 +74,8 @@ class Box2(q.QFrame):
 			condition['join_path'] = self.join_path()
 		return condition
 
+	def hasFilters(self): # Box2
+		return self.getCondition() != {}
 
 	def join_path(self):
 		return ''

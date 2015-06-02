@@ -90,7 +90,8 @@ if 1:
 		return {}
 			
 
-	def Box_FilterRows__getCondition(self, called_from='?', ignore=None):
+	def Box_FilterRows__getCondition(self, called_from='?', 
+	                                 ignore=None, returnEmpty=False):
 		if called_from!='hasFilters':
 			self._info('')
 		values = self.getGuiValues()
@@ -107,7 +108,11 @@ if 1:
 	        'conditions': entries,
 		    '_hello': self.objectName()+'/e789'
 	    }
+		
+		if entries or returnEmpty:
 		return condition
+		else:
+			return {}
 
 
 	def Box_Sm_ShotData__getGuiValues(self, GUIVALUES):
@@ -126,7 +131,8 @@ if 1:
 		
 	def Box_Sm_ShotData__getCondition(self, called_from='?'):
 		condition = Box_FilterRows__getCondition(self, called_from,
-		                                         ignore=['textSearch','tagstr'])
+		                                         ignore=['textSearch','tagstr'],
+		                                         returnEmpty = True)
 		guiValues = self.getGuiValues()
 		textSearch = guiValues['textSearch']
 		tagstr = guiValues['tagstr']
@@ -148,11 +154,13 @@ if 1:
 		condition['_hello'] = self.objectName()+'/e271'
 		condition['conditions'].extend(entries)	
 
+		if entries:
 		return condition
-
+		else:
+			return {}
 	#---------------------------------------------------------------------------
 	# VFX
-	def Box_SolanVfx__getGuiValues(self):
+	def Box_SmVfx__getGuiValues(self):
 		values = {}
 		for name, widget in self.gui.__dict__.items():
 			name = name.replace('f_','')
@@ -198,4 +206,8 @@ if 1:
 	        qshot.CLAUSES: entries,
 		    '_hello': self.objectName()+'/e214'
 	    }
-		return condition
+		
+		if entries:
+			return condition
+		else:
+			return {}
