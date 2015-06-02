@@ -111,8 +111,8 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 
 	def _buildSortButton(self, order_by):
 		self._debug2('')
-		self.gui['button_sort'] = self._makeButton(order_by.capitalize(), 55, None,
-		                                           'Order list by name or status')
+		butt = self._makeButton(order_by.capitalize(), 55, None,
+		                        'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
 		               lambda *x: self.load('order_by', 'name'),
@@ -120,7 +120,8 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		qth.makeAction(menu, 'Status',
 		               lambda *x: self.load('order_by', 'status'),
 		               qicons2.actions.sort_az)
-		self.gui['button_sort'].setMenu(menu)
+		butt.setMenu(menu)
+		return butt
 ##        self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
 
 
@@ -164,10 +165,6 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:
 			self.onChanged()
-
-	def applyBoxSettings(self): # Box_SeqList nada
-		# does nothing, that shit is all done by build() when building SeqListWidget
-		pass
 
 
 

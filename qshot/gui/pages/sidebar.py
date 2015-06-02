@@ -220,7 +220,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	#@qshot.catch_errors
-	def saveSidebarSettings(self): # SideBar
+	def saveSettings(self): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._debug('')
 		# save accordion collapse state
@@ -241,6 +241,9 @@ class SideBar(stateful.StatefulScrollArea):
 		         'box_order': box_order}
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 			save['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		for box in self.boxes.values():
+			box.saveBoxSettings('saveSettings')
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGETNAMEX, save)
@@ -320,11 +323,14 @@ class Box(QtGui.QFrame):
 	def Xsettings(self): # new qt naming
 		return self.qsettings().value(self.settingsId, {})
 
-	def saveBoxSettings(self, values=None): # sidebar.Box
-		if values:
-			self.qsettings().setValue(self.settingsId, values)
-		else:
-			print '2015-05-29',self,'no settings to save'
+	def saveBoxSettings(self, called_from=''): # sidebar.Box
+		return
+##		if isinstance(values, basestring):
+##			values
+##		if values:
+##			self.qsettings().setValue(self.settingsId, values)
+##		else:
+##			print '2015-05-29',self,'no settings to save'
 
 
 
@@ -355,7 +361,7 @@ class Box_TaskFilters(Box):
 	def clearSelection(self, blockSignals=False):
 		self.content.clear_selection(blockSignals)
 
-	def saveBoxSettings(self): # Box_TaskFilters
+	def saveBoxSettings(self, called_from=''): # Box_TaskFilters
 		self.content.saveSettings()
 
 	def applyBoxSettings(self): # Box_TaskFilters

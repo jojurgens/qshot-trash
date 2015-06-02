@@ -129,11 +129,12 @@ class Box2(q.QFrame):
 	def boxSettings(self): # rename
 		return self.qsettings().value('widgets///'+self.objectName(), {})
 
-	def saveBoxSettings(self, data=None, called_from=''):
-		data = data or self.getGuiValues('saveBoxSettings')
+	def saveBoxSettings(self, called_from=''): # Box2
+		guiValues = self.getGuiValues()
 		qsettings = self.qsettings()
-		qsettings.setValue('widgets///'+self.objectName(), data)
-		return qsettings, data
+		qsettings.setValue('widgets///'+self.objectName(), guiValues)
+		qshot._pprintTooltip(self, guiValues, 's203')
+		return qsettings, guiValues
 
 
 class Box_EntityList(Box2):
@@ -143,7 +144,6 @@ class Box_EntityList(Box2):
 		self._debug('')
 		self.content.select_items(entities, blockSignals)
 	setValue = selectItems
-	set_value = selectItems
 
 	def selectAll(self, blockSignals=False):
 		self._debug('')
@@ -153,7 +153,7 @@ class Box_EntityList(Box2):
 		if not blockSignals:
 			self.onChanged()
 
-	def getGuiValues(self, called_from):
+	def getGuiValues(self):
 		values = {
 		    'selected': [{'id': int(x['id']), 
 		                  'code': x['code'], 
@@ -166,12 +166,16 @@ class Box_EntityList(Box2):
 
 	def getBoxFilters(self): 
 		if 'seqlist' in self.objectName(): 
-			slected = self.getGuiValues('getBoxFilters')['selected']
+			slected = self.getGuiValues()['selected']
 			if slected:
 				return ['id', 'is', slected]
 			return []
 		else:
 			raise Exception('failwhale')
+
+	def applyBoxSettings(self): # Box_SeqList nada
+		# does nothing, that shit is all done by build() when building SeqListWidget
+		self	
 
 
 class Box_FilterRows(Box2):
@@ -247,7 +251,7 @@ class Box_FilterRows(Box2):
 					k, operator, value = k, None, None
 				values[k] = {'code': k,
 				             'enabled': True,
-				             'negate': False,
+				             #'negate': False,
 				             'operator': operator,
 				             'value': value}
 			else:
@@ -262,7 +266,7 @@ class Box_FilterRows(Box2):
 					value = False
 				values[k] = {'code': k,
 				             'enabled': True,
-				             'negate': False,
+				             #'negate': False,
 				             'operator': operator,
 				             'value': value}
 		return values
@@ -316,39 +320,39 @@ class Box_FilterRows(Box2):
 		return combo
 
 	#@qshot.catch_errors
-	def saveBoxSettings(self, called_from=''): # Box_FilterRows
-		self._debug2('')
-		data = {}
-		for entry in self.rows():
-			widget = getattr(self, 'f_'+entry['code'])
-			value = widget.getValue()
-			if hasattr(widget, 'operatorButton'):
-				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
-			else:
-				print 'widget %s has no operatorButton' % widget
-		return super(Box_FilterRows, self).saveBoxSettings(data)
+##	def saveBoxSettings(self, called_from=''): # Box_FilterRows
+##		self._debug2('')
+##		data = {}
+##		for entry in self.rows():
+##			widget = getattr(self, 'f_'+entry['code'])
+##			value = widget.getValue()
+##			if hasattr(widget, 'operatorButton'):
+##				data[entry['code']] = [value, widget.operatorButton.isChecked(), True]
+##			else:
+##				print 'widget %s has no operatorButton' % widget
+##		return super(Box_FilterRows, self).saveBoxSettings(data)
 
 
 	#@qshot.catch_errors
 	def applyBoxSettings(self): # Box_FilterRows
 		self._debug2('')
 		settings = self.boxSettings()
+		#try:
 		for key, entry in settings.items():
-			if len(entry)==2:
-				value, operatorButtonChecked, active = entry[0], entry[1], True
-			else:
-				value, operatorButtonChecked, active = entry
-
 			widget = self.getWidget(key)
-
 			if hasattr(widget, 'setValue'):
-				widget.setValue(value, True)
+				widget.setValue(entry['value'], True)
 			else:
-				qth.setValue(widget, value, True)
+				try:
+					qth.setValue(widget, entry['value'], True)
+				except:
+					print 'FAIL', widget
 			if hasattr(widget, 'setOperator'):
-				widget.setOperator(operatorButtonChecked,
-				                   blockSignals=True,
-				                   setChecked=True)
+				widget.setOperator('not' in entry['operator'],
+			                       blockSignals=True,
+			                       setChecked=True)
+##		except:
+##			print 'applySettings FAIL', self.objectName()
 		return settings
 
 

@@ -280,17 +280,17 @@ class Box_Sm_Shoot(sidebar_box2.Box_FilterRows):
 		    self._addRow('rotate',      'Rotate',   ['0','180']),
 		    self._addRow('xsheet_audio_offset', 'XsheetOffset',   ['0','10']),
 
-		    self._addRow('sched_date', 'Scheduled',
-		                 widgetType='date',  tip=tip('sched_date'),
-		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
-
-		    self._addRow('shoot_started', 'Shoot Start',
-		                 widgetType='date',  tip=tip('shoot_started'),
-		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
-
-		    self._addRow('shoot_finished', 'Shoot End',
-		                 widgetType='date', tip=tip('shoot_finished'),
-		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+##		    self._addRow('sched_date', 'Scheduled',
+##		                 widgetType='date',  tip=tip('sched_date'),
+##		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+##
+##		    self._addRow('shoot_started', 'Shoot Start',
+##		                 widgetType='date',  tip=tip('shoot_started'),
+##		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
+##
+##		    self._addRow('shoot_finished', 'Shoot End',
+##		                 widgetType='date', tip=tip('shoot_finished'),
+##		                 start=dt.date(2014,8,1), end=dt.date(2015,7,1)),
 
 ##	        self._addRow('audio_created', 'Xsheet Date',
 ##	                        widgetType='date',
@@ -327,12 +327,12 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 		super(Box_Sm_ShotData, self).build()
 
 	def _buildTextSearchWidget(self):
-		self.textSearchCombo = q.QComboBox()
-		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
+		self.textSearchColumns = q.QComboBox()
+		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:
-			self.textSearchCombo.addItem(name)
-		self.textSearchCombo.setCurrentIndex(1)
-		self._add_label_widget_pair('Search Text', self.textSearchCombo)
+			self.textSearchColumns.addItem(name)
+		self.textSearchColumns.setCurrentIndex(1)
+		self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit()
@@ -345,14 +345,14 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 		def onChangeSearchColumn(*x):
 			if self.textSearch.text():
 				self.onChanged()
-		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
+		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
 		       'Use * for wildards.\n'
 		       'Enter * to search for all shots with text in given field.\n'
 		       'Enter / to search for all shots with no text in given field.')
 		self.textSearch.setToolTip(tip)
-		self.textSearchCombo.setToolTip(tip)
+		self.textSearchColumns.setToolTip(tip)
 
 
 	def _buildTagsRow(self, api_cache, project_id):
@@ -386,22 +386,11 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 	def getCondition(self, called_from='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.Box_Sm_ShotData__getCondition(self, called_from)
-	
 
-	def __settings(): pass
-
-	#@qshot.catch_errors
-	def saveBoxSettings(self, called_from=''): # Box_Sm_ShotData
-		qsettings, data = super(Box_Sm_ShotData, self).saveBoxSettings()
-		more_values = {'tagstr':          [qth.getValue(self.f_tagstr), None],
-		               'textSearch':      [qth.getValue(self.textSearch), None],
-		               'textSearchCombo': [qth.getValue(self.textSearchCombo), None]}
-		for k,v in more_values.items():
-			if v[0]:
-				data[k] = v
-		qsettings.setValue('widgets///'+self.objectName(), data)
-		return qsettings, data
-
+	def applyBoxSettings(self): # Box_Sm_ShotData
+		settings = super(Box_Sm_ShotData, self).applyBoxSettings()
+		guiValues = self.getGuiValues()
+		self
 
 
 class Box_SmVfx(sidebar_box2.Box2):
@@ -503,16 +492,16 @@ class Box_SmVfx(sidebar_box2.Box2):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.Box_SmVfx__getGuiValues(self)
 
+##
+##	def __settings(): pass
 
-	def __settings(): pass
-
-	#@qshot.catch_errors
-	def saveBoxSettings(self, called_from=''): # Box_SmVfx
-		data = self.getGuiValues()
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self.objectName(), data)
-		qshot._pprintTooltip(self, data, 's203')
-		return qsettings, data
+##	#@qshot.catch_errors
+##	def saveBoxSettings(self, called_from=''): # Box_SmVfx
+##		data = self.getGuiValues()
+##		qsettings = QtCore.QSettings(*qshot.__id__)
+##		qsettings.setValue('widgets///'+self.objectName(), data)
+##		qshot._pprintTooltip(self, data, 's203')
+##		return qsettings, data
 
 
 	#@qshot.catch_errors
@@ -739,7 +728,8 @@ class SmQuickFilters(sidebar_box2.Box2):
 	def __settings(): pass
 
 	#@qshot.catch_errors
-	def saveBoxSettings(self): # SmQuickFilters
+	def saveBoxSettings(self, called_from=''): # SmQuickFilters
+		return
 		values = {}
 		if self.date_filter:
 			values['date'] = self.date_filter
@@ -759,7 +749,8 @@ class SmQuickFilters(sidebar_box2.Box2):
 	@qshot.catch_errors
 	def applyBoxSettings(self): # SmQuickFilters
 		# This is called from sidebar after everything has been built, since we
-		# need the taskfilters box to exist
+		# need the taskfilters box to exist	
+		return
 		settings = self.boxSettings()
 		statuses = settings.get('status', [])
 		for status in statuses:

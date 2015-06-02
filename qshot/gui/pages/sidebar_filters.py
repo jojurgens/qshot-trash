@@ -98,6 +98,8 @@ if 1:
 		entries = []
 		ignore = ignore or []
 		for k, entry in values.items():
+			if entry.get('isFilter', None) is False:
+				continue
 			if entry['value'] not in ('',None)\
 			   and k not in ignore:
 				entries.append([k, entry['operator'], entry['value']])
@@ -118,12 +120,16 @@ if 1:
 		values = GUIVALUES
 		values['textSearch'] = {'code': 'textSearch',
 		                        'enabled': True,
-		                        'negate': False,
+		                        #'negate': False,
 		                        'operator': 'contains',
 		                        'value': self.textSearch.text()}
+		values['textSearchColumns'] = {'code': 'textSearchColumns',
+		                               'enabled': None, 'isFilter': False,
+		                               #'negate': None, 'operator': None,
+		                               'value': self.textSearchColumns.currentIndex()}
 		values['tagstr']    =  {'code': 'tagstr',
 		                        'enabled': True,
-		                        'negate': False,
+		                        #'negate': False,
 		                        'operator': 'contains',
 		                        'value': qth.getComboValue(self.f_tagstr)}
 		return values
@@ -139,7 +145,7 @@ if 1:
 		import qshot.gui.pages.details_config as dconfig
 
 		if textSearch:
-			name = qth.getValue(self.textSearchCombo)
+			name = qth.getValue(self.textSearchColumns)
 			code = [c for n,c in dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 			if textSearch['value']=='/':
 				entries.append([code, 'is', '$NULL'])
