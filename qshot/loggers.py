@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot._config
 import qshot._config as CONFIG
 
-LOGGING = True
+LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG
@@ -60,8 +60,8 @@ def timing(what, text, tm): # 2.4 only
 	tm = time.time()-tm
 	TIMING.setdefault(what, [])
 	TIMING[what].append((text, tm))
-	message = ' --- %s: {0:>5}: {1}'.format(what, round(tm, 3), text)
-	#print message
+	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
+	print message
 	_log_time(message)
 	return time.time()
 

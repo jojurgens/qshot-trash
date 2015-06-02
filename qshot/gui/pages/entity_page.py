@@ -225,7 +225,7 @@ class EntityPage(object):
 				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
 				self._NAME = 'x-%s' % (self.page_type)
 		if widget_name:
-			print('widget_name passed: %s' % widget_name)
+			print('                          widget_name passed: %s' % widget_name)
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -530,10 +530,11 @@ class EntityPage(object):
 		                                 hideOnTearOff = self.page_layout._widget_right)
 		rightTabs.setTabPosition(QtGui.QTabWidget.East)
 		rightTabs.setDocumentMode(gui_config.look['documentMode'])
-		rightTabs.setStyleSheet('''{
-                border-top: 1px solid red;
-                border-right: 1px solid red;
-        }''')
+		if CONFIG.debug['rightTabs_border']:
+			rightTabs.setStyleSheet('''
+	                border-top: 1px solid red;
+	                border-right: 1px solid red;
+	        ''')
 		CONFIG._set_tooltip(rightTabs, 'right side QTabWidget 023302')
 		layout.addWidget(rightTabs)
 
@@ -1620,8 +1621,6 @@ class EntityPage(object):
 			print 'force widget position hack', round(ttm()-tm, 3)
 
 			self._initial_load()
-			if CONFIG.debug['print_build_timing']:
-				print 'initial load done'
 
 		# emitting this will make Qshot save preferences. This makes Qshot
 		# crash on some machines

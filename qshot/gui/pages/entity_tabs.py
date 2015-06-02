@@ -246,8 +246,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		tm = time.time()
 		self.build_tabs(page_type)
-		if CONFIG.debug['print_build_timing']:
-			print '    BUILD EntityTabWidget 1: %s sec' % round(time.time()-tm, 3)
+		loggers.timing('EntityTabWidget', 'build tabs', tm)
+		
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)

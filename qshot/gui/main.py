@@ -54,7 +54,7 @@ import qshot.gui.main_config as main_config
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
-_loggers.timing('Startup', 'Main Imports', time.time()-_tm)
+_loggers.timing('Startup', 'Main Imports', _tm)
 
 # ==============================================================================
 

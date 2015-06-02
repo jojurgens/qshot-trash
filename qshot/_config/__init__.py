@@ -179,9 +179,8 @@ debug = {
     'load_time_total':     False,
     'show_layout_labels':  False,
     'show_menu_labels':    LOCATE,
-    'joinload_entities_with_notes': False,
 
-    'show_request_as_tooltip': False
+    'rightTabs_border': False
 }
 reload_dragon = debug['reload_dragon_create']
 

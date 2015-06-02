@@ -505,34 +505,3 @@ def find_tasks(filters, limit=CONFIG.TASK_TOTAL):
 
 ##	result.total_count = total_count
 	return result
-
-##	tm = time.time()
-##
-##	statement = statement.split('\nFROM ')[1]
-
-##	if CONFIG.debug['show_request_as_tooltip']:
-##		import pprint
-##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
-##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
-
-##	if CONFIG.TASK_TOTAL:
-##		result = QueryResult({
-##		    'api_version': 1,
-##		    'query':      query,
-##		    'load_id':    None, #return_settings['load_id'],
-##		    'datatype':   'dict',
-##		    'records':    None,
-##		    'data':       raw_result,
-##		    'count':      len(raw_result),
-##		    'total_count':count,
-##		    'limit':      limit,
-##		    'offset':     0,
-##		    'args':       None,
-##		    'time':       None,
-##		    'start_date': None,#query_start_date,
-##		    'end_date':   None,#_dt.datetime.now(),
-##		    'statement': statement
-##		})
-	return raw_result
-##	else:
-##		return raw_result
