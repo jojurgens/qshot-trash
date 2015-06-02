@@ -162,12 +162,6 @@ class Box_EntityList(Box2):
 		}
 		return values
 
-	def getFilterValues(self, called_from):
-		guiValues = self.getGuiValues('getFilterValues')
-		#if 'seqlist' in self.objectName(): 
-		return [{'id': int(x['id']),'entity_type':'Sequence'} 
-	            for x in self.content.selectedEntities()]
-
 	def getFiltersSHITBANG(self): 
 		if 'seqlist' in self.objectName(): 
 			slected = self.getGuiValues('getFiltersSHITBANG')['selected']
@@ -273,23 +267,6 @@ class Box_FilterRows(Box2):
 				             'operator': operator,
 				             'value': value}
 		return values
-
-
-
-	def getFilterValues(self, called_from):
-		guiValues = self.getGuiValues('getFilterValues')
-		#if 'seqlist' in self.objectName(): 
-		return [{'id': int(x['id']),'entity_type':'Sequence'} 
-	            for x in self.content.selectedEntities()]
-
-	def getFiltersSHITBANG(self): 
-		if 'seqlist' in self.objectName(): 
-			filterValues = self.getFilterValues('getFiltersNEW')
-			if filterValues:
-				return ['id', 'is', filterValues]
-			return []
-		else:
-			raise Exception('failwhale')
 
 	def getCondition(self, called_from='?'):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
