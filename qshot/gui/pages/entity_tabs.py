@@ -1081,7 +1081,6 @@ class LinkedTasksTab(EntityTab):
 		elif page_type=='Take':
 			print 'Take page tasks disabled'
 			return
-		result.limit(666)
 
 		if not result.execute(True):
 			self.content.clear()

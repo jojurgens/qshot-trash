@@ -1,5 +1,5 @@
 2.4
-2.4-alpha-9
+2.4-beta-8
 api:0
 doc:2.4
 
@@ -7,6 +7,15 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 
 ================================================================================
 
+2.4 beta 9 - 2015-06-01
+  Fixed Amnesty playblast
+  Rewrite EDL tool
+
+2.4 beta 8 - 2015-05-28
+  A LOT of stuff. This version was used for Knutsen Reel 1
+
+2.4 beta 6b - 2015-05-26
+* Submit solan q20* jobs, show traceback
 
 2.4 beta 6 - 2015-05-22 (2.3.8 v2)
 * Export movie stuff
@@ -16,55 +25,7 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 * Take page tasks disabled
 
 2.4 beta 3/4 - 2015-05-14
-
-* ProjectMenuButton - setProject(), project(), findProject() methods
-* QConfig WORKS
-* qgrid: Pass gridConfig from EntityPage down to Controller. EntityPage takes gridConfig argument
-* Move LoggedInUser, get_environment and a bunch more to qshot.startup
-* QTray: Bug fixes; maybe run qtray with qtray.exe?
-* Deleted qshot/reader_old.py; qshot/.gitignore; qshot/qt/uic.py; qshot/qt/icons.py
-* api: Added retire_assetfile()
-* api: Removed SERIOUS bug in retire_asset() - was deleting linked shots as well!
-* Gallery: More assetfile_actions
-* gui: Added menu.selectedEntities(), menu.firstEntity()
-* gui: Deprecated signal_set_dirty; use command delegator to call setDirtyPage
-* REMOVED qshot.api. Added assetfile_actions.py - moved some gallery menu commands to there
-* api: Trying out Activity
-* Qube Rvio batch submit WORKS!
-* Much prettier Activity entries for Quicktime jobs
-* Maya startup stuff
-* Explorer; Bugfixes and cleaning
-* spyder explorer: Merged a bit with latest versions
-* Explorer: Moved _fix_stupid_buttons(), set_button_visibility() from scratch to main class
-* Improved logging; self.__log.debug; load logger
-* Removed idiotic SignalSlotManager; removed _on_view_changed() - it wasnt in use
-* FileInfoWidget: Nicer, standalone window, added Maya 'require' values
-* MayaScene: Extract requires statements
-* qgrid: Added _afterInsertRows() - scrolls to and selctes inserted rows
-* grid: Added insertRows method - works w ConfigPage
-* Use db config with contextmenus - DBCONFIG = config_api.Config()
-* ConfigPage: Improved a lot. Added search
-* api: Retire any entity
-* api.db: Added duplicate()
-* FlickCharm bah
-* qgrid: TreeView.get() check if it's grouping row
-* api: TaskList.TaskList()
-* qt: makeColor, makeBrush
-* gui: fileinfo_widget - Moved MayaFileInfo etc to new module
-* Merge branch '2.4_beta' into develop
-* api: Sequence.path / SeqPath class
-* SqlAlchemy: Dont warn when receiving none-unicode params
-* CutPage: Columns not editable; no task menu
-* api: Reuse Sqlite session (for unit testing). Also fixed other sqlite issues
-* Faen i helvete, din jævla IDIOT
-* Qgrid: PySide bugfix - must use Qt.IgnoreAspectRatio,Qt.SmoothTransformation, not ints
-* Rv playback hack to work with cutPage shoot versions
-* CutPage: launch Quicktime
-* Added 'Play Quicktime' button to toolbar
-* CutPage: Added Hiero options menu to toolbar. Not done
-* api: Copied expand_shotname() qconfig.naming usage from 2.3.7
-
-
+  Way too much shit to write it all down
 
 2.4 beta 2
 Lots and lots of stuff - including major improvements to API and merged latest 2.3.7-9
