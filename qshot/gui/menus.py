@@ -699,9 +699,10 @@ class CopyMenu(QtGui.QMenu):
 				columns.append(c)
 		headers = [c.niceName for c in columns]
 		codes = [c.code for c in columns]
-		rows = []
 
-		for row in self.getData():
+		sourceData = self.getData()
+		rows = []
+		for row in sourceData:
 			data = []
 			for c in codes:
 				if c not in row:
@@ -732,18 +733,16 @@ class CopyMenu(QtGui.QMenu):
 ##			table.add_row(row)
 
 		text = ['\t'.join(headers)]
-		for row in rows:
-			text.extend(['\t'.join(row) for row in rows])
+		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
 		self.setClipBoard(text)
-##		print table
-		f = Path(__file__).parent / 'kuk.txt'
-		Path.write
-		f.write(text, 'latin1')
+		print text
 
+##		f = Path(__file__).parent / 'kuk.txt'
+##		Path.write
+##		f.write(text, 'latin1')
 
-		#columns = [c for c in columnList.getVisibleColumns()]
-		#self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
+		self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
 
 	def copySqlCommand(self, *x):
 		ids = [x['id'] for x in self.getData()]
