@@ -333,7 +333,7 @@ def do_filmstrip_lalala(projectname,
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
-		if CONFIG.IS_DEV2: # monkey brain, use catch errors
+		if CONFIG.IS_DEV2 == 2978398348738783: # monkey brain, use catch errors
 			Version__create_thumbnail_and_filmstrip(v,
 			                                        refresh=refresh,
 			                                        print_=print_,

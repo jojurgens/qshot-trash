@@ -8,8 +8,8 @@ https://jojurgens:Nappetass1@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 2.3.8
-* v7 - 2015-06-02
-  - Fixed copy command
+* v7 - 2015-06-03
+  - Fixed copy command - זרו and visible columns
   - Intro docs
 * v6 - 2015-05-27
   - Copy Scan For Versions command to clipboard
