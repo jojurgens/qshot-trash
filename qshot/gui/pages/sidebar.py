@@ -703,7 +703,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 		def onChanged_filters(self, *x):
 			print '-'*80
-			filters = self.sidebar.getFiltersNEW('Demo.onChanged_filters')
+			filters = self.sidebar.getSidebarFilters('Demo.onChanged_filters')
 			print pprint.pformat(filters)
 
 

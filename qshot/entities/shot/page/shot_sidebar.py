@@ -492,17 +492,6 @@ class Box_SmVfx(sidebar_box2.Box2):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.Box_SmVfx__getGuiValues(self)
 
-##
-##	def __settings(): pass
-
-##	#@qshot.catch_errors
-##	def saveBoxSettings(self, called_from=''): # Box_SmVfx
-##		data = self.getGuiValues()
-##		qsettings = QtCore.QSettings(*qshot.__id__)
-##		qsettings.setValue('widgets///'+self.objectName(), data)
-##		qshot._pprintTooltip(self, data, 's203')
-##		return qsettings, data
-
 
 	#@qshot.catch_errors
 	def applyBoxSettings(self, blockSignals=True): # Box_SmVfx

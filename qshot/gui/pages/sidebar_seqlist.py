@@ -21,6 +21,9 @@ class Gui(object):
 		self.__dict__[key] = value
 
 
+# TODO 2015-06-03
+# - Standalone doesnt save sequence selction *would be useful for testing)
+# - SeqLsit box is only that doesnt use standard applyStating to restore state
 class Box_SeqList(sidebar_box2.Box_EntityList):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SeqList')
 	_boxType = 'entityList'
@@ -60,84 +63,15 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 			gui['mainLayout'].setSpacing(0)
 			gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
 
-			gui['buttonLayout'] = QtGui.QHBoxLayout()
-			if gui['buttonLayout'] is not None:
-				gui['buttonLayout'].setMargin(0)
-				gui['mainLayout'].addLayout(gui['buttonLayout'])
+		gui['bottomButtons'] = BootomButtonsBababab(self, step, order_by)
+		gui['mainLayout'].addWidget(gui['bottomButtons'])
 
-				gui['button_selectAll'] = self._makeButton('Select All', 60,
-					                                       lambda *x: self.selectAll(),
-					                                       tip='Select all sequences in list')
 
-				gui['button_clear'] = self._makeButton('Clear', 35,
-					                                   lambda *x: self.clearSelection(),
-					                                   'Clear list selection')
-
-				gui['buttonLayout'].addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-
-				gui['button_step'] = self._buildStepButton(step)
-				gui['buttonLayout'].addWidget(gui['button_step'])
-
-				gui['button_sort'] = self._buildSortButton(order_by)
-				gui['buttonLayout'].addWidget(gui['button_step'])
-
-			gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
-			gui['mainLayout'].addWidget(self.gui['button_resize'])
+		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
+		gui['mainLayout'].addWidget(self.gui['button_resize'])
 
 		self._buildDebugBar()
-
-
-	def _buildStepButton(self, step):
-		self._debug2('')
-		butt = self._makeButton(step.capitalize(), 55, None,
-		                                           'Set what statuses to show')
-		menu = QtGui.QMenu(self)
-		steps = ('Layout','Block','Anim','Sim','Focus',
-		         'Light','Render', 'Vfx','Comp')
-		if self.config_page['projectname'] == 'solan2':
-			steps = ('Xsheet','Shoot','Cleanup','Vfx','Comp')
-			qth.makeAction(menu, 'All', lambda *x: self.load('step', 'shoot'))
-		else:
-			qth.makeAction(menu, 'All', lambda *x: self.load('step', 'all'))
-		menu.addSeparator()
-		for st in steps:
-			qth.makeAction(menu, st,
-			               lambda x, step=st: self.load('step', step.lower()),
-			               STEPS3.Shot.get(st.lower()).icon)
-		butt.setMenu(menu)
-		return butt
-##        self.gui['button_step'].setIcon(qicons2.qshot.sg_task.QIcon)
-
-
-	def _buildSortButton(self, order_by):
-		self._debug2('')
-		butt = self._makeButton(order_by.capitalize(), 55, None,
-		                        'Order list by name or status')
-		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, 'Name',
-		               lambda *x: self.load('order_by', 'name'),
-		               qicons2.actions.sort_az)
-		qth.makeAction(menu, 'Status',
-		               lambda *x: self.load('order_by', 'status'),
-		               qicons2.actions.sort_az)
-		butt.setMenu(menu)
-		return butt
-##        self.gui['button_sort'].setIcon(qicons2.actions.sort_az.QIcon)
-
-
-	def _makeButton(self, label, width, callback, tip=''):
-		self._debug2('')
-		stylesheet = """QPushButton {color: rgb(180,180,180);}
-	                    QPushButton::hover {color: orange;}"""
-		butt = FlatHoverButt(label, width=width)
-		butt.setStyleSheet(stylesheet)
-		if callback:
-			butt.clicked.connect(callback)
-		if tip:
-			butt.setToolTip(tip)
-			butt.setStatusTip(tip)
-		self.gui['buttonLayout'].addWidget(butt)
-		return butt
+			
 
 	# --------------------------------------------------------------------------
 	def __load(): pass
@@ -145,10 +79,10 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 	def load(self, key, value):
 		self._debug('')
 		if key=='step':
-			self.gui['button_step'].setText(value.capitalize())
+			self.gui.bottomButtons.button_step.setText(value.capitalize())
 			self.content.step = value
 		else:
-			self.gui['button_sort'].setText(value.capitalize())
+			self.gui.bottomButtons.button_sort.setText(value.capitalize())
 			self.content.order_by = value
 		self.content.load()
 
@@ -165,6 +99,85 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 		self.content.clearSelection(blockSignals=True)
 		if not blockSignals:
 			self.onChanged()
+
+
+class BootomButtonsBababab(QtGui.QWidget):
+	def __init__(self, parent, step, order_by):
+		super(BootomButtonsBababab, self).__init__(parent)
+		self.setContentsMargins(0,0,0,0)
+		self.buttonLayout = QtGui.QHBoxLayout(self)
+		self.buttonLayout.setMargin(0)
+
+		self.button_selectAll = self._makeButton('Select All', 60,
+	                                               lambda *x: self.selectAll(),
+	                                               tip='Select all sequences in list')
+
+		self.button_clear = self._makeButton('Clear', 35,
+	                                           lambda *x: self.clearSelection(),
+	                                           'Clear list selection')
+
+		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+
+		self.button_step = self._buildStepButton(step)
+		self.buttonLayout.addWidget(self.button_step)
+
+		self.button_sort = self._buildSortButton(order_by)
+		self.buttonLayout.addWidget(self.button_step)
+
+
+	def _buildStepButton(self, step):
+		#self._debug2('')
+		butt = self._makeButton(step.capitalize(), 55, None,
+		                                           'Set what statuses to show')
+		menu = QtGui.QMenu(self)
+		steps = ('Layout','Block','Anim','Sim','Focus',
+		         'Light','Render', 'Vfx','Comp')
+		if self.parent().config_page['projectname'] == 'solan2':
+			steps = ('Xsheet','Shoot','Cleanup','Vfx','Comp')
+			qth.makeAction(menu, 'All', lambda *x: self.parent().load('step', 'shoot'))
+		else:
+			qth.makeAction(menu, 'All', lambda *x: self.parent().load('step', 'all'))
+		menu.addSeparator()
+		for st in steps:
+			qth.makeAction(menu, st,
+			               lambda x, step=st: self.parent().load('step', step.lower()),
+			               STEPS3.Shot.get(st.lower()).icon)
+		butt.setMenu(menu)
+		return butt
+##        self.button_step.setIcon(qicons2.qshot.sg_task.QIcon)
+
+
+	def _buildSortButton(self, order_by):
+		#self._debug2('')
+		butt = self._makeButton(order_by.capitalize(), 55, None,
+		                        'Order list by name or status')
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Name',
+		               lambda *x: self.parent().load('order_by', 'name'),
+		               qicons2.actions.sort_az)
+		qth.makeAction(menu, 'Status',
+		               lambda *x: self.parent().load('order_by', 'status'),
+		               qicons2.actions.sort_az)
+		butt.setMenu(menu)
+		return butt
+##        self.button_sort.setIcon(qicons2.actions.sort_az.QIcon)
+
+
+	def _makeButton(self, label, width, callback, tip=''):
+		#self._debug2('')
+		stylesheet = """QPushButton {color: rgb(180,180,180);}
+	                    QPushButton::hover {color: orange;}"""
+		butt = FlatHoverButt(label, width=width)
+		butt.setStyleSheet(stylesheet)
+		if callback:
+			butt.clicked.connect(callback)
+		if tip:
+			butt.setToolTip(tip)
+			butt.setStatusTip(tip)
+		self.layout().addWidget(butt)
+		return butt
+
+
 
 
 
