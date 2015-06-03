@@ -635,7 +635,9 @@ class CopyMenu(QtGui.QMenu):
 		                checkable=True, checked=self.useSelectedRows)
 		a2 = makeAction(self, 'Use All Rows',
 		                lambda *x: self.setUseSelectedRows(False),
-		                checkable=True, checked=not self.useSelectedRows)
+		                checkable=True,
+		                checked=not self.useSelectedRows,
+		                enabled = False)
 		self.copyOptions = QtGui.QActionGroup(self, exclusive=True)
 		self.copyOptions.addAction(a1)
 		self.copyOptions.addAction(a2)
@@ -699,9 +701,10 @@ class CopyMenu(QtGui.QMenu):
 					elif isinstance(value, basestring):
 						value = value.replace('"',r'\"')
 						try:
-							value = '"'+value.decode('latin1')+'"'#.encode('utf8')
+							value = u'"%s"' % value
 						except:
-							value = '#DECODE ERROR#'
+							from qshot.lib.helpers import unicode_hack
+							value = u'"DECODE ERROR %s"' % unicode_hack(value)
 						#value = unicode(value, 'utf8', "strict")
 					else:
 						value = '"%s"' % value
@@ -717,7 +720,7 @@ class CopyMenu(QtGui.QMenu):
 		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
 		self.setClipBoard(text)
-		print text
+		#print text
 
 ##		f = Path(__file__).parent / 'kuk.txt'
 ##		Path.write
@@ -837,7 +840,7 @@ class CopyMenu(QtGui.QMenu):
 		pos = self.mapTo(view, self.pos())
 		view.showPopupMessage(message,
 		                      showWhileMouseDown = False,
-		                      timeout = 1000)
+		                      timeout = 2000)
 
 
 
