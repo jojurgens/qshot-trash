@@ -65,13 +65,13 @@ PROGRAMS  = {
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_3\qshot\MAIN.pyw"],
 ##		        'Qshot 2.3.4':    [qicons.launcher.qshot,
 ##		                         "S:\pipeline\qscripts\qshot\qshot_2_3_4\qshot\MAIN.pyw"],
-		        'Qshot 2.3.6':    [qicons.launcher.qshot,
-		                         "S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\MAIN.pyw"]
+		        'Qshot 2.3.7 (old)':    [qicons.launcher.qshot,
+		                         "S:\pipeline\qscripts\qshot\qshot_2_3_7\qshot\MAIN.pyw"]
 		        },
 		    'maya': {
 		        'Maya 2014': [qicons.logos.maya,
 		                      r'C:\Program Files\Autodesk\Maya2014\bin\maya.exe'],
-		        'Knutsen': [qicons.logos.maya,
+		        'Knutsen':   [qicons.logos.maya,
 		                         r"N:\knutsen\maya2014_Knutsen.bat"],
 		        'Knutsen/Arnold': [qicons.logos.maya,
 		                         r"N:\knutsen\maya2014_Knutsen_with_License.bat"],
@@ -196,7 +196,7 @@ class QLaunch(_base):
 
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 2.3.7 (old)']#, 'Qsh2ot 2.3.0', 'Qshot 2.2.4']
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
 		   and socket.gethostname().lower() in ('stasjon70','stasjon84','stasjon50',
 		                                        'stasjon84','knut'):
