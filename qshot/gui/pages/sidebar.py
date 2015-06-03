@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import sys, time
+import pprint
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
 import qshot.qt.qthelpers as qth
@@ -22,13 +23,13 @@ class RowConfig(object):
 		self.widgetType, self.code, self.label, self.operator, self.values, self.active, self.negate = \
 		    widgetType, code, label, operator, values, active, negate
 
-		"""Add 'none 'and 'all' to combos. entries - if the combo values are given
-		as a old style list)"""
-		# MOVE THIS TO COMBO OR SOMETHING
+		# Add 'none 'and 'all' to combos. entries - if the combo values are given
+		# as a old style list) - MOVE THIS TO COMBO OR SOMETHING
 		if widgetType == 'combo':
 			self.width = 135
 			self.values = ['- None','- Any'] + self.values
 		self._all.append(self)
+		self._tip = pprint.pformat(self.__dict__)
 
 	def __getitem__(self, k):
 		return self.__dict__[k]
@@ -36,7 +37,8 @@ class RowConfig(object):
 	def __repr__(self):
 		return '<RowConfig %s>' % self.code
 
-	def html(self):
+	def __html(self):
+		# just testing writing html based on the same config as Qt uses
 		d = self.__dict__.copy()
 		d['values_str'] = ','.join(self.values)
 		html = """<b>{code} - {label}</b><br>
@@ -112,53 +114,21 @@ class SideBar(stateful.StatefulScrollArea):
 		acc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.mainLayout.insertWidget(0, acc)
 
-		self._addItems()					
+		self._addItems()	
+		self.customSearch = CustomSearchWidget(self)
+		self.mainLayout.insertWidget(0, self.customSearch)
 		self.refreshClearButtons()
 		self.applySidebarSettings()	
 		self._setupBoxSignals()
 
+
 	def refreshClearButtons(self):
+		"""Show clear button in accordion header if box has any active filters.""" 
 		for code, box in self.boxes.items():
 			state = box.hasFilters()
 			print'box.hasFilters():', box.objectName(), state
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)		
-
-	def _setup_custom_search_widgets(self):
-		self.custom_search_checkbox = QtGui.QCheckBox('Custom Filter')
-		self.custom_search_checkbox.setStyleSheet('color:yellow')
-		self.custom_search_checkbox.hide()
-
-		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
-		self.custom_search = qtwidgets.LineEdit(self,
-		                                        readOnly=True,
-		                                        visible=False,
-		                                        styleSheet='color:yellow')
-		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
-		                    'shot_sidebar 02w2js')
-
-##        def onClicked(*x):
-##            self.accordion_widget.setEnabled(True)
-##            self.custom_search.hide()
-##            self.custom_search_checkbox.hide()
-##            qth.setValue(self.custom_search, '', True)
-##            QtGui.QApplication.processEvents() # 2015-02-01
-##            self._emit_filters_changed()
-
-		self.custom_search_checkbox.clicked.connect(self.clear_custom_search)
-		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
-		self.mainLayout.insertWidget(1, self.custom_search)
-
-
-	def clear_custom_search(self, *x):
-		self.accordion_widget.setEnabled(True)
-		self.custom_search.hide()
-		self.custom_search_checkbox.hide()
-		self.custom_search_checkbox.setChecked(False)
-		qth.setValue(self.custom_search, '', True)
-		QtGui.QApplication.processEvents() # 2015-02-01
-		self._emit_filters_changed()
-
 
 	def _set_box_height(self, caller=None):
 		self._debug3('_set_box_height start - called from %s'%caller)
@@ -185,10 +155,10 @@ class SideBar(stateful.StatefulScrollArea):
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 			#self.accordions[code].setShowClearButton(False, repaint=True)
-			self.refreshClearButtons()
-
-		if self.custom_search_checkbox.isChecked():
-			qth.setValue(self.custom_search_checkbox, False, True)
+			self.refreshClearButtons()			
+			self.customSearch.setActive(False, True)
+##		if self.customSearch.checkBox.isChecked():
+##			qth.setValue(self.customSearch.checkBox, False, True)
 
 		if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 			qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
@@ -578,13 +548,53 @@ class ListWidget(QtGui.QListWidget):
 		qshot.qgrid.methods.selectRows(self, indexes, blockSignals)
 
 
+class CustomSearchWidget(QtGui.QWidget):
+	
+	def __init__(self, parent):
+		super(CustomSearchWidget, self).__init__(parent)
+		layout = QtGui.QHBoxLayout(self)
+		self.setLayout(layout)
+		self.checkBox = QtGui.QCheckBox('Custom Filter')
+		self.checkBox.setStyleSheet('color:yellow')
+
+		CONFIG._set_tooltip(self.checkBox, 'shot_sidebar 02w2js')
+		self.lineEdit = qtwidgets.LineEdit(self,
+		                                        readOnly=True,
+		                                        visible=False,
+		                                        styleSheet='color:yellow')
+		CONFIG._set_tooltip([self.checkBox,self.lineEdit],
+		                    'shot_sidebar 02w2js')
+
+##        def onClicked(*x):
+##            self.accordion_widget.setEnabled(True)
+##            self.lineEdit.hide()
+##            self.checkBox.hide()
+##            qth.setValue(self.lineEdit, '', True)
+##            QtGui.QApplication.processEvents() # 2015-02-01
+##            self._emit_filters_changed()
+
+		self.checkBox.clicked.connect(self.clearCustomSearch)
+		layout.addWidget(self.checkBox)
+		layout.addWidget(self.lineEdit)
+	
+	def setActive(self, state, blockSignals=True):
+		qth.setValue(self.checkBox, state, blockSignals)
+
+	def clearCustomSearch(self, *x):
+		"""Disable custom_search checkBox and re-enabole accordion"""
+		self.parent().accordion_widget.setEnabled(True)
+		self.checkBox.setChecked(False)
+		qth.setValue(self.lineEdit, '', True)
+		QtGui.QApplication.processEvents() # 2015-02-01
+		self.parent()._emit_filters_changed()
+
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot
 	import pprint
 
 	SEQS = [
-	    {'status': u'wish', 'code': u'q001.0', 'id': 1680L, 'title': u'Intro tunnel - K L appear'},
+	    {'status': u'rej', 'code': u'q001.0', 'id': 1680L, 'title': u'Intro tunnel - K L appear'},
 	    {'status': u'wish', 'code': u'q002.0', 'id': 2045L, 'title': u'Grevling i taket'},
 	    {'status': u'wish', 'code': u'q002.5', 'id': 1677L, 'title': u'Go to bed'},
 	    {'status': u'fin', 'code': u'q003.0', 'id': 1682L, 'title': u'Trainyard action, A leaves on train'},

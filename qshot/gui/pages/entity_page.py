@@ -1275,8 +1275,8 @@ class EntityPage(object):
 
 
 	def custom_filter(self):
-		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
-			return self.sidebar.custom_search.text()
+		if hasattr(self, 'sidebar'):# and hasattr(self.sidebar, 'custom_search'):
+			return self.sidebar.customSearch.lineEdit.text()
 
 	def hide_rows(self, ids=None, selected=False):
 		if ids:
@@ -1285,14 +1285,14 @@ class EntityPage(object):
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 	                      if x['id'] not in selected_ids]
 		bar = self.sidebar
-		bar.custom_search_checkbox.setVisible(True)
-		#bar.custom_search.setVisible(False)
+		bar.customSearch.setVisible(True)
+		#bar.customSearch.setVisible(False)
 		if selected:
-			bar.custom_search.setText('id:%s' % ','.join(map(str,unselected_ids)))
+			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
 		else:
-			bar.custom_search.setText('id:%s' % ','.join(map(str,selected_ids)))
-##		bar.custom_search.show()
-		bar.custom_search_checkbox.setChecked(True)
+			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
+##		bar.customSearch.show()
+		bar.customSearch.checkBox.setChecked(True)
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
 
@@ -1744,7 +1744,7 @@ class EntityPage(object):
 			self.note_widget._on_hotkey_pressed(hotkey)
 		elif hotkey in ('Escape','Esc','esc'):
 			if hasattr(self, 'custom_filter') and self.custom_filter():
-				self.sidebar.clear_custom_search()
+				self.sidebar.clearCustomSearch()
 			elif hasattr(self, 'GRID'):
 				self.GRID.CONTROLLER.clearSelection(True)
 

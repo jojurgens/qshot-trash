@@ -245,7 +245,6 @@ class Config(DictMixin):
 			elif isinstance(v, QtGui.QWidget):
 				continue
 			else:
-				print 'sett', k
 				qsettings.setValue(k, v)
 
 		if not self._standalone:
@@ -321,6 +320,10 @@ class Config(DictMixin):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
 				widget.saveSettings()
+			elif hasattr(widget, 'saveSidebarSettings'):
+				if hasattr(widget, 'saveSettings'):
+					raise Exception('saveSettings')
+				widget.saveSidebarSettings()
 			else:
 				widget.save_settings()
 

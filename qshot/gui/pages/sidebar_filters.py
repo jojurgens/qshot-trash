@@ -14,9 +14,8 @@ if 1:
 ##		filters = {'uid': ID, 
 ##		           'custom_search_filter': False}
 
-		if hasattr(self, 'custom_search_checkbox')\
-		   and self.custom_search_checkbox.isChecked():
-			key, value = self.custom_search.text().split(':')
+		if self.customSearch.checkBox.isChecked():
+			key, value = self.customSearch.lineEdit.text().split(':')
 			filters = {
 			    'custom_search_filter': True,
 			    'conditions': {'operator': 'all',

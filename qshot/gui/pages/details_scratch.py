@@ -740,9 +740,9 @@ def Form__on_shot_added_to_collection(self, *x):
 ##	current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
 ##	if current_entity__shotgroup_id:
 ##		sidebar = self.DADDY.DADDY.sidebar
-##		sidebar.custom_search_checkbox.setVisible(True)
-##		sidebar.custom_search.setText('shotgroup_id:%i' % current_entity__shotgroup_id)
-##		sidebar.custom_search_checkbox.setChecked(True)
+##		sidebar.customSearch.checkBox.setVisible(True)
+##		sidebar.customSearch.lineEdit.setText('shotgroup_id:%i' % current_entity__shotgroup_id)
+##		sidebar.customSearch.checkBox.setChecked(True)
 ##		sidebar.accordion_widget.setEnabled(False)
 ##		sidebar._emit_filters_changed()
 ##	else:
@@ -761,9 +761,9 @@ def Form__load_shotgroup(self):
 		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
 
 		sidebar = self.DADDY.DADDY.sidebar
-		sidebar.custom_search_checkbox.setVisible(False)
-		sidebar.custom_search.setText('')
-		sidebar.custom_search_checkbox.setChecked(False)
+		sidebar.customSearch.checkBox.setVisible(False)
+		sidebar.customSearch.lineEdit.setText('')
+		sidebar.customSearch.checkBox.setChecked(False)
 		sidebar.accordion_widget.setEnabled(True)
 		sidebar._emit_filters_changed()
 
@@ -774,9 +774,9 @@ def Form__load_shotgroup(self):
 		current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
 		if current_entity__shotgroup_id:
 			sidebar = self.DADDY.DADDY.sidebar
-			sidebar.custom_search_checkbox.setVisible(True)
-			sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-			sidebar.custom_search_checkbox.setChecked(True)
+			sidebar.customSearch.checkBox.setVisible(True)
+			sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+			sidebar.customSearch.checkBox.setChecked(True)
 			sidebar.accordion_widget.setEnabled(False)
 			sidebar._emit_filters_changed()
 		else:
@@ -797,7 +797,7 @@ def Form__load_shotgroup(self):
 ##	if not current_group:
 ##		return
 ##	# hack hck hack
-	#sidebar.custom_search.setVisible(True)
+	#sidebar.customSearch.setVisible(True)
 
 	# UGLY BUGY HACK RIGHT HERE
 	#import qshot.sql.helpers as sqh
@@ -806,7 +806,7 @@ def Form__load_shotgroup(self):
 	#	             "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
 	#	            scoped_session = True)
 
-##	sidebar.custom_search.setText('shotgroup_id:'+current_group)
+##	sidebar.customSearch.lineEdit.setText('shotgroup_id:'+current_group)
 
 
 
