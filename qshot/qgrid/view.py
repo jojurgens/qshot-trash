@@ -920,12 +920,10 @@ class ViewBase(DragDropMixin):
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self.__debug('Dragging; cancel selectionChanged')
 			return
-		self.__debug('self.model().layoutChanged.emit()')
-		#_DEBUG('_selectionChanged() > self.model().layoutChanged.emit()')
-		self.model().layoutChanged.emit()
-
-		#_DEBUG('_selectionChanged() > self._emit_ON_selectionChanged()')
 		self._emit_ON_selectionChanged()
+		
+		# I got the Nobel Pize for Incompetence for the following:
+		#self.model().layoutChanged.emit()
 
 
 	def _emit_ON_selectionChanged(self):
@@ -1842,9 +1840,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		super(QTreeView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
+		super(TreeView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
 		self._selectionChanged(deselected, selected)
-
-
 
 
 
@@ -1986,4 +1983,5 @@ class ListView(QtGui.QListView, ViewBase):
 		super(ListView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
+		super(ListView, self).selectionChanged(deselected, selected) # ha! 2015-06-04
 		self._selectionChanged(deselected, selected)

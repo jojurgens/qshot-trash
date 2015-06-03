@@ -126,7 +126,7 @@ class SideBar(stateful.StatefulScrollArea):
 		"""Show clear button in accordion header if box has any active filters.""" 
 		for code, box in self.boxes.items():
 			state = box.hasFilters()
-			print'box.hasFilters():', box.objectName(), state
+##			print'box.hasFilters():', box.objectName(), state
 			state = box.hasFilters()
 			self.accordions[code].setShowClearButton(state, repaint=True)		
 

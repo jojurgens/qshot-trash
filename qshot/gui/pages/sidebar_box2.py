@@ -154,6 +154,8 @@ class Box_EntityList(Box2):
 			self.onChanged()
 
 	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
 		values = {
 		    'selected': [{'id': int(x['id']), 
 		                  'code': x['code'], 
@@ -235,6 +237,8 @@ class Box_FilterRows(Box2):
 
 
 	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
 		self._debug2('')
 		from qshot.qt.qthelpers import getValue
 
@@ -242,7 +246,7 @@ class Box_FilterRows(Box2):
 		for entry in self.rows():
 			k = entry['code']
 			widget = getattr(self, 'f_'+k)
-
+			# deprecating this
 			if hasattr(widget, 'getFiltersYeah'):
 				widgetValue = widget.getFiltersYeah()
 				if widgetValue:
@@ -298,7 +302,7 @@ class Box_FilterRows(Box2):
 		self.mainLayout.addWidget(comboWidget)
 		self.widgets.append(comboWidget)
 		setattr(self, 'f_'+entry.code, comboWidget)
-		self.setToolTip(entry.html())
+		self.setToolTip(entry._tip)
 		self._debug3("_buildNewStyleWidget '%s' '%s' DONE" % (entry.code,entry.label))
 
 

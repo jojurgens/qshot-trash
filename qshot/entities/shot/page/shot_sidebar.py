@@ -380,6 +380,8 @@ class Box_Sm_ShotData(sidebar_box2.Box_FilterRows):
 		    self._addRow('splitscreen',     'Splitscreen', ['Tv Split','Extra Shot'])]
 
 	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
 		values = super(Box_Sm_ShotData, self).getGuiValues()
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.Box_Sm_ShotData__getGuiValues(self, values)
@@ -490,6 +492,8 @@ class Box_SmVfx(sidebar_box2.Box2):
 
 
 	def getGuiValues(self):
+		"""Gathers up all data from gui that is needed in order to save/restore
+		settings and build filters"""
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
 		return epl.Box_SmVfx__getGuiValues(self)
 

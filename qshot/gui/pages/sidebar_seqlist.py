@@ -104,17 +104,19 @@ class Box_SeqList(sidebar_box2.Box_EntityList):
 class BootomButtonsBababab(QtGui.QWidget):
 	def __init__(self, parent, step, order_by):
 		super(BootomButtonsBababab, self).__init__(parent)
+		self.DADDY = parent
 		self.setContentsMargins(0,0,0,0)
 		self.buttonLayout = QtGui.QHBoxLayout(self)
 		self.buttonLayout.setMargin(0)
+		self.buttonLayout.setSpacing(0)
 
 		self.button_selectAll = self._makeButton('Select All', 60,
-	                                               lambda *x: self.selectAll(),
-	                                               tip='Select all sequences in list')
+		                                         lambda *x: self.DADDY.selectAll(),
+		                                         tip='Select all sequences in list')
 
 		self.button_clear = self._makeButton('Clear', 35,
-	                                           lambda *x: self.clearSelection(),
-	                                           'Clear list selection')
+		                                     lambda *x: self.DADDY.clearSelection(),
+		                                     'Clear list selection')
 
 		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
@@ -128,19 +130,19 @@ class BootomButtonsBababab(QtGui.QWidget):
 	def _buildStepButton(self, step):
 		#self._debug2('')
 		butt = self._makeButton(step.capitalize(), 55, None,
-		                                           'Set what statuses to show')
+		                        'Set what statuses to show')
 		menu = QtGui.QMenu(self)
 		steps = ('Layout','Block','Anim','Sim','Focus',
-		         'Light','Render', 'Vfx','Comp')
-		if self.parent().config_page['projectname'] == 'solan2':
+		         'Light','Render', 'Vfx','Comp') # haha, hack bitch
+		if self.DADDY.config_page['projectname'] == 'solan2':
 			steps = ('Xsheet','Shoot','Cleanup','Vfx','Comp')
-			qth.makeAction(menu, 'All', lambda *x: self.parent().load('step', 'shoot'))
+			qth.makeAction(menu, 'All', lambda *x: self.DADDY.load('step', 'shoot'))
 		else:
-			qth.makeAction(menu, 'All', lambda *x: self.parent().load('step', 'all'))
+			qth.makeAction(menu, 'All', lambda *x: self.DADDY.load('step', 'all'))
 		menu.addSeparator()
 		for st in steps:
 			qth.makeAction(menu, st,
-			               lambda x, step=st: self.parent().load('step', step.lower()),
+			               lambda x, step=st: self.DADDY.load('step', step.lower()),
 			               STEPS3.Shot.get(st.lower()).icon)
 		butt.setMenu(menu)
 		return butt
@@ -153,10 +155,10 @@ class BootomButtonsBababab(QtGui.QWidget):
 		                        'Order list by name or status')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Name',
-		               lambda *x: self.parent().load('order_by', 'name'),
+		               lambda *x: self.DADDY.load('order_by', 'name'),
 		               qicons2.actions.sort_az)
 		qth.makeAction(menu, 'Status',
-		               lambda *x: self.parent().load('order_by', 'status'),
+		               lambda *x: self.DADDY.load('order_by', 'status'),
 		               qicons2.actions.sort_az)
 		butt.setMenu(menu)
 		return butt
