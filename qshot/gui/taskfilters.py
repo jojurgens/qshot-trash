@@ -163,7 +163,7 @@ class TaskFilters(QtGui.QWidget):
 		self.signal_something_changed2.emit(what, step, data)
 
 
-	def get_filters(self, called_from='?', newStyleBitch=False):
+	def getCondition(self, called_from='?', newStyleBitch=False):
 		# NOTE: shot_sidebar.SideBar.get_filters may change the group operator
 		# if Solan QuickFilters are being used
 		self._debug('')
@@ -212,17 +212,15 @@ class TaskFilters(QtGui.QWidget):
 			# operator is OR, since we're looking for entities whose tasks
 			# have value A or B or C etc
 			result = {
+			    'join_path': 'tasks.Task',
 		        'operator': operator,
 		        'conditions': conditions}
 		if newStyleBitch:
 			result['gui'] = guishit
 		return result
 
-	def has_filters(self):
-		return len(self.get_filters('has_filters'))>0
-
-	def get_values(self, called_from='?'):
-		return self.get_filters('get_values')
+	def hasFilters(self):
+		return len(self.getCondition('has_filters'))>0
 
 	def getSettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
@@ -236,7 +234,7 @@ class TaskFilters(QtGui.QWidget):
 		return [st.code for st in steps3]
 
 	def saveSettings(self): # TaskFilters
-		settings = self.get_filters(newStyleBitch=True)
+		settings = self.getCondition(newStyleBitch=True)
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 

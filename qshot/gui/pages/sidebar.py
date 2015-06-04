@@ -323,7 +323,7 @@ class Box_TaskFilters(Box):
 		    lambda *x: self.signal_box_changed_2015.emit(*x))
 
 	def hasFilters(self): # Box_TaskFilters
-		return self.content.has_filters()
+		return self.content.hasFilters()
 
 	def set_values(self, step, user, status):
 		raise Exception('self.content.set_values(step, user, status)')
@@ -335,7 +335,10 @@ class Box_TaskFilters(Box):
 		self.content.saveSettings()
 
 	def applyBoxSettings(self): # Box_TaskFilters
-		print 'NOT IMPLEMENTED TaskVox applySetting'
+		print 'NOT IMPLEMENTED TaskBox applySetting'
+
+	def getCondition(self):
+		return self.content.getCondition()
 
 
 

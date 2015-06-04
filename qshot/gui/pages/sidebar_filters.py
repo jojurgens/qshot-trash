@@ -29,28 +29,31 @@ if 1:
 		   and self.SEARCH_FIELD_UGLY_HACK.text():
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
+		linked_tasks = None
 		if 'tasks' in self.boxes:
-			linked_tasks = self.boxes['tasks'].content.get_values()
-			#WHAT THE FLYING FUCK!
-			if linked_tasks and 'quickfilters' in self.boxes \
-			   and self.boxes['quickfilters'].has_status_filters():
-				# hacky - need to use 'any' operator if user has
-				# selected shoot AND clean/comp buttons
-				# Todo: Disable TaskBox while QuickFilters are active
-				# ToDoDo: Have a hidden TaskBox that QuickFilters can use
-				# ToDoDoDo: Don't depend on TaskBox at all
-				# ToDoDoDoDo: Figure out why any' queries are so goddamn slow
-				# ToDoDoDoDoDo: Do all of the above
-				values = self.boxes['quickfilters'].status
-				status_shoot = [x for x in values \
-				                if x in ('shoot_wtg','shoot_ip','shoot_fin')]
-				if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
-				   or sorted(values)==['clean_ip', 'comp_ip']:
-					linked_tasks['operator'] = 'any'
-				else:
-					linked_tasks['operator'] = 'all'
+			linked_tasks = self.boxes['tasks'].getCondition()
 			if linked_tasks:
 				filters['linked'] = {'Task': linked_tasks}	
+
+# disabled StopMotion QuickFilters
+# Todo: Disable TaskBox while QuickFilters are active
+# ToDoDo: Have a hidden TaskBox that QuickFilters can use
+# ToDoDoDo: Don't depend on TaskBox at all
+# ToDoDoDoDo: Figure out why any' queries are so goddamn slow
+# ToDoDoDoDoDo: Do all of the above
+##			if linked_tasks and 'quickfilters' in self.boxes \
+##			   and self.boxes['quickfilters'].has_status_filters():
+##				# hacky - need to use 'any' operator if user has
+##				# selected shoot AND clean/comp buttons
+
+##				values = self.boxes['quickfilters'].status
+##				status_shoot = [x for x in values \
+##				                if x in ('shoot_wtg','shoot_ip','shoot_fin')]
+##				if status_shoot and ('clean_ip' in values or 'comp_ip' in values)\
+##				   or sorted(values)==['clean_ip', 'comp_ip']:
+##					linked_tasks['operator'] = 'any'
+##				else:
+##					linked_tasks['operator'] = 'all'
 
 		for code, box in self.boxes.items():
 			if code in ('tasks', ):
@@ -70,20 +73,20 @@ if 1:
 		if filters['conditions'] == {'conditions': []}:
 			del(filters['conditions'])
 
-		__CONDITIONS = filters['conditions']['conditions']
-		__FILTERS = filters
-
 		def clean_condition(fliters):
-			cleaned = []
-			if 'conditions' in fliters['conditions']:
-				for i, c2 in enumerate(fliters['conditions']['conditions']):
-					if c2['conditions']:
-						cleaned.append(c2)#['conditions']#fliters['conditions']['conditions'].pop(i)
-				fliters['conditions']['conditions']	= cleaned
+			if 'conditions' in fliters:
+				cleaned = []
+				if 'conditions' in fliters['conditions']:
+					for i, c2 in enumerate(fliters['conditions']['conditions']):
+						if c2['conditions']:
+							cleaned.append(c2)#['conditions']#fliters['conditions']['conditions'].pop(i)
+					fliters['conditions']['conditions']	= cleaned
 		clean_condition(filters)
 					
 		qshot._pprintTooltip(self, filters, 'k920')
 	
+		if linked_tasks:
+			return filters
 		if filters['conditions']['conditions']:
 			return filters
 		return {}
