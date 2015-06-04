@@ -1,5 +1,5 @@
 2.4
-2.4-beta-8
+2.4-alpha
 api:0
 doc:2.4
 
@@ -73,6 +73,9 @@ Cut page changes:
 --------------------------------------------------------------------------------
 
 2.3.8
+* v7 - 2015-06-03
+  - Fixed copy command - זרו and visible columns
+  - Intro docs
 * v6 - 2015-05-27
   - Copy Scan For Versions command to clipboard
   - set master - fix if no 'main' folder
