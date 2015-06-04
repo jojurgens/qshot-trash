@@ -184,7 +184,7 @@ class EntityPage(object):
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
-		self._initial_load_done = False
+		self._initialLoadDone = False
 		self._loadManager  = self._loadManagerClass(self)
 
 		if CONFIG.NEW_WIDGETNAME_HACKS:
@@ -980,6 +980,7 @@ class EntityPage(object):
 				# ie show everything when no filters
 				# Shot Task Version NO.
 				# Asset yes
+				raise Exception('we not here')
 				self._loadlog("no filters - show everything")
 				self.load(filters=None, called_from='_on_sidebar_filters_changed')
 			else:
@@ -1076,6 +1077,14 @@ class EntityPage(object):
 			return self.sidebar.getSidebarFilters(called_from)
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters(called_from)
+
+	def hasFilters(self):
+		self._loadlog('EntityPage.hasFilters')
+		if self.sidebar:
+			return self.sidebar.getSidebarFilters('Page.hasFilters')
+		elif hasattr(self.toolBar, 'get_filters'):
+			return self.toolBar.get_filters('Page.hasFilters')
+		
 
 
 	@property
@@ -1571,7 +1580,19 @@ class EntityPage(object):
 			self.__log.debug("self.seqname=''")
 			self.seqname = ''
 
-		if self._initial_load_ok(**kwargs):
+		if 1:
+			def _initial_load_ok():
+				if kwargs.get('cancel_initial_load'):
+					return False
+				if self._initialLoadDone:
+					return False
+		
+				window = self.widget.parent().parent().parent()
+				if getattr(window, 'BUILDING_WINDOW', False):
+					return False
+				return True
+
+		if _initial_load_ok():
 			print 'do initial load'
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
@@ -1585,43 +1606,35 @@ class EntityPage(object):
 			QtGui.QApplication.processEvents()
 			print 'force widget position hack', round(ttm()-tm, 3)
 
-			self._initial_load()
+			self._initialLoad()
 
 		# emitting this will make Qshot save preferences. This makes Qshot
 		# crash on some machines
-		if CONFIG.CRASH_BANG_BOOM and self._initial_load_done:
+		if CONFIG.CRASH_BANG_BOOM and self._initialLoadDone:
 			self.widget.signal_command.emit('page_selected', {})
-		self._initial_load_done = True
-
-	def _initial_load_ok(self, **kwargs):
-		if kwargs.get('cancel_initial_load'):
-			return False
-		if self._initial_load_done:
-			return False
-		try:
-			window = self.widget.parent().parent().parent()
-			if not window._shown:
-				return False
-		except:
-			print '_initial_load: window._shown failed'
-		return True
+		self._initialLoadDone = True
 
 
-	def _initial_load(self):
-		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
-		(signal_window_shown signal)"""
+
+	def _initialLoad(self):
+		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
+		self._loadlog('EntityPage._initialLoad')
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
-					  LOAD_ID='EntityPage._initial_load-#78851-%i' % ttm(),
-			          called_from='_initial_load()')
+					  LOAD_ID='EntityPage._initialLoad-#78851-%i' % ttm(),
+			          called_from='_initialLoad()')
+		
+		if self.config_page['auto_load'] or self.hasFilters():# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+			self.load(None, called_from='_initialLoad()')
+			self.config_page['auto_load'] = None # deprecate?
 
-		if self.config_page['auto_load'] \
-		   or (self.config_page.get('auto_load_if_filters') is True\
-		       and self.sidebar.hasFilters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, called_from='_initial_load()')
-			self.config_page['auto_load'] = -1 # deprecate?
+##		if self.config_page['auto_load'] \
+##		   or (self.config_page.get('auto_load_if_filters') is True\
+##		       and self.sidebar.hasFilters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+##			self.load(None, called_from='_initialLoad()')
+##			self.config_page['auto_load'] = -1 # deprecate?
 
 
 	def _toggle_views(self, which):

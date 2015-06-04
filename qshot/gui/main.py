@@ -78,7 +78,6 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_view_doubleclicked = QtCore.pyqtSignal(object, object)
 	signal_project_changed    = QtCore.pyqtSignal(dict) # emitted by self.setProject; not used anywhere
 	signal_data_loaded        = QtCore.pyqtSignal(list)
-	signal_window_shown       = QtCore.pyqtSignal()
 
 	def __init__(self,
 	             parent=None,
@@ -91,7 +90,7 @@ class QshotWindow(qtwindow.MainWindow):
 	             no_chrome = False,
 	             error_log = '',
 	             clear_settings = False,
-	             load_entity = None,
+	             loadEntity = None,
 	             **kwargs):
 		self.__debug('START')
 		self.DICT = self.__dict__
@@ -115,7 +114,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._hotkeyActions = None
 		self.no_chrome = no_chrome
 		self._unMaximisedSize = None
-		self._shown = False
+		self.BUILDING_WINDOW = True
 
 ##		# DEPRECATED
 ##		self.classes = classes or {}
@@ -127,14 +126,14 @@ class QshotWindow(qtwindow.MainWindow):
 		                                                      'sm_schedule_board':[],
 		                                                      'exportMovieWindow': []}
 
-		if load_entity:
+		if loadEntity:
 			# not in use (I think)
 			from qshot.sql.helpers import execute
-			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % load_entity[1]
+			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % loadEntity[1]
 			entity = execute(query, scoped_session=True)
 			if entity:
-				load_entity = entity[0]
-				load_entity['entity_type'] = load_entity[0]
+				loadEntity = entity[0]
+				loadEntity['entity_type'] = loadEntity[0]
 
 		# Popup info widget. This is stored all over the place;
 		# app wide should just be stored with other open windows
@@ -156,13 +155,13 @@ class QshotWindow(qtwindow.MainWindow):
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
-		if load_entity: # 2014-08-21 not finished
+		if loadEntity: # 2014-08-21 not finished
 			self.setProject(main_config._DEFAULT_PROJECTS['solan2'], setPage=False)
 			self.pages.setPage(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
 			self.setProject(setPage=False)
-			self._setInitialPage()
+			self.pageLoader._setInitialPage()
 
 		self._setup_database_error_callbacks()
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
@@ -244,17 +243,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show(self):
 		self.__debug('')
+		if hasattr(self, 'DATABASE_ERROR'):
+			return
 		self._beforeShow()
 		self.showNormal()
 		self._afterShow()
 
 	def _beforeShow(self):
-		if hasattr(self, 'DATABASE_ERROR'):
-			return
-		if self._shown:
-			# avoid multiple calls during startup
-			return
-		# stylesheet errora
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 
@@ -265,31 +260,26 @@ class QshotWindow(qtwindow.MainWindow):
 			#delattr(self.config_global, 'OVERRIDE_offset_window')
 
 	def _afterShow(self):
-		self._shown = True # deprecate?
-
 		print 'Started Qshot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
+		del(self.BUILDING_WINDOW)
+		SPLASH.hide()
 
 		if self.gui.noteCountLabel._noteCount[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)
 
-		SPLASH.hide()
-
-		# Repaint the window in order to show it before load starts.
+		# Repaint the window in order to show it before load starts -
 		# QtGui.QApplication may cause crashing
 		self.repaint()
 
-		def on_window_shown():
-			page = self.currentPage()
-			if hasattr(page, '_initial_load'):
-				# probably redundant; also called by EntityPage._after_page_selected()
-				page._initial_load()
-				self.setCursor(Qt.ArrowCursor)
-				page._initial_load_done = True
-		self.signal_window_shown.connect(on_window_shown)
-		self.setCursor(Qt.BusyCursor)
-		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
-		self.signal_window_shown.emit()
+		page = self.currentPage()
+		if hasattr(page, '_initialLoad'):
+			# Page._initialLoad is always called after page has been build, but while
+			# actual gui is still being built, we delay loading data, so we have to call
+			# initial_load again from here
+			page._initialLoad()
+			self.setCursor(Qt.ArrowCursor)
+			page._initialLoadDone = True
 
 
 	def __signals(self): pass
@@ -328,7 +318,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
 
 	def setFontSize(self, x=''):
-		"""FITTESMULT"""
 		cnf = self.config_global
 		if x==-1:
 			styleSheet = self.pages.styleSheet()
@@ -491,10 +480,6 @@ class QshotWindow(qtwindow.MainWindow):
 		the project gallery. Quick hack that ought to be implemented in a much
 		better way"""
 		self.pageLoader.setDirtyPage(page_type, projectname)
-
-
-	def _setInitialPage(self):
-		self.pageLoader._setInitialPage()
 
 	def pasteLink(self, url=''):
 		self.pageLoader.pasteLink(url)
@@ -719,7 +704,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
-			page.load(_caller='jump_to')
+			page.load(called_from='jump_to')
 			if args.get('shot_ids'):
 				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
 				                                           emit_selection_changed = True,
@@ -822,11 +807,11 @@ def main(exec_=True, show=None, args=None):
 	if len(sys.argv)>1:
 		args.extend(list(sys.argv[1:]))
 	args.append('load:Shot/21716')
-	load_entity = []
+	loadEntity = []
 ##	for a in args:
 ##		if a.startswith('load:'):
-##			load_entity = a.split('load:')[1].split('/')
-##			load_entity = load_entity[0], int(load_entity[1])
+##			loadEntity = a.split('load:')[1].split('/')
+##			loadEntity = loadEntity[0], int(loadEntity[1])
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:
@@ -851,7 +836,7 @@ def main(exec_=True, show=None, args=None):
 		app.exec_()
 		"""
 		gui = QshotWindow.launch(dark=config_gui.SCHEME=='dark',
-		                         load_entity = load_entity,
+		                         loadEntity = loadEntity,
 		                         exec_ = exec_,
 		                         show = show,
 		                         sysexit = 'cProfile' not in args,
