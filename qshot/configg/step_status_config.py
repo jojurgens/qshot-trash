@@ -191,6 +191,26 @@ CONFIG = _(
             ),
         ),
 
+
+        hakkebakke = _(
+            steps = _(
+                Asset = ({'code': 'design',                   'name': 'Design'},
+                         {'code': 'design:concept',           'name': 'Design: Concept',                 'substep': True, 'parent_step': 'design'},
+                         {'code': 'design:side_view',         'name': 'Design: Side View',               'substep': True, 'parent_step': 'design'},
+                         {'code': 'design:front_view',        'name': 'Design: Front View',              'substep': True, 'parent_step': 'design'},
+                         {'code': 'design:rough_head)mech',   'name': 'Design: Rough Head Mech Drawing', 'substep': True, 'parent_step': 'design'},
+
+                         {'code': 'sculpt',                   'name': 'Sculpt'},
+                         {'code': 'sculpt:1st_volume',        'name': 'Sculpt: 1st Volume Sculp',           'substep': True, 'parent_step': 'sculpt'},
+                         {'code': 'sculpt:turn_paint_vol',    'name': 'Sculpt: Turnarond paintover Volume', 'substep': True, 'parent_step': 'sculpt'},
+                         {'code': 'sculpt:2nd_volume',        'name': 'Sculpt: 2nd Volume Sculpt', 'substep': True, 'parent_step': 'sculpt'},
+                         ),
+                Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
+                Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
+                        'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
+            )
+        ),
+
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
@@ -238,7 +258,6 @@ CONFIG = _(
             steps = _(
                 Shot = ('anim','cleanup','comp'))
         ),
-
         pelle2 = _(
             steps = _(
                 Shot = ('anim','light','comp')),

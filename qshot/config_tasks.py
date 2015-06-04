@@ -184,10 +184,18 @@ class GalleryStatuses(Statuses):
 class Step(Status):
 	entity_type = 'Step'
 	STEP_IDS = 0
-	def __init__(self, code):
-		self.code = code
-		self.name = code.capitalize()
-		self.icon =  get_step_icon(code)
+	def __init__(self, step):
+		if isinstance(step, dict):
+			self.code = step['code']
+			self.name = step['name']
+			self.substep = step.get('substep', False)
+			self.parent_step = step.get('parent_step', None)
+		else:
+			self.code = step
+			self.name = step.capitalize()
+			self.substep = False
+			self.parent_step = None
+		self.icon =  get_step_icon(self.code)
 
 		self.id = self.__class__.STEP_IDS
 		self.weight = self.__class__.STEP_IDS
@@ -251,6 +259,9 @@ class Steps2(Steps):
 	              'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
 	              'john_wright','pedri','semafor']
 	}
+	def __init__(self, *args, **kwargs):
+		print 'Deprecated Steps2'
+		super(Steps2, self).__init__(*args, **kwargs)
 
 	def get(self, entity_type):
 		jaddajadda_fix_this = []
@@ -286,6 +297,8 @@ class Steps3(Steps):
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=-1, playable=False):
+		if projectcode == 'projectcode' and entity_type=='Asset':
+			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
 			return []
 		if projectcode:
@@ -296,14 +309,25 @@ class Steps3(Steps):
 			if not steps:
 				steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
 
+##			if projectcode == 'hakkebakke' and entity_type=='Asset':
+##				return self.get_NEW_steps(entity_type, steps, playable)
+
 			steps_cleaned = []
-			for code in steps:
-				st = self[entity_type].get(code)
-				if st:
-					steps_cleaned.append(st)
+			for entry in steps:
+				if isinstance(entry, dict):
+					code = entry['code']
+					step = self[entity_type].get(code)
+					if not step:
+						unknown_step = Step(entry)
+						steps_cleaned.append(unknown_step)
 				else:
-					unknown_step = Step(code)
-					steps_cleaned.append(unknown_step)
+					code = entry
+					st = self[entity_type].get(code)
+					if st:
+						steps_cleaned.append(st)
+					else:
+						unknown_step = Step(code)
+						steps_cleaned.append(unknown_step)
 			steps = steps_cleaned
 
 		else:
@@ -323,6 +347,28 @@ class Steps3(Steps):
 				                % (st, str(type(st)).split("'")[1].split("'")[0]))
 
 		return steps
+
+	def get_NEW_steps(self, entity_type, steps, playable):
+		steps_cleaned = []
+		for step in steps:
+			code = step['code']
+			st = self[entity_type].get(code)
+			if st:
+				steps_cleaned.append(st)
+			else:
+				unknown_step = Step(code)
+				steps_cleaned.append(unknown_step)
+		steps = steps_cleaned
+
+		for st in steps:
+			if 'Step' not in str(type(st)):
+				raise TypeError('%s (%s) is not Step instance' \
+				                % (st, str(type(st)).split("'")[1].split("'")[0]))
+
+		return steps
+
+
+
 
 def get_task_link_type(task):
 	"""Stupid helper function. link_type should always be set on tasks (fix in reader)"""
@@ -372,6 +418,14 @@ def get_steps2(entity_type, projectname, playable=False):
 
 
 def get_steps3(entity_type, projectname, playable=False):
+	if projectname in ('Asset','Sequence','Shot'):
+		raise qshot.ArgumentError('entity_type argument goes first')
+	steps = STEPS3.get(entity_type, projectname, playable)
+	if steps is False:
+		return []
+	return steps
+
+def get_steps4(entity_type, projectname, playable=False):
 	if projectname in ('Asset','Sequence','Shot'):
 		raise qshot.ArgumentError('entity_type argument goes first')
 	steps = STEPS3.get(entity_type, projectname, playable)
@@ -564,6 +618,10 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
+	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
+
+	all_steps_4    = get_steps4('Asset', '',  '')
+	hakke_steps_4  = get_steps4('Asset', 'hakkebakke',  '')
 
 	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
 	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
