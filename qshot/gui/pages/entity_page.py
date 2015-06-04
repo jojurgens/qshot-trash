@@ -1608,12 +1608,16 @@ class EntityPage(object):
 
 			self._initialLoad()
 
-		# emitting this will make Qshot save preferences. This makes Qshot
-		# crash on some machines
-		if CONFIG.CRASH_BANG_BOOM and self._initialLoadDone:
-			self.widget.signal_command.emit('page_selected', {})
+		self.SAVE_PREFERENCES_AND_MAYBE_CRASH()
 		self._initialLoadDone = True
 
+
+	def SAVE_PREFERENCES_AND_MAYBE_CRASH(self):
+		"""Emitting `page_selected` will make Qshot save preferences. This made Qshot
+		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
+		Let's see how it goes."""
+		if CONFIG.CRASH_BANG_BOOM:
+			self.widget.signal_command.emit('page_selected', {})
 
 
 	def _initialLoad(self):
