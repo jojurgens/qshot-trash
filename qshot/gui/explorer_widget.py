@@ -311,12 +311,12 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
-			self.show_message('Qvisten only', timeout=500)
+			self.show_message(u'Qvisten only', timeout=500)
 			self.hide_widgets()
 			return False
 
 		if not os.path.exists(path):
-			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+			self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
 			self.hide_widgets()
 			self.set_url_field(path)
 			return False
@@ -342,7 +342,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.treewidget.chdir(parent)
 			except Exception as err:
 				self.hide_widgets()
-				self.show_message('Python error:\n'+unicode(err))
+				self.show_message(u'Python error:\n'+unicode(err))
 			return False
 
 

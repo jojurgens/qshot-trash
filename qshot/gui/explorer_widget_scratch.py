@@ -90,7 +90,7 @@ if 1:
 	def set_project(self, what, data):
 		what = what or 'root'
 		if not data[0]['path_root']:
-			self.show_message('Project root folder not defined', timeout=2000)
+			self.show_message(u'Project root folder not defined', timeout=2000)
 			self.hide_widgets()
 ##			self.treewidget.hide()
 ##			self.spacer.show()
@@ -293,7 +293,7 @@ if 1:
 			# if project.sequence_based
 			self.toolbar.buttons['animdir'].setEnabled(True)
 
-		#self.show_message('%s/%s' % (what, self.what))
+		#self.show_message(u'%s/%s' % (what, self.what))
 		return True
 
 
