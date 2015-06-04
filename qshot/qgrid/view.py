@@ -909,7 +909,7 @@ class ViewBase(DragDropMixin):
 			return
 		self.__debug('self.model().layoutChanged.emit()')
 		#_DEBUG('_selectionChanged() > self.model().layoutChanged.emit()')
-		self.model().layoutChanged.emit()
+		# fuck me: self.model().layoutChanged.emit()
 
 		#_DEBUG('_selectionChanged() > self._emit_ON_selectionChanged()')
 		self._emit_ON_selectionChanged()
@@ -1891,6 +1891,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		super(QTreeView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
+		super(TreeView, self).selectionChanged(selected, deselected)
 		self._selectionChanged(deselected, selected)
 
 
@@ -2025,4 +2026,5 @@ class ListView(QtGui.QListView, ViewBase):
 		super(ListView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
+		super(ListView, self).selectionChanged(selected, deselected)
 		self._selectionChanged(deselected, selected)

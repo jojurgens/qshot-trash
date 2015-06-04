@@ -38,8 +38,10 @@ class Huds(object):
 		self.step = self.version.get('step')
 		self.task = {}
 
+
 		if 'qshot.sql.model.Take' not in str(type(self.entity))\
-		   and 'tasks' in self.entity:
+		   and 'tasks' in self.entity\
+		   and isinstance(self.entity['tasks'], list): # 2.3.8 maybe sometimes it's text?
 			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
 			self.task = self.task[0] if self.task else {}
 

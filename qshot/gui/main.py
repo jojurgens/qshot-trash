@@ -982,7 +982,6 @@ def main(*args, **kwargs):
 		                         **kwargs)
 	return gui
 
-
 def _run_with_rollbar():
 	qshot.ROLLBAR = True
 	try:
