@@ -181,9 +181,16 @@ class GalleryStatuses(Statuses):
 
 # ------------------------------------------------------------------------------
 
-class Step(Status):
+class Step(str):
 	entity_type = 'Step'
 	STEP_IDS = 0
+	def __new__(class_, step):
+		if isinstance(step, dict):
+			code = step['code']
+		else:
+			code = step
+		return str.__new__(class_, str(step))
+		
 	def __init__(self, step):
 		if isinstance(step, dict):
 			self.code = step['code']
@@ -205,6 +212,17 @@ class Step(Status):
 	def qicon(self):
 		from qshot.qt import QtGui
 		return QtGui.QIcon(self.icon)
+
+	def __repr__(self):
+		return self.code
+	__str__ = __repr__
+
+	def __add__(self, other):
+		return str.__add__(self.code, other)
+
+	def __radd__(self, other):
+		return str.__add__(other, self.code)
+		
 
 class Steps(sdict):
 	class NoneStep(object):
@@ -316,8 +334,10 @@ class Steps3(Steps):
 			for entry in steps:
 				if isinstance(entry, dict):
 					code = entry['code']
-					step = self[entity_type].get(code)
-					if not step:
+					step_instance = self[entity_type].get(code)
+					if step_instance:
+						steps_cleaned.append(step_instance)
+					else:
 						unknown_step = Step(entry)
 						steps_cleaned.append(unknown_step)
 				else:
@@ -396,25 +416,25 @@ def sort_tasks_by_step(entities):
 	return [sortdict[k] for k in sorted(sortdict.keys())]
 
 
-def get_steps(entity_type, projectname, playable=False):
-	if not entity_type and not projectname:
-		return STEPS.all()
-
-	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-	if steps is False:
-		return []
-	if not steps:
-		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
-	if playable:
-		steps = [s for s in steps if s in CONFIG.playable_steps]
-	return steps[:]
-
-
-def get_steps2(entity_type, projectname, playable=False):
-	steps = get_steps(entity_type, projectname, playable)
-	if steps is False:
-		return []
-	return [STEPS[st] for st in steps]
+##def get_steps(entity_type, projectname, playable=False):
+##	if not entity_type and not projectname:
+##		return STEPS.all()
+##
+##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+##	if steps is False:
+##		return []
+##	if not steps:
+##		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
+##	if playable:
+##		steps = [s for s in steps if s in CONFIG.playable_steps]
+##	return steps[:]
+##
+##
+##def get_steps2(entity_type, projectname, playable=False):
+##	steps = get_steps(entity_type, projectname, playable)
+##	if steps is False:
+##		return []
+##	return [STEPS[st] for st in steps]
 
 
 def get_steps3(entity_type, projectname, playable=False):
@@ -424,14 +444,8 @@ def get_steps3(entity_type, projectname, playable=False):
 	if steps is False:
 		return []
 	return steps
-
-def get_steps4(entity_type, projectname, playable=False):
-	if projectname in ('Asset','Sequence','Shot'):
-		raise qshot.ArgumentError('entity_type argument goes first')
-	steps = STEPS3.get(entity_type, projectname, playable)
-	if steps is False:
-		return []
-	return steps
+get_steps = get_steps3
+get_steps2 = get_steps3
 
 def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
@@ -617,12 +631,16 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
-	all_steps  = get_steps('', '',  '')
+	#all_steps  = get_steps('', '',  '')
 	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
 
-	all_steps_4    = get_steps4('Asset', '',  '')
-	hakke_steps_4  = get_steps4('Asset', 'hakkebakke',  '')
-
+	all_steps_4    = get_steps3('Asset', '',  '')
+	hakke_steps_4  = get_steps3('Asset', 'hakkebakke',  '')
+	print hakke_steps_4
+	print '+'+hakke_steps[0]
+	print hakke_steps[0] + '+'
+	print '%% %s' % hakke_steps[0]
+	print '[] {0}'.format(hakke_steps[0])
 	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
 	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
 	task_statuses_knutsen_rf_comp  = get_statuses('Task', 'knutsen_REFACTOR', 'comp')
