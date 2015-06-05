@@ -994,6 +994,7 @@ class LinkedTasksTab(EntityTab):
 
 	def __init__(self, parent, config_page):
 		self.__debug('')
+		self._hakke_hackfuck = []
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
 		self.__debug(self._WIDGETNAMEX)
 		super(LinkedTasksTab, self).__init__(parent, 'Task', config_page,
@@ -1052,8 +1053,33 @@ class LinkedTasksTab(EntityTab):
 			elif data['link_type'] == 'Shot':
 				result = fancyfind('Task', Task.shot_id==data['shot_id'])
 
+
+
+
 		elif page_type=='Asset':
 			result = fancyfind('Task', Task.asset_id.in_(ids))
+
+##			# goddam hakkebakke hacks
+##			for task in result.execute():
+##				if task['projectname']=='hakkebakke':
+##					# goddam hakkebakke hacks
+##					if not self._hakke_hackfuck:	
+##						from qshot.config_tasks import get_steps3
+##						self._hakke_hackfuck.append(get_steps3('Asset','hakkebakke'))
+##						self._hakke_hackfuck = dict((h.code,h) for h in self._hakke_hackfuck[0])
+##		
+##					step = task['step']
+##					step = task['STEP_HACK'] = self._hakke_hackfuck.get(step)
+##					#self.pixmap = step.icon.QPixmap
+##					#self.value_display = step.name
+##					if ':' in step.name:
+##						#name = step.name.split(':')[1].strip()
+##						task['stepGroup'] = step.name.split(':')[0].strip()
+##					else:
+##						task['stepGroup'] = step.name
+
+
+
 
 		elif page_type=='Shot':
 			result = fancyfind('Task', Task.shot_id.in_(ids))
