@@ -7,7 +7,7 @@ from qshot.api.project import ProjectConfig
 import qshot.qgrid.data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
+import qshot.entities.task.page.task_cell as task_cell
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 IS_DEV = False
@@ -95,8 +95,9 @@ class PathCell(qshot.qgrid.data.Cell):
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
+		self.projectname = projectname
 
-		_columns_config = [
+		self._columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
@@ -161,6 +162,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
+		self.insert_task_columns('path_root')
+		"""
 		steps3 = config_tasks.get_steps3('Asset', projectname)
 
 		# find index of column after which we'll insert the task columns
@@ -178,6 +181,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			                                gridConfig = gridConfig,
 			                                headerIcon = headerIcon)
 			_columns_config.insert(insert+y, task_column)
+		"""
 
 
 		tooltips = {
@@ -225,7 +229,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self.columns = []
 		columnconfig = []
-		for entry in _columns_config:
+		for entry in self._columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 
@@ -252,6 +256,29 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns()
+
+	def insert_task_columns(self, insert_after): # move to super- same as shotcols
+		steps = config_tasks.get_steps('Asset', self.projectname)
+		i = [i for i,x in enumerate(self._columns_config) \
+		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
+
+		for y, step in enumerate(steps):
+			if step in ('animatic','resize','denoise','offline'):
+				continue
+			i += 1
+			width = 66
+			if (self.projectname=='knutsen' and step=='block')\
+			   or step in ('xsheet','convert','editorial'):
+				width = 25
+
+			task_column = task_cell.TaskSummaryColumn(step, width = 30)
+			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+			#	task_column.hidden = True
+			if self.projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
+				task_column.hidden = True
+			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
+			#	task_column.hidden = True
+			self._columns_config.insert(i, task_column)
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
