@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-
 import os, time
 import datetime
 # ------------------------------------------------------------------------------
@@ -1144,7 +1143,8 @@ UPDATE Take SET machine='' WHERE machine IS NULL;
 # ==============================================================================
 
 
-class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+class Task(_b.EntityBase,  DeclarativeBase, 
+           _b.ProjectLink_mixin, _b.ShitbangColumns):
 	__tablename__ =  _cap('Task')
 
 	def __init__(self, *args, **kwargs):
