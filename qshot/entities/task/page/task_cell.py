@@ -226,14 +226,14 @@ class StepCell3(StatusCell):
 					self._rowSourceData['stepGroup'] = stepGroup
 				else:
 					self.pixmap = step.icon.QPixmap
-					
-				self.value = step.code 
+
+				self.value = step.code
 				self.value_sort = '%03d' % step.weight
-			
+
 		else:
 			data = self._rowSourceData.get(self._columnConfig.code)
 			self.value_display = self.value = self.value_sort = data or ''
-	
+
 			if entity_type not in self._steps:
 				self._steps[entity_type] = dict((x.code,x)
 					            for x in config_tasks.get_steps3(entity_type, ''))
@@ -262,8 +262,8 @@ class StepCell3(StatusCell):
 ##					self.value_display = stepGroup
 ##				else:
 ##					self.pixmap = step.icon.QPixmap
-##					
-##				self.value = step.code 
+##
+##				self.value = step.code
 ##				self.value_sort = '%03d' % step.weight
 
 
@@ -298,7 +298,7 @@ class TaskLinkCell(TaskCodeCell):
 		code = code.split('_')
 		# hakkebakke asset task name hack
 		if ':' in code[-1]:
-			code[-1] = code[-1] 
+			code[-1] = code[-1]
 		code = '_'.join(code[:-1])
 		self.value = self.value_sort = self.value_display = code
 
@@ -491,13 +491,15 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	    'cellContextMenu': task_menu.TaskSummaryMenu,
 	    'showMenuOnDoubleClick': True
 	}
-	def __init__(self, step, **kwargs): 
+	def __init__(self, step, **kwargs):
+		kwargs.pop('width',None)
 		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
 		                                        name = 'task:'+step.code,
 		                                        nicename = step.name,
 		                                        step = step.code,
 		                                        hidden = step.substep,
 		                                        columnGroup = 'Tasks',
+		                                        width = [60,30][step.substep],
 		                                        #datatype = 'task',
 				                                #editable = False,
 				                                #cellClass = TaskSummaryCell,
@@ -509,6 +511,7 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 		del(stepdata['code'], stepdata['name'])
 		self.update(stepdata)
 		self.update(kwargs)
+		self.width = [60,30][step.substep]
 		#self.name = self.code
 		#self.headerIcon = step.iconconfig_tasks.get_step_icon(step).getQPixmap()
-		
+

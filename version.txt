@@ -1,5 +1,5 @@
 2.4
-2.4-alpha
+2.4-hakke-1
 api:0
 doc:2.4
 
