@@ -65,8 +65,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		'columns_hide': {}
 		}
 		defaultWidths = self.args['defaultColumnWidths']
-		HAKKE = projectname == 'hakkebakke'
-
+		show_extra_columns = (projectname == 'hakkebakke' and gridConfig['config_page']['is_subtab'])
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'hidden':True, 'private':True}),
 		    ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
@@ -84,8 +83,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('seq_asstype',    'Sequence',          'str',        False,
 		            {'cellClass':task_cell.TaskLinkSeqAssTypeCell, 'hidden':True}),
 
-		    #TaskStepColumn(code='stepGroup', nicename='Main\nStep', gridConfig=gridConfig),
-		    (                     'stepGroup',    'Main\nStep',       'str',  False , {'hidden': True}),
+		    TaskStepColumn(code='parent_step', nicename='Main\nStepxxxXXX', gridConfig=gridConfig),
+		    #(                     'parent_step',    'Main\nStep',       'str',  False , {'hidden': True}),
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
@@ -93,18 +92,18 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 
 		    #(                     'parent_step',    'Main\nStep',       'str',  False , {'wordwrap': True}),
-		    TaskStatusColumn(code='str1',  nicename='Apr\nRasmus',      gridConfig=gridConfig),
-		    (                     'text1',          'Comment\nRasmus',  'str',  True , {'wordwrap': True}),
-		    (                     'date1',          'Date\nRasmus',     'date', True , {}),
-		    TaskStatusColumn(code='str2',  nicename='Apr\nLiliana',     gridConfig=gridConfig),
-		    (                     'text2',          'Comment\nLiliana', 'str',  True , {'wordwrap': True}),
-		    (                     'date2',          'Date\nLiliana',    'date', True , {}),
-		    TaskStatusColumn(code='str3',  nicename='Apr\nAn.Sup',      gridConfig=gridConfig),
-		    (                     'text3',          'Comment\nAn.Sup',  'str',  True , {'wordwrap': True}),
-		    (                     'date3',          'Date An.Sup',      'date', True , {}),
-		    TaskStatusColumn(code='str4',  nicename='Apr\nPedri',       gridConfig=gridConfig),
-		    (                     'text4',          'Comment\nPedri',   'str',  True , {'wordwrap': True}),
-		    (                     'date4',          'Date\nPedri',      'date', True , {}),
+		    TaskStatusColumn(code='str1',  nicename='Apr\nRasmus',      gridConfig=gridConfig, private=not show_extra_columns),
+		    (                     'text1',          'Comment\nRasmus',  'str',  True , {'wordwrap': True, 'private': not show_extra_columns}),
+		    (                     'date1',          'Date\nRasmus',     'date', True , {'private': not show_extra_columns}),
+		    TaskStatusColumn(code='str2',  nicename='Apr\nLiliana',     gridConfig=gridConfig, private=not show_extra_columns),
+		    (                     'text2',          'Comment\nLiliana', 'str',  True , {'wordwrap': True, 'private': not show_extra_columns}),
+		    (                     'date2',          'Date\nLiliana',    'date', True , {'private': not show_extra_columns}),
+		    TaskStatusColumn(code='str3',  nicename='Apr\nAn.Sup',      gridConfig=gridConfig, private=not show_extra_columns),
+		    (                     'text3',          'Comment\nAn.Sup',  'str',  True , {'wordwrap': True, 'private': not show_extra_columns}),
+		    (                     'date3',          'Date An.Sup',      'date', True , {'private': not show_extra_columns}),
+		    TaskStatusColumn(code='str4',  nicename='Apr\nPedri',       gridConfig=gridConfig, private=not show_extra_columns),
+		    (                     'text4',          'Comment\nPedri',   'str',  True , {'wordwrap': True, 'private': not show_extra_columns}),
+		    (                     'date4',          'Date\nPedri',      'date', True , {'private': not show_extra_columns}),
 
 
 		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':False, 'tip': TIP}),
