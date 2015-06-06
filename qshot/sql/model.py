@@ -1143,7 +1143,7 @@ UPDATE Take SET machine='' WHERE machine IS NULL;
 # ==============================================================================
 
 
-class Task(_b.EntityBase,  DeclarativeBase, 
+class Task(_b.EntityBase,  DeclarativeBase,
            _b.ProjectLink_mixin, _b.ShitbangColumns):
 	__tablename__ =  _cap('Task')
 
@@ -1151,6 +1151,7 @@ class Task(_b.EntityBase,  DeclarativeBase,
 		super(Task, self).__init__(*args, **kwargs)
 
 	step        = sq.Column(sq.String(32), nullable=False)
+	parent_step = sq.Column(sq.String(32), nullable=False)
 	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), nullable=False)
@@ -1220,6 +1221,14 @@ class Task(_b.EntityBase,  DeclarativeBase,
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
 			return value.replace(',','.')
+		return value
+
+	@sq.orm.validates('step')
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and ':' in value:
+			self.parent_step = value.split(':')[0].strip()
+		else:
+			self.parent_step = value
 		return value
 
 ##	@sq.orm.validates('start_date', 'due_date')
