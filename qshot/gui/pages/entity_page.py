@@ -359,6 +359,13 @@ class EntityPage(object):
 				config_page['gridConfig'][k] = \
 				    config_page['page_type'] in gui_config.grids[k]
 
+		gridConfig = config_page['gridConfig']
+		if 'enableDragXXX' not in gridConfig and self.config_page['has_notes']:
+			print 'WARNING: Forcing dragEnabled on page with Notes'
+			gridConfig['enableDragXXX'] = True
+		gridConfig['config_page'] = config_page
+
+
 ##		# Some extra settings to make things easier to locate in the code
 ##		config_page.update({
 ##		    'subTabs_hideSidebar': config_page['has_sidebar'] and config_page['is_ subtab'],
@@ -843,12 +850,6 @@ class EntityPage(object):
 		module = self._get_module(self.projectname, 'grid')
 		if not module:
 			import qshot.gui.pages.entity_grid as module
-		#if page_module
-
-		gridConfig = self.config_page['gridConfig']
-		if 'enableDragXXX' not in gridConfig and self.config_page['has_notes']:
-			print 'WARNING: Forcing dragEnabled on page with Notes'
-			gridConfig['enableDragXXX'] = True
 
 		args = dict(DADDY = self,
 		            page_type      = self.config_page['page_type'],
@@ -858,7 +859,7 @@ class EntityPage(object):
 
 		            parent_widget  = self.widget,
 		            classes        = self.config_page['classes2'],
-		            gridConfig     = gridConfig
+		            gridConfig     = self.config_page['gridConfig']
 		            )
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()
