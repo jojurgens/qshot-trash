@@ -2,7 +2,7 @@ import time, sys, os
 #import qshot._config
 import qshot._config as CONFIG
 
-LOGGING = True
+LOGGING = 1
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG
@@ -114,7 +114,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		if msg.endswith(' 0.0'):
 			return
 		TIMING['startup'].append(msg)
-		
+
 	import logging, logging.handlers
 	if INCLUDE:
 		if not any([x in self.name for x in EXCLUDE]):
@@ -189,14 +189,14 @@ if LOGGING:
 else:
 	sideBarLog  = lambda x: x
 	sideBarLog2 = lambda x: x
-	
+
 
 	import logging
 	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
 	def debugv(self, message, *args, **kws):
 		# Yes, logger takes its '*args' as 'args'.
 		if self.isEnabledFor(CUSTOM_LEVELS['debugv']):
-			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws) 
+			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
 	logging.Logger.debugv = debugv
 
 	LOADLOG = register_logger('loading').warn
@@ -275,9 +275,9 @@ def _make_sidebar_loggers(name):
 	NAG     = annoying_logging['Sidebar']
 	LOGALOT = annoying_logging['Sidebar-LogALot']
 	logger = register_logger(name)
-	return (logger.info, 
-	        logger.debug, 
-	        logger.warn if NAG else lambda *x: x, 
+	return (logger.info,
+	        logger.debug,
+	        logger.warn if NAG else lambda *x: x,
 	        logger.critical if LOGALOT else lambda *x: x)
 
 if LOGGING:
