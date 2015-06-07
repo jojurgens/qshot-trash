@@ -151,12 +151,14 @@ class Page(shot_page.Page):
 		if not NOTEWIDGET:
 			self.note_widget.hide
 
-	def _build_pagelayout(self):
-		super(Page, self)._build_pagelayout()
+	def _buildSidePanel(self):
+		super(Page, self)._buildSidePanel()
+
 		import qshot.entities.cut.page.cut_widgets as cut_widgets
 		self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
-		rightTabs = self.sidebar_right_tabwidget
-		rightTabs.insertTab(0, self.cutInfoPanel, qicons.qshot.editorial.getQIcon(), 'Cut')
+		rightTabs = self.sidePanel.tabWidget
+		rightTabs.insertTab(0, self.cutInfoPanel,
+		                    qicons.qshot.editorial.getQIcon(), 'Cut')
 		rightTabs.setTabPosition(QtGui.QTabWidget.North)
 		rightTabs.setContentsMargins(0,10,0,0)
 		try:
@@ -171,7 +173,6 @@ class Page(shot_page.Page):
 				layout = mainWindow._INFO_DADDY_WIDGET_HACK.layout()
 				layout.addWidget(self.cutInfoPanel)
 				#self.cutInfoPanel.build()
-
 				pg._widget_right.hide()
 		except:
 			pass
