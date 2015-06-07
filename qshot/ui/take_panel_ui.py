@@ -1,0 +1,871 @@
+
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
+
+class Ui_ScrollArea(object):
+	def setupUi(self, ScrollArea):
+		ScrollArea.setObjectName(_fromUtf8("ScrollArea"))
+
+		ScrollArea.resize(459, 859)
+		ScrollArea.setFrameShape(QtGui.QFrame.NoFrame)
+		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		ScrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		ScrollArea.setWidgetResizable(True)
+		self.scrollAreaWidgetContents = QtGui.QWidget()
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 459, 859))
+		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
+
+		self.verticalLayout_7 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.verticalLayout_3 = QtGui.QVBoxLayout()
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setSpacing(9)
+		self.horizontalLayout_4.setContentsMargins(0, -1, -1, -1)
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.label_shotname = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.label_shotname.setMinimumSize(QtCore.QSize(152, 0))
+		self.label_shotname.setMaximumSize(QtCore.QSize(152, 16777215))
+		font = QtGui.QFont()
+		font.setPointSize(15)
+		font.setWeight(75)
+		font.setBold(True)
+		self.label_shotname.setFont(font)
+		self.label_shotname.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.label_shotname.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
+		self.label_shotname.setObjectName(_fromUtf8("label_shotname"))
+
+		self.horizontalLayout_4.addWidget(self.label_shotname)
+		spacerItem = QtGui.QSpacerItem(46, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_4.addItem(spacerItem)
+		self.button_select_shot = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.button_select_shot.setMaximumSize(QtCore.QSize(65, 16777215))
+		self.button_select_shot.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_select_shot.setStyleSheet(_fromUtf8("QPushButton {\n"
+"    color:  lightBlue;\n"
+"	text-align:right;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    color:  orange;\n"
+"    text-decoration: underline; \n"
+" }"))
+		self.button_select_shot.setText(_fromUtf8(""))
+		self.button_select_shot.setFlat(True)
+		self.button_select_shot.setObjectName(_fromUtf8("button_select_shot"))
+
+		self.horizontalLayout_4.addWidget(self.button_select_shot)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_4)
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		self.label_layer_take = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.label_layer_take.setMinimumSize(QtCore.QSize(115, 0))
+		self.label_layer_take.setMaximumSize(QtCore.QSize(115, 16777215))
+		font = QtGui.QFont()
+		font.setPointSize(11)
+		self.label_layer_take.setFont(font)
+		self.label_layer_take.setText(_fromUtf8(""))
+		self.label_layer_take.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
+		self.label_layer_take.setObjectName(_fromUtf8("label_layer_take"))
+
+		self.horizontalLayout_6.addWidget(self.label_layer_take)
+		self.f_shortname = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.f_shortname.setMinimumSize(QtCore.QSize(0, 0))
+		self.f_shortname.setMaximumSize(QtCore.QSize(33, 16))
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Trebuchet MS"))
+		font.setPointSize(11)
+		font.setWeight(50)
+		font.setBold(False)
+		self.f_shortname.setFont(font)
+		self.f_shortname.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_shortname.setStyleSheet(_fromUtf8("color: orange;"))
+		self.f_shortname.setText(_fromUtf8(""))
+		self.f_shortname.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+		self.f_shortname.setObjectName(_fromUtf8("f_shortname"))
+
+		self.horizontalLayout_6.addWidget(self.f_shortname)
+		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem1)
+		self.label_length = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.label_length.setMinimumSize(QtCore.QSize(0, 0))
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		self.label_length.setFont(font)
+		self.label_length.setText(_fromUtf8(""))
+		self.label_length.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
+		self.label_length.setObjectName(_fromUtf8("label_length"))
+
+		self.horizontalLayout_6.addWidget(self.label_length)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_6)
+		self.horizontalLayout_3.addLayout(self.verticalLayout_3)
+		self.b_dragon = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.b_dragon.setMinimumSize(QtCore.QSize(40, 45))
+		self.b_dragon.setMaximumSize(QtCore.QSize(40, 40))
+		self.b_dragon.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_dragon.setToolTip(_fromUtf8(""))
+		self.b_dragon.setStatusTip(_fromUtf8(""))
+		self.b_dragon.setLayoutDirection(QtCore.Qt.LeftToRight)
+		self.b_dragon.setStyleSheet(_fromUtf8(""))
+		self.b_dragon.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/logos/dragonframe.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_dragon.setIcon(icon)
+		self.b_dragon.setIconSize(QtCore.QSize(50, 45))
+		self.b_dragon.setFlat(True)
+		self.b_dragon.setObjectName(_fromUtf8("b_dragon"))
+
+		self.horizontalLayout_3.addWidget(self.b_dragon)
+		self.verticalLayout_7.addLayout(self.horizontalLayout_3)
+		self.widget_2 = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self.widget_2.setMaximumSize(QtCore.QSize(16777215, 241))
+		self.widget_2.setObjectName(_fromUtf8("widget_2"))
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.widget_2)
+		self.horizontalLayout_2.setMargin(0)
+		self.horizontalLayout_2.setMargin(0)
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.frame = QtGui.QFrame(self.widget_2)
+		self.frame.setMinimumSize(QtCore.QSize(230, 0))
+		self.frame.setMaximumSize(QtCore.QSize(230, 16777215))
+		self.frame.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame.setObjectName(_fromUtf8("frame"))
+
+		self.verticalLayout = QtGui.QVBoxLayout(self.frame)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.button_shoot = FilmStripButton(self.frame)
+		self.button_shoot.setMinimumSize(QtCore.QSize(0, 143))
+		self.button_shoot.setMaximumSize(QtCore.QSize(215, 143))
+		self.button_shoot.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_shoot.setText(_fromUtf8(""))
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage/thumbnails/Version/11713/q001.0_s001.0_thumbnail_320.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_shoot.setIcon(icon1)
+		self.button_shoot.setIconSize(QtCore.QSize(250, 264))
+		self.button_shoot.setObjectName(_fromUtf8("button_shoot"))
+
+		self.verticalLayout.addWidget(self.button_shoot)
+		self.formLayout_4 = QtGui.QFormLayout()
+		self.formLayout_4.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
+		self.formLayout_4.setObjectName(_fromUtf8("formLayout_4"))
+
+		self.shotLabel_3 = QtGui.QLabel(self.frame)
+		self.shotLabel_3.setMinimumSize(QtCore.QSize(30, 0))
+		self.shotLabel_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.shotLabel_3.setObjectName(_fromUtf8("shotLabel_3"))
+
+		self.formLayout_4.setWidget(0, QtGui.QFormLayout.LabelRole, self.shotLabel_3)
+		self.f_animator = ComboBox(self.frame)
+		self.f_animator.setEditable(True)
+		self.f_animator.setInsertPolicy(QtGui.QComboBox.InsertAtTop)
+		self.f_animator.setObjectName(_fromUtf8("f_animator"))
+
+		self.formLayout_4.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_animator)
+		self.layerLabel_3 = QtGui.QLabel(self.frame)
+		self.layerLabel_3.setMinimumSize(QtCore.QSize(30, 0))
+		self.layerLabel_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.layerLabel_3.setObjectName(_fromUtf8("layerLabel_3"))
+
+		self.formLayout_4.setWidget(1, QtGui.QFormLayout.LabelRole, self.layerLabel_3)
+		self.f_lighting_camera = ComboBox(self.frame)
+		self.f_lighting_camera.setEditable(True)
+		self.f_lighting_camera.setInsertPolicy(QtGui.QComboBox.InsertAtTop)
+		self.f_lighting_camera.setObjectName(_fromUtf8("f_lighting_camera"))
+
+		self.f_lighting_camera.addItem(_fromUtf8(""))
+		self.f_lighting_camera.setItemText(0, _fromUtf8(""))
+		self.f_lighting_camera.addItem(_fromUtf8(""))
+		self.f_lighting_camera.addItem(_fromUtf8(""))
+		self.formLayout_4.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_lighting_camera)
+		self.takeLabel_3 = QtGui.QLabel(self.frame)
+		self.takeLabel_3.setMinimumSize(QtCore.QSize(30, 0))
+		self.takeLabel_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.takeLabel_3.setObjectName(_fromUtf8("takeLabel_3"))
+
+		self.formLayout_4.setWidget(2, QtGui.QFormLayout.LabelRole, self.takeLabel_3)
+		self.f_camera_assistant = ComboBox(self.frame)
+		self.f_camera_assistant.setEditable(True)
+		self.f_camera_assistant.setInsertPolicy(QtGui.QComboBox.InsertAtTop)
+		self.f_camera_assistant.setObjectName(_fromUtf8("f_camera_assistant"))
+
+		self.f_camera_assistant.addItem(_fromUtf8(""))
+		self.f_camera_assistant.setItemText(0, _fromUtf8(""))
+		self.f_camera_assistant.addItem(_fromUtf8(""))
+		self.f_camera_assistant.addItem(_fromUtf8(""))
+		self.formLayout_4.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_camera_assistant)
+		self.verticalLayout.addLayout(self.formLayout_4)
+		self.horizontalLayout_2.addWidget(self.frame)
+		self.verticalLayout_10 = QtGui.QVBoxLayout()
+		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
+
+		self.b_create = QtGui.QPushButton(self.widget_2)
+		self.b_create.setMinimumSize(QtCore.QSize(100, 30))
+		self.b_create.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_create.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: #4479BA;\n"
+"    color:  white;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_create.setObjectName(_fromUtf8("b_create"))
+
+		self.verticalLayout_10.addWidget(self.b_create)
+		self.horizontalLayout_11 = QtGui.QHBoxLayout()
+		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
+
+		self.b_reject = QtGui.QPushButton(self.widget_2)
+		self.b_reject.setEnabled(True)
+		self.b_reject.setMinimumSize(QtCore.QSize(57, 30))
+		self.b_reject.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_reject.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: red;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_reject.setCheckable(True)
+		self.b_reject.setObjectName(_fromUtf8("b_reject"))
+
+		self.horizontalLayout_11.addWidget(self.b_reject)
+		self.b_omit = QtGui.QPushButton(self.widget_2)
+		self.b_omit.setMinimumSize(QtCore.QSize(57, 30))
+		self.b_omit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_omit.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: red;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_omit.setCheckable(True)
+		self.b_omit.setObjectName(_fromUtf8("b_omit"))
+
+		self.horizontalLayout_11.addWidget(self.b_omit)
+		self.verticalLayout_10.addLayout(self.horizontalLayout_11)
+		self.b_approve = QtGui.QPushButton(self.widget_2)
+		self.b_approve.setMinimumSize(QtCore.QSize(80, 30))
+		self.b_approve.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_approve.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_approve.setCheckable(True)
+		self.b_approve.setObjectName(_fromUtf8("b_approve"))
+
+		self.verticalLayout_10.addWidget(self.b_approve)
+		self.b_finish_shot = QtGui.QPushButton(self.widget_2)
+		self.b_finish_shot.setMinimumSize(QtCore.QSize(80, 30))
+		self.b_finish_shot.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_finish_shot.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_finish_shot.setCheckable(True)
+		self.b_finish_shot.setObjectName(_fromUtf8("b_finish_shot"))
+
+		self.verticalLayout_10.addWidget(self.b_finish_shot)
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_10.addItem(spacerItem2)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_10)
+		self.verticalLayout_7.addWidget(self.widget_2)
+		self.widget = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self.widget.setMaximumSize(QtCore.QSize(16777215, 165))
+		self.widget.setObjectName(_fromUtf8("widget"))
+
+		self.horizontalLayout_7 = QtGui.QHBoxLayout(self.widget)
+		self.horizontalLayout_7.setMargin(0)
+		self.horizontalLayout_7.setMargin(0)
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.groupBox = QtGui.QGroupBox(self.widget)
+		self.groupBox.setMinimumSize(QtCore.QSize(220, 0))
+		self.groupBox.setMaximumSize(QtCore.QSize(220, 16777215))
+		self.groupBox.setObjectName(_fromUtf8("groupBox"))
+
+		self.verticalLayout_6 = QtGui.QVBoxLayout(self.groupBox)
+		self.verticalLayout_6.setSpacing(6)
+		self.verticalLayout_6.setMargin(9)
+		self.verticalLayout_6.setObjectName(_fromUtf8("verticalLayout_6"))
+
+		self.verticalLayout_4 = QtGui.QVBoxLayout()
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.mode_create = QtGui.QRadioButton(self.groupBox)
+		self.mode_create.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.mode_create.setChecked(True)
+		self.mode_create.setObjectName(_fromUtf8("mode_create"))
+
+		self.horizontalLayout_5.addWidget(self.mode_create)
+		self.mode_edit = QtGui.QRadioButton(self.groupBox)
+		self.mode_edit.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.mode_edit.setObjectName(_fromUtf8("mode_edit"))
+
+		self.horizontalLayout_5.addWidget(self.mode_edit)
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem3)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_5)
+		self.take_combo = QtGui.QComboBox(self.groupBox)
+		self.take_combo.setEnabled(False)
+		self.take_combo.setMinimumSize(QtCore.QSize(174, 0))
+		self.take_combo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.take_combo.setObjectName(_fromUtf8("take_combo"))
+
+		self.verticalLayout_4.addWidget(self.take_combo)
+		self.verticalLayout_6.addLayout(self.verticalLayout_4)
+		self.formLayout = QtGui.QFormLayout()
+		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
+		self.formLayout.setObjectName(_fromUtf8("formLayout"))
+
+		self.layerLabel = QtGui.QLabel(self.groupBox)
+		self.layerLabel.setMinimumSize(QtCore.QSize(51, 0))
+		self.layerLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.layerLabel.setObjectName(_fromUtf8("layerLabel"))
+
+		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.layerLabel)
+		self.f_layer = QtGui.QComboBox(self.groupBox)
+		self.f_layer.setEditable(True)
+		self.f_layer.setObjectName(_fromUtf8("f_layer"))
+
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.setItemText(0, _fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_layer)
+		self.takeLabel = QtGui.QLabel(self.groupBox)
+		self.takeLabel.setMinimumSize(QtCore.QSize(51, 0))
+		self.takeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.takeLabel.setObjectName(_fromUtf8("takeLabel"))
+
+		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.takeLabel)
+		self.f_takenum = QtGui.QSpinBox(self.groupBox)
+		self.f_takenum.setToolTip(_fromUtf8(""))
+		self.f_takenum.setStatusTip(_fromUtf8(""))
+		self.f_takenum.setMinimum(1)
+		self.f_takenum.setObjectName(_fromUtf8("f_takenum"))
+
+		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_takenum)
+		self.l_local_shoot = QtGui.QLabel(self.groupBox)
+		self.l_local_shoot.setEnabled(True)
+		self.l_local_shoot.setObjectName(_fromUtf8("l_local_shoot"))
+
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.l_local_shoot)
+		self.cb_local_shoot = QtGui.QCheckBox(self.groupBox)
+		self.cb_local_shoot.setEnabled(True)
+		self.cb_local_shoot.setChecked(False)
+		self.cb_local_shoot.setObjectName(_fromUtf8("cb_local_shoot"))
+
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.cb_local_shoot)
+		self.verticalLayout_6.addLayout(self.formLayout)
+		self.horizontalLayout_7.addWidget(self.groupBox)
+		self.groupBox_2 = QtGui.QGroupBox(self.widget)
+		self.groupBox_2.setMinimumSize(QtCore.QSize(0, 0))
+		self.groupBox_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
+
+		self.verticalLayout_2 = QtGui.QVBoxLayout(self.groupBox_2)
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
+		self.formLayout_5 = QtGui.QFormLayout()
+		self.formLayout_5.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
+		self.formLayout_5.setObjectName(_fromUtf8("formLayout_5"))
+
+		self.lensLabel = QtGui.QLabel(self.groupBox_2)
+		self.lensLabel.setMinimumSize(QtCore.QSize(0, 0))
+		self.lensLabel.setMaximumSize(QtCore.QSize(41, 16777215))
+		self.lensLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.lensLabel.setObjectName(_fromUtf8("lensLabel"))
+
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.lensLabel)
+		self.f_lens = QtGui.QComboBox(self.groupBox_2)
+		self.f_lens.setMinimumSize(QtCore.QSize(101, 0))
+		self.f_lens.setEditable(True)
+		self.f_lens.setObjectName(_fromUtf8("f_lens"))
+
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_lens)
+		self.cameraLabel_2 = QtGui.QLabel(self.groupBox_2)
+		self.cameraLabel_2.setMinimumSize(QtCore.QSize(0, 0))
+		self.cameraLabel_2.setMaximumSize(QtCore.QSize(41, 16777215))
+		self.cameraLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.cameraLabel_2.setObjectName(_fromUtf8("cameraLabel_2"))
+
+		self.formLayout_5.setWidget(2, QtGui.QFormLayout.LabelRole, self.cameraLabel_2)
+		self.f_camera = ComboBox(self.groupBox_2)
+		self.f_camera.setMinimumSize(QtCore.QSize(101, 0))
+		self.f_camera.setEditable(True)
+		self.f_camera.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
+		self.f_camera.setObjectName(_fromUtf8("f_camera"))
+
+		self.formLayout_5.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_camera)
+		self.fStopLabel_2 = QtGui.QLabel(self.groupBox_2)
+		self.fStopLabel_2.setEnabled(True)
+		self.fStopLabel_2.setMinimumSize(QtCore.QSize(0, 0))
+		self.fStopLabel_2.setMaximumSize(QtCore.QSize(41, 16777215))
+		self.fStopLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.fStopLabel_2.setObjectName(_fromUtf8("fStopLabel_2"))
+
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.fStopLabel_2)
+		self.f_aperture = ComboBox(self.groupBox_2)
+		self.f_aperture.setEnabled(True)
+		self.f_aperture.setMinimumSize(QtCore.QSize(101, 0))
+		self.f_aperture.setEditable(True)
+		self.f_aperture.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
+		self.f_aperture.setObjectName(_fromUtf8("f_aperture"))
+
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.setItemText(0, _fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.f_aperture.addItem(_fromUtf8(""))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_aperture)
+		self.shutterLabel_2 = QtGui.QLabel(self.groupBox_2)
+		self.shutterLabel_2.setEnabled(True)
+		self.shutterLabel_2.setMinimumSize(QtCore.QSize(0, 0))
+		self.shutterLabel_2.setMaximumSize(QtCore.QSize(41, 16777215))
+		self.shutterLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.shutterLabel_2.setObjectName(_fromUtf8("shutterLabel_2"))
+
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.shutterLabel_2)
+		self.f_shutter = QtGui.QComboBox(self.groupBox_2)
+		self.f_shutter.setEnabled(True)
+		self.f_shutter.setEditable(True)
+		self.f_shutter.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
+		self.f_shutter.setObjectName(_fromUtf8("f_shutter"))
+
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.f_shutter)
+		self.iSOLabel_2 = QtGui.QLabel(self.groupBox_2)
+		self.iSOLabel_2.setEnabled(True)
+		self.iSOLabel_2.setMinimumSize(QtCore.QSize(0, 0))
+		self.iSOLabel_2.setMaximumSize(QtCore.QSize(41, 16777215))
+		self.iSOLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.iSOLabel_2.setObjectName(_fromUtf8("iSOLabel_2"))
+
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.iSOLabel_2)
+		self.f_iso = QtGui.QComboBox(self.groupBox_2)
+		self.f_iso.setEnabled(True)
+		self.f_iso.setEditable(True)
+		self.f_iso.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
+		self.f_iso.setObjectName(_fromUtf8("f_iso"))
+
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.setItemText(0, _fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.f_iso.addItem(_fromUtf8(""))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.f_iso)
+		self.verticalLayout_2.addLayout(self.formLayout_5)
+		self.horizontalLayout_7.addWidget(self.groupBox_2)
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_7.addItem(spacerItem4)
+		self.verticalLayout_7.addWidget(self.widget)
+		self.groupBox_3 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
+		self.groupBox_3.setFlat(True)
+		self.groupBox_3.setObjectName(_fromUtf8("groupBox_3"))
+
+		self.verticalLayout_9 = QtGui.QVBoxLayout(self.groupBox_3)
+		self.verticalLayout_9.setContentsMargins(0, -1, 0, -1)
+		self.verticalLayout_9.setObjectName(_fromUtf8("verticalLayout_9"))
+
+		self.treeWidget = QtGui.QTreeWidget(self.groupBox_3)
+		self.treeWidget.setObjectName(_fromUtf8("treeWidget"))
+
+		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/checkbox_dark_on.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		item_1.setIcon(1, icon2)
+		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1.setIcon(1, icon2)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1.setIcon(1, icon2)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/checkbox_dark_off.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		item_1.setIcon(1, icon3)
+		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		item_1 = QtGui.QTreeWidgetItem(item_0)
+		self.verticalLayout_9.addWidget(self.treeWidget)
+		self.widget_3 = QtGui.QWidget(self.groupBox_3)
+		self.widget_3.setMinimumSize(QtCore.QSize(0, 0))
+		self.widget_3.setMaximumSize(QtCore.QSize(16777215, 67))
+		self.widget_3.setObjectName(_fromUtf8("widget_3"))
+
+		self.horizontalLayout_10 = QtGui.QHBoxLayout(self.widget_3)
+		self.horizontalLayout_10.setMargin(0)
+		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
+
+		self.verticalLayout_5 = QtGui.QVBoxLayout()
+		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		self.label_local_shoot = QtGui.QLabel(self.widget_3)
+		self.label_local_shoot.setMinimumSize(QtCore.QSize(75, 0))
+		font = QtGui.QFont()
+		font.setWeight(75)
+		font.setBold(True)
+		self.label_local_shoot.setFont(font)
+		self.label_local_shoot.setStyleSheet(_fromUtf8("color: rgb(153, 153, 153)"))
+		self.label_local_shoot.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label_local_shoot.setObjectName(_fromUtf8("label_local_shoot"))
+
+		self.horizontalLayout.addWidget(self.label_local_shoot)
+		self.f_path = QtGui.QLineEdit(self.widget_3)
+		self.f_path.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_path.setStyleSheet(_fromUtf8("color: rgb(173, 173, 173);\n"
+"background-color:   transparent;"))
+		self.f_path.setFrame(False)
+		self.f_path.setReadOnly(True)
+		self.f_path.setObjectName(_fromUtf8("f_path"))
+
+		self.horizontalLayout.addWidget(self.f_path)
+		self.verticalLayout_5.addLayout(self.horizontalLayout)
+		self.horizontalLayout_8 = QtGui.QHBoxLayout()
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
+
+		self.label_server_shoot = QtGui.QLabel(self.widget_3)
+		self.label_server_shoot.setMinimumSize(QtCore.QSize(75, 0))
+		font = QtGui.QFont()
+		font.setWeight(75)
+		font.setBold(True)
+		self.label_server_shoot.setFont(font)
+		self.label_server_shoot.setStyleSheet(_fromUtf8("color: rgb(153, 153, 153)"))
+		self.label_server_shoot.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label_server_shoot.setObjectName(_fromUtf8("label_server_shoot"))
+
+		self.horizontalLayout_8.addWidget(self.label_server_shoot)
+		self.f_path_server = QtGui.QLineEdit(self.widget_3)
+		self.f_path_server.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_path_server.setStyleSheet(_fromUtf8("color: rgb(173, 173, 173);\n"
+"background-color:   transparent;"))
+		self.f_path_server.setText(_fromUtf8(""))
+		self.f_path_server.setFrame(False)
+		self.f_path_server.setReadOnly(True)
+		self.f_path_server.setObjectName(_fromUtf8("f_path_server"))
+
+		self.horizontalLayout_8.addWidget(self.f_path_server)
+		self.verticalLayout_5.addLayout(self.horizontalLayout_8)
+		self.horizontalLayout_10.addLayout(self.verticalLayout_5)
+		self.f_status = StatusCombo(self.widget_3)
+		self.f_status.setEnabled(True)
+		self.f_status.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_status.setObjectName(_fromUtf8("f_status"))
+
+		self.horizontalLayout_10.addWidget(self.f_status)
+		self.f_comment = CompletionTextEdit(self.widget_3)
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.f_comment.setFont(font)
+		self.f_comment.setTabChangesFocus(True)
+		self.f_comment.setObjectName(_fromUtf8("f_comment"))
+
+		self.horizontalLayout_10.addWidget(self.f_comment)
+		self.f_take_id = QtGui.QLineEdit(self.widget_3)
+		self.f_take_id.setEnabled(False)
+		self.f_take_id.setMaximumSize(QtCore.QSize(40, 16777215))
+		self.f_take_id.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_take_id.setObjectName(_fromUtf8("f_take_id"))
+
+		self.horizontalLayout_10.addWidget(self.f_take_id)
+		self.f_shot_id = QtGui.QLineEdit(self.widget_3)
+		self.f_shot_id.setEnabled(False)
+		self.f_shot_id.setMaximumSize(QtCore.QSize(40, 16777215))
+		self.f_shot_id.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_shot_id.setObjectName(_fromUtf8("f_shot_id"))
+
+		self.horizontalLayout_10.addWidget(self.f_shot_id)
+		self.verticalLayout_8 = QtGui.QVBoxLayout()
+		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
+
+		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_8.addItem(spacerItem5)
+		self.horizontalLayout_9 = QtGui.QHBoxLayout()
+		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
+
+		self.verticalLayout_8.addLayout(self.horizontalLayout_9)
+		self.horizontalLayout_10.addLayout(self.verticalLayout_8)
+		self.verticalLayout_9.addWidget(self.widget_3)
+		self.verticalLayout_7.addWidget(self.groupBox_3)
+		ScrollArea.setWidget(self.scrollAreaWidgetContents)
+
+		self.retranslateUi(ScrollArea)
+		self.f_iso.setCurrentIndex(3)
+		QtCore.QMetaObject.connectSlotsByName(ScrollArea)
+
+	def retranslateUi(self, ScrollArea):
+		ScrollArea.setWindowTitle(QtGui.QApplication.translate("ScrollArea", "ScrollArea", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_shotname.setText(QtGui.QApplication.translate("ScrollArea", "q888.8_s888.8", None, QtGui.QApplication.UnicodeUTF8))
+		self.shotLabel_3.setText(QtGui.QApplication.translate("ScrollArea", "Animator", None, QtGui.QApplication.UnicodeUTF8))
+		self.layerLabel_3.setText(QtGui.QApplication.translate("ScrollArea", "Cinematography", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_lighting_camera.setItemText(1, QtGui.QApplication.translate("ScrollArea", "Janne", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_lighting_camera.setItemText(2, QtGui.QApplication.translate("ScrollArea", "Morten.S", None, QtGui.QApplication.UnicodeUTF8))
+		self.takeLabel_3.setText(QtGui.QApplication.translate("ScrollArea", "Cam Assistant", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_camera_assistant.setItemText(1, QtGui.QApplication.translate("ScrollArea", "Baard", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("ScrollArea", "Knut", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_create.setToolTip(QtGui.QApplication.translate("ScrollArea", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_create.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_create.setText(QtGui.QApplication.translate("ScrollArea", "Create", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_reject.setToolTip(QtGui.QApplication.translate("ScrollArea", "Set the current take to Rejected", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_reject.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Set the current take to Rejected", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_reject.setText(QtGui.QApplication.translate("ScrollArea", "Reject", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_omit.setToolTip(QtGui.QApplication.translate("ScrollArea", "Set the current take to Omit", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_omit.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Set the current take to Omit", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_omit.setText(QtGui.QApplication.translate("ScrollArea", "Omit", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_approve.setToolTip(QtGui.QApplication.translate("ScrollArea", "Set the shoot task to Approved", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_approve.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Set the shoot task to Approved", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_approve.setText(QtGui.QApplication.translate("ScrollArea", "Approve", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_finish_shot.setToolTip(QtGui.QApplication.translate("ScrollArea", "Set the shoot task to Final, and all takes to Shoot Done", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_finish_shot.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Set the shoot task to Final, and all takes to Shoot Done", None, QtGui.QApplication.UnicodeUTF8))
+		self.b_finish_shot.setText(QtGui.QApplication.translate("ScrollArea", "Finish Shoot", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox.setTitle(QtGui.QApplication.translate("ScrollArea", "Take Settings", None, QtGui.QApplication.UnicodeUTF8))
+		self.mode_create.setText(QtGui.QApplication.translate("ScrollArea", "Create", None, QtGui.QApplication.UnicodeUTF8))
+		self.mode_edit.setText(QtGui.QApplication.translate("ScrollArea", "Edit", None, QtGui.QApplication.UnicodeUTF8))
+		self.take_combo.setToolTip(QtGui.QApplication.translate("ScrollArea", "Select an existing take to edit", None, QtGui.QApplication.UnicodeUTF8))
+		self.take_combo.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Select an existing take to edit", None, QtGui.QApplication.UnicodeUTF8))
+		self.layerLabel.setText(QtGui.QApplication.translate("ScrollArea", "Layer", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(1, QtGui.QApplication.translate("ScrollArea", "anim1", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(2, QtGui.QApplication.translate("ScrollArea", "anim2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(3, QtGui.QApplication.translate("ScrollArea", "clean1", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(4, QtGui.QApplication.translate("ScrollArea", "bg1", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(5, QtGui.QApplication.translate("ScrollArea", "bg2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(6, QtGui.QApplication.translate("ScrollArea", "fg1", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(7, QtGui.QApplication.translate("ScrollArea", "fg2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(8, QtGui.QApplication.translate("ScrollArea", "chkb", None, QtGui.QApplication.UnicodeUTF8))
+		self.takeLabel.setText(QtGui.QApplication.translate("ScrollArea", "Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.l_local_shoot.setText(QtGui.QApplication.translate("ScrollArea", "Local Shoot", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox_2.setTitle(QtGui.QApplication.translate("ScrollArea", "Camera", None, QtGui.QApplication.UnicodeUTF8))
+		self.lensLabel.setToolTip(QtGui.QApplication.translate("ScrollArea", "Select the lens that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.lensLabel.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Select the lens that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.lensLabel.setText(QtGui.QApplication.translate("ScrollArea", "Lens", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_lens.setToolTip(QtGui.QApplication.translate("ScrollArea", "Select the lens that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_lens.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Select the lens that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.cameraLabel_2.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Select the camera that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.cameraLabel_2.setWhatsThis(QtGui.QApplication.translate("ScrollArea", "Select the camera that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.cameraLabel_2.setText(QtGui.QApplication.translate("ScrollArea", "Camera", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_camera.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Select the camera that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_camera.setWhatsThis(QtGui.QApplication.translate("ScrollArea", "Select the camera that is used. This must be entered manually.", None, QtGui.QApplication.UnicodeUTF8))
+		self.fStopLabel_2.setToolTip(QtGui.QApplication.translate("ScrollArea", "F-Stop is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.fStopLabel_2.setStatusTip(QtGui.QApplication.translate("ScrollArea", "F-Stop is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.fStopLabel_2.setText(QtGui.QApplication.translate("ScrollArea", "F-Stop", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setToolTip(QtGui.QApplication.translate("ScrollArea", "F-Stop must be entered here when using manual lenses. Otherwise, it is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setStatusTip(QtGui.QApplication.translate("ScrollArea", "F-Stop must be entered here when using manual lenses. Otherwise, it is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(1, QtGui.QApplication.translate("ScrollArea", "1.8", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(2, QtGui.QApplication.translate("ScrollArea", "2.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(3, QtGui.QApplication.translate("ScrollArea", "2.2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(4, QtGui.QApplication.translate("ScrollArea", "2.5", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(5, QtGui.QApplication.translate("ScrollArea", "2.8", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(6, QtGui.QApplication.translate("ScrollArea", "3.2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(7, QtGui.QApplication.translate("ScrollArea", "3.5", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(8, QtGui.QApplication.translate("ScrollArea", "4.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(9, QtGui.QApplication.translate("ScrollArea", "4.5", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(10, QtGui.QApplication.translate("ScrollArea", "5.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(11, QtGui.QApplication.translate("ScrollArea", "5.6", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(12, QtGui.QApplication.translate("ScrollArea", "6.3", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(13, QtGui.QApplication.translate("ScrollArea", "7.1", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(14, QtGui.QApplication.translate("ScrollArea", "8.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(15, QtGui.QApplication.translate("ScrollArea", "9.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(16, QtGui.QApplication.translate("ScrollArea", "10", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(17, QtGui.QApplication.translate("ScrollArea", "11", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(18, QtGui.QApplication.translate("ScrollArea", "13", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(19, QtGui.QApplication.translate("ScrollArea", "14", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(20, QtGui.QApplication.translate("ScrollArea", "16", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(21, QtGui.QApplication.translate("ScrollArea", "18", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(22, QtGui.QApplication.translate("ScrollArea", "20", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_aperture.setItemText(23, QtGui.QApplication.translate("ScrollArea", "22", None, QtGui.QApplication.UnicodeUTF8))
+		self.shutterLabel_2.setToolTip(QtGui.QApplication.translate("ScrollArea", "Shutter is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.shutterLabel_2.setStatusTip(QtGui.QApplication.translate("ScrollArea", "Shutter is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.shutterLabel_2.setText(QtGui.QApplication.translate("ScrollArea", "Shutter", None, QtGui.QApplication.UnicodeUTF8))
+		self.iSOLabel_2.setToolTip(QtGui.QApplication.translate("ScrollArea", "ISO is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.iSOLabel_2.setStatusTip(QtGui.QApplication.translate("ScrollArea", "ISO is extracted automatically from the Dragon take.xml file", None, QtGui.QApplication.UnicodeUTF8))
+		self.iSOLabel_2.setText(QtGui.QApplication.translate("ScrollArea", "ISO", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(1, QtGui.QApplication.translate("ScrollArea", "100", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(2, QtGui.QApplication.translate("ScrollArea", "125", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(3, QtGui.QApplication.translate("ScrollArea", "160", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(4, QtGui.QApplication.translate("ScrollArea", "200", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(5, QtGui.QApplication.translate("ScrollArea", "250", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(6, QtGui.QApplication.translate("ScrollArea", "320", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(7, QtGui.QApplication.translate("ScrollArea", "400", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(8, QtGui.QApplication.translate("ScrollArea", "800", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_iso.setItemText(9, QtGui.QApplication.translate("ScrollArea", "1600", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox_3.setTitle(QtGui.QApplication.translate("ScrollArea", "Take Info", None, QtGui.QApplication.UnicodeUTF8))
+		__sortingEnabled = self.treeWidget.isSortingEnabled()
+		self.treeWidget.setSortingEnabled(False)
+		self.treeWidget.topLevelItem(0).setText(0, QtGui.QApplication.translate("ScrollArea", "Frames", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(0).setText(0, QtGui.QApplication.translate("ScrollArea", "Xsheet Length", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(0).setText(1, QtGui.QApplication.translate("ScrollArea", "215", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(1).setText(0, QtGui.QApplication.translate("ScrollArea", "Files on Disk", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(1).setText(1, QtGui.QApplication.translate("ScrollArea", "215", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(2).setText(0, QtGui.QApplication.translate("ScrollArea", "Exposures", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(2).setText(1, QtGui.QApplication.translate("ScrollArea", "2", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(0).child(3).setText(0, QtGui.QApplication.translate("ScrollArea", "Conformed", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(1).setText(0, QtGui.QApplication.translate("ScrollArea", "Shoot", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(1).child(0).setText(0, QtGui.QApplication.translate("ScrollArea", "Machine", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(1).child(0).setText(1, QtGui.QApplication.translate("ScrollArea", "Smunit666", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(1).child(1).setText(0, QtGui.QApplication.translate("ScrollArea", "Moved", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(1).child(2).setText(0, QtGui.QApplication.translate("ScrollArea", "Local Shoot", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(1).child(3).setText(0, QtGui.QApplication.translate("ScrollArea", "Local Purged", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(2).setText(0, QtGui.QApplication.translate("ScrollArea", "Dates", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(2).child(0).setText(0, QtGui.QApplication.translate("ScrollArea", "Started", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(2).child(0).setText(1, QtGui.QApplication.translate("ScrollArea", "Aug 3", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(2).child(1).setText(0, QtGui.QApplication.translate("ScrollArea", "Finished", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(2).child(1).setText(1, QtGui.QApplication.translate("ScrollArea", "Aug 78", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).setText(0, QtGui.QApplication.translate("ScrollArea", "Editorial", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(0).setText(0, QtGui.QApplication.translate("ScrollArea", "Audio", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(1).setText(0, QtGui.QApplication.translate("ScrollArea", "Audio Offset", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(2).setText(0, QtGui.QApplication.translate("ScrollArea", "Edit Length", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(3).setText(0, QtGui.QApplication.translate("ScrollArea", "Shoot Length", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(4).setText(0, QtGui.QApplication.translate("ScrollArea", "Head", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(5).setText(0, QtGui.QApplication.translate("ScrollArea", "Start", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(6).setText(0, QtGui.QApplication.translate("ScrollArea", "End", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.topLevelItem(3).child(7).setText(0, QtGui.QApplication.translate("ScrollArea", "Tail", None, QtGui.QApplication.UnicodeUTF8))
+		self.treeWidget.setSortingEnabled(__sortingEnabled)
+		self.label_local_shoot.setText(QtGui.QApplication.translate("ScrollArea", "Local Path:", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_server_shoot.setText(QtGui.QApplication.translate("ScrollArea", "Server Path:", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_take_id.setPlaceholderText(QtGui.QApplication.translate("ScrollArea", "take id", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_shot_id.setPlaceholderText(QtGui.QApplication.translate("ScrollArea", "shot id", None, QtGui.QApplication.UnicodeUTF8))
+
+from qshot.gui.widgets.statusWidgets import StatusCombo
+from qshot.qt.widgets.filmstrip import FilmStripButton
+from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit
+
+if __name__ == "__main__":
+	import sys
+	app = QtGui.QApplication(sys.argv)
+	ScrollArea = QtGui.QScrollArea()
+	ui = Ui_ScrollArea()
+	ui.setupUi(ScrollArea)
+	ScrollArea.show()
+	sys.exit(app.exec_())
+

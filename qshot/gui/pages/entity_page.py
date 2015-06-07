@@ -504,6 +504,9 @@ class EntityPage(object):
 		if config['has_movie'] and not config['is_subtab']:
 			self.sidePanel.addMovieTab()
 
+		if self.projectname in ('solan2','hakkebakke'):
+			self.sidePanel.addTakeTab()
+
 		return self.sidePanel
 
 
@@ -2030,7 +2033,7 @@ class SidebarRight(QtGui.QWidget):
 		                                 paintTearoffButton=False,
 		                                 parentLayout = layout,
 		                                 hideOnTearOff = self.DADDY.page_layout._widget_right)
-		rightTabs.setTabPosition(QtGui.QTabWidget.East)
+		#rightTabs.setTabPosition(QtGui.QTabWidget.East)
 		rightTabs.setDocumentMode(gui_config.look['documentMode'])
 		rightTabs.setStyleSheet('''{
                 border-top: 1px solid red;
@@ -2098,3 +2101,23 @@ class SidebarRight(QtGui.QWidget):
 		                      qicons.filetypes.mov.getQIcon(),
 		                      'Movies')
 		self.tabs['Movie']  = self.movieTab
+
+	def addTakeTab(self):
+##		import qshot.ui.shotForm_sm_3_ui as shotForm
+##		widget = QtGui.QWidget(self)
+##		ui = shotForm.Ui_Form()
+##		ui.setupUi(widget)
+##		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 1')
+
+		import qshot.ui.shotForm_sm_4_ui as shotForm
+		widget = QtGui.QScrollArea(self)
+		ui = shotForm.Ui_ScrollArea()
+		ui.setupUi(widget)
+		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 2')
+
+		import qshot.ui.take_panel_ui as take
+		scroll = QtGui.QScrollArea(self)
+		ui = take.Ui_ScrollArea()
+		ui.setupUi(scroll)
+		self.tabWidget.addTab(scroll, qicons.qshot.take.getQIcon(), 'Takes')
+
