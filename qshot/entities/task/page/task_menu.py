@@ -382,10 +382,16 @@ class _TaskSummaryMenu_base(object):
 			else:
 				entities.append((ent['entity_type'], ent['id']))
 
+		args = {'entities':entities,
+		        'step': self.step,
+		        'values': {str(self.columnConfig.code): value}}
 		if multiple:
-			self.parent_menu.signal_set_task_multiple_values.emit(entities, self.step, multiple)
+			raise Exception('not tested')
+			args['values'] = multiple
+			self.parent_menu.signal_set_task_multiple_values.emit(args)
 		else:
-			self.parent_menu.signal_set_task_value.emit(entities, self.step, key, value)
+			self.parent_menu.signal_set_task_value.emit(args)
+			#self.parent_menu.signal_set_task_multiple_values.emit(args)
 
 
 	def _add_statuses(self, show_clear=True):
@@ -453,8 +459,8 @@ class _TaskSummaryMenu_base(object):
 
 #class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
 class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
-	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
-	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
+	signal_set_task_value = QtCore.pyqtSignal(dict)
+	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 

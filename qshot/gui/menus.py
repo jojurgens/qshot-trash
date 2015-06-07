@@ -29,8 +29,8 @@ class ViewContextMenu(QtGui.QMenu):
 	signal__reload_data = QtCore.pyqtSignal()
 	signal_command = QtCore.pyqtSignal(str, object)
 
-	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
-	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
+	signal_set_task_value = QtCore.pyqtSignal(dict)
+	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 	show_error = QtCore.pyqtSignal(unicode, unicode) #$  decrepating; replace with signal_show_message
 
 	signal_show_message = QtCore.pyqtSignal(str, str, str)

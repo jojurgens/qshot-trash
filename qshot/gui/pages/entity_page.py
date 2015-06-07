@@ -1125,26 +1125,31 @@ class EntityPage(object):
 	def __save(): pass
 
 
-	def set_task_value(self, entities, step, key, value):
+	def set_task_value(self, args):
 		# entities is eg (entity.id, Task), eg Shot.id, Asset.id
 		# this wont work with multiple tasks
 		# NOOO. entity id if not task exists, huh?
+		# entities, step, key, value
 		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
-
 		import qshot.api.task as api_task
-		kwargs = {str(key): value}
-		tasks = api_task.create_or_update(step, entities, **kwargs)
+
+		tasks = api_task.create_or_update(args['step'],
+		                                  args['entities'], **args['values'])
 		tasks = [t.extract() for t in tasks]
 
 		if CONFIG.INJECT:
-			self.GRID.inject_task(tasks, step, key, value)
+			try:
+				self.GRID.inject_task(tasks, step, key, value)
+			except:
+				print 'self.GRID.inject_task failed'
+				self.GRID.reload('after task saved', busyCursor=False)
 		else:
 			self.GRID.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
-	def set_task_multiple_values(self, entities, step, values):
+	def set_task_multiple_values(self, column, step, entities, values):
 		self.widget.setCursor(Qt.BusyCursor)
 		assert isinstance(values, dict)
 
@@ -1152,7 +1157,7 @@ class EntityPage(object):
 			values[str(k)] = v
 
 		import qshot.api.task as api_task
-		api_task.create_or_update(step, entities, **values)
+		api_task.create_or_update(column, step, entities, **values)
 
 		self.GRID.reload('after task saved', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
