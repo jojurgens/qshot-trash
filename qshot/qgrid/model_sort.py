@@ -144,7 +144,7 @@ if 1:
 				        'type': itemType}
 			else:
 				groupByname = GROUP_COLNAME.capitalize()
-				colNiceName = self.COLUMNS.get(GROUP_COLNAME).niceName
+				colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
 				#if count==1:
 				#	groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
 				#else:

@@ -164,7 +164,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		}
 		self.insert_task_columns('path_root')
 		self.do_that_thing()
-		self._add_auditing_columns()
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
 		steps = config_tasks.get_steps('Asset', self.projectname)

@@ -189,7 +189,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 		if not status_code:
 			self.value, self.value_display, self.value_sort = '','',''
 		self.pixmap = ''
-	
+
 		entity_type = self._rowSourceData['entity_type']
 		projectname = self._rowSourceData['projectname']
 		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
@@ -231,7 +231,7 @@ class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	#column_config = StatusColumn()
+	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 

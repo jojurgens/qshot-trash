@@ -220,7 +220,7 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
-		columnName = self.first.columnConfig.niceName
+		columnName = self.first.columnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 		                self.SHOW_HISTORY_FUCK_YEAH_column)
 
