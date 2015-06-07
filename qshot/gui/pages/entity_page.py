@@ -431,6 +431,7 @@ class EntityPage(object):
 				# build the right side panel that will contain notes, project details, etc
 				rightSideLayout, rightTabs = self._hacky_sidebar_right_tabs(pg)
 				self.sidebar_right_tabwidget = rightTabs
+				self.page_layout._layout_right.addWidget(self.sidebarRight)
 			else:
 				return # nothing more to do
 
@@ -439,6 +440,7 @@ class EntityPage(object):
 				rightTabs.addTab(self.details,
 			               qicons.gui.form.getQIcon(),
 			               self.config_page['page_type'] + ' Details')
+
 
 			if config.get('has_notes'):
 				self.note_widget = self._build_note_panel()
@@ -516,34 +518,9 @@ class EntityPage(object):
 		"""Make NoteWidget tearoffable"""
 		self.__log.debug('')
 		# not sure why we have all this extra widget/layout stiff here
-		sillyHackFrame = QtGui.QWidget(self.widget)
-		pg._layout_right.addWidget(sillyHackFrame)
-		layout = QtGui.QVBoxLayout(sillyHackFrame)
-		sillyHackFrame.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
-
-		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
-		rightTabs = TearOffableTabWidget(self.widget,
-		                                 self.objectName()+'/rightSidebarBaby',
-		                                 paintTearoffButton=False,
-		                                 parentLayout = layout,
-		                                 hideOnTearOff = self.page_layout._widget_right)
-		rightTabs.setTabPosition(QtGui.QTabWidget.East)
-		rightTabs.setDocumentMode(gui_config.look['documentMode'])
-		rightTabs.setStyleSheet('''{
-                border-top: 1px solid red;
-                border-right: 1px solid red;
-        }''')
-		CONFIG._set_tooltip(rightTabs, 'right side QTabWidget 023302')
-		layout.addWidget(rightTabs)
-
-##		def restoreNoteWidget(*x):
-##			#layout.addWidget(rightTabs)
-##			self.page_layout._widget_right.show()
-##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
-##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout._widget_right.show())
-
+		self.sidebarRight = SidebarRight(self, pg)
+		self.sidebarRight.setStyleSheet('background-color:yellow')
+		layout, rightTabs = self.sidebarRight.layout(), self.sidebarRight.tabWidget
 		return layout, rightTabs
 
 
@@ -2069,3 +2046,36 @@ class PageWrapper(object):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
 ##				relo ad(s cratch)
 ##				scratch.sync_selection(self, view, indexes)
+
+class SidebarRight(QtGui.QWidget):
+	def __init__(self, parent, pageLayout):
+		super(SidebarRight, self).__init__(parent.widget)
+		layout = QtGui.QVBoxLayout(self)
+		self.setLayout(layout)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+		pageLayout._layout_right.setContentsMargins(5,0,0,0) # ltrb
+
+		from qshot.gui.pages.entity_tabs import TearOffableTabWidget
+		rightTabs = TearOffableTabWidget(self,
+		                                 parent.objectName()+'/rightSidebarBaby',
+		                                 paintTearoffButton=False,
+		                                 parentLayout = layout,
+		                                 hideOnTearOff = parent.page_layout._widget_right)
+		rightTabs.setTabPosition(QtGui.QTabWidget.East)
+		rightTabs.setDocumentMode(gui_config.look['documentMode'])
+		rightTabs.setStyleSheet('''{
+                border-top: 1px solid red;
+                border-right: 1px solid red;
+        }''')
+		CONFIG._set_tooltip(rightTabs, 'right side QTabWidget 023302')
+		layout.addWidget(rightTabs)
+
+##		def restoreNoteWidget(*x):
+##			#layout.addWidget(rightTabs)
+##			self.page_layout._widget_right.show()
+##		rightTabs.signal_window_torn_off.connect(lambda: self.page_layout._widget_right.hide())
+##		rightTabs.signal_restore_panel.connect(lambda: self.page_layout._widget_right.show())
+		self.tabWidget = rightTabs
+		layout.addWidget(self.tabWidget)
+		#return layout, rightTabs
