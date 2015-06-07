@@ -96,6 +96,9 @@ class LoadManager(object):
 		self._loadlog('loadMoviePanel')
 		self.page.movie_view.load(sourcedata)# 2.37 load refactor
 
+	def loadWhatever(self, sourcedata):
+		pass
+
 
 
 class EntityPage_mainWidget(QtGui.QWidget):
@@ -489,10 +492,11 @@ class EntityPage(object):
 		config = self.config_page
 
 		if config['has_details']:
+			#self.sidePanel.addDetailsTab(self.details)
 			self.details = self._build_sidebar_details_form()
-			rightTabs.addTab(self.details,
-		               qicons.gui.form.getQIcon(),
-		               self.config_page['page_type'] + ' Details')
+			self.sidePanel.tabWidget.addTab(self.details,
+			                                qicons.gui.form.getQIcon(),
+			                                self.config_page['page_type'] + ' Details')
 
 		if config.get('has_notes'):
 			self.note_widget = self.sidePanel.addNoteTab()
@@ -1342,6 +1346,8 @@ class EntityPage(object):
 		if self.note_widget and self.note_widget.width() > 10:
 			# how to know is visible ASK FOR CURRENT TAB BITCH
 			self._loadManager.loadNotes(sourcedata)
+
+		self._loadManager.loadWhatever(sourcedata)
 
 		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)
