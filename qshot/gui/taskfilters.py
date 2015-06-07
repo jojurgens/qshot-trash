@@ -46,7 +46,7 @@ class TaskFilters(QtGui.QWidget):
 
 		self.projectname = projectname
 		self.entity_type = entity_type
-		self.steps = steps or self.get_steps()
+		self.steps = steps or self.getSteps()
 		self.useBoringCombo = useBoringCombo
 		self.rows = {}
 
@@ -231,9 +231,8 @@ class TaskFilters(QtGui.QWidget):
 			values[str(k)] = v # wtf
 		return values
 
-	def get_steps(self):
-		steps3 = qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
-		return [st.code for st in steps3]
+	def getSteps(self):
+		return qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
 
 	def saveSettings(self): # TaskFilters
 		settings = self.get_filters(newStyleBitch=True)
@@ -287,7 +286,8 @@ class TaskFilterRow(QtGui.QWidget):
 	task_filters_changed = QtCore.pyqtSignal() # decrepating
 
 
-	def __init__(self, parent, entity_type, step, projectname, users, useBoringCombo=False, lazy=False):
+	def __init__(self, parent, entity_type, step, projectname, users,
+	             useBoringCombo=False, lazy=False):
 		super(TaskFilterRow, self).__init__(parent)
 		self._debug('')
 		self.DICT = self.__dict__
@@ -300,6 +300,12 @@ class TaskFilterRow(QtGui.QWidget):
 		self.is_not = False
 		self.setMouseTracking(True)
 		self.build()
+##		try:
+		self.setToolTip(step.name)
+		self.setStatusTip(step.name)
+##		except:
+##			self.setToolTip(step)
+##			self.setStatusTip(step)
 
 	def build(self):
 		self._debug('')
@@ -313,12 +319,15 @@ class TaskFilterRow(QtGui.QWidget):
 		self.icon.setFixedSize(16, 14)
 
 		img = qshot.config_tasks.get_step_icon(self.step).getQPixmap()
-		self.icon.setPixmap(img)
+		self.icon.setPixmap(self.step.icon.QPixmap)
 		layout.addWidget(self.icon)
 
 		# step label
 		self.label = sbwidgets._SecretClickLabel(self)
-		self.label.setText('%s  '% self.step.capitalize())
+		if hasattr(self.step, 'shortname'):
+			self.label.setText('%s  '% self.step.shortname)
+		else:
+			self.label.setText('%s  '% self.step.name)
 
 		self.label.setFixedSize(48, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
