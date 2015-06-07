@@ -159,6 +159,7 @@ class Column(DictMixin):
 	    'grouping': True,
 	    'columnGroup': None,
 	    'hidden': False,
+	    'private': False,
 	    'width': 50,
 	    'datatype': 'text',
 	    'icon': '',
@@ -208,22 +209,26 @@ class Column(DictMixin):
 		if self.columnType == 'TaskCodeColumn':
 			self
 
-		if not nicename:
-			nicename = self._get_nicename(code)
 
 		self.__dict__ = self._global_defaults.copy()
-##		defaults = self._defaults.copy()
+		if 'name' in self._defaults and 'code' not in self._defaults:# goddamn stupidity
+			self._defaults['code'] = self._defaults['name']
+		elif 'name' in self._defaults and 'code' in self._defaults:
+			assert self._defaults['code'] == self._defaults['name']
+
 		self.__dict__.update(self._defaults.copy())
 
-
-##		# Some defaults may override passed values when we just do dict update,
-##		# so make sure they're set correctly
+		# Some defaults may override passed values when we just do dict update,
+		# so make sure they're set correctly
 		if code not in (None,-1,'',qshot.NO_VALUE):
 			self.code = code
+		self.name = self.code # goddamn stupidity
+
 		if nicename not in (None,-1,'',qshot.NO_VALUE):
 			self.nicename = nicename
 		elif not self.nicename:
 			self.nicename = self._get_nicename(self.code)
+
 		if datatype not in (None,-1,'',qshot.NO_VALUE):
 			self.datatype = datatype
 		if editable not in (None,-1,'',qshot.NO_VALUE):
@@ -400,7 +405,23 @@ class ColumnList(DictMixin):
 	def getAll(self):
 		self.__debug('')
 		return self.getColumns(hidden=False)
+	"""
+	private columns fail
+	def getColumns(self, hidden=False, private=False):
+		self.__debug('')
+		columns = []
+		for c in self._columns_:
+			if not hidden and c.hidden:
+				continue
+			if not private and c.private:
+				continue
+			columns.append(c)
+		return columns
 
+	def getColumnNames(self, hidden=True, private=False):
+		self.__debug('')
+		return [c['name'] for c in self.getColumns(hidden, private)]
+	"""
 
 	def getColumns(self, hidden=False):
 		self.__debug('')

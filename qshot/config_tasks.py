@@ -190,19 +190,25 @@ class Step(str):
 		else:
 			code = step
 		return str.__new__(class_, str(step))
-		
+
 	def __init__(self, step):
 		if isinstance(step, dict):
 			self.code = step['code']
 			self.name = step['name']
 			self.substep = step.get('substep', False)
 			self.parent_step = step.get('parent_step', None)
+			if step:
+				self.__dict__.update(step)
 		else:
 			self.code = step
 			self.name = step.capitalize()
 			self.substep = False
 			self.parent_step = None
-		self.icon =  get_step_icon(self.code)
+
+		if self.substep:
+			self.icon =  get_step_icon(self.parent_step)
+		else:
+			self.icon =  get_step_icon(self.code)
 
 		self.id = self.__class__.STEP_IDS
 		self.weight = self.__class__.STEP_IDS
@@ -222,7 +228,7 @@ class Step(str):
 
 	def __radd__(self, other):
 		return str.__add__(other, self.code)
-		
+
 
 class Steps(sdict):
 	class NoneStep(object):

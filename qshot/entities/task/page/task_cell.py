@@ -202,6 +202,7 @@ class StepCell3(StatusCell):
 
 	def set_data(self):
 		entity_type = self._rowSourceData['entity_type']
+		columnCode = self._columnConfig['code']
 		if entity_type=='Task':
 			entity_type = self._rowSourceData['link_type']
 		elif entity_type == 'Note':
@@ -211,24 +212,25 @@ class StepCell3(StatusCell):
 			if not self._hakkestepshack:
 				self._hakkestepshack = config_tasks.get_steps3('Asset','hakkebakke')
 				self._hakkestepshack = dict((h.code,h) for h in self._hakkestepshack)
-				if self._columnConfig.code == 'stepGroup':
-					step = self._rowSourceData['stepGroup']
-				else:
-					step = self._rowSourceData['step']
-				step = self._hakkestepshack.get(step)
-				#self.pixmap = step.icon.QPixmap
-				self.value_display = step.name
-				if ':' in step.name:
-					name = step.name.split(':')[1].strip()
-					stepGroup = step.code.split(':')[0].strip()
-					self.value_display = name
-					self.pixmap = self._hakkestepshack[stepGroup].icon.QPixmap
-					self._rowSourceData['stepGroup'] = stepGroup
-				else:
-					self.pixmap = step.icon.QPixmap
+			#if self._columnConfig.code == 'stepGroup':
+			#	step = self._rowSourceData['stepGroup']
+			#else:
+			step = self._rowSourceData[columnCode]
+			step = self._hakkestepshack.get(step)
+			#self.pixmap = step.icon.QPixmap
+			self.value_display = step.name
+			if ':' in step.name\
+			   and columnCode=='step':
+				name = step.name.split(':')[1].strip()
+				stepGroup = step.code.split(':')[0].strip()
+				self.value_display = name
+				self.pixmap = self._hakkestepshack[stepGroup].icon.QPixmap
+				#self._rowSourceData['stepGroup'] = stepGroup
+			else:
+				self.pixmap = step.icon.QPixmap
 
-				self.value = step.code
-				self.value_sort = '%03d' % step.weight
+			self.value = step.code
+			self.value_sort = '%03d' % step.weight
 
 		else:
 			data = self._rowSourceData.get(self._columnConfig.code)
@@ -498,7 +500,7 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 		                                        nicename = step.name,
 		                                        step = step.code,
 		                                        hidden = step.substep,
-		                                        columnGroup = 'Tasks',
+		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
 		                                        width = [60,30][step.substep],
 		                                        #datatype = 'task',
 				                                #editable = False,
