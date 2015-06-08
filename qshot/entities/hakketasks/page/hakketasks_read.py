@@ -28,7 +28,30 @@ def read():
                 task[step+'-status']            = t['str%i'%num]
                 task[step+'-approval_date']     = t['datetime%i'%num]
                 task[step+'-approval_comment']  = t['text%i'%num]
+                task['pivotGridMappingHackBang'] = True
                 task['mapping'][step]  = {step: 'str%i'%num,
                                           step+'-approval_date': 'datetime%i'%num,
                                           step+'-approval_comment': 'text%i'%num}
     return data
+
+
+def saveMultiFuckerHackBang(parentMenu, entities, value):
+	import qshot.api.db as db
+	strColumns = {'Rasmus': 1, 'Liliana':2, 'Anim Supe': 3, 'Pedri': 4}
+	#entities = [('Task', e.sourcedata['id']) for e in entities]
+	data_by_entity = {}
+	for e in entities:
+		data_by_entity.setdefault(e['id'], {'id': e['id'],
+				                            'entity_type':'Task'})
+		pivotColumn = strColumns[e['approved_by']]
+		data_by_entity[e['id']]['str%i'%pivotColumn] = value
+	db.batch_update('Task', data_by_entity.values())
+##	updates = []
+##	for id, entry in data_by_entity.items():
+##		entry['id'] = id
+##		updates.append(entry)
+##	data_by_entity
+####	parentMenu.signal_command.emit('save_multiple_sep2014',
+####		                           {'entities':entities,
+####		                            'key':'str%i' % pivotColumn,
+####		                            'value':value})

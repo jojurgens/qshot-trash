@@ -381,7 +381,7 @@ class _TaskSummaryMenu_base(object):
 			if self.step in tasks_by_step:
 				entities.append(('Task', tasks_by_step[self.step]['id']))
 			else:
-				entities.append(ent)
+				entities.append((ent['entity_type'], ent['id']))
 
 
 		args = {'entities':entities,
@@ -396,21 +396,37 @@ class _TaskSummaryMenu_base(object):
 			#self.parent_menu.signal_set_task_multiple_values.emit(args)
 
 
-
-
-			#self.parent_menu.signal_set_task_multiple_values.emit(args)
-
-
 	def _add_statuses(self, show_clear=True):
 		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
+		if self.first.sourcedata.get('pivotGridMappingHackBang')\
+		   or self.columnConfig.code.startswith('str'):
+			# hakke assets hack bohahaha
+			stats = dict((st.code, st) for st in statuses)
+			stats2 = []
+			for k in ('wtg','rev','rej','apr','omt'):
+				stats2.append(stats[k])
+				statuses = stats2
 		for status in statuses:
 			key = 'status'
 			# shitty hackbang to make this work w asset custom approvals on hakke
-			key = self.columnConfig.get('mapTo', 'status')
+			mapTo = self.columnConfig.get('mapTo', None)
+			if mapTo:
+				key = mapTo
+			elif self.first.sourcedata.get('pivotGridMappingHackBang'):
+				def saveHackBang(status):
+					import qshot.entities.hakketasks.page.hakketasks_read as read
+					reload(read);print 'reload 923ude9u'
+					read.saveMultiFuckerHackBang(self, self.selectedEntities(), status)
+
+				qth.makeAction(self.parent_menu,
+			                   status.name,
+			                   lambda x, code=status.code: saveHackBang(code),
+			                   status.icon)
+				continue
 			qth.makeAction(self.parent_menu,
-			               status.name,
-			               lambda x, code=status.code: self.emit_signal(key, code),
-			               status.icon)
+		                   status.name,
+		                   lambda x, code=status.code: self.emit_signal(key, code),
+		                   status.icon)
 
 		if show_clear:
 			self.parent_menu.addSeparator()

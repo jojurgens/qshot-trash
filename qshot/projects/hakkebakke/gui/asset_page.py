@@ -83,8 +83,8 @@ class TaskPanel(QtGui.QScrollArea):
 			box.setFlat(True)
 			lay = q.QVBoxLayout(box)
 
-			lay.addWidget(TaskRow(widget, 'Liliana'))
 			lay.addWidget(TaskRow(widget, 'Rasmus'))
+			lay.addWidget(TaskRow(widget, 'Liliana'))
 			lay.addWidget(TaskRow(widget, 'An Sup'))
 			lay.addWidget(TaskRow(widget, 'Pedri'))
 
