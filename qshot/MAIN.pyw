@@ -63,7 +63,7 @@ def main(no_chrome=True, dark=True):
 
 
 if __name__=='__main__':
-	if os.path.exists('C:/qvisten_pipeline/ENABLE_QSHOT_ERROR_REPORTING.txt'):
+	if os.path.exists('C:/qvisten_pipeline/qshot/ENABLE_QSHOT_ERROR_REPORTING.txt'):
 		try:
 			sys.stdout = SwallowStdOut()
 			qshot.gui.main._run_with_rollbar()
