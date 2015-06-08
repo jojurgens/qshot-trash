@@ -75,9 +75,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		return args
 
 	def getColumns(self):
+		gridConfig = self.gridConfig
 		defaultWidths = self.args['defaultColumnWidths']
-		isSubTab = gridConfig['config_page']['is_subtab']
-		show_extra_columns = (projectname == 'hakkebakke' and isSubTab)
+		isSubTab = self.gridConfig['config_page']['is_subtab']
+##		show_extra_columns = (projectname == 'hakkebakke' and isSubTab)
 
 		columnConfig = [
 			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),

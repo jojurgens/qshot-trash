@@ -748,7 +748,7 @@ class EntityPage(object):
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
-			import qshot.entities.hakketest.page.hakketest_page as page
+			import qshot.entities.hakketasks.page.hakketasks_page as page
 			widget = page.Page(self.widget, config_page = None,
 			                   config_global = self.config_global)
 			widget.build()

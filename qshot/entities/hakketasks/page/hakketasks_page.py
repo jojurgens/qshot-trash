@@ -34,7 +34,7 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 TM_QUERY = 0
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = 'hakketest'
+	page_type = 'hakketasks'
 
 	_config_overrides = {
 	    'classes': {
