@@ -98,6 +98,8 @@ class LoadManager(object):
 
 	def loadWhatever(self, sourcedata):
 		pass
+##	if self.projectname in ('solan2','hakkebakke'):
+##			self.page.sidePanel.addTakeTab()
 
 
 
@@ -2110,14 +2112,14 @@ class SidebarRight(QtGui.QWidget):
 ##		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 1')
 
 		import qshot.ui.shotForm_sm_4_ui as shotForm
-		widget = QtGui.QScrollArea(self)
+		self.shotTab = QtGui.QScrollArea(self)
 		ui = shotForm.Ui_ScrollArea()
-		ui.setupUi(widget)
-		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 2')
+		ui.setupUi(self.shotTab)
+		self.tabWidget.addTab(self.shotTab, qicons.film.camera_negative.getQIcon(), 'Shot 2')
 
 		import qshot.ui.take_panel_ui as take
-		scroll = QtGui.QScrollArea(self)
+		self.takeTab = QtGui.QScrollArea(self)
 		ui = take.Ui_ScrollArea()
-		ui.setupUi(scroll)
-		self.tabWidget.addTab(scroll, qicons.qshot.take.getQIcon(), 'Takes')
+		ui.setupUi(self.takeTab)
+		self.tabWidget.addTab(self.takeTab, qicons.qshot.take.getQIcon(), 'Takes')
 

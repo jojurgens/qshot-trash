@@ -226,7 +226,9 @@ class TaskFilters(QtGui.QWidget):
 
 	def getSettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
+		#qsettings.setValue('widgets///'+self.objectName(), {})
 		values = qsettings.value('widgets///'+self.objectName(), {})
+
 		for k,v in qsettings.value('widgets///'+self.objectName(), {}).items():
 			values[str(k)] = v # wtf
 		return values
