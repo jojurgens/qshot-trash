@@ -4,31 +4,7 @@ Converter and ImageMagick. This is deprecated, as doing the whole thing with
 Nuke is more practical, now that Nuke supports raw.
 """
 
-import os, sys, time, imp, uuid
-sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
-import apps.qube as qb
-sys.path.pop(0)
-
-try:
-	from qrender import config as rconfig
-except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
-	from qrender import config as rconfig
-
-if __name__=='__main__':
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-
-import qshot
-import qshot.programs.dragon.paths as take_paths
-from qshot import Path
-
-USERNAME = os.getenv('USERNAME',os.getenv('USER'))
-UUID = str(uuid.uuid1())
-CHUNKS = 10
-
+# to execute inside Nuke:
 """
 GUI DENOISE
 
@@ -59,6 +35,34 @@ nuke.scriptClear()
 nuke.scriptOpen('C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk')
 
 """
+
+
+import os, sys, time, imp, uuid
+sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
+import apps.qube as qb
+sys.path.pop(0)
+
+try:
+	from qrender import config as rconfig
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	from qrender import config as rconfig
+
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+import qshot
+import qshot.programs.dragon.paths as take_paths
+from qshot import Path
+
+USERNAME = os.getenv('USERNAME',os.getenv('USER'))
+UUID = str(uuid.uuid1())
+CHUNKS = 3
+
+
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
 def get_framerage(take, paths):
@@ -73,7 +77,8 @@ def get_framerage(take, paths):
 
 def submit_denoise(take, paths, exposure=1):
 	framerages = get_framerage(take, paths)
-	nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
+	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
+	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 	nukefile = "C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 
@@ -86,7 +91,7 @@ def submit_denoise(take, paths, exposure=1):
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
 		jobname = str('solan2: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
 		q200 = 'q200' in take['code']
-		chunks = [CHUNKS,3][q200]
+		chunks = 3#[CHUNKS,3][q200]
 		if len(framerage)==1:
 			RAGE = str(framerage[0]) # RAGE is not a typo!
 		else:
