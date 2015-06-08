@@ -147,8 +147,10 @@ class PageLayout(qWidget):
 		self.__debug('')
 		self.main_layoutX = qHBoxLayout(self, 'main_layoutX')#.main_layoutX
 
-		if self.config_page['main_area_tabs_for_fucks_sake']\
-		   and not self.config_page['is_subtab']:
+		if (self.config_page['main_area_tabs_for_fucks_sake']\
+		   and not self.config_page['is_subtab'])\
+		   or (self.config_page['page_type']=='Asset'
+		       and self.config_page['projectname']=='hakkebakke'):
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
 			self.shitTab = ShitTab(self, self.config_page['name']+'/shitTab')

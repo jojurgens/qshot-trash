@@ -567,6 +567,7 @@ class EntityPage(object):
 		# this too must be done after, which is silly and should be changed
 		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self._build_details_tab()
+		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			self._addShitTab()
 
 		self._hide_stuff()
@@ -742,6 +743,7 @@ class EntityPage(object):
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
 		return self.tab_details
+
 
 	def _addShitTab(self):
 		self.__log.debug('')
