@@ -1,42 +1,58 @@
-import qshot.qgrid.columns
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+    x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+from qshot.entities.task.page.task_columns import *
+from qshot.config_tasks import get_steps3
+
+class ColumnConfig(ColumnConfig):
+
+    def getColumns(self):
+        gridConfig = self.gridConfig
+        defaultWidths = self.args['defaultColumnWidths']
+        isSubTab = self.gridConfig['config_page']['is_subtab']
+
+        columnConfig = [
+            ('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),
+            ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
+            #TaskThumbnailColumn(width=defaultWidths['thumbnail'], gridConfig=gridConfig),
+            ('id',            '',          'id',       False,   {'hidden': True}),
+
+            #('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
+
+            ('code',    'Task name',          'str',        False, {'hidden': True}),
+            ('link',    'Link',          'str',        False,
+             {'hidden': True,
+              'cellClass':task_cell.TaskLinkCell,
+              'cellDelegateClass': task_cell.TaskLinkDelegate
+              }),
+
+            #TaskUserColumn(gridConfig=gridConfig),
+            ('approved_by',   'Approved\nBy',    'str',   False  , {'width': 66}),
+            #('approver_comment', 'Comment',    'str',   False  , {}),
+        ]
+
+        from qshot.qt.color import Color2
+        designGreen   = Color2((76, 108, 83))
+        sculptLilla   = Color2((103, 81, 123))
+        puppetBlue    = Color2((54,99,113))
 
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+        #colors = ['design':
 
-	def __init__(self, gridConfig=None, **swallow):
-		self._columns_config = [
-			('hack',          '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
-			('id',            'id',        'id',       False,  {}),
-		    ('entity_type',   '',          'str',      False,  {'hidden':True}),
-		    ('type',          '',          'str',      True,   {}),
-		    ('projectname',   'Project',   'str',      True,   {}),
-		    ('username',      'User',      'str',      True,   {}),
-			('category',      '',          'str',      True,   {}),
-			('code',          '',          'str',      True,   {}),
-			('value',         '',          'str',      True,   {}),
-			('datatype',      '',          'str',      True,   {}),
-			('description',   '',          'str',      True,   {})
-		]
-		self.args = {
-		    'gridConfig': gridConfig or {},
-		    'no_grouping': [],
-		    'defaultColumnWidths': {' ': 0,
-		                            'category': 85,
-		                            'code': 105,
-		                            'created_at': 0,
-		                            'created_by_str': 0,
-		                            'datatype': 50,
-		                            'description': 207,
-		                            'entity_type': 68,
-		                            'hack': 0,
-		                            'id': 31,
-		                            'projectname': 103,
-		                            'updated_at': 0,
-		                            'updated_by_str': 0,
-		                            'value': 709},
-		    'columns_hide': {},
-		    'tooltips': {
-		        'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
-		    }
-		}
-		self.do_that_thing()
+        for step in get_steps3('Asset', 'hakkebakke'):
+            color = {
+                'design': designGreen,
+                'sculpt': sculptLilla,
+                'puppet': puppetBlue}[step.code.split(':')[0].lower()]
+            columnConfig.append(
+                TaskStatusColumn(code=step.code+'-status',
+                                 nicename=step.name,
+                                 yet_another_color_config = color,
+                                 gridConfig=gridConfig))
+        return columnConfig

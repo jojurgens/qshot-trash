@@ -17,14 +17,14 @@ if __name__=='__main__':
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
-	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot_beta\splashscreens\qconfig.jpg")
+	_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\klatremus.jpg")
 
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-import qshot.entities.config.page.config_page as config_page
+import qshot.entities.hakketasks.page.hakketasks_page as page
 
 if __name__=='__main__':
-	gui = config_page.standaloneCutlist()
+	gui = page.window()
 	SPLASH.hide()
 	APP.exec_()
