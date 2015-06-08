@@ -381,7 +381,8 @@ class _TaskSummaryMenu_base(object):
 			if self.step in tasks_by_step:
 				entities.append(('Task', tasks_by_step[self.step]['id']))
 			else:
-				entities.append((ent['entity_type'], ent['id']))
+				entities.append(ent)
+
 
 		args = {'entities':entities,
 		        'step': self.step,
@@ -403,9 +404,12 @@ class _TaskSummaryMenu_base(object):
 	def _add_statuses(self, show_clear=True):
 		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
 		for status in statuses:
+			key = 'status'
+			# shitty hackbang to make this work w asset custom approvals on hakke
+			key = self.columnConfig.get('mapTo', 'status')
 			qth.makeAction(self.parent_menu,
 			               status.name,
-			               lambda x, code=status.code: self.emit_signal('status', code),
+			               lambda x, code=status.code: self.emit_signal(key, code),
 			               status.icon)
 
 		if show_clear:

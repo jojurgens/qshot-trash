@@ -53,6 +53,7 @@ class ColumnConfig(ColumnConfig):
             columnConfig.append(
                 TaskStatusColumn(code=step.code+'-status',
                                  nicename=step.name,
+                                 mapShitbangHackLalala=True,
                                  yet_another_color_config = color,
                                  gridConfig=gridConfig))
         return columnConfig
