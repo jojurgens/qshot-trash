@@ -46,7 +46,11 @@ class LazyWidget(QtGui.QWidget):
 			layout = QtGui.QVBoxLayout(self)
 			self.setContentsMargins(0,0,0,0)
 			layout.setContentsMargins(0,0,0,0)
-			layout.addWidget(self.child_widget)
+			if isinstance(self.child_widget, QtGui.QWidget):
+				layout.addWidget(self.child_widget)
+			else:
+				layout.addWidget(self.child_widget.widget)
+
 		return self.child_widget
 
 
@@ -98,6 +102,8 @@ class LoadManager(object):
 
 	def loadWhatever(self, sourcedata):
 		pass
+##	if self.projectname in ('solan2','hakkebakke'):
+##			self.page.sidePanel.addTakeTab()
 
 
 
@@ -233,7 +239,8 @@ class EntityPage(object):
 			print('widget_name passed: %s' % widget_name)
 
 		if not app_id:
-			raise ValueError('app_id')
+			app_id = config_global['app_id']
+			#raise ValueError('app_id')
 		if project and not isinstance(project, dict):
 			raise TypeError('project')
 
@@ -511,6 +518,9 @@ class EntityPage(object):
 		if config['has_movie'] and not config['is_subtab']:
 			self.sidePanel.addMovieTab()
 
+		if self.projectname in ('solan2','hakkebakke'):
+			self.sidePanel.addTakeTab()
+
 		return self.sidePanel
 
 
@@ -557,6 +567,7 @@ class EntityPage(object):
 		# this too must be done after, which is silly and should be changed
 		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self._build_details_tab()
+			self._addShitTab()
 
 		self._hide_stuff()
 		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
@@ -709,42 +720,65 @@ class EntityPage(object):
 			# @654587
 			# stupid fix for bug where entity isn't selected on initial load if entity
 			# is selected in main grid
-			slect = self.get_selected_entities(quiet=True)
-			if slect:
-				tab_details.set_entity(slect[0], force=True)
+##			slect = self.get_selected_entities(quiet=True)
+##			if slect:
+##				tab_details.set_entity(slect[0], force=True)
+
+			selected = self.get_selected_entities(quiet=True)
+			if selected:
+				tab_details.set_entity(selected[0], force=True)
+			elif self.ENTITY_LIST2:
+				tab_details.set_entity(self.ENTITY_LIST2[0])
+			else:
+				tab_details.clear()
+
 			return tab_details
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
-		try:
-			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
-		except Exception as err:
-			print err
+		self.page_layout.insertMainTab(self.tab_details,
+		                               self.page_type+' Details',
+	                                   qicons.gui.form.QIcon)
 
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
 		return self.tab_details
 
+	def _addShitTab(self):
+		self.__log.debug('')
+
+		def lazy_build(_JUNIOR_SOLAN_HACK=False):
+			tm = ttm()
+			import qshot.entities.hakketest.page.hakketest_page as page
+			widget = page.Page(self.widget, config_page = None,
+			                   config_global = self.config_global)
+			widget.build()
+			return widget
+
+		self.tab_hakketest = LazyWidget(self.widget, lazy_build)
+		self.page_layout.insertMainTab(self.tab_hakketest,
+		                               'Hakke Status',
+	                                   qicons.qshot.sg_task.QIcon)
+		return self.tab_details
+
+
 
 	def _on_switch_tabs(self, tabnum):
 		self.__log.debug('')
-		if tabnum == 1:
-			if isinstance(self.tab_details, LazyWidget):
-				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
-				self.tab_details = self.tab_details.build()
-
-			selected = self.get_selected_entities(quiet=True)
-			if selected:
-				self.tab_details.set_entity(selected[0])
-			elif self.ENTITY_LIST2:
-				self.tab_details.set_entity(self.ENTITY_LIST2[0])
-			else:
-				self.tab_details.clear()
-		elif tabnum==0:
+		# haha such a hack
+		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
 					self.GRID.reload(_caller='_on_switch_tabs')
 					self.tab_details.DIRTY = False
+		elif tabnum == 1:
+			if isinstance(self.tab_details, LazyWidget):
+				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
+				self.tab_details = self.tab_details.build()
+		elif tabnum == 2:
+			if isinstance(self.tab_hakketest, LazyWidget):
+				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
+				self.tab_hakketest = self.tab_hakketest.build()
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -2037,7 +2071,7 @@ class SidebarRight(QtGui.QWidget):
 		                                 paintTearoffButton=False,
 		                                 parentLayout = layout,
 		                                 hideOnTearOff = self.DADDY.page_layout._widget_right)
-		rightTabs.setTabPosition(QtGui.QTabWidget.East)
+		#rightTabs.setTabPosition(QtGui.QTabWidget.East)
 		rightTabs.setDocumentMode(gui_config.look['documentMode'])
 		rightTabs.setStyleSheet('''{
                 border-top: 1px solid red;
@@ -2105,3 +2139,23 @@ class SidebarRight(QtGui.QWidget):
 		                      qicons.filetypes.mov.getQIcon(),
 		                      'Movies')
 		self.tabs['Movie']  = self.movieTab
+
+	def addTakeTab(self):
+##		import qshot.ui.shotForm_sm_3_ui as shotForm
+##		widget = QtGui.QWidget(self)
+##		ui = shotForm.Ui_Form()
+##		ui.setupUi(widget)
+##		self.tabWidget.addTab(widget, qicons.film.camera_negative.getQIcon(), 'Shot 1')
+
+##		import qshot.ui.shotForm_sm_4_ui as shotForm
+##		self.shotTab = QtGui.QScrollArea(self)
+##		ui = shotForm.Ui_ScrollArea()
+##		ui.setupUi(self.shotTab)
+##		self.tabWidget.addTab(self.shotTab, qicons.film.camera_negative.getQIcon(), 'Shot 2')
+
+		import qshot.ui.take_panel_ui as take
+		self.takeTab = QtGui.QScrollArea(self)
+		ui = take.Ui_ScrollArea()
+		ui.setupUi(self.takeTab)
+		self.tabWidget.addTab(self.takeTab, qicons.qshot.take.getQIcon(), 'Takes')
+

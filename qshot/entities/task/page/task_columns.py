@@ -38,9 +38,17 @@ days from the <i>Default</i> Days.
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
+		self.projectname = projectname
+		self.gridConfig = gridConfig or {}
+		self.whateverArgs = swallow
 
-		self.args = {
-		    'gridConfig': gridConfig or {},
+		self.args =  self.getArgs()
+		self._columns_config = self.getColumns()
+		self.do_that_thing()
+
+	def getArgs(self):
+		args = {
+		    'gridConfig': self.gridConfig,
 		    'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
 		                    'created_at', 'updated_by_str', 'updated_at', 'sg'],
 		    'defaultColumnWidths': {'SORT_FIELD': 0,
@@ -64,11 +72,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                            'usernames': 64},
 		'columns_hide': {}
 		}
+		return args
+
+	def getColumns(self):
 		defaultWidths = self.args['defaultColumnWidths']
 		isSubTab = gridConfig['config_page']['is_subtab']
 		show_extra_columns = (projectname == 'hakkebakke' and isSubTab)
 
-		self._columns_config = [
+		columnConfig = [
 			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),
 		    ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
 			TaskThumbnailColumn(width=defaultWidths['thumbnail'],
@@ -128,7 +139,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
 
-		if show_extra_columns:
+		"""if show_extra_columns:
 			#self._columns_config.insert(insert_after,
 			self._columns_config.insert(7, TaskStepColumn(code='parent_step',
 			                                              nicename='Main Step',
@@ -149,8 +160,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			insert_after = [i for i,x in enumerate(self._columns_config) if isinstance(x, TaskUserColumn)][0]
 			chunks = self._columns_config[:insert_after], self._columns_config[insert_after:]
 			self._columns_config = chunks[0] + extra_columns + chunks[1]
+		"""
+		return columnConfig
 
-		self.do_that_thing()
 
 
 
