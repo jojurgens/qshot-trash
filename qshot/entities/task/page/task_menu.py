@@ -64,8 +64,8 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 ##							           icon = icon)
 						args = [files[-1], nuke_version, nukeX, assist]
 						qth.makeAction(parent, label,
-						    lambda x, args=args: solan_nukeshit('startfile', *args),
-						    icon = icon)
+						               lambda x, args=args: solan_nukeshit('startfile', *args),
+						               icon = icon)
 
 ##			for label, files, what, icon, nuke in [
 ##			    ('Launch Nuke Comp','open_nukecomp' comp_files,
@@ -116,9 +116,9 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 				if 'smunit' not in paths['scene_dir']:
 					scene_dir_exists = paths['scene_dir'].exists()
 				qth.makeAction(menu, "Open Take Folder",
-					           lambda *x: solan_nukeshit('open_takedir', paths),
-					           icon = qicons2.apps.dragon_framefolder_16,
-					           enabled = scene_dir_exists)
+				               lambda *x: solan_nukeshit('open_takedir', paths),
+				               icon = qicons2.apps.dragon_framefolder_16,
+				               enabled = scene_dir_exists)
 			menu.addSeparator()
 		return data
 
@@ -151,10 +151,10 @@ def sm_comp_actions(parent_menu_entity_type, menu, data):
 		def open_dir(path):
 			if not path.exists():
 				reply = QtGui.QMessageBox.question(parent(),
-				                    'Folder Missing',
-				                    'The folder %s could does not exist. Do you want to create it?'%path,
-				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				                    QtGui.QMessageBox.No)
+				                                   'Folder Missing',
+				                                   'The folder %s could does not exist. Do you want to create it?'%path,
+				                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                                   QtGui.QMessageBox.No)
 				if reply==QtGui.QMessageBox.Yes:
 					path.mkdir()
 				else:
@@ -190,8 +190,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not self.parent_is_subtab():
 			if data['link_type'] == 'Shot':
 				self.makeAction("Jump to ShotList",
-					            self.jump_to_shotlist,
-					            icon = qicons2.arrow.thin_right_12)
+				                self.jump_to_shotlist,
+				                icon = qicons2.arrow.thin_right_12)
 
 		if data['link_type']=='Shot' and data['projectname']=='solan2':
 			sm_comp_actions('Task', self, data)
@@ -256,9 +256,10 @@ class _TaskSummaryMenu_base(object):
 
 		# asset actions refactor
 		# file_operations_menu(self, parent_menu)
-		if data['entity_type'] == 'Asset'\
-		   or data['entity_type'] == 'Task'\
-		   and data['link_type'] == 'Asset':
+		if (data['entity_type'] == 'Asset'
+		    or data['entity_type'] == 'Task'
+		    and data['link_type'] == 'Asset')\
+		   and data['projectname'] != 'hakkebakke':
 			import qshot.entities.asset.asset_menus as asset_menus
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
@@ -298,8 +299,8 @@ class _TaskSummaryMenu_base(object):
 
 		if USER:
 			qth.makeAction(self.parent_menu,
-				           'Clear User',
-				           lambda x: self.emit_signal('artist', []))
+			               'Clear User',
+			               lambda x: self.emit_signal('artist', []))
 		self.addSeparator()
 
 ##		if step=='breakdown':
@@ -384,13 +385,18 @@ class _TaskSummaryMenu_base(object):
 
 		args = {'entities':entities,
 		        'step': self.step,
-		        'values': {str(self.columnConfig.code): value}}
+		        'values': {key: value}}
 		if multiple:
 			raise Exception('not tested')
 			args['values'] = multiple
 			self.parent_menu.signal_set_task_multiple_values.emit(args)
 		else:
 			self.parent_menu.signal_set_task_value.emit(args)
+			#self.parent_menu.signal_set_task_multiple_values.emit(args)
+
+
+
+
 			#self.parent_menu.signal_set_task_multiple_values.emit(args)
 
 
@@ -421,9 +427,9 @@ class _TaskSummaryMenu_base(object):
 
 		for usr in task_users:
 			action = qth.makeAction(self.parent_menu,
-			             usr['shortname'],
-			             lambda x, id=usr['id']: self.emit_signal('artist', id),
-			             qicons2.shotgun.HumanUser)
+			                        usr['shortname'],
+			                        lambda x, id=usr['id']: self.emit_signal('artist', id),
+			                        qicons2.shotgun.HumanUser)
 
 		self.parent_menu.addSeparator()
 		active_users_subMenu = QtGui.QMenu(self.parent_menu)
@@ -451,7 +457,7 @@ class _TaskSummaryMenu_base(object):
 		if show_clear:
 			self.parent_menu.addSeparator()
 			qth.makeAction(self.parent_menu, 'Clear User',
-		               lambda x: self.emit_signal('artist', []))
+			               lambda x: self.emit_signal('artist', []))
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9718')
@@ -499,13 +505,13 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 			try:
 				if self.first.sourcedata['entity_type']=='Task':
 					self.makeAction('Show History',
-						            self.SHOW_HISTORY_FUCK_YEAH)
+					                self.SHOW_HISTORY_FUCK_YEAH)
 				else:
 					tasks = [t for t in self.first.sourcedata['tasks']\
-						     if t['step']==self.columnConfig['step']]
+					         if t['step']==self.columnConfig['step']]
 					self.makeAction('Show Task History',
-						            self.SHOW_HISTORY_FUCK_YEAH,
-						            enabled = len(tasks)>0)
+					                self.SHOW_HISTORY_FUCK_YEAH,
+					                enabled = len(tasks)>0)
 			except:
 				pass
 
@@ -520,7 +526,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 		else:
 			step = self.columnConfig['step']
 			tasks = [t for t in self.first.sourcedata['tasks']\
-				    if t['step']==self.columnConfig['step']]
+			         if t['step']==self.columnConfig['step']]
 			for task in tasks:
 				misc.SHOW_HISTORY_FUCK_YEAH(self.parent(), 'Task', tasks[0]['id'])
 

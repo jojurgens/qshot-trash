@@ -502,6 +502,7 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 		                                        hidden = step.substep,
 		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
 		                                        width = [60,30][step.substep],
+		                                        #mapToDb = '',
 		                                        #datatype = 'task',
 				                                #editable = False,
 				                                #cellClass = TaskSummaryCell,
@@ -514,6 +515,7 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 		self.update(stepdata)
 		self.update(kwargs)
 		self.width = [60,30][step.substep]
+		#self.mapToDb = mapToDb
 		#self.name = self.code
 		#self.headerIcon = step.iconconfig_tasks.get_step_icon(step).getQPixmap()
 
