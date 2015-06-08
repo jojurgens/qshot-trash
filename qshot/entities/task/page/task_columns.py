@@ -139,29 +139,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
-
-		"""if show_extra_columns:
-			#self._columns_config.insert(insert_after,
-			self._columns_config.insert(7, TaskStepColumn(code='parent_step',
-			                                              nicename='Main Step',
-			                                              gridConfig=gridConfig))
-			extra_columns = [
-			    TaskStatusColumn(code='str1',  nicename='Apr\nRasmus',      gridConfig=gridConfig, private=False),
-			    (                     'text1',          'Comment\nRasmus',  'str',  True , {'wordwrap': True, 'private': False}),
-			    (                     'date1',          'Date\nRasmus',     'date', True , {'private': False}),
-			    TaskStatusColumn(code='str2',  nicename='Apr\nLiliana',     gridConfig=gridConfig, private=False),
-			    (                     'text2',          'Comment\nLiliana', 'str',  True , {'wordwrap': True, 'private': False}),
-			    (                     'date2',          'Date\nLiliana',    'date', True , {'private': False}),
-			    TaskStatusColumn(code='str3',  nicename='Apr\nAn.Sup',      gridConfig=gridConfig, private=False),
-			    (                     'text3',          'Comment\nAn.Sup',  'str',  True , {'wordwrap': True, 'private': False}),
-			    (                     'date3',          'Date An.Sup',      'date', True , {'private': False}),
-			    TaskStatusColumn(code='str4',  nicename='Apr\nPedri',       gridConfig=gridConfig, private=False),
-			    (                     'text4',          'Comment\nPedri',   'str',  True , {'wordwrap': True, 'private': False}),
-			    (                     'date4',          'Date\nPedri',      'date', True , {'private': False})]
-			insert_after = [i for i,x in enumerate(self._columns_config) if isinstance(x, TaskUserColumn)][0]
-			chunks = self._columns_config[:insert_after], self._columns_config[insert_after:]
-			self._columns_config = chunks[0] + extra_columns + chunks[1]
-		"""
 		return columnConfig
 
 

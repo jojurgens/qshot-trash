@@ -495,11 +495,12 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	}
 	def __init__(self, step, **kwargs):
 		kwargs.pop('width',None)
+		#hidden = kwargs.pop('hidden', step.substep)
 		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
 		                                        name = 'task:'+step.code,
 		                                        nicename = step.name,
 		                                        step = step.code,
-		                                        hidden = step.substep,
+		                                        hidden = kwargs.pop('hidden', step.substep),
 		                                        columnGroup = ['Tasks','SubTasks'][step.substep],
 		                                        width = [60,30][step.substep],
 		                                        #mapToDb = '',

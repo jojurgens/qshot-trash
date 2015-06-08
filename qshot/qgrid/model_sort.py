@@ -86,6 +86,14 @@ if 1:
 
 			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
+
+				# special hakkebakke hack have heh
+				if self.modelGroupBy=='parent_step':
+					groupValue = '%s: %s' % (rows[0]['code'].value\
+					                         .replace('_'+rows[0]['step'].value, ''),
+					                         groupValue)
+
+
 				parent = self.setupModelData_addGroupRow(groupValue, groupSortValue,
 				                                         len(rows), columnNames, parents, ROWDATA=rows)
 				for row in rows:
@@ -145,9 +153,7 @@ if 1:
 			else:
 				groupByname = GROUP_COLNAME.capitalize()
 				colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
-				#if count==1:
-				#	groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
-				#else:
+
 				groupText = '%s: <b>%s</b> - %s %s' % (colNiceName, groupValue, count, itemType)
 			groupText += frames_seconds
 
