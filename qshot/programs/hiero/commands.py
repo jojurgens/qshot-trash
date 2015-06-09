@@ -1,6 +1,7 @@
 import hiero
 import hiero as hi
 import hiero.ui as ui
+import hiero.core as hc
 from PySide.QtGui import QApplication
 
 __all__ = ['currentProject', 'currentSequence', 'clips', 'sequences', 'openViewers',
@@ -27,6 +28,25 @@ def currentProject():
 def currentSequence():
 	return ui.currentViewer().player().sequence()
 
+
+"""
+reconnect media ha ha wha didnt work *Carls reel)
+
+import hiero.core as hc
+project = hc.projects()[0]
+sequences = project.sequences()
+clipsBin = project.clipsBin()
+for seq in sequences:
+   for track in seq.videoTracks():
+      for item in track.items():
+         # Create a clip with the new media source
+         clip = hc.Clip(hc.MediaSource(r"N:\knutsen\offline\output_editorial\Knutsen Reel2\Footage\EXR_trk1\Knutsen Reel2_trk1_1440x778_linear_v01.%07d.exr"))
+         # Add clip to bin.
+         clipsBin.addItem(hc.BinItem(clip))
+         # Replace the source of the track item with new clip
+         item.setSource(clip);
+
+"""
 ##def selected():
 ##	class _geTseleCtioN(object):
 ##		kAlwaysReturnActiveItem = True # Change me to False if you want BinItems rather than Clips/Sequences in the BinView
