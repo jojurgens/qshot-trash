@@ -8,6 +8,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 from qshot.entities.task.page.task_columns import *
+import qshot.entities.hakketasks.page.hakketasks_cell as cell
 from qshot.config_tasks import get_steps3
 
 class ColumnConfig(ColumnConfig):
@@ -51,9 +52,9 @@ class ColumnConfig(ColumnConfig):
                 'sculpt': sculptLilla,
                 'puppet': puppetBlue}[step.code.split(':')[0].lower()]
             columnConfig.append(
-                TaskStatusColumn(code=step.code+'-status',
-                                 nicename=step.name,
-                                 mapShitbangHackLalala=True,
-                                 yet_another_color_config = color,
-                                 gridConfig=gridConfig))
+                cell.TaskStatusColumn(code=step.code+'-status',
+                                      nicename=step.name,
+                                      mapShitbangHackLalala=True,
+                                      yet_another_color_config = color,
+                                      gridConfig=gridConfig))
         return columnConfig

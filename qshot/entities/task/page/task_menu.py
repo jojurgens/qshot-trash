@@ -416,7 +416,8 @@ class _TaskSummaryMenu_base(object):
 				def saveHackBang(status):
 					import qshot.entities.hakketasks.page.hakketasks_read as read
 					reload(read);print 'reload 923ude9u'
-					read.saveMultiFuckerHackBang(self, self.selectedEntities(), status)
+					read.saveMultiFuckerHackBang(self, self.selectedEntities(),
+					                             self.columnConfig.code, status)
 
 				qth.makeAction(self.parent_menu,
 			                   status.name,
