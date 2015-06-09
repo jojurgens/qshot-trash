@@ -287,8 +287,29 @@ class EntityPage(object):
 
 
 	def _set_config(self, config_page_passed, initialView, is_subtab, gridConfig):
+		config_page_passed = config_page_passed or {}
+		gridConfig = gridConfig or {}
+		if not gridConfig and 'gridConfig' in config_page_passed:
+			gridConfig = config_page_passed.pop('gridConfig')
+		elif gridConfig and 'gridConfig' in config_page_passed:
+			raise qshot.ArgumentError('gridConfig passed separately and in config_page')
+		if config_page_passed:
+			print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
 		config_page = {'gridConfig': gridConfig or {}}
-		config_page.update(self._config_overrides.get('config', {}))
+
+		for k,v in self._config_overrides.get('config', {}).items():
+			if k not in config_page:
+				config_page[k] = v
+
+		# this sucks:
+		if 'gridConfig' in self._config_overrides.get('config', {}):
+			for k,v in self._config_overrides['config'].items():
+				if k not in gridConfig:
+					gridConfig[k] = v
+		elif 'gridConfig' in self._config_overrides:
+			for k,v in self._config_overrides.items():
+				if k not in gridConfig:
+					gridConfig[k] = v
 
 		config_page.update({
 		    'page_type':    self.page_type,
@@ -386,17 +407,41 @@ class EntityPage(object):
 
 		self.config_page = config_page
 
+	def _import_module(self, what, default=None):
+		return self._get_module(self.projectname, what, default)
 
 	def _get_module(self, projectname, what, default=None):
+		"""Most imports of other modules are done through this method, to make it
+		easy to override what modules should be used for different Page
+		classes - eg change what EntityTabs or Sidebar class to use.
+
+		Note that for project specific overrides, we use qshot.get_module() which
+		will look in qshot/projects/projectname/gui for a corresponding script with
+		the same name as the one we want to import."""
+		# There are many ways to do this, but we want to delay importing until it
+		# really is needed, in order to make initial loading as quick as possible.
+
+		# 2015-06-09
+		# Maybe this should be a central config, or per pageType config or something.
+		# Really ough tto  be much moe automatic - at least for EntityTabs
+
+		import qshot # wtf
+		if what=='entity_tabs':
+			module = qshot._get_page_module(self.page_type, projectname, what, default)
+			if not module:
+				import qshot.gui.pages.entity_tabs as module
+			return module
+
 		if self.page_type=='Shot' and what=='details':
 			import qshot.gui.pages.details
 			return qshot.gui.pages.details
+
 		if what in self.config_page['classes2']:
 			return self.config_page['classes2'][what]
 		elif what.capitalize() in self.config_page['classes2']:
 			print 'WARNING: Capitalized class name'
 			return self.config_page['classes2'][what.capitalize()]
-		import qshot # wtf
+
 		return qshot._get_page_module(self.page_type, projectname, what, default)
 
 	#---------------------------------------------------------------------------
@@ -586,12 +631,10 @@ class EntityPage(object):
 
 	def _build_subtabs(self):
 		self.__log.debug('')
-
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			return
-
-		#module = self._get_module(self.projectname, 'subtabs')
+		entity_tabs = self._import_module('entity_tabs')
 
 		def on_subtabs_tearoff(parent_widget):
 			parent_widget.hide()
@@ -604,9 +647,7 @@ class EntityPage(object):
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
-			# dont load subtabs in page that already is in a subtab
 
-			import qshot.gui.pages.entity_tabs as entity_tabs
 			SUBTAB_ARGS = {'projectname': self.projectname,
 				           'app_id':      self._app_id,
 				           'page_type':   self.page_type,
