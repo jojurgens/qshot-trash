@@ -1,5 +1,7 @@
-from EDL import EditList
-from  qshot import Path
+import sys
+sys.path.insert(0, r'c:\qvisten_pipeline\qshot_totally_bleeding_edge')
+from qshot.lib.edl.EDL import EditList
+from qshot import Path
 
 
 if __name__=='__main__':
