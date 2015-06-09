@@ -330,9 +330,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		# LinkedTasks
 		elif page_type in ('Asset','Shot', 'Take', 'Version', 'Movie',
 		                   'Assetfile', 'Task'):
-			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			label = ['Tasks','Related Tasks'][page_type in ('Assetfile', 'Task')]
-			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), label)
+			self._buildLinkedTasksTab(page_type)
 
 		# ShotCards
 		if page_type == 'Shot'\
@@ -355,6 +353,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		   and self.config_page['projectname'] in config_gui.projects['has_takes']:
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+
 
 	def _add_asset_shots_tabs(self, page_type, projectConfig, ADD_TAB):
 		def tooltip(tab, tip):
@@ -401,6 +400,13 @@ class EntityTabWidget(TearOffableTabWidget):
 				ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 ##				if 'qshot-dev' in __file__:
 ##					self.tabs['Linked_Asset_to_Seqs'].setToolTip('Linked_Asset_to_Shots_Tab')
+
+
+
+	def _buildLinkedTasksTab(self, page_type):
+		self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
+		label = ['Tasks','Related Tasks'][page_type in ('Assetfile', 'Task')]
+		self.addTab(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), label)
 
 
 	def _add_lazy_widget(self, class_, tabname, label, icon, **kwargs):
@@ -1063,11 +1069,11 @@ class LinkedTasksTab(EntityTab):
 ##			for task in result.execute():
 ##				if task['projectname']=='hakkebakke':
 ##					# goddam hakkebakke hacks
-##					if not self._hakke_hackfuck:	
+##					if not self._hakke_hackfuck:
 ##						from qshot.config_tasks import get_steps3
 ##						self._hakke_hackfuck.append(get_steps3('Asset','hakkebakke'))
 ##						self._hakke_hackfuck = dict((h.code,h) for h in self._hakke_hackfuck[0])
-##		
+##
 ##					step = task['step']
 ##					step = task['STEP_HACK'] = self._hakke_hackfuck.get(step)
 ##					#self.pixmap = step.icon.QPixmap
