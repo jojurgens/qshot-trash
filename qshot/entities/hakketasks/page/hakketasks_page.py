@@ -23,6 +23,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
+	def __init__(self, *args, **kwargs):
+		kwargs['gridConfig'] = kwargs.get('gridConfig', {})
+		kwargs['gridConfig']['grouping_NEW_CONFIG'] = 'link'
+		super(Page, self).__init__(*args, **kwargs)
+
 class HakkeWindow(QtGui.QMainWindow):
 	def __init__(self):
 		super(HakkeWindow, self).__init__(None)#app_id = qshot.__id__)

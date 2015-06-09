@@ -51,9 +51,12 @@ class ColumnConfig(ColumnConfig):
                 'design': designGreen,
                 'sculpt': sculptLilla,
                 'puppet': puppetBlue}[step.code.split(':')[0].lower()]
+            name = step.name
+            if hasattr(step, 'prettyname'):
+                name = step.prettyname
             columnConfig.append(
                 cell.TaskStatusColumn(code=step.code+'-status',
-                                      nicename=step.name,
+                                      nicename=name,
                                       mapShitbangHackLalala=True,
                                       yet_another_color_config = color,
                                       gridConfig=gridConfig))

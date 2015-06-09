@@ -63,5 +63,7 @@ class TaskStatusColumn(qshot.qgrid.columns.Column):
         'showMenuOnDoubleClick': True
         #'cellContextMenu': TaskStatusMenu
     }
+##	def __init__(self, *args, **kwargs):
+##		self
 
 task_cell

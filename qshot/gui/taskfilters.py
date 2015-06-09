@@ -6,7 +6,7 @@ import qshot.loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
-import qshot.gui.widgetss.statusCombo
+# wtf import qshot.gui.widgetss.statusCombo
 import qshot.gui.pages.sidebar_box2 as box
 import qshot.gui.pages.sidebar_widgets as sbwidgets
 import qshot.gui.widgets.combos as combos
