@@ -968,7 +968,7 @@ class PageLoader(object):
 		if initial_page=='emptyWidget':
 			initial_page = 'Help'
 		self.__debug('set initial page: %s' % initial_page)
-		self.setPage('Asset')
+		self.setPage(initial_page)
 
 	def pasteLink(self, url=''):
 		url, valid = QtGui.QInputDialog.getText(self.w, 'Paste Url', 'Paste Url:',

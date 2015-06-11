@@ -224,12 +224,13 @@ class TaskFilters(QtGui.QWidget):
 	def get_values(self, called_from='?'):
 		return self.get_filters('get_values')
 
+	@qshot.catch_errors2
 	def getSettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		#qsettings.setValue('widgets///'+self.objectName(), {})
 		values = qsettings.value('widgets///'+self.objectName(), {})
 
-		for k,v in qsettings.value('widgets///'+self.objectName(), {}).items():
+		for k,v in values.items():
 			values[str(k)] = v # wtf
 		return values
 
@@ -241,7 +242,7 @@ class TaskFilters(QtGui.QWidget):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self.objectName(), settings['gui'])
 
-	#@qshot.catch_errors
+	@qshot.catch_errors2
 	def applySettings(self, settings=None): # TaskFilters
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()

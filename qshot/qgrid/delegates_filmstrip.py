@@ -351,6 +351,8 @@ if 1:
 		sourcedata. If no thumbnail specified, or deferred load, return
 		transparent.png"""
 		tm = time.time()
+		if not index.isValid():
+			return None, None, None,None,None
 		item = index.internalPointer()
 		cell = item.getCell('thumbnail')##_rowSourceData['thumbnail']
 		rowSourceData = cell._rowSourceData

@@ -116,6 +116,16 @@ def catch_errors(func):
 		return res
 	return wrapper
 
+def catch_errors2(func):
+	def wrapper(*args, **kw):
+		try:
+			res = func(*args, **kw)
+		except Exception as err:
+			print 'CAUGHT ERROR: '+repr(err)
+			return
+		return res
+	return wrapper
+
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
