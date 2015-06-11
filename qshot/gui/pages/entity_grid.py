@@ -156,10 +156,6 @@ class Grid(object):
 		                  new_rows=select_rows)
 		self.current_load_id = time.time()
 
-# 2.4 dont set filters, lets see how it goes
-##		if filters==qshot.NO_VALUE:
-##			filters = {}
-
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()
@@ -173,9 +169,6 @@ class Grid(object):
 			self._load_progressively(self.page_type, filters,
 			                         emit_selection_changed=emit_selection_changed,
 			                         caller=_caller)
-##		elif self.page_type == 'Asset': # removed in 2.4
-##			self._load_progressively(self.page_type, filters,
-##			                         emit_selection_changed=emit_selection_changed)
 
 		else:
 			tm = time.time()
@@ -188,9 +181,6 @@ class Grid(object):
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
-
-##			elif self.page_type == 'Asset':
-##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
 
 			else:
 				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'

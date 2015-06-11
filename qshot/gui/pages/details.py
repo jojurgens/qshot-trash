@@ -402,7 +402,10 @@ class Details(QtGui.QWidget):
 	# this needs major refactor
 	def _load_shot_grid(self, currentRows, daddyGrid_currentFilters,
 	                    caller='', force=True):
-		self.__debug('')
+		"""Called from EntityPage._onDataLoaded (when Controller emits
+		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
+		entityForm's grid"""
+		self.__critical('LOAD ENTITYFORM\'S GRID')
 		main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
 		this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
 		if not force and main_grid_data == this_grid_data:
@@ -417,9 +420,6 @@ class Details(QtGui.QWidget):
 		self.GRID._on_data_loaded(sourcedata)
 		self.GRID._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
-
-		#views = self.GRID.views()
-
 		# scroll to row
 		"""
 		view = self.GRID.views().boxView

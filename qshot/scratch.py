@@ -52,7 +52,28 @@ import qshot.icons2 as qicons2
 ##				k = k.split('>')[1]
 ##				cell.inject(version[k])
 
-
+def _on_switch_tabs(self, tabnum):
+	# haha such a hack
+	from qshot.gui.pages.entity_page import LazyWidget
+	if tabnum==0:
+		if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
+			# How can we know it hasnt been built?
+			self.tab_details.clear()
+			if self.tab_details.DIRTY:
+				self.GRID.reload(_caller='_on_switch_tabs')
+				self.tab_details.DIRTY = False
+	else:
+		lazyWidget = self.page_layout.shitTab.currentWidget()
+		lazyWidget.build()
+##		what = tabWidget.TAB_NAME
+##	if what=='entityForm':
+##		if isinstance(self.tab_details, LazyWidget):
+##			# Call build first, in case tab hasnt been built
+##			self.tab_details = self.tab_details.build()
+##	elif what=='taskApproval'
+##		if isinstance(self.tab_hakketest, LazyWidget):
+##			# Call build first, in case tab hasnt been built
+##			self.tab_hakketest = self.tab_hakketest.build(load=True)
 
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)

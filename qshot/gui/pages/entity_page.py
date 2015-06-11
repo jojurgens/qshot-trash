@@ -40,7 +40,7 @@ class LazyWidget(QtGui.QWidget):
 	def build(self, load=False):
 		if not self._built:
 			self.__log.debug('Build lazy widget')
-			self.child_widget = self._build_method(self._JUNIOR_SOLAN_HACK)
+			self.child_widget = self._build_method()
 			self.__log.debug('Finished build lazy widget')
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
@@ -104,6 +104,12 @@ class LoadManager(object):
 
 	def loadWhatever(self, sourcedata):
 		pass
+
+	def onControllerLoaded(self, sourcedata):
+		page = self.page
+		if page.mainTabs.get('entityForm'):
+			page.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
+			                                 page.GRID._current_filters)
 ##	if self.projectname in ('solan2','hakkebakke'):
 ##			self.page.sidePanel.addTakeTab()
 
@@ -229,6 +235,8 @@ class EntityPage(object):
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
 		self.sidePanel = None
+		self.mainTabs = {'main': self}
+		self.lazyWidgets = {}
 
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			if project:
@@ -463,7 +471,9 @@ class EntityPage(object):
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake')\
 		   and not self.config_page['is_subtab']:
+			self.page_layout.shitTab.blockSignals(True) # huh, why is _on_switch_tabs getting called
 			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
+			self.page_layout.shitTab.blockSignals(False)
 
 		config = self.config_page
 		pg = self.page_layout
@@ -612,11 +622,10 @@ class EntityPage(object):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-		if self.config_page.get('main_area_tabs_for_fucks_sake'):
-			self._build_details_tab()
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
-			self._addShitTab()
-
+			tab = self._addShitTab()
+		elif self.config_page.get('main_area_tabs_for_fucks_sake'):
+			tab = self._build_details_tab()
 		self._hide_stuff()
 		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
@@ -753,6 +762,8 @@ class EntityPage(object):
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
 			                                junior = _JUNIOR_SOLAN_HACK)
+			self.mainTabs['entityForm'] = tab_details
+			tab_details.TAB_NAME = 'entityForm'
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
@@ -779,6 +790,8 @@ class EntityPage(object):
 			return tab_details
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
+		self.lazyWidgets['entityForm'] = self.tab_details
+		self.mainTabs['entityForm'] = None
 		self.page_layout.insertMainTab(self.tab_details,
 		                               self.page_type+' Details',
 	                                   qicons.gui.form.QIcon)
@@ -790,40 +803,49 @@ class EntityPage(object):
 
 	def _addShitTab(self):
 		self.__log.debug('')
-
-		def lazy_build(_JUNIOR_SOLAN_HACK=False):
+		what = 'taskApproval'
+		def lazy_build(what, _JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
 			import qshot.entities.hakketasks.page.hakketasks_page as page
 			widget = page.Page(self.widget, config_page = None,
 			                   config_global = self.config_global)
 			widget.build()
+			widget.TAB_NAME = what
+			self.mainTabs[what] = None
+			widget.load()
 			return widget
 
-		self.tab_hakketest = LazyWidget(self.widget, lazy_build)
-		self.page_layout.insertMainTab(self.tab_hakketest,
-		                               'Hakke Status',
+		lazy = LazyWidget(self.widget, lambda: lazy_build(what))
+		self.lazyWidgets[what] = lazy
+		self.mainTabs[what] = None
+		lazy.TAB_NAME = what
+
+		self.page_layout.insertMainTab(lazy, 'Task Approval',
 	                                   qicons.qshot.sg_task.QIcon)
 		return self.tab_details
 
 
 
 	def _on_switch_tabs(self, tabnum):
-		self.__log.debug('')
+		import qshot.scratch as scratch;reload(scratch)
+		return scratch._on_switch_tabs(self, tabnum)
+		self.__log.debug('switch to tab %s' % tabnum)
 		# haha such a hack
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
+				# How can we know it hasnt been built?
 				self.tab_details.clear()
 				if self.tab_details.DIRTY:
 					self.GRID.reload(_caller='_on_switch_tabs')
 					self.tab_details.DIRTY = False
 		elif tabnum == 1:
 			if isinstance(self.tab_details, LazyWidget):
-				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
+				# Call build first, in case tab hasnt been built
 				self.tab_details = self.tab_details.build()
 		elif tabnum == 2:
-			if isinstance(self.tab_hakketest, LazyWidget):
-				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
-				self.tab_hakketest = self.tab_hakketest.build(load=True)
+			if isinstance(self.lazyWidgets['taskApproval'], LazyWidget):
+				# Call build first, in case tab hasnt been built
+				self.mainTabs['taskApproval'] = self.lazyWidgets['taskApproval'].build(load=True)
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -884,7 +906,7 @@ class EntityPage(object):
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.CONTROLLER = self.GRID.CONTROLLER
-		self.CONTROLLER.signal_dataLoaded.connect(self._onDataLoaded)
+		self.CONTROLLER.signal_dataLoaded.connect(self.onControllerLoaded)
 
 
 	def _after_build(self): # signal?
@@ -1034,12 +1056,15 @@ class EntityPage(object):
 
 
 		return
-	def _onDataLoaded(self, sourceData):
+	def onControllerLoaded(self, sourceData):
+		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
+		entityForm's gid, if it exists"""
 		# Receiving sourceData from Grid, which is just list, not queryresult.
 		# Need to use queryResult
 		self._loadlog('')
 		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':
-			sourceData = self.CONTROLLER.sourceData()
+			# why i heaven's name is this done here
+			sourceData == self.CONTROLLER.sourceData()
 			sourceData = self.ENTITY_LIST2
 			bottomBar = self.CONTROLLER.viewManager.bottomBar
 			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
@@ -1053,7 +1078,7 @@ class EntityPage(object):
 					bottomBar.show()
 			else:
 				bottomBar.hide()
-
+		self._loadManager.onControllerLoaded(sourceData)
 		if self.config_page['main_area_tabs_for_fucks_sake']:
 			try:
 				self.tab_details._load_shot_grid
@@ -1062,7 +1087,6 @@ class EntityPage(object):
 				return
 			self.tab_details._load_shot_grid(self.ENTITY_LIST2,
 			                                 self.GRID._current_filters)
-		#self.get_sequences(self.projectname)
 
 
 	def clear_subtabs(self):
@@ -1354,6 +1378,8 @@ class EntityPage(object):
 				self._loadlogg('call views clear()')
 				self.views().clear()
 		else:
+			if self.mainTabs.get('entityForm'):
+				self.mainTabs['entityForm'].clear()
 			self.load(filters=filters, _caller=caller)
 
 
