@@ -1255,6 +1255,12 @@ class Task(_b.EntityBase,  DeclarativeBase,
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+
+	"""hakke_date_hack #w181: Auto update custom date when str1 is changed"""
+	@sq.orm.validates('str1','str2','str3','str4','str5')
+	def _validate_worked(self, key, value):
+		setattr(self, 'datetime'+key[-1], dt.datetime.now())
+		return value
 """
 from qshot.sql.model import Shot, Task, sqh, func
 from sqlalchemy.orm import aliased

@@ -5,9 +5,12 @@ def read():
 	tasks = tasks.execute()
 
 	tasks_by_asset = dict((t['asset_id'],{}) for t in tasks)
+	buiff = []
 	for t in tasks:
 		if ':' in t['step']:
 			tasks_by_asset[t['asset_id']][t['step']] = t
+		else:
+			buiff.append((t['step'],t))
 
 	data = []
 	for asset_id, taskdata in tasks_by_asset.items():
@@ -43,16 +46,19 @@ def read():
 	return data
 
 
-def saveMultiFuckerHackBang(parentMenu, entities, value):
+def saveMultiFuckerHackBang(parentMenu, slectedRows, key, value):
 	import qshot.api.db as db
 	strColumns = {'Rasmus': 1, 'Liliana':2, 'Anim Supe': 3, 'Pedri': 4}
 	#entities = [('Task', e.sourcedata['id']) for e in entities]
 	data_by_entity = {}
-	for e in entities:
-		data_by_entity.setdefault(e['id'], {'id': e['id'],
-				                            'entity_type':'Task'})
+	for e in slectedRows:
+		# Since this is a pivot grid, the selected rows do not correspond to the
+		# actual tasks we are saving
+		task = e[key]
+		data_by_entity.setdefault(task['id'], {'id': task['id'],
+		                                       'entity_type':'Task'})
 		pivotColumn = strColumns[e['approved_by']]
-		data_by_entity[e['id']]['str%i'%pivotColumn] = value
+		data_by_entity[task['id']]['str%i'%pivotColumn] = value
 	db.batch_update('Task', data_by_entity.values())
 ##	updates = []
 ##	for id, entry in data_by_entity.items():

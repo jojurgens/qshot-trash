@@ -154,6 +154,7 @@ def update(tasks,
 	for task in tasks:
 		if artist != -1:
 			if artist not in (None,[]):
+				artist_record = base.resolve('User', artist)
 				if task.users == [artist_record]:
 					task
 				task.users = [artist_record] # fires off a lot of queries!

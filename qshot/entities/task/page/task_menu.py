@@ -386,6 +386,8 @@ class _TaskSummaryMenu_base(object):
 
 		args = {'entities':entities,
 		        'step': self.step,
+		        'key': key, # need this for backward comp with grid.inject_task
+		        'value': value, # need this for backward comp with grid.inject_task
 		        'values': {key: value}}
 		if multiple:
 			raise Exception('not tested')

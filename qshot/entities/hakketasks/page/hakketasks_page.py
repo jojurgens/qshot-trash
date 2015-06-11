@@ -12,21 +12,11 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'hakketasks'
-
-	_config_overrides = {
-##	    'classes': {
-##	        'GridContextMenuX': config_menu.ViewContextMenu,
-##	        'GridContextMenuX_module': config_menu
-##	    },
-	    'config': {
-	        'auto_load': True
-	    }
-	}
-
 	def __init__(self, *args, **kwargs):
 		kwargs['gridConfig'] = kwargs.get('gridConfig', {})
 		kwargs['gridConfig']['grouping_NEW_CONFIG'] = 'link'
 		super(Page, self).__init__(*args, **kwargs)
+
 
 class HakkeWindow(QtGui.QMainWindow):
 	def __init__(self):

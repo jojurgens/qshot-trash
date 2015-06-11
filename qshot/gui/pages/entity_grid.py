@@ -714,15 +714,12 @@ class Grid(object):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
 
-		if CONFIG.INJECT:
-			self._after_data_changed(column['code'], value, changed_records)
-		else:
-			self.reload('_on_data_edited')
+		self._after_data_changed(column['code'], value, changed_records)
 
-		try:
-			self.DADDY.widget.setCursor(Qt.ArrowCursor)
-		except:
-			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
+		#try:
+		self.DADDY.widget.setCursor(Qt.ArrowCursor)
+		#except:
+		#	self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 8'
@@ -858,7 +855,7 @@ class Grid(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
-		task_records = []
+		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':
 				key = 'usernames'
@@ -871,7 +868,6 @@ class Grid(object):
 				# if updating more than one row, color highlight the cells
 				for t in e['tasks']:
 					if t['id'] in saved_tasks:
-						#task_records.append([e['id'], t])
 						if key=='artist':
 							t['usernames'] = saved_tasks[t['id']]['usernames']
 						else:
@@ -896,6 +892,12 @@ class Grid(object):
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
 					cell.inject(t, self.model())
+
+		# hakke hack - also update date column
+		if key.startswith('str'):
+			#date = 'datetime'+key[-1]
+			#hakke_date_hack.append(t[date]
+			self.inject_update_records('datetime'+key[-1], saved_tasks)
 
 
 	def inject_update_records(self, colname, records, update_others=True):
