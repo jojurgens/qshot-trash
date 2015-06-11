@@ -65,7 +65,12 @@ class LoadManager(object):
 	def loadSubtabs(self, rows, LOAD_ID):
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
-		self.page.sub_tabs.load([r.sourcedata for r in rows],
+		try:
+			rows = [r.sourcedata for r in rows]
+		except:
+			# hakke hack
+			pass
+		self.page.sub_tabs.load(rows,
 			                   self.page.projectname, seqname='', what='',
 			                   LOAD_ID = LOAD_ID)
 
@@ -804,6 +809,10 @@ class EntityPage(object):
 	def _addShitTab(self):
 		self.__log.debug('')
 		what = 'taskApproval'
+		def on_hakkeTab_selectionChanged_hoho(mainTabPage, selected):
+			import qshot.scratch as scratch; reload(scratch)
+			return scratch.on_hakkeTab_selectionChanged_hoho(mainTabPage, selected)
+
 		def lazy_build(what, _JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
 			import qshot.entities.hakketasks.page.hakketasks_page as page
@@ -813,6 +822,8 @@ class EntityPage(object):
 			widget.TAB_NAME = what
 			self.mainTabs[what] = None
 			widget.load()
+			widget.widget.signal_after_view_selection_changed_DATA.connect(
+			    lambda hakkePage, view, slected: on_hakkeTab_selectionChanged_hoho(self, slected))
 			return widget
 
 		lazy = LazyWidget(self.widget, lambda: lazy_build(what))
@@ -918,7 +929,12 @@ class EntityPage(object):
 				self._setCustomTabOrder()
 			except:
 				pass
-
+	"""
+	def _init_slots_after_build(self):
+		self.__log.debug('')
+		import qshot.gui.pages._no_reload as _no_reload
+		_no_reload._init_slots_after_build(self)
+	"""
 
 	def _init_slots_after_build(self):
 		self.__log.debug('')
