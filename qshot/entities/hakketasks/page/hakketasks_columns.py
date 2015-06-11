@@ -47,17 +47,18 @@ class ColumnConfig(ColumnConfig):
         #colors = ['design':
 
         for step in get_steps3('Asset', 'hakkebakke'):
-            color = {
-                'design': designGreen,
-                'sculpt': sculptLilla,
-                'puppet': puppetBlue}[step.code.split(':')[0].lower()]
-            name = step.name
-            if hasattr(step, 'prettyname'):
-                name = step.prettyname
-            columnConfig.append(
-                cell.TaskStatusColumn(code=step.code+'-status',
-                                      nicename=name,
-                                      mapShitbangHackLalala=True,
-                                      yet_another_color_config = color,
-                                      gridConfig=gridConfig))
+            if ':' in step:
+                color = {
+                    'design': designGreen,
+                    'sculpt': sculptLilla,
+                    'puppet': puppetBlue}[step.code.split(':')[0].lower()]
+                name = step.name
+                if hasattr(step, 'prettyname'):
+                    name = step.prettyname
+                columnConfig.append(
+                    cell.TaskStatusColumn(code=step.code+'-status',
+                                          nicename=name,
+                                          mapShitbangHackLalala=True,
+                                          yet_another_color_config = color,
+                                          gridConfig=gridConfig))
         return columnConfig

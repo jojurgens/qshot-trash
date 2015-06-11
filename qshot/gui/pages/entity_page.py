@@ -37,7 +37,7 @@ class LazyWidget(QtGui.QWidget):
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
 
-	def build(self):
+	def build(self, load=False):
 		if not self._built:
 			self.__log.debug('Build lazy widget')
 			self.child_widget = self._build_method(self._JUNIOR_SOLAN_HACK)
@@ -50,6 +50,8 @@ class LazyWidget(QtGui.QWidget):
 				layout.addWidget(self.child_widget)
 			else:
 				layout.addWidget(self.child_widget.widget)
+			if load:
+				self.child_widget._initial_load(force=True)
 
 		return self.child_widget
 
@@ -821,7 +823,7 @@ class EntityPage(object):
 		elif tabnum == 2:
 			if isinstance(self.tab_hakketest, LazyWidget):
 				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
-				self.tab_hakketest = self.tab_hakketest.build()
+				self.tab_hakketest = self.tab_hakketest.build(load=True)
 
 
 	def _set_toolbar(self):#, width=None, height=None):
@@ -1151,19 +1153,13 @@ class EntityPage(object):
 		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 		import qshot.api.task as api_task
-
 		tasks = api_task.create_or_update(args['step'],
 		                                  args['entities'], **args['values'])
 		tasks = [t.extract() for t in tasks]
 
-		if CONFIG.INJECT:
-			try:
-				self.GRID.inject_task(tasks, step, key, value)
-			except:
-				print 'self.GRID.inject_task failed'
-				self.GRID.reload('after task saved', busyCursor=False)
-		else:
-			self.GRID.reload('after task saved', busyCursor=False)
+		if tasks:
+			self.GRID.inject_task(tasks, tasks[0]['step'],
+			                      args['key'], args['value'])
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -1311,6 +1307,8 @@ class EntityPage(object):
 
 	def on_double_clicked(self, view, index):
 		self.__log.debug('%i/%i' % (index.row(),index.column()))
+		if not index.isValid():
+			return # may be invalid if page has reloaded in the meantime
 		if index.internalPointer().isGroupingRow:
 			# if isCollapsed lalalal, oh and move this to grid
 			view.collapse(index)
@@ -1647,7 +1645,7 @@ class EntityPage(object):
 		return True
 
 
-	def _initial_load(self):
+	def _initial_load(self, force=False):
 		"""Called by _after_page_selected() and SOMETIMES by MainWindow.show()
 		(signal_window_shown signal)"""
 		if self.page_type=='Assetfile' \
@@ -1657,10 +1655,10 @@ class EntityPage(object):
 					  LOAD_ID='EntityPage._initial_load-#78851-%i' % ttm(),
 			          _caller='_initial_load()')
 
-		if self.config_page['auto_load'] \
-		   or self.config_page.get('auto_load123') is True \
-		   or (self.config_page.get('auto_load_if_filters') is True\
-		       and self.sidebar.has_filters()):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+		if force or (self.config_page['auto_load'] \
+		             or self.config_page.get('auto_load123') is True \
+		             or (self.config_page.get('auto_load_if_filters') is True\
+		                 and self.sidebar.has_filters())):# or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1 # deprecate?
 
