@@ -1,8 +1,22 @@
+"""Set up logging for Qshot. By default, evey log statement is sent over
+TCP/IP, to be displayed in the LogWindow gui."""
+
 import time, sys, os
-#import qshot._config
 import qshot._config as CONFIG
 
-LOGGING = True
+# Enable/disable logging throught the building, regardless of log level. If
+# False, all logging calls are swallowed. This reduces the number of function
+# calls, since every logging call entails X number of function calls.
+
+# TODO 2015-06-11: Refactor this so that we just use loglevel?
+LOGGING = False
+
+# if LOGGING is False, we normally just use a placeholder lambda for the
+# different loggers. This saves us a function call or two for each log call.
+# If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
+# can start actual logging while a process is running
+ALWAYS_CREATE_LOGGERS = True
+
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 9 # logger.DEBUG
@@ -108,6 +122,8 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	Low-level logging routine which creates a LogRecord and then calls
 	all the handlers of this logger to handle the record.
 	"""
+	if not LOGGING:
+		return
 	#if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 	#	return
 	if self.name=='startup':
@@ -122,15 +138,16 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	if any([x in self.name for x in EXCLUDE]):
 		return
 
-	if logging._srcfile:
-		#IronPython doesn't track Python frames, so findCaller throws an
-		#exception. We trap it here so that IronPython can use logging.
-		try:
-			fn, lno, func = self.findCaller()
-		except ValueError:
-			fn, lno, func = "(unknown file)", 0, "(unknown function)"
-	else:
-		fn, lno, func = "(unknown file)", 0, "(unknown function)"
+# test if we need this:
+##	if logging._srcfile:
+##		#IronPython doesn't track Python frames, so findCaller throws an
+##		#exception. We trap it here so that IronPython can use logging.
+##		try:
+##			fn, lno, func = self.findCaller()
+##		except ValueError:
+##			fn, lno, func = "(unknown file)", 0, "(unknown function)"
+##	else:
+	fn, lno, func = "(unknown file)", 0, "(unknown function)"
 
 	if exc_info:
 		if type(exc_info) != types.TupleType:
@@ -138,7 +155,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 
 	locals_ = sys._getframe(2).f_locals
 	if 'self' in locals_:
-		frame_locals = loc(locals_)
+		#frame_locals = loc(locals_)
 		#if frame_locals == '{}':
 		#	frame_locals = ''
 		func = '%s.%s' % (locals_['self'].__class__.__name__, func)
@@ -174,24 +191,23 @@ _fake_logger = FakeLogger()
 ##	_LOGGER_COUNT += 1
 ##	print 'register_logger',_LOGGER_COUNT,name
 def register_logger(name):
-	if LOGGING:
+	import logging
+	if LOGGING or ALWAYS_CREATE_LOGGERS:
 		return logging.getLogger(name)
 	else:
 		return _fake_logger
 
 # ------------------------------------------------------------------------------
-if LOGGING:
+
+def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
+	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
+
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
 	sideBarLog = register_logger('SideBar')
 	sideBarLog2 = register_logger('SideBar')
-else:
-	sideBarLog  = lambda x: x
-	sideBarLog2 = lambda x: x
 	
-
-	import logging
 	logging.addLevelName(CUSTOM_LEVELS['debugv'], "DEBUGV")
 	def debugv(self, message, *args, **kws):
 		# Yes, logger takes its '*args' as 'args'.
@@ -203,14 +219,6 @@ else:
 	LOADLOG2 = register_logger('loading').info
 	_timelog = register_logger('timer').info
 	_startup = register_logger('startup').info
-
-def start(log_to_stdout=LOG_TO_STDOUT):
-	import logging, logging.handlers
-	global LOGGING
-	LOGGING = True
-
-	logging.Logger._log = Logger__log
-	rootLogger = logging.getLogger('')
 
 	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:
@@ -280,12 +288,12 @@ def _make_sidebar_loggers(name):
 	        logger.warn if NAG else lambda *x: x, 
 	        logger.critical if LOGALOT else lambda *x: x)
 
-if LOGGING:
-	start()
+if LOGGING or ALWAYS_CREATE_LOGGERS:
+	setup()
 
-if __name__=='__main__':
-	logger = register_logger('debug')
-	logger.debug('hello')
-	logger.debugv('debugv1 a')
-	rootLogger.setLevel(1)
-	logger.debugv('debugv1 b')
+##if __name__=='__main__':
+##	logger = register_logger('debug')
+##	logger.debug('hello')
+##	logger.debugv('debugv1 a')
+##	rootLogger.setLevel(1)
+##	logger.debugv('debugv1 b')
