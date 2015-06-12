@@ -51,15 +51,41 @@ def saveMultiFuckerHackBang(parentMenu, slectedRows, key, value):
 	strColumns = {'Rasmus': 1, 'Liliana':2, 'Anim Supe': 3, 'Pedri': 4}
 	#entities = [('Task', e.sourcedata['id']) for e in entities]
 	data_by_entity = {}
-	for e in slectedRows:
+	tasks = []
+	update_rows = []
+	for rowdata in slectedRows:
 		# Since this is a pivot grid, the selected rows do not correspond to the
 		# actual tasks we are saving
-		task = e[key]
+		task = rowdata[key]
 		data_by_entity.setdefault(task['id'], {'id': task['id'],
+		                                       '__source_row_id': rowdata['id'],
+		                                       '__approver': rowdata['approved_by'],
 		                                       'entity_type':'Task'})
-		pivotColumn = strColumns[e['approved_by']]
+		pivotColumn = strColumns[rowdata['approved_by']]
 		data_by_entity[task['id']]['str%i'%pivotColumn] = value
-	db.batch_update('Task', data_by_entity.values())
+		#update_rows.append((task['id'], task['id']
+	tasks = db.batch_update('Task', data_by_entity.values())
+	tasks = tasks['records']
+
+	grid = parentMenu.parent().CONTROLLER.parent().daddy.GRID
+	sourcedata  = parentMenu.parent().CONTROLLER.sourceData()
+	updates = []
+	for entry in data_by_entity.values():
+		# Find row for each asset. We should expect one row for each approval user,
+		# if they all have tasks.
+		source_row_id = entry['__source_row_id']
+		rows = grid.data().find('id', source_row_id)
+		cell    = [cell for cell in rows if cell['approved_by'].value==entry['__approver']]
+		rowdata = [e for e in sourcedata if e['id']==source_row_id]
+		updates.append(entry)
+	updates
+
+	task_all_rows = rows = grid.data().find('id', record['id'])
+	# damnit, I already did this somehwre, but forgot where
+	loadedlist = grid.sourceData
+	#step = key
+	#grid.inject_task(tasks, step, 'status', tasks)
+
 ##	updates = []
 ##	for id, entry in data_by_entity.items():
 ##		entry['id'] = id
