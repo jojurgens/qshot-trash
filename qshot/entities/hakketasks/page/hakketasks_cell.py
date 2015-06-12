@@ -61,9 +61,57 @@ class TaskStatusColumn(qshot.qgrid.columns.Column):
         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
         'cellContextMenu': task_menu.TaskStatusMenu,
         'showMenuOnDoubleClick': True
-        #'cellContextMenu': TaskStatusMenu
     }
 ##	def __init__(self, *args, **kwargs):
 ##		self
 
-task_cell
+
+def updateStatusColumn(page, update_statuses):
+	"""Inject the updated status column into entitylist and corresponding grid cell.
+	This doesnt really work with normal inject - I think, so we have a custom method or it"""
+	sourcedata = page.ENTITY_LIST2
+	controller_sourcedata = page.CONTROLLER.sourceData()
+
+	#def dangdiggedy(data_by_entity, key):
+	updates = []
+	for entry in update_statuses:
+		# Find row for each asset. We should expect one row for each approval user,
+		# if they all have tasks.
+		source_row_id, approved_by, key = \
+		    entry['source_row_id'], entry['approved_by'], entry['key']
+		gridrows = page.GRID.data().find('id', source_row_id)
+		gridrows   = [x for x in gridrows
+	                  if x['approved_by'].value==entry['approved_by']]
+
+		gridrows2 = [x for x in page.GRID.data() if x['id'].value==source_row_id]
+		gridrows2   = [x for cell in gridrows2
+	                  if x['approved_by'].value==approved_by]
+
+		entities = [e for e in sourcedata
+	                if e['id']==source_row_id and e['approved_by']==approved_by]
+
+		if gridrows and entities:
+			assert len(gridrows)==1 and len(entities)==1
+			cell = gridrows[0][key]
+			cell.value['status'] = entry['value']
+			cell.inject(cell.value, page.model())
+			sourcedata_task = entities[0][key]
+			sourcedata_task['status'] = entry['value']
+	#dangdiggedy(data_by_entity, key)
+	page.GRID.model().layoutChanged.emit()
+
+##	task_all_rows = rows = grid.data().find('id', record['id'])
+##	# damnit, I already did this somehwre, but forgot where
+##	loadedlist = grid.sourceData
+##	#step = key
+##	#grid.inject_task(tasks, step, 'status', tasks)
+##
+####	updates = []
+####	for id, entry in data_by_entity.items():
+####		entry['id'] = id
+####		updates.append(entry)
+####	data_by_entity
+######	parentMenu.signal_command.emit('save_multiple_sep2014',
+######		                           {'entities':entities,
+######		                            'key':'str%i' % pivotColumn,
+######		                            'value':value})

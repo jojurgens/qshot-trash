@@ -929,12 +929,6 @@ class EntityPage(object):
 				self._setCustomTabOrder()
 			except:
 				pass
-	"""
-	def _init_slots_after_build(self):
-		self.__log.debug('')
-		import qshot.gui.pages._no_reload as _no_reload
-		_no_reload._init_slots_after_build(self)
-	"""
 
 	def _init_slots_after_build(self):
 		self.__log.debug('')
@@ -1008,11 +1002,10 @@ class EntityPage(object):
 	def tear_off_grid(self, parent=None):
 		if parent:
 			parent.addWidget(self.view().parent())
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __toolbars():pass
+	def __gui_stuff():pass
 
 
 	def disable_toolbar(self, busycursor=True):
@@ -1027,6 +1020,10 @@ class EntityPage(object):
 
 	def enable_toolbar(self):
 		self.widget.setCursor(Qt.ArrowCursor)
+
+	def tear_off_grid(self, parent=None):
+		if parent:
+			parent.addWidget(self.view().parent())
 
 
 	#---------------------------------------------------------------------------
@@ -1054,6 +1051,11 @@ class EntityPage(object):
 
 	def reload(self, *args, **kwargs):
 		self.GRID.reload(*args, **kwargs)
+
+	def reloadPanel(self, pageType, force=False):
+		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
+		print "self.sub_tabs.reloadPanel(pageType)"
+
 
 	def length(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -1094,6 +1096,7 @@ class EntityPage(object):
 					bottomBar.show()
 			else:
 				bottomBar.hide()
+
 		self._loadManager.onControllerLoaded(sourceData)
 		if self.config_page['main_area_tabs_for_fucks_sake']:
 			try:
@@ -1186,10 +1189,7 @@ class EntityPage(object):
 
 
 	def set_task_value(self, args):
-		# entities is eg (entity.id, Task), eg Shot.id, Asset.id
-		# this wont work with multiple tasks
-		# NOOO. entity id if not task exists, huh?
-		# entities, step, key, value
+		"""Usually called from taskmenu"""
 		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 		import qshot.api.task as api_task
@@ -1253,6 +1253,7 @@ class EntityPage(object):
 			   and hasattr(self.tab_details, 'entity_page'):
 				self.tab_details.entity_page.clear()
 
+	def __grid_rows_selected():pass
 
 	def new_rows(self, ids):
 		self.__log.debug('maintain selection: %s'%ids)
@@ -1898,6 +1899,12 @@ class EntityPage(object):
 
 		elif what.startswith('copyLink'):
 			self.copyLink(what == 'copyLink_selected')
+
+		elif what=='updateStatusColumn':
+			import qshot.entities.hakketasks.page.hakketasks_cell as cell
+			reload(cell);print 'reload hakketasks_cell'
+			cell.updateStatusColumn(self, **args)
+			self.reloadPanel('Task')
 		else:
 			self.widget.signal_command.emit('snarke-telefon', args)
 			window = self.config_global['mainwindow_instance']
